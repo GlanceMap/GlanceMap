@@ -4,9 +4,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
@@ -106,15 +104,7 @@ internal fun mapToolsOnlineMapSettings(
                             )
                         }
                     },
-                    trailingContent = {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            phoneMap3dCapabilityIcon()
-                            Checkbox(checked = checked, onCheckedChange = null)
-                        }
-                    },
+                    trailingContent = { Checkbox(checked = checked, onCheckedChange = null) },
                     colors =
                         if (dragged) {
                             ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.secondaryContainer)

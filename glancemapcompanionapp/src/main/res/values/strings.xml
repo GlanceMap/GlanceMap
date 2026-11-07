@@ -10,8 +10,6 @@
     <string name="library_route_exported">GPX exported</string>
     <string name="library_route_export_failed">Couldn\'t export this GPX. Try again.</string>
     <string name="library_from_watch_summary">From watch · %1$s</string>
-    <string name="library_map_using_now">Using now</string>
-    <string name="library_map_mode_offline">Offline</string>
     <string name="library_map_details">Map details</string>
     <string name="library_online_maps">Online maps</string>
     <string name="library_online_maps_hint">Needs a connection</string>
@@ -42,6 +40,11 @@
     <string name="library_offline_import_error">Some files could not be imported. Existing offline data is still available.</string>
     <string name="library_add_gpx">Add GPX</string>
     <string name="library_import_map">Import map</string>
+    <string name="library_download_map">Download map</string>
+    <string name="library_download_region">Download a region in GlanceMap</string>
+    <string name="library_download_region_hint">Map, elevation and routing together</string>
+    <string name="library_map_download_data">Download elevation and routing</string>
+    <string name="library_online_previews_attribution">Previews © OpenStreetMap contributors and each map\'s provider</string>
     <string name="library_choose_gpx">Choose GPX from Library</string>
     <string name="library_change_gpx">Change GPX from Library</string>
     <string name="library_picker_empty">No matching GPX files. Add a GPX to your Library first.</string>

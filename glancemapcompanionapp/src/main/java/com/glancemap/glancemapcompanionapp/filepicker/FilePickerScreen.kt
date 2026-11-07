@@ -957,6 +957,7 @@ internal fun FilePickerScreen(
                                         searchOpen = librarySearchOpen,
                                         actions =
                                             PhoneLibraryActions(
+                                                mapDownloadSources = mapDownloadSources,
                                                 onPoiCategoriesVisible = phoneMapPoiViewModel::setCategoriesVisible,
                                                 loadCategoryPois = phoneMapPoiViewModel::categoryPois,
                                                 onRenameUserPoi = { poi, name ->

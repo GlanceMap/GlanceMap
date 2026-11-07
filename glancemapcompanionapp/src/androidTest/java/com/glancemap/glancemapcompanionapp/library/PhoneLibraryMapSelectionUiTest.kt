@@ -52,7 +52,7 @@ class PhoneLibraryMapSelectionUiTest {
         assertEquals(0, details)
     }
 
-    @Test fun activeMapCardNamesTheMapAndWhetherItIsOffline() {
+    @Test fun onlineCarouselMarksOnlyTheActiveOnlineMap() {
         val map = PhoneOfflineMap(File("Alps.map"))
         val initial = libraryTestMapState(composeRule.activity)
         val state = mutableStateOf(initial)
@@ -61,8 +61,8 @@ class PhoneLibraryMapSelectionUiTest {
                 LazyColumn { libraryMapSourceEntries(state.value.maps, libraryTestMapActions(state).maps, "") }
             }
         }
-        val card = composeRule.onNodeWithTag("library-active-map", useUnmergedTree = true)
-        card.assertExists()
+        composeRule.onNodeWithTag("library-online-carousel").assertExists()
+        composeRule.onNodeWithTag("library-online-${initial.maps.selectedOnlineSource.name}").assertIsSelected()
         composeRule
             .onNodeWithText(composeRule.activity.getString(R.string.map_source_no_offline_maps))
             .assertExists()
@@ -72,8 +72,7 @@ class PhoneLibraryMapSelectionUiTest {
                     maps = initial.maps.copy(source = PhoneMapSource.Offline(map), offlineMaps = listOf(map)),
                 )
         }
-        composeRule.onNodeWithText("Alps.map").assertIsDisplayed()
-        composeRule.onNodeWithText(composeRule.activity.getString(R.string.library_map_mode_offline)).assertIsDisplayed()
+        composeRule.onNodeWithTag("library-online-${initial.maps.selectedOnlineSource.name}").assertIsNotSelected()
     }
 
     @Test fun loadingBlocksMapActivationFromRows() {

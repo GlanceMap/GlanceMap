@@ -57,6 +57,18 @@ overzooms above that; finer zooms have regional coverage. Hillshade is inserted
 above raster imagery or below the first vector label layer. This does not add a
 new 3D terrain control or change the separate live-elevation sampling provider.
 
+## Library previews
+
+The Library's Maps tab shows each available online map as a square preview in a
+horizontal list. The preview is one raster tile at zoom 12 (capped to the
+provider's zoom range) under the current map centre, or under a regional
+provider's area centre when the map is elsewhere. Tiles come through a separate
+8 MB OkHttp disk cache (`online-map-previews`), cache first, with a
+`GlanceMapCompanion/1` User-Agent. Tile URLs can contain API keys and are never
+logged. Vector-style providers such as OpenFreeMap have no single tile and show
+a lettered placeholder. A caption under the list credits OpenStreetMap
+contributors and each map's provider.
+
 ## Access terms
 
 Provider access and licensing remain distinct. Preserve visible attribution,

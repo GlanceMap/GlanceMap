@@ -3,9 +3,9 @@ package com.glancemap.glancemapcompanionapp.library
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.AltRoute
@@ -16,9 +16,9 @@ import androidx.compose.material.icons.filled.Landscape
 import androidx.compose.material.icons.filled.QuestionMark
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -39,18 +39,17 @@ import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.MapToolsMapsActions
 import com.glancemap.glancemapcompanionapp.map.MapToolsMapsState
 
+/** Elevation and routing status for one offline map; tapping either opens the download dialog. */
 @Composable
-internal fun libraryMapDataActions(
+internal fun libraryMapDataBadges(
     item: PhoneLibraryItem.OfflineMap,
     enabled: Boolean,
-    state: MapToolsMapsState,
-    actions: MapToolsMapsActions,
+    onOpen: () -> Unit,
 ) {
-    var open by remember(item.key) { mutableStateOf(false) }
     val coverage = item.coverage
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        mapDataChip(
-            PhoneLibraryMapDataChip(
+    Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+        mapDataBadge(
+            PhoneLibraryMapDataBadge(
                 R.string.library_offline_elevation,
                 Icons.Filled.Landscape,
                 coverage?.requiredElevationTiles,
@@ -58,9 +57,10 @@ internal fun libraryMapDataActions(
                 "library-map-data-elevation-${item.key}",
             ),
             enabled,
-        ) { open = true }
-        mapDataChip(
-            PhoneLibraryMapDataChip(
+            onOpen,
+        )
+        mapDataBadge(
+            PhoneLibraryMapDataBadge(
                 R.string.library_offline_routing,
                 Icons.AutoMirrored.Filled.AltRoute,
                 coverage?.requiredRoutingFiles,
@@ -68,13 +68,13 @@ internal fun libraryMapDataActions(
                 "library-map-data-routing-${item.key}",
             ),
             enabled,
-        ) { open = true }
+            onOpen,
+        )
     }
-    if (open) libraryMapDataDialog(item, state, actions) { open = false }
 }
 
 @Composable
-private fun libraryMapDataDialog(
+internal fun libraryMapDataDialog(
     item: PhoneLibraryItem.OfflineMap,
     state: MapToolsMapsState,
     actions: MapToolsMapsActions,
@@ -116,7 +116,7 @@ private fun libraryMapDataDialog(
     )
 }
 
-private data class PhoneLibraryMapDataChip(
+private data class PhoneLibraryMapDataBadge(
     @StringRes val label: Int,
     val icon: ImageVector,
     val required: Int?,
@@ -135,26 +135,32 @@ private fun PhoneLibraryMapDataStatus.icon(): ImageVector =
     }
 
 @Composable
-private fun mapDataChip(
-    chip: PhoneLibraryMapDataChip,
+private fun mapDataBadge(
+    badge: PhoneLibraryMapDataBadge,
     enabled: Boolean,
     onClick: () -> Unit,
 ) {
-    val description = libraryMapCoverageText(chip.label, chip.required, chip.available)
-    AssistChip(
+    val description = libraryMapCoverageText(badge.label, badge.required, badge.available)
+    Surface(
         onClick = onClick,
         enabled = enabled,
-        label = { Text(stringResource(chip.label)) },
-        leadingIcon = { Icon(chip.icon, contentDescription = null, modifier = Modifier.size(18.dp)) },
-        trailingIcon = {
+        shape = MaterialTheme.shapes.small,
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        modifier = Modifier.testTag(badge.tag).semantics { contentDescription = description },
+    ) {
+        Row(
+            Modifier.padding(horizontal = 6.dp, vertical = 3.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Icon(badge.icon, contentDescription = null, modifier = Modifier.size(16.dp))
             Icon(
-                phoneLibraryMapDataStatus(chip.required, chip.available).icon(),
+                phoneLibraryMapDataStatus(badge.required, badge.available).icon(),
                 contentDescription = null,
-                modifier = Modifier.size(18.dp),
+                modifier = Modifier.size(14.dp),
             )
-        },
-        modifier = Modifier.testTag(chip.tag).semantics { contentDescription = description },
-    )
+        }
+    }
 }
 
 @Composable

@@ -189,6 +189,8 @@ internal fun libraryBottomBar(
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(R.string.library_create_folder))
                 }
+            } else if (state.filter == PhoneLibraryFilter.MAPS) {
+                libraryDownloadMapButton(actions, !state.isImporting, Modifier.weight(1f))
             }
         }
     }

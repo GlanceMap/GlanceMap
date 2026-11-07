@@ -3,6 +3,7 @@ package com.glancemap.glancemapcompanionapp.library
 import android.net.Uri
 import androidx.annotation.StringRes
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.filepicker.ExternalDownloadSource
 import com.glancemap.glancemapcompanionapp.map.MapLibraryAction
 import com.glancemap.glancemapcompanionapp.map.MapTool
 import com.glancemap.glancemapcompanionapp.map.PhoneInstalledBundle
@@ -161,6 +162,8 @@ internal data class PhoneLibraryActions(
     val onGpxAppearance: (PhoneLibraryItem) -> Unit = {},
     val onFolderGpxAppearance: (PhoneLibraryFolder) -> Unit = {},
     val onImportOfflineFiles: (List<Uri>, PhoneLibraryOfflineSection) -> Unit = { _, _ -> },
+    /** Websites offering Mapsforge maps, shared with Send to watch. */
+    val mapDownloadSources: List<ExternalDownloadSource> = emptyList(),
     val guidanceStartingKey: String? = null,
     val guidanceActive: Boolean = false,
     val watchKnown: Boolean = true,

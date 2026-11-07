@@ -13,14 +13,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.MapToolsPanelActions
 import com.glancemap.glancemapcompanionapp.map.MapToolsPanelState
-import com.glancemap.glancemapcompanionapp.map.PhoneMapSource
 
 @Composable
 internal fun libraryItemRow(
@@ -60,6 +57,8 @@ internal fun libraryItemRow(
     ) {
         if (item.isNavigableGpx() || item is PhoneLibraryItem.Pois) {
             libraryCompactRow(row, visibility, state, actions, onDetails)
+        } else if (item is PhoneLibraryItem.OfflineMap) {
+            libraryOfflineMapRow(row, item, state, actions, onDetails)
         } else {
             Column(Modifier.fillMaxWidth().padding(start = 12.dp, end = 4.dp, top = 8.dp, bottom = 4.dp)) {
                 Row(
@@ -72,10 +71,7 @@ internal fun libraryItemRow(
                         tint = MaterialTheme.colorScheme.primary,
                     )
                     libraryRowText(row, visibility, Modifier.weight(1f))
-                    libraryRowTrailing(row, visibility, state, actions, onDetails)
-                }
-                if (item is PhoneLibraryItem.OfflineMap) {
-                    libraryMapDataActions(item, row.enabled, state.maps, actions.maps)
+                    libraryRowTrailing(row, visibility, actions, onDetails)
                 }
             }
         }
@@ -124,7 +120,6 @@ internal fun libraryItemStatus(
 internal fun libraryRowTrailing(
     row: PhoneLibraryRowState,
     visibility: PhoneLibraryVisibility?,
-    state: MapToolsPanelState,
     actions: MapToolsPanelActions,
     onDetails: () -> Unit,
 ) {
@@ -137,18 +132,7 @@ internal fun libraryRowTrailing(
             IconButton(onClick = onDetails, enabled = row.enabled) {
                 Icon(Icons.Default.MoreVert, stringResource(R.string.hike_route_details))
             }
-        visibility == null -> {
-            libraryMapControl(row, state, actions)
-            if (item is PhoneLibraryItem.OfflineMap) {
-                IconButton(
-                    onClick = onDetails,
-                    enabled = row.enabled,
-                    modifier = Modifier.testTag("library-map-details-${item.key}"),
-                ) {
-                    Icon(Icons.Default.MoreVert, stringResource(R.string.library_map_details))
-                }
-            }
-        }
+        visibility == null -> Icon(Icons.Filled.ChevronRight, contentDescription = null)
     }
 }
 
@@ -157,27 +141,6 @@ internal fun PhoneLibraryItem.isNavigableGpx(): Boolean =
         is PhoneLibraryItem.Gpx, is PhoneLibraryItem.FolderGpx, is PhoneLibraryItem.ReceivedGpx -> true
         else -> false
     }
-
-@Composable
-private fun libraryMapControl(
-    row: PhoneLibraryRowState,
-    state: MapToolsPanelState,
-    actions: MapToolsPanelActions,
-) {
-    val item = row.item
-    if (item is PhoneLibraryItem.OfflineMap) {
-        val description = stringResource(R.string.library_use_map, item.title)
-        val activeMap = (state.maps.source as? PhoneMapSource.Offline)?.map
-        RadioButton(
-            selected = activeMap?.selectionIdentity == item.map.selectionIdentity,
-            enabled = row.enabled && !state.maps.isLoading,
-            onClick = { actions.maps.onSelectOffline(item.map) },
-            modifier = Modifier.testTag("library-map-${item.key}").semantics { contentDescription = description },
-        )
-    } else {
-        Icon(Icons.Filled.ChevronRight, contentDescription = null)
-    }
-}
 
 internal fun PhoneLibraryItem.icon(organization: PhoneLibraryOrganization): ImageVector =
     if (filter == PhoneLibraryFilter.GPX && organization.entry(this).activity == PhoneLibraryActivity.BIKE) {

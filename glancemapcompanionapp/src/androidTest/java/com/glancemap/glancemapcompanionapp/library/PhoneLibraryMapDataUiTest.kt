@@ -1,13 +1,19 @@
 package com.glancemap.glancemapcompanionapp.library
 
 import android.content.Context
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.glancemap.glancemapcompanionapp.map.MapToolsMapsActions
+import com.glancemap.glancemapcompanionapp.map.MapToolsMapsState
 import com.glancemap.glancemapcompanionapp.map.PhoneOfflineMap
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -33,7 +39,7 @@ class PhoneLibraryMapDataUiTest {
                 selected = elevation to routing
                 true
             })
-        compose.setContent { libraryMapDataActions(item, true, mapState.value.maps, actions) }
+        compose.setContent { mapDataBadgesWithDialog(item, mapState.value.maps, actions) }
         compose.onNodeWithTag("library-map-data-elevation-${item.key}").performClick()
         compose.onNodeWithTag("library-map-data-routing").performClick()
         compose.onNodeWithTag("library-map-data-start").performClick()
@@ -46,9 +52,20 @@ class PhoneLibraryMapDataUiTest {
         val mapState = mutableStateOf(libraryTestMapState(context))
         val item = PhoneLibraryItem.OfflineMap(PhoneOfflineMap(File("/maps/missing.map")), null)
         val actions = libraryTestMapActions(mapState).maps
-        compose.setContent { libraryMapDataActions(item, true, mapState.value.maps, actions) }
+        compose.setContent { mapDataBadgesWithDialog(item, mapState.value.maps, actions) }
         compose.onNodeWithTag("library-map-data-elevation-${item.key}").performClick()
         compose.onNodeWithTag("library-map-data-elevation").performClick()
         compose.onNodeWithTag("library-map-data-start").assertIsNotEnabled()
     }
+}
+
+@Composable
+private fun mapDataBadgesWithDialog(
+    item: PhoneLibraryItem.OfflineMap,
+    state: MapToolsMapsState,
+    actions: MapToolsMapsActions,
+) {
+    var open by remember { mutableStateOf(false) }
+    libraryMapDataBadges(item, true) { open = true }
+    if (open) libraryMapDataDialog(item, state, actions) { open = false }
 }

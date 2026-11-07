@@ -73,6 +73,8 @@ internal data class MapToolsMapsState(
     val settings: PhoneMapSettings = PhoneMapSettings(),
     val compassSettings: PhoneCompassSettings = PhoneCompassSettings(),
     val compassState: PhoneCompassState = PhoneCompassState(),
+    /** Centre of the map camera, used for the Library's online map previews. */
+    val previewCenter: PhoneMapCameraSnapshot = defaultPhoneMapCamera,
 )
 
 internal data class PhoneOfflineMapAvailability(
@@ -441,7 +443,6 @@ internal fun mapToolsOnlineSourcePicker(
                     leadingIcon = {
                         if (source == selected) Icon(Icons.Filled.Check, contentDescription = null)
                     },
-                    trailingIcon = { phoneMap3dCapabilityIcon() },
                     onClick = {
                         expanded = false
                         onSelect(source)

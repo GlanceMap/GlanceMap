@@ -2261,6 +2261,7 @@ internal fun CompanionMapScreen(
                     settings = mapSettings,
                     compassSettings = compassSettings,
                     compassState = compassState,
+                    previewCenter = mapCamera,
                 ),
             gpx =
                 MapToolsGpxState(

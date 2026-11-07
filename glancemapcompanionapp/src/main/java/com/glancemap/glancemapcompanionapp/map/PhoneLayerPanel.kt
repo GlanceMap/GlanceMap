@@ -257,9 +257,6 @@ private fun <T> layerPicker(
             options.forEach { (value, title) ->
                 DropdownMenuItem(
                     text = { Text(title) },
-                    trailingIcon = {
-                        if (value is PhoneMapComparisonLayer.Online) phoneMap3dCapabilityIcon()
-                    },
                     onClick = {
                         expanded = false
                         onSelect(value)

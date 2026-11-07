@@ -73,7 +73,7 @@ internal fun libraryCompactRow(
                     } else if (item.isNavigableGpx()) {
                         libraryStartButton(row)
                     }
-                    libraryRowTrailing(row, visibility, state, actions, onDetails)
+                    libraryRowTrailing(row, visibility, actions, onDetails)
                 }
             }
         }
