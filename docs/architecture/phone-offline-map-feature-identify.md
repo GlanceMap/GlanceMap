@@ -1,0 +1,49 @@
+# Phone offline map: tap to identify
+
+On the phone's offline (Mapsforge) map, a plain tap on a named feature drawn by the
+map, such as a peak, pass, hut, lake, trail or road, opens a small card with its name,
+type and, when the map file has it, elevation. Points can be added as a hike checkpoint
+from the card. Online (MapLibre raster) maps are not covered: their tiles carry no data.
+
+## Flow
+
+1. `PhoneOfflineMapsforgeView` keeps an invisible `PhoneOfflineMapFeatureTapLayer` at
+   the bottom of the Mapsforge layer stack. Mapsforge calls layer `onTap` only on a
+   confirmed single tap, top layer first, so a double-tap zoom never identifies and a
+   tap on one of your POI markers stays with the marker. The layer never consumes the tap.
+2. The layer converts a 24 dp finger tolerance into metres from the current ground
+   resolution and publishes a `PhoneOfflineMapFeatureQuery` (map file, point, zoom,
+   tile size, tolerance) through `onMapFeatureTap`.
+3. The touch-up path still sends `onMapTap` first, as before. `CompanionMapScreen`
+   records a `PhoneMapIdleTap` only when no tool claimed that tap (weather point,
+   checkpoint, discovery, distance measurement, POI creation, route tools). The later
+   feature query is honoured only when it matches that idle tap: within 1.5 s and
+   within the tolerance. Tool modes therefore keep their existing tap behaviour.
+4. The lookup runs on `Dispatchers.IO`. It opens its own `MapFile`, so it never shares
+   the renderer's file across a map swap, reads `readNamedItems` for the tiles that
+   cover the tolerance at the current zoom, and closes the file. Only items the map
+   file stores for that zoom are considered, which approximates what is drawn.
+5. `pickPhoneOfflineMapFeature` ranks hits: the nearest point within tolerance, else
+   the nearest line within tolerance, else the smallest closed area containing the
+   tap. Items without a name are skipped (a line may use its `ref`), as are
+   `boundary`/`admin_level` outlines. Closed highways, barriers, waterways and similar
+   loops count as lines, not filled areas.
+
+A plain tap clears the current card. If a feature is found and the tap also toggled the
+toolbar (tap-to-toggle setting), the toggle is undone, so naming a feature keeps the
+toolbar as it was. Selecting a POI replaces the card. The card follows the POI popup
+auto-close setting and clears when the map source changes.
+
+## Limits
+
+- Map makers clip and split large polygons. In the Freizeitkarte Andorra map a lake
+  outline arrives as open pieces, so a tap near its shore names it but a tap in the
+  middle may find nothing.
+- Map makers use their own tag values (for example `natural=water_tiny`). Types not
+  recognised show as "Map feature".
+- Visibility follows the map file's zoom levels, not the render theme's rules, so a
+  rarely hidden feature can still be identified.
+
+A local probe on that Andorra map (desktop JVM, not a phone) read 35–3133 candidates per
+tap in 2–11 ms once warm. The first cold read took 224 ms. Phone timings are logged
+as `event=map_feature_identify` in debug captures.

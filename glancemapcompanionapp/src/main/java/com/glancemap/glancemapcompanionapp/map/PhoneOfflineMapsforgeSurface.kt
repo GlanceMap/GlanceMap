@@ -47,6 +47,7 @@ import org.mapsforge.core.model.LatLong
 import org.mapsforge.core.model.MapPosition
 import org.mapsforge.core.model.Point
 import org.mapsforge.core.model.Rotation
+import org.mapsforge.core.util.MercatorProjection
 import org.mapsforge.core.util.Parameters
 import org.mapsforge.map.android.graphics.AndroidBitmap
 import org.mapsforge.map.android.graphics.AndroidGraphicFactory
@@ -104,6 +105,8 @@ internal data class PhoneOfflineMapsforgeCallbacks(
     val onViewportChanged: (PhoneMapViewport) -> Unit,
     val onPoiSelected: (PhoneMapPoi) -> Unit,
     val onMapTap: (PhoneMapCoordinate) -> Unit,
+    /** A confirmed single tap that no overlay (POI marker, GPX) consumed; never a double-tap zoom. */
+    val onMapFeatureTap: (PhoneOfflineMapFeatureQuery) -> Unit = {},
     val onMapLongPress: (PhoneMapCoordinate) -> Unit,
     val onTwoFingerTap: (PhoneMapCoordinate, PhoneMapCoordinate) -> Unit,
     val onMeasurementPointMoved: (Int, PhoneMapCoordinate) -> Unit = { _, _ -> },
@@ -217,6 +220,7 @@ internal fun offlineMapSurface(
                             onViewportChanged = { currentCallbacks.onViewportChanged(it) },
                             onPoiSelected = { currentCallbacks.onPoiSelected(it) },
                             onMapTap = { currentCallbacks.onMapTap(it) },
+                            onMapFeatureTap = { currentCallbacks.onMapFeatureTap(it) },
                             onMapLongPress = { currentCallbacks.onMapLongPress(it) },
                             onTwoFingerTap = { first, second -> currentCallbacks.onTwoFingerTap(first, second) },
                             onMeasurementPointMoved = { index, point ->
@@ -349,6 +353,12 @@ internal class PhoneOfflineMapsforgeView(
             baseLayer = renderer::currentBaseLayer,
             onPoiSelected = { selected -> post { if (!disposed) callbacks.onPoiSelected(selected) } },
         )
+    private val featureTapLayer =
+        PhoneOfflineMapFeatureTapLayer(
+            mapView = mapView,
+            toleranceDp = PHONE_OFFLINE_MAP_FEATURE_TAP_TOLERANCE_DP,
+            onFeatureTap = ::publishFeatureTap,
+        )
     private val cameraObserver =
         Observer {
             publishUserRotationIfNeeded()
@@ -426,6 +436,8 @@ internal class PhoneOfflineMapsforgeView(
             event = "mapview_created",
             detail = "mapView=${System.identityHashCode(mapView)}",
         )
+        // Bottom-most, so markers and other overlays receive Mapsforge taps first.
+        mapView.layerManager.layers.add(0, featureTapLayer)
         mapView.addOnLayoutChangeListener(mapViewLayoutListener)
         mapView.addOnAttachStateChangeListener(mapViewAttachListener)
         mapView.onFocusChangeListener = View.OnFocusChangeListener { _, _ -> onMapViewLifecycleChanged() }
@@ -1125,6 +1137,23 @@ internal class PhoneOfflineMapsforgeView(
                 suppressNextMapTap = false
             }
         }
+    }
+
+    private fun publishFeatureTap(
+        point: LatLong,
+        toleranceMeters: Double,
+    ) {
+        val state = latestState?.takeIf { it.isInteractive && renderer.isBaseLayerReady } ?: return
+        if (disposed || !renderActive) return
+        callbacks.onMapFeatureTap(
+            PhoneOfflineMapFeatureQuery(
+                mapFile = state.map.file,
+                point = PhoneMapCoordinate(point.latitude, point.longitude),
+                zoom = mapView.model.mapViewPosition.zoomLevel,
+                tileSizePx = mapView.model.displayModel.tileSize,
+                toleranceMeters = toleranceMeters,
+            ),
+        )
     }
 
     private fun publishTwoFingerMeasurement(
@@ -1876,3 +1905,43 @@ internal fun MapPosition.toPhoneMapCameraSnapshotOrNull(
 private const val MINIMUM_RENDERABLE_SEGMENT_POINTS = 2
 
 internal fun mapsforgeMapBearingDegrees(rotationDegrees: Float): Float = normalizePhoneHeadingDegrees(-rotationDegrees)
+
+/** Finger tolerance for identifying drawn map features, matching common touch-target guidance. */
+private const val PHONE_OFFLINE_MAP_FEATURE_TAP_TOLERANCE_DP = 24f
+
+/**
+ * Invisible bottom layer that receives Mapsforge's confirmed single taps only when no layer above
+ * it, such as a POI marker, consumed the tap. It never consumes the tap itself.
+ */
+private class PhoneOfflineMapFeatureTapLayer(
+    private val mapView: MapView,
+    private val toleranceDp: Float,
+    private val onFeatureTap: (LatLong, Double) -> Unit,
+) : Layer() {
+    override fun draw(
+        boundingBox: BoundingBox,
+        zoomLevel: Byte,
+        canvas: org.mapsforge.core.graphics.Canvas,
+        topLeftPoint: Point,
+        rotation: Rotation,
+    ) = Unit
+
+    override fun onTap(
+        tapLatLong: LatLong,
+        layerXY: Point,
+        tapXY: Point,
+    ): Boolean {
+        runCatching {
+            val metersPerPixel =
+                MercatorProjection.calculateGroundResolutionWithScaleFactor(
+                    tapLatLong.latitude,
+                    mapView.model.mapViewPosition.scaleFactor,
+                    mapView.model.displayModel.tileSize,
+                )
+            val tolerancePx = toleranceDp * mapView.resources.displayMetrics.density
+            val toleranceMeters = metersPerPixel * tolerancePx
+            if (toleranceMeters.isFinite() && toleranceMeters > 0.0) onFeatureTap(tapLatLong, toleranceMeters)
+        }
+        return false
+    }
+}

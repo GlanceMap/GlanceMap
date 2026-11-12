@@ -1112,6 +1112,9 @@ internal fun CompanionMapScreen(
         mutableStateOf(PhoneMapStartCenterMemory())
     }
     var selectedPoi by remember { mutableStateOf<PhoneMapPoi?>(null) }
+    var identifiedMapFeature by remember { mutableStateOf<PhoneOfflineMapFeature?>(null) }
+    var idleMapTap by remember { mutableStateOf<PhoneMapIdleTap?>(null) }
+    var mapFeatureJob by remember { mutableStateOf<Job?>(null) }
     var poiCreationActive by rememberSaveable { mutableStateOf(false) }
     var poiCreationPoint by remember { mutableStateOf<PhoneMapCoordinate?>(null) }
     var poiCreationDialogVisible by remember { mutableStateOf(false) }
@@ -1898,6 +1901,19 @@ internal fun CompanionMapScreen(
         delay(poiSettings.popupTimeoutSeconds * 1_000L)
         selectedPoi = null
     }
+    LaunchedEffect(mapUiState.source) {
+        mapFeatureJob?.cancel()
+        identifiedMapFeature = null
+    }
+    LaunchedEffect(
+        identifiedMapFeature,
+        poiSettings.popupAutoCloseEnabled,
+        poiSettings.popupTimeoutSeconds,
+    ) {
+        if (identifiedMapFeature == null || !poiSettings.popupAutoCloseEnabled) return@LaunchedEffect
+        delay(poiSettings.popupTimeoutSeconds * 1_000L)
+        identifiedMapFeature = null
+    }
     LaunchedEffect(poiCreationPoint) {
         val selectedPoint = poiCreationPoint ?: return@LaunchedEffect
         if (!poiCreationDialogVisible) {
@@ -2549,6 +2565,9 @@ internal fun CompanionMapScreen(
         }
     }
     val onMapTap: (PhoneMapCoordinate) -> Unit = { point ->
+        idleMapTap = null
+        mapFeatureJob?.cancel()
+        identifiedMapFeature = null
         if (weatherPointSelection) {
             onWeatherPointSelected(point, null)
         } else if (hikeUi.pickingCheckpoint) {
@@ -2563,9 +2582,39 @@ internal fun CompanionMapScreen(
             routeToolsViewModel.selectMapPoint(
                 GeoPoint(latitude = point.latitude, longitude = point.longitude),
             )
-        } else if (mapSettings.tapToToggleToolbarEnabled && !searchOpen) {
-            mapToolbarHidden = !mapToolbarHidden
-            if (mapToolbarHidden) mapUiState = mapUiState.copy(toolLauncherExpanded = false)
+        } else {
+            val togglesToolbar = mapSettings.tapToToggleToolbarEnabled && !searchOpen
+            if (togglesToolbar) {
+                mapToolbarHidden = !mapToolbarHidden
+                if (mapToolbarHidden) mapUiState = mapUiState.copy(toolLauncherExpanded = false)
+            }
+            idleMapTap = PhoneMapIdleTap(point, SystemClock.uptimeMillis(), togglesToolbar)
+        }
+    }
+    val onMapFeatureTap: (PhoneOfflineMapFeatureQuery) -> Unit = { query ->
+        val tap = idleMapTap
+        idleMapTap = null
+        if (tap != null && tap.matches(query, SystemClock.uptimeMillis())) {
+            mapFeatureJob?.cancel()
+            mapFeatureJob =
+                coroutineScope.launch {
+                    val startedAtNanos = System.nanoTime()
+                    val feature =
+                        withContext(Dispatchers.IO) {
+                            runCatching { identifyPhoneOfflineMapFeature(query) }.getOrNull()
+                        }
+                    PhoneDebugCapture.log(
+                        PHONE_MAP_FEATURE_DIAGNOSTICS_TAG,
+                        "event=map_feature_identify found=${feature != null} " +
+                            "kind=${feature?.kind?.name?.lowercase() ?: "none"} zoom=${query.zoom} " +
+                            "durationMs=${(System.nanoTime() - startedAtNanos) / PHONE_MAP_NANOS_PER_MILLISECOND}",
+                    )
+                    if (feature != null && selectedPoi == null) {
+                        identifiedMapFeature = feature
+                        // A tap that names something keeps the toolbar as it was.
+                        if (tap.toggledToolbar) mapToolbarHidden = !mapToolbarHidden
+                    }
+                }
         }
     }
     val onHikeAwarePoiSelected: (PhoneMapPoi) -> Unit = { poi ->
@@ -2583,6 +2632,8 @@ internal fun CompanionMapScreen(
         } else if (poiCreationActive) {
             onSelectPoiPoint(PhoneMapCoordinate(poi.location.latitude, poi.location.longitude))
         } else {
+            mapFeatureJob?.cancel()
+            identifiedMapFeature = null
             selectedPoi = poi
         }
     }
@@ -4104,6 +4155,9 @@ internal fun CompanionMapScreen(
                                             if (!comparisonOwnsFollowAndCommands) onHikeAwarePoiSelected(poi)
                                         },
                                         onMapTap = { point -> if (!comparisonOwnsFollowAndCommands) onMapTap(point) },
+                                        onMapFeatureTap = { query ->
+                                            if (!comparisonOwnsFollowAndCommands) onMapFeatureTap(query)
+                                        },
                                         onMapLongPress = { point ->
                                             if (!comparisonOwnsFollowAndCommands) onMapLongPress(point)
                                         },
@@ -4486,6 +4540,9 @@ internal fun CompanionMapScreen(
                                         if (offlineComparisonActive) onHikeAwarePoiSelected(poi)
                                     },
                                     onMapTap = onMapTap,
+                                    onMapFeatureTap = { query ->
+                                        if (offlineComparisonActive) onMapFeatureTap(query)
+                                    },
                                     onMapLongPress = onMapLongPress,
                                     onTwoFingerTap = onDistanceMeasurementGesture,
                                     onMeasurementPointMoved = onDistanceMeasurementPointMoved,
@@ -4658,6 +4715,32 @@ internal fun CompanionMapScreen(
                                     mapUiState = mapUiState.openToolPage(MapTool.HIKE, featureSettings = false)
                                 }
                             },
+                        modifier =
+                            Modifier
+                                .align(Alignment.BottomCenter)
+                                .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 96.dp),
+                    )
+                }
+                identifiedMapFeature?.takeIf { selectedPoi == null }?.let { feature ->
+                    phoneOfflineMapFeatureCard(
+                        feature = feature,
+                        isMetric = generalSettings.isMetric,
+                        onDismiss = { identifiedMapFeature = null },
+                        onUseAsCheckpoint =
+                            hikeController
+                                ?.takeIf { hikeUi.model != null && feature.kind == PhoneOfflineMapFeatureKind.POINT }
+                                ?.let { controller ->
+                                    {
+                                        controller.checkpointAt(
+                                            feature.location,
+                                            feature.name,
+                                            "map-feature/${feature.location.latitude},${feature.location.longitude}",
+                                            requireOnRoute = false,
+                                        )
+                                        identifiedMapFeature = null
+                                        mapUiState = mapUiState.openToolPage(MapTool.HIKE, featureSettings = false)
+                                    }
+                                },
                         modifier =
                             Modifier
                                 .align(Alignment.BottomCenter)
