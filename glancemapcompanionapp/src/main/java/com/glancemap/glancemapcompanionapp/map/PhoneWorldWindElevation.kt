@@ -316,7 +316,7 @@ private class PhoneWorldWindGridSampler(
             val longitude = longitudes[index % longitudes.size]
             val point = PhoneMapCoordinate(latitude, longitude)
             val elevation =
-                tile?.let { local?.elevationAtUsingTile(it, tileId.first, tileId.second, latitude, longitude) }
+                tile?.let { local.elevationAtUsingTile(it, tileId.first, tileId.second, latitude, longitude) }
                     ?: online?.elevationAt(point, zoom)
             if (elevation == null && online?.isTileUnavailable(point, zoom) == true) return false
             if (elevation != null &&

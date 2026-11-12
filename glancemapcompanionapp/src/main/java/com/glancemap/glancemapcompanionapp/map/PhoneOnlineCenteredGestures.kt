@@ -5,6 +5,8 @@ import android.view.MotionEvent
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapView
 
+// Reads the same map padding that applyPhoneMapMarkerAnchor sets, so the focal point follows it.
+@Suppress("DEPRECATION")
 internal fun MapLibreMap.applyPhoneMapGestureSettings(mode: PhoneMapMode) {
     uiSettings.isRotateGesturesEnabled = mode.allowsManualRotation
     if (!mode.allowsManualRotation) gesturesManager.rotateGestureDetector.interrupt()

@@ -228,17 +228,17 @@ private class PhoneWorldWindWindow(
     }
 
     override fun onSurfaceChanged(
-        gl: GL10,
+        unused: GL10,
         width: Int,
         height: Int,
     ) {
-        super.onSurfaceChanged(gl, width, height)
+        super.onSurfaceChanged(unused, width, height)
         if (width > 0 && height > 0) post { onViewportReady() }
     }
 
-    override fun onDrawFrame(gl: GL10) {
+    override fun onDrawFrame(unused: GL10) {
         val started = System.nanoTime()
-        super.onDrawFrame(gl)
+        super.onDrawFrame(unused)
         val finished = System.nanoTime()
         diagnostics.glFrames.record(finished - started)
         val moved = pendingMoveNanos.getAndSet(0L)

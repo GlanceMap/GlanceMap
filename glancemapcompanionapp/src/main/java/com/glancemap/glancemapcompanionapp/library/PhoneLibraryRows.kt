@@ -5,6 +5,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.AltRoute
+import androidx.compose.material.icons.automirrored.filled.DirectionsBike
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -144,7 +145,7 @@ internal fun PhoneLibraryItem.isNavigableGpx(): Boolean =
 
 internal fun PhoneLibraryItem.icon(organization: PhoneLibraryOrganization): ImageVector =
     if (filter == PhoneLibraryFilter.GPX && organization.entry(this).activity == PhoneLibraryActivity.BIKE) {
-        Icons.Filled.DirectionsBike
+        Icons.AutoMirrored.Filled.DirectionsBike
     } else if (filter == PhoneLibraryFilter.GPX && organization.entry(this).activity == PhoneLibraryActivity.HIKE) {
         Icons.Filled.Hiking
     } else {

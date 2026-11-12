@@ -259,7 +259,7 @@ internal fun PhoneGuidanceQuickControl(
                             ),
                             style = MaterialTheme.typography.labelSmall,
                         )
-                    } else if (instructionDistance != null && guidance?.mode != TrailGuidanceMode.FINISHED) {
+                    } else if (instructionDistance != null && guidance.mode != TrailGuidanceMode.FINISHED) {
                         Text(
                             stringResource(
                                 R.string.phone_guidance_in_distance,

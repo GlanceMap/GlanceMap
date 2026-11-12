@@ -7189,6 +7189,8 @@ private fun rememberPhoneMapMarkerTrustNow(
     return nowElapsedRealtimeMillis
 }
 
+// MapLibre's replacement moves padding into camera updates; this keeps the validated immediate inset.
+@Suppress("DEPRECATION")
 private fun MapLibreMap.applyPhoneMapMarkerAnchor(anchor: PhoneMapMarkerAnchor): Boolean {
     val heightPx = height.toInt()
     if (heightPx <= 0) return false

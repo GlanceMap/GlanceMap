@@ -53,10 +53,12 @@ internal fun RetainedMapDestination(
             object : ComponentCallbacks2 {
                 override fun onConfigurationChanged(newConfig: Configuration) = Unit
 
+                @Suppress("OVERRIDE_DEPRECATION") // Still delivered on the Android versions the app supports.
                 override fun onLowMemory() {
                     if (!currentMapVisible) retainMap = false
                 }
 
+                @Suppress("DEPRECATION") // RUNNING_CRITICAL is still sent by older Android versions.
                 override fun onTrimMemory(level: Int) {
                     if (
                         level == ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL ||

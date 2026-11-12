@@ -200,9 +200,9 @@ internal class PhoneBRouterRoutePlanner(
                 object : Callback {
                     override fun onFailure(
                         call: Call,
-                        error: IOException,
+                        e: IOException,
                     ) {
-                        if (continuation.isActive) continuation.resumeWithException(error)
+                        if (continuation.isActive) continuation.resumeWithException(e)
                     }
 
                     override fun onResponse(
