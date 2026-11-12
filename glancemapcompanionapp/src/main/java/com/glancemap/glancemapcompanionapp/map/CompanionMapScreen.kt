@@ -4895,6 +4895,10 @@ internal fun CompanionMapScreen(
                                         poiCreationError = false
                                     }
                                 },
+                                onImportFile = { uri ->
+                                    poiCreationDialogVisible = false
+                                    coroutineScope.launchPhonePoiFileImport(context, uri, onPoiDataChanged)
+                                },
                             ),
                     )
                 }

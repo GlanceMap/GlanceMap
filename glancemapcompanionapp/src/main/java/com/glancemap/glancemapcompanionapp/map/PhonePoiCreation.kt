@@ -1,5 +1,7 @@
 package com.glancemap.glancemapcompanionapp.map
 
+import android.net.Uri
+
 internal data class PhonePoiCreationState(
     val point: PhoneMapCoordinate?,
     val name: String,
@@ -13,6 +15,8 @@ internal data class PhonePoiCreationActions(
     val onNameChanged: (String) -> Unit,
     val onSave: () -> Unit,
     val onDismiss: () -> Unit,
+    /** A GPX, GeoJSON or .poi file the user chose in storage, added as a POI file. */
+    val onImportFile: (Uri) -> Unit = {},
 )
 
 internal enum class PhonePoiCreationStep { LOCATION, COORDINATES, REVIEW }

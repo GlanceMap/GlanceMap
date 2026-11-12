@@ -1,5 +1,7 @@
 package com.glancemap.glancemapcompanionapp.map
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,6 +17,7 @@ import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.EditLocationAlt
 import androidx.compose.material.icons.filled.Map
+import androidx.compose.material.icons.filled.UploadFile
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -137,6 +140,15 @@ private fun phonePoiLocationChoices(
         Icons.Default.EditLocationAlt,
         onCoordinates,
     )
+    val filePicker =
+        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            if (uri != null) actions.onImportFile(uri)
+        }
+    phonePoiLocationChoice(
+        stringResource(R.string.poi_creation_from_file),
+        stringResource(R.string.poi_creation_from_file_hint),
+        Icons.Default.UploadFile,
+    ) { filePicker.launch(arrayOf("*/*")) }
 }
 
 @Composable
