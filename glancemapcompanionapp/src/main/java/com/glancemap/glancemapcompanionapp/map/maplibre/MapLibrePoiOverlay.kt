@@ -28,10 +28,10 @@ internal fun Style.renderPois(
     settings: PhoneMapPoiSettings,
     context: Context,
 ) {
-    pois.map(PhoneMapPoi::type).distinct().forEach { type ->
-        val imageId = type.phoneMapPoiMarkerImageId(settings)
+    pois.map(PhoneMapPoi::icon).distinct().forEach { icon ->
+        val imageId = icon.phoneMapPoiMarkerImageId(settings)
         if (getImage(imageId) == null) {
-            addImage(imageId, context.phoneMapPoiMarkerBitmap(type, settings))
+            addImage(imageId, context.phoneMapPoiMarkerBitmap(icon, settings))
         }
     }
     val featureCollection =
@@ -83,7 +83,7 @@ private fun PhoneMapPoi.toGeoJsonFeature(settings: PhoneMapPoiSettings): Feature
             Point.fromLngLat(location.longitude, location.latitude),
         ).also { feature ->
             feature.addStringProperty(POI_ID_PROPERTY, id)
-            feature.addStringProperty(POI_IMAGE_PROPERTY, type.phoneMapPoiMarkerImageId(settings))
+            feature.addStringProperty(POI_IMAGE_PROPERTY, icon.phoneMapPoiMarkerImageId(settings))
         }
 
 private const val POI_ID_PROPERTY = "id"

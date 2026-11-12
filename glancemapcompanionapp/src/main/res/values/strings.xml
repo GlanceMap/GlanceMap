@@ -12,6 +12,10 @@
     <string name="library_map_details">Map details</string>
     <string name="library_online_maps">Online maps</string>
     <string name="library_online_maps_hint">Needs a connection</string>
+    <plurals name="library_online_maps_count">
+        <item quantity="one">%d map</item>
+        <item quantity="other">%d maps</item>
+    </plurals>
     <string name="library_offline_maps_hint">Works without signal</string>
     <string name="library_route_summary">%1$.1f km · ↑%2$d ↓%3$d m</string>
     <string name="library_kind_summary">%1$s · %2$s</string>
@@ -541,8 +545,6 @@
     <string name="map_tools_gpx_stamina_adjustment">Long-route stamina adjustment</string>
     <string name="map_live_elevation_value">Elevation: %1$s</string>
     <string name="map_live_distance_value">Distance: %1$s</string>
-    <string name="map_measurement_distance_value">A ↔ B: %1$s</string>
-    <string name="map_measurement_elevation_values">Elevation · A: %1$s · B: %2$s</string>
     <string name="map_tools_gpx_open_analysis">Open GPX details</string>
     <string name="map_gpx_analysis_loading">Calculating GPX statistics…</string>
     <string name="map_gpx_analysis_distance">Distance</string>
@@ -745,7 +747,6 @@
     <string name="map_gpx_show_content_description">Show GPX track</string>
     <string name="map_poi_hide_content_description">Hide points of interest</string>
     <string name="map_poi_show_content_description">Show points of interest</string>
-    <string name="map_poi_close_content_description">Close point of interest details</string>
     <string name="map_poi_type_peak">Peak</string>
     <string name="map_poi_type_water">Water</string>
     <string name="map_poi_type_hut">Hut</string>
@@ -759,6 +760,17 @@
     <string name="map_poi_type_shop">Shop</string>
     <string name="map_poi_type_generic">Point of interest</string>
     <string name="map_poi_type_custom">Custom point</string>
+    <string name="map_popup_stat_elevation">Elevation</string>
+    <string name="map_popup_stat_sleeping_places">Sleeping places</string>
+    <string name="map_popup_stat_status">Status</string>
+    <string name="map_popup_stat_distance">Distance</string>
+    <string name="map_popup_stat_elevation_a">Elevation A</string>
+    <string name="map_popup_stat_elevation_b">Elevation B</string>
+    <string name="map_popup_value_meters">%1$d m</string>
+    <string name="map_popup_value_feet">%1$d ft</string>
+    <string name="map_popup_feature_source">From the offline map</string>
+    <string name="map_popup_clear">Clear</string>
+    <string name="map_popup_search_result">Search result</string>
     <string name="map_feature_type_peak">Peak</string>
     <string name="map_feature_type_pass">Pass</string>
     <string name="map_feature_type_spring">Spring</string>
@@ -778,13 +790,6 @@
     <string name="map_feature_type_track">Track</string>
     <string name="map_feature_type_road">Road</string>
     <string name="map_feature_type_other">Map feature</string>
-    <string name="map_poi_elevation_value">Elevation: %1$d m</string>
-    <string name="map_poi_elevation_imperial_value">Elevation: %1$d ft</string>
-    <plurals name="map_poi_sleeping_places">
-        <item quantity="one">%1$d sleeping place</item>
-        <item quantity="other">%1$d sleeping places</item>
-    </plurals>
-    <string name="map_poi_state_value">State: %1$s</string>
     <string name="settings_credits_legal_title">Credits &amp; Legal</string>
     <string name="settings_credits_legal_home_description">Privacy, licences and acknowledgements</string>
     <string name="common_action_back">Back</string>

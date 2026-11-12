@@ -1,9 +1,9 @@
 # Phone offline map: tap to identify
 
 On the phone's offline (Mapsforge) map, a plain tap on a named feature drawn by the
-map, such as a peak, pass, hut, lake, trail or road, opens a small card with its name,
+map, such as a peak, pass, hut, lake, trail or road, opens the place sheet (see `phone-map-popups.md`) with its name,
 type and, when the map file has it, elevation. Points can be added as a hike checkpoint
-from the card. Online (MapLibre raster) maps are not covered: their tiles carry no data.
+from the sheet. Online (MapLibre raster) maps are not covered: their tiles carry no data.
 
 ## Flow
 
@@ -29,9 +29,9 @@ from the card. Online (MapLibre raster) maps are not covered: their tiles carry 
    `boundary`/`admin_level` outlines. Closed highways, barriers, waterways and similar
    loops count as lines, not filled areas.
 
-A plain tap clears the current card. If a feature is found and the tap also toggled the
+A plain tap clears the current sheet. If a feature is found and the tap also toggled the
 toolbar (tap-to-toggle setting), the toggle is undone, so naming a feature keeps the
-toolbar as it was. Selecting a POI replaces the card. The card follows the POI popup
+toolbar as it was. Selecting a POI replaces the sheet. The sheet follows the POI popup
 auto-close setting and clears when the map source changes.
 
 ## Limits

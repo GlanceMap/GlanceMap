@@ -73,6 +73,8 @@ internal data class PhoneLibraryBrowserPresentation(
     val selection: PhoneLibrarySelection = PhoneLibrarySelection(),
     val sort: PhoneLibrarySort = PhoneLibrarySort.NEWEST,
     val onSort: (PhoneLibrarySort) -> Unit = {},
+    /** The open POI category's points, loaded above the list so each is its own lazy row. */
+    val poiPoints: PhoneLibraryPoiPoints? = null,
 )
 
 internal data class PhoneLibraryBrowserActions(
@@ -106,6 +108,7 @@ internal fun libraryBrowserList(
     val browse = browser.browse
     val navigation = browser.navigation
     val listState = rememberLazyListState()
+    val poiPoints = rememberLibraryPoiPoints(state.filter, browse, mapState, actions)
     val searchFocus = remember { FocusRequester() }
     var searchWasOpen by rememberSaveable { mutableStateOf(state.searchOpen) }
     // The search row sits at the top of the list: bring it into view and focus it when it opens.
@@ -125,22 +128,19 @@ internal fun libraryBrowserList(
     ) {
         libraryBrowserHeaderEntries(state, mapState, mapActions, actions, browser.copy(searchFocus = searchFocus))
         if (state.filter == PhoneLibraryFilter.MAPS) {
-            libraryMapSourceEntries(mapState.maps, mapActions.maps, browse.query)
+            libraryMapSourceEntries(mapState.maps, mapActions.maps, browse.query) {
+                actions.onFilterChanged(PhoneLibraryFilter.BUNDLES)
+            }
         }
         if (browser.selection.active) {
             item(key = "selection") { librarySelectionHeader(state.items, browser.selection) }
         }
         if (state.filter == PhoneLibraryFilter.POIS && browse.poiFile != null) {
-            libraryPoiDrillEntries(state, mapState, mapActions, actions, browser)
+            libraryPoiDrillEntries(state, mapState, mapActions, actions, browser.copy(poiPoints = poiPoints))
         } else {
             libraryOpenFolderEntries(state, mapState, mapActions, actions, browser)
             libraryFolderEntries(state, mapState, mapActions, actions, browser)
             libraryEntries(state, mapState, mapActions, actions, browser)
-        }
-        if (state.filter == PhoneLibraryFilter.MAPS) {
-            item(key = "offline-data") {
-                libraryOfflineDataRow { actions.onFilterChanged(PhoneLibraryFilter.BUNDLES) }
-            }
         }
     }
 }

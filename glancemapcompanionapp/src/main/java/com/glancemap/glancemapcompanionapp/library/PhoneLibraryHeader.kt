@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -111,28 +112,43 @@ private fun phoneLibraryTabs(
         }
         Row(Modifier.fillMaxSize().padding(horizontal = trackPadding)) {
             filters.forEach { filter ->
-                val active = filter == activeFilter
-                Box(
-                    modifier =
-                        Modifier
-                            .weight(1f)
-                            .fillMaxHeight()
-                            .selectable(selected = active, role = Role.Tab, onClick = { onSelect(filter) })
-                            .testTag("library-tab-${filter.name}"),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        stringResource(filter.label),
-                        color = if (active) colors.onSurface else colors.onSurfaceVariant,
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(horizontal = 4.dp),
-                    )
-                }
+                phoneLibraryTab(filter, active = filter == activeFilter, onSelect = onSelect)
             }
         }
+    }
+}
+
+@Composable
+private fun RowScope.phoneLibraryTab(
+    filter: PhoneLibraryFilter,
+    active: Boolean,
+    onSelect: (PhoneLibraryFilter) -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    Box(
+        modifier =
+            Modifier
+                .weight(1f)
+                .fillMaxHeight()
+                .selectable(
+                    selected = active,
+                    // No grey press overlay: the sliding thumb is the tap feedback.
+                    interactionSource = null,
+                    indication = null,
+                    role = Role.Tab,
+                    onClick = { onSelect(filter) },
+                ).testTag("library-tab-${filter.name}"),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            stringResource(filter.label),
+            color = if (active) colors.onSurface else colors.onSurfaceVariant,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(horizontal = 4.dp),
+        )
     }
 }
 

@@ -32,7 +32,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
-import com.glancemap.trailcore.poi.PoiType
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -1377,7 +1376,7 @@ internal class PhoneOfflineMapsforgeOverlayLayers(
     private val gpxLayersById = mutableMapOf<String, MutableList<Polyline>>()
     private val poiMarkersById = mutableMapOf<String, PhoneOfflinePoiMarker>()
     private val poiMarkerBitmapCache =
-        mutableMapOf<PhoneMapPoiMarkerAppearanceKey, Map<PoiType, AndroidBitmap>>()
+        mutableMapOf<PhoneMapPoiMarkerAppearanceKey, Map<PhoneMapPoiIcon, AndroidBitmap>>()
     private val routeAnalysisMarkerBitmaps =
         mapOf(
             "A" to AndroidBitmap(createRouteAnalysisMarkerBitmap("A", Color.rgb(250, 204, 21))),
@@ -1618,10 +1617,10 @@ internal class PhoneOfflineMapsforgeOverlayLayers(
         settings: PhoneMapPoiSettings,
     ) {
         val appearanceKey = settings.markerAppearanceKey
-        val markerBitmapByType =
+        val markerBitmapByIcon =
             poiMarkerBitmapCache.getOrPut(appearanceKey) {
-                PoiType.entries.associateWith { type ->
-                    AndroidBitmap(mapView.context.phoneMapPoiMarkerBitmap(type, settings))
+                PhoneMapPoiIcon.entries.associateWith { icon ->
+                    AndroidBitmap(mapView.context.phoneMapPoiMarkerBitmap(icon, settings))
                 }
             }
         val poisById = pois.associateBy(PhoneMapPoi::id)
@@ -1637,7 +1636,7 @@ internal class PhoneOfflineMapsforgeOverlayLayers(
                     poi = poi,
                     mapView = mapView,
                     appearanceKey = appearanceKey,
-                    bitmap = requireNotNull(markerBitmapByType[poi.type]),
+                    bitmap = requireNotNull(markerBitmapByIcon[poi.icon]),
                     onPoiSelected = onPoiSelected,
                 ).also(layers::add)
         }
@@ -1926,11 +1925,14 @@ private class PhoneOfflineMapFeatureTapLayer(
         rotation: Rotation,
     ) = Unit
 
+    // Mapsforge passes layerXY = toPixels(getPosition()), which is null for a layer without a
+    // position like this one, so the Java arguments must stay nullable here.
     override fun onTap(
-        tapLatLong: LatLong,
-        layerXY: Point,
-        tapXY: Point,
+        tapLatLong: LatLong?,
+        layerXY: Point?,
+        tapXY: Point?,
     ): Boolean {
+        if (tapLatLong == null) return false
         runCatching {
             val metersPerPixel =
                 MercatorProjection.calculateGroundResolutionWithScaleFactor(

@@ -29,6 +29,9 @@ This folder documents the watch-side architecture and major runtime flows.
 - `phone-offline-map-feature-identify.md`
   - Tapping named features drawn on the phone's offline map.
 
+- `phone-map-popups.md`
+  - The four phone map popup standards: place sheet, prompt banner, result sheet, notice.
+
 - `watch-route-sync.md`
   - Phone side of watch GPX transfers: checksum-based import into Routes.
 

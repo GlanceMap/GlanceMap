@@ -37,7 +37,8 @@ class PhoneLibraryOfflineUiTest {
                 )
             }
         }
-        scrollToText(R.string.library_filter_bundles).performClick()
+        composeRule.onNodeWithTag("library-list").performScrollToNode(hasTestTag("library-offline-data"))
+        composeRule.onNodeWithTag("library-offline-data").performClick()
         composeRule.onNodeWithTag("library-offline-ELEVATION").assertExists()
         composeRule.onNodeWithText(label(R.string.map_tool_maps_title)).performClick()
         composeRule.onNodeWithTag("library-offline-ELEVATION").assertDoesNotExist()

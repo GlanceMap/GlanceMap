@@ -6,6 +6,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -21,6 +22,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -37,11 +40,13 @@ import com.glancemap.glancemapcompanionapp.map.PhoneMapRendererCatalog
 import com.glancemap.glancemapcompanionapp.map.PhoneMapSource
 import com.glancemap.glancemapcompanionapp.map.PhoneOnlineMapPreviewTiles
 import com.glancemap.glancemapcompanionapp.map.PhoneOnlineMapSource
+import com.glancemap.glancemapcompanionapp.map.PhoneVectorMapPreviews
 import com.glancemap.glancemapcompanionapp.map.onlineMapPreviewTile
 import com.glancemap.glancemapcompanionapp.map.previewTileUrl
 
 private val ONLINE_PREVIEW_SIZE = 104.dp
 private val ONLINE_PREVIEW_SHAPE = RoundedCornerShape(12.dp)
+private val ONLINE_SCROLL_FADE_WIDTH = 48.dp
 
 @Composable
 internal fun libraryOnlineMapCarousel(
@@ -49,18 +54,34 @@ internal fun libraryOnlineMapCarousel(
     state: MapToolsMapsState,
     actions: MapToolsMapsActions,
 ) {
+    val listState = rememberLazyListState()
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        LazyRow(
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier.fillMaxWidth().testTag("library-online-carousel"),
-        ) {
-            items(sources, key = { it.name }) { source ->
-                libraryOnlineMapCard(
-                    source = source,
-                    state = state,
-                    selected = state.source == PhoneMapSource.Online && state.selectedOnlineSource == source,
-                    onSelect = actions.onSelectOnline,
-                )
+        Box {
+            LazyRow(
+                state = listState,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.fillMaxWidth().testTag("library-online-carousel"),
+            ) {
+                items(sources, key = { it.name }) { source ->
+                    libraryOnlineMapCard(
+                        source = source,
+                        state = state,
+                        selected = state.source == PhoneMapSource.Online && state.selectedOnlineSource == source,
+                        onSelect = actions.onSelectOnline,
+                    )
+                }
+            }
+            // Fades the cut-off card so the row reads as scrollable; gone once the end is reached.
+            if (listState.canScrollForward) {
+                val background = MaterialTheme.colorScheme.background
+                Box(Modifier.matchParentSize(), contentAlignment = Alignment.CenterEnd) {
+                    Box(
+                        Modifier
+                            .fillMaxHeight()
+                            .width(ONLINE_SCROLL_FADE_WIDTH)
+                            .background(Brush.horizontalGradient(listOf(Color.Transparent, background))),
+                    )
+                }
             }
         }
         Text(
@@ -128,7 +149,7 @@ private fun libraryOnlineMapCard(
     }
 }
 
-/** One tile around the map's current centre; providers without raster tiles show their initial instead. */
+/** One tile around the map's current centre; vector-style providers show a MapLibre snapshot of the same area. */
 @Composable
 private fun libraryOnlineMapPreview(
     source: PhoneOnlineMapSource,
@@ -137,12 +158,21 @@ private fun libraryOnlineMapPreview(
 ) {
     val context = LocalContext.current.applicationContext
     val center = state.previewCenter
-    val url =
-        PhoneMapRendererCatalog.providerForOnlineSource(source)?.let { provider ->
-            provider.previewTileUrl(onlineMapPreviewTile(provider, center.latitude, center.longitude))
+    val provider = PhoneMapRendererCatalog.providerForOnlineSource(source)
+    val tile = provider?.let { onlineMapPreviewTile(it, center.latitude, center.longitude) }
+    val url = tile?.let { provider.previewTileUrl(it) }
+    val vectorKey = if (url == null && tile != null) PhoneVectorMapPreviews.key(provider, tile) else null
+    val initial = url?.let(PhoneOnlineMapPreviewTiles::cached) ?: vectorKey?.let(PhoneVectorMapPreviews::cached)
+    val bitmap by produceState(initial, url, vectorKey) {
+        if (value == null) {
+            value =
+                when {
+                    url != null -> PhoneOnlineMapPreviewTiles.load(context, url)
+                    provider != null && tile != null && vectorKey != null ->
+                        PhoneVectorMapPreviews.load(context, provider, tile)
+                    else -> null
+                }
         }
-    val bitmap by produceState(url?.let(PhoneOnlineMapPreviewTiles::cached), url) {
-        if (url != null && value == null) value = PhoneOnlineMapPreviewTiles.load(context, url)
     }
     val loaded = bitmap
     if (loaded != null) {

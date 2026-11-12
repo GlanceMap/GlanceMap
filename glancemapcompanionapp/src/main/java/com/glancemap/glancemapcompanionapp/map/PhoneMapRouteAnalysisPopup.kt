@@ -9,10 +9,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
@@ -30,23 +28,23 @@ internal fun BoxScope.PhoneMapRouteAnalysisPopup(
     onSelectPointB: () -> Unit,
 ) {
     if (selectingPointB) {
-        PhoneMapPopupCard(
+        PhoneMapPromptBanner(
             title = stringResource(R.string.map_route_analyzer_select_point_b),
-            onDismiss = onDismiss,
-            modifier = Modifier.align(Alignment.TopCenter).padding(16.dp),
-        ) {
-            Text(stringResource(R.string.map_route_analyzer_select_point_b_hint))
-        }
+            hint = stringResource(R.string.map_route_analyzer_select_point_b_hint),
+            onCancel = onDismiss,
+        )
         return
     }
 
-    PhoneMapPopupCard(
+    PhoneMapResultSheet(
         title =
             stringResource(R.string.map_route_analyzer_title) +
                 " · " +
                 analysis.displayName,
-        onDismiss = onDismiss,
-        modifier = Modifier.align(Alignment.TopCenter).padding(16.dp),
+        onClose = onDismiss,
+        primaryAction =
+            PhoneMapPopupAction(stringResource(R.string.map_route_analyzer_add_second_point), onSelectPointB)
+                .takeIf { analysis.pointB == null },
     ) {
         val rows =
             if (analysis.pointB == null) {
@@ -62,14 +60,6 @@ internal fun BoxScope.PhoneMapRouteAnalysisPopup(
                 )
             }
         PhoneMapRouteAnalysisTable(rows = rows, isMetric = isMetric)
-        if (analysis.pointB == null) {
-            Button(
-                onClick = onSelectPointB,
-                modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
-            ) {
-                Text(stringResource(R.string.map_route_analyzer_add_second_point))
-            }
-        }
     }
 }
 
@@ -78,7 +68,7 @@ private fun PhoneMapRouteAnalysisTable(
     rows: List<Pair<String, PhoneMapRouteAnalysisLeg>>,
     isMetric: Boolean,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier = Modifier.padding(end = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(modifier = Modifier.fillMaxWidth()) {
             AnalysisCell(stringResource(R.string.map_route_analyzer_segment_header), 1.2f, true)
             AnalysisCell(stringResource(R.string.map_route_analyzer_distance_header), 1f, true)

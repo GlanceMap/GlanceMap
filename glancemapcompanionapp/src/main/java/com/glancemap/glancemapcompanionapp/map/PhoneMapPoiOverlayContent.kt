@@ -1,15 +1,13 @@
 package com.glancemap.glancemapcompanionapp.map
 
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.maplibre.poiIdAt
@@ -104,53 +102,49 @@ internal fun observePoiSelection(
 }
 
 @Composable
-internal fun phoneMapPoiDetailsCard(
+internal fun BoxScope.phoneMapPoiDetailsCard(
     poi: PhoneMapPoi,
     isMetric: Boolean,
     onDismiss: () -> Unit,
-    modifier: Modifier = Modifier,
     onUseAsCheckpoint: (() -> Unit)? = null,
 ) {
     val details = poi.details
-    PhoneMapPopupCard(
-        modifier = modifier,
-        title = poi.label ?: stringResource(poi.type.labelResource()),
+    val typeLabel = stringResource(poi.type.labelResource())
+    val elevationLabel = stringResource(R.string.map_popup_stat_elevation)
+    val sleepingPlacesLabel = stringResource(R.string.map_popup_stat_sleeping_places)
+    val statusLabel = stringResource(R.string.map_popup_stat_status)
+    val elevation = details?.elevationMeters?.let { phoneMapPopupElevation(it, isMetric) }
+    val stats =
+        listOfNotNull(
+            elevation?.let { PhoneMapPopupStat(elevationLabel, it) },
+            details?.sleepingPlaces?.let { PhoneMapPopupStat(sleepingPlacesLabel, it.toString()) },
+            details?.state?.let { PhoneMapPopupStat(statusLabel, it) },
+        )
+    PhoneMapPlaceSheet(
+        title = poi.label ?: typeLabel,
         onDismiss = onDismiss,
-    ) {
-        Text(text = stringResource(poi.type.labelResource()))
-        details?.typeLabel?.let { typeLabel -> Text(text = typeLabel) }
-        details?.elevationMeters?.let { elevationMeters ->
-            Text(
-                text =
-                    stringResource(
-                        if (isMetric) {
-                            R.string.map_poi_elevation_value
-                        } else {
-                            R.string.map_poi_elevation_imperial_value
-                        },
-                        if (isMetric) elevationMeters else (elevationMeters * METERS_TO_FEET).roundToInt(),
-                    ),
-            )
-        }
-        details?.sleepingPlaces?.let { sleepingPlaces ->
-            Text(
-                text =
-                    pluralStringResource(
-                        R.plurals.map_poi_sleeping_places,
-                        sleepingPlaces,
-                        sleepingPlaces,
-                    ),
-            )
-        }
-        details?.state?.let { state ->
-            Text(text = stringResource(R.string.map_poi_state_value, state))
-        }
-        details?.shortDescription?.let { description -> Text(text = description) }
-        onUseAsCheckpoint?.let { onUse ->
-            TextButton(onClick = onUse) { Text(stringResource(R.string.hike_add_checkpoint)) }
-        }
-    }
+        eyebrow = typeLabel,
+        subtitle = details?.typeLabel,
+        stats = stats,
+        primaryAction =
+            onUseAsCheckpoint?.let { onUse ->
+                PhoneMapPopupAction(stringResource(R.string.hike_add_checkpoint), onUse)
+            },
+        content = details?.shortDescription?.let { description -> { Text(text = description) } },
+    )
 }
+
+/** Whole metres, or feet when imperial units are selected. */
+@Composable
+internal fun phoneMapPopupElevation(
+    elevationMeters: Int,
+    isMetric: Boolean,
+): String =
+    if (isMetric) {
+        stringResource(R.string.map_popup_value_meters, elevationMeters)
+    } else {
+        stringResource(R.string.map_popup_value_feet, (elevationMeters * METERS_TO_FEET).roundToInt())
+    }
 
 private const val METERS_TO_FEET = 3.28084
 

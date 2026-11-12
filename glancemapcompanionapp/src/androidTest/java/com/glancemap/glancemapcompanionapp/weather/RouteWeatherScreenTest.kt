@@ -1,6 +1,7 @@
 package com.glancemap.glancemapcompanionapp.weather
 
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -151,7 +152,7 @@ class RouteWeatherScreenTest {
         var cancelled = 0
         compose.setContent {
             MaterialTheme {
-                weatherMapSelectionCard(Modifier, { selected++ }, { cancelled++ })
+                Box { weatherMapSelectionCard(onUseCenter = { selected++ }, onCancel = { cancelled++ }) }
             }
         }
         compose.onNodeWithText("Use map centre").performClick()

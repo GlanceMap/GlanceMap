@@ -62,6 +62,8 @@ class PhoneLibraryPoiBrowserTest {
         assertEquals(PhoneLibraryFolderVisibilityCount(411, 412), oneHidden.visibilityCount(null))
         assertEquals(ToggleableState.Indeterminate, oneHidden.visibilityState(13))
         assertEquals(ToggleableState.On, oneHidden.visibilityState(14))
+        // The category's own switch stays on, so a tap on it hides the category instead of undoing.
+        assertTrue(oneHidden.listedScopeShown(13))
 
         val peak = PhoneMapPoi("alps.poi#7", "alps.poi", GeoPoint(45.0, 6.0), PoiType.PEAK, "Dôme", null)
         val other = peak.copy(id = "alps.poi#8")

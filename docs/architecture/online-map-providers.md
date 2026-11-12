@@ -65,9 +65,14 @@ provider's zoom range) under the current map centre, or under a regional
 provider's area centre when the map is elsewhere. Tiles come through a separate
 8 MB OkHttp disk cache (`online-map-previews`), cache first, with a
 `GlanceMapCompanion/1` User-Agent. Tile URLs can contain API keys and are never
-logged. Vector-style providers such as OpenFreeMap have no single tile and show
-a lettered placeholder. A caption under the list credits OpenStreetMap
-contributors and each map's provider.
+logged. Vector-style providers such as OpenFreeMap have no single tile; their
+preview is an offscreen MapLibre snapshot of the same tile area (centre of that
+tile, matching coverage), without logo or attribution overlay, stored as PNG in
+`online-map-vector-previews` (newest 32 kept) and skipped after 15 s. A lettered
+placeholder shows until a preview loads or when it fails. A caption under the
+list credits OpenStreetMap contributors and each map's provider. The header
+shows the number of online maps, and the right edge of the list fades while
+more maps lie off screen.
 
 ## Access terms
 

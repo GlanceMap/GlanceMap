@@ -27,15 +27,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.PhoneMapPoiIcon
 import com.glancemap.glancemapcompanionapp.map.phoneMapPoiBadgeBitmap
-import com.glancemap.trailcore.poi.PoiType
 
 /** "My creation" before the first saved place: says what goes there and opens Add POI. */
 @Composable
 internal fun libraryMyCreationEmptyRow(onAdd: () -> Unit) {
     OutlinedCard(onClick = onAdd, modifier = Modifier.fillMaxWidth().testTag("library-poi-my-creation-empty")) {
         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            libraryPoiTypeBadge(PoiType.CUSTOM, 28.dp)
+            libraryPoiTypeBadge(PhoneMapPoiIcon.CUSTOM, 28.dp)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(
@@ -53,22 +53,22 @@ internal fun libraryMyCreationEmptyRow(onAdd: () -> Unit) {
     }
 }
 
-/** The same coloured badge the map draws for this type, so a list row matches its marker. */
+/** The same coloured badge the map draws for this icon, so a list row matches its marker. */
 @Composable
 internal fun libraryPoiTypeBadge(
-    type: PoiType,
+    icon: PhoneMapPoiIcon,
     size: Dp,
 ) {
     val context = LocalContext.current
     val sizePx = with(LocalDensity.current) { size.roundToPx() }
     val bitmap =
-        remember(type, sizePx) {
-            libraryPoiBadgeCache.getOrPut(type to sizePx) {
-                context.phoneMapPoiBadgeBitmap(type, sizePx).asImageBitmap()
+        remember(icon, sizePx) {
+            libraryPoiBadgeCache.getOrPut(icon to sizePx) {
+                context.phoneMapPoiBadgeBitmap(icon, sizePx).asImageBitmap()
             }
         }
     Image(bitmap, contentDescription = null, modifier = Modifier.size(size))
 }
 
-/** Decoding a badge's SVG once per type and size keeps long POI lists smooth; the UI thread owns it. */
-private val libraryPoiBadgeCache = mutableMapOf<Pair<PoiType, Int>, ImageBitmap>()
+/** Decoding a badge's SVG once per icon and size keeps long POI lists smooth; the UI thread owns it. */
+private val libraryPoiBadgeCache = mutableMapOf<Pair<PhoneMapPoiIcon, Int>, ImageBitmap>()

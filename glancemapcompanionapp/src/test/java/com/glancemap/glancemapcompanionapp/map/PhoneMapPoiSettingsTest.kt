@@ -1,6 +1,5 @@
 package com.glancemap.glancemapcompanionapp.map
 
-import com.glancemap.trailcore.poi.PoiType
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -47,8 +46,9 @@ class PhoneMapPoiSettingsTest {
             )
         val themeIcon = badge.copy(markerStyle = PhoneMapPoiMarkerStyle.THEME_ICON)
 
-        assertEquals("companion-poi-badge-small-WATER", PoiType.WATER.phoneMapPoiMarkerImageId(badge))
-        assertTrue(PoiType.WATER.phoneMapPoiMarkerImageId(badge) != PoiType.WATER.phoneMapPoiMarkerImageId(themeIcon))
+        val water = PhoneMapPoiIcon.WATER
+        assertEquals("companion-poi-badge-small-WATER", water.phoneMapPoiMarkerImageId(badge))
+        assertTrue(water.phoneMapPoiMarkerImageId(badge) != water.phoneMapPoiMarkerImageId(themeIcon))
     }
 
     @Test

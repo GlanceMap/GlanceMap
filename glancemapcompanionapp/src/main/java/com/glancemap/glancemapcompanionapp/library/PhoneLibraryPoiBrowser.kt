@@ -27,10 +27,10 @@ import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.MapToolsPanelActions
 import com.glancemap.glancemapcompanionapp.map.MapToolsPanelState
 import com.glancemap.glancemapcompanionapp.map.PhoneMapPoi
+import com.glancemap.glancemapcompanionapp.map.PhoneMapPoiIcon
 import com.glancemap.glancemapcompanionapp.map.PhoneMapPoiSource
+import com.glancemap.glancemapcompanionapp.map.phoneMapPoiCategoryIcon
 import com.glancemap.glancemapcompanionapp.refuges.PoiSqliteCategory
-import com.glancemap.trailcore.poi.PoiSemantics
-import com.glancemap.trailcore.poi.PoiType
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
@@ -42,6 +42,7 @@ internal fun LazyListScope.libraryPoiDrillEntries(
     browser: PhoneLibraryBrowserPresentation,
 ) {
     val browse = browser.browse
+    val points = browser.poiPoints
     val source = mapState.poi.sources.firstOrNull { it.fileName == browse.poiFile } ?: return
     val categoryId = browse.poiCategoryId
     item(key = "poi-header") {
@@ -49,16 +50,89 @@ internal fun LazyListScope.libraryPoiDrillEntries(
         libraryMessage(state)
     }
     item(key = "poi-show-all") { libraryPoiShowAllRow(source, categoryId, actions, mapActions) }
-    if (source.listsPois(categoryId)) {
-        val listed = categoryId ?: source.childCategories(null).singleOrNull()?.id
-        item(key = "poi-points-$listed") { libraryPoiPoints(source, listed, actions, mapActions) }
-    } else {
+    val listed = source.listedPoiCategory(categoryId)
+    if (listed == null) {
         items(source.childCategories(categoryId), key = { "poi-category/${it.id}" }) { category ->
             libraryPoiCategoryRow(source, category, actions, mapActions) {
                 browser.navigation.onBrowse(browse.copy(poiCategoryId = category.id, query = ""))
             }
         }
+        return
     }
+    val loaded = points?.takeIf { it.fileName == source.fileName && it.categoryId == listed.categoryId }?.points
+    when {
+        loaded == null -> item(key = "poi-points-loading") { CircularProgressIndicator(Modifier.padding(12.dp)) }
+        loaded.isEmpty() -> item(key = "poi-points-none") { Text(stringResource(R.string.library_poi_none_here)) }
+        else -> {
+            // One lazy row per POI, so opening a category of hundreds only composes the rows on screen,
+            // and switching one POI recomposes the visible rows instead of the whole list.
+            val switchable = source.listedScopeShown(listed.categoryId)
+            val reload = points.reload
+            items(loaded, key = { "poi-point/${it.id}" }) { poi ->
+                val row =
+                    PhoneLibraryPoiPointRow(
+                        poi = poi,
+                        editable = source.isUserPlaces,
+                        shown = source.isPoiShown(poi, listed.categoryId),
+                        switchable = switchable,
+                    )
+                libraryPoiPointRow(row, actions, reload) { mapActions.onShowPoi(poi) }
+            }
+        }
+    }
+}
+
+/** The category whose POIs a drill level lists, or `null` where it lists sub-categories instead. */
+private data class PhoneLibraryListedPoiCategory(
+    val categoryId: Int?,
+    val scope: Set<Int>,
+)
+
+private fun PhoneMapPoiSource.listedPoiCategory(categoryId: Int?): PhoneLibraryListedPoiCategory? {
+    if (!listsPois(categoryId)) return null
+    val listed = categoryId ?: childCategories(null).singleOrNull()?.id
+    val scope = listed?.let(::categoryTree) ?: categories.map(PoiSqliteCategory::id).toSet()
+    return PhoneLibraryListedPoiCategory(listed, scope)
+}
+
+/** POIs loaded for the open category; held above the lazy list so each POI can be its own row. */
+internal data class PhoneLibraryPoiPoints(
+    val fileName: String,
+    val categoryId: Int?,
+    val points: List<PhoneMapPoi>?,
+    val reload: () -> Unit,
+)
+
+/** Loads the POIs of the category the POI browser has open, if it lists POIs rather than folders. */
+@Composable
+internal fun rememberLibraryPoiPoints(
+    filter: PhoneLibraryFilter,
+    browse: PhoneLibraryBrowseState,
+    mapState: MapToolsPanelState,
+    actions: PhoneLibraryActions,
+): PhoneLibraryPoiPoints? {
+    val source =
+        mapState.poi.sources
+            .takeIf { filter == PhoneLibraryFilter.POIS }
+            ?.firstOrNull { it.fileName == browse.poiFile }
+    val listed = source?.listedPoiCategory(browse.poiCategoryId)
+    val fileName = source?.fileName
+    var revision by remember { mutableIntStateOf(0) }
+    // Keyed on the file and category only: switching POIs or categories must not reload the list.
+    val points by produceState<List<PhoneMapPoi>?>(null, fileName, listed?.scope, source?.poiCount, revision) {
+        value = null
+        if (fileName == null || listed == null) return@produceState
+        value =
+            try {
+                actions.loadCategoryPois(fileName, listed.scope)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                emptyList()
+            }
+    }
+    if (fileName == null || listed == null) return null
+    return PhoneLibraryPoiPoints(fileName, listed.categoryId, points) { revision++ }
 }
 
 @Composable
@@ -130,8 +204,12 @@ private fun libraryPoiCategoryRow(
     val description = stringResource(R.string.library_show_on_map, category.name)
     Card(onClick = onOpen, modifier = Modifier.fillMaxWidth().testTag("library-poi-category-${category.id}")) {
         Row(Modifier.padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
+            // A leaf's switch is the category's own on/off: POIs hidden one by one inside it only lower
+            // its count, so hiding one does not show the category as off nor undo it on the next tap.
+            val categoryOn = source.listedScopeShown(category.id)
             val onToggle = {
-                setPoiScopeVisible(source, category.id, toggle != ToggleableState.On, actions, mapActions)
+                val visible = if (hasChildren) toggle != ToggleableState.On else !categoryOn
+                setPoiScopeVisible(source, category.id, visible, actions, mapActions)
             }
             val toggleModifier =
                 Modifier
@@ -141,14 +219,14 @@ private fun libraryPoiCategoryRow(
                 TriStateCheckbox(state = toggle, onClick = onToggle, modifier = toggleModifier)
             } else {
                 Switch(
-                    checked = toggle == ToggleableState.On,
+                    checked = categoryOn,
                     onCheckedChange = { onToggle() },
                     modifier = toggleModifier,
                 )
             }
             Spacer(Modifier.width(8.dp))
-            val type = PoiSemantics.classifyFromCategory(category.name)
-            if (hasChildren && type == PoiType.GENERIC) {
+            val icon = phoneMapPoiCategoryIcon(category.name)
+            if (hasChildren && icon == PhoneMapPoiIcon.GENERIC) {
                 Icon(
                     Icons.Filled.Folder,
                     contentDescription = null,
@@ -156,7 +234,7 @@ private fun libraryPoiCategoryRow(
                     modifier = Modifier.size(24.dp),
                 )
             } else {
-                libraryPoiTypeBadge(type, 24.dp)
+                libraryPoiTypeBadge(icon, 24.dp)
             }
             Spacer(Modifier.width(8.dp))
             Column(Modifier.weight(1f)) {
@@ -167,45 +245,6 @@ private fun libraryPoiCategoryRow(
                 )
             }
             Icon(Icons.Filled.ChevronRight, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
-        }
-    }
-}
-
-@Composable
-private fun libraryPoiPoints(
-    source: PhoneMapPoiSource,
-    categoryId: Int?,
-    actions: PhoneLibraryActions,
-    mapActions: MapToolsPanelActions,
-) {
-    val scope = categoryId?.let(source::categoryTree) ?: source.categories.map(PoiSqliteCategory::id).toSet()
-    var points by remember(source.fileName, scope, source.poiCount) { mutableStateOf<List<PhoneMapPoi>?>(null) }
-    var revision by remember { mutableIntStateOf(0) }
-    LaunchedEffect(source.fileName, scope, revision) {
-        points =
-            try {
-                actions.loadCategoryPois(source.fileName, scope)
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (_: Exception) {
-                emptyList()
-            }
-    }
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        when {
-            points == null -> CircularProgressIndicator(Modifier.padding(12.dp))
-            points.orEmpty().isEmpty() -> Text(stringResource(R.string.library_poi_none_here))
-            else ->
-                points.orEmpty().forEach { poi ->
-                    val row =
-                        PhoneLibraryPoiPointRow(
-                            poi = poi,
-                            editable = source.isUserPlaces,
-                            shown = source.isPoiShown(poi, categoryId),
-                            switchable = source.listedScopeShown(categoryId),
-                        )
-                    libraryPoiPointRow(row, actions, { revision++ }) { mapActions.onShowPoi(poi) }
-                }
         }
     }
 }
@@ -234,17 +273,24 @@ private fun libraryPoiPointRow(
             Modifier.padding(start = 4.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            // Flip at once; the saved state replaces it when the source updates, or puts it back on failure.
+            var pending by remember(poi.id, row.shown) { mutableStateOf<Boolean?>(null) }
             Switch(
-                checked = row.shown,
+                checked = pending ?: row.shown,
                 enabled = row.switchable,
-                onCheckedChange = { visible -> scope.launch { runCatching { actions.onPoiVisible(poi, visible) } } },
+                onCheckedChange = { visible ->
+                    pending = visible
+                    scope.launch {
+                        if (runCatching { actions.onPoiVisible(poi, visible) }.isFailure) pending = null
+                    }
+                },
                 modifier =
                     Modifier
                         .testTag("library-poi-point-visibility-${poi.id}")
                         .semantics { contentDescription = description },
             )
             Spacer(Modifier.width(8.dp))
-            libraryPoiTypeBadge(poi.type, 28.dp)
+            libraryPoiTypeBadge(poi.icon, 28.dp)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
                 Text(

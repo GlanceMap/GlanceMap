@@ -14,6 +14,17 @@ adding a synthetic catalog bundle. The completed files live in the normal elevat
 and routing stores and the library refreshes coverage on completion. A saved or
 active offline download must be finished or cancelled before another is started.
 
+Badges count only elevation and routing files that pass the integrity check
+(elevation archives are decompressed, routing indexes read). Results are kept in
+`noBackupFilesDir/phone-offline-data-checks.json`, keyed by path and reused only
+while size and modification time are unchanged, so later app starts re-check only
+new or changed files; removed files are dropped and an unreadable cache is simply
+rebuilt. Library scans run one at a time: a refresh that supersedes a running scan
+stops it at the next file, and the next scan reuses the checks already made.
+
+The storage icon beside the "Offline maps" header opens the Offline data screen
+(areas, elevation and routing files), where shared files are imported and deleted.
+
 Selections store only the managed map filename. On restore, the file must be a
 local `.map` name and a local-operation identity must have the expected format; the
 downloader validates the actual map before reading its bounds. Standard bundle

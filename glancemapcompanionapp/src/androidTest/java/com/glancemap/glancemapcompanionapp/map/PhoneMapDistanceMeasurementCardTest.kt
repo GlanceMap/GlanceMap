@@ -6,10 +6,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -59,22 +59,22 @@ class PhoneMapDistanceMeasurementCardTest {
                 }
             }
         }
-        awaitElevationText("Elevation · A: 0 m · B: -12 m")
+        awaitElevations("0 m", "-12 m")
 
         composeRule.runOnIdle {
             measurement.value = measurement.value.moveEndpoint(0, PhoneMapCoordinate(2.25, 0.25))
         }
-        awaitElevationText("Elevation · A: — · B: -12 m")
+        awaitElevations("—", "-12 m")
 
         writeTile(folder, "N01E000.hgt", 200)
         composeRule.runOnIdle {
             repository.invalidate()
             terrainVersion.value += 1L
         }
-        awaitElevationText("Elevation · A: — · B: 200 m")
+        awaitElevations("—", "200 m")
 
         composeRule
-            .onNodeWithContentDescription(composeRule.activity.getString(R.string.common_action_close))
+            .onNodeWithText(composeRule.activity.getString(R.string.map_popup_clear))
             .performClick()
         composeRule.runOnIdle { assertTrue(cleared) }
     }
@@ -116,12 +116,12 @@ class PhoneMapDistanceMeasurementCardTest {
             composeRule.runOnIdle {
                 measurement.value = measurement.value.moveEndpoint(0, PhoneMapCoordinate(2.25, 0.25))
             }
-            awaitElevationText("Elevation · A: — · B: 100 m")
+            awaitElevations("—", "100 m")
         } finally {
             release.countDown()
         }
         composeRule.waitForIdle()
-        composeRule.onNodeWithText("Elevation · A: — · B: 100 m").assertIsDisplayed()
+        assertElevations("—", "100 m")
     }
 
     @Test
@@ -162,7 +162,7 @@ class PhoneMapDistanceMeasurementCardTest {
         try {
             assertTrue(started.await(5, TimeUnit.SECONDS))
             composeRule.runOnIdle { enabled.value = false }
-            awaitElevationText("Elevation · A: — · B: —")
+            awaitElevations("—", "—")
             composeRule.runOnIdle {
                 measurement.value =
                     PhoneMapDistanceMeasurement(
@@ -171,20 +171,37 @@ class PhoneMapDistanceMeasurementCardTest {
                     )
                 enabled.value = true
             }
-            awaitElevationText("Elevation · A: 200 m · B: 200 m")
+            awaitElevations("200 m", "200 m")
         } finally {
             release.complete(Unit)
         }
         composeRule.waitForIdle()
-        composeRule.onNodeWithText("Elevation · A: 200 m · B: 200 m").assertIsDisplayed()
+        assertElevations("200 m", "200 m")
     }
 
-    private fun awaitElevationText(text: String) {
+    private fun awaitElevations(
+        first: String,
+        second: String,
+    ) {
         composeRule.waitUntil(timeoutMillis = 5_000) {
-            composeRule.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodes(elevationTile("A", first)).fetchSemanticsNodes().isNotEmpty() &&
+                composeRule.onAllNodes(elevationTile("B", second)).fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNodeWithText(text).assertIsDisplayed()
+        assertElevations(first, second)
     }
+
+    private fun assertElevations(
+        first: String,
+        second: String,
+    ) {
+        composeRule.onNode(elevationTile("A", first)).assertIsDisplayed()
+        composeRule.onNode(elevationTile("B", second)).assertIsDisplayed()
+    }
+
+    private fun elevationTile(
+        endpoint: String,
+        value: String,
+    ): SemanticsMatcher = hasText("Elevation $endpoint") and hasText(value)
 
     private fun writeTile(
         folder: File,

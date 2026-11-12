@@ -64,10 +64,11 @@ internal data class MapToolPanelState(
     fun select(tool: MapTool): MapToolPanelState =
         when {
             activeTool == tool && mode != MapToolPanelMode.CLOSED -> close()
+            // Switching tools from the toolbar keeps a full panel full.
             tool == MapTool.HIKE || tool == MapTool.LIBRARY ->
                 copy(
                     activeTool = tool,
-                    mode = MapToolPanelMode.SPLIT,
+                    mode = if (mode == MapToolPanelMode.EXPANDED) mode else MapToolPanelMode.SPLIT,
                     contentMode = MapToolContentMode.MAIN,
                 )
             mode == MapToolPanelMode.CLOSED -> copy(activeTool = tool, mode = MapToolPanelMode.SPLIT)

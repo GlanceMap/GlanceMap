@@ -1,44 +1,38 @@
 package com.glancemap.glancemapcompanionapp.map
 
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.glancemap.glancemapcompanionapp.R
-import kotlin.math.roundToInt
 
 /** Details for a named feature tapped on the offline map: what it is and, when known, its elevation. */
 @Composable
-internal fun phoneOfflineMapFeatureCard(
+internal fun BoxScope.phoneOfflineMapFeatureCard(
     feature: PhoneOfflineMapFeature,
     isMetric: Boolean,
     onDismiss: () -> Unit,
-    modifier: Modifier = Modifier,
     onUseAsCheckpoint: (() -> Unit)? = null,
 ) {
-    PhoneMapPopupCard(
-        modifier = modifier,
+    PhoneMapPlaceSheet(
         title = feature.name,
         onDismiss = onDismiss,
-    ) {
-        Text(text = stringResource(feature.type.labelResource()))
-        feature.elevationMeters?.let { elevationMeters ->
-            Text(
-                text =
-                    stringResource(
-                        if (isMetric) R.string.map_poi_elevation_value else R.string.map_poi_elevation_imperial_value,
-                        if (isMetric) elevationMeters else (elevationMeters * METERS_TO_FEET).roundToInt(),
-                    ),
-            )
-        }
-        onUseAsCheckpoint?.let { onUse ->
-            TextButton(onClick = onUse) { Text(stringResource(R.string.hike_add_checkpoint)) }
-        }
-    }
+        eyebrow = stringResource(feature.type.labelResource()),
+        subtitle = stringResource(R.string.map_popup_feature_source),
+        stats =
+            listOfNotNull(
+                feature.elevationMeters?.let { elevation ->
+                    PhoneMapPopupStat(
+                        stringResource(R.string.map_popup_stat_elevation),
+                        phoneMapPopupElevation(elevation, isMetric),
+                    )
+                },
+            ),
+        primaryAction =
+            onUseAsCheckpoint?.let { onUse ->
+                PhoneMapPopupAction(stringResource(R.string.hike_add_checkpoint), onUse)
+            },
+    )
 }
-
-private const val METERS_TO_FEET = 3.28084
 
 private fun PhoneOfflineMapFeatureType.labelResource(): Int = FEATURE_TYPE_LABELS.getValue(this)
 

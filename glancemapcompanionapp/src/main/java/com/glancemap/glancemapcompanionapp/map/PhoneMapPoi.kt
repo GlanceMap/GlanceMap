@@ -15,6 +15,8 @@ internal data class PhoneMapPoi(
     val type: PoiType,
     val label: String?,
     val details: PoiDetails?,
+    /** The marker and Library badge, finer than [type] for kinds of huts, caves and hazards. */
+    val icon: PhoneMapPoiIcon = type.defaultPhoneMapPoiIcon,
 )
 
 /** A canonical companion POI database that the current viewport reader can use. */
@@ -54,13 +56,15 @@ internal fun PoiSqlitePoint.toPhoneMapPoi(sourceKey: String): PhoneMapPoi? {
     val source = sourceKey.takeIf { it.isNotBlank() }
     val storedId = sourceId
     return if (source != null && storedId != null && hasValidLocation()) {
+        val type = PoiSemantics.classify(tags = tags, categoryName = categoryName, rawData = rawData)
         PhoneMapPoi(
             id = "$source#$storedId",
             sourceId = source,
             location = GeoPoint(latitude = lat, longitude = lon),
-            type = PoiSemantics.classify(tags = tags, categoryName = categoryName, rawData = rawData),
+            type = type,
             label = PoiSemantics.displayName(tags),
             details = PoiSemantics.details(tags = tags, categoryName = categoryName),
+            icon = phoneMapPoiIcon(type, tags),
         )
     } else {
         null

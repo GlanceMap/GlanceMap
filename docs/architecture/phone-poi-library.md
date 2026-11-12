@@ -22,13 +22,27 @@ source keeps the categories each hidden POI is filed under so counts and the
 category's partly-shown state stay right. The viewport query reads past the
 hidden POIs of a file and drops them, so they do not take visible POIs' places.
 A POI's switch is locked while its file or category is hidden, and showing a
-category again brings back the POIs hidden inside it.
+category again brings back the POIs hidden inside it. A leaf category's switch
+shows the category's own on/off, not its partly-shown state, so hiding one POI
+leaves it on and its next tap hides the category rather than undoing the hide.
+A category's POIs (at most 300) are loaded above the Library's lazy list and
+each one is its own lazy row, so opening a large category only composes the
+rows on screen; a POI's switch flips at once and settles on the saved state.
 
 My creation is always listed at the top of the tab, with an empty row that
 opens Add POI, unless a search, a folder or a section chip narrows the list.
 Next to Checkpoints, a GPX waypoints chip lists only the `*__waypoints.poi`
 files. List rows use the same coloured badge as the map marker for the POI's
-type; category rows use the badge their name classifies to.
+icon; category rows use the icon their name maps to.
+
+Marker and badge icons come from the phone-only `PhoneMapPoiIcon`, which splits
+the shared trailcore `PoiType` without changing it for the watch: a Refuges.info
+type (`refuges_info:type` / `gpx:type`, or a category of that name) decides
+first — cabane non gardée is a shelter, refuge gardé a hut, gîte d'étape
+lodging, bâtiment en montagne a building, plus cave, delicate passage, summit
+and water point — then `tourism=wilderness_hut` / `amenity=shelter`, lodging
+`tourism` values and `natural=cave_entrance`, otherwise the type's own icon.
+The new SVGs live in the companion's `assets/osm/`.
 
 Add POI can also take a file from storage: a waypoint-only GPX (such as a
 Refuges.info Garmin export), a GeoJSON or a Mapsforge `.poi`. A GPX imported this

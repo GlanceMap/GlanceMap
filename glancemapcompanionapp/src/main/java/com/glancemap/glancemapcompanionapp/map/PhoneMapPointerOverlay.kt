@@ -2,11 +2,7 @@ package com.glancemap.glancemapcompanionapp.map
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -32,20 +28,17 @@ internal fun BoxScope.phoneMapPointerOverlay(
         phoneMapCrosshairPointer()
     }
     if (poiCreationActive) {
-        PhoneMapPopupCard(
+        PhoneMapPromptBanner(
             title = stringResource(R.string.map_poi_add_title),
-            modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(16.dp),
-            onDismiss = onCancelPoi,
-        ) {
-            Text(text = stringResource(R.string.map_poi_tap_to_add))
-            TextButton(
-                onClick = { pointerCoordinate?.let(onSelectPoiAtPointer) },
-                enabled = pointerCoordinate != null,
-                modifier = Modifier.align(Alignment.End),
-            ) {
-                Text(stringResource(R.string.map_poi_use_pointer))
-            }
-        }
+            hint = stringResource(R.string.map_poi_tap_to_add),
+            onCancel = onCancelPoi,
+            primaryAction =
+                PhoneMapPopupAction(
+                    label = stringResource(R.string.map_poi_use_pointer),
+                    onClick = { pointerCoordinate?.let(onSelectPoiAtPointer) },
+                    enabled = pointerCoordinate != null,
+                ),
+        )
     }
 }
 

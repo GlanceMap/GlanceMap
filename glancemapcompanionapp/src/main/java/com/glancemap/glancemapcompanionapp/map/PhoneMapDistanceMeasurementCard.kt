@@ -1,31 +1,13 @@
 package com.glancemap.glancemapcompanionapp.map
 
 import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.Card
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
@@ -43,46 +25,26 @@ internal fun BoxScope.phoneMapDistanceMeasurementCard(
 ) {
     val elevations =
         phoneMapMeasurementElevations(measurement, terrainDataVersion, elevationRepository, onlineElevationRepository)
-    Card(
-        modifier =
-            Modifier
-                .align(Alignment.TopCenter)
-                .statusBarsPadding()
-                .padding(horizontal = 8.dp, vertical = 8.dp)
-                .widthIn(max = 280.dp),
-    ) {
-        Row(
-            modifier = Modifier.width(IntrinsicSize.Max).padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text =
-                        stringResource(
-                            R.string.map_measurement_distance_value,
-                            formatPhoneMapDistanceMeters(measurement.distanceMeters),
-                        ),
-                    style = MaterialTheme.typography.bodyLarge,
-                )
-                Text(
-                    text =
-                        stringResource(
-                            R.string.map_measurement_elevation_values,
-                            formatPhoneMapElevation(elevations?.first ?: Double.NaN, isMetric),
-                            formatPhoneMapElevation(elevations?.second ?: Double.NaN, isMetric),
-                        ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            IconButton(onClick = onClear, modifier = Modifier.size(48.dp)) {
-                Icon(
-                    imageVector = Icons.Filled.Close,
-                    contentDescription = stringResource(R.string.common_action_close),
-                )
-            }
-        }
-    }
+    PhoneMapResultSheet(
+        title = stringResource(R.string.map_popup_stat_distance),
+        onClose = onClear,
+        closeLabel = stringResource(R.string.map_popup_clear),
+        stats =
+            listOf(
+                PhoneMapPopupStat(
+                    stringResource(R.string.map_popup_stat_distance),
+                    formatPhoneMapDistanceMeters(measurement.distanceMeters),
+                ),
+                PhoneMapPopupStat(
+                    stringResource(R.string.map_popup_stat_elevation_a),
+                    formatPhoneMapElevation(elevations?.first ?: Double.NaN, isMetric),
+                ),
+                PhoneMapPopupStat(
+                    stringResource(R.string.map_popup_stat_elevation_b),
+                    formatPhoneMapElevation(elevations?.second ?: Double.NaN, isMetric),
+                ),
+            ),
+    )
 }
 
 @Composable

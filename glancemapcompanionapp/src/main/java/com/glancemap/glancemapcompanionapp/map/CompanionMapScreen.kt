@@ -70,9 +70,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -116,6 +119,7 @@ import com.glancemap.glancemapcompanionapp.map.maplibre.renderGpxOverlays
 import com.glancemap.glancemapcompanionapp.map.maplibre.renderPointSelectionMarkers
 import com.glancemap.glancemapcompanionapp.map.maplibre.renderRouteAnalysisMarkers
 import com.glancemap.glancemapcompanionapp.map.maplibre.setOnlineHillshade
+import com.glancemap.glancemapcompanionapp.weather.weatherMapSelectionCard
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.guidance.TrailGuidanceMode
 import kotlinx.coroutines.CancellationException
@@ -1037,6 +1041,8 @@ internal fun CompanionMapScreen(
     }
     var mapToolbarHidden by rememberSaveable(mapSettings.tapToToggleToolbarEnabled) { mutableStateOf(false) }
     val mapToolbarVisible = !mapSettings.tapToToggleToolbarEnabled || !mapToolbarHidden
+    // Notices sit above the toolbar and the mode button below the map.
+    val mapNoticeBottomPadding = (if (mapToolbarVisible) mapToolLauncherHeight else 0.dp) + 72.dp
     var comparisonThemeConfig by remember(offlineThemePreferences) {
         mutableStateOf(offlineThemePreferences.loadComparison())
     }
@@ -1113,6 +1119,8 @@ internal fun CompanionMapScreen(
     }
     var selectedPoi by remember { mutableStateOf<PhoneMapPoi?>(null) }
     var identifiedMapFeature by remember { mutableStateOf<PhoneOfflineMapFeature?>(null) }
+    val mapTapGuardMarginPx = with(LocalDensity.current) { PHONE_MAP_MODE_BUTTON_TAP_GUARD_DP.dp.toPx() }
+    val mapTapGuard = remember(mapTapGuardMarginPx) { PhoneMapTapGuard(mapTapGuardMarginPx) }
     var idleMapTap by remember { mutableStateOf<PhoneMapIdleTap?>(null) }
     var mapFeatureJob by remember { mutableStateOf<Job?>(null) }
     var poiCreationActive by rememberSaveable { mutableStateOf(false) }
@@ -2564,7 +2572,9 @@ internal fun CompanionMapScreen(
                     )
         }
     }
-    val onMapTap: (PhoneMapCoordinate) -> Unit = { point ->
+    val onMapTap: (PhoneMapCoordinate) -> Unit = mapTap@{ point ->
+        // A tap that just missed the mode button is neither a map tap nor a feature tap.
+        if (mapTapGuard.isLastTouchGuarded()) return@mapTap
         idleMapTap = null
         mapFeatureJob?.cancel()
         identifiedMapFeature = null
@@ -3504,6 +3514,7 @@ internal fun CompanionMapScreen(
                         northIndicatorVisible = mapSettings.northIndicatorMode.isVisibleFor(mapUiState.mapMode, compassState.isRenderable),
                         showModeControl = true,
                         toolbarVisible = mapToolbarVisible,
+                        onModeButtonBounds = mapTapGuard::updateGuardedBounds,
                     )
                     // The credit sits against the top edge, above the menu, search and compass row.
                     phoneMapAttribution(
@@ -3536,24 +3547,12 @@ internal fun CompanionMapScreen(
                         if (isVisible && searchOpen) PhoneMapSearchPanel(state = searchState, actions = mapSearchActions)
                     }
                     searchSelection?.takeUnless { searchOpen }?.let { result ->
-                        PhoneMapPopupCard(
+                        PhoneMapPlaceSheet(
                             title = result.label,
                             onDismiss = { searchSelection = null },
-                            modifier =
-                                Modifier
-                                    .align(Alignment.BottomCenter)
-                                    .padding(start = 16.dp, end = 16.dp, bottom = 128.dp),
-                        ) {
-                            if (result.detail.isNotBlank()) {
-                                Text(
-                                    result.detail,
-                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            }
-                        }
+                            eyebrow = stringResource(R.string.map_popup_search_result),
+                            subtitle = result.detail.takeIf(String::isNotBlank),
+                        )
                     }
                     phoneMapLiveMetrics(
                         location = mapLocation,
@@ -3564,16 +3563,23 @@ internal fun CompanionMapScreen(
                         isMetric = generalSettings.isMetric,
                     )
                     mapLocationMessage?.let { messageResource ->
-                        PhoneMapPopupCard(
-                            modifier = Modifier.align(Alignment.TopCenter).padding(16.dp),
+                        PhoneMapNotice(
+                            message = stringResource(messageResource),
                             onDismiss = { mapLocationMessage = null },
-                        ) { Text(stringResource(messageResource)) }
+                            bottomPadding = mapNoticeBottomPadding,
+                        )
                     }
                 }
                 return@map
             }
             val displayLocationState = locationState.copy(location = visualLocation.value)
-            Box(modifier = Modifier.fillMaxSize().onSizeChanged { hikeMapViewport = it }) {
+            Box(
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .onSizeChanged { hikeMapViewport = it }
+                        .observePhoneMapTouchDowns(mapTapGuard),
+            ) {
                 if (
                     storageMigrationState.phase.isPhoneStorageMigrationActive() ||
                     pendingOfflineMap != null ||
@@ -4631,6 +4637,7 @@ internal fun CompanionMapScreen(
                     northIndicatorVisible = northIndicatorVisible,
                     showModeControl = !routeCreationControlsVisible,
                     toolbarVisible = mapToolbarVisible,
+                    onModeButtonBounds = mapTapGuard::updateGuardedBounds,
                 )
 
                 // The credit sits against the top edge, above the menu, search and compass row.
@@ -4667,22 +4674,12 @@ internal fun CompanionMapScreen(
                 }
 
                 searchSelection?.takeUnless { searchOpen }?.let { result ->
-                    PhoneMapPopupCard(
+                    PhoneMapPlaceSheet(
                         title = result.label,
                         onDismiss = { searchSelection = null },
-                        modifier =
-                            Modifier.align(Alignment.BottomCenter).padding(start = 16.dp, end = 16.dp, bottom = 128.dp),
-                    ) {
-                        if (result.detail.isNotBlank()) {
-                            Text(
-                                result.detail,
-                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                                style = MaterialTheme.typography.bodySmall,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-                    }
+                        eyebrow = stringResource(R.string.map_popup_search_result),
+                        subtitle = result.detail.takeIf(String::isNotBlank),
+                    )
                 }
 
                 phoneMapPointerOverlay(
@@ -4697,11 +4694,7 @@ internal fun CompanionMapScreen(
                 )
 
                 if (weatherPointSelection && !searchOpen) {
-                    com.glancemap.glancemapcompanionapp.weather.weatherMapSelectionCard(
-                        modifier =
-                            Modifier
-                                .align(Alignment.BottomCenter)
-                                .padding(start = 16.dp, end = 16.dp, bottom = 88.dp),
+                    weatherMapSelectionCard(
                         onUseCenter = { onWeatherPointSelected(mapPointerCoordinate, null) },
                         onCancel = onCancelWeatherPoint,
                     )
@@ -4724,10 +4717,6 @@ internal fun CompanionMapScreen(
                                     mapUiState = mapUiState.openToolPage(MapTool.HIKE, featureSettings = false)
                                 }
                             },
-                        modifier =
-                            Modifier
-                                .align(Alignment.BottomCenter)
-                                .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 96.dp),
                     )
                 }
                 identifiedMapFeature?.takeIf { selectedPoi == null }?.let { feature ->
@@ -4750,10 +4739,6 @@ internal fun CompanionMapScreen(
                                         mapUiState = mapUiState.openToolPage(MapTool.HIKE, featureSettings = false)
                                     }
                                 },
-                        modifier =
-                            Modifier
-                                .align(Alignment.BottomCenter)
-                                .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 96.dp),
                     )
                 }
                 distanceMeasurement?.let { measurement ->
@@ -4776,75 +4761,52 @@ internal fun CompanionMapScreen(
                     isMetric = generalSettings.isMetric,
                 )
                 offlineMapError?.let { error ->
-                    PhoneMapPopupCard(
-                        modifier =
-                            Modifier
-                                .align(Alignment.TopCenter)
-                                .padding(16.dp),
+                    PhoneMapNotice(
+                        message =
+                            stringResource(
+                                if (error == PhoneOfflineMapError.MISSING && missingStartupOfflineMap) {
+                                    R.string.map_offline_preferred_map_missing
+                                } else {
+                                    error.messageResource()
+                                },
+                            ),
                         onDismiss = { offlineMapError = null },
-                    ) {
-                        Text(
-                            text =
-                                stringResource(
-                                    if (error == PhoneOfflineMapError.MISSING && missingStartupOfflineMap) {
-                                        R.string.map_offline_preferred_map_missing
-                                    } else {
-                                        error.messageResource()
-                                    },
-                                ),
-                        )
-                    }
+                        bottomPadding = mapNoticeBottomPadding,
+                    )
                 }
                 if (offlineMapError == null && activeMapLibreRenderErrors.isNotEmpty()) {
-                    PhoneMapPopupCard(
-                        modifier =
-                            Modifier
-                                .align(Alignment.TopCenter)
-                                .padding(16.dp),
+                    val baseFailed = stringResource(R.string.map_online_base_render_failed)
+                    val comparisonFailed = stringResource(R.string.map_online_comparison_render_failed)
+                    PhoneMapNotice(
+                        message =
+                            activeMapLibreRenderErrors.joinToString(separator = "\n") { error ->
+                                when (error.role) {
+                                    PhoneMapLibreRendererRole.BASE -> baseFailed
+                                    PhoneMapLibreRendererRole.COMPARISON -> comparisonFailed
+                                }
+                            },
                         onDismiss = { mapLibreRenderErrors = PhoneMapLibreRenderErrorState() },
-                    ) {
-                        Column {
-                            activeMapLibreRenderErrors.forEach { error ->
-                                val messageResource =
-                                    when (error.role) {
-                                        PhoneMapLibreRendererRole.BASE -> R.string.map_online_base_render_failed
-                                        PhoneMapLibreRendererRole.COMPARISON ->
-                                            R.string.map_online_comparison_render_failed
-                                    }
-                                Text(text = stringResource(messageResource))
-                            }
-                        }
-                    }
+                        bottomPadding = mapNoticeBottomPadding,
+                    )
                 }
                 mapLocationMessage
                     ?.takeIf { offlineMapError == null && activeMapLibreRenderErrors.isEmpty() }
                     ?.let { messageResource ->
-                        PhoneMapPopupCard(
-                            modifier =
-                                Modifier
-                                    .align(Alignment.TopCenter)
-                                    .padding(16.dp),
+                        PhoneMapNotice(
+                            message = stringResource(messageResource),
                             onDismiss = { mapLocationMessage = null },
-                        ) {
-                            Text(text = stringResource(messageResource))
-                        }
+                            bottomPadding = mapNoticeBottomPadding,
+                        )
                     }
-                routeToolsState.message?.takeIf { !routeToolsState.isOpen }?.let { message ->
-                    PhoneMapPopupCard(
-                        modifier =
-                            Modifier
-                                .align(Alignment.TopCenter)
-                                .padding(top = 72.dp, start = 16.dp, end = 16.dp),
-                        onDismiss = routeToolsViewModel::dismissMessage,
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(text = message, modifier = Modifier.weight(1f))
-                            TextButton(onClick = routeToolsViewModel::dismissMessage) {
-                                Text(stringResource(R.string.common_action_dismiss))
-                            }
-                        }
+                routeToolsState.message
+                    ?.takeIf { !routeToolsState.isOpen && offlineMapError == null && mapLocationMessage == null }
+                    ?.let { message ->
+                        PhoneMapNotice(
+                            message = message,
+                            onDismiss = routeToolsViewModel::dismissMessage,
+                            bottomPadding = mapNoticeBottomPadding,
+                        )
                     }
-                }
                 routeAnalysis?.let { analysis ->
                     PhoneMapRouteAnalysisPopup(
                         analysis = analysis,
@@ -6298,8 +6260,9 @@ private fun mapControls(
     northIndicatorVisible: Boolean,
     showModeControl: Boolean,
     toolbarVisible: Boolean,
+    onModeButtonBounds: (Rect?) -> Unit = {},
 ) {
-    val toolbarHeight = if (toolbarVisible) mapToolLauncherHeight else 0.dp
+    val toolbarHeight = if (toolbarVisible) LocalMapToolbarHeight.current else 0.dp
     Box(modifier = Modifier.fillMaxSize()) {
         FilledTonalIconButton(
             onClick = onOpenMenu,
@@ -6334,8 +6297,8 @@ private fun mapControls(
                 )
             }
             if (mapSettings.zoomButtonsMode != PhoneMapZoomButtonsMode.HIDE_BOTH) {
-                // Lowers the zoom pair by one button and gap.
-                Spacer(Modifier.height(40.dp))
+                // Lowers the zoom pair so + sits just below where − used to be (80dp further down).
+                Spacer(Modifier.height(120.dp))
             }
             if (
                 mapSettings.zoomButtonsMode != PhoneMapZoomButtonsMode.HIDE_BOTH &&
@@ -6359,6 +6322,7 @@ private fun mapControls(
         }
 
         if (showModeControl) {
+            DisposableEffect(Unit) { onDispose { onModeButtonBounds(null) } }
             PhoneMapModeButton(
                 mode = mapMode,
                 onClick = onCycleMapMode,
@@ -6367,7 +6331,8 @@ private fun mapControls(
                 modifier =
                     Modifier
                         .align(Alignment.BottomCenter)
-                        .padding(bottom = toolbarHeight + 8.dp),
+                        .padding(bottom = toolbarHeight + 8.dp)
+                        .onGloballyPositioned { coordinates -> onModeButtonBounds(coordinates.boundsInRoot()) },
             )
         }
     }
@@ -6469,7 +6434,7 @@ private fun BoxScope.phoneMapRouteSelectionControls(
     onSelectCenter: () -> Unit,
     toolbarVisible: Boolean,
 ) {
-    val toolbarHeight = if (toolbarVisible) mapToolLauncherHeight else 0.dp
+    val toolbarHeight = if (toolbarVisible) LocalMapToolbarHeight.current else 0.dp
     Row(
         modifier =
             Modifier

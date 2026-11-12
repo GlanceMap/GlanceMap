@@ -10,7 +10,7 @@ import java.io.File
 
 class MapToolPanelStateTest {
     @Test
-    fun libraryAndHikeOpenAtRememberedSplitSizeAndBackCollapseThenCloseThem() {
+    fun libraryAndHikeOpenAtRememberedSizeAndBackCollapseThenCloseThem() {
         val previousPanels =
             listOf(
                 MapToolPanelState(),
@@ -23,7 +23,9 @@ class MapToolPanelStateTest {
                 val before = PhoneMapUiState(toolPanel = panel)
                 val opened = before.selectTool(tool)
                 assertEquals(tool, opened.toolPanel.activeTool)
-                assertEquals(MapToolPanelMode.SPLIT, opened.toolPanel.mode)
+                val expectedMode =
+                    if (panel.mode == MapToolPanelMode.EXPANDED) MapToolPanelMode.EXPANDED else MapToolPanelMode.SPLIT
+                assertEquals(expectedMode, opened.toolPanel.mode)
                 assertEquals(panel.splitFraction, opened.toolPanel.splitFraction)
                 assertEquals(panel.customSplitFraction, opened.toolPanel.customSplitFraction)
                 assertEquals(MapToolContentMode.MAIN, opened.toolPanel.contentMode)
@@ -32,8 +34,10 @@ class MapToolPanelStateTest {
                 assertEquals(before.contentVisibility, opened.contentVisibility)
                 assertEquals(opened, opened.showFeatureSettings())
                 assertEquals(MapToolPanelMode.EXPANDED, opened.expandTool().toolPanel.mode)
-                assertEquals(opened, opened.expandTool().onMapBack())
-                assertEquals(MapToolPanelMode.CLOSED, opened.onMapBack().toolPanel.mode)
+                val split = if (expectedMode == MapToolPanelMode.EXPANDED) opened.onMapBack() else opened
+                assertEquals(MapToolPanelMode.SPLIT, split.toolPanel.mode)
+                assertEquals(split, split.expandTool().onMapBack())
+                assertEquals(MapToolPanelMode.CLOSED, split.onMapBack().toolPanel.mode)
                 assertEquals(MapToolPanelMode.CLOSED, opened.selectTool(tool).toolPanel.mode)
             }
         }
@@ -93,6 +97,19 @@ class MapToolPanelStateTest {
 
         assertEquals(MapTool.MAPS, switched.activeTool)
         assertEquals(MapToolPanelMode.SPLIT, switched.mode)
+    }
+
+    @Test
+    fun switchingToolsFromAFullPanelKeepsItFull() {
+        val full = MapToolPanelState().select(MapTool.MAPS).expand()
+
+        listOf(MapTool.LIBRARY, MapTool.HIKE, MapTool.LAYER).forEach { tool ->
+            val switched = full.select(tool)
+            assertEquals(tool, switched.activeTool)
+            assertEquals(MapToolPanelMode.EXPANDED, switched.mode)
+            assertEquals(MapToolContentMode.MAIN, switched.contentMode)
+        }
+        assertEquals(MapToolPanelMode.SPLIT, MapToolPanelState().select(MapTool.LIBRARY).mode)
     }
 
     @Test
