@@ -168,6 +168,14 @@ class OnlineMapSourceSettingsTest {
     }
 
     @Test
+    fun hikingThemeDefaultsOnAndPersistsWhenDisabled() {
+        val preferences = PhoneMapSettingsPreferences(context)
+        assertTrue(preferences.load().terrain3dHikingThemeEnabled)
+        preferences.save(preferences.load().copy(terrain3dHikingThemeEnabled = false))
+        assertTrue(!PhoneMapSettingsPreferences(context).load().terrain3dHikingThemeEnabled)
+    }
+
+    @Test
     fun emptyProviderListDisablesThePickerWithoutChangingTheCurrentMap() {
         composeRule.setContent {
             MaterialTheme {

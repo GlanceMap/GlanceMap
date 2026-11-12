@@ -2,7 +2,9 @@
 <resources>
     <string name="phone_worldwind_loading_percent">Loading 3D terrain, %1$d%%</string>
     <string name="phone_worldwind_loaded">3D terrain loaded</string>
-    <string name="map_tools_maps_settings_3d_title">3D view</string>
+    <string name="map_tools_maps_settings_3d_title">3D - Beta</string>
+    <string name="map_tools_maps_3d_hiking_theme">3D hiking theme</string>
+    <string name="map_tools_maps_3d_hiking_theme_summary">Use the hiking theme for offline 3D maps. Turn off to use your selected map theme.</string>
     <string name="map_tools_maps_settings_3d_summary">Elevation colours and relief shading</string>
     <string name="map_tools_maps_3d_elevation_colors">Elevation colours</string>
     <string name="map_tools_maps_3d_elevation_colors_summary">Tints the 3D terrain from blue for the lowest visible ground to red for the highest.</string>

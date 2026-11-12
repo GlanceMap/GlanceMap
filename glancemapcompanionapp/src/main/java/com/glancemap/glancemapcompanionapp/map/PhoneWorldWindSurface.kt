@@ -285,6 +285,7 @@ internal data class PhoneWorldWindPreview(
     val onlineProvider: OnlineMapProvider?,
     val onlineElevationEnabled: Boolean,
     val theme: PhoneOfflineThemeConfig,
+    val hikingThemeEnabled: Boolean = true,
     val demSource: PhoneOfflineDemSource,
     val terrainDataVersion: Long,
     val camera: PhoneMapCameraSnapshot,
@@ -367,6 +368,7 @@ internal fun phoneWorldWindSurface(
                                         context.applicationContext,
                                         it,
                                         preview.theme,
+                                        preview.hikingThemeEnabled,
                                         diagnostics,
                                         activity,
                                     )

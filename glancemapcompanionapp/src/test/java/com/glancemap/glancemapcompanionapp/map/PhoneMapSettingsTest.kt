@@ -88,9 +88,10 @@ class PhoneMapSettingsTest {
     }
 
     @Test
-    fun terrain3dOptionsStartOffAndReliefStrengthIsClamped() {
+    fun terrain3dOptionsUseDefaultsAndReliefStrengthIsClamped() {
         val settings = PhoneMapSettings()
         assertFalse(settings.terrain3dElevationColorsEnabled)
+        assertTrue(settings.terrain3dHikingThemeEnabled)
         assertEquals(0, settings.terrain3dReliefStrengthPercent)
         val tooStrong = PhoneMapSettings(terrain3dReliefStrengthPercent = 150).normalized()
         val negative = PhoneMapSettings(terrain3dReliefStrengthPercent = -5).normalized()

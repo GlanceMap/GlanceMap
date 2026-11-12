@@ -17,6 +17,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import org.mapsforge.core.model.Tile
 import org.mapsforge.map.android.graphics.AndroidGraphicFactory
+import org.mapsforge.map.android.rendertheme.AssetsRenderTheme
 import org.mapsforge.map.layer.cache.InMemoryTileCache
 import org.mapsforge.map.layer.labels.TileBasedLabelStore
 import org.mapsforge.map.layer.renderer.DatabaseRenderer
@@ -36,6 +37,7 @@ internal class PhoneWorldWindMapsforgeLayer(
     context: Context,
     private val map: PhoneOfflineMap,
     private val themeConfig: PhoneOfflineThemeConfig,
+    private val hikingThemeEnabled: Boolean,
     private val diagnostics: PhoneWorldWindDiagnostics,
     private val activity: PhoneWorldWindActivity,
 ) : Closeable {
@@ -67,14 +69,20 @@ internal class PhoneWorldWindMapsforgeLayer(
     val bounds = mapFile.boundingBox()
     private val mapsforgeCache = InMemoryTileCache(4)
     private val labelStore = TileBasedLabelStore(16)
-    private val theme = PhoneOfflineThemeCatalog.renderTheme(themeConfig, context).theme
+    private val theme =
+        if (hikingThemeEnabled) {
+            AssetsRenderTheme(context.assets, "theme/hiking-3d/", "hiking-3d.xml", null)
+        } else {
+            PhoneOfflineThemeCatalog.renderTheme(themeConfig, context).theme
+        }
     private val base = createStyle(256)
     private var detailed: Style? = null
     private val renderer =
         DatabaseRenderer(mapFile, AndroidGraphicFactory.INSTANCE, mapsforgeCache, labelStore, true, true, null)
     private var closed = false
     private val themeIdentity =
-        "${themeConfig.themeId}:${themeConfig.styleId}:${themeConfig.externalRevision}:${themeConfig.enabledOverlayLayerIds?.sorted()}"
+        "hiking-3d-v1:$hikingThemeEnabled:${themeConfig.themeId}:${themeConfig.styleId}:" +
+            "${themeConfig.externalRevision}:${themeConfig.enabledOverlayLayerIds?.sorted()}"
 
     init {
         diagnostics.setSummaryProvider {

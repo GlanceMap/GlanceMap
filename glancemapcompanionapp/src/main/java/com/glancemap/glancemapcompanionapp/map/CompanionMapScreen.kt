@@ -3037,7 +3037,15 @@ internal fun CompanionMapScreen(
         }
     }
     val baseOfflineMap = (mapUiState.source as? PhoneMapSource.Offline)?.map
-    LaunchedEffect(mapUiState.source, selectedOnlineSource, offlineThemeConfig, mapSettings.onlineElevationEnabled, mapSettings.demSource, terrainDataVersion) {
+    LaunchedEffect(
+        mapUiState.source,
+        selectedOnlineSource,
+        offlineThemeConfig,
+        mapSettings.onlineElevationEnabled,
+        mapSettings.demSource,
+        terrainDataVersion,
+        mapSettings.terrain3dHikingThemeEnabled,
+    ) {
         if (terrainPreviewRequested) {
             val center = terrainCenter[0]
             terrainPreview =
@@ -3046,6 +3054,7 @@ internal fun CompanionMapScreen(
                     onlineProvider = selectedOnlineProvider.takeIf { mapUiState.source == PhoneMapSource.Online },
                     onlineElevationEnabled = mapSettings.onlineElevationEnabled,
                     theme = offlineThemeConfig,
+                    hikingThemeEnabled = mapSettings.terrain3dHikingThemeEnabled,
                     demSource = mapSettings.demSource,
                     terrainDataVersion = terrainDataVersion,
                     tiltDegrees = terrainTilt[0],
@@ -5156,6 +5165,7 @@ internal fun CompanionMapScreen(
                                         onlineProvider = selectedOnlineProvider.takeIf { mapUiState.source == PhoneMapSource.Online },
                                         onlineElevationEnabled = mapSettings.onlineElevationEnabled,
                                         theme = offlineThemeConfig,
+                                        hikingThemeEnabled = mapSettings.terrain3dHikingThemeEnabled,
                                         demSource = mapSettings.demSource,
                                         terrainDataVersion = terrainDataVersion,
                                         camera = mapCamera,

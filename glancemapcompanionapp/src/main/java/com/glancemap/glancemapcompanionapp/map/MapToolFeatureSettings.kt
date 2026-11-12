@@ -97,7 +97,7 @@ internal fun MapToolFeatureSettingsContent(
                 isMetric = state.general.settings.isMetric,
                 actions = actions,
             )
-        MapTool.MAPS -> mapToolsMapsSettingsPanel(section, state.maps, actions.maps)
+        MapTool.MAPS -> mapToolsMapsSettingsPanel(section, state.maps, actions.maps, state.layer.terrain3dEnabled)
         MapTool.REC -> PhoneRecordingPanel(state.general, actions.onGeneralSettingsChanged)
         MapTool.GPX_TOOLS,
         MapTool.LAYER,
@@ -124,6 +124,7 @@ private fun mapToolsMapsSettingsPanel(
     section: MapToolFeatureSettingsSection,
     state: MapToolsMapsState,
     actions: MapToolsMapsActions,
+    terrain3dEnabled: Boolean,
 ) {
     when (section) {
         MapToolFeatureSettingsSection.ROOT ->
@@ -197,7 +198,7 @@ private fun mapToolsMapsSettingsPanel(
             }
         MapToolFeatureSettingsSection.MAP_TERRAIN -> mapToolsMapsTerrainSettings(state, actions)
         MapToolFeatureSettingsSection.MAP_3D ->
-            mapToolPanelColumn { mapToolsMap3dSettings(state.settings, actions.onSettingsChanged) }
+            mapToolPanelColumn { mapToolsMap3dSettings(state.settings, terrain3dEnabled, actions.onSettingsChanged) }
         MapToolFeatureSettingsSection.MAP_COMPASS ->
             mapToolPanelColumn { mapToolsCompassSettings(state, actions) }
         MapToolFeatureSettingsSection.MAP_ZOOM ->
@@ -720,12 +721,20 @@ private fun mapToolsMapTerrainSettings(
     )
 }
 
-/** Both 3D options start off; the view updates as they change, without reloading terrain. */
 @Composable
 private fun mapToolsMap3dSettings(
     settings: PhoneMapSettings,
+    terrain3dEnabled: Boolean,
     onSettingsChanged: (PhoneMapSettings) -> Unit,
 ) {
+    if (terrain3dEnabled) {
+        mapToolsMapsToggle(
+            label = stringResource(R.string.map_tools_maps_3d_hiking_theme),
+            checked = settings.terrain3dHikingThemeEnabled,
+            onCheckedChange = { enabled -> onSettingsChanged(settings.copy(terrain3dHikingThemeEnabled = enabled)) },
+        )
+        Text(stringResource(R.string.map_tools_maps_3d_hiking_theme_summary))
+    }
     mapToolsMapsToggle(
         label = stringResource(R.string.map_tools_maps_3d_elevation_colors),
         checked = settings.terrain3dElevationColorsEnabled,
