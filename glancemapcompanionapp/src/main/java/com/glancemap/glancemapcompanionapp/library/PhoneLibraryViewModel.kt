@@ -13,6 +13,7 @@ import com.glancemap.glancemapcompanionapp.map.phoneOfflineBundleHealth
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryUpdates
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -40,6 +41,11 @@ internal class PhoneLibraryViewModel(
     private val state = MutableStateFlow(PhoneLibraryLocalState())
     val uiState = state.asStateFlow()
     private var refreshJob: Job? = null
+
+    // One scan at a time: a cancelled scan stops at its next file, and the next one reuses its checks.
+    private val scanMutex = Mutex()
+    private val offlineChecks =
+        PhoneOfflineDataCheckCache(java.io.File(application.noBackupFilesDir, "phone-offline-data-checks.json"))
     private val organizationStore = PhoneLibraryOrganizationStore(application)
     private val organizationMutex = Mutex()
 
@@ -143,7 +149,7 @@ internal class PhoneLibraryViewModel(
         }
     }
 
-    private fun loadItems(): List<PhoneLibraryItem> {
+    private fun loadItems(scan: Job?): List<PhoneLibraryItem> {
         val installed = bundles.list()
         val root = storage.activeRoot().absolutePath
         val internalRoot = getApplication<Application>().filesDir.absolutePath
@@ -159,8 +165,11 @@ internal class PhoneLibraryViewModel(
                 storage.routingDirectory(),
                 installed,
                 location,
-                state.value.items.filterIsInstance<PhoneLibraryItem.OfflineData>(),
-            )
+            ) { file, section ->
+                scan?.ensureActive()
+                offlineChecks.isUsable(file) { checkPhoneLibraryOfflineFile(it, section) }
+            }
+        offlineChecks.save(data.mapTo(HashSet()) { it.file.absolutePath })
         val verified = data.associate { it.file.absolutePath to it.isUsable }
         val areas =
             installed.map { bundle ->
@@ -202,8 +211,14 @@ internal class PhoneLibraryViewModel(
                 state.value = state.value.copy(isLoading = true, message = null)
                 try {
                     val items =
-                        withContext(Dispatchers.IO) {
-                            loadItems()
+                        scanMutex.withLock {
+                            withContext(Dispatchers.IO) {
+                                try {
+                                    loadItems(coroutineContext[Job])
+                                } finally {
+                                    offlineChecks.save()
+                                }
+                            }
                         }
                     state.value = state.value.copy(items = items, isLoading = false)
                 } catch (_: IOException) {

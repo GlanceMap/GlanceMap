@@ -24,10 +24,9 @@ internal fun discoverPhoneLibraryOfflineData(
     routingDirectory: File,
     bundles: List<PhoneInstalledBundle>,
     location: PhoneOfflineStorageLocation,
-    previous: List<PhoneLibraryItem.OfflineData> = emptyList(),
-): List<PhoneLibraryItem.OfflineData> {
-    val cached = previous.associateBy { it.file.absolutePath }
-    return listOf(
+    isUsable: (File, PhoneLibraryOfflineSection) -> Boolean = ::checkPhoneLibraryOfflineFile,
+): List<PhoneLibraryItem.OfflineData> =
+    listOf(
         PhoneLibraryOfflineSection.ELEVATION to elevationDirectory,
         PhoneLibraryOfflineSection.ROUTING to routingDirectory,
     ).flatMap { (section, root) ->
@@ -44,16 +43,7 @@ internal fun discoverPhoneLibraryOfflineData(
                         file.extension.equals("rd5", ignoreCase = true)
                     }
             }.map { file ->
-                val old = cached[file.absolutePath]
-                // Reopening Library must not decompress every unchanged elevation tile again.
-                val usable =
-                    if (old != null && old.sizeBytes == file.length() && old.modifiedMillis == file.lastModified()) {
-                        old.isUsable
-                    } else if (section == PhoneLibraryOfflineSection.ELEVATION) {
-                        isUsablePhoneDemFile(file)
-                    } else {
-                        isUsablePhoneRoutingFile(file)
-                    }
+                val usable = isUsable(file, section)
                 PhoneLibraryItem.OfflineData(
                     file = file,
                     relativePath = file.relativeTo(root).invariantSeparatorsPath,
@@ -68,7 +58,17 @@ internal fun discoverPhoneLibraryOfflineData(
                 )
             }.toList()
     }.sortedBy { it.title.lowercase(Locale.ROOT) }
-}
+
+/** The full integrity check: elevation tiles are decompressed, routing files have their index read. */
+internal fun checkPhoneLibraryOfflineFile(
+    file: File,
+    section: PhoneLibraryOfflineSection,
+): Boolean =
+    if (section == PhoneLibraryOfflineSection.ELEVATION) {
+        isUsablePhoneDemFile(file)
+    } else {
+        isUsablePhoneRoutingFile(file)
+    }
 
 private fun PhoneInstalledBundle.usesOfflineFile(
     name: String,
