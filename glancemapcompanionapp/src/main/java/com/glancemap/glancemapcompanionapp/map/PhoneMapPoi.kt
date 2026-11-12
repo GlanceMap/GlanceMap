@@ -25,6 +25,8 @@ internal data class PhoneMapPoiSource(
     val poiCount: Int? = null,
     val categories: List<PoiSqliteCategory> = emptyList(),
     val disabledCategoryIds: Set<Int> = emptySet(),
+    /** POIs hidden one by one, with the categories each is filed under. */
+    val hiddenPois: Map<Long, Set<Int>> = emptyMap(),
 )
 
 internal fun List<PhoneMapPoiSource>.enabledFileNames(): Set<String> =

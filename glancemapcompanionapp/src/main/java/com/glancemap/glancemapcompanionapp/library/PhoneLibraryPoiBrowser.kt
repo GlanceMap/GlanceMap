@@ -11,7 +11,6 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Place
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -30,6 +29,8 @@ import com.glancemap.glancemapcompanionapp.map.MapToolsPanelState
 import com.glancemap.glancemapcompanionapp.map.PhoneMapPoi
 import com.glancemap.glancemapcompanionapp.map.PhoneMapPoiSource
 import com.glancemap.glancemapcompanionapp.refuges.PoiSqliteCategory
+import com.glancemap.trailcore.poi.PoiSemantics
+import com.glancemap.trailcore.poi.PoiType
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
@@ -146,12 +147,17 @@ private fun libraryPoiCategoryRow(
                 )
             }
             Spacer(Modifier.width(8.dp))
-            Icon(
-                if (hasChildren) Icons.Filled.Folder else Icons.Filled.Place,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(20.dp),
-            )
+            val type = PoiSemantics.classifyFromCategory(category.name)
+            if (hasChildren && type == PoiType.GENERIC) {
+                Icon(
+                    Icons.Filled.Folder,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(24.dp),
+                )
+            } else {
+                libraryPoiTypeBadge(type, 24.dp)
+            }
             Spacer(Modifier.width(8.dp))
             Column(Modifier.weight(1f)) {
                 Text(category.name, style = MaterialTheme.typography.titleMedium, maxLines = 2)
@@ -191,30 +197,58 @@ private fun libraryPoiPoints(
             points.orEmpty().isEmpty() -> Text(stringResource(R.string.library_poi_none_here))
             else ->
                 points.orEmpty().forEach { poi ->
-                    libraryPoiPointRow(poi, source.isUserPlaces, actions, { revision++ }) { mapActions.onShowPoi(poi) }
+                    val row =
+                        PhoneLibraryPoiPointRow(
+                            poi = poi,
+                            editable = source.isUserPlaces,
+                            shown = source.isPoiShown(poi, categoryId),
+                            switchable = source.listedScopeShown(categoryId),
+                        )
+                    libraryPoiPointRow(row, actions, { revision++ }) { mapActions.onShowPoi(poi) }
                 }
         }
     }
 }
 
+private data class PhoneLibraryPoiPointRow(
+    val poi: PhoneMapPoi,
+    val editable: Boolean,
+    val shown: Boolean,
+    /** Off while the POI's file or category is hidden: the category switch brings it back. */
+    val switchable: Boolean,
+)
+
 @Composable
 private fun libraryPoiPointRow(
-    poi: PhoneMapPoi,
-    editable: Boolean,
+    row: PhoneLibraryPoiPointRow,
     actions: PhoneLibraryActions,
     onChanged: () -> Unit,
     onShow: () -> Unit,
 ) {
+    val poi = row.poi
+    val scope = rememberCoroutineScope()
+    val name = poi.label ?: stringResource(R.string.library_poi_unnamed)
+    val description = stringResource(R.string.library_show_on_map, name)
     Card(onClick = onShow, modifier = Modifier.fillMaxWidth().testTag("library-poi-point-${poi.id}")) {
         Row(
-            Modifier.padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+            Modifier.padding(start = 4.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(Icons.Filled.Place, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            Switch(
+                checked = row.shown,
+                enabled = row.switchable,
+                onCheckedChange = { visible -> scope.launch { runCatching { actions.onPoiVisible(poi, visible) } } },
+                modifier =
+                    Modifier
+                        .testTag("library-poi-point-visibility-${poi.id}")
+                        .semantics { contentDescription = description },
+            )
+            Spacer(Modifier.width(8.dp))
+            libraryPoiTypeBadge(poi.type, 28.dp)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
                 Text(
-                    poi.label ?: stringResource(R.string.library_poi_unnamed),
+                    name,
                     style = MaterialTheme.typography.titleSmall,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
@@ -223,7 +257,7 @@ private fun libraryPoiPointRow(
                     Text(it, style = MaterialTheme.typography.bodySmall)
                 }
             }
-            if (editable) libraryUserPoiMenu(poi, actions, onChanged)
+            if (row.editable) libraryUserPoiMenu(poi, actions, onChanged)
         }
     }
 }

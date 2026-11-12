@@ -17,12 +17,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.MapLibraryAction
 import com.glancemap.glancemapcompanionapp.map.MapToolsPanelActions
 import com.glancemap.glancemapcompanionapp.map.MapToolsPanelState
-import com.glancemap.glancemapcompanionapp.map.formatPhoneMapDuration
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRoute
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryUiState
-import com.glancemap.glancemapcompanionapp.routes.isFromWatch
 import kotlin.math.roundToInt
 
 @Composable
@@ -122,9 +121,10 @@ internal fun libraryPanelContent(
         libraryAddingActions(appearanceActions) {
             browse = PhoneLibraryBrowseState(offlineSection = browse.offlineSection)
         }
+    val sort = rememberPhoneLibrarySort(state.filter)
     val visible =
-        remember(state.items, state.filter, browse, state.organization) {
-            browsePhoneLibraryItems(state.items, state.filter, browse, state.organization)
+        remember(state.items, state.filter, browse, state.organization, sort.sort) {
+            browsePhoneLibraryItems(state.items, state.filter, browse, state.organization).sortedForLibrary(sort.sort)
         }
     LaunchedEffect(state.filter, state.organization) {
         if (state.organization.folder(browse.folderId)?.category != state.filter) {
@@ -166,7 +166,12 @@ internal fun libraryPanelContent(
         )
     Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
         if (checkpointsOpen && state.filter == PhoneLibraryFilter.POIS) {
-            libraryPoiGrouping(checkpoints = true, Modifier.padding(vertical = 8.dp)) { checkpointsOpen = false }
+            libraryPoiGrouping(
+                checkpoints = true,
+                Modifier.padding(vertical = 8.dp),
+                section = browse.poiSection,
+                onSection = { browse = browse.copy(poiSection = it) },
+            ) { checkpointsOpen = false }
             Box(Modifier.weight(1f)) { checkpointsContent() }
         } else {
             libraryBrowserWithAdd(
@@ -186,6 +191,8 @@ internal fun libraryPanelContent(
                     },
                     state.items,
                     selection = selection,
+                    sort = sort.sort,
+                    onSort = sort.onSort,
                 ),
             )
         }
@@ -239,7 +246,8 @@ internal fun LazyListScope.libraryEntries(
     browser: PhoneLibraryBrowserPresentation,
 ) {
     val selection = browser.selection
-    if (state.items.isEmpty()) {
+    // The POIs tab always shows "My creation", which carries its own empty state.
+    if (state.items.isEmpty() && state.filter != PhoneLibraryFilter.POIS) {
         item(key = "empty") {
             if (state.isLoading || (state.filter == PhoneLibraryFilter.GPX && mapState.gpx.isLoading)) {
                 CircularProgressIndicator()
@@ -251,9 +259,7 @@ internal fun LazyListScope.libraryEntries(
     }
     val sections =
         if (state.filter == PhoneLibraryFilter.POIS) {
-            state.items
-                .groupBy { (it as? PhoneLibraryItem.Pois)?.source?.section() ?: PhoneLibraryPoiSection.FILES }
-                .toSortedMap(compareBy(PhoneLibraryPoiSection::ordinal))
+            phoneLibraryPoiSections(state.items, browser.browse)
         } else {
             sortedMapOf(compareBy(PhoneLibraryPoiSection::ordinal), PhoneLibraryPoiSection.FILES to state.items)
         }
@@ -261,6 +267,11 @@ internal fun LazyListScope.libraryEntries(
         if (state.filter == PhoneLibraryFilter.POIS) {
             item(key = "poi-section/${section.name}") {
                 Text(stringResource(section.label), style = MaterialTheme.typography.labelLarge)
+            }
+            if (section == PhoneLibraryPoiSection.MY_CREATION && sectionItems.isEmpty()) {
+                item(key = "poi-my-creation-empty") {
+                    libraryMyCreationEmptyRow { actions.onMapAction(MapLibraryAction.ADD_POI) }
+                }
             }
         }
         items(sectionItems, key = PhoneLibraryItem::key) { item ->
@@ -354,6 +365,7 @@ internal fun libraryItemSummary(item: PhoneLibraryItem): String =
             )
     }
 
+/** Every route shows the same stats: recordings their recorded time, planned routes their estimate (~). */
 @Composable
 private fun libraryRouteSummary(route: RouteLibraryRoute): String {
     val stats = route.summary
@@ -364,21 +376,21 @@ private fun libraryRouteSummary(route: RouteLibraryRoute): String {
             stats.elevationGainMeters.roundToInt(),
             stats.elevationLossMeters.roundToInt(),
         )
-    // A recording's estimate is not how long it took, so only planned routes show one.
-    val summary =
-        when {
-            route.isRecording ->
-                stringResource(R.string.library_kind_summary, stringResource(R.string.library_item_recording), distance)
-            stats.estimatedDurationSeconds > 0.0 ->
-                stringResource(
-                    R.string.library_kind_summary,
-                    distance,
-                    stringResource(
-                        R.string.library_route_estimated_time,
-                        formatPhoneMapDuration(stats.estimatedDurationSeconds),
-                    ),
-                )
-            else -> distance
+    val time =
+        if (route.isRecording) {
+            stats.recordedDurationSeconds?.takeIf { it > 0.0 }?.let(::libraryCompactDuration)
+        } else {
+            stats.estimatedDurationSeconds.takeIf { it > 0.0 }?.let {
+                stringResource(R.string.library_route_estimated_time, libraryCompactDuration(it))
+            }
         }
-    return if (route.isFromWatch) stringResource(R.string.library_from_watch_summary, summary) else summary
+    return time?.let { stringResource(R.string.library_kind_summary, distance, it) } ?: distance
+}
+
+/** Short enough for one line: "21 min" or "6 h 10". */
+internal fun libraryCompactDuration(seconds: Double): String {
+    val totalMinutes = (seconds / 60.0).roundToInt().coerceAtLeast(1)
+    val hours = totalMinutes / 60
+    val minutes = totalMinutes % 60
+    return if (hours == 0) "$totalMinutes min" else "$hours h ${minutes.toString().padStart(2, '0')}"
 }

@@ -21,6 +21,16 @@ selections without this field remain compatible with saved operations from older
 versions. Paused map-data operations expose only data settings: they cannot turn
 on map or POI downloading.
 
+## Region download entry
+
+The Library Maps tab's Download map button opens the region download dialog directly.
+The dialog names its catalog under the title ("Maps from OpenAndroMaps", linking to the
+OpenAndroMaps download page). Below the area list, a collapsed "Other map websites"
+section lists the remaining recommended Mapsforge sites, the same list as Send to watch
+(`rememberMapDownloadSources`). Those sites give the user a map file, which they then add
+with Import map. While the section is open, the area list shrinks from 360 dp to 180 dp
+so the dialog keeps fitting on screen.
+
 ## Rendered tile cache
 
 The phone Mapsforge base and comparison layers keep rendered tiles in a persistent

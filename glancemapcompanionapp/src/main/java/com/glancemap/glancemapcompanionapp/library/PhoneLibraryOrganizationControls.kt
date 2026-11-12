@@ -74,6 +74,8 @@ internal fun libraryGpxGrouping(
 internal fun libraryPoiGrouping(
     checkpoints: Boolean,
     modifier: Modifier = Modifier,
+    section: PhoneLibraryPoiSection? = null,
+    onSection: (PhoneLibraryPoiSection?) -> Unit = {},
     onToggle: () -> Unit,
 ) {
     Row(modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -82,6 +84,18 @@ internal fun libraryPoiGrouping(
             modifier = Modifier.testTag("library-poi-checkpoints"),
             onClick = onToggle,
             label = { Text(stringResource(R.string.hike_checkpoints)) },
+        )
+        FilterChip(
+            selected = !checkpoints && section == PhoneLibraryPoiSection.GPX_WAYPOINTS,
+            modifier = Modifier.testTag("library-poi-waypoints"),
+            onClick = {
+                // From Checkpoints, the chip leaves them and lists the waypoints.
+                if (checkpoints) onToggle()
+                onSection(
+                    PhoneLibraryPoiSection.GPX_WAYPOINTS.takeIf { checkpoints || section != it },
+                )
+            },
+            label = { Text(stringResource(R.string.library_poi_section_waypoints)) },
         )
     }
 }

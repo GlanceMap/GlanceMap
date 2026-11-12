@@ -58,6 +58,26 @@ class PhoneLibraryMapCoverageTest {
         assertNull(libraryOfflineMapItems(listOf(before.copy(contentRevision = "new")), stored).single().coverage)
     }
 
+    @Test fun anUnstableFileKeyStillFindsTheSameUnchangedMap() {
+        val file =
+            File.createTempFile("bayern", ".map").apply {
+                writeText("map")
+                deleteOnExit()
+            }
+        val scanned = PhoneOfflineMap(file, "(dev=1,ino=10):3:1")
+        val coverage =
+            PhoneLibraryMapCoverage(BoundingBox(45.0, 10.0, 46.0, 11.0), 1, 1, 1, 1, phoneLibraryMapFileStamp(file))
+        val stored = listOf(PhoneLibraryItem.OfflineMap(scanned, 3L, coverage))
+        val rescanned = scanned.copy(contentRevision = "(dev=1,ino=99):3:1")
+
+        val item = libraryOfflineMapItems(listOf(rescanned), stored).single()
+        assertEquals(coverage, item.coverage)
+        assertEquals(3L, item.sizeBytes)
+
+        file.writeText("replaced map")
+        assertNull(libraryOfflineMapItems(listOf(rescanned), stored).single().coverage)
+    }
+
     private fun asset(
         name: String,
         section: PhoneLibraryOfflineSection,

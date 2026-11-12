@@ -41,6 +41,7 @@ internal val phoneLibraryBrowseSaver =
                 it.offlineSection.name,
                 it.poiFile.orEmpty(),
                 it.poiCategoryId?.toString().orEmpty(),
+                it.poiSection?.name.orEmpty(),
             )
         },
         restore = {
@@ -59,6 +60,7 @@ internal val phoneLibraryBrowseSaver =
                         ?: PhoneLibraryOfflineSection.AREAS,
                 poiFile = it.getOrNull(5)?.ifEmpty { null },
                 poiCategoryId = it.getOrNull(6)?.toIntOrNull(),
+                poiSection = PhoneLibraryPoiSection.entries.firstOrNull { section -> section.name == it.getOrNull(7) },
             )
         },
     )
@@ -69,6 +71,8 @@ internal data class PhoneLibraryBrowserPresentation(
     val allItems: List<PhoneLibraryItem> = emptyList(),
     val searchFocus: FocusRequester? = null,
     val selection: PhoneLibrarySelection = PhoneLibrarySelection(),
+    val sort: PhoneLibrarySort = PhoneLibrarySort.NEWEST,
+    val onSort: (PhoneLibrarySort) -> Unit = {},
 )
 
 internal data class PhoneLibraryBrowserActions(
@@ -186,10 +190,21 @@ private fun LazyListScope.libraryBrowserHeaderEntries(
         }
     }
     if (state.filter == PhoneLibraryFilter.GPX) {
-        item(key = "grouping") { libraryGpxGrouping(browse, navigation.onBrowse) }
+        item(key = "grouping") {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f)) { libraryGpxGrouping(browse, navigation.onBrowse) }
+                libraryRouteListMenu(state, mapState, mapActions, browser)
+            }
+        }
     }
     if (state.filter == PhoneLibraryFilter.POIS) {
-        item(key = "grouping") { libraryPoiGrouping(checkpoints = false) { navigation.onCheckpoints() } }
+        item(key = "grouping") {
+            libraryPoiGrouping(
+                checkpoints = false,
+                section = browse.poiSection,
+                onSection = { navigation.onBrowse(browse.copy(poiSection = it)) },
+            ) { navigation.onCheckpoints() }
+        }
     }
 }
 
@@ -211,6 +226,9 @@ private fun LazyListScope.libraryOpenFolderEntries(
             }
             libraryMessage(state)
         }
+    }
+    if (folderId == null && state.filter == PhoneLibraryFilter.GPX && !browser.selection.active) {
+        item(key = "on-map-count") { libraryOnMapCounter(browser.allItems, mapState) }
     }
     if (folderId != null && !browser.selection.active) {
         item(key = "folder-show-all") {

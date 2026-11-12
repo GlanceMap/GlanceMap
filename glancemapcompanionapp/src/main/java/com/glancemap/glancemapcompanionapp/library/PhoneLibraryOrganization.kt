@@ -148,6 +148,8 @@ internal data class PhoneLibraryBrowseState(
     /** The POI file and category opened on the POIs tab, like a folder. */
     val poiFile: String? = null,
     val poiCategoryId: Int? = null,
+    /** A POI section chip, such as GPX waypoints; `null` lists every section. */
+    val poiSection: PhoneLibraryPoiSection? = null,
 )
 
 internal data class PhoneLibraryOrganizationActions(
@@ -203,6 +205,11 @@ internal fun browsePhoneLibraryItems(
         inFolder &&
             (category != PhoneLibraryFilter.BUNDLES || item.offlineSection() == browse.offlineSection) &&
             (category != PhoneLibraryFilter.GPX || browse.kind == null || item.gpxKind() == browse.kind) &&
+            (
+                category != PhoneLibraryFilter.POIS ||
+                    browse.poiSection == null ||
+                    (item as? PhoneLibraryItem.Pois)?.source?.section() == browse.poiSection
+            ) &&
             (
                 category != PhoneLibraryFilter.GPX ||
                     browse.activity == null ||

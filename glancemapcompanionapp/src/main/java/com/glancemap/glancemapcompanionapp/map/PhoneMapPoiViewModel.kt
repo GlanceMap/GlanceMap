@@ -73,6 +73,7 @@ private fun recordPhoneMapPoiQuery(
 private data class PhoneMapPoiQueryFilter(
     val enabledSourceFileNames: Set<String>,
     val disabledCategoryIds: Map<String, Set<Int>>,
+    val hiddenPoiIds: Map<String, Set<Long>>,
 )
 
 /** Owns cancellable, debounced phone POI viewport queries outside the MapLibre composable. */
@@ -139,6 +140,19 @@ internal class PhoneMapPoiViewModel(
         visible: Boolean,
     ) {
         sourceVisibility.setCategoriesEnabled(fileName, categoryIds, visible)
+        // Showing a category again also brings back the POIs hidden one by one inside it.
+        val restored =
+            if (visible) {
+                _uiState.value.sources
+                    .firstOrNull { it.fileName == fileName }
+                    ?.hiddenPois
+                    ?.filterValues { filed -> filed.any { it in categoryIds } }
+                    ?.keys
+                    .orEmpty()
+            } else {
+                emptySet()
+            }
+        if (restored.isNotEmpty()) sourceVisibility.setPoisEnabled(fileName, restored, true)
         _uiState.value =
             _uiState.value.copy(
                 pois = emptyList(),
@@ -147,13 +161,40 @@ internal class PhoneMapPoiViewModel(
                         if (source.fileName != fileName) {
                             source
                         } else if (visible) {
-                            source.copy(disabledCategoryIds = source.disabledCategoryIds - categoryIds)
+                            source.copy(
+                                disabledCategoryIds = source.disabledCategoryIds - categoryIds,
+                                hiddenPois = source.hiddenPois - restored,
+                            )
                         } else {
                             source.copy(disabledCategoryIds = source.disabledCategoryIds + categoryIds)
                         }
                     },
             )
         if (poiVisible) currentViewport?.let(::query)
+    }
+
+    /** Hides or shows one POI on the map, leaving its category as it is. */
+    suspend fun setSinglePoiVisible(
+        poi: PhoneMapPoi,
+        visible: Boolean,
+    ) {
+        val id = poi.storedId() ?: return
+        val fileName = poi.sourceId
+        val categories = if (visible) emptySet() else repository.poiCategoryIds(fileName, id)
+        sourceVisibility.setPoisEnabled(fileName, setOf(id), visible)
+        _uiState.value =
+            _uiState.value.copy(
+                pois = _uiState.value.pois.filterNot { !visible && it.id == poi.id },
+                sources =
+                    _uiState.value.sources.map { source ->
+                        when {
+                            source.fileName != fileName -> source
+                            visible -> source.copy(hiddenPois = source.hiddenPois - id)
+                            else -> source.copy(hiddenPois = source.hiddenPois + (id to categories))
+                        }
+                    },
+            )
+        if (visible && poiVisible) currentViewport?.let(::query)
     }
 
     suspend fun categoryPois(
@@ -208,6 +249,7 @@ internal class PhoneMapPoiViewModel(
                     repository.sources(
                         sourceVisibility.disabledFileNames(),
                         sourceVisibility.disabledCategoryIds(),
+                        sourceVisibility.hiddenPoiIds(),
                     ),
             )
         if (poiVisible) currentViewport?.let(::query)
@@ -221,6 +263,10 @@ internal class PhoneMapPoiViewModel(
             _uiState.value.sources
                 .filter { it.disabledCategoryIds.isNotEmpty() }
                 .associate { it.fileName to it.disabledCategoryIds }
+        val hiddenPoiIds =
+            _uiState.value.sources
+                .filter { it.hiddenPois.isNotEmpty() }
+                .associate { it.fileName to it.hiddenPois.keys }
         if (enabledSourceFileNames.isEmpty()) {
             _uiState.value = _uiState.value.copy(pois = emptyList())
             return
@@ -229,7 +275,7 @@ internal class PhoneMapPoiViewModel(
             viewModelScope.launch {
                 executeQuery(
                     viewport,
-                    PhoneMapPoiQueryFilter(enabledSourceFileNames, disabledCategoryIds),
+                    PhoneMapPoiQueryFilter(enabledSourceFileNames, disabledCategoryIds, hiddenPoiIds),
                     expectedRequestId,
                 )
             }
@@ -249,6 +295,7 @@ internal class PhoneMapPoiViewModel(
                     limit = MAXIMUM_POI_RESULTS,
                     enabledSourceFileNames = filter.enabledSourceFileNames,
                     disabledCategoryIds = filter.disabledCategoryIds,
+                    hiddenPoiIds = filter.hiddenPoiIds,
                 )
             }
         val result =

@@ -1,18 +1,22 @@
 package com.glancemap.glancemapcompanionapp.library
 
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.sizeIn
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SearchOff
@@ -22,19 +26,20 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.MapToolContentMode
 import com.glancemap.glancemapcompanionapp.map.titleResource
 
-/** Tabs scroll on narrow panels so the search and settings buttons always stay reachable. */
+/** Tabs share the remaining width so the search and settings buttons always stay reachable. */
 @Composable
 internal fun phoneLibraryHeader(
     selected: PhoneLibraryFilter,
@@ -64,47 +69,71 @@ internal fun phoneLibraryHeader(
     }
 }
 
+/** Equal-width segmented tabs; the selected thumb slides between segments and stays centred. */
 @Composable
 private fun phoneLibraryTabs(
     selected: PhoneLibraryFilter,
     modifier: Modifier,
     onSelect: (PhoneLibraryFilter) -> Unit,
 ) {
-    Row(
+    val filters = PhoneLibraryFilter.entries.filterNot { it == PhoneLibraryFilter.BUNDLES }
+    val activeFilter = if (selected == PhoneLibraryFilter.BUNDLES) PhoneLibraryFilter.MAPS else selected
+    val colors = MaterialTheme.colorScheme
+    BoxWithConstraints(
         modifier =
             modifier
-                .horizontalScroll(rememberScrollState())
+                .padding(end = 4.dp)
+                .widthIn(max = 360.dp)
+                .height(48.dp)
                 .selectableGroup()
                 .testTag("library-tabs"),
-        horizontalArrangement = Arrangement.spacedBy(2.dp),
+        contentAlignment = Alignment.Center,
     ) {
-        PhoneLibraryFilter.entries.filterNot { it == PhoneLibraryFilter.BUNDLES }.forEach { filter ->
-            val active =
-                selected == filter ||
-                    (selected == PhoneLibraryFilter.BUNDLES && filter == PhoneLibraryFilter.MAPS)
-            val contentColor =
-                if (active) {
-                    MaterialTheme.colorScheme.onSecondaryContainer
-                } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
-                }
+        val segmentWidth = (maxWidth - trackPadding * 2) / filters.size
+        val thumbOffset by animateDpAsState(
+            segmentWidth * filters.indexOf(activeFilter).coerceAtLeast(0),
+            label = "libraryTabThumb",
+        )
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(40.dp)
+                .background(colors.surfaceVariant, CircleShape)
+                .padding(trackPadding),
+        ) {
             Box(
-                modifier =
-                    Modifier
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(if (active) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
-                        .selectable(selected = active, role = Role.Tab, onClick = { onSelect(filter) })
-                        .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
-                        .testTag("library-tab-${filter.name}")
-                        .padding(horizontal = 8.dp, vertical = 4.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    stringResource(filter.label),
-                    color = contentColor,
-                    style = MaterialTheme.typography.labelLarge,
-                )
+                Modifier
+                    .offset(x = thumbOffset)
+                    .width(segmentWidth)
+                    .fillMaxHeight()
+                    .background(colors.surface, CircleShape),
+            )
+        }
+        Row(Modifier.fillMaxSize().padding(horizontal = trackPadding)) {
+            filters.forEach { filter ->
+                val active = filter == activeFilter
+                Box(
+                    modifier =
+                        Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .selectable(selected = active, role = Role.Tab, onClick = { onSelect(filter) })
+                            .testTag("library-tab-${filter.name}"),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        stringResource(filter.label),
+                        color = if (active) colors.onSurface else colors.onSurfaceVariant,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(horizontal = 4.dp),
+                    )
+                }
             }
         }
     }
 }
+
+private val trackPadding = 4.dp

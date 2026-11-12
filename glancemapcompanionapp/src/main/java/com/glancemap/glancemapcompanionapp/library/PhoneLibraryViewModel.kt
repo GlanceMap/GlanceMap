@@ -186,7 +186,11 @@ internal class PhoneLibraryViewModel(
                         .filterIsInstance<PhoneLibraryItem.OfflineMap>()
                         .firstOrNull { it.map.rendererIdentity == map.rendererIdentity }
                 val bounds = previous?.coverage?.bounds ?: readLibraryMapBounds(map)
-                PhoneLibraryItem.OfflineMap(map, map.file.length(), phoneLibraryMapCoverage(bounds, data))
+                PhoneLibraryItem.OfflineMap(
+                    map,
+                    map.file.length(),
+                    phoneLibraryMapCoverage(bounds, data).copy(fileStamp = phoneLibraryMapFileStamp(map.file)),
+                )
             } + areas +
             data
     }

@@ -22,6 +22,18 @@ class GpxHeaderActivityProfileTest {
         assertNull(gpxHeaderActivityProfile(File("missing-route.gpx")))
     }
 
+    @Test
+    fun readsActiveTimeAndFallsBackToTotalTime() {
+        val active =
+            "<metadata><extensions><gmap:totalDurationSeconds>1500</gmap:totalDurationSeconds>" +
+                "<gmap:durationSeconds>1260.5</gmap:durationSeconds></extensions></metadata>"
+        assertEquals(1260.5, gpxHeaderRecordedDurationSeconds(active)!!, 0.0)
+        val totalOnly = "<metadata><extensions><gmap:totalDurationSeconds>900</gmap:totalDurationSeconds></extensions>"
+        assertEquals(900.0, gpxHeaderRecordedDurationSeconds(totalOnly)!!, 0.0)
+        assertNull(gpxHeaderRecordedDurationSeconds("<metadata><name>Planned</name></metadata>"))
+        assertNull(gpxHeaderRecordedDurationSeconds("<gmap:durationSeconds>0</gmap:durationSeconds>"))
+    }
+
     private fun gpxFile(metadata: String): File =
         File.createTempFile("route", ".gpx").apply {
             deleteOnExit()

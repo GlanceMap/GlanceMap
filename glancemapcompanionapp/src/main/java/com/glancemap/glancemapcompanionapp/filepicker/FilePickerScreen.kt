@@ -323,62 +323,12 @@ internal fun FilePickerScreen(
         handledLiveTrackingToken = openLiveTrackingToken
     }
 
-    val topographicMapsCategory = stringResource(R.string.map_sources_category_topographic)
-    val nonTopographicMapsCategory = stringResource(R.string.map_sources_category_non_topographic)
-    val openAndroMapsLabel = stringResource(R.string.map_source_open_andro_maps)
-    val openAndroMapsGuidance = stringResource(R.string.map_source_open_andro_maps_guidance)
-    val openHikingLabel = stringResource(R.string.map_source_open_hiking)
-    val bbbikeLabel = stringResource(R.string.map_source_bbbike)
-    val bbbikeGuidance = stringResource(R.string.map_source_bbbike_guidance)
-    val vectorCityLabel = stringResource(R.string.map_source_vector_city)
-    val alternativasLibresLabel = stringResource(R.string.map_source_alternativas_libres)
     val openLegendPdfLabel = stringResource(R.string.map_legend_action_open_pdf)
     val openThemeWebsiteLabel = stringResource(R.string.map_legend_action_open_website)
     val openDayLegendPdfLabel = stringResource(R.string.map_legend_action_open_day_pdf)
     val openNightLegendPdfLabel = stringResource(R.string.map_legend_action_open_night_pdf)
     val openThemeDiscussionLabel = stringResource(R.string.map_legend_action_open_discussion)
-    val mapDownloadSources =
-        remember(
-            topographicMapsCategory,
-            nonTopographicMapsCategory,
-            openAndroMapsLabel,
-            openAndroMapsGuidance,
-            openHikingLabel,
-            bbbikeLabel,
-            bbbikeGuidance,
-            vectorCityLabel,
-            alternativasLibresLabel,
-        ) {
-            listOf(
-                ExternalDownloadSource(
-                    category = topographicMapsCategory,
-                    label = openAndroMapsLabel,
-                    url = "https://www.openandromaps.org/en/downloads",
-                    guidance = openAndroMapsGuidance,
-                ),
-                ExternalDownloadSource(
-                    category = topographicMapsCategory,
-                    label = openHikingLabel,
-                    url = "https://www.openhiking.eu/en/downloads/mapsforge-maps",
-                ),
-                ExternalDownloadSource(
-                    category = nonTopographicMapsCategory,
-                    label = bbbikeLabel,
-                    url = "https://extract.bbbike.org/?format=mapsforge-osm.zip",
-                    guidance = bbbikeGuidance,
-                ),
-                ExternalDownloadSource(
-                    category = nonTopographicMapsCategory,
-                    label = vectorCityLabel,
-                    url = "https://vector.city/",
-                ),
-                ExternalDownloadSource(
-                    category = nonTopographicMapsCategory,
-                    label = alternativasLibresLabel,
-                    url = "https://alternativaslibres.org/en/downloads-mf.php",
-                ),
-            )
-        }
+    val mapDownloadSources = rememberMapDownloadSources()
     val themeLegendSources =
         remember(
             openLegendPdfLabel,
@@ -957,9 +907,9 @@ internal fun FilePickerScreen(
                                         searchOpen = librarySearchOpen,
                                         actions =
                                             PhoneLibraryActions(
-                                                mapDownloadSources = mapDownloadSources,
                                                 onPoiCategoriesVisible = phoneMapPoiViewModel::setCategoriesVisible,
                                                 loadCategoryPois = phoneMapPoiViewModel::categoryPois,
+                                                onPoiVisible = phoneMapPoiViewModel::setSinglePoiVisible,
                                                 onRenameUserPoi = { poi, name ->
                                                     phoneMapPoiViewModel.renameUserPoi(poi, name)
                                                 },

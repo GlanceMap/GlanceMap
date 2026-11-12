@@ -71,6 +71,12 @@ recordings use the same shared format prefixed with the activity type, for
 example `Hike 2026-11-04 09:12 11:40`; this title is both the GPX `<name>` and
 the library display name.
 
+The phone route index keeps each recording's active time (`gmap:durationSeconds`,
+falling back to `gmap:totalDurationSeconds`) as `recordedDurationSeconds`, so
+Library rows show real time for recordings and an estimate (`~`) for planned
+routes. Recordings indexed before this was stored are backfilled once from the
+GPX header, alongside the activity profile; `0` marks a recording without one.
+
 The phone REC menu displays a live view of the recap metrics. Track summaries are
 calculated from recorded points off the UI thread using the same elevation,
 speed and calorie helpers as the saved recap. The service publishes its existing

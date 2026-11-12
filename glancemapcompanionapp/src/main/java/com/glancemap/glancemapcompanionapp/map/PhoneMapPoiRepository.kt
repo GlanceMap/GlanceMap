@@ -6,6 +6,7 @@ import com.glancemap.glancemapcompanionapp.refuges.PoiSqliteViewport
 import com.glancemap.glancemapcompanionapp.refuges.isReadablePoiSqliteFile
 import com.glancemap.glancemapcompanionapp.refuges.readPoiSqliteCategories
 import com.glancemap.glancemapcompanionapp.refuges.readPoiSqliteCategoryPoints
+import com.glancemap.glancemapcompanionapp.refuges.readPoiSqlitePoiCategories
 import com.glancemap.glancemapcompanionapp.refuges.readPoiSqliteViewport
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -34,6 +35,7 @@ internal class PhoneMapPoiRepository(
         limit: Int,
         enabledSourceFileNames: Set<String>? = null,
         disabledCategoryIds: Map<String, Set<Int>> = emptyMap(),
+        hiddenPoiIds: Map<String, Set<Long>> = emptyMap(),
     ): PhoneMapPoiQueryResult =
         withContext(Dispatchers.IO) {
             if (viewport.zoom < MINIMUM_POI_ZOOM || limit <= 0) return@withContext PhoneMapPoiQueryResult()
@@ -51,6 +53,8 @@ internal class PhoneMapPoiRepository(
                 val remaining = limit - pois.size
                 if (remaining <= 0) break
                 queriedSources += 1
+                val hidden = hiddenPoiIds[source.name].orEmpty()
+                val sourceLimit = min(perSourceLimit, remaining)
                 val points =
                     runCatching {
                         readPoiSqliteViewport(
@@ -62,9 +66,10 @@ internal class PhoneMapPoiRepository(
                                     minLon = viewport.minLon,
                                     maxLon = viewport.maxLon,
                                 ),
-                            limit = min(perSourceLimit, remaining),
+                            // Read past the hidden POIs so they do not take the visible ones' places.
+                            limit = sourceLimit + hidden.size,
                             excludedCategoryIds = disabledCategoryIds[source.name].orEmpty(),
-                        )
+                        ).filterNot { it.sourceId in hidden }.take(sourceLimit)
                     }.getOrElse { failure ->
                         if (failure is CancellationException) throw failure
                         failedSources += 1
@@ -80,6 +85,7 @@ internal class PhoneMapPoiRepository(
     suspend fun sources(
         disabledSourceFileNames: Set<String> = emptySet(),
         disabledCategoryIds: Map<String, Set<Int>> = emptyMap(),
+        hiddenPoiIds: Map<String, Set<Long>> = emptyMap(),
     ): List<PhoneMapPoiSource> =
         withContext(Dispatchers.IO) {
             poiSourceFiles().map { file ->
@@ -96,8 +102,27 @@ internal class PhoneMapPoiRepository(
                             emptyList()
                         },
                     disabledCategoryIds = disabledCategoryIds[file.name].orEmpty(),
+                    hiddenPois =
+                        hiddenPoiIds[file.name].orEmpty().let { ids ->
+                            val filed =
+                                if (isReadable) {
+                                    runCatching { readPoiSqlitePoiCategories(file, ids) }.getOrDefault(emptyMap())
+                                } else {
+                                    emptyMap()
+                                }
+                            ids.associateWith { filed[it].orEmpty() }
+                        },
                 )
             }
+        }
+
+    /** The categories one POI is filed under, to count it once it is hidden. */
+    suspend fun poiCategoryIds(
+        fileName: String,
+        poiId: Long,
+    ): Set<Int> =
+        withContext(Dispatchers.IO) {
+            readPoiSqlitePoiCategories(managedPoiFile(fileName), setOf(poiId))[poiId].orEmpty()
         }
 
     /** POIs in a category and its sub-categories, for the Library's category list. */

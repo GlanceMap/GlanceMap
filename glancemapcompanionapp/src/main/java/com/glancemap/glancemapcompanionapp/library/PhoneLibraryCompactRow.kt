@@ -8,25 +8,23 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.map.MapToolsPanelActions
 import com.glancemap.glancemapcompanionapp.map.MapToolsPanelState
 import com.glancemap.glancemapcompanionapp.map.PhoneGuidanceSessionStore
 
 private val LIBRARY_ROW_BUTTON_SIZE = 48.dp
+private val LIBRARY_ROW_HEIGHT = 64.dp
 
 /**
- * One line for routes and POIs: the map toggle leads and Start and the menu trail. A title that does not fit
- * beside the buttons moves above them and uses the full width.
+ * One fixed-height line for routes and POIs: the map toggle leads, Start and the menu trail. The title and the
+ * stats line each keep to one line, so every row is the same height; the full title is in the details.
  */
 @Composable
 internal fun libraryCompactRow(
@@ -40,15 +38,8 @@ internal fun libraryCompactRow(
     val guidance by PhoneGuidanceSessionStore.state.collectAsState()
     val guided = item.isNavigableGpx() && guidance.session?.trackId == item.key
     val selecting = row.selected != null
-    val buttonCount =
-        when {
-            selecting -> 0
-            guided -> 3
-            item.isNavigableGpx() -> 2
-            else -> 1
-        }
     Row(
-        Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+        Modifier.fillMaxWidth().height(LIBRARY_ROW_HEIGHT).padding(horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (selecting) {
@@ -65,66 +56,34 @@ internal fun libraryCompactRow(
             }
         }
         Spacer(Modifier.width(8.dp))
-        libraryCompactBody(row, visibility, LIBRARY_ROW_BUTTON_SIZE * buttonCount, Modifier.weight(1f)) {
-            if (!selecting) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (guided) {
-                        libraryGuidanceControls(paused = guidance.paused)
-                    } else if (item.isNavigableGpx()) {
-                        libraryStartButton(row)
-                    }
-                    libraryRowTrailing(row, visibility, actions, onDetails)
-                }
+        Column(Modifier.weight(1f)) {
+            Text(
+                item.title,
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            libraryCompactDetails(row, visibility)
+        }
+        if (!selecting) {
+            if (guided) {
+                libraryGuidanceControls(paused = guidance.paused)
+            } else if (item.isNavigableGpx()) {
+                libraryStartButton(row)
             }
+            libraryRowTrailing(row, visibility, actions, onDetails)
         }
     }
 }
 
-@Composable
-private fun libraryCompactBody(
-    row: PhoneLibraryRowState,
-    visibility: PhoneLibraryVisibility?,
-    buttonsWidth: Dp,
-    modifier: Modifier,
-    buttons: @Composable () -> Unit,
-) {
-    val title = row.item.title
-    val titleStyle = MaterialTheme.typography.titleMedium
-    val measurer = rememberTextMeasurer()
-    val density = LocalDensity.current
-    BoxWithConstraints(modifier) {
-        val besideWidth = with(density) { (maxWidth - buttonsWidth).roundToPx() }
-        val fitsBeside =
-            remember(title, titleStyle, besideWidth) {
-                besideWidth > 0 && measurer.measure(title, titleStyle, maxLines = 1).size.width <= besideWidth
-            }
-        if (fitsBeside) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(title, style = titleStyle, maxLines = 1)
-                    libraryCompactDetails(row, visibility)
-                }
-                buttons()
-            }
-        } else {
-            Column {
-                Text(title, style = titleStyle, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) { libraryCompactDetails(row, visibility) }
-                    buttons()
-                }
-            }
-        }
-    }
-}
-
-/** The activity icon moves into the stats line so the toggle can lead the row. */
+/** The activity icon sits in the stats line; a status that stops the item showing replaces the stats. */
 @Composable
 private fun libraryCompactDetails(
     row: PhoneLibraryRowState,
     visibility: PhoneLibraryVisibility?,
 ) {
     val item = row.item
+    val status = libraryItemStatus(item, visibility)
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         if (visibility != null) {
             Icon(
@@ -134,9 +93,12 @@ private fun libraryCompactDetails(
                 modifier = Modifier.size(16.dp),
             )
         }
-        Text(libraryItemSummary(item), style = MaterialTheme.typography.bodySmall)
-    }
-    libraryItemStatus(item, visibility)?.let { status ->
-        Text(stringResource(status), style = MaterialTheme.typography.labelSmall)
+        Text(
+            status?.let { stringResource(it) } ?: libraryItemSummary(item),
+            style = MaterialTheme.typography.bodySmall,
+            color = if (status != null) MaterialTheme.colorScheme.error else Color.Unspecified,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }

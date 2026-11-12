@@ -1,9 +1,7 @@
 package com.glancemap.glancemapcompanionapp.library
 
 import androidx.annotation.StringRes
-import androidx.compose.ui.state.ToggleableState
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.MapToolsPanelActions
 import com.glancemap.glancemapcompanionapp.map.PhoneMapPoiSource
 import com.glancemap.glancemapcompanionapp.map.PhoneMapUserPoiStore
 import com.glancemap.glancemapcompanionapp.refuges.PoiSqliteCategory
@@ -28,6 +26,26 @@ internal fun PhoneMapPoiSource.section(): PhoneLibraryPoiSection =
 
 private const val GPX_WAYPOINT_POI_SUFFIX = "__waypoints.poi"
 
+/**
+ * The POIs tab's sections in order. "My creation" is always listed at the top level, empty until the
+ * user saves a place, unless a search, a folder or another section chip narrows the list.
+ */
+internal fun phoneLibraryPoiSections(
+    items: List<PhoneLibraryItem>,
+    browse: PhoneLibraryBrowseState,
+): Map<PhoneLibraryPoiSection, List<PhoneLibraryItem>> {
+    val sections =
+        items
+            .groupBy { (it as? PhoneLibraryItem.Pois)?.source?.section() ?: PhoneLibraryPoiSection.FILES }
+            .toSortedMap(compareBy(PhoneLibraryPoiSection::ordinal))
+    val showsMyCreation =
+        browse.query.isBlank() &&
+            browse.folderId == null &&
+            (browse.poiSection == null || browse.poiSection == PhoneLibraryPoiSection.MY_CREATION)
+    if (showsMyCreation) sections.putIfAbsent(PhoneLibraryPoiSection.MY_CREATION, emptyList())
+    return sections
+}
+
 internal val PhoneMapPoiSource.isUserPlaces: Boolean
     get() = section() == PhoneLibraryPoiSection.MY_CREATION
 
@@ -44,47 +62,6 @@ internal fun PhoneMapPoiSource.categoryTree(id: Int): Set<Int> {
         added = tree.addAll(categories.filter { it.parentId in tree }.map(PoiSqliteCategory::id))
     }
     return tree
-}
-
-/** POIs shown on the map out of the POIs in the scope; `null` means the whole file. */
-internal fun PhoneMapPoiSource.visibilityCount(categoryId: Int?): PhoneLibraryFolderVisibilityCount {
-    if (categories.isEmpty()) {
-        val total = poiCount ?: 0
-        return PhoneLibraryFolderVisibilityCount(if (isEnabled) total else 0, total)
-    }
-    val scope = categoryId?.let(::categoryTree) ?: categories.map(PoiSqliteCategory::id).toSet()
-    val inScope = categories.filter { it.id in scope }
-    val total = inScope.sumOf(PoiSqliteCategory::directCount)
-    val shown =
-        if (isEnabled) inScope.filterNot { it.id in disabledCategoryIds }.sumOf(PoiSqliteCategory::directCount) else 0
-    return PhoneLibraryFolderVisibilityCount(shown, total)
-}
-
-/** All, some or no categories of the scope are shown; a hidden file shows none. */
-internal fun PhoneMapPoiSource.visibilityState(categoryId: Int?): ToggleableState {
-    val scope = categoryId?.let(::categoryTree) ?: categories.map(PoiSqliteCategory::id).toSet()
-    val hidden = scope.count { it in disabledCategoryIds }
-    return when {
-        !isEnabled || (scope.isNotEmpty() && hidden == scope.size) -> ToggleableState.Off
-        hidden == 0 -> ToggleableState.On
-        else -> ToggleableState.Indeterminate
-    }
-}
-
-/** Showing a category also shows its file, so switching one on always puts it on the map. */
-internal fun setPoiScopeVisible(
-    source: PhoneMapPoiSource,
-    categoryId: Int?,
-    visible: Boolean,
-    actions: PhoneLibraryActions,
-    mapActions: MapToolsPanelActions,
-) {
-    val scope = categoryId?.let(source::categoryTree) ?: source.categories.map(PoiSqliteCategory::id).toSet()
-    if (categoryId == null) mapActions.onPoiSourceVisibilityChanged(source.fileName, visible)
-    if (visible && !source.isEnabled) mapActions.onPoiSourceVisibilityChanged(source.fileName, true)
-    if (scope.isNotEmpty() && (categoryId != null || visible)) {
-        actions.onPoiCategoriesVisible(source.fileName, scope, visible)
-    }
 }
 
 internal fun PhoneLibraryBrowseState.poiParent(source: PhoneMapPoiSource?): PhoneLibraryBrowseState {

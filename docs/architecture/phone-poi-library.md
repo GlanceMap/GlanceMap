@@ -16,6 +16,28 @@ limit. Showing a category also shows its file. Counts read `shown/total`, summed
 from each category's direct POI count, so a POI filed under several categories
 is counted in each.
 
+Single POIs can be switched off too. They are stored as `file#poiId` entries
+(the id from `poi_index`), follow renames and deletes like categories, and the
+source keeps the categories each hidden POI is filed under so counts and the
+category's partly-shown state stay right. The viewport query reads past the
+hidden POIs of a file and drops them, so they do not take visible POIs' places.
+A POI's switch is locked while its file or category is hidden, and showing a
+category again brings back the POIs hidden inside it.
+
+My creation is always listed at the top of the tab, with an empty row that
+opens Add POI, unless a search, a folder or a section chip narrows the list.
+Next to Checkpoints, a GPX waypoints chip lists only the `*__waypoints.poi`
+files. List rows use the same coloured badge as the map marker for the POI's
+type; category rows use the badge their name classifies to.
+
+Add POI can also take a file from storage: a waypoint-only GPX (such as a
+Refuges.info Garmin export), a GeoJSON or a Mapsforge `.poi`. A GPX imported this
+way becomes a POI file named after it, with each waypoint filed under its
+`<type>` (or Garmin `<sym>`) as its own category, so the file name never decides
+an icon. `<cmt>` is read as the description when there is no `<desc>`, and the
+waypoint's own type decides its OSM tag before its free text. Re-importing a file
+replaces it and resets its switches, because its ids may have changed.
+
 The separate POI tools panel is no longer offered from the Library: its global
 switch is the Layers POI setting, and file visibility, rename and delete live in
 the Library.

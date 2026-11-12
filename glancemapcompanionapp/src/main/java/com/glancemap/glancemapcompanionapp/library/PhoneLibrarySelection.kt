@@ -178,7 +178,8 @@ internal fun libraryBottomBar(
                 Text(stringResource(R.string.library_move_to_folder))
             }
         } else {
-            libraryCategoryAddAction(state.filter, state.isLoading || state.isImporting, actions, Modifier.weight(1f))
+            // The offline data rescan can take a while; adding files does not depend on it.
+            libraryCategoryAddAction(state.filter, state.isImporting, actions, Modifier.weight(1f))
             if (state.filter.hasFolders) {
                 OutlinedButton(
                     onClick = { creating = true },

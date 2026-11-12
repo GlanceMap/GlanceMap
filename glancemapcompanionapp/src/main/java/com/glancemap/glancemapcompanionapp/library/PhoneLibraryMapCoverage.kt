@@ -6,6 +6,7 @@ import com.glancemap.glancemapcompanionapp.routing.BRouterTileMath
 import com.glancemap.glancemapcompanionapp.routing.RoutingBBox
 import org.mapsforge.core.model.BoundingBox
 import org.mapsforge.map.reader.MapFile
+import java.io.File
 import java.util.Locale
 
 internal data class PhoneLibraryMapCoverage(
@@ -14,7 +15,11 @@ internal data class PhoneLibraryMapCoverage(
     val availableElevationTiles: Int = 0,
     val requiredRoutingFiles: Int? = null,
     val availableRoutingFiles: Int = 0,
+    /** Size and modification time of the map file these values were computed from. */
+    val fileStamp: String? = null,
 )
+
+internal fun phoneLibraryMapFileStamp(file: File): String = "${file.length()}:${file.lastModified()}"
 
 internal enum class PhoneLibraryMapDataStatus {
     READY,
@@ -40,9 +45,17 @@ internal fun libraryOfflineMapItems(
     maps: List<PhoneOfflineMap>,
     storedItems: List<PhoneLibraryItem>,
 ): List<PhoneLibraryItem.OfflineMap> {
-    val stored = storedItems.filterIsInstance<PhoneLibraryItem.OfflineMap>().associateBy { it.map.rendererIdentity }
+    val storedMaps = storedItems.filterIsInstance<PhoneLibraryItem.OfflineMap>()
+    val byRevision = storedMaps.associateBy { it.map.rendererIdentity }
+    val byPath = storedMaps.associateBy { it.map.selectionIdentity }
     return maps.map { map ->
-        val previous = stored[map.rendererIdentity]
+        // The renderer revision includes the file key, which shared (FUSE) storage may not keep stable between
+        // scans. The same path with an unchanged size and modification time is still the same map.
+        val previous =
+            byRevision[map.rendererIdentity]
+                ?: byPath[map.selectionIdentity]?.takeIf { stored ->
+                    stored.coverage?.fileStamp?.let { it == phoneLibraryMapFileStamp(map.file) } == true
+                }
         PhoneLibraryItem.OfflineMap(map, previous?.sizeBytes, previous?.coverage)
     }
 }

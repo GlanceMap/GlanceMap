@@ -29,6 +29,12 @@ internal fun Context.phoneMapPoiMarkerBitmap(
         }
     } ?: createPhoneMapPoiBadgeBitmap(type, null, settings.iconSize.pixels)
 
+/** The map's badge for a type at any size, for lists that show POIs next to their names. */
+internal fun Context.phoneMapPoiBadgeBitmap(
+    type: PoiType,
+    sizePx: Int,
+): Bitmap = createPhoneMapPoiBadgeBitmap(type, loadPhoneMapPoiIconBitmapOrNull(type, sizePx), sizePx)
+
 private fun Context.loadPhoneMapPoiIconBitmapOrNull(
     type: PoiType,
     sizePx: Int,

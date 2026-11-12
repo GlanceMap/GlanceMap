@@ -84,3 +84,34 @@ internal fun readPoiSqliteCategoryPoints(
         """.trimIndent()
     return readPoiSqlitePoints(file, sql, (ids.map(Int::toString) + limit.toString()).toTypedArray())
 }
+
+/** The categories each given POI is filed under; POIs missing from the file are left out. */
+internal fun readPoiSqlitePoiCategories(
+    file: File,
+    poiIds: Set<Long>,
+): Map<Long, Set<Int>> {
+    if (poiIds.isEmpty() || !file.isFile) return emptyMap()
+    val database = SQLiteDatabase.openDatabase(file.absolutePath, null, SQLiteDatabase.OPEN_READONLY)
+    val categories = mutableMapOf<Long, MutableSet<Int>>()
+    try {
+        poiIds.sorted().chunked(POI_ID_QUERY_CHUNK).forEach { chunk -> database.readPoiCategories(chunk, categories) }
+    } finally {
+        database.close()
+    }
+    return categories
+}
+
+private fun SQLiteDatabase.readPoiCategories(
+    poiIds: List<Long>,
+    into: MutableMap<Long, MutableSet<Int>>,
+) {
+    val placeholders = List(poiIds.size) { "?" }.joinToString(", ")
+    rawQuery(
+        "SELECT id, category FROM poi_category_map WHERE id IN ($placeholders)",
+        poiIds.map(Long::toString).toTypedArray(),
+    ).use { cursor ->
+        while (cursor.moveToNext()) into.getOrPut(cursor.getLong(0)) { mutableSetOf() } += cursor.getInt(1)
+    }
+}
+
+private const val POI_ID_QUERY_CHUNK = 500

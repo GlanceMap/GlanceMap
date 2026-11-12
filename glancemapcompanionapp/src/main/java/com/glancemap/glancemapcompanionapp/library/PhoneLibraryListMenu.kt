@@ -1,0 +1,170 @@
+package com.glancemap.glancemapcompanionapp.library
+
+import android.content.Context
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Sort
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.CheckBox
+import androidx.compose.material.icons.filled.DoneAll
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.MapToolsPanelActions
+import com.glancemap.glancemapcompanionapp.map.MapToolsPanelState
+import com.glancemap.glancemapcompanionapp.routes.RouteLibrarySummary
+
+/** Route list order. Newest first keeps the library's own order. */
+internal enum class PhoneLibrarySort(
+    @StringRes val label: Int,
+) {
+    NEWEST(R.string.library_sort_newest),
+    NAME(R.string.library_sort_name),
+    DISTANCE(R.string.library_sort_distance),
+    ASCENT(R.string.library_sort_ascent),
+}
+
+/** Routes without stored stats (folder GPX files) go last when sorting by distance or ascent. */
+internal fun List<PhoneLibraryItem>.sortedForLibrary(sort: PhoneLibrarySort): List<PhoneLibraryItem> {
+    fun stat(
+        item: PhoneLibraryItem,
+        value: (RouteLibrarySummary) -> Double,
+    ): Double = (item as? PhoneLibraryItem.Gpx)?.route?.summary?.let(value) ?: -1.0
+    return when (sort) {
+        PhoneLibrarySort.NEWEST -> this
+        PhoneLibrarySort.NAME -> sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.title })
+        PhoneLibrarySort.DISTANCE -> sortedByDescending { stat(it) { summary -> summary.distanceMeters } }
+        PhoneLibrarySort.ASCENT -> sortedByDescending { stat(it) { summary -> summary.elevationGainMeters } }
+    }
+}
+
+/** The chosen order is kept per Library tab. */
+internal class PhoneLibrarySortPreferences(
+    context: Context,
+) {
+    private val preferences = context.getSharedPreferences("phone_library_sort", Context.MODE_PRIVATE)
+
+    fun load(filter: PhoneLibraryFilter): PhoneLibrarySort =
+        PhoneLibrarySort.entries.firstOrNull { it.name == preferences.getString(filter.name, null) }
+            ?: PhoneLibrarySort.NEWEST
+
+    fun save(
+        filter: PhoneLibraryFilter,
+        sort: PhoneLibrarySort,
+    ) {
+        preferences.edit().putString(filter.name, sort.name).apply()
+    }
+}
+
+internal data class PhoneLibrarySortState(
+    val sort: PhoneLibrarySort,
+    val onSort: (PhoneLibrarySort) -> Unit,
+)
+
+@Composable
+internal fun rememberPhoneLibrarySort(filter: PhoneLibraryFilter): PhoneLibrarySortState {
+    val context = LocalContext.current
+    val preferences = remember(context) { PhoneLibrarySortPreferences(context.applicationContext) }
+    var sort by remember(filter) { mutableStateOf(preferences.load(filter)) }
+    return PhoneLibrarySortState(sort) { next ->
+        sort = next
+        preferences.save(filter, next)
+    }
+}
+
+/** Actions on the whole route list, next to the filter chips. */
+@Composable
+internal fun libraryRouteListMenu(
+    state: PhoneLibraryListState,
+    mapState: MapToolsPanelState,
+    mapActions: MapToolsPanelActions,
+    browser: PhoneLibraryBrowserPresentation,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    val hideTargets =
+        libraryFolderVisibilityTargets(browser.allItems.filter { it.filter == PhoneLibraryFilter.GPX }, mapState)
+
+    fun close(action: () -> Unit): () -> Unit =
+        {
+            expanded = false
+            action()
+        }
+    Box {
+        IconButton(onClick = { expanded = true }, modifier = Modifier.testTag("library-list-menu")) {
+            Icon(Icons.Filled.MoreVert, stringResource(R.string.library_list_options))
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            libraryMenuItem(
+                R.string.library_select,
+                Icons.Filled.CheckBox,
+                "library-list-select",
+                onClick = close { browser.selection.onSelectAll(emptyList()) },
+            )
+            libraryMenuItem(
+                R.string.library_select_all,
+                Icons.Filled.DoneAll,
+                "library-list-select-all",
+                onClick = close { browser.selection.onSelectAll(state.items.filter { it.isRoute() }) },
+            )
+            libraryMenuItem(
+                R.string.library_hide_all_from_map,
+                Icons.Filled.VisibilityOff,
+                "library-hide-all",
+                enabled = hideTargets.any { it.second } && !mapState.gpx.isLoading,
+                onClick = close { setLibraryFolderVisible(hideTargets, false, mapActions) },
+            )
+            HorizontalDivider()
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.library_sort_by), style = MaterialTheme.typography.labelMedium) },
+                leadingIcon = { Icon(Icons.AutoMirrored.Filled.Sort, contentDescription = null) },
+                onClick = {},
+                enabled = false,
+            )
+            PhoneLibrarySort.entries.forEach { sort ->
+                DropdownMenuItem(
+                    text = { Text(stringResource(sort.label)) },
+                    leadingIcon = { if (sort == browser.sort) Icon(Icons.Filled.Check, contentDescription = null) },
+                    onClick = close { browser.onSort(sort) },
+                    modifier = Modifier.testTag("library-sort-${sort.name}"),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun libraryMenuItem(
+    @StringRes label: Int,
+    icon: ImageVector,
+    tag: String,
+    enabled: Boolean = true,
+    onClick: () -> Unit,
+) {
+    DropdownMenuItem(
+        text = { Text(stringResource(label)) },
+        leadingIcon = { Icon(icon, contentDescription = null) },
+        onClick = onClick,
+        enabled = enabled,
+        modifier = Modifier.testTag(tag),
+    )
+}
+
+private fun PhoneLibraryItem.isRoute(): Boolean = filter == PhoneLibraryFilter.GPX

@@ -30,6 +30,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,6 +38,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.trailcore.oam.OamDownloadArea
@@ -434,12 +436,19 @@ private fun phoneOfflineBundleDialogContent(
                 Text(stringResource(R.string.map_bundle_status_cancelled))
             PhoneOfflineBundleDownloadState.Idle ->
                 run {
+                    var websitesExpanded by rememberSaveable { mutableStateOf(false) }
+                    phoneOfflineBundleSourceLine()
                     phoneOfflineBundleAreaSelector(
                         selectorState = selectorState,
                         onQueryChanged = onQueryChanged,
                         onAreaSelected = onAreaSelected,
                         onFolderSelected = onFolderSelected,
                         onFolderCleared = onFolderCleared,
+                        listMaxHeight = if (websitesExpanded) 180.dp else 360.dp,
+                    )
+                    phoneOfflineBundleOtherWebsites(
+                        expanded = websitesExpanded,
+                        onExpandedChange = { websitesExpanded = it },
                     )
                 }
         }
@@ -453,6 +462,7 @@ private fun phoneOfflineBundleAreaSelector(
     onAreaSelected: (String) -> Unit,
     onFolderSelected: (String) -> Unit,
     onFolderCleared: () -> Unit,
+    listMaxHeight: Dp = 360.dp,
 ) {
     val areaFolders =
         remember { phoneOfflineBundleAreaFolders(OamDownloadCatalog.areas) }
@@ -480,7 +490,7 @@ private fun phoneOfflineBundleAreaSelector(
         label = { Text(stringResource(R.string.map_bundle_search_label)) },
         modifier = Modifier.fillMaxWidth(),
     )
-    LazyColumn(modifier = Modifier.heightIn(max = 360.dp)) {
+    LazyColumn(modifier = Modifier.heightIn(max = listMaxHeight)) {
         if (!showingAreaResults) {
             val (countryFolders, regionFolders) =
                 areaFolders.partition { (folder, _) -> folder in PHONE_BUNDLE_COUNTRY_FOLDERS }

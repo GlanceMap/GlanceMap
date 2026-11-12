@@ -68,6 +68,9 @@ data class RouteLibrarySummary(
     val firstThirtyMinutesDistanceMeters: Double,
     @field:SerializedName(value = "firstThirtyMinutesAscentMeters", alternate = ["g"])
     val firstThirtyMinutesAscentMeters: Double,
+    // A recording's active time from its GPX metadata; 0 once checked and absent, null when not yet read.
+    @field:SerializedName("recordedDurationSeconds")
+    val recordedDurationSeconds: Double? = null,
 )
 
 data class RouteLibraryRouteDetails(
@@ -113,7 +116,7 @@ class RouteLibraryRepository(
 
     suspend fun load(): RouteLibraryUiState =
         mutex.withLock {
-            val index = readIndexWithActivityProfiles()
+            val index = readIndexWithRecordingMetadata()
             val routes = index.routes.filter { route -> File(routesDirectory, route.storedFileName).isFile }
             val selectedRouteId = index.selectedRouteId?.takeIf { id -> routes.any { it.id == id } }
             RouteLibraryUiState(
@@ -412,18 +415,27 @@ class RouteLibraryRepository(
             )
         }
 
-    /** Fills the activity profile once for recordings indexed before it was stored. */
-    private fun readIndexWithActivityProfiles(): RouteLibraryIndex {
+    /** Fills the activity profile and recorded time once for recordings indexed before they were stored. */
+    private fun readIndexWithRecordingMetadata(): RouteLibraryIndex {
         val index = readIndex()
-        if (index.routes.none { it.isRecording && it.activityProfile == null }) return index
+        if (index.routes.none(RouteLibraryRoute::needsRecordingMetadata)) return index
         val updated =
             index.copy(
                 routes =
                     index.routes.map { route ->
-                        if (!route.isRecording || route.activityProfile != null) return@map route
+                        if (!route.needsRecordingMetadata()) return@map route
                         val file = File(routesDirectory, route.storedFileName)
-                        val profile = if (file.isFile) gpxHeaderActivityProfile(file).orEmpty() else null
-                        route.copy(activityProfile = profile)
+                        if (!file.isFile) return@map route
+                        val header = gpxHeaderText(file).orEmpty()
+                        route.copy(
+                            activityProfile = route.activityProfile ?: gpxHeaderActivityProfile(header).orEmpty(),
+                            summary =
+                                route.summary.copy(
+                                    recordedDurationSeconds =
+                                        route.summary.recordedDurationSeconds
+                                            ?: gpxHeaderRecordedDurationSeconds(header) ?: 0.0,
+                                ),
+                        )
                     },
             )
         runCatching { writeIndex(updated) }
@@ -495,6 +507,7 @@ class RouteLibraryRepository(
                         waypointCount = parsed.waypoints.size,
                         firstThirtyMinutesDistanceMeters = firstThirtyMinutes.distanceMeters,
                         firstThirtyMinutesAscentMeters = firstThirtyMinutes.ascentMeters,
+                        recordedDurationSeconds = parsed.recordedDurationSeconds(isRecording),
                     ),
                 metadataTitle = parsed.title,
                 isRecording = isRecording,
@@ -575,9 +588,26 @@ class RouteLibraryRepository(
 
 private const val GPX_HEADER_SCAN_CHARS = 16 * 1024
 private val gpxActivityProfilePattern = Regex("""<(?:\w+:)?activityProfile>\s*([A-Za-z_]+)\s*</""")
+private val gpxDurationPattern = Regex("""<(?:\w+:)?durationSeconds>\s*([0-9.]+)\s*</""")
+private val gpxTotalDurationPattern = Regex("""<(?:\w+:)?totalDurationSeconds>\s*([0-9.]+)\s*</""")
 
-/** Recording metadata is written before the track, so the header is enough to read the profile. */
-internal fun gpxHeaderActivityProfile(file: File): String? =
+/** Active time, falling back to total time; 0 marks a recording checked without one. */
+private fun ParsedCompanionRoute.recordedDurationSeconds(isRecording: Boolean): Double? {
+    val statistics = activityStatistics
+    return when {
+        !isRecording -> null
+        statistics == null -> 0.0
+        else -> statistics.durationSeconds ?: statistics.totalDurationSeconds ?: 0.0
+    }
+}
+
+private fun RouteLibraryRoute.needsRecordingMetadata(): Boolean {
+    val missingTime = summary.recordedDurationSeconds == null
+    return isRecording && (activityProfile == null || missingTime)
+}
+
+/** Recording metadata is written before the track, so the header is enough to read it. */
+internal fun gpxHeaderText(file: File): String? =
     runCatching {
         val buffer = CharArray(GPX_HEADER_SCAN_CHARS)
         var read = 0
@@ -588,5 +618,20 @@ internal fun gpxHeaderActivityProfile(file: File): String? =
                 read += count
             }
         }
-        gpxActivityProfilePattern.find(String(buffer, 0, read))?.groupValues?.get(1)
+        String(buffer, 0, read)
     }.getOrNull()
+
+internal fun gpxHeaderActivityProfile(file: File): String? = gpxHeaderText(file)?.let(::gpxHeaderActivityProfile)
+
+internal fun gpxHeaderActivityProfile(header: String): String? {
+    val match = gpxActivityProfilePattern.find(header) ?: return null
+    return match.groupValues[1]
+}
+
+/** Active time, falling back to total time, as the recorder writes them in the GPX metadata. */
+internal fun gpxHeaderRecordedDurationSeconds(header: String): Double? =
+    (gpxDurationPattern.find(header) ?: gpxTotalDurationPattern.find(header))
+        ?.groupValues
+        ?.get(1)
+        ?.toDoubleOrNull()
+        ?.takeIf { it.isFinite() && it > 0.0 }

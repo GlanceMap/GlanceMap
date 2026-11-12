@@ -55,6 +55,78 @@ class PhoneLibraryPoiBrowserTest {
     }
 
     @Test
+    fun poisHiddenOneByOneLeaveTheirCategoryOnButPartlyShown() {
+        val oneHidden = source.copy(hiddenPois = mapOf(7L to setOf(13)))
+        assertEquals(PhoneLibraryFolderVisibilityCount(79, 80), oneHidden.visibilityCount(13))
+        assertEquals(PhoneLibraryFolderVisibilityCount(113, 114), oneHidden.visibilityCount(12))
+        assertEquals(PhoneLibraryFolderVisibilityCount(411, 412), oneHidden.visibilityCount(null))
+        assertEquals(ToggleableState.Indeterminate, oneHidden.visibilityState(13))
+        assertEquals(ToggleableState.On, oneHidden.visibilityState(14))
+
+        val peak = PhoneMapPoi("alps.poi#7", "alps.poi", GeoPoint(45.0, 6.0), PoiType.PEAK, "Dôme", null)
+        val other = peak.copy(id = "alps.poi#8")
+        assertFalse(oneHidden.isPoiShown(peak, 13))
+        assertTrue(oneHidden.isPoiShown(other, 13))
+        // A hidden category or file switches its POIs off and locks their switches.
+        val categoryHidden = source.copy(disabledCategoryIds = setOf(13))
+        assertFalse(categoryHidden.listedScopeShown(13))
+        assertFalse(categoryHidden.isPoiShown(other, 13))
+        assertFalse(source.copy(isEnabled = false).listedScopeShown(13))
+        assertTrue(source.listedScopeShown(13))
+    }
+
+    @Test
+    fun hidingEveryPoiOfACategoryTurnsItOff() {
+        val single = source.copy(categories = categories + PoiSqliteCategory(15, "Springs", null, 1))
+        assertEquals(ToggleableState.Off, single.copy(hiddenPois = mapOf(3L to setOf(15))).visibilityState(15))
+        val uncategorised =
+            PhoneMapPoiSource("gpx__waypoints.poi", true, poiCount = 3, hiddenPois = mapOf(1L to emptySet()))
+        assertEquals(PhoneLibraryFolderVisibilityCount(2, 3), uncategorised.visibilityCount(null))
+    }
+
+    @Test
+    fun myCreationIsListedBeforeAnyPlaceIsSaved() {
+        val files = listOf(PhoneLibraryItem.Pois(PhoneMapPoiSource("alps.poi", true)))
+        val sections = phoneLibraryPoiSections(files, PhoneLibraryBrowseState())
+        assertEquals(
+            listOf(PhoneLibraryPoiSection.MY_CREATION, PhoneLibraryPoiSection.FILES),
+            sections.keys.toList(),
+        )
+        assertEquals(emptyList<PhoneLibraryItem>(), sections[PhoneLibraryPoiSection.MY_CREATION])
+        val nothingYet = phoneLibraryPoiSections(emptyList(), PhoneLibraryBrowseState())
+        assertEquals(listOf(PhoneLibraryPoiSection.MY_CREATION), nothingYet.keys.toList())
+        // A search, a folder or the Waypoints chip only lists what matches.
+        val narrowed =
+            listOf(
+                PhoneLibraryBrowseState(query = "alp"),
+                PhoneLibraryBrowseState(folderId = "f"),
+                PhoneLibraryBrowseState(poiSection = PhoneLibraryPoiSection.GPX_WAYPOINTS),
+            )
+        narrowed.forEach { browse ->
+            assertTrue(PhoneLibraryPoiSection.MY_CREATION !in phoneLibraryPoiSections(files, browse))
+        }
+    }
+
+    @Test
+    fun theWaypointsChipListsOnlyGpxWaypointFiles() {
+        val files =
+            listOf("alps.poi", "tmb__waypoints.poi", "my-places.poi").map {
+                PhoneLibraryItem.Pois(PhoneMapPoiSource(it, true))
+            }
+        val organization = PhoneLibraryOrganization()
+        val all = browsePhoneLibraryItems(files, PhoneLibraryFilter.POIS, PhoneLibraryBrowseState(), organization)
+        assertEquals(3, all.size)
+        val waypoints =
+            browsePhoneLibraryItems(
+                files,
+                PhoneLibraryFilter.POIS,
+                PhoneLibraryBrowseState(poiSection = PhoneLibraryPoiSection.GPX_WAYPOINTS),
+                organization,
+            )
+        assertEquals(listOf("tmb__waypoints.poi"), waypoints.map { (it as PhoneLibraryItem.Pois).source.fileName })
+    }
+
+    @Test
     fun categoryTreesAndBackNavigationFollowTheHierarchy() {
         assertEquals(setOf(12, 13, 14), source.categoryTree(12))
         val inPeaks = PhoneLibraryBrowseState(poiFile = "alps.poi", poiCategoryId = 13)
