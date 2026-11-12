@@ -30,7 +30,7 @@ internal fun phonePoiFileKind(
     head: ByteArray,
 ): PhonePoiFileKind? {
     val name = displayName.lowercase(Locale.ROOT)
-    val text = head.decodeToString().trimStart('﻿', ' ', '\n', '\r', '\t')
+    val text = head.decodeToString().trimStart('\uFEFF', ' ', '\n', '\r', '\t')
     return when {
         name.endsWith(".poi") -> PhonePoiFileKind.POI
         name.endsWith(".gpx") -> PhonePoiFileKind.GPX
