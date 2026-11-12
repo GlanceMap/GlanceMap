@@ -42,7 +42,7 @@ class CompanionNavigationDrawerTest {
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 
     @Test
-    fun gpsOffControlAtBottomTogglesMapBrowsingMode() {
+    fun phoneGpsSwitchReadsOnWhileMapGpsIsOn() {
         val gpsOff = mutableStateOf(false)
         composeRule.setContent {
             val drawer = rememberDrawerState(DrawerValue.Open)
@@ -62,11 +62,13 @@ class CompanionNavigationDrawerTest {
             }
         }
         composeRule
-            .onNodeWithTag("map_gps_off", useUnmergedTree = true)
-            .assertIsOff()
-            .performClick()
+            .onNodeWithTag("map_phone_gps")
             .assertIsOn()
-        composeRule.onNodeWithTag("map_gps_off", useUnmergedTree = true).performClick().assertIsOff()
+            .performClick()
+            .assertIsOff()
+        composeRule.runOnIdle { assertTrue(gpsOff.value) }
+        composeRule.onNodeWithTag("map_phone_gps").performClick().assertIsOn()
+        composeRule.runOnIdle { assertFalse(gpsOff.value) }
     }
 
     @Test
@@ -96,11 +98,12 @@ class CompanionNavigationDrawerTest {
         }
         val sendToWatch = composeRule.activity.getString(R.string.transfer_title_send_to_watch)
         composeRule.onNodeWithText(sendToWatch).assertIsDisplayed()
-        composeRule.onNodeWithTag("menu_watch_enabled", useUnmergedTree = true).assertIsOn().performClick()
+        composeRule.onNodeWithTag("menu_watch_enabled").assertIsOn().performClick()
         composeRule.runOnIdle { assertFalse(watchEnabled.value) }
-        composeRule.onNodeWithTag("menu_watch_enabled", useUnmergedTree = true).assertIsOff()
+        composeRule.onNodeWithTag("menu_watch_enabled").assertIsOff()
         composeRule.onNodeWithText(sendToWatch).assertDoesNotExist()
         composeRule.onNodeWithText(composeRule.activity.getString(R.string.menu_live_hike)).assertDoesNotExist()
+        composeRule.onNodeWithText(composeRule.activity.getString(R.string.menu_watch_off_hint)).assertIsDisplayed()
         composeRule.onNodeWithText(composeRule.activity.getString(R.string.map_navigation_watch)).performClick()
         composeRule.runOnIdle { assertTrue(watchEnabled.value) }
     }
@@ -203,7 +206,9 @@ class CompanionNavigationDrawerTest {
             }
         }
         composeRule.onNodeWithText("Open menu").performClick()
-        composeRule.onNodeWithText(composeRule.activity.getString(R.string.map_tool_settings_title)).performClick()
+        composeRule
+            .onNodeWithContentDescription(composeRule.activity.getString(R.string.map_tool_settings_title))
+            .performClick()
         composeRule.onNodeWithText("Back to map menu").assertIsDisplayed()
         composeRule.runOnIdle {
             assertEquals(CompanionHomeArea.SETTINGS, area.value)
@@ -223,7 +228,6 @@ class CompanionNavigationDrawerTest {
         val sync = mutableStateOf(false)
         val drawer = setWatchContent(area, sync)
         composeRule.onNodeWithText("Open menu").performClick()
-        composeRule.onNodeWithText(composeRule.activity.getString(R.string.map_navigation_watch)).performClick()
         val toggle =
             composeRule.onNodeWithContentDescription(composeRule.activity.getString(R.string.menu_live_hike_sync))
         toggle

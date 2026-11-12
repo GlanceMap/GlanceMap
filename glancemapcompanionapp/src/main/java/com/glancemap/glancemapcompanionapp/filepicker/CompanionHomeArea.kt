@@ -37,12 +37,19 @@ internal enum class CompanionHomeArea(
 internal val CompanionHomeArea.requiresWatch: Boolean
     get() = this == CompanionHomeArea.SEND_TO_WATCH || this == CompanionHomeArea.LIVE_HIKE
 
-internal val companionMenuAreas =
+internal data class CompanionMenuSection(
+    @StringRes val titleResource: Int,
+    val areas: List<CompanionHomeArea>,
+)
+
+/** Menu destinations grouped under headings; Settings lives in the menu footer. */
+internal val companionMenuSections =
     listOf(
-        CompanionHomeArea.MISSION_PLAN,
-        CompanionHomeArea.ROUTE_WEATHER,
-        CompanionHomeArea.LIVE_TRACKING,
-        CompanionHomeArea.SETTINGS,
+        CompanionMenuSection(
+            R.string.menu_section_plan,
+            listOf(CompanionHomeArea.MISSION_PLAN, CompanionHomeArea.ROUTE_WEATHER),
+        ),
+        CompanionMenuSection(R.string.menu_section_share, listOf(CompanionHomeArea.LIVE_TRACKING)),
     )
 
 internal data class CompanionMenuState(
