@@ -6336,6 +6336,8 @@ private fun mapControls(
                     imageVector = Icons.Filled.Add,
                     contentDescription = stringResource(R.string.map_zoom_in_content_description),
                 )
+                // Extra room between + and − so the pair is harder to mis-tap.
+                Spacer(Modifier.height(8.dp))
             }
             if (mapSettings.zoomButtonsMode != PhoneMapZoomButtonsMode.HIDE_BOTH) {
                 PhoneMapZoomButton(

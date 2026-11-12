@@ -44,7 +44,7 @@ import com.glancemap.glancemapcompanionapp.layout.CompanionWidthClass
 import com.glancemap.glancemapcompanionapp.layout.LocalCompanionLayoutContext
 import kotlin.math.roundToInt
 
-internal val mapToolLauncherHeight = 50.dp
+internal val mapToolLauncherHeight = 56.dp
 
 internal data class MapToolScaffoldState(
     val panel: MapToolPanelState,
