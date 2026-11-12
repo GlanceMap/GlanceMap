@@ -83,7 +83,7 @@ fun startsRecordedTraceSegment(
     point: RecordingPoint,
 ): Boolean = previous != null && point.startsNewSegment && !shouldVisuallyBridgeRecordedPause(previous, point)
 
-private fun shouldVisuallyBridgeRecordedPause(
+fun shouldVisuallyBridgeRecordedPause(
     previous: RecordingPoint,
     resumed: RecordingPoint,
 ): Boolean {
@@ -153,7 +153,10 @@ data class RecordedTraceSummary(
     val cadenceAverageMethod: String? = null,
     val recordingLocationCallbackCount: Int? = null,
     val recordingQualityRejectedFixCount: Int? = null,
+    val recordingQualityHeldFixCount: Int? = null,
+    val recordingMotionSuppressedFixCount: Int? = null,
     val recordingCountersScope: String? = null,
+    val heartRateCoveredSeconds: Double? = null,
 )
 
 private fun StringWriter.writeRecordingSummaryExtensions(summary: RecordedTraceSummary) {
@@ -165,6 +168,12 @@ private fun StringWriter.writeRecordingSummaryExtensions(summary: RecordedTraceS
     }
     summary.recordingQualityRejectedFixCount?.takeIf { it >= 0 }?.let {
         textTag("gmap:recordingQualityRejectedFixCount", it.toString())
+    }
+    summary.recordingQualityHeldFixCount?.takeIf { it >= 0 }?.let {
+        textTag("gmap:recordingQualityHeldFixCount", it.toString())
+    }
+    summary.recordingMotionSuppressedFixCount?.takeIf { it >= 0 }?.let {
+        textTag("gmap:recordingMotionSuppressedFixCount", it.toString())
     }
     summary.recordingCountersScope?.takeIf { it.isNotBlank() }?.let { textTag("gmap:recordingCountersScope", it) }
 }
@@ -254,6 +263,7 @@ private fun StringWriter.writeRecordingSensorSummary(summary: RecordedTraceSumma
     summary.averageHeartRateBpm?.takeIf { it > 0 }?.let {
         textTag("gmap:averageHeartRateBpm", it.toString())
     }
+    writeHeartRateCoverage(summary.heartRateCoveredSeconds)
     summary.maxHeartRateBpm?.takeIf { it > 0 }?.let {
         textTag("gmap:maxHeartRateBpm", it.toString())
     }
@@ -283,6 +293,13 @@ private fun StringWriter.writeRecordingSensorSummary(summary: RecordedTraceSumma
     }
     summary.barometricPressureHpa?.takeIf { it.isFinite() && it > 0.0 }?.let {
         textTag("gmap:pressureHpa", formatDouble(it))
+    }
+}
+
+private fun StringWriter.writeHeartRateCoverage(coveredSeconds: Double?) {
+    coveredSeconds?.takeIf { it.isFinite() && it >= 0.0 }?.let {
+        textTag("gmap:heartRateCoveredSeconds", formatDouble(it))
+        textTag("gmap:heartRateAverageMethod", "active_time_weighted_v1")
     }
 }
 
@@ -323,6 +340,9 @@ private fun StringWriter.writePointExtensions(point: RecordingPoint) {
             point.gpsVerticalAccuracyMeters,
             point.gpsSpeedAccuracyMps,
             point.locationAgeMillis,
+            point.gapDistanceMeters,
+            point.gnssSatellitesUsed,
+            point.gnssUsedCn0AvgDbHz,
         )
     if (extensionValues.all { it == null }) {
         return
@@ -363,6 +383,9 @@ private fun StringWriter.writePointExtensions(point: RecordingPoint) {
         segmentStartReason?.let {
             textTag("gmap:segmentStartReason", it)
         }
+        point.gapDistanceMeters?.takeIf { it.isFinite() && it >= 0.0 }?.let {
+            textTag("gmap:gapDistanceMeters", formatDouble(it))
+        }
         point.locationProvider?.takeIf { it.isNotBlank() }?.let { textTag("gmap:locationProvider", it) }
         point.locationSourceMode?.takeIf { it.isNotBlank() }?.let { textTag("gmap:locationSourceMode", it) }
         point.gpsVerticalAccuracyMeters
@@ -372,6 +395,10 @@ private fun StringWriter.writePointExtensions(point: RecordingPoint) {
             ?.takeIf { it.isFinite() && it >= 0f }
             ?.let { textTag("gmap:gpsSpeedAccuracyMps", formatFloat(it)) }
         point.locationAgeMillis?.takeIf { it >= 0L }?.let { textTag("gmap:locationAgeMillis", it.toString()) }
+        point.gnssSatellitesUsed?.takeIf { it > 0 }?.let { textTag("gmap:gnssSatellitesUsed", it.toString()) }
+        point.gnssUsedCn0AvgDbHz?.takeIf { it.isFinite() && it > 0f }?.let {
+            textTag("gmap:gnssUsedCn0AvgDbHz", formatFloat(it))
+        }
     }
 }
 

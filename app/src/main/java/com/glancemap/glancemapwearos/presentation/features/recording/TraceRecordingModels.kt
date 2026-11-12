@@ -25,6 +25,8 @@ val RecordingPoint.locationQuality: RecordedLocationQuality?
                 gpsVerticalAccuracyMeters,
                 gpsSpeedAccuracyMps,
                 locationAgeMillis,
+                gnssSatellitesUsed,
+                gnssUsedCn0AvgDbHz,
             ).all { it == null }
         ) {
             null
@@ -35,8 +37,22 @@ val RecordingPoint.locationQuality: RecordedLocationQuality?
                 gpsVerticalAccuracyMeters,
                 gpsSpeedAccuracyMps,
                 locationAgeMillis,
+                gnssSatellitesUsed,
+                gnssUsedCn0AvgDbHz,
             )
         }
+
+/** Replaces the point's location-quality evidence, which the shared point stores as flat fields. */
+fun RecordingPoint.withLocationQuality(quality: RecordedLocationQuality?): RecordingPoint =
+    copy(
+        locationProvider = quality?.provider,
+        locationSourceMode = quality?.sourceMode,
+        gpsVerticalAccuracyMeters = quality?.verticalAccuracyMeters,
+        gpsSpeedAccuracyMps = quality?.speedAccuracyMps,
+        locationAgeMillis = quality?.ageMillis,
+        gnssSatellitesUsed = quality?.gnssSatellitesUsed,
+        gnssUsedCn0AvgDbHz = quality?.gnssUsedCn0AvgDbHz,
+    )
 
 @Suppress("LongParameterList")
 fun RecordedTracePoint(
@@ -55,6 +71,7 @@ fun RecordedTracePoint(
     barometricPressureHpa: Double? = null,
     startsNewSegment: Boolean = false,
     segmentStartReason: String? = null,
+    gapDistanceMeters: Double? = null,
     trajectoryFinalized: Boolean = false,
     locationQuality: RecordedLocationQuality? = null,
 ): RecordedTracePoint =
@@ -74,12 +91,15 @@ fun RecordedTracePoint(
         barometricPressureHpa = barometricPressureHpa,
         startsNewSegment = startsNewSegment,
         segmentStartReason = segmentStartReason,
+        gapDistanceMeters = gapDistanceMeters,
         trajectoryFinalized = trajectoryFinalized,
         locationProvider = locationQuality?.provider,
         locationSourceMode = locationQuality?.sourceMode,
         gpsVerticalAccuracyMeters = locationQuality?.verticalAccuracyMeters,
         gpsSpeedAccuracyMps = locationQuality?.speedAccuracyMps,
         locationAgeMillis = locationQuality?.ageMillis,
+        gnssSatellitesUsed = locationQuality?.gnssSatellitesUsed,
+        gnssUsedCn0AvgDbHz = locationQuality?.gnssUsedCn0AvgDbHz,
     )
 
 internal const val RECORDING_ACCURACY_INTERPRETATION_RAW = RAW_ACCURACY
@@ -118,6 +138,7 @@ data class TraceRecordingUiState(
     val recordingMaxGapMillis: Long = 0L,
     val heartRateBpm: Int? = null,
     val heartRateFromBluetooth: Boolean = false,
+    val heartRateStatistics: RecordingHeartRateStatisticsState? = null,
     val externalSpeedMps: Float? = null,
     val externalRawDistanceUnits: Long? = null,
     val externalDistanceMeters: Double? = null,
@@ -166,6 +187,7 @@ internal fun TraceRecordingUiState.toRecordingPresentationState(): TraceRecordin
     copy(
         heartRateBpm = null,
         heartRateFromBluetooth = false,
+        heartRateStatistics = null,
         externalSpeedMps = null,
         externalRawDistanceUnits = null,
         externalDistanceMeters = null,
@@ -182,6 +204,17 @@ internal fun TraceRecordingUiState.toRecordingPresentationState(): TraceRecordin
         cadenceFromBluetooth = false,
         barometricPressureHpa = null,
     )
+
+internal fun recordingMeasurementWallTimeMillis(
+    nowWallMillis: Long,
+    nowElapsedMillis: Long,
+    measurementElapsedMillis: Long,
+): Long = (nowWallMillis - (nowElapsedMillis - measurementElapsedMillis).coerceAtLeast(0L)).coerceAtLeast(0L)
+
+internal fun TraceRecordingUiState.canCommitRecordingPoint(
+    capturedGeneration: Long,
+    currentGeneration: Long,
+): Boolean = active && !paused && !saving && capturedGeneration == currentGeneration
 
 internal fun effectiveAutoPauseStartMillis(
     state: TraceRecordingUiState,

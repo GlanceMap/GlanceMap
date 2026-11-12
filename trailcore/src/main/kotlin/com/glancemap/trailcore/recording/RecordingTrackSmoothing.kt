@@ -182,13 +182,7 @@ private fun recordingLastLegDistance(
     }
 
 fun recordingCanonicalPathDistance(points: List<RecordingPoint>): Double =
-    points.zipWithNext().sumOf { (before, after) ->
-        if (after.startsNewSegment) {
-            0.0
-        } else {
-            recordingHaversineMeters(before.location, after.location)
-        }
-    }
+    points.zipWithNext().sumOf { (before, after) -> recordingStepDistanceMeters(before, after) }
 
 private data class RecordingTrajectoryPolicy(
     val adaptiveTailLagMillis: Long,

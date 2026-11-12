@@ -37,6 +37,13 @@ This folder documents the watch-side architecture and major runtime flows.
 
 - `phone-poi-library.md`
   - POI sections, category drill-down and per-category visibility on the phone.
+- `recording-gpx-metadata.md`
+  - Recorded GPX metadata, auto-pause restart recovery and GPS-gap segment rule.
+
+- `recording-sensor-pipeline.md`
+  - Sensor ownership, freshness, callback/publication diagnostics and SmartTrack motion evidence.
+- `recording-health-services.md`
+  - Experimental capability-gated health metrics, foreground ownership, batching and diagnostic builds.
 
 ## Location Contributor Docs
 

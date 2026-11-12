@@ -101,7 +101,10 @@ import com.glancemap.trailcore.recording.recordingHaversineMeters
 import com.glancemap.trailcore.recording.recordingStrictFreshFixMaxAgeMillis
 import com.glancemap.trailcore.recording.resolveRecordingAbsoluteElevation
 import com.glancemap.trailcore.recording.shouldRequestTerminalRecordingLocationRefresh
+import com.glancemap.trailcore.recording.bridgedPauseDistanceMeters
+import com.glancemap.trailcore.recording.recordingStepDistanceMeters
 import com.glancemap.trailcore.recording.shouldStartRecordingGpsGapSegment
+import com.glancemap.trailcore.recording.withSegmentTransitionDistance
 import com.google.android.gms.location.CurrentLocationRequest
 import com.google.android.gms.location.LocationCallback
 import com.google.android.gms.location.LocationRequest
@@ -1904,7 +1907,7 @@ internal class PhoneRecordingService :
                 barometricPressureHpa = elevationFilter.diagnostics().pressure.lastFilteredPressureHpa,
                 startsNewSegment = startsNewSegment,
                 segmentStartReason = segmentReason,
-            )
+            ).withSegmentTransitionDistance(previous = priorPoint, activityProfile = profileId)
         val append =
             appendRecordingSessionPoint(
                 existingPoints = current.points,
@@ -1955,7 +1958,9 @@ internal class PhoneRecordingService :
             } else {
                 sessionLifecycle.state
             }
-        val nextDistance = current.distanceMeters + (estimate?.distanceMeters ?: 0.0)
+        // A pause resumed close enough to draw as one line adds the straight line walked, as on the watch.
+        val nextDistance =
+            current.distanceMeters + (estimate?.distanceMeters ?: 0.0) + point.bridgedPauseDistanceMeters()
         publish(
             current.copy(
                 session = nextLifecycle,
@@ -2378,11 +2383,7 @@ internal class PhoneRecordingService :
     ): RecordedTraceSummary {
         val segmentLengths =
             DoubleArray((points.size - 1).coerceAtLeast(0)) { index ->
-                if (points[index + 1].startsNewSegment) {
-                    0.0
-                } else {
-                    recordingHaversineMeters(points[index].location, points[index + 1].location)
-                }
+                recordingStepDistanceMeters(points[index], points[index + 1])
             }
         val cumulativeDistances = DoubleArray(points.size)
         for (index in 1 until points.size) {

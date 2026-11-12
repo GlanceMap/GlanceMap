@@ -11,6 +11,7 @@ import com.glancemap.trailcore.recording.RecordingWatchGpsDistanceSegment as Sha
 import com.glancemap.trailcore.recording.buildRecordingDistanceComparison as sharedBuildRecordingDistanceComparison
 import com.glancemap.trailcore.recording.estimateRecordingDistanceDelta as sharedEstimateRecordingDistanceDelta
 import com.glancemap.trailcore.recording.resolveRecordingContinuityRecoveryGapMillis as sharedResolveRecoveryGap
+import com.glancemap.trailcore.recording.recordingGpsGapDistanceMeters as sharedRecordingGpsGapDistanceMeters
 import com.glancemap.trailcore.recording.shouldStartRecordingGpsGapSegment as sharedShouldStartRecordingGpsGapSegment
 
 internal typealias RecordingDistanceComparison = SharedRecordingDistanceComparison
@@ -35,6 +36,12 @@ internal fun shouldStartRecordingGpsGapSegment(
     continuityGapMillis: Long?,
     activityProfile: String,
 ): Boolean = sharedShouldStartRecordingGpsGapSegment(previous, current, continuityGapMillis, activityProfile)
+
+internal fun recordingGpsGapDistanceMeters(
+    previous: RecordedTracePoint,
+    current: RecordedTracePoint,
+    activityProfile: String,
+): Double = sharedRecordingGpsGapDistanceMeters(previous, current, activityProfile)
 
 internal fun buildRecordingDistanceComparison(
     activityDistanceMeters: Double,

@@ -9,6 +9,7 @@ import com.glancemap.trailcore.recording.buildRecordingTitle as sharedBuildRecor
 import com.glancemap.trailcore.recording.encodeRecordedTraceAsGpx as sharedEncodeRecordedTraceAsGpx
 import com.glancemap.trailcore.recording.recordedTraceSegments as segments
 import com.glancemap.trailcore.recording.startsRecordedTraceSegment as sharedStartsRecordedTraceSegment
+import com.glancemap.trailcore.recording.shouldVisuallyBridgeRecordedPause as sharedShouldVisuallyBridgeRecordedPause
 
 internal typealias RecordedTraceSummary = SharedRecordedTraceSummary
 
@@ -48,6 +49,11 @@ internal fun startsRecordedTraceSegment(
     previous: RecordedTracePoint?,
     current: RecordedTracePoint,
 ): Boolean = sharedStartsRecordedTraceSegment(previous, current)
+
+internal fun shouldVisuallyBridgeRecordedPause(
+    previous: RecordedTracePoint,
+    resumed: RecordedTracePoint,
+): Boolean = sharedShouldVisuallyBridgeRecordedPause(previous, resumed)
 
 internal fun buildRecordingFileName(
     startedAtMillis: Long,

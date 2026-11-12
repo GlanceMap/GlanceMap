@@ -65,6 +65,7 @@ internal data class CompanionMenuActions(
     val onDebug: () -> Unit,
     val onQuickGuide: () -> Unit,
     val onCreditsLegal: () -> Unit,
+    val onWhatsNew: () -> Unit = {},
     val onLiveHikeSyncChanged: (Boolean) -> Unit = {},
     val onMapGpsOffChanged: (Boolean) -> Unit = {},
     val onWatchEnabledChanged: (Boolean) -> Unit = {},

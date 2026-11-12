@@ -4,6 +4,7 @@ import android.content.Context
 import com.glancemap.glancemapwearos.core.maps.Dem3CoverageUtils
 import com.glancemap.glancemapwearos.core.maps.DemSource
 import com.glancemap.glancemapwearos.data.repository.SettingsRepository
+import com.glancemap.glancemapwearos.presentation.features.maps.DemDiskCache
 import com.glancemap.glancemapwearos.presentation.features.maps.ReliefDemRepository
 import com.glancemap.trailcore.recording.RecordingSettings
 import com.glancemap.trailcore.recording.resolveRecordingAbsoluteElevation
@@ -17,8 +18,9 @@ class RecordingElevationProvider(
     private val demRepositories =
         DemSource.entries.associateWith { demSource ->
             ReliefDemRepository(
-                demRootDir = Dem3CoverageUtils.demRootDir(context.applicationContext, demSource),
+                demRootDirs = listOf(Dem3CoverageUtils.demRootDir(context.applicationContext, demSource)),
                 tag = "TraceRecordingDem-${demSource.telemetryLabel}",
+                diskCache = DemDiskCache.shared(context),
             )
         }
 

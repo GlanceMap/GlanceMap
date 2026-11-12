@@ -199,9 +199,14 @@ internal fun FilePickerScreen(
         remember(context) {
             shouldAutoOpenHelpOnFirstLaunch(context)
         }
+    val autoOpenWhatsNew =
+        remember(context) {
+            shouldAutoOpenWhatsNew(context)
+        }
     var showCancelDialog by remember { mutableStateOf(false) }
     var quickGuideMode by remember { mutableStateOf(QuickGuideMode.GENERAL) }
     var showHowToDialog by remember(autoOpenHelpOnFirstLaunch) { mutableStateOf(autoOpenHelpOnFirstLaunch) }
+    var showWhatsNewDialog by remember(autoOpenWhatsNew) { mutableStateOf(autoOpenWhatsNew) }
     var showDebugDialog by remember { mutableStateOf(false) }
     var mapGpsOff by rememberSaveable { mutableStateOf(false) }
     var watchEnabled by remember { mutableStateOf(PhoneWatchUsage.isEnabled(context)) }
@@ -309,6 +314,12 @@ internal fun FilePickerScreen(
     // The initial destination is already applied above; recreation must not replay launch intents.
     var handledSendToWatchToken by remember { mutableStateOf(openSendToWatchToken) }
     var handledLiveTrackingToken by remember { mutableStateOf(openLiveTrackingToken) }
+    LaunchedEffect(autoOpenWhatsNew) {
+        if (autoOpenWhatsNew) {
+            markWhatsNewShown(context)
+        }
+    }
+
     LaunchedEffect(openSendToWatchToken) {
         if (openSendToWatchToken != handledSendToWatchToken && openSendToWatchToken != 0L) {
             activeHomeArea = CompanionHomeArea.SEND_TO_WATCH
@@ -771,6 +782,10 @@ internal fun FilePickerScreen(
                     },
                     onCreditsLegal = {
                         context.startActivity(PrivacyPolicyActivity.creditsAndLegalIntent(context))
+                    },
+                    onWhatsNew = {
+                        showWhatsNewDialog = true
+                        coroutineScope.launch { drawerState.close() }
                     },
                     onLiveHikeSyncChanged = { enabled -> viewModel.setLiveHikeSyncEnabled(context, enabled) },
                     onMapGpsOffChanged = { enabled -> mapGpsOff = enabled },
@@ -1754,6 +1769,10 @@ internal fun FilePickerScreen(
                             showHowToDialog = false
                         },
                     )
+                }
+
+                if (showWhatsNewDialog) {
+                    WhatsNewDialog(onDismiss = { showWhatsNewDialog = false })
                 }
 
                 if (showCancelDialog) {

@@ -23,6 +23,11 @@ data class RecordingPoint(
     val barometricPressureHpa: Double? = null,
     val startsNewSegment: Boolean = false,
     val segmentStartReason: String? = null,
+    /**
+     * Distance counted across a GPS-gap segment boundary: the straight line, capped at a
+     * believable speed. Written on the first point of a `GPS_GAP` segment; pauses have none.
+     */
+    val gapDistanceMeters: Double? = null,
     /** Internal fixed-lag provenance; it is not written to GPX. */
     val trajectoryFinalized: Boolean = false,
     val locationProvider: String? = null,
@@ -30,6 +35,10 @@ data class RecordingPoint(
     val gpsVerticalAccuracyMeters: Float? = null,
     val gpsSpeedAccuracyMps: Float? = null,
     val locationAgeMillis: Long? = null,
+    /** Satellites the GNSS chip used for this direct GPS fix; unknown for fused fixes. */
+    val gnssSatellitesUsed: Int? = null,
+    /** Mean C/N0 of those satellites, dB-Hz. */
+    val gnssUsedCn0AvgDbHz: Float? = null,
 )
 
 object RecordingSegmentStartReason {

@@ -12,6 +12,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Gavel
 import androidx.compose.material.icons.filled.LocationDisabled
@@ -133,6 +134,12 @@ private fun companionMenuFooter(
                 ),
             onClick = actions.onDebug,
             tint = MaterialTheme.colorScheme.run { if (debugCaptureActive) error else onSurfaceVariant },
+        )
+        companionDrawerFooterItem(
+            icon = Icons.Filled.AutoAwesome,
+            label = stringResource(R.string.whats_new_title),
+            description = stringResource(R.string.whats_new_open_content_description),
+            onClick = actions.onWhatsNew,
         )
         companionDrawerFooterItem(
             icon = Icons.Filled.Gavel,
