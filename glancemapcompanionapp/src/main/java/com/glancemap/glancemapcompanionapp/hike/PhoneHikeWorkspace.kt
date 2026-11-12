@@ -8,6 +8,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MyLocation
@@ -98,16 +99,23 @@ internal fun PhoneHikeWorkspace(
             FilterChip(!ui.data.previewSelected, {
                 controller.selectTab(false)
             }, { Text(stringResource(R.string.briefing_today_s_hike)) }, modifier = Modifier.testTag("hike-today-tab"))
-            if (ui.data.previewId != null) {
-                FilterChip(ui.data.previewSelected && ui.data.selectedPreviewTabId == null, {
-                    controller.selectTab(true)
-                }, { Text(stringResource(R.string.hike_preview)) }, modifier = Modifier.testTag("hike-preview-tab"))
+            ui.data.previewId?.let { previewId ->
+                FilterChip(
+                    selected = ui.data.previewSelected && ui.data.selectedPreviewTabId == null,
+                    onClick = { controller.selectTab(true) },
+                    label = { Text(stringResource(R.string.hike_preview)) },
+                    trailingIcon = { hikeTabCloseIcon("hike-preview-tab-close") { controller.closeTab(previewId) } },
+                    modifier = Modifier.testTag("hike-preview-tab"),
+                )
             }
             ui.data.previewTabs.forEach { tab ->
                 FilterChip(
                     selected = ui.data.previewSelected && ui.data.selectedPreviewTabId == tab.routeId,
                     onClick = { controller.selectPreviewTab(tab.routeId) },
                     label = { Text(tab.title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    trailingIcon = {
+                        hikeTabCloseIcon("hike-route-tab-close-${tab.routeId}") { controller.closeTab(tab.routeId) }
+                    },
                     modifier = Modifier.testTag("hike-route-tab-${tab.routeId}"),
                 )
             }
@@ -637,4 +645,20 @@ private fun hikeDuration(seconds: Double): String {
             minutes % 60,
         )
     }
+}
+
+@Composable
+private fun hikeTabCloseIcon(
+    testTag: String,
+    onClose: () -> Unit,
+) {
+    Icon(
+        Icons.Default.Close,
+        contentDescription = stringResource(R.string.hike_close_tab),
+        modifier =
+            Modifier
+                .size(18.dp)
+                .clickable(onClick = onClose)
+                .testTag(testTag),
+    )
 }

@@ -143,6 +143,41 @@ internal data class PhoneHikeWorkspaceData(
             this
         }
 
+    /**
+     * Closes the route-preview chip ([routeId] == [previewId]) or an extra route tab. Plans stay archived.
+     * When the closed chip was selected, the neighbour to its right (else left) is selected,
+     * falling back to Today's hike when no route chip remains.
+     */
+    fun closeTab(routeId: String): PhoneHikeWorkspaceData {
+        val open = listOfNotNull(previewId) + previewTabs.map(PhoneHikePreviewTab::routeId)
+        val index = open.indexOf(routeId)
+        if (index < 0) return this
+        val wasSelected = previewSelected && selectedId == routeId
+        val closed =
+            if (routeId == previewId) {
+                copy(previewId = null)
+            } else {
+                copy(
+                    previewTabs = previewTabs.filterNot { it.routeId == routeId },
+                    selectedPreviewTabId = selectedPreviewTabId.takeUnless { it == routeId },
+                )
+            }
+        return if (wasSelected) closed.selectNeighbour(open - routeId, index) else closed
+    }
+
+    /** Selects the chip now at [index] (else the one before it), or Today's hike when none remain. */
+    private fun selectNeighbour(
+        remaining: List<String>,
+        index: Int,
+    ): PhoneHikeWorkspaceData {
+        val next = remaining.getOrNull(index) ?: remaining.getOrNull(index - 1)
+        return when {
+            next == null -> copy(previewSelected = false, selectedPreviewTabId = null)
+            next == previewId -> copy(previewSelected = true, selectedPreviewTabId = null)
+            else -> copy(previewSelected = true, selectedPreviewTabId = next)
+        }
+    }
+
     fun useForToday(routeId: String): PhoneHikeWorkspaceData {
         val incoming = plan(routeId).copy(inspecting = false)
         val archived = todayPlan?.takeIf { it.routeId != routeId }?.let(::updatePlan) ?: this

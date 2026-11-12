@@ -1898,6 +1898,7 @@
     <string name="map_layer_mix">Map comparison blend</string>
     <string name="map_legend_selected_map_intro">Legend and reference material for the selected map.</string>
     <string name="hike_preview">Route preview</string>
+    <string name="hike_close_tab">Close hike tab</string>
     <string name="hike_checkpoint">Checkpoint</string>
     <string name="hike_checkpoints">Checkpoints</string>
     <string name="hike_checkpoint_default">Checkpoint %1$d</string>

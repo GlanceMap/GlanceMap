@@ -329,6 +329,18 @@ internal class PhoneHikeViewModel(
         viewModelScope.launch { guarded { showSelected() } }
     }
 
+    fun closeTab(routeId: String) {
+        val current = state.value.data
+        val data = current.closeTab(routeId)
+        if (data === current) return
+        ++generation
+        updateData(data)
+        if (data.selectedId != current.selectedId) {
+            mutableState.value = state.value.copy(revealOnMap = true)
+        }
+        viewModelScope.launch { guarded { showSelected() } }
+    }
+
     fun requestUseForToday() {
         val data = state.value.data
         val id = data.selectedId ?: return
