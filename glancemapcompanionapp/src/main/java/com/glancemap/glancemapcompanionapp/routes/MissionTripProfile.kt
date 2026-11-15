@@ -3,14 +3,20 @@
 package com.glancemap.glancemapcompanionapp.routes
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -18,7 +24,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -50,73 +58,184 @@ internal fun List<MissionTripProfileStage>.dayAtFraction(fraction: Float): Strin
     return (firstOrNull { distance < it.endMeters } ?: last()).dayId
 }
 
+/** Elevation on the trip axis, interpolated between the profile's points; null where the GPX has none. */
+internal fun List<MissionTripProfileStage>.elevationAt(tripMeters: Double): Double? {
+    val points = flatMap(MissionTripProfileStage::points)
+    val after = points.indexOfFirst { it.first >= tripMeters }
+    val to = points.getOrNull(after) ?: points.lastOrNull()
+    val from = points.getOrNull(after - 1) ?: to
+    val fromElevation = from?.second
+    val toElevation = to?.second
+    val span = (to?.first ?: 0.0) - (from?.first ?: 0.0)
+    return if (fromElevation == null || toElevation == null || span <= 0.0) {
+        toElevation ?: fromElevation
+    } else {
+        fromElevation + (tripMeters - requireNotNull(from).first) / span * (toElevation - fromElevation)
+    }
+}
+
+/**
+ * The whole trip's elevation, coloured per day. Tapping selects a day; dragging a night's dot sideways moves
+ * that night along the GPX shared by its two linked stages and reports the new finish on release.
+ */
 @Composable
 internal fun MissionTripProfile(
     stages: List<MissionTripStage>,
     selectedDayId: String?,
     onSelectDay: (String) -> Unit,
+    onMoveNight: (MissionNightDrag) -> Unit,
 ) {
     val profile = remember(stages) { stages.tripProfile() }
     if (profile.isEmpty()) return
+    val handles = remember(stages, profile) { stages.nightHandles(profile) }
+    var drag by remember { mutableStateOf<MissionNightDrag?>(null) }
     val latestProfile by rememberUpdatedState(profile)
+    val latestHandles by rememberUpdatedState(handles)
     val latestOnSelect by rememberUpdatedState(onSelectDay)
+    val latestOnMove by rememberUpdatedState(onMoveNight)
+    val haptics = LocalHapticFeedback.current
     val description = stringResource(R.string.mission_tab_profile_description)
-    val baseline = MaterialTheme.colorScheme.outlineVariant
-    val marker = MaterialTheme.colorScheme.surface
-    Canvas(
-        Modifier
-            .fillMaxWidth()
-            .height(PROFILE_HEIGHT)
-            .testTag("mission-trip-profile")
-            .semantics { contentDescription = description }
-            .pointerInput(Unit) {
-                detectTapGestures { tap -> latestProfile.dayAtFraction(tap.x / size.width)?.let(latestOnSelect) }
-            },
-    ) {
-        drawTripProfile(profile, selectedDayId, baseline, marker)
+    val colors = TripProfileColors(MaterialTheme.colorScheme.outlineVariant, MaterialTheme.colorScheme.surface)
+    val dragLine = MaterialTheme.colorScheme.onSurface
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        if (handles.isNotEmpty()) MissionNightDragLabel(drag)
+        Canvas(
+            Modifier
+                .fillMaxWidth()
+                .height(PROFILE_HEIGHT)
+                .testTag("mission-trip-profile")
+                .semantics { contentDescription = description }
+                .pointerInput(Unit) {
+                    detectTapGestures { tap -> latestProfile.dayAtFraction(tap.x / size.width)?.let(latestOnSelect) }
+                }.pointerInput(Unit) {
+                    detectHorizontalDragGestures(
+                        onDragStart = { start ->
+                            val metersPerPx = latestProfile.last().endMeters / size.width
+                            drag =
+                                latestHandles
+                                    .grabbedAt(start.x * metersPerPx, HANDLE_REACH.toPx() * metersPerPx)
+                                    ?.let { MissionNightDrag(it, it.tripMeters) }
+                            if (drag != null) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                        },
+                        onDragEnd = {
+                            drag?.takeIf(MissionNightDrag::moved)?.let(latestOnMove)
+                            drag = null
+                        },
+                        onDragCancel = { drag = null },
+                        onHorizontalDrag = { change, amountPx ->
+                            drag?.let { current ->
+                                change.consume()
+                                val metersPerPx = latestProfile.last().endMeters / size.width
+                                val dragged = current.draggedTripMeters + amountPx * metersPerPx
+                                drag = current.copy(draggedTripMeters = dragged)
+                            }
+                        },
+                    )
+                },
+        ) {
+            drawTripProfile(profile, selectedDayId, colors)
+            drawNightHandles(profile, handles, drag, dragLine)
+        }
     }
+}
+
+/** One line above the profile: how to move a night, or the two days' new lengths while one is dragged. */
+@Composable
+private fun MissionNightDragLabel(drag: MissionNightDrag?) {
+    Text(
+        if (drag == null) {
+            stringResource(R.string.mission_tab_drag_hint)
+        } else {
+            stringResource(
+                R.string.mission_tab_drag_preview,
+                drag.handle.dayNumber,
+                drag.dayMeters.toMissionPlanDistance(),
+                drag.handle.nextDayNumber,
+                drag.nextDayMeters.toMissionPlanDistance(),
+            )
+        },
+        style = MaterialTheme.typography.labelMedium,
+        color = if (drag == null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary,
+        maxLines = 1,
+    )
+}
+
+private class TripProfileColors(
+    val baseline: Color,
+    val marker: Color,
+)
+
+/** Maps trip distance and elevation to canvas pixels; shared by the lines, the night dots and the drag preview. */
+private class TripProfileScale(
+    scope: DrawScope,
+    profile: List<MissionTripProfileStage>,
+) {
+    private val total = profile.last().endMeters
+    private val elevations = profile.flatMap { stage -> stage.points.mapNotNull { it.second } }
+    private val low = elevations.minOrNull() ?: 0.0
+    private val span = ((elevations.maxOrNull() ?: 0.0) - low).takeIf { it > 0.0 } ?: 1.0
+    private val width = scope.size.width
+    private val top = with(scope) { SELECTED_MARKER_RADIUS.toPx() } + 2f
+    private val chartHeight = scope.size.height - top - 2f
+
+    fun x(tripMeters: Double) = (tripMeters / total * width).toFloat()
+
+    fun y(elevation: Double?) = top + chartHeight * (1f - (((elevation ?: low) - low) / span).toFloat())
 }
 
 private fun DrawScope.drawTripProfile(
     profile: List<MissionTripProfileStage>,
     selectedDayId: String?,
-    baseline: Color,
-    marker: Color,
+    colors: TripProfileColors,
 ) {
-    val total = profile.last().endMeters
-    val elevations = profile.flatMap { stage -> stage.points.mapNotNull { it.second } }
-    val low = elevations.minOrNull() ?: 0.0
-    val span = ((elevations.maxOrNull() ?: 0.0) - low).takeIf { it > 0.0 } ?: 1.0
-    val top = MARKER_RADIUS.toPx() + 2f
-    val chartHeight = size.height - top - 2f
-
-    fun x(distance: Double) = (distance / total * size.width).toFloat()
-
-    fun y(elevation: Double?) = top + chartHeight * (1f - (((elevation ?: low) - low) / span).toFloat())
-    drawLine(baseline, Offset(0f, size.height - 1f), Offset(size.width, size.height - 1f))
+    val scale = TripProfileScale(this, profile)
+    drawLine(colors.baseline, Offset(0f, size.height - 1f), Offset(size.width, size.height - 1f))
     profile.forEach { stage ->
         val color = Color(stage.colorArgb)
         if (stage.dayId == selectedDayId) {
             drawRect(
                 color.copy(alpha = SELECTED_SHADE_ALPHA),
-                topLeft = Offset(x(stage.startMeters), 0f),
-                size = Size(x(stage.endMeters) - x(stage.startMeters), size.height),
+                topLeft = Offset(scale.x(stage.startMeters), 0f),
+                size = Size(scale.x(stage.endMeters) - scale.x(stage.startMeters), size.height),
             )
         }
         val path = Path()
         stage.points.forEachIndexed { index, (distance, elevation) ->
-            if (index == 0) path.moveTo(x(distance), y(elevation)) else path.lineTo(x(distance), y(elevation))
+            if (index == 0) {
+                path.moveTo(scale.x(distance), scale.y(elevation))
+            } else {
+                path.lineTo(scale.x(distance), scale.y(elevation))
+            }
         }
         drawPath(path, color, style = Stroke(width = PROFILE_STROKE.toPx()))
     }
     // Night stops: the end of every hiking day, drawn last so they sit on top of the lines.
     profile.forEach { stage ->
-        val centre = Offset(x(stage.endMeters), y(stage.points.lastOrNull()?.second))
-        val selected = stage.dayId == selectedDayId
-        val radius = (if (selected) SELECTED_MARKER_RADIUS else MARKER_RADIUS).toPx()
-        drawCircle(marker, radius, centre)
+        val centre = Offset(scale.x(stage.endMeters), scale.y(stage.points.lastOrNull()?.second))
+        val radius = (if (stage.dayId == selectedDayId) SELECTED_MARKER_RADIUS else MARKER_RADIUS).toPx()
+        drawCircle(colors.marker, radius, centre)
         drawCircle(Color(stage.colorArgb), radius, centre, style = Stroke(width = MARKER_STROKE.toPx()))
     }
+}
+
+/** A filled centre marks a night that can be dragged; a dragged night shows a line and a dot where it would land. */
+private fun DrawScope.drawNightHandles(
+    profile: List<MissionTripProfileStage>,
+    handles: List<MissionNightHandle>,
+    drag: MissionNightDrag?,
+    dragLine: Color,
+) {
+    val scale = TripProfileScale(this, profile)
+    handles.forEach { handle ->
+        val stage = profile.firstOrNull { it.dayId == handle.dayId } ?: return@forEach
+        val centre = Offset(scale.x(handle.tripMeters), scale.y(stage.points.lastOrNull()?.second))
+        drawCircle(Color(stage.colorArgb), HANDLE_GRIP_RADIUS.toPx(), centre)
+    }
+    drag ?: return
+    val target = drag.targetTripMeters
+    val x = scale.x(target)
+    drawLine(dragLine, Offset(x, 0f), Offset(x, size.height), strokeWidth = MARKER_STROKE.toPx())
+    drawCircle(dragLine, SELECTED_MARKER_RADIUS.toPx(), Offset(x, scale.y(profile.elevationAt(target))))
 }
 
 private val PROFILE_HEIGHT = 96.dp
@@ -124,4 +243,8 @@ private val PROFILE_STROKE = 2.5.dp
 private val MARKER_RADIUS = 5.dp
 private val SELECTED_MARKER_RADIUS = 8.dp
 private val MARKER_STROKE = 2.dp
+private val HANDLE_GRIP_RADIUS = 2.5.dp
+
+/** How far from a night's dot a drag may start and still grab it. */
+private val HANDLE_REACH = 28.dp
 private const val SELECTED_SHADE_ALPHA = 0.14f

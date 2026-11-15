@@ -109,6 +109,11 @@ route files.
   the whole trip's elevation profile. Picking a day moves the map camera once. **Open Day N** opens
   that day in its own hike tab, cut to its GPX section, without making it Today's hike.
   **Move nights** opens the existing stage planner.
+- On the trip profile, a night shared by two linked stages of the same GPX can be dragged sideways.
+  The drop snaps to 50 m, keeps both days at least 500 m long, and saves on release through the
+  normal day-edit path, so the next day's start follows and a planned stay is flagged for review.
+  The two days' lengths preview while dragging; climb, time and burn update after the save.
+  **Undo night move** restores the previous finish. Days with their own GPX have no handle.
 - Planned burn per hiker runs the shared recording calorie model (`estimateRecordingCalories`)
   over the day's GPX section, timed by the same pacing estimate as the day's walking time and
   using the phone profile's body, pack and bike weight. The day need adds a 24-hour resting

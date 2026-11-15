@@ -76,6 +76,9 @@ class MissionTripTest {
         assertEquals("d3", profile.dayAtFraction(0.26f))
         assertEquals("d3", profile.dayAtFraction(1.5f))
         assertNull(emptyList<MissionTripProfileStage>().dayAtFraction(0.5f))
+        // Each fixture day climbs from 1,000 m to 1,500 m.
+        assertEquals(1_250.0, requireNotNull(profile.elevationAt(5_000.0)), 1e-6)
+        assertEquals(1_500.0, requireNotNull(profile.elevationAt(99_000.0)), 1e-6)
     }
 
     private fun dayUi(

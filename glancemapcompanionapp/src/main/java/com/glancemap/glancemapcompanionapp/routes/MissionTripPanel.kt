@@ -25,6 +25,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
@@ -58,10 +62,25 @@ internal fun MissionTripPanel(
             else -> {
                 val stages = uiState.tripStages()
                 val selected = stages.firstOrNull { it.day.id == selectedDayId } ?: stages.firstOrNull()
+                // The last dragged night: its day and the GPX finish it had before the move.
+                var undo by remember(missionAdventureId) { mutableStateOf<Pair<String, Double>?>(null) }
                 MissionTripDayChips(stages, selected?.day?.id, actions.onSelectDay)
                 selected?.let { MissionTripSelectedDay(it, uiState.weatherFor(it.day)) }
-                MissionTripProfile(stages, selected?.day?.id, actions.onSelectDay)
+                MissionTripProfile(stages, selected?.day?.id, actions.onSelectDay) { drag ->
+                    undo = drag.handle.dayId to drag.handle.gpxEndMeters
+                    actions.onMoveNight(drag.handle.dayId, drag.handle.gpxEndAt(drag.targetTripMeters))
+                }
+                uiState.message?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 MissionTripControls(selected, showNights, actions)
+                undo?.let { (dayId, previousEnd) ->
+                    TextButton(
+                        onClick = {
+                            actions.onMoveNight(dayId, previousEnd)
+                            undo = null
+                        },
+                        modifier = Modifier.testTag("mission-undo-night"),
+                    ) { Text(stringResource(R.string.mission_tab_undo_night)) }
+                }
             }
         }
     }

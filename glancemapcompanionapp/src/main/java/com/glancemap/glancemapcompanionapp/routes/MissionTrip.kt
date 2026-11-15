@@ -36,11 +36,13 @@ internal data class MissionTripProfileStage(
 )
 
 /** What the Mission tab can do; the host owns navigation, the stage planner and the hike tabs. */
-internal class MissionTripActions(
+internal data class MissionTripActions(
     val onSelectDay: (String) -> Unit,
     val onShowNights: (Boolean) -> Unit,
     val onOpenDay: (MissionPlanDayUi) -> Unit,
     val onMoveNights: () -> Unit,
+    /** Saves a day's new GPX finish; the next linked day's start follows it. */
+    val onMoveNight: (dayId: String, gpxEndMeters: Double) -> Unit,
     val onOpenRecap: () -> Unit,
     val onUseAdventure: () -> Unit,
 )

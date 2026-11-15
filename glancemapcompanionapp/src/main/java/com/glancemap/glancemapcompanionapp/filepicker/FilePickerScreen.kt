@@ -111,6 +111,7 @@ import com.glancemap.glancemapcompanionapp.routes.TrailIntelligenceContext
 import com.glancemap.glancemapcompanionapp.routes.liveHikeWeatherContext
 import com.glancemap.glancemapcompanionapp.routes.matchesActiveHike
 import com.glancemap.glancemapcompanionapp.routes.missionPlanTodaySummary
+import com.glancemap.glancemapcompanionapp.routes.toUpdate
 import com.glancemap.glancemapcompanionapp.routes.reversedForGuidance
 import com.glancemap.glancemapcompanionapp.routes.trailIntelligenceFor
 import com.glancemap.glancemapcompanionapp.routes.tripMapLayer
@@ -1248,6 +1249,11 @@ internal fun FilePickerScreen(
                                                             ?: missionPlanUiState.planDays
                                                                 .firstNotNullOfOrNull { it.routeId }
                                                     stagePlannerRequested = true
+                                                onMoveNight = { dayId, gpxEndMeters ->
+                                                    missionPlanViewModel.changeDay(dayId) { day ->
+                                                        day.toUpdate().copy(endDistanceMeters = gpxEndMeters)
+                                                    }
+                                                },
                                                     activeHomeArea = CompanionHomeArea.MISSION_PLAN
                                                 },
                                                 onOpenRecap = { activeHomeArea = CompanionHomeArea.MISSION_PLAN },
