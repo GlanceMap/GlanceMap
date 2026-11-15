@@ -42,6 +42,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -258,72 +259,76 @@ internal fun MapToolPanelContent(
     discoveryOpen: Boolean = false,
     discoveryContent: @Composable () -> Unit = {},
 ) {
-    if (contentMode == MapToolContentMode.FEATURE_SETTINGS) {
-        MapToolFeatureSettingsContent(
-            tool = tool,
-            section = featureSettingsSection,
-            state = state,
-            actions = actions,
-        )
-    } else {
-        when (tool) {
-            MapTool.HIKE -> hikeContent()
-            MapTool.GPX_TOOLS -> routeToolsContent()
-            MapTool.LIBRARY -> libraryContent(state, actions)
-            MapTool.MAPS ->
-                mapToolsMapsPanel(
-                    state = state.maps,
-                    actions = actions.maps,
-                )
-            MapTool.GPX ->
-                if (discoveryOpen) {
-                    discoveryContent()
-                } else {
-                    mapToolsGpxPanel(
-                        state = state.gpx,
-                        onGlobalVisibilityChanged = actions.onGpxVisibilityChanged,
-                        onItemToggled = actions.onGpxItemToggled,
-                        onOpenAnalysis = actions.onOpenGpxAnalysis,
-                        onRenameItem = actions.onRenameGpxItem,
-                        onDeleteItem = actions.onDeleteGpxItem,
-                        onOpenRouteTools = actions.onOpenRouteTools,
+    val pageState = rememberSaveableStateHolder()
+    val pageKey = "${tool.name}:${contentMode.name}:${featureSettingsSection.name}"
+    pageState.SaveableStateProvider(pageKey) {
+        if (contentMode == MapToolContentMode.FEATURE_SETTINGS) {
+            MapToolFeatureSettingsContent(
+                tool = tool,
+                section = featureSettingsSection,
+                state = state,
+                actions = actions,
+            )
+        } else {
+            when (tool) {
+                MapTool.HIKE -> hikeContent()
+                MapTool.GPX_TOOLS -> routeToolsContent()
+                MapTool.LIBRARY -> libraryContent(state, actions)
+                MapTool.MAPS ->
+                    mapToolsMapsPanel(
+                        state = state.maps,
+                        actions = actions.maps,
                     )
-                }
-            MapTool.POI ->
-                mapToolsPoiPanel(
-                    state = state.poi,
-                    onGlobalVisibilityChanged = actions.onPoiVisibilityChanged,
-                    onSourceVisibilityChanged = actions.onPoiSourceVisibilityChanged,
-                    onRenameSource = actions.onRenamePoiSource,
-                    onDeleteSource = actions.onDeletePoiSource,
-                )
-            MapTool.REC -> PhoneRecordingPanel(state.general, actions.onGeneralSettingsChanged)
-            MapTool.LAYER ->
-                mapToolsLayerPanel(
-                    state = state.layer,
-                    actions =
-                        MapToolsLayerActions(
-                            onLayerChanged = actions.onComparisonLayerChanged,
-                            onTransparencyChanged = actions.onComparisonTransparencyChanged,
-                            onMapSettingsChanged = actions.onLayerMapSettingsChanged,
-                            onBaseMapChanged = actions.onLayerBaseMapChanged,
-                            onSwap = actions.onSwapComparison,
-                            onBaseThemeChanged = actions.onBaseThemeChanged,
-                            onComparisonThemeChanged = actions.onComparisonThemeChanged,
-                            onOpenTerrainPreview = actions.onOpenTerrainPreview,
-                        ),
-                )
-            MapTool.SETTINGS ->
-                mapToolsSettingsPanel(
-                    section = MapToolFeatureSettingsSection.ROOT,
-                    state = state.general,
-                    onSettingsChanged = actions.onGeneralSettingsChanged,
-                    onOpenBundleDownload = actions.onOpenBundleDownload,
-                    onStorageChangeRequested = actions.onStorageChangeRequested,
-                    onStorageMigrationCancelled = actions.onStorageMigrationCancelled,
-                    onOpenSettingsSection = actions.onFeatureSettingsSection,
-                    onOpenContentSettings = actions.onFeatureSettings,
-                )
+                MapTool.GPX ->
+                    if (discoveryOpen) {
+                        discoveryContent()
+                    } else {
+                        mapToolsGpxPanel(
+                            state = state.gpx,
+                            onGlobalVisibilityChanged = actions.onGpxVisibilityChanged,
+                            onItemToggled = actions.onGpxItemToggled,
+                            onOpenAnalysis = actions.onOpenGpxAnalysis,
+                            onRenameItem = actions.onRenameGpxItem,
+                            onDeleteItem = actions.onDeleteGpxItem,
+                            onOpenRouteTools = actions.onOpenRouteTools,
+                        )
+                    }
+                MapTool.POI ->
+                    mapToolsPoiPanel(
+                        state = state.poi,
+                        onGlobalVisibilityChanged = actions.onPoiVisibilityChanged,
+                        onSourceVisibilityChanged = actions.onPoiSourceVisibilityChanged,
+                        onRenameSource = actions.onRenamePoiSource,
+                        onDeleteSource = actions.onDeletePoiSource,
+                    )
+                MapTool.REC -> PhoneRecordingPanel(state.general, actions.onGeneralSettingsChanged)
+                MapTool.LAYER ->
+                    mapToolsLayerPanel(
+                        state = state.layer,
+                        actions =
+                            MapToolsLayerActions(
+                                onLayerChanged = actions.onComparisonLayerChanged,
+                                onTransparencyChanged = actions.onComparisonTransparencyChanged,
+                                onMapSettingsChanged = actions.onLayerMapSettingsChanged,
+                                onBaseMapChanged = actions.onLayerBaseMapChanged,
+                                onSwap = actions.onSwapComparison,
+                                onBaseThemeChanged = actions.onBaseThemeChanged,
+                                onComparisonThemeChanged = actions.onComparisonThemeChanged,
+                                onOpenTerrainPreview = actions.onOpenTerrainPreview,
+                            ),
+                    )
+                MapTool.SETTINGS ->
+                    mapToolsSettingsPanel(
+                        section = MapToolFeatureSettingsSection.ROOT,
+                        state = state.general,
+                        onSettingsChanged = actions.onGeneralSettingsChanged,
+                        onOpenBundleDownload = actions.onOpenBundleDownload,
+                        onStorageChangeRequested = actions.onStorageChangeRequested,
+                        onStorageMigrationCancelled = actions.onStorageMigrationCancelled,
+                        onOpenSettingsSection = actions.onFeatureSettingsSection,
+                        onOpenContentSettings = actions.onFeatureSettings,
+                    )
+            }
         }
     }
 }

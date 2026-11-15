@@ -145,20 +145,6 @@ private fun mapToolsMapsSettingsPanel(
                     },
                 )
                 mapToolsSettingsSection(
-                    title = stringResource(R.string.map_tools_maps_settings_theme_heading),
-                    summary = stringResource(R.string.map_tools_maps_settings_theme_summary),
-                    onClick = {
-                        actions.onOpenSettingsSection(MapToolFeatureSettingsSection.MAP_THEME)
-                    },
-                )
-                mapToolsSettingsSection(
-                    title = stringResource(R.string.map_tools_maps_settings_display_title),
-                    summary = stringResource(R.string.map_tools_maps_settings_display_summary),
-                    onClick = {
-                        actions.onOpenSettingsSection(MapToolFeatureSettingsSection.MAP_DISPLAY)
-                    },
-                )
-                mapToolsSettingsSection(
                     title = stringResource(R.string.map_tools_maps_settings_terrain_title),
                     summary = stringResource(R.string.map_tools_maps_settings_terrain_summary),
                     onClick = {
@@ -170,6 +156,20 @@ private fun mapToolsMapsSettingsPanel(
                     summary = stringResource(R.string.map_tools_maps_settings_3d_summary),
                     onClick = {
                         actions.onOpenSettingsSection(MapToolFeatureSettingsSection.MAP_3D)
+                    },
+                )
+                mapToolsSettingsSection(
+                    title = stringResource(R.string.map_tools_maps_settings_theme_heading),
+                    summary = stringResource(R.string.map_tools_maps_settings_theme_summary),
+                    onClick = {
+                        actions.onOpenSettingsSection(MapToolFeatureSettingsSection.MAP_THEME)
+                    },
+                )
+                mapToolsSettingsSection(
+                    title = stringResource(R.string.map_tools_maps_settings_display_title),
+                    summary = stringResource(R.string.map_tools_maps_settings_display_summary),
+                    onClick = {
+                        actions.onOpenSettingsSection(MapToolFeatureSettingsSection.MAP_DISPLAY)
                     },
                 )
                 mapToolsSettingsSection(
@@ -968,13 +968,6 @@ private fun mapToolsGpxSettingsPanel(
             mapToolPanelColumn {
                 Text(stringResource(R.string.map_tools_gpx_settings_sections_heading))
                 mapToolsSettingsSection(
-                    title = stringResource(R.string.map_tools_gpx_settings_sources_heading),
-                    summary = stringResource(R.string.map_tools_gpx_settings_sources_summary),
-                    onClick = {
-                        actions.onFeatureSettingsSection(MapToolFeatureSettingsSection.GPX_SOURCES)
-                    },
-                )
-                mapToolsSettingsSection(
                     title = stringResource(R.string.map_tools_gpx_settings_appearance_heading),
                     summary = stringResource(R.string.map_tools_gpx_settings_appearance_summary),
                     onClick = {
@@ -986,6 +979,13 @@ private fun mapToolsGpxSettingsPanel(
                     summary = stringResource(R.string.map_tools_gpx_settings_analysis_summary),
                     onClick = {
                         actions.onFeatureSettingsSection(MapToolFeatureSettingsSection.GPX_ANALYSIS)
+                    },
+                )
+                mapToolsSettingsSection(
+                    title = stringResource(R.string.map_tools_gpx_settings_sources_heading),
+                    summary = stringResource(R.string.map_tools_gpx_settings_sources_summary),
+                    onClick = {
+                        actions.onFeatureSettingsSection(MapToolFeatureSettingsSection.GPX_SOURCES)
                     },
                 )
             }

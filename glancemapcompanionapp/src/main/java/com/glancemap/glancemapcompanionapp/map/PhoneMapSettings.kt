@@ -124,7 +124,7 @@ internal data class PhoneMapSettings(
     val northReferenceMode: PhoneMapNorthReferenceMode = PhoneMapNorthReferenceMode.TRUE,
     val demSource: PhoneOfflineDemSource = PhoneOfflineDemSource.DEFAULT,
     val terrain3dElevationColorsEnabled: Boolean = false,
-    val terrain3dHikingThemeEnabled: Boolean = true,
+    val terrain3dHikingThemeEnabled: Boolean = false,
     val terrain3dReliefStrengthPercent: Int = 0,
     val hiddenOnlineSources: Set<PhoneOnlineMapSource> = emptySet(),
     val onlineSourceOrder: List<PhoneOnlineMapSource> = PhoneOnlineMapSource.entries,
@@ -272,7 +272,7 @@ internal class PhoneMapSettingsPreferences(
                         preferences.getString(KEY_DEM_SOURCE, PhoneOfflineDemSource.DEFAULT.id),
                     ),
                 terrain3dElevationColorsEnabled = preferences.getBoolean(KEY_TERRAIN_3D_ELEVATION_COLORS, false),
-                terrain3dHikingThemeEnabled = preferences.getBoolean(KEY_TERRAIN_3D_HIKING_THEME, true),
+                terrain3dHikingThemeEnabled = preferences.getBoolean(KEY_TERRAIN_3D_HIKING_THEME, false),
                 terrain3dReliefStrengthPercent = preferences.getInt(KEY_TERRAIN_3D_RELIEF_STRENGTH, 0),
                 hiddenOnlineSources =
                     PhoneOnlineMapSource.entries.filterTo(mutableSetOf()) { source ->
