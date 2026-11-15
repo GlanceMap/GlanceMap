@@ -108,16 +108,16 @@ import com.glancemap.glancemapcompanionapp.routes.RouteLibraryViewModel
 import com.glancemap.glancemapcompanionapp.routes.RouteWeatherUiState
 import com.glancemap.glancemapcompanionapp.routes.TrailIntelligence
 import com.glancemap.glancemapcompanionapp.routes.TrailIntelligenceContext
+import com.glancemap.glancemapcompanionapp.routes.completedAt
 import com.glancemap.glancemapcompanionapp.routes.liveHikeWeatherContext
 import com.glancemap.glancemapcompanionapp.routes.matchesActiveHike
 import com.glancemap.glancemapcompanionapp.routes.missionPlanTodaySummary
-import com.glancemap.glancemapcompanionapp.routes.toUpdate
-import com.glancemap.glancemapcompanionapp.routes.toUpdate
 import com.glancemap.glancemapcompanionapp.routes.reversedForGuidance
+import com.glancemap.glancemapcompanionapp.routes.toUpdate
 import com.glancemap.glancemapcompanionapp.routes.trailIntelligenceFor
+import com.glancemap.glancemapcompanionapp.routes.trailIntelligenceForProgress
 import com.glancemap.glancemapcompanionapp.routes.tripMapLayer
 import com.glancemap.glancemapcompanionapp.routes.tripStages
-import com.glancemap.glancemapcompanionapp.routes.trailIntelligenceForProgress
 import com.glancemap.glancemapcompanionapp.transfer.PhoneWatchUsage
 import com.glancemap.glancemapcompanionapp.transfer.rememberPhoneWatchKnown
 import com.glancemap.glancemapcompanionapp.weather.LocationWeatherViewModel
@@ -166,6 +166,8 @@ internal fun FilePickerScreen(
     val phoneMapPoiUiState by phoneMapPoiViewModel.uiState.collectAsState()
     val locationWeatherViewModel: LocationWeatherViewModel = composeViewModel()
     val locationWeatherState by locationWeatherViewModel.controller.state.collectAsState()
+    val routeWeatherUiState by routeLibraryViewModel.routeWeatherUiState.collectAsState()
+    val missionPlanUiState by missionPlanViewModel.uiState.collectAsState()
     // The adventure open as the Hike panel's Mission tab, while that tab is selected.
     val missionTabId by remember(hikeController) {
         hikeController.state
@@ -186,8 +188,6 @@ internal fun FilePickerScreen(
                 missionPlanUiState.tripStages().tripMapLayer(missionTabDayId, missionTabShowNights)
             }
         }
-    val routeWeatherUiState by routeLibraryViewModel.routeWeatherUiState.collectAsState()
-    val missionPlanUiState by missionPlanViewModel.uiState.collectAsState()
     val phoneGuidanceState by PhoneGuidanceSessionStore.state.collectAsState()
     LaunchedEffect(hikeSeed, routeLibraryUiState.selectedRouteId, missionPlanUiState.selectedDay?.day?.id) {
         routeLibraryUiState.selectedRouteId?.takeIf { hikeSeed.first && hikeSeed.second == null }?.let { id ->
@@ -835,9 +835,9 @@ internal fun FilePickerScreen(
             RetainedMapDestination(
                 area = activeHomeArea,
                 mapContent = { mapVisible ->
-                            missionLayer = missionLayer,
                     mapSaveableState.SaveableStateProvider("phone-map") {
                         CompanionMapScreen(
+                            missionLayer = missionLayer,
                             mapGpsOff = mapGpsOff,
                             isVisible = mapVisible,
                             weatherPointSelection = weatherPointSelection && mapVisible,
@@ -1249,19 +1249,23 @@ internal fun FilePickerScreen(
                                                             ?.routeId
                                                             ?: missionPlanUiState.planDays
                                                                 .firstNotNullOfOrNull { it.routeId }
-                                                onMoveNight = { dayId, gpxEndMeters ->
-                                                    missionPlanViewModel.changeDay(dayId) { day ->
-                                                        day.toUpdate().copy(endDistanceMeters = gpxEndMeters)
-                                                    }
-                                                },
                                                     stagePlannerRequested = true
-                                                onMoveNight = { dayId, gpxEndMeters ->
-                                                    missionPlanViewModel.changeDay(dayId) { day ->
-                                                        day.toUpdate().copy(endDistanceMeters = gpxEndMeters)
-                                                    }
-                                                },
                                                     activeHomeArea = CompanionHomeArea.MISSION_PLAN
                                                 },
+                                                onMoveNight = { dayId, gpxEndMeters ->
+                                                    missionPlanViewModel.changeDay(dayId) { day ->
+                                                        day.toUpdate().copy(endDistanceMeters = gpxEndMeters)
+                                                    }
+                                                },
+                                                onCompleteDay = { dayId, arrivalMeters ->
+                                                    missionPlanViewModel.changeDay(dayId) { it.completedAt(arrivalMeters) }
+                                                },
+                                                onReopenDay = { dayId ->
+                                                    missionPlanViewModel.changeDay(dayId) { day ->
+                                                        day.toUpdate().copy(completed = false)
+                                                    }
+                                                },
+                                                onRebalance = missionPlanViewModel::rebalanceRemainingDays,
                                                 onOpenRecap = { activeHomeArea = CompanionHomeArea.MISSION_PLAN },
                                                 onUseAdventure = { missionPlanViewModel.selectAdventure(adventureId) },
                                             ),
@@ -1459,12 +1463,6 @@ internal fun FilePickerScreen(
                                 libraryMapTool = MapTool.HIKE
                                 missionPlanViewModel.selectDay(dayUi.day.id)
                                 routeLibraryViewModel.selectRoute(dayUi.route.id)
-                            onOpenOnMap = { adventure ->
-                                hikeController.openMission(adventure.id, adventure.name)
-                                missionTabDayId = null
-                                libraryMapTool = MapTool.HIKE
-                                activeHomeArea = CompanionHomeArea.MAP
-                            },
                                 activeHomeArea = CompanionHomeArea.MAP
                             },
                             onUpdateDay = missionPlanViewModel::updateDay,
@@ -1484,6 +1482,12 @@ internal fun FilePickerScreen(
                             onLoadAllWeather = missionPlanViewModel::loadAllWeather,
                             onDuplicateAdventure = missionPlanViewModel::duplicateAdventure,
                             onDeleteAdventure = missionPlanViewModel::deleteAdventure,
+                            onOpenOnMap = { adventure ->
+                                hikeController.openMission(adventure.id, adventure.name)
+                                missionTabDayId = null
+                                libraryMapTool = MapTool.HIKE
+                                activeHomeArea = CompanionHomeArea.MAP
+                            },
                         )
                     }
 
