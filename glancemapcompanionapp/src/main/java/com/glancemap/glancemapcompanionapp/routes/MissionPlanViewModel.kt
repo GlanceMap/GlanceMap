@@ -71,6 +71,25 @@ class MissionPlanViewModel(
         }
     }
 
+    fun duplicateAdventure(
+        id: String,
+        duplicate: MissionAdventureDuplicate,
+    ) {
+        CompanionJourneyDiagnostics.missionPlanMutationStarted(MissionPlanMutationOperation.DUPLICATE_ADVENTURE)
+        viewModelScope.launch {
+            mutate(MissionPlanMutationOperation.DUPLICATE_ADVENTURE) {
+                missionPlanRepository.duplicateAdventure(id, duplicate)
+            }
+        }
+    }
+
+    fun deleteAdventure(id: String) {
+        CompanionJourneyDiagnostics.missionPlanMutationStarted(MissionPlanMutationOperation.DELETE_ADVENTURE)
+        viewModelScope.launch {
+            mutate(MissionPlanMutationOperation.DELETE_ADVENTURE) { missionPlanRepository.deleteAdventure(id) }
+        }
+    }
+
     fun selectAdventure(id: String) {
         viewModelScope.launch {
             mutate(MissionPlanMutationOperation.SELECT_ADVENTURE) { missionPlanRepository.selectAdventure(id) }

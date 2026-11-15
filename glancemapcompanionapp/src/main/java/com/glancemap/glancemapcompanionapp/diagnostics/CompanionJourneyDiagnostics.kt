@@ -256,4 +256,6 @@ internal enum class MissionPlanMutationOperation(
     UPDATE_SEGMENT("update_segment"),
     REORDER_DAY("reorder_day"),
     REMOVE_DAY("remove_day"),
+    DUPLICATE_ADVENTURE("duplicate_adventure"),
+    DELETE_ADVENTURE("delete_adventure"),
 }

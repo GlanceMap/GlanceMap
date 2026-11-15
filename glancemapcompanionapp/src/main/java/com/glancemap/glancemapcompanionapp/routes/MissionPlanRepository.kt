@@ -61,6 +61,14 @@ internal class MissionPlanRepository private constructor(
             )
         }
 
+    suspend fun duplicateAdventure(
+        id: String,
+        duplicate: MissionAdventureDuplicate,
+    ): MissionPlanIndex = mutex.withLock { writeIndex(readIndex().withDuplicatedAdventure(id, duplicate)) }
+
+    suspend fun deleteAdventure(id: String): MissionPlanIndex =
+        mutex.withLock { writeIndex(readIndex().withoutAdventure(id)) }
+
     suspend fun selectAdventure(id: String): MissionPlanIndex =
         mutex.withLock {
             val current = readIndex()

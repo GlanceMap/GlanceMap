@@ -96,6 +96,10 @@ route files.
 - Only days off can be reordered: long-press and drag one between hiking days (screen readers get
   move earlier / later actions). Hiking days keep the GPX order, and moving a day off keeps linked
   stages linked; dates follow the new slot.
+- The adventure ⋮ menu edits, duplicates or deletes the adventure. **Duplicate as scenario** copies
+  the adventure and its days under new IDs (linked stages get a new group, so the copy edits
+  independently) and can drop meals/nights/bookings or notes. Delete removes the adventure and its
+  days only. Both keep GPX files in the route library.
 - Planned burn per hiker runs the shared recording calorie model (`estimateRecordingCalories`)
   over the day's GPX section, timed by the same pacing estimate as the day's walking time and
   using the phone profile's body, pack and bike weight. The day need adds a 24-hour resting

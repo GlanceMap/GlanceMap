@@ -76,12 +76,16 @@ fun MissionPlanScreen(
     stagePlannerRouteId: String? = null,
     onStagePlannerRequestConsumed: () -> Unit = {},
     onLoadAllWeather: () -> Unit = {},
+    onDuplicateAdventure: (String, MissionAdventureDuplicate) -> Unit = { _, _ -> },
+    onDeleteAdventure: (String) -> Unit = {},
 ) {
     var showAdventures by rememberSaveable { mutableStateOf(uiState.selectedAdventureId == null) }
     var sheetDayId by rememberSaveable(uiState.selectedAdventureId) { mutableStateOf<String?>(null) }
     val dragState = rememberMissionDayDragState()
     val rowSpacingPx = with(LocalDensity.current) { RECAP_ROW_SPACING.roundToPx() }
     var editAdventure by remember { mutableStateOf(false) }
+    var duplicateAdventure by remember { mutableStateOf<MissionAdventure?>(null) }
+    var deleteAdventure by remember { mutableStateOf<MissionAdventure?>(null) }
     var adventureToEdit by remember { mutableStateOf<MissionAdventure?>(null) }
     var routeDayId by rememberSaveable { mutableStateOf<String?>(null) }
     var importDayId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -126,11 +130,20 @@ fun MissionPlanScreen(
                 Modifier.weight(1f),
                 style = MaterialTheme.typography.titleLarge,
             )
-            TextButton(onClick = {
-                adventureToEdit = if (listVisible) null else adventure
-                editAdventure = true
-            }) {
-                Text(stringResource(if (listVisible) R.string.adventure_new else R.string.adventure_edit))
+            if (listVisible) {
+                TextButton(onClick = {
+                    adventureToEdit = null
+                    editAdventure = true
+                }) { Text(stringResource(R.string.adventure_new)) }
+            } else {
+                MissionAdventureMenu(
+                    onEdit = {
+                        adventureToEdit = adventure
+                        editAdventure = true
+                    },
+                    onDuplicate = { duplicateAdventure = adventure },
+                    onDelete = { deleteAdventure = adventure },
+                )
             }
         }
         uiState.message?.let { message ->
@@ -270,6 +283,29 @@ fun MissionPlanScreen(
             onApplied = {
                 showStagePlanner = false
                 showAdventures = false
+            },
+        )
+    }
+    duplicateAdventure?.let { original ->
+        MissionDuplicateAdventureDialog(
+            adventure = original,
+            onDismiss = { duplicateAdventure = null },
+            onDuplicate = { copy ->
+                onDuplicateAdventure(original.id, copy)
+                duplicateAdventure = null
+                sheetDayId = null
+            },
+        )
+    }
+    deleteAdventure?.let { doomed ->
+        MissionDeleteAdventureDialog(
+            adventure = doomed,
+            onDismiss = { deleteAdventure = null },
+            onDelete = {
+                onDeleteAdventure(doomed.id)
+                deleteAdventure = null
+                sheetDayId = null
+                showAdventures = true
             },
         )
     }

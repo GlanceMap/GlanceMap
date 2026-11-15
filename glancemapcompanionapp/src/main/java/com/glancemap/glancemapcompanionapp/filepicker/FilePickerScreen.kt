@@ -1412,6 +1412,8 @@ internal fun FilePickerScreen(
                             stagePlannerRouteId = stagePlannerRouteId,
                             onStagePlannerRequestConsumed = { stagePlannerRequested = false },
                             onLoadAllWeather = missionPlanViewModel::loadAllWeather,
+                            onDuplicateAdventure = missionPlanViewModel::duplicateAdventure,
+                            onDeleteAdventure = missionPlanViewModel::deleteAdventure,
                         )
                     }
 
