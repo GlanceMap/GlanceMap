@@ -68,3 +68,7 @@ internal fun MissionBooking.labelResource(): Int =
         MissionBooking.TO_BOOK -> R.string.adventure_to_book
         MissionBooking.BOOKED -> R.string.adventure_booked
     }
+
+private val BOOKABLE_STAYS = setOf(MissionOvernight.REFUGE, MissionOvernight.CAMPSITE, MissionOvernight.OTHER)
+
+internal fun MissionOvernight.isBookable(): Boolean = this in BOOKABLE_STAYS

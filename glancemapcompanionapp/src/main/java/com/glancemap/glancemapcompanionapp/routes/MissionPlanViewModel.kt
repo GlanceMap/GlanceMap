@@ -183,6 +183,22 @@ class MissionPlanViewModel(
         }
     }
 
+    /** Evenly re-spreads the linked stages that are not done yet; done days and booked nights stay fixed. */
+    fun rebalanceRemainingDays() {
+        val state = _uiState.value
+        val adventureId = state.selectedAdventureId ?: return
+        val routeIds = state.planDays.filter { it.stageGroupId != null }.mapNotNull { it.routeId }.distinct()
+        viewModelScope.launch {
+            mutate(MissionPlanMutationOperation.UPDATE_SEGMENT) {
+                val profiles =
+                    routeIds
+                        .mapNotNull { id -> routeLibraryRepository.routeDetails(id)?.let { id to it.profile } }
+                        .toMap()
+                missionPlanRepository.rebalanceRemaining(adventureId, profiles)
+            }
+        }
+    }
+
     fun selectDay(dayId: String) {
         CompanionJourneyDiagnostics.missionPlanMutationStarted(MissionPlanMutationOperation.SELECT_DAY)
         viewModelScope.launch {

@@ -33,6 +33,8 @@ internal data class MissionTripProfileStage(
     val endMeters: Double,
     /** Trip distance to elevation; elevation is null where the GPX has none. */
     val points: List<Pair<Double, Double?>>,
+    /** A day ticked as done is drawn faded. */
+    val completed: Boolean = false,
 )
 
 /** What the Mission tab can do; the host owns navigation, the stage planner and the hike tabs. */
@@ -43,6 +45,10 @@ internal data class MissionTripActions(
     val onMoveNights: () -> Unit,
     /** Saves a day's new GPX finish; the next linked day's start follows it. */
     val onMoveNight: (dayId: String, gpxEndMeters: Double) -> Unit,
+    /** Ticks a day as done; a non-null arrival is where the hiker really stopped on the day's GPX. */
+    val onCompleteDay: (dayId: String, arrivalMeters: Double?) -> Unit,
+    val onReopenDay: (dayId: String) -> Unit,
+    val onRebalance: () -> Unit,
     val onOpenRecap: () -> Unit,
     val onUseAdventure: () -> Unit,
 )
@@ -78,6 +84,8 @@ internal fun List<MissionTripStage>.tripMapLayer(
                     PhoneMapGpxSettings(
                         trackColorArgb = stage.colorArgb,
                         trackWidth = if (selected) SELECTED_STAGE_WIDTH else STAGE_WIDTH,
+                        trackOpacityPercent =
+                            if (stage.day.completed) DONE_STAGE_OPACITY_PERCENT else FULL_OPACITY_PERCENT,
                         directionArrowsEnabled = selected,
                     ).normalized(),
             )
@@ -142,3 +150,5 @@ internal const val MISSION_REST_COLOR_ARGB = 0xFF8C978F.toInt()
 private const val STAGE_WIDTH = 5f
 private const val SELECTED_STAGE_WIDTH = 8f
 private const val MAX_SECTION_POINTS = 1_500
+private const val DONE_STAGE_OPACITY_PERCENT = 45
+private const val FULL_OPACITY_PERCENT = 100

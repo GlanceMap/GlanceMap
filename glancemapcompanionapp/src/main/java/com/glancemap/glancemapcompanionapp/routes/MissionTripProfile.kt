@@ -47,6 +47,7 @@ internal fun List<MissionTripStage>.tripProfile(): List<MissionTripProfileStage>
             startMeters = start,
             endMeters = offset,
             points = profile.points.map { (start + it.distanceFromDayStartMeters) to it.elevationMeters },
+            completed = stage.day.completed,
         )
     }
 }
@@ -191,7 +192,7 @@ private fun DrawScope.drawTripProfile(
     val scale = TripProfileScale(this, profile)
     drawLine(colors.baseline, Offset(0f, size.height - 1f), Offset(size.width, size.height - 1f))
     profile.forEach { stage ->
-        val color = Color(stage.colorArgb)
+        val color = Color(stage.colorArgb).copy(alpha = if (stage.completed) DONE_STAGE_ALPHA else 1f)
         if (stage.dayId == selectedDayId) {
             drawRect(
                 color.copy(alpha = SELECTED_SHADE_ALPHA),
@@ -248,3 +249,4 @@ private val HANDLE_GRIP_RADIUS = 2.5.dp
 /** How far from a night's dot a drag may start and still grab it. */
 private val HANDLE_REACH = 28.dp
 private const val SELECTED_SHADE_ALPHA = 0.14f
+private const val DONE_STAGE_ALPHA = 0.4f

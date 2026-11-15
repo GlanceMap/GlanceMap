@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.DragHandle
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -62,30 +63,7 @@ internal fun MissionDayRow(
             Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(3.dp),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (day.canBeDragged()) {
-                    // The hint icon only; the drag itself is a long-press on the whole row.
-                    Icon(
-                        Icons.Default.DragHandle,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                Text(
-                    day.dayTitle(),
-                    Modifier.weight(1f),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                )
-                Text(
-                    weather.compactForecast(day),
-                    Modifier.weight(.8f, fill = false),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
+            MissionDayRowTitle(day, weather)
             Text(
                 day.rowName(routeDay),
                 maxLines = 1,
@@ -100,6 +78,44 @@ internal fun MissionDayRow(
             MissionStopReviewWarning(day)
             MissionDayRowFooter(day, routeDay)
         }
+    }
+}
+
+@Composable
+private fun MissionDayRowTitle(
+    day: MissionPlanDay,
+    weather: MissionDayWeatherUiState?,
+) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (day.canBeDragged()) {
+            // The hint icon only; the drag itself is a long-press on the whole row.
+            Icon(
+                Icons.Default.DragHandle,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        if (day.completed) {
+            Icon(
+                Icons.Default.Check,
+                contentDescription = stringResource(R.string.day_done_badge),
+                tint = MaterialTheme.colorScheme.primary,
+            )
+        }
+        Text(
+            day.dayTitle(),
+            Modifier.weight(1f),
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.Bold,
+        )
+        Text(
+            weather.compactForecast(day),
+            Modifier.weight(.8f, fill = false),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
@@ -216,9 +232,5 @@ private fun MissionPlanDay.nightNeedsAttention(): Boolean {
     val toBook = booking == MissionBooking.TO_BOOK && accommodation.isBookable()
     return accommodation == MissionOvernight.UNPLANNED || toBook
 }
-
-private val BOOKABLE_STAYS = setOf(MissionOvernight.REFUGE, MissionOvernight.CAMPSITE, MissionOvernight.OTHER)
-
-internal fun MissionOvernight.isBookable(): Boolean = this in BOOKABLE_STAYS
 
 private val LIFTED_ELEVATION = 8.dp

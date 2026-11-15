@@ -3,6 +3,7 @@ package com.glancemap.glancemapcompanionapp.routes
 import android.content.Context
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.PhoneOfflineStorage
+import com.glancemap.trailcore.profile.TrailRouteProfile
 import com.google.gson.Gson
 import com.google.gson.JsonParser
 import com.google.gson.annotations.SerializedName
@@ -148,6 +149,21 @@ internal class MissionPlanRepository private constructor(
                     .reviewMovedRestStays(current.days)
             days.validateStageLinks()
             writeIndex(current.copy(days = days, selectedAdventureId = adventureId))
+        }
+
+    /** Spreads the stages that are not done yet evenly again; done days and booked nights stay fixed. */
+    suspend fun rebalanceRemaining(
+        adventureId: String,
+        profiles: Map<String, TrailRouteProfile>,
+    ): MissionPlanIndex =
+        mutex.withLock {
+            val current = readIndex()
+            val days =
+                current.days
+                    .rebalancedRemainingStages(adventureId, profiles::get)
+                    .reviewMovedRestStays(current.days)
+            days.validateStageLinks()
+            writeIndex(current.copy(days = days))
         }
 
     suspend fun selectDay(dayId: String): MissionPlanIndex =

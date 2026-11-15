@@ -170,6 +170,20 @@ private fun MissionDaySheetMenu(
                     onClick = { close(actions.onChangeArrival) },
                 )
             }
+            if (!day.isRestDay) {
+                DropdownMenuItem(
+                    text = {
+                        Text(
+                            if (day.completed) {
+                                stringResource(R.string.day_done_reopen)
+                            } else {
+                                stringResource(R.string.day_done_mark, day.dayNumber)
+                            },
+                        )
+                    },
+                    onClick = { close(actions.onToggleDone) },
+                )
+            }
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.day_sheet_remove_day)) },
                 onClick = { close(actions.onRemove) },

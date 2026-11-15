@@ -114,6 +114,17 @@ route files.
   normal day-edit path, so the next day's start follows and a planned stay is flagged for review.
   The two days' lengths preview while dragging; climb, time and burn update after the save.
   **Undo night move** restores the previous finish. Days with their own GPX have no handle.
+- A hiking day can be ticked as done (Mission tab, or the day sheet's menu). The tick is a
+  `completed` flag on the day; no recording is needed and the day keeps showing its plan. When the
+  hiker stopped before or after the planned stop, the dialog's arrival slider corrects the day's
+  finish (50 m steps). A linked next stage starts there and absorbs the difference; later nights do
+  not move. The last stage of a linked set can only be ticked. A day with its own GPX can stop
+  anywhere on that file, and the tab warns when the next day's GPX starts more than 300 m away.
+- A done day's night can no longer be dragged, and it is drawn faded on the map and profile. The
+  recap and the tab show done versus remaining hiking days and distance.
+- **Rebalance remaining days** is optional and asks first: per set of linked stages it spreads the
+  days that are not done yet by equal estimated walking time. Done days and booked nights are fixed
+  points; other moved nights with a planned stay are flagged for review.
 - Planned burn per hiker runs the shared recording calorie model (`estimateRecordingCalories`)
   over the day's GPX section, timed by the same pacing estimate as the day's walking time and
   using the phone profile's body, pack and bike weight. The day need adds a 24-hour resting

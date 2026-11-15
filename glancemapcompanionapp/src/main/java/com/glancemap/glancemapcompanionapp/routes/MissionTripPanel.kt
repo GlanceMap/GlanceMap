@@ -64,6 +64,7 @@ internal fun MissionTripPanel(
                 val selected = stages.firstOrNull { it.day.id == selectedDayId } ?: stages.firstOrNull()
                 // The last dragged night: its day and the GPX finish it had before the move.
                 var undo by remember(missionAdventureId) { mutableStateOf<Pair<String, Double>?>(null) }
+                MissionTripProgressLine(uiState)
                 MissionTripDayChips(stages, selected?.day?.id, actions.onSelectDay)
                 selected?.let { MissionTripSelectedDay(it, uiState.weatherFor(it.day)) }
                 MissionTripProfile(stages, selected?.day?.id, actions.onSelectDay) { drag ->
@@ -72,6 +73,19 @@ internal fun MissionTripPanel(
                 }
                 uiState.message?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 MissionTripControls(selected, showNights, actions)
+                MissionTripDoneControls(
+                    selected,
+                    uiState,
+                    onCompleteDay = { dayId, arrival ->
+                        undo = null
+                        actions.onCompleteDay(dayId, arrival)
+                    },
+                    onReopenDay = actions.onReopenDay,
+                    onRebalance = {
+                        undo = null
+                        actions.onRebalance()
+                    },
+                )
                 undo?.let { (dayId, previousEnd) ->
                     TextButton(
                         onClick = {
@@ -120,7 +134,14 @@ private fun MissionTripDayChips(
                 Box(Modifier.fillMaxWidth().height(4.dp).background(Color(stage.colorArgb)))
                 Column(Modifier.padding(horizontal = 8.dp, vertical = 6.dp)) {
                     Text(
-                        stringResource(R.string.mission_tab_day_short, stage.day.dayNumber),
+                        stringResource(
+                            if (stage.day.completed) {
+                                R.string.mission_tab_day_done_short
+                            } else {
+                                R.string.mission_tab_day_short
+                            },
+                            stage.day.dayNumber,
+                        ),
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Bold,
                     )

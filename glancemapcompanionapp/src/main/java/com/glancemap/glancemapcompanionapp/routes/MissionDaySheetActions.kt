@@ -15,6 +15,8 @@ data class MissionDaySheetActions(
     val onJourney: () -> Unit,
     val onProfile: () -> Unit,
     val onRemove: () -> Unit,
+    /** Ticks the day as done (asking where the hiker really stopped) or un-ticks it. */
+    val onToggleDone: () -> Unit,
     val onDismiss: () -> Unit,
 )
 

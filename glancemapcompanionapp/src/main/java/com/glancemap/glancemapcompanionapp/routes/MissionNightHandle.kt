@@ -46,8 +46,11 @@ internal fun List<MissionTripStage>.nightHandles(
         .zipWithNext()
         .mapNotNull { (stage, next) ->
             val end = stage.day.endDistanceMeters
+            // A done day's finish is where the hiker really stopped, so it no longer moves.
             val linked =
-                stage.day.stageGroupId != null &&
+                !stage.day.completed &&
+                    !next.day.completed &&
+                    stage.day.stageGroupId != null &&
                     stage.day.stageGroupId == next.day.stageGroupId &&
                     end != null &&
                     end == next.day.startDistanceMeters

@@ -52,6 +52,9 @@ data class MissionPlanDay(
     val stageGroupId: String? = null,
     @field:SerializedName(value = "stopReviewRequired", alternate = ["t"])
     val stopReviewRequired: Boolean = false,
+    /** The hiker ticked this day as done; its finish is where they really stopped. Missing in older plans. */
+    @field:SerializedName(value = "completed", alternate = ["u"])
+    val completed: Boolean = false,
 ) {
     init {
         require(id.isNotBlank()) { "A planned day is missing its ID." }
@@ -109,6 +112,7 @@ data class MissionPlanDayUpdate(
     val booking: MissionBooking? = null,
     val weatherLocation: WeatherForecastLocation? = null,
     val reviewedStop: Boolean = false,
+    val completed: Boolean = false,
 )
 
 data class MissionPlanDayUi(
@@ -196,6 +200,7 @@ internal fun MissionPlanDay.toUpdate(): MissionPlanDayUpdate =
         overnightType,
         booking,
         weatherLocation,
+        completed = completed,
     )
 
 internal fun MissionPlanDay.withUpdate(update: MissionPlanDayUpdate): MissionPlanDay =
@@ -215,6 +220,7 @@ internal fun MissionPlanDay.withUpdate(update: MissionPlanDayUpdate): MissionPla
         booking = update.booking,
         weatherLocation = update.weatherLocation,
         stopReviewRequired = stopReviewRequired && !update.reviewedStop,
+        completed = update.completed,
     )
 
 internal fun MissionPlanUiState.weatherPlanDay(dayId: String): MissionPlanDay? =

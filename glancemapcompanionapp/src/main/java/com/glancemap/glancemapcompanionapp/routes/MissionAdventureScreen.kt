@@ -87,6 +87,7 @@ fun MissionPlanScreen(
     var editAdventure by remember { mutableStateOf(false) }
     var duplicateAdventure by remember { mutableStateOf<MissionAdventure?>(null) }
     var deleteAdventure by remember { mutableStateOf<MissionAdventure?>(null) }
+    var doneDayId by rememberSaveable { mutableStateOf<String?>(null) }
     var adventureToEdit by remember { mutableStateOf<MissionAdventure?>(null) }
     var routeDayId by rememberSaveable { mutableStateOf<String?>(null) }
     var importDayId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -187,6 +188,7 @@ fun MissionPlanScreen(
                         )
                         adventure.notes?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
                         MissionAdventureSummary(uiState.adventureTotals())
+                        MissionTripProgressLine(uiState)
                         MissionRecapActions(
                             uiState = uiState,
                             onUpdateWeather = onLoadAllWeather,
@@ -271,6 +273,13 @@ fun MissionPlanScreen(
                     onJourney = { timelineDayId = day.id },
                     onProfile = { profileDayId = day.id },
                     onRemove = { removeDayId = day.id },
+                    onToggleDone = {
+                        if (day.completed) {
+                            onChangeDay(day.id) { it.toUpdate().copy(completed = false) }
+                        } else {
+                            doneDayId = day.id
+                        }
+                    },
                     onDismiss = { sheetDayId = null },
                 ),
         )
@@ -289,6 +298,17 @@ fun MissionPlanScreen(
             onApplied = {
                 showStagePlanner = false
                 showAdventures = false
+            },
+        )
+    }
+    uiState.planDays.firstOrNull { it.id == doneDayId }?.let { doneDay ->
+        MissionDayDoneDialog(
+            day = doneDay,
+            range = uiState.arrivalRange(doneDay.id),
+            onDismiss = { doneDayId = null },
+            onConfirm = { arrival ->
+                onChangeDay(doneDay.id) { it.completedAt(arrival) }
+                doneDayId = null
             },
         )
     }
