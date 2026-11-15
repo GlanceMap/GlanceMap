@@ -23,7 +23,9 @@ geometry calculations to `:trailcore`. The companion uses the profile layer whil
 private GPX route library. The phone library also calculates profiles for selected-folder and received
 GPX files on a background dispatcher, reusing in-memory results for unchanged sources and pacing settings.
 Folder and received files keep their original storage; unreadable received files retain their file-size
-fallback. Summaries publish as each source finishes. Map loading reads managed GPX points directly rather
+fallback. Results are cached by file identity (a received file's name, size and time; a folder GPX's
+point count, end points and recording statistics), not by its points. Summaries already shown stay
+while a pass recalculates, and new results publish together when it finishes. Map loading reads managed GPX points directly rather
 than building the full planning profile and waypoint projection. Recording metadata supplies recorded
 time where available, while planned files use a pacing estimate.
 When a managed route is on a removable volume outside Android FileProvider’s configured roots,

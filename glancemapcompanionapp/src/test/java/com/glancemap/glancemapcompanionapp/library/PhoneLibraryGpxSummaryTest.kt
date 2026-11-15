@@ -1,11 +1,16 @@
 package com.glancemap.glancemapcompanionapp.library
 
 import com.glancemap.glancemapcompanionapp.map.PhoneGeneralSettings
+import com.glancemap.glancemapcompanionapp.map.PhoneMapGpxItem
 import com.glancemap.glancemapcompanionapp.map.PhoneMapGpxSettings
+import com.glancemap.glancemapcompanionapp.map.PhoneMapGpxTrack
 import com.glancemap.glancemapcompanionapp.routes.CompanionGpxRouteParser
+import com.glancemap.trailcore.geo.GeoPoint
+import com.glancemap.trailcore.profile.TrailPoint
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -46,15 +51,15 @@ class PhoneLibraryGpxSummaryTest {
                         PhoneLibraryItem.ReceivedGpx(bad, bad.length(), bad.lastModified()),
                     )
                 val published = mutableListOf<String>()
-                val cache = mutableMapOf<PhoneLibraryItem, PhoneLibraryGpxSummary?>()
+                val cache = mutableMapOf<PhoneLibrarySummaryKey, PhoneLibraryGpxSummary?>()
                 val summaries =
                     calculatePhoneLibrarySummaries(
-                        items,
+                        items.map { requireNotNull(it.summaryKey()) to it },
                         cache,
                         PhoneMapGpxSettings(),
                         PhoneGeneralSettings(),
                         onSummary = { key, _ ->
-                            if (key == items[0].key) assertFalse(cache.containsKey(items[1]))
+                            if (key == items[0].key) assertFalse(cache.containsKey(items[1].summaryKey()))
                             published.add(key)
                         },
                     )
@@ -66,6 +71,17 @@ class PhoneLibraryGpxSummaryTest {
                 bad.delete()
             }
         }
+
+    @Test
+    fun folderSummaryKeyIgnoresMapVisibilityButFollowsTheTrack() {
+        val points = listOf(TrailPoint(GeoPoint(47.0, 11.0)), TrailPoint(GeoPoint(47.01, 11.0)))
+        val gpx = PhoneMapGpxItem("tour", "Tour", PhoneMapGpxTrack("tour", points), enabled = false)
+        val key = PhoneLibraryItem.FolderGpx(gpx).summaryKey()
+
+        assertEquals(key, PhoneLibraryItem.FolderGpx(gpx.copy(enabled = true)).summaryKey())
+        val extended = PhoneMapGpxTrack("tour", points + TrailPoint(GeoPoint(47.02, 11.0)))
+        assertNotEquals(key, PhoneLibraryItem.FolderGpx(gpx.copy(track = extended)).summaryKey())
+    }
 
     @Test
     fun recordingWithoutDurationDoesNotShowAnEstimate() {

@@ -28,30 +28,26 @@ internal fun rememberPhoneLibraryGpxSummaries(
 ): List<PhoneLibraryItem> {
     val summaryCache =
         remember(gpxSettings, generalSettings) {
-            mutableMapOf<PhoneLibraryItem, PhoneLibraryGpxSummary?>()
+            mutableMapOf<PhoneLibrarySummaryKey, PhoneLibraryGpxSummary?>()
         }
-    val summaryInputs = remember(sourceItems) { sourceItems.mapNotNull(::phoneLibrarySummarySource) }
+    // Small keys keep comparisons cheap however long the tracks are, and ignore map visibility.
+    val summarySources = sourceItems.mapNotNull { item -> item.summaryKey()?.let { key -> key to item } }
+    val summaryKeys = summarySources.map { (key, _) -> key }
     val summaryMutex = remember(gpxSettings, generalSettings) { Mutex() }
     val summaries by produceState(
         initialValue = emptyMap<String, PhoneLibraryGpxSummary?>(),
-        summaryInputs,
+        summaryKeys,
         gpxSettings,
         generalSettings,
     ) {
-        value = emptyMap()
+        // Keep the summaries already shown while recalculating, so rows do not flash their fallback.
+        val shownKeys = summaryKeys.mapTo(HashSet(), PhoneLibrarySummaryKey::itemKey)
+        value = value.filterKeys { it in shownKeys }
+        // One update, so a distance or ascent sort reorders once instead of per file.
         value =
             withContext(Dispatchers.IO) {
                 summaryMutex.withLock {
-                    calculatePhoneLibrarySummaries(
-                        summaryInputs,
-                        summaryCache,
-                        gpxSettings,
-                        generalSettings,
-                    ) { key, summary ->
-                        withContext(Dispatchers.Main.immediate) {
-                            value = value + (key to summary)
-                        }
-                    }
+                    calculatePhoneLibrarySummaries(summarySources, summaryCache, gpxSettings, generalSettings)
                 }
             }
     }
@@ -69,18 +65,37 @@ internal fun rememberPhoneLibraryGpxSummaries(
     return items
 }
 
+/**
+ * Identifies a summary source without its points: a folder GPX by point count, end points and recording
+ * statistics, a received file by name, size and modification time.
+ */
+internal data class PhoneLibrarySummaryKey(
+    val itemKey: String,
+    val fingerprint: String,
+)
+
+internal fun PhoneLibraryItem.summaryKey(): PhoneLibrarySummaryKey? =
+    when (this) {
+        is PhoneLibraryItem.FolderGpx -> {
+            val points = item.track.points
+            val ends = "${points.firstOrNull().hashCode()}:${points.lastOrNull().hashCode()}"
+            PhoneLibrarySummaryKey(key, "${points.size}:$ends:${item.activityStatistics.hashCode()}")
+        }
+        is PhoneLibraryItem.ReceivedGpx -> PhoneLibrarySummaryKey(key, exportId)
+        else -> null
+    }
+
 internal suspend fun calculatePhoneLibrarySummaries(
-    inputs: List<PhoneLibraryItem>,
-    cache: MutableMap<PhoneLibraryItem, PhoneLibraryGpxSummary?>,
+    inputs: List<Pair<PhoneLibrarySummaryKey, PhoneLibraryItem>>,
+    cache: MutableMap<PhoneLibrarySummaryKey, PhoneLibraryGpxSummary?>,
     gpxSettings: PhoneMapGpxSettings,
     generalSettings: PhoneGeneralSettings,
     onSummary: suspend (String, PhoneLibraryGpxSummary?) -> Unit = { _, _ -> },
 ): Map<String, PhoneLibraryGpxSummary?> {
-    val keys = inputs
-    cache.keys.retainAll(keys.toSet())
-    keys.forEach { source ->
+    cache.keys.retainAll(inputs.mapTo(HashSet()) { (key, _) -> key })
+    inputs.forEach { (key, source) ->
         coroutineContext.ensureActive()
-        if (!cache.containsKey(source)) {
+        if (!cache.containsKey(key)) {
             val parsed =
                 when (source) {
                     is PhoneLibraryItem.FolderGpx ->
@@ -96,22 +111,15 @@ internal suspend fun calculatePhoneLibrarySummaries(
                         }.getOrNull()
                     else -> null
                 }
-            cache[source] =
+            cache[key] =
                 parsed?.let {
                     phoneLibraryGpxSummary(it, gpxSettings, generalSettings)
                 }
         }
-        onSummary(source.key, cache[source])
+        onSummary(key.itemKey, cache[key])
     }
-    return keys.associate { it.key to cache[it] }
+    return inputs.associate { (key, _) -> key.itemKey to cache[key] }
 }
-
-private fun phoneLibrarySummarySource(item: PhoneLibraryItem): PhoneLibraryItem? =
-    when (item) {
-        is PhoneLibraryItem.FolderGpx -> item.copy(item = item.item.copy(enabled = false), summary = null)
-        is PhoneLibraryItem.ReceivedGpx -> item.copy(summary = null)
-        else -> null
-    }
 
 @Composable
 internal fun libraryFolderSummary(item: PhoneLibraryItem.FolderGpx): String =
