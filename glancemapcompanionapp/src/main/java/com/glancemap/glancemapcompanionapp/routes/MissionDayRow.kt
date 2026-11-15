@@ -1,0 +1,209 @@
+@file:Suppress("FunctionNaming")
+
+package com.glancemap.glancemapcompanionapp.routes
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.weather.WeatherForecastLocation
+import kotlin.math.roundToInt
+
+/** One glanceable recap row: stats, weather, meals, night and planned burn. Tapping opens the day sheet. */
+@Suppress("LongParameterList") // The row reads the same immutable day state as the day sheet.
+@Composable
+internal fun MissionDayRow(
+    day: MissionPlanDay,
+    routeDay: MissionPlanDayUi?,
+    weather: MissionDayWeatherUiState?,
+    weatherLocation: WeatherForecastLocation?,
+    selected: Boolean,
+    onOpen: () -> Unit,
+) {
+    val container =
+        when {
+            selected -> MaterialTheme.colorScheme.secondaryContainer
+            day.isRestDay -> MaterialTheme.colorScheme.surface
+            else -> MaterialTheme.colorScheme.surfaceVariant
+        }
+    Card(
+        onClick = onOpen,
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = container),
+        border = if (day.isRestDay) CardDefaults.outlinedCardBorder() else null,
+    ) {
+        Column(
+            Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(3.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    day.dayTitle(),
+                    Modifier.weight(1f),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                )
+                Text(
+                    weather.compactForecast(day),
+                    Modifier.weight(.8f, fill = false),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Text(
+                day.rowName(routeDay),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Text(
+                day.rowStats(routeDay, weatherLocation),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            MissionStopReviewWarning(day)
+            MissionDayRowFooter(day, routeDay)
+        }
+    }
+}
+
+@Composable
+private fun MissionDayRowFooter(
+    day: MissionPlanDay,
+    routeDay: MissionPlanDayUi?,
+) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        MissionMealDots(day)
+        Text(
+            day.nightSummary(),
+            Modifier.weight(1f).padding(start = 4.dp),
+            style = MaterialTheme.typography.labelMedium,
+            color = if (day.nightNeedsAttention()) MaterialTheme.colorScheme.error else Color.Unspecified,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        routeDay?.energy?.activityKcal?.takeIf { it > 0.0 }?.let { kcal ->
+            Text(stringResource(R.string.recap_kcal, kcal.toKcalText()), style = MaterialTheme.typography.labelMedium)
+        }
+    }
+}
+
+@Composable
+private fun MissionMealDots(day: MissionPlanDay) {
+    val labels =
+        listOf(
+            R.string.adventure_breakfast to R.string.recap_breakfast_short,
+            R.string.adventure_lunch to R.string.recap_lunch_short,
+            R.string.adventure_dinner to R.string.recap_dinner_short,
+        )
+    val description =
+        labels
+            .mapIndexed { index, (name, _) ->
+                stringResource(
+                    R.string.recap_meal_state,
+                    stringResource(name),
+                    stringResource(day.meals[index].labelResource()),
+                )
+            }.joinToString(", ")
+    Row(
+        Modifier.clearAndSetSemantics { contentDescription = description },
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        labels.forEachIndexed { index, (_, short) -> MissionMealDot(stringResource(short), day.meals[index]) }
+    }
+}
+
+@Composable
+private fun MissionMealDot(
+    letter: String,
+    meal: MissionMeal,
+) {
+    val colors = MaterialTheme.colorScheme
+    val (background, content) =
+        when (meal) {
+            MissionMeal.PACK -> colors.primary to colors.onPrimary
+            MissionMeal.PROVIDED -> Color.Transparent to colors.primary
+            MissionMeal.NOT_NEEDED -> colors.surfaceContainerHighest to colors.outline
+            MissionMeal.UNPLANNED -> colors.tertiaryContainer to colors.onTertiaryContainer
+        }
+    val outline = if (meal == MissionMeal.PROVIDED) Modifier.border(1.5.dp, colors.primary, CircleShape) else Modifier
+    Box(
+        Modifier
+            .size(20.dp)
+            .background(background, CircleShape)
+            .then(outline),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(letter, color = content, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+    }
+}
+
+@Composable
+internal fun MissionPlanDay.dayTitle(): String =
+    plannedDate?.missionPlanDateLabel()?.let { date -> stringResource(R.string.stage_day_date, dayNumber, date) }
+        ?: stringResource(R.string.recap_day_number, dayNumber)
+
+@Composable
+private fun MissionPlanDay.rowName(routeDay: MissionPlanDayUi?): String =
+    name ?: when {
+        isRestDay -> stringResource(R.string.adventure_day_off)
+        else -> routeDay?.route?.displayName ?: stringResource(R.string.adventure_route_to_choose)
+    }
+
+@Composable
+private fun MissionPlanDay.rowStats(
+    routeDay: MissionPlanDayUi?,
+    weatherLocation: WeatherForecastLocation?,
+): String =
+    if (isRestDay) {
+        weatherLocation?.label ?: stringResource(R.string.adventure_location_needed)
+    } else {
+        routeDay?.briefing?.let {
+            "${it.distanceMeters.toMissionPlanDistance()} · ↑ ${it.ascentMeters.roundToInt()} m · " +
+                it.estimatedDurationSeconds.toMissionPlanDuration()
+        } ?: stringResource(R.string.adventure_route_missing)
+    }
+
+@Composable
+private fun MissionPlanDay.nightSummary(): String {
+    val label =
+        overnight?.takeIf { accommodation != MissionOvernight.UNPLANNED }
+            ?: stringResource(accommodation.labelResource())
+    return if (booking == MissionBooking.TO_BOOK && accommodation.isBookable()) {
+        stringResource(R.string.recap_night_to_book, label)
+    } else {
+        label
+    }
+}
+
+private fun MissionPlanDay.nightNeedsAttention(): Boolean {
+    val toBook = booking == MissionBooking.TO_BOOK && accommodation.isBookable()
+    return accommodation == MissionOvernight.UNPLANNED || toBook
+}
+
+private val BOOKABLE_STAYS = setOf(MissionOvernight.REFUGE, MissionOvernight.CAMPSITE, MissionOvernight.OTHER)
+
+internal fun MissionOvernight.isBookable(): Boolean = this in BOOKABLE_STAYS

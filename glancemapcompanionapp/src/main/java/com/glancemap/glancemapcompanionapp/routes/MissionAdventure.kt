@@ -81,6 +81,8 @@ data class MissionAdventureTotals(
     val ascentMeters: Double,
     val descentMeters: Double,
     val walkingSeconds: Double,
+    /** Planned energy for all hiking days, per hiker. */
+    val activityKcal: Double,
     val hikingDays: Int,
     val restDays: Int,
     val nights: Int,
@@ -106,6 +108,7 @@ internal fun MissionPlanUiState.adventureTotals(): MissionAdventureTotals {
         ascentMeters = hikes.sumOf { it.briefing.ascentMeters },
         descentMeters = hikes.sumOf { it.briefing.descentMeters },
         walkingSeconds = hikes.sumOf { it.briefing.estimatedDurationSeconds },
+        activityKcal = hikes.sumOf { it.energy.activityKcal },
         hikingDays = plannedHikes.size,
         restDays = planDays.count(MissionPlanDay::isRestDay),
         nights = planDays.count { it.accommodation !in listOf(MissionOvernight.UNPLANNED, MissionOvernight.NONE) },

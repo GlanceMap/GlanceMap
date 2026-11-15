@@ -303,16 +303,16 @@ private fun MissionDayTimelineEventType.timelineLabel(): String {
     }
 }
 
-private fun Double.toMissionWeatherTemperature(): String = "${roundToInt()}°C"
+internal fun Double.toMissionWeatherTemperature(): String = "${roundToInt()}°C"
 
-private fun Long.toMissionWeatherUpdatedText(): String =
+internal fun Long.toMissionWeatherUpdatedText(): String =
     DateFormat
         .getDateTimeInstance(
             DateFormat.SHORT,
             DateFormat.SHORT,
         ).format(Date(this))
 
-private fun String.toMissionWeatherTimeText(): String =
+internal fun String.toMissionWeatherTimeText(): String =
     runCatching {
         java.time.LocalDateTime
             .parse(this)

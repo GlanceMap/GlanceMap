@@ -116,6 +116,15 @@ data class MissionPlanDayUi(
     val briefing: TrailWindow,
     val timeline: MissionDayTimeline,
     val profile: MissionDayPlanProfile,
+    val energy: MissionDayEnergy = MissionDayEnergy(),
+)
+
+/** Planned energy per hiker from the phone profile's body, pack and bike weight. */
+data class MissionDayEnergy(
+    /** Energy spent on the planned section of the GPX. */
+    val activityKcal: Double = 0.0,
+    /** The activity's active energy plus a 24-hour resting baseline, for food planning. */
+    val dayKcal: Double = 0.0,
 )
 
 data class MissionPlanUiState(
@@ -130,6 +139,8 @@ data class MissionPlanUiState(
     val selectedAdventureId: String? = null,
     val planDays: List<MissionPlanDay> = emptyList(),
     val restLocations: Map<String, WeatherForecastLocation> = emptyMap(),
+    /** Food-planning energy for a day off, per hiker. */
+    val restDayKcal: Double = 0.0,
 ) {
     val selectedAdventure: MissionAdventure?
         get() = adventures.firstOrNull { it.id == selectedAdventureId }

@@ -13,14 +13,17 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.CloudDownload
+import androidx.compose.material.icons.filled.Map
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
@@ -71,9 +74,10 @@ fun MissionPlanScreen(
     stagePlannerRequested: Boolean = false,
     stagePlannerRouteId: String? = null,
     onStagePlannerRequestConsumed: () -> Unit = {},
+    onLoadAllWeather: () -> Unit = {},
 ) {
     var showAdventures by rememberSaveable { mutableStateOf(uiState.selectedAdventureId == null) }
-    var expandedDayId by rememberSaveable(uiState.selectedAdventureId) { mutableStateOf<String?>(null) }
+    var sheetDayId by rememberSaveable(uiState.selectedAdventureId) { mutableStateOf<String?>(null) }
     var editAdventure by remember { mutableStateOf(false) }
     var adventureToEdit by remember { mutableStateOf<MissionAdventure?>(null) }
     var routeDayId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -156,47 +160,35 @@ fun MissionPlanScreen(
                 }
             }
         } else {
-            LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 item {
-                    Text(
-                        requireNotNull(adventure).adventureSchedule(),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    adventure.notes?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-                    OutlinedButton(onClick = {
-                        stageInitialRouteId = null
-                        stageFocusDayId = null
-                        showStagePlanner = true
-                    }) { Text(stringResource(R.string.stage_plan_across_days)) }
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            requireNotNull(adventure).adventureSchedule(),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        adventure.notes?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+                        MissionAdventureSummary(uiState.adventureTotals())
+                        MissionRecapActions(
+                            uiState = uiState,
+                            onUpdateWeather = onLoadAllWeather,
+                            onPlanAcrossDays = {
+                                stageInitialRouteId = null
+                                stageFocusDayId = null
+                                showStagePlanner = true
+                            },
+                        )
+                    }
                 }
-                itemsIndexed(uiState.planDays, key = { _, day -> day.id }) { index, day ->
-                    val routeDay = uiState.days.firstOrNull { it.day.id == day.id }
-                    MissionCompactDayCard(
+                items(uiState.planDays, key = MissionPlanDay::id) { day ->
+                    MissionDayRow(
                         day = day,
-                        routeDay = routeDay,
-                        people = adventure.people,
+                        routeDay = uiState.days.firstOrNull { it.day.id == day.id },
                         weather = uiState.weatherFor(day),
                         weatherLocation = uiState.restLocations[day.id],
-                        expanded = expandedDayId == day.id,
                         selected = day.id == uiState.selectedDayId,
-                        onExpand = { expandedDayId = if (expandedDayId == day.id) null else day.id },
-                        onUpdate = { onChangeDay(day.id, it) },
-                        onChooseRoute = { routeDayId = day.id },
-                        onDetails = { detailsDayId = day.id },
-                        onChangeArrival = {
-                            stageInitialRouteId = day.routeId
-                            stageFocusDayId = day.id
-                            showStagePlanner = true
-                        },
-                        onLoadWeather = { force -> onLoadDayWeather(day.id, force) },
-                        onSetToday = { routeDay?.let(onSetToday) },
-                        onJourney = { timelineDayId = day.id },
-                        onProfile = { profileDayId = day.id },
-                        onMove = { onMoveDay(day.id, it) },
-                        index = index,
-                        dayCount = uiState.planDays.size,
-                        onRemove = { removeDayId = day.id },
+                        onOpen = { sheetDayId = day.id },
                     )
                 }
                 item {
@@ -209,9 +201,46 @@ fun MissionPlanScreen(
                         ) { Text(stringResource(R.string.adventure_add_rest)) }
                     }
                 }
-                item { MissionAdventureOverview(uiState.adventureTotals()) }
             }
         }
+    }
+    val sheetIndex = uiState.planDays.indexOfFirst { it.id == sheetDayId }
+    if (sheetIndex >= 0 && adventure != null && !listVisible) {
+        val day = uiState.planDays[sheetIndex]
+        val routeDay = uiState.days.firstOrNull { it.day.id == day.id }
+        MissionDaySheet(
+            day = day,
+            routeDay = routeDay,
+            people = adventure.people,
+            weather = uiState.weatherFor(day),
+            weatherLocation = uiState.restLocations[day.id],
+            restDayKcal = uiState.restDayKcal,
+            selected = day.id == uiState.selectedDayId,
+            index = sheetIndex,
+            dayCount = uiState.planDays.size,
+            actions =
+                MissionDaySheetActions(
+                    onUpdate = { onChangeDay(day.id, it) },
+                    onChooseRoute = { routeDayId = day.id },
+                    onDetails = { detailsDayId = day.id },
+                    onChangeArrival = {
+                        sheetDayId = null
+                        stageInitialRouteId = day.routeId
+                        stageFocusDayId = day.id
+                        showStagePlanner = true
+                    },
+                    onLoadWeather = { force -> onLoadDayWeather(day.id, force) },
+                    onSetToday = {
+                        sheetDayId = null
+                        routeDay?.let(onSetToday)
+                    },
+                    onJourney = { timelineDayId = day.id },
+                    onProfile = { profileDayId = day.id },
+                    onMove = { onMoveDay(day.id, it) },
+                    onRemove = { removeDayId = day.id },
+                    onDismiss = { sheetDayId = null },
+                ),
+        )
     }
     if (showStagePlanner) {
         MissionStagePlanner(
@@ -291,6 +320,7 @@ fun MissionPlanScreen(
                 TextButton(onClick = {
                     onRemoveDay(id)
                     removeDayId = null
+                    if (sheetDayId == id) sheetDayId = null
                 }) { Text(stringResource(R.string.mission_plan_remove)) }
             },
             dismissButton = {
@@ -342,41 +372,81 @@ private fun MissionRoutePicker(
 }
 
 @Composable
-private fun MissionAdventureOverview(totals: MissionAdventureTotals) {
-    var showMeals by rememberSaveable { mutableStateOf(false) }
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-            Text(stringResource(R.string.adventure_overview), style = MaterialTheme.typography.titleSmall)
-            Text(
-                "${totals.distanceMeters.toMissionPlanDistance()} · ↑ ${totals.ascentMeters.roundToInt()} m · " +
-                    "↓ ${totals.descentMeters.roundToInt()} m",
-            )
-            Text(
-                stringResource(
-                    R.string.adventure_day_counts,
-                    totals.hikingDays,
-                    totals.restDays,
-                    totals.nights,
-                ) + " · " + totals.walkingSeconds.toMissionPlanDuration(),
-                style = MaterialTheme.typography.bodySmall,
-            )
-            TextButton(
-                onClick = { showMeals = !showMeals },
-            ) { Text(stringResource(R.string.adventure_meals_to_carry, totals.packedMeals)) }
-            if (showMeals) {
-                Text(
-                    stringResource(
-                        R.string.adventure_meal_totals,
-                        totals.breakfasts,
-                        totals.lunches,
-                        totals.dinners,
-                        totals.providedMeals,
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
+private fun MissionAdventureSummary(totals: MissionAdventureTotals) {
+    Card(
+        Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+    ) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                MissionStatTile(stringResource(R.string.recap_distance), totals.distanceMeters.toMissionPlanDistance())
+                MissionStatTile(stringResource(R.string.recap_ascent), "↑ ${totals.ascentMeters.roundToInt()} m")
+                MissionStatTile(stringResource(R.string.recap_walking), totals.walkingSeconds.toMissionPlanDuration())
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                MissionStatTile(stringResource(R.string.recap_burn_per_person), totals.activityKcal.kcalOrDash())
+                MissionStatTile(stringResource(R.string.recap_meals_to_pack), totals.packedMeals.toString())
+                MissionStatTile(
+                    stringResource(R.string.recap_nights_to_book),
+                    totals.unbookedNights.toString(),
+                    highlighted = totals.unbookedNights > 0,
                 )
             }
+            Text(
+                stringResource(
+                    R.string.recap_meal_breakdown,
+                    totals.breakfasts,
+                    totals.lunches,
+                    totals.dinners,
+                    totals.providedMeals,
+                ),
+                style = MaterialTheme.typography.bodySmall,
+            )
+            Text(
+                stringResource(R.string.adventure_day_counts, totals.hikingDays, totals.restDays, totals.nights),
+                style = MaterialTheme.typography.bodySmall,
+            )
             MissionAdventureOutstanding(totals)
+            Text(
+                stringResource(R.string.recap_energy_hint),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
+    }
+}
+
+@Composable
+private fun MissionRecapActions(
+    uiState: MissionPlanUiState,
+    onUpdateWeather: () -> Unit,
+    onPlanAcrossDays: () -> Unit,
+) {
+    val weather = uiState.weatherByDayId.values
+    val loading = weather.any(MissionDayWeatherUiState::isLoading)
+    val savedAt = weather.flatMap { it.samples }.mapNotNull { it.forecast?.fetchedAtEpochMillis }.maxOrNull()
+    val canUpdate = uiState.planDays.any { it.hasForecastDate() }
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(onClick = onUpdateWeather, enabled = canUpdate && !loading, modifier = Modifier.weight(1f)) {
+                if (loading) {
+                    CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                } else {
+                    Icon(Icons.Default.CloudDownload, contentDescription = null)
+                }
+                Text(stringResource(R.string.recap_update_weather), Modifier.padding(start = 8.dp))
+            }
+            OutlinedButton(onClick = onPlanAcrossDays, modifier = Modifier.weight(1f)) {
+                Icon(Icons.Default.Map, contentDescription = null)
+                Text(stringResource(R.string.stage_plan_across_days), Modifier.padding(start = 8.dp))
+            }
+        }
+        Text(
+            savedAt?.let { stringResource(R.string.recap_weather_saved, it.toMissionWeatherUpdatedText()) }
+                ?: stringResource(R.string.recap_weather_not_loaded),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 

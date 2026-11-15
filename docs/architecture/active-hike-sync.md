@@ -89,3 +89,11 @@ route files.
   companion cache immediately before transfer; it is not added to the route library.
 - The watch receives a normal GPX through the existing transfer flow. No watch navigation logic or
   watch-to-phone contract changes are required for this milestone.
+- The adventure recap lists one compact row per day (stats, saved weather, meals, night, planned
+  burn). Tapping a row opens a bottom sheet for meals, lodging, booking, start time and day actions.
+  **Update weather** refreshes every day that has a date in forecast range and a weather location;
+  it is user-triggered and is the recap's only bulk network action.
+- Planned burn per hiker runs the shared recording calorie model (`estimateRecordingCalories`)
+  over the day's GPX section, timed by the same pacing estimate as the day's walking time and
+  using the phone profile's body, pack and bike weight. The day need adds a 24-hour resting
+  baseline at the model's 1 MET resting rate. Both are estimates for food planning.

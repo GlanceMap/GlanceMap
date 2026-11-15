@@ -18,6 +18,12 @@ The first extraction is `com.glancemap.trailcore.geo`:
 - distance, ascent, descent, and a transparent initial hiking-time estimate.
 - a distance-anchored time window for planning the “Next 30 minutes” briefing.
 
+`com.glancemap.trailcore.recording.estimatePlannedCalories` replays an untimed section of a
+`TrailRouteProfile` through the validated recording calorie model, using the profile's pacing
+estimate as the timeline. Gaps between GPX points longer than 300 s are split so the model's 600 s
+segment cap does not distort sparse routed GPX. `plannedDayEnergyKcal` adds a 24-hour resting
+baseline for food planning. The recording model itself is unchanged.
+
 The watch guidance layer adapts its Mapsforge `LatLong` values at its boundary and delegates
 geometry calculations to `:trailcore`. The companion uses the profile layer while importing its
 private GPX route library. The phone library also calculates profiles for selected-folder and received

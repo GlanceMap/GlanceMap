@@ -1411,6 +1411,7 @@ internal fun FilePickerScreen(
                             stagePlannerRequested = stagePlannerRequested,
                             stagePlannerRouteId = stagePlannerRouteId,
                             onStagePlannerRequestConsumed = { stagePlannerRequested = false },
+                            onLoadAllWeather = missionPlanViewModel::loadAllWeather,
                         )
                     }
 

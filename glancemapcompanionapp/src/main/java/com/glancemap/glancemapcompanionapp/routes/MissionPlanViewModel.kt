@@ -9,6 +9,7 @@ import com.glancemap.glancemapcompanionapp.diagnostics.CompanionJourneyDiagnosti
 import com.glancemap.glancemapcompanionapp.diagnostics.MissionDayUpdateDiagnosticFields
 import com.glancemap.glancemapcompanionapp.diagnostics.MissionDayWeatherDiagnosticSummary
 import com.glancemap.glancemapcompanionapp.diagnostics.MissionPlanMutationOperation
+import com.glancemap.glancemapcompanionapp.map.PhoneGeneralSettingsPreferences
 import com.glancemap.glancemapcompanionapp.weather.FileWeatherForecastStore
 import com.glancemap.glancemapcompanionapp.weather.OpenMeteoWeatherForecastProvider
 import com.glancemap.glancemapcompanionapp.weather.WeatherForecastLocation
@@ -346,6 +347,17 @@ class MissionPlanViewModel(
         }
     }
 
+    /** Refreshes every day that has a date in forecast range and a weather location. */
+    fun loadAllWeather() {
+        val state = _uiState.value
+        state.planDays
+            .mapNotNull { state.weatherPlanDay(it.id) }
+            .filter { day ->
+                day.hasForecastDate() &&
+                    if (day.isRestDay) day.weatherLocation != null else state.days.any { it.day.id == day.id }
+            }.forEach { day -> loadDayWeather(day.id, forceRefresh = true) }
+    }
+
     fun prepareSelectedDayForTransfer(onPrepared: (Uri?) -> Unit) {
         CompanionJourneyDiagnostics.missionDayTransferRequested()
         val day =
@@ -443,6 +455,7 @@ class MissionPlanViewModel(
                 return
             }
         routeDetailsCache.keys.retainAll(routeState.routes.toSet())
+        val general = withContext(Dispatchers.IO) { PhoneGeneralSettingsPreferences(getApplication()).load() }
         val routesById = routeState.routes.associateBy(RouteLibraryRoute::id)
         val planDays =
             index.days.filter { it.adventureId == index.selectedAdventureId }.sortedBy(
@@ -472,6 +485,7 @@ class MissionPlanViewModel(
                         details.missionPlanBriefing(day),
                         details.missionDayTimeline(day),
                         details.missionDayPlanProfile(day),
+                        withContext(Dispatchers.Default) { details.missionDayEnergy(day, general) },
                     )
             }
         }
@@ -483,6 +497,7 @@ class MissionPlanViewModel(
                 selectedAdventureId = index.selectedAdventureId,
                 planDays = planDays,
                 restLocations = restLocations,
+                restDayKcal = general.restDayKcal(),
                 unavailableDayCount = planDays.count { !it.isRestDay } - dayUi.size,
                 isLoading = false,
             )

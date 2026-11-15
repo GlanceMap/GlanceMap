@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recap_day_number">Day %1$d</string>
+    <string name="recap_distance">Distance</string>
+    <string name="recap_ascent">Ascent</string>
+    <string name="recap_walking">Walking</string>
+    <string name="recap_burn_per_person">Burn / person</string>
+    <string name="recap_meals_to_pack">Meals to pack</string>
+    <string name="recap_nights_to_book">Nights to book</string>
+    <string name="recap_meal_breakdown">To pack · Breakfast %1$d · Lunch %2$d · Dinner %3$d · Provided %4$d</string>
+    <string name="recap_update_weather">Update weather</string>
+    <string name="recap_weather_saved">Weather saved %1$s</string>
+    <string name="recap_weather_not_loaded">Tap Update weather whenever you have a connection.</string>
+    <string name="recap_kcal">≈ %1$s kcal</string>
+    <string name="recap_breakfast_short">B</string>
+    <string name="recap_lunch_short">L</string>
+    <string name="recap_dinner_short">D</string>
+    <string name="recap_meal_state">%1$s: %2$s</string>
+    <string name="recap_night_to_book">%1$s · to book</string>
+    <string name="recap_energy_hint">Burn estimates use your profile weight, pack and the planned pace.</string>
+    <string name="day_sheet_more">More day actions</string>
+    <string name="day_sheet_start">Start %1$s</string>
+    <string name="day_sheet_set_start">Set start</string>
+    <string name="day_sheet_up_down">Up / down</string>
+    <string name="day_sheet_arrive">Arrive</string>
+    <string name="day_sheet_burn">Burn</string>
+    <string name="day_sheet_weather">Weather along the day</string>
+    <string name="day_sheet_refresh_weather">Refresh this day’s weather</string>
+    <string name="day_sheet_day_need">Day need ≈ %1$s kcal / person</string>
+    <plurals name="day_sheet_meals">
+        <item quantity="one">Meals · %1$d hiker</item>
+        <item quantity="other">Meals · %1$d hikers</item>
+    </plurals>
+    <string name="day_sheet_meal_provided">Provided</string>
+    <string name="day_sheet_notes">Notes</string>
+    <string name="day_sheet_move_earlier">Move earlier</string>
+    <string name="day_sheet_move_later">Move later</string>
+    <string name="day_sheet_remove_day">Remove day</string>
+</resources>
