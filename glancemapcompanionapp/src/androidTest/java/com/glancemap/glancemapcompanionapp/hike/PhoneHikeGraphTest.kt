@@ -46,9 +46,7 @@ class PhoneHikeGraphTest {
                         true,
                         emptyList(),
                     )
-                PhoneHikeGraph(inputs) {
-                    selected.doubleValue = it
-                }
+                PhoneHikeGraph(inputs, onInspect = { selected.doubleValue = it })
             }
         }
         composeRule.onNodeWithTag("hike-profile").performSemanticsAction(SemanticsActions.SetProgress) { it((stop.elapsedSeconds + 900).toFloat()) }

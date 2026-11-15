@@ -87,37 +87,6 @@ class PhoneLibraryNavigationTest {
     }
 
     @Test
-    fun todayHikeOffersImportAndSelectionAndBlocksDuplicateImports() {
-        val state = mutableStateOf(RouteLibraryUiState(isLoading = false))
-        var choices = 0
-        composeRule.setContent {
-            MaterialTheme { todayHikeGpxActions(state.value, {}, { choices++ }) }
-        }
-        val button = composeRule.onNodeWithContentDescription(label(R.string.today_hike_add_or_change_gpx))
-        button.assertIsDisplayed().assertIsEnabled().performClick()
-        composeRule.onNodeWithText(label(R.string.library_import_from_storage)).assertIsDisplayed()
-        composeRule.onNodeWithText(label(R.string.library_choose_gpx)).performClick()
-        composeRule.onNodeWithText(label(R.string.library_import_from_storage)).assertDoesNotExist()
-        assertEquals(1, choices)
-        composeRule.runOnIdle {
-            state.value =
-                RouteLibraryUiState(
-                    routes = listOf(route("one", "Forest loop")),
-                    selectedRouteId = "one",
-                    isLoading = false,
-                )
-        }
-        button.performClick()
-        composeRule.onNodeWithText(label(R.string.library_choose_gpx)).performClick()
-        assertEquals(2, choices)
-        button.performClick()
-        composeRule.runOnIdle { state.value = state.value.copy(isImporting = true) }
-        button.assertIsNotEnabled()
-        composeRule.onNodeWithText(label(R.string.library_choose_gpx)).assertIsNotEnabled()
-        composeRule.onNodeWithText(label(R.string.library_import_from_storage)).assertIsNotEnabled()
-    }
-
-    @Test
     fun narrowHeaderKeepsSearchAndSettingsBesideScrollingTabs() {
         var searchToggles = 0
         composeRule.setContent {

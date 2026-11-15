@@ -17,8 +17,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryFilter
 import com.glancemap.glancemapcompanionapp.library.phoneLibraryHeader
-import com.glancemap.glancemapcompanionapp.library.todayHikeGpxActions
-import com.glancemap.glancemapcompanionapp.routes.RouteLibraryUiState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -92,24 +90,6 @@ class MapToolLauncherTest {
         pressBack()
         composeRule.onNodeWithText("Hike content").assertDoesNotExist()
         composeRule.onNodeWithTag("map").assertIsDisplayed()
-    }
-
-    @Test
-    fun hikeHeaderOffersOneGpxMenuAndKeepsThePanelSizeWhenChoosingLibrary() {
-        setContent()
-        click(R.string.map_navigation_hike)
-        composeRule.onNodeWithContentDescription(label(R.string.today_hike_add_or_change_gpx)).performClick()
-        composeRule.onNodeWithText(label(R.string.library_import_from_storage)).assertIsDisplayed()
-        composeRule.onNodeWithText(label(R.string.library_choose_gpx)).performClick()
-        assertEquals(listOf("pick-hike-gpx"), opened)
-        composeRule.onNodeWithText(label(R.string.library_import_from_storage)).assertDoesNotExist()
-        composeRule.runOnIdle {
-            assertEquals(MapTool.HIKE, ui.value.toolPanel.activeTool)
-            assertEquals(MapToolPanelMode.SPLIT, ui.value.toolPanel.mode)
-            assertEquals(DEFAULT_MAP_TOOL_PANEL_FRACTION, ui.value.toolPanel.splitFraction)
-        }
-        click(R.string.map_navigation_layers)
-        composeRule.onNodeWithContentDescription(label(R.string.today_hike_add_or_change_gpx)).assertDoesNotExist()
     }
 
     @Test
@@ -207,13 +187,6 @@ class MapToolLauncherTest {
                         headerContent = { tool ->
                             if (tool == MapTool.LIBRARY) {
                                 phoneLibraryHeader(libraryFilter.value) { libraryFilter.value = it }
-                            }
-                            if (tool == MapTool.HIKE) {
-                                todayHikeGpxActions(
-                                    RouteLibraryUiState(isLoading = false),
-                                    onImport = {},
-                                    onChoose = { opened += "pick-hike-gpx" },
-                                )
                             }
                         },
                         presentation =

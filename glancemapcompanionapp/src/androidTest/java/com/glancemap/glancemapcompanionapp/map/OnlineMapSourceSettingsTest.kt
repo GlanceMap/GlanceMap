@@ -168,11 +168,11 @@ class OnlineMapSourceSettingsTest {
     }
 
     @Test
-    fun hikingThemeDefaultsOnAndPersistsWhenDisabled() {
+    fun hikingThemeDefaultsOffAndPersistsWhenEnabled() {
         val preferences = PhoneMapSettingsPreferences(context)
-        assertTrue(preferences.load().terrain3dHikingThemeEnabled)
-        preferences.save(preferences.load().copy(terrain3dHikingThemeEnabled = false))
-        assertTrue(!PhoneMapSettingsPreferences(context).load().terrain3dHikingThemeEnabled)
+        assertTrue(!preferences.load().terrain3dHikingThemeEnabled)
+        preferences.save(preferences.load().copy(terrain3dHikingThemeEnabled = true))
+        assertTrue(PhoneMapSettingsPreferences(context).load().terrain3dHikingThemeEnabled)
     }
 
     @Test
