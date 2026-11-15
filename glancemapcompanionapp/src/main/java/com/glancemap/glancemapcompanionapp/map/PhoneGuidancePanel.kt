@@ -58,6 +58,7 @@ import com.glancemap.trailcore.guidance.TrailGuidanceState
 import com.glancemap.trailcore.guidance.message
 
 @Composable
+@Suppress("FunctionNaming") // Compose UI functions use uppercase names.
 internal fun PhoneGuidancePanel() {
     val context = LocalContext.current
     val ui by PhoneGuidanceSessionStore.state.collectAsState()
@@ -123,7 +124,11 @@ internal fun PhoneGuidancePanel() {
                     )
                 else -> GuidanceSummary(context, guidance, metric)
             }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 Text(stringResource(R.string.phone_guidance_voice), style = MaterialTheme.typography.bodySmall)
                 Switch(
                     checked = feedbackSettings.voiceEnabled,
@@ -133,7 +138,11 @@ internal fun PhoneGuidancePanel() {
                     },
                 )
             }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 Text(stringResource(R.string.phone_guidance_haptics), style = MaterialTheme.typography.bodySmall)
                 Switch(
                     checked = feedbackSettings.hapticsEnabled,
@@ -153,7 +162,11 @@ internal fun PhoneGuidancePanel() {
                             )
                         },
                     ) {
-                        Text(stringResource(if (ui.paused) R.string.common_action_resume else R.string.common_action_pause))
+                        Text(
+                            stringResource(
+                                if (ui.paused) R.string.common_action_resume else R.string.common_action_pause,
+                            ),
+                        )
                     }
                     OutlinedButton(onClick = {
                         PhoneRecordingService.request(context, PhoneRecordingService.ACTION_GUIDANCE_STOP)
@@ -171,10 +184,18 @@ internal fun PhoneGuidancePanel() {
                 PhoneRecordingService.request(context, PhoneRecordingService.ACTION_GUIDANCE_DISMISS_DECISION)
             },
             title = {
-                Text(stringResource(if (reverse) R.string.phone_guidance_reverse_title else R.string.phone_guidance_start_here_title))
+                Text(
+                    stringResource(
+                        if (reverse) R.string.phone_guidance_reverse_title else R.string.phone_guidance_start_here_title,
+                    ),
+                )
             },
             text = {
-                Text(stringResource(if (reverse) R.string.phone_guidance_reverse_message else R.string.phone_guidance_start_here_message))
+                Text(
+                    stringResource(
+                        if (reverse) R.string.phone_guidance_reverse_message else R.string.phone_guidance_start_here_message,
+                    ),
+                )
             },
             confirmButton = {
                 TextButton(onClick = {
@@ -183,7 +204,11 @@ internal fun PhoneGuidancePanel() {
                         if (reverse) PhoneRecordingService.ACTION_GUIDANCE_ACCEPT_REVERSE else PhoneRecordingService.ACTION_GUIDANCE_ACCEPT_START_HERE,
                     )
                 }) {
-                    Text(stringResource(if (reverse) R.string.phone_guidance_reverse_action else R.string.phone_guidance_start_here_action))
+                    Text(
+                        stringResource(
+                            if (reverse) R.string.phone_guidance_reverse_action else R.string.phone_guidance_start_here_action,
+                        ),
+                    )
                 }
             },
             dismissButton = {
@@ -196,6 +221,7 @@ internal fun PhoneGuidancePanel() {
 }
 
 @Composable
+@Suppress("FunctionNaming") // Compose UI functions use uppercase names.
 internal fun PhoneGuidanceQuickControl(
     expanded: Boolean,
     onExpandedChange: (Boolean) -> Unit,
@@ -218,11 +244,20 @@ internal fun PhoneGuidanceQuickControl(
     val command = instruction?.command
     val instructionLabel =
         when {
-            ui.message == PhoneGuidanceMessage.GPS_UNAVAILABLE -> stringResource(R.string.phone_guidance_waiting_location)
-            ui.message == PhoneGuidanceMessage.PERMISSION_REQUIRED -> stringResource(R.string.phone_guidance_permission_required)
+            ui.message == PhoneGuidanceMessage.GPS_UNAVAILABLE ->
+                stringResource(
+                    R.string.phone_guidance_waiting_location,
+                )
+            ui.message == PhoneGuidanceMessage.PERMISSION_REQUIRED ->
+                stringResource(
+                    R.string.phone_guidance_permission_required,
+                )
             guidance == null -> stringResource(R.string.phone_guidance_loading)
             guidance.mode == TrailGuidanceMode.TO_START -> stringResource(R.string.phone_guidance_to_start)
-            guidance.mode == TrailGuidanceMode.WAITING_FOR_LOCATION -> stringResource(R.string.phone_guidance_waiting_location)
+            guidance.mode == TrailGuidanceMode.WAITING_FOR_LOCATION ->
+                stringResource(
+                    R.string.phone_guidance_waiting_location,
+                )
             guidance.mode == TrailGuidanceMode.FINISHED -> stringResource(R.string.phone_guidance_arrived)
             else -> {
                 val hintedMessage = instruction?.message?.takeIf { it != command?.message }
@@ -244,7 +279,12 @@ internal fun PhoneGuidanceQuickControl(
     ) {
         Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)) {
             Row(
-                modifier = Modifier.clickable(role = Role.Button) { onExpandedChange(!expanded) }.padding(vertical = 4.dp),
+                modifier =
+                    Modifier
+                        .clickable(
+                            role = Role.Button,
+                        ) { onExpandedChange(!expanded) }
+                        .padding(vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
@@ -268,7 +308,10 @@ internal fun PhoneGuidanceQuickControl(
                             style = MaterialTheme.typography.labelSmall,
                         )
                     } else if (paused) {
-                        Text(stringResource(R.string.phone_guidance_notification_paused), style = MaterialTheme.typography.labelSmall)
+                        Text(
+                            stringResource(R.string.phone_guidance_notification_paused),
+                            style = MaterialTheme.typography.labelSmall,
+                        )
                     }
                 }
                 Icon(
@@ -331,7 +374,9 @@ internal fun PhoneGuidanceQuickControl(
                             contentDescription = null,
                         )
                         Spacer(Modifier.width(4.dp))
-                        Text(stringResource(if (paused) R.string.common_action_resume else R.string.common_action_pause))
+                        Text(
+                            stringResource(if (paused) R.string.common_action_resume else R.string.common_action_pause),
+                        )
                     }
                     TextButton(
                         onClick = {
@@ -351,6 +396,7 @@ internal fun PhoneGuidanceQuickControl(
 }
 
 @Composable
+@Suppress("FunctionNaming") // Compose UI functions use uppercase names.
 private fun GuidanceSummary(
     context: Context,
     guidance: TrailGuidanceState,
@@ -381,20 +427,59 @@ private fun GuidanceSummary(
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            val turnDistance = if (guidance.mode == TrailGuidanceMode.TO_START) guidance.distanceToStartMeters else guidance.distanceToInstructionMeters
-            turnDistance?.let { Text(stringResource(R.string.phone_guidance_in_distance, formatGuidanceDistance(context, it, isMetric)), style = MaterialTheme.typography.bodySmall) }
-            if (guidance.offRoute) Text(stringResource(R.string.phone_guidance_off_route), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelSmall)
+            val turnDistance =
+                if (guidance.mode ==
+                    TrailGuidanceMode.TO_START
+                ) {
+                    guidance.distanceToStartMeters
+                } else {
+                    guidance.distanceToInstructionMeters
+                }
+            turnDistance?.let {
+                Text(
+                    stringResource(R.string.phone_guidance_in_distance, formatGuidanceDistance(context, it, isMetric)),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+            if (guidance.offRoute) {
+                Text(
+                    stringResource(R.string.phone_guidance_off_route),
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.labelSmall,
+                )
+            }
         }
     }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(stringResource(R.string.phone_guidance_remaining, formatGuidanceDistance(context, guidance.distanceRemainingMeters, isMetric)), style = MaterialTheme.typography.bodySmall)
+        Text(
+            stringResource(
+                R.string.phone_guidance_remaining,
+                formatGuidanceDistance(context, guidance.distanceRemainingMeters, isMetric),
+            ),
+            style = MaterialTheme.typography.bodySmall,
+        )
         guidance.estimatedRemainingSeconds?.let { seconds ->
-            Text(stringResource(R.string.phone_guidance_time, formatGuidanceDuration(context, seconds)), style = MaterialTheme.typography.bodySmall)
+            Text(
+                stringResource(R.string.phone_guidance_time, formatGuidanceDuration(context, seconds)),
+                style = MaterialTheme.typography.bodySmall,
+            )
         }
     }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(stringResource(R.string.phone_guidance_ascent, formatGuidanceDistance(context, guidance.remainingAscentMeters, isMetric)), style = MaterialTheme.typography.bodySmall)
-        Text(stringResource(R.string.phone_guidance_descent, formatGuidanceDistance(context, guidance.remainingDescentMeters, isMetric)), style = MaterialTheme.typography.bodySmall)
+        Text(
+            stringResource(
+                R.string.phone_guidance_ascent,
+                formatGuidanceDistance(context, guidance.remainingAscentMeters, isMetric),
+            ),
+            style = MaterialTheme.typography.bodySmall,
+        )
+        Text(
+            stringResource(
+                R.string.phone_guidance_descent,
+                formatGuidanceDistance(context, guidance.remainingDescentMeters, isMetric),
+            ),
+            style = MaterialTheme.typography.bodySmall,
+        )
     }
 }
 

@@ -209,13 +209,20 @@ internal class PhoneOfflineBundleViewModel(
         super.onCleared()
     }
 
-    private fun isDownloadActive(): Boolean = PhoneOfflineBundleDownloadRuntime.state.value is PhoneOfflineBundleDownloadState.Downloading
+    private fun isDownloadActive(): Boolean =
+        PhoneOfflineBundleDownloadRuntime.state.value is
+            PhoneOfflineBundleDownloadState.Downloading
 
     private fun handleDownloadState(state: PhoneOfflineBundleDownloadState) {
         _uiState.update { current ->
             current.copy(
                 download = state,
-                pausedSelection = if (state is PhoneOfflineBundleDownloadState.Paused) downloadClient.pausedSelection() else null,
+                pausedSelection =
+                    if (state is PhoneOfflineBundleDownloadState.Paused) {
+                        downloadClient.pausedSelection()
+                    } else {
+                        null
+                    },
                 updateChecks =
                     if (state is PhoneOfflineBundleDownloadState.Completed) emptyList() else current.updateChecks,
                 selectedRefreshAreaIds =

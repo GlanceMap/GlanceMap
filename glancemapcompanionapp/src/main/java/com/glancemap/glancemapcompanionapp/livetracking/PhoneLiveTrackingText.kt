@@ -41,12 +41,25 @@ internal fun liveTrackingMessageResource(message: String): Int? =
         else -> null
     }
 
-internal fun localizedLiveTrackingMessage(message: String, text: (Int) -> String): String {
+internal fun localizedLiveTrackingMessage(
+    message: String,
+    text: (Int) -> String,
+): String {
     liveTrackingMessageResource(message)?.let { return text(it) }
     val pending = Regex("^GPS stored for retry \\((\\d+) waiting\\)$").matchEntire(message)
-    if (pending != null) return text(R.string.tracking_notification_gps_stored_for_retry_value_waiting).format(pending.groupValues[1].toInt())
+    if (pending !=
+        null
+    ) {
+        return text(
+            R.string.tracking_notification_gps_stored_for_retry_value_waiting,
+        ).format(pending.groupValues[1].toInt())
+    }
     val retained = Regex("^Stopped; (\\d+) positions retained for retry$").matchEntire(message)
-    if (retained != null) return text(R.string.phone_tracking_stopped_positions_retained).format(retained.groupValues[1].toInt())
+    if (retained !=
+        null
+    ) {
+        return text(R.string.phone_tracking_stopped_positions_retained).format(retained.groupValues[1].toInt())
+    }
     val processingPrefix = "Tracking data could not be processed: "
     if (message.startsWith(processingPrefix)) {
         val reason = localizedLiveTrackingMessage(message.removePrefix(processingPrefix), text)

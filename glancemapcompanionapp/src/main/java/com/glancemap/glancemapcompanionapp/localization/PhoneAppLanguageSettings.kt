@@ -30,15 +30,21 @@ internal object PhoneAppLanguageSettings {
 
     fun current(context: Context): PhoneAppLanguage =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            PhoneAppLanguage.fromTag(context.getSystemService(LocaleManager::class.java).applicationLocales[0]?.toLanguageTag())
+            PhoneAppLanguage.fromTag(
+                context.getSystemService(LocaleManager::class.java).applicationLocales[0]?.toLanguageTag(),
+            )
         } else {
             PhoneAppLanguage.fromTag(preferences(context).getString(LANGUAGE_TAG, ""))
         }
 
-    fun select(activity: Activity, language: PhoneAppLanguage) {
+    fun select(
+        activity: Activity,
+        language: PhoneAppLanguage,
+    ) {
         if (current(activity) == language || language !in PhoneAppLanguage.available()) return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            activity.getSystemService(LocaleManager::class.java).applicationLocales = LocaleList.forLanguageTags(language.tag)
+            activity.getSystemService(LocaleManager::class.java).applicationLocales =
+                LocaleList.forLanguageTags(language.tag)
         } else {
             preferences(activity).edit().putString(LANGUAGE_TAG, language.tag).apply()
             applyLegacy(activity.application)
@@ -47,9 +53,13 @@ internal object PhoneAppLanguageSettings {
     }
 
     @Suppress("DEPRECATION") // API 26–32 lack per-app locales; retain existing service contexts.
-    fun applyLegacy(context: Context, configuration: Configuration = context.resources.configuration): Configuration {
+    fun applyLegacy(
+        context: Context,
+        configuration: Configuration = context.resources.configuration,
+    ): Configuration {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) return configuration
-        val localized = localizedConfiguration(configuration, current(context), Resources.getSystem().configuration.locales)
+        val localized =
+            localizedConfiguration(configuration, current(context), Resources.getSystem().configuration.locales)
         LocaleList.setDefault(localized.locales)
         context.resources.updateConfiguration(localized, context.resources.displayMetrics)
         return localized
@@ -59,9 +69,18 @@ internal object PhoneAppLanguageSettings {
         configuration: Configuration,
         language: PhoneAppLanguage,
         systemLocales: LocaleList,
-    ): Configuration = Configuration(configuration).apply {
-        setLocales(if (language == PhoneAppLanguage.SYSTEM) systemLocales else LocaleList.forLanguageTags(language.tag))
-    }
+    ): Configuration =
+        Configuration(configuration).apply {
+            setLocales(
+                if (language ==
+                    PhoneAppLanguage.SYSTEM
+                ) {
+                    systemLocales
+                } else {
+                    LocaleList.forLanguageTags(language.tag)
+                },
+            )
+        }
 
     private fun preferences(context: Context) = context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
 }

@@ -37,7 +37,6 @@ internal enum class MapToolFeatureSettingsSection {
     MAP_DISPLAY,
     MAP_TERRAIN,
     MAP_3D,
-    MAP_COMPASS,
     MAP_ZOOM,
     GPX_SOURCES,
     GPX_APPEARANCE,
@@ -46,7 +45,9 @@ internal enum class MapToolFeatureSettingsSection {
     POI_APPEARANCE,
     GENERAL_DATA,
     GENERAL_ACTIVITY,
-    GENERAL_SENSORS,
+    GENERAL_RECORDING,
+    GENERAL_GPS,
+    GENERAL_COMPASS,
 }
 
 /** Pure panel navigation state, deliberately separate from map renderer and content state. */
@@ -157,7 +158,6 @@ internal data class MapToolPanelState(
                 MapToolFeatureSettingsSection.MAP_DISPLAY,
                 MapToolFeatureSettingsSection.MAP_TERRAIN,
                 MapToolFeatureSettingsSection.MAP_3D,
-                MapToolFeatureSettingsSection.MAP_COMPASS,
                 MapToolFeatureSettingsSection.MAP_ZOOM,
             )
         val gpxFeatureSettingsSections =
@@ -178,7 +178,9 @@ internal data class MapToolPanelState(
                 MapToolFeatureSettingsSection.ROOT,
                 MapToolFeatureSettingsSection.GENERAL_DATA,
                 MapToolFeatureSettingsSection.GENERAL_ACTIVITY,
-                MapToolFeatureSettingsSection.GENERAL_SENSORS,
+                MapToolFeatureSettingsSection.GENERAL_RECORDING,
+                MapToolFeatureSettingsSection.GENERAL_GPS,
+                MapToolFeatureSettingsSection.GENERAL_COMPASS,
             )
     }
 }
@@ -254,6 +256,9 @@ internal data class PhoneMapUiState(
     fun collapseTool(): PhoneMapUiState = copy(toolPanel = toolPanel.collapse())
 
     fun closeTool(): PhoneMapUiState = copy(toolPanel = toolPanel.close())
+
+    /** Drag-to-close passes through tiny sizes; keep the sizing the panel had before the drag. */
+    fun closeToolAfterDrag(beforeDrag: MapToolPanelState): PhoneMapUiState = copy(toolPanel = beforeDrag.close())
 
     fun showFeatureSettings(): PhoneMapUiState = copy(toolPanel = toolPanel.showFeatureSettings())
 

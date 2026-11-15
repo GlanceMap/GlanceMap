@@ -2,7 +2,6 @@
 
 package com.glancemap.glancemapcompanionapp.map
 
-import androidx.compose.ui.platform.LocalResources
 import android.text.format.Formatter
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -27,6 +26,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
@@ -43,6 +43,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -66,7 +67,6 @@ internal fun MapToolFeatureSettingsSection.titleResource(tool: MapTool): Int =
         MapToolFeatureSettingsSection.MAP_DISPLAY -> R.string.map_tools_maps_settings_display_title
         MapToolFeatureSettingsSection.MAP_TERRAIN -> R.string.map_tools_maps_settings_terrain_title
         MapToolFeatureSettingsSection.MAP_3D -> R.string.map_tools_maps_settings_3d_title
-        MapToolFeatureSettingsSection.MAP_COMPASS -> R.string.map_tools_maps_compass_heading
         MapToolFeatureSettingsSection.MAP_ZOOM -> R.string.map_tools_maps_settings_zoom_heading
         MapToolFeatureSettingsSection.GPX_SOURCES -> R.string.map_tools_gpx_settings_sources_heading
         MapToolFeatureSettingsSection.GPX_APPEARANCE -> R.string.map_tools_gpx_settings_appearance_heading
@@ -75,7 +75,9 @@ internal fun MapToolFeatureSettingsSection.titleResource(tool: MapTool): Int =
         MapToolFeatureSettingsSection.POI_APPEARANCE -> R.string.map_tools_poi_settings_appearance_heading
         MapToolFeatureSettingsSection.GENERAL_DATA -> R.string.map_tools_settings_data_title
         MapToolFeatureSettingsSection.GENERAL_ACTIVITY -> R.string.phone_profile_title
-        MapToolFeatureSettingsSection.GENERAL_SENSORS -> R.string.map_tools_settings_sensors_title
+        MapToolFeatureSettingsSection.GENERAL_RECORDING -> R.string.phone_rec_settings_title
+        MapToolFeatureSettingsSection.GENERAL_GPS -> R.string.map_tools_settings_gps_title
+        MapToolFeatureSettingsSection.GENERAL_COMPASS -> R.string.map_tools_maps_compass_heading
         MapToolFeatureSettingsSection.ROOT -> tool.titleResource(MapToolContentMode.FEATURE_SETTINGS)
     }
 
@@ -114,6 +116,7 @@ internal fun MapToolFeatureSettingsContent(
                 onStorageMigrationCancelled = actions.onStorageMigrationCancelled,
                 onOpenSettingsSection = actions.onFeatureSettingsSection,
                 onOpenContentSettings = actions.onFeatureSettings,
+                compassSettingsContent = { mapToolsCompassSettings(state.maps, actions.maps) },
             )
     }
 }
@@ -173,13 +176,6 @@ private fun mapToolsMapsSettingsPanel(
                     },
                 )
                 mapToolsSettingsSection(
-                    title = stringResource(R.string.map_tools_maps_compass_heading),
-                    summary = stringResource(R.string.map_tools_maps_compass_summary),
-                    onClick = {
-                        actions.onOpenSettingsSection(MapToolFeatureSettingsSection.MAP_COMPASS)
-                    },
-                )
-                mapToolsSettingsSection(
                     title = stringResource(R.string.map_tools_maps_settings_zoom_heading),
                     summary = stringResource(R.string.map_tools_maps_settings_zoom_summary),
                     onClick = {
@@ -199,8 +195,6 @@ private fun mapToolsMapsSettingsPanel(
         MapToolFeatureSettingsSection.MAP_TERRAIN -> mapToolsMapsTerrainSettings(state, actions)
         MapToolFeatureSettingsSection.MAP_3D ->
             mapToolPanelColumn { mapToolsMap3dSettings(state.settings, terrain3dEnabled, actions.onSettingsChanged) }
-        MapToolFeatureSettingsSection.MAP_COMPASS ->
-            mapToolPanelColumn { mapToolsCompassSettings(state, actions) }
         MapToolFeatureSettingsSection.MAP_ZOOM ->
             mapToolPanelColumn {
                 mapToolsMapZoomSettings(state.settings, actions.onSettingsChanged)
@@ -664,15 +658,6 @@ private fun mapToolsMapDisplayOptions(
             },
         onSelect = { style -> onSettingsChanged(settings.copy(markerStyle = style)) },
     )
-    mapToolsMapSettingPicker(
-        label = stringResource(R.string.map_tools_maps_zoom_buttons),
-        selectedLabel = stringResource(settings.zoomButtonsMode.labelResource()),
-        options =
-            PhoneMapZoomButtonsMode.entries.map { mode ->
-                mode to stringResource(mode.labelResource())
-            },
-        onSelect = { mode -> onSettingsChanged(settings.copy(zoomButtonsMode = mode)) },
-    )
     mapToolsMapsToggle(
         label = stringResource(R.string.map_tools_maps_accuracy_circle),
         checked = settings.gpsAccuracyCircleEnabled,
@@ -767,6 +752,8 @@ private fun mapToolsMapZoomSettings(
     onSettingsChanged: (PhoneMapSettings) -> Unit,
 ) {
     Text(stringResource(R.string.map_tools_maps_settings_zoom_heading))
+    mapToolsZoomButtonSettings(settings, onSettingsChanged)
+    Text(stringResource(R.string.map_tools_maps_zoom_range_heading))
     mapToolsMapScaleSetting(
         label = stringResource(R.string.map_tools_maps_default_scale),
         value = settings.zoomDefaultScaleMeters,
@@ -781,6 +768,48 @@ private fun mapToolsMapZoomSettings(
         label = stringResource(R.string.map_tools_maps_closest_in),
         value = settings.zoomMaxScaleMeters,
         onValueChange = { value -> onSettingsChanged(settings.copy(zoomMaxScaleMeters = value)) },
+    )
+}
+
+@Composable
+private fun mapToolsZoomButtonSettings(
+    settings: PhoneMapSettings,
+    onSettingsChanged: (PhoneMapSettings) -> Unit,
+) {
+    mapToolsMapSettingPicker(
+        label = stringResource(R.string.map_tools_maps_zoom_buttons),
+        selectedLabel = stringResource(settings.zoomButtonsMode.labelResource()),
+        options =
+            PhoneMapZoomButtonsMode.entries.map { mode ->
+                mode to stringResource(mode.labelResource())
+            },
+        onSelect = { mode -> onSettingsChanged(settings.copy(zoomButtonsMode = mode)) },
+    )
+    if (settings.zoomButtonsMode == PhoneMapZoomButtonsMode.HIDE_BOTH) return
+    mapToolsMapsToggle(
+        label = stringResource(R.string.map_tools_maps_zoom_buttons_fade),
+        checked = settings.zoomButtonsFadeEnabled,
+        onCheckedChange = { enabled -> onSettingsChanged(settings.copy(zoomButtonsFadeEnabled = enabled)) },
+    )
+    if (!settings.zoomButtonsFadeEnabled) return
+    mapToolsMapSettingPicker(
+        label = stringResource(R.string.map_tools_maps_zoom_buttons_fade_mode),
+        selectedLabel = stringResource(settings.zoomButtonsFadeMode.labelResource()),
+        options =
+            PhoneMapZoomButtonsFadeMode.entries.map { mode ->
+                mode to stringResource(mode.labelResource())
+            },
+        onSelect = { mode -> onSettingsChanged(settings.copy(zoomButtonsFadeMode = mode)) },
+    )
+    Text(
+        stringResource(
+            when (settings.zoomButtonsFadeMode) {
+                PhoneMapZoomButtonsFadeMode.PROGRESSIVE -> R.string.map_tools_maps_zoom_buttons_fade_progressive_summary
+                PhoneMapZoomButtonsFadeMode.ALWAYS -> R.string.map_tools_maps_zoom_buttons_fade_always_summary
+            },
+        ),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }
 
@@ -1325,6 +1354,12 @@ private fun PhoneMapMarkerStyle.labelResource(): Int =
         PhoneMapMarkerStyle.TRIANGLE -> R.string.map_tools_maps_marker_style_triangle
     }
 
+private fun PhoneMapZoomButtonsFadeMode.labelResource(): Int =
+    when (this) {
+        PhoneMapZoomButtonsFadeMode.PROGRESSIVE -> R.string.map_tools_maps_zoom_buttons_fade_progressive
+        PhoneMapZoomButtonsFadeMode.ALWAYS -> R.string.map_tools_maps_zoom_buttons_fade_always
+    }
+
 private fun PhoneMapZoomButtonsMode.labelResource(): Int =
     when (this) {
         PhoneMapZoomButtonsMode.BOTH -> R.string.map_tools_maps_zoom_buttons_both
@@ -1472,6 +1507,13 @@ private fun mapToolsPoiAppearanceSettings(
             modifier = Modifier.fillMaxWidth(),
         )
     }
+    mapToolsMapsToggle(
+        label = stringResource(R.string.map_tools_tap_pin_closes_with_popup),
+        checked = settings.tapPinClosesWithPopup,
+        onCheckedChange = { enabled ->
+            onSettingsChanged(settings.copy(tapPinClosesWithPopup = enabled))
+        },
+    )
 }
 
 private fun PhoneMapPoiIconSize.labelResource(): Int =

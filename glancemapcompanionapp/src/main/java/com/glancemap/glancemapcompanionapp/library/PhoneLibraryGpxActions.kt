@@ -70,7 +70,11 @@ internal fun libraryGpxOverflowMenu(
                 leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null) },
                 onClick = {
                     expanded = false
-                    if (item is PhoneLibraryItem.Gpx) dialog = GpxRowDialog.RENAME else mapActions.onRenameGpxItem((item as PhoneLibraryItem.FolderGpx).item)
+                    if (item is PhoneLibraryItem.Gpx) {
+                        dialog = GpxRowDialog.RENAME
+                    } else {
+                        mapActions.onRenameGpxItem((item as PhoneLibraryItem.FolderGpx).item)
+                    }
                 },
                 modifier = Modifier.testTag("library-gpx-rename"),
             )
@@ -79,17 +83,31 @@ internal fun libraryGpxOverflowMenu(
                 leadingIcon = { Icon(Icons.Default.Delete, contentDescription = null) },
                 onClick = {
                     expanded = false
-                    if (item is PhoneLibraryItem.Gpx) dialog = GpxRowDialog.DELETE else mapActions.onDeleteGpxItem((item as PhoneLibraryItem.FolderGpx).item)
+                    if (item is PhoneLibraryItem.Gpx) {
+                        dialog = GpxRowDialog.DELETE
+                    } else {
+                        mapActions.onDeleteGpxItem((item as PhoneLibraryItem.FolderGpx).item)
+                    }
                 },
                 modifier = Modifier.testTag("library-gpx-delete"),
             )
         }
     }
 
+    libraryGpxDialogs(item, row, dialog) { dialog = GpxRowDialog.NONE }
+}
+
+@Composable
+private fun libraryGpxDialogs(
+    item: PhoneLibraryItem,
+    row: PhoneLibraryRowState,
+    dialog: GpxRowDialog,
+    onDismiss: () -> Unit,
+) {
     if (item is PhoneLibraryItem.Gpx) {
         when (dialog) {
-            GpxRowDialog.RENAME -> libraryGpxRenameDialog(item, row) { dialog = GpxRowDialog.NONE }
-            GpxRowDialog.DELETE -> libraryGpxDeleteDialog(item, row) { dialog = GpxRowDialog.NONE }
+            GpxRowDialog.RENAME -> libraryGpxRenameDialog(item, row, onDismiss)
+            GpxRowDialog.DELETE -> libraryGpxDeleteDialog(item, row, onDismiss)
             GpxRowDialog.NONE -> Unit
         }
     }

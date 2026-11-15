@@ -62,6 +62,8 @@ import com.glancemap.glancemapcompanionapp.activehike.PhoneActiveHikeSnapshot
 import com.glancemap.glancemapcompanionapp.companionAdaptiveSpec
 import com.glancemap.glancemapcompanionapp.diagnostics.CompanionJourneyDiagnostics
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeCheckpointLibrary
+import com.glancemap.glancemapcompanionapp.hike.PhoneHikeTabActions
+import com.glancemap.glancemapcompanionapp.hike.PhoneHikeTabRow
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeViewModel
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeWorkspace
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryActions
@@ -71,7 +73,6 @@ import com.glancemap.glancemapcompanionapp.library.PhoneLibraryItem
 import com.glancemap.glancemapcompanionapp.library.phoneLibraryGpxPicker
 import com.glancemap.glancemapcompanionapp.library.phoneLibraryHeader
 import com.glancemap.glancemapcompanionapp.library.phoneLibraryScreen
-import com.glancemap.glancemapcompanionapp.library.todayHikeGpxActions
 import com.glancemap.glancemapcompanionapp.livetracking.LiveTrackingScreen
 import com.glancemap.glancemapcompanionapp.map.CompanionMapScreen
 import com.glancemap.glancemapcompanionapp.map.MapLibraryAction
@@ -262,6 +263,7 @@ internal fun FilePickerScreen(
     var settingsReturnToGeneral by rememberSaveable { mutableStateOf(false) }
     var showGpxPicker by rememberSaveable { mutableStateOf(false) }
     var pickGpxForWeather by rememberSaveable { mutableStateOf(false) }
+    var pickGpxForHikeTab by rememberSaveable { mutableStateOf(false) }
     var weatherPointSelection by rememberSaveable { mutableStateOf(false) }
     var useRouteWeather by rememberSaveable { mutableStateOf(true) }
     val returnToMapMenu: () -> Unit = {
@@ -301,11 +303,14 @@ internal fun FilePickerScreen(
                     weatherRouteId = id
                     useRouteWeather = true
                     locationWeatherViewModel.controller.clear()
+                } else if (pickGpxForHikeTab) {
+                    hikeController.openLibraryRouteInNewTab(id)
                 } else {
                     hikeController.useLibraryRoute(id)
                 }
                 showGpxPicker = false
                 pickGpxForWeather = false
+                pickGpxForHikeTab = false
             },
             onDismiss = { showGpxPicker = false },
         )
@@ -930,7 +935,7 @@ internal fun FilePickerScreen(
                                                 },
                                                 onDeleteUserPoi = { poi -> phoneMapPoiViewModel.deleteUserPoi(poi) },
                                                 onPreviewGpx = { item ->
-                                                    hikeController.preview(item)
+                                                    hikeController.openFromLibrary(item)
                                                     mapActions.onOpenTool(MapTool.HIKE)
                                                 },
                                                 onOpenGpxInNewHikeTab = { item ->
@@ -1105,7 +1110,7 @@ internal fun FilePickerScreen(
                                                                 PhoneRecordingService.ACTION_GUIDANCE_START,
                                                             )
                                                             serviceStarted = true
-                                                            hikeController.selectTab(false)
+                                                            hikeController.selectToday()
                                                             mapActions.onOpenTool(MapTool.HIKE)
                                                         } catch (error: Exception) {
                                                             if (guidanceStartGate.isCurrent(generation)) {
@@ -1157,9 +1162,10 @@ internal fun FilePickerScreen(
                                                 },
                                                 onSendGpx = { id ->
                                                     coroutineScope.launch {
-                                                        val uri = withContext(Dispatchers.IO) {
-                                                            runCatching { routeLibraryViewModel.contentUriFor(id) }.getOrNull()
-                                                        }
+                                                        val uri =
+                                                            withContext(Dispatchers.IO) {
+                                                                runCatching { routeLibraryViewModel.contentUriFor(id) }.getOrNull()
+                                                            }
                                                         if (uri == null) {
                                                             Toast
                                                                 .makeText(
@@ -1179,13 +1185,22 @@ internal fun FilePickerScreen(
                                 }
                             },
                             hikeHeaderAction = {
-                                todayHikeGpxActions(
-                                    state = routeLibraryUiState,
-                                    onImport = routeLibraryViewModel::importRoute,
-                                    onChoose = {
-                                        pickGpxForWeather = false
-                                        showGpxPicker = true
-                                    },
+                                PhoneHikeTabRow(
+                                    hikeController,
+                                    PhoneHikeTabActions(
+                                        onOpenAsToday = {
+                                            pickGpxForWeather = false
+                                            pickGpxForHikeTab = false
+                                            showGpxPicker = true
+                                        },
+                                        onOpenNewTab = {
+                                            pickGpxForWeather = false
+                                            pickGpxForHikeTab = true
+                                            showGpxPicker = true
+                                        },
+                                        onImport = routeLibraryViewModel::importRoute,
+                                        importing = routeLibraryUiState.isImporting,
+                                    ),
                                 )
                             },
                             hikeContent = {
@@ -1232,11 +1247,12 @@ internal fun FilePickerScreen(
                                         } else {
                                             val routeId = routeLibraryUiState.selectedRoute?.id
                                             coroutineScope.launch {
-                                                val routeUri = withContext(Dispatchers.IO) {
-                                                    routeId?.let { id ->
-                                                        runCatching { routeLibraryViewModel.contentUriFor(id) }.getOrNull()
+                                                val routeUri =
+                                                    withContext(Dispatchers.IO) {
+                                                        routeId?.let { id ->
+                                                            runCatching { routeLibraryViewModel.contentUriFor(id) }.getOrNull()
+                                                        }
                                                     }
-                                                }
                                                 if (routeUri == null) {
                                                     Toast
                                                         .makeText(

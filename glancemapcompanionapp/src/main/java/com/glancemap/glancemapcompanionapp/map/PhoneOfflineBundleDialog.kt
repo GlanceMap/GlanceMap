@@ -2,12 +2,12 @@ package com.glancemap.glancemapcompanionapp.map
 
 import android.text.format.Formatter
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
@@ -77,17 +77,36 @@ internal fun PhoneOfflineBundleDialog(
     val optionKey = if (editingPaused) pausedSelection?.area?.id else null
     var includeMap by remember(optionKey, editingPaused) { mutableStateOf(pausedSelection?.includeMap ?: true) }
     var includePoi by remember(optionKey, editingPaused) { mutableStateOf(pausedSelection?.includePoi ?: true) }
-    var includeRouting by remember(optionKey, editingPaused, initialIncludeRouting) { mutableStateOf(pausedSelection?.includeRouting ?: initialIncludeRouting) }
+    var includeRouting by remember(optionKey, editingPaused, initialIncludeRouting) {
+        mutableStateOf(
+            pausedSelection?.includeRouting ?: initialIncludeRouting,
+        )
+    }
     var includeDem by remember(optionKey, editingPaused) { mutableStateOf(pausedSelection?.includeDem ?: true) }
-    var includeRefugesInfo by remember(optionKey, editingPaused) { mutableStateOf(pausedSelection?.includeRefugesInfo ?: false) }
-    var demSource by remember(optionKey, editingPaused, initialDemSource) { mutableStateOf(pausedSelection?.demSource ?: initialDemSource) }
+    var includeRefugesInfo by remember(optionKey, editingPaused) {
+        mutableStateOf(
+            pausedSelection?.includeRefugesInfo ?: false,
+        )
+    }
+    var demSource by remember(optionKey, editingPaused, initialDemSource) {
+        mutableStateOf(
+            pausedSelection?.demSource ?: initialDemSource,
+        )
+    }
     var showingBundleContent by remember { mutableStateOf(false) }
+
     fun savePausedOptions() {
         if (editingPaused && pausedSelection != null) {
-            onUpdatePausedSelection(pausedSelection.copy(
-                includeMap = includeMap, includePoi = includePoi, includeRouting = includeRouting,
-                includeDem = includeDem, includeRefugesInfo = includeRefugesInfo, demSource = demSource,
-            ))
+            onUpdatePausedSelection(
+                pausedSelection.copy(
+                    includeMap = includeMap,
+                    includePoi = includePoi,
+                    includeRouting = includeRouting,
+                    includeDem = includeDem,
+                    includeRefugesInfo = includeRefugesInfo,
+                    demSource = demSource,
+                ),
+            )
         }
     }
     val isDownloading = state is PhoneOfflineBundleDownloadState.Downloading
@@ -96,9 +115,12 @@ internal fun PhoneOfflineBundleDialog(
     }
     val isBusy = isDownloading || uiState.isCheckingUpdates
     val showingRefreshResults = uiState.updateChecks.isNotEmpty()
-    val canEditBundleContents = !isBusy &&
-        ((state is PhoneOfflineBundleDownloadState.Idle && !showingRefreshResults) ||
-            (editingPaused && pausedSelection != null))
+    val canEditBundleContents =
+        !isBusy &&
+            (
+                (state is PhoneOfflineBundleDownloadState.Idle && !showingRefreshResults) ||
+                    (editingPaused && pausedSelection != null)
+            )
     val selectedArea = OamDownloadCatalog.areas.firstOrNull { it.id == selectedAreaId }
     val selectorState =
         PhoneOfflineBundleSelectorState(
@@ -115,17 +137,35 @@ internal fun PhoneOfflineBundleDialog(
             onDismiss = onDismiss,
             allowMapAndPoi = pausedSelection?.localMapFileName == null,
             includeMap = includeMap,
-            onIncludeMapChanged = { includeMap = it; savePausedOptions() },
+            onIncludeMapChanged = {
+                includeMap = it
+                savePausedOptions()
+            },
             includePoi = includePoi,
-            onIncludePoiChanged = { includePoi = it; savePausedOptions() },
+            onIncludePoiChanged = {
+                includePoi = it
+                savePausedOptions()
+            },
             includeRouting = includeRouting,
-            onIncludeRoutingChanged = { includeRouting = it; savePausedOptions() },
+            onIncludeRoutingChanged = {
+                includeRouting = it
+                savePausedOptions()
+            },
             includeDem = includeDem,
-            onIncludeDemChanged = { includeDem = it; savePausedOptions() },
+            onIncludeDemChanged = {
+                includeDem = it
+                savePausedOptions()
+            },
             includeRefugesInfo = includeRefugesInfo,
-            onIncludeRefugesInfoChanged = { includeRefugesInfo = it; savePausedOptions() },
+            onIncludeRefugesInfoChanged = {
+                includeRefugesInfo = it
+                savePausedOptions()
+            },
             demSource = demSource,
-            onDemSourceChanged = { demSource = it; savePausedOptions() },
+            onDemSourceChanged = {
+                demSource = it
+                savePausedOptions()
+            },
         )
     } else {
         PhoneMapPopupDialog(
@@ -224,7 +264,9 @@ internal fun PhoneOfflineBundleDialog(
                         }
                     else ->
                         TextButton(
-                            enabled = selectedArea != null && (includeMap || includePoi || includeRouting || includeDem || includeRefugesInfo),
+                            enabled =
+                                selectedArea != null &&
+                                    (includeMap || includePoi || includeRouting || includeDem || includeRefugesInfo),
                             onClick = {
                                 selectedArea?.let { area ->
                                     onStart(
@@ -275,7 +317,7 @@ private fun phoneOfflineBundleDismissButton(
 }
 
 @Composable
-@Suppress("LongParameterList") // Bundle-content controls stay bound to the download selection state.
+@Suppress("LongParameterList", "FunctionNaming") // Bundle-content controls stay bound to the download selection state.
 private fun PhoneOfflineBundleContentScreen(
     onBack: () -> Unit,
     onDismiss: () -> Unit,
@@ -552,10 +594,13 @@ private fun phoneOfflineBundleAreaSelector(
                             if (area.id in selectorState.installedAreaIds) {
                                 Text(stringResource(R.string.map_bundle_area_installed))
                             } else if (
-                                selectorState.statusByAreaId[area.id]?.status == PhoneOfflineBundleStatus.RECOVERY_NEEDED
+                                selectorState.statusByAreaId[area.id]?.status ==
+                                PhoneOfflineBundleStatus.RECOVERY_NEEDED
                             ) {
                                 Text(stringResource(R.string.map_bundle_area_recovery))
-                            } else if (selectorState.statusByAreaId[area.id]?.status == PhoneOfflineBundleStatus.PARTIAL) {
+                            } else if (selectorState.statusByAreaId[area.id]?.status ==
+                                PhoneOfflineBundleStatus.PARTIAL
+                            ) {
                                 Text(stringResource(R.string.map_bundle_area_partial))
                             }
                         }
@@ -691,9 +736,7 @@ private fun bundleOptions(
 
 private val PHONE_BUNDLE_COUNTRY_FOLDERS = setOf("Canada", "Germany", "Russia", "USA")
 
-internal fun phoneOfflineBundleAreaFolders(
-    areas: List<OamDownloadArea>,
-): List<Pair<String, List<OamDownloadArea>>> =
+internal fun phoneOfflineBundleAreaFolders(areas: List<OamDownloadArea>): List<Pair<String, List<OamDownloadArea>>> =
     areas
         .groupBy { it.continent }
         .toSortedMap()

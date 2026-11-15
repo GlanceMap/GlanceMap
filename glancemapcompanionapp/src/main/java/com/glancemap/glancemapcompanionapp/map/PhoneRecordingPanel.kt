@@ -2,7 +2,6 @@ package com.glancemap.glancemapcompanionapp.map
 
 import android.Manifest
 import android.content.Context
-import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -30,7 +29,6 @@ import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -53,7 +51,6 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.trailcore.recording.RecordingSessionPhase
-import com.glancemap.trailcore.recording.RecordingSettings
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
@@ -93,23 +90,12 @@ internal fun PhoneRecordingPanel(
 ) {
     val context = LocalContext.current
     val recording by PhoneRecordingSessionStore.state.collectAsState()
-    val settings by PhoneRecordingSettingsState.state.collectAsState()
-    val preferences = remember(context) { PhoneRecordingSettingsPreferences(context) }
+    val controls = rememberPhoneRecordingSettingsControls(general)
     var nowMillis by remember { mutableStateOf(System.currentTimeMillis()) }
     var activitySettingsExpanded by rememberSaveable { mutableStateOf(false) }
     var gpsTrackSettingsExpanded by rememberSaveable { mutableStateOf(false) }
     var elevationSensorsSettingsExpanded by rememberSaveable { mutableStateOf(false) }
 
-    LaunchedEffect(context) {
-        val loaded = preferences.load()
-        PhoneRecordingSettingsState.publish(
-            loaded.withGpsPreset(general.settings.activityProfile, loaded.gpsUsageProfile),
-        )
-        // Existing active service/draft is restored; opening this panel never starts a new recording.
-        context.startService(
-            Intent(context, PhoneRecordingService::class.java).setAction(PhoneRecordingService.ACTION_RESTORE),
-        )
-    }
     LaunchedEffect(recording.session) {
         while (recording.session.isActive) {
             nowMillis = System.currentTimeMillis()
@@ -117,10 +103,9 @@ internal fun PhoneRecordingPanel(
         }
     }
 
-    val active = recording.session.isActive
+    val active = controls.active
     val paused = recording.session.phase == RecordingSessionPhase.PAUSED
-    val profile = if (active) recording.activityProfile else general.settings.activityProfile
-    val profileLabel = profileLabel(context, profile)
+    val profile = controls.profile
     val statusResource =
         if (paused && recording.session.autoPaused) {
             R.string.phone_rec_status_auto_paused
@@ -189,189 +174,28 @@ internal fun PhoneRecordingPanel(
                     valueRange = MIN_PHONE_BIKE_WEIGHT_KG..MAX_PHONE_BIKE_WEIGHT_KG,
                 )
             }
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(stringResource(R.string.phone_rec_show_saved_activities))
-                Switch(
-                    checked = settings.showSavedActivities,
-                    onCheckedChange = { enabled ->
-                        PhoneRecordingSettingsState.publish(
-                            preferences.save(settings.copy(showSavedActivities = enabled)),
-                        )
-                    },
-                )
-            }
+            phoneRecordingSavedActivitiesSwitch(controls)
         }
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(stringResource(R.string.phone_rec_auto_pause, profileLabel))
-            Switch(
-                enabled = !active,
-                checked = settings.autoPauseMode(profile) != RecordingSettings.RECORDING_AUTO_PAUSE_OFF,
-                onCheckedChange = { enabled ->
-                    val value =
-                        if (enabled) {
-                            RecordingSettings.RECORDING_AUTO_PAUSE_ALWAYS
-                        } else {
-                            RecordingSettings.RECORDING_AUTO_PAUSE_OFF
-                        }
-                    PhoneRecordingSettingsState.publish(
-                        preferences.save(
-                            if (profile == PhoneActivityProfile.BIKE) {
-                                settings.copy(bikeAutoPauseMode = value)
-                            } else {
-                                settings.copy(hikeAutoPauseMode = value)
-                            },
-                        ),
-                    )
-                },
-            )
-        }
-        OutlinedButton(enabled = !active, onClick = {
-            val modes =
-                listOf(
-                    RecordingSettings.RECORDING_PROGRESS_VIBRATION_OFF,
-                    RecordingSettings.RECORDING_PROGRESS_VIBRATION_DISTANCE_500_METERS,
-                    RecordingSettings.RECORDING_PROGRESS_VIBRATION_DISTANCE_1_KILOMETER,
-                    RecordingSettings.RECORDING_PROGRESS_VIBRATION_DISTANCE_2_KILOMETERS,
-                    RecordingSettings.RECORDING_PROGRESS_VIBRATION_DISTANCE_5_KILOMETERS,
-                    RecordingSettings.RECORDING_PROGRESS_VIBRATION_TIME_15_MINUTES,
-                    RecordingSettings.RECORDING_PROGRESS_VIBRATION_TIME_30_MINUTES,
-                    RecordingSettings.RECORDING_PROGRESS_VIBRATION_TIME_60_MINUTES,
-                )
-            val index = modes.indexOf(settings.progressVibrationMode).coerceAtLeast(0)
-            PhoneRecordingSettingsState.publish(
-                preferences.save(settings.withProgressVibrationMode(modes[(index + 1) % modes.size])),
-            )
-        }) {
-            Text(
-                stringResource(
-                    R.string.phone_rec_progress_vibration,
-                    vibrationLabel(context, settings, general.settings.isMetric),
-                ),
-            )
-        }
+        phoneRecordingFeedbackSettings(controls, context)
         PhoneRecordingSettingsSection(
             title = stringResource(R.string.phone_rec_settings_gps_track),
             expanded = gpsTrackSettingsExpanded,
             onToggle = { gpsTrackSettingsExpanded = !gpsTrackSettingsExpanded },
         ) {
-            OutlinedButton(enabled = !active, onClick = {
-                val profiles =
-                    listOf(
-                        RecordingSettings.GPS_USAGE_PROFILE_BEST_TRACE,
-                        RecordingSettings.GPS_USAGE_PROFILE_BALANCED,
-                        RecordingSettings.GPS_USAGE_PROFILE_LONG_BATTERY,
-                    )
-                val next = profiles[(profiles.indexOf(settings.gpsUsageProfile).coerceAtLeast(0) + 1) % profiles.size]
-                PhoneRecordingSettingsState.publish(preferences.applyGpsPreset(settings, profile, next))
-            }) {
-                Text(stringResource(R.string.phone_rec_gps_preset, gpsPresetLabel(context, settings.gpsUsageProfile)))
-            }
-            OutlinedButton(enabled = !active, onClick = {
-                PhoneRecordingSettingsState.publish(
-                    preferences.save(
-                        settings.copy(
-                            gpsUsageProfile = RecordingSettings.GPS_USAGE_PROFILE_CUSTOM,
-                            screenOnIntervalSeconds = nextFixedInterval(settings.screenOnIntervalSeconds),
-                        ),
-                    ),
-                )
-            }) {
-                Text(
-                    stringResource(
-                        R.string.phone_rec_screen_on_interval,
-                        intervalLabel(context, settings.screenOnIntervalSeconds),
-                    ),
-                )
-            }
-            OutlinedButton(enabled = !active, onClick = {
-                PhoneRecordingSettingsState.publish(
-                    preferences.save(
-                        settings.copy(
-                            gpsUsageProfile = RecordingSettings.GPS_USAGE_PROFILE_CUSTOM,
-                            screenOffIntervalSeconds = nextScreenOffInterval(settings.screenOffIntervalSeconds),
-                        ),
-                    ),
-                )
-            }) {
-                Text(
-                    stringResource(
-                        R.string.phone_rec_screen_off_interval,
-                        intervalLabel(context, settings.screenOffIntervalSeconds),
-                    ),
-                )
-            }
-            OutlinedButton(enabled = !active, onClick = {
-                val choices =
-                    listOf(
-                        RecordingSettings.RECORDING_TRACK_SMOOTHING_OFF,
-                        RecordingSettings.RECORDING_TRACK_SMOOTHING_ADAPTIVE,
-                        RecordingSettings.RECORDING_TRACK_SMOOTHING_STRONG,
-                    )
-                val current = settings.smoothingMode(profile)
-                val next = choices[(choices.indexOf(current).coerceAtLeast(0) + 1) % choices.size]
-                PhoneRecordingSettingsState.publish(
-                    preferences.save(
-                        if (profile == PhoneActivityProfile.BIKE) {
-                            settings.copy(bikeSmoothingMode = next)
-                        } else {
-                            settings.copy(hikeSmoothingMode = next)
-                        },
-                    ),
-                )
-            }) {
-                Text(
-                    stringResource(
-                        R.string.phone_rec_smoothing,
-                        profileLabel,
-                        smoothingLabel(context, settings.smoothingMode(profile)),
-                    ),
-                )
-            }
+            phoneRecordingGpsTrackSettings(controls, context)
         }
         PhoneRecordingSettingsSection(
             title = stringResource(R.string.phone_rec_settings_elevation_sensors),
             expanded = elevationSensorsSettingsExpanded,
             onToggle = { elevationSensorsSettingsExpanded = !elevationSensorsSettingsExpanded },
         ) {
-            OutlinedButton(enabled = !active, onClick = {
-                val sources =
-                    listOf(
-                        RecordingSettings.RECORDING_ELEVATION_SOURCE_AUTO,
-                        RecordingSettings.RECORDING_ELEVATION_SOURCE_DEM,
-                        RecordingSettings.RECORDING_ELEVATION_SOURCE_GPS,
-                        RecordingSettings.RECORDING_SOURCE_DISABLED,
-                    )
-                val index = sources.indexOf(settings.elevationSource).coerceAtLeast(0)
-                PhoneRecordingSettingsState.publish(
-                    preferences.save(settings.copy(elevationSource = sources[(index + 1) % sources.size])),
-                )
-            }) {
-                Text(
-                    stringResource(
-                        R.string.phone_rec_elevation_source,
-                        elevationLabel(context, settings.elevationSource),
-                    ),
-                )
-            }
-            val sensors =
-                buildList {
-                    if (general.sensorCapabilities.barometerAvailable) {
-                        add(stringResource(R.string.phone_rec_sensor_barometer))
-                    }
-                    if (general.sensorCapabilities.stepCounterAvailable) {
-                        add(stringResource(R.string.phone_rec_sensor_step_counter))
-                    }
-                    if (general.sensorCapabilities.gpsAvailable) add(stringResource(R.string.phone_rec_sensor_gps))
-                }.ifEmpty { listOf(stringResource(R.string.phone_rec_sensor_gps_fallback)) }.joinToString()
-            Text(stringResource(R.string.phone_rec_sensor_status, sensors))
-            if (!general.sensorCapabilities.barometerAvailable) {
-                Text(stringResource(R.string.phone_rec_no_elevation_sensor))
-            }
+            phoneRecordingElevationSettings(controls, general.sensorCapabilities, context)
         }
     }
 }
 
 @Composable
+@Suppress("FunctionNaming") // Compose UI functions use uppercase names.
 private fun PhoneRecordingSettingsSection(
     title: String,
     expanded: Boolean,
@@ -410,6 +234,7 @@ private fun PhoneRecordingSettingsSection(
 
 /** Compact control stays beside recenter while the recording panel is closed. */
 @Composable
+@Suppress("FunctionNaming") // Compose UI functions use uppercase names.
 internal fun PhoneRecordingQuickControl(
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,

@@ -99,6 +99,23 @@ internal enum class PhoneMapZoomButtonsMode(
     }
 }
 
+/** How faded zoom buttons behave: back to full after a map touch, or always nearly invisible. */
+internal enum class PhoneMapZoomButtonsFadeMode(
+    val storageValue: String,
+) {
+    PROGRESSIVE("PROGRESSIVE"),
+    ALWAYS("ALWAYS"),
+    ;
+
+    companion object {
+        fun fromStorageValue(value: String?): PhoneMapZoomButtonsFadeMode =
+            when (value) {
+                ALWAYS.storageValue -> ALWAYS
+                else -> PROGRESSIVE
+            }
+    }
+}
+
 /** Phone-side equivalent of the watch Maps settings that both phone renderers can honor. */
 internal data class PhoneMapSettings(
     val markerAnchor: PhoneMapMarkerAnchor = PhoneMapMarkerAnchor.CENTER,
@@ -107,6 +124,8 @@ internal data class PhoneMapSettings(
     val northIndicatorMode: PhoneMapNorthIndicatorMode = PhoneMapNorthIndicatorMode.ALWAYS,
     val markerStyle: PhoneMapMarkerStyle = PhoneMapMarkerStyle.DOT,
     val zoomButtonsMode: PhoneMapZoomButtonsMode = PhoneMapZoomButtonsMode.BOTH,
+    val zoomButtonsFadeEnabled: Boolean = true,
+    val zoomButtonsFadeMode: PhoneMapZoomButtonsFadeMode = PhoneMapZoomButtonsFadeMode.PROGRESSIVE,
     val tapToToggleToolbarEnabled: Boolean = false,
     val gpsAccuracyCircleEnabled: Boolean = false,
     val zoomDefaultScaleMeters: Int = DEFAULT_PHONE_MAP_ZOOM_DEFAULT_SCALE_METERS,
@@ -153,7 +172,10 @@ internal data class PhoneMapSettings(
 }
 
 internal fun normalizePhoneOnlineSourceOrder(order: List<PhoneOnlineMapSource>): List<PhoneOnlineMapSource> =
-    (order + PhoneOnlineMapSource.entries).distinct()
+    (
+        order +
+            PhoneOnlineMapSource.entries
+    ).distinct()
 
 /**
  * Plan IGN v2 is hidden by default. Settings saved before that default hide it once; showing it
@@ -230,6 +252,11 @@ internal class PhoneMapSettingsPreferences(
                     PhoneMapZoomButtonsMode.fromStorageValue(
                         preferences.getString(KEY_ZOOM_BUTTONS_MODE, PhoneMapZoomButtonsMode.BOTH.storageValue),
                     ),
+                zoomButtonsFadeEnabled = preferences.getBoolean(KEY_ZOOM_BUTTONS_FADE_ENABLED, true),
+                zoomButtonsFadeMode =
+                    PhoneMapZoomButtonsFadeMode.fromStorageValue(
+                        preferences.getString(KEY_ZOOM_BUTTONS_FADE_MODE, null),
+                    ),
                 tapToToggleToolbarEnabled = preferences.getBoolean(KEY_TAP_TO_TOGGLE_TOOLBAR_ENABLED, false),
                 gpsAccuracyCircleEnabled = preferences.getBoolean(KEY_GPS_ACCURACY_CIRCLE_ENABLED, false),
                 zoomDefaultScaleMeters =
@@ -301,6 +328,8 @@ internal class PhoneMapSettingsPreferences(
             .putString(KEY_NORTH_INDICATOR_MODE, normalized.northIndicatorMode.storageValue)
             .putString(KEY_MARKER_STYLE, normalized.markerStyle.storageValue)
             .putString(KEY_ZOOM_BUTTONS_MODE, normalized.zoomButtonsMode.storageValue)
+            .putBoolean(KEY_ZOOM_BUTTONS_FADE_ENABLED, normalized.zoomButtonsFadeEnabled)
+            .putString(KEY_ZOOM_BUTTONS_FADE_MODE, normalized.zoomButtonsFadeMode.storageValue)
             .putBoolean(KEY_TAP_TO_TOGGLE_TOOLBAR_ENABLED, normalized.tapToToggleToolbarEnabled)
             .putBoolean(KEY_GPS_ACCURACY_CIRCLE_ENABLED, normalized.gpsAccuracyCircleEnabled)
             .putInt(KEY_ZOOM_DEFAULT_SCALE_METERS, normalized.zoomDefaultScaleMeters)
@@ -355,6 +384,8 @@ internal class PhoneMapSettingsPreferences(
         const val KEY_NORTH_INDICATOR_MODE = "north_indicator_mode"
         const val KEY_MARKER_STYLE = "marker_style"
         const val KEY_ZOOM_BUTTONS_MODE = "zoom_buttons_mode"
+        const val KEY_ZOOM_BUTTONS_FADE_ENABLED = "zoom_buttons_fade_enabled"
+        const val KEY_ZOOM_BUTTONS_FADE_MODE = "zoom_buttons_fade_mode"
         const val KEY_TAP_TO_TOGGLE_TOOLBAR_ENABLED = "tap_to_toggle_toolbar_enabled"
         const val KEY_GPS_ACCURACY_CIRCLE_ENABLED = "gps_accuracy_circle_enabled"
         const val KEY_ZOOM_DEFAULT_SCALE_METERS = "zoom_default_scale_meters"

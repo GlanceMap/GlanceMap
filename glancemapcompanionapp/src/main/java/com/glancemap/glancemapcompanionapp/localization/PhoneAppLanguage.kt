@@ -2,8 +2,17 @@ package com.glancemap.glancemapcompanionapp.localization
 
 import java.util.Locale
 
-internal enum class PhoneAppLanguage(val tag: String) {
-    SYSTEM(""), ENGLISH("en"), FRENCH("fr"), GERMAN("de"), SPANISH("es"), ITALIAN("it"), POLISH("pl");
+internal enum class PhoneAppLanguage(
+    val tag: String,
+) {
+    SYSTEM(""),
+    ENGLISH("en"),
+    FRENCH("fr"),
+    GERMAN("de"),
+    SPANISH("es"),
+    ITALIAN("it"),
+    POLISH("pl"),
+    ;
 
     companion object {
         // Add a language here only when its phone translation is complete and reviewed.

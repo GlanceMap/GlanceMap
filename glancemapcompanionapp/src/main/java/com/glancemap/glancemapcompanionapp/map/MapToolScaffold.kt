@@ -25,9 +25,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
@@ -47,11 +49,8 @@ import com.glancemap.glancemapcompanionapp.layout.CompanionWidthClass
 import com.glancemap.glancemapcompanionapp.layout.LocalCompanionLayoutContext
 import kotlin.math.roundToInt
 
-/** Bottom bar height with no panel open; the map keeps as much room as possible. */
+/** Tool bar height. It stays the same whether or not a panel is docked: the resize grips sit at its ends. */
 internal val mapToolLauncherHeight = 50.dp
-
-/** Bar height while a portrait panel is docked to it: adds the strip that holds the resize handle. */
-internal val mapToolDockedLauncherHeight = 64.dp
 
 /** Height the tool bar currently covers at the bottom of the map, for map overlays that must clear it. */
 internal val LocalMapToolbarHeight = staticCompositionLocalOf { mapToolLauncherHeight }
@@ -77,6 +76,8 @@ internal data class MapToolScaffoldActions(
     val onBack: () -> Unit,
     val onClose: () -> Unit,
     val onFeatureSettings: () -> Unit,
+    /** Closes after dragging the handle fully down, restoring the sizing from before the drag. */
+    val onDragClose: ((MapToolPanelState) -> Unit)? = null,
 )
 
 @Composable
@@ -92,7 +93,18 @@ internal fun MapToolScaffold(
     panelContent: @Composable (MapTool, MapToolContentMode, MapToolFeatureSettingsSection) -> Unit,
     headerContent: @Composable (MapTool) -> Unit = {},
 ) {
+    var toolbarCollapsed by rememberSaveable { mutableStateOf(false) }
+    val scaffoldActions =
+        actions.copy(
+            onDragClose = { beforeDrag ->
+                actions.onDragClose?.invoke(beforeDrag) ?: actions.onClose()
+                toolbarCollapsed = true
+            },
+        )
     val state = presentation.panel
+    LaunchedEffect(state.activeTool) {
+        if (state.activeTool != null) toolbarCollapsed = false
+    }
     val isWide = LocalCompanionLayoutContext.current.widthClass != CompanionWidthClass.COMPACT
     var availableSize by remember { mutableStateOf(IntSize.Zero) }
     val axisSize = if (isWide) availableSize.width else availableSize.height
@@ -100,15 +112,16 @@ internal fun MapToolScaffold(
     // Portrait panels dock under the bar (split) or below it at the top (full), and the bar carries the handle.
     val docked = !isWide && panelOpen && presentation.toolbarVisible && !presentation.fullScreenPage
     val dockedAtTop = docked && state.mode == MapToolPanelMode.EXPANDED
-    val toolbarHeight = if (docked) mapToolDockedLauncherHeight else mapToolLauncherHeight
+    val toolbarHeight = mapToolLauncherHeight
     val launcherHeight = with(LocalDensity.current) { toolbarHeight.roundToPx() }
     val minPanelSize =
         with(LocalDensity.current) {
-            (if (isWide) 200.dp else mapToolDockedLauncherHeight + 48.dp).roundToPx()
+            (if (isWide) 200.dp else mapToolLauncherHeight + 48.dp).roundToPx()
         }
     val minMapSize = with(LocalDensity.current) { (if (isWide) 240.dp else 0.dp).roundToPx() }
     val fractionRange = mapToolPanelFractionRange(axisSize, minPanelSize, minMapSize)
-    val resizeModifier = mapToolPanelResizeModifier(state, isWide, axisSize, fractionRange, actions)
+    val mapTouchSignal = remember { PhoneMapTouchSignal() }
+    val resizeModifier = mapToolPanelResizeModifier(state, isWide, axisSize, fractionRange, scaffoldActions)
     val chrome =
         MapToolPanelChrome(
             resizeModifier = resizeModifier,
@@ -120,7 +133,13 @@ internal fun MapToolScaffold(
         content = {
             // Keep this slot unconditional: Android map views retain their composition identity as panels resize.
             CompositionLocalProvider(
-                LocalMapToolbarHeight provides if (presentation.toolbarVisible) toolbarHeight else 0.dp,
+                LocalMapToolbarHeight provides
+                    if (presentation.toolbarVisible) {
+                        if (toolbarCollapsed) 24.dp else toolbarHeight
+                    } else {
+                        0.dp
+                    },
+                LocalPhoneMapTouchSignal provides mapTouchSignal,
             ) {
                 mapToolMapSurface(
                     presentation = presentation,
@@ -142,13 +161,20 @@ internal fun MapToolScaffold(
             }
             Box {
                 if (presentation.toolbarVisible && !presentation.fullScreenPage) {
-                    mapToolLauncher(
-                        presentation = presentation,
-                        actions = actions,
-                        resizeHandle = mapToolBarResizeHandleSlot(state, chrome, actions),
-                        atTop = dockedAtTop,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
+                    if (toolbarCollapsed) {
+                        mapToolReopenHandle { toolbarCollapsed = false }
+                    } else {
+                        mapToolLauncher(
+                            presentation = presentation,
+                            actions = actions,
+                            dock =
+                                MapToolBarDock(
+                                    resizeGrip = mapToolBarResizeGripSlot(state, chrome, actions),
+                                    atTop = dockedAtTop,
+                                ),
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
                 }
             }
         },
@@ -218,8 +244,16 @@ private fun mapToolMapSurface(
 ) {
     var guidanceQuickControlExpanded by remember { mutableStateOf(false) }
     val toolbarHeight = LocalMapToolbarHeight.current
+    val touchSignal = LocalPhoneMapTouchSignal.current
     Column(modifier = modifier) {
-        Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+        Box(
+            modifier =
+                Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    // A tap on the map, not a pan, wakes faded zoom buttons.
+                    .observePhoneMapTaps(touchSignal),
+        ) {
             mapContent()
             if (!presentation.fullScreenPage) {
                 Row(
@@ -354,16 +388,16 @@ private fun mapToolPanelHeader(
     }
 }
 
-/** The toolbar handle replaces the header resize button only while a portrait split panel sits under it. */
+/** The toolbar grips replace the header resize button while a portrait panel is docked to the bar. */
 @Composable
-private fun mapToolBarResizeHandleSlot(
+private fun mapToolBarResizeGripSlot(
     state: MapToolPanelState,
     chrome: MapToolPanelChrome,
     actions: MapToolScaffoldActions,
-): (@Composable () -> Unit)? {
+): (@Composable (Boolean) -> Unit)? {
     if (!chrome.dockedToToolbar) return null
     val description = mapToolNextSizeDescription(state) + ". " + stringResource(R.string.map_tool_resize_hint)
-    return { mapToolBarResizeHandle(description, chrome.resizeModifier, actions.onCycleSize) }
+    return { primary -> mapToolBarResizeGrip(description, chrome.resizeModifier, actions.onCycleSize, primary) }
 }
 
 @Composable
@@ -393,7 +427,8 @@ private fun RowScope.mapToolHeaderTitle(
         modifier = Modifier.weight(1f),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (tool != MapTool.LIBRARY || state.contentMode != MapToolContentMode.MAIN) {
+        // Library and Hike draw their own first row (search/filter, hike tabs) in the main view.
+        if (tool !in setOf(MapTool.LIBRARY, MapTool.HIKE) || state.contentMode != MapToolContentMode.MAIN) {
             Text(
                 text =
                     stringResource(

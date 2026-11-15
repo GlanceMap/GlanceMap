@@ -42,7 +42,7 @@ internal data class CompanionMenuSection(
     val areas: List<CompanionHomeArea>,
 )
 
-/** Menu destinations grouped under headings; Settings lives in the menu footer. */
+/** Menu destinations grouped under headings; Settings is pinned at the bottom of the menu. */
 internal val companionMenuSections =
     listOf(
         CompanionMenuSection(

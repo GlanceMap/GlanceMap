@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
@@ -18,6 +19,7 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 import kotlin.math.roundToInt
 
@@ -33,33 +35,54 @@ internal fun mapToolPanelResizeModifier(
     val currentActions by rememberUpdatedState(actions)
     val haptics = LocalHapticFeedback.current
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    // Portrait only: pulling the docked handle this far below the smallest size closes the panel.
+    val closeOverscrollPx = with(LocalDensity.current) { MAP_TOOL_PANEL_DRAG_CLOSE_OVERSCROLL.toPx() }
     return Modifier
         .consumeLongPressRelease()
         .pointerInput(isWide, isRtl, axisSizePx, fractionRange) {
             var dragFraction = DEFAULT_MAP_TOOL_PANEL_FRACTION
+            var rawFraction = DEFAULT_MAP_TOOL_PANEL_FRACTION
+            var stateBeforeDrag = currentState
             var didResize = false
+            val closeFraction = fractionRange.start - closeOverscrollPx / axisSizePx.coerceAtLeast(1)
             val finishResize = {
                 if (didResize) currentActions.onResizeFinished()
                 didResize = false
             }
+            val endDrag = {
+                if (!isWide && rawFraction < closeFraction) {
+                    // Closing must not keep the tiny size the drag passed through.
+                    didResize = false
+                    currentActions.onDragClose?.invoke(stateBeforeDrag) ?: currentActions.onClose()
+                } else {
+                    finishResize()
+                }
+            }
             detectDragGesturesAfterLongPress(
                 onDragStart = {
                     haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                    stateBeforeDrag = currentState
                     dragFraction =
                         if (currentState.mode == MapToolPanelMode.EXPANDED) {
                             fractionRange.endInclusive
                         } else {
                             currentState.splitFraction.coerceIn(fractionRange)
                         }
+                    rawFraction = dragFraction
                 },
-                onDragEnd = finishResize,
+                onDragEnd = endDrag,
                 onDragCancel = finishResize,
                 onDrag = { change, amount ->
                     change.consume()
                     if (axisSizePx > 0) {
                         val delta = if (isWide) amount.x * (if (isRtl) -1 else 1) else amount.y
                         if (delta != 0f) {
-                            dragFraction = (dragFraction - delta / axisSizePx).coerceIn(fractionRange)
+                            val wasPastClose = rawFraction < closeFraction
+                            rawFraction -= delta / axisSizePx
+                            if (!isWide && wasPastClose != rawFraction < closeFraction) {
+                                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            }
+                            dragFraction = rawFraction.coerceIn(fractionRange)
                             currentActions.onResize(dragFraction)
                             didResize = true
                         }
@@ -68,6 +91,8 @@ internal fun mapToolPanelResizeModifier(
             )
         }.then(mapToolPanelResizeSemantics(state, fractionRange, actions))
 }
+
+private val MAP_TOOL_PANEL_DRAG_CLOSE_OVERSCROLL = 48.dp
 
 // Consume held releases before IconButton sees them, even when no drag event arrives.
 private fun Modifier.consumeLongPressRelease(): Modifier =

@@ -149,7 +149,14 @@ internal fun buildPhoneGuidanceSession(
                     (cumulativeDistances[index + 1] - cumulativeDistances[index]).coerceAtLeast(0.0)
                 }
             buildRecordingElevationProfileCumulative(
-                points = points.map { RecordingElevationProfilePoint(it.elevationMeters, it.startsNewSegment, it.hasTimestamp) },
+                points =
+                    points.map {
+                        RecordingElevationProfilePoint(
+                            it.elevationMeters,
+                            it.startsNewSegment,
+                            it.hasTimestamp,
+                        )
+                    },
                 segmentLengths = segmentLengths,
                 cumulativeDistances = cumulativeDistances,
                 elevationFilterConfig = RecordingElevationProfileConfig(),
@@ -184,7 +191,14 @@ internal fun phoneGuidanceVoiceInstructionKey(
     activityProfile: String,
     turnAlertsMode: String,
 ): String? {
-    if (!guidance.active || !voiceEnabled || paused || guidance.mode != TrailGuidanceMode.FOLLOW_ROUTE || guidance.offRoute) return null
+    if (!guidance.active ||
+        !voiceEnabled ||
+        paused ||
+        guidance.mode != TrailGuidanceMode.FOLLOW_ROUTE ||
+        guidance.offRoute
+    ) {
+        return null
+    }
     val instruction = guidance.nextInstruction ?: return null
     if (!shouldAlertForTurn(turnAlertsMode, instruction.command)) return null
     val instructionDistance = guidance.distanceToInstructionMeters?.takeIf { it.isFinite() } ?: return null

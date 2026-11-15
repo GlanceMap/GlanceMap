@@ -113,6 +113,19 @@ class MapToolPanelStateTest {
     }
 
     @Test
+    fun dragClosingRestoresTheSizingFromBeforeTheDrag() {
+        val beforeDrag = MapToolPanelState().select(MapTool.LIBRARY).resize(0.6f)
+        val draggedDown = PhoneMapUiState(toolPanel = beforeDrag.resize(0.1f))
+
+        val closed = draggedDown.closeToolAfterDrag(beforeDrag).toolPanel
+
+        assertEquals(MapToolPanelMode.CLOSED, closed.mode)
+        assertEquals(null, closed.activeTool)
+        assertEquals(beforeDrag.splitFraction, closed.splitFraction)
+        assertEquals(beforeDrag.customSplitFraction, closed.customSplitFraction)
+    }
+
+    @Test
     fun selectingTheActiveToolClosesThePanelFromEitherOpenMode() {
         val split = MapToolPanelState().select(MapTool.GPX)
         val expanded = split.expand()
@@ -251,14 +264,22 @@ class MapToolPanelStateTest {
     }
 
     @Test
-    fun generalSensorSettingsUseTheSameSubpageBackStackAsFeatureSettings() {
+    fun generalSettingsSubpagesUseTheSameSubpageBackStackAsFeatureSettings() {
         val root = MapToolPanelState().select(MapTool.SETTINGS)
-        val sensors = root.showFeatureSettingsSection(MapToolFeatureSettingsSection.GENERAL_SENSORS)
+        listOf(
+            MapToolFeatureSettingsSection.GENERAL_ACTIVITY,
+            MapToolFeatureSettingsSection.GENERAL_RECORDING,
+            MapToolFeatureSettingsSection.GENERAL_GPS,
+            MapToolFeatureSettingsSection.GENERAL_COMPASS,
+            MapToolFeatureSettingsSection.GENERAL_DATA,
+        ).forEach { section ->
+            val page = root.showFeatureSettingsSection(section)
 
-        assertEquals(MapToolContentMode.FEATURE_SETTINGS, sensors.contentMode)
-        assertEquals(MapToolFeatureSettingsSection.GENERAL_SENSORS, sensors.featureSettingsSection)
-        assertEquals(MapToolFeatureSettingsSection.ROOT, sensors.back().featureSettingsSection)
-        assertEquals(MapToolContentMode.MAIN, sensors.back().back().contentMode)
+            assertEquals(MapToolContentMode.FEATURE_SETTINGS, page.contentMode)
+            assertEquals(section, page.featureSettingsSection)
+            assertEquals(MapToolFeatureSettingsSection.ROOT, page.back().featureSettingsSection)
+            assertEquals(MapToolContentMode.MAIN, page.back().back().contentMode)
+        }
     }
 
     @Test

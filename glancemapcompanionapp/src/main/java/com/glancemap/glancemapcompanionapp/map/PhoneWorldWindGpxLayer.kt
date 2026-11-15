@@ -35,7 +35,16 @@ internal fun phoneWorldWindGpxLayer(
             val marker =
                 PlacemarkAttributes().apply {
                     imageColor =
-                        if (locationFresh) Color(0.1f, 0.45f, 1f, 1f) else Color().set(PHONE_LOCATION_MARKER_HISTORICAL_ARGB)
+                        if (locationFresh) {
+                            Color(
+                                0.1f,
+                                0.45f,
+                                1f,
+                                1f,
+                            )
+                        } else {
+                            Color().set(PHONE_LOCATION_MARKER_HISTORICAL_ARGB)
+                        }
                     imageScale = 14.0
                 }
             addRenderable(

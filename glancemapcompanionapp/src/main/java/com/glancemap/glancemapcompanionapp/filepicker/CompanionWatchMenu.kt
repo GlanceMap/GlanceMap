@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Podcasts
+import androidx.compose.material.icons.filled.Upload
 import androidx.compose.material.icons.filled.Watch
 import androidx.compose.material.icons.filled.WatchOff
 import androidx.compose.material3.MaterialTheme
@@ -43,6 +45,8 @@ internal fun companionWatchMenu(
         if (state.watchEnabled) {
             companionDrawerRow(
                 label = stringResource(R.string.transfer_title_send_to_watch),
+                icon = Icons.Filled.Upload,
+                compact = true,
                 action =
                     DrawerRowAction.Navigate(state.activeArea == CompanionHomeArea.SEND_TO_WATCH) {
                         actions.onNavigate(CompanionHomeArea.SEND_TO_WATCH)
@@ -51,6 +55,8 @@ internal fun companionWatchMenu(
             val syncLabel = stringResource(R.string.menu_live_hike_sync)
             companionDrawerRow(
                 label = stringResource(R.string.menu_live_hike),
+                icon = Icons.Filled.Podcasts,
+                compact = true,
                 action =
                     DrawerRowAction.Navigate(state.activeArea == CompanionHomeArea.LIVE_HIKE) {
                         actions.onNavigate(CompanionHomeArea.LIVE_HIKE)

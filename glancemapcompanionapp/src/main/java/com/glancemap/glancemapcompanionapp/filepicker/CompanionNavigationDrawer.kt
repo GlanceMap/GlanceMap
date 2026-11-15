@@ -17,7 +17,6 @@ import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Gavel
 import androidx.compose.material.icons.filled.LocationDisabled
 import androidx.compose.material.icons.filled.MyLocation
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.DrawerState
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -85,6 +84,8 @@ internal fun companionNavigationDrawer(
                             modifier = Modifier.testTag("map_phone_gps"),
                         )
                     }
+                    // Settings stays pinned just above the footer, outside the scrolling list.
+                    companionMenuItem(CompanionHomeArea.SETTINGS, state, actions)
                     HorizontalDivider()
                     companionMenuFooter(state.debugCaptureActive, actions)
                 }
@@ -115,12 +116,6 @@ private fun companionMenuFooter(
     actions: CompanionMenuActions,
 ) {
     Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 6.dp)) {
-        companionDrawerFooterItem(
-            icon = Icons.Filled.Settings,
-            label = stringResource(R.string.map_tool_settings_title),
-            description = stringResource(R.string.map_tool_settings_title),
-            onClick = { actions.onNavigate(CompanionHomeArea.SETTINGS) },
-        )
         companionDrawerFooterItem(
             icon = Icons.Filled.BugReport,
             label = stringResource(R.string.menu_footer_debug),

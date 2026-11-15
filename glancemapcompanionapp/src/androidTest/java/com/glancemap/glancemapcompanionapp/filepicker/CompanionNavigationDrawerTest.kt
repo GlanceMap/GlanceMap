@@ -206,9 +206,7 @@ class CompanionNavigationDrawerTest {
             }
         }
         composeRule.onNodeWithText("Open menu").performClick()
-        composeRule
-            .onNodeWithContentDescription(composeRule.activity.getString(R.string.map_tool_settings_title))
-            .performClick()
+        composeRule.onNodeWithText(composeRule.activity.getString(R.string.map_tool_settings_title)).performClick()
         composeRule.onNodeWithText("Back to map menu").assertIsDisplayed()
         composeRule.runOnIdle {
             assertEquals(CompanionHomeArea.SETTINGS, area.value)

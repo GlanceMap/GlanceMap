@@ -60,6 +60,7 @@ internal fun companionDrawerRow(
     action: DrawerRowAction,
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
+    compact: Boolean = false,
     trailing: @Composable RowScope.() -> Unit = {},
 ) {
     val selected = action is DrawerRowAction.Navigate && action.selected
@@ -83,18 +84,18 @@ internal fun companionDrawerRow(
                 .then(interaction)
                 // Rows without an icon are sub-items and line up with the labels above them.
                 .padding(
-                    start = rowHorizontalPadding + if (icon == null) drawerSubItemIndent else 0.dp,
-                    end = rowHorizontalPadding,
+                    start = (if (compact) 4.dp else rowHorizontalPadding) + if (icon == null) drawerSubItemIndent else 0.dp,
+                    end = if (compact) 4.dp else rowHorizontalPadding,
                 ),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 10.dp),
     ) {
         if (icon != null) {
             Icon(icon, contentDescription = null, tint = contentColor, modifier = Modifier.size(rowIconSize))
         }
         Text(
             text = label,
-            style = MaterialTheme.typography.labelLarge,
+            style = if (compact) MaterialTheme.typography.labelMedium else MaterialTheme.typography.labelLarge,
             color = if (selected) contentColor else MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

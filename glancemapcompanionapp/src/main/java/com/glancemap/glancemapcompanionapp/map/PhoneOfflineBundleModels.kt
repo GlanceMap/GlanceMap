@@ -135,9 +135,7 @@ internal data class PhoneOfflineBundleRefreshForces(
     val forceDemTileIds: Set<String> = emptySet(),
 )
 
-internal fun PhoneOfflineBundleUpdateCheck.refreshForces(
-    area: OamDownloadArea,
-): PhoneOfflineBundleRefreshForces {
+internal fun PhoneOfflineBundleUpdateCheck.refreshForces(area: OamDownloadArea): PhoneOfflineBundleRefreshForces {
     val changedNames = (changedFileNames + repairFileNames).map { File(it).name }.toSet()
     val forceUnknown = status == PhoneOfflineBundleUpdateStatus.UNKNOWN
     return PhoneOfflineBundleRefreshForces(
@@ -291,8 +289,21 @@ internal data class PhoneOfflineBundleOperation(
     fun withUpdatedCurrentSelection(selection: PhoneOfflineBundleSelection): PhoneOfflineBundleOperation {
         if (status != PhoneOfflineBundleOperationStatus.PAUSED ||
             selections.getOrNull(nextSelectionIndex)?.area?.id != selection.area.id
-        ) return this
-        return copy(selections = selections.mapIndexed { index, item -> if (index == nextSelectionIndex) selection else item })
+        ) {
+            return this
+        }
+        return copy(
+            selections =
+                selections.mapIndexed { index, item ->
+                    if (index ==
+                        nextSelectionIndex
+                    ) {
+                        selection
+                    } else {
+                        item
+                    }
+                },
+        )
     }
 }
 
@@ -358,13 +369,16 @@ internal class PhoneOfflineBundleOperationStore(
     private fun selectionFromJson(value: JSONObject?): PhoneOfflineBundleSelection? {
         value ?: return null
         val areaId = value.optString("area_id").takeIf(String::isNotBlank) ?: return null
-        val localMapFileName = value.optString("local_map_filename").takeIf { name ->
-            name.isNotBlank() && name == File(name).name && name.endsWith(".map", ignoreCase = true)
-        }
-        val area = OamDownloadCatalog.areas.firstOrNull { it.id == areaId }
-            ?: localMapFileName?.takeIf { areaId.matches(Regex("local-map-[0-9a-f]{64}")) }
-                ?.let { phoneLocalMapArea(areaId, it) }
-            ?: return null
+        val localMapFileName =
+            value.optString("local_map_filename").takeIf { name ->
+                name.isNotBlank() && name == File(name).name && name.endsWith(".map", ignoreCase = true)
+            }
+        val area =
+            OamDownloadCatalog.areas.firstOrNull { it.id == areaId }
+                ?: localMapFileName
+                    ?.takeIf { areaId.matches(Regex("local-map-[0-9a-f]{64}")) }
+                    ?.let { phoneLocalMapArea(areaId, it) }
+                ?: return null
         return PhoneOfflineBundleSelection(
             area = area,
             includeMap = value.optBoolean("include_map", true),
@@ -377,9 +391,7 @@ internal class PhoneOfflineBundleOperationStore(
         )
     }
 
-    private fun refreshForcesFromJson(
-        value: JSONObject?,
-    ): PhoneOfflineBundleRefreshForces {
+    private fun refreshForcesFromJson(value: JSONObject?): PhoneOfflineBundleRefreshForces {
         value ?: return PhoneOfflineBundleRefreshForces()
         return PhoneOfflineBundleRefreshForces(
             forceMap = value.optBoolean("force_map", false),
@@ -399,9 +411,7 @@ internal class PhoneOfflineBundleOperationStore(
         )
     }
 
-    private fun PhoneOfflineBundleSelection.toJson(
-        forces: PhoneOfflineBundleRefreshForces,
-    ): JSONObject =
+    private fun PhoneOfflineBundleSelection.toJson(forces: PhoneOfflineBundleRefreshForces): JSONObject =
         JSONObject().apply {
             put("area_id", area.id)
             put("include_map", includeMap)

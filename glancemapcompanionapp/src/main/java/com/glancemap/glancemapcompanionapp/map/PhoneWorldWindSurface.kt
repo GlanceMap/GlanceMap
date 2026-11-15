@@ -388,7 +388,15 @@ internal fun phoneWorldWindSurface(
                             val hasData = repository.hasData()
                             repository.onTileAccess = { hit, tile -> diagnostics.demAccess(hit, tile?.axisLength) }
                             repository.onTileFailure = diagnostics::demFailure
-                            val centerSample = if (hasData) repository.elevationSampleAt(preview.camera.latitude, preview.camera.longitude) else null
+                            val centerSample =
+                                if (hasData) {
+                                    repository.elevationSampleAt(
+                                        preview.camera.latitude,
+                                        preview.camera.longitude,
+                                    )
+                                } else {
+                                    null
+                                }
                             val centerHasData = centerSample != null
                             val online = onlineElevation.takeIf { provider != null && preview.onlineElevationEnabled }
                             val resolution = phoneWorldWindDemResolutionSeconds(centerSample?.axisLen, online != null)
@@ -537,7 +545,10 @@ internal fun phoneWorldWindSurface(
             }
             prepared?.elevationStatus?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
             if (onlineUnavailable) {
-                Text(stringResource(R.string.phone_worldwind_online_dem_unavailable), color = MaterialTheme.colorScheme.error)
+                Text(
+                    stringResource(R.string.phone_worldwind_online_dem_unavailable),
+                    color = MaterialTheme.colorScheme.error,
+                )
             }
         }
     }
@@ -617,7 +628,9 @@ private fun phoneWorldWindOverlayEffects(
     LaunchedEffect(window, live.location, live.locationFresh) {
         val view = window ?: return@LaunchedEffect
         view.positionLayer.clearRenderables()
-        view.positionLayer.addAllRenderables(phoneWorldWindGpxLayer(emptyList(), live.trackColor, live.location, live.locationFresh))
+        view.positionLayer.addAllRenderables(
+            phoneWorldWindGpxLayer(emptyList(), live.trackColor, live.location, live.locationFresh),
+        )
         WorldWind.requestRedraw()
     }
 }

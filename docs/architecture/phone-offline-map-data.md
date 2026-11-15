@@ -109,3 +109,13 @@ unused for 14 days. Above 150 MiB in total, it deletes the oldest buckets first,
 the 5 most recently used where possible, until the total is at most 100 MiB. Open
 buckets are never deleted. Hillshade buckets (`phone-hillshade-*`) are outside this
 policy.
+
+## Elevation cache
+
+Phone local elevation, 3D terrain, relief and Mapsforge hill shading reuse unpacked
+compressed HGT files in the app cache. Copies are keyed by source path, size and
+modification time, published via temporary files, and trimmed to the existing
+512 MiB budget. Cache writes and trimming are serialized within the process.
+Hill shading falls back to reading the original archive if a copy cannot be opened;
+its existing downsampling and source selection remain unchanged. Plain HGT files
+continue to be read directly.

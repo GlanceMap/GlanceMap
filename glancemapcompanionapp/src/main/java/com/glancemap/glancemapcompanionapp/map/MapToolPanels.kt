@@ -6,8 +6,6 @@
 
 package com.glancemap.glancemapcompanionapp.map
 
-import androidx.compose.ui.platform.LocalResources
-import com.glancemap.glancemapcompanionapp.localization.phoneLanguagePicker
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -46,11 +44,13 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.localization.phoneLanguagePicker
 import java.io.File
 import java.util.Locale
 
@@ -708,7 +708,7 @@ private fun mapToolEditDeleteActions(
 }
 
 @Composable
-@Suppress("LongMethod") // General settings keep their compact root and sensor detail sections together.
+@Suppress("LongMethod") // The settings root lists every General destination in the watch's group order.
 internal fun mapToolsSettingsPanel(
     section: MapToolFeatureSettingsSection,
     state: MapToolsGeneralState,
@@ -718,48 +718,17 @@ internal fun mapToolsSettingsPanel(
     onStorageMigrationCancelled: () -> Unit,
     onOpenSettingsSection: (MapToolFeatureSettingsSection) -> Unit,
     onOpenContentSettings: (MapTool) -> Unit = {},
+    compassSettingsContent: @Composable () -> Unit = {},
 ) {
     when (section) {
         MapToolFeatureSettingsSection.ROOT ->
             mapToolPanelColumn(verticalSpacing = 4.dp) {
-                Text(stringResource(R.string.map_tools_settings_heading))
-                libraryMapTools.forEach { tool ->
-                    mapToolsSettingsSection(
-                        title = stringResource(tool.titleResource(MapToolContentMode.FEATURE_SETTINGS)),
-                        summary = stringResource(R.string.library_settings_summary),
-                        onClick = { onOpenContentSettings(tool) },
-                    )
-                }
-                mapToolsSettingsSection(
-                    title = stringResource(R.string.map_tools_settings_data_title),
-                    summary =
-                        stringResource(
-                            R.string.map_tools_settings_data_summary,
-                            state.storageLocation.label,
-                        ),
-                    onClick = {
-                        onOpenSettingsSection(MapToolFeatureSettingsSection.GENERAL_DATA)
-                    },
-                )
-                mapToolsSettingsSection(
-                    title = stringResource(R.string.map_tools_settings_units),
-                    summary =
-                        stringResource(
-                            if (state.settings.isMetric) {
-                                R.string.map_tools_settings_units_metric
-                            } else {
-                                R.string.map_tools_settings_units_imperial
-                            },
-                        ),
-                    onClick = {
-                        onSettingsChanged(state.settings.copy(isMetric = !state.settings.isMetric))
-                    },
-                )
+                Text(stringResource(R.string.map_tools_settings_general_heading))
                 mapToolsSettingsSection(
                     title = stringResource(R.string.phone_profile_title),
                     summary =
                         stringResource(
-                            R.string.map_tools_settings_activity_summary,
+                            R.string.map_tools_settings_profile_summary,
                             stringResource(
                                 if (state.settings.activityProfile == PhoneActivityProfile.BIKE) {
                                     R.string.map_tools_settings_activity_bike
@@ -767,24 +736,70 @@ internal fun mapToolsSettingsPanel(
                                     R.string.map_tools_settings_activity_hike
                                 },
                             ),
+                            stringResource(state.settings.unitsLabelResource()),
                         ),
                     onClick = {
                         onOpenSettingsSection(MapToolFeatureSettingsSection.GENERAL_ACTIVITY)
                     },
                 )
                 mapToolsSettingsSection(
-                    title = stringResource(R.string.map_tools_settings_sensors_title),
-                    summary = stringResource(R.string.map_tools_settings_sensors_summary),
+                    title = stringResource(R.string.phone_rec_settings_title),
+                    summary = stringResource(R.string.map_tools_settings_recording_summary),
                     onClick = {
-                        onOpenSettingsSection(MapToolFeatureSettingsSection.GENERAL_SENSORS)
+                        onOpenSettingsSection(MapToolFeatureSettingsSection.GENERAL_RECORDING)
                     },
                 )
+                mapToolsSettingsSection(
+                    title = stringResource(R.string.map_tools_settings_gps_title),
+                    summary = stringResource(R.string.map_tools_settings_gps_summary),
+                    onClick = {
+                        onOpenSettingsSection(MapToolFeatureSettingsSection.GENERAL_GPS)
+                    },
+                )
+                mapToolsSettingsSection(
+                    title = stringResource(R.string.map_tools_maps_compass_heading),
+                    summary = stringResource(R.string.map_tools_maps_compass_summary),
+                    onClick = {
+                        onOpenSettingsSection(MapToolFeatureSettingsSection.GENERAL_COMPASS)
+                    },
+                )
+                Text(
+                    text = stringResource(R.string.map_tools_settings_library_heading),
+                    modifier = Modifier.padding(top = 12.dp),
+                )
+                libraryMapTools.forEach { tool ->
+                    mapToolsSettingsSection(
+                        title = stringResource(tool.titleResource(MapToolContentMode.FEATURE_SETTINGS)),
+                        summary = stringResource(R.string.library_settings_summary),
+                        onClick = { onOpenContentSettings(tool) },
+                    )
+                }
+                Text(
+                    text = stringResource(R.string.map_tools_settings_data_title),
+                    modifier = Modifier.padding(top = 12.dp),
+                )
+                mapToolsSettingsSection(
+                    title = stringResource(R.string.map_tools_settings_download_bundle),
+                    summary = stringResource(R.string.map_tools_settings_download_summary),
+                    onClick = onOpenBundleDownload,
+                )
+                mapToolsSettingsSection(
+                    title = stringResource(R.string.map_tools_settings_storage_title),
+                    summary =
+                        stringResource(
+                            R.string.map_tools_settings_storage_location_summary,
+                            state.storageLocation.label,
+                        ),
+                    onClick = {
+                        onOpenSettingsSection(MapToolFeatureSettingsSection.GENERAL_DATA)
+                    },
+                )
+                mapToolsSettingsMaintenance(state.storageMigration)
             }
 
         MapToolFeatureSettingsSection.GENERAL_DATA ->
             mapToolsGeneralDataSettings(
                 state = state,
-                onOpenBundleDownload = onOpenBundleDownload,
                 onStorageChangeRequested = onStorageChangeRequested,
                 onStorageMigrationCancelled = onStorageMigrationCancelled,
             )
@@ -797,17 +812,27 @@ internal fun mapToolsSettingsPanel(
                 )
             }
 
-        MapToolFeatureSettingsSection.GENERAL_SENSORS ->
-            mapToolsSensorSettings(state.sensorCapabilities)
+        MapToolFeatureSettingsSection.GENERAL_RECORDING -> phoneRecordingGeneralSettings(state)
+
+        MapToolFeatureSettingsSection.GENERAL_GPS -> phoneRecordingGpsGeneralSettings(state)
+
+        MapToolFeatureSettingsSection.GENERAL_COMPASS ->
+            mapToolPanelColumn { compassSettingsContent() }
 
         else -> Unit
     }
 }
 
+private fun PhoneGeneralSettings.unitsLabelResource(): Int =
+    if (isMetric) {
+        R.string.map_tools_settings_units_metric
+    } else {
+        R.string.map_tools_settings_units_imperial
+    }
+
 @Composable
 private fun mapToolsGeneralDataSettings(
     state: MapToolsGeneralState,
-    onOpenBundleDownload: () -> Unit,
     onStorageChangeRequested: (PhoneOfflineStorageLocation) -> Unit,
     onStorageMigrationCancelled: () -> Unit,
 ) {
@@ -818,45 +843,40 @@ private fun mapToolsGeneralDataSettings(
             onStorageChangeRequested = onStorageChangeRequested,
             onStorageMigrationCancelled = onStorageMigrationCancelled,
         )
-        Text(stringResource(R.string.map_tools_settings_download_heading))
-        OutlinedButton(onClick = onOpenBundleDownload, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.map_tools_settings_download_bundle))
-        }
     }
 }
 
+/** Sensor availability list shown at the end of General settings > Recording. */
 @Composable
-private fun mapToolsSensorSettings(capabilities: PhoneSensorCapabilities) {
-    mapToolPanelColumn(verticalSpacing = 8.dp) {
-        Text(stringResource(R.string.map_tools_settings_sensors_heading))
-        listOf(
-            stringResource(R.string.phone_rec_sensor_gps) to capabilities.gpsAvailable,
-            stringResource(R.string.phone_sensor_compass) to capabilities.compassAvailable,
-            stringResource(R.string.phone_sensor_heading) to capabilities.headingSensorAvailable,
-            stringResource(R.string.phone_sensor_rotation) to capabilities.rotationVectorAvailable,
-            stringResource(R.string.phone_sensor_accelerometer) to capabilities.accelerometerAvailable,
-            stringResource(R.string.phone_sensor_magnetometer) to capabilities.magnetometerAvailable,
-            stringResource(R.string.phone_sensor_gyroscope) to capabilities.gyroscopeAvailable,
-            stringResource(R.string.phone_rec_sensor_barometer) to capabilities.barometerAvailable,
-            stringResource(R.string.phone_sensor_step_detector) to capabilities.stepDetectorAvailable,
-            stringResource(R.string.phone_rec_sensor_step_counter) to capabilities.stepCounterAvailable,
-        ).forEach { (label, available) ->
-            ListItem(
-                headlineContent = { Text(label) },
-                supportingContent = {
-                    Text(
-                        stringResource(
-                            if (available) {
-                                R.string.map_tools_settings_sensor_available
-                            } else {
-                                R.string.map_tools_settings_sensor_unavailable
-                            },
-                        ),
-                    )
-                },
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
+internal fun mapToolsSensorCapabilities(capabilities: PhoneSensorCapabilities) {
+    Text(stringResource(R.string.map_tools_settings_sensors_heading))
+    listOf(
+        stringResource(R.string.phone_rec_sensor_gps) to capabilities.gpsAvailable,
+        stringResource(R.string.phone_sensor_compass) to capabilities.compassAvailable,
+        stringResource(R.string.phone_sensor_heading) to capabilities.headingSensorAvailable,
+        stringResource(R.string.phone_sensor_rotation) to capabilities.rotationVectorAvailable,
+        stringResource(R.string.phone_sensor_accelerometer) to capabilities.accelerometerAvailable,
+        stringResource(R.string.phone_sensor_magnetometer) to capabilities.magnetometerAvailable,
+        stringResource(R.string.phone_sensor_gyroscope) to capabilities.gyroscopeAvailable,
+        stringResource(R.string.phone_rec_sensor_barometer) to capabilities.barometerAvailable,
+        stringResource(R.string.phone_sensor_step_detector) to capabilities.stepDetectorAvailable,
+        stringResource(R.string.phone_rec_sensor_step_counter) to capabilities.stepCounterAvailable,
+    ).forEach { (label, available) ->
+        ListItem(
+            headlineContent = { Text(label) },
+            supportingContent = {
+                Text(
+                    stringResource(
+                        if (available) {
+                            R.string.map_tools_settings_sensor_available
+                        } else {
+                            R.string.map_tools_settings_sensor_unavailable
+                        },
+                    ),
+                )
+            },
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }
 
@@ -866,6 +886,13 @@ private fun mapToolsActivitySettings(
     onSettingsChanged: (PhoneGeneralSettings) -> Unit,
 ) {
     phoneLanguagePicker()
+    Text(stringResource(R.string.map_tools_settings_units))
+    OutlinedButton(
+        onClick = { onSettingsChanged(settings.copy(isMetric = !settings.isMetric)) },
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Text(stringResource(settings.unitsLabelResource()))
+    }
     Text(stringResource(R.string.map_tools_settings_activity_profile))
     OutlinedButton(
         onClick = {

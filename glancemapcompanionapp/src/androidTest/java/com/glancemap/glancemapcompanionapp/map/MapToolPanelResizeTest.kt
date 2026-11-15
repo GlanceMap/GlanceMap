@@ -126,6 +126,21 @@ class MapToolPanelResizeTest {
     }
 
     @Test
+    fun draggingPanelFullyDownHidesToolbarAndHandleRestoresIt() {
+        setContent()
+        composeRule.onNodeWithTag("map-tool-resize-handle").performTouchInput {
+            down(center)
+            advanceEventTime(longPressMillis + 50)
+            moveBy(Offset(0f, 2_000f))
+            up()
+        }
+        composeRule.onNodeWithTag("map-tool-toolbar").assertDoesNotExist()
+        composeRule.onNodeWithTag("map-tool-reopen-handle").performClick()
+        composeRule.onNodeWithTag("map-tool-toolbar").assertExists()
+        composeRule.runOnIdle { assertEquals(MapToolPanelMode.CLOSED, ui.value.toolPanel.mode) }
+    }
+
+    @Test
     fun holdingWithoutDraggingDoesNotCycleAndListScrollingDoesNotResize() {
         setContent()
         composeRule.onNode(hasContentDescription(resizeHint(), substring = true)).performTouchInput {

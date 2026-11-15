@@ -9,6 +9,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckBox
 import androidx.compose.material.icons.filled.DoneAll
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -105,7 +106,7 @@ internal fun libraryRouteListMenu(
     browser: PhoneLibraryBrowserPresentation,
 ) {
     var expanded by remember { mutableStateOf(false) }
-    val hideTargets =
+    val visibilityTargets =
         libraryFolderVisibilityTargets(browser.allItems.filter { it.filter == PhoneLibraryFilter.GPX }, mapState)
 
     fun close(action: () -> Unit): () -> Unit =
@@ -131,11 +132,18 @@ internal fun libraryRouteListMenu(
                 onClick = close { browser.selection.onSelectAll(state.items.filter { it.isRoute() }) },
             )
             libraryMenuItem(
+                R.string.library_folder_show_all,
+                Icons.Filled.Visibility,
+                "library-show-all",
+                enabled = visibilityTargets.any { !it.second } && !mapState.gpx.isLoading,
+                onClick = close { setLibraryFolderVisible(visibilityTargets, true, mapActions) },
+            )
+            libraryMenuItem(
                 R.string.library_hide_all_from_map,
                 Icons.Filled.VisibilityOff,
                 "library-hide-all",
-                enabled = hideTargets.any { it.second } && !mapState.gpx.isLoading,
-                onClick = close { setLibraryFolderVisible(hideTargets, false, mapActions) },
+                enabled = visibilityTargets.any { it.second } && !mapState.gpx.isLoading,
+                onClick = close { setLibraryFolderVisible(visibilityTargets, false, mapActions) },
             )
             HorizontalDivider()
             DropdownMenuItem(

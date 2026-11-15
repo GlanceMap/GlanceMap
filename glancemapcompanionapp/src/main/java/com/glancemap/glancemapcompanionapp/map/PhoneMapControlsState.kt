@@ -40,7 +40,11 @@ internal data class PhoneMapMode(
         get() = isOffline || follow == PhoneMapFollowMode.FREE || orientation != PhoneMapOrientation.HEADING_UP
 
     fun toggleOfflineMode(): PhoneMapMode =
-        if (isOffline) PhoneMapMode() else PhoneMapMode(follow = PhoneMapFollowMode.FREE, isOffline = true)
+        if (isOffline) {
+            PhoneMapMode()
+        } else {
+            PhoneMapMode(follow = PhoneMapFollowMode.FREE, isOffline = true)
+        }
 
     fun toggleOrientation(): PhoneMapMode =
         if (isOffline) {

@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 
 @Composable
+@Suppress("FunctionNaming") // Compose UI functions use uppercase names.
 internal fun PhoneMapModeButton(
     mode: PhoneMapMode,
     onClick: () -> Unit,
@@ -65,10 +66,17 @@ internal fun PhoneMapModeButton(
                     when {
                         mode.isOffline -> rememberVectorPainter(Icons.Filled.LocationDisabled)
                         mode.isDetachedFromLocation -> rememberVectorPainter(Icons.Filled.MyLocation)
-                        mode.orientation == PhoneMapOrientation.HEADING_UP -> rememberVectorPainter(Icons.Filled.Explore)
+                        mode.orientation == PhoneMapOrientation.HEADING_UP ->
+                            rememberVectorPainter(
+                                Icons.Filled.Explore,
+                            )
                         else -> painterResource(R.drawable.map_mode_north_up)
                     },
-                contentDescription = stringResource(R.string.map_mode_content_description, stringResource(mode.labelResource())),
+                contentDescription =
+                    stringResource(
+                        R.string.map_mode_content_description,
+                        stringResource(mode.labelResource()),
+                    ),
                 tint = if (mode.isOffline) Color(0xFFE53935) else LocalContentColor.current,
             )
             if (autoRecenterEnabled) {
