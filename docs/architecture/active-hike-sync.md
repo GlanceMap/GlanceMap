@@ -93,6 +93,9 @@ route files.
   burn). Tapping a row opens a bottom sheet for meals, lodging, booking, start time and day actions.
   **Update weather** refreshes every day that has a date in forecast range and a weather location;
   it is user-triggered and is the recap's only bulk network action.
+- Only days off can be reordered: long-press and drag one between hiking days (screen readers get
+  move earlier / later actions). Hiking days keep the GPX order, and moving a day off keeps linked
+  stages linked; dates follow the new slot.
 - Planned burn per hiker runs the shared recording calorie model (`estimateRecordingCalories`)
   over the day's GPX section, timed by the same pacing estimate as the day's walking time and
   using the phone profile's body, pack and bike weight. The day need adds a 24-hour resting

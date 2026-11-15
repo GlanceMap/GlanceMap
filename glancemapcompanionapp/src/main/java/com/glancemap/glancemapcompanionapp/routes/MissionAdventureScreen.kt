@@ -40,6 +40,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
@@ -78,6 +79,8 @@ fun MissionPlanScreen(
 ) {
     var showAdventures by rememberSaveable { mutableStateOf(uiState.selectedAdventureId == null) }
     var sheetDayId by rememberSaveable(uiState.selectedAdventureId) { mutableStateOf<String?>(null) }
+    val dragState = rememberMissionDayDragState()
+    val rowSpacingPx = with(LocalDensity.current) { RECAP_ROW_SPACING.roundToPx() }
     var editAdventure by remember { mutableStateOf(false) }
     var adventureToEdit by remember { mutableStateOf<MissionAdventure?>(null) }
     var routeDayId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -160,7 +163,7 @@ fun MissionPlanScreen(
                 }
             }
         } else {
-            LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(RECAP_ROW_SPACING)) {
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(
@@ -181,15 +184,28 @@ fun MissionPlanScreen(
                         )
                     }
                 }
+                if (uiState.planDays.any(MissionPlanDay::canBeDragged)) {
+                    item {
+                        Text(
+                            stringResource(R.string.recap_move_rest_hint),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
                 items(uiState.planDays, key = MissionPlanDay::id) { day ->
-                    MissionDayRow(
-                        day = day,
-                        routeDay = uiState.days.firstOrNull { it.day.id == day.id },
-                        weather = uiState.weatherFor(day),
-                        weatherLocation = uiState.restLocations[day.id],
-                        selected = day.id == uiState.selectedDayId,
-                        onOpen = { sheetDayId = day.id },
-                    )
+                    MissionDayDragRow(day, uiState.planDays, dragState, rowSpacingPx, onMoveDay) { displayed, lifted ->
+                        MissionDayRow(
+                            day = displayed,
+                            routeDay = uiState.days.firstOrNull { it.day.id == day.id },
+                            weather = uiState.weatherFor(day),
+                            weatherLocation = uiState.restLocations[day.id],
+                            selected = day.id == uiState.selectedDayId,
+                            // A long-press that lifts a day off must not also open its sheet on release.
+                            onOpen = { if (dragState.draggedDayId == null) sheetDayId = day.id },
+                            lifted = lifted,
+                        )
+                    }
                 }
                 item {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -216,7 +232,6 @@ fun MissionPlanScreen(
             weatherLocation = uiState.restLocations[day.id],
             restDayKcal = uiState.restDayKcal,
             selected = day.id == uiState.selectedDayId,
-            index = sheetIndex,
             dayCount = uiState.planDays.size,
             actions =
                 MissionDaySheetActions(
@@ -236,7 +251,6 @@ fun MissionPlanScreen(
                     },
                     onJourney = { timelineDayId = day.id },
                     onProfile = { profileDayId = day.id },
-                    onMove = { onMoveDay(day.id, it) },
                     onRemove = { removeDayId = day.id },
                     onDismiss = { sheetDayId = null },
                 ),
@@ -481,3 +495,6 @@ private fun MissionAdventureOutstanding(totals: MissionAdventureTotals) {
         )
     }
 }
+
+/** Shared by the list layout and the drag maths, so a dragged row moves by whole row pitches. */
+private val RECAP_ROW_SPACING = 8.dp

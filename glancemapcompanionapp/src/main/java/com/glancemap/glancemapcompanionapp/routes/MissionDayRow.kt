@@ -12,8 +12,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DragHandle
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,6 +43,7 @@ internal fun MissionDayRow(
     weatherLocation: WeatherForecastLocation?,
     selected: Boolean,
     onOpen: () -> Unit,
+    lifted: Boolean = false,
 ) {
     val container =
         when {
@@ -52,12 +56,21 @@ internal fun MissionDayRow(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = container),
         border = if (day.isRestDay) CardDefaults.outlinedCardBorder() else null,
+        elevation = CardDefaults.cardElevation(defaultElevation = if (lifted) LIFTED_ELEVATION else 0.dp),
     ) {
         Column(
             Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(3.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (day.canBeDragged()) {
+                    // The hint icon only; the drag itself is a long-press on the whole row.
+                    Icon(
+                        Icons.Default.DragHandle,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
                 Text(
                     day.dayTitle(),
                     Modifier.weight(1f),
@@ -207,3 +220,5 @@ private fun MissionPlanDay.nightNeedsAttention(): Boolean {
 private val BOOKABLE_STAYS = setOf(MissionOvernight.REFUGE, MissionOvernight.CAMPSITE, MissionOvernight.OTHER)
 
 internal fun MissionOvernight.isBookable(): Boolean = this in BOOKABLE_STAYS
+
+private val LIFTED_ELEVATION = 8.dp

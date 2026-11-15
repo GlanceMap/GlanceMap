@@ -14,7 +14,6 @@ data class MissionDaySheetActions(
     val onSetToday: () -> Unit,
     val onJourney: () -> Unit,
     val onProfile: () -> Unit,
-    val onMove: (Int) -> Unit,
     val onRemove: () -> Unit,
     val onDismiss: () -> Unit,
 )

@@ -17,6 +17,7 @@
     <string name="recap_dinner_short">D</string>
     <string name="recap_meal_state">%1$s: %2$s</string>
     <string name="recap_night_to_book">%1$s · to book</string>
+    <string name="recap_move_rest_hint">Long-press a day off to move it between hiking days.</string>
     <string name="recap_energy_hint">Burn estimates use your profile weight, pack and the planned pace.</string>
     <string name="day_sheet_more">More day actions</string>
     <string name="day_sheet_start">Start %1$s</string>

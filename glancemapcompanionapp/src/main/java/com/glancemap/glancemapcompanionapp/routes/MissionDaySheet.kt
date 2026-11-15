@@ -63,7 +63,6 @@ internal fun MissionDaySheet(
     weatherLocation: WeatherForecastLocation?,
     restDayKcal: Double,
     selected: Boolean,
-    index: Int,
     dayCount: Int,
     actions: MissionDaySheetActions,
 ) {
@@ -86,7 +85,7 @@ internal fun MissionDaySheet(
                 .padding(bottom = 12.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            MissionDaySheetHeader(day, routeDay, index, dayCount, actions)
+            MissionDaySheetHeader(day, routeDay, dayCount, actions)
             MissionDayTypeToggle(day, actions.onUpdate)
             if (!day.isRestDay) {
                 if (routeDay == null) {
@@ -117,7 +116,6 @@ internal fun MissionDaySheet(
 private fun MissionDaySheetHeader(
     day: MissionPlanDay,
     routeDay: MissionPlanDayUi?,
-    index: Int,
     dayCount: Int,
     actions: MissionDaySheetActions,
 ) {
@@ -140,14 +138,13 @@ private fun MissionDaySheetHeader(
                 },
             )
         }
-        MissionDaySheetMenu(day, index, dayCount, actions)
+        MissionDaySheetMenu(day, dayCount, actions)
     }
 }
 
 @Composable
 private fun MissionDaySheetMenu(
     day: MissionPlanDay,
-    index: Int,
     dayCount: Int,
     actions: MissionDaySheetActions,
 ) {
@@ -173,16 +170,6 @@ private fun MissionDaySheetMenu(
                     onClick = { close(actions.onChangeArrival) },
                 )
             }
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.day_sheet_move_earlier)) },
-                onClick = { close { actions.onMove(index - 1) } },
-                enabled = index > 0,
-            )
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.day_sheet_move_later)) },
-                onClick = { close { actions.onMove(index + 1) } },
-                enabled = index < dayCount - 1,
-            )
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.day_sheet_remove_day)) },
                 onClick = { close(actions.onRemove) },
