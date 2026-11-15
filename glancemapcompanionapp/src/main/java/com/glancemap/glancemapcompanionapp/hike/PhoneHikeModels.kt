@@ -72,6 +72,8 @@ internal data class PhoneHikePlan(
     val cursorFraction: Double = 0.0,
     val inspecting: Boolean = false,
     val checkpoints: List<PhoneHikeCheckpoint> = emptyList(),
+    /** Hike or bike pacing chosen for this plan ([PhoneActivityProfile.storageValue]); null follows settings. */
+    val activityProfile: String? = null,
 ) {
     fun departureInstant(fallbackZone: ZoneId): Instant? =
         runCatching {
@@ -97,7 +99,13 @@ internal data class PhoneHikeWorkspaceData(
     val plans: List<PhoneHikePlan> = emptyList(),
     val todayPlan: PhoneHikePlan? = null,
     val routeTitles: Map<String, String> = emptyMap(),
+    /**
+     * True once Today's hike was chosen or closed on purpose, so the Library selection no longer
+     * seeds it automatically. Missing in older workspace files, where it reads as false.
+     */
+    val todayChosen: Boolean = false,
 ) {
+    /** Legacy [previewId] is folded into the tab list on load; it is always null afterwards. */
     val selectedId: String?
         get() = if (previewSelected) selectedPreviewTabId ?: previewId else todayId
     val selectedPlan: PhoneHikePlan? get() =
@@ -111,72 +119,12 @@ internal data class PhoneHikeWorkspaceData(
             }
         }
 
-    fun openPreview(routeId: String): PhoneHikeWorkspaceData =
-        copy(
-            previewId = routeId,
-            previewSelected = true,
-            previewTabs = previewTabs.filterNot { it.routeId == routeId },
-            selectedPreviewTabId = null,
-        )
-
-    fun openPreviewTab(
-        routeId: String,
-        title: String,
-    ): PhoneHikeWorkspaceData {
-        val tabs =
-            previewTabs
-                .filterNot { it.routeId == previewId || it.routeId == routeId }
-                .let { currentTabs ->
-                    if (routeId == previewId) currentTabs else currentTabs + PhoneHikePreviewTab(routeId, title)
-                }
-        return copy(
-            previewTabs = tabs.distinctBy(PhoneHikePreviewTab::routeId),
-            previewSelected = true,
-            selectedPreviewTabId = routeId.takeUnless { it == previewId },
-        )
-    }
-
     fun selectPreviewTab(routeId: String): PhoneHikeWorkspaceData =
         if (previewTabs.any { it.routeId == routeId }) {
             copy(previewSelected = true, selectedPreviewTabId = routeId)
         } else {
             this
         }
-
-    /**
-     * Closes the route-preview chip ([routeId] == [previewId]) or an extra route tab. Plans stay archived.
-     * When the closed chip was selected, the neighbour to its right (else left) is selected,
-     * falling back to Today's hike when no route chip remains.
-     */
-    fun closeTab(routeId: String): PhoneHikeWorkspaceData {
-        val open = listOfNotNull(previewId) + previewTabs.map(PhoneHikePreviewTab::routeId)
-        val index = open.indexOf(routeId)
-        if (index < 0) return this
-        val wasSelected = previewSelected && selectedId == routeId
-        val closed =
-            if (routeId == previewId) {
-                copy(previewId = null)
-            } else {
-                copy(
-                    previewTabs = previewTabs.filterNot { it.routeId == routeId },
-                    selectedPreviewTabId = selectedPreviewTabId.takeUnless { it == routeId },
-                )
-            }
-        return if (wasSelected) closed.selectNeighbour(open - routeId, index) else closed
-    }
-
-    /** Selects the chip now at [index] (else the one before it), or Today's hike when none remain. */
-    private fun selectNeighbour(
-        remaining: List<String>,
-        index: Int,
-    ): PhoneHikeWorkspaceData {
-        val next = remaining.getOrNull(index) ?: remaining.getOrNull(index - 1)
-        return when {
-            next == null -> copy(previewSelected = false, selectedPreviewTabId = null)
-            next == previewId -> copy(previewSelected = true, selectedPreviewTabId = null)
-            else -> copy(previewSelected = true, selectedPreviewTabId = next)
-        }
-    }
 
     fun useForToday(routeId: String): PhoneHikeWorkspaceData {
         val incoming = plan(routeId).copy(inspecting = false)
@@ -404,7 +352,10 @@ internal class PhoneHikeRouteModel(
         }
         var previous = -1
         return selected.map { index ->
-            val startsSegment = (previous + 1..index).any { session.trackPoints[it].startsNewSegment || session.trackPoints[it].elevationMeters == null }
+            val startsSegment =
+                (previous + 1..index).any {
+                    session.trackPoints[it].startsNewSegment || session.trackPoints[it].elevationMeters == null
+                }
             previous = index
             PhoneHikeGraphPoint(distances[index], session.trackPoints[index].elevationMeters, startsSegment)
         }

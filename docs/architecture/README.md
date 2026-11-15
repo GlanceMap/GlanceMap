@@ -29,8 +29,11 @@ This folder documents the watch-side architecture and major runtime flows.
 - `phone-offline-map-feature-identify.md`
   - Tapping named features drawn on the phone's offline map.
 
+- `phone-hike-checkpoint-callout.md`
+  - Tapping a hike checkpoint flag on the phone map: live distance, climb, time and ETA.
+
 - `phone-map-popups.md`
-  - The four phone map popup standards: place sheet, prompt banner, result sheet, notice.
+  - The four phone map popup standards: place, prompt, result and notice cards.
 
 - `watch-route-sync.md`
   - Phone side of watch GPX transfers: checksum-based import into Routes.

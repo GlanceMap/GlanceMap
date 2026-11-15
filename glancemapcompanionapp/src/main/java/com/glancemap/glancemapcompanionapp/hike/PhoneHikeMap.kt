@@ -12,12 +12,19 @@ internal fun phoneHikeMapMarkers(ui: PhoneHikeUiState): List<PhoneMapPointSelect
     val model = ui.model ?: return emptyList()
     val plan = ui.plan ?: return emptyList()
     val checkpoints =
-        model.orderedCheckpoints(plan).map { (_, point) ->
-            PhoneMapPointSelectionMarker(PhoneMapPointSelectionMarkerKind.CHECKPOINT, PhoneMapCoordinate(point.coordinate.latitude, point.coordinate.longitude))
+        model.orderedCheckpoints(plan).mapIndexed { index, (_, point) ->
+            PhoneMapPointSelectionMarker(
+                PhoneMapPointSelectionMarkerKind.CHECKPOINT,
+                PhoneMapCoordinate(point.coordinate.latitude, point.coordinate.longitude),
+                label = (index + 1).toString(),
+            )
         }
     val inspection =
         ui.cursor?.takeIf { plan.inspecting }?.let { point ->
-            PhoneMapPointSelectionMarker(PhoneMapPointSelectionMarkerKind.HIKE_INSPECTION, PhoneMapCoordinate(point.coordinate.latitude, point.coordinate.longitude))
+            PhoneMapPointSelectionMarker(
+                PhoneMapPointSelectionMarkerKind.HIKE_INSPECTION,
+                PhoneMapCoordinate(point.coordinate.latitude, point.coordinate.longitude),
+            )
         }
     return checkpoints + listOfNotNull(inspection)
 }
@@ -30,10 +37,12 @@ internal fun phoneHikeShouldPan(
 ): Boolean {
     val resolution = camera.groundResolutionMetersPerPixel ?: return false
     val radiusMeters = minOf(viewport.width, viewport.height) * .30 * resolution
-    return radiusMeters > 0.0 && haversineDistanceMeters(GeoPoint(camera.latitude, camera.longitude), point) > radiusMeters
+    return radiusMeters > 0.0 &&
+        haversineDistanceMeters(GeoPoint(camera.latitude, camera.longitude), point) > radiusMeters
 }
 
 @Composable
+@Suppress("FunctionNaming") // Compose UI functions use uppercase names.
 internal fun PhoneHikeMapEffects(
     controller: PhoneHikeViewModel?,
     ui: PhoneHikeUiState,
@@ -75,3 +84,12 @@ internal fun PhoneHikeMapEffects(
         handledRequest = ui.cameraRequest
     }
 }
+
+/**
+ * Only closing the Hike panel ends inspection. Opening a checkpoint from elsewhere sets the cursor
+ * just before the panel opens, so a closed panel alone must not clear it.
+ */
+internal fun phoneHikeInspectionEndsOnPanelChange(
+    wasOpen: Boolean,
+    isOpen: Boolean,
+): Boolean = wasOpen && !isOpen

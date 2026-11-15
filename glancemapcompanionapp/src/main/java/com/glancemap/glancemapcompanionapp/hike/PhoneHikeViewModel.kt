@@ -12,6 +12,7 @@ import com.glancemap.glancemapcompanionapp.routes.MissionPlanDayUi
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRepository
 import com.glancemap.glancemapcompanionapp.weather.*
 import com.glancemap.trailcore.geo.GeoPoint
+import com.glancemap.trailcore.guidance.TrailGuidanceEtaConfig
 import com.glancemap.trailcore.guidance.reverseTrailPoints
 import com.glancemap.trailcore.profile.TrailPoint
 import kotlinx.coroutines.CancellationException
@@ -35,6 +36,7 @@ import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import java.io.File
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
@@ -47,6 +49,13 @@ internal data class PhoneHikeCheckpointDraft(
     val location: GeoPoint,
     val checkpointId: String? = null,
     val stopMinutes: Int = 0,
+    /** A break is a timed stop at the cursor; it is saved as a checkpoint with a stop. */
+    val isBreak: Boolean = false,
+)
+
+/** A close waiting for confirmation because phone guidance follows Today's hike; a null [routeId] closes all tabs. */
+internal data class PhoneHikePendingClose(
+    val routeId: String?,
 )
 
 internal data class PhoneHikeWeatherSample(
@@ -65,6 +74,7 @@ internal data class PhoneHikeUiState(
     val weather: List<PhoneHikeWeatherSample> = emptyList(),
     val message: Int? = null,
     val pendingTodayId: String? = null,
+    val pendingClose: PhoneHikePendingClose? = null,
     val checkpointDraft: PhoneHikeCheckpointDraft? = null,
     val pickingCheckpoint: Boolean = false,
     val currentPosition: PhoneHikePosition? = null,
@@ -145,7 +155,7 @@ internal class PhoneHikeViewModel(
                         ),
                         session.reversed,
                     )
-                    if (state.value.data.todayId != id) updateData(state.value.data.useForToday(id))
+                    if (state.value.data.todayId != id) updateData(state.value.data.makeToday(id))
                     showSelected()
                 }
             }
@@ -165,7 +175,8 @@ internal class PhoneHikeViewModel(
         routeId: String,
         day: MissionPlanDayUi? = null,
     ) {
-        if (!state.value.ready || state.value.data.todayId != null || state.value.loading) return
+        val data = state.value.data
+        if (!state.value.ready || data.todayId != null || data.todayChosen || state.value.loading) return
         viewModelScope.launch {
             guarded {
                 val route = withContext(Dispatchers.IO) { routes.load().routes.firstOrNull { it.id == routeId } }
@@ -178,11 +189,21 @@ internal class PhoneHikeViewModel(
         }
     }
 
-    fun preview(item: PhoneLibraryItem) = prepare(item, null, today = false)
+    /** A GPX tapped in the Library becomes Today's hike; the previous one stays open as a tab. */
+    fun openFromLibrary(item: PhoneLibraryItem) = prepare(item, null, today = true)
 
+    /** A map GPX opened for analysis goes into its own tab without touching Today's hike. */
     fun preview(item: PhoneMapGpxItem) = prepare(PhoneLibraryItem.FolderGpx(item), null, today = false)
 
-    fun openNewTab(item: PhoneLibraryItem) = prepare(item, null, today = false, openInNewTab = true)
+    fun openNewTab(item: PhoneLibraryItem) = prepare(item, null, today = false)
+
+    fun openLibraryRouteInNewTab(routeId: String) =
+        viewModelScope.launch {
+            guarded {
+                val route = withContext(Dispatchers.IO) { routes.load().routes.firstOrNull { it.id == routeId } }
+                if (route != null) prepare(PhoneLibraryItem.Gpx(route), null, today = false)
+            }
+        }
 
     fun setMissionDay(day: MissionPlanDayUi) = prepare(PhoneLibraryItem.Gpx(day.route), day, today = true)
 
@@ -198,7 +219,6 @@ internal class PhoneHikeViewModel(
         item: PhoneLibraryItem,
         day: MissionPlanDayUi?,
         today: Boolean,
-        openInNewTab: Boolean = false,
     ) {
         if (!state.value.ready) return
         val token = ++generation
@@ -250,25 +270,24 @@ internal class PhoneHikeViewModel(
                 if (token != generation) return@guarded
                 val route =
                     withContext(Dispatchers.Default) {
+                        val id = phoneHikeRouteId(draft.trackId, draft.points, draft.routeOffsetMeters)
                         PhoneHikeRoute(
-                            phoneHikeRouteId(draft.trackId, draft.points, draft.routeOffsetMeters),
+                            id,
                             draft.trackId,
                             draft.trackTitle,
                             draft.points,
                             draft.routeOffsetMeters,
-                            draft.etaConfig,
+                            state.value.data
+                                .plan(id)
+                                .activityProfile
+                                ?.let { etaConfigFor(PhoneActivityProfile.fromStorageValue(it)) }
+                                ?: draft.etaConfig,
                         )
                     }
                 installRoute(route)
                 if (token != generation) return@guarded
                 val data = state.value.data
-                updateData(
-                    if (openInNewTab) {
-                        data.openPreviewTab(route.id, route.title)
-                    } else {
-                        data.openPreview(route.id)
-                    },
-                )
+                updateData(data.openTab(route.id, route.title))
                 mutableState.value = state.value.copy(revealOnMap = true)
                 if (today) {
                     if (day != null && data.plans.none { it.routeId == route.id }) {
@@ -280,6 +299,34 @@ internal class PhoneHikeViewModel(
                 showSelected()
                 if (today && token == generation) requestUseForToday()
                 PhoneDebugCapture.log("PhoneHike", "event=route_preview_loaded")
+            }
+        }
+    }
+
+    private fun etaConfigFor(profile: PhoneActivityProfile): TrailGuidanceEtaConfig {
+        val app = getApplication<Application>()
+        return phoneGuidanceEtaConfig(
+            PhoneMapGpxSettingsPreferences(app).load(),
+            PhoneGeneralSettingsPreferences(app).load(),
+            profile,
+        )
+    }
+
+    /** Re-times the selected route with hike or bike pacing and remembers the choice for this plan. */
+    fun setActivity(profile: PhoneActivityProfile) {
+        val model = state.value.model
+        val plan = state.value.plan
+        val unchanged =
+            model?.route?.etaConfig?.activityProfile == profile.storageValue &&
+                plan?.activityProfile == profile.storageValue
+        if (model == null || plan == null || unchanged) return
+        viewModelScope.launch {
+            guarded {
+                val route = model.route.copy(etaConfig = etaConfigFor(profile))
+                installRoute(route, model.reversed)
+                if (state.value.model !== model) return@guarded
+                updatePlan(plan.copy(activityProfile = profile.storageValue))
+                mutableState.value = state.value.copy(model = models[route.id])
             }
         }
     }
@@ -310,12 +357,17 @@ internal class PhoneHikeViewModel(
         require(model.totalDistanceMeters > 0.0)
         withContext(Dispatchers.IO) { store.saveRoute(route) }
         models[route.id] = model
-        mutableState.value = state.value.copy(data = state.value.data.copy(routeTitles = state.value.routeTitles + (route.id to route.title)))
+        mutableState.value =
+            state.value.copy(
+                data = state.value.data.copy(routeTitles = state.value.routeTitles + (route.id to route.title)),
+            )
     }
 
-    fun selectTab(preview: Boolean) {
+    fun selectToday() {
+        val data = state.value.data.selectToday()
+        if (data == state.value.data) return
         ++generation
-        updateData(state.value.data.copy(previewSelected = preview, selectedPreviewTabId = null))
+        updateData(data)
         mutableState.value = state.value.copy(revealOnMap = true)
         viewModelScope.launch { guarded { showSelected() } }
     }
@@ -329,9 +381,50 @@ internal class PhoneHikeViewModel(
         viewModelScope.launch { guarded { showSelected() } }
     }
 
-    fun closeTab(routeId: String) {
+    /** Closes a tab; closing Today's hike while phone guidance follows it asks first. */
+    fun requestCloseTab(routeId: String) {
+        if (routeId == state.value.data.todayId && todayGuided()) {
+            mutableState.value = state.value.copy(pendingClose = PhoneHikePendingClose(routeId))
+        } else {
+            closeTab(routeId)
+        }
+    }
+
+    fun requestCloseAllTabs() {
+        if (todayGuided()) {
+            mutableState.value = state.value.copy(pendingClose = PhoneHikePendingClose(null))
+        } else {
+            closeTabs(state.value.data.closeAllTabs())
+        }
+    }
+
+    fun dismissClose() {
+        mutableState.value = state.value.copy(pendingClose = null)
+    }
+
+    fun confirmClose() =
+        viewModelScope.launch {
+            guarded {
+                val pending = state.value.pendingClose ?: return@guarded
+                mutableState.value = state.value.copy(pendingClose = null)
+                if (todayGuided()) {
+                    PhoneRecordingService.request(getApplication(), PhoneRecordingService.ACTION_GUIDANCE_STOP)
+                    withTimeout(10_000L) { PhoneGuidanceSessionStore.state.first { it.session == null } }
+                }
+                pending.routeId?.let(::closeTab) ?: closeTabs(state.value.data.closeAllTabs())
+            }
+        }
+
+    private fun todayGuided(): Boolean =
+        state.value.data.todayId
+            ?.let { models[it] }
+            ?.let(::matchesGuidance) == true
+
+    private fun closeTab(routeId: String) = closeTabs(state.value.data.closeTab(routeId))
+
+    private fun closeTabs(next: PhoneHikeWorkspaceData) {
         val current = state.value.data
-        val data = current.closeTab(routeId)
+        val data = next
         if (data === current) return
         ++generation
         updateData(data)
@@ -341,16 +434,15 @@ internal class PhoneHikeViewModel(
         viewModelScope.launch { guarded { showSelected() } }
     }
 
+    /**
+     * Makes the selected tab Today's hike. Nothing is lost (the previous Today's hike stays open in a tab), so this
+     * only asks first when phone guidance is following another route and would stop.
+     */
     fun requestUseForToday() {
         val data = state.value.data
         val id = data.selectedId ?: return
-        val replacesPlan =
-            data.todayId != null &&
-                (data.todayId != id || data.previewSelected && data.todayPlan != data.plan(id).copy(inspecting = false))
-        if (replacesPlan ||
-            PhoneGuidanceSessionStore.state.value.session != null &&
-            !matchesGuidance(state.value.model)
-        ) {
+        if (id == data.todayId) return
+        if (PhoneGuidanceSessionStore.state.value.session != null && !matchesGuidance(state.value.model)) {
             mutableState.value = state.value.copy(pendingTodayId = id)
         } else {
             promote(id)
@@ -374,7 +466,7 @@ internal class PhoneHikeViewModel(
         }
 
     private fun promote(id: String) {
-        updateData(state.value.data.useForToday(id))
+        updateData(state.value.data.makeToday(id))
         mutableState.value = state.value.copy(pendingTodayId = null)
         viewModelScope.launch { guarded { showSelected() } }
     }
@@ -395,8 +487,10 @@ internal class PhoneHikeViewModel(
         if (id != null && model != null) models[id] = model
         val retained =
             listOfNotNull(state.value.data.todayId, state.value.data.previewId)
-                .plus(state.value.data.previewTabs.map(PhoneHikePreviewTab::routeId))
-                .toSet()
+                .plus(
+                    state.value.data.previewTabs
+                        .map(PhoneHikePreviewTab::routeId),
+                ).toSet()
         models.keys.retainAll(retained)
         forecasts.keys.retainAll(retained)
         mutableState.value =
@@ -459,11 +553,37 @@ internal class PhoneHikeViewModel(
         mutableState.value = state.value.copy(cameraRequest = state.value.cameraRequest + 1L, cameraReturnToLive = true)
     }
 
+    /** Clears the profile cursor and its map marker without moving the camera. */
+    fun stopInspecting() {
+        val plan = state.value.plan ?: return
+        if (plan.inspecting) updatePlan(plan.copy(inspecting = false))
+    }
+
     fun beginCheckpoint() {
         val ui = state.value
         val position =
             (if (ui.plan?.inspecting == true) ui.cursor else ui.currentPosition) ?: ui.model?.atDistance(0.0) ?: return
         beginCheckpoint(position, "", UUID.randomUUID().toString(), position.coordinate)
+    }
+
+    /** Starts a break draft at the profile cursor, or at the live position when not inspecting. */
+    fun beginBreak() {
+        val ui = state.value
+        val position =
+            (if (ui.plan?.inspecting == true) ui.cursor else ui.currentPosition) ?: ui.model?.atDistance(0.0) ?: return
+        mutableState.value =
+            ui.copy(
+                checkpointDraft =
+                    PhoneHikeCheckpointDraft(
+                        position,
+                        getApplication<Application>().getString(R.string.hike_break_default),
+                        UUID.randomUUID().toString(),
+                        position.coordinate,
+                        stopMinutes = PHONE_HIKE_DEFAULT_BREAK_MINUTES,
+                        isBreak = true,
+                    ),
+                pickingCheckpoint = false,
+            )
     }
 
     private fun beginCheckpoint(
@@ -591,18 +711,16 @@ internal class PhoneHikeViewModel(
     ) {
         ++generation
         mutableState.value = state.value.copy(revealOnMap = true)
+        val opened = state.value.data.openTab(routeId, state.value.data.tabTitle(routeId))
+        val plan = opened.selectedPlan ?: opened.plan(routeId)
         updateData(
-            state.value.data
-                .openPreview(routeId)
-                .updatePlan(
-                    state.value.data
-                        .plan(routeId)
-                        .copy(
-                            cursorSegmentIndex = checkpoint.segmentIndex,
-                            cursorFraction = checkpoint.fraction,
-                            inspecting = true,
-                        ),
+            opened.updateSelectedPlan(
+                plan.copy(
+                    cursorSegmentIndex = checkpoint.segmentIndex,
+                    cursorFraction = checkpoint.fraction,
+                    inspecting = true,
                 ),
+            ),
         )
         viewModelScope.launch { guarded { showSelected() } }
     }
@@ -616,6 +734,16 @@ internal class PhoneHikeViewModel(
         LocalTime.parse(time)
         zoneId?.let(ZoneId::of)
         state.value.plan?.let { updatePlan(it.copy(date = date, startTime = time, zoneId = zoneId)) }
+    }
+
+    /** Saves a start moved on the timeline graph, keeping the plan's explicit time zone if it has one. */
+    fun shiftDeparture(
+        departure: Instant,
+        zone: ZoneId,
+    ) {
+        val plan = state.value.plan ?: return
+        val local = departure.atZone(plan.zoneId?.let(ZoneId::of) ?: zone)
+        saveSchedule(local.toLocalDate().toString(), local.toLocalTime().format(HIKE_TIME_FORMAT), plan.zoneId)
     }
 
     fun consumeMapReveal() {

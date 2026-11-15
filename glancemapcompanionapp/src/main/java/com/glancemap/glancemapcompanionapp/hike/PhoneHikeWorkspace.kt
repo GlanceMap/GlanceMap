@@ -2,48 +2,45 @@ package com.glancemap.glancemapcompanionapp.hike
 
 import android.os.SystemClock
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.LocalCafe
 import androidx.compose.material.icons.filled.MyLocation
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.PhoneActivityProfile
 import com.glancemap.glancemapcompanionapp.map.PhoneGeneralSettingsPreferences
 import com.glancemap.glancemapcompanionapp.map.PhoneGuidancePanel
 import com.glancemap.glancemapcompanionapp.map.PhoneGuidanceSessionStore
 import com.glancemap.glancemapcompanionapp.map.isPhoneGuidanceFixFresh
-import com.glancemap.glancemapcompanionapp.weather.weatherConditionText
 import kotlinx.coroutines.delay
 import java.time.Instant
 import java.time.LocalDate
-import java.time.LocalTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
 @Composable
+@Suppress("FunctionNaming") // Compose UI functions use uppercase names.
 internal fun PhoneHikeWorkspace(
     controller: PhoneHikeViewModel,
     watchContent: @Composable () -> Unit = {},
@@ -66,6 +63,7 @@ internal fun PhoneHikeWorkspace(
     val uriHandler = LocalUriHandler.current
     val metric = remember(context) { PhoneGeneralSettingsPreferences(context).load().isMetric }
     var scheduleOpen by rememberSaveable { mutableStateOf(false) }
+    var scheduleArriveFirst by rememberSaveable { mutableStateOf(false) }
     var selectedCheckpoints by rememberSaveable(ui.data.selectedId, ui.data.previewSelected) {
         mutableStateOf(emptyList<String>())
     }
@@ -92,34 +90,6 @@ internal fun PhoneHikeWorkspace(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 12.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Row(
-            Modifier.horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            FilterChip(!ui.data.previewSelected, {
-                controller.selectTab(false)
-            }, { Text(stringResource(R.string.briefing_today_s_hike)) }, modifier = Modifier.testTag("hike-today-tab"))
-            ui.data.previewId?.let { previewId ->
-                FilterChip(
-                    selected = ui.data.previewSelected && ui.data.selectedPreviewTabId == null,
-                    onClick = { controller.selectTab(true) },
-                    label = { Text(stringResource(R.string.hike_preview)) },
-                    trailingIcon = { hikeTabCloseIcon("hike-preview-tab-close") { controller.closeTab(previewId) } },
-                    modifier = Modifier.testTag("hike-preview-tab"),
-                )
-            }
-            ui.data.previewTabs.forEach { tab ->
-                FilterChip(
-                    selected = ui.data.previewSelected && ui.data.selectedPreviewTabId == tab.routeId,
-                    onClick = { controller.selectPreviewTab(tab.routeId) },
-                    label = { Text(tab.title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                    trailingIcon = {
-                        hikeTabCloseIcon("hike-route-tab-close-${tab.routeId}") { controller.closeTab(tab.routeId) }
-                    },
-                    modifier = Modifier.testTag("hike-route-tab-${tab.routeId}"),
-                )
-            }
-        }
         if (ui.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
         ui.message?.let {
             Text(
@@ -130,24 +100,13 @@ internal fun PhoneHikeWorkspace(
         }
         if (!ui.ready) TextButton(onClick = { controller.reload() }) { Text(stringResource(R.string.hike_retry)) }
         if (model != null && plan != null && selected != null) {
-            Text(
-                model.route.title,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                style = MaterialTheme.typography.titleSmall,
-            )
             val timeline = remember(model, plan.checkpoints) { PhoneHikeTimeline(model, plan) }
-            val departure = plan.departureInstant(zone)
+            val savedDeparture = plan.departureInstant(zone)
+            var shiftSeconds by remember(plan.routeId) { mutableStateOf<Double?>(null) }
+            val departure =
+                savedDeparture?.let { base -> shiftSeconds?.let { phoneHikeShiftedDeparture(base, it) } ?: base }
             val finish = departure?.plusSeconds(timeline.totalSeconds.toLong())
             val timeFormat = DateTimeFormatter.ofPattern("HH:mm")
-            val finishLabel =
-                finish?.atZone(zone)?.let { finishTime ->
-                    if (finishTime.toLocalDate() == departure.atZone(zone).toLocalDate()) {
-                        finishTime.format(timeFormat)
-                    } else {
-                        finishTime.format(DateTimeFormatter.ofPattern("MMM d, HH:mm"))
-                    }
-                } ?: "—"
             val selectedSeconds =
                 ui.cursorPlannedSeconds?.takeIf { seconds ->
                     plan.inspecting &&
@@ -162,87 +121,166 @@ internal fun PhoneHikeWorkspace(
                 remember(timeline, lookup, departure, zone, ui.weather) {
                     if (ui.weather.isEmpty()) emptyList() else phoneHikeWeatherBands(timeline, lookup, departure, zone)
                 }
-            val match = arrival?.let { lookup.at(selected, it, zone) }
-            val sample = match?.sample
-            val forecast = match?.outlook
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                TextButton(onClick = { scheduleOpen = true }, modifier = Modifier.testTag("hike-departure")) {
-                    Text(stringResource(R.string.hike_planned_departure, plan.startTime ?: "—"))
+            val summary =
+                remember(timeline, lookup, departure, zone, ui.weather) {
+                    if (ui.weather.isEmpty()) null else phoneHikeWeatherSummary(timeline, lookup, departure, zone)
                 }
-                Text(
-                    stringResource(R.string.hike_planned_arrival, finishLabel),
-                    modifier = Modifier.align(Alignment.CenterVertically),
-                    style = MaterialTheme.typography.titleSmall,
-                )
-            }
-            Text(stringResource(R.string.hike_planned_timeline), style = MaterialTheme.typography.labelSmall)
-            PhoneHikeGraph(
-                PhoneHikeGraphInputs(model, plan, timeline, selectedSeconds, current, departure, zone, metric, bands),
-                controller::inspectPlannedTime,
-            )
-            Text(
+            val weatherChart =
+                remember(timeline, lookup, departure, zone, ui.weather) {
+                    departure?.takeIf { ui.weather.isNotEmpty() }?.let {
+                        phoneHikeWeatherChart(phoneHikeWeatherSteps(timeline, lookup, it, zone), it, zone)
+                    }
+                }
+            val weatherStops =
+                remember(model, plan.checkpoints, lookup, departure, zone, ui.weather) {
+                    if (departure == null || ui.weather.isEmpty()) {
+                        emptyList()
+                    } else {
+                        phoneHikeRouteWeatherStops(model, plan, lookup, departure, zone)
+                    }
+                }
+            val hourMarks =
+                remember(timeline, lookup, departure, zone) {
+                    departure?.let { phoneHikeHourMarks(timeline, lookup, it, zone) }.orEmpty()
+                }
+            val positionLabel =
                 listOfNotNull(
                     arrival?.atZone(zone)?.format(timeFormat),
                     hikeDistance(selected.distanceMeters, metric),
                     selected.elevationMeters?.let { hikeElevation(it, metric) },
-                ).joinToString("  ·  "),
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.testTag("hike-inspection-summary"),
-            )
-            val weatherDetails =
+                ).joinToString("  ·  ")
+            val cursorForecast = arrival?.let { lookup.at(selected, it, zone) }?.outlook
+            val cursorWeather =
                 listOfNotNull(
-                    forecast?.weatherCode?.let { weatherConditionText(LocalResources.current, it) },
-                    forecast?.temperatureCelsius?.let { "${it.roundToInt()}°C" },
-                    forecast?.precipitationProbabilityPercent?.let {
-                        stringResource(R.string.hike_weather_rain_probability, it.roundToInt())
+                    cursorForecast?.temperatureCelsius?.let { "${it.roundToInt()}°C" },
+                    cursorForecast?.precipitationProbabilityPercent?.let {
+                        stringResource(R.string.hike_bubble_rain, it.roundToInt())
                     },
-                    forecast?.windGustKilometersPerHour?.let {
-                        stringResource(R.string.hike_weather_gusts, it.roundToInt())
+                    cursorForecast?.windGustKilometersPerHour?.let {
+                        stringResource(R.string.hike_weather_gust_only, it.roundToInt())
                     },
-                )
-            if (weatherDetails.isNotEmpty()) {
-                Text(
-                    weatherDetails.joinToString("  ·  "),
-                    style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.testTag("hike-inspection-weather"),
-                )
-            } else {
-                Text(
-                    stringResource(
-                        when {
-                            departure == null -> R.string.hike_time_unavailable
-                            ui.weather.isEmpty() -> R.string.hike_weather_not_loaded
-                            else -> R.string.hike_forecast_graph_unavailable
-                        },
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            }
-            if (ui.weather.isNotEmpty()) {
-                PhoneHikeWeatherLegend(bands)
-                Text(stringResource(R.string.hike_forecast_approximate), style = MaterialTheme.typography.labelSmall)
-                if (ui.weather.any { it.stale }) {
-                    Text(stringResource(R.string.hike_forecast_some_stale), style = MaterialTheme.typography.labelSmall)
+                ).joinToString("  ·  ")
+            if (ui.data.previewSelected) {
+                FilledTonalButton(
+                    onClick = controller::requestUseForToday,
+                    enabled = ui.ready,
+                    modifier = Modifier.fillMaxWidth().testTag("hike-make-today"),
+                ) {
+                    Icon(Icons.Default.Star, null, Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.hike_use_today))
                 }
             }
+            PhoneHikePlanHeader(
+                PhoneHikeHeaderInfo(
+                    title = model.route.title,
+                    isToday = !ui.data.previewSelected,
+                    departureLabel = departure?.let { hikeClockLabel(it, zone, LocalDate.now(zone)) },
+                    finishLabel = finish?.let { hikeClockLabel(it, zone, departure.atZone(zone).toLocalDate()) } ?: "—",
+                    distanceLabel = hikeDistance(model.totalDistanceMeters, metric),
+                    durationLabel = hikeDuration(timeline.totalSeconds),
+                    activity = PhoneActivityProfile.fromStorageValue(model.route.etaConfig.activityProfile),
+                    paceLabel = hikePace(model.route.etaConfig.flatSpeedMps, metric),
+                    weatherLoaded = ui.weather.isNotEmpty(),
+                    weatherLoading = ui.weatherLoading,
+                ),
+                PhoneHikeHeaderActions(
+                    onDeparture = {
+                        scheduleArriveFirst = false
+                        scheduleOpen = true
+                    },
+                    onArrival = {
+                        scheduleArriveFirst = true
+                        scheduleOpen = true
+                    },
+                    onWeather = controller::loadWeather,
+                    onActivity = controller::setActivity,
+                ),
+            )
+            summary?.let { PhoneHikeWeatherAlertsCard(it, zone) { meters -> hikeDistance(meters, metric) } }
+            PhoneHikeGraph(
+                PhoneHikeGraphInputs(
+                    model,
+                    plan,
+                    timeline,
+                    selectedSeconds,
+                    current,
+                    departure,
+                    zone,
+                    metric,
+                    bands,
+                    weatherChart,
+                    hourMarks,
+                    summary?.sunset,
+                    if (shiftSeconds != null && departure != null && finish != null) {
+                        listOf(
+                            stringResource(
+                                R.string.hike_shift_bubble,
+                                departure.atZone(zone).format(timeFormat),
+                                finish.atZone(zone).format(timeFormat),
+                            ),
+                        )
+                    } else {
+                        listOf(positionLabel, cursorWeather).filter(String::isNotBlank)
+                    },
+                ),
+                controller::inspectPlannedTime,
+                savedDeparture?.let { base ->
+                    PhoneHikeStartShift(
+                        onMove = { shiftSeconds = it },
+                        onEnd = { commit ->
+                            val moved = phoneHikeShiftedDeparture(base, shiftSeconds ?: 0.0)
+                            if (commit && moved != base) controller.shiftDeparture(moved, zone)
+                            shiftSeconds = null
+                        },
+                    )
+                },
+            )
+            if (savedDeparture != null) {
+                Text(
+                    stringResource(R.string.hike_shift_hint),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            PhoneHikeCursorWeatherCard(
+                positionLabel = positionLabel,
+                forecast = cursorForecast,
+                emptyMessage =
+                    stringResource(
+                        when {
+                            departure == null -> R.string.hike_set_departure_weather
+                            ui.weather.isEmpty() -> R.string.hike_weather_not_loaded
+                            else -> R.string.hike_weather_time_unavailable
+                        },
+                    ),
+                emptyAction =
+                    if (departure == null) {
+                        stringResource(R.string.hike_time_unavailable) to { scheduleOpen = true }
+                    } else {
+                        null
+                    },
+            )
+            PhoneHikeRouteWeatherStrip(weatherStops, selectedSeconds, zone, controller::inspectPlannedTime)
+            PhoneHikeWeatherFooter(
+                samples = ui.weather,
+                zone = zone,
+                onAttribution = { runCatching { uriHandler.openUri("https://open-meteo.com/") } },
+            )
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                 TextButton(onClick = controller::beginCheckpoint) {
                     Icon(Icons.Default.Add, null, Modifier.size(16.dp))
                     Text(stringResource(R.string.hike_checkpoint))
                 }
+                TextButton(onClick = controller::beginBreak, modifier = Modifier.testTag("hike-add-break")) {
+                    Icon(Icons.Default.LocalCafe, null, Modifier.size(16.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text(stringResource(R.string.hike_break))
+                }
                 if (plan.inspecting) {
                     IconButton(onClick = controller::returnToLive, modifier = Modifier.size(36.dp)) {
                         Icon(Icons.Default.MyLocation, stringResource(R.string.hike_return_live))
                     }
-                }
-            }
-            if (ui.data.previewSelected) {
-                OutlinedButton(
-                    onClick = controller::requestUseForToday,
-                    enabled = ui.ready,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text(stringResource(R.string.hike_use_today))
                 }
             }
             TextButton(onClick = controller::pickCheckpointOnMap) { Text(stringResource(R.string.hike_checkpoint_map)) }
@@ -359,62 +397,6 @@ internal fun PhoneHikeWorkspace(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = {
-                    controller.loadWeather()
-                }, enabled = !ui.weatherLoading) { Text(stringResource(R.string.hike_load_weather)) }
-                if (ui.weatherLoading) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                if (ui.weather.isNotEmpty()) {
-                    TextButton(onClick = {
-                        controller.loadWeather(true)
-                    }, enabled = !ui.weatherLoading) { Text(stringResource(R.string.hike_refresh)) }
-                }
-            }
-            if (ui.weather.isNotEmpty()) {
-                Text(stringResource(R.string.hike_weather_sampled), style = MaterialTheme.typography.bodySmall)
-                if (forecast != null && sample != null) {
-                    Text(
-                        weatherConditionText(LocalResources.current, forecast.weatherCode),
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                    Text(
-                        stringResource(
-                            R.string.hike_weather_metrics,
-                            forecast.temperatureCelsius?.roundToInt()?.toString() ?: "—",
-                            forecast.precipitationProbabilityPercent?.roundToInt()?.toString() ?: "—",
-                            forecast.windGustKilometersPerHour?.roundToInt()?.toString() ?: "—",
-                        ),
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                    Text(
-                        stringResource(
-                            if (sample.stale) R.string.hike_forecast_stale else R.string.hike_forecast_updated,
-                            Instant
-                                .ofEpochMilli(
-                                    sample.forecast.fetchedAtEpochMillis,
-                                ).atZone(zone)
-                                .format(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT)),
-                        ),
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                } else {
-                    Text(
-                        stringResource(
-                            if (arrival ==
-                                null
-                            ) {
-                                R.string.hike_set_departure_weather
-                            } else {
-                                R.string.hike_weather_time_unavailable
-                            },
-                        ),
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                }
-                TextButton(onClick = { runCatching { uriHandler.openUri("https://open-meteo.com/") } }) {
-                    Text(stringResource(R.string.briefing_weather_data_by_open_meteo_com))
-                }
-            }
             if (!ui.data.previewSelected) {
                 PhoneGuidancePanel()
                 watchContent()
@@ -427,18 +409,47 @@ internal fun PhoneHikeWorkspace(
             }
         }
     }
-    if (scheduleOpen && plan != null) {
+    if (scheduleOpen && plan != null && model != null) {
         PhoneHikeScheduleDialog(
             plan,
-            ui.weather
-                .firstOrNull()
-                ?.forecast
-                ?.timeZoneId,
+            PhoneHikeScheduleContext(
+                ui.weather
+                    .firstOrNull()
+                    ?.forecast
+                    ?.timeZoneId,
+                PhoneHikeTimeline(model, plan).totalSeconds,
+                scheduleArriveFirst,
+            ),
             controller::saveSchedule,
         ) { scheduleOpen = false }
     }
     ui.checkpointDraft?.let { draft ->
         PhoneHikeCheckpointDialog(draft, controller::saveCheckpoint, controller::cancelCheckpoint)
+    }
+    ui.pendingClose?.let { pending ->
+        AlertDialog(
+            onDismissRequest = controller::dismissClose,
+            title = { Text(stringResource(R.string.hike_close_today_title)) },
+            text = {
+                Text(
+                    stringResource(
+                        if (pending.routeId == null) {
+                            R.string.hike_close_all_message
+                        } else {
+                            R.string.hike_close_today_message
+                        },
+                    ),
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { controller.confirmClose() }, modifier = Modifier.testTag("hike-confirm-close")) {
+                    Text(stringResource(R.string.common_action_close))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = controller::dismissClose) { Text(stringResource(R.string.common_action_cancel)) }
+            },
+        )
     }
     if (ui.pendingTodayId != null) {
         AlertDialog(
@@ -460,110 +471,7 @@ internal fun PhoneHikeWorkspace(
 }
 
 @Composable
-private fun PhoneHikeScheduleDialog(
-    plan: PhoneHikePlan,
-    routeZone: String?,
-    onSave: (String, String, String?) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    var date by rememberSaveable { mutableStateOf(plan.date ?: LocalDate.now().toString()) }
-    var time by rememberSaveable { mutableStateOf(plan.startTime ?: "08:00") }
-    var zone by rememberSaveable { mutableStateOf(plan.zoneId.orEmpty()) }
-    val valid =
-        runCatching {
-            LocalDate.parse(date)
-            LocalTime.parse(time)
-            if (zone.isNotBlank()) ZoneId.of(zone)
-        }.isSuccess
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.hike_departure)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                OutlinedTextField(
-                    date,
-                    { date = it },
-                    label = { Text(stringResource(R.string.hike_date)) },
-                    singleLine = true,
-                )
-                OutlinedTextField(
-                    time,
-                    { time = it },
-                    label = { Text(stringResource(R.string.hike_start_time)) },
-                    singleLine = true,
-                )
-                OutlinedTextField(zone, { zone = it }, label = {
-                    Text(
-                        stringResource(R.string.hike_time_zone),
-                    )
-                }, placeholder = {
-                    Text(
-                        routeZone ?: stringResource(R.string.hike_zone_auto),
-                    )
-                }, singleLine = true)
-                Text(stringResource(R.string.hike_zone_help), style = MaterialTheme.typography.bodySmall)
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = {
-                onSave(date, time, zone.takeIf { it.isNotBlank() })
-                onDismiss()
-            }, enabled = valid) { Text(stringResource(R.string.common_action_save)) }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_action_cancel)) } },
-    )
-}
-
-@Composable
-private fun PhoneHikeCheckpointDialog(
-    draft: PhoneHikeCheckpointDraft,
-    onSave: (String, Int) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    var name by rememberSaveable(draft.placeId) { mutableStateOf(draft.name) }
-    var stop by rememberSaveable(draft.placeId, draft.checkpointId) { mutableStateOf(draft.stopMinutes.toString()) }
-    val stopValue = stop.toIntOrNull()
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = {
-            Text(
-                stringResource(
-                    if (draft.checkpointId ==
-                        null
-                    ) {
-                        R.string.hike_add_checkpoint
-                    } else {
-                        R.string.hike_edit_checkpoint
-                    },
-                ),
-            )
-        },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                OutlinedTextField(name, {
-                    name = it
-                }, label = { Text(stringResource(R.string.hike_checkpoint_name)) }, singleLine = true)
-                OutlinedTextField(
-                    stop,
-                    { stop = it },
-                    label = { Text(stringResource(R.string.hike_stop_duration)) },
-                    singleLine = true,
-                )
-                Text(stringResource(R.string.hike_checkpoint_route_time), style = MaterialTheme.typography.bodySmall)
-            }
-        },
-        confirmButton = {
-            TextButton(
-                onClick = { onSave(name, stopValue ?: 0) },
-                enabled =
-                    stopValue != null && stopValue in 0..1_440,
-            ) { Text(stringResource(R.string.common_action_save)) }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_action_cancel)) } },
-    )
-}
-
-@Composable
+@Suppress("FunctionNaming") // Compose UI functions use uppercase names.
 internal fun PhoneHikeCheckpointLibrary(
     controller: PhoneHikeViewModel,
     onOpenHike: () -> Unit = {},
@@ -608,6 +516,27 @@ internal fun PhoneHikeCheckpointLibrary(
     }
 }
 
+private fun hikeClockLabel(
+    instant: Instant,
+    zone: ZoneId,
+    referenceDate: LocalDate,
+): String {
+    val time = instant.atZone(zone)
+    return time.format(
+        DateTimeFormatter.ofPattern(if (time.toLocalDate() == referenceDate) "HH:mm" else "MMM d, HH:mm"),
+    )
+}
+
+@Composable
+private fun hikePace(
+    metersPerSecond: Double,
+    metric: Boolean,
+): String =
+    stringResource(
+        if (metric) R.string.hike_pace_kmh else R.string.hike_pace_mph,
+        metersPerSecond * if (metric) 3.6 else 2.236_936,
+    )
+
 @Composable
 private fun hikeDistance(
     meters: Double,
@@ -645,20 +574,4 @@ private fun hikeDuration(seconds: Double): String {
             minutes % 60,
         )
     }
-}
-
-@Composable
-private fun hikeTabCloseIcon(
-    testTag: String,
-    onClose: () -> Unit,
-) {
-    Icon(
-        Icons.Default.Close,
-        contentDescription = stringResource(R.string.hike_close_tab),
-        modifier =
-            Modifier
-                .size(18.dp)
-                .clickable(onClick = onClose)
-                .testTag(testTag),
-    )
 }

@@ -1,24 +1,32 @@
 package com.glancemap.glancemapcompanionapp.hike
 
 import android.graphics.Paint
+import android.graphics.Typeface
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.interaction.collectIsDraggedAsState
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
@@ -28,76 +36,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
-import kotlinx.coroutines.flow.collect
-import kotlinx.coroutines.flow.distinctUntilChanged
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import kotlin.math.roundToInt
 
-private data class ProfilePoint(
-    val seconds: Double,
-    val elevation: Double?,
-    val breakBefore: Boolean,
-)
-
-private fun conditionColor(condition: PhoneHikeCondition?): Color? =
-    when (condition) {
-        PhoneHikeCondition.CLEAR -> Color(0xFFE3BD54)
-        PhoneHikeCondition.CLOUDY -> Color(0xFF8795A5)
-        PhoneHikeCondition.RAIN -> Color(0xFF5787AE)
-        PhoneHikeCondition.SNOW -> Color(0xFF82ABC0)
-        PhoneHikeCondition.STORM -> Color(0xFF8B6B99)
-        null -> null
-    }
-
-@Suppress("FunctionNaming")
-@Composable
-internal fun PhoneHikeWeatherLegend(bands: List<PhoneHikeWeatherBand>) {
-    if (bands.isEmpty()) return
-    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-        bands.map { it.condition }.distinct().forEach { condition ->
-            val label =
-                stringResource(
-                    when (condition) {
-                        PhoneHikeCondition.CLEAR -> R.string.hike_condition_clear
-                        PhoneHikeCondition.CLOUDY -> R.string.hike_condition_cloudy
-                        PhoneHikeCondition.RAIN -> R.string.hike_event_rain
-                        PhoneHikeCondition.SNOW -> R.string.hike_event_snow
-                        PhoneHikeCondition.STORM -> R.string.hike_event_storm
-                        null -> R.string.hike_condition_unknown
-                    },
-                )
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                val color = conditionColor(condition) ?: MaterialTheme.colorScheme.outline
-                Canvas(Modifier.size(8.dp)) { drawCircle(color.copy(alpha = if (condition == null) .25f else .6f)) }
-                Spacer(Modifier.width(3.dp))
-                Text(label, style = MaterialTheme.typography.labelSmall)
-            }
-        }
-    }
-}
-
-private fun profilePoints(
-    model: PhoneHikeRouteModel,
-    timeline: PhoneHikeTimeline,
-): List<ProfilePoint> {
-    val route =
-        model.graphPoints.mapNotNull { point ->
-            model.atDistance(point.distanceMeters)?.let { position ->
-                ProfilePoint(timeline.secondsAt(position), point.elevationMeters, point.startsNewSegment)
-            }
-        }
-    return (
-        route +
-            timeline.stops.flatMap { stop ->
-                listOf(
-                    ProfilePoint(stop.start, stop.position.elevationMeters, false),
-                    ProfilePoint(stop.end, stop.position.elevationMeters, false),
-                )
-            }
-    ).sortedBy(ProfilePoint::seconds)
-}
+private val graphClock: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
+private val LivePositionColor = Color(0xFF0284C7)
+private val CursorColor = Color(0xFF7C3AED)
 
 internal data class PhoneHikeGraphInputs(
     val model: PhoneHikeRouteModel,
@@ -109,194 +55,91 @@ internal data class PhoneHikeGraphInputs(
     val zone: ZoneId,
     val metric: Boolean,
     val bands: List<PhoneHikeWeatherBand>,
+    val weather: PhoneHikeWeatherChart? = null,
+    val marks: List<PhoneHikeHourMark> = emptyList(),
+    val sunset: Instant? = null,
+    /** Text of the bubble at the cursor, one entry per line. */
+    val cursorLines: List<String> = emptyList(),
 )
 
-// The scroll, cursor and chart share one coordinate system and are kept together.
-@Suppress("LongMethod", "CyclomaticComplexMethod", "FunctionNaming")
+private class GraphPaints(
+    density: Float,
+    label: Color,
+) {
+    val label = paint(label, 10f * density)
+    val centered = paint(label, 10f * density).apply { textAlign = Paint.Align.CENTER }
+    val temperature = paint(label, 11f * density, bold = true).apply { textAlign = Paint.Align.CENTER }
+    val checkpoint = paint(label, 10f * density, bold = true)
+    val bubble = paint(label, 11f * density)
+
+    private fun paint(
+        color: Color,
+        size: Float,
+        bold: Boolean = false,
+    ) = Paint().apply {
+        this.color = color.toArgb()
+        textSize = size
+        isAntiAlias = true
+        if (bold) typeface = Typeface.DEFAULT_BOLD
+    }
+}
+
+private class GraphColors(
+    scheme: ColorScheme,
+) {
+    val profile = scheme.primary
+    val label = scheme.onSurfaceVariant
+    val checkpoint = scheme.tertiary
+    val surface = scheme.surface
+    val night = scheme.scrim.copy(alpha = .12f)
+    val bubble = scheme.inverseSurface
+    val onBubble = scheme.inverseOnSurface
+}
+
+/**
+ * The planned timeline as one graph: the elevation profile in front, the forecast behind it (sky tints,
+ * night, rain bars, freezing level) and an hourly icon row on top. The whole hike fits the width; tap or
+ * drag to move the cursor.
+ */
+@Suppress("FunctionNaming")
 @Composable
 internal fun PhoneHikeGraph(
     inputs: PhoneHikeGraphInputs,
     onInspect: (Double) -> Unit,
+    startShift: PhoneHikeStartShift? = null,
 ) {
-    val model = inputs.model
-    val plan = inputs.plan
     val timeline = inputs.timeline
-    val selectedSeconds = inputs.selectedSeconds
-    val current = inputs.current
-    val departure = inputs.departure
-    val zone = inputs.zone
-    val metric = inputs.metric
-    val bands = inputs.bands
-    val scroll = rememberScrollState()
-    val dragged by scroll.interactionSource.collectIsDraggedAsState()
     val latestInspect by rememberUpdatedState(onInspect)
-    var programmatic by remember { mutableStateOf(false) }
-    val primary = MaterialTheme.colorScheme.primary
-    val labelColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val latestShift by rememberUpdatedState(startShift)
+    val haptics = LocalHapticFeedback.current
     val profileDescription = stringResource(R.string.hike_profile_description)
-    val rainLabel = stringResource(R.string.hike_event_rain)
-    val snowLabel = stringResource(R.string.hike_event_snow)
-    val stormLabel = stringResource(R.string.hike_event_storm)
-    val checkpoints = remember(model, plan.checkpoints) { model.orderedCheckpoints(plan) }
-    val points = remember(model, timeline) { profilePoints(model, timeline) }
+    val checkpoints = remember(inputs.model, inputs.plan.checkpoints) { inputs.model.orderedCheckpoints(inputs.plan) }
+    val checkpointLabels = checkpoints.map { (checkpoint, _) -> checkpointLabel(checkpoint) }
+    val points = remember(inputs.model, timeline) { phoneHikeProfilePoints(inputs.model, timeline) }
+    val runs = remember(points) { phoneHikeProfileRuns(points) }
     val elevations = remember(points) { points.mapNotNull { it.elevation?.takeIf(Double::isFinite) } }
-    val minimum = elevations.minOrNull() ?: 0.0
-    val maximum = elevations.maxOrNull() ?: minimum
-    val minLabel = if (metric) "${minimum.roundToInt()} m" else "${(minimum * 3.28084).roundToInt()} ft"
-    val maxLabel = if (metric) "${maximum.roundToInt()} m" else "${(maximum * 3.28084).roundToInt()} ft"
-    BoxWithConstraints(
-        Modifier.fillMaxWidth().height(154.dp).testTag("hike-profile").semantics {
-            contentDescription = profileDescription
-            progressBarRangeInfo = ProgressBarRangeInfo(selectedSeconds.toFloat(), 0f..timeline.totalSeconds.toFloat())
-            setProgress { value ->
-                latestInspect(value.toDouble().coerceIn(0.0, timeline.totalSeconds))
-                true
-            }
-        },
+    val colors = GraphColors(MaterialTheme.colorScheme)
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .height(220.dp)
+            .testTag("hike-profile")
+            .semantics {
+                contentDescription = profileDescription
+                progressBarRangeInfo =
+                    ProgressBarRangeInfo(inputs.selectedSeconds.toFloat(), 0f..timeline.totalSeconds.toFloat())
+                setProgress { value ->
+                    latestInspect(value.toDouble().coerceIn(0.0, timeline.totalSeconds))
+                    true
+                }
+            }.phoneHikeTimelineGestures(
+                timeline.totalSeconds,
+                shift = { latestShift },
+                onShiftStarted = { haptics.performHapticFeedback(HapticFeedbackType.LongPress) },
+            ) { latestInspect(it) },
     ) {
-        val viewport = with(LocalDensity.current) { maxWidth.toPx() }
-        val contentWidth = maxWidth * 3f
-        val graphWidth = viewport * 2f
-        LaunchedEffect(model, timeline, scroll, graphWidth) {
-            var userScroll = false
-            snapshotFlow { Triple(scroll.value, scroll.isScrollInProgress, dragged) }
-                .distinctUntilChanged()
-                .collect { (value, scrolling, dragging) ->
-                    if (dragging) userScroll = true
-                    if (userScroll && !programmatic) {
-                        latestInspect((value / graphWidth * timeline.totalSeconds).coerceIn(0.0, timeline.totalSeconds))
-                    }
-                    if (!scrolling) userScroll = false
-                }
-        }
-        LaunchedEffect(model, selectedSeconds, scroll.isScrollInProgress, graphWidth, timeline) {
-            if (!scroll.isScrollInProgress) {
-                programmatic = true
-                try {
-                    val offset = selectedSeconds / timeline.totalSeconds.coerceAtLeast(1.0) * graphWidth
-                    scroll.scrollTo(offset.roundToInt())
-                } finally {
-                    programmatic = false
-                }
-            }
-        }
-        Box(Modifier.fillMaxSize().horizontalScroll(scroll)) {
-            Canvas(Modifier.width(contentWidth).fillMaxHeight()) {
-                val chartTop = 12.dp.toPx()
-                val chartBottom = size.height - 27.dp.toPx()
-                val span = (maximum - minimum).coerceAtLeast(1.0)
-
-                fun x(seconds: Double): Float {
-                    val fraction = (seconds / timeline.totalSeconds.coerceAtLeast(1.0)).toFloat()
-                    return viewport / 2f + graphWidth * fraction
-                }
-
-                fun y(elevation: Double): Float {
-                    val fraction = (1.0 - (elevation - minimum) / span).toFloat()
-                    return chartTop + (chartBottom - chartTop) * fraction
-                }
-                bands.forEach { band ->
-                    val color = conditionColor(band.condition)
-                    if (color != null) {
-                        drawRect(
-                            color.copy(alpha = .12f),
-                            Offset(x(band.startSeconds), chartTop),
-                            Size(x(band.endSeconds) - x(band.startSeconds), chartBottom - chartTop),
-                        )
-                    }
-                }
-                val path = Path()
-                var drawing = false
-                points.forEach { point ->
-                    val elevation = point.elevation
-                    if (elevation == null || !elevation.isFinite()) {
-                        drawing = false
-                    } else {
-                        if (!drawing || point.breakBefore) {
-                            path.moveTo(x(point.seconds), y(elevation))
-                        } else {
-                            path.lineTo(x(point.seconds), y(elevation))
-                        }
-                        drawing = true
-                    }
-                }
-                drawPath(path, primary, style = Stroke(2.dp.toPx()))
-                drawLine(
-                    labelColor.copy(alpha = .5f),
-                    Offset(x(0.0), chartBottom),
-                    Offset(x(timeline.totalSeconds), chartBottom),
-                )
-                val markerPaint =
-                    Paint().apply {
-                        color = labelColor.toArgb()
-                        textSize = 10.dp.toPx()
-                        isAntiAlias = true
-                    }
-                var lastCheckpointEnd = Float.NEGATIVE_INFINITY
-                checkpoints.forEach { (checkpoint, point) ->
-                    val checkpointX = x(timeline.secondsAt(point))
-                    drawCircle(primary, 4.dp.toPx(), Offset(checkpointX, chartBottom))
-                    val label = checkpoint.name.take(18)
-                    if (checkpointX > lastCheckpointEnd) {
-                        drawContext.canvas.nativeCanvas.drawText(
-                            label,
-                            checkpointX + 5.dp.toPx(),
-                            chartBottom - 7.dp.toPx(),
-                            markerPaint,
-                        )
-                        lastCheckpointEnd = checkpointX + markerPaint.measureText(label) + 12.dp.toPx()
-                    }
-                }
-                var lastMarkerEnd = Float.NEGATIVE_INFINITY
-                bands.zipWithNext().forEach { (before, after) ->
-                    val label =
-                        when (after.condition) {
-                            PhoneHikeCondition.RAIN -> rainLabel
-                            PhoneHikeCondition.SNOW -> snowLabel
-                            PhoneHikeCondition.STORM -> stormLabel
-                            else -> null
-                        }
-                    val markerX = x(after.startSeconds)
-                    val conditionChanged = before.condition != null && before.condition != after.condition
-                    if (conditionChanged && label != null && markerX > lastMarkerEnd) {
-                        drawCircle(labelColor, 3.dp.toPx(), Offset(markerX, chartTop + 4.dp.toPx()))
-                        drawContext.canvas.nativeCanvas.drawText(
-                            label,
-                            markerX + 5.dp.toPx(),
-                            chartTop + 8.dp.toPx(),
-                            markerPaint,
-                        )
-                        lastMarkerEnd = markerX + markerPaint.measureText(label) + 12.dp.toPx()
-                    }
-                }
-                current?.let {
-                    val currentX = x(timeline.secondsAt(it))
-                    drawLine(Color(0xFF0284C7), Offset(currentX, chartTop), Offset(currentX, chartBottom), 2.dp.toPx())
-                }
-                if (departure != null) {
-                    val paint =
-                        Paint().apply {
-                            color = labelColor.toArgb()
-                            textSize = 10.dp.toPx()
-                            isAntiAlias = true
-                            textAlign = Paint.Align.CENTER
-                        }
-                    val formatter = DateTimeFormatter.ofPattern("HH:mm")
-                    for (tick in 0..4) {
-                        val seconds = timeline.totalSeconds * tick / 4.0
-                        val label = departure.plusSeconds(seconds.toLong()).atZone(zone).format(formatter)
-                        drawContext.canvas.nativeCanvas.drawText(label, x(seconds), size.height - 6.dp.toPx(), paint)
-                    }
-                }
-            }
-        }
         Canvas(Modifier.fillMaxSize()) {
-            drawLine(
-                Color(0xFF9333EA),
-                Offset(size.width / 2f, 0f),
-                Offset(size.width / 2f, size.height - 22.dp.toPx()),
-                2.dp.toPx(),
-            )
+            drawGraph(inputs, GraphShape(runs, elevations, checkpoints, checkpointLabels), colors)
         }
         if (elevations.isEmpty()) {
             Text(
@@ -304,19 +147,221 @@ internal fun PhoneHikeGraph(
                 Modifier.align(Alignment.Center),
                 style = MaterialTheme.typography.bodySmall,
             )
-        } else {
-            Text(
-                maxLabel,
-                Modifier.align(Alignment.TopStart),
-                style = MaterialTheme.typography.labelSmall,
-                color = labelColor,
-            )
-            Text(
-                minLabel,
-                Modifier.align(Alignment.BottomStart).padding(bottom = 23.dp),
-                style = MaterialTheme.typography.labelSmall,
-                color = labelColor,
-            )
         }
     }
 }
+
+@Composable
+private fun checkpointLabel(checkpoint: PhoneHikeCheckpoint): String =
+    if (checkpoint.stopMinutes > 0) {
+        "${checkpoint.name.take(16)} · ${stringResource(R.string.hike_stop_minutes, checkpoint.stopMinutes)}"
+    } else {
+        checkpoint.name.take(18)
+    }
+
+private class GraphShape(
+    val runs: List<List<PhoneHikeProfilePoint>>,
+    val elevations: List<Double>,
+    val checkpoints: List<Pair<PhoneHikeCheckpoint, PhoneHikePosition>>,
+    val checkpointLabels: List<String>,
+)
+
+private fun DrawScope.drawGraph(
+    inputs: PhoneHikeGraphInputs,
+    shape: GraphShape,
+    colors: GraphColors,
+) {
+    val timeline = inputs.timeline
+    val paints = GraphPaints(density, colors.label)
+    val inset = PHONE_HIKE_GRAPH_INSET_DP.dp.toPx()
+    val plotTop = 44.dp.toPx()
+    val profileTop = plotTop + 40.dp.toPx()
+    val plotBottom = size.height - 20.dp.toPx()
+    val minimum = shape.elevations.minOrNull() ?: 0.0
+    val maximum = shape.elevations.maxOrNull() ?: minimum
+    val span = (maximum - minimum).coerceAtLeast(1.0)
+    val frame =
+        PhoneHikeChartFrame(
+            horizontal = inset..(size.width - inset),
+            top = plotTop,
+            bottom = plotBottom,
+            x = { seconds ->
+                inset + (size.width - 2 * inset) * (seconds / timeline.totalSeconds.coerceAtLeast(1.0)).toFloat()
+            },
+            elevationY = { elevation ->
+                profileTop + (plotBottom - profileTop) * (1.0 - (elevation - minimum) / span).toFloat()
+            },
+            elevationRange = minimum.takeIf { shape.elevations.isNotEmpty() }?.rangeTo(maximum),
+        )
+    drawPhoneHikeSky(inputs.bands, inputs.weather, frame, colors.night)
+    drawProfile(shape.runs, frame, colors.profile)
+    drawLine(colors.label.copy(alpha = .5f), Offset(frame.left, plotBottom), Offset(frame.right, plotBottom))
+    inputs.weather?.let { chart -> drawFreezingLabel(chart, frame, inputs.metric, paints) }
+    if (shape.elevations.isNotEmpty()) {
+        val labelX = frame.left + 2.dp.toPx()
+        val maxY = frame.elevationY(maximum) - 4.dp.toPx()
+        nativeText(phoneHikeElevationText(maximum, inputs.metric), labelX, maxY, paints.label)
+        nativeText(phoneHikeElevationText(minimum, inputs.metric), labelX, plotBottom - 4.dp.toPx(), paints.label)
+    }
+    drawCheckpoints(shape, frame, timeline, colors, paints)
+    inputs.current?.let {
+        val x = frame.x(timeline.secondsAt(it))
+        drawLine(LivePositionColor, Offset(x, plotTop), Offset(x, plotBottom), 2.dp.toPx())
+    }
+    drawHourRow(inputs, frame, paints)
+    drawTimeAxis(inputs, frame, paints, colors.label)
+    drawCursor(inputs, frame, colors, paints)
+}
+
+private fun DrawScope.drawProfile(
+    runs: List<List<PhoneHikeProfilePoint>>,
+    frame: PhoneHikeChartFrame,
+    color: Color,
+) {
+    runs.forEach { run ->
+        val line = Path()
+        run.forEachIndexed { index, point ->
+            val offset = Offset(frame.x(point.seconds), frame.elevationY(point.elevation!!))
+            if (index == 0) line.moveTo(offset.x, offset.y) else line.lineTo(offset.x, offset.y)
+        }
+        val fill =
+            Path().apply {
+                addPath(line)
+                lineTo(frame.x(run.last().seconds), frame.bottom)
+                lineTo(frame.x(run.first().seconds), frame.bottom)
+                close()
+            }
+        drawPath(fill, color.copy(alpha = .22f))
+        drawPath(line, color, style = Stroke(2.5.dp.toPx()))
+    }
+}
+
+private fun DrawScope.drawCheckpoints(
+    shape: GraphShape,
+    frame: PhoneHikeChartFrame,
+    timeline: PhoneHikeTimeline,
+    colors: GraphColors,
+    paints: GraphPaints,
+) {
+    var lastLabelEnd = Float.NEGATIVE_INFINITY
+    paints.checkpoint.color = colors.checkpoint.toArgb()
+    shape.checkpoints.forEachIndexed { index, (_, point) ->
+        val x = frame.x(timeline.secondsAt(point))
+        val y = point.elevationMeters?.takeIf { shape.elevations.isNotEmpty() }?.let(frame.elevationY) ?: frame.bottom
+        drawLine(colors.checkpoint.copy(alpha = .6f), Offset(x, y), Offset(x, frame.bottom), 1.dp.toPx())
+        drawCircle(colors.surface, 5.dp.toPx(), Offset(x, y))
+        drawCircle(colors.checkpoint, 5.dp.toPx(), Offset(x, y), style = Stroke(2.dp.toPx()))
+        val label = shape.checkpointLabels[index]
+        val width = paints.checkpoint.measureText(label)
+        val start = (x - width / 2f).coerceIn(frame.left, frame.right - width)
+        if (start > lastLabelEnd) {
+            nativeText(label, start, y - 9.dp.toPx(), paints.checkpoint)
+            lastLabelEnd = start + width + 8.dp.toPx()
+        }
+    }
+}
+
+private fun DrawScope.drawHourRow(
+    inputs: PhoneHikeGraphInputs,
+    frame: PhoneHikeChartFrame,
+    paints: GraphPaints,
+) {
+    val iconSize = 22.dp.toPx()
+    inputs.marks.forEach { mark ->
+        val x = frame.x(mark.seconds).coerceIn(frame.left + iconSize / 2f, frame.right - iconSize / 2f)
+        mark.symbol?.let { drawPhoneHikeSymbol(it, mark.night, Offset(x, 15.dp.toPx()), iconSize) }
+        mark.temperatureCelsius?.let { celsius ->
+            paints.temperature.color = (if (celsius > 0.0) PhoneHikeWarmColor else PhoneHikeRainColor).toArgb()
+            nativeText("${celsius.roundToInt()}°", x, 38.dp.toPx(), paints.temperature)
+        }
+    }
+}
+
+private fun DrawScope.drawFreezingLabel(
+    chart: PhoneHikeWeatherChart,
+    frame: PhoneHikeChartFrame,
+    metric: Boolean,
+    paints: GraphPaints,
+) {
+    val (start, level) = drawPhoneHikeFreezingLevel(chart, frame) ?: return
+    val text = "0 °C · ${phoneHikeElevationText(level, metric)}"
+    val previous = paints.label.color
+    paints.label.color = PhoneHikeFreezingColor.toArgb()
+    val x = (start.x + 3.dp.toPx()).coerceAtMost(frame.right - paints.label.measureText(text))
+    nativeText(text, x, start.y - 3.dp.toPx(), paints.label)
+    paints.label.color = previous
+}
+
+private fun DrawScope.drawTimeAxis(
+    inputs: PhoneHikeGraphInputs,
+    frame: PhoneHikeChartFrame,
+    paints: GraphPaints,
+    tickColor: Color,
+) {
+    val departure = inputs.departure ?: return
+    val baseline = size.height - 6.dp.toPx()
+    val taken = mutableListOf<ClosedFloatingPointRange<Float>>()
+    val finish = departure.plusSeconds(inputs.timeline.totalSeconds.toLong())
+    inputs.sunset?.takeIf { it.isAfter(departure) && it.isBefore(finish) }?.let { sunset ->
+        val x = frame.x((sunset.epochSecond - departure.epochSecond).toDouble())
+        val text = sunset.atZone(inputs.zone).format(graphClock)
+        val width = 12.dp.toPx() + paints.label.measureText(text)
+        val start = (x - width / 2f).coerceIn(frame.left, frame.right - width)
+        val moon = Offset(start + 5.dp.toPx(), baseline - 4.dp.toPx())
+        drawPhoneHikeSymbol(PhoneHikeSymbol.CLEAR, night = true, moon, 12.dp.toPx())
+        nativeText(text, start + 12.dp.toPx(), baseline, paints.label)
+        taken += start..(start + width)
+    }
+    val ticks = inputs.marks.map { it.seconds to it.instant }.ifEmpty { listOf(0.0 to departure) }
+    ticks.forEach { (seconds, instant) ->
+        val text = instant.atZone(inputs.zone).format(graphClock)
+        val half = paints.centered.measureText(text) / 2f
+        val x = frame.x(seconds).coerceIn(frame.left + half, frame.right - half)
+        val range = (x - half - 4.dp.toPx())..(x + half + 4.dp.toPx())
+        if (taken.none { it.start < range.endInclusive && range.start < it.endInclusive }) {
+            val tickX = frame.x(seconds)
+            val tickEnd = Offset(tickX, frame.bottom + 3.dp.toPx())
+            drawLine(tickColor.copy(alpha = .5f), Offset(tickX, frame.bottom), tickEnd)
+            nativeText(text, x, baseline, paints.centered)
+            taken += range
+        }
+    }
+}
+
+private fun DrawScope.drawCursor(
+    inputs: PhoneHikeGraphInputs,
+    frame: PhoneHikeChartFrame,
+    colors: GraphColors,
+    paints: GraphPaints,
+) {
+    val x = frame.x(inputs.selectedSeconds)
+    drawLine(CursorColor, Offset(x, frame.top), Offset(x, frame.bottom), 1.5.dp.toPx())
+    inputs.timeline
+        .atSeconds(inputs.selectedSeconds)
+        .elevationMeters
+        ?.takeIf { frame.elevationRange != null }
+        ?.let { elevation ->
+            val center = Offset(x, frame.elevationY(elevation))
+            drawCircle(colors.surface, 6.dp.toPx(), center)
+            drawCircle(CursorColor, 4.5.dp.toPx(), center)
+        }
+    if (inputs.cursorLines.isEmpty()) return
+    paints.bubble.color = colors.onBubble.toArgb()
+    val padding = 8.dp.toPx()
+    val lineHeight = 14.dp.toPx()
+    val width = inputs.cursorLines.maxOf { paints.bubble.measureText(it) } + padding * 2
+    val height = lineHeight * inputs.cursorLines.size + padding
+    val left = (x - width / 2f).coerceIn(frame.left, (frame.right - width).coerceAtLeast(frame.left))
+    val top = frame.top + 2.dp.toPx()
+    drawRoundRect(colors.bubble, Offset(left, top), Size(width, height), CornerRadius(8.dp.toPx()))
+    inputs.cursorLines.forEachIndexed { index, line ->
+        nativeText(line, left + padding, top + padding / 2f + lineHeight * (index + 1) - 3.dp.toPx(), paints.bubble)
+    }
+}
+
+private fun DrawScope.nativeText(
+    text: String,
+    x: Float,
+    y: Float,
+    paint: Paint,
+) = drawContext.canvas.nativeCanvas.drawText(text, x, y, paint)

@@ -15,15 +15,16 @@ class PhoneHikeModelsTest {
     @Test
     fun openingGpxInNewTabAddsAndSelectsDistinctRouteTabs() {
         val today = PhoneHikeWorkspaceData().useForToday("today")
-        val first = today.openPreviewTab("route-a", "Ridge route")
-        val second = first.openPreviewTab("route-b", "Valley route")
-        val repeated = second.openPreviewTab("route-b", "Valley route")
+        val first = today.openTab("route-a", "Ridge route")
+        val second = first.openTab("route-b", "Valley route")
+        val repeated = second.openTab("route-b", "Valley route")
 
-        assertEquals(listOf("route-a", "route-b"), repeated.previewTabs.map(PhoneHikePreviewTab::routeId))
+        assertEquals(listOf("today", "route-a", "route-b"), repeated.openRouteIds)
         assertEquals("route-b", repeated.selectedId)
-        assertEquals("Valley route", repeated.previewTabs.last().title)
-        assertEquals("today", repeated.copy(previewSelected = false).selectedId)
+        assertEquals("Valley route", repeated.tabTitle("route-b"))
+        assertEquals("today", repeated.selectToday().selectedId)
         assertEquals("route-a", repeated.selectPreviewTab("route-a").selectedId)
+        assertEquals("today", repeated.openTab("today", "Today").selectedId)
     }
 
     @Test
@@ -31,68 +32,106 @@ class PhoneHikeModelsTest {
         val data =
             PhoneHikeWorkspaceData()
                 .useForToday("today")
-                .openPreview("preview")
-                .openPreviewTab("route-a", "A")
-                .openPreviewTab("route-b", "B")
+                .openTab("route-a", "A")
+                .openTab("route-b", "B")
                 .selectPreviewTab("route-a")
 
         val closedA = data.closeTab("route-a")
-        assertEquals(listOf("route-b"), closedA.previewTabs.map(PhoneHikePreviewTab::routeId))
+        assertEquals(listOf("today", "route-b"), closedA.openRouteIds)
         assertEquals("route-b", closedA.selectedId)
 
         val closedB = closedA.closeTab("route-b")
-        assertEquals("preview", closedB.selectedId)
-        assertEquals(null, closedB.selectedPreviewTabId)
-
-        val closedPreview = closedB.closeTab("preview")
-        assertEquals(null, closedPreview.previewId)
-        assertFalse(closedPreview.previewSelected)
-        assertEquals("today", closedPreview.selectedId)
+        assertEquals("today", closedB.selectedId)
+        assertFalse(closedB.previewSelected)
+        assertEquals(closedB, closedB.closeTab("unknown"))
     }
 
     @Test
-    fun closingUnselectedTabKeepsSelectionAndUnknownTabIsNoOp() {
+    fun closingTodayArchivesItsPlanAndSelectsTheNextTab() {
+        val plan = PhoneHikePlan("today", startTime = "07:30")
         val data =
             PhoneHikeWorkspaceData()
+                .updatePlan(plan)
                 .useForToday("today")
-                .openPreview("preview")
-                .openPreviewTab("route-a", "A")
+                .openTab("route-a", "A")
+                .selectToday()
 
-        val closedPreview = data.closeTab("preview")
-        assertEquals(null, closedPreview.previewId)
-        assertEquals("route-a", closedPreview.selectedId)
+        val closed = data.closeTab("today")
 
-        val fromToday = data.copy(previewSelected = false).closeTab("route-a")
-        assertEquals("today", fromToday.selectedId)
-        assertEquals(emptyList<PhoneHikePreviewTab>(), fromToday.previewTabs)
-
-        assertEquals(data, data.closeTab("today"))
+        assertNull(closed.todayId)
+        assertTrue(closed.todayChosen)
+        assertEquals("07:30", closed.plan("today").startTime)
+        assertEquals("route-a", closed.selectedId)
+        assertNull(closed.closeTab("route-a").selectedId)
+        val reopened =
+            data
+                .closeTab("today")
+                .openTab("today", "Back")
+                .makeToday("today")
+        assertEquals(listOf("today", "route-a"), reopened.openRouteIds)
     }
 
     @Test
-    fun previewOfSameRouteDoesNotEditPinnedHike() {
-        val original = PhoneHikePlan("a", startTime = "08:00")
-        val data = PhoneHikeWorkspaceData().updatePlan(original).useForToday("a")
-        val preview = data.openPreview("a").updateSelectedPlan(original.copy(startTime = "10:00", inspecting = true))
-        assertEquals("08:00", preview.todayPlan?.startTime)
-        assertEquals("10:00", preview.selectedPlan?.startTime)
-        assertEquals("08:00", preview.copy(previewSelected = false).selectedPlan?.startTime)
-        val promoted = preview.useForToday("a")
-        assertEquals("10:00", promoted.selectedPlan?.startTime)
-        assertFalse(requireNotNull(promoted.selectedPlan).inspecting)
-    }
+    fun makingATabTodayKeepsThePreviousTodayOpenInItsPlace() {
+        val changed = PhoneHikePlan("a", startTime = "09:00", checkpoints = listOf(checkpoint(0, .5)))
+        val data =
+            PhoneHikeWorkspaceData(routeTitles = mapOf("a" to "Ridge"))
+                .useForToday("a")
+                .updateSelectedPlan(changed)
+                .openTab("b", "Valley")
+                .openTab("c", "Lake")
+                .selectPreviewTab("b")
 
-    @Test
-    fun replacingTodayArchivesItsCurrentCheckpointsAndSchedule() {
-        val original = PhoneHikePlan("a", startTime = "08:00")
-        val changed = original.copy(startTime = "09:00", checkpoints = listOf(checkpoint(0, .5)))
-        val data = PhoneHikeWorkspaceData().updatePlan(original).useForToday("a").updateSelectedPlan(changed)
-        val preview = data.openPreview("b")
-        assertEquals("a", preview.todayId)
-        assertEquals(changed, preview.todayPlan)
-        val promoted = preview.useForToday("b")
-        assertEquals(changed, promoted.plan("a"))
+        val promoted = data.makeToday("b")
+
+        assertEquals(listOf("b", "a", "c"), promoted.openRouteIds)
         assertEquals("b", promoted.selectedId)
+        assertEquals("Ridge", promoted.tabTitle("a"))
+        assertEquals(changed, promoted.plan("a"))
+        assertEquals(changed, promoted.selectPreviewTab("a").selectedPlan)
+        assertTrue(promoted.todayChosen)
+    }
+
+    @Test
+    fun tabsAreLimitedByDroppingTheOldestUnselectedTab() {
+        val data =
+            (1..PHONE_HIKE_MAX_TABS + 2).fold(PhoneHikeWorkspaceData().useForToday("today")) { workspace, index ->
+                workspace.openTab("route-$index", "Route $index")
+            }
+
+        assertEquals(PHONE_HIKE_MAX_TABS, data.openRouteIds.size)
+        assertEquals("today", data.openRouteIds.first())
+        assertEquals("route-${PHONE_HIKE_MAX_TABS + 2}", data.selectedId)
+        assertFalse("route-1" in data.openRouteIds)
+    }
+
+    @Test
+    fun closeAllKeepsPlansAndStopsLibrarySeeding() {
+        val data = PhoneHikeWorkspaceData().useForToday("today").openTab("route-a", "A")
+
+        val closed = data.closeAllTabs()
+
+        assertTrue(closed.openRouteIds.isEmpty())
+        assertNull(closed.selectedId)
+        assertTrue(closed.todayChosen)
+        assertNotNull(closed.plans.firstOrNull { it.routeId == "today" })
+    }
+
+    @Test
+    fun legacyRoutePreviewSlotBecomesASelectedTab() {
+        val legacy =
+            PhoneHikeWorkspaceData(
+                todayId = "today",
+                previewId = "preview",
+                previewSelected = true,
+                previewTabs = listOf(PhoneHikePreviewTab("route-a", "A"), PhoneHikePreviewTab("today", "Dup")),
+                routeTitles = mapOf("preview" to "Old preview"),
+            ).migratedTabs()
+
+        assertNull(legacy.previewId)
+        assertEquals(listOf("today", "preview", "route-a"), legacy.openRouteIds)
+        assertEquals("preview", legacy.selectedId)
+        assertEquals("Old preview", legacy.tabTitle("preview"))
     }
 
     @Test

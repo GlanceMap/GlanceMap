@@ -15,8 +15,17 @@ class PhoneHikeStoreTest {
         val store = PhoneHikeStore(folder)
         val route = hikeRoute()
         store.saveRoute(route)
-        val plan = PhoneHikePlan(route.id, "2026-10-15", "08:00", "Europe/Paris", 1, .25, true, listOf(checkpoint(1, .5, 15)))
-        val data = PhoneHikeWorkspaceData().updatePlan(plan).useForToday(route.id).openPreview(route.id)
+        val otherId = phoneHikeRouteId("another-gpx", route.points, route.routeOffsetMeters)
+        val other = route.copy(id = otherId, trackId = "another-gpx")
+        store.saveRoute(other)
+        val plan =
+            PhoneHikePlan(route.id, "2026-10-15", "08:00", "Europe/Paris", 1, .25, true, listOf(checkpoint(1, .5, 15)))
+        val data =
+            PhoneHikeWorkspaceData()
+                .updatePlan(plan)
+                .updatePlan(plan.copy(routeId = other.id))
+                .useForToday(route.id)
+                .openTab(other.id, "Another trail")
         store.save(data)
         val recreated = PhoneHikeStore(folder)
         assertEquals(data, recreated.load())
@@ -38,7 +47,7 @@ class PhoneHikeStoreTest {
                 title = "Another trail",
             )
         store.saveRoute(route)
-        val data = PhoneHikeWorkspaceData().openPreviewTab(route.id, route.title)
+        val data = PhoneHikeWorkspaceData().openTab(route.id, route.title)
         store.save(data)
 
         assertEquals(data, PhoneHikeStore(folder).load())
@@ -52,6 +61,24 @@ class PhoneHikeStoreTest {
         )
 
         assertTrue(PhoneHikeStore(folder).load().previewTabs.isEmpty())
+    }
+
+    @Test
+    fun oldWorkspaceRoutePreviewOpensAsATab() {
+        val folder = temporary.newFolder()
+        val route = hikeRoute()
+        PhoneHikeStore(folder).saveRoute(route)
+        File(folder, "workspace.json").writeText(
+            """{"todayId":null,"previewId":"${route.id}","previewSelected":true,"plans":[],"todayPlan":null,""" +
+                """"routeTitles":{"${route.id}":"Test route"}}""",
+        )
+
+        val loaded = PhoneHikeStore(folder).load()
+
+        assertNull(loaded.previewId)
+        assertEquals(listOf(route.id), loaded.openRouteIds)
+        assertEquals(route.id, loaded.selectedId)
+        assertFalse(loaded.todayChosen)
     }
 
     @Test
