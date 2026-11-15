@@ -69,12 +69,48 @@ class PhoneLibraryPoiBrowserTest {
         val other = peak.copy(id = "alps.poi#8")
         assertFalse(oneHidden.isPoiShown(peak, 13))
         assertTrue(oneHidden.isPoiShown(other, 13))
-        // A hidden category or file switches its POIs off and locks their switches.
+        // A hidden category or file switches its POIs off.
         val categoryHidden = source.copy(disabledCategoryIds = setOf(13))
         assertFalse(categoryHidden.listedScopeShown(13))
         assertFalse(categoryHidden.isPoiShown(other, 13))
         assertFalse(source.copy(isEnabled = false).listedScopeShown(13))
         assertTrue(source.listedScopeShown(13))
+    }
+
+    @Test
+    fun switchingOnACategoryOfAHiddenFileShowsOnlyThatCategory() {
+        val fileHidden = source.copy(isEnabled = false)
+        val reveal = fileHidden.scopeChange(13, visible = true)
+        assertEquals(true, reveal.fileVisible)
+        assertEquals(setOf(10, 11, 12, 14), reveal.othersHidden)
+        assertEquals(setOf(13), reveal.categories)
+        assertTrue(reveal.visible)
+        // In a shown file a category switch only changes that category, and the file switch the whole file.
+        val inShownFile = source.scopeChange(13, visible = true)
+        assertNull(inShownFile.fileVisible)
+        assertEquals(emptySet<Int>(), inShownFile.othersHidden)
+        assertEquals(setOf(12, 13, 14), source.scopeChange(12, visible = false).categories)
+        val fileOff = source.scopeChange(null, visible = false)
+        assertEquals(false, fileOff.fileVisible)
+        assertEquals(emptySet<Int>(), fileOff.categories)
+        assertEquals(setOf(10, 11, 12, 13, 14), source.scopeChange(null, visible = true).categories)
+    }
+
+    @Test
+    fun poisShownOneByOneInsideAHiddenCategoryCountAndShowAsPartlyShown() {
+        val oneShown = source.copy(disabledCategoryIds = setOf(13), shownPois = mapOf(7L to setOf(13)))
+        assertEquals(PhoneLibraryFolderVisibilityCount(1, 80), oneShown.visibilityCount(13))
+        assertEquals(PhoneLibraryFolderVisibilityCount(35, 114), oneShown.visibilityCount(12))
+        assertEquals(ToggleableState.Indeterminate, oneShown.visibilityState(13))
+        // The category itself stays off, so its switch turns it on rather than off.
+        assertFalse(oneShown.listedScopeShown(13))
+
+        val peak = PhoneMapPoi("alps.poi#7", "alps.poi", GeoPoint(45.0, 6.0), PoiType.PEAK, "Dôme", null)
+        assertTrue(oneShown.isPoiShown(peak, 13))
+        assertFalse(oneShown.isPoiShown(peak.copy(id = "alps.poi#8"), 13))
+        // A hidden file shows nothing, whatever was switched on inside it.
+        assertFalse(oneShown.copy(isEnabled = false).isPoiShown(peak, 13))
+        assertEquals(ToggleableState.Off, oneShown.copy(isEnabled = false).visibilityState(13))
     }
 
     @Test

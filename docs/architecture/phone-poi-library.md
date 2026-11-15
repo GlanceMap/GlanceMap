@@ -21,8 +21,16 @@ Single POIs can be switched off too. They are stored as `file#poiId` entries
 source keeps the categories each hidden POI is filed under so counts and the
 category's partly-shown state stay right. The viewport query reads past the
 hidden POIs of a file and drops them, so they do not take visible POIs' places.
-A POI's switch is locked while its file or category is hidden, and showing a
-category again brings back the POIs hidden inside it. A leaf category's switch
+A POI can also be switched on inside a hidden category: it is stored as a
+`file#poiId` entry in a second "shown" set, the viewport query reads those POIs
+by id first (chunked under SQLite's bound-argument limit) and then the file's
+other visible POIs, and counts add them back. Switching one POI on in a hidden
+file turns the file on with all its categories off, so only that POI appears.
+Switching a category on or off, from its row or Show all, clears the POIs
+switched one by one inside it in both directions.
+Likewise, switching a category on while its file is hidden turns the file on
+with every other category off, so only that category appears instead of all
+of its siblings; the file's own switch still covers the whole file. A leaf category's switch
 shows the category's own on/off, not its partly-shown state, so hiding one POI
 leaves it on and its next tap hides the category rather than undoing the hide.
 A category's POIs (at most 300) are loaded above the Library's lazy list and

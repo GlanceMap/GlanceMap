@@ -3,6 +3,7 @@
 package com.glancemap.glancemapcompanionapp.map
 
 import android.content.Context
+import android.content.SharedPreferences
 import java.io.File
 
 /** Persists the POI folders a user has hidden while new folders remain visible by default. */
@@ -49,26 +50,23 @@ internal class PhoneMapPoiSourceVisibilityPreferences(
         preferences.edit().putStringSet(KEY_DISABLED_CATEGORIES, updated).apply()
     }
 
-    /** POIs hidden one by one, by file; stored as `file#poiId` entries. */
-    fun hiddenPoiIds(): Map<String, Set<Long>> =
-        preferences
-            .getStringSet(KEY_HIDDEN_POIS, emptySet())
-            .orEmpty()
-            .mapNotNull(::parsePoiEntry)
-            .groupBy({ it.first }, { it.second })
-            .mapValues { (_, ids) -> ids.toSet() }
+    /** POIs hidden one by one inside shown categories, by file; stored as `file#poiId` entries. */
+    fun hiddenPoiIds(): Map<String, Set<Long>> = preferences.poiIds(KEY_HIDDEN_POIS)
 
     fun setPoisEnabled(
         fileName: String,
         poiIds: Set<Long>,
         enabled: Boolean,
-    ) {
-        val safeFileName = File(fileName).name
-        val entries = poiIds.map { poiEntry(safeFileName, it) }.toSet()
-        val stored = preferences.getStringSet(KEY_HIDDEN_POIS, emptySet()).orEmpty()
-        val updated = if (enabled) stored - entries else stored + entries
-        preferences.edit().putStringSet(KEY_HIDDEN_POIS, updated).apply()
-    }
+    ) = preferences.updatePoiIds(KEY_HIDDEN_POIS, fileName, poiIds, add = !enabled)
+
+    /** POIs shown one by one inside hidden categories, by file; stored as `file#poiId` entries. */
+    fun shownPoiIds(): Map<String, Set<Long>> = preferences.poiIds(KEY_SHOWN_POIS)
+
+    fun setPoisShown(
+        fileName: String,
+        poiIds: Set<Long>,
+        shown: Boolean,
+    ) = preferences.updatePoiIds(KEY_SHOWN_POIS, fileName, poiIds, add = shown)
 
     fun rename(
         oldFileName: String,
@@ -82,15 +80,12 @@ internal class PhoneMapPoiSourceVisibilityPreferences(
             disabledCategoryIds().flatMap { (file, ids) ->
                 ids.map { categoryEntry(if (file == oldSafeName) newSafeName else file, it) }
             }
-        val pois =
-            hiddenPoiIds().flatMap { (file, ids) ->
-                ids.map { poiEntry(if (file == oldSafeName) newSafeName else file, it) }
-            }
         preferences
             .edit()
             .putStringSet(KEY_DISABLED_FILE_NAMES, disabled)
             .putStringSet(KEY_DISABLED_CATEGORIES, categories.toSet())
-            .putStringSet(KEY_HIDDEN_POIS, pois.toSet())
+            .putStringSet(KEY_HIDDEN_POIS, preferences.renamedPoiEntries(KEY_HIDDEN_POIS, oldSafeName, newSafeName))
+            .putStringSet(KEY_SHOWN_POIS, preferences.renamedPoiEntries(KEY_SHOWN_POIS, oldSafeName, newSafeName))
             .apply()
     }
 
@@ -101,15 +96,12 @@ internal class PhoneMapPoiSourceVisibilityPreferences(
             disabledCategoryIds()
                 .filterKeys { it != safeName }
                 .flatMap { (file, ids) -> ids.map { categoryEntry(file, it) } }
-        val pois =
-            hiddenPoiIds()
-                .filterKeys { it != safeName }
-                .flatMap { (file, ids) -> ids.map { poiEntry(file, it) } }
         preferences
             .edit()
             .putStringSet(KEY_DISABLED_FILE_NAMES, disabled)
             .putStringSet(KEY_DISABLED_CATEGORIES, categories.toSet())
-            .putStringSet(KEY_HIDDEN_POIS, pois.toSet())
+            .putStringSet(KEY_HIDDEN_POIS, preferences.remainingPoiEntries(KEY_HIDDEN_POIS, safeName))
+            .putStringSet(KEY_SHOWN_POIS, preferences.remainingPoiEntries(KEY_SHOWN_POIS, safeName))
             .apply()
     }
 
@@ -118,6 +110,7 @@ internal class PhoneMapPoiSourceVisibilityPreferences(
         const val KEY_DISABLED_FILE_NAMES = "disabled_file_names"
         const val KEY_DISABLED_CATEGORIES = "disabled_categories"
         const val KEY_HIDDEN_POIS = "hidden_pois"
+        const val KEY_SHOWN_POIS = "shown_pois"
     }
 }
 
@@ -142,3 +135,41 @@ private fun parsePoiEntry(entry: String): Pair<String, Long>? {
     val id = entry.substring(separator + 1).toLongOrNull()
     return if (separator > 0 && id != null) entry.substring(0, separator) to id else null
 }
+
+private fun SharedPreferences.poiIds(key: String): Map<String, Set<Long>> =
+    getStringSet(key, emptySet())
+        .orEmpty()
+        .mapNotNull(::parsePoiEntry)
+        .groupBy({ it.first }, { it.second })
+        .mapValues { (_, ids) -> ids.toSet() }
+
+private fun SharedPreferences.updatePoiIds(
+    key: String,
+    fileName: String,
+    poiIds: Set<Long>,
+    add: Boolean,
+) {
+    val safeFileName = File(fileName).name
+    val entries = poiIds.map { poiEntry(safeFileName, it) }.toSet()
+    val stored = getStringSet(key, emptySet()).orEmpty()
+    val updated = if (add) stored + entries else stored - entries
+    edit().putStringSet(key, updated).apply()
+}
+
+private fun SharedPreferences.renamedPoiEntries(
+    key: String,
+    oldSafeName: String,
+    newSafeName: String,
+): Set<String> =
+    poiIds(key)
+        .flatMap { (file, ids) -> ids.map { poiEntry(if (file == oldSafeName) newSafeName else file, it) } }
+        .toSet()
+
+private fun SharedPreferences.remainingPoiEntries(
+    key: String,
+    safeName: String,
+): Set<String> =
+    poiIds(key)
+        .filterKeys { it != safeName }
+        .flatMap { (file, ids) -> ids.map { poiEntry(file, it) } }
+        .toSet()

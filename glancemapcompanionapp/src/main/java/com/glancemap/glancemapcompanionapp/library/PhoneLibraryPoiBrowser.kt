@@ -66,7 +66,6 @@ internal fun LazyListScope.libraryPoiDrillEntries(
         else -> {
             // One lazy row per POI, so opening a category of hundreds only composes the rows on screen,
             // and switching one POI recomposes the visible rows instead of the whole list.
-            val switchable = source.listedScopeShown(listed.categoryId)
             val reload = points.reload
             items(loaded, key = { "poi-point/${it.id}" }) { poi ->
                 val row =
@@ -74,7 +73,6 @@ internal fun LazyListScope.libraryPoiDrillEntries(
                         poi = poi,
                         editable = source.isUserPlaces,
                         shown = source.isPoiShown(poi, listed.categoryId),
-                        switchable = switchable,
                     )
                 libraryPoiPointRow(row, actions, reload) { mapActions.onShowPoi(poi) }
             }
@@ -253,8 +251,6 @@ private data class PhoneLibraryPoiPointRow(
     val poi: PhoneMapPoi,
     val editable: Boolean,
     val shown: Boolean,
-    /** Off while the POI's file or category is hidden: the category switch brings it back. */
-    val switchable: Boolean,
 )
 
 @Composable
@@ -277,7 +273,6 @@ private fun libraryPoiPointRow(
             var pending by remember(poi.id, row.shown) { mutableStateOf<Boolean?>(null) }
             Switch(
                 checked = pending ?: row.shown,
-                enabled = row.switchable,
                 onCheckedChange = { visible ->
                     pending = visible
                     scope.launch {

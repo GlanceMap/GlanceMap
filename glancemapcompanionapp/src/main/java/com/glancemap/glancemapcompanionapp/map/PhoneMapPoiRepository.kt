@@ -2,12 +2,14 @@ package com.glancemap.glancemapcompanionapp.map
 
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
+import com.glancemap.glancemapcompanionapp.refuges.PoiSqlitePoint
 import com.glancemap.glancemapcompanionapp.refuges.PoiSqliteViewport
 import com.glancemap.glancemapcompanionapp.refuges.isReadablePoiSqliteFile
 import com.glancemap.glancemapcompanionapp.refuges.readPoiSqliteCategories
 import com.glancemap.glancemapcompanionapp.refuges.readPoiSqliteCategoryPoints
 import com.glancemap.glancemapcompanionapp.refuges.readPoiSqlitePoiCategories
 import com.glancemap.glancemapcompanionapp.refuges.readPoiSqliteViewport
+import com.glancemap.glancemapcompanionapp.refuges.readPoiSqliteViewportByIds
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -35,7 +37,7 @@ internal class PhoneMapPoiRepository(
         limit: Int,
         enabledSourceFileNames: Set<String>? = null,
         disabledCategoryIds: Map<String, Set<Int>> = emptyMap(),
-        hiddenPoiIds: Map<String, Set<Long>> = emptyMap(),
+        oneByOne: PhoneMapPoiOneByOne = PhoneMapPoiOneByOne(),
     ): PhoneMapPoiQueryResult =
         withContext(Dispatchers.IO) {
             if (viewport.zoom < MINIMUM_POI_ZOOM || limit <= 0) return@withContext PhoneMapPoiQueryResult()
@@ -53,23 +55,24 @@ internal class PhoneMapPoiRepository(
                 val remaining = limit - pois.size
                 if (remaining <= 0) break
                 queriedSources += 1
-                val hidden = hiddenPoiIds[source.name].orEmpty()
                 val sourceLimit = min(perSourceLimit, remaining)
                 val points =
                     runCatching {
-                        readPoiSqliteViewport(
-                            file = source,
-                            viewport =
-                                PoiSqliteViewport(
-                                    minLat = viewport.minLat,
-                                    maxLat = viewport.maxLat,
-                                    minLon = viewport.minLon,
-                                    maxLon = viewport.maxLon,
-                                ),
-                            // Read past the hidden POIs so they do not take the visible ones' places.
-                            limit = sourceLimit + hidden.size,
-                            excludedCategoryIds = disabledCategoryIds[source.name].orEmpty(),
-                        ).filterNot { it.sourceId in hidden }.take(sourceLimit)
+                        readSourceViewport(
+                            source,
+                            PoiSqliteViewport(
+                                minLat = viewport.minLat,
+                                maxLat = viewport.maxLat,
+                                minLon = viewport.minLon,
+                                maxLon = viewport.maxLon,
+                            ),
+                            sourceLimit,
+                            PhoneMapPoiSourceFilter(
+                                excludedCategoryIds = disabledCategoryIds[source.name].orEmpty(),
+                                hidden = oneByOne.hidden[source.name].orEmpty(),
+                                shown = oneByOne.shown[source.name].orEmpty(),
+                            ),
+                        )
                     }.getOrElse { failure ->
                         if (failure is CancellationException) throw failure
                         failedSources += 1
@@ -85,7 +88,7 @@ internal class PhoneMapPoiRepository(
     suspend fun sources(
         disabledSourceFileNames: Set<String> = emptySet(),
         disabledCategoryIds: Map<String, Set<Int>> = emptyMap(),
-        hiddenPoiIds: Map<String, Set<Long>> = emptyMap(),
+        oneByOne: PhoneMapPoiOneByOne = PhoneMapPoiOneByOne(),
     ): List<PhoneMapPoiSource> =
         withContext(Dispatchers.IO) {
             poiSourceFiles().map { file ->
@@ -102,21 +105,13 @@ internal class PhoneMapPoiRepository(
                             emptyList()
                         },
                     disabledCategoryIds = disabledCategoryIds[file.name].orEmpty(),
-                    hiddenPois =
-                        hiddenPoiIds[file.name].orEmpty().let { ids ->
-                            val filed =
-                                if (isReadable) {
-                                    runCatching { readPoiSqlitePoiCategories(file, ids) }.getOrDefault(emptyMap())
-                                } else {
-                                    emptyMap()
-                                }
-                            ids.associateWith { filed[it].orEmpty() }
-                        },
+                    hiddenPois = filedPois(file, isReadable, oneByOne.hidden[file.name].orEmpty()),
+                    shownPois = filedPois(file, isReadable, oneByOne.shown[file.name].orEmpty()),
                 )
             }
         }
 
-    /** The categories one POI is filed under, to count it once it is hidden. */
+    /** The categories one POI is filed under, to count it once it is switched on its own. */
     suspend fun poiCategoryIds(
         fileName: String,
         poiId: Long,
@@ -220,3 +215,48 @@ private fun String.removePhonePoiFileExtension(extension: String): String =
     takeIf { endsWith(extension, ignoreCase = true) }
         ?.dropLast(extension.length)
         ?: this
+
+/** One file's viewport filter: hidden categories, and POIs switched one by one against them. */
+private data class PhoneMapPoiSourceFilter(
+    val excludedCategoryIds: Set<Int>,
+    val hidden: Set<Long>,
+    val shown: Set<Long>,
+)
+
+/**
+ * POIs switched on one by one inside hidden categories first, then the file's other shown POIs.
+ * Hidden categories are excluded in SQL, and it reads past POIs hidden one by one so they do not
+ * take the visible ones' places.
+ */
+private fun readSourceViewport(
+    source: File,
+    bounds: PoiSqliteViewport,
+    limit: Int,
+    filter: PhoneMapPoiSourceFilter,
+): List<PoiSqlitePoint> {
+    val shownInside = readPoiSqliteViewportByIds(source, bounds, filter.shown, limit)
+    val shownIds = shownInside.mapNotNullTo(mutableSetOf()) { it.sourceId }
+    val others =
+        readPoiSqliteViewport(
+            file = source,
+            viewport = bounds,
+            limit = limit + filter.hidden.size,
+            excludedCategoryIds = filter.excludedCategoryIds,
+        ).filterNot { it.sourceId in filter.hidden || it.sourceId in shownIds }
+    return (shownInside + others).take(limit)
+}
+
+/** The given POIs with the categories each is filed under, so the Library can count them. */
+private fun filedPois(
+    file: File,
+    isReadable: Boolean,
+    ids: Set<Long>,
+): Map<Long, Set<Int>> {
+    val filed =
+        if (isReadable) {
+            runCatching { readPoiSqlitePoiCategories(file, ids) }.getOrDefault(emptyMap())
+        } else {
+            emptyMap()
+        }
+    return ids.associateWith { filed[it].orEmpty() }
+}

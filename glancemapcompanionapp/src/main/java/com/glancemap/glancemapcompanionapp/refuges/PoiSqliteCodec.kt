@@ -456,7 +456,8 @@ private val ALL_POI_SQL =
     ORDER BY pi.id
     """.trimIndent()
 
-private val VIEWPORT_POI_SQL =
+/** The viewport POI query; `%s` takes an extra `AND …` clause. */
+internal val VIEWPORT_POI_SQL =
     """
     SELECT
         pi.id,

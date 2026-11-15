@@ -20,7 +20,9 @@ internal fun PhoneMapPoiSource.visibilityCount(categoryId: Int?): PhoneLibraryFo
     val shownIds = inScope.map(PoiSqliteCategory::id).filterNot { it in disabledCategoryIds }.toSet()
     val shownTotal = inScope.filter { it.id in shownIds }.sumOf(PoiSqliteCategory::directCount)
     val hiddenOneByOne = hiddenPois.values.sumOf { filed -> filed.count { it in shownIds } }
-    val shown = if (isEnabled) (shownTotal - hiddenOneByOne).coerceAtLeast(0) else 0
+    val hiddenIds = inScope.map(PoiSqliteCategory::id).filter { it in disabledCategoryIds }.toSet()
+    val shownOneByOne = shownPois.values.sumOf { filed -> filed.count { it in hiddenIds } }
+    val shown = if (isEnabled) (shownTotal - hiddenOneByOne + shownOneByOne).coerceIn(0, total) else 0
     return PhoneLibraryFolderVisibilityCount(shown, total)
 }
 
@@ -30,18 +32,28 @@ internal fun PhoneMapPoiSource.visibilityState(categoryId: Int?): ToggleableStat
     val hidden = scope.count { it in disabledCategoryIds }
     val count = visibilityCount(categoryId)
     return when {
-        !isEnabled || (scope.isNotEmpty() && hidden == scope.size) -> ToggleableState.Off
+        !isEnabled -> ToggleableState.Off
         hidden == 0 && count.shown == count.total -> ToggleableState.On
-        hidden == 0 && count.shown == 0 -> ToggleableState.Off
+        count.shown == 0 -> ToggleableState.Off
         else -> ToggleableState.Indeterminate
     }
 }
 
-/** A listed POI is on the map unless its file or category is hidden, or it was hidden on its own. */
+/**
+ * A listed POI follows its category unless it was switched on its own: hidden inside a shown
+ * category, or shown inside a hidden one. A hidden file shows none.
+ */
 internal fun PhoneMapPoiSource.isPoiShown(
     poi: PhoneMapPoi,
     categoryId: Int?,
-): Boolean = listedScopeShown(categoryId) && poi.storedId() !in hiddenPois
+): Boolean {
+    val id = poi.storedId()
+    return when {
+        !isEnabled -> false
+        listedScopeShown(categoryId) -> id !in hiddenPois
+        else -> id in shownPois
+    }
+}
 
 /** The listed scope's categories are on the map, so single POIs in it can be switched. */
 internal fun PhoneMapPoiSource.listedScopeShown(categoryId: Int?): Boolean {
@@ -49,7 +61,37 @@ internal fun PhoneMapPoiSource.listedScopeShown(categoryId: Int?): Boolean {
     return isEnabled && scope.none { it in disabledCategoryIds }
 }
 
-/** Showing a category also shows its file, so switching one on always puts it on the map. */
+/** What switching a scope on or off changes, worked out before any of it is applied. */
+internal data class PhoneLibraryPoiScopeChange(
+    /** The file's new switch, or `null` to leave it. */
+    val fileVisible: Boolean?,
+    /** Other categories to hide first, so revealing one category of a hidden file shows only it. */
+    val othersHidden: Set<Int>,
+    /** The scope's categories to switch, to [visible]. */
+    val categories: Set<Int>,
+    val visible: Boolean,
+)
+
+/**
+ * The file's switch covers the whole file. A category switched on in a hidden file turns the file on
+ * with its other categories off, so only that category appears rather than every sibling with it.
+ */
+internal fun PhoneMapPoiSource.scopeChange(
+    categoryId: Int?,
+    visible: Boolean,
+): PhoneLibraryPoiScopeChange {
+    val all = categories.map(PoiSqliteCategory::id).toSet()
+    val revealing = categoryId != null && visible && !isEnabled
+    val scope = categoryId?.let(::categoryTree)
+    return when {
+        // The file switch: switching the file on also shows all of its categories.
+        scope == null -> PhoneLibraryPoiScopeChange(visible, emptySet(), if (visible) all else emptySet(), true)
+        revealing -> PhoneLibraryPoiScopeChange(true, all - scope, scope, true)
+        else -> PhoneLibraryPoiScopeChange(null, emptySet(), scope, visible)
+    }
+}
+
+/** Applies [scopeChange]: the other categories first, then the file, then the scope. */
 internal fun setPoiScopeVisible(
     source: PhoneMapPoiSource,
     categoryId: Int?,
@@ -57,10 +99,10 @@ internal fun setPoiScopeVisible(
     actions: PhoneLibraryActions,
     mapActions: MapToolsPanelActions,
 ) {
-    val scope = categoryId?.let(source::categoryTree) ?: source.categories.map(PoiSqliteCategory::id).toSet()
-    if (categoryId == null) mapActions.onPoiSourceVisibilityChanged(source.fileName, visible)
-    if (visible && !source.isEnabled) mapActions.onPoiSourceVisibilityChanged(source.fileName, true)
-    if (scope.isNotEmpty() && (categoryId != null || visible)) {
-        actions.onPoiCategoriesVisible(source.fileName, scope, visible)
+    val change = source.scopeChange(categoryId, visible)
+    if (change.othersHidden.isNotEmpty()) actions.onPoiCategoriesVisible(source.fileName, change.othersHidden, false)
+    change.fileVisible?.let { mapActions.onPoiSourceVisibilityChanged(source.fileName, it) }
+    if (change.categories.isNotEmpty()) {
+        actions.onPoiCategoriesVisible(source.fileName, change.categories, change.visible)
     }
 }

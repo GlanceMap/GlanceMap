@@ -27,8 +27,16 @@ internal data class PhoneMapPoiSource(
     val poiCount: Int? = null,
     val categories: List<PoiSqliteCategory> = emptyList(),
     val disabledCategoryIds: Set<Int> = emptySet(),
-    /** POIs hidden one by one, with the categories each is filed under. */
+    /** POIs hidden one by one inside shown categories, with the categories each is filed under. */
     val hiddenPois: Map<Long, Set<Int>> = emptyMap(),
+    /** POIs shown one by one inside hidden categories, with the categories each is filed under. */
+    val shownPois: Map<Long, Set<Int>> = emptyMap(),
+)
+
+/** POIs switched one by one against their category, by file: hidden in shown ones, shown in hidden ones. */
+internal data class PhoneMapPoiOneByOne(
+    val hidden: Map<String, Set<Long>> = emptyMap(),
+    val shown: Map<String, Set<Long>> = emptyMap(),
 )
 
 internal fun List<PhoneMapPoiSource>.enabledFileNames(): Set<String> =

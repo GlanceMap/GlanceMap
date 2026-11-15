@@ -115,3 +115,27 @@ private fun SQLiteDatabase.readPoiCategories(
 }
 
 private const val POI_ID_QUERY_CHUNK = 500
+
+/** The given POIs inside the viewport, in chunks that stay under SQLite's bound-argument limit. */
+internal fun readPoiSqliteViewportByIds(
+    file: File,
+    viewport: PoiSqliteViewport,
+    poiIds: Set<Long>,
+    limit: Int,
+): List<PoiSqlitePoint> {
+    val ordered = viewport.minLat <= viewport.maxLat && viewport.minLon <= viewport.maxLon
+    val readable = ordered && file.isFile
+    if (poiIds.isEmpty() || limit <= 0 || !readable) return emptyList()
+    val bounds = listOf(viewport.minLat, viewport.maxLat, viewport.minLon, viewport.maxLon).map(Double::toString)
+    return poiIds
+        .sorted()
+        .chunked(POI_ID_QUERY_CHUNK)
+        .flatMap { chunk ->
+            val placeholders = List(chunk.size) { "?" }.joinToString(", ")
+            readPoiSqlitePoints(
+                file = file,
+                sql = VIEWPORT_POI_SQL.format("AND pi.id IN ($placeholders)"),
+                selectionArgs = (bounds + chunk.map(Long::toString) + limit.toString()).toTypedArray(),
+            )
+        }.take(limit)
+}

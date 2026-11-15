@@ -73,8 +73,17 @@ private fun recordPhoneMapPoiQuery(
 private data class PhoneMapPoiQueryFilter(
     val enabledSourceFileNames: Set<String>,
     val disabledCategoryIds: Map<String, Set<Int>>,
-    val hiddenPoiIds: Map<String, Set<Long>>,
+    val oneByOne: PhoneMapPoiOneByOne,
 )
+
+/** The POIs filed under any of the given categories. */
+private fun Map<Long, Set<Int>>.filedUnder(categoryIds: Set<Int>): Set<Long> =
+    filterValues { filed ->
+        filed.any {
+            it in
+                categoryIds
+        }
+    }.keys
 
 /** Owns cancellable, debounced phone POI viewport queries outside the MapLibre composable. */
 @Suppress("TooManyFunctions") // One entry point per Library/map POI action, sharing the source state.
@@ -133,68 +142,83 @@ internal class PhoneMapPoiViewModel(
         if (poiVisible) currentViewport?.let(::query)
     }
 
-    /** Hides or shows categories of one POI file, including their sub-categories. */
+    /**
+     * Hides or shows categories of one POI file, including their sub-categories. Either way the POIs
+     * switched one by one inside them go back to following their category.
+     */
     fun setCategoriesVisible(
         fileName: String,
         categoryIds: Set<Int>,
         visible: Boolean,
     ) {
         sourceVisibility.setCategoriesEnabled(fileName, categoryIds, visible)
-        // Showing a category again also brings back the POIs hidden one by one inside it.
-        val restored =
-            if (visible) {
-                _uiState.value.sources
-                    .firstOrNull { it.fileName == fileName }
-                    ?.hiddenPois
-                    ?.filterValues { filed -> filed.any { it in categoryIds } }
-                    ?.keys
-                    .orEmpty()
-            } else {
-                emptySet()
-            }
-        if (restored.isNotEmpty()) sourceVisibility.setPoisEnabled(fileName, restored, true)
-        _uiState.value =
-            _uiState.value.copy(
-                pois = emptyList(),
-                sources =
-                    _uiState.value.sources.map { source ->
-                        if (source.fileName != fileName) {
-                            source
-                        } else if (visible) {
-                            source.copy(
-                                disabledCategoryIds = source.disabledCategoryIds - categoryIds,
-                                hiddenPois = source.hiddenPois - restored,
-                            )
-                        } else {
-                            source.copy(disabledCategoryIds = source.disabledCategoryIds + categoryIds)
-                        }
-                    },
+        val source = _uiState.value.sources.firstOrNull { it.fileName == fileName }
+        val hiddenInside = source?.hiddenPois.orEmpty().filedUnder(categoryIds)
+        val shownInside = source?.shownPois.orEmpty().filedUnder(categoryIds)
+        if (hiddenInside.isNotEmpty()) sourceVisibility.setPoisEnabled(fileName, hiddenInside, true)
+        if (shownInside.isNotEmpty()) sourceVisibility.setPoisShown(fileName, shownInside, false)
+        updateSource(fileName, clearPois = true) {
+            it.copy(
+                disabledCategoryIds =
+                    if (visible) it.disabledCategoryIds - categoryIds else it.disabledCategoryIds + categoryIds,
+                hiddenPois = it.hiddenPois - hiddenInside,
+                shownPois = it.shownPois - shownInside,
             )
+        }
         if (poiVisible) currentViewport?.let(::query)
     }
 
-    /** Hides or shows one POI on the map, leaving its category as it is. */
+    /**
+     * Shows or hides one POI on the map, leaving its category as it is: inside a shown category it is
+     * hidden on its own, inside a hidden one it is shown on its own. Showing one POI of a hidden file
+     * turns the file on with all its categories off, so only that POI appears.
+     */
     suspend fun setSinglePoiVisible(
         poi: PhoneMapPoi,
         visible: Boolean,
     ) {
         val id = poi.storedId() ?: return
         val fileName = poi.sourceId
-        val categories = if (visible) emptySet() else repository.poiCategoryIds(fileName, id)
-        sourceVisibility.setPoisEnabled(fileName, setOf(id), visible)
-        _uiState.value =
-            _uiState.value.copy(
-                pois = _uiState.value.pois.filterNot { !visible && it.id == poi.id },
-                sources =
-                    _uiState.value.sources.map { source ->
-                        when {
-                            source.fileName != fileName -> source
-                            visible -> source.copy(hiddenPois = source.hiddenPois - id)
-                            else -> source.copy(hiddenPois = source.hiddenPois + (id to categories))
-                        }
-                    },
+        val source = _uiState.value.sources.firstOrNull { it.fileName == fileName } ?: return
+        val categories = repository.poiCategoryIds(fileName, id)
+        val revealFile = visible && !source.isEnabled
+        val disabled =
+            if (revealFile) {
+                source.categories.mapTo(mutableSetOf()) { it.id }.also {
+                    sourceVisibility.setCategoriesEnabled(fileName, it, false)
+                    sourceVisibility.setEnabled(fileName, true)
+                }
+            } else {
+                source.disabledCategoryIds
+            }
+        val categoryShown = categories.none { it in disabled }
+        val hideOnItsOwn = !visible && categoryShown
+        val showOnItsOwn = visible && !categoryShown
+        sourceVisibility.setPoisEnabled(fileName, setOf(id), !hideOnItsOwn)
+        sourceVisibility.setPoisShown(fileName, setOf(id), showOnItsOwn)
+        updateSource(fileName, clearPois = false) {
+            it.copy(
+                isEnabled = it.isEnabled || revealFile,
+                disabledCategoryIds = disabled,
+                hiddenPois = if (hideOnItsOwn) it.hiddenPois + (id to categories) else it.hiddenPois - id,
+                shownPois = if (showOnItsOwn) it.shownPois + (id to categories) else it.shownPois - id,
             )
+        }
+        if (!visible) _uiState.value = _uiState.value.copy(pois = _uiState.value.pois.filterNot { it.id == poi.id })
         if (visible && poiVisible) currentViewport?.let(::query)
+    }
+
+    private fun updateSource(
+        fileName: String,
+        clearPois: Boolean,
+        update: (PhoneMapPoiSource) -> PhoneMapPoiSource,
+    ) {
+        val state = _uiState.value
+        _uiState.value =
+            state.copy(
+                pois = if (clearPois) emptyList() else state.pois,
+                sources = state.sources.map { if (it.fileName == fileName) update(it) else it },
+            )
     }
 
     suspend fun categoryPois(
@@ -249,7 +273,7 @@ internal class PhoneMapPoiViewModel(
                     repository.sources(
                         sourceVisibility.disabledFileNames(),
                         sourceVisibility.disabledCategoryIds(),
-                        sourceVisibility.hiddenPoiIds(),
+                        PhoneMapPoiOneByOne(sourceVisibility.hiddenPoiIds(), sourceVisibility.shownPoiIds()),
                     ),
             )
         if (poiVisible) currentViewport?.let(::query)
@@ -263,10 +287,17 @@ internal class PhoneMapPoiViewModel(
             _uiState.value.sources
                 .filter { it.disabledCategoryIds.isNotEmpty() }
                 .associate { it.fileName to it.disabledCategoryIds }
-        val hiddenPoiIds =
-            _uiState.value.sources
-                .filter { it.hiddenPois.isNotEmpty() }
-                .associate { it.fileName to it.hiddenPois.keys }
+        val oneByOne =
+            PhoneMapPoiOneByOne(
+                hidden =
+                    _uiState.value.sources
+                        .filter { it.hiddenPois.isNotEmpty() }
+                        .associate { it.fileName to it.hiddenPois.keys },
+                shown =
+                    _uiState.value.sources
+                        .filter { it.shownPois.isNotEmpty() }
+                        .associate { it.fileName to it.shownPois.keys },
+            )
         if (enabledSourceFileNames.isEmpty()) {
             _uiState.value = _uiState.value.copy(pois = emptyList())
             return
@@ -275,7 +306,7 @@ internal class PhoneMapPoiViewModel(
             viewModelScope.launch {
                 executeQuery(
                     viewport,
-                    PhoneMapPoiQueryFilter(enabledSourceFileNames, disabledCategoryIds, hiddenPoiIds),
+                    PhoneMapPoiQueryFilter(enabledSourceFileNames, disabledCategoryIds, oneByOne),
                     expectedRequestId,
                 )
             }
@@ -295,7 +326,7 @@ internal class PhoneMapPoiViewModel(
                     limit = MAXIMUM_POI_RESULTS,
                     enabledSourceFileNames = filter.enabledSourceFileNames,
                     disabledCategoryIds = filter.disabledCategoryIds,
-                    hiddenPoiIds = filter.hiddenPoiIds,
+                    oneByOne = filter.oneByOne,
                 )
             }
         val result =
