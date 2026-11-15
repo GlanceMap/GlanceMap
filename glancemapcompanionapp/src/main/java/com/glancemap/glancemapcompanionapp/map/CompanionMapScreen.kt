@@ -106,6 +106,7 @@ import com.glancemap.glancemapcompanionapp.hike.PhoneHikeViewModel
 import com.glancemap.glancemapcompanionapp.hike.checkpointCallout
 import com.glancemap.glancemapcompanionapp.hike.phoneHikeInspectionEndsOnPanelChange
 import com.glancemap.glancemapcompanionapp.hike.phoneHikeMapMarkers
+import com.glancemap.glancemapcompanionapp.routes.MissionTripMapLayer
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryOrganization
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryOrganizationStore
 import com.glancemap.glancemapcompanionapp.map.maplibre.MapLibreBasemapOpacity
@@ -797,6 +798,7 @@ internal fun CompanionMapScreen(
     hikeHeaderAction: @Composable () -> Unit = {},
     libraryContent: @Composable (MapToolsPanelState, MapToolsPanelActions) -> Unit = { _, _ -> },
     libraryHeaderContent: @Composable () -> Unit = {},
+    missionLayer: MissionTripMapLayer? = null,
 ) {
     val context = LocalContext.current
     val migrationTextResources = LocalResources.current
@@ -1195,7 +1197,7 @@ internal fun CompanionMapScreen(
                 } else {
                     emptyList()
                 }
-            }
+            } + missionLayer?.markers.orEmpty().takeIf { mapUiState.contentVisibility.gpxTracks }.orEmpty()
     val routePointSelectionPhase = routeToolsState.pointSelectionPhase()
     val currentLocationAvailable = mapLocation != null && hasLocationPermission
     val routeCreationControlsVisible = routeToolsState.usesMapRouteCreationControls()
@@ -1289,12 +1291,14 @@ internal fun CompanionMapScreen(
             hikeOverlay,
             discoveryOverlays,
             mapUiState.contentVisibility.gpxTracks,
+            missionLayer?.overlays,
         ) {
             if (!mapUiState.contentVisibility.gpxTracks && discoveryOverlays.isNotEmpty()) {
                 discoveryOverlays
             } else {
                 savedGpxOverlays.filterNot { hikeOverlay != null && it.id == hikeTrackId } +
-                    listOfNotNull(recordingOverlay, hikeOverlay) + discoveryOverlays
+                    listOfNotNull(recordingOverlay, hikeOverlay) + discoveryOverlays +
+                    missionLayer?.overlays.orEmpty()
             }
         }
     val visibleMultiPointRoutePreview = routeToolsState.visibleMultiPointRoutePreview()
@@ -3135,6 +3139,13 @@ internal fun CompanionMapScreen(
             hikeMapViewport.width,
             hikeMapViewport.height,
         )?.let { center -> mapUiState = mapUiState.requestPanelViewportCenter(center) }
+    }
+    // The Mission tab moves the camera only when the user picks another day, not on every recomposition.
+    LaunchedEffect(missionLayer?.focusKey) {
+        val focus = missionLayer?.focus ?: return@LaunchedEffect
+        hasFittedGpxOverlay = true
+        if (comparisonOwnsFollowAndCommands) onComparisonCameraInput() else onBaseCameraInput()
+        mapUiState = mapUiState.requestSearchTarget(focus, mapCamera.bearingDegrees)
     }
     PhoneHikeMapEffects(
         controller = hikeController,

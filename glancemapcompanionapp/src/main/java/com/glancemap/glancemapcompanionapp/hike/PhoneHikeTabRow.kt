@@ -16,6 +16,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ClearAll
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Tab
 import androidx.compose.material.icons.filled.UploadFile
@@ -55,12 +56,21 @@ internal fun PhoneHikeTabRow(
     val data = ui.data
     val ids = data.openRouteIds
     val list = rememberLazyListState()
-    val selectedIndex = ids.indexOf(data.selectedId)
-    LaunchedEffect(selectedIndex, ids.size) {
+    val missionTitle = data.missionTitle?.takeIf { data.missionAdventureId != null }
+    // The Mission tab, when open, is the first item of the row.
+    val leading = if (missionTitle == null) 0 else 1
+    val routeIndex = ids.indexOf(data.selectedId)
+    val selectedIndex =
+        when {
+            data.missionSelected -> 0
+            routeIndex < 0 -> routeIndex
+            else -> routeIndex + leading
+        }
+    LaunchedEffect(selectedIndex, ids.size, leading) {
         if (selectedIndex >= 0) list.animateScrollToItem(selectedIndex)
     }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        if (ids.isEmpty()) {
+        if (ids.isEmpty() && missionTitle == null) {
             Text(
                 stringResource(R.string.hike_no_tabs),
                 modifier = Modifier.weight(1f),
@@ -73,6 +83,16 @@ internal fun PhoneHikeTabRow(
                 modifier = Modifier.weight(1f).testTag("hike-tabs"),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
+                if (missionTitle != null) {
+                    item(key = "mission") {
+                        HikeTab(
+                            TabInfo(missionTitle, today = false, selected = data.missionSelected, mission = true),
+                            onSelect = controller::selectMission,
+                            onClose = controller::closeMission,
+                            tag = "hike-mission-tab",
+                        )
+                    }
+                }
                 items(ids, key = { it }) { id ->
                     val today = id == data.todayId
                     HikeTab(
@@ -92,6 +112,7 @@ private data class TabInfo(
     val title: String,
     val today: Boolean,
     val selected: Boolean,
+    val mission: Boolean = false,
 )
 
 @Suppress("FunctionNaming")
@@ -109,17 +130,27 @@ private fun HikeTab(
             Text(info.title, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 132.dp))
         },
         leadingIcon =
-            if (info.today) {
-                {
-                    Icon(
-                        Icons.Default.Star,
-                        stringResource(R.string.hike_today_badge),
-                        Modifier.size(16.dp),
-                        tint = MaterialTheme.colorScheme.tertiary,
-                    )
+            when {
+                info.today -> {
+                    {
+                        Icon(
+                            Icons.Default.Star,
+                            stringResource(R.string.hike_today_badge),
+                            Modifier.size(16.dp),
+                            tint = MaterialTheme.colorScheme.tertiary,
+                        )
+                    }
                 }
-            } else {
-                null
+                info.mission -> {
+                    {
+                        Icon(
+                            Icons.Default.DateRange,
+                            stringResource(R.string.mission_tab_badge),
+                            Modifier.size(16.dp),
+                        )
+                    }
+                }
+                else -> null
             },
         trailingIcon = {
             Icon(

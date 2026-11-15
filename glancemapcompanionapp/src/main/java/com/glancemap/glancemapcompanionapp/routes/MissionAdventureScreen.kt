@@ -78,6 +78,7 @@ fun MissionPlanScreen(
     onLoadAllWeather: () -> Unit = {},
     onDuplicateAdventure: (String, MissionAdventureDuplicate) -> Unit = { _, _ -> },
     onDeleteAdventure: (String) -> Unit = {},
+    onOpenOnMap: ((MissionAdventure) -> Unit)? = null,
 ) {
     var showAdventures by rememberSaveable { mutableStateOf(uiState.selectedAdventureId == null) }
     var sheetDayId by rememberSaveable(uiState.selectedAdventureId) { mutableStateOf<String?>(null) }
@@ -189,10 +190,15 @@ fun MissionPlanScreen(
                         MissionRecapActions(
                             uiState = uiState,
                             onUpdateWeather = onLoadAllWeather,
+                            planOnMap = onOpenOnMap != null,
                             onPlanAcrossDays = {
-                                stageInitialRouteId = null
-                                stageFocusDayId = null
-                                showStagePlanner = true
+                                if (onOpenOnMap != null) {
+                                    onOpenOnMap(adventure)
+                                } else {
+                                    stageInitialRouteId = null
+                                    stageFocusDayId = null
+                                    showStagePlanner = true
+                                }
                             },
                         )
                     }
@@ -470,6 +476,7 @@ private fun MissionAdventureSummary(totals: MissionAdventureTotals) {
 private fun MissionRecapActions(
     uiState: MissionPlanUiState,
     onUpdateWeather: () -> Unit,
+    planOnMap: Boolean,
     onPlanAcrossDays: () -> Unit,
 ) {
     val weather = uiState.weatherByDayId.values
@@ -488,7 +495,10 @@ private fun MissionRecapActions(
             }
             OutlinedButton(onClick = onPlanAcrossDays, modifier = Modifier.weight(1f)) {
                 Icon(Icons.Default.Map, contentDescription = null)
-                Text(stringResource(R.string.stage_plan_across_days), Modifier.padding(start = 8.dp))
+                Text(
+                    stringResource(if (planOnMap) R.string.recap_plan_on_map else R.string.stage_plan_across_days),
+                    Modifier.padding(start = 8.dp),
+                )
             }
         }
         Text(

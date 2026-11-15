@@ -99,6 +99,8 @@ import com.glancemap.glancemapcompanionapp.routes.MissionPlanDayUi
 import com.glancemap.glancemapcompanionapp.routes.MissionPlanScreen
 import com.glancemap.glancemapcompanionapp.routes.MissionPlanUiState
 import com.glancemap.glancemapcompanionapp.routes.MissionPlanViewModel
+import com.glancemap.glancemapcompanionapp.routes.MissionTripActions
+import com.glancemap.glancemapcompanionapp.routes.MissionTripPanel
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRoute
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRouteDetails
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryUiState
@@ -111,6 +113,8 @@ import com.glancemap.glancemapcompanionapp.routes.matchesActiveHike
 import com.glancemap.glancemapcompanionapp.routes.missionPlanTodaySummary
 import com.glancemap.glancemapcompanionapp.routes.reversedForGuidance
 import com.glancemap.glancemapcompanionapp.routes.trailIntelligenceFor
+import com.glancemap.glancemapcompanionapp.routes.tripMapLayer
+import com.glancemap.glancemapcompanionapp.routes.tripStages
 import com.glancemap.glancemapcompanionapp.routes.trailIntelligenceForProgress
 import com.glancemap.glancemapcompanionapp.transfer.PhoneWatchUsage
 import com.glancemap.glancemapcompanionapp.transfer.rememberPhoneWatchKnown
@@ -160,6 +164,26 @@ internal fun FilePickerScreen(
     val phoneMapPoiUiState by phoneMapPoiViewModel.uiState.collectAsState()
     val locationWeatherViewModel: LocationWeatherViewModel = composeViewModel()
     val locationWeatherState by locationWeatherViewModel.controller.state.collectAsState()
+    // The adventure open as the Hike panel's Mission tab, while that tab is selected.
+    val missionTabId by remember(hikeController) {
+        hikeController.state
+            .map { hike -> hike.data.missionAdventureId.takeIf { hike.data.missionSelected } }
+            .distinctUntilChanged()
+    }.collectAsState(initial = null)
+    var missionTabDayId by rememberSaveable { mutableStateOf<String?>(null) }
+    var missionTabShowNights by rememberSaveable { mutableStateOf(true) }
+    val missionLayer =
+        remember(
+            missionTabId,
+            missionPlanUiState.days,
+            missionPlanUiState.planDays,
+            missionTabDayId,
+            missionTabShowNights,
+        ) {
+            missionTabId?.takeIf { it == missionPlanUiState.selectedAdventureId }?.let {
+                missionPlanUiState.tripStages().tripMapLayer(missionTabDayId, missionTabShowNights)
+            }
+        }
     val routeWeatherUiState by routeLibraryViewModel.routeWeatherUiState.collectAsState()
     val missionPlanUiState by missionPlanViewModel.uiState.collectAsState()
     val phoneGuidanceState by PhoneGuidanceSessionStore.state.collectAsState()
@@ -809,6 +833,7 @@ internal fun FilePickerScreen(
             RetainedMapDestination(
                 area = activeHomeArea,
                 mapContent = { mapVisible ->
+                            missionLayer = missionLayer,
                     mapSaveableState.SaveableStateProvider("phone-map") {
                         CompanionMapScreen(
                             mapGpsOff = mapGpsOff,
@@ -1203,7 +1228,34 @@ internal fun FilePickerScreen(
                                     ),
                                 )
                             },
-                            hikeContent = {
+                            hikeContent = hikeContent@{
+                                missionTabId?.let { adventureId ->
+                                    MissionTripPanel(
+                                        uiState = missionPlanUiState,
+                                        missionAdventureId = adventureId,
+                                        selectedDayId = missionTabDayId,
+                                        showNights = missionTabShowNights,
+                                        actions =
+                                            MissionTripActions(
+                                                onSelectDay = { missionTabDayId = it },
+                                                onShowNights = { missionTabShowNights = it },
+                                                onOpenDay = hikeController::openMissionDay,
+                                                onMoveNights = {
+                                                    stagePlannerRouteId =
+                                                        missionPlanUiState.planDays
+                                                            .firstOrNull { it.id == missionTabDayId }
+                                                            ?.routeId
+                                                            ?: missionPlanUiState.planDays
+                                                                .firstNotNullOfOrNull { it.routeId }
+                                                    stagePlannerRequested = true
+                                                    activeHomeArea = CompanionHomeArea.MISSION_PLAN
+                                                },
+                                                onOpenRecap = { activeHomeArea = CompanionHomeArea.MISSION_PLAN },
+                                                onUseAdventure = { missionPlanViewModel.selectAdventure(adventureId) },
+                                            ),
+                                    )
+                                    return@hikeContent
+                                }
                                 CompanionTodayHikeContent(
                                     hikeController = hikeController,
                                     libraryState = routeLibraryUiState,
@@ -1395,6 +1447,12 @@ internal fun FilePickerScreen(
                                 libraryMapTool = MapTool.HIKE
                                 missionPlanViewModel.selectDay(dayUi.day.id)
                                 routeLibraryViewModel.selectRoute(dayUi.route.id)
+                            onOpenOnMap = { adventure ->
+                                hikeController.openMission(adventure.id, adventure.name)
+                                missionTabDayId = null
+                                libraryMapTool = MapTool.HIKE
+                                activeHomeArea = CompanionHomeArea.MAP
+                            },
                                 activeHomeArea = CompanionHomeArea.MAP
                             },
                             onUpdateDay = missionPlanViewModel::updateDay,

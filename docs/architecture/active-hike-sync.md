@@ -100,6 +100,15 @@ route files.
   the adventure and its days under new IDs (linked stages get a new group, so the copy edits
   independently) and can drop meals/nights/bookings or notes. Delete removes the adventure and its
   days only. Both keep GPX files in the route library.
+- **Plan on map** opens the adventure as a Mission tab in the map's Hike panel. The hike workspace
+  stores only the adventure ID, its title and whether the tab is selected; while it is selected no
+  single route is selected, so the single-route overlay, plan and guidance camera stay out of the
+  way. Today's hike and phone guidance are not changed by opening or closing it.
+- The Mission tab's content comes from the Mission Plan state: one coloured map overlay per hiking
+  day (its GPX section, at most 1,500 points), a numbered marker at each day's finish, day chips and
+  the whole trip's elevation profile. Picking a day moves the map camera once. **Open Day N** opens
+  that day in its own hike tab, cut to its GPX section, without making it Today's hike.
+  **Move nights** opens the existing stage planner.
 - Planned burn per hiker runs the shared recording calorie model (`estimateRecordingCalories`)
   over the day's GPX section, timed by the same pacing estimate as the day's walking time and
   using the phone profile's body, pack and bike weight. The day need adds a 24-hour resting

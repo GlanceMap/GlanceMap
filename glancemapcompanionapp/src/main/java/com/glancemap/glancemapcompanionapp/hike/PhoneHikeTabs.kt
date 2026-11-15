@@ -47,14 +47,19 @@ internal fun PhoneHikeWorkspaceData.openTab(
         } else {
             previewTabs + PhoneHikePreviewTab(routeId, title)
         }
-    return copy(previewTabs = tabs, previewSelected = true, selectedPreviewTabId = routeId).withinTabLimit()
+    return copy(
+        previewTabs = tabs,
+        previewSelected = true,
+        selectedPreviewTabId = routeId,
+        missionSelected = false,
+    ).withinTabLimit()
 }
 
 internal fun PhoneHikeWorkspaceData.selectToday(): PhoneHikeWorkspaceData =
     if (todayId == null) {
         this
     } else {
-        copy(previewSelected = false, selectedPreviewTabId = null)
+        copy(previewSelected = false, selectedPreviewTabId = null, missionSelected = false)
     }
 
 /**
@@ -110,7 +115,7 @@ internal fun PhoneHikeWorkspaceData.closeAllTabs(): PhoneHikeWorkspaceData =
         previewSelected = false,
         selectedPreviewTabId = null,
         todayChosen = true,
-    )
+    ).closeMission()
 
 /** Drops the oldest unselected tabs other than Today's hike until at most [PHONE_HIKE_MAX_TABS] are open. */
 private fun PhoneHikeWorkspaceData.withinTabLimit(): PhoneHikeWorkspaceData {

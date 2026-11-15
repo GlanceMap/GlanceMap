@@ -3,6 +3,7 @@
 package com.glancemap.glancemapcompanionapp.routes
 
 import com.glancemap.glancemapcompanionapp.weather.WeatherForecastLocation
+import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.profile.TrailWindow
 import com.glancemap.trailcore.profile.windowBetweenDistances
 import com.google.gson.annotations.SerializedName
@@ -117,6 +118,8 @@ data class MissionPlanDayUi(
     val timeline: MissionDayTimeline,
     val profile: MissionDayPlanProfile,
     val energy: MissionDayEnergy = MissionDayEnergy(),
+    /** The day's part of its GPX, for the Mission tab's map overlay. */
+    val mapPoints: List<GeoPoint> = emptyList(),
 )
 
 /** Planned energy per hiker from the phone profile's body, pack and bike weight. */

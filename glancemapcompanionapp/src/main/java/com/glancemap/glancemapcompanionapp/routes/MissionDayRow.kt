@@ -201,7 +201,7 @@ private fun MissionPlanDay.rowStats(
     }
 
 @Composable
-private fun MissionPlanDay.nightSummary(): String {
+internal fun MissionPlanDay.nightSummary(): String {
     val label =
         overnight?.takeIf { accommodation != MissionOvernight.UNPLANNED }
             ?: stringResource(accommodation.labelResource())

@@ -206,6 +206,9 @@ internal class PhoneHikeViewModel(
 
     fun setMissionDay(day: MissionPlanDayUi) = prepare(PhoneLibraryItem.Gpx(day.route), day, today = true)
 
+    /** Opens one day of the Mission tab in its own tab, cut to its GPX section, without changing Today's hike. */
+    fun openMissionDay(day: MissionPlanDayUi) = prepare(PhoneLibraryItem.Gpx(day.route), day, today = false)
+
     fun useLibraryRoute(routeId: String) =
         viewModelScope.launch {
             guarded {
@@ -288,12 +291,11 @@ internal class PhoneHikeViewModel(
                 val data = state.value.data
                 updateData(data.openTab(route.id, route.title))
                 mutableState.value = state.value.copy(revealOnMap = true)
-                if (today) {
-                    if (day != null && data.plans.none { it.routeId == route.id }) {
-                        updatePlan(
-                            data.plan(route.id).copy(date = day.day.plannedDate, startTime = day.day.plannedStartTime),
-                        )
-                    }
+                // A mission day brings its planned date and start, whether it opens as Today's hike or in a tab.
+                if (day != null && data.plans.none { it.routeId == route.id }) {
+                    updatePlan(
+                        data.plan(route.id).copy(date = day.day.plannedDate, startTime = day.day.plannedStartTime),
+                    )
                 }
                 showSelected()
                 if (today && token == generation) requestUseForToday()
@@ -377,6 +379,25 @@ internal class PhoneHikeViewModel(
         ++generation
         updateData(data)
         mutableState.value = state.value.copy(revealOnMap = true)
+        viewModelScope.launch { guarded { showSelected() } }
+    }
+
+    /** Opens an adventure as the Mission tab; its content comes from the Mission Plan state, not a route model. */
+    fun openMission(
+        adventureId: String,
+        title: String,
+    ) = changeMissionTab { it.openMission(adventureId, title) }
+
+    fun selectMission() = changeMissionTab(PhoneHikeWorkspaceData::selectMission)
+
+    fun closeMission() = changeMissionTab(PhoneHikeWorkspaceData::closeMission)
+
+    private fun changeMissionTab(change: (PhoneHikeWorkspaceData) -> PhoneHikeWorkspaceData) {
+        if (!state.value.ready) return
+        val data = change(state.value.data)
+        if (data == state.value.data) return
+        ++generation
+        updateData(data)
         viewModelScope.launch { guarded { showSelected() } }
     }
 

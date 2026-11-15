@@ -505,6 +505,7 @@ class MissionPlanViewModel(
                         details.missionDayTimeline(day),
                         details.missionDayPlanProfile(day),
                         withContext(Dispatchers.Default) { details.missionDayEnergy(day, general) },
+                        withContext(Dispatchers.Default) { details.missionDayMapPoints(day) },
                     )
             }
         }
