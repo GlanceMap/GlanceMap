@@ -228,7 +228,10 @@ internal object PhoneOfflineThemeCatalog {
         return PhoneOfflineThemeConfig(theme.id, style, externalRevision = theme.externalSource?.revision)
     }
 
-    fun resolve(config: PhoneOfflineThemeConfig): PhoneOfflineThemeConfig = resolve(config.themeId, config.styleId).copy(enabledOverlayLayerIds = config.enabledOverlayLayerIds)
+    fun resolve(config: PhoneOfflineThemeConfig): PhoneOfflineThemeConfig {
+        val resolved = resolve(config.themeId, config.styleId)
+        return resolved.copy(enabledOverlayLayerIds = config.enabledOverlayLayerIds)
+    }
 
     fun themeFor(themeId: String): PhoneOfflineTheme = themes.firstOrNull { it.id == themeId } ?: elevate
 
@@ -467,7 +470,10 @@ internal class PhoneOfflineThemePreferences(
         return resolved.withSavedOverlays(role)
     }
 
-    private fun PhoneOfflineThemeConfig.withSavedOverlays(role: String): PhoneOfflineThemeConfig = copy(enabledOverlayLayerIds = preferences.getStringSet(overlayPreferenceKey(role, this), null)?.toSet())
+    private fun PhoneOfflineThemeConfig.withSavedOverlays(role: String): PhoneOfflineThemeConfig {
+        val savedOverlays = preferences.getStringSet(overlayPreferenceKey(role, this), null)?.toSet()
+        return copy(enabledOverlayLayerIds = savedOverlays)
+    }
 
     private fun overlayPreferenceKey(
         role: String,

@@ -73,6 +73,9 @@ internal fun companionDrawerRow(
             is DrawerRowAction.Toggle ->
                 Modifier.toggleable(action.checked, role = Role.Switch, onValueChange = action.onCheckedChange)
         }
+    val horizontalPadding = if (compact) 4.dp else rowHorizontalPadding
+    // Rows without an icon are sub-items and line up with the labels above them.
+    val startPadding = horizontalPadding + if (icon == null) drawerSubItemIndent else 0.dp
     Row(
         modifier =
             modifier
@@ -82,11 +85,7 @@ internal fun companionDrawerRow(
                 .clip(CircleShape)
                 .background(if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
                 .then(interaction)
-                // Rows without an icon are sub-items and line up with the labels above them.
-                .padding(
-                    start = (if (compact) 4.dp else rowHorizontalPadding) + if (icon == null) drawerSubItemIndent else 0.dp,
-                    end = if (compact) 4.dp else rowHorizontalPadding,
-                ),
+                .padding(start = startPadding, end = horizontalPadding),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 10.dp),
     ) {

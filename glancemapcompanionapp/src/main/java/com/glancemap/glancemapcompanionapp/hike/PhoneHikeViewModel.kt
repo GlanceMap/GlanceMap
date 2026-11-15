@@ -175,8 +175,7 @@ internal class PhoneHikeViewModel(
         routeId: String,
         day: MissionPlanDayUi? = null,
     ) {
-        val data = state.value.data
-        if (!state.value.ready || data.todayId != null || data.todayChosen || state.value.loading) return
+        if (!state.value.canSeedToday()) return
         viewModelScope.launch {
             guarded {
                 val route = withContext(Dispatchers.IO) { routes.load().routes.firstOrNull { it.id == routeId } }
@@ -906,3 +905,6 @@ internal class PhoneHikeViewModel(
         }
     }
 }
+
+/** Today's hike is seeded once, after loading, and only while the user has not chosen one. */
+private fun PhoneHikeUiState.canSeedToday(): Boolean = ready && data.todayId == null && !data.todayChosen && !loading

@@ -1407,7 +1407,7 @@ internal class PhoneOfflineMapsforgeOverlayLayers(
             "B" to AndroidBitmap(createRouteAnalysisMarkerBitmap("B", Color.rgb(251, 146, 60))),
         )
     private val routeAnalysisMarkers = mutableMapOf<String, Marker>()
-    private val pointSelectionMarkerBitmaps = mutableMapOf<Pair<PhoneMapPointSelectionMarkerKind, String?>, AndroidBitmap>()
+    private val pointSelectionMarkerBitmaps = mutableMapOf<PointSelectionMarkerKey, AndroidBitmap>()
     private val pointSelectionMarkers = mutableListOf<Layer>()
     private var distanceMeasurementLine: Polyline? = null
     private var locationAccuracyCircle: Circle? = null
@@ -1985,3 +1985,6 @@ private val PHONE_OFFLINE_SCREEN_MARKER_KINDS =
         PhoneMapPointSelectionMarkerKind.CHECKPOINT,
         PhoneMapPointSelectionMarkerKind.HIKE_INSPECTION,
     )
+
+/** A point-selection marker bitmap is cached per marker kind and label. */
+private typealias PointSelectionMarkerKey = Pair<PhoneMapPointSelectionMarkerKind, String?>

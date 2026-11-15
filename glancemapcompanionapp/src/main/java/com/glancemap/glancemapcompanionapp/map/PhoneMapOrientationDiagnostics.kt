@@ -94,9 +94,8 @@ private fun orientationFields(
             " markerExpectedScreen=${angle(expectedScreen)} markerObservedScreen=${angle(render.marker.screenDegrees)}",
         )
         append(" markerError=${angle(angularDifference(expectedScreen, render.marker.screenDegrees))}")
-        append(
-            " markerObservation=${render.marker.observedVia} markerAnimation=${render.marker.animationEnabled ?: "unknown"}",
-        )
+        append(" markerObservation=${render.marker.observedVia}")
+        append(" markerAnimation=${render.marker.animationEnabled ?: "unknown"}")
     }
 }
 

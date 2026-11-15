@@ -72,7 +72,8 @@ internal fun BoxScope.PhoneMapPlaceCard(
     content: (@Composable ColumnScope.() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
-    PhoneMapFloatingCard(Alignment.TopCenter, Modifier.phoneMapTopCardPlacement().then(modifier).testTag("map-place-card")) {
+    val placement = Modifier.phoneMapTopCardPlacement().then(modifier).testTag("map-place-card")
+    PhoneMapFloatingCard(Alignment.TopCenter, placement) {
         PhoneMapCardHeader(
             icon = icon,
             title = title,

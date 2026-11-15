@@ -50,9 +50,15 @@ internal fun weatherNumber(
     value: Double?,
     suffix: String,
     decimals: Int = 0,
-): String = value?.takeIf(Double::isFinite)?.let { String.format(Locale.getDefault(), "%.${decimals}f", it) + suffix } ?: "—"
+): String {
+    val finite = value?.takeIf(Double::isFinite) ?: return "—"
+    return String.format(Locale.getDefault(), "%.${decimals}f", finite) + suffix
+}
 
-internal fun weatherClock(value: String?): String = weatherTime(value)?.toLocalTime()?.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)) ?: "—"
+internal fun weatherClock(value: String?): String {
+    val time = weatherTime(value)?.toLocalTime() ?: return "—"
+    return time.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT))
+}
 
 @Composable
 internal fun weatherDayLabel(

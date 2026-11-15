@@ -2375,15 +2375,18 @@ class LiveTrackingService : Service() {
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
             )
         val pauseResumeLabel = getString(if (isPaused) R.string.common_action_resume else R.string.common_action_pause)
+        val titleResource =
+            if (isStopping) {
+                R.string.tracking_notification_live_tracking_stopped
+            } else {
+                R.string.tracking_notification_live_tracking_running
+            }
         val builder =
             NotificationCompat
                 .Builder(this, CHANNEL_ID)
                 .setSmallIcon(R.mipmap.ic_launcher_companionapp_foreground)
-                .setContentTitle(
-                    getString(
-                        if (isStopping) R.string.tracking_notification_live_tracking_stopped else R.string.tracking_notification_live_tracking_running,
-                    ),
-                ).setContentText(localizedLiveTrackingMessage(text, ::getString))
+                .setContentTitle(getString(titleResource))
+                .setContentText(localizedLiveTrackingMessage(text, ::getString))
                 .setOngoing(true)
                 .setAutoCancel(false)
                 .setCategory(NotificationCompat.CATEGORY_SERVICE)

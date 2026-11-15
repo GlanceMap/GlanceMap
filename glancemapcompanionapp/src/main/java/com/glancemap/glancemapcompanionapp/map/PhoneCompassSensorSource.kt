@@ -793,7 +793,10 @@ private fun sensorBelongsToPhoneCompassPipeline(
     }
 
 @Suppress("DEPRECATION")
-private fun phoneDisplayRotation(windowManager: WindowManager): Int = windowManager.defaultDisplay?.rotation ?: Surface.ROTATION_0
+private fun phoneDisplayRotation(windowManager: WindowManager): Int {
+    val display = windowManager.defaultDisplay
+    return display?.rotation ?: Surface.ROTATION_0
+}
 
 internal fun remapForPhoneDisplayRotation(
     input: FloatArray,

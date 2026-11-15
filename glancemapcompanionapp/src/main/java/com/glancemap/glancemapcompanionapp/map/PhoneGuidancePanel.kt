@@ -179,35 +179,41 @@ internal fun PhoneGuidancePanel() {
     }
     ui.pendingDecision?.let { decision ->
         val reverse = decision == PhoneGuidanceDecision.REVERSE_ROUTE
+        val titleResource =
+            if (reverse) R.string.phone_guidance_reverse_title else R.string.phone_guidance_start_here_title
+        val messageResource =
+            if (reverse) R.string.phone_guidance_reverse_message else R.string.phone_guidance_start_here_message
+        val acceptAction =
+            if (reverse) {
+                PhoneRecordingService.ACTION_GUIDANCE_ACCEPT_REVERSE
+            } else {
+                PhoneRecordingService.ACTION_GUIDANCE_ACCEPT_START_HERE
+            }
+        val actionResource =
+            if (reverse) R.string.phone_guidance_reverse_action else R.string.phone_guidance_start_here_action
         AlertDialog(
             onDismissRequest = {
                 PhoneRecordingService.request(context, PhoneRecordingService.ACTION_GUIDANCE_DISMISS_DECISION)
             },
             title = {
                 Text(
-                    stringResource(
-                        if (reverse) R.string.phone_guidance_reverse_title else R.string.phone_guidance_start_here_title,
-                    ),
+                    stringResource(titleResource),
                 )
             },
             text = {
                 Text(
-                    stringResource(
-                        if (reverse) R.string.phone_guidance_reverse_message else R.string.phone_guidance_start_here_message,
-                    ),
+                    stringResource(messageResource),
                 )
             },
             confirmButton = {
                 TextButton(onClick = {
                     PhoneRecordingService.request(
                         context,
-                        if (reverse) PhoneRecordingService.ACTION_GUIDANCE_ACCEPT_REVERSE else PhoneRecordingService.ACTION_GUIDANCE_ACCEPT_START_HERE,
+                        acceptAction,
                     )
                 }) {
                     Text(
-                        stringResource(
-                            if (reverse) R.string.phone_guidance_reverse_action else R.string.phone_guidance_start_here_action,
-                        ),
+                        stringResource(actionResource),
                     )
                 }
             },

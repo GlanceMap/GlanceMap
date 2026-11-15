@@ -19,6 +19,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
@@ -117,6 +118,7 @@ private fun resetPhoneSettings(context: Context) {
 @Suppress("LongMethod", "CyclomaticComplexMethod") // Three confirmations share busy state and guards.
 internal fun mapToolsSettingsMaintenance(storageMigration: PhoneOfflineStorageMigrationState) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     val recording by PhoneRecordingSessionStore.state.collectAsState()
     val bundleDownload by PhoneOfflineBundleDownloadRuntime.state.collectAsState()
@@ -172,8 +174,8 @@ internal fun mapToolsSettingsMaintenance(storageMigration: PhoneOfflineStorageMi
             when {
                 busy -> Unit
                 downloadRunning || storageMoving ->
-                    toast(context.getString(R.string.map_tools_settings_clear_partial_download_running))
-                partialCount == 0 -> toast(context.getString(R.string.map_tools_settings_clear_partial_none))
+                    toast(resources.getString(R.string.map_tools_settings_clear_partial_download_running))
+                partialCount == 0 -> toast(resources.getString(R.string.map_tools_settings_clear_partial_none))
                 else -> dialog = PhoneMaintenanceDialog.PARTIAL
             }
         },
@@ -185,7 +187,7 @@ internal fun mapToolsSettingsMaintenance(storageMigration: PhoneOfflineStorageMi
             when {
                 busy -> Unit
                 recording.session.isActive ->
-                    toast(context.getString(R.string.map_tools_settings_reset_defaults_recording))
+                    toast(resources.getString(R.string.map_tools_settings_reset_defaults_recording))
                 else -> dialog = PhoneMaintenanceDialog.RESET
             }
         },
@@ -217,7 +219,7 @@ internal fun mapToolsSettingsMaintenance(storageMigration: PhoneOfflineStorageMi
                         when (current) {
                             PhoneMaintenanceDialog.CACHE -> {
                                 val freed = withContext(Dispatchers.IO) { clearPhoneCaches(context) }
-                                toast(context.getString(R.string.map_tools_settings_clear_cache_done, size(freed)))
+                                toast(resources.getString(R.string.map_tools_settings_clear_cache_done, size(freed)))
                             }
                             PhoneMaintenanceDialog.PARTIAL -> {
                                 val deleted =
@@ -232,15 +234,15 @@ internal fun mapToolsSettingsMaintenance(storageMigration: PhoneOfflineStorageMi
                                     }
                                 toast(
                                     if (deleted == null) {
-                                        context.getString(R.string.map_tools_settings_clear_partial_download_running)
+                                        resources.getString(R.string.map_tools_settings_clear_partial_download_running)
                                     } else {
-                                        context.getString(R.string.map_tools_settings_clear_partial_done, deleted)
+                                        resources.getString(R.string.map_tools_settings_clear_partial_done, deleted)
                                     },
                                 )
                             }
                             PhoneMaintenanceDialog.RESET -> {
                                 withContext(Dispatchers.IO) { resetPhoneSettings(context) }
-                                toast(context.getString(R.string.map_tools_settings_reset_defaults_done))
+                                toast(resources.getString(R.string.map_tools_settings_reset_defaults_done))
                                 // Map, compass and appearance state loads once per screen: rebuild from defaults.
                                 context.findActivity()?.recreate()
                             }
