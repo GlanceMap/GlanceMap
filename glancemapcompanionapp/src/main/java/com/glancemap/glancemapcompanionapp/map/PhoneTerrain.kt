@@ -402,6 +402,7 @@ private fun mapPhoneDemFile(file: File): PhoneDemTile? {
  * source's path, size and modification time, so a replaced source unpacks again. Older copies beyond
  * [PHONE_DEM_UNPACKED_BUDGET_BYTES] are removed, least recently used first.
  */
+@Synchronized
 internal fun phoneUnpackedDemFile(
     source: File,
     tileId: String,
@@ -529,6 +530,7 @@ private fun phoneDemTileCandidates(
 internal class PhoneMapsforgeDemFolder(
     private val roots: List<File>,
     requiredTileIds: Set<String>? = null,
+    private val unpackedDirectory: File? = null,
 ) : DemFolder {
     private val required = requiredTileIds?.mapTo(linkedSetOf()) { it.uppercase(Locale.ROOT) }
 
@@ -541,7 +543,7 @@ internal class PhoneMapsforgeDemFolder(
             }
         return candidates
             .filter { it.isFile && it.length() > 0L }
-            .mapNotNull(::phoneMapsforgeDemFile)
+            .mapNotNull { file -> phoneMapsforgeDemFile(file, unpackedDirectory) }
             .distinctBy { it.name.uppercase(Locale.ROOT) }
             .toList()
     }
@@ -549,7 +551,10 @@ internal class PhoneMapsforgeDemFolder(
     override fun subs(): Iterable<DemFolder> = emptyList()
 }
 
-private fun phoneMapsforgeDemFile(file: File): DemFile? {
+private fun phoneMapsforgeDemFile(
+    file: File,
+    unpackedDirectory: File?,
+): DemFile? {
     val lower = file.name.lowercase(Locale.ROOT)
     val source =
         when {
@@ -558,7 +563,30 @@ private fun phoneMapsforgeDemFile(file: File): DemFile? {
             lower.endsWith(".hgt.zip") -> PhoneZipDemFile(file)
             else -> return null
         }
-    return limitPhoneHillshadeDemFileInput(source)
+    val cached =
+        if (unpackedDirectory != null && file.isCompressedPhoneDem()) {
+            PhoneCachedDemFile(file, source, unpackedDirectory)
+        } else {
+            source
+        }
+    return limitPhoneHillshadeDemFileInput(cached)
+}
+
+private class PhoneCachedDemFile(
+    private val file: File,
+    private val source: DemFile,
+    private val directory: File,
+) : DemFile by source {
+    override fun openInputStream(bufferSize: Int): InputStream {
+        val tileId = source.name.substringBeforeLast('.').uppercase(Locale.ROOT)
+        return runCatching {
+            phoneUnpackedDemFile(file, tileId, directory)?.inputStream()?.buffered(bufferSize)
+        }.getOrNull() ?: source.openInputStream(bufferSize)
+    }
+
+    override fun asStream(): InputStream = openInputStream(DemFile.BufferSizeDefault)
+
+    override fun asRawStream(): InputStream = openInputStream(DemFile.BufferSizeRaw)
 }
 
 private fun limitPhoneHillshadeDemFileInput(source: DemFile): DemFile {
@@ -986,7 +1014,7 @@ private fun wrapPhonePixelX(
 private const val PHONE_TERRAIN_TAG = "PhoneTerrain"
 private const val PHONE_DEM_SCAN_MAX_DEPTH = 6
 private const val PHONE_DEM_CACHE_ENTRIES = 3
-private const val PHONE_DEM_UNPACKED_DIRECTORY = "phone-dem-unpacked"
+internal const val PHONE_DEM_UNPACKED_DIRECTORY = "phone-dem-unpacked"
 private const val PHONE_DEM_UNPACK_SUFFIX = ".tmp"
 private const val PHONE_DEM_STALE_UNPACK_MS = 60L * 60 * 1000
 

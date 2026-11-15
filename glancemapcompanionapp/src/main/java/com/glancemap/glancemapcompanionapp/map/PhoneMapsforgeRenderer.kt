@@ -879,7 +879,12 @@ internal class PhoneMapsforgeRenderer(
             try {
                 val demRoots = PhoneElevationStore(context).readDirectories()
                 val requiredDemTileIds = phoneDemTileIdsForBounds(base.bounds).toSet()
-                val demFolder = PhoneMapsforgeDemFolder(demRoots, requiredDemTileIds)
+                val demFolder =
+                    PhoneMapsforgeDemFolder(
+                        demRoots,
+                        requiredDemTileIds,
+                        File(context.cacheDir, PHONE_DEM_UNPACKED_DIRECTORY),
+                    )
                 val availableDemFiles = demFolder.files().toList()
                 PhoneOfflineMapRendererDiagnostics.recordLifecycleEvent(
                     event = "hillshade_dem_indexed",
