@@ -90,9 +90,13 @@ private fun orientationFields(
         append(" pitch=${angle(compass?.attitude?.pitchDegrees)} roll=${angle(compass?.attitude?.rollDegrees)}")
         append(" mapRequested=${angle(render.requestedMapDegrees)} mapActual=${angle(render.actualMapDegrees)}")
         append(" mapError=${angle(angularDifference(render.requestedMapDegrees, render.actualMapDegrees))}")
-        append(" markerExpectedScreen=${angle(expectedScreen)} markerObservedScreen=${angle(render.marker.screenDegrees)}")
+        append(
+            " markerExpectedScreen=${angle(expectedScreen)} markerObservedScreen=${angle(render.marker.screenDegrees)}",
+        )
         append(" markerError=${angle(angularDifference(expectedScreen, render.marker.screenDegrees))}")
-        append(" markerObservation=${render.marker.observedVia} markerAnimation=${render.marker.animationEnabled ?: "unknown"}")
+        append(
+            " markerObservation=${render.marker.observedVia} markerAnimation=${render.marker.animationEnabled ?: "unknown"}",
+        )
     }
 }
 

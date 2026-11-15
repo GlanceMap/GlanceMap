@@ -66,7 +66,11 @@ class PhoneMapSavedStateTest {
         val state =
             PhoneMapUiState(
                 source = PhoneMapSource.Offline(offline),
-                comparison = PhoneMapComparisonState(PhoneMapComparisonLayer.Online(PhoneOnlineMapSource.OPEN_STREET_MAP), 25f),
+                comparison =
+                    PhoneMapComparisonState(
+                        PhoneMapComparisonLayer.Online(PhoneOnlineMapSource.OPEN_STREET_MAP),
+                        25f,
+                    ),
                 mapMode = PhoneMapMode().toggleOfflineMode(),
             )
         assertEquals(state, phoneMapUiStateSaver.restore(save(phoneMapUiStateSaver, state)))
@@ -76,7 +80,8 @@ class PhoneMapSavedStateTest {
 
     @Test
     fun savedModesFromBeforeOfflineBrowsingRemainCompatible() {
-        val state = PhoneMapUiState(mapMode = PhoneMapMode(PhoneMapOrientation.HEADING_UP, PhoneMapFollowMode.FREE, 142f))
+        val state =
+            PhoneMapUiState(mapMode = PhoneMapMode(PhoneMapOrientation.HEADING_UP, PhoneMapFollowMode.FREE, 142f))
         val saved = (save(phoneMapUiStateSaver, state) as List<*>).toMutableList()
         val key = saved.indexOf("offlineMode")
         saved.removeAt(key + 1)

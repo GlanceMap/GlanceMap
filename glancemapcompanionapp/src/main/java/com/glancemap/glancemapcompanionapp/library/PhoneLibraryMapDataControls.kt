@@ -94,7 +94,10 @@ internal fun libraryMapDataDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 libraryMapCoverageLabels(coverage)
-                mapDataSwitch(stringResource(R.string.library_offline_elevation), elevation, "elevation") { elevation = it }
+                mapDataSwitch(stringResource(R.string.library_offline_elevation), elevation, "elevation") {
+                    elevation =
+                        it
+                }
                 mapDataSwitch(stringResource(R.string.library_map_data_brouter), routing, "routing") { routing = it }
                 Text(stringResource(R.string.library_map_data_shared), style = MaterialTheme.typography.bodySmall)
                 if (coverage?.bounds == null) Text(stringResource(R.string.library_map_data_no_bounds))
@@ -164,7 +167,12 @@ private fun mapDataBadge(
 }
 
 @Composable
-private fun mapDataSwitch(label: String, checked: Boolean, tag: String, onChange: (Boolean) -> Unit) {
+private fun mapDataSwitch(
+    label: String,
+    checked: Boolean,
+    tag: String,
+    onChange: (Boolean) -> Unit,
+) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(label, modifier = Modifier.weight(1f))
         Switch(checked = checked, onCheckedChange = onChange, modifier = Modifier.testTag("library-map-data-$tag"))

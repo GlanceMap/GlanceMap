@@ -13,7 +13,10 @@ internal class OsmPublishedTrailProvider(
 ) : PublishedTrailProvider {
     override val provider = TrailProvider.OPEN_STREET_MAP
 
-    override suspend fun discover(query: TrailDiscoveryQuery): List<PublishedTrail> = parseOsmPublishedTrails(http.read(osmDiscoveryRequest(endpoint, query)))
+    override suspend fun discover(query: TrailDiscoveryQuery): List<PublishedTrail> =
+        parseOsmPublishedTrails(
+            http.read(osmDiscoveryRequest(endpoint, query)),
+        )
 }
 
 internal fun osmDiscoveryRequest(

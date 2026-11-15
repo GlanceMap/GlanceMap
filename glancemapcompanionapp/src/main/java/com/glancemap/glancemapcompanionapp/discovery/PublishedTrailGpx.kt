@@ -44,7 +44,12 @@ internal fun publishedTrailGpx(trail: PublishedTrail): ByteArray {
 }
 
 /** Uses the existing import/index/profile flow; discovery never owns a second route store. */
-internal suspend fun RouteLibraryRepository.saveDiscoveredTrail(trail: PublishedTrail): RouteLibraryUiState = saveGpxRoute(trail.title, publishedTrailGpx(trail), publishedTrailId = trail.id)
+internal suspend fun RouteLibraryRepository.saveDiscoveredTrail(trail: PublishedTrail): RouteLibraryUiState =
+    saveGpxRoute(
+        trail.title,
+        publishedTrailGpx(trail),
+        publishedTrailId = trail.id,
+    )
 
 /** Retrying a failed metadata write reuses the same managed GPX instead of importing a duplicate. */
 internal suspend fun downloadPublishedTrail(

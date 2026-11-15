@@ -18,7 +18,9 @@ internal data class PhoneOnlineGestureState(
     val isScaleOrRotateActive: Boolean
         get() = scaleActive || rotateActive
 
-    fun shouldSuppressPan(follow: PhoneMapFollowMode): Boolean = follow == PhoneMapFollowMode.FOLLOW_LOCATION && isScaleOrRotateActive
+    fun shouldSuppressPan(follow: PhoneMapFollowMode): Boolean =
+        follow == PhoneMapFollowMode.FOLLOW_LOCATION &&
+            isScaleOrRotateActive
 
     fun withActive(
         type: PhoneOnlineGestureType,

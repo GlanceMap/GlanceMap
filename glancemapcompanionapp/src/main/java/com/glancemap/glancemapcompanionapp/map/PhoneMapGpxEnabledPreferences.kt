@@ -14,8 +14,9 @@ internal data class PhoneMapGpxEnabledState(
 )
 
 /** The Route Library selection turns its track on only when it changed since it was last applied. */
-internal fun PhoneMapGpxEnabledState.newSelection(selectedRouteId: String?): String? =
-    selectedRouteId?.takeIf { it != appliedSelectionId }
+internal fun PhoneMapGpxEnabledState.newSelection(
+    selectedRouteId: String?,
+): String? = selectedRouteId?.takeIf { it != appliedSelectionId }
 
 /** Updates the loaded tracks' choices and keeps those of tracks that are temporarily unavailable. */
 internal fun PhoneMapGpxEnabledState.withItems(

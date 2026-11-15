@@ -15,7 +15,9 @@ internal data class RouteWeatherScreenState(
 )
 
 internal fun weatherTime(value: String?): LocalDateTime? =
-    value?.let { runCatching { LocalDateTime.parse(it) }.getOrNull() }
+    value?.let {
+        runCatching { LocalDateTime.parse(it) }.getOrNull()
+    }
 
 internal fun weatherDate(value: String?): LocalDate? = value?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
 
@@ -28,7 +30,10 @@ internal fun WeatherForecast.localWeatherTime(epochMillis: Long): LocalDateTime 
 
 /** Open-Meteo's full hourly series starts at midnight; match by time rather than array index. */
 internal fun WeatherForecast.currentWeatherHour(now: LocalDateTime): WeatherHourlyOutlook? =
-    hourly.firstOrNull { weatherTime(it.timeIso8601) == now.withMinute(0).withSecond(0).withNano(0) }
+    hourly.firstOrNull {
+        weatherTime(it.timeIso8601) ==
+            now.withMinute(0).withSecond(0).withNano(0)
+    }
 
 internal fun WeatherForecast.weatherHours(
     date: LocalDate,

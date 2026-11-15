@@ -28,5 +28,6 @@ internal fun phoneThemeStyleResource(label: String): Int? =
         else -> null
     }
 
-internal fun PhoneOfflineThemeStyle.localizedLabel(text: (Int) -> String): String =
-    phoneThemeStyleResource(label)?.let(text) ?: label
+internal fun PhoneOfflineThemeStyle.localizedLabel(
+    text: (Int) -> String,
+): String = phoneThemeStyleResource(label)?.let(text) ?: label

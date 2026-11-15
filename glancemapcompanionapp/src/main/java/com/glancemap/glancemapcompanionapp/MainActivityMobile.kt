@@ -1,8 +1,7 @@
 package com.glancemap.glancemapcompanionapp
 
-import com.glancemap.glancemapcompanionapp.localization.PhoneAppLanguageSettings
-import android.content.res.Configuration
 import android.content.Intent
+import android.content.res.Configuration
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -28,6 +27,7 @@ import com.glancemap.glancemapcompanionapp.filepicker.FilePickerScreen
 import com.glancemap.glancemapcompanionapp.layout.companionLayoutProvider
 import com.glancemap.glancemapcompanionapp.livetracking.LiveTrackingOpenIntentContract
 import com.glancemap.glancemapcompanionapp.livetracking.LiveTrackingStopReconciliationWork
+import com.glancemap.glancemapcompanionapp.localization.PhoneAppLanguageSettings
 import com.glancemap.glancemapcompanionapp.map.PhoneMapPoiViewModel
 import com.glancemap.glancemapcompanionapp.map.hasPhoneMapLocationPermission
 import com.glancemap.glancemapcompanionapp.map.phoneMapLocationPermissions

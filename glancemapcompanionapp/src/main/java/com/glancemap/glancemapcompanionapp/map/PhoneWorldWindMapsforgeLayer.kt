@@ -55,7 +55,10 @@ internal class PhoneWorldWindMapsforgeLayer(
             onEviction = { diagnostics.evicted.incrementAndGet() },
         )
     private val worker =
-        Executors.newSingleThreadExecutor { runnable -> Thread(runnable, "worldwind-mapsforge") }.asCoroutineDispatcher()
+        Executors
+            .newSingleThreadExecutor { runnable ->
+                Thread(runnable, "worldwind-mapsforge")
+            }.asCoroutineDispatcher()
     private val scope = CoroutineScope(SupervisorJob() + worker)
     private val retry = phoneWorldWindTileRetry(scope, diagnostics)
     private val coalescer =
@@ -221,7 +224,10 @@ internal class PhoneWorldWindMapsforgeLayer(
                 }
             } catch (error: Exception) {
                 Log.w("PhoneWorldWind", "Mapsforge tile failed z=${key.tile.z}", error)
-                diagnostics.event("mapsforge_error", "z=${key.tile.z} resolution=${key.resolution} error=${error::class.simpleName}")
+                diagnostics.event(
+                    "mapsforge_error",
+                    "z=${key.tile.z} resolution=${key.resolution} error=${error::class.simpleName}",
+                )
                 null
             }
         }

@@ -8,8 +8,8 @@ import com.glancemap.trailcore.recording.buildRecordingFileNameFromTitle as shar
 import com.glancemap.trailcore.recording.buildRecordingTitle as sharedBuildRecordingTitle
 import com.glancemap.trailcore.recording.encodeRecordedTraceAsGpx as sharedEncodeRecordedTraceAsGpx
 import com.glancemap.trailcore.recording.recordedTraceSegments as segments
-import com.glancemap.trailcore.recording.startsRecordedTraceSegment as sharedStartsRecordedTraceSegment
 import com.glancemap.trailcore.recording.shouldVisuallyBridgeRecordedPause as sharedShouldVisuallyBridgeRecordedPause
+import com.glancemap.trailcore.recording.startsRecordedTraceSegment as sharedStartsRecordedTraceSegment
 
 internal typealias RecordedTraceSummary = SharedRecordedTraceSummary
 

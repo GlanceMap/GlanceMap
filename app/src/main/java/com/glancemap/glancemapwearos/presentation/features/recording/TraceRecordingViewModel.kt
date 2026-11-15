@@ -27,14 +27,14 @@ import com.glancemap.glancemapwearos.presentation.features.recording.health.Reco
 import com.glancemap.glancemapwearos.presentation.features.recording.health.RecordingHealthPointAssociation
 import com.glancemap.glancemapwearos.presentation.features.recording.health.RecordingHealthSample
 import com.glancemap.glancemapwearos.presentation.features.recording.sensors.RecordingSensorMetrics
+import com.glancemap.glancemapwearos.presentation.features.recording.sensors.RecordingStepCountHandoff
+import com.glancemap.glancemapwearos.presentation.features.recording.sensors.freshForRecording
+import com.glancemap.glancemapwearos.presentation.features.recording.sensors.recordingStepCountForHandoff
 import com.glancemap.trailcore.recording.RecordingSessionAppendContext
 import com.glancemap.trailcore.recording.RecordingSessionLifecycle
 import com.glancemap.trailcore.recording.appendRecordingSessionPoint
 import com.glancemap.trailcore.recording.bridgedPauseDistanceMeters
 import com.glancemap.trailcore.recording.withSegmentTransitionDistance
-import com.glancemap.glancemapwearos.presentation.features.recording.sensors.RecordingStepCountHandoff
-import com.glancemap.glancemapwearos.presentation.features.recording.sensors.freshForRecording
-import com.glancemap.glancemapwearos.presentation.features.recording.sensors.recordingStepCountForHandoff
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay

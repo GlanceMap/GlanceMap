@@ -85,6 +85,7 @@ import com.glancemap.trailcore.recording.RecordingTerminalLocationRefreshInput
 import com.glancemap.trailcore.recording.RecordingWatchGpsDistanceGeometry
 import com.glancemap.trailcore.recording.appendRecordingSessionPoint
 import com.glancemap.trailcore.recording.averageWalkingCadence
+import com.glancemap.trailcore.recording.bridgedPauseDistanceMeters
 import com.glancemap.trailcore.recording.buildRecordingElevationProfileCumulative
 import com.glancemap.trailcore.recording.effectiveRecordingAutoPauseGpsIntervalMillis
 import com.glancemap.trailcore.recording.effectiveRecordingAutoPauseStartMillis
@@ -98,11 +99,10 @@ import com.glancemap.trailcore.recording.recordingAccuracyProvenance
 import com.glancemap.trailcore.recording.recordingAutoPauseAddedMillisAtResume
 import com.glancemap.trailcore.recording.recordingGpsIntervalMillis
 import com.glancemap.trailcore.recording.recordingHaversineMeters
+import com.glancemap.trailcore.recording.recordingStepDistanceMeters
 import com.glancemap.trailcore.recording.recordingStrictFreshFixMaxAgeMillis
 import com.glancemap.trailcore.recording.resolveRecordingAbsoluteElevation
 import com.glancemap.trailcore.recording.shouldRequestTerminalRecordingLocationRefresh
-import com.glancemap.trailcore.recording.bridgedPauseDistanceMeters
-import com.glancemap.trailcore.recording.recordingStepDistanceMeters
 import com.glancemap.trailcore.recording.shouldStartRecordingGpsGapSegment
 import com.glancemap.trailcore.recording.withSegmentTransitionDistance
 import com.google.android.gms.location.CurrentLocationRequest
@@ -982,7 +982,13 @@ internal class PhoneRecordingService :
                 override fun onLocationResult(result: LocationResult) {
                     val locations =
                         orderRecordingFixBatch(result.locations) { location -> location.elapsedRealtimeNanos }
-                    locations.lastOrNull()?.let { PhoneSharedLocationStore.offer(sharedLocationOwner, oldGeneration, it) }
+                    locations.lastOrNull()?.let {
+                        PhoneSharedLocationStore.offer(
+                            sharedLocationOwner,
+                            oldGeneration,
+                            it,
+                        )
+                    }
                     locationBatchQueue.trySend(
                         PhoneRecordingLocationBatch(
                             generation = oldGeneration,
@@ -1293,8 +1299,18 @@ internal class PhoneRecordingService :
                 altitudeMeters = location.altitude.takeIf { location.hasAltitude() && it.isFinite() },
                 speedMetersPerSecond = location.speed.takeIf { location.hasSpeed() && it.isFinite() && it >= 0f },
                 bearingDegrees = location.bearing.takeIf { location.hasBearing() && it.isFinite() },
-                speedAccuracyMetersPerSecond = location.speedAccuracyMetersPerSecond.takeIf { location.hasSpeedAccuracy() && it.isFinite() && it >= 0f },
-                bearingAccuracyDegrees = location.bearingAccuracyDegrees.takeIf { location.hasBearingAccuracy() && it.isFinite() && it >= 0f },
+                speedAccuracyMetersPerSecond =
+                    location.speedAccuracyMetersPerSecond.takeIf {
+                        location.hasSpeedAccuracy() &&
+                            it.isFinite() &&
+                            it >= 0f
+                    },
+                bearingAccuracyDegrees =
+                    location.bearingAccuracyDegrees.takeIf {
+                        location.hasBearingAccuracy() &&
+                            it.isFinite() &&
+                            it >= 0f
+                    },
             )
         publish(PhoneRecordingSessionStore.state.value.copy(latestLocation = fix))
 
@@ -1764,8 +1780,18 @@ internal class PhoneRecordingService :
                 altitudeMeters = location.altitude.takeIf { location.hasAltitude() && it.isFinite() },
                 speedMetersPerSecond = location.speed.takeIf { location.hasSpeed() && it.isFinite() && it >= 0f },
                 bearingDegrees = location.bearing.takeIf { location.hasBearing() && it.isFinite() },
-                speedAccuracyMetersPerSecond = location.speedAccuracyMetersPerSecond.takeIf { location.hasSpeedAccuracy() && it.isFinite() && it >= 0f },
-                bearingAccuracyDegrees = location.bearingAccuracyDegrees.takeIf { location.hasBearingAccuracy() && it.isFinite() && it >= 0f },
+                speedAccuracyMetersPerSecond =
+                    location.speedAccuracyMetersPerSecond.takeIf {
+                        location.hasSpeedAccuracy() &&
+                            it.isFinite() &&
+                            it >= 0f
+                    },
+                bearingAccuracyDegrees =
+                    location.bearingAccuracyDegrees.takeIf {
+                        location.hasBearingAccuracy() &&
+                            it.isFinite() &&
+                            it >= 0f
+                    },
             )
         var current = PhoneRecordingSessionStore.state.value
         publish(current.copy(latestLocation = fix))
@@ -1901,13 +1927,14 @@ internal class PhoneRecordingService :
             }
         val elevation = resolveElevation(location, elapsedMillis, startsNewSegment || segmentReason != null)
         val point =
-            preliminary.copy(
-                elevationMeters = elevation.elevationMeters,
-                elevationSource = elevation.elevationSource,
-                barometricPressureHpa = elevationFilter.diagnostics().pressure.lastFilteredPressureHpa,
-                startsNewSegment = startsNewSegment,
-                segmentStartReason = segmentReason,
-            ).withSegmentTransitionDistance(previous = priorPoint, activityProfile = profileId)
+            preliminary
+                .copy(
+                    elevationMeters = elevation.elevationMeters,
+                    elevationSource = elevation.elevationSource,
+                    barometricPressureHpa = elevationFilter.diagnostics().pressure.lastFilteredPressureHpa,
+                    startsNewSegment = startsNewSegment,
+                    segmentStartReason = segmentReason,
+                ).withSegmentTransitionDistance(previous = priorPoint, activityProfile = profileId)
         val append =
             appendRecordingSessionPoint(
                 existingPoints = current.points,
@@ -2670,7 +2697,11 @@ internal class PhoneRecordingService :
             requestedIntervalMillis - SAMPLE_INTERVAL_TOLERANCE_MILLIS,
         )
 
-    private fun continuityGapThreshold(requestedIntervalMillis: Long): Long = max(MIN_CONTINUITY_GAP_MILLIS, requestedIntervalMillis * 2L)
+    private fun continuityGapThreshold(requestedIntervalMillis: Long): Long =
+        max(
+            MIN_CONTINUITY_GAP_MILLIS,
+            requestedIntervalMillis * 2L,
+        )
 
     private fun startForegroundNotification(): Boolean {
         val type =

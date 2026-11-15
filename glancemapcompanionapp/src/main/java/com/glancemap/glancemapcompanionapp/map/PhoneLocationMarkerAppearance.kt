@@ -34,8 +34,7 @@ internal fun LocationComponentOptions.withPhoneLocationMarker(
                 locationFresh -> null
                 else -> PHONE_LOCATION_MARKER_HISTORICAL_ARGB
             },
-        )
-        .backgroundTintColor(Color.TRANSPARENT)
+        ).backgroundTintColor(Color.TRANSPARENT)
         .bearingDrawable(phoneLocationMarkerDrawable(settings.markerStyle, compassConeRenderable))
         .bearingTintColor(if (locationFresh) null else PHONE_LOCATION_MARKER_HISTORICAL_ARGB)
         .elevation(0f)

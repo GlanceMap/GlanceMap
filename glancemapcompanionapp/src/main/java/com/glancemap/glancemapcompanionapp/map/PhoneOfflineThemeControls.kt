@@ -65,9 +65,10 @@ internal fun phoneOfflineThemeOverlayControls(
                 side = side,
                 onExpandedChange = { expandedGroups[id] = it },
                 onOverlayChange = { overlayId, enabled ->
-                    val changedIds = enabledIds.toMutableSet().apply {
-                        if (enabled) add(overlayId) else remove(overlayId)
-                    }
+                    val changedIds =
+                        enabledIds.toMutableSet().apply {
+                            if (enabled) add(overlayId) else remove(overlayId)
+                        }
                     onChange(config.copy(enabledOverlayLayerIds = changedIds))
                 },
             )
@@ -90,10 +91,10 @@ private fun phoneOfflineThemePresetButtons(
             onChange(
                 config.copy(
                     enabledOverlayLayerIds =
-                            PhoneOfflineThemeOverlayCatalog.idsForPreset(
-                                overlays,
-                                PhoneOfflineThemeOverlayPreset.MINIMAL,
-                            ),
+                        PhoneOfflineThemeOverlayCatalog.idsForPreset(
+                            overlays,
+                            PhoneOfflineThemeOverlayPreset.MINIMAL,
+                        ),
                 ),
             )
         }
@@ -101,10 +102,10 @@ private fun phoneOfflineThemePresetButtons(
             onChange(
                 config.copy(
                     enabledOverlayLayerIds =
-                            PhoneOfflineThemeOverlayCatalog.idsForPreset(
-                                overlays,
-                                PhoneOfflineThemeOverlayPreset.ALL_ON,
-                            ),
+                        PhoneOfflineThemeOverlayCatalog.idsForPreset(
+                            overlays,
+                            PhoneOfflineThemeOverlayPreset.ALL_ON,
+                        ),
                 ),
             )
         }

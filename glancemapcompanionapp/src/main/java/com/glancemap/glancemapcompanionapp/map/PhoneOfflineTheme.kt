@@ -200,19 +200,21 @@ internal object PhoneOfflineThemeCatalog {
 
     private val builtInThemes =
         listOf(elevate, elevateWinter, hikeRideSight, voluntary, osMap, openHiking, frenchKiss, tiramisu, mapsforge)
+
     @Volatile private var externalThemes: List<PhoneOfflineTheme> = emptyList()
     val themes: List<PhoneOfflineTheme> get() = builtInThemes + externalThemes
 
     fun setExternalThemes(sources: List<RenderThemeSource.External>) {
-        externalThemes = sources.map { source ->
-            PhoneOfflineTheme(
-                id = source.id,
-                label = source.displayName,
-                styles = listOf(PhoneOfflineThemeStyle(DEFAULT_STYLE_ID, "Default")),
-                defaultStyleId = DEFAULT_STYLE_ID,
-                externalSource = source,
-            )
-        }
+        externalThemes =
+            sources.map { source ->
+                PhoneOfflineTheme(
+                    id = source.id,
+                    label = source.displayName,
+                    styles = listOf(PhoneOfflineThemeStyle(DEFAULT_STYLE_ID, "Default")),
+                    defaultStyleId = DEFAULT_STYLE_ID,
+                    externalSource = source,
+                )
+            }
     }
 
     val defaultConfig = PhoneOfflineThemeConfig(ELEVATE_THEME_ID, ELEVATE_HIKING_STYLE_ID)
@@ -226,8 +228,7 @@ internal object PhoneOfflineThemeCatalog {
         return PhoneOfflineThemeConfig(theme.id, style, externalRevision = theme.externalSource?.revision)
     }
 
-    fun resolve(config: PhoneOfflineThemeConfig): PhoneOfflineThemeConfig =
-        resolve(config.themeId, config.styleId).copy(enabledOverlayLayerIds = config.enabledOverlayLayerIds)
+    fun resolve(config: PhoneOfflineThemeConfig): PhoneOfflineThemeConfig = resolve(config.themeId, config.styleId).copy(enabledOverlayLayerIds = config.enabledOverlayLayerIds)
 
     fun themeFor(themeId: String): PhoneOfflineTheme = themes.firstOrNull { it.id == themeId } ?: elevate
 
@@ -374,7 +375,6 @@ internal object PhoneOfflineThemeCatalog {
                     ?: return@XmlRenderThemeMenuCallback emptySet()
             enabledPhoneOfflineThemeCategories(style, enabledOverlayLayerIds)
         }
-
 }
 
 /** Mapsforge resolves `file:` resources from disk unless this provider opens bundled assets. */
@@ -467,8 +467,7 @@ internal class PhoneOfflineThemePreferences(
         return resolved.withSavedOverlays(role)
     }
 
-    private fun PhoneOfflineThemeConfig.withSavedOverlays(role: String): PhoneOfflineThemeConfig =
-        copy(enabledOverlayLayerIds = preferences.getStringSet(overlayPreferenceKey(role, this), null)?.toSet())
+    private fun PhoneOfflineThemeConfig.withSavedOverlays(role: String): PhoneOfflineThemeConfig = copy(enabledOverlayLayerIds = preferences.getStringSet(overlayPreferenceKey(role, this), null)?.toSet())
 
     private fun overlayPreferenceKey(
         role: String,

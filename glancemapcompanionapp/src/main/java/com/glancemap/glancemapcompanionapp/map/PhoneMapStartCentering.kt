@@ -36,8 +36,9 @@ internal fun phoneMapGpxStartCenter(overlays: List<PhoneMapGpxOverlay>): PhoneMa
         }?.takeIf(PhoneMapCoordinate::isValidSearchPoint)
 
 /** The base map is not part of the context: switching maps keeps the camera where it is. */
-internal fun phoneMapStartCenterContextKey(gpxIds: List<String>): String =
-    "gpx=" + gpxIds.sorted().joinToString(separator = "|")
+internal fun phoneMapStartCenterContextKey(
+    gpxIds: List<String>,
+): String = "gpx=" + gpxIds.sorted().joinToString(separator = "|")
 
 internal sealed interface PhoneMapStartCenterAction {
     data object None : PhoneMapStartCenterAction
@@ -123,8 +124,9 @@ internal data class PhoneMapStartCenterMemory(
             }
         }
 
-    private fun markHandled(contextKey: String): PhoneMapStartCenterMemory =
-        copy(contextKey = contextKey, applied = true)
+    private fun markHandled(
+        contextKey: String,
+    ): PhoneMapStartCenterMemory = copy(contextKey = contextKey, applied = true)
 }
 
 internal val phoneMapStartCenterMemorySaver =

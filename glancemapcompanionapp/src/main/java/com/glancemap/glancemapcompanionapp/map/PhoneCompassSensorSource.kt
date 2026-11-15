@@ -672,8 +672,18 @@ internal class PhoneCompassSensorSource(
                 attitude =
                     PhoneCompassAttitude(
                         displayRotationDegrees = phoneDisplayRotation(windowManager) * 90,
-                        pitchDegrees = Math.toDegrees(orientationAngles[1].toDouble()).toFloat().takeIf(Float::isFinite),
-                        rollDegrees = Math.toDegrees(orientationAngles[2].toDouble()).toFloat().takeIf(Float::isFinite),
+                        pitchDegrees =
+                            Math
+                                .toDegrees(
+                                    orientationAngles[1].toDouble(),
+                                ).toFloat()
+                                .takeIf(Float::isFinite),
+                        rollDegrees =
+                            Math
+                                .toDegrees(
+                                    orientationAngles[2].toDouble(),
+                                ).toFloat()
+                                .takeIf(Float::isFinite),
                     ),
                 northReference = northReferenceMode,
             ),
@@ -783,9 +793,7 @@ private fun sensorBelongsToPhoneCompassPipeline(
     }
 
 @Suppress("DEPRECATION")
-private fun phoneDisplayRotation(
-    windowManager: WindowManager,
-): Int = windowManager.defaultDisplay?.rotation ?: Surface.ROTATION_0
+private fun phoneDisplayRotation(windowManager: WindowManager): Int = windowManager.defaultDisplay?.rotation ?: Surface.ROTATION_0
 
 internal fun remapForPhoneDisplayRotation(
     input: FloatArray,

@@ -24,15 +24,24 @@ class PhoneLiveTrackingTextTest {
         assertEquals("Server detail", localizedLiveTrackingMessage("Server detail", resources))
         assertEquals(
             "Processing: Localized timeout",
-            localizedLiveTrackingMessage("Tracking data could not be processed: Arkluz did not respond in time. Try again.", resources),
+            localizedLiveTrackingMessage(
+                "Tracking data could not be processed: Arkluz did not respond in time. Try again.",
+                resources,
+            ),
         )
         assertEquals("Retained: 3", localizedLiveTrackingMessage("Stopped; 3 positions retained for retry", resources))
     }
 
     @Test
     fun mapsKnownStatusesWithoutAlteringTheInternalStatus() {
-        assertEquals(R.string.tracking_notification_waiting_for_gps_fix, liveTrackingMessageResource("Waiting for GPS fix"))
-        assertEquals(R.string.tracking_notification_waiting_for_gps_confirmation, liveTrackingMessageResource("Waiting for GPS confirmation"))
+        assertEquals(
+            R.string.tracking_notification_waiting_for_gps_fix,
+            liveTrackingMessageResource("Waiting for GPS fix"),
+        )
+        assertEquals(
+            R.string.tracking_notification_waiting_for_gps_confirmation,
+            liveTrackingMessageResource("Waiting for GPS confirmation"),
+        )
         assertEquals(R.string.tracking_notification_tracking_active, liveTrackingMessageResource("Tracking active"))
         assertNull(liveTrackingMessageResource("A message from the server"))
     }

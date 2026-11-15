@@ -31,7 +31,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Composable
-internal fun phoneCustomThemeControls(onImported: (String) -> Unit, onChanged: () -> Unit) {
+internal fun phoneCustomThemeControls(
+    onImported: (String) -> Unit,
+    onChanged: () -> Unit,
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val revision by PhoneCustomThemes.changes.collectAsState()
@@ -39,23 +42,29 @@ internal fun phoneCustomThemeControls(onImported: (String) -> Unit, onChanged: (
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<Int?>(null) }
     var confirmDelete by remember { mutableStateOf<String?>(null) }
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null && !busy) {
-            busy = true
-            error = null
-            scope.launch {
-                val result = withContext(Dispatchers.IO) { runCatching { PhoneCustomThemes.import(context, uri) } }
-                result.onSuccess { themes ->
-                    themes.firstOrNull()?.let { onImported(it.id) }
-                    onChanged()
-                }.onFailure { error = phoneThemeImportError(it) }
-                busy = false
+    val picker =
+        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            if (uri != null && !busy) {
+                busy = true
+                error = null
+                scope.launch {
+                    val result = withContext(Dispatchers.IO) { runCatching { PhoneCustomThemes.import(context, uri) } }
+                    result
+                        .onSuccess { themes ->
+                            themes.firstOrNull()?.let { onImported(it.id) }
+                            onChanged()
+                        }.onFailure { error = phoneThemeImportError(it) }
+                    busy = false
+                }
             }
         }
-    }
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(stringResource(R.string.map_custom_themes_title), style = MaterialTheme.typography.labelMedium)
-        OutlinedButton(onClick = { picker.launch(arrayOf("*/*")) }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
+        OutlinedButton(
+            onClick = { picker.launch(arrayOf("*/*")) },
+            enabled = !busy,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
             Text(stringResource(R.string.map_custom_theme_import))
         }
         if (busy) CircularProgressIndicator()

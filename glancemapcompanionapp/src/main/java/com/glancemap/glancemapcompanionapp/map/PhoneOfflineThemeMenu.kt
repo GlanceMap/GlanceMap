@@ -84,22 +84,78 @@ internal object PhoneOfflineThemeOverlayCatalog {
         linkedMapOf(
             "winter" to
                 listOf(
-                    "skipiste", "ski", "skitour", "skiloipe", "schneeschuh", "rodeln", "hundeschlitten",
-                    "eislaufen", "schneepark", "winter_",
+                    "skipiste",
+                    "ski",
+                    "skitour",
+                    "skiloipe",
+                    "schneeschuh",
+                    "rodeln",
+                    "hundeschlitten",
+                    "eislaufen",
+                    "schneepark",
+                    "winter_",
                 ),
             "routes" to
                 listOf(
-                    "routes", "hiking", "cycling", "mtb", "guidepost", "placenames", "roadnames", "roadnumbers",
-                    "elevations", "topography", "tracks", "waymarks", "pt_network", "reference", "symbol", "namen",
-                    "tms_hknw", "tms_cynw", "tms_mtbnw", "tms_paths", "tms_tracks",
+                    "routes",
+                    "hiking",
+                    "cycling",
+                    "mtb",
+                    "guidepost",
+                    "placenames",
+                    "roadnames",
+                    "roadnumbers",
+                    "elevations",
+                    "topography",
+                    "tracks",
+                    "waymarks",
+                    "pt_network",
+                    "reference",
+                    "symbol",
+                    "namen",
+                    "tms_hknw",
+                    "tms_cynw",
+                    "tms_mtbnw",
+                    "tms_paths",
+                    "tms_tracks",
                 ),
             "poi" to
                 listOf(
-                    "amenities", "accommodation", "restaurants", "shops", "publictrans", "camping", "hotel", "hut",
-                    "health", "education", "eating", "fun", "urban_equipment", "nature_equipment", "infrastructure",
-                    "tourism", "sports", "emergency", "pubtrans", "car", "barriers", "buildings", "shop", "tms_huts",
-                    "tms_acco", "tms_picnic", "tms_tourism", "tms_trans-priv", "tms_trans-pub", "tms_culture",
-                    "tms_freetime", "tms_food", "tms_shops", "tms_religion", "tms_emergency",
+                    "amenities",
+                    "accommodation",
+                    "restaurants",
+                    "shops",
+                    "publictrans",
+                    "camping",
+                    "hotel",
+                    "hut",
+                    "health",
+                    "education",
+                    "eating",
+                    "fun",
+                    "urban_equipment",
+                    "nature_equipment",
+                    "infrastructure",
+                    "tourism",
+                    "sports",
+                    "emergency",
+                    "pubtrans",
+                    "car",
+                    "barriers",
+                    "buildings",
+                    "shop",
+                    "tms_huts",
+                    "tms_acco",
+                    "tms_picnic",
+                    "tms_tourism",
+                    "tms_trans-priv",
+                    "tms_trans-pub",
+                    "tms_culture",
+                    "tms_freetime",
+                    "tms_food",
+                    "tms_shops",
+                    "tms_religion",
+                    "tms_emergency",
                 ),
         )
 
@@ -113,7 +169,10 @@ internal object PhoneOfflineThemeOverlayCatalog {
             val menu =
                 synchronized(parsedStyleMenus) {
                     parsedStyleMenus[cacheKey]
-                        ?: context.assets.open(assetPath).bufferedReader().use(::parsePhoneOfflineThemeStyleMenu)
+                        ?: context.assets
+                            .open(assetPath)
+                            .bufferedReader()
+                            .use(::parsePhoneOfflineThemeStyleMenu)
                             .also { parsedStyleMenus[cacheKey] = it }
                 }
             menu.overlaysFor(styleMenuStyleId(config, menu))
@@ -270,22 +329,28 @@ private fun addPhoneOfflineThemeOverlay(
     parser: XmlPullParser,
     overlayIds: MutableList<String>,
 ) {
-    parser.getAttributeValue(null, "id")?.trim()?.takeIf(String::isNotEmpty)?.let(overlayIds::add)
+    parser
+        .getAttributeValue(null, "id")
+        ?.trim()
+        ?.takeIf(String::isNotEmpty)
+        ?.let(overlayIds::add)
 }
 
 internal fun enabledPhoneOfflineThemeCategories(
     style: XmlRenderThemeStyleLayer,
     enabledOverlayLayerIds: Set<String>?,
-): Set<String> = buildSet {
-    val visited = hashSetOf<XmlRenderThemeStyleLayer>()
-    val pending = java.util.ArrayDeque<XmlRenderThemeStyleLayer>()
-    pending.add(style)
-    while (pending.isNotEmpty()) {
-        val layer = pending.removeLast()
-        if (!visited.add(layer)) continue
-        addAll(layer.categories)
-        layer.overlays.asReversed()
-            .filter { overlay -> enabledOverlayLayerIds?.let { overlay.id in it } ?: overlay.isEnabled }
-            .forEach(pending::addLast)
+): Set<String> =
+    buildSet {
+        val visited = hashSetOf<XmlRenderThemeStyleLayer>()
+        val pending = java.util.ArrayDeque<XmlRenderThemeStyleLayer>()
+        pending.add(style)
+        while (pending.isNotEmpty()) {
+            val layer = pending.removeLast()
+            if (!visited.add(layer)) continue
+            addAll(layer.categories)
+            layer.overlays
+                .asReversed()
+                .filter { overlay -> enabledOverlayLayerIds?.let { overlay.id in it } ?: overlay.isEnabled }
+                .forEach(pending::addLast)
+        }
     }
-}

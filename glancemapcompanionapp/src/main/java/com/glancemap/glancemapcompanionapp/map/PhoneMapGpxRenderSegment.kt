@@ -17,16 +17,18 @@ internal data class PhoneMapGpxRenderSegment(
 internal fun List<PhoneMapRouteSegment>.toPhoneMapGpxRenderSegments(
     settings: PhoneMapGpxSettings,
 ): List<PhoneMapGpxRenderSegment> {
-    val trackSegments = flatMap { segment ->
-        when {
-            segment.isGap -> listOf(PhoneMapGpxRenderSegment(segment.points, PHONE_MAP_GPX_GAP_COLOR_ARGB))
-            settings.colorMode == PhoneMapGpxColorMode.ELEVATION -> segment.toElevationRenderSegments()
-            else -> listOf(PhoneMapGpxRenderSegment(segment.points, settings.trackColorArgb))
+    val trackSegments =
+        flatMap { segment ->
+            when {
+                segment.isGap -> listOf(PhoneMapGpxRenderSegment(segment.points, PHONE_MAP_GPX_GAP_COLOR_ARGB))
+                settings.colorMode == PhoneMapGpxColorMode.ELEVATION -> segment.toElevationRenderSegments()
+                else -> listOf(PhoneMapGpxRenderSegment(segment.points, settings.trackColorArgb))
+            }
         }
-    }
     if (!settings.directionArrowsEnabled) return trackSegments
 
-    return trackSegments + filterNot(PhoneMapRouteSegment::isGap).flatMap { segment -> segment.toDirectionArrowSegments() }
+    return trackSegments +
+        filterNot(PhoneMapRouteSegment::isGap).flatMap { segment -> segment.toDirectionArrowSegments() }
 }
 
 private fun PhoneMapRouteSegment.toElevationRenderSegments(): List<PhoneMapGpxRenderSegment> {

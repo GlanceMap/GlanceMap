@@ -44,4 +44,8 @@ internal data class PhoneMapPanelLayoutKey(
 )
 
 internal fun MapToolPanelState.layoutKey(): PhoneMapPanelLayoutKey =
-    PhoneMapPanelLayoutKey(activeTool != null && mode != MapToolPanelMode.CLOSED, mode, splitFraction)
+    PhoneMapPanelLayoutKey(
+        activeTool != null && mode != MapToolPanelMode.CLOSED,
+        mode,
+        splitFraction,
+    )

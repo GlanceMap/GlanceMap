@@ -1,6 +1,5 @@
 package com.glancemap.glancemapcompanionapp.weather
 
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.filled.AcUnit
@@ -15,6 +14,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import com.glancemap.glancemapcompanionapp.R
@@ -50,11 +50,9 @@ internal fun weatherNumber(
     value: Double?,
     suffix: String,
     decimals: Int = 0,
-): String =
-    value?.takeIf(Double::isFinite)?.let { String.format(Locale.getDefault(), "%.${decimals}f", it) + suffix } ?: "—"
+): String = value?.takeIf(Double::isFinite)?.let { String.format(Locale.getDefault(), "%.${decimals}f", it) + suffix } ?: "—"
 
-internal fun weatherClock(value: String?): String =
-    weatherTime(value)?.toLocalTime()?.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)) ?: "—"
+internal fun weatherClock(value: String?): String = weatherTime(value)?.toLocalTime()?.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)) ?: "—"
 
 @Composable
 internal fun weatherDayLabel(

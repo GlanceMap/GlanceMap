@@ -110,7 +110,9 @@ class TrailIntelligenceTest {
         requireNotNull(intelligence)
         requireNotNull(weatherLocation)
         assertEquals(details.profile.totalDistanceMeters - 1_700.0, intelligence.window.startDistanceMeters, 0.1)
-        assertTrue(intelligence.window.endDistanceMeters <= details.profile.totalDistanceMeters - day.startDistanceMeters + 0.1)
+        assertTrue(
+            intelligence.window.endDistanceMeters <= details.profile.totalDistanceMeters - day.startDistanceMeters + 0.1,
+        )
         assertEquals("Water source", intelligence.upcomingWaypoints.first().title)
         assertEquals("Phone guidance position", weatherLocation.label)
     }

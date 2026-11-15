@@ -58,7 +58,12 @@ internal fun phoneWorldWindTileBounds(tile: PhoneWorldWindTile): PhoneWorldWindB
     val count = (1 shl tile.z).toDouble()
 
     fun latitude(y: Int) = Math.toDegrees(atan(sinh(PI * (1.0 - 2.0 * y / count))))
-    return PhoneWorldWindBounds(latitude(tile.y + 1), tile.x / count * 360.0 - 180.0, latitude(tile.y), (tile.x + 1) / count * 360.0 - 180.0)
+    return PhoneWorldWindBounds(
+        latitude(tile.y + 1),
+        tile.x / count * 360.0 - 180.0,
+        latitude(tile.y),
+        (tile.x + 1) / count * 360.0 - 180.0,
+    )
 }
 
 internal fun phoneWorldWindRangeMeters(
@@ -72,10 +77,19 @@ internal fun phoneWorldWindZoomForRange(
     latitude: Double,
     range: Double,
 ): Double =
-    log2(40_075_016.686 * cos(Math.toRadians(latitude.coerceIn(-85.0, 85.0))) * 1.4 / range.coerceIn(100.0, 20_000_000.0))
-        .coerceIn(0.0, 22.0)
+    log2(
+        40_075_016.686 *
+            cos(
+                Math.toRadians(latitude.coerceIn(-85.0, 85.0)),
+            ) * 1.4 / range.coerceIn(100.0, 20_000_000.0),
+    ).coerceIn(0.0, 22.0)
 
-internal fun phoneWorldWindTrackSegments(segments: List<PhoneMapRouteSegment>): List<List<GeoPoint>> = segments.filter { !it.isGap && it.points.size >= 2 }.map { it.points }
+internal fun phoneWorldWindTrackSegments(segments: List<PhoneMapRouteSegment>): List<List<GeoPoint>> =
+    segments
+        .filter {
+            !it.isGap &&
+                it.points.size >= 2
+        }.map { it.points }
 
 internal data class PhoneWorldWindTileKey(
     val mapIdentity: String,

@@ -136,7 +136,10 @@ class RouteLibraryViewModel(
 
     fun contentUriFor(routeId: String): android.net.Uri? = repository.contentUriFor(routeId)
 
-    suspend fun contentUriFor(day: MissionPlanDay): android.net.Uri? = withContext(Dispatchers.IO) { repository.contentUriFor(day) }
+    suspend fun contentUriFor(day: MissionPlanDay): android.net.Uri? =
+        withContext(Dispatchers.IO) {
+            repository.contentUriFor(day)
+        }
 
     fun loadRouteWeather(
         activeHikeSnapshot: ActiveHikeSnapshot?,

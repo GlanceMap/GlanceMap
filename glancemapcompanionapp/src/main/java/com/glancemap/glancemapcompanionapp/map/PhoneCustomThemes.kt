@@ -28,7 +28,8 @@ internal object PhoneCustomThemes {
     fun initialize(context: Context) {
         if (store != null) return
         val app = context.applicationContext
-        val created = ExternalThemeStore(File(app.filesDir, "mapsforge-themes"), validateTheme = { validatePhoneTheme(app, it) })
+        val created =
+            ExternalThemeStore(File(app.filesDir, "mapsforge-themes"), validateTheme = { validatePhoneTheme(app, it) })
         store = created
         PhoneOfflineThemeCatalog.setExternalThemes(created.themes())
     }
@@ -37,7 +38,10 @@ internal object PhoneCustomThemes {
     fun installed(): List<RenderThemeSource.External> = checkNotNull(store).themes()
 
     @Synchronized
-    fun import(context: Context, uri: Uri): List<RenderThemeSource.External> {
+    fun import(
+        context: Context,
+        uri: Uri,
+    ): List<RenderThemeSource.External> {
         val app = context.applicationContext
         initialize(app)
         val name = displayName(app, uri)
@@ -75,10 +79,14 @@ internal object PhoneCustomThemes {
         mutableChanges.value += 1
     }
 
-    private fun displayName(context: Context, uri: Uri): String {
-        val name = context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
-            if (it.moveToFirst()) it.getString(0) else null
-        }
+    private fun displayName(
+        context: Context,
+        uri: Uri,
+    ): String {
+        val name =
+            context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
+                if (it.moveToFirst()) it.getString(0) else null
+            }
         return File(name ?: uri.lastPathSegment ?: "theme.zip").name
     }
 }
@@ -103,21 +111,36 @@ internal fun phoneExternalRenderTheme(
         }
     }
 
-private fun validatePhoneTheme(context: Context, source: RenderThemeSource.External) {
+private fun validatePhoneTheme(
+    context: Context,
+    source: RenderThemeSource.External,
+) {
     if (AndroidGraphicFactory.INSTANCE == null) AndroidGraphicFactory.createInstance(context.applicationContext)
     try {
-        val theme = phoneExternalRenderTheme(source, XmlRenderThemeMenuCallback { menu ->
-            val style = menu.getLayer(menu.defaultValue) ?: menu.layers.values.firstOrNull { it.isVisible }
-            if (style == null) emptySet() else enabledPhoneOfflineThemeCategories(style, null)
-        })
+        val theme =
+            phoneExternalRenderTheme(
+                source,
+                XmlRenderThemeMenuCallback { menu ->
+                    val style = menu.getLayer(menu.defaultValue) ?: menu.layers.values.firstOrNull { it.isVisible }
+                    if (style == null) emptySet() else enabledPhoneOfflineThemeCategories(style, null)
+                },
+            )
         val displayModel = DisplayModel()
-        val info = source.xmlFile.inputStream().use { MapsforgeThemePackage.inspectXml(it) }
-            ?: throw ThemePackageException("No render theme XML found")
+        val info =
+            source.xmlFile.inputStream().use { MapsforgeThemePackage.inspectXml(it) }
+                ?: throw ThemePackageException("No render theme XML found")
         info.resourceSources.forEach { resource ->
-            XmlUtils.createBitmap(
-                AndroidGraphicFactory.INSTANCE, displayModel, theme.relativePathPrefix, resource,
-                theme.resourceProvider, 0, 0, 100,
-            ).decrementRefCount()
+            XmlUtils
+                .createBitmap(
+                    AndroidGraphicFactory.INSTANCE,
+                    displayModel,
+                    theme.relativePathPrefix,
+                    resource,
+                    theme.resourceProvider,
+                    0,
+                    0,
+                    100,
+                ).decrementRefCount()
         }
         RenderThemeHandler.getRenderTheme(AndroidGraphicFactory.INSTANCE, displayModel, theme).destroy()
     } catch (error: Exception) {

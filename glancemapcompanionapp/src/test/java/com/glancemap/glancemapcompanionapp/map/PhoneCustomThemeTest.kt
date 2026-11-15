@@ -61,7 +61,10 @@ class PhoneCustomThemeTest {
                     zip.closeEntry()
                 }
             }
-            val installed = ExternalThemeStore(File(root, "installed")).install(archive, "theme.mapsforge-theme.zip").single()
+            val installed =
+                ExternalThemeStore(
+                    File(root, "installed"),
+                ).install(archive, "theme.mapsforge-theme.zip").single()
             val rendered = phoneExternalRenderTheme(installed, XmlRenderThemeMenuCallback { emptySet() })
             assertEquals(
                 "image-data",

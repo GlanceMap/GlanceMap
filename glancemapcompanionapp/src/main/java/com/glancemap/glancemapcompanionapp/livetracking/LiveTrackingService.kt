@@ -2379,8 +2379,11 @@ class LiveTrackingService : Service() {
             NotificationCompat
                 .Builder(this, CHANNEL_ID)
                 .setSmallIcon(R.mipmap.ic_launcher_companionapp_foreground)
-                .setContentTitle(getString(if (isStopping) R.string.tracking_notification_live_tracking_stopped else R.string.tracking_notification_live_tracking_running))
-                .setContentText(localizedLiveTrackingMessage(text, ::getString))
+                .setContentTitle(
+                    getString(
+                        if (isStopping) R.string.tracking_notification_live_tracking_stopped else R.string.tracking_notification_live_tracking_running,
+                    ),
+                ).setContentText(localizedLiveTrackingMessage(text, ::getString))
                 .setOngoing(true)
                 .setAutoCancel(false)
                 .setCategory(NotificationCompat.CATEGORY_SERVICE)
@@ -2399,7 +2402,11 @@ class LiveTrackingService : Service() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val notificationManager = getSystemService(NotificationManager::class.java)
         notificationManager.createNotificationChannel(
-            NotificationChannel(CHANNEL_ID, getString(R.string.live_tracking_title), NotificationManager.IMPORTANCE_LOW),
+            NotificationChannel(
+                CHANNEL_ID,
+                getString(R.string.live_tracking_title),
+                NotificationManager.IMPORTANCE_LOW,
+            ),
         )
     }
 

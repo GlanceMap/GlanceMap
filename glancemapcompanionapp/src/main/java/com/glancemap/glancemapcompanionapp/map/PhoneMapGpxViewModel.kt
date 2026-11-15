@@ -242,7 +242,9 @@ internal class PhoneMapGpxViewModel(
         routeSources: List<PhoneMapGpxSource>,
         folderSources: List<PhoneGpxFolderFile>,
     ): Boolean =
-        generation == loadGeneration && this.routeSources == routeSources && this.folderSources == folderSources
+        generation == loadGeneration &&
+            this.routeSources == routeSources &&
+            this.folderSources == folderSources
 
     private fun recordLoad(
         generation: Long,

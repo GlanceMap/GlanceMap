@@ -13,7 +13,8 @@ internal fun isPhoneGuidanceFixFresh(
 ): Boolean =
     fixElapsedRealtimeMillis != null &&
         fixElapsedRealtimeMillis > 0L &&
-        nowElapsedRealtimeMillis - fixElapsedRealtimeMillis in 0L..recordingStrictFreshFixMaxAgeMillis(deliveryIntervalMillis)
+        nowElapsedRealtimeMillis - fixElapsedRealtimeMillis in
+        0L..recordingStrictFreshFixMaxAgeMillis(deliveryIntervalMillis)
 
 /** Expire from the fix's timestamp, so subscription changes cannot extend its lifetime. */
 internal fun schedulePhoneGuidanceLocationExpiry(

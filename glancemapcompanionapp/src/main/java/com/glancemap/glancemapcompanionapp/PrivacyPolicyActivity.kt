@@ -1,6 +1,5 @@
 package com.glancemap.glancemapcompanionapp
 
-import com.glancemap.glancemapcompanionapp.localization.PhoneAppLanguageSettings
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -41,6 +40,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.pm.PackageInfoCompat
+import com.glancemap.glancemapcompanionapp.localization.PhoneAppLanguageSettings
 import com.glancemap.glancemapcompanionapp.ui.theme.GlanceMapTheme
 import com.glancemap.shared.transfer.TransferDataLayerContract
 

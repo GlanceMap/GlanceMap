@@ -84,7 +84,10 @@ class PhoneWorldWindElevationTest {
             val offline = phoneWorldWindElevationGrid(wide, 8 to 8, local, null, 0)
             assertEquals(0, accesses)
             assertTrue(offline!!.all { it == Short.MIN_VALUE })
-            val online = PhoneOnlineElevationRepository(fetchTile = { PhoneTerrariumTile(IntArray(4) { 0xff801400.toInt() }, 2) })
+            val online =
+                PhoneOnlineElevationRepository(
+                    fetchTile = { PhoneTerrariumTile(IntArray(4) { 0xff801400.toInt() }, 2) },
+                )
             assertTrue(phoneWorldWindElevationGrid(wide, 8 to 8, local, online, 5)!!.all { it == 20.toShort() })
             assertEquals(0, accesses)
             phoneWorldWindElevationGrid(PhoneWorldWindBounds(0.1, 0.1, 1.9, 1.9), 8 to 8, local, null, 0)
@@ -197,7 +200,9 @@ class PhoneWorldWindElevationTest {
     fun localSamplesWinAndOnlineIsUsedOnlyWhenEnabled() =
         runBlocking {
             val root = folder.newFolder()
-            DataOutputStream(root.resolve("N00E000.hgt").outputStream()).use { out -> repeat(4) { out.writeShort(123) } }
+            DataOutputStream(root.resolve("N00E000.hgt").outputStream()).use { out ->
+                repeat(4) { out.writeShort(123) }
+            }
             val local = PhoneElevationRepository(listOf(root))
             var loads = 0
             val online =

@@ -56,7 +56,8 @@ class PhoneMapOfflineModeTest {
     @Test
     fun offlineComparisonKeepsTheChosenBearingAndViewport() {
         val mode = PhoneMapMode().toggleOfflineMode()
-        val camera = PhoneMapCameraSnapshot(62.5, 25.5, 12.75, bearingDegrees = 142f, groundResolutionMetersPerPixel = 2.0)
+        val camera =
+            PhoneMapCameraSnapshot(62.5, 25.5, 12.75, bearingDegrees = 142f, groundResolutionMetersPerPixel = 2.0)
         val offlineCamera = camera.forMapMode(mode)
 
         assertEquals(camera.copy(bearingDegrees = 0f), offlineCamera)

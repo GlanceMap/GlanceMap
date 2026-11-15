@@ -158,32 +158,33 @@ internal fun phoneRecordingOverlay(
 ): PhoneMapGpxOverlay? {
     if (!state.session.isActive || state.points.size < 2) return null
     val starts = (state.segmentStartIndices + 0).distinct().sorted().filter { it in state.points.indices }
-    val segments = buildList {
-        starts.forEachIndexed { segmentIndex, startIndex ->
-            val endIndex = starts.getOrNull(segmentIndex + 1) ?: state.points.size
-            if (segmentIndex > 0) {
-                val previousPoint = state.points[startIndex - 1]
-                val nextPoint = state.points[startIndex]
-                add(
-                    PhoneMapRouteSegment(
-                        points = listOf(previousPoint.location, nextPoint.location),
-                        recordingStartIndex = startIndex - 1,
-                        isGap = true,
-                    ),
-                )
-            }
-            val segmentSize = endIndex - startIndex
-            if (segmentSize >= 2) {
-                add(
-                    PhoneMapRouteSegment(
-                        points = RecordingGeoPointView(state.points, startIndex, segmentSize),
-                        elevationMeters = RecordingElevationView(state.points, startIndex, segmentSize),
-                        recordingStartIndex = startIndex,
-                    ),
-                )
+    val segments =
+        buildList {
+            starts.forEachIndexed { segmentIndex, startIndex ->
+                val endIndex = starts.getOrNull(segmentIndex + 1) ?: state.points.size
+                if (segmentIndex > 0) {
+                    val previousPoint = state.points[startIndex - 1]
+                    val nextPoint = state.points[startIndex]
+                    add(
+                        PhoneMapRouteSegment(
+                            points = listOf(previousPoint.location, nextPoint.location),
+                            recordingStartIndex = startIndex - 1,
+                            isGap = true,
+                        ),
+                    )
+                }
+                val segmentSize = endIndex - startIndex
+                if (segmentSize >= 2) {
+                    add(
+                        PhoneMapRouteSegment(
+                            points = RecordingGeoPointView(state.points, startIndex, segmentSize),
+                            elevationMeters = RecordingElevationView(state.points, startIndex, segmentSize),
+                            recordingStartIndex = startIndex,
+                        ),
+                    )
+                }
             }
         }
-    }
     return segments.takeIf { it.isNotEmpty() }?.let { renderSegments ->
         PhoneMapGpxOverlay(
             id = PHONE_RECORDING_OVERLAY_ID,

@@ -194,7 +194,9 @@ class RouteLibraryRepository(
                 WatchRouteImport.Added(state.routes.first { it.id == destination.nameWithoutExtension })
             }.also { RouteLibraryUpdates.notifyChanged() }
 
-    suspend fun saveGeneratedRoute(output: BRouterRouteOutput): RouteLibraryUiState = saveGpxRoute(output.title, output.gpxBytes)
+    suspend fun saveGeneratedRoute(
+        output: BRouterRouteOutput,
+    ): RouteLibraryUiState = saveGpxRoute(output.title, output.gpxBytes)
 
     /** Shared GPX import/index flow for generated and discovered routes. */
     internal suspend fun saveGpxRoute(

@@ -82,7 +82,8 @@ class PhoneWorldWindCameraTest {
 
     @Test
     fun zoomCommandsPreserveCenterBearingAndTilt() {
-        val result = phoneWorldWindCommandCamera(camera(), PhoneMapCameraCommand(1, zoomDelta = 1), PhoneMapSettings(), 400.0)
+        val result =
+            phoneWorldWindCommandCamera(camera(), PhoneMapCameraCommand(1, zoomDelta = 1), PhoneMapSettings(), 400.0)
         assertEquals(15.0, phoneWorldWindZoomForRange(46.0, result.range), 0.0001)
         assertEquals(46.0, result.position.latitude.inDegrees, 0.0001)
         assertEquals(11.0, result.position.longitude.inDegrees, 0.0001)

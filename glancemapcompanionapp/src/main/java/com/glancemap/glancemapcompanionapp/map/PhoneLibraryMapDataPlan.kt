@@ -7,7 +7,10 @@ import java.security.MessageDigest
 
 internal const val PHONE_LOCAL_MAP_AREA_PREFIX = "local-map-"
 
-internal fun phoneLocalMapArea(areaId: String, fileName: String): OamDownloadArea =
+internal fun phoneLocalMapArea(
+    areaId: String,
+    fileName: String,
+): OamDownloadArea =
     OamDownloadArea(
         id = areaId,
         continent = "",
@@ -29,13 +32,14 @@ internal fun phoneMapDataSelection(
     includeRouting: Boolean,
     source: PhoneOfflineDemSource,
 ): PhoneOfflineBundleSelection {
-    val area = existingBundle?.takeIf { it.mapFileName == map.displayName }?.let { bundle ->
-        OamDownloadCatalog.areas.firstOrNull { it.id == bundle.areaId }
-    } ?: run {
-        val digest = MessageDigest.getInstance("SHA-256").digest(map.displayName.toByteArray(Charsets.UTF_8))
-        val id = PHONE_LOCAL_MAP_AREA_PREFIX + digest.joinToString("") { "%02x".format(it) }
-        phoneLocalMapArea(id, map.displayName)
-    }
+    val area =
+        existingBundle?.takeIf { it.mapFileName == map.displayName }?.let { bundle ->
+            OamDownloadCatalog.areas.firstOrNull { it.id == bundle.areaId }
+        } ?: run {
+            val digest = MessageDigest.getInstance("SHA-256").digest(map.displayName.toByteArray(Charsets.UTF_8))
+            val id = PHONE_LOCAL_MAP_AREA_PREFIX + digest.joinToString("") { "%02x".format(it) }
+            phoneLocalMapArea(id, map.displayName)
+        }
     return PhoneOfflineBundleSelection(
         area = area,
         includeMap = false,

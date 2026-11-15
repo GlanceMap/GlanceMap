@@ -11,7 +11,9 @@ internal enum class PhoneMapLibreSurfaceMode {
     COMPARISON,
 }
 
-internal fun phoneMapLibreSurfaceUsesTexture(mode: PhoneMapLibreSurfaceMode): Boolean = mode == PhoneMapLibreSurfaceMode.COMPARISON
+internal fun phoneMapLibreSurfaceUsesTexture(
+    mode: PhoneMapLibreSurfaceMode,
+): Boolean = mode == PhoneMapLibreSurfaceMode.COMPARISON
 
 internal fun phoneMapComparisonOwnsSemanticOverlays(
     offlineComparisonActive: Boolean,

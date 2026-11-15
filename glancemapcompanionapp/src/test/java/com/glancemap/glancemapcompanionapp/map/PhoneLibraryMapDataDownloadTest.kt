@@ -11,7 +11,14 @@ class PhoneLibraryMapDataDownloadTest {
     @Test
     fun importedMapCanRequestOnlyElevationAndKeepsItsLocalFilename() {
         val map = PhoneOfflineMap(File("/maps/Custom Alps.map"))
-        val selection = phoneMapDataSelection(map, null, includeElevation = true, includeRouting = false, PhoneOfflineDemSource.DEFAULT)
+        val selection =
+            phoneMapDataSelection(
+                map,
+                null,
+                includeElevation = true,
+                includeRouting = false,
+                PhoneOfflineDemSource.DEFAULT,
+            )
         assertEquals("Custom Alps.map", selection.localMapFileName)
         assertFalse(selection.includeMap)
         assertFalse(selection.includePoi)
@@ -26,7 +33,14 @@ class PhoneLibraryMapDataDownloadTest {
         val area = OamDownloadCatalog.areas.first()
         val map = PhoneOfflineMap(File("/maps/renamed.map"))
         val bundle = PhoneInstalledBundle(area.id, area.region, "renamed.map", "old.poi", installedAtMillis = 1)
-        val selection = phoneMapDataSelection(map, bundle, includeElevation = false, includeRouting = true, PhoneOfflineDemSource.DEFAULT)
+        val selection =
+            phoneMapDataSelection(
+                map,
+                bundle,
+                includeElevation = false,
+                includeRouting = true,
+                PhoneOfflineDemSource.DEFAULT,
+            )
         assertEquals(area, selection.area)
         assertEquals("renamed.map", selection.localMapFileName)
         assertFalse(selection.includeMap)

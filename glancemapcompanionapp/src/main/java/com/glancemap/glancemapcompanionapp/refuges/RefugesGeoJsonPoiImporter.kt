@@ -166,7 +166,9 @@ class RefugesGeoJsonPoiImporter(
                 var installed = false
                 val categoryCount =
                     try {
-                        check(!temporary.exists() || temporary.delete()) { "Could not reset temporary Refuges.info POI." }
+                        check(
+                            !temporary.exists() || temporary.delete(),
+                        ) { "Could not reset temporary Refuges.info POI." }
                         val categories =
                             writePoiFile(
                                 file = temporary,
@@ -229,9 +231,7 @@ class RefugesGeoJsonPoiImporter(
             }
         }
 
-    suspend fun importLast(
-        reportProgress: ((percent: Int, status: String) -> Unit)? = null,
-    ): RefugesImportResult {
+    suspend fun importLast(reportProgress: ((percent: Int, status: String) -> Unit)? = null): RefugesImportResult {
         val last =
             getLastRequest()
                 ?: throw IllegalStateException("No previous Refuges import request found.")
@@ -373,7 +373,9 @@ class RefugesGeoJsonPoiImporter(
                 val detail = body.take(220).replace('\n', ' ').trim()
                 PhoneDownloadDiagnostics.warn(
                     "Refuges",
-                    "HTTP error bbox=$bboxQuery typePoints=$requestedTypePoints code=$code durationMs=$durationMs detail=${detail.ifBlank { "na" }}",
+                    "HTTP error bbox=$bboxQuery typePoints=$requestedTypePoints code=$code durationMs=$durationMs detail=${detail.ifBlank {
+                        "na"
+                    }}",
                 )
                 throw IllegalStateException(
                     "Refuges API failed ($code). ${detail.ifBlank { "Please try again." }}",
@@ -554,7 +556,10 @@ class RefugesGeoJsonPoiImporter(
             haystack.contains("sommet") || haystack.contains("summit") || haystack.contains("peak") ->
                 "natural" to "peak"
 
-            haystack.contains("water") || haystack.contains("eau") || haystack.contains("source") || haystack.contains("spring") ->
+            haystack.contains("water") ||
+                haystack.contains("eau") ||
+                haystack.contains("source") ||
+                haystack.contains("spring") ->
                 "amenity" to "drinking_water"
 
             haystack.contains("camp") || haystack.contains("bivouac") ->
@@ -580,7 +585,10 @@ class RefugesGeoJsonPoiImporter(
             haystack.contains("parking") ->
                 "amenity" to "parking"
 
-            haystack.contains("restaurant") || haystack.contains("food") || haystack.contains("cafe") || haystack.contains("bar") ->
+            haystack.contains("restaurant") ||
+                haystack.contains("food") ||
+                haystack.contains("cafe") ||
+                haystack.contains("bar") ->
                 "amenity" to "restaurant"
 
             else -> "tourism" to "information"

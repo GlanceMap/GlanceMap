@@ -68,7 +68,9 @@ private fun publishOfflineRendererSnapshots(
         ?.let { report -> PhoneDebugCapture.updateSection("offline_map_renderer", report) }
 }
 
-private fun PhoneOfflineMapRendererSnapshot.matches(identity: PhoneOfflineMapRendererIdentity): Boolean = this.identity == identity
+private fun PhoneOfflineMapRendererSnapshot.matches(
+    identity: PhoneOfflineMapRendererIdentity,
+): Boolean = this.identity == identity
 
 private fun PhoneOfflineMapRendererSnapshot.matches(attempt: PhoneOfflineMapRendererAttempt): Boolean =
     identity.role == attempt.role &&

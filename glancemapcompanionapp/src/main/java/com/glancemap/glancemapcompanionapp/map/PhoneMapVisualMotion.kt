@@ -30,7 +30,11 @@ internal class PhoneMapVisualMotion {
         canPredict = false
     }
 
-    fun update(fix: PhoneMapLocation, now: Long, expectedInterval: Long): PhoneMapLocation? {
+    fun update(
+        fix: PhoneMapLocation,
+        now: Long,
+        expectedInterval: Long,
+    ): PhoneMapLocation? {
         val previous = current
         if (previous != null && fix.fixElapsedRealtimeMillis < previous.fixElapsedRealtimeMillis) return sample(now)
         if (fix.latitude !in -90.0..90.0 || fix.longitude !in -180.0..180.0) {
@@ -40,28 +44,44 @@ internal class PhoneMapVisualMotion {
         }
         val newWindow = MarkerPredictionCadence(expectedInterval).predictionWindow(12_000L, 12_000L, 50L)
         val accuracy = fix.accuracyMeters
-        val trustworthy = accuracy != null && accuracy.isFinite() && accuracy in 0f..35f &&
-            fix.fixElapsedRealtimeMillis > 0 && fix.fixElapsedRealtimeMillis <= now + 1_000 &&
-            now - fix.fixElapsedRealtimeMillis <= newWindow.stopAtMs
+        val trustworthy =
+            accuracy != null &&
+                accuracy.isFinite() &&
+                accuracy in 0f..35f &&
+                fix.fixElapsedRealtimeMillis > 0 &&
+                fix.fixElapsedRealtimeMillis <= now + 1_000 &&
+                now - fix.fixElapsedRealtimeMillis <= newWindow.stopAtMs
         val speed = fix.speedMetersPerSecond
         val bearing = fix.bearingDegrees
-        val moving = trustworthy && speed != null && speed.isFinite() && speed in 0.35f..25f &&
-            bearing != null && bearing.isFinite() &&
-            (fix.speedAccuracyMetersPerSecond == null || fix.speedAccuracyMetersPerSecond < speed) &&
-            (fix.bearingAccuracyDegrees == null || fix.bearingAccuracyDegrees <= 45f)
-        val anchor = MarkerVisualAnchor(
-            latLong = LatLong(fix.latitude, fix.longitude),
-            fixElapsedMs = fix.fixElapsedRealtimeMillis,
-            accuracyM = accuracy ?: 0f,
-            speedMps = if (moving) speed else 0f,
-            bearingDeg = if (moving) bearing else null,
-        )
+        val moving =
+            trustworthy &&
+                speed != null &&
+                speed.isFinite() &&
+                speed in 0.35f..25f &&
+                bearing != null &&
+                bearing.isFinite() &&
+                (fix.speedAccuracyMetersPerSecond == null || fix.speedAccuracyMetersPerSecond < speed) &&
+                (fix.bearingAccuracyDegrees == null || fix.bearingAccuracyDegrees <= 45f)
+        val anchor =
+            MarkerVisualAnchor(
+                latLong = LatLong(fix.latitude, fix.longitude),
+                fixElapsedMs = fix.fixElapsedRealtimeMillis,
+                accuracyM = accuracy ?: 0f,
+                speedMps = if (moving) speed else 0f,
+                bearingDeg = if (moving) bearing else null,
+            )
         val previousPosition = if (previous != null && window != null) sample(now) else null
-        val previousFresh = previous != null && window != null && now - previous.fixElapsedRealtimeMillis <= window!!.stopAtMs
+        val previousFresh =
+            previous != null && window != null && now - previous.fixElapsedRealtimeMillis <= window!!.stopAtMs
         val distance = previousPosition?.let { LatLong(it.latitude, it.longitude).sphericalDistance(anchor.latLong) }
         if (trustworthy && previousFresh && distance != null && distance <= 50.0) {
-            trajectory.rebase(anchor, LatLong(previousPosition.latitude, previousPosition.longitude), now, newWindow,
-                MarkerVisualCorrectionPlan(durationMs = 1_200L, bypassRemovalRateLimit = !moving))
+            trajectory.rebase(
+                anchor,
+                LatLong(previousPosition.latitude, previousPosition.longitude),
+                now,
+                newWindow,
+                MarkerVisualCorrectionPlan(durationMs = 1_200L, bypassRemovalRateLimit = !moving),
+            )
         } else {
             trajectory.seed(anchor)
         }
@@ -98,12 +118,13 @@ internal fun rememberPhoneMapVisualLocation(
     val wake = remember(motion) { Channel<Unit>(Channel.CONFLATED) }
     val display = remember { mutableStateOf(rawLocation) }
     LaunchedEffect(motion, rawLocation, expectedIntervalMillis) {
-        display.value = if (enabled && rawLocation != null) {
-            motion.update(rawLocation, SystemClock.elapsedRealtime(), expectedIntervalMillis)
-        } else {
-            motion.reset()
-            rawLocation
-        }
+        display.value =
+            if (enabled && rawLocation != null) {
+                motion.update(rawLocation, SystemClock.elapsedRealtime(), expectedIntervalMillis)
+            } else {
+                motion.reset()
+                rawLocation
+            }
         wake.trySend(Unit)
     }
     LaunchedEffect(motion, following) {

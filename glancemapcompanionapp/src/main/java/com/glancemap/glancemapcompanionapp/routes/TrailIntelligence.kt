@@ -29,9 +29,7 @@ data class TrailIntelligenceWaypoint(
  * Builds a route forecast from the watch's matched distance, rather than from the GPX start.
  * This is planning information only; the watch remains responsible for navigation decisions.
  */
-fun RouteLibraryRouteDetails.trailIntelligenceFor(
-    snapshot: ActiveHikeSnapshot,
-): TrailIntelligence? =
+fun RouteLibraryRouteDetails.trailIntelligenceFor(snapshot: ActiveHikeSnapshot): TrailIntelligence? =
     snapshot.distanceFromStartMeters
         ?.takeIf { snapshot.isForecastableFor(this) }
         ?.let { distanceFromStartMeters ->

@@ -99,7 +99,12 @@ internal class PhoneOfflineBundleDownloadClient(
     }
 
     fun pausedSelection(): PhoneOfflineBundleSelection? =
-        operationStore.load()?.takeIf { it.status == PhoneOfflineBundleOperationStatus.PAUSED }?.currentSelection()
+        operationStore
+            .load()
+            ?.takeIf {
+                it.status ==
+                    PhoneOfflineBundleOperationStatus.PAUSED
+            }?.currentSelection()
 
     fun updatePausedSelection(selection: PhoneOfflineBundleSelection): PhoneOfflineBundleSelection? {
         val operation = operationStore.load() ?: return null
@@ -183,7 +188,9 @@ internal class PhoneOfflineBundleDownloadService : Service() {
                 startOperation()
             }
         }
-        return if (operationJob?.isActive == true || operationStore.load()?.status == PhoneOfflineBundleOperationStatus.RUNNING) {
+        return if (operationJob?.isActive == true ||
+            operationStore.load()?.status == PhoneOfflineBundleOperationStatus.RUNNING
+        ) {
             START_STICKY
         } else {
             START_NOT_STICKY
@@ -314,7 +321,10 @@ internal class PhoneOfflineBundleDownloadService : Service() {
         }
     }
 
-    private fun completeOperation(selections: List<PhoneOfflineBundleSelection>, completed: PhoneInstalledBundle?) {
+    private fun completeOperation(
+        selections: List<PhoneOfflineBundleSelection>,
+        completed: PhoneInstalledBundle?,
+    ) {
         val lastBundle = completed ?: selections.lastOrNull()?.let { selection -> bundleStore.find(selection.area.id) }
         operationStore.clear()
         PhoneOfflineBundleDownloadRuntime.publish(
@@ -690,7 +700,10 @@ private fun notificationProgress(progress: PhoneOfflineBundleProgress): Int? =
                     .coerceIn(0, 100)
             }
 
-private fun PhoneOfflineBundleOperation.currentSelection(): PhoneOfflineBundleSelection? = selections.getOrNull(nextSelectionIndex)
+private fun PhoneOfflineBundleOperation.currentSelection(): PhoneOfflineBundleSelection? =
+    selections.getOrNull(
+        nextSelectionIndex,
+    )
 
 private fun PhoneOfflineBundleOperation.asInitialState(context: Context): PhoneOfflineBundleDownloadState {
     val selection =

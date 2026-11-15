@@ -268,11 +268,12 @@ internal class PhoneOfflineBundleDownloader(
             } else {
                 resolvePhoneOfflineBundleLocalAsset(
                     candidateFileNames =
-                        listOf(selection.localMapFileName) + phoneOfflineBundleMapCandidateFileNames(
-                            area = area,
-                            completedFileName = existing?.mapFileName,
-                            recoveryFileName = recovery?.mapFileName,
-                        ),
+                        listOf(selection.localMapFileName) +
+                            phoneOfflineBundleMapCandidateFileNames(
+                                area = area,
+                                completedFileName = existing?.mapFileName,
+                                recoveryFileName = recovery?.mapFileName,
+                            ),
                     findValidAsset = mapStore::findValidBundleMap,
                 )
             }
