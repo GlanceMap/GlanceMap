@@ -11,6 +11,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -50,13 +51,13 @@ internal fun libraryGpxGrouping(
     browse: PhoneLibraryBrowseState,
     onBrowse: (PhoneLibraryBrowseState) -> Unit,
 ) {
-    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         PhoneLibraryGpxKind.entries.forEach { kind ->
             FilterChip(
                 selected = browse.kind == kind,
                 modifier = Modifier.testTag("library-kind-${kind.name}"),
                 onClick = { onBrowse(browse.copy(kind = kind.takeUnless { browse.kind == it })) },
-                label = { Text(stringResource(kind.label)) },
+                label = { Text(stringResource(kind.label), modifier = Modifier.compactFilterLabel()) },
             )
         }
         PhoneLibraryActivity.entries.forEach { activity ->
@@ -64,11 +65,20 @@ internal fun libraryGpxGrouping(
                 selected = browse.activity == activity,
                 modifier = Modifier.testTag("library-activity-${activity.name}"),
                 onClick = { onBrowse(browse.copy(activity = activity.takeUnless { browse.activity == it })) },
-                label = { Text(stringResource(activity.label)) },
+                label = { Text(stringResource(activity.label), modifier = Modifier.compactFilterLabel()) },
             )
         }
     }
 }
+
+private fun Modifier.compactFilterLabel(): Modifier =
+    layout { measurable, constraints ->
+        val placeable = measurable.measure(constraints)
+        val inset = 4.dp.roundToPx()
+        layout((placeable.width - 2 * inset).coerceAtLeast(0), placeable.height) {
+            placeable.placeRelative(-inset, 0)
+        }
+    }
 
 @Composable
 internal fun libraryPoiGrouping(
