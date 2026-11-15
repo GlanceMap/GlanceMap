@@ -1,9 +1,12 @@
 package com.glancemap.glancemapcompanionapp.library
 
+import com.glancemap.glancemapcompanionapp.map.PhoneMapGpxItem
+import com.glancemap.glancemapcompanionapp.map.PhoneMapGpxTrack
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRoute
 import com.glancemap.glancemapcompanionapp.routes.RouteLibrarySummary
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import java.io.File
 
 class PhoneLibrarySortTest {
     private val short = route("a", "beta", distance = 2000.0, ascent = 300.0)
@@ -25,6 +28,26 @@ class PhoneLibrarySortTest {
     fun distanceAndAscentPutTheBiggestFirst() {
         assertEquals(listOf(long, middle, short), items.sortedForLibrary(PhoneLibrarySort.DISTANCE))
         assertEquals(listOf(middle, short, long), items.sortedForLibrary(PhoneLibrarySort.ASCENT))
+    }
+
+    @Test
+    fun folderAndReceivedSummariesParticipateInSorting() {
+        val folder =
+            PhoneLibraryItem.FolderGpx(
+                PhoneMapGpxItem("folder", "Folder", PhoneMapGpxTrack("folder", emptyList()), false),
+                PhoneLibraryGpxSummary(6000.0, 400.0, 0.0, 1200.0, true),
+            )
+        val received =
+            PhoneLibraryItem.ReceivedGpx(
+                File("received.gpx"),
+                1L,
+                1L,
+                PhoneLibraryGpxSummary(3000.0, null, null, null, false),
+            )
+        val missing = PhoneLibraryItem.ReceivedGpx(File("missing.gpx"), 1L, 1L)
+        val mixed = listOf(received, short, missing, folder)
+        assertEquals(listOf(folder, received, short, missing), mixed.sortedForLibrary(PhoneLibrarySort.DISTANCE))
+        assertEquals(listOf(folder, short, received, missing), mixed.sortedForLibrary(PhoneLibrarySort.ASCENT))
     }
 
     private fun route(

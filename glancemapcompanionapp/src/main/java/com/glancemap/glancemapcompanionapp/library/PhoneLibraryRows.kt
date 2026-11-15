@@ -106,8 +106,12 @@ private fun libraryRowText(
 internal fun libraryItemStatus(
     item: PhoneLibraryItem,
     visibility: PhoneLibraryVisibility?,
+    gpxLoading: Boolean = false,
 ): Int? =
     when {
+        gpxLoading &&
+            (item is PhoneLibraryItem.Gpx || item is PhoneLibraryItem.FolderGpx) &&
+            visibility?.available == false -> null
         visibility?.hiddenByLayers == true -> R.string.library_hidden_by_layers
         visibility?.available == false -> R.string.library_unavailable_on_map
         item is PhoneLibraryItem.Bundle && !item.isOfflineReady() -> R.string.library_bundle_attention

@@ -14,6 +14,7 @@ import com.glancemap.glancemapcompanionapp.map.phoneGpxDisplayNameFromFileName
 import com.glancemap.glancemapcompanionapp.map.toTrailPacingConfig
 import com.glancemap.trailcore.geo.haversineDistanceMeters
 import com.glancemap.trailcore.profile.TrailPacingConfig
+import com.glancemap.trailcore.profile.TrailPoint
 import com.glancemap.trailcore.profile.TrailRouteProfile
 import com.glancemap.trailcore.profile.buildTrailRouteProfile
 import com.glancemap.trailcore.profile.windowFromDistance
@@ -384,6 +385,15 @@ class RouteLibraryRepository(
                 ),
             )
             contentUriForFile(exportFile)
+        }
+
+    /** Loads only the points needed for map display, without building a route profile. */
+    internal suspend fun routeMapPoints(routeId: String): List<TrailPoint>? =
+        mutex.withLock {
+            val route = readIndex().routes.firstOrNull { it.id == routeId } ?: return@withLock null
+            val file = File(routesDirectory, route.storedFileName)
+            if (!file.isFile) return@withLock null
+            file.inputStream().use(CompanionGpxRouteParser::parse).points
         }
 
     suspend fun routeDetails(routeId: String): RouteLibraryRouteDetails? =

@@ -2298,6 +2298,7 @@ internal fun CompanionMapScreen(
                     selectedFolderName = gpxFolderScan.folderName,
                     folderError = gpxFolderScan.error,
                     customization = gpxCustomization,
+                    sourcesReady = gpxSourcesReady,
                 ),
             poi =
                 MapToolsPoiState(

@@ -20,7 +20,12 @@ The first extraction is `com.glancemap.trailcore.geo`:
 
 The watch guidance layer adapts its Mapsforge `LatLong` values at its boundary and delegates
 geometry calculations to `:trailcore`. The companion uses the profile layer while importing its
-private GPX route library.
+private GPX route library. The phone library also calculates profiles for selected-folder and received
+GPX files on a background dispatcher, reusing in-memory results for unchanged sources and pacing settings.
+Folder and received files keep their original storage; unreadable received files retain their file-size
+fallback. Summaries publish as each source finishes. Map loading reads managed GPX points directly rather
+than building the full planning profile and waypoint projection. Recording metadata supplies recorded
+time where available, while planned files use a pacing estimate.
 When a managed route is on a removable volume outside Android FileProvider’s configured roots,
 the phone stages a private cache copy for its content URI; the original route stays on the SD card.
 

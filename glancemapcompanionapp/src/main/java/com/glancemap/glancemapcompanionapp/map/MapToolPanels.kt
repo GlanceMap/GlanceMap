@@ -129,6 +129,7 @@ internal data class MapToolsGpxState(
     val selectedFolderName: String?,
     val folderError: PhoneGpxFolderError?,
     val customization: PhoneGpxCustomizationState = PhoneGpxCustomizationState(),
+    val sourcesReady: Boolean = true,
 )
 
 internal data class MapToolsPoiState(

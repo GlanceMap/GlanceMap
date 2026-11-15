@@ -36,7 +36,7 @@ internal fun phoneLibraryScreen(
 ) {
     val model: PhoneLibraryViewModel = viewModel()
     val local by model.uiState.collectAsState()
-    val items =
+    val sourceItems =
         remember(routes.routes, local.items, mapState.gpx.items, mapState.poi.sources, mapState.maps.offlineMaps) {
             val liveMaps = libraryOfflineMapItems(mapState.maps.offlineMaps, local.items)
             phoneLibraryItems(
@@ -58,7 +58,7 @@ internal fun phoneLibraryScreen(
         checkpointsContent = checkpointsContent,
         state =
             PhoneLibraryListState(
-                items = items,
+                items = rememberPhoneLibraryGpxSummaries(sourceItems, mapState.gpx.settings, mapState.general.settings),
                 filter = filter,
                 isLoading = routes.isLoading || local.isLoading,
                 isImporting = routes.isImporting || local.isImporting,
@@ -334,13 +334,8 @@ internal fun librarySearch(
 internal fun libraryItemSummary(item: PhoneLibraryItem): String =
     when (item) {
         is PhoneLibraryItem.Gpx -> libraryRouteSummary(item.route)
-        is PhoneLibraryItem.FolderGpx ->
-            stringResource(R.string.library_folder_gpx_summary, item.item.track.points.size)
-        is PhoneLibraryItem.ReceivedGpx ->
-            stringResource(
-                R.string.library_received_summary,
-                Formatter.formatShortFileSize(LocalContext.current, item.sizeBytes),
-            )
+        is PhoneLibraryItem.FolderGpx -> libraryFolderSummary(item)
+        is PhoneLibraryItem.ReceivedGpx -> libraryReceivedSummary(item)
         is PhoneLibraryItem.Pois ->
             if (item.source.isReadable) {
                 val count = item.source.visibilityCount(null)

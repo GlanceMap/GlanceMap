@@ -3,6 +3,8 @@ package com.glancemap.glancemapcompanionapp.library
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.PhoneMapPoiSource
 import com.glancemap.glancemapcompanionapp.map.PhoneOfflineMap
+import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRoute
+import com.glancemap.glancemapcompanionapp.routes.RouteLibrarySummary
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -29,6 +31,24 @@ class PhoneLibraryRowStatusTest {
             R.string.library_unavailable_on_map,
             libraryItemStatus(poi, PhoneLibraryVisibility(false, available = false, hiddenByLayers = false)),
         )
+    }
+
+    @Test
+    fun missingGpxIsNotReportedUnavailableWhileLoading() {
+        val route =
+            PhoneLibraryItem.Gpx(
+                RouteLibraryRoute(
+                    "route",
+                    "Route",
+                    "route.gpx",
+                    1L,
+                    RouteLibrarySummary(1000.0, 0.0, 0.0, 1000.0, 0, 0.0, 0.0),
+                ),
+            )
+        val missing = PhoneLibraryVisibility(false, available = false, hiddenByLayers = false)
+        assertNull(libraryItemStatus(route, missing, gpxLoading = true))
+        assertEquals(R.string.library_unavailable_on_map, libraryItemStatus(route, missing, gpxLoading = false))
+        assertEquals(R.string.library_unavailable_on_map, libraryItemStatus(poi, missing, gpxLoading = true))
     }
 
     @Test

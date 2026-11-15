@@ -1,6 +1,7 @@
 package com.glancemap.glancemapcompanionapp.map
 
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryOrganization
+import com.glancemap.glancemapcompanionapp.routes.RecordedActivityStatistics
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.profile.TrailPoint
 import kotlin.collections.AbstractList
@@ -26,6 +27,7 @@ internal data class PhoneMapGpxItem(
     val isEditable: Boolean = true,
     val isRecording: Boolean = false,
     val libraryKey: String = "gpx/$id",
+    val activityStatistics: RecordedActivityStatistics? = null,
 ) {
     init {
         require(id.isNotBlank())

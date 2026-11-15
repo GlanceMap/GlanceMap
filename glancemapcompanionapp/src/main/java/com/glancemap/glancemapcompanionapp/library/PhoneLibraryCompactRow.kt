@@ -23,8 +23,7 @@ private val LIBRARY_ROW_BUTTON_SIZE = 48.dp
 private val LIBRARY_ROW_HEIGHT = 64.dp
 
 /**
- * One fixed-height line for routes and POIs: the map toggle leads, Start and the menu trail. The title and the
- * stats line each keep to one line, so every row is the same height; the full title is in the details.
+ * The map toggle leads, Start and the menu trail. The title stays compact while route stats may wrap.
  */
 @Composable
 internal fun libraryCompactRow(
@@ -39,7 +38,7 @@ internal fun libraryCompactRow(
     val guided = item.isNavigableGpx() && guidance.session?.trackId == item.key
     val selecting = row.selected != null
     Row(
-        Modifier.fillMaxWidth().height(LIBRARY_ROW_HEIGHT).padding(horizontal = 4.dp),
+        Modifier.fillMaxWidth().heightIn(min = LIBRARY_ROW_HEIGHT).padding(horizontal = 4.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (selecting) {
@@ -63,7 +62,7 @@ internal fun libraryCompactRow(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            libraryCompactDetails(row, visibility)
+            libraryCompactDetails(row, visibility, !state.gpx.sourcesReady)
         }
         if (!selecting) {
             if (guided) {
@@ -81,9 +80,10 @@ internal fun libraryCompactRow(
 private fun libraryCompactDetails(
     row: PhoneLibraryRowState,
     visibility: PhoneLibraryVisibility?,
+    gpxLoading: Boolean,
 ) {
     val item = row.item
-    val status = libraryItemStatus(item, visibility)
+    val status = libraryItemStatus(item, visibility, gpxLoading)
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         if (visibility != null) {
             Icon(
@@ -97,7 +97,7 @@ private fun libraryCompactDetails(
             status?.let { stringResource(it) } ?: libraryItemSummary(item),
             style = MaterialTheme.typography.bodySmall,
             color = if (status != null) MaterialTheme.colorScheme.error else Color.Unspecified,
-            maxLines = 1,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
     }

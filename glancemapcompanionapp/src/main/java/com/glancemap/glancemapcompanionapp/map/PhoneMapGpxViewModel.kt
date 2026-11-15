@@ -277,11 +277,11 @@ internal class PhoneMapGpxViewModel(
     }
 
     private suspend fun routeLibraryGpxItem(source: PhoneMapGpxSource): PhoneMapGpxItem? =
-        repository.routeDetails(source.id)?.let { details ->
+        repository.routeMapPoints(source.id)?.let { points ->
             PhoneMapGpxItem(
                 id = source.id,
                 displayName = phoneGpxDisplayNameFromFileName(source.displayName),
-                track = PhoneMapGpxTrack(source.id, details.profile.points),
+                track = PhoneMapGpxTrack(source.id, points),
                 enabled = false,
                 isRecording = source.isRecording,
                 libraryKey = source.libraryKey,
@@ -313,5 +313,6 @@ internal fun phoneGpxFolderTrackItem(
             track = PhoneMapGpxTrack(source.id, parsed.points),
             enabled = false,
             isEditable = source.isWritable,
+            activityStatistics = parsed.activityStatistics,
         )
     }.getOrNull()

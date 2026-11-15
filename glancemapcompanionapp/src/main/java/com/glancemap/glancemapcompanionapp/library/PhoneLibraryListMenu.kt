@@ -30,7 +30,6 @@ import androidx.compose.ui.res.stringResource
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.MapToolsPanelActions
 import com.glancemap.glancemapcompanionapp.map.MapToolsPanelState
-import com.glancemap.glancemapcompanionapp.routes.RouteLibrarySummary
 
 /** Route list order. Newest first keeps the library's own order. */
 internal enum class PhoneLibrarySort(
@@ -46,13 +45,20 @@ internal enum class PhoneLibrarySort(
 internal fun List<PhoneLibraryItem>.sortedForLibrary(sort: PhoneLibrarySort): List<PhoneLibraryItem> {
     fun stat(
         item: PhoneLibraryItem,
-        value: (RouteLibrarySummary) -> Double,
-    ): Double = (item as? PhoneLibraryItem.Gpx)?.route?.summary?.let(value) ?: -1.0
+        ascent: Boolean,
+    ): Double =
+        when (item) {
+            is PhoneLibraryItem.Gpx ->
+                if (ascent) item.route.summary.elevationGainMeters else item.route.summary.distanceMeters
+            is PhoneLibraryItem.FolderGpx -> if (ascent) item.summary?.ascentMeters else item.summary?.distanceMeters
+            is PhoneLibraryItem.ReceivedGpx -> if (ascent) item.summary?.ascentMeters else item.summary?.distanceMeters
+            else -> null
+        } ?: -1.0
     return when (sort) {
         PhoneLibrarySort.NEWEST -> this
         PhoneLibrarySort.NAME -> sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.title })
-        PhoneLibrarySort.DISTANCE -> sortedByDescending { stat(it) { summary -> summary.distanceMeters } }
-        PhoneLibrarySort.ASCENT -> sortedByDescending { stat(it) { summary -> summary.elevationGainMeters } }
+        PhoneLibrarySort.DISTANCE -> sortedByDescending { stat(it, false) }
+        PhoneLibrarySort.ASCENT -> sortedByDescending { stat(it, true) }
     }
 }
 

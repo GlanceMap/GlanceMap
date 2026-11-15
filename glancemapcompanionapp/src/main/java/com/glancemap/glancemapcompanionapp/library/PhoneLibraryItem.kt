@@ -41,6 +41,7 @@ internal sealed interface PhoneLibraryItem {
 
     data class FolderGpx(
         val item: PhoneMapGpxItem,
+        val summary: PhoneLibraryGpxSummary? = null,
     ) : PhoneLibraryItem {
         override val key = "gpx/${item.id}"
         override val title = item.displayName
@@ -51,6 +52,7 @@ internal sealed interface PhoneLibraryItem {
         val file: File,
         val sizeBytes: Long,
         val modifiedMillis: Long,
+        val summary: PhoneLibraryGpxSummary? = null,
     ) : PhoneLibraryItem {
         // A later export may reuse a filename after the old received copy is removed.
         val exportId = "${file.name}:$sizeBytes:$modifiedMillis"

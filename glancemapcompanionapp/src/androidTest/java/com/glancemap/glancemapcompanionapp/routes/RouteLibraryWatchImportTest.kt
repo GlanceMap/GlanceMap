@@ -29,6 +29,10 @@ class RouteLibraryWatchImportTest {
                 assertEquals(first.route.id, second.route.id)
                 assertEquals("Lakes loop", first.route.displayName)
                 assertFalse(first.route.isRecording)
+                assertEquals(
+                    requireNotNull(repository.routeDetails(first.route.id)).profile.points,
+                    repository.routeMapPoints(first.route.id),
+                )
                 assertTrue(first.route.isFromWatch)
                 assertEquals(1, repository.load().routes.count { it.sourceExportId == watchRouteExportId(sha) })
                 repository.deleteRoute(first.route.id)
