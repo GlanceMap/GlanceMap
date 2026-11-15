@@ -13,6 +13,11 @@ internal data class PhoneMapGpxEnabledState(
     val appliedSelectionId: String? = null,
 )
 
+/** Disable every saved track without reapplying the current library selection. */
+internal fun PhoneMapGpxEnabledState.resetVisibility(
+    selectedRouteId: String?,
+): PhoneMapGpxEnabledState = PhoneMapGpxEnabledState(enabledIds = emptySet(), appliedSelectionId = selectedRouteId)
+
 /** The Route Library selection turns its track on only when it changed since it was last applied. */
 internal fun PhoneMapGpxEnabledState.newSelection(
     selectedRouteId: String?,

@@ -1778,15 +1778,67 @@ internal fun CompanionMapScreen(
             }
         }
 
-    // A usable fix cancels the startup fallback; follow mode itself then centers the camera.
+    val startMap = (mapUiState.source as? PhoneMapSource.Offline)?.map
+    val startMapIdentity = startMap?.rendererIdentity
+    val startBounds by produceState<PhoneMapStartBounds?>(null, startMapIdentity) {
+        value =
+            PhoneMapStartBounds(
+                startMapIdentity,
+                startMap?.let { map ->
+                    withContext(Dispatchers.IO) { readPhoneMapStartBounds(map) }
+                },
+            )
+    }
+    val startBoundsReady =
+        startBounds?.mapIdentity == startMapIdentity &&
+            startBounds != null &&
+            (startMap == null || startBounds?.bounds != null)
     val startCenterContextKey =
-        remember(savedGpxGeometry) { phoneMapStartCenterContextKey(savedGpxGeometry.map(PhoneMapGpxOverlay::id)) }
-    val startCenterGpxCenter = remember(savedGpxGeometry) { phoneMapGpxStartCenter(savedGpxGeometry) }
-    // GPX tracks only take the camera in GPS-off mode; with GPS on the camera stays on the user.
-    val startCenteringEnabled = mapUiState.mapMode.isOffline
-    LaunchedEffect(startCenteringEnabled, startCenterContextKey, startCenterGpxCenter) {
+        remember(savedGpxGeometry, startMap?.selectionIdentity) {
+            phoneMapStartCenterContextKey(savedGpxGeometry.map(PhoneMapGpxOverlay::id), startMap?.selectionIdentity)
+        }
+    val startCenterGpxCenter =
+        remember(savedGpxGeometry, startBounds) { phoneMapGpxStartCenter(savedGpxGeometry, startBounds?.bounds) }
+    var startupFallback by rememberSaveable { mutableStateOf(PhoneMapStartupFallback.WAITING) }
+    LaunchedEffect(mapUiState.mapMode.isOffline) {
+        if (mapUiState.mapMode.isOffline) startupFallback = PhoneMapStartupFallback.WAITING
+    }
+    LaunchedEffect(mapUiState.mapMode, mapLocation, hasAcceptedMapLocation) {
+        val locationAvailable = mapLocation != null || hasAcceptedMapLocation
+        val userDetached = mapUiState.mapMode.follow == PhoneMapFollowMode.FREE
+        if (!mapUiState.mapMode.isOffline && (locationAvailable || userDetached)) {
+            startupFallback = PhoneMapStartupFallback.CANCELLED
+        }
+    }
+    LaunchedEffect(
+        mapActive,
+        mapUiState.mapMode.isOffline,
+        mapUiState.mapMode.follow,
+        mapLocation != null,
+        hasAcceptedMapLocation,
+        hasLocationPermission,
+        startupFallback,
+    ) {
+        val locationAvailable = mapLocation != null || hasAcceptedMapLocation
+        val canTrack = mapActive && !mapUiState.mapMode.isOffline && hasLocationPermission
+        val waitingForFix = !locationAvailable && mapUiState.mapMode.follow == PhoneMapFollowMode.FOLLOW_LOCATION
+        if (canTrack && waitingForFix && startupFallback == PhoneMapStartupFallback.WAITING) {
+            delay(15_000L)
+            startupFallback = PhoneMapStartupFallback.READY
+        }
+    }
+    val startCenteringEnabled = mapUiState.mapMode.isOffline || startupFallback == PhoneMapStartupFallback.READY
+    LaunchedEffect(startCenteringEnabled, startBoundsReady, startCenterContextKey, startCenterGpxCenter, mapActive) {
         if (!startCenteringEnabled) {
             startCenterMemory = startCenterMemory.reset()
+            return@LaunchedEffect
+        }
+        val locationAvailable = mapLocation != null || hasAcceptedMapLocation
+        val followWithoutFix = !locationAvailable && mapUiState.mapMode.follow == PhoneMapFollowMode.FOLLOW_LOCATION
+        val fallbackReady =
+            mapActive && startCenterGpxCenter != null && startupFallback == PhoneMapStartupFallback.READY
+        val canApplyOnlineFallback = followWithoutFix && fallbackReady
+        if (!startBoundsReady || (!mapUiState.mapMode.isOffline && !canApplyOnlineFallback)) {
             return@LaunchedEffect
         }
         val (memory, action) =
@@ -1797,15 +1849,17 @@ internal fun CompanionMapScreen(
             )
         startCenterMemory = memory
         if (action is PhoneMapStartCenterAction.Center) {
-            mapUiState = mapUiState.requestStartCenter(action.target)
+            mapUiState = mapUiState.requestStartCenter(action.target, action.zoom)
+            if (!mapUiState.mapMode.isOffline) startupFallback = PhoneMapStartupFallback.CANCELLED
         }
     }
-    LaunchedEffect(mapUiState.mapMode.isOffline, startCenterContextKey, mapCamera.latitude, mapCamera.longitude) {
-        if (mapUiState.mapMode.isOffline) {
+    LaunchedEffect(mapUiState.mapMode.isOffline, startCenterContextKey, mapCamera, mapUiState.cameraCommand) {
+        if (mapUiState.mapMode.isOffline && mapUiState.cameraCommand == null) {
             startCenterMemory =
                 startCenterMemory.saveViewport(
                     contextKey = startCenterContextKey,
                     center = PhoneMapCoordinate(mapCamera.latitude, mapCamera.longitude),
+                    zoom = mapCamera.zoom,
                 )
         }
     }

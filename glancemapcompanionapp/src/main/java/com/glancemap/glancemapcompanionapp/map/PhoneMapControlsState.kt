@@ -20,7 +20,7 @@ internal fun PhoneMapCameraCommand.requestedZoom(
     viewportWidthPx: Double,
     tileSizePx: Double,
 ): Double =
-    target?.takeUnless { keepZoom }?.let {
+    restoredZoom ?: target?.takeUnless { keepZoom }?.let {
         phoneMapZoomForScale(it.latitude, settings.zoomDefaultScaleMeters, viewportWidthPx, tileSizePx) ?: currentZoom
     } ?: (currentZoom + zoomDelta)
 
@@ -109,6 +109,8 @@ internal data class PhoneMapCameraCommand(
     val target: PhoneMapCoordinate? = null,
     /** Startup centering moves only the camera target, like the watch `MapView.setCenter`. */
     val keepZoom: Boolean = false,
+    /** Canonical MapLibre zoom saved with an offline viewport. */
+    val restoredZoom: Double? = null,
     /** Applied without animation, so a panel resize never shows the map sliding. */
     val instant: Boolean = false,
 ) {

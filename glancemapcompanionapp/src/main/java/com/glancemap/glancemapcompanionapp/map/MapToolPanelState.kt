@@ -343,9 +343,13 @@ internal data class PhoneMapUiState(
         )
 
     /** Startup centering keeps follow mode and zoom; only user camera actions detach. */
-    fun requestStartCenter(target: PhoneMapCoordinate): PhoneMapUiState =
+    fun requestStartCenter(
+        target: PhoneMapCoordinate,
+        zoom: Double? = null,
+    ): PhoneMapUiState =
         copy(
-            cameraCommand = PhoneMapCameraCommand(id = nextCameraCommandId, target = target, keepZoom = true),
+            cameraCommand =
+                PhoneMapCameraCommand(id = nextCameraCommandId, target = target, keepZoom = true, restoredZoom = zoom),
             nextCameraCommandId = nextCameraCommandId + 1L,
         )
 

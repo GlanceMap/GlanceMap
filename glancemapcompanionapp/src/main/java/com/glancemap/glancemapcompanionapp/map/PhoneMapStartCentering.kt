@@ -1,14 +1,14 @@
 package com.glancemap.glancemapcompanionapp.map
 
 import androidx.compose.runtime.saveable.listSaver
+import org.mapsforge.map.reader.MapFile
 
 /**
  * Phone port of the watch startup centering (`NavigateStartupCentering` and `OfflineStartCentering`).
  *
  * - A fix older than the marker freshness window is ignored until this map session accepted one.
- * - GPS-off mode centers once per GPX context and restores the last GPS-off viewport of that context.
- * - Unlike the watch, GPX tracks never take the camera with GPS on, not even before the first fix,
- *   and changing the base map keeps the current camera.
+ * - GPS-off mode centers per selected map and GPX context and restores its saved viewport.
+ * - GPS-on startup may use the same fallback after waiting for a location fix.
  */
 
 internal fun shouldShowPhoneMapStartupLocation(
@@ -23,28 +23,64 @@ internal fun shouldShowPhoneMapStartupLocation(
                 isPhoneMapLocationFreshForMarker(location, nowElapsedRealtimeMillis, expectedIntervalMillis)
         )
 
-/** Matches the watch: the GPX bounding-box center, with the camera zoom left unchanged. */
-internal fun phoneMapGpxStartCenter(overlays: List<PhoneMapGpxOverlay>): PhoneMapCoordinate? =
-    overlays
-        .flatMap(PhoneMapGpxOverlay::segments)
-        .boundsOrNull()
-        ?.let { bounds ->
-            PhoneMapCoordinate(
-                latitude = (bounds.south + bounds.north) * 0.5,
-                longitude = (bounds.west + bounds.east) * 0.5,
-            )
+/** The watch uses tracks overlapping the selected map, or the map center when none overlap. */
+internal fun phoneMapGpxStartCenter(
+    overlays: List<PhoneMapGpxOverlay>,
+    mapBounds: PhoneMapRouteBounds? = null,
+): PhoneMapCoordinate? {
+    val relevant =
+        if (mapBounds == null) {
+            overlays
+        } else {
+            overlays.filter { overlay ->
+                overlay.segments.any { segment ->
+                    segment.points.any { point ->
+                        point.latitude in mapBounds.south..mapBounds.north &&
+                            point.longitude in mapBounds.west..mapBounds.east
+                    }
+                }
+            }
+        }
+    val bounds = relevant.flatMap(PhoneMapGpxOverlay::segments).boundsOrNull() ?: mapBounds
+    return bounds
+        ?.let {
+            PhoneMapCoordinate(latitude = (it.south + it.north) * 0.5, longitude = (it.west + it.east) * 0.5)
         }?.takeIf(PhoneMapCoordinate::isValidSearchPoint)
+}
 
-/** The base map is not part of the context: switching maps keeps the camera where it is. */
+/** Match the watch's selected-map and active-GPX context. */
 internal fun phoneMapStartCenterContextKey(
     gpxIds: List<String>,
-): String = "gpx=" + gpxIds.sorted().joinToString(separator = "|")
+    mapIdentity: String? = null,
+): String {
+    val gpx = "gpx=" + gpxIds.sorted().joinToString(separator = "|")
+    return if (mapIdentity.isNullOrBlank()) gpx else "map=$mapIdentity;$gpx"
+}
+
+internal data class PhoneMapStartBounds(
+    val mapIdentity: String?,
+    val bounds: PhoneMapRouteBounds?,
+)
+
+internal fun readPhoneMapStartBounds(map: PhoneOfflineMap): PhoneMapRouteBounds? =
+    runCatching {
+        val reader = MapFile(map.file)
+        try {
+            val bounds = reader.boundingBox()
+            PhoneMapRouteBounds(bounds.minLongitude, bounds.minLatitude, bounds.maxLongitude, bounds.maxLatitude)
+        } finally {
+            reader.close()
+        }
+    }.getOrNull()
+
+internal enum class PhoneMapStartupFallback { WAITING, READY, CANCELLED }
 
 internal sealed interface PhoneMapStartCenterAction {
     data object None : PhoneMapStartCenterAction
 
     data class Center(
         val target: PhoneMapCoordinate,
+        val zoom: Double? = null,
     ) : PhoneMapStartCenterAction
 }
 
@@ -55,15 +91,17 @@ internal data class PhoneMapStartCenterMemory(
     val forcedContextKey: String? = null,
     val savedViewportContextKey: String? = null,
     val savedViewportCenter: PhoneMapCoordinate? = null,
+    val savedViewportZoom: Double? = null,
 ) {
     fun reset(): PhoneMapStartCenterMemory = copy(contextKey = null, applied = false)
 
     fun saveViewport(
         contextKey: String,
         center: PhoneMapCoordinate,
+        zoom: Double? = null,
     ): PhoneMapStartCenterMemory =
         if (applied && this.contextKey == contextKey && center.isValidSearchPoint()) {
-            copy(savedViewportContextKey = contextKey, savedViewportCenter = center)
+            copy(savedViewportContextKey = contextKey, savedViewportCenter = center, savedViewportZoom = zoom)
         } else {
             this
         }
@@ -78,13 +116,11 @@ internal data class PhoneMapStartCenterMemory(
         val entered = enterContext(contextKey, hasGpx)
         return when {
             !forceStartupCenter && savedCenter != null ->
-                markHandled(contextKey) to PhoneMapStartCenterAction.Center(savedCenter)
+                markHandled(contextKey) to PhoneMapStartCenterAction.Center(savedCenter, savedViewportZoom)
             entered.applied -> entered to PhoneMapStartCenterAction.None
-            // The watch falls back to the selected map center; the phone keeps the camera, and the
-            // renderer opens an offline map at its start point when the camera is outside that map.
             else ->
                 entered.finish(contextKey, forceStartupCenter) to
-                    (gpxCenter?.let(PhoneMapStartCenterAction::Center) ?: PhoneMapStartCenterAction.None)
+                    (gpxCenter?.let { PhoneMapStartCenterAction.Center(it) } ?: PhoneMapStartCenterAction.None)
         }
     }
 
@@ -139,6 +175,7 @@ internal val phoneMapStartCenterMemorySaver =
                 memory.savedViewportContextKey,
                 memory.savedViewportCenter?.latitude,
                 memory.savedViewportCenter?.longitude,
+                memory.savedViewportZoom,
             )
         },
         restore = { values ->
@@ -150,6 +187,7 @@ internal val phoneMapStartCenterMemorySaver =
                     applied = values[1] as Boolean,
                     forcedContextKey = values[2] as String?,
                     savedViewportContextKey = values[3] as String?,
+                    savedViewportZoom = values.getOrNull(6) as? Double,
                     savedViewportCenter =
                         if (latitude != null && longitude != null) PhoneMapCoordinate(latitude, longitude) else null,
                 )

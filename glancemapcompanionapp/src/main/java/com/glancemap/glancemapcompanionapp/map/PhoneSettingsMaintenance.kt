@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.text.format.Formatter
 import android.widget.Toast
+import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
@@ -22,19 +23,21 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.glancemap.glancemapcompanionapp.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 
-/** Settings-only stores; files, storage location, bundles, folders, map/theme selection and language are kept. */
+/** Settings-only stores; files, storage location, bundles, folders, map selection and language are kept. */
 private val phoneResettableSettingsStores =
     listOf(
         "phone_general_settings",
         "phone_recording_settings",
         "phone_compass_settings",
         "phone_map_settings",
+        "phone_offline_theme",
         PHONE_GPX_SETTINGS_PREFERENCES_NAME,
         "phone_map_poi_settings",
         "phone_guidance_feedback",
@@ -118,6 +121,9 @@ private fun resetPhoneSettings(context: Context) {
 @Suppress("LongMethod", "CyclomaticComplexMethod") // Three confirmations share busy state and guards.
 internal fun mapToolsSettingsMaintenance(storageMigration: PhoneOfflineStorageMigrationState) {
     val context = LocalContext.current
+    val gpxViewModel: PhoneMapGpxViewModel = viewModel()
+    val activity = context.findActivity() as ComponentActivity
+    val poiViewModel: PhoneMapPoiViewModel = viewModel(viewModelStoreOwner = activity)
     val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     val recording by PhoneRecordingSessionStore.state.collectAsState()
@@ -242,6 +248,8 @@ internal fun mapToolsSettingsMaintenance(storageMigration: PhoneOfflineStorageMi
                             }
                             PhoneMaintenanceDialog.RESET -> {
                                 withContext(Dispatchers.IO) { resetPhoneSettings(context) }
+                                gpxViewModel.resetVisibility()
+                                poiViewModel.resetVisibility()
                                 toast(resources.getString(R.string.map_tools_settings_reset_defaults_done))
                                 // Map, compass and appearance state loads once per screen: rebuild from defaults.
                                 context.findActivity()?.recreate()

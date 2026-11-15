@@ -16,28 +16,18 @@ The phone policy lives in `PhoneMapStartCentering.kt`; `CompanionMapScreen` owns
 
 ## GPS on
 
-- GPX tracks never take the camera with GPS on: turning a track on, or opening the map before
-  the first fix, leaves the camera where it is. Only GPS-off mode centers on GPX tracks.
-- This differs from the watch, which centers on the GPX tracks 15 seconds after startup without a
-  fix. On the phone that made turning a track on center on it only while no fix had arrived yet.
-- A first fix does not force follow mode on a camera the user already detached.
-- GPX tracks are not fitted at startup.
+- A usable fix centers follow mode on the location; a first fix does not force a detached camera to follow.
+- If no fix arrives after 15 seconds, the map may center once on active GPX tracks overlapping the
+  selected offline map, or on that map's center. With no selected offline map it uses the active GPX center.
+- A user pan or accepted location cancels this startup fallback. GPX tracks are not fitted to the screen.
 
 ## GPS-off mode
 
-- The camera centers once per context (the visible GPX ids) on the GPX center.
-- A new GPX set forces a new centering. Changing the base map (offline, online or in 3D) does not:
-  the camera keeps its position, zoom, rotation and 3D tilt.
-- While GPS is off the viewport center is remembered for the current context and restored when
-  GPS is turned off again in that context.
-
-## Phone differences
-
-- Restoring a GPS-off viewport restores its center only; zoom is left unchanged.
-- The watch re-centers when the selected map changes, filters GPX tracks to that map and falls
-  back to the map center. The phone does none of these: a map switch keeps the camera, and the
-  Mapsforge renderer opens an offline map at its start point or center only when the camera is
-  outside that map.
+- The camera centers once per selected offline map and active GPX context. It uses the bounding-box
+  center of tracks overlapping the map, falling back to the map center when none overlap.
+- Changing the selected map or active tracks creates a new context. The last GPS-off center and zoom
+  are remembered and restored when reentering that same context.
+- Online map sources have no offline map bounds, so their startup center uses all visible GPX tracks.
 - Auto-recenter returns to follow mode after its delay even without a fix, as on the watch.
 
 Real-device validation is required for cold start with and without GPS, with GPX tracks, after

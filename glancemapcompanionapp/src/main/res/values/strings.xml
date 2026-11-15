@@ -777,7 +777,7 @@
     <string name="map_tools_settings_clear_partial_done">Partial files deleted: %1$d</string>
     <string name="map_tools_settings_reset_defaults">Reset to defaults</string>
     <string name="map_tools_settings_reset_defaults_summary">Profile, recording, GPS, compass and display settings</string>
-    <string name="map_tools_settings_reset_defaults_message">Restores profile, recording, GPS, compass, map, route and POI display settings to their defaults. Your files, offline maps, storage location and language are kept.</string>
+    <string name="map_tools_settings_reset_defaults_message">Restores settings and themes to their defaults and turns off active GPX tracks and POI sources. Your files, offline maps, storage location and language are kept.</string>
     <string name="map_tools_settings_reset_defaults_recording">Stop the recording before resetting settings</string>
     <string name="map_tools_settings_reset_defaults_done">Settings reset to defaults</string>
     <string name="map_tools_settings_reset_now">Reset now</string>

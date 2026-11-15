@@ -81,6 +81,7 @@ internal fun phoneMapGpxLoadDiagnosticLine(
 }
 
 /** Loads Route Library and direct SAF-folder GPXs into one independently visible map list. */
+@Suppress("TooManyFunctions") // Loading, visibility and reset share the same GPX state.
 internal class PhoneMapGpxViewModel(
     application: Application,
 ) : AndroidViewModel(application) {
@@ -94,6 +95,7 @@ internal class PhoneMapGpxViewModel(
     private var folderSources: List<PhoneGpxFolderFile> = emptyList()
     private var loadJob: Job? = null
     private var loadGeneration = 0L
+    private var currentSelectionId: String? = null
 
     val loadedSources: Pair<List<PhoneMapGpxSource>, List<PhoneGpxFolderFile>>?
         get() = if (_uiState.value.isLoading) null else routeSources to folderSources
@@ -103,6 +105,7 @@ internal class PhoneMapGpxViewModel(
         nextFolderSources: List<PhoneGpxFolderFile>,
         initiallyEnabledId: String?,
     ) {
+        currentSelectionId = initiallyEnabledId
         if (nextRouteSources == routeSources && nextFolderSources == folderSources) return
         routeSources = nextRouteSources
         folderSources = nextFolderSources
@@ -268,6 +271,19 @@ internal class PhoneMapGpxViewModel(
                 PhoneMapGpxLoadCounts(),
             ) + " category=load_error",
         )
+    }
+
+    fun resetVisibility() {
+        val wasLoading = _uiState.value.isLoading
+        loadJob?.cancel()
+        val generation = ++loadGeneration
+        enabledState = enabledState.resetVisibility(currentSelectionId).also(enabledPreferences::save)
+        _uiState.value =
+            _uiState.value.copy(
+                items = _uiState.value.items.map { it.copy(enabled = false) },
+                savedEnabledIds = emptySet(),
+            )
+        if (wasLoading) loadSources(generation, routeSources, folderSources, currentSelectionId)
     }
 
     fun toggle(id: String) {

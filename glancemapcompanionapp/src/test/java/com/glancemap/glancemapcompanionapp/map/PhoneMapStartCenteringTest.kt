@@ -68,7 +68,7 @@ class PhoneMapStartCenteringTest {
     }
 
     @Test
-    fun changingBaseMapKeepsTheCurrentViewportInsteadOfTheGpxCenter() {
+    fun sameContextKeepsTheCurrentViewportInsteadOfTheGpxCenter() {
         val current = PhoneMapCoordinate(45.9, 6.9)
         val contextKey = phoneMapStartCenterContextKey(listOf("a"))
         val centered =
@@ -77,10 +77,41 @@ class PhoneMapStartCenteringTest {
                 .first
                 .saveViewport(contextKey, current)
 
-        // The base map is not part of the key, so a map switch resolves the same GPX context.
         val (_, action) = centered.resolve(contextKey, hasGpx = true, gpxCenter = GPX_CENTER)
 
         assertEquals(PhoneMapStartCenterAction.Center(current), action)
+    }
+
+    @Test
+    fun selectedMapFiltersTracksAndFallsBackToMapCenter() {
+        val bounds = PhoneMapRouteBounds(west = 5.0, south = 44.0, east = 7.0, north = 46.0)
+        val outside =
+            PhoneMapGpxOverlay(
+                id = "outside",
+                displayName = "outside",
+                segments = listOf(PhoneMapRouteSegment(listOf(GeoPoint(50.0, 10.0), GeoPoint(51.0, 11.0)))),
+            )
+        assertEquals(GPX_CENTER, phoneMapGpxStartCenter(listOf(track("a"), outside), bounds))
+        assertEquals(PhoneMapCoordinate(45.0, 6.0), phoneMapGpxStartCenter(listOf(outside), bounds))
+    }
+
+    @Test
+    fun selectedMapChangesTheViewportContext() {
+        assertFalse(phoneMapStartCenterContextKey(listOf("a"), "map-a") == phoneMapStartCenterContextKey(listOf("a"), "map-b"))
+    }
+
+    @Test
+    fun returningToGpsOffRestoresSavedZoom() {
+        val memory =
+            PhoneMapStartCenterMemory()
+                .resolve("gpx=a", true, GPX_CENTER)
+                .first
+                .saveViewport("gpx=a", GPX_CENTER, 12.5)
+                .reset()
+        val action = memory.resolve("gpx=a", true, GPX_CENTER).second as PhoneMapStartCenterAction.Center
+        assertEquals(12.5, requireNotNull(action.zoom), 0.0)
+        val command = requireNotNull(PhoneMapUiState().requestStartCenter(action.target, action.zoom).cameraCommand)
+        assertEquals(12.5, command.requestedZoom(9.0, PhoneMapSettings(), 1_080.0, 512.0), 0.0)
     }
 
     @Test

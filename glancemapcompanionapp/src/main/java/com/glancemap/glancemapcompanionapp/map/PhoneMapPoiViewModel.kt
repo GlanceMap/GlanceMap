@@ -99,6 +99,7 @@ internal class PhoneMapPoiViewModel(
     private var currentViewport: PhoneMapViewport? = null
     private var poiVisible = true
     private var requestId = 0L
+    private var sourceRefreshGeneration = 0L
     private var queryJob: Job? = null
 
     init {
@@ -263,19 +264,28 @@ internal class PhoneMapPoiViewModel(
         }
     }
 
+    suspend fun resetVisibility() {
+        val fileNames = repository.sources().mapTo(mutableSetOf(), PhoneMapPoiSource::fileName)
+        fileNames.addAll(sourceVisibility.disabledFileNames())
+        sourceRefreshGeneration += 1
+        queryJob?.cancel()
+        requestId += 1
+        sourceVisibility.resetVisibility(fileNames)
+        refreshSourcesNow()
+    }
+
     private suspend fun refreshSourcesNow() {
+        val generation = ++sourceRefreshGeneration
         queryJob?.cancel()
         requestId += 1L
-        _uiState.value =
-            _uiState.value.copy(
-                pois = emptyList(),
-                sources =
-                    repository.sources(
-                        sourceVisibility.disabledFileNames(),
-                        sourceVisibility.disabledCategoryIds(),
-                        PhoneMapPoiOneByOne(sourceVisibility.hiddenPoiIds(), sourceVisibility.shownPoiIds()),
-                    ),
+        val sources =
+            repository.sources(
+                sourceVisibility.disabledFileNames(),
+                sourceVisibility.disabledCategoryIds(),
+                PhoneMapPoiOneByOne(sourceVisibility.hiddenPoiIds(), sourceVisibility.shownPoiIds()),
             )
+        if (generation != sourceRefreshGeneration) return
+        _uiState.value = _uiState.value.copy(pois = emptyList(), sources = sources)
         if (poiVisible) currentViewport?.let(::query)
     }
 

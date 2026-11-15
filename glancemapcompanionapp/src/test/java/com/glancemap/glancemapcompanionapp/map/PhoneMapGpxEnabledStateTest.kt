@@ -47,6 +47,16 @@ class PhoneMapGpxEnabledStateTest {
     }
 
     @Test
+    fun resetDisablesAllTracksAndKeepsTheCurrentSelectionFromReactivating() {
+        val state = PhoneMapGpxEnabledState(enabledIds = setOf("loaded", "unavailable"), appliedSelectionId = "old")
+        val reset = state.resetVisibility("loaded")
+        assertEquals(emptySet<String>(), reset.enabledIds)
+        assertNull(reset.newSelection("loaded"))
+        val loaded = mergePhoneMapGpxItems(emptyList(), listOf(item("loaded")), reset.newSelection("loaded"), reset.enabledIds)
+        assertFalse(loaded.single().enabled)
+    }
+
+    @Test
     fun beforeTheFirstLoadATrackFollowsItsSavedChoiceInsteadOfFlashingOn() {
         val loading = PhoneMapGpxUiState(isLoading = true, savedEnabledIds = setOf("on"))
 

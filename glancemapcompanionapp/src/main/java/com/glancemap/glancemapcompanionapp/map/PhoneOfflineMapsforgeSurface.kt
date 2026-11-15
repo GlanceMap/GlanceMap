@@ -971,7 +971,16 @@ internal class PhoneOfflineMapsforgeView(
                     mapView.model.displayModel.tileSize
                         .toDouble(),
             )
-        val targetZoom = requestedZoom.coerceIn(position.zoomLevelMin.toDouble(), position.zoomLevelMax.toDouble())
+        val rendererZoom =
+            command.restoredZoom?.let {
+                phoneMapsforgeZoomForMapLibreZoom(
+                    it,
+                    mapView.model.displayModel.tileSize
+                        .toDouble(),
+                    resources.displayMetrics.density.toDouble(),
+                )
+            } ?: requestedZoom
+        val targetZoom = rendererZoom.coerceIn(position.zoomLevelMin.toDouble(), position.zoomLevelMax.toDouble())
         if (targetZoom != position.zoom) {
             position.setZoom(targetZoom, false)
         }
