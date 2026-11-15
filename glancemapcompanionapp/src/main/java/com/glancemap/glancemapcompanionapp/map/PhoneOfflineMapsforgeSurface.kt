@@ -145,14 +145,13 @@ internal data class PhoneOfflineMapSurfaceState(
     val hasLocationPermission: Boolean = false,
 )
 
-internal fun PhoneOfflineMapSurfaceState.isOpacityOnlyChangeFrom(
-    previous: PhoneOfflineMapSurfaceState?,
-): Boolean = previous != null && baseLayerOpacity != previous.baseLayerOpacity && copy(baseLayerOpacity = previous.baseLayerOpacity) == previous
+internal fun PhoneOfflineMapSurfaceState.isOpacityOnlyChangeFrom(previous: PhoneOfflineMapSurfaceState?): Boolean =
+    previous != null &&
+        baseLayerOpacity != previous.baseLayerOpacity &&
+        copy(baseLayerOpacity = previous.baseLayerOpacity) == previous
 
 /** Bearing echoes are camera observations, not changes to tiles, overlays, or location. */
-internal fun PhoneOfflineMapSurfaceState.hasOnlyCompassChangesFrom(
-    previous: PhoneOfflineMapSurfaceState?,
-): Boolean =
+internal fun PhoneOfflineMapSurfaceState.hasOnlyCompassChangesFrom(previous: PhoneOfflineMapSurfaceState?): Boolean =
     previous != null &&
         copy(
             compassPresentation = previous.compassPresentation,
@@ -1272,6 +1271,19 @@ internal class PhoneOfflineMapsforgeMapView(
             postInvalidateOnAnimation()
         }
 
+    /** Constant-size markers (tap pin, hike markers), drawn on the displayed frame like the location marker. */
+    private val screenMarkers = mutableListOf<PhoneOfflineScreenMarker>()
+
+    fun addScreenMarker(marker: PhoneOfflineScreenMarker) {
+        if (marker !in screenMarkers) screenMarkers += marker
+        postInvalidateOnAnimation()
+    }
+
+    fun removeScreenMarker(marker: PhoneOfflineScreenMarker) {
+        screenMarkers -= marker
+        postInvalidateOnAnimation()
+    }
+
     init {
         // Set before the first layout and before observers, so the first frame buffer uses it.
         model.frameBufferModel.overdrawFactor = PHONE_MAPSFORGE_OVERDRAW_FACTOR
@@ -1342,12 +1354,23 @@ internal class PhoneOfflineMapsforgeMapView(
         super.onDraw(canvas)
         // Match the image actually displayed, including a buffer swap inside super.onDraw.
         val frame = displayFrame.takeIf { Parameters.ROTATION_MATRIX } ?: return
-        val marker = locationMarker ?: return
+        val marker = locationMarker
+        val markers = screenMarkers.toList()
+        if (marker == null && markers.isEmpty()) return
         markerMatrix.setValues(frame.matrixValues)
         canvas.withMatrix(markerMatrix) {
             val graphics = AndroidGraphicFactory.createGraphicContext(canvas)
             try {
-                marker.drawDisplayFrame(frame.bounds, frame.zoomLevel, graphics, frame.topLeft, frame.rotation)
+                markers.forEach { screenMarker ->
+                    screenMarker.drawDisplayFrame(
+                        frame.bounds,
+                        frame.zoomLevel,
+                        graphics,
+                        frame.topLeft,
+                        frame.rotation,
+                    )
+                }
+                marker?.drawDisplayFrame(frame.bounds, frame.zoomLevel, graphics, frame.topLeft, frame.rotation)
             } finally {
                 graphics.destroy()
             }
@@ -1356,6 +1379,7 @@ internal class PhoneOfflineMapsforgeMapView(
 
     override fun destroy() {
         locationMarker = null
+        screenMarkers.clear()
         displayFrame = null
         model.mapViewPosition.removeObserver(displayFrameObserver)
         model.frameBufferModel.removeObserver(displayFrameObserver)
@@ -1383,11 +1407,8 @@ internal class PhoneOfflineMapsforgeOverlayLayers(
             "B" to AndroidBitmap(createRouteAnalysisMarkerBitmap("B", Color.rgb(251, 146, 60))),
         )
     private val routeAnalysisMarkers = mutableMapOf<String, Marker>()
-    private val pointSelectionMarkerBitmaps =
-        PhoneMapPointSelectionMarkerKind.entries.associateWith { kind ->
-            AndroidBitmap(createPhoneMapPointSelectionMarkerBitmap(kind))
-        }
-    private val pointSelectionMarkers = mutableListOf<Marker>()
+    private val pointSelectionMarkerBitmaps = mutableMapOf<Pair<PhoneMapPointSelectionMarkerKind, String?>, AndroidBitmap>()
+    private val pointSelectionMarkers = mutableListOf<Layer>()
     private var distanceMeasurementLine: Polyline? = null
     private var locationAccuracyCircle: Circle? = null
     private var appliedGpxOverlays: List<PhoneMapGpxOverlay> = emptyList()
@@ -1601,13 +1622,22 @@ internal class PhoneOfflineMapsforgeOverlayLayers(
         pointSelectionMarkers.forEach(layers::remove)
         pointSelectionMarkers.clear()
         markers.forEach { marker ->
+            val latLong = LatLong(marker.point.latitude, marker.point.longitude)
+            val bitmap =
+                pointSelectionMarkerBitmaps.getOrPut(marker.kind to marker.label) {
+                    AndroidBitmap(createPhoneMapPointSelectionMarkerBitmap(marker.kind, marker.label))
+                }
             pointSelectionMarkers +=
-                Marker(
-                    LatLong(marker.point.latitude, marker.point.longitude),
-                    requireNotNull(pointSelectionMarkerBitmaps[marker.kind]),
-                    0,
-                    0,
-                ).also(layers::add)
+                if (marker.kind in PHONE_OFFLINE_SCREEN_MARKER_KINDS) {
+                    PhoneOfflineScreenMarker(
+                        position = latLong,
+                        bitmap = bitmap,
+                        mapViewPosition = mapView.model.mapViewPosition,
+                        displayFrameOwner = mapView as? PhoneOfflineMapsforgeMapView,
+                    )
+                } else {
+                    Marker(latLong, bitmap, 0, 0)
+                }.also(layers::add)
         }
     }
 
@@ -1947,3 +1977,11 @@ private class PhoneOfflineMapFeatureTapLayer(
         return false
     }
 }
+
+/** Point-selection kinds drawn at a constant, sharp size instead of as plain Mapsforge markers. */
+private val PHONE_OFFLINE_SCREEN_MARKER_KINDS =
+    setOf(
+        PhoneMapPointSelectionMarkerKind.SELECTED_PLACE,
+        PhoneMapPointSelectionMarkerKind.CHECKPOINT,
+        PhoneMapPointSelectionMarkerKind.HIKE_INSPECTION,
+    )

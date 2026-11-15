@@ -1,5 +1,6 @@
 package com.glancemap.glancemapcompanionapp.map
 
+import android.content.res.Resources
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -12,6 +13,8 @@ import com.glancemap.trailcore.geo.GeoPoint
 internal data class PhoneMapPointSelectionMarker(
     val kind: PhoneMapPointSelectionMarkerKind,
     val point: PhoneMapCoordinate,
+    /** Text drawn on the marker where its kind shows one, such as a checkpoint's route number. */
+    val label: String? = null,
 )
 
 internal enum class PhoneMapPointSelectionMarkerKind(
@@ -20,7 +23,7 @@ internal enum class PhoneMapPointSelectionMarkerKind(
 ) {
     POI(label = "POI", colorArgb = 0xFF2563EB.toInt()),
     SEARCH(label = "•", colorArgb = 0xFF7C3AED.toInt()),
-    HIKE_INSPECTION(label = "◆", colorArgb = 0xFF9333EA.toInt()),
+    HIKE_INSPECTION(label = "◆", colorArgb = 0xFF7C3AED.toInt()),
     CHECKPOINT(label = "⚑", colorArgb = 0xFF15803D.toInt()),
     POINT_A(label = "A", colorArgb = 0xFF16A34A.toInt()),
     POINT_B(label = "B", colorArgb = 0xFFEA580C.toInt()),
@@ -28,6 +31,9 @@ internal enum class PhoneMapPointSelectionMarkerKind(
     WAYPOINT(label = "•", colorArgb = 0xFF0891B2.toInt()),
     MEASUREMENT_FIRST(label = "A", colorArgb = 0xFF0284C7.toInt()),
     MEASUREMENT_SECOND(label = "B", colorArgb = 0xFFDC2626.toInt()),
+
+    /** The map feature a tap identified, drawn as a pin whose tip marks the spot. */
+    SELECTED_PLACE(label = "", colorArgb = 0xFF2D6A4F.toInt()),
 }
 
 internal enum class PhoneMapPointSelectionPhase {
@@ -431,7 +437,17 @@ internal fun PhoneRouteToolsUiState.pointSelectionHintResource(
 
 internal fun createPhoneMapPointSelectionMarkerBitmap(
     kind: PhoneMapPointSelectionMarkerKind,
-): Bitmap {
+    label: String? = null,
+): Bitmap =
+    when (kind) {
+        PhoneMapPointSelectionMarkerKind.SELECTED_PLACE -> createPhoneMapPinBitmap(kind.colorArgb)
+        PhoneMapPointSelectionMarkerKind.CHECKPOINT ->
+            createPhoneMapCheckpointBadgeBitmap(label.orEmpty(), kind.colorArgb)
+        PhoneMapPointSelectionMarkerKind.HIKE_INSPECTION -> createPhoneMapProfileCursorBitmap(kind.colorArgb)
+        else -> createPhoneMapCircleMarkerBitmap(kind)
+    }
+
+private fun createPhoneMapCircleMarkerBitmap(kind: PhoneMapPointSelectionMarkerKind): Bitmap {
     val size = 64
     val center = size / 2f
     val textPaint =
@@ -463,6 +479,82 @@ internal fun createPhoneMapPointSelectionMarkerBitmap(
         }
     }
 }
+
+/**
+ * A teardrop pin whose tip is the bitmap's centre, so renderers that centre marker bitmaps on
+ * their coordinate (Mapsforge and MapLibre here) put the tip exactly on the selected point.
+ */
+private fun createPhoneMapPinBitmap(
+    colorArgb: Int,
+    density: Float = Resources.getSystem().displayMetrics.density,
+): Bitmap {
+    // Drawn at the device density so it is sharp at 1:1; renderers keep it a constant size.
+    val width = (PIN_WIDTH_DP * density).toInt()
+    val height = (PIN_HALF_HEIGHT_DP * 2 * density).toInt()
+    val centerX = width / 2f
+    val tipY = height / 2f
+    val headRadius = PIN_HEAD_RADIUS_DP * density
+    val headCenterY = tipY - PIN_HEAD_CENTER_ABOVE_TIP_DP * density
+    val pin =
+        android.graphics.Path().apply {
+            moveTo(centerX, tipY)
+            cubicTo(
+                centerX - headRadius * 0.3f,
+                tipY - headRadius * 0.6f,
+                centerX - headRadius,
+                headCenterY + headRadius * 0.7f,
+                centerX - headRadius,
+                headCenterY,
+            )
+            arcTo(
+                android.graphics.RectF(
+                    centerX - headRadius,
+                    headCenterY - headRadius,
+                    centerX + headRadius,
+                    headCenterY + headRadius,
+                ),
+                180f,
+                180f,
+            )
+            cubicTo(
+                centerX + headRadius,
+                headCenterY + headRadius * 0.7f,
+                centerX + headRadius * 0.3f,
+                tipY - headRadius * 0.6f,
+                centerX,
+                tipY,
+            )
+            close()
+        }
+    return Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).also { bitmap ->
+        Canvas(bitmap).apply {
+            drawPath(pin, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = colorArgb })
+            drawPath(
+                pin,
+                Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    color = Color.WHITE
+                    style = Paint.Style.STROKE
+                    strokeWidth = PIN_STROKE_DP * density
+                    strokeJoin = Paint.Join.ROUND
+                },
+            )
+            drawCircle(
+                centerX,
+                headCenterY,
+                PIN_DOT_RADIUS_DP * density,
+                Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE },
+            )
+        }
+    }
+}
+
+// Pin geometry in dp: about 22 dp tall and 16 dp wide on screen.
+private const val PIN_WIDTH_DP = 20f
+private const val PIN_HALF_HEIGHT_DP = 24f
+private const val PIN_HEAD_RADIUS_DP = 7.5f
+private const val PIN_HEAD_CENTER_ABOVE_TIP_DP = 13f
+private const val PIN_STROKE_DP = 1.75f
+private const val PIN_DOT_RADIUS_DP = 2.5f
 
 private fun GeoPoint.toCoordinate(): PhoneMapCoordinate = PhoneMapCoordinate(latitude, longitude)
 

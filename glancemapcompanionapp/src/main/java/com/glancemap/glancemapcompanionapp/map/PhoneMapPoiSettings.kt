@@ -50,6 +50,8 @@ internal data class PhoneMapPoiSettings(
     val linkGpxWaypointPoiFolders: Boolean = true,
     val popupAutoCloseEnabled: Boolean = true,
     val popupTimeoutSeconds: Int = DEFAULT_PHONE_MAP_POI_POPUP_TIMEOUT_SECONDS,
+    /** False keeps the pin of a tapped map feature after its popup closes, until another map tap. */
+    val tapPinClosesWithPopup: Boolean = false,
 ) {
     fun normalized(): PhoneMapPoiSettings =
         copy(
@@ -85,6 +87,7 @@ internal class PhoneMapPoiSettingsPreferences(
                         KEY_POPUP_TIMEOUT_SECONDS,
                         DEFAULT_PHONE_MAP_POI_POPUP_TIMEOUT_SECONDS,
                     ),
+                tapPinClosesWithPopup = preferences.getBoolean(KEY_TAP_PIN_CLOSES_WITH_POPUP, false),
             ).normalized()
         save(settings)
         return settings
@@ -99,6 +102,7 @@ internal class PhoneMapPoiSettingsPreferences(
             .putBoolean(KEY_LINK_GPX_WAYPOINT_POI_FOLDERS, normalized.linkGpxWaypointPoiFolders)
             .putBoolean(KEY_POPUP_AUTO_CLOSE_ENABLED, normalized.popupAutoCloseEnabled)
             .putInt(KEY_POPUP_TIMEOUT_SECONDS, normalized.popupTimeoutSeconds)
+            .putBoolean(KEY_TAP_PIN_CLOSES_WITH_POPUP, normalized.tapPinClosesWithPopup)
             .apply()
         return normalized
     }
@@ -110,6 +114,7 @@ internal class PhoneMapPoiSettingsPreferences(
         const val KEY_LINK_GPX_WAYPOINT_POI_FOLDERS = "link_gpx_waypoint_poi_folders"
         const val KEY_POPUP_AUTO_CLOSE_ENABLED = "popup_auto_close_enabled"
         const val KEY_POPUP_TIMEOUT_SECONDS = "popup_timeout_seconds"
+        const val KEY_TAP_PIN_CLOSES_WITH_POPUP = "tap_pin_closes_with_popup"
     }
 }
 

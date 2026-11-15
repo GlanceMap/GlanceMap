@@ -1,9 +1,9 @@
 # Phone offline map: tap to identify
 
 On the phone's offline (Mapsforge) map, a plain tap on a named feature drawn by the
-map, such as a peak, pass, hut, lake, trail or road, opens the place sheet (see `phone-map-popups.md`) with its name,
+map, such as a peak, pass, hut, lake, trail or road, opens the place card (see `phone-map-popups.md`) with its name,
 type and, when the map file has it, elevation. Points can be added as a hike checkpoint
-from the sheet. Online (MapLibre raster) maps are not covered: their tiles carry no data.
+from the card. Online (MapLibre raster) maps are not covered: their tiles carry no data.
 
 ## Flow
 
@@ -29,9 +29,20 @@ from the sheet. Online (MapLibre raster) maps are not covered: their tiles carry
    `boundary`/`admin_level` outlines. Closed highways, barriers, waterways and similar
    loops count as lines, not filled areas.
 
-A plain tap clears the current sheet. If a feature is found and the tap also toggled the
+A green pin (`PhoneMapPointSelectionMarkerKind.SELECTED_PLACE`) marks the identified spot:
+the point itself, the nearest point on a line, or the tap inside an area. By default the pin
+stays after its card closes, by hand or by the POI popup timeout, until the next map tap, a
+POI selection or a map source change. The POI setting "Remove the map pin when its popup
+closes" (`PhoneMapPoiSettings.tapPinClosesWithPopup`) removes it with the card instead.
+
+The pin is drawn in dp at the device density, twice its drawn height with the tip at its
+centre, so renderers that centre marker bitmaps put the tip on the spot. On the offline map,
+Mapsforge stretches its frame buffer up to 2x at fractional zoom, which made a plain marker
+grow and blur. `PhoneOfflineScreenMarker` counter-scales it like the location marker,
+draws it on the displayed frame so it stays sharp, and keeps it upright when the map rotates.
+A plain tap clears the current card. If a feature is found and the tap also toggled the
 toolbar (tap-to-toggle setting), the toggle is undone, so naming a feature keeps the
-toolbar as it was. Selecting a POI replaces the sheet. The sheet follows the POI popup
+toolbar as it was. Selecting a POI replaces the card. The card follows the POI popup
 auto-close setting and clears when the map source changes.
 
 ## Limits

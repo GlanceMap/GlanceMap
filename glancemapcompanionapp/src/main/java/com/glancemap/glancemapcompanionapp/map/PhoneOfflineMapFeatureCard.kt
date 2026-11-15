@@ -1,8 +1,11 @@
 package com.glancemap.glancemapcompanionapp.map
 
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 
 /** Details for a named feature tapped on the offline map: what it is and, when known, its elevation. */
@@ -12,9 +15,11 @@ internal fun BoxScope.phoneOfflineMapFeatureCard(
     isMetric: Boolean,
     onDismiss: () -> Unit,
     onUseAsCheckpoint: (() -> Unit)? = null,
+    modifier: Modifier = Modifier,
 ) {
-    PhoneMapPlaceSheet(
+    PhoneMapPlaceCard(
         title = feature.name,
+        modifier = Modifier.padding(top = 60.dp).then(modifier),
         onDismiss = onDismiss,
         eyebrow = stringResource(feature.type.labelResource()),
         subtitle = stringResource(R.string.map_popup_feature_source),

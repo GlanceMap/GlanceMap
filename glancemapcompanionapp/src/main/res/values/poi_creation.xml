@@ -16,7 +16,6 @@
     <string name="library_poi_my_creation_empty">No places yet</string>
     <string name="library_poi_my_creation_empty_hint">Places you add on the map or by coordinates appear here.</string>
     <string name="poi_creation_use_location">Use this location</string>
-    <string name="poi_creation_back">Back to location choices</string>
     <string name="poi_creation_latitude_range">Between −90 and 90</string>
     <string name="poi_creation_longitude_range">Between −180 and 180</string>
     <string name="poi_creation_name_hint">Optional. Leave empty to use Point.</string>

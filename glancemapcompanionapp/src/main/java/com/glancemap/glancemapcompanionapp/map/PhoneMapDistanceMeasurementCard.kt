@@ -25,7 +25,7 @@ internal fun BoxScope.phoneMapDistanceMeasurementCard(
 ) {
     val elevations =
         phoneMapMeasurementElevations(measurement, terrainDataVersion, elevationRepository, onlineElevationRepository)
-    PhoneMapResultSheet(
+    PhoneMapResultCard(
         title = stringResource(R.string.map_popup_stat_distance),
         onClose = onClear,
         closeLabel = stringResource(R.string.map_popup_clear),

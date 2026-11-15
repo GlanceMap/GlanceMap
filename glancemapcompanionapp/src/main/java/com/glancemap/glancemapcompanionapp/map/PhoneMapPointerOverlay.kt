@@ -28,7 +28,7 @@ internal fun BoxScope.phoneMapPointerOverlay(
         phoneMapCrosshairPointer()
     }
     if (poiCreationActive) {
-        PhoneMapPromptBanner(
+        PhoneMapPromptCard(
             title = stringResource(R.string.map_poi_add_title),
             hint = stringResource(R.string.map_poi_tap_to_add),
             onCancel = onCancelPoi,

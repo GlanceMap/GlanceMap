@@ -19,14 +19,16 @@ import org.maplibre.geojson.Point
 internal fun Style.renderPointSelectionMarkers(
     markers: List<PhoneMapPointSelectionMarker>,
 ) {
-    markers.map { marker -> marker.kind }.distinct().forEach { kind ->
-        val imageId = imageIdFor(kind.name)
-        if (getImage(imageId) == null) addImage(imageId, createPhoneMapPointSelectionMarkerBitmap(kind))
+    markers.distinctBy { marker -> marker.kind to marker.label }.forEach { marker ->
+        val imageId = imageIdFor(marker)
+        if (getImage(imageId) == null) {
+            addImage(imageId, createPhoneMapPointSelectionMarkerBitmap(marker.kind, marker.label))
+        }
     }
     val features =
         markers.map { marker ->
             Feature.fromGeometry(Point.fromLngLat(marker.point.longitude, marker.point.latitude)).also { feature ->
-                feature.addStringProperty(IMAGE_PROPERTY, imageIdFor(marker.kind.name))
+                feature.addStringProperty(IMAGE_PROPERTY, imageIdFor(marker))
             }
         }
     val source = getSourceAs<GeoJsonSource>(SOURCE_ID)
@@ -61,7 +63,11 @@ internal fun Style.renderPointSelectionMarkers(
     }
 }
 
-private fun imageIdFor(kindName: String): String = "companion-point-selection-$kindName"
+/** One image per kind and label, so each checkpoint number gets its own badge. */
+private fun imageIdFor(marker: PhoneMapPointSelectionMarker): String {
+    val suffix = marker.label?.let { "-$it" }.orEmpty()
+    return "companion-point-selection-${marker.kind.name}$suffix"
+}
 
 private const val IMAGE_PROPERTY = "point_selection_image"
 internal const val POINT_SELECTION_LAYER_ID = "companion-point-selection"

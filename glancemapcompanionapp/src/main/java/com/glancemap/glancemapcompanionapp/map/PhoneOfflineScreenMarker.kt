@@ -1,0 +1,75 @@
+package com.glancemap.glancemapcompanionapp.map
+
+import org.mapsforge.core.graphics.Bitmap
+import org.mapsforge.core.graphics.Canvas
+import org.mapsforge.core.model.BoundingBox
+import org.mapsforge.core.model.LatLong
+import org.mapsforge.core.model.Point
+import org.mapsforge.core.model.Rotation
+import org.mapsforge.core.util.MercatorProjection
+import org.mapsforge.core.util.Parameters
+import org.mapsforge.map.android.graphics.AndroidGraphicFactory
+import org.mapsforge.map.layer.Layer
+import org.mapsforge.map.model.MapViewPosition
+
+/**
+ * A marker that keeps a constant on-screen size and stays sharp: the tapped-feature pin and the
+ * hike checkpoint and profile-cursor markers. A plain Mapsforge marker is drawn into the frame
+ * buffer, which is stretched up to 2x at fractional zoom, so it grew and blurred. Like the
+ * location marker, this one is counter-scaled and, where the map view supports it, drawn on the
+ * displayed frame. It stays upright when the map rotates. The bitmap's centre is the anchor.
+ */
+internal class PhoneOfflineScreenMarker(
+    private val position: LatLong,
+    private val bitmap: Bitmap,
+    private val mapViewPosition: MapViewPosition,
+    private val displayFrameOwner: PhoneOfflineMapsforgeMapView?,
+) : Layer() {
+    private val bitmapMatrix = AndroidGraphicFactory.INSTANCE.createMatrix()
+
+    override fun onAdd() {
+        super.onAdd()
+        displayFrameOwner?.addScreenMarker(this)
+    }
+
+    override fun onRemove() {
+        displayFrameOwner?.removeScreenMarker(this)
+        super.onRemove()
+    }
+
+    override fun draw(
+        boundingBox: BoundingBox,
+        zoomLevel: Byte,
+        canvas: Canvas,
+        topLeftPoint: Point,
+        rotation: Rotation,
+    ) {
+        if (displayFrameOwner == null || !Parameters.ROTATION_MATRIX) {
+            drawDisplayFrame(boundingBox, zoomLevel, canvas, topLeftPoint, rotation)
+        }
+    }
+
+    fun drawDisplayFrame(
+        boundingBox: BoundingBox,
+        zoomLevel: Byte,
+        canvas: Canvas,
+        topLeftPoint: Point,
+        rotation: Rotation,
+    ) {
+        if (!boundingBox.contains(position)) return
+        val mapSize = MercatorProjection.getMapSize(zoomLevel, displayModel.tileSize)
+        val pivotX = (MercatorProjection.longitudeToPixelX(position.longitude, mapSize) - topLeftPoint.x).toFloat()
+        val pivotY = (MercatorProjection.latitudeToPixelY(position.latitude, mapSize) - topLeftPoint.y).toFloat()
+        val scale = phoneOfflineMarkerBitmapScale(zoomLevel, mapViewPosition.scaleFactor)
+        bitmapMatrix.reset()
+        bitmapMatrix.translate(pivotX, pivotY)
+        bitmapMatrix.scale(scale, scale)
+        bitmapMatrix.translate(-bitmap.width / 2f, -bitmap.height / 2f)
+        // Screen angle = drawn angle + map rotation, so an upright pin is drawn at minus the map rotation.
+        val uprightDegrees = -rotation.degrees
+        canvas.save()
+        if (uprightDegrees != 0f) canvas.rotate(uprightDegrees, pivotX, pivotY)
+        canvas.drawBitmap(bitmap, bitmapMatrix)
+        canvas.restore()
+    }
+}

@@ -28,7 +28,7 @@ internal fun BoxScope.PhoneMapRouteAnalysisPopup(
     onSelectPointB: () -> Unit,
 ) {
     if (selectingPointB) {
-        PhoneMapPromptBanner(
+        PhoneMapPromptCard(
             title = stringResource(R.string.map_route_analyzer_select_point_b),
             hint = stringResource(R.string.map_route_analyzer_select_point_b_hint),
             onCancel = onDismiss,
@@ -36,7 +36,7 @@ internal fun BoxScope.PhoneMapRouteAnalysisPopup(
         return
     }
 
-    PhoneMapResultSheet(
+    PhoneMapResultCard(
         title =
             stringResource(R.string.map_route_analyzer_title) +
                 " · " +

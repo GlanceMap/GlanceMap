@@ -10,7 +10,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.glancemap.glancemapcompanionapp.R
@@ -74,7 +74,7 @@ class PhoneMapDistanceMeasurementCardTest {
         awaitElevations("—", "200 m")
 
         composeRule
-            .onNodeWithText(composeRule.activity.getString(R.string.map_popup_clear))
+            .onNodeWithContentDescription(composeRule.activity.getString(R.string.map_popup_clear))
             .performClick()
         composeRule.runOnIdle { assertTrue(cleared) }
     }

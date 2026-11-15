@@ -120,7 +120,7 @@ internal fun BoxScope.phoneMapPoiDetailsCard(
             details?.sleepingPlaces?.let { PhoneMapPopupStat(sleepingPlacesLabel, it.toString()) },
             details?.state?.let { PhoneMapPopupStat(statusLabel, it) },
         )
-    PhoneMapPlaceSheet(
+    PhoneMapPlaceCard(
         title = poi.label ?: typeLabel,
         onDismiss = onDismiss,
         eyebrow = typeLabel,
