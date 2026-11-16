@@ -56,4 +56,5 @@
     <string name="hike_close_today_title">Close Today’s hike?</string>
     <string name="hike_close_today_message">Phone guidance follows Today’s hike and will stop. Its plan is kept if you open the route again. REC and watch guidance continue separately.</string>
     <string name="hike_close_all_message">Phone guidance follows Today’s hike and will stop. All plans are kept if you open the routes again. REC and watch guidance continue separately.</string>
+    <string name="hike_settings_title">Hike settings</string>
 </resources>

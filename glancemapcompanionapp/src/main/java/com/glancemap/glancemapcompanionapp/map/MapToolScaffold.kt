@@ -443,8 +443,14 @@ private fun RowScope.mapToolHeaderTitle(
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        headerContent(tool)
-        if (!state.hasFeatureSettingsBack && tool in setOf(MapTool.POI, MapTool.GPX, MapTool.MAPS)) {
+        if (tool == MapTool.HIKE) {
+            if (!state.hasFeatureSettingsBack) Box(Modifier.weight(1f)) { headerContent(tool) }
+        } else {
+            headerContent(tool)
+        }
+        if (!state.hasFeatureSettingsBack &&
+            tool in setOf(MapTool.POI, MapTool.GPX, MapTool.MAPS, MapTool.LAYER, MapTool.HIKE)
+        ) {
             IconButton(onClick = onFeatureSettings) {
                 Icon(
                     imageVector = Icons.Filled.Settings,
@@ -492,9 +498,9 @@ internal fun MapTool.titleResource(contentMode: MapToolContentMode): Int =
             MapTool.GPX_TOOLS,
             MapTool.LAYER,
             MapTool.LIBRARY,
-            MapTool.HIKE,
             MapTool.SETTINGS,
             -> titleResource()
+            MapTool.HIKE -> R.string.hike_settings_title
         }
     } else {
         titleResource()

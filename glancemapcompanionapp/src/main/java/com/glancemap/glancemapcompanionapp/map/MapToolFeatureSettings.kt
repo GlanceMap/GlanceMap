@@ -99,12 +99,12 @@ internal fun MapToolFeatureSettingsContent(
                 isMetric = state.general.settings.isMetric,
                 actions = actions,
             )
-        MapTool.MAPS -> mapToolsMapsSettingsPanel(section, state.maps, actions.maps, state.layer.terrain3dEnabled)
+        MapTool.MAPS, MapTool.LAYER ->
+            mapToolsMapsSettingsPanel(section, state.maps, actions.maps, state.layer.terrain3dEnabled)
         MapTool.REC -> PhoneRecordingPanel(state.general, actions.onGeneralSettingsChanged)
+        MapTool.HIKE -> PhoneHikeSettingsPanel()
         MapTool.GPX_TOOLS,
-        MapTool.LAYER,
         MapTool.LIBRARY,
-        MapTool.HIKE,
         -> Unit
         MapTool.SETTINGS ->
             mapToolsSettingsPanel(

@@ -63,8 +63,6 @@ internal fun PhoneGuidancePanel() {
     val context = LocalContext.current
     val ui by PhoneGuidanceSessionStore.state.collectAsState()
     val metric = remember(context) { PhoneGeneralSettingsPreferences(context).load().isMetric }
-    val feedbackPreferences = remember(context) { PhoneGuidanceFeedbackPreferences(context) }
-    var feedbackSettings by remember(context) { mutableStateOf(feedbackPreferences.load()) }
     val locationPermissionLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
             if (PhoneMapLocationContext.hasPermission(context)) {
@@ -81,6 +79,7 @@ internal fun PhoneGuidancePanel() {
         }
     }
     val guidance = ui.guidance
+    if (ui.message == PhoneGuidanceMessage.IDLE && ui.session == null && ui.pendingDecision == null) return
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(stringResource(R.string.phone_guidance_title), style = MaterialTheme.typography.titleMedium)
@@ -116,41 +115,8 @@ internal fun PhoneGuidancePanel() {
                             Text(stringResource(R.string.phone_guidance_retry_location))
                         }
                     }
-                guidance == null ->
-                    Text(
-                        stringResource(R.string.phone_guidance_idle),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodySmall,
-                    )
+                guidance == null -> Unit
                 else -> GuidanceSummary(context, guidance, metric)
-            }
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(stringResource(R.string.phone_guidance_voice), style = MaterialTheme.typography.bodySmall)
-                Switch(
-                    checked = feedbackSettings.voiceEnabled,
-                    onCheckedChange = { enabled ->
-                        feedbackSettings = feedbackSettings.copy(voiceEnabled = enabled)
-                        feedbackPreferences.save(feedbackSettings)
-                    },
-                )
-            }
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(stringResource(R.string.phone_guidance_haptics), style = MaterialTheme.typography.bodySmall)
-                Switch(
-                    checked = feedbackSettings.hapticsEnabled,
-                    onCheckedChange = { enabled ->
-                        feedbackSettings = feedbackSettings.copy(hapticsEnabled = enabled)
-                        feedbackPreferences.save(feedbackSettings)
-                    },
-                )
             }
             if (ui.session != null) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -223,6 +189,44 @@ internal fun PhoneGuidancePanel() {
                 }) { Text(stringResource(R.string.common_action_cancel)) }
             },
         )
+    }
+}
+
+@Composable
+@Suppress("FunctionNaming") // Compose UI functions use uppercase names.
+internal fun PhoneHikeSettingsPanel() {
+    val context = LocalContext.current
+    val preferences = remember(context) { PhoneGuidanceFeedbackPreferences(context) }
+    var settings by remember(context) { mutableStateOf(preferences.load()) }
+    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(stringResource(R.string.phone_guidance_title), style = MaterialTheme.typography.titleSmall)
+        GuidanceFeedbackSwitches(settings) {
+            settings = it
+            preferences.save(it)
+        }
+    }
+}
+
+@Composable
+@Suppress("FunctionNaming") // Compose UI functions use uppercase names.
+private fun GuidanceFeedbackSwitches(
+    settings: PhoneGuidanceFeedbackSettings,
+    onChange: (PhoneGuidanceFeedbackSettings) -> Unit,
+) {
+    listOf(
+        Triple(R.string.phone_guidance_voice, settings.voiceEnabled) { on: Boolean -> settings.copy(voiceEnabled = on) },
+        Triple(R.string.phone_guidance_haptics, settings.hapticsEnabled) { on: Boolean ->
+            settings.copy(hapticsEnabled = on)
+        },
+    ).forEach { (label, checked, update) ->
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(stringResource(label), style = MaterialTheme.typography.bodySmall)
+            Switch(checked = checked, onCheckedChange = { onChange(update(it)) })
+        }
     }
 }
 

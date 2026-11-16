@@ -32,7 +32,7 @@ class MapToolPanelStateTest {
                 assertEquals(before.source, opened.source)
                 assertEquals(before.comparison, opened.comparison)
                 assertEquals(before.contentVisibility, opened.contentVisibility)
-                assertEquals(opened, opened.showFeatureSettings())
+                if (tool == MapTool.LIBRARY) assertEquals(opened, opened.showFeatureSettings())
                 assertEquals(MapToolPanelMode.EXPANDED, opened.expandTool().toolPanel.mode)
                 val split = if (expectedMode == MapToolPanelMode.EXPANDED) opened.onMapBack() else opened
                 assertEquals(MapToolPanelMode.SPLIT, split.toolPanel.mode)
@@ -212,6 +212,27 @@ class MapToolPanelStateTest {
         assertEquals(MapToolFeatureSettingsSection.MAP_DISPLAY, display.featureSettingsSection)
         assertEquals(MapToolFeatureSettingsSection.ROOT, display.back().featureSettingsSection)
         assertEquals(MapToolContentMode.MAIN, display.back().back().contentMode)
+    }
+
+    @Test
+    fun hikeSettingsReturnToTheSameHikePanel() {
+        val hike = MapToolPanelState().select(MapTool.HIKE).resize(0.6f)
+        val settings = hike.showFeatureSettings()
+
+        assertEquals(MapTool.HIKE, settings.activeTool)
+        assertEquals(MapToolContentMode.FEATURE_SETTINGS, settings.contentMode)
+        assertEquals(hike, settings.back())
+    }
+
+    @Test
+    fun layerDisplaySettingsReturnDirectlyToLayers() {
+        val layers = MapToolPanelState().select(MapTool.LAYER)
+        val display = layers.showFeatureSettings()
+
+        assertEquals(MapToolContentMode.FEATURE_SETTINGS, display.contentMode)
+        assertEquals(MapToolFeatureSettingsSection.MAP_DISPLAY, display.featureSettingsSection)
+        assertEquals(layers, display.back())
+        assertEquals(layers, layers.showFeatureSettingsSection(MapToolFeatureSettingsSection.MAP_3D))
     }
 
     @Test

@@ -80,7 +80,12 @@ internal data class MapToolPanelState(
         takeIf { activeTool in featureSettingsTools }
             ?.copy(
                 contentMode = MapToolContentMode.FEATURE_SETTINGS,
-                featureSettingsSection = MapToolFeatureSettingsSection.ROOT,
+                featureSettingsSection =
+                    if (activeTool == MapTool.LAYER) {
+                        MapToolFeatureSettingsSection.MAP_DISPLAY
+                    } else {
+                        MapToolFeatureSettingsSection.ROOT
+                    },
             )
             ?: this
 
@@ -112,6 +117,7 @@ internal data class MapToolPanelState(
 
     fun back(): MapToolPanelState =
         when {
+            contentMode == MapToolContentMode.FEATURE_SETTINGS && activeTool == MapTool.LAYER -> showMainContent()
             contentMode == MapToolContentMode.FEATURE_SETTINGS &&
                 featureSettingsSection != MapToolFeatureSettingsSection.ROOT ->
                 copy(featureSettingsSection = MapToolFeatureSettingsSection.ROOT)
@@ -138,7 +144,7 @@ internal data class MapToolPanelState(
             MapTool.MAPS -> section in mapFeatureSettingsSections
             MapTool.GPX -> section in gpxFeatureSettingsSections
             MapTool.POI -> section in poiFeatureSettingsSections
-            MapTool.LAYER,
+            MapTool.LAYER -> section == MapToolFeatureSettingsSection.MAP_DISPLAY
             MapTool.LIBRARY,
             MapTool.HIKE,
             MapTool.REC,
@@ -148,7 +154,8 @@ internal data class MapToolPanelState(
         }
 
     private companion object {
-        val featureSettingsTools = setOf(MapTool.POI, MapTool.GPX, MapTool.MAPS, MapTool.SETTINGS)
+        val featureSettingsTools =
+            setOf(MapTool.POI, MapTool.GPX, MapTool.MAPS, MapTool.LAYER, MapTool.HIKE, MapTool.SETTINGS)
         val mapFeatureSettingsSections =
             setOf(
                 MapToolFeatureSettingsSection.ROOT,
