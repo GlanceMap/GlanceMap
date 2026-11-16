@@ -171,6 +171,15 @@ internal fun MapToolScaffold(
                                 MapToolBarDock(
                                     resizeGrip = mapToolBarResizeGripSlot(state, chrome, actions),
                                     atTop = dockedAtTop,
+                                    onHideToolbar =
+                                        if (!isWide && !panelOpen) {
+                                            {
+                                                if (presentation.launcherExpanded) actions.onToggleLauncher()
+                                                toolbarCollapsed = true
+                                            }
+                                        } else {
+                                            null
+                                        },
                                 ),
                             modifier = Modifier.fillMaxWidth(),
                         )

@@ -3,8 +3,6 @@ package com.glancemap.glancemapcompanionapp.library
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -14,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -55,7 +54,7 @@ internal fun LazyListScope.libraryMapSourceEntries(
             // Elevation and routing files shared by maps, plus area downloads, are managed on their own screen.
             if (onOpenOfflineData != null) {
                 IconButton(onClick = onOpenOfflineData, modifier = Modifier.testTag("library-offline-data")) {
-                    Icon(Icons.Filled.Storage, stringResource(R.string.library_filter_bundles))
+                    Icon(painterResource(R.drawable.ic_offline_data), stringResource(R.string.library_filter_bundles))
                 }
             }
         }

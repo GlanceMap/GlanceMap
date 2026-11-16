@@ -1,12 +1,26 @@
+@file:Suppress("MatchingDeclarationName") // The action contract belongs beside the feature card.
+
 package com.glancemap.glancemapcompanionapp.map
 
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.BookmarkAdd
+import androidx.compose.material.icons.filled.Navigation
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
+
+internal data class OfflineFeatureActions(
+    val onUseAsCheckpoint: (() -> Unit)? = null,
+    val onNavigate: (() -> Unit)? = null,
+    val onSavePoi: (() -> Unit)? = null,
+)
 
 /** Details for a named feature tapped on the offline map: what it is and, when known, its elevation. */
 @Composable
@@ -14,12 +28,12 @@ internal fun BoxScope.phoneOfflineMapFeatureCard(
     feature: PhoneOfflineMapFeature,
     isMetric: Boolean,
     onDismiss: () -> Unit,
-    onUseAsCheckpoint: (() -> Unit)? = null,
+    actions: OfflineFeatureActions = OfflineFeatureActions(),
     modifier: Modifier = Modifier,
 ) {
     PhoneMapPlaceCard(
         title = feature.name,
-        modifier = Modifier.padding(top = 60.dp).then(modifier),
+        modifier = Modifier.padding(top = 60.dp, end = 56.dp).then(modifier),
         onDismiss = onDismiss,
         eyebrow = stringResource(feature.type.labelResource()),
         subtitle = stringResource(R.string.map_popup_feature_source),
@@ -32,8 +46,28 @@ internal fun BoxScope.phoneOfflineMapFeatureCard(
                     )
                 },
             ),
+        content = {
+            Row {
+                actions.onNavigate?.let { action ->
+                    IconButton(onClick = action) {
+                        Icon(
+                            Icons.Filled.Navigation,
+                            contentDescription = stringResource(R.string.offline_feature_navigate),
+                        )
+                    }
+                }
+                actions.onSavePoi?.let { action ->
+                    IconButton(onClick = action) {
+                        Icon(
+                            Icons.Filled.BookmarkAdd,
+                            contentDescription = stringResource(R.string.offline_feature_save_poi),
+                        )
+                    }
+                }
+            }
+        },
         primaryAction =
-            onUseAsCheckpoint?.let { onUse ->
+            actions.onUseAsCheckpoint?.let { onUse ->
                 PhoneMapPopupAction(stringResource(R.string.hike_add_checkpoint), onUse)
             },
     )

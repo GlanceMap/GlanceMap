@@ -3,7 +3,11 @@
 On the phone's offline (Mapsforge) map, a plain tap on a named feature drawn by the
 map, such as a peak, pass, hut, lake, trail or road, opens the place card (see `phone-map-popups.md`) with its name,
 type and, when the map file has it, elevation. Points can be added as a hike checkpoint
-from the card. Online (MapLibre raster) maps are not covered: their tiles carry no data.
+from the card. The card can also prefill the POI creation form, or create a route from the
+current location and start phone turn-by-turn guidance. It uses the configured online or
+offline BRouter source and activity profile, reports routing failures with download guidance,
+and asks before replacing an active guidance session. The existing session continues until
+the new route has been created successfully. Online (MapLibre raster) maps are not covered: their tiles carry no data.
 
 ## Flow
 

@@ -30,8 +30,9 @@ internal fun BoxScope.phoneMapPointerOverlay(
     if (poiCreationActive) {
         PhoneMapPromptCard(
             title = stringResource(R.string.map_poi_add_title),
-            hint = stringResource(R.string.map_poi_tap_to_add),
+            hint = stringResource(R.string.map_poi_tap_to_add_compact),
             onCancel = onCancelPoi,
+            compactTop = true,
             primaryAction =
                 PhoneMapPopupAction(
                     label = stringResource(R.string.map_poi_use_pointer),

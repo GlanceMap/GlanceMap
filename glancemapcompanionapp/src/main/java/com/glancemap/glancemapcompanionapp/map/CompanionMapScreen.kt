@@ -35,7 +35,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Menu
@@ -1649,6 +1648,18 @@ internal fun CompanionMapScreen(
         MapLocationState(
             hasPermission = hasLocationPermission && !mapUiState.mapMode.isOffline,
             location = mapLocation,
+        )
+    val navigateToOfflineFeature =
+        rememberOfflineFeatureNavigation(
+            context = context,
+            inputs =
+                PhoneOfflineFeatureNavigation(
+                    location = mapLocation,
+                    locationAvailable = hasLocationPermission && !mapUiState.mapMode.isOffline && locationMarkerFresh,
+                    general = generalSettings,
+                    gpx = gpxSettings,
+                ),
+            onRouteSaved = onRouteSaved,
         )
     val gpxOverlayState =
         GpxOverlayState(
@@ -3520,7 +3531,7 @@ internal fun CompanionMapScreen(
                         }
                     IconButton(onClick = { navigation.onMapLegend(views) }) {
                         Icon(
-                            imageVector = Icons.AutoMirrored.Filled.MenuBook,
+                            painter = painterResource(R.drawable.ic_map_legend),
                             contentDescription = stringResource(R.string.map_legend_title),
                         )
                     }
@@ -4767,7 +4778,6 @@ internal fun CompanionMapScreen(
                                 .background(Color.Black.copy(alpha = 0.32f)),
                     )
                 }
-                var featureCardHeightPx by remember { mutableIntStateOf(0) }
                 val northIndicatorVisible =
                     mapSettings.northIndicatorMode.isVisibleFor(
                         mapUiState.mapMode,
@@ -4791,12 +4801,6 @@ internal fun CompanionMapScreen(
                     showModeControl = !routeCreationControlsVisible,
                     toolbarVisible = mapToolbarVisible,
                     onModeButtonBounds = mapTapGuard::updateGuardedBounds,
-                    featureCardHeight =
-                        if (identifiedMapFeature != null && selectedPoi == null) {
-                            with(LocalDensity.current) { featureCardHeightPx.toDp() }
-                        } else {
-                            0.dp
-                        },
                 )
 
                 // The credit sits against the top edge, above the menu, search and compass row.
@@ -4881,24 +4885,35 @@ internal fun CompanionMapScreen(
                 identifiedMapFeature?.takeIf { selectedPoi == null }?.let { feature ->
                     phoneOfflineMapFeatureCard(
                         feature = feature,
-                        modifier = Modifier.onSizeChanged { featureCardHeightPx = it.height },
                         isMetric = generalSettings.isMetric,
                         onDismiss = { identifiedMapFeature = null },
-                        onUseAsCheckpoint =
-                            hikeController
-                                ?.takeIf { hikeUi.model != null && feature.kind == PhoneOfflineMapFeatureKind.POINT }
-                                ?.let { controller ->
-                                    {
-                                        controller.checkpointAt(
-                                            feature.location,
-                                            feature.name,
-                                            "map-feature/${feature.location.latitude},${feature.location.longitude}",
-                                            requireOnRoute = false,
-                                        )
-                                        identifiedMapFeature = null
-                                        mapUiState = mapUiState.openToolPage(MapTool.HIKE, featureSettings = false)
-                                    }
+                        actions =
+                            OfflineFeatureActions(
+                                onNavigate = { navigateToOfflineFeature(feature) },
+                                onSavePoi = {
+                                    poiNameInput = feature.name
+                                    onSelectPoiPoint(
+                                        PhoneMapCoordinate(feature.location.latitude, feature.location.longitude),
+                                    )
+                                    identifiedMapFeature = null
                                 },
+                                onUseAsCheckpoint =
+                                    hikeController
+                                        ?.takeIf {
+                                            hikeUi.model != null && feature.kind == PhoneOfflineMapFeatureKind.POINT
+                                        }?.let { controller ->
+                                            {
+                                                controller.checkpointAt(
+                                                    feature.location,
+                                                    feature.name,
+                                                    "map-feature/${feature.location.latitude},${feature.location.longitude}",
+                                                    requireOnRoute = false,
+                                                )
+                                                identifiedMapFeature = null
+                                                mapUiState = mapUiState.openToolPage(MapTool.HIKE, featureSettings = false)
+                                            }
+                                        },
+                            ),
                     )
                 }
                 selectedCheckpointId?.let { checkpointId ->
@@ -6462,7 +6477,6 @@ private fun mapControls(
     showModeControl: Boolean,
     toolbarVisible: Boolean,
     onModeButtonBounds: (Rect?) -> Unit = {},
-    featureCardHeight: androidx.compose.ui.unit.Dp = 0.dp,
 ) {
     val toolbarHeight = if (toolbarVisible) LocalMapToolbarHeight.current else 0.dp
     Box(modifier = Modifier.fillMaxSize()) {
@@ -6500,7 +6514,7 @@ private fun mapControls(
             }
             if (mapSettings.zoomButtonsMode != PhoneMapZoomButtonsMode.HIDE_BOTH) {
                 // Lowers the zoom pair so + sits just below where − used to be (80dp further down).
-                Spacer(Modifier.height(maxOf(120.dp, featureCardHeight + 64.dp)))
+                Spacer(Modifier.height(120.dp))
             }
             phoneMapZoomButtons(settings = mapSettings, onZoomIn = onZoomIn, onZoomOut = onZoomOut)
         }

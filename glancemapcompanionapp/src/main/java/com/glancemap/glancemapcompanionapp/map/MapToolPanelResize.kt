@@ -92,7 +92,7 @@ internal fun mapToolPanelResizeModifier(
         }.then(mapToolPanelResizeSemantics(state, fractionRange, actions))
 }
 
-private val MAP_TOOL_PANEL_DRAG_CLOSE_OVERSCROLL = 48.dp
+private val MAP_TOOL_PANEL_DRAG_CLOSE_OVERSCROLL = 24.dp
 
 // Consume held releases before IconButton sees them, even when no drag event arrives.
 private fun Modifier.consumeLongPressRelease(): Modifier =

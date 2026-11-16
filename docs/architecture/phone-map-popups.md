@@ -7,15 +7,16 @@ review). New map popups should pick one of these rather than build their own car
 | Standard | Composable | Placement | Used by |
 |---|---|---|---|
 | Place | `PhoneMapPlaceCard` | Floating card at the top; offline features sit below the map controls | Your POIs, offline map features, search results |
-| Prompt | `PhoneMapPromptCard` | Floating card above the toolbar and mode button | Add POI, weather point, route analysis point B |
+| Prompt | `PhoneMapPromptCard` | Add POI sits below the top controls; other prompts sit above the toolbar | Add POI, weather point, route analysis point B |
 | Result | `PhoneMapResultCard` | Compact card at the top, under the status bar | Distance measurement, route analysis |
 | Notice | `PhoneMapNotice` | Short card at the top, under the status bar | Offline map errors, online render errors, location messages, route tool messages |
 
 All four share one shell: a 20 dp rounded surface with a soft shadow, 12 dp from the
-screen edges and at most 560 dp wide. The prompt card, the only bottom card, keeps 120 dp clear
-of the bottom edge (plus the navigation bar) so it never covers the toolbar or the mode button.
+screen edges and at most 560 dp wide. Bottom prompt cards keep 120 dp clear
+of the bottom edge (plus the navigation bar) so they never cover the toolbar or the mode button.
+The compact Add POI prompt instead sits below the top controls and leaves the zoom controls clear.
 Place, result and notice cards share the top, so a notice covers a place card until dismissed.
-Offline feature cards leave space for the top controls, and the zoom buttons move below the measured card.
+Offline feature cards leave space for the top controls; the zoom buttons keep their usual position.
 
 ## Contents
 

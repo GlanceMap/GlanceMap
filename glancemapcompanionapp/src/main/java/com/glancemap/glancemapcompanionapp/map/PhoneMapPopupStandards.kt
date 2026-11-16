@@ -93,8 +93,20 @@ internal fun BoxScope.PhoneMapPromptCard(
     onCancel: () -> Unit,
     primaryAction: PhoneMapPopupAction? = null,
     icon: ImageVector = Icons.Filled.TouchApp,
+    compactTop: Boolean = false,
 ) {
-    PhoneMapFloatingCard(Alignment.BottomCenter, Modifier.phoneMapBottomCardPlacement().testTag("map-prompt-card")) {
+    val placement =
+        if (compactTop) {
+            Modifier.phoneMapTopCardPlacement().padding(top = 60.dp, end = 56.dp)
+        } else {
+            Modifier.phoneMapBottomCardPlacement()
+        }
+    PhoneMapFloatingCard(
+        alignment = if (compactTop) Alignment.TopCenter else Alignment.BottomCenter,
+        modifier = placement.testTag("map-prompt-card"),
+        verticalSpacing = if (compactTop) 4 else 14,
+        contentPadding = if (compactTop) 8 else 16,
+    ) {
         PhoneMapCardHeader(icon = icon, title = title, subtitle = hint, onDismiss = null)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             primaryAction?.let { action ->
@@ -191,6 +203,7 @@ private fun BoxScope.PhoneMapFloatingCard(
     alignment: Alignment,
     modifier: Modifier,
     verticalSpacing: Int = 14,
+    contentPadding: Int = 16,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Surface(
@@ -205,7 +218,7 @@ private fun BoxScope.PhoneMapFloatingCard(
         shadowElevation = 6.dp,
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding(contentPadding.dp),
             verticalArrangement = Arrangement.spacedBy(verticalSpacing.dp),
             content = content,
         )

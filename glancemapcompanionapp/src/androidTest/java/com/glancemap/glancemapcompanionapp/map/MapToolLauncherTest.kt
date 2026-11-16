@@ -34,6 +34,20 @@ class MapToolLauncherTest {
     private val libraryFilter = mutableStateOf(PhoneLibraryFilter.GPX)
 
     @Test
+    fun bothGripsStayVisibleWhenThePanelOpensAndCloses() {
+        setContent()
+        composeRule.onNodeWithTag("map-tool-grip-start").assertIsDisplayed()
+        composeRule.onNodeWithTag("map-tool-grip-end").assertIsDisplayed()
+        click(R.string.library_title)
+        composeRule.onNodeWithTag("map-tool-grip-start").assertIsDisplayed()
+        composeRule.onNodeWithTag("map-tool-grip-end").assertIsDisplayed()
+        composeRule.onNodeWithTag("map-tool-resize-handle").assertExists()
+        click(R.string.library_title)
+        composeRule.onNodeWithTag("map-tool-grip-start").assertIsDisplayed()
+        composeRule.onNodeWithTag("map-tool-grip-end").assertIsDisplayed()
+    }
+
+    @Test
     fun libraryOpensItsOwnSplitPanelAndToolsStaySeparate() {
         setContent()
         click(R.string.library_title)

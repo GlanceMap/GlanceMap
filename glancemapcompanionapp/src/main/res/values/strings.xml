@@ -1,4 +1,14 @@
 <resources>
+    <string name="offline_feature_stop_failed">The current navigation could not be stopped. Try again.</string>
+    <string name="offline_feature_session_changed">Navigation changed while the route was being prepared. Try again.</string>
+    <string name="offline_feature_navigation_failed">Navigation unavailable</string>
+    <string name="offline_feature_navigate">Navigate to this place</string>
+    <string name="offline_feature_save_poi">Save as POI</string>
+    <string name="offline_feature_replace_title">Replace current navigation?</string>
+    <string name="offline_feature_replace_message">The current turn-by-turn route will stop when the new route is ready.</string>
+    <string name="offline_feature_replace_action">Replace route</string>
+    <string name="offline_feature_routing_failed">Unable to create a route. Check your connection or download routing data for this area.</string>
+
     <string name="library_open_gpx_library">Open GPX Library</string>
     <string name="library_filter_bundles">Offline data</string>
     <string name="library_more_options">Library options</string>
@@ -459,6 +469,7 @@
     <string name="gpx_inherit_width">Use inherited width</string>
     <string name="gpx_inherit_opacity">Use inherited opacity</string>
     <string name="gpx_inherit_arrows">Use inherited direction arrows</string>
+    <string name="map_poi_tap_to_add_compact">Move the map or tap to choose a point.</string>
     <string name="map_poi_tap_to_add">Move the map to position the pointer, then choose Use pointer. You can also tap the map.</string>
     <string name="map_poi_use_pointer">Use pointer</string>
     <string name="map_pointer_content_description">Map center pointer</string>
@@ -472,6 +483,7 @@
     <string name="map_tool_action_collapse_content_description">Collapse map tool panel</string>
     <string name="map_tool_action_default_size">Set map tool panel to default size (%1$d%%)</string>
     <string name="map_tool_action_custom_size">Restore custom panel size (%1$d%%)</string>
+    <string name="map_tool_hide_toolbar">Hide map toolbar</string>
     <string name="map_tool_resize_hint">Touch and hold, then drag to resize</string>
     <string name="map_tool_resize_increase">Increase panel size</string>
     <string name="map_tool_resize_decrease">Decrease panel size</string>

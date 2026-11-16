@@ -141,6 +141,47 @@ class MapToolPanelResizeTest {
     }
 
     @Test
+    fun draggingPastTheSmallestPanelClosesWithoutReachingTheScreenEdge() {
+        setContent()
+        val mapTop =
+            composeRule
+                .onNodeWithTag("map-view")
+                .fetchSemanticsNode()
+                .boundsInRoot.top
+        val panelBottom =
+            composeRule
+                .onNodeWithTag("panel-content")
+                .fetchSemanticsNode()
+                .boundsInRoot.bottom
+        val panelMinimum = with(composeRule.density) { 98.dp.toPx() } / (panelBottom - mapTop)
+        val dragDistance = with(composeRule.density) { 32.dp.toPx() }
+        composeRule.runOnIdle { ui.value = ui.value.copy(toolPanel = ui.value.toolPanel.resize(panelMinimum)) }
+        composeRule.onNodeWithTag("map-tool-resize-handle").performTouchInput {
+            down(center)
+            advanceEventTime(longPressMillis + 50)
+            moveBy(Offset(0f, dragDistance))
+            up()
+        }
+        composeRule.onNodeWithTag("map-tool-toolbar").assertDoesNotExist()
+        composeRule.onNodeWithTag("map-tool-reopen-handle").assertExists()
+    }
+
+    @Test
+    fun draggingAClosedPanelGripHidesTheRemainingToolbar() {
+        setContent()
+        composeRule.runOnIdle { ui.value = ui.value.closeTool() }
+        val dragDistance = with(composeRule.density) { 20.dp.toPx() }
+        composeRule.onNodeWithTag("map-tool-grip-start").performTouchInput {
+            down(center)
+            moveBy(Offset(0f, dragDistance))
+            up()
+        }
+        composeRule.onNodeWithTag("map-tool-toolbar").assertDoesNotExist()
+        composeRule.onNodeWithTag("map-tool-reopen-handle").performClick()
+        composeRule.onNodeWithTag("map-tool-toolbar").assertExists()
+    }
+
+    @Test
     fun holdingWithoutDraggingDoesNotCycleAndListScrollingDoesNotResize() {
         setContent()
         composeRule.onNode(hasContentDescription(resizeHint(), substring = true)).performTouchInput {
