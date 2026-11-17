@@ -42,6 +42,10 @@ the phone stages a private cache copy for its content URI; the original route st
 - Add reusable geometry, GPX analysis, ETA, guidance, and trail-intelligence calculations here.
 - Keep map rendering, Android services, storage, Data Layer transport, notifications, and UI in
   their platform feature modules.
+
+The phone's route parser accepts GPX files up to 32 MiB and rejects XML document-type
+declarations before building the document. An unreadable route-library index is reported and
+preserved rather than replaced with an empty library; an absent index starts a new library.
 - Do not expose Mapsforge or MapLibre types from this module.
 - Keep public units explicit in names, for example `distanceMeters` and `initialBearingDegrees`.
 - Preserve existing behavior with focused unit tests whenever extracting watch logic.
