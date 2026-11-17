@@ -46,6 +46,24 @@ the phone stages a private cache copy for its content URI; the original route st
 The phone's route parser accepts GPX files up to 32 MiB and rejects XML document-type
 declarations before building the document. An unreadable route-library index is reported and
 preserved rather than replaced with an empty library; an absent index starts a new library.
+
+Canonical recording snapshots share immutable 256-point chunks. Appending and revising a
+smoothing tail leaves previously published snapshots unchanged; smoothing and segment rules are
+unchanged. Both phone and watch use this shared representation.
+
+The phone checkpoints recording drafts using an atomic index and individually durable point
+chunks. Unchanged chunks are reused, and the previous index remains readable until its replacement
+is committed. Old and interrupted chunks remain until the recording is cleared, so storage used
+by a long active recording can grow. Existing single-file drafts are read and migrate on their next
+checkpoint. The phone
+checkpoints ordinary guidance position progress on accepted fixes at most once every 30 seconds;
+route direction, start, pause, off-route, alert and dismissal changes still save immediately.
+After a process loss, recovery can omit roughly 30 seconds of accepted guidance progress, or more
+if writes fail.
+
+The phone recording panel caches distance and fastest-speed prefixes across sequential point
+revisions and rebuilds them after missed revisions. Elevation and calorie statistics still run
+their full existing calculations because their filters can depend on the complete recording.
 - Do not expose Mapsforge or MapLibre types from this module.
 - Keep public units explicit in names, for example `distanceMeters` and `initialBearingDegrees`.
 - Preserve existing behavior with focused unit tests whenever extracting watch logic.

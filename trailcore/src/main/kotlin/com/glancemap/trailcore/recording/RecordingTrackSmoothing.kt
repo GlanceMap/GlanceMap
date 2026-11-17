@@ -73,7 +73,7 @@ fun appendCanonicalRecordingPoint(
 ): RecordingCanonicalAppendResult {
     if (options.mode == RecordingSettings.RECORDING_TRACK_SMOOTHING_OFF) {
         return RecordingCanonicalAppendResult(
-            points = existingPoints + point,
+            points = RecordingPointSequence.from(existingPoints).append(point),
             distanceDeltaMeters = recordingLastLegDistance(existingPoints.lastOrNull(), point),
             adjustedPointCount = 0,
             adjustmentMeters = 0.0,
@@ -90,7 +90,7 @@ fun appendCanonicalRecordingPoint(
         } ?: false
     if (point.startsNewSegment || gapReset) {
         val flushed = flushCanonicalRecordingTail(existingPoints = existingPoints, options = options)
-        val appendedPoints = flushed.points + point
+        val appendedPoints = RecordingPointSequence.from(flushed.points).append(point)
         return flushed.copy(
             points = appendedPoints,
             distanceDeltaMeters = recordingLastLegDistance(flushed.points.lastOrNull(), point),
@@ -102,7 +102,7 @@ fun appendCanonicalRecordingPoint(
     }
 
     val oldTailStartIndex = recordingTrajectoryTailStartIndex(existingPoints, options)
-    val combinedPoints = existingPoints + point
+    val combinedPoints = RecordingPointSequence.from(existingPoints).append(point)
     val newTailStartIndex = recordingTrajectoryTailStartIndex(combinedPoints, options)
     val revision =
         finalizeRecordingTrajectoryPoints(
@@ -511,7 +511,7 @@ private fun finalizeRecordingTrajectoryPoints(
                     options = options,
                 ),
         )
-    val revisedPoints = sourcePoints.toMutableList()
+    var revisedPoints = RecordingPointSequence.from(sourcePoints)
     var adjustedPointCount = 0
     var totalAdjustmentMeters = 0.0
     var maximumAdjustmentMeters = 0.0
@@ -550,7 +550,7 @@ private fun finalizeRecordingTrajectoryPoints(
                 null
             }
         if (reversal != null) {
-            revisedPoints[index] = reversal.point.copy(trajectoryFinalized = true)
+            revisedPoints = revisedPoints.withPoint(index, reversal.point.copy(trajectoryFinalized = true))
             adjustedPointCount += 1
             totalAdjustmentMeters += reversal.adjustmentMeters
             maximumAdjustmentMeters = maxOf(maximumAdjustmentMeters, reversal.adjustmentMeters)
@@ -567,7 +567,7 @@ private fun finalizeRecordingTrajectoryPoints(
                 policy = policy,
             )
         if (detour != null) {
-            revisedPoints[index] = detour.point.copy(trajectoryFinalized = true)
+            revisedPoints = revisedPoints.withPoint(index, detour.point.copy(trajectoryFinalized = true))
             adjustedPointCount += 1
             totalAdjustmentMeters += detour.adjustmentMeters
             maximumAdjustmentMeters = maxOf(maximumAdjustmentMeters, detour.adjustmentMeters)
@@ -582,13 +582,13 @@ private fun finalizeRecordingTrajectoryPoints(
                 index in (barrier - policy.barrierGuardPoints)..(barrier + policy.barrierGuardPoints)
             }
         if (protectedByTurn) {
-            revisedPoints[index] = sourcePoints[index].copy(trajectoryFinalized = true)
+            revisedPoints = revisedPoints.withPoint(index, sourcePoints[index].copy(trajectoryFinalized = true))
             turnProtectedPointCount += 1
             continue
         }
 
         if (straightDrift != null) {
-            revisedPoints[index] = straightDrift.point.copy(trajectoryFinalized = true)
+            revisedPoints = revisedPoints.withPoint(index, straightDrift.point.copy(trajectoryFinalized = true))
             adjustedPointCount += 1
             totalAdjustmentMeters += straightDrift.adjustmentMeters
             maximumAdjustmentMeters = maxOf(maximumAdjustmentMeters, straightDrift.adjustmentMeters)
@@ -605,7 +605,7 @@ private fun finalizeRecordingTrajectoryPoints(
                 policy = policy,
             )
         if (trajectoryResult != null) {
-            revisedPoints[index] = trajectoryResult.point.copy(trajectoryFinalized = true)
+            revisedPoints = revisedPoints.withPoint(index, trajectoryResult.point.copy(trajectoryFinalized = true))
             adjustedPointCount += 1
             totalAdjustmentMeters += trajectoryResult.adjustmentMeters
             maximumAdjustmentMeters = maxOf(maximumAdjustmentMeters, trajectoryResult.adjustmentMeters)
@@ -632,7 +632,8 @@ private fun finalizeRecordingTrajectoryPoints(
             totalAdjustmentMeters += middlePoint.adjustmentMeters
             maximumAdjustmentMeters = maxOf(maximumAdjustmentMeters, middlePoint.adjustmentMeters)
         }
-        revisedPoints[index] = (middlePoint?.point ?: sourcePoints[index]).copy(trajectoryFinalized = true)
+        revisedPoints =
+            revisedPoints.withPoint(index, (middlePoint?.point ?: sourcePoints[index]).copy(trajectoryFinalized = true))
     }
     return RecordingTrajectoryRevision(
         points = revisedPoints,

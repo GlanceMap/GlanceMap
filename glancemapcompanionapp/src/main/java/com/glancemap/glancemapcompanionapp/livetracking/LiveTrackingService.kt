@@ -41,6 +41,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.first
@@ -117,6 +118,7 @@ class LiveTrackingService : Service() {
     private var pauseControlPending = false
     private var recoveryJob: Job? = null
     private var controlRetryJob: Job? = null
+    private val controlRetrySignals = Channel<Unit>(Channel.CONFLATED)
     private var stopRetryJob: Job? = null
     private var deliveryWatchJob: Job? = null
     private var sharedLocationJob: Job? = null
@@ -1316,7 +1318,7 @@ class LiveTrackingService : Service() {
         }
         val before = diagnosticPositionQueueSize()
         try {
-            val retained = LiveTrackingPositionQueue.load(this).firstOrNull { it.pointId == pointId }
+            val retained = LiveTrackingPositionQueue.findById(this, pointId)
             if (retained == null) return TransmissionResult("no_candidate", selection)
             ensurePendingResume(retained)
             val controlsStarted = SystemClock.elapsedRealtime()
@@ -1331,7 +1333,7 @@ class LiveTrackingService : Service() {
                 ),
             )
             // A successful start already transmitted this cycle's retained point.
-            if (LiveTrackingPositionQueue.load(this).none { it.pointId == pointId }) {
+            if (LiveTrackingPositionQueue.findById(this, pointId) == null) {
                 return TransmissionResult("sent", selection)
             }
             if (!orchestration.isCurrent(generation) ||
@@ -1434,6 +1436,7 @@ class LiveTrackingService : Service() {
                         LiveTrackingControlQueue.load(this).none { it.start }
                     ) {
                         LiveTrackingControlQueue.enqueue(this, startup.withRetainedSignal())
+                        ensureControlRetry()
                     }
                 }
             }
@@ -1484,7 +1487,7 @@ class LiveTrackingService : Service() {
                     gsmSignalPercent =
                         if (networkMonitor.isDisconnected()) 0 else cellularSignalMonitor.currentPercent(),
                 )
-        val previous = LiveTrackingPositionQueue.load(this).firstOrNull { it.pointId == pointId }
+        val previous = LiveTrackingPositionQueue.findById(this, pointId)
         if (previous?.isSameGpsPoint(update) != true) {
             val size = LiveTrackingPositionQueue.enqueue(this, update)
             lastLocation = selected.value
@@ -1510,6 +1513,7 @@ class LiveTrackingService : Service() {
                 this,
                 position.asStoredGpsPoint().copy(pause = true, dateId = dateId, pointId = null),
             )
+            ensureControlRetry()
         }
         pauseControlPending = false
         persistActiveSession()
@@ -1523,6 +1527,7 @@ class LiveTrackingService : Service() {
                     this,
                     position.asStoredGpsPoint().copy(resume = true, dateId = dateId, pointId = null),
                 )
+                ensureControlRetry()
             }
             resumeControlPending = false
             persistActiveSession()
@@ -1675,45 +1680,52 @@ class LiveTrackingService : Service() {
     }
 
     private fun ensureControlRetry() {
-        if (controlRetryJob?.isActive == true) return
-        controlRetryJob =
-            serviceScope.launch {
-                while (!isStopping) {
-                    delay(CONTROL_RETRY_DELAY_MS)
-                    runCatching {
-                        if (pauseControlPending ||
-                            resumeControlPending ||
-                            LiveTrackingControlQueue.load(this@LiveTrackingService).isNotEmpty()
-                        ) {
+        controlRetrySignals.trySend(Unit)
+        synchronized(recoveryLock) {
+            if (controlRetryJob?.isActive == true) return
+            controlRetryJob =
+                serviceScope.launch {
+                    runLiveTrackingControlRetry(
+                        signals = controlRetrySignals,
+                        retryDelayMillis = CONTROL_RETRY_DELAY_MS,
+                        hasPending = {
+                            !isStopping &&
+                                (
+                                    pauseControlPending ||
+                                        resumeControlPending ||
+                                        LiveTrackingControlQueue.load(this@LiveTrackingService).isNotEmpty()
+                                )
+                        },
+                        retry = {
                             awaitNetworkForRetry()
                             if (!isStopping) {
                                 flushPendingSessionControls()
                                 updateControlSyncStatus()
                                 requestUploadRecovery()
                             }
-                        }
-                    }.onFailure { error ->
-                        if (error is CancellationException) throw error
-                        recordLiveTrackingDelivery(
-                            LiveTrackingDeliveryDiagnostic(
-                                "control_retry_pending",
-                                failure = error.toLiveTrackingFailureCode(),
-                            ),
-                        )
-                    }
+                        },
+                        onFailure = { error ->
+                            recordLiveTrackingDelivery(
+                                LiveTrackingDeliveryDiagnostic(
+                                    "control_retry_pending",
+                                    failure = error.toLiveTrackingFailureCode(),
+                                ),
+                            )
+                        },
+                    )
                 }
-            }
+        }
     }
 
     // A failed acknowledgement or request always leaves the historical point recoverable.
     @Suppress("TooGenericExceptionCaught")
-    private suspend fun replayStoredGpsPointsLocked(
-        positions: List<ArkluzLocationUpdate> = LiveTrackingPositionQueue.load(this),
-    ): Int {
+    private suspend fun replayStoredGpsPointsLocked(): Int {
         val started = SystemClock.elapsedRealtime()
+        val queueSize = LiveTrackingPositionQueue.count(this)
+        val next = LiveTrackingPositionQueue.firstMatching(this, retainedCycles::canReplay)
         val replayed =
             replayOneLiveTrackingPosition(
-                positions,
+                listOfNotNull(next),
                 canReplay = retainedCycles::canReplay,
                 send = { stored ->
                     val update = stored.asCatchUpPoint().withCurrentAlertSettings()
@@ -1724,8 +1736,8 @@ class LiveTrackingService : Service() {
                             update.epochMilliseconds,
                             diagnosticFixAgeMillis(update.epochMilliseconds),
                             update.gsmSignalPercent,
-                            positions.size,
-                            positions.size - 1,
+                            queueSize,
+                            queueSize - 1,
                             "success",
                         )
                     } catch (error: Exception) {
@@ -1974,6 +1986,7 @@ class LiveTrackingService : Service() {
         }
         pauseRequested = true
         pauseControlPending = true
+        ensureControlRetry()
         persistActiveSession()
         stopLocationUpdates("pause")
         serviceScope.launch {
@@ -2020,6 +2033,7 @@ class LiveTrackingService : Service() {
         isPaused = false
         pauseRequested = false
         resumeControlPending = true
+        ensureControlRetry()
         persistActiveSession()
         if (location != null) {
             ensurePendingResume(buildSessionControl(activeSettings, location, resume = true))
@@ -2123,7 +2137,7 @@ class LiveTrackingService : Service() {
 
     private fun ArkluzLocationUpdate.withRetainedSignal(): ArkluzLocationUpdate {
         val retained =
-            LiveTrackingPositionQueue.load(this@LiveTrackingService).firstOrNull { it.isSameGpsPoint(this) }
+            LiveTrackingPositionQueue.findSameFix(this@LiveTrackingService, this)
                 ?: return this
         return copy(gsmSignalPercent = retained.gsmSignalPercent)
     }
@@ -2141,7 +2155,7 @@ class LiveTrackingService : Service() {
         if (isStopping) return
         val pendingControls = LiveTrackingControlQueue.load(this)
         val serverSyncPending = pendingControls.isNotEmpty()
-        val queuedPositions = LiveTrackingPositionQueue.load(this).size
+        val queuedPositions = LiveTrackingPositionQueue.count(this)
         if (isPaused) {
             LiveTrackingSessionStore.setPaused(serverSyncPending)
             updateNotification(
@@ -2217,7 +2231,7 @@ class LiveTrackingService : Service() {
                 null
             }
         if (location == null) {
-            if (!sentStart && LiveTrackingPositionQueue.load(this).isEmpty()) {
+            if (!sentStart && LiveTrackingPositionQueue.count(this) == 0) {
                 finishStopped("Stopped", clearPlannedDraft = true)
             } else {
                 LiveTrackingSessionStore.setStopping("Stop pending: no saved GPS position")
@@ -2415,7 +2429,7 @@ class LiveTrackingService : Service() {
 
     private fun diagnosticPositionQueueSize(): Int? =
         if (PhoneDebugCapture.isActive()) {
-            LiveTrackingPositionQueue.load(this).size
+            LiveTrackingPositionQueue.count(this)
         } else {
             null
         }

@@ -135,6 +135,20 @@ internal data class PhoneGuidanceProgressDraft(
     val dismissedDecisionKey: String? = null,
 )
 
+internal fun shouldCheckpointGuidanceProgress(
+    saved: PhoneGuidanceProgressDraft?,
+    current: PhoneGuidanceProgressDraft,
+    elapsedSinceSaveMillis: Long,
+): Boolean =
+    saved == null ||
+        elapsedSinceSaveMillis >= 30_000L ||
+        saved.reversed != current.reversed ||
+        saved.startReached != current.startReached ||
+        saved.paused != current.paused ||
+        saved.offRoute != current.offRoute ||
+        saved.lastAlertInstructionKey != current.lastAlertInstructionKey ||
+        saved.dismissedDecisionKey != current.dismissedDecisionKey
+
 internal fun buildPhoneGuidanceSession(
     route: PhoneGuidanceRouteDraft,
     progress: PhoneGuidanceProgressDraft = PhoneGuidanceProgressDraft(),

@@ -112,8 +112,6 @@ import com.google.android.gms.location.LocationResult
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import com.google.android.gms.tasks.CancellationTokenSource
-import com.google.gson.Gson
-import com.google.gson.reflect.TypeToken
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -192,7 +190,7 @@ internal object PhoneRecordingSessionStore {
     }
 }
 
-private data class PhoneRecordingDraft(
+internal data class PhoneRecordingDraft(
     val startedAtMillis: Long,
     val pausedAtMillis: Long?,
     val accumulatedPausedMillis: Long,
@@ -227,38 +225,6 @@ private data class BufferedPhoneRecordingLocation(
     val receivedElapsedMillis: Long,
 )
 
-private class PhoneRecordingDraftStore(
-    context: Context,
-) {
-    private val file = File(context.applicationContext.filesDir, "recording/phone-rec-draft.json")
-    private val gson = Gson()
-    private val draftType = object : TypeToken<PhoneRecordingDraft>() {}.type
-
-    fun load(): PhoneRecordingDraft? =
-        runCatching { file.takeIf(File::isFile)?.reader()?.use { gson.fromJson<PhoneRecordingDraft>(it, draftType) } }
-            .getOrNull()
-
-    fun save(draft: PhoneRecordingDraft) {
-        file.parentFile?.mkdirs()
-        val temporary = File(file.parentFile, "${file.name}.${UUID.randomUUID()}.tmp")
-        try {
-            temporary.outputStream().use { output ->
-                val writer = output.writer(Charsets.UTF_8)
-                gson.toJson(draft, writer)
-                writer.flush()
-                output.fd.sync()
-            }
-            check(temporary.renameTo(file)) { "Could not replace recording draft" }
-        } finally {
-            temporary.delete()
-        }
-    }
-
-    fun clear() {
-        file.delete()
-    }
-}
-
 /** Service-owned session survives panel disposal, navigation, activity recreation, and screen-off. */
 @Suppress("TooManyFunctions", "LargeClass")
 internal class PhoneRecordingService :
@@ -279,7 +245,7 @@ internal class PhoneRecordingService :
     private val callbackGeneration = AtomicLong(0L)
     private val sharedLocationOwner = Any()
     private val libraryRepository by lazy { RouteLibraryRepository(applicationContext) }
-    private val draftStore by lazy { PhoneRecordingDraftStore(applicationContext) }
+    private val draftStore by lazy { PhoneRecordingDraftStore(File(applicationContext.filesDir, "recording")) }
     private val guidanceDraftStore by lazy { PhoneGuidanceDraftStore(applicationContext) }
     private val guidanceFeedbackPreferences by lazy { PhoneGuidanceFeedbackPreferences(applicationContext) }
     private val settingsPreferences by lazy { PhoneRecordingSettingsPreferences(applicationContext) }
@@ -293,6 +259,8 @@ internal class PhoneRecordingService :
     private var guidanceRoute: PhoneGuidanceRouteDraft? = null
     private var guidanceSession: com.glancemap.trailcore.guidance.TrailGuidanceSession? = null
     private var guidanceProgress = PhoneGuidanceProgressDraft()
+    private var savedGuidanceProgress: PhoneGuidanceProgressDraft? = null
+    private var guidanceProgressSavedAtMillis = 0L
     private var guidanceOffRoute = TrailGuidanceOffRouteConfirmationState()
     private var guidanceAlertTracker = TrailGuidanceAlertTracker()
     private var guidanceLastFixElapsedRealtimeMillis: Long? = null
@@ -457,7 +425,7 @@ internal class PhoneRecordingService :
                             sessionLifecycle.state.isActive || restoreDraft(startForegroundIfActive = true)
                         val guidanceRecovered =
                             guidanceRoute != null || restoreGuidanceLocked(startForegroundIfActive = true)
-                        if (!recordingRecovered && !guidanceRecovered) {
+                        if ((!recordingRecovered || !sessionLifecycle.state.isActive) && !guidanceRecovered) {
                             stopSelf(startId)
                         }
                     }
@@ -579,7 +547,20 @@ internal class PhoneRecordingService :
 
     @Suppress("LongMethod", "ReturnCount", "CyclomaticComplexMethod")
     private suspend fun restoreDraft(startForegroundIfActive: Boolean): Boolean {
-        val draft = withContext(Dispatchers.IO) { draftStore.load() } ?: return false
+        val draft =
+            try {
+                withContext(Dispatchers.IO) { draftStore.load() }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                logEvent("draft_load_failed category=draft_io")
+                publish(PhoneRecordingUiState(message = PhoneRecordingMessage.SAVE_FAILED))
+                if (!startForegroundIfActive && guidanceRoute == null) {
+                    stopForeground(Service.STOP_FOREGROUND_REMOVE)
+                    stopSelf()
+                }
+                return true
+            } ?: return false
         if (draft.points.isEmpty()) {
             withContext(Dispatchers.IO) { draftStore.clear() }
             return false
@@ -1190,6 +1171,7 @@ internal class PhoneRecordingService :
         guidanceRoute = null
         guidanceSession = null
         guidanceProgress = PhoneGuidanceProgressDraft()
+        savedGuidanceProgress = null
         guidanceOffRoute = TrailGuidanceOffRouteConfirmationState()
         guidanceLastFixElapsedRealtimeMillis = null
         guidanceRequestedIntervalMillis = Long.MAX_VALUE
@@ -1471,7 +1453,7 @@ internal class PhoneRecordingService :
             ),
         )
         handleGuidanceFeedback(feedbackEvent)
-        persistGuidanceProgress()
+        persistGuidanceProgress(force = false)
         val nextInterval =
             resolveTrailGuidanceGpsIntervalMs(
                 screenOn = screenIsOn,
@@ -1550,11 +1532,22 @@ internal class PhoneRecordingService :
         updateNotificationIfActive()
     }
 
-    private fun persistGuidanceProgress() {
-        persistGuidanceProgressSafely(
-            write = { guidanceDraftStore.saveProgress(guidanceProgress) },
-            onFailure = { logGuidancePersistenceFailure("save_progress") },
-        )
+    private fun persistGuidanceProgress(force: Boolean = true) {
+        val now = SystemClock.elapsedRealtime()
+        if (!force &&
+            !shouldCheckpointGuidanceProgress(savedGuidanceProgress, guidanceProgress, now - guidanceProgressSavedAtMillis)
+        ) {
+            return
+        }
+        val saved =
+            persistGuidanceProgressSafely(
+                write = { guidanceDraftStore.saveProgress(guidanceProgress) },
+                onFailure = { logGuidancePersistenceFailure("save_progress") },
+            )
+        if (saved) {
+            savedGuidanceProgress = guidanceProgress
+            guidanceProgressSavedAtMillis = now
+        }
     }
 
     private fun logGuidancePersistenceFailure(operation: String) {

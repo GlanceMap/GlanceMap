@@ -5,27 +5,17 @@ import com.glancemap.trailcore.recording.RecordingElevationProfilePoint
 import com.glancemap.trailcore.recording.averageWalkingCadence
 import com.glancemap.trailcore.recording.buildRecordingElevationProfileCumulative
 import com.glancemap.trailcore.recording.estimateRecordingCalories
-import com.glancemap.trailcore.recording.fastestRecordingPointSegmentSpeedMps
-import com.glancemap.trailcore.recording.recordingHaversineMeters
 
 internal fun phoneRecordingTrackStatistics(
     recording: PhoneRecordingUiState,
     settings: PhoneGeneralSettings,
+    cache: PhoneRecordingStatisticsCache? = null,
 ): RecordedActivityStatistics {
     val points = recording.points
     val profile = if (recording.session.isActive) recording.activityProfile else settings.activityProfile
-    val segmentLengths =
-        DoubleArray((points.size - 1).coerceAtLeast(0)) { index ->
-            if (points[index + 1].startsNewSegment) {
-                0.0
-            } else {
-                recordingHaversineMeters(points[index].location, points[index + 1].location)
-            }
-        }
-    val cumulativeDistances = DoubleArray(points.size)
-    for (index in 1 until points.size) {
-        cumulativeDistances[index] = cumulativeDistances[index - 1] + segmentLengths[index - 1]
-    }
+    val geometry = (cache ?: PhoneRecordingStatisticsCache()).geometry(recording)
+    val segmentLengths = geometry.segmentLengths
+    val cumulativeDistances = geometry.cumulativeDistances
     val elevation =
         if (points.any { it.elevationMeters != null }) {
             buildRecordingElevationProfileCumulative(
@@ -53,7 +43,7 @@ internal fun phoneRecordingTrackStatistics(
         pointCount = points.size,
         elevationGainMeters = elevation?.first?.lastOrNull(),
         elevationLossMeters = elevation?.second?.lastOrNull(),
-        fastestSpeedMps = points.fastestRecordingPointSegmentSpeedMps(),
+        fastestSpeedMps = geometry.fastestSpeedMps,
         caloriesGrossKcal = calories?.grossKcal,
         caloriesActiveKcal = calories?.activeKcal,
         caloriesRestingKcal = calories?.restingKcal,

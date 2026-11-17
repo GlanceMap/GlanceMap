@@ -46,6 +46,7 @@ internal fun phoneRecordingLiveStatisticsGrid(
             Channel<Pair<PhoneRecordingUiState, PhoneGeneralSettings>>(Channel.CONFLATED)
         }
     val calculationLock = remember { Mutex() }
+    val statisticsCache = remember(recording.session.generation) { PhoneRecordingStatisticsCache() }
     DisposableEffect(requests) {
         onDispose { requests.close() }
     }
@@ -56,7 +57,7 @@ internal fun phoneRecordingLiveStatisticsGrid(
         for ((snapshot, currentSettings) in requests) {
             track =
                 withContext(Dispatchers.Default) {
-                    calculationLock.withLock { phoneRecordingTrackStatistics(snapshot, currentSettings) }
+                    calculationLock.withLock { phoneRecordingTrackStatistics(snapshot, currentSettings, statisticsCache) }
                 }
         }
     }

@@ -5,3 +5,16 @@ The phone recording and guidance service owns a fused-location request when eith
 Live tracking uses a recent shared fix only while its source is active, its interval is no slower than live tracking's configured interval, and its age and reported accuracy satisfy the shared-source policy. The fix passes through the existing scheduled cadence admission, chronological ordering, quality gate, suspect confirmation, and accuracy-refinement pipeline. Shared callbacks do not increase the transmission frequency. An independent fused-location request is registered if the source stops, becomes stale or too slow, lacks permission, reports poor accuracy, or the live-tracking quality gate rejects or suspects the shared fix. Periodic watchdog checks restore fallback if callbacks stop without a lifecycle notification. The bounded refinement request remains independent and keeps its existing limits.
 
 This changes request ownership, not a guaranteed hardware GPS fix count. Validate with recording and guidance starting, stopping, and changing cadence, including screen-off, poor GPS, permission loss, process recovery, and network outages. Compare battery use on the same phone and route before claiming savings.
+
+Pending start, pause, and resume controls signal the retry worker when they are queued or restored.
+The worker keeps the existing 30-second retry delay while controls are pending and waits without
+periodic queue reads once they are delivered. Network recovery and stop handling remain unchanged.
+
+The position queue migrates the existing preferences array into an atomic journal snapshot on
+first use. The old preferences remain as a recovery reference; once the journal exists it is
+authoritative and the old copy will not receive later updates. Enqueue, acknowledgement, and
+failed-transmission changes append durable records. A partially written final record is discarded
+on recovery; a malformed completed record blocks replay without replacing the journal. Malformed
+legacy entries remain in snapshots. The journal compacts after at least 256 changes when the
+number of changes exceeds the number of retained records. In-memory indexes preserve chronological replay, matching by point identity or
+the original physical-fix fields, and do not evict unacknowledged points.

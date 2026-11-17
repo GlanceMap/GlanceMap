@@ -4,11 +4,73 @@ import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.recording.RecordingPoint
 import com.glancemap.trailcore.recording.RecordingSessionLifecycleState
 import com.glancemap.trailcore.recording.RecordingSessionPhase
+import com.glancemap.trailcore.recording.fastestRecordingPointSegmentSpeedMps
+import com.glancemap.trailcore.recording.recordingHaversineMeters
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
 class PhoneRecordingLiveStatisticsTest {
+    @Test
+    fun incrementalStatisticsMatchFullCalculationAfterAppendsRevisionsAndMissedUpdates() {
+        val settings = PhoneGeneralSettings()
+        val session = RecordingSessionLifecycleState(phase = RecordingSessionPhase.RECORDING, startedAtMillis = 1_000L)
+        val cache = PhoneRecordingStatisticsCache()
+        var points = emptyList<RecordingPoint>()
+        var revision = 0L
+        repeat(40) { index ->
+            val next =
+                point(index * 0.0001, 1_000L + index * 3_000L, startsNewSegment = index == 20)
+                    .copy(elevationMeters = if (index % 7 == 0) null else 100.0 + index)
+            points = points + next
+            val previous = revision
+            revision++
+            val state =
+                PhoneRecordingUiState(
+                    session = session,
+                    points = points,
+                    pointsRevision = revision,
+                    pointsBaseRevision = previous,
+                    pointsChangedFromIndex = points.lastIndex,
+                )
+            assertEquals(phoneRecordingTrackStatistics(state, settings), phoneRecordingTrackStatistics(state, settings, cache))
+            val geometry = cache.geometry(state)
+            val expectedLengths =
+                DoubleArray((points.size - 1).coerceAtLeast(0)) { i ->
+                    if (points[i + 1].startsNewSegment) 0.0 else recordingHaversineMeters(points[i].location, points[i + 1].location)
+                }
+            val expectedDistances = DoubleArray(points.size)
+            for (i in 1 until points.size) expectedDistances[i] = expectedDistances[i - 1] + expectedLengths[i - 1]
+            assertArrayEquals(expectedLengths, geometry.segmentLengths, 0.0)
+            assertArrayEquals(expectedDistances, geometry.cumulativeDistances, 0.0)
+            assertEquals(points.fastestRecordingPointSegmentSpeedMps(), geometry.fastestSpeedMps)
+        }
+        points = points.toMutableList().apply { this[35] = this[35].copy(location = GeoPoint(46.0, 0.01)) }
+        val revised =
+            PhoneRecordingUiState(
+                session = session,
+                points = points,
+                pointsRevision = revision + 1,
+                pointsBaseRevision = revision,
+                pointsChangedFromIndex = 35,
+            )
+        assertEquals(phoneRecordingTrackStatistics(revised, settings), phoneRecordingTrackStatistics(revised, settings, cache))
+        assertEquals(points.fastestRecordingPointSegmentSpeedMps(), cache.geometry(revised).fastestSpeedMps)
+        revision++
+        points = points.toMutableList().apply { this[10] = this[10].copy(location = GeoPoint(46.0, 0.003)) }
+        revision++
+        val missed =
+            PhoneRecordingUiState(
+                session = session,
+                points = points,
+                pointsRevision = revision + 1,
+                pointsBaseRevision = revision,
+                pointsChangedFromIndex = 10,
+            )
+        assertEquals(phoneRecordingTrackStatistics(missed, settings), phoneRecordingTrackStatistics(missed, settings, cache))
+    }
+
     @Test
     fun idleStatisticsUseTheSelectedProfile() {
         val state = PhoneRecordingUiState()
