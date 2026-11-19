@@ -106,7 +106,8 @@ fun shouldVisuallyBridgeRecordedPause(
         } else {
             0.0
         }
-    return recordingHaversineMeters(previous.location, resumed.location) <= maxOf(thresholdMeters, restartThresholdMeters)
+    val joinLimitMeters = maxOf(thresholdMeters, restartThresholdMeters)
+    return recordingHaversineMeters(previous.location, resumed.location) <= joinLimitMeters
 }
 
 /**
