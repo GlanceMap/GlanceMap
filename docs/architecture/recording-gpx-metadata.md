@@ -128,6 +128,10 @@ saved distance therefore match, including gap and joined-pause distance. When fi
 smoothing later removes a GPS spike or drift, live distance drops back by that amount, and
 it follows the user's track smoothing setting like the saved track. Draft recovery
 recomputes it from the recovered points. External-sensor distance sources are unchanged.
+The tracker lives in `:trailcore`, and companion recordings use it the same way
+(`PhoneRecordingUiState.distanceMeters`: the REC panel, progress vibration and the saved
+summary). The phone no longer runs the separate estimate, which fed only its displayed
+distance. A phone recording is still needed to confirm the REC panel.
 
 The earlier separate estimate (`RecordingWatchGpsDistanceGeometry`: local three-point
 smoothing, one-point lag, continuity cap) still runs for the distance diagnostics

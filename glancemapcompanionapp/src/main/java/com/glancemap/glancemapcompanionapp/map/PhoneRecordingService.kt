@@ -59,9 +59,9 @@ import com.glancemap.trailcore.recording.RecordedTraceSummary
 import com.glancemap.trailcore.recording.RecordingAutoResumeFix
 import com.glancemap.trailcore.recording.RecordingAutoResumeRecoveryBuffer
 import com.glancemap.trailcore.recording.RecordingCallbackGapTracker
+import com.glancemap.trailcore.recording.RecordingCanonicalDistanceTracker
 import com.glancemap.trailcore.recording.RecordingCaptureMetadata
 import com.glancemap.trailcore.recording.RecordingDelayedDeliveryEvidence
-import com.glancemap.trailcore.recording.RecordingDistanceInput
 import com.glancemap.trailcore.recording.RecordingElevationProfilePoint
 import com.glancemap.trailcore.recording.RecordingFixQualityGate
 import com.glancemap.trailcore.recording.RecordingFixSample
@@ -82,16 +82,13 @@ import com.glancemap.trailcore.recording.RecordingSessionPhase
 import com.glancemap.trailcore.recording.RecordingSettings
 import com.glancemap.trailcore.recording.RecordingStepResumeEvidence
 import com.glancemap.trailcore.recording.RecordingTerminalLocationRefreshInput
-import com.glancemap.trailcore.recording.RecordingWatchGpsDistanceGeometry
 import com.glancemap.trailcore.recording.appendRecordingSessionPoint
 import com.glancemap.trailcore.recording.averageWalkingCadence
-import com.glancemap.trailcore.recording.bridgedPauseDistanceMeters
 import com.glancemap.trailcore.recording.buildRecordingElevationProfileCumulative
 import com.glancemap.trailcore.recording.effectiveRecordingAutoPauseGpsIntervalMillis
 import com.glancemap.trailcore.recording.effectiveRecordingAutoPauseStartMillis
 import com.glancemap.trailcore.recording.encodeRecordedTraceAsGpx
 import com.glancemap.trailcore.recording.estimateRecordingCalories
-import com.glancemap.trailcore.recording.estimateRecordingDistanceDelta
 import com.glancemap.trailcore.recording.fastestRecordingPointSegmentSpeedMps
 import com.glancemap.trailcore.recording.flushCanonicalRecordingTail
 import com.glancemap.trailcore.recording.orderRecordingFixBatch
@@ -273,7 +270,9 @@ internal class PhoneRecordingService :
     private val fixQualityGate = RecordingFixQualityGate()
     private val movementGate = RecordingMovementConfidenceGate()
     private val callbackGapTracker = RecordingCallbackGapTracker(initialEffectiveIntervalMillis = 0L)
-    private val distanceGeometry = RecordingWatchGpsDistanceGeometry()
+
+    /** Live GPS distance is the canonical (saved) track's length, as on the watch. */
+    private val canonicalDistance = RecordingCanonicalDistanceTracker()
     private val elevationFilter = RecordingHybridElevationFilter()
     private val vibrationTracker = RecordingProgressVibrationTracker()
     private val callbackGeneration = AtomicLong(0L)
@@ -618,6 +617,7 @@ internal class PhoneRecordingService :
         gpsActiveDurationMillis = draft.gpsActiveDurationMillis
         sessionStepCount = draft.sessionStepCount
         counters = PhoneRecordingCounters(accepted = draft.points.size)
+        val recoveredDistanceMeters = recoveredCanonicalDistanceMeters(draft.points)
         val recoveredState =
             PhoneRecordingUiState(
                 session = state,
@@ -628,7 +628,7 @@ internal class PhoneRecordingService :
                 pointsChangedFromIndex = draft.points.size,
                 segmentStartIndices =
                     draft.points.mapIndexedNotNull { index, point -> index.takeIf { point.startsNewSegment } },
-                distanceMeters = draft.distanceMeters,
+                distanceMeters = recoveredDistanceMeters,
                 settings = settings,
                 message =
                     if (state.phase == RecordingSessionPhase.PAUSED) {
@@ -641,7 +641,7 @@ internal class PhoneRecordingService :
         PhoneRecordingSessionStore.publishSteps(state.generation, sessionStepCount)
         vibrationTracker.rebase(
             settings = settings.progressVibrationSettings(),
-            distanceMeters = draft.distanceMeters,
+            distanceMeters = recoveredDistanceMeters,
             activeDurationMillis = state.elapsedMillis(System.currentTimeMillis()),
         )
         if (startForegroundIfActive || state.isActive) {
@@ -749,7 +749,6 @@ internal class PhoneRecordingService :
         val state = sessionLifecycle.resume(System.currentTimeMillis())
         fixQualityGate.reset()
         movementGate.reset()
-        distanceGeometry.reset()
         lastAcceptedElapsedRealtimeMillis = null
         callbackGapTracker.reset()
         stationaryWindow.reset()
@@ -1950,26 +1949,6 @@ internal class PhoneRecordingService :
                 reject("stale_append")
                 return
             }
-        val distanceSegment =
-            distanceGeometry.append(
-                current = append.point.copy(accuracyMeters = append.point.effectiveAccuracyMeters),
-                isContinuityRecovery = continuityGap != null || quality.reason.name == "CONFIRMED_RELOCATION",
-                activityProfile = profileId,
-                sampleIntervalSeconds = settings.sampleIntervalSeconds,
-            )
-        val estimate =
-            distanceSegment?.let { segment ->
-                estimateRecordingDistanceDelta(
-                    RecordingDistanceInput(
-                        geometricDeltaMeters = segment.geometricDeltaMeters,
-                        previous = segment.previous,
-                        current = segment.current,
-                        elapsedSincePreviousMs = segment.elapsedSincePreviousMs,
-                        activityProfile = profileId,
-                        isContinuityRecovery = segment.isContinuityRecovery,
-                    ),
-                )
-            }
         if (previousElapsed != null && current.session.pendingSegmentStartReason == null) {
             gpsActiveDurationMillis +=
                 minOf(
@@ -1985,9 +1964,13 @@ internal class PhoneRecordingService :
             } else {
                 sessionLifecycle.state
             }
-        // A pause resumed close enough to draw as one line adds the straight line walked, as on the watch.
+        // Live distance is the canonical track's length, so it equals the saved track, includes gap and
+        // joined-pause distance, and drops GPS spikes that fixed-lag smoothing removes later.
         val nextDistance =
-            current.distanceMeters + (estimate?.distanceMeters ?: 0.0) + point.bridgedPauseDistanceMeters()
+            canonicalDistance.distanceMeters(
+                points = append.canonical.points,
+                unchangedPointCount = append.canonical.firstChangedPointIndex,
+            )
         publish(
             current.copy(
                 session = nextLifecycle,
@@ -2240,7 +2223,6 @@ internal class PhoneRecordingService :
         clearAutoPauseCadence()
         fixQualityGate.reset()
         movementGate.reset()
-        distanceGeometry.reset()
         lastAcceptedElapsedRealtimeMillis = null
         callbackGapTracker.reset()
         clearStillnessEvidence()
@@ -2378,20 +2360,6 @@ internal class PhoneRecordingService :
     private fun flushTrackTail(state: PhoneRecordingUiState): PhoneRecordingUiState {
         val track =
             flushCanonicalRecordingTail(state.points, settings.smoothingOptions(profile, effectiveIntervalMillis))
-        val segment = distanceGeometry.flush()
-        val delta =
-            segment?.let { pending ->
-                estimateRecordingDistanceDelta(
-                    RecordingDistanceInput(
-                        geometricDeltaMeters = pending.geometricDeltaMeters,
-                        previous = pending.previous,
-                        current = pending.current,
-                        elapsedSincePreviousMs = pending.elapsedSincePreviousMs,
-                        activityProfile = profile.storageValue,
-                        isContinuityRecovery = pending.isContinuityRecovery,
-                    ),
-                ).distanceMeters
-            } ?: 0.0
         val hasChangedPoints = track.firstChangedPointIndex < track.points.size
         return state.copy(
             points = track.points,
@@ -2399,8 +2367,19 @@ internal class PhoneRecordingService :
             pointsBaseRevision = if (hasChangedPoints) state.pointsRevision else state.pointsBaseRevision,
             pointsChangedFromIndex =
                 if (hasChangedPoints) track.firstChangedPointIndex else state.pointsChangedFromIndex,
-            distanceMeters = state.distanceMeters + delta,
+            distanceMeters =
+                canonicalDistance.distanceMeters(
+                    points = track.points,
+                    unchangedPointCount = track.firstChangedPointIndex,
+                ),
         )
+    }
+
+    private fun recoveredCanonicalDistanceMeters(points: List<RecordingPoint>): Double {
+        canonicalDistance.reset()
+        val firstProvisionalIndex =
+            points.indexOfFirst { point -> !point.trajectoryFinalized }.takeIf { it >= 0 } ?: points.size
+        return canonicalDistance.distanceMeters(points, unchangedPointCount = firstProvisionalIndex)
     }
 
     @Suppress("LongMethod", "NestedBlockDepth")
@@ -2612,7 +2591,7 @@ internal class PhoneRecordingService :
         fixQualityGate.reset()
         movementGate.reset()
         callbackGapTracker.reset()
-        distanceGeometry.reset()
+        canonicalDistance.reset()
         elevationFilter.reset()
         lastAcceptedElapsedRealtimeMillis = null
         stationaryWindow.reset()
