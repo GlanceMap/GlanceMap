@@ -30,6 +30,11 @@ data class RecordingPoint(
     val gapDistanceMeters: Double? = null,
     /** Internal fixed-lag provenance; it is not written to GPX. */
     val trajectoryFinalized: Boolean = false,
+    /**
+     * Diagnostics-only: the accepted fix position before fixed-lag smoothing, kept only while full
+     * diagnostics capture is on so smoothing and corner cutting can be measured offline.
+     */
+    val rawLocation: GeoPoint? = null,
     val locationProvider: String? = null,
     val locationSourceMode: String? = null,
     val gpsVerticalAccuracyMeters: Float? = null,

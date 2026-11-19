@@ -17,6 +17,9 @@ typealias RecordedTracePoint = RecordingPoint
 /** Mapsforge conversion stays at the watch adapter boundary. */
 val RecordingPoint.latLong: LatLong get() = LatLong(location.latitude, location.longitude)
 
+/** Diagnostics-only fix position before fixed-lag smoothing, at the watch adapter boundary. */
+val RecordingPoint.rawLatLong: LatLong? get() = rawLocation?.let { LatLong(it.latitude, it.longitude) }
+
 val RecordingPoint.locationQuality: RecordedLocationQuality?
     get() =
         if (listOf(
@@ -74,6 +77,7 @@ fun RecordedTracePoint(
     gapDistanceMeters: Double? = null,
     trajectoryFinalized: Boolean = false,
     locationQuality: RecordedLocationQuality? = null,
+    rawLatLong: LatLong? = null,
 ): RecordedTracePoint =
     RecordingPoint(
         location = GeoPoint(latLong.latitude, latLong.longitude),
@@ -93,6 +97,7 @@ fun RecordedTracePoint(
         segmentStartReason = segmentStartReason,
         gapDistanceMeters = gapDistanceMeters,
         trajectoryFinalized = trajectoryFinalized,
+        rawLocation = rawLatLong?.let { GeoPoint(it.latitude, it.longitude) },
         locationProvider = locationQuality?.provider,
         locationSourceMode = locationQuality?.sourceMode,
         gpsVerticalAccuracyMeters = locationQuality?.verticalAccuracyMeters,

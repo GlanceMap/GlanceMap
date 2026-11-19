@@ -184,6 +184,42 @@ private fun recordingLastLegDistance(
 fun recordingCanonicalPathDistance(points: List<RecordingPoint>): Double =
     points.zipWithNext().sumOf { (before, after) -> recordingStepDistanceMeters(before, after) }
 
+/**
+ * Live length of the canonical (saved) track. Points before a revision's first changed index
+ * never change again, so their steps are summed once; only the bounded smoothing tail is
+ * re-measured. Live distance therefore matches the saved track, including corrections that
+ * remove GPS spikes after they were first counted.
+ */
+class RecordingCanonicalDistanceTracker {
+    private var stablePointCount = 0
+    private var stableMeters = 0.0
+
+    fun reset() {
+        stablePointCount = 0
+        stableMeters = 0.0
+    }
+
+    /** [unchangedPointCount]: leading points the latest canonical revision left untouched. */
+    fun distanceMeters(
+        points: List<RecordingPoint>,
+        unchangedPointCount: Int,
+    ): Double {
+        val unchanged = unchangedPointCount.coerceIn(0, points.size)
+        if (unchanged < stablePointCount) reset()
+        while (stablePointCount < unchanged) {
+            if (stablePointCount > 0) {
+                stableMeters += recordingStepDistanceMeters(points[stablePointCount - 1], points[stablePointCount])
+            }
+            stablePointCount += 1
+        }
+        var tailMeters = 0.0
+        for (index in maxOf(stablePointCount, 1) until points.size) {
+            tailMeters += recordingStepDistanceMeters(points[index - 1], points[index])
+        }
+        return stableMeters + tailMeters
+    }
+}
+
 private data class RecordingTrajectoryPolicy(
     val adaptiveTailLagMillis: Long,
     val strongTailLagMillis: Long,

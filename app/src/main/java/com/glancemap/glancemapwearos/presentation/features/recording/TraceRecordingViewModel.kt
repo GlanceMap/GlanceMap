@@ -30,10 +30,10 @@ import com.glancemap.glancemapwearos.presentation.features.recording.sensors.Rec
 import com.glancemap.glancemapwearos.presentation.features.recording.sensors.RecordingStepCountHandoff
 import com.glancemap.glancemapwearos.presentation.features.recording.sensors.freshForRecording
 import com.glancemap.glancemapwearos.presentation.features.recording.sensors.recordingStepCountForHandoff
+import com.glancemap.trailcore.recording.RecordingAutoResumeRestartBurstBudget
 import com.glancemap.trailcore.recording.RecordingSessionAppendContext
 import com.glancemap.trailcore.recording.RecordingSessionLifecycle
 import com.glancemap.trailcore.recording.appendRecordingSessionPoint
-import com.glancemap.trailcore.recording.bridgedPauseDistanceMeters
 import com.glancemap.trailcore.recording.withSegmentTransitionDistance
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -155,12 +155,16 @@ class TraceRecordingViewModel(
     private var showSavedGpxOnMap = SettingsRepository.DEFAULT_RECORDING_SHOW_SAVED_GPX_ON_MAP
     private var lastAcceptedElapsedMs: Long = Long.MIN_VALUE
     private val autoResumeRecovery = RecordingAutoResumeRecoveryBuffer<BufferedRecordingLocation>()
+    private val autoResumeRestartBurst = RecordingAutoResumeRestartBurstBudget()
     private val autoResumeRecoveryGeneration = AtomicLong()
     private val recordingInputMutex = Mutex()
     private val stepResumeEvidence = RecordingStepResumeEvidence()
     private val bikeResumeEvidence = RecordingBikeResumeEvidence()
     private var externalDistanceRebaseAfterAutoPause = false
     private val watchGpsDistanceGeometry = RecordingWatchGpsDistanceGeometry()
+
+    /** Live GPS distance is the saved (canonical) track's length; see RecordingCanonicalDistanceTracker. */
+    private val canonicalDistanceTracker = RecordingCanonicalDistanceTracker()
     private val locationPointMutex = Mutex()
     private var skippedIntervalCount = 0
     private var skippedPausedCount = 0
@@ -1292,6 +1296,7 @@ class TraceRecordingViewModel(
                 val point =
                     RecordedTracePoint(
                         latLong = LatLong(latitude, longitude),
+                        rawLatLong = LatLong(latitude, longitude).takeIf { DebugTelemetry.isEnabled() },
                         elevationMeters = fusedElevation.elevationMeters,
                         timeMillis = timeMillis,
                         accuracyMeters = accuracyMeters,
@@ -1406,9 +1411,15 @@ class TraceRecordingViewModel(
                 distanceSegment?.let { segment ->
                     recordingDistanceDiagnostics.record(segment = segment, estimate = distanceEstimate)
                 }
+                // The local watch-GPS estimate stays for distance diagnostics only; live distance is
+                // the canonical track length, so it equals the saved track and drops spikes that
+                // fixed-lag smoothing removes later.
                 val addedDistance = distanceEstimate.distanceMeters
-                val pauseBridgeMeters = point.bridgedPauseDistanceMeters()
-                val updatedDistanceMeters = currentState.distanceMeters + addedDistance + pauseBridgeMeters
+                val updatedDistanceMeters =
+                    canonicalDistanceTracker.distanceMeters(
+                        points = canonicalAppend.points,
+                        unchangedPointCount = canonicalAppend.firstChangedPointIndex,
+                    )
                 if (distanceEstimate.capped) {
                     continuityDistanceCapCount += 1
                     val suppressedMeters = watchGpsGeometricDelta - addedDistance
@@ -1909,6 +1920,7 @@ class TraceRecordingViewModel(
     private fun pauseRecordingNow(state: TraceRecordingUiState) {
         val pauseWallTime = System.currentTimeMillis()
         sharedSessionLifecycle.pause(pauseWallTime)
+        autoResumeRestartBurst.onPauseStarted()
         recordingPointCaptureExpectation.pause(SystemClock.elapsedRealtime())
         val stateWithDistance = flushWatchGpsDistanceGeometry(state)
         watchGpsDistanceGeometry.reset()
@@ -2000,9 +2012,15 @@ class TraceRecordingViewModel(
             points = finalized.points,
             pointsRevision = state.pointsRevision + 1L,
             pointsChangedFromIndex = finalized.firstChangedPointIndex,
+            distanceMeters =
+                canonicalDistanceTracker.distanceMeters(
+                    points = finalized.points,
+                    unchangedPointCount = finalized.firstChangedPointIndex,
+                ),
         )
     }
 
+    /** Records the provisional watch-GPS diagnostics tail; live distance already follows the canonical track. */
     private fun flushWatchGpsDistanceGeometry(state: TraceRecordingUiState): TraceRecordingUiState {
         val segment = watchGpsDistanceGeometry.flush() ?: return state
         val estimate =
@@ -2017,7 +2035,7 @@ class TraceRecordingViewModel(
                 ),
             )
         recordingDistanceDiagnostics.record(segment = segment, estimate = estimate)
-        return state.copy(distanceMeters = (state.distanceMeters + estimate.distanceMeters).coerceAtLeast(0.0))
+        return state
     }
 
     fun finishAndSaveRecording(titleOverride: String? = null) {
@@ -2334,7 +2352,7 @@ class TraceRecordingViewModel(
                     stepsSource = recordingStepsSource,
                     points = draft.points,
                     latestLivePoint = draft.points.lastOrNull(),
-                    distanceMeters = draft.distanceMeters,
+                    distanceMeters = recoveredCanonicalDistanceMeters(draft.points),
                     startedAtMillis = draft.startedAtMillis,
                     pausedAtMillis = draft.pausedAtMillis,
                     accumulatedPausedMillis = draft.accumulatedPausedMillis,
@@ -2463,7 +2481,15 @@ class TraceRecordingViewModel(
         return candidate
     }
 
+    private fun recoveredCanonicalDistanceMeters(points: List<RecordedTracePoint>): Double {
+        canonicalDistanceTracker.reset()
+        val firstProvisionalIndex =
+            points.indexOfFirst { point -> !point.trajectoryFinalized }.takeIf { it >= 0 } ?: points.size
+        return canonicalDistanceTracker.distanceMeters(points, unchangedPointCount = firstProvisionalIndex)
+    }
+
     private fun resetSessionTelemetry() {
+        autoResumeRestartBurst.reset()
         recordingRecoveredFromDraft = false
         pendingDraftPersistJob?.cancel()
         pendingDraftPersistJob = null
@@ -2483,6 +2509,7 @@ class TraceRecordingViewModel(
         acceptedAccuracyMaxMeters = null
         lastAcceptedPointTimeMillis = null
         watchGpsDistanceGeometry.reset()
+        canonicalDistanceTracker.reset()
         gpsActiveDurationMillis = 0L
         heartRateStatistics = null
         recordingGapCount = 0
@@ -2562,6 +2589,7 @@ class TraceRecordingViewModel(
         if (stationaryDurationMs < autoPauseStopDurationMs()) return false
 
         autoPauseTriggerCount += 1
+        autoResumeRestartBurst.onPauseStarted()
         recordingPointCaptureExpectation.pause(nowElapsedMs)
         val stateWithDistance = flushWatchGpsDistanceGeometry(state)
         watchGpsDistanceGeometry.reset()
@@ -2760,8 +2788,23 @@ class TraceRecordingViewModel(
             )
             return true
         }
-        val moving =
-            previousPoint != null && hasReliableAutoPauseFix(livePoint) && isAutoPauseMoving(livePoint, previousPoint)
+        val reliableFix = hasReliableAutoPauseFix(livePoint)
+        if (
+            previousPoint != null &&
+            autoResumeRestartBurst.requestIfNeeded(
+                reliableFix = reliableFix,
+                speedMps = livePoint.speedMps,
+                resumeSpeedMps = autoPauseResumeSpeedMps(),
+                nowElapsedMillis = nowElapsedMs,
+            )
+        ) {
+            runtimeDependencies.requestImmediateLocation(AUTO_RESUME_RESTART_BURST_SOURCE)
+            DebugTelemetry.log(
+                "TraceRecording",
+                "event=auto_resume_restart_burst ${autoPauseMotionTelemetry(livePoint, previousPoint)}",
+            )
+        }
+        val moving = previousPoint != null && reliableFix && isAutoPauseMoving(livePoint, previousPoint)
         val movingDurationMs = autoPauseMovingWindow.observe(nowElapsedMs, moving, expectedIntervalMs) ?: return false
         if (movingDurationMs < autoPauseResumeDurationMs()) return false
         autoResumeRecording(
