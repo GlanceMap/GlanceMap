@@ -34,19 +34,9 @@ class PhoneRecordingLiveStatisticsTest {
                     pointsBaseRevision = previous,
                     pointsChangedFromIndex = points.lastIndex,
                 )
-            assertEquals(
-                phoneRecordingTrackStatistics(state, settings),
-                phoneRecordingTrackStatistics(state, settings, cache),
-            )
+            assertCachedMatchesFull(state, settings, cache)
             val geometry = cache.geometry(state)
-            val expectedLengths =
-                DoubleArray((points.size - 1).coerceAtLeast(0)) { i ->
-                    if (points[i + 1].startsNewSegment) {
-                        0.0
-                    } else {
-                        recordingHaversineMeters(points[i].location, points[i + 1].location)
-                    }
-                }
+            val expectedLengths = expectedSegmentLengths(points)
             val expectedDistances = DoubleArray(points.size)
             for (i in 1 until points.size) expectedDistances[i] = expectedDistances[i - 1] + expectedLengths[i - 1]
             assertArrayEquals(expectedLengths, geometry.segmentLengths, 0.0)
@@ -62,10 +52,7 @@ class PhoneRecordingLiveStatisticsTest {
                 pointsBaseRevision = revision,
                 pointsChangedFromIndex = 35,
             )
-        assertEquals(
-            phoneRecordingTrackStatistics(revised, settings),
-            phoneRecordingTrackStatistics(revised, settings, cache),
-        )
+        assertCachedMatchesFull(revised, settings, cache)
         assertEquals(points.fastestRecordingPointSegmentSpeedMps(), cache.geometry(revised).fastestSpeedMps)
         revision++
         points = points.toMutableList().apply { this[10] = this[10].copy(location = GeoPoint(46.0, 0.003)) }
@@ -78,10 +65,7 @@ class PhoneRecordingLiveStatisticsTest {
                 pointsBaseRevision = revision,
                 pointsChangedFromIndex = 10,
             )
-        assertEquals(
-            phoneRecordingTrackStatistics(missed, settings),
-            phoneRecordingTrackStatistics(missed, settings, cache),
-        )
+        assertCachedMatchesFull(missed, settings, cache)
     }
 
     @Test
@@ -149,6 +133,24 @@ class PhoneRecordingLiveStatisticsTest {
         val statistics = phoneRecordingLiveStatistics(state, track, 61_000L, stepCount = 90)
         assertEquals(90, statistics.stepCount)
         assertEquals(90, statistics.averageCadenceSpm)
+    }
+
+    private fun expectedSegmentLengths(points: List<RecordingPoint>): DoubleArray =
+        DoubleArray((points.size - 1).coerceAtLeast(0)) { i ->
+            if (points[i + 1].startsNewSegment) {
+                0.0
+            } else {
+                recordingHaversineMeters(points[i].location, points[i + 1].location)
+            }
+        }
+
+    private fun assertCachedMatchesFull(
+        state: PhoneRecordingUiState,
+        settings: PhoneGeneralSettings,
+        cache: PhoneRecordingStatisticsCache,
+    ) {
+        val full = phoneRecordingTrackStatistics(state, settings)
+        assertEquals(full, phoneRecordingTrackStatistics(state, settings, cache))
     }
 
     private fun point(

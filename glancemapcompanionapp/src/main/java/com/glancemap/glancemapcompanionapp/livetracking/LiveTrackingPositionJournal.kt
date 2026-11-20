@@ -167,8 +167,10 @@ internal class LiveTrackingPositionJournal(
         }
     }
 
-    private fun parseJournalRecord(text: String): JsonObject =
-        runCatching { JsonParser.parseString(text).asJsonObject }.getOrElse { throw unreadableQueue() }
+    private fun parseJournalRecord(text: String): JsonObject {
+        val record = runCatching { JsonParser.parseString(text).asJsonObject }
+        return record.getOrElse { throw unreadableQueue() }
+    }
 
     private fun applyEvent(json: JsonObject) {
         eventsSinceCheckpoint++
