@@ -7,8 +7,33 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.ByteArrayInputStream
+import java.io.InputStream
 
 class CompanionGpxRouteParserTest {
+    @Test
+    fun `rejects document types in utf16 gpx`() {
+        val xml =
+            """<?xml version="1.0" encoding="UTF-16"?><!DOCTYPE gpx [<!ENTITY title "test">]>
+                <gpx><metadata><name>&title;</name></metadata>
+                <rte><rtept lat="1" lon="1"/><rtept lat="2" lon="2"/></rte></gpx>"""
+        val result =
+            runCatching { CompanionGpxRouteParser.parse(ByteArrayInputStream(xml.toByteArray(Charsets.UTF_16))) }
+        assertTrue(result.isFailure)
+    }
+
+    @Test
+    fun `rejects oversized input without reading indefinitely`() {
+        val input =
+            object : InputStream() {
+                private var remaining = 33 * 1024 * 1024
+
+                override fun read(): Int = if (remaining-- > 0) 32 else -1
+            }
+        val result = runCatching { CompanionGpxRouteParser.parse(input) }
+        assertTrue(result.isFailure)
+        assertTrue(result.exceptionOrNull()?.message?.contains("large", ignoreCase = true) == true)
+    }
+
     @Test
     fun `parses track metadata waypoints and segment boundaries`() {
         val parsed =

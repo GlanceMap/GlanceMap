@@ -98,6 +98,13 @@ companionmacrobenchmark/build/outputs/connected_android_test_additional_output/
 
 Save the baseline artifacts before making optimization changes, then run the same benchmark command again after each coherent batch.
 
+For phone recording checkpoint and guidance changes, use the same phone, GPS cadence, route,
+screen state, battery level and capture mode for matched long sessions. Check recording recovery
+after interruption, pause/resume and GPX export, plus guidance recovery after turns and off-route
+transitions. Compare checkpoint I/O and memory separately from battery and temperature; unit tests
+do not establish device runtime or battery improvements. Shared recording snapshot changes also
+require the corresponding watch recording and recovery checks.
+
 ## Map Zoom and Configuration Regression Checks
 
 Use a short Full diagnostics capture with recording and TBT off. Keep the map, rotation, theme,

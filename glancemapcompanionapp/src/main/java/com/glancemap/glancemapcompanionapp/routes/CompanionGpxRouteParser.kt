@@ -6,10 +6,15 @@ import com.glancemap.trailcore.profile.TrailGuidanceHintSource
 import com.glancemap.trailcore.profile.TrailPoint
 import org.w3c.dom.Element
 import org.w3c.dom.NodeList
+import org.xml.sax.Attributes
+import org.xml.sax.InputSource
+import org.xml.sax.SAXException
+import org.xml.sax.ext.DefaultHandler2
 import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
 import java.io.InputStream
-import java.nio.charset.StandardCharsets
 import javax.xml.parsers.DocumentBuilderFactory
+import javax.xml.parsers.SAXParserFactory
 
 data class ParsedCompanionRoute(
     val title: String?,
@@ -28,10 +33,8 @@ data class RouteWaypoint(
 @Suppress("TooManyFunctions")
 object CompanionGpxRouteParser {
     fun parse(input: InputStream): ParsedCompanionRoute {
-        val gpxBytes = input.readBytes()
-        require(!gpxBytes.toString(StandardCharsets.UTF_8).contains(DOCTYPE_MARKER, ignoreCase = true)) {
-            "GPX files containing a document type declaration are not supported."
-        }
+        val gpxBytes = readBoundedGpx(input)
+        rejectDocumentType(gpxBytes)
         val root =
             ByteArrayInputStream(gpxBytes).use { source ->
                 DocumentBuilderFactory
@@ -52,6 +55,45 @@ object CompanionGpxRouteParser {
             waypoints = root.descendantsNamed(WAYPOINT_TAG).mapNotNull { waypoint -> waypoint.toRouteWaypoint() },
             activityStatistics = recordedActivityStatistics(root, points),
         )
+    }
+
+    private fun rejectDocumentType(bytes: ByteArray) {
+        val rootReached = SAXException("GPX root reached")
+        val handler =
+            object : DefaultHandler2() {
+                override fun startDTD(
+                    name: String?,
+                    publicId: String?,
+                    systemId: String?,
+                ) = throw SAXException("GPX files containing a document type declaration are not supported.")
+
+                override fun startElement(
+                    uri: String?,
+                    localName: String?,
+                    qName: String?,
+                    attributes: Attributes?,
+                ) = throw rootReached
+            }
+        val reader = SAXParserFactory.newInstance().newSAXParser().xmlReader
+        reader.contentHandler = handler
+        reader.setProperty("http://xml.org/sax/properties/lexical-handler", handler)
+        try {
+            reader.parse(InputSource(ByteArrayInputStream(bytes)))
+        } catch (error: SAXException) {
+            if (error !== rootReached) throw error
+        }
+    }
+
+    private fun readBoundedGpx(input: InputStream): ByteArray {
+        val output = ByteArrayOutputStream()
+        val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+        while (true) {
+            val count = input.read(buffer)
+            if (count < 0) break
+            require(count <= MAX_GPX_BYTES - output.size()) { "GPX file is too large (maximum 32 MiB)." }
+            output.write(buffer, 0, count)
+        }
+        return output.toByteArray()
     }
 
     private fun Element.routeTitle(): String? =
@@ -170,7 +212,7 @@ object CompanionGpxRouteParser {
     private fun Element.isTag(name: String): Boolean = localName == name || nodeName.substringAfter(':') == name
 
     private const val DESCRIPTION_TAG = "desc"
-    private const val DOCTYPE_MARKER = "<!DOCTYPE"
+    private const val MAX_GPX_BYTES = 32 * 1024 * 1024
     private const val ELEVATION_TAG = "ele"
     private const val LATITUDE_ATTRIBUTE = "lat"
     private const val LONGITUDE_ATTRIBUTE = "lon"

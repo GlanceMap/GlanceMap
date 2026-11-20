@@ -42,7 +42,7 @@ internal fun Style.renderGpxOverlays(
         overlays.flatMap { overlay ->
             val effective = overlay.settings ?: settings
             overlay.segments.toPhoneMapGpxRenderSegments(effective).map { segment ->
-                segment.toGeoJsonFeature(effective)
+                segment.toGeoJsonFeature(effective, overlay.renderRevision != null)
             }
         }
     val featureCollection =
@@ -94,11 +94,14 @@ internal fun phoneMapGpxFitIsStillEligible(
     alreadyFitted: Boolean,
 ): Boolean = rendererIsCurrent && fitOwner && !alreadyFitted
 
-private fun PhoneMapGpxRenderSegment.toGeoJsonFeature(settings: PhoneMapGpxSettings): Feature =
+private fun PhoneMapGpxRenderSegment.toGeoJsonFeature(
+    settings: PhoneMapGpxSettings,
+    isRecording: Boolean,
+): Feature =
     Feature
         .fromGeometry(
             LineString.fromLngLats(
-                points.map { point -> point.toMapLibrePoint() },
+                if (isRecording) mapLibreRecordingPointView(points) else points.map { point -> point.toMapLibrePoint() },
             ),
         ).also { feature ->
             feature.addStringProperty(GPX_TRACK_COLOR_PROPERTY, colorToMapLibre(colorArgb))
@@ -107,6 +110,13 @@ private fun PhoneMapGpxRenderSegment.toGeoJsonFeature(settings: PhoneMapGpxSetti
         }
 
 private fun GeoPoint.toMapLibrePoint(): Point = renderedPoints.getOrPut(this) { Point.fromLngLat(longitude, latitude) }
+
+internal fun mapLibreRecordingPointView(points: List<GeoPoint>): List<Point> =
+    object : AbstractList<Point>() {
+        override val size: Int get() = points.size
+
+        override fun get(index: Int): Point = points[index].toMapLibrePoint()
+    }
 
 private fun PhoneMapRouteBounds.toMapLibreBounds(): LatLngBounds {
     val latitudePadding = ((north - south) / 20.0).coerceAtLeast(MINIMUM_ROUTE_BOUND_PADDING_DEGREES)

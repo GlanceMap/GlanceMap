@@ -240,6 +240,18 @@ class PhoneGuidanceTest {
     }
 
     @Test
+    fun guidanceProgressCheckpointsPeriodicallyAndImmediatelyForImportantChanges() {
+        val initial = PhoneGuidanceProgressDraft(startReached = true, distanceFromStartMeters = 100.0)
+        val progress = initial.copy(distanceFromStartMeters = 110.0, outsideSampleCount = 1)
+        assertFalse(shouldCheckpointGuidanceProgress(initial, progress, 29_999L))
+        assertTrue(shouldCheckpointGuidanceProgress(initial, progress, 30_000L))
+        assertTrue(shouldCheckpointGuidanceProgress(initial, progress.copy(offRoute = true), 1L))
+        assertTrue(shouldCheckpointGuidanceProgress(initial, progress.copy(lastAlertInstructionKey = "turn"), 1L))
+        assertTrue(shouldCheckpointGuidanceProgress(initial, progress.copy(startReached = false), 1L))
+        assertTrue(shouldCheckpointGuidanceProgress(null, progress, 0L))
+    }
+
+    @Test
     fun guidanceFeedbackTracksOffRouteRecoveryAndArrivalTransitions() {
         val following = guidanceState(TrailGuidanceMode.FOLLOW_ROUTE, offRoute = false)
         val offRoute = following.copy(offRoute = true)

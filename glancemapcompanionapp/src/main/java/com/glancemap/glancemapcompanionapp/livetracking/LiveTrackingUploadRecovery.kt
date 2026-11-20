@@ -120,7 +120,7 @@ internal fun liveTrackingRecoverySummary(context: Context): List<String> {
         "SavedAtMs: ${session?.savedAtEpochMilliseconds ?: "na"}",
         "LastPointId: ${session?.lastPosition?.pointId ?: "na"}",
         "LastFixTsMs: ${session?.lastPosition?.epochMilliseconds ?: "na"}",
-        "PendingPositions: ${runCatching { LiveTrackingPositionQueue.load(context).size }.getOrNull() ?: "unreadable"}",
+        "PendingPositions: ${runCatching { LiveTrackingPositionQueue.count(context) }.getOrNull() ?: "unreadable"}",
         "PendingControls: ${runCatching { LiveTrackingControlQueue.load(context).size }.getOrNull() ?: "unreadable"}",
     )
 }

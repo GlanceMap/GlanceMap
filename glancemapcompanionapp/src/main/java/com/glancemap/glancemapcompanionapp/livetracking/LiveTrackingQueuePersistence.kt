@@ -182,6 +182,13 @@ internal fun ArkluzLocationUpdate.toStoredJson(): JsonObject =
     }
 
 internal fun JsonObject.toStoredLocationUpdate(): ArkluzLocationUpdate =
+    toUncheckedLocationUpdate().also { update ->
+        require(update.latitude.isFinite() && update.latitude in -90.0..90.0)
+        require(update.longitude.isFinite() && update.longitude in -180.0..180.0)
+        require(update.epochMilliseconds > 0L && update.accuracyMeters.isFinite())
+    }
+
+internal fun JsonObject.toUncheckedLocationUpdate(): ArkluzLocationUpdate =
     ArkluzLocationUpdate(
         trackingUrl = get("trackingUrl").asString,
         latitude = get("latitude").asDouble,
@@ -204,10 +211,6 @@ internal fun JsonObject.toStoredLocationUpdate(): ArkluzLocationUpdate =
         resume = optional("resume")?.asBoolean ?: false,
         dateId = optional("dateId")?.asString?.takeIf(String::isNotBlank),
         pointId = optional("pointId")?.asString?.takeIf(String::isNotBlank),
-    ).also { update ->
-        require(update.latitude.isFinite() && update.latitude in -90.0..90.0)
-        require(update.longitude.isFinite() && update.longitude in -180.0..180.0)
-        require(update.epochMilliseconds > 0L && update.accuracyMeters.isFinite())
-    }
+    )
 
 private fun JsonObject.optional(name: String): JsonElement? = get(name)?.takeUnless { it.isJsonNull }

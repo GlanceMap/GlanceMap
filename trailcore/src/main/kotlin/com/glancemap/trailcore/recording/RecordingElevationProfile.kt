@@ -192,7 +192,8 @@ private fun resolveEffectiveElevationFilter(
     // Avoid classifying very long mountain traverses as "low relief" just because the route is long.
     val lowReliefFactor = lowReliefPerKmFactor * resolveLowReliefAbsoluteReliefFactor(reliefMeters)
     val recordedLowReliefFactor = resolveRecordedLowReliefFactor(points, lowReliefFactor)
-    val editedLowReliefDenseTrackFactor = resolveEditedLowReliefDensityFactor(segmentLengths)
+    val editedLowReliefDenseTrackFactor =
+        if (recordedLowReliefFactor > 0.0) 0.0 else resolveEditedLowReliefDensityFactor(segmentLengths)
     val editedLowReliefDensityFactor =
         if (recordedLowReliefFactor > 0.0) {
             0.0

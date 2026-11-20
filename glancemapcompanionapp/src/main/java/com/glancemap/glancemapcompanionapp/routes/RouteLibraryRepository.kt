@@ -454,12 +454,13 @@ class RouteLibraryRepository(
         return updated
     }
 
-    private fun readIndex(): RouteLibraryIndex =
-        runCatching {
-            AtomicFile(indexFile).openRead().reader().use { reader ->
-                gson.fromJson(reader, RouteLibraryIndex::class.java) ?: RouteLibraryIndex()
-            }
-        }.getOrDefault(RouteLibraryIndex())
+    private fun readIndex(): RouteLibraryIndex {
+        val file = AtomicFile(indexFile)
+        if (!indexFile.exists() && !File(indexFile.path + ".bak").exists()) return RouteLibraryIndex()
+        return file.openRead().reader().use { reader ->
+            requireNotNull(gson.fromJson(reader, RouteLibraryIndex::class.java)) { "Route library index is empty" }
+        }
+    }
 
     private fun writeIndex(index: RouteLibraryIndex) {
         routesDirectory.mkdirs()

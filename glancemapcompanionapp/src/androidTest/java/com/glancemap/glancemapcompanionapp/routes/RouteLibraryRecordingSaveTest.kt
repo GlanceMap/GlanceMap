@@ -12,8 +12,10 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import java.io.ByteArrayInputStream
 import java.io.File
 import java.util.UUID
 
@@ -60,6 +62,27 @@ class RouteLibraryRecordingSaveTest {
             index.startWrite().use { it.write("{broken".toByteArray()) }
             assertEquals(listOf(id), repository.load().routes.map { it.id })
         }
+
+    @Test
+    fun corruptIndexIsPreservedWhenSavingRecording() =
+        runBlocking {
+            val repository = RouteLibraryRepository(context)
+            val index = File(PhoneOfflineStorage(context).routesDirectory(), "routes.json")
+            index.parentFile?.mkdirs()
+            index.writeText("{broken")
+            val result = runCatching { repository.saveRecordedGpx("REC", gpx) }
+            assertTrue(result.isFailure)
+            assertEquals("{broken", index.readText())
+        }
+
+    @Test
+    fun androidParserRejectsUtf16DocumentTypeAndAcceptsNormalGpx() {
+        val xml = """<?xml version="1.0" encoding="UTF-16"?><!DOCTYPE gpx [<!ENTITY x "test">]><gpx/>"""
+        val rejected =
+            runCatching { CompanionGpxRouteParser.parse(ByteArrayInputStream(xml.toByteArray(Charsets.UTF_16))) }
+        assertTrue(rejected.isFailure)
+        assertEquals(2, CompanionGpxRouteParser.parse(ByteArrayInputStream(gpx)).points.size)
+    }
 
     private class IsolatedContext(
         base: Context,
