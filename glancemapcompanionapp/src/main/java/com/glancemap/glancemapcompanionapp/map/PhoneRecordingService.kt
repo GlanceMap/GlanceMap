@@ -17,6 +17,7 @@ import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.location.Location
+import android.location.LocationManager
 import android.os.Build
 import android.os.IBinder
 import android.os.Looper
@@ -121,6 +122,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -252,6 +255,17 @@ internal class PhoneRecordingService :
     private val elevationRepository by lazy { PhoneElevationRepository(applicationContext, logTileFailures = false) }
     private val locationClient by lazy { LocationServices.getFusedLocationProviderClient(this) }
     private val sensorManager by lazy { getSystemService(SENSOR_SERVICE) as SensorManager }
+    private val gnssMonitor by lazy {
+        PhoneRecordingGnssMonitor(
+            locationManager = { getSystemService(LocationManager::class.java) },
+            hasFinePermission = {
+                ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) ==
+                    PackageManager.PERMISSION_GRANTED
+            },
+            captureActive = PhoneDebugCapture::isActive,
+            log = ::logEvent,
+        )
+    }
     private val vibrator by lazy { getSystemService(Vibrator::class.java) }
     private val guidanceTuning = TrailGuidanceTuning(offRouteDistanceMeters = 40.0)
     private var locationCallback: LocationCallback? = null
@@ -337,6 +351,12 @@ internal class PhoneRecordingService :
                     }
                 }
             }
+        }
+        serviceScope.launch {
+            PhoneDebugCapture.state
+                .map { it.active }
+                .distinctUntilChanged()
+                .collect { gnssMonitor.onCaptureChanged() }
         }
         createNotificationChannel()
         guidanceSpeech =
@@ -1023,6 +1043,7 @@ internal class PhoneRecordingService :
         logEvent(
             "location_subscription_started generation=$oldGeneration interval_ms=$intervalMillis screen_on=$screenIsOn",
         )
+        gnssMonitor.onLocationUpdatesChanged(active = true)
     }
 
     private suspend fun startGuidanceLocked() {
@@ -2529,6 +2550,7 @@ internal class PhoneRecordingService :
         PhoneSharedLocationStore.stop(sharedLocationOwner, previousGeneration)
         locationCallback?.let { callback -> runCatching { locationClient.removeLocationUpdates(callback) } }
         locationCallback = null
+        gnssMonitor.onLocationUpdatesChanged(active = false)
         publish(PhoneRecordingSessionStore.state.value)
         logEvent("location_subscription_stopped generation=$generation reason=$reason")
     }

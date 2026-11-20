@@ -18,3 +18,7 @@ on recovery; a malformed completed record blocks replay without replacing the jo
 legacy entries remain in snapshots. The journal compacts after at least 256 changes when the
 number of changes exceeds the number of retained records. In-memory indexes preserve chronological replay, matching by point identity or
 the original physical-fix fields, and do not evict unacknowledged points.
+
+## GNSS engine diagnostics
+
+Fused location may answer a sparse request from Wi-Fi or cell positions and stop the GNSS chip between fixes. On a Samsung SM-G892A recording at 20 s (2026-11-20), fixes had 18 m median accuracy against 3 m at 1 s, and 7 of 16 carried no speed. While phone diagnostics capture is active and this service holds its location request, `PhoneRecordingGnssMonitor` registers a `GnssStatus` callback and logs `gnss_engine_started` / `gnss_engine_stopped`, `gnss_first_fix`, and `gnss_status` lines (visible and used satellites, mean used C/N0). Status lines are limited to one per 5 s, except the first report after at least 5 s of silence, which is always logged with `silence_before_ms`; repeated silences show the chip sleeping between fixes. The callback is not registered without capture or without fine location permission, nothing is attached to recorded points (fused fixes do not say which satellites they used), and no recording or guidance decision reads it.
