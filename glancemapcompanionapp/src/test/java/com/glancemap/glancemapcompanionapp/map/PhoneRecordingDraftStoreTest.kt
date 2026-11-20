@@ -24,11 +24,30 @@ class PhoneRecordingDraftStoreTest {
         val first = draft(points)
         store.save(first)
         val chunks = File(directory, "phone-rec-draft-points")
-        assertEquals(3, chunks.listFiles()!!.size)
+        val firstNames = chunks.list()!!.toSet()
+        assertEquals(3, firstNames.size)
         val next = first.copy(points = points + RecordingPoint(GeoPoint(0.0, 0.0), null, 600L, null, null))
         store.save(next)
         assertEquals(next, PhoneRecordingDraftStore(directory).load())
-        assertEquals(4, chunks.listFiles()!!.size)
+        val nextNames = chunks.list()!!.toSet()
+        assertEquals(3, nextNames.size)
+        assertEquals(2, (firstNames intersect nextNames).size)
+    }
+
+    @Test
+    fun repeatedTailCheckpointsDoNotAccumulateChunkFiles() {
+        val directory = folder.newFolder()
+        val store = PhoneRecordingDraftStore(directory)
+        var points = emptyList<RecordingPoint>()
+        repeat(300) { index ->
+            points = points + RecordingPoint(GeoPoint(0.0, 0.0), null, index.toLong(), null, null)
+            store.save(draft(points))
+        }
+        File(directory, "phone-rec-draft-points").resolve("interrupted.tmp").writeText("incomplete")
+        points = points + RecordingPoint(GeoPoint(0.0, 0.0), null, 300L, null, null)
+        store.save(draft(points))
+        assertEquals(2, File(directory, "phone-rec-draft-points").listFiles()!!.size)
+        assertEquals(draft(points), PhoneRecordingDraftStore(directory).load())
     }
 
     @Test

@@ -53,8 +53,9 @@ unchanged. Both phone and watch use this shared representation.
 
 The phone checkpoints recording drafts using an atomic index and individually durable point
 chunks. Unchanged chunks are reused, and the previous index remains readable until its replacement
-is committed. Old and interrupted chunks remain until the recording is cleared, so storage used
-by a long active recording can grow. Existing single-file drafts are read and migrate on their next
+is committed. Chunks the committed index no longer references, including ones left by an
+interrupted checkpoint, are deleted after each successful checkpoint, so a long active recording
+keeps only its current chunks. Existing single-file drafts are read and migrate on their next
 checkpoint. The phone
 checkpoints ordinary guidance position progress on accepted fixes at most once every 30 seconds;
 route direction, start, pause, off-route, alert and dismissal changes still save immediately.

@@ -65,6 +65,14 @@ internal class PhoneRecordingDraftStore(
         writeAtomic(indexFile, DraftIndex(draft.copy(points = emptyList()), chunks, draft.points.size))
         savedPoints = draft.points
         savedChunks = chunks
+        deleteUnreferencedChunks(chunks.toSet())
+    }
+
+    /** Superseded tail chunks are removed only after the new index no longer references them. */
+    private fun deleteUnreferencedChunks(referenced: Set<String>) {
+        chunkDirectory.listFiles()?.forEach { file ->
+            if (file.name !in referenced) file.delete()
+        }
     }
 
     fun clear() {
