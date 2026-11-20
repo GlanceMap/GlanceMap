@@ -272,6 +272,7 @@ fun DebuggingSettingsScreen(
         message = exportDialogMessage,
         onDismiss = { exportDialogMode = null },
     )
+    GpsChipTestScreenEffects()
 
     WearSettingsListScreen(listTokens = listTokens, horizontalAlignment = Alignment.CenterHorizontally) {
         item {
@@ -890,6 +891,9 @@ fun DebuggingSettingsScreen(
                 },
                 onClick = { CompassHeadingReferenceDiagnostics.toggle() },
             )
+        }
+        item {
+            GpsChipTestChip(enabled = !exportInProgress)
         }
 
         if (BuildConfig.DEBUG) {

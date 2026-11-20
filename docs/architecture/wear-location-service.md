@@ -134,6 +134,42 @@ when the status report is within 3 s of the fix time, and a recording stores the
 Without diagnostics capture no callback is registered and points carry no GNSS values, so
 normal recordings have no added GNSS-status cost.
 
+## GPS chip test
+
+Some watch GNSS chips duty-cycle: past a certain requested interval they sleep between fixes
+instead of tracking continuously. The OnePlus OPWWE251 stayed awake at 10 s (satellite status
+about every second, 36–50 satellites used) but at 20 s went quiet for about 37 s between short
+bursts, delivered fixes about every 40 s and used only 9–17 satellites (2026-11-20 capture).
+Intervals near the sleep point therefore cost accuracy without a clear battery gain.
+
+**Debugging → GPS chip test** (`GpsChipSleepTest`, rules in `GpsChipSleepTestAnalysis`) measures
+this per watch. It is diagnostics only: no recording, guidance or navigation interval reads the
+result yet, and battery cost is not measured (modes are tuned from separate battery runs).
+
+- Refused while a recording or guidance session exists, so the app's own GPS request does not
+  keep the chip awake. Outside those sessions, leaving Navigate already removes the app's request.
+  Another app holding GPS would still mask sleep.
+- Runs only with the Debugging screen in front: the screen is kept on, and leaving the screen or
+  the screen turning off stops the test, because background location limits would distort it.
+- Warm-up at 1 s until at least 5 fixes with a median of at least 6 satellites used in the last
+  5 status reports (60 s limit, otherwise "retry in open sky"; nothing is stored).
+- Probes on the ladder 5, 10, 15, 20, 30 s, starting at 10 s and bisecting between the longest
+  interval seen awake and the shortest seen asleep (at most three probes). Each probe watches
+  `max(3 × interval, 30 s)`.
+- A probe is **asleep** when satellite status goes quiet for at least `max(interval / 2, 5 s)`
+  (window edges included), or the median spacing between fix times reaches 1.5 × interval;
+  **unknown** with fewer than 2 status reports and fewer than 2 fixes, which ends the test
+  without a result.
+- Batching check (Android 12+): 1 s fixes with a 30 s maximum delivery delay for 40 s. Five or
+  more fixes in one callback means batching works; at least 10 single-fix callbacks means it
+  does not. This runs with the screen on, so a watch that batches only while the processor
+  sleeps can report "no batching".
+- The result (longest awake interval, shortest sleeping interval, batching verdict, time) is
+  stored on the watch and shown on the chip; `GpsChipTest` lines record each probe in diagnostics.
+
+Until checked against the OnePlus reference (awake at 10 s, asleep at 20 s), the thresholds
+above are first estimates.
+
 ## Global diagnostics capture
 
 The application scope observes the persisted capture enable/mode and owns the global DebugTelemetry
