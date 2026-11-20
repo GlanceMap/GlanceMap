@@ -349,6 +349,12 @@ internal class PhoneRecordingService :
 
     override fun onBind(intent: Intent?): IBinder? = null
 
+    /** A recovered draft that is no longer active (or failed to load) keeps nothing running. */
+    private fun nothingToResumeAfterRecovery(
+        recordingRecovered: Boolean,
+        guidanceRecovered: Boolean,
+    ): Boolean = (!recordingRecovered || !sessionLifecycle.state.isActive) && !guidanceRecovered
+
     @Suppress("ReturnCount") // Permission failures must stop before starting a foreground service.
     override fun onStartCommand(
         intent: Intent?,
@@ -424,7 +430,7 @@ internal class PhoneRecordingService :
                             sessionLifecycle.state.isActive || restoreDraft(startForegroundIfActive = true)
                         val guidanceRecovered =
                             guidanceRoute != null || restoreGuidanceLocked(startForegroundIfActive = true)
-                        if ((!recordingRecovered || !sessionLifecycle.state.isActive) && !guidanceRecovered) {
+                        if (nothingToResumeAfterRecovery(recordingRecovered, guidanceRecovered)) {
                             stopSelf(startId)
                         }
                     }
@@ -1534,7 +1540,11 @@ internal class PhoneRecordingService :
     private fun persistGuidanceProgress(force: Boolean = true) {
         val now = SystemClock.elapsedRealtime()
         if (!force &&
-            !shouldCheckpointGuidanceProgress(savedGuidanceProgress, guidanceProgress, now - guidanceProgressSavedAtMillis)
+            !shouldCheckpointGuidanceProgress(
+                saved = savedGuidanceProgress,
+                current = guidanceProgress,
+                elapsedSinceSaveMillis = now - guidanceProgressSavedAtMillis,
+            )
         ) {
             return
         }

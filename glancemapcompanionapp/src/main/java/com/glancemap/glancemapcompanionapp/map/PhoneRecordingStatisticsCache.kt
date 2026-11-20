@@ -19,7 +19,10 @@ internal class PhoneRecordingStatisticsCache {
 
     fun geometry(state: PhoneRecordingUiState): PhoneRecordingStatisticsGeometry {
         val points = state.points
-        if (generation == state.session.generation && revision == state.pointsRevision && cumulative.size == points.size) {
+        if (generation == state.session.generation &&
+            revision == state.pointsRevision &&
+            cumulative.size == points.size
+        ) {
             return PhoneRecordingStatisticsGeometry(lengths, cumulative, fastest.lastOrNull())
         }
         val canReuse =
@@ -34,19 +37,25 @@ internal class PhoneRecordingStatisticsCache {
         for (index in maxOf(1, changed) until points.size) {
             val previous = points[index - 1]
             val current = points[index]
-            val length = if (current.startsNewSegment) 0.0 else recordingHaversineMeters(previous.location, current.location)
+            val length =
+                if (current.startsNewSegment) 0.0 else recordingHaversineMeters(previous.location, current.location)
             lengths[index - 1] = length
             cumulative[index] = cumulative[index - 1] + length
             val segmentFastest = listOf(previous, current).fastestRecordingPointSegmentSpeedMps()
-            fastest[index] =
-                when {
-                    fastest[index - 1] == null -> segmentFastest
-                    segmentFastest == null -> fastest[index - 1]
-                    else -> maxOf(requireNotNull(fastest[index - 1]), segmentFastest)
-                }
+            fastest[index] = maxOfPresent(fastest[index - 1], segmentFastest)
         }
         generation = state.session.generation
         revision = state.pointsRevision
         return PhoneRecordingStatisticsGeometry(lengths, cumulative, fastest.lastOrNull())
     }
 }
+
+private fun maxOfPresent(
+    first: Double?,
+    second: Double?,
+): Double? =
+    when {
+        first == null -> second
+        second == null -> first
+        else -> maxOf(first, second)
+    }

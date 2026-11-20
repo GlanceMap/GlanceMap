@@ -101,7 +101,11 @@ private fun PhoneMapGpxRenderSegment.toGeoJsonFeature(
     Feature
         .fromGeometry(
             LineString.fromLngLats(
-                if (isRecording) mapLibreRecordingPointView(points) else points.map { point -> point.toMapLibrePoint() },
+                if (isRecording) {
+                    mapLibreRecordingPointView(points)
+                } else {
+                    points.map { point -> point.toMapLibrePoint() }
+                },
             ),
         ).also { feature ->
             feature.addStringProperty(GPX_TRACK_COLOR_PROPERTY, colorToMapLibre(colorArgb))

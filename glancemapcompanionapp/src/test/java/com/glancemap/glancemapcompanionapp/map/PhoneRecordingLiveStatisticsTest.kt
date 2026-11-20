@@ -34,11 +34,18 @@ class PhoneRecordingLiveStatisticsTest {
                     pointsBaseRevision = previous,
                     pointsChangedFromIndex = points.lastIndex,
                 )
-            assertEquals(phoneRecordingTrackStatistics(state, settings), phoneRecordingTrackStatistics(state, settings, cache))
+            assertEquals(
+                phoneRecordingTrackStatistics(state, settings),
+                phoneRecordingTrackStatistics(state, settings, cache),
+            )
             val geometry = cache.geometry(state)
             val expectedLengths =
                 DoubleArray((points.size - 1).coerceAtLeast(0)) { i ->
-                    if (points[i + 1].startsNewSegment) 0.0 else recordingHaversineMeters(points[i].location, points[i + 1].location)
+                    if (points[i + 1].startsNewSegment) {
+                        0.0
+                    } else {
+                        recordingHaversineMeters(points[i].location, points[i + 1].location)
+                    }
                 }
             val expectedDistances = DoubleArray(points.size)
             for (i in 1 until points.size) expectedDistances[i] = expectedDistances[i - 1] + expectedLengths[i - 1]
@@ -55,7 +62,10 @@ class PhoneRecordingLiveStatisticsTest {
                 pointsBaseRevision = revision,
                 pointsChangedFromIndex = 35,
             )
-        assertEquals(phoneRecordingTrackStatistics(revised, settings), phoneRecordingTrackStatistics(revised, settings, cache))
+        assertEquals(
+            phoneRecordingTrackStatistics(revised, settings),
+            phoneRecordingTrackStatistics(revised, settings, cache),
+        )
         assertEquals(points.fastestRecordingPointSegmentSpeedMps(), cache.geometry(revised).fastestSpeedMps)
         revision++
         points = points.toMutableList().apply { this[10] = this[10].copy(location = GeoPoint(46.0, 0.003)) }
@@ -68,7 +78,10 @@ class PhoneRecordingLiveStatisticsTest {
                 pointsBaseRevision = revision,
                 pointsChangedFromIndex = 10,
             )
-        assertEquals(phoneRecordingTrackStatistics(missed, settings), phoneRecordingTrackStatistics(missed, settings, cache))
+        assertEquals(
+            phoneRecordingTrackStatistics(missed, settings),
+            phoneRecordingTrackStatistics(missed, settings, cache),
+        )
     }
 
     @Test

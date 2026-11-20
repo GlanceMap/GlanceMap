@@ -57,7 +57,9 @@ internal fun phoneRecordingLiveStatisticsGrid(
         for ((snapshot, currentSettings) in requests) {
             track =
                 withContext(Dispatchers.Default) {
-                    calculationLock.withLock { phoneRecordingTrackStatistics(snapshot, currentSettings, statisticsCache) }
+                    calculationLock.withLock {
+                        phoneRecordingTrackStatistics(snapshot, currentSettings, statisticsCache)
+                    }
                 }
         }
     }
