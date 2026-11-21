@@ -103,11 +103,11 @@ route files.
 - **Plan on map** opens the adventure as a Mission tab in the map's Hike panel. The hike workspace
   stores only the adventure ID, its title and whether the tab is selected; while it is selected no
   single route is selected, so the single-route overlay, plan and guidance camera stay out of the
-  way. Today's hike and phone guidance are not changed by opening or closing it.
+  way. Today's activity and phone guidance are not changed by opening or closing it.
 - The Mission tab's content comes from the Mission Plan state: one coloured map overlay per hiking
   day (its GPX section, at most 1,500 points), a numbered marker at each day's finish, day chips and
   the whole trip's elevation profile. Picking a day moves the map camera once. **Open Day N** opens
-  that day in its own hike tab, cut to its GPX section, without making it Today's hike.
+  that day in its own hike tab, cut to its GPX section, without making it Today's activity.
   **Move nights** opens the existing stage planner.
 - On the trip profile, a night shared by two linked stages of the same GPX can be dragged sideways.
   The drop snaps to 50 m, keeps both days at least 500 m long, and saves on release through the

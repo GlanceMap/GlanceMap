@@ -83,7 +83,7 @@
 
     <string name="map_navigation_layers">Layers</string>
     <string name="map_navigation_watch">Watch</string>
-    <string name="map_navigation_hike">Hike</string>
+    <string name="map_navigation_hike">Activity</string>
     <string name="library_routes_label">Routes</string>
     <string name="library_entries_empty">No matching items here</string>
     <string name="library_entries_empty_description">Choose a folder, change the filters, or add a file.</string>
@@ -162,7 +162,7 @@
     <string name="library_received_description">"This GPX is already stored on the phone. Add it to your library as a route, then organize it into a folder if needed."</string>
     <string name="library_poi_unreadable">"POI collection · Could not read this file"</string>
     <string name="library_offline_summary">"Offline map · %1$s"</string>
-    <string name="library_use_for_hike">"Use for today’s hike"</string>
+    <string name="library_use_for_hike">"Use for today’s activity"</string>
     <string name="library_open_gpx_tools">"Open GPX tools"</string>
     <string name="library_open_map">"Open offline map"</string>
     <string name="library_load_error">"Could not load local library files. Try refreshing."</string>
@@ -172,7 +172,7 @@
     <string name="common_quick_guide_content_description">Quick Guide</string>
     <string name="menu_open_content_description">Open menu</string>
     <string name="menu_title">GlanceMap</string>
-    <string name="menu_today_hike">Today’s hike</string>
+    <string name="menu_today_hike">Today’s activity</string>
     <string name="today_hike_add_or_change_gpx">Add or change GPX</string>
     <string name="library_import_from_storage">Import GPX from storage</string>
     <string name="menu_routes">Routes</string>
@@ -2146,7 +2146,7 @@
     <string name="map_layer_compare_hint">Use the slider on the map to blend A and B.</string>
     <string name="map_legend_selected_map_intro">Legend and reference material for the selected map.</string>
     <string name="hike_preview">Route preview</string>
-    <string name="hike_close_tab">Close hike tab</string>
+    <string name="hike_close_tab">Close activity tab</string>
     <string name="hike_checkpoint">Checkpoint</string>
     <string name="hike_checkpoints">Checkpoints</string>
     <string name="hike_checkpoint_default">Checkpoint %1$d</string>
@@ -2160,7 +2160,7 @@
     <string name="hike_pick_map_hint">Tap the route to place a checkpoint. Select the desired section on the profile first where the route overlaps.</string>
     <string name="hike_checkpoint_route_time">Times follow the GPX, excluding any detour to a nearby place.</string>
     <string name="hike_reuse_checkpoint">Use here</string>
-    <string name="hike_no_checkpoints">Add checkpoints from the hike profile, map, or a POI.</string>
+    <string name="hike_no_checkpoints">Add checkpoints from the elevation profile, map, or a POI.</string>
     <string name="hike_departure">Departure</string>
     <string name="hike_date">Date (YYYY-MM-DD)</string>
     <string name="hike_start_time">Local start time (HH:mm)</string>
@@ -2170,11 +2170,11 @@
     <string name="hike_return_live">Return to live position</string>
     <string name="hike_profile_scroll_hint">Slide profile to explore</string>
     <string name="hike_elevation_unavailable">Elevation unavailable</string>
-    <string name="hike_use_today">Make this Today’s hike</string>
+    <string name="hike_use_today">Make this Today’s activity</string>
     <string name="hike_replace_today_title">Stop phone guidance?</string>
-    <string name="hike_replace_today_message">Phone guidance follows the current Today’s hike and will stop. That hike stays open in a tab. REC and watch guidance continue separately.</string>
-    <string name="hike_replace_today">Make Today’s hike</string>
-    <string name="hike_choose_route">No hike open. Tap a GPX in the Library, or use + above, to open one.</string>
+    <string name="hike_replace_today_message">Phone guidance follows the current Today’s activity and will stop. That activity stays open in a tab. REC and watch guidance continue separately.</string>
+    <string name="hike_replace_today">Make Today’s activity</string>
+    <string name="hike_choose_route">No activity open. Tap a GPX in the Library, or use + above, to open one.</string>
     <string name="hike_route_details">Route actions and details</string>
     <string name="hike_next_checkpoint">Next: %1$s · %2$s · %3$s</string>
     <string name="hike_checkpoint_leg">%1$s → %2$s · %3$s · %4$s</string>
@@ -2188,7 +2188,7 @@
     <string name="hike_set_departure_weather">Set a departure date and time to see weather at the estimated arrival.</string>
     <string name="hike_weather_time_unavailable">No forecast is available for this arrival time.</string>
     <string name="hike_weather_unavailable">Route weather could not be loaded. Check your connection and try again.</string>
-    <string name="hike_load_failed">The saved hike could not be loaded or saved. Existing files have been kept.</string>
+    <string name="hike_load_failed">The saved activity could not be loaded or saved. Existing files have been kept.</string>
     <string name="hike_distance_km">%1$.1f km</string>
     <string name="hike_distance_mi">%1$.1f mi</string>
     <string name="hike_elevation_m">%1$d m</string>

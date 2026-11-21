@@ -40,14 +40,14 @@
     <string name="hike_activity_bike">Bike</string>
     <string name="hike_pace_kmh">%1$.1f km/h</string>
     <string name="hike_pace_mph">%1$.1f mph</string>
-    <string name="hike_tabs_menu">Open or close hikes</string>
-    <string name="hike_open_as_today">Open as Today’s hike…</string>
+    <string name="hike_tabs_menu">Open or close activities</string>
+    <string name="hike_open_as_today">Open as Today’s activity…</string>
     <string name="hike_open_new_tab">Open in a new tab…</string>
     <string name="hike_close_all_tabs">Close all tabs</string>
-    <string name="hike_no_tabs">No hike open</string>
-    <string name="hike_close_today_title">Close Today’s hike?</string>
-    <string name="hike_close_today_message">Phone guidance follows Today’s hike and will stop. Its plan is kept if you open the route again. REC and watch guidance continue separately.</string>
-    <string name="hike_close_all_message">Phone guidance follows Today’s hike and will stop. All plans are kept if you open the routes again. REC and watch guidance continue separately.</string>
+    <string name="hike_no_tabs">No activity open</string>
+    <string name="hike_close_today_title">Close Today’s activity?</string>
+    <string name="hike_close_today_message">Phone guidance follows Today’s activity and will stop. Its plan is kept if you open the route again. REC and watch guidance continue separately.</string>
+    <string name="hike_close_all_message">Phone guidance follows Today’s activity and will stop. All plans are kept if you open the routes again. REC and watch guidance continue separately.</string>
     <string name="hike_bubble_rain_amount">Rain %1$d%% · %2$.1f mm</string>
     <string name="hike_alert_low_daylight">Only %1$d min of daylight left at the finish (sunset %2$s)</string>
     <string name="hike_start_handle">Start %1$s</string>
@@ -85,6 +85,6 @@
     <string name="hike_best_start_gusts">gusts %1$d km/h</string>
     <string name="hike_best_start_warnings">%1$d warnings</string>
     <string name="hike_best_start_dark">ends after sunset</string>
-    <string name="hike_today_badge">Today’s hike</string>
-    <string name="hike_settings_title">Hike settings</string>
+    <string name="hike_today_badge">Today’s activity</string>
+    <string name="hike_settings_title">Activity settings</string>
 </resources>
