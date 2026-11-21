@@ -83,13 +83,10 @@ internal fun mapToolLauncher(
             Modifier.height(mapToolLauncherHeight).testTag("map-tool-toolbar"),
             ends =
                 MapToolBarEnds(
-                    start =
-                        dock.resizeGrip ?: dock.onOpenPanel?.let { open ->
-                            { mapToolBarOpenGrip(open, dock.onHideToolbar, dock.openGripDotRows) }
-                        },
+                    start = dock.resizeGrip,
                     end = dock.closeButton ?: dock.onHideToolbar?.let { hide -> { mapToolBarHideGrip(hide) } },
                 ),
-            rounded = dock.resizeGrip != null && !atTop,
+            rounded = dock.closeButton != null && !atTop,
         ) {
             mapToolBarItems(presentation, expanded, selectTool, actions.onToggleLauncher)
         }
@@ -158,17 +155,15 @@ private fun RowScope.mapToolBarItems(
 }
 
 /**
- * Where the bar sits relative to a docked portrait panel. While docked, [resizeGrip] is the start end and
- * [closeButton] the end. Without a panel, the start grip opens [onOpenPanel] and both ends can hide the bar.
+ * Where the bar sits relative to a docked portrait panel. [resizeGrip] is the start end, docked or not (it
+ * reopens the last panel when none is open); [closeButton] is the end while docked, otherwise the end hides
+ * the bar with [onHideToolbar].
  */
 internal data class MapToolBarDock(
     val resizeGrip: (@Composable () -> Unit)? = null,
     val closeButton: (@Composable () -> Unit)? = null,
     val atTop: Boolean = false,
     val onHideToolbar: (() -> Unit)? = null,
-    val onOpenPanel: (() -> Unit)? = null,
-    /** Dot rows for the size [onOpenPanel] opens at (see [mapToolPanelSizeDotRows]). */
-    val openGripDotRows: Int = 2,
 )
 
 /** What sits at each end of the bar; a missing end shows a plain grip mark. */

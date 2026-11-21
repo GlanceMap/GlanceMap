@@ -82,60 +82,6 @@ internal fun mapToolBarCloseGrip(
     }
 }
 
-/** Without a panel: tap or drag up opens the last panel, drag down hides the bar. */
-@Composable
-internal fun mapToolBarOpenGrip(
-    onOpen: () -> Unit,
-    onHide: (() -> Unit)?,
-    dotRows: Int,
-) {
-    val description = stringResource(R.string.map_tool_open_panel)
-    val hideDescription = stringResource(R.string.map_tool_hide_toolbar)
-    val currentOnOpen by rememberUpdatedState(onOpen)
-    val currentOnHide by rememberUpdatedState(onHide)
-    val threshold = with(LocalDensity.current) { 8.dp.toPx() }
-    Box(
-        modifier =
-            Modifier
-                .fillMaxSize()
-                .pointerInput(threshold) {
-                    var distance = 0f
-                    var opened = false
-                    detectVerticalDragGestures(
-                        onDragStart = {
-                            distance = 0f
-                            opened = false
-                        },
-                        onDragEnd = { if (!opened && distance >= threshold) currentOnHide?.invoke() },
-                        onVerticalDrag = { change, amount ->
-                            change.consume()
-                            distance += amount
-                            // Open as soon as the drag goes up; the panel then resizes from the docked grip.
-                            if (!opened && distance <= -threshold) {
-                                opened = true
-                                currentOnOpen()
-                            }
-                        },
-                    )
-                }.clickable(onClick = onOpen, role = Role.Button, interactionSource = null, indication = null)
-                .semantics {
-                    contentDescription = description
-                    currentOnHide?.let { hide ->
-                        customActions =
-                            listOf(
-                                CustomAccessibilityAction(hideDescription) {
-                                    hide()
-                                    true
-                                },
-                            )
-                    }
-                },
-        contentAlignment = Alignment.Center,
-    ) {
-        mapToolBarGripMark(arrowUp = true, dotRows = dotRows)
-    }
-}
-
 @Composable
 internal fun mapToolBarHideGrip(onHide: () -> Unit) {
     val description = stringResource(R.string.map_tool_hide_toolbar)

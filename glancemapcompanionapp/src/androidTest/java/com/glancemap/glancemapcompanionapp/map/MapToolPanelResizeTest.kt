@@ -75,16 +75,17 @@ class MapToolPanelResizeTest {
     }
 
     @Test
-    fun tappingTheHandleCyclesFullDefaultAndSavedCustom() {
+    fun tappingTheHandleTogglesFullAndTheDraggedSize() {
         setContent()
         composeRule.runOnIdle { ui.value = ui.value.copy(toolPanel = ui.value.toolPanel.resize(0.487f)) }
         val button = composeRule.onNode(hasContentDescription(resizeHint(), substring = true))
         button.performTouchInput { click() }
         composeRule.runOnIdle { assertEquals(MapToolPanelMode.EXPANDED, ui.value.toolPanel.mode) }
         button.performTouchInput { click() }
-        composeRule.runOnIdle { assertEquals(0.4f, ui.value.toolPanel.splitFraction, 0f) }
-        button.performTouchInput { click() }
-        composeRule.runOnIdle { assertEquals(0.487f, ui.value.toolPanel.splitFraction, 0f) }
+        composeRule.runOnIdle {
+            assertEquals(MapToolPanelMode.SPLIT, ui.value.toolPanel.mode)
+            assertEquals(0.487f, ui.value.toolPanel.splitFraction, 0f)
+        }
     }
 
     @Test
@@ -101,14 +102,11 @@ class MapToolPanelResizeTest {
         composeRule.runOnIdle {
             custom = ui.value.toolPanel.splitFraction
             assertTrue(custom > 0.4f)
-            assertEquals(custom, ui.value.toolPanel.customSplitFraction)
             assertEquals(MapToolPanelMode.SPLIT, ui.value.toolPanel.mode)
             assertEquals(1, resizeCompletions)
         }
         button.performClick()
         composeRule.runOnIdle { assertEquals(MapToolPanelMode.EXPANDED, ui.value.toolPanel.mode) }
-        button.performClick()
-        composeRule.runOnIdle { assertEquals(0.4f, ui.value.toolPanel.splitFraction, 0f) }
         button.performClick()
         composeRule.runOnIdle {
             assertEquals(custom, ui.value.toolPanel.splitFraction, 0f)
@@ -126,18 +124,41 @@ class MapToolPanelResizeTest {
     }
 
     @Test
-    fun draggingPanelFullyDownHidesToolbarAndHandleRestoresIt() {
+    fun draggingPanelFullyDownClosesItOnReleaseAndKeepsTheToolbar() {
         setContent()
+        composeRule.runOnIdle { ui.value = ui.value.copy(toolPanel = ui.value.toolPanel.resize(0.55f)) }
         composeRule.onNodeWithTag("map-tool-resize-handle").performTouchInput {
             down(center)
             advanceEventTime(longPressMillis + 50)
             moveBy(Offset(0f, 2_000f))
             up()
         }
-        composeRule.onNodeWithTag("map-tool-toolbar").assertDoesNotExist()
-        composeRule.onNodeWithTag("map-tool-reopen-handle").performClick()
+        composeRule.runOnIdle {
+            assertEquals(MapToolPanelMode.CLOSED, ui.value.toolPanel.mode)
+            // The drag passed through tiny sizes; the panel keeps the size it had before.
+            assertEquals(0.55f, ui.value.toolPanel.splitFraction, 0f)
+        }
         composeRule.onNodeWithTag("map-tool-toolbar").assertExists()
-        composeRule.runOnIdle { assertEquals(MapToolPanelMode.CLOSED, ui.value.toolPanel.mode) }
+        composeRule.onNodeWithTag("map-tool-reopen-handle").assertDoesNotExist()
+    }
+
+    @Test
+    fun holdingTheClosedGripAndPullingUpOpensTheLastPanelUnderTheFinger() {
+        setContent()
+        composeRule.runOnIdle { ui.value = ui.value.closeTool() }
+        val pull = with(composeRule.density) { 300.dp.toPx() }
+        composeRule.onNodeWithTag("map-tool-resize-handle").performTouchInput {
+            down(center)
+            advanceEventTime(longPressMillis + 50)
+            moveBy(Offset(0f, -pull))
+            up()
+        }
+        composeRule.runOnIdle {
+            assertEquals(MapTool.LIBRARY, ui.value.toolPanel.activeTool)
+            assertEquals(MapToolPanelMode.SPLIT, ui.value.toolPanel.mode)
+            assertTrue(ui.value.toolPanel.splitFraction > 0.1f)
+            assertEquals(1, resizeCompletions)
+        }
     }
 
     @Test
@@ -162,16 +183,16 @@ class MapToolPanelResizeTest {
             moveBy(Offset(0f, dragDistance))
             up()
         }
-        composeRule.onNodeWithTag("map-tool-toolbar").assertDoesNotExist()
-        composeRule.onNodeWithTag("map-tool-reopen-handle").assertExists()
+        composeRule.runOnIdle { assertEquals(MapToolPanelMode.CLOSED, ui.value.toolPanel.mode) }
+        composeRule.onNodeWithTag("map-tool-toolbar").assertExists()
     }
 
     @Test
-    fun draggingAClosedPanelGripHidesTheRemainingToolbar() {
+    fun draggingTheClosedBarsEndGripDownHidesTheToolbar() {
         setContent()
         composeRule.runOnIdle { ui.value = ui.value.closeTool() }
         val dragDistance = with(composeRule.density) { 20.dp.toPx() }
-        composeRule.onNodeWithTag("map-tool-grip-start").performTouchInput {
+        composeRule.onNodeWithTag("map-tool-grip-end").performTouchInput {
             down(center)
             moveBy(Offset(0f, dragDistance))
             up()
@@ -197,7 +218,6 @@ class MapToolPanelResizeTest {
         composeRule.runOnIdle {
             assertEquals(MapToolPanelMode.SPLIT, ui.value.toolPanel.mode)
             assertEquals(0.4f, ui.value.toolPanel.splitFraction, 0f)
-            assertEquals(null, ui.value.toolPanel.customSplitFraction)
         }
     }
 
@@ -221,25 +241,22 @@ class MapToolPanelResizeTest {
     }
 
     @Test
-    fun preferencesPersistCustomAndDefaultSeparatelyWithoutChangingMapSettings() {
+    fun preferencesPersistTheDraggedSizeWithoutChangingMapSettings() {
         val context = composeRule.activity
         val preferences = PhoneMapSettingsPreferences(context)
         val previousSizing = preferences.loadToolPanelSizing()
         val previousSettings = preferences.load()
         try {
-            val custom = MapToolPanelState().select(MapTool.MAPS).resize(0.48f)
-            preferences.saveToolPanelSizing(custom)
-            val restoredCustom = PhoneMapSettingsPreferences(context).loadToolPanelSizing()
+            val dragged = MapToolPanelState().select(MapTool.MAPS).resize(0.48f)
+            preferences.saveToolPanelSizing(dragged)
+            val restored = PhoneMapSettingsPreferences(context).loadToolPanelSizing()
             listOf(MapTool.HIKE, MapTool.LAYER, MapTool.LIBRARY).forEach { tool ->
-                assertEquals(0.48f, restoredCustom.select(tool).splitFraction, 0f)
-                assertEquals(0.48f, restoredCustom.select(tool).customSplitFraction)
+                assertEquals(0.48f, restored.select(tool).splitFraction, 0f)
             }
-            preferences.saveToolPanelSizing(custom.expand().cycleSize())
+            preferences.saveToolPanelSizing(dragged.expand())
             val reloaded = PhoneMapSettingsPreferences(context).loadToolPanelSizing()
-            assertEquals(0.4f, reloaded.splitFraction, 0f)
-            assertEquals(0.48f, reloaded.customSplitFraction)
+            assertEquals(0.48f, reloaded.splitFraction, 0f)
             assertEquals(previousSettings, preferences.load())
-            assertEquals(0.48f, reloaded.select(MapTool.MAPS).cycleSize().splitFraction, 0f)
         } finally {
             preferences.saveToolPanelSizing(previousSizing)
         }

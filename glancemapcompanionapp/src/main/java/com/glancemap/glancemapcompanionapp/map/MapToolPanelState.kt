@@ -57,7 +57,6 @@ internal data class MapToolPanelState(
     val contentMode: MapToolContentMode = MapToolContentMode.MAIN,
     val featureSettingsSection: MapToolFeatureSettingsSection = MapToolFeatureSettingsSection.ROOT,
     val splitFraction: Float = DEFAULT_MAP_TOOL_PANEL_FRACTION,
-    val customSplitFraction: Float? = null,
 ) {
     val hasFeatureSettingsBack: Boolean
         get() = contentMode == MapToolContentMode.FEATURE_SETTINGS
@@ -133,7 +132,6 @@ internal data class MapToolPanelState(
     fun close(): MapToolPanelState =
         MapToolPanelState(
             splitFraction = splitFraction,
-            customSplitFraction = customSplitFraction,
         )
 
     private fun sectionBelongsToTool(

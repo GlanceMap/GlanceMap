@@ -2,71 +2,41 @@ package com.glancemap.glancemapcompanionapp.map
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class MapToolPanelSizingTest {
     @Test
-    fun freshPanelUses40PercentAndSkipsMissingOrDuplicateCustomSize() {
+    fun freshPanelUses40PercentAndTapTogglesFullAndBack() {
         val panel = MapToolPanelState().select(MapTool.MAPS)
         assertEquals(0.4f, panel.splitFraction, 0f)
-        assertNull(panel.customSplitFraction)
+        assertEquals(MapToolPanelSizeTarget.FULL, panel.nextSizeTarget)
         assertEquals(MapToolPanelMode.EXPANDED, panel.cycleSize().mode)
+        assertEquals(MapToolPanelSizeTarget.SPLIT, panel.cycleSize().nextSizeTarget)
         assertEquals(panel, panel.cycleSize().cycleSize())
-        assertEquals(MapToolPanelSizeTarget.FULL, panel.resize(0.4f).nextSizeTarget)
-        assertEquals(MapToolPanelSizeTarget.FULL, panel.resize(0.404f).nextSizeTarget)
     }
 
     @Test
-    fun buttonCyclesFullDefaultCustomWithoutOverwritingTheCustomSize() {
-        val custom = MapToolPanelState().select(MapTool.GPX).resize(0.48f)
-        val full = custom.cycleSize()
-        val default = full.cycleSize()
-        val restored = default.cycleSize()
+    fun aDraggedSizeReplacesTheDefaultAndTapReturnsToIt() {
+        val dragged = MapToolPanelState().select(MapTool.GPX).resize(0.48f)
+        val full = dragged.cycleSize()
 
+        assertEquals(0.48f, dragged.splitFraction, 0f)
         assertEquals(MapToolPanelMode.EXPANDED, full.mode)
-        assertEquals(0.48f, full.customSplitFraction)
-        assertEquals(MapToolPanelMode.SPLIT, default.mode)
-        assertEquals(0.4f, default.splitFraction, 0f)
-        assertEquals(0.48f, default.customSplitFraction)
-        assertEquals(custom, restored)
-        assertEquals(full, restored.cycleSize())
+        assertEquals(dragged, full.cycleSize())
     }
 
     @Test
-    fun gripArrowFollowsTheSizeATapMovesTo() {
-        val default = MapToolPanelState().select(MapTool.LAYER)
-        assertTrue(default.nextSizeGrows())
-        assertFalse(default.cycleSize().nextSizeGrows())
-        // Full -> default -> a larger custom size grows; a smaller one shrinks.
-        assertTrue(
-            default
-                .resize(0.5f)
-                .cycleSize()
-                .cycleSize()
-                .nextSizeGrows(),
-        )
-        assertFalse(
-            default
-                .resize(0.2f)
-                .cycleSize()
-                .cycleSize()
-                .nextSizeGrows(),
-        )
-    }
-
-    @Test
-    fun gripDotsCountTheSizeATapMovesTo() {
-        val default = MapToolPanelState().select(MapTool.LAYER)
-        assertEquals(3, default.nextSizeDotRows())
-        assertEquals(2, default.cycleSize().nextSizeDotRows())
-        // Full -> default -> custom: a smaller custom size shows one row, a larger one two.
-        val smallCustom = default.resize(0.25f)
-        val largeCustom = default.resize(0.6f)
-        assertEquals(1, smallCustom.cycleSize().cycleSize().nextSizeDotRows())
-        assertEquals(2, largeCustom.cycleSize().cycleSize().nextSizeDotRows())
+    fun gripArrowAndDotsShowWhereATapGoes() {
+        val split = MapToolPanelState().select(MapTool.LAYER)
+        assertTrue(split.nextSizeGrows())
+        assertEquals(3, split.nextSizeDotRows())
+        assertFalse(split.cycleSize().nextSizeGrows())
+        assertEquals(2, split.cycleSize().nextSizeDotRows())
+        // From full, a small dragged size shows one row, a larger one two.
+        assertEquals(1, split.resize(0.25f).expand().nextSizeDotRows())
+        assertEquals(2, split.resize(0.6f).expand().nextSizeDotRows())
         assertEquals(1, mapToolPanelSizeDotRows(0.25f))
         assertEquals(2, mapToolPanelSizeDotRows(0.4f))
         assertEquals(3, mapToolPanelSizeDotRows(0.4f, full = true))
@@ -74,16 +44,12 @@ class MapToolPanelSizingTest {
 
     @Test
     fun closeReopenToolSwitchAndBackKeepTheLastNonFullscreenSize() {
-        val custom = MapToolPanelState().select(MapTool.MAPS).resize(0.61f)
-        assertEquals(custom.copy(activeTool = MapTool.POI), custom.select(MapTool.POI))
-        assertEquals(custom, custom.close().select(MapTool.MAPS))
-        assertEquals(custom, custom.expand().close().select(MapTool.MAPS))
-        assertEquals(custom, custom.expand().back())
-        assertEquals(custom.close(), custom.back())
-
-        val default = custom.expand().cycleSize()
-        assertEquals(default, default.close().select(MapTool.MAPS))
-        assertEquals(0.61f, default.customSplitFraction)
+        val dragged = MapToolPanelState().select(MapTool.MAPS).resize(0.61f)
+        assertEquals(dragged.copy(activeTool = MapTool.POI), dragged.select(MapTool.POI))
+        assertEquals(dragged, dragged.close().select(MapTool.MAPS))
+        assertEquals(dragged, dragged.expand().close().select(MapTool.MAPS))
+        assertEquals(dragged, dragged.expand().back())
+        assertEquals(dragged.close(), dragged.back())
     }
 
     @Test
@@ -91,7 +57,7 @@ class MapToolPanelSizingTest {
         val panel = MapToolPanelState().select(MapTool.MAPS).expand()
         val resized = panel.resize(0.42f)
         assertEquals(MapToolPanelMode.SPLIT, resized.mode)
-        assertEquals(0.42f, resized.customSplitFraction)
+        assertEquals(0.42f, resized.splitFraction, 0f)
         assertSame(panel, panel.resize(Float.NaN))
         assertSame(panel, panel.resize(Float.POSITIVE_INFINITY))
         val closed = MapToolPanelState()
@@ -101,47 +67,37 @@ class MapToolPanelSizingTest {
 
     @Test
     fun storedSizingNormalizesNonfiniteAndOutOfRangeValues() {
-        val corrupt = MapToolPanelState(splitFraction = Float.NaN, customSplitFraction = Float.POSITIVE_INFINITY)
-        assertEquals(MapToolPanelState(), corrupt.normalizedSizing())
-        val bounded = MapToolPanelState(splitFraction = -1f, customSplitFraction = 2f).normalizedSizing()
-        assertEquals(0.05f, bounded.splitFraction, 0f)
-        assertEquals(1f, bounded.customSplitFraction)
+        assertEquals(MapToolPanelState(), MapToolPanelState(splitFraction = Float.NaN).normalizedSizing())
+        assertEquals(0.05f, MapToolPanelState(splitFraction = -1f).normalizedSizing().splitFraction, 0f)
+        assertEquals(1f, MapToolPanelState(splitFraction = 2f).normalizedSizing().splitFraction, 0f)
     }
 
     @Test
-    fun everyDistinctCustomRatioCanBeRestoredIncludingNearDefaultAndNearFullscreen() {
+    fun everyDraggedRatioSurvivesAFullAndBackToggle() {
         for (fraction in listOf(0.354f, 0.987f, 1f)) {
-            val custom = MapToolPanelState().select(MapTool.MAPS).resize(fraction)
-            assertEquals(custom, custom.cycleSize().cycleSize().cycleSize())
+            val dragged = MapToolPanelState().select(MapTool.MAPS).resize(fraction)
+            assertEquals(dragged, dragged.cycleSize().cycleSize())
         }
     }
 
     @Test
     fun toolbarPanelsShareTheDraggedSizeThroughSwitchCloseAndReopen() {
-        val custom = MapToolPanelState().select(MapTool.HIKE).resize(0.61f)
-        val layers = custom.select(MapTool.LAYER)
-        val library = layers.select(MapTool.LIBRARY)
-        val hike = library.select(MapTool.HIKE)
-        assertEquals(custom, hike)
+        val dragged = MapToolPanelState().select(MapTool.HIKE).resize(0.61f)
+        val hike = dragged.select(MapTool.LAYER).select(MapTool.LIBRARY).select(MapTool.HIKE)
+        assertEquals(dragged, hike)
         listOf(MapTool.HIKE, MapTool.LAYER, MapTool.LIBRARY).forEach { tool ->
-            assertEquals(custom.copy(activeTool = tool), custom.close().select(tool))
+            assertEquals(dragged.copy(activeTool = tool), dragged.close().select(tool))
         }
-        val default = hike.cycleSize().cycleSize()
-        assertEquals(0.4f, default.select(MapTool.LAYER).select(MapTool.LIBRARY).splitFraction, 0f)
-        assertEquals(0.61f, default.select(MapTool.LAYER).cycleSize().splitFraction, 0f)
+        val backFromFull = hike.cycleSize().cycleSize()
+        assertEquals(0.61f, backFromFull.select(MapTool.LAYER).splitFraction, 0f)
     }
 
     @Test
-    fun oldDefaultUpgradesWhileExistingCustomSizesRemainAvailable() {
-        listOf(null, 0.61f).forEach { custom ->
-            val migrated =
-                MapToolPanelState(splitFraction = 0.32f, customSplitFraction = custom).normalizedSizing()
-            assertEquals(0.4f, migrated.splitFraction, 0f)
-            assertEquals(custom, migrated.customSplitFraction)
-        }
-        val custom = MapToolPanelState().select(MapTool.HIKE).resize(0.32f)
-        assertEquals(custom, custom.normalizedSizing())
-        assertEquals(custom, custom.cycleSize().cycleSize().cycleSize())
+    fun closedPanelsGrowFromTheToolbar() {
+        val axis = MapToolPanelResizeAxis(isWide = false, axisSizePx = 1_000, fractionRange = 0.1f..1f, launcherPx = 50)
+        assertEquals(0.05f, axis.closedStartFraction(), 0.0001f)
+        // At that point the whole smallest panel (100 px - 50 px toolbar) is slid away.
+        assertEquals(50f, axis.closeOverscrollPx(axis.closedStartFraction()), 0.01f)
     }
 
     @Test

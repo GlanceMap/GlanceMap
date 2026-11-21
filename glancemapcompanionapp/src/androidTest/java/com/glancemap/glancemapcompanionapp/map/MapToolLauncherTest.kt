@@ -110,7 +110,7 @@ class MapToolLauncherTest {
     fun toolsGpxOpensTheResizablePanelAndBackReturnsToTheMap() {
         setContent()
         composeRule.runOnIdle {
-            ui.value = ui.value.copy(toolPanel = MapToolPanelState(splitFraction = 0.61f, customSplitFraction = 0.61f))
+            ui.value = ui.value.copy(toolPanel = MapToolPanelState(splitFraction = 0.61f))
         }
         click(R.string.map_tool_launcher_label)
         click(R.string.map_tool_shortcut_gpx)

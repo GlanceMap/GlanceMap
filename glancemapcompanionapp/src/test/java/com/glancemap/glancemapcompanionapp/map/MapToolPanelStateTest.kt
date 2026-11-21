@@ -27,7 +27,6 @@ class MapToolPanelStateTest {
                     if (panel.mode == MapToolPanelMode.EXPANDED) MapToolPanelMode.EXPANDED else MapToolPanelMode.SPLIT
                 assertEquals(expectedMode, opened.toolPanel.mode)
                 assertEquals(panel.splitFraction, opened.toolPanel.splitFraction)
-                assertEquals(panel.customSplitFraction, opened.toolPanel.customSplitFraction)
                 assertEquals(MapToolContentMode.MAIN, opened.toolPanel.contentMode)
                 assertEquals(before.source, opened.source)
                 assertEquals(before.comparison, opened.comparison)
@@ -73,7 +72,6 @@ class MapToolPanelStateTest {
         assertEquals(MapTool.GPX_TOOLS, opened.toolPanel.activeTool)
         assertEquals(MapToolPanelMode.SPLIT, opened.toolPanel.mode)
         assertEquals(0.61f, opened.toolPanel.splitFraction, 0f)
-        assertEquals(0.61f, opened.toolPanel.customSplitFraction)
         assertEquals(before.source, opened.source)
         assertEquals(before.contentVisibility, opened.contentVisibility)
         assertEquals(opened, opened.expandTool().onMapBack())
@@ -122,7 +120,6 @@ class MapToolPanelStateTest {
         assertEquals(MapToolPanelMode.CLOSED, closed.mode)
         assertEquals(null, closed.activeTool)
         assertEquals(beforeDrag.splitFraction, closed.splitFraction)
-        assertEquals(beforeDrag.customSplitFraction, closed.customSplitFraction)
     }
 
     @Test

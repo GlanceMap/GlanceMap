@@ -196,11 +196,10 @@ class PhoneMapSavedStateTest {
         val oldSnapshot =
             saved
                 .chunked(2)
-                .filterNot { it[0] in listOf("panelFraction", "panelCustomFraction") }
+                .filterNot { it[0] == "panelFraction" }
                 .flatten()
         val restored = requireNotNull(phoneMapUiStateSaver.restore(oldSnapshot))
         assertEquals(DEFAULT_MAP_TOOL_PANEL_FRACTION, restored.toolPanel.splitFraction)
-        assertNull(restored.toolPanel.customSplitFraction)
         assertEquals(MapTool.MAPS, restored.toolPanel.activeTool)
     }
 

@@ -4,32 +4,17 @@ internal const val DEFAULT_MAP_TOOL_PANEL_FRACTION = 0.4f
 private const val MIN_MAP_TOOL_PANEL_FRACTION = 0.05f
 private const val MAX_MAP_TOOL_PANEL_FRACTION = 1f
 
+/** Where a tap on the grip takes the panel: full height, or back to its split size. */
 internal enum class MapToolPanelSizeTarget {
     FULL,
-    DEFAULT,
-    CUSTOM,
+    SPLIT,
 }
 
 internal val MapToolPanelState.nextSizeTarget: MapToolPanelSizeTarget
-    get() =
-        when {
-            mode == MapToolPanelMode.EXPANDED -> MapToolPanelSizeTarget.DEFAULT
-            splitFraction == DEFAULT_MAP_TOOL_PANEL_FRACTION &&
-                customSplitFraction != null &&
-                customSplitFraction != DEFAULT_MAP_TOOL_PANEL_FRACTION ->
-                MapToolPanelSizeTarget.CUSTOM
-            else -> MapToolPanelSizeTarget.FULL
-        }
+    get() = if (mode == MapToolPanelMode.EXPANDED) MapToolPanelSizeTarget.SPLIT else MapToolPanelSizeTarget.FULL
 
-/** Whether [cycleSize] makes the panel taller (from a split to full, or to a taller split size). */
-internal fun MapToolPanelState.nextSizeGrows(): Boolean {
-    val current = if (mode == MapToolPanelMode.EXPANDED) MAX_MAP_TOOL_PANEL_FRACTION else splitFraction
-    return when (nextSizeTarget) {
-        MapToolPanelSizeTarget.FULL -> true
-        MapToolPanelSizeTarget.DEFAULT -> DEFAULT_MAP_TOOL_PANEL_FRACTION > current
-        MapToolPanelSizeTarget.CUSTOM -> (customSplitFraction ?: current) > current
-    }
-}
+/** Whether [cycleSize] makes the panel taller (a split panel goes full). */
+internal fun MapToolPanelState.nextSizeGrows(): Boolean = nextSizeTarget == MapToolPanelSizeTarget.FULL
 
 /** Grip dot rows for a panel size: one row below the default, two from the default up, three for full. */
 internal fun mapToolPanelSizeDotRows(
@@ -43,43 +28,30 @@ internal fun mapToolPanelSizeDotRows(
     }
 
 /** Dot rows for the size a tap on the grip moves to. */
-internal fun MapToolPanelState.nextSizeDotRows(): Int =
-    when (nextSizeTarget) {
-        MapToolPanelSizeTarget.FULL -> mapToolPanelSizeDotRows(splitFraction, full = true)
-        MapToolPanelSizeTarget.DEFAULT -> mapToolPanelSizeDotRows(DEFAULT_MAP_TOOL_PANEL_FRACTION)
-        MapToolPanelSizeTarget.CUSTOM -> mapToolPanelSizeDotRows(customSplitFraction ?: splitFraction)
-    }
+internal fun MapToolPanelState.nextSizeDotRows(): Int {
+    val toFull = nextSizeTarget == MapToolPanelSizeTarget.FULL
+    return mapToolPanelSizeDotRows(splitFraction, full = toFull)
+}
 
+/** Toggles between full and the split size; the split size is the last one the user dragged to. */
 internal fun MapToolPanelState.cycleSize(): MapToolPanelState {
     if (mode == MapToolPanelMode.CLOSED) return this
     return when (nextSizeTarget) {
         MapToolPanelSizeTarget.FULL -> expand()
-        MapToolPanelSizeTarget.DEFAULT ->
-            copy(
-                mode = MapToolPanelMode.SPLIT,
-                splitFraction = DEFAULT_MAP_TOOL_PANEL_FRACTION,
-            )
-        MapToolPanelSizeTarget.CUSTOM -> copy(splitFraction = requireNotNull(customSplitFraction))
+        MapToolPanelSizeTarget.SPLIT -> copy(mode = MapToolPanelMode.SPLIT)
     }
 }
 
+/** A drag sets the split size, which every panel then keeps (40% until the first drag). */
 internal fun MapToolPanelState.resize(fraction: Float): MapToolPanelState {
     if (mode == MapToolPanelMode.CLOSED || !fraction.isFinite()) return this
-    val normalized = normalizedMapToolPanelFraction(fraction)
-    return copy(mode = MapToolPanelMode.SPLIT, splitFraction = normalized, customSplitFraction = normalized)
+    return copy(mode = MapToolPanelMode.SPLIT, splitFraction = normalizedMapToolPanelFraction(fraction))
 }
 
-internal fun MapToolPanelState.normalizedSizing(): MapToolPanelState =
-    copy(
-        // Upgrade the old preset without replacing an explicitly dragged 32% custom size.
-        splitFraction =
-            if (splitFraction == 0.32f && customSplitFraction != 0.32f) {
-                DEFAULT_MAP_TOOL_PANEL_FRACTION
-            } else {
-                normalizedMapToolPanelFraction(splitFraction)
-            },
-        customSplitFraction = customSplitFraction?.takeIf(Float::isFinite)?.let(::normalizedMapToolPanelFraction),
-    )
+internal fun MapToolPanelState.normalizedSizing(): MapToolPanelState {
+    val normalized = normalizedMapToolPanelFraction(splitFraction)
+    return copy(splitFraction = normalized)
+}
 
 private fun normalizedMapToolPanelFraction(fraction: Float): Float =
     if (fraction.isFinite()) {
@@ -106,7 +78,12 @@ internal data class MapToolPanelResizeAxis(
     val isWide: Boolean,
     val axisSizePx: Int,
     val fractionRange: ClosedFloatingPointRange<Float>,
+    /** Toolbar height inside the panel fraction (portrait), so a closed panel can grow from zero. */
+    val launcherPx: Int = 0,
 ) {
+    /** The drag position where a panel opened from a closed bar has no visible body yet. */
+    fun closedStartFraction(): Float = launcherPx.toFloat() / axisSizePx.coerceAtLeast(1)
+
     /** How far (px) a drag at [rawFraction] has pulled the panel below its smallest size. */
     fun closeOverscrollPx(rawFraction: Float): Float {
         val belowSmallest = (fractionRange.start - rawFraction).coerceAtLeast(0f)
