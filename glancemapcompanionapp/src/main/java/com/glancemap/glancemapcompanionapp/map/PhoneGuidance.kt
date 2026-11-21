@@ -195,6 +195,12 @@ internal fun buildPhoneGuidanceSession(
 internal data class PhoneGuidanceFeedbackSettings(
     val voiceEnabled: Boolean = false,
     val hapticsEnabled: Boolean = true,
+    val turnAlertsMode: String = "ALL",
+    val routeStartBehavior: String = "GO_TO_START",
+    val reverseSuggestionMode: String = "ASK",
+    val offRouteAlertsEnabled: Boolean = true,
+    val offRouteThresholdMeters: Int = 40,
+    val offRouteRepeatSeconds: Int = 60,
 )
 
 internal fun phoneGuidanceVoiceInstructionKey(
@@ -235,13 +241,39 @@ internal class PhoneGuidanceFeedbackPreferences(
         PhoneGuidanceFeedbackSettings(
             voiceEnabled = preferences.getBoolean(KEY_VOICE_ENABLED, false),
             hapticsEnabled = preferences.getBoolean(KEY_HAPTICS_ENABLED, true),
+            turnAlertsMode =
+                preferences
+                    .getString(KEY_TURN_ALERTS_MODE, "ALL")
+                    ?.takeIf { it in PHONE_TURN_ALERT_MODES } ?: "ALL",
+            routeStartBehavior =
+                preferences
+                    .getString(KEY_ROUTE_START, "GO_TO_START")
+                    ?.takeIf { it in PHONE_ROUTE_START_MODES } ?: "GO_TO_START",
+            reverseSuggestionMode =
+                preferences
+                    .getString(KEY_REVERSE_SUGGESTION, "ASK")
+                    ?.takeIf { it in PHONE_REVERSE_SUGGESTION_MODES } ?: "ASK",
+            offRouteAlertsEnabled = preferences.getBoolean(KEY_OFF_ROUTE_ALERTS, true),
+            offRouteThresholdMeters =
+                preferences.getInt(KEY_OFF_ROUTE_THRESHOLD, 40).takeIf { it in PHONE_OFF_ROUTE_DISTANCES } ?: 40,
+            offRouteRepeatSeconds =
+                preferences.getInt(KEY_OFF_ROUTE_REPEAT, 60).takeIf { it in PHONE_OFF_ROUTE_REPEATS } ?: 60,
         )
 
     fun save(settings: PhoneGuidanceFeedbackSettings) {
+        val routeStart = settings.routeStartBehavior.takeIf { it in PHONE_ROUTE_START_MODES } ?: "GO_TO_START"
+        val reverse = settings.reverseSuggestionMode.takeIf { it in PHONE_REVERSE_SUGGESTION_MODES } ?: "ASK"
+        val threshold = settings.offRouteThresholdMeters.takeIf { it in PHONE_OFF_ROUTE_DISTANCES } ?: 40
         preferences
             .edit()
             .putBoolean(KEY_VOICE_ENABLED, settings.voiceEnabled)
             .putBoolean(KEY_HAPTICS_ENABLED, settings.hapticsEnabled)
+            .putString(KEY_TURN_ALERTS_MODE, settings.turnAlertsMode.takeIf { it in PHONE_TURN_ALERT_MODES } ?: "ALL")
+            .putString(KEY_ROUTE_START, routeStart)
+            .putString(KEY_REVERSE_SUGGESTION, reverse)
+            .putBoolean(KEY_OFF_ROUTE_ALERTS, settings.offRouteAlertsEnabled)
+            .putInt(KEY_OFF_ROUTE_THRESHOLD, threshold)
+            .putInt(KEY_OFF_ROUTE_REPEAT, settings.offRouteRepeatSeconds.takeIf { it in PHONE_OFF_ROUTE_REPEATS } ?: 60)
             .apply()
     }
 
@@ -249,19 +281,33 @@ internal class PhoneGuidanceFeedbackPreferences(
         const val PREFERENCES_NAME = "phone_guidance_feedback"
         const val KEY_VOICE_ENABLED = "voice_enabled"
         const val KEY_HAPTICS_ENABLED = "haptics_enabled"
+        const val KEY_TURN_ALERTS_MODE = "turn_alerts_mode"
+        const val KEY_ROUTE_START = "route_start"
+        const val KEY_REVERSE_SUGGESTION = "reverse_suggestion"
+        const val KEY_OFF_ROUTE_ALERTS = "off_route_alerts"
+        const val KEY_OFF_ROUTE_THRESHOLD = "off_route_threshold"
+        const val KEY_OFF_ROUTE_REPEAT = "off_route_repeat"
     }
 }
+
+private val PHONE_TURN_ALERT_MODES = setOf("ALL", "IMPORTANT", "OFF")
+private val PHONE_ROUTE_START_MODES = setOf("GO_TO_START", "NEAREST_POINT", "ASK")
+private val PHONE_REVERSE_SUGGESTION_MODES = setOf("ASK", "NEVER")
+internal val PHONE_OFF_ROUTE_DISTANCES = listOf(20, 40, 60, 80, 100)
+internal val PHONE_OFF_ROUTE_REPEATS = listOf(30, 60, 120)
 
 internal enum class PhoneGuidanceFeedbackEvent { OFF_ROUTE, BACK_ON_ROUTE, ARRIVAL }
 
 internal fun phoneGuidanceFeedbackEvent(
     previous: TrailGuidanceState?,
     current: TrailGuidanceState,
+    offRouteAlertsEnabled: Boolean = true,
 ): PhoneGuidanceFeedbackEvent? {
     if (!current.active) return null
     if (current.mode == TrailGuidanceMode.FINISHED) {
         return if (previous?.mode == TrailGuidanceMode.FINISHED) null else PhoneGuidanceFeedbackEvent.ARRIVAL
     }
+    if (!offRouteAlertsEnabled) return null
     if (current.mode != TrailGuidanceMode.FOLLOW_ROUTE) return null
     return when {
         current.offRoute && (previous?.mode != TrailGuidanceMode.FOLLOW_ROUTE || previous.offRoute != true) ->

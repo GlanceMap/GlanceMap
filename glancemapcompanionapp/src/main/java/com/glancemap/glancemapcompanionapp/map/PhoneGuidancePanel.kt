@@ -204,7 +204,94 @@ internal fun PhoneHikeSettingsPanel() {
             settings = it
             preferences.save(it)
         }
+        PhoneGuidanceOptions(settings) {
+            settings = it
+            preferences.save(it)
+        }
     }
+}
+
+@Composable
+@Suppress("FunctionNaming") // Compose UI functions use uppercase names.
+private fun PhoneGuidanceOptions(
+    settings: PhoneGuidanceFeedbackSettings,
+    onChange: (PhoneGuidanceFeedbackSettings) -> Unit,
+) {
+    val turnOptions =
+        listOf(
+            "ALL" to stringResource(R.string.phone_guidance_turn_alerts_all),
+            "IMPORTANT" to stringResource(R.string.phone_guidance_turn_alerts_important),
+            "OFF" to stringResource(R.string.phone_guidance_turn_alerts_off),
+        )
+    mapToolsMapSettingPicker(
+        label = stringResource(R.string.phone_guidance_turn_alerts),
+        selectedLabel = turnOptions.first { it.first == settings.turnAlertsMode }.second,
+        options = turnOptions,
+        onSelect = { value ->
+            onChange(settings.copy(turnAlertsMode = value))
+        },
+    )
+    val startOptions =
+        listOf(
+            "GO_TO_START" to stringResource(R.string.phone_guidance_route_start_beginning),
+            "NEAREST_POINT" to stringResource(R.string.phone_guidance_route_start_nearest),
+            "ASK" to stringResource(R.string.phone_guidance_route_start_ask),
+        )
+    mapToolsMapSettingPicker(
+        label = stringResource(R.string.phone_guidance_route_start),
+        selectedLabel = startOptions.first { it.first == settings.routeStartBehavior }.second,
+        options = startOptions,
+        onSelect = { value ->
+            onChange(settings.copy(routeStartBehavior = value))
+        },
+    )
+    val reverseOptions =
+        listOf(
+            "ASK" to stringResource(R.string.phone_guidance_reverse_near_end),
+            "NEVER" to stringResource(R.string.phone_guidance_reverse_never),
+        )
+    mapToolsMapSettingPicker(
+        label = stringResource(R.string.phone_guidance_reverse_suggestion),
+        selectedLabel = reverseOptions.first { it.first == settings.reverseSuggestionMode }.second,
+        options = reverseOptions,
+        onSelect = { value ->
+            onChange(settings.copy(reverseSuggestionMode = value))
+        },
+    )
+    PhoneOffRouteOptions(settings, onChange)
+}
+
+@Composable
+@Suppress("FunctionNaming") // Compose UI functions use uppercase names.
+private fun PhoneOffRouteOptions(
+    settings: PhoneGuidanceFeedbackSettings,
+    onChange: (PhoneGuidanceFeedbackSettings) -> Unit,
+) {
+    mapToolsMapsToggle(
+        label = stringResource(R.string.phone_guidance_off_route_alerts),
+        checked = settings.offRouteAlertsEnabled,
+        onCheckedChange = { value ->
+            onChange(settings.copy(offRouteAlertsEnabled = value))
+        },
+    )
+    mapToolsMapSettingPicker(
+        label = stringResource(R.string.phone_guidance_off_route_distance),
+        selectedLabel = stringResource(R.string.phone_guidance_distance_meters, settings.offRouteThresholdMeters),
+        options =
+            PHONE_OFF_ROUTE_DISTANCES.map { it to stringResource(R.string.phone_guidance_distance_meters, it) },
+        onSelect = { value ->
+            onChange(settings.copy(offRouteThresholdMeters = value))
+        },
+    )
+    mapToolsMapSettingPicker(
+        label = stringResource(R.string.phone_guidance_off_route_repeat),
+        selectedLabel = stringResource(R.string.phone_guidance_interval_seconds, settings.offRouteRepeatSeconds),
+        options =
+            PHONE_OFF_ROUTE_REPEATS.map { it to stringResource(R.string.phone_guidance_interval_seconds, it) },
+        onSelect = { value ->
+            onChange(settings.copy(offRouteRepeatSeconds = value))
+        },
+    )
 }
 
 @Composable

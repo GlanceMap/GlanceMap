@@ -755,6 +755,13 @@ internal fun mapToolsSettingsPanel(
                     },
                 )
                 mapToolsSettingsSection(
+                    title = stringResource(R.string.phone_settings_turn_by_turn),
+                    summary = stringResource(R.string.phone_settings_turn_by_turn_summary),
+                    onClick = {
+                        onOpenSettingsSection(MapToolFeatureSettingsSection.GENERAL_TURN_BY_TURN)
+                    },
+                )
+                mapToolsSettingsSection(
                     title = stringResource(R.string.map_tools_settings_gps_title),
                     summary = stringResource(R.string.map_tools_settings_gps_summary),
                     onClick = {
@@ -818,6 +825,8 @@ internal fun mapToolsSettingsPanel(
             }
 
         MapToolFeatureSettingsSection.GENERAL_RECORDING -> phoneRecordingGeneralSettings(state)
+
+        MapToolFeatureSettingsSection.GENERAL_TURN_BY_TURN -> PhoneHikeSettingsPanel()
 
         MapToolFeatureSettingsSection.GENERAL_GPS -> phoneRecordingGpsGeneralSettings(state)
 

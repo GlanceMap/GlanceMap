@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_settings_turn_by_turn">Turn-by-turn</string>
+    <string name="phone_settings_turn_by_turn_summary">Voice and vibration alerts</string>
+    <string name="phone_rec_distance_vibration">Distance vibration</string>
+    <string name="phone_rec_time_vibration">Time vibration</string>
+    <string name="phone_rec_with_guidance">Start recording with guidance</string>
+    <string name="phone_guidance_turn_alerts">Turn alerts</string>
+    <string name="phone_guidance_turn_alerts_all">All turns</string>
+    <string name="phone_guidance_turn_alerts_important">Major turns</string>
+    <string name="phone_guidance_turn_alerts_off">Off</string>
+    <string name="phone_guidance_route_start">Route start behavior</string>
+    <string name="phone_guidance_route_start_beginning">Go to route start</string>
+    <string name="phone_guidance_route_start_nearest">Start at nearest point</string>
+    <string name="phone_guidance_route_start_ask">Ask each time</string>
+    <string name="phone_guidance_reverse_suggestion">Suggest reverse route</string>
+    <string name="phone_guidance_reverse_near_end">When near the end</string>
+    <string name="phone_guidance_reverse_never">Never</string>
+    <string name="phone_guidance_off_route_alerts">Off-route alerts</string>
+    <string name="phone_guidance_off_route_distance">Off-route distance</string>
+    <string name="phone_guidance_off_route_repeat">Repeat off-route alert</string>
+    <string name="phone_guidance_distance_meters">%1$d m</string>
+    <string name="phone_guidance_interval_seconds">%1$d s</string>
+</resources>

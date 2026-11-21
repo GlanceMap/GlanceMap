@@ -5,7 +5,11 @@ import com.glancemap.trailcore.guidance.TrailGuidanceCommand
 import com.glancemap.trailcore.guidance.TrailGuidanceEtaConfig
 import com.glancemap.trailcore.guidance.TrailGuidanceInstruction
 import com.glancemap.trailcore.guidance.TrailGuidanceMode
+import com.glancemap.trailcore.guidance.TrailGuidanceOffRouteConfirmationState
+import com.glancemap.trailcore.guidance.TrailGuidanceStartDecision
 import com.glancemap.trailcore.guidance.TrailGuidanceState
+import com.glancemap.trailcore.guidance.evaluateTrailGuidanceStartDecision
+import com.glancemap.trailcore.guidance.updateGuidanceOffRouteConfirmation
 import com.glancemap.trailcore.profile.TrailGuidanceHint
 import com.glancemap.trailcore.profile.TrailGuidanceHintSource
 import com.glancemap.trailcore.profile.TrailPacingConfig
@@ -22,6 +26,84 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PhoneGuidanceTest {
+    @Test
+    fun guidanceOptionsPreserveExistingPhoneDefaults() {
+        val settings = PhoneGuidanceFeedbackSettings()
+        assertEquals("GO_TO_START", settings.routeStartBehavior)
+        assertEquals("ASK", settings.reverseSuggestionMode)
+        assertTrue(settings.offRouteAlertsEnabled)
+        assertEquals(40, settings.offRouteThresholdMeters)
+        assertEquals(60, settings.offRouteRepeatSeconds)
+    }
+
+    @Test
+    fun routeStartAndReverseSettingsControlSharedGuidanceDecisions() {
+        val route =
+            PhoneGuidanceRouteDraft(
+                trackId = "route",
+                trackTitle = "Route",
+                points = (0..4).map { TrailPoint(GeoPoint(0.0, it * 0.001), null) },
+                routeOffsetMeters = 0.0,
+                activityProfile = "HIKE",
+                etaConfig = TrailGuidanceEtaConfig(flatSpeedMps = 1.2),
+            )
+        val session = buildPhoneGuidanceSession(route)
+
+        fun decision(
+            settings: PhoneGuidanceFeedbackSettings,
+            position: GeoPoint,
+        ) = evaluateTrailGuidanceStartDecision(
+            session = session,
+            location = position,
+            locationAccuracyMeters = 5f,
+            hasFreshLocationFix = true,
+            previousStableMidRouteSampleCount = 1,
+            routeStartBehavior = settings.routeStartBehavior,
+            reverseSuggestionMode = settings.reverseSuggestionMode,
+        )
+
+        val midRoute = GeoPoint(0.0, 0.002)
+        val defaults = PhoneGuidanceFeedbackSettings(reverseSuggestionMode = "NEVER")
+        assertNull(decision(defaults, midRoute).decision)
+        assertTrue(decision(defaults.copy(routeStartBehavior = "NEAREST_POINT"), midRoute).markNearestPointStartReached)
+        assertEquals(
+            TrailGuidanceStartDecision.START_HERE,
+            decision(defaults.copy(routeStartBehavior = "ASK"), midRoute).decision,
+        )
+        assertEquals(
+            TrailGuidanceStartDecision.REVERSE_ROUTE,
+            decision(defaults.copy(reverseSuggestionMode = "ASK"), GeoPoint(0.0, 0.0039)).decision,
+        )
+        assertNull(decision(defaults, GeoPoint(0.0, 0.0039)).decision)
+    }
+
+    @Test
+    fun selectedOffRouteThresholdStillRequiresConfirmation() {
+        fun confirmedAt(threshold: Int): Boolean {
+            val first =
+                updateGuidanceOffRouteConfirmation(
+                    TrailGuidanceOffRouteConfirmationState(),
+                    30.0,
+                    threshold.toDouble(),
+                    allowOffRouteEntry = true,
+                )
+            assertFalse(first.offRoute)
+            return updateGuidanceOffRouteConfirmation(
+                first,
+                30.0,
+                threshold.toDouble(),
+                allowOffRouteEntry = true,
+            ).offRoute
+        }
+        assertTrue(confirmedAt(20))
+        assertFalse(confirmedAt(40))
+    }
+
+    @Test
+    fun guidanceSettingsDefaultToAllTurnAlerts() {
+        assertEquals("ALL", PhoneGuidanceFeedbackSettings().turnAlertsMode)
+    }
+
     @Test
     fun locationFailureKeepsGuidanceProgressButDisablesTheStaleManeuver() {
         val instruction =
@@ -112,16 +194,18 @@ class PhoneGuidanceTest {
             guidance: TrailGuidanceState = due,
             paused: Boolean = false,
             voiceEnabled: Boolean = true,
+            turnAlertsMode: String = PhoneGuidanceFeedbackSettings().turnAlertsMode,
         ) = phoneGuidanceVoiceInstructionKey(
             guidance = guidance,
             paused = paused,
             voiceEnabled = voiceEnabled,
             speedMps = 2f,
             activityProfile = "HIKE",
-            turnAlertsMode = "ALL",
+            turnAlertsMode = turnAlertsMode,
         )
 
         assertEquals("route:false:3:LEFT", voiceKey())
+        assertNull(voiceKey(turnAlertsMode = "OFF"))
         assertNull(voiceKey(due.copy(distanceToInstructionMeters = 36.0)))
         assertNull(voiceKey(due.copy(distanceFromStartMeters = 101.0, distanceToInstructionMeters = 0.0)))
         assertNull(voiceKey(due.copy(offRoute = true)))
@@ -260,6 +344,12 @@ class PhoneGuidanceTest {
         assertEquals(PhoneGuidanceFeedbackEvent.OFF_ROUTE, phoneGuidanceFeedbackEvent(following, offRoute))
         assertEquals(PhoneGuidanceFeedbackEvent.BACK_ON_ROUTE, phoneGuidanceFeedbackEvent(offRoute, following))
         assertEquals(PhoneGuidanceFeedbackEvent.ARRIVAL, phoneGuidanceFeedbackEvent(following, finished))
+        assertNull(phoneGuidanceFeedbackEvent(following, offRoute, offRouteAlertsEnabled = false))
+        assertNull(phoneGuidanceFeedbackEvent(offRoute, following, offRouteAlertsEnabled = false))
+        assertEquals(
+            PhoneGuidanceFeedbackEvent.ARRIVAL,
+            phoneGuidanceFeedbackEvent(following, finished, offRouteAlertsEnabled = false),
+        )
         assertNull(phoneGuidanceFeedbackEvent(finished, finished))
         assertFalse(PhoneGuidanceFeedbackSettings().voiceEnabled)
         assertTrue(PhoneGuidanceFeedbackSettings().hapticsEnabled)

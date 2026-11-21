@@ -46,6 +46,7 @@ internal enum class MapToolFeatureSettingsSection {
     GENERAL_DATA,
     GENERAL_ACTIVITY,
     GENERAL_RECORDING,
+    GENERAL_TURN_BY_TURN,
     GENERAL_GPS,
     GENERAL_COMPASS,
 }
@@ -184,6 +185,7 @@ internal data class MapToolPanelState(
                 MapToolFeatureSettingsSection.GENERAL_DATA,
                 MapToolFeatureSettingsSection.GENERAL_ACTIVITY,
                 MapToolFeatureSettingsSection.GENERAL_RECORDING,
+                MapToolFeatureSettingsSection.GENERAL_TURN_BY_TURN,
                 MapToolFeatureSettingsSection.GENERAL_GPS,
                 MapToolFeatureSettingsSection.GENERAL_COMPASS,
             )

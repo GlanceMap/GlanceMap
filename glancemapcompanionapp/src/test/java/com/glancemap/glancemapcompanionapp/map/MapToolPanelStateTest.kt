@@ -287,6 +287,7 @@ class MapToolPanelStateTest {
         listOf(
             MapToolFeatureSettingsSection.GENERAL_ACTIVITY,
             MapToolFeatureSettingsSection.GENERAL_RECORDING,
+            MapToolFeatureSettingsSection.GENERAL_TURN_BY_TURN,
             MapToolFeatureSettingsSection.GENERAL_GPS,
             MapToolFeatureSettingsSection.GENERAL_COMPASS,
             MapToolFeatureSettingsSection.GENERAL_DATA,

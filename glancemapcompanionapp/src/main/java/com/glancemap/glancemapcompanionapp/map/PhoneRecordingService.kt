@@ -267,7 +267,9 @@ internal class PhoneRecordingService :
         )
     }
     private val vibrator by lazy { getSystemService(Vibrator::class.java) }
-    private val guidanceTuning = TrailGuidanceTuning(offRouteDistanceMeters = 40.0)
+    private val guidanceTuning: TrailGuidanceTuning
+        get() =
+            TrailGuidanceTuning(offRouteDistanceMeters = guidanceFeedbackPreferences.load().offRouteThresholdMeters.toDouble())
     private var locationCallback: LocationCallback? = null
     private var guidanceRoute: PhoneGuidanceRouteDraft? = null
     private var guidanceSession: com.glancemap.trailcore.guidance.TrailGuidanceSession? = null
@@ -1324,7 +1326,26 @@ internal class PhoneRecordingService :
 
         var session = guidanceSession ?: buildPhoneGuidanceSession(route, guidanceProgress)
         val point = GeoPoint(location.latitude, location.longitude)
+        val feedbackSettings = guidanceFeedbackPreferences.load()
+        val guidanceTuning =
+            TrailGuidanceTuning(offRouteDistanceMeters = feedbackSettings.offRouteThresholdMeters.toDouble())
         if (!session.startReached && isGuidanceStartReached(session, point, guidanceTuning)) {
+            guidanceProgress = guidanceProgress.copy(startReached = true)
+            session = session.copy(startReached = true)
+            guidanceSession = session
+        }
+        val startDecision =
+            evaluateTrailGuidanceStartDecision(
+                session = session,
+                location = point,
+                locationAccuracyMeters = fix.accuracyMeters,
+                hasFreshLocationFix = true,
+                previousStableMidRouteSampleCount = guidanceProgress.stableMidRouteSampleCount,
+                routeStartBehavior = feedbackSettings.routeStartBehavior,
+                reverseSuggestionMode = feedbackSettings.reverseSuggestionMode,
+                tuning = guidanceTuning,
+            )
+        if (startDecision.markNearestPointStartReached) {
             guidanceProgress = guidanceProgress.copy(startReached = true)
             session = session.copy(startReached = true)
             guidanceSession = session
@@ -1362,18 +1383,8 @@ internal class PhoneRecordingService :
                 alertSessionKey = "${session.trackId}:${session.reversed}",
                 alertGpsDeliveryIntervalMs = deliveryIntervalMillis,
             )
-        val feedbackEvent = phoneGuidanceFeedbackEvent(current.guidance, guidance)
-        val startDecision =
-            evaluateTrailGuidanceStartDecision(
-                session = session,
-                location = point,
-                locationAccuracyMeters = fix.accuracyMeters,
-                hasFreshLocationFix = true,
-                previousStableMidRouteSampleCount = guidanceProgress.stableMidRouteSampleCount,
-                routeStartBehavior = PHONE_GUIDANCE_ROUTE_START_BEHAVIOR,
-                reverseSuggestionMode = PHONE_GUIDANCE_REVERSE_SUGGESTION_MODE,
-                tuning = guidanceTuning,
-            )
+        val feedbackEvent =
+            phoneGuidanceFeedbackEvent(current.guidance, guidance, feedbackSettings.offRouteAlertsEnabled)
         guidanceProgress =
             guidanceProgress.copy(
                 distanceFromStartMeters = guidance.distanceFromStartMeters ?: guidanceProgress.distanceFromStartMeters,
@@ -1397,7 +1408,6 @@ internal class PhoneRecordingService :
             logEvent("event=guidance_start_decision decision=${pendingDecision.name.lowercase()} source=automatic")
         }
         val sampleInterval = measuredDeliveryIntervalMillis.takeIf { it > 0L } ?: deliveryIntervalMillis
-        val feedbackSettings = guidanceFeedbackPreferences.load()
         val voiceInstruction = guidance.nextInstruction
         val voiceInstructionKey =
             phoneGuidanceVoiceInstructionKey(
@@ -1406,7 +1416,7 @@ internal class PhoneRecordingService :
                 voiceEnabled = feedbackSettings.voiceEnabled,
                 speedMps = location.speed.takeIf { location.hasSpeed() && it.isFinite() && it > 0f },
                 activityProfile = route.activityProfile,
-                turnAlertsMode = PHONE_GUIDANCE_TURN_ALERTS_MODE,
+                turnAlertsMode = feedbackSettings.turnAlertsMode,
             )
         if (voiceInstruction != null &&
             voiceInstructionKey != null &&
@@ -1437,7 +1447,7 @@ internal class PhoneRecordingService :
                     activityProfile = route.activityProfile,
                     gpsDeliveryIntervalMs = sampleInterval.coerceAtLeast(1L),
                     hapticsEnabled = feedbackSettings.hapticsEnabled,
-                    turnAlertsMode = PHONE_GUIDANCE_TURN_ALERTS_MODE,
+                    turnAlertsMode = feedbackSettings.turnAlertsMode,
                     fixTimestampMs = elapsedMillis,
                 ),
             )
@@ -1446,7 +1456,7 @@ internal class PhoneRecordingService :
             when {
                 event.outcome != TrailGuidanceAlertOutcome.FIRED ->
                     logEvent("event=guidance_alert outcome=suppressed channel=haptics reason=$reason")
-                !shouldAlertForTurn(PHONE_GUIDANCE_TURN_ALERTS_MODE, event.instruction.command) ->
+                !shouldAlertForTurn(feedbackSettings.turnAlertsMode, event.instruction.command) ->
                     logEvent("event=guidance_alert outcome=suppressed channel=haptics reason=turn_mode")
                 event.instructionKey == guidanceProgress.lastAlertInstructionKey ->
                     logEvent("event=guidance_alert outcome=suppressed channel=haptics reason=already_delivered")
@@ -1479,6 +1489,12 @@ internal class PhoneRecordingService :
             ),
         )
         handleGuidanceFeedback(feedbackEvent)
+        if (guidance.mode == TrailGuidanceMode.FOLLOW_ROUTE &&
+            guidance.offRoute &&
+            feedbackSettings.offRouteAlertsEnabled
+        ) {
+            startOffRouteFeedback()
+        }
         persistGuidanceProgress(force = false)
         val nextInterval =
             resolveTrailGuidanceGpsIntervalMs(
@@ -1626,8 +1642,10 @@ internal class PhoneRecordingService :
                 guidanceOffRouteFeedbackJob = null
                 val settings = guidanceFeedbackPreferences.load()
                 logGuidanceFeedbackTransition("back_on_route", settings)
-                if (settings.hapticsEnabled) vibrateForGuidanceRecovery()
-                if (settings.voiceEnabled) speakGuidanceFeedback(R.string.phone_guidance_speech_back_on_route)
+                if (settings.offRouteAlertsEnabled && settings.hapticsEnabled) vibrateForGuidanceRecovery()
+                if (settings.offRouteAlertsEnabled && settings.voiceEnabled) {
+                    speakGuidanceFeedback(R.string.phone_guidance_speech_back_on_route)
+                }
             }
             PhoneGuidanceFeedbackEvent.ARRIVAL -> {
                 guidanceOffRouteFeedbackJob?.cancel()
@@ -1648,9 +1666,9 @@ internal class PhoneRecordingService :
                 while (true) {
                     locationLock.withLock {
                         val current = PhoneGuidanceSessionStore.state.value
-                        if (current.session == null ||
-                            current.paused ||
-                            current.guidance?.offRoute != true
+                        if (current.session == null || current.paused) return@launch
+                        if (current.guidance?.mode != TrailGuidanceMode.FOLLOW_ROUTE ||
+                            current.guidance.offRoute != true
                         ) {
                             return@launch
                         }
@@ -1664,11 +1682,12 @@ internal class PhoneRecordingService :
                             return@launch
                         }
                         val settings = guidanceFeedbackPreferences.load()
+                        if (!settings.offRouteAlertsEnabled) return@launch
                         if (settings.hapticsEnabled) vibrateForGuidanceOffRoute()
                         if (settings.voiceEnabled) speakGuidanceFeedback(R.string.phone_guidance_speech_off_route)
                         logGuidanceFeedbackDelivery("off_route_repeat", settings)
                     }
-                    delay(GUIDANCE_OFF_ROUTE_REPEAT_SECONDS * 1_000L)
+                    delay(guidanceFeedbackPreferences.load().offRouteRepeatSeconds * 1_000L)
                 }
             }
     }
@@ -2954,7 +2973,6 @@ internal class PhoneRecordingService :
         private const val REQUEST_GUIDANCE_STOP = 4222
         private const val DRAFT_PERSIST_DELAY_MILLIS = 30_000L
         private const val GUIDANCE_CADENCE_RECONFIGURE_DELAY_MS = 250L
-        private const val GUIDANCE_OFF_ROUTE_REPEAT_SECONDS = 60L
         private const val DIAGNOSTIC_SUMMARY_INTERVAL_MILLIS = 30_000L
         private const val MIN_LOCATION_INTERVAL_MILLIS = 1_000L
         private const val MIN_ACCEPT_INTERVAL_MILLIS = 850L
@@ -2980,9 +2998,6 @@ internal class PhoneRecordingService :
         private val BIKE_RESUME_DISTANCE = RecordingSettings.AUTO_PAUSE_BIKE_RESUME_DISTANCE_M.toDouble()
         private const val AUTO_PAUSE_RADIUS_FACTOR = RecordingSettings.AUTO_PAUSE_ACCURACY_RADIUS_FACTOR
         private const val AUTO_PAUSE_RESUME_RADIUS_FACTOR = RecordingSettings.AUTO_PAUSE_ACCURACY_RESUME_FACTOR
-        private const val PHONE_GUIDANCE_ROUTE_START_BEHAVIOR = "GO_TO_START"
-        private const val PHONE_GUIDANCE_REVERSE_SUGGESTION_MODE = "ASK"
-        private const val PHONE_GUIDANCE_TURN_ALERTS_MODE = "ALL"
     }
 }
 
