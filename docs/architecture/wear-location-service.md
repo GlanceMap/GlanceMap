@@ -153,22 +153,36 @@ result yet, and battery cost is not measured (modes are tuned from separate batt
   the screen turning off stops the test, because background location limits would distort it.
 - Warm-up at 1 s until at least 5 fixes with a median of at least 6 satellites used in the last
   5 status reports (60 s limit, otherwise "retry in open sky"; nothing is stored).
-- Probes on the ladder 5, 10, 15, 20, 30 s, starting at 10 s and bisecting between the longest
-  interval seen awake and the shortest seen asleep (at most three probes). Each probe watches
-  `max(3 × interval, 30 s)`.
+- Probes on the ladder 5, 10, 12, 15, 20, 30 s, starting at 10 s and bisecting between the
+  longest interval seen awake and the shortest seen asleep (lower middle candidate; at most four
+  probes). Each probe watches `max(4 × interval, 30 s)`, so a chip that delivers only every second
+  cycle still shows two fixes.
 - A probe is **asleep** when satellite status goes quiet for at least `max(interval / 2, 5 s)`
   (window edges included), or the median spacing between fix times reaches 1.5 × interval;
   **unknown** with fewer than 2 status reports and fewer than 2 fixes, which ends the test
   without a result.
+- Each probe also logs the delivered fix spacing and the satellites used at each fix: the most
+  used in status reports up to 3 s before it, because a waking chip reports 0 used while it
+  reacquires.
+- The first sleeping interval is then probed again with a 1 s minimum update interval
+  (`variant=min_update_1s`, logged only). Fixes arriving closer together then means Android's
+  delivery rules stretched the spacing; unchanged spacing means the chip's own wake schedule.
 - Batching check (Android 12+): 1 s fixes with a 30 s maximum delivery delay for 40 s. Five or
   more fixes in one callback means batching works; at least 10 single-fix callbacks means it
   does not. This runs with the screen on, so a watch that batches only while the processor
   sleeps can report "no batching".
-- The result (longest awake interval, shortest sleeping interval, batching verdict, time) is
-  stored on the watch and shown on the chip; `GpsChipTest` lines record each probe in diagnostics.
+- The result (longest awake interval, shortest sleeping interval, delivered fix spacing there,
+  batching verdict, time) is stored on the watch and shown on the chip; `GpsChipTest` lines
+  record each probe in diagnostics. A run takes about 4–5 minutes.
 
-Until checked against the OnePlus reference (awake at 10 s, asleep at 20 s), the thresholds
-above are first estimates.
+OnePlus OPWWE251, two runs on 2026-11-21 with the earlier ladder (no 12 s rung): awake at 10 s
+(no status gap over 1.3 s, fixes every 9–10 s), asleep at 15 s and 20 s, no batching with the
+screen on. Asleep, the chip was off for 26 s and 35 s with on-periods of about 4.5 s (hot starts
+of 3.2–4.6 s), and delivered fixes about every 31 s and 39 s, about twice the requested interval,
+from 14–15 satellites instead of 28–40. Both runs matched to within milliseconds. Android's GNSS
+layer is believed to switch the chip off between fixes above 10 s, which matches the observed
+point; this has not been checked in the OnePlus build. Whether the doubling comes from delivery
+rules or the chip's schedule is what the `min_update_1s` probe checks.
 
 ## Global diagnostics capture
 

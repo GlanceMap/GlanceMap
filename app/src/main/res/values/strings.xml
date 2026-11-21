@@ -1647,7 +1647,7 @@
     <string name="settings_gps_accuracy_circle">"GPS accuracy circle"</string>
     <string name="settings_gps_chip_test">"GPS chip test"</string>
     <string name="settings_gps_chip_test_stop">"Stop GPS chip test"</string>
-    <string name="settings_gps_chip_test_idle">"Outdoors, about 3 min. Finds when GPS sleeps"</string>
+    <string name="settings_gps_chip_test_idle">"Outdoors, about 5 min. Finds when GPS sleeps"</string>
     <string name="settings_gps_chip_test_warmup">"Waiting for a good fix…"</string>
     <string name="settings_gps_chip_test_probe">"Testing GPS every %1$d s…"</string>
     <string name="settings_gps_chip_test_batching">"Checking batching…"</string>
@@ -1655,6 +1655,7 @@
     <string name="settings_gps_chip_awake_up_to">"awake at %1$d s"</string>
     <string name="settings_gps_chip_awake_none">"sleeps at every interval"</string>
     <string name="settings_gps_chip_sleeps_from">"sleeps at %1$d s"</string>
+    <string name="settings_gps_chip_sleeps_from_spacing">"sleeps at %1$d s (fix every ~%2$d s)"</string>
     <string name="settings_gps_chip_never_sleeps">"no sleep seen"</string>
     <string name="settings_gps_chip_batching_yes">"batching works"</string>
     <string name="settings_gps_chip_batching_no">"no batching"</string>

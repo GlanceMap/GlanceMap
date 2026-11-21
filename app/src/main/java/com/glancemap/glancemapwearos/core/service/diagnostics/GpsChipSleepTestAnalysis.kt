@@ -6,11 +6,17 @@ package com.glancemap.glancemapwearos.core.service.diagnostics
  * and read whether fixes were batched. Nothing here changes how recording or guidance request GPS.
  */
 
-/** Intervals tried, in order of length. The test starts at [GPS_CHIP_TEST_START_INTERVAL_MS]. */
-internal val GPS_CHIP_TEST_INTERVAL_LADDER_MS = listOf(5_000L, 10_000L, 15_000L, 20_000L, 30_000L)
+/**
+ * Intervals tried, in order of length. The test starts at [GPS_CHIP_TEST_START_INTERVAL_MS]. 12 s
+ * sits just above the 10 s point where Android's GNSS layer may switch the chip off between fixes.
+ */
+internal val GPS_CHIP_TEST_INTERVAL_LADDER_MS = listOf(5_000L, 10_000L, 12_000L, 15_000L, 20_000L, 30_000L)
 internal const val GPS_CHIP_TEST_START_INTERVAL_MS = 10_000L
 
-/** Watching three requested cycles (at least 30 s) shows one full sleep at the OnePlus 20 s point. */
+/**
+ * Four requested cycles (at least 30 s): a sleeping OnePlus OPWWE251 delivers about every second
+ * cycle, so this still catches two fixes and their spacing.
+ */
 internal fun gpsChipProbeDurationMs(intervalMs: Long): Long = maxOf(intervalMs * PROBE_CYCLES, MIN_PROBE_DURATION_MS)
 
 /** An awake chip reports satellite status about every second; a sleeping one goes quiet. */
@@ -28,6 +34,9 @@ internal data class GpsChipProbeObservation(
     val fixAtMs: List<Long>,
 )
 
+/** Status reports up to this long before a fix count towards that fix's satellites. */
+internal const val GPS_CHIP_FIX_STATUS_WINDOW_MS = 3_000L
+
 internal enum class GpsChipProbeVerdict(
     val telemetryValue: String,
 ) {
@@ -41,7 +50,8 @@ internal data class GpsChipProbeResult(
     val verdict: GpsChipProbeVerdict,
     val maxStatusSilenceMs: Long?,
     val medianFixSpacingMs: Long?,
-    val medianUsed: Int?,
+    /** Median of the most satellites used in the status reports just before each fix. */
+    val medianUsedAtFix: Int?,
     val statusCount: Int,
     val fixCount: Int,
 )
@@ -73,7 +83,13 @@ internal fun classifyGpsChipProbe(observation: GpsChipProbeObservation): GpsChip
         verdict = verdict,
         maxStatusSilenceMs = maxSilenceMs,
         medianFixSpacingMs = medianSpacingMs,
-        medianUsed = observation.statusUsed.medianOrNull(),
+        medianUsedAtFix =
+            fixTimes
+                .mapNotNull { fixAt ->
+                    observation.statusAtMs.indices
+                        .filter { observation.statusAtMs[it] in (fixAt - GPS_CHIP_FIX_STATUS_WINDOW_MS)..fixAt }
+                        .maxOfOrNull { observation.statusUsed[it] }
+                }.medianOrNull(),
         statusCount = statusTimes.size,
         fixCount = fixTimes.size,
     )
@@ -98,7 +114,7 @@ internal fun nextGpsChipProbeIntervalMs(results: List<GpsChipProbeResult>): Long
                         (awakeMax == null || interval > awakeMax) &&
                         (asleepMin == null || interval < asleepMin)
                 }
-            candidates.getOrNull(candidates.size / 2)
+            candidates.getOrNull((candidates.size - 1) / 2)
         }
     }
 
@@ -107,13 +123,17 @@ internal data class GpsChipSleepRange(
     val awakeUpToMs: Long?,
     /** Shortest tested interval at which the chip slept; null if it never slept. */
     val sleepsFromMs: Long?,
+    /** Delivered fix spacing at [sleepsFromMs]; a sleeping chip may deliver less often than asked. */
+    val sleepFixSpacingMs: Long? = null,
 )
 
 internal fun gpsChipSleepRange(results: List<GpsChipProbeResult>): GpsChipSleepRange? {
     if (results.isEmpty() || results.any { it.verdict == GpsChipProbeVerdict.UNKNOWN }) return null
+    val firstAsleep = results.filter { it.verdict == GpsChipProbeVerdict.ASLEEP }.minByOrNull { it.intervalMs }
     return GpsChipSleepRange(
         awakeUpToMs = results.filter { it.verdict == GpsChipProbeVerdict.AWAKE }.maxOfOrNull { it.intervalMs },
-        sleepsFromMs = results.filter { it.verdict == GpsChipProbeVerdict.ASLEEP }.minOfOrNull { it.intervalMs },
+        sleepsFromMs = firstAsleep?.intervalMs,
+        sleepFixSpacingMs = firstAsleep?.medianFixSpacingMs,
     )
 }
 
@@ -163,7 +183,8 @@ internal fun gpsChipProbeLine(result: GpsChipProbeResult): String =
     "event=probe_result intervalMs=${result.intervalMs} verdict=${result.verdict.telemetryValue} " +
         "maxStatusSilenceMs=${result.maxStatusSilenceMs ?: "na"} " +
         "silenceThresholdMs=${gpsChipSleepSilenceThresholdMs(result.intervalMs)} " +
-        "medianFixSpacingMs=${result.medianFixSpacingMs ?: "na"} medianUsed=${result.medianUsed ?: "na"} " +
+        "medianFixSpacingMs=${result.medianFixSpacingMs ?: "na"} " +
+        "medianUsedAtFix=${result.medianUsedAtFix ?: "na"} " +
         "statusCount=${result.statusCount} fixCount=${result.fixCount}"
 
 internal fun gpsChipBatchingLine(result: GpsChipBatchingResult): String =
@@ -172,7 +193,7 @@ internal fun gpsChipBatchingLine(result: GpsChipBatchingResult): String =
 
 private fun <T : Comparable<T>> List<T>.medianOrNull(): T? = if (isEmpty()) null else sorted()[size / 2]
 
-private const val PROBE_CYCLES = 3L
+private const val PROBE_CYCLES = 4L
 private const val MIN_PROBE_DURATION_MS = 30_000L
 private const val MIN_SLEEP_SILENCE_MS = 5_000L
 private const val LATE_FIX_FACTOR = 3L

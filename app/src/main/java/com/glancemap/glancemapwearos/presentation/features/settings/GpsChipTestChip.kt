@@ -124,10 +124,20 @@ private fun gpsChipTestResultText(
         result.sleepRange.awakeUpToMs?.let {
             resources.getString(R.string.settings_gps_chip_awake_up_to, (it / MS_PER_SECOND).toInt())
         } ?: resources.getString(R.string.settings_gps_chip_awake_none)
+    val sleepsFrom = result.sleepRange.sleepsFromMs
+    val spacing = result.sleepRange.sleepFixSpacingMs
     val sleeps =
-        result.sleepRange.sleepsFromMs?.let {
-            resources.getString(R.string.settings_gps_chip_sleeps_from, (it / MS_PER_SECOND).toInt())
-        } ?: resources.getString(R.string.settings_gps_chip_never_sleeps)
+        when {
+            sleepsFrom == null -> resources.getString(R.string.settings_gps_chip_never_sleeps)
+            spacing == null ->
+                resources.getString(R.string.settings_gps_chip_sleeps_from, (sleepsFrom / MS_PER_SECOND).toInt())
+            else ->
+                resources.getString(
+                    R.string.settings_gps_chip_sleeps_from_spacing,
+                    (sleepsFrom / MS_PER_SECOND).toInt(),
+                    ((spacing + MS_PER_SECOND / 2) / MS_PER_SECOND).toInt(),
+                )
+        }
     val batching =
         resources.getString(
             when (result.batching) {

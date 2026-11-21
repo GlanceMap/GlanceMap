@@ -63,7 +63,8 @@ internal data class GpsChipTestState(
 /**
  * Diagnostics-only GPS chip test, run from Debugging settings while nothing else uses GPS.
  * It requests watch GPS at a few intervals to find where the chip starts sleeping between
- * fixes, then checks whether 1 s fixes can be batched. The result is only stored and logged;
+ * fixes, repeats the first sleeping interval while allowing closer fixes (to tell whether Android
+ * or the chip delays delivery), then checks whether 1 s fixes can be batched. The result is only stored and logged;
  * recording, guidance and navigation intervals do not read it.
  */
 internal object GpsChipSleepTest {
@@ -164,7 +165,8 @@ internal object GpsChipSleepTest {
         DebugTelemetry.log(
             TAG,
             "event=test_result awakeUpToMs=${range.awakeUpToMs ?: "na"} " +
-                "sleepsFromMs=${range.sleepsFromMs ?: "na"} batching=${batching.verdict.telemetryValue}",
+                "sleepsFromMs=${range.sleepsFromMs ?: "na"} sleepFixSpacingMs=${range.sleepFixSpacingMs ?: "na"} " +
+                "batching=${batching.verdict.telemetryValue}",
         )
         _state.value = GpsChipTestState(phase = GpsChipTestPhase.DONE, lastResult = saved)
     }
@@ -192,15 +194,24 @@ internal object GpsChipSleepTest {
         while (interval != null) {
             publish(GpsChipTestPhase.PROBE, probeIntervalMs = interval)
             DebugTelemetry.log(TAG, "event=probe_start intervalMs=$interval")
-            session.request(intervalMs = interval)
-            val windowStart = session.clear()
-            delay(gpsChipProbeDurationMs(interval))
-            val result = classifyGpsChipProbe(session.observation(interval, windowStart))
+            val result = session.probe(intervalMs = interval)
             DebugTelemetry.log(TAG, gpsChipProbeLine(result) + " engineStops=${session.engineStops}")
             results += result
             interval = nextGpsChipProbeIntervalMs(results)
         }
-        return gpsChipSleepRange(results)
+        val range = gpsChipSleepRange(results)
+        // Diagnostics only: if fixes arrive closer together once Android may deliver them every
+        // second, the stretched spacing came from delivery rules rather than the chip's schedule.
+        range?.sleepsFromMs?.let { sleepsFrom ->
+            publish(GpsChipTestPhase.PROBE, probeIntervalMs = sleepsFrom)
+            DebugTelemetry.log(TAG, "event=probe_start intervalMs=$sleepsFrom variant=min_update_1s")
+            val result = session.probe(intervalMs = sleepsFrom, minUpdateIntervalMs = WARMUP_INTERVAL_MS)
+            DebugTelemetry.log(
+                TAG,
+                gpsChipProbeLine(result) + " engineStops=${session.engineStops} variant=min_update_1s",
+            )
+        }
+        return range
     }
 
     private suspend fun checkBatching(session: GpsChipTestSession): GpsChipBatchingResult {
@@ -241,6 +252,7 @@ private object GpsChipTestResultStore {
     private const val PREFS = "gps_chip_test"
     private const val KEY_AWAKE_UP_TO_MS = "awake_up_to_ms"
     private const val KEY_SLEEPS_FROM_MS = "sleeps_from_ms"
+    private const val KEY_SLEEP_FIX_SPACING_MS = "sleep_fix_spacing_ms"
     private const val KEY_BATCHING = "batching"
     private const val KEY_TESTED_AT = "tested_at_epoch_ms"
     private const val NO_VALUE = -1L
@@ -257,6 +269,7 @@ private object GpsChipTestResultStore {
                 GpsChipSleepRange(
                     awakeUpToMs = prefs.getLong(KEY_AWAKE_UP_TO_MS, NO_VALUE).takeIf { it != NO_VALUE },
                     sleepsFromMs = prefs.getLong(KEY_SLEEPS_FROM_MS, NO_VALUE).takeIf { it != NO_VALUE },
+                    sleepFixSpacingMs = prefs.getLong(KEY_SLEEP_FIX_SPACING_MS, NO_VALUE).takeIf { it != NO_VALUE },
                 ),
             batching = batching,
             testedAtEpochMs = testedAt,
@@ -272,6 +285,7 @@ private object GpsChipTestResultStore {
             .edit()
             .putLong(KEY_AWAKE_UP_TO_MS, saved.sleepRange.awakeUpToMs ?: NO_VALUE)
             .putLong(KEY_SLEEPS_FROM_MS, saved.sleepRange.sleepsFromMs ?: NO_VALUE)
+            .putLong(KEY_SLEEP_FIX_SPACING_MS, saved.sleepRange.sleepFixSpacingMs ?: NO_VALUE)
             .putString(KEY_BATCHING, saved.batching.telemetryValue)
             .putLong(KEY_TESTED_AT, saved.testedAtEpochMs)
             .apply()
@@ -323,16 +337,29 @@ private class GpsChipTestSession(
     fun request(
         intervalMs: Long,
         maxUpdateDelayMs: Long = 0L,
+        minUpdateIntervalMs: Long? = null,
     ) {
-        val request =
+        val builder =
             LocationRequestCompat
                 .Builder(intervalMs)
                 .setQuality(LocationRequestCompat.QUALITY_HIGH_ACCURACY)
                 .setMinUpdateDistanceMeters(0f)
                 .setMaxUpdateDelayMillis(maxUpdateDelayMs)
-                .build()
+        minUpdateIntervalMs?.let(builder::setMinUpdateIntervalMillis)
+        val request = builder.build()
         LocationManagerCompat.requestLocationUpdates(manager, LocationManager.GPS_PROVIDER, request, executor, listener)
         requested = true
+    }
+
+    /** Requests [intervalMs], watches one probe window and classifies what the chip did. */
+    suspend fun probe(
+        intervalMs: Long,
+        minUpdateIntervalMs: Long? = null,
+    ): GpsChipProbeResult {
+        request(intervalMs = intervalMs, minUpdateIntervalMs = minUpdateIntervalMs)
+        val windowStart = clear()
+        delay(gpsChipProbeDurationMs(intervalMs))
+        return classifyGpsChipProbe(observation(intervalMs, windowStart))
     }
 
     /** Starts a new observation window and returns its start time. */
