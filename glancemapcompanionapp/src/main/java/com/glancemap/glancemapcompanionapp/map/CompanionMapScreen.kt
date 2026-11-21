@@ -2342,7 +2342,12 @@ internal fun CompanionMapScreen(
     }
 
     val onlineMapTiltDegrees =
-        phoneMapTiltDegrees(mapSettings.tiltedViewEnabled, mapUiState.source, mapUiState.comparison.layer)
+        phoneMapTiltDegrees(
+            mapSettings.tiltedViewEnabled,
+            mapUiState.source,
+            selectedOnlineSource,
+            mapUiState.comparison.layer,
+        )
     val toolsState =
         MapToolsPanelState(
             maps =
@@ -4802,6 +4807,20 @@ internal fun CompanionMapScreen(
                     toolbarVisible = mapToolbarVisible,
                     onModeButtonBounds = mapTapGuard::updateGuardedBounds,
                 )
+                val comparisonBase = mapUiState.source.asComparisonLayer(selectedOnlineSource)
+                PhoneLayerRecentMapsEffect(comparisonBase, mapUiState.comparison.layer)
+                if (!routeCreationControlsVisible) {
+                    phoneMapComparisonBlendOverlay(
+                        PhoneMapComparisonBlendInput(
+                            base = comparisonBase,
+                            comparison = mapUiState.comparison,
+                            baseTheme = effectiveBaseThemeConfig,
+                            comparisonTheme = comparisonThemeConfig,
+                        ),
+                        toolbarVisible = mapToolbarVisible,
+                        onTransparencyChanged = { mapUiState = mapUiState.setComparisonTransparency(it) },
+                    )
+                }
 
                 // The credit sits against the top edge, above the menu, search and compass row.
                 phoneMapAttribution(
@@ -4964,6 +4983,13 @@ internal fun CompanionMapScreen(
                             onlineElevationRepository.takeIf { mapSettings.onlineElevationEnabled },
                     )
                 }
+                phoneMapMeasureHint(
+                    enabled = mapSettings.distanceMeasurementEnabled,
+                    hasMeasurement = distanceMeasurement != null,
+                    onTurnOff = {
+                        mapSettings = mapSettingsPreferences.save(mapSettings.copy(distanceMeasurementEnabled = false))
+                    },
+                )
                 phoneMapLiveMetrics(
                     location = mapLocation,
                     elevationMeters = liveMapElevation,

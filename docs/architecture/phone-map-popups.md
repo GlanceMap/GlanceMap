@@ -6,24 +6,27 @@ review). New map popups should pick one of these rather than build their own car
 
 | Standard | Composable | Placement | Used by |
 |---|---|---|---|
-| Place | `PhoneMapPlaceCard` | Floating card at the top; offline features sit below the map controls | Your POIs, offline map features, search results |
+| Place | `PhoneMapPlaceCard` | Compact card between the top map controls and the zoom buttons, 6 dp from the screen edges | Your POIs, offline map features, search results |
 | Prompt | `PhoneMapPromptCard` | Add POI sits below the top controls; other prompts sit above the toolbar | Add POI, weather point, route analysis point B |
 | Result | `PhoneMapResultCard` | Compact card at the top, under the status bar | Distance measurement, route analysis |
 | Notice | `PhoneMapNotice` | Short card at the top, under the status bar | Offline map errors, online render errors, location messages, route tool messages |
 
-All four share one shell: a 20 dp rounded surface with a soft shadow, 12 dp from the
-screen edges and at most 560 dp wide. Bottom prompt cards keep 120 dp clear
+All four share one shell: a rounded surface with a soft shadow, at most 560 dp wide.
+Prompt, result and notice cards use 20 dp corners and sit 12 dp from the screen edges.
+Place cards use 14 dp corners, sit 6 dp from the screen edges and start 72 dp below the
+status bar, so they clear the menu, search and compass row and end above the zoom buttons. Bottom prompt cards keep 120 dp clear
 of the bottom edge (plus the navigation bar) so they never cover the toolbar or the mode button.
 The compact Add POI prompt instead sits below the top controls and leaves the zoom controls clear.
 Place, result and notice cards share the top, so a notice covers a place card until dismissed.
-Offline feature cards leave space for the top controls; the zoom buttons keep their usual position.
 
 ## Contents
 
-- **Place:** an icon tile, a bold title, a subtitle that joins what it is with any
-  detail ("Peak · From the offline map"), a round close button, value chips (only
-  values the data really has), optional extra content (a POI description), then a
-  filled primary and an outlined secondary action side by side.
+- **Place:** two compact rows. First a small icon tile, a one-line bold title, a
+  one-line subtitle joining what it is with its details and values ("Peak · Offline
+  map · Elevation 1,820 m"), and a small round close button. Then one row of equal
+  pill buttons with an icon and a short label (Navigate, Save), the filled primary
+  action last (Checkpoint). Short labels keep their full screen-reader label ("Navigate
+  to this place"). A POI description adds at most two lines between the rows.
 - **Prompt:** an icon tile, a bold title and a hint, then a tonal primary action (Use
   pointer, Use map centre) and Cancel.
 - **Result:** up to three label-over-value columns, or a bold title when there are no

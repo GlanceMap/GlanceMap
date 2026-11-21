@@ -3,17 +3,13 @@
 package com.glancemap.glancemapcompanionapp.map
 
 import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BookmarkAdd
+import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.Navigation
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 
 internal data class OfflineFeatureActions(
@@ -33,7 +29,7 @@ internal fun BoxScope.phoneOfflineMapFeatureCard(
 ) {
     PhoneMapPlaceCard(
         title = feature.name,
-        modifier = Modifier.padding(top = 60.dp, end = 56.dp).then(modifier),
+        modifier = modifier,
         onDismiss = onDismiss,
         eyebrow = stringResource(feature.type.labelResource()),
         subtitle = stringResource(R.string.map_popup_feature_source),
@@ -46,29 +42,33 @@ internal fun BoxScope.phoneOfflineMapFeatureCard(
                     )
                 },
             ),
-        content = {
-            Row {
+        actions =
+            listOfNotNull(
                 actions.onNavigate?.let { action ->
-                    IconButton(onClick = action) {
-                        Icon(
-                            Icons.Filled.Navigation,
-                            contentDescription = stringResource(R.string.offline_feature_navigate),
-                        )
-                    }
-                }
+                    PhoneMapPopupAction(
+                        label = stringResource(R.string.map_popup_action_navigate),
+                        onClick = action,
+                        icon = Icons.Filled.Navigation,
+                        contentDescription = stringResource(R.string.offline_feature_navigate),
+                    )
+                },
                 actions.onSavePoi?.let { action ->
-                    IconButton(onClick = action) {
-                        Icon(
-                            Icons.Filled.BookmarkAdd,
-                            contentDescription = stringResource(R.string.offline_feature_save_poi),
-                        )
-                    }
-                }
-            }
-        },
+                    PhoneMapPopupAction(
+                        label = stringResource(R.string.map_popup_action_save),
+                        onClick = action,
+                        icon = Icons.Filled.BookmarkAdd,
+                        contentDescription = stringResource(R.string.offline_feature_save_poi),
+                    )
+                },
+            ),
         primaryAction =
             actions.onUseAsCheckpoint?.let { onUse ->
-                PhoneMapPopupAction(stringResource(R.string.hike_add_checkpoint), onUse)
+                PhoneMapPopupAction(
+                    label = stringResource(R.string.map_popup_action_checkpoint),
+                    onClick = onUse,
+                    icon = Icons.Filled.Flag,
+                    contentDescription = stringResource(R.string.hike_add_checkpoint),
+                )
             },
     )
 }

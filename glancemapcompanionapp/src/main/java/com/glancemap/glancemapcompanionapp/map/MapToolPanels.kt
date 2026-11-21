@@ -158,6 +158,7 @@ internal data class MapToolsLayerState(
     val baseThemeConfig: PhoneOfflineThemeConfig = PhoneOfflineThemeCatalog.defaultConfig,
     val comparisonThemeConfig: PhoneOfflineThemeConfig = PhoneOfflineThemeCatalog.defaultConfig,
     val terrain3dEnabled: Boolean = false,
+    val layerPreferences: PhoneLayerPreferencesState = PhoneLayerPreferencesState(),
 )
 
 internal data class MapToolsPanelState(
@@ -204,6 +205,7 @@ internal data class MapToolsLayerActions(
     val onBaseThemeChanged: (PhoneOfflineThemeConfig) -> Unit = {},
     val onComparisonThemeChanged: (PhoneOfflineThemeConfig) -> Unit = {},
     val onOpenTerrainPreview: (() -> Unit)? = null,
+    val onLayerPreferencesChanged: (PhoneLayerPreferencesState) -> Unit = {},
 )
 
 internal data class MapToolsPanelActions(
@@ -303,9 +305,10 @@ internal fun MapToolPanelContent(
                         onDeleteSource = actions.onDeletePoiSource,
                     )
                 MapTool.REC -> PhoneRecordingPanel(state.general, actions.onGeneralSettingsChanged)
-                MapTool.LAYER ->
+                MapTool.LAYER -> {
+                    val layerPreferences = rememberPhoneLayerPreferences()
                     mapToolsLayerPanel(
-                        state = state.layer,
+                        state = state.layer.copy(layerPreferences = layerPreferences.state),
                         actions =
                             MapToolsLayerActions(
                                 onLayerChanged = actions.onComparisonLayerChanged,
@@ -316,8 +319,10 @@ internal fun MapToolPanelContent(
                                 onBaseThemeChanged = actions.onBaseThemeChanged,
                                 onComparisonThemeChanged = actions.onComparisonThemeChanged,
                                 onOpenTerrainPreview = actions.onOpenTerrainPreview,
+                                onLayerPreferencesChanged = layerPreferences::update,
                             ),
                     )
+                }
                 MapTool.SETTINGS ->
                     mapToolsSettingsPanel(
                         section = MapToolFeatureSettingsSection.ROOT,

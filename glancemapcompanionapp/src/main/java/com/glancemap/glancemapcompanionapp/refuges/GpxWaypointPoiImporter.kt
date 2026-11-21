@@ -2,7 +2,6 @@ package com.glancemap.glancemapcompanionapp.refuges
 
 import android.content.Context
 import android.net.Uri
-import androidx.core.content.FileProvider
 import com.glancemap.glancemapcompanionapp.map.PhoneOfflineStorage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -146,11 +145,7 @@ class GpxWaypointPoiImporter(
                         ),
                 )
             val uri: Uri =
-                FileProvider.getUriForFile(
-                    context,
-                    "${context.packageName}.fileprovider",
-                    outputFile,
-                )
+                poiShareUri(context, outputFile)
 
             GpxWaypointPoiImportOutcome(
                 poiResult =
@@ -192,7 +187,7 @@ class GpxWaypointPoiImporter(
                         ),
                 )
             RefugesImportResult(
-                poiUri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", outputFile),
+                poiUri = poiShareUri(context, outputFile),
                 fileName = outputFile.name,
                 pointCount = parsed.points.size,
                 categoryCount = categoryCount,

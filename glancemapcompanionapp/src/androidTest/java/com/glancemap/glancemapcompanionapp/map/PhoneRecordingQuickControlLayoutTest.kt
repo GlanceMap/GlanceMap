@@ -162,6 +162,8 @@ class PhoneRecordingQuickControlLayoutTest {
         val recenter = compose.onNodeWithTag("recenter").fetchSemanticsNode().boundsInRoot
         val map = compose.onNodeWithTag("map").fetchSemanticsNode().boundsInRoot
         assertTrue(guidance.left >= map.left)
+        // The expanded card must stay inside the map instead of being cut off at the top.
+        assertTrue(guidance.top >= map.top)
         assertTrue(guidance.right < recenter.left)
         assertEquals(recenter.bottom, guidance.bottom, 1f)
     }
@@ -172,7 +174,7 @@ class PhoneRecordingQuickControlLayoutTest {
             val button =
                 compose
                     .onNode(
-                        hasText(label(text)) and hasClickAction() and
+                        hasContentDescription(label(text)) and hasClickAction() and
                             hasAnyAncestor(hasTestTag("phone-guidance-quick-control")),
                     ).fetchSemanticsNode()
                     .boundsInRoot

@@ -8,22 +8,36 @@ import java.io.File
 
 class PhoneMapPerspectiveTest {
     private val offline = PhoneMapSource.Offline(PhoneOfflineMap(File("fixture.map")))
+    private val freeMap = PhoneOnlineMapSource.OPEN_FREE_MAP
+    private val topo = PhoneOnlineMapSource.OPEN_TOPO
     private val onlineComparison = PhoneMapComparisonLayer.Online(PhoneOnlineMapSource.ESRI_WORLD_IMAGERY)
+    private val freeMapComparison = PhoneMapComparisonLayer.Online(freeMap)
     private val offlineComparison = PhoneMapComparisonLayer.Offline(offline.map)
 
     @Test
-    fun perspectiveIsOptInAndUses45DegreesForOnlineMaps() {
+    fun perspectiveIsOptInAndUses45DegreesOnOpenFreeMap() {
         assertFalse(PhoneMapSettings().tiltedViewEnabled)
-        assertTrue(phoneMapSupportsTilt(PhoneMapSource.Online, null))
-        assertEquals(0.0, phoneMapTiltDegrees(false, PhoneMapSource.Online, null), 0.0)
-        assertEquals(45.0, phoneMapTiltDegrees(true, PhoneMapSource.Online, null), 0.0)
+        assertTrue(phoneMapSupportsTilt(PhoneMapSource.Online, freeMap, null))
+        assertEquals(0.0, phoneMapTiltDegrees(false, PhoneMapSource.Online, freeMap, null), 0.0)
+        assertEquals(45.0, phoneMapTiltDegrees(true, PhoneMapSource.Online, freeMap, null), 0.0)
     }
 
     @Test
-    fun bothOnlineComparisonMapsUseTheSamePerspective() {
-        assertTrue(phoneMapSupportsTilt(PhoneMapSource.Online, onlineComparison))
-        assertEquals(45.0, phoneMapTiltDegrees(true, PhoneMapSource.Online, onlineComparison), 0.0)
-        assertEquals(0.0, phoneMapTiltDegrees(false, PhoneMapSource.Online, onlineComparison), 0.0)
+    fun openFreeMapOnEitherSideTiltsBothOnlineMapsTogether() {
+        assertTrue(phoneMapSupportsTilt(PhoneMapSource.Online, freeMap, onlineComparison))
+        assertTrue(phoneMapSupportsTilt(PhoneMapSource.Online, topo, freeMapComparison))
+        assertEquals(45.0, phoneMapTiltDegrees(true, PhoneMapSource.Online, topo, freeMapComparison), 0.0)
+        assertEquals(0.0, phoneMapTiltDegrees(false, PhoneMapSource.Online, freeMap, onlineComparison), 0.0)
+    }
+
+    @Test
+    fun mapsWithoutBuildingsStayFlatWithoutDiscardingThePreference() {
+        val settings = PhoneMapSettings(tiltedViewEnabled = true)
+
+        assertFalse(phoneMapHas3dBuildings(PhoneMapSource.Online, topo, onlineComparison))
+        assertFalse(phoneMapSupportsTilt(PhoneMapSource.Online, topo, null))
+        assertEquals(0.0, phoneMapTiltDegrees(settings.tiltedViewEnabled, PhoneMapSource.Online, topo, null), 0.0)
+        assertTrue(settings.tiltedViewEnabled)
     }
 
     @Test
@@ -32,14 +46,15 @@ class PhoneMapPerspectiveTest {
         val combinations =
             listOf(
                 offline to null,
-                offline to onlineComparison,
+                offline to freeMapComparison,
                 offline to offlineComparison,
                 PhoneMapSource.Online to offlineComparison,
             )
         combinations.forEach { (base, comparison) ->
-            assertFalse(phoneMapSupportsTilt(base, comparison))
-            assertEquals(0.0, phoneMapTiltDegrees(settings.tiltedViewEnabled, base, comparison), 0.0)
+            assertFalse(phoneMapSupportsTilt(base, freeMap, comparison))
+            assertEquals(0.0, phoneMapTiltDegrees(settings.tiltedViewEnabled, base, freeMap, comparison), 0.0)
         }
+        assertTrue(phoneMapHas3dBuildings(offline, topo, freeMapComparison))
         assertTrue(settings.tiltedViewEnabled)
     }
 }

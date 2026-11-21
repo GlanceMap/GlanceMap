@@ -34,10 +34,11 @@ class PhoneWorldWindLayerUiTest {
             )
         composeRule.setContent {
             MaterialTheme {
-                layerQuickDisplay(
+                layerShortcuts(
                     state = state.value,
                     onTerrainPreview = { state.value = state.value.copy(terrain3dEnabled = !state.value.terrain3dEnabled) },
                     onSettings = {},
+                    onPreferencesChanged = {},
                 )
             }
         }

@@ -5,21 +5,6 @@ import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.trailcore.recording.RecordingSettings
 import java.util.Locale
 
-internal fun nextFixedInterval(current: Int): Int {
-    val intervals =
-        RecordingSettings.recordingGpsFixedIntervalSecondsOptions +
-            RecordingSettings.RECORDING_SAMPLE_INTERVAL_DISABLED_SECONDS
-    return intervals[(intervals.indexOf(current).coerceAtLeast(0) + 1) % intervals.size]
-}
-
-internal fun nextScreenOffInterval(current: Int): Int {
-    val intervals =
-        listOf(RecordingSettings.GPS_INTERVAL_SAME_AS_SCREEN_ON_SECONDS) +
-            RecordingSettings.recordingGpsFixedIntervalSecondsOptions +
-            RecordingSettings.RECORDING_SAMPLE_INTERVAL_DISABLED_SECONDS
-    return intervals[(intervals.indexOf(current).coerceAtLeast(0) + 1) % intervals.size]
-}
-
 internal fun intervalLabel(
     context: Context,
     seconds: Int,

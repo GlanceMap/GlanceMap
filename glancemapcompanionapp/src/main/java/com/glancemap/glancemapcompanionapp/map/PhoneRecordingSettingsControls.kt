@@ -177,37 +177,41 @@ internal fun phoneRecordingGpsTrackSettings(
     }) {
         Text(stringResource(R.string.phone_rec_gps_preset, gpsPresetLabel(context, settings.gpsUsageProfile)))
     }
-    OutlinedButton(enabled = !active, onClick = {
+    phoneRecordingIntervalSlider(
+        spec =
+            PhoneRecordingIntervalSliderSpec(
+                title = stringResource(R.string.phone_rec_screen_on_interval),
+                seconds = settings.screenOnIntervalSeconds,
+                options = phoneRecordingScreenOnIntervalOptions,
+                testTag = "rec-screen-on-interval",
+            ),
+        enabled = !active,
+    ) { seconds ->
         PhoneRecordingSettingsState.publish(
             preferences.save(
                 settings.copy(
                     gpsUsageProfile = RecordingSettings.GPS_USAGE_PROFILE_CUSTOM,
-                    screenOnIntervalSeconds = nextFixedInterval(settings.screenOnIntervalSeconds),
+                    screenOnIntervalSeconds = seconds,
                 ),
-            ),
-        )
-    }) {
-        Text(
-            stringResource(
-                R.string.phone_rec_screen_on_interval,
-                intervalLabel(context, settings.screenOnIntervalSeconds),
             ),
         )
     }
-    OutlinedButton(enabled = !active, onClick = {
+    phoneRecordingIntervalSlider(
+        spec =
+            PhoneRecordingIntervalSliderSpec(
+                title = stringResource(R.string.phone_rec_screen_off_interval),
+                seconds = settings.screenOffIntervalSeconds,
+                options = phoneRecordingScreenOffIntervalOptions,
+                testTag = "rec-screen-off-interval",
+            ),
+        enabled = !active,
+    ) { seconds ->
         PhoneRecordingSettingsState.publish(
             preferences.save(
                 settings.copy(
                     gpsUsageProfile = RecordingSettings.GPS_USAGE_PROFILE_CUSTOM,
-                    screenOffIntervalSeconds = nextScreenOffInterval(settings.screenOffIntervalSeconds),
+                    screenOffIntervalSeconds = seconds,
                 ),
-            ),
-        )
-    }) {
-        Text(
-            stringResource(
-                R.string.phone_rec_screen_off_interval,
-                intervalLabel(context, settings.screenOffIntervalSeconds),
             ),
         )
     }

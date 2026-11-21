@@ -1,6 +1,7 @@
 package com.glancemap.glancemapcompanionapp.map
 
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -9,6 +10,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.maplibre.poiIdAt
 import com.glancemap.glancemapcompanionapp.map.maplibre.renderPois
@@ -130,7 +132,17 @@ internal fun BoxScope.phoneMapPoiDetailsCard(
             onUseAsCheckpoint?.let { onUse ->
                 PhoneMapPopupAction(stringResource(R.string.hike_add_checkpoint), onUse)
             },
-        content = details?.shortDescription?.let { description -> { Text(text = description) } },
+        content =
+            details?.shortDescription?.let { description ->
+                {
+                    Text(
+                        text = description,
+                        style = MaterialTheme.typography.bodySmall,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            },
     )
 }
 

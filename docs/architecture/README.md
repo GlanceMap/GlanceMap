@@ -35,6 +35,9 @@ This folder documents the watch-side architecture and major runtime flows.
 - `phone-map-popups.md`
   - The four phone map popup standards: place, prompt, result and notice cards.
 
+- `phone-layer-panel.md`
+  - Layers panel shortcuts, quick map switching, two-map comparison and the on-map blend slider.
+
 - `watch-route-sync.md`
   - Phone side of watch GPX transfers: checksum-based import into Routes.
 

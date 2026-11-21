@@ -7,6 +7,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.glancemap.trailcore.geo.GeoPoint
@@ -46,5 +47,36 @@ class PhoneOfflineMapFeatureCardPlacementTest {
                 .fetchSemanticsNode()
                 .boundsInRoot.top
         assertTrue(top >= with(composeRule.density) { 72.dp.toPx() })
+    }
+
+    @Test
+    fun featureCardSpansTheScreenWithASmallInsetAndStaysAboveTheZoomButtons() {
+        composeRule.setContent {
+            MaterialTheme {
+                Box(Modifier.fillMaxSize()) {
+                    phoneOfflineMapFeatureCard(
+                        feature =
+                            PhoneOfflineMapFeature(
+                                PhoneOfflineMapFeatureKind.POINT,
+                                PhoneOfflineMapFeatureType.PEAK,
+                                "A very long place name that has to be shortened on one line",
+                                GeoPoint(0.0, 0.0),
+                                1820,
+                            ),
+                        isMetric = true,
+                        onDismiss = {},
+                        actions = OfflineFeatureActions(onUseAsCheckpoint = {}, onNavigate = {}, onSavePoi = {}),
+                    )
+                }
+            }
+        }
+        val card = composeRule.onNodeWithTag("map-place-card").fetchSemanticsNode().boundsInRoot
+        val root = composeRule.onRoot().fetchSemanticsNode().boundsInRoot
+        with(composeRule.density) {
+            assertTrue(card.left <= 7.dp.toPx())
+            assertTrue(card.right >= root.right - 7.dp.toPx())
+            // The zoom + button starts roughly 200 dp below the status bar.
+            assertTrue(card.bottom <= 200.dp.toPx() + root.top)
+        }
     }
 }

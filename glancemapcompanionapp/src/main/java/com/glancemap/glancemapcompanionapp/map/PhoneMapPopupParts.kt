@@ -8,10 +8,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -29,6 +32,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -43,36 +47,39 @@ internal fun PhoneMapCardHeader(
     title: String,
     subtitle: String?,
     onDismiss: (() -> Unit)?,
+    compact: Boolean = false,
 ) {
-    Row(verticalAlignment = Alignment.Top) {
+    Row(verticalAlignment = if (compact) Alignment.CenterVertically else Alignment.Top) {
         PhoneMapIconTile(
             icon = icon,
             container = MaterialTheme.colorScheme.primaryContainer,
             content = MaterialTheme.colorScheme.primary,
-            size = HEADER_TILE_SIZE,
+            size = if (compact) COMPACT_HEADER_TILE_SIZE else HEADER_TILE_SIZE,
         )
         Column(
-            modifier = Modifier.weight(1f).padding(horizontal = 12.dp),
+            modifier = Modifier.weight(1f).padding(horizontal = if (compact) 10.dp else 12.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                maxLines = 2,
+                maxLines = if (compact) 1 else 2,
                 overflow = TextOverflow.Ellipsis,
             )
             subtitle?.let { text ->
                 Text(
                     text = text,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = if (compact) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 3,
+                    maxLines = if (compact) 1 else 3,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
         }
-        onDismiss?.let { PhoneMapPopupCloseButton(it, stringResource(R.string.common_action_close)) }
+        onDismiss?.let {
+            PhoneMapPopupCloseButton(it, stringResource(R.string.common_action_close), if (compact) 32 else 40)
+        }
     }
 }
 
@@ -99,8 +106,9 @@ internal fun PhoneMapIconTile(
 internal fun PhoneMapPopupCloseButton(
     onClick: () -> Unit,
     description: String,
+    size: Int = 40,
 ) {
-    FilledTonalIconButton(onClick = onClick, modifier = Modifier.size(40.dp)) {
+    FilledTonalIconButton(onClick = onClick, modifier = Modifier.size(size.dp)) {
         Icon(imageVector = Icons.Filled.Close, contentDescription = description, modifier = Modifier.size(18.dp))
     }
 }
@@ -193,4 +201,46 @@ internal fun PhoneMapPopupActionRow(
     }
 }
 
+/** One row of equal pill buttons on a place card; the primary action is filled and last. */
+@Composable
+internal fun PhoneMapPlaceActionRow(
+    actions: List<PhoneMapPopupAction>,
+    primary: PhoneMapPopupAction?,
+) {
+    if (actions.isEmpty() && primary == null) return
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        actions.forEach { action ->
+            OutlinedButton(
+                onClick = action.onClick,
+                enabled = action.enabled,
+                contentPadding = PaddingValues(horizontal = 6.dp),
+                modifier = Modifier.weight(1f).height(36.dp).placeActionSemantics(action),
+            ) { PhoneMapPlaceActionLabel(action) }
+        }
+        primary?.let { action ->
+            Button(
+                onClick = action.onClick,
+                enabled = action.enabled,
+                contentPadding = PaddingValues(horizontal = 6.dp),
+                modifier = Modifier.weight(1f).height(36.dp).placeActionSemantics(action),
+            ) { PhoneMapPlaceActionLabel(action) }
+        }
+    }
+}
+
+@Composable
+private fun PhoneMapPlaceActionLabel(action: PhoneMapPopupAction) {
+    action.icon?.let { icon ->
+        Icon(icon, contentDescription = null, modifier = Modifier.size(16.dp))
+        Spacer(Modifier.width(4.dp))
+    }
+    Text(action.label, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+}
+
+private fun Modifier.placeActionSemantics(action: PhoneMapPopupAction): Modifier {
+    val description = action.contentDescription ?: return this
+    return semantics { contentDescription = description }
+}
+
 private const val HEADER_TILE_SIZE = 44
+private const val COMPACT_HEADER_TILE_SIZE = 32

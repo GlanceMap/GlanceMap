@@ -8,7 +8,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,15 +15,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.Pause
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -80,9 +77,12 @@ internal fun PhoneGuidancePanel() {
     }
     val guidance = ui.guidance
     if (ui.message == PhoneGuidanceMessage.IDLE && ui.session == null && ui.pendingDecision == null) return
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(stringResource(R.string.phone_guidance_title), style = MaterialTheme.typography.titleMedium)
+    Card(Modifier.fillMaxWidth().testTag("phone-guidance-panel")) {
+        Column(
+            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Text(stringResource(R.string.phone_guidance_title), style = MaterialTheme.typography.titleSmall)
             when {
                 ui.message == PhoneGuidanceMessage.LOADING -> {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -280,6 +280,19 @@ internal fun PhoneGuidanceQuickControl(
         }
     val arrow = guidance?.let(::guidanceArrow) ?: "↑"
 
+    val distanceLabel =
+        instructionDistance
+            ?.takeIf { guidance.mode != TrailGuidanceMode.FINISHED }
+            ?.let { formatGuidanceDistance(context, it, metric) }
+    // The distance leads when there is one; the instruction becomes the second line.
+    val headline = distanceLabel ?: instructionLabel
+    val detail =
+        when {
+            paused -> stringResource(R.string.phone_guidance_paused_short)
+            distanceLabel != null -> instructionLabel
+            else -> null
+        }
+
     Surface(
         modifier = Modifier.testTag("phone-guidance-quick-control"),
         shape = RoundedCornerShape(20.dp),
@@ -287,40 +300,37 @@ internal fun PhoneGuidanceQuickControl(
         contentColor = foreground,
         shadowElevation = 6.dp,
     ) {
-        Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)) {
+        // Scrolls instead of being cut off when the tool panel leaves little map height.
+        Column(
+            modifier =
+                Modifier
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 10.dp, vertical = 4.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
             Row(
                 modifier =
                     Modifier
-                        .clickable(
-                            role = Role.Button,
-                        ) { onExpandedChange(!expanded) }
+                        .clickable(role = Role.Button) { onExpandedChange(!expanded) }
                         .padding(vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                Text(arrow, fontSize = 26.sp, fontWeight = FontWeight.Bold)
-                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                    Text(instructionLabel, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    if (paused && instructionDistance != null) {
+                Text(arrow, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        headline,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = if (expanded) 2 else 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    detail?.let {
                         Text(
-                            stringResource(
-                                R.string.phone_guidance_paused_in_distance,
-                                formatGuidanceDistance(context, instructionDistance, metric),
-                            ),
+                            it,
                             style = MaterialTheme.typography.labelSmall,
-                        )
-                    } else if (instructionDistance != null && guidance.mode != TrailGuidanceMode.FINISHED) {
-                        Text(
-                            stringResource(
-                                R.string.phone_guidance_in_distance,
-                                formatGuidanceDistance(context, instructionDistance, metric),
-                            ),
-                            style = MaterialTheme.typography.labelSmall,
-                        )
-                    } else if (paused) {
-                        Text(
-                            stringResource(R.string.phone_guidance_notification_paused),
-                            style = MaterialTheme.typography.labelSmall,
+                            maxLines = if (expanded) 3 else 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                 }
@@ -328,78 +338,18 @@ internal fun PhoneGuidanceQuickControl(
                     imageVector = if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
                     contentDescription =
                         stringResource(
-                            if (expanded) R.string.phone_guidance_collapse_controls else R.string.phone_guidance_expand_controls,
+                            if (expanded) {
+                                R.string.phone_guidance_collapse_controls
+                            } else {
+                                R.string.phone_guidance_expand_controls
+                            },
                         ),
+                    modifier = Modifier.size(20.dp),
                 )
             }
             if (expanded) {
-                Text(instructionLabel, style = MaterialTheme.typography.bodyMedium)
-                guidance?.let { state ->
-                    Text(
-                        state.trackTitle ?: ui.session?.trackTitle.orEmpty(),
-                        style = MaterialTheme.typography.labelMedium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    if (state.offRoute) {
-                        Text(
-                            stringResource(R.string.phone_guidance_off_route),
-                            color = MaterialTheme.colorScheme.error,
-                            style = MaterialTheme.typography.labelSmall,
-                        )
-                    }
-                    FlowRow(
-                        Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        Text(
-                            stringResource(
-                                R.string.phone_guidance_remaining,
-                                formatGuidanceDistance(context, state.distanceRemainingMeters, metric),
-                            ),
-                            style = MaterialTheme.typography.bodySmall,
-                        )
-                        state.estimatedRemainingSeconds?.let { seconds ->
-                            Text(
-                                stringResource(R.string.phone_guidance_time, formatGuidanceDuration(context, seconds)),
-                                style = MaterialTheme.typography.bodySmall,
-                            )
-                        }
-                    }
-                }
-                FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    TextButton(
-                        onClick = {
-                            PhoneRecordingService.request(
-                                context,
-                                if (paused) PhoneRecordingService.ACTION_GUIDANCE_RESUME else PhoneRecordingService.ACTION_GUIDANCE_PAUSE,
-                            )
-                            onExpandedChange(false)
-                        },
-                        colors = ButtonDefaults.textButtonColors(contentColor = foreground),
-                    ) {
-                        Icon(
-                            imageVector = if (paused) Icons.Filled.PlayArrow else Icons.Filled.Pause,
-                            contentDescription = null,
-                        )
-                        Spacer(Modifier.width(4.dp))
-                        Text(
-                            stringResource(if (paused) R.string.common_action_resume else R.string.common_action_pause),
-                        )
-                    }
-                    TextButton(
-                        onClick = {
-                            PhoneRecordingService.request(context, PhoneRecordingService.ACTION_GUIDANCE_STOP)
-                            onExpandedChange(false)
-                        },
-                        colors = ButtonDefaults.textButtonColors(contentColor = foreground),
-                    ) {
-                        Icon(Icons.Filled.Stop, contentDescription = null)
-                        Spacer(Modifier.width(4.dp))
-                        Text(stringResource(R.string.phone_guidance_end))
-                    }
-                }
+                PhoneGuidanceQuickDetails(ui, metric)
+                PhoneGuidanceQuickActions(paused, onDone = { onExpandedChange(false) })
             }
         }
     }
@@ -524,7 +474,7 @@ private fun TrailGuidanceCommand?.resource(): Int =
         else -> R.string.phone_guidance_continue
     }
 
-private fun formatGuidanceDistance(
+internal fun formatGuidanceDistance(
     context: Context,
     meters: Double?,
     isMetric: Boolean,
@@ -546,7 +496,7 @@ private fun formatGuidanceDistance(
     }
 }
 
-private fun formatGuidanceDuration(
+internal fun formatGuidanceDuration(
     context: Context,
     seconds: Long,
 ): String {

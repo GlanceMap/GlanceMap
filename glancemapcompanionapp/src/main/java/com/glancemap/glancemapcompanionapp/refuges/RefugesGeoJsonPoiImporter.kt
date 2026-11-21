@@ -4,7 +4,6 @@ import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.net.Uri
 import android.os.SystemClock
-import androidx.core.content.FileProvider
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDownloadDiagnostics
 import com.glancemap.glancemapcompanionapp.map.PhoneOfflineStorage
 import kotlinx.coroutines.CancellationException
@@ -194,11 +193,7 @@ class RefugesGeoJsonPoiImporter(
                 reportProgress?.invoke(94, "Finalizing Refuges.info POI…")
 
                 val uri =
-                    FileProvider.getUriForFile(
-                        context,
-                        "${context.packageName}.fileprovider",
-                        outputFile,
-                    )
+                    poiShareUri(context, outputFile)
 
                 val result =
                     RefugesImportResult(
@@ -280,11 +275,7 @@ class RefugesGeoJsonPoiImporter(
                 )
 
             val uri =
-                FileProvider.getUriForFile(
-                    context,
-                    "${context.packageName}.fileprovider",
-                    outputFile,
-                )
+                poiShareUri(context, outputFile)
             RefugesImportResult(
                 poiUri = uri,
                 fileName = outputFile.name,
@@ -766,11 +757,7 @@ class RefugesGeoJsonPoiImporter(
             }
 
             val uri =
-                FileProvider.getUriForFile(
-                    context,
-                    "${context.packageName}.fileprovider",
-                    file,
-                )
+                poiShareUri(context, file)
             RefugesImportResult(
                 poiUri = uri,
                 fileName = file.name,

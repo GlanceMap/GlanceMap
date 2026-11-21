@@ -56,6 +56,10 @@ internal data class PhoneMapPopupAction(
     val label: String,
     val onClick: () -> Unit,
     val enabled: Boolean = true,
+    /** Shown before the label on compact place-card buttons. */
+    val icon: ImageVector? = null,
+    /** Fuller screen-reader label when [label] is shortened to fit. */
+    val contentDescription: String? = null,
 )
 
 @Composable
@@ -71,18 +75,25 @@ internal fun BoxScope.PhoneMapPlaceCard(
     icon: ImageVector = Icons.Filled.Place,
     content: (@Composable ColumnScope.() -> Unit)? = null,
     modifier: Modifier = Modifier,
+    actions: List<PhoneMapPopupAction> = emptyList(),
 ) {
-    val placement = Modifier.phoneMapTopCardPlacement().then(modifier).testTag("map-place-card")
-    PhoneMapFloatingCard(Alignment.TopCenter, placement) {
+    val placement = Modifier.phoneMapPlaceCardPlacement().then(modifier).testTag("map-place-card")
+    // Compact two-row card that fits between the top controls and the zoom buttons.
+    PhoneMapFloatingCard(
+        alignment = Alignment.TopCenter,
+        modifier = placement,
+        style = PhoneMapCardStyle(verticalSpacing = 8, contentPadding = 10, cornerRadius = 14),
+    ) {
+        val details = listOfNotNull(eyebrow, subtitle) + stats.map { "${it.label} ${it.value}" }
         PhoneMapCardHeader(
             icon = icon,
             title = title,
-            subtitle = listOfNotNull(eyebrow, subtitle).joinToString(" · ").takeIf(String::isNotEmpty),
+            subtitle = details.joinToString(" · ").takeIf(String::isNotEmpty),
             onDismiss = onDismiss,
+            compact = true,
         )
-        PhoneMapPopupStatChips(stats)
         content?.invoke(this)
-        PhoneMapPopupActionRow(primaryAction, secondaryAction, secondaryOutlined = true)
+        PhoneMapPlaceActionRow(actions + listOfNotNull(secondaryAction), primaryAction)
     }
 }
 
@@ -104,8 +115,11 @@ internal fun BoxScope.PhoneMapPromptCard(
     PhoneMapFloatingCard(
         alignment = if (compactTop) Alignment.TopCenter else Alignment.BottomCenter,
         modifier = placement.testTag("map-prompt-card"),
-        verticalSpacing = if (compactTop) 4 else 14,
-        contentPadding = if (compactTop) 8 else 16,
+        style =
+            PhoneMapCardStyle(
+                verticalSpacing = if (compactTop) 4 else 14,
+                contentPadding = if (compactTop) 8 else 16,
+            ),
     ) {
         PhoneMapCardHeader(icon = icon, title = title, subtitle = hint, onDismiss = null)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -170,7 +184,7 @@ internal fun BoxScope.PhoneMapNotice(
                 .phoneMapTopCardPlacement()
                 .semantics { liveRegion = LiveRegionMode.Polite }
                 .testTag("map-notice"),
-        verticalSpacing = 0,
+        style = PhoneMapCardStyle(verticalSpacing = 0),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             PhoneMapIconTile(
@@ -194,6 +208,11 @@ private fun Modifier.phoneMapBottomCardPlacement(): Modifier =
     navigationBarsPadding()
         .padding(start = 12.dp, end = 12.dp, bottom = PHONE_MAP_BOTTOM_CARD_CLEARANCE)
 
+/** Edge to edge with a small inset, just below the menu, search and compass row. */
+private fun Modifier.phoneMapPlaceCardPlacement(): Modifier =
+    statusBarsPadding()
+        .padding(start = 6.dp, end = 6.dp, top = PHONE_MAP_TOP_CONTROLS_CLEARANCE)
+
 private fun Modifier.phoneMapTopCardPlacement(): Modifier =
     statusBarsPadding()
         .padding(start = 12.dp, end = 12.dp, top = 12.dp)
@@ -202,8 +221,7 @@ private fun Modifier.phoneMapTopCardPlacement(): Modifier =
 private fun BoxScope.PhoneMapFloatingCard(
     alignment: Alignment,
     modifier: Modifier,
-    verticalSpacing: Int = 14,
-    contentPadding: Int = 16,
+    style: PhoneMapCardStyle = PhoneMapCardStyle(),
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Surface(
@@ -213,18 +231,28 @@ private fun BoxScope.PhoneMapFloatingCard(
                 .then(modifier)
                 .widthIn(max = 560.dp)
                 .fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(style.cornerRadius.dp),
         color = MaterialTheme.colorScheme.surface,
         shadowElevation = 6.dp,
     ) {
         Column(
-            modifier = Modifier.padding(contentPadding.dp),
-            verticalArrangement = Arrangement.spacedBy(verticalSpacing.dp),
+            modifier = Modifier.padding(style.contentPadding.dp),
+            verticalArrangement = Arrangement.spacedBy(style.verticalSpacing.dp),
             content = content,
         )
     }
 }
 
+/** Spacing and corner size of a floating card, in dp. */
+private data class PhoneMapCardStyle(
+    val verticalSpacing: Int = 14,
+    val contentPadding: Int = 16,
+    val cornerRadius: Int = 20,
+)
+
 /** Keeps bottom cards clear of the map toolbar and the mode button above it. */
 private val PHONE_MAP_BOTTOM_CARD_CLEARANCE = 120.dp
+
+/** Keeps place cards below the top row of map controls (menu, search and compass). */
+private val PHONE_MAP_TOP_CONTROLS_CLEARANCE = 72.dp
 private const val NOTICE_TILE_SIZE = 36

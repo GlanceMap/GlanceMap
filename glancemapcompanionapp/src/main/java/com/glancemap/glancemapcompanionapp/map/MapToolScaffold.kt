@@ -455,6 +455,8 @@ private fun RowScope.mapToolHeaderTitle(
         if (tool == MapTool.HIKE) {
             if (!state.hasFeatureSettingsBack) Box(Modifier.weight(1f)) { headerContent(tool) }
         } else {
+            // Layers keeps its legend and settings buttons together at the trailing edge.
+            if (tool == MapTool.LAYER) Spacer(Modifier.weight(1f))
             headerContent(tool)
         }
         if (!state.hasFeatureSettingsBack &&

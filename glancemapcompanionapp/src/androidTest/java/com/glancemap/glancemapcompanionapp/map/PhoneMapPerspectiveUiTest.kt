@@ -73,7 +73,7 @@ class PhoneMapPerspectiveUiTest {
             mutableStateOf(
                 MapToolsLayerState(
                     base = PhoneMapSource.Online,
-                    baseOnlineSource = PhoneOnlineMapSource.OPEN_TOPO,
+                    baseOnlineSource = PhoneOnlineMapSource.OPEN_FREE_MAP,
                     offlineMaps = emptyList(),
                     onlineSources = PhoneMapRendererCatalog.availableOnlineSources(),
                     comparison = PhoneMapComparisonState(),
@@ -84,9 +84,13 @@ class PhoneMapPerspectiveUiTest {
         composeRule.setContent {
             MaterialTheme {
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-                    layerQuickDisplay(state.value) { settings ->
-                        state.value = state.value.copy(mapSettings = preferences.save(settings))
-                    }
+                    layerShortcuts(
+                        state = state.value,
+                        onSettings = { settings ->
+                            state.value = state.value.copy(mapSettings = preferences.save(settings))
+                        },
+                        onPreferencesChanged = {},
+                    )
                 }
             }
         }

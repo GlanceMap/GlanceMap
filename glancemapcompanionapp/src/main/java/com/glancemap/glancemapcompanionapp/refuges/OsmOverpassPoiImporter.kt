@@ -2,7 +2,6 @@ package com.glancemap.glancemapcompanionapp.refuges
 
 import android.content.Context
 import android.os.SystemClock
-import androidx.core.content.FileProvider
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDownloadDiagnostics
 import com.glancemap.glancemapcompanionapp.map.PhoneOfflineStorage
 import kotlinx.coroutines.CancellationException
@@ -139,11 +138,7 @@ class OsmOverpassPoiImporter(
 
                 throwIfCancellationRequested()
                 val uri =
-                    FileProvider.getUriForFile(
-                        context,
-                        "${context.packageName}.fileprovider",
-                        outputFile,
-                    )
+                    poiShareUri(context, outputFile)
 
                 reportProgress?.invoke(100, "OSM POI ready.")
                 val result =
