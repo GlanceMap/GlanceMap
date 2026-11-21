@@ -3,6 +3,7 @@ package com.glancemap.glancemapcompanionapp.map
 import android.content.Context
 import com.glancemap.trailcore.recording.RecordingPointSmoothingOptions
 import com.glancemap.trailcore.recording.RecordingProgressVibrationSettings
+import com.glancemap.trailcore.recording.RecordingSessionLifecycleState
 import com.glancemap.trailcore.recording.RecordingSettings
 import com.glancemap.trailcore.recording.recordingGpsUsageTiming
 import com.glancemap.trailcore.recording.recordingTrajectoryContinuityIntervalSeconds
@@ -23,6 +24,7 @@ internal data class PhoneRecordingSettings(
     val progressDistanceMeters: Int = RecordingSettings.DEFAULT_RECORDING_PROGRESS_VIBRATION_DISTANCE_METERS,
     val progressTimeMinutes: Int = RecordingSettings.DEFAULT_RECORDING_PROGRESS_VIBRATION_TIME_MINUTES,
     val showSavedActivities: Boolean = true,
+    val startWithGuidance: Boolean = false,
 ) {
     val sampleIntervalSeconds: Int
         get() = screenOnIntervalSeconds.takeIf { it > 0 } ?: RecordingSettings.DEFAULT_RECORDING_SAMPLE_INTERVAL_SECONDS
@@ -45,7 +47,12 @@ internal data class PhoneRecordingSettings(
             hikeSmoothingMode = RecordingSettings.normalizeTrackSmoothingMode(hikeSmoothingMode),
             bikeSmoothingMode = RecordingSettings.normalizeTrackSmoothingMode(bikeSmoothingMode),
             elevationSource = RecordingSettings.normalizeElevationSource(elevationSource),
-            progressVibrationMode = RecordingSettings.normalizeProgressVibrationMode(progressVibrationMode),
+            progressVibrationMode =
+                if (progressVibrationMode == PHONE_PROGRESS_DISTANCE_AND_TIME) {
+                    progressVibrationMode
+                } else {
+                    RecordingSettings.normalizeProgressVibrationMode(progressVibrationMode)
+                },
             progressDistanceMeters = RecordingSettings.normalizeProgressDistanceMeters(progressDistanceMeters),
             progressTimeMinutes = RecordingSettings.normalizeProgressTimeMinutes(progressTimeMinutes),
         )
@@ -94,14 +101,35 @@ internal data class PhoneRecordingSettings(
     }
 
     fun progressVibrationSettings(): RecordingProgressVibrationSettings {
-        val mode = RecordingSettings.normalizeProgressVibrationMode(progressVibrationMode)
+        val mode = normalizedProgressVibrationMode()
         return RecordingProgressVibrationSettings(
             distanceEnabled = mode.startsWith("DISTANCE_"),
             distanceMeters = progressDistanceMeters,
-            timeEnabled = mode.startsWith("TIME_"),
+            timeEnabled = mode.startsWith("TIME_") || mode == PHONE_PROGRESS_DISTANCE_AND_TIME,
             timeMinutes = progressTimeMinutes,
         )
     }
+
+    private fun normalizedProgressVibrationMode(): String =
+        if (progressVibrationMode == PHONE_PROGRESS_DISTANCE_AND_TIME) {
+            progressVibrationMode
+        } else {
+            RecordingSettings.normalizeProgressVibrationMode(progressVibrationMode)
+        }
+
+    fun withProgressVibrationEnabled(
+        distanceEnabled: Boolean,
+        timeEnabled: Boolean,
+    ): PhoneRecordingSettings =
+        copy(
+            progressVibrationMode =
+                when {
+                    distanceEnabled && timeEnabled -> PHONE_PROGRESS_DISTANCE_AND_TIME
+                    distanceEnabled -> RecordingSettings.RECORDING_PROGRESS_VIBRATION_DISTANCE_1_KILOMETER
+                    timeEnabled -> RecordingSettings.RECORDING_PROGRESS_VIBRATION_TIME_15_MINUTES
+                    else -> RecordingSettings.RECORDING_PROGRESS_VIBRATION_OFF
+                },
+        )
 
     fun withProgressVibrationMode(mode: String): PhoneRecordingSettings =
         when {
@@ -122,6 +150,8 @@ internal data class PhoneRecordingSettings(
             else -> copy(progressVibrationMode = RecordingSettings.RECORDING_PROGRESS_VIBRATION_OFF)
         }
 }
+
+private const val PHONE_PROGRESS_DISTANCE_AND_TIME = "DISTANCE_AND_TIME"
 
 internal class PhoneRecordingSettingsPreferences(
     context: Context,
@@ -184,6 +214,7 @@ internal class PhoneRecordingSettingsPreferences(
                     RecordingSettings.DEFAULT_RECORDING_PROGRESS_VIBRATION_TIME_MINUTES,
                 ),
             showSavedActivities = preferences.getBoolean(KEY_SHOW_SAVED_ACTIVITIES, true),
+            startWithGuidance = preferences.getBoolean(KEY_START_WITH_GUIDANCE, false),
         ).normalized()
 
     fun save(settings: PhoneRecordingSettings): PhoneRecordingSettings {
@@ -202,6 +233,7 @@ internal class PhoneRecordingSettingsPreferences(
             .putInt(KEY_VIBRATION_DISTANCE, normalized.progressDistanceMeters)
             .putInt(KEY_VIBRATION_TIME, normalized.progressTimeMinutes)
             .putBoolean(KEY_SHOW_SAVED_ACTIVITIES, normalized.showSavedActivities)
+            .putBoolean(KEY_START_WITH_GUIDANCE, normalized.startWithGuidance)
             .apply()
         PhoneRecordingSettingsState.publish(normalized)
         return normalized
@@ -227,8 +259,14 @@ internal class PhoneRecordingSettingsPreferences(
         const val KEY_VIBRATION_DISTANCE = "progress_vibration_distance_meters"
         const val KEY_VIBRATION_TIME = "progress_vibration_time_minutes"
         const val KEY_SHOW_SAVED_ACTIVITIES = "show_saved_activities"
+        const val KEY_START_WITH_GUIDANCE = "start_with_guidance"
     }
 }
+
+internal fun shouldStartRecordingWithGuidance(
+    settings: PhoneRecordingSettings,
+    recording: RecordingSessionLifecycleState,
+): Boolean = settings.startWithGuidance && !recording.isActive
 
 internal object PhoneRecordingSettingsState {
     private val mutableState = MutableStateFlow(PhoneRecordingSettings())

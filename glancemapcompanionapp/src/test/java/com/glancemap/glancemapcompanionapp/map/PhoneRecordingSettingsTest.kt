@@ -7,6 +7,9 @@ import com.glancemap.trailcore.recording.RecordingMotionReason
 import com.glancemap.trailcore.recording.RecordingMotionSample
 import com.glancemap.trailcore.recording.RecordingMovementConfidenceGate
 import com.glancemap.trailcore.recording.RecordingPoint
+import com.glancemap.trailcore.recording.RecordingProgressVibrationTracker
+import com.glancemap.trailcore.recording.RecordingProgressVibrationTrigger
+import com.glancemap.trailcore.recording.RecordingSessionLifecycle
 import com.glancemap.trailcore.recording.RecordingSettings
 import com.glancemap.trailcore.recording.RecordingWatchGpsDistanceGeometry
 import com.glancemap.trailcore.recording.recordingGpsUsageTiming
@@ -15,6 +18,65 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class PhoneRecordingSettingsTest {
+    @Test
+    fun automaticRecordingWithGuidanceDefaultsOff() {
+        val setting = PhoneRecordingSettings()
+        assertEquals(false, setting.startWithGuidance)
+    }
+
+    @Test
+    fun guidanceAutoStartNeverReplacesAnActivePausedOrSavingRecording() {
+        val lifecycle = RecordingSessionLifecycle()
+        val disabled = PhoneRecordingSettings()
+        val enabled = disabled.copy(startWithGuidance = true)
+        assertEquals(false, shouldStartRecordingWithGuidance(disabled, lifecycle.state))
+        assertEquals(true, shouldStartRecordingWithGuidance(enabled, lifecycle.state))
+        lifecycle.start(1_000L)
+        assertEquals(false, shouldStartRecordingWithGuidance(enabled, lifecycle.state))
+        lifecycle.pause(2_000L)
+        assertEquals(false, shouldStartRecordingWithGuidance(enabled, lifecycle.state))
+        lifecycle.beginSave()
+        assertEquals(false, shouldStartRecordingWithGuidance(enabled, lifecycle.state))
+    }
+
+    @Test
+    fun distanceAndTimeProgressAlertsCanBothBeEnabled() {
+        val settings =
+            PhoneRecordingSettings(progressVibrationMode = "DISTANCE_AND_TIME")
+                .normalized()
+                .progressVibrationSettings()
+        assertEquals(true, settings.distanceEnabled)
+        assertEquals(true, settings.timeEnabled)
+        val tracker = RecordingProgressVibrationTracker()
+        tracker.start(settings)
+        val triggers = tracker.next(settings, settings.distanceMeters.toDouble(), settings.timeMinutes * 60_000L)
+        assertEquals(
+            listOf(RecordingProgressVibrationTrigger.Distance(1), RecordingProgressVibrationTrigger.Time(1)),
+            triggers,
+        )
+    }
+
+    @Test
+    fun progressAlertsKeepLegacyValuesAndToggleIndependently() {
+        val legacy =
+            PhoneRecordingSettings(
+                progressVibrationMode = RecordingSettings.RECORDING_PROGRESS_VIBRATION_DISTANCE_2_KILOMETERS,
+                progressDistanceMeters = 2_000,
+                progressTimeMinutes = 30,
+            )
+        val both = legacy.withProgressVibrationEnabled(distanceEnabled = true, timeEnabled = true)
+        val timeOnly = both.withProgressVibrationEnabled(distanceEnabled = false, timeEnabled = true)
+        val distanceOnly = both.withProgressVibrationEnabled(distanceEnabled = true, timeEnabled = false)
+        assertEquals(true, legacy.progressVibrationSettings().distanceEnabled)
+        assertEquals(false, legacy.progressVibrationSettings().timeEnabled)
+        assertEquals(2_000, both.progressVibrationSettings().distanceMeters)
+        assertEquals(30, both.progressVibrationSettings().timeMinutes)
+        assertEquals(false, timeOnly.progressVibrationSettings().distanceEnabled)
+        assertEquals(true, timeOnly.progressVibrationSettings().timeEnabled)
+        assertEquals(true, distanceOnly.progressVibrationSettings().distanceEnabled)
+        assertEquals(false, distanceOnly.progressVibrationSettings().timeEnabled)
+    }
+
     @Test
     fun changingActivityPreservesCustomGpsIntervals() {
         val custom =

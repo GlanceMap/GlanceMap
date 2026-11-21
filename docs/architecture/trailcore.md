@@ -62,6 +62,18 @@ route direction, start, pause, off-route, alert and dismissal changes still save
 After a process loss, recovery can omit roughly 30 seconds of accepted guidance progress, or more
 if writes fail.
 
+Phone guidance stores route-start, reverse-suggestion, turn and off-route alert choices locally.
+The shared start-decision engine receives those choices on each fresh fix; nearest-point start
+still requires the engine's stable, accurate fix confirmation. The phone applies the selected
+off-route threshold to guidance and its existing confirmation gate. Disabling off-route alerts
+suppresses off-route and recovery feedback while retaining route status and arrival feedback.
+Defaults preserve the previous phone behavior: go to the start, suggest reversal near the end,
+40 m off-route distance, and 60-second alert repetition.
+The optional phone recording-with-guidance setting is off by default. On successful new guidance
+start, the service starts or recovers recording only when there is no active or saving recording;
+stopping guidance does not stop or save the independent recording. Restoring an existing guidance
+session does not start a new recording.
+
 The phone recording panel caches distance and fastest-speed prefixes across sequential point
 revisions and rebuilds them after missed revisions. Elevation and calorie statistics still run
 their full existing calculations because their filters can depend on the complete recording.

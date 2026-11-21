@@ -3,22 +3,27 @@ package com.glancemap.glancemapcompanionapp.map
 import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.trailcore.recording.RecordingSettings
+import kotlin.math.roundToInt
 
 /** Shared recording-settings inputs so the live REC panel and General settings pages edit one state. */
 internal data class PhoneRecordingSettingsControls(
@@ -64,6 +69,13 @@ internal fun phoneRecordingGeneralSettings(general: MapToolsGeneralState) {
     val controls = rememberPhoneRecordingSettingsControls(general)
     mapToolPanelColumn(verticalSpacing = 8.dp) {
         phoneRecordingFeedbackSettings(controls, context)
+        mapToolsMapsToggle(
+            label = stringResource(R.string.phone_rec_with_guidance),
+            checked = controls.settings.startWithGuidance,
+            onCheckedChange = { enabled ->
+                controls.preferences.save(controls.settings.copy(startWithGuidance = enabled))
+            },
+        )
         phoneRecordingSavedActivitiesSwitch(controls)
         Text(stringResource(R.string.phone_rec_settings_elevation_sensors))
         phoneRecordingElevationSettings(controls, general.sensorCapabilities, context)
@@ -129,28 +141,80 @@ internal fun phoneRecordingFeedbackSettings(
             },
         )
     }
-    OutlinedButton(enabled = !active, onClick = {
-        val modes =
-            listOf(
-                RecordingSettings.RECORDING_PROGRESS_VIBRATION_OFF,
-                RecordingSettings.RECORDING_PROGRESS_VIBRATION_DISTANCE_500_METERS,
-                RecordingSettings.RECORDING_PROGRESS_VIBRATION_DISTANCE_1_KILOMETER,
-                RecordingSettings.RECORDING_PROGRESS_VIBRATION_DISTANCE_2_KILOMETERS,
-                RecordingSettings.RECORDING_PROGRESS_VIBRATION_DISTANCE_5_KILOMETERS,
-                RecordingSettings.RECORDING_PROGRESS_VIBRATION_TIME_15_MINUTES,
-                RecordingSettings.RECORDING_PROGRESS_VIBRATION_TIME_30_MINUTES,
-                RecordingSettings.RECORDING_PROGRESS_VIBRATION_TIME_60_MINUTES,
-            )
-        val index = modes.indexOf(settings.progressVibrationMode).coerceAtLeast(0)
-        PhoneRecordingSettingsState.publish(
-            controls.preferences.save(settings.withProgressVibrationMode(modes[(index + 1) % modes.size])),
+    phoneRecordingProgressSettings(controls, context)
+}
+
+@Composable
+private fun phoneRecordingProgressSettings(
+    controls: PhoneRecordingSettingsControls,
+    context: Context,
+) {
+    val settings = controls.settings
+    val active = controls.active
+    val progress = settings.progressVibrationSettings()
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Text(stringResource(R.string.phone_rec_distance_vibration))
+        Switch(
+            enabled = !active,
+            checked = progress.distanceEnabled,
+            onCheckedChange = { enabled ->
+                controls.preferences.save(settings.withProgressVibrationEnabled(enabled, progress.timeEnabled))
+            },
         )
-    }) {
-        Text(
-            stringResource(
-                R.string.phone_rec_progress_vibration,
-                vibrationLabel(context, settings, controls.isMetric),
-            ),
+    }
+    if (progress.distanceEnabled) {
+        phoneRecordingProgressInterval(
+            value = progress.distanceMeters,
+            options = RecordingSettings.recordingProgressVibrationDistanceMetersOptions,
+            enabled = !active,
+            label = { value ->
+                context.getString(
+                    R.string.phone_rec_vibration_every_distance,
+                    formatRecordingDistance(context, value.toDouble(), controls.isMetric),
+                )
+            },
+            onChange = { controls.preferences.save(settings.copy(progressDistanceMeters = it)) },
+        )
+    }
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Text(stringResource(R.string.phone_rec_time_vibration))
+        Switch(
+            enabled = !active,
+            checked = progress.timeEnabled,
+            onCheckedChange = { enabled ->
+                controls.preferences.save(settings.withProgressVibrationEnabled(progress.distanceEnabled, enabled))
+            },
+        )
+    }
+    if (progress.timeEnabled) {
+        phoneRecordingProgressInterval(
+            value = progress.timeMinutes,
+            options = RecordingSettings.recordingProgressVibrationTimeMinutesOptions,
+            enabled = !active,
+            label = { value -> context.getString(R.string.phone_rec_vibration_every_minutes, value) },
+            onChange = { controls.preferences.save(settings.copy(progressTimeMinutes = it)) },
+        )
+    }
+}
+
+@Composable
+private fun phoneRecordingProgressInterval(
+    value: Int,
+    options: List<Int>,
+    enabled: Boolean,
+    label: (Int) -> String,
+    onChange: (Int) -> Unit,
+) {
+    var index by remember(value, options) { mutableIntStateOf(options.indexOf(value).coerceAtLeast(0)) }
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Text(label(options[index]))
+        Slider(
+            value = index.toFloat(),
+            onValueChange = { index = it.roundToInt().coerceIn(options.indices) },
+            onValueChangeFinished = { if (options[index] != value) onChange(options[index]) },
+            valueRange = 0f..options.lastIndex.toFloat(),
+            steps = (options.size - 2).coerceAtLeast(0),
+            enabled = enabled,
         )
     }
 }

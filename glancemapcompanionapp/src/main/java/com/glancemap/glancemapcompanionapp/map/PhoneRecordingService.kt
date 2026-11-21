@@ -1113,6 +1113,9 @@ internal class PhoneRecordingService :
         persistGuidanceProgress()
         updateNotification()
         logEvent("event=guidance_started")
+        if (shouldStartRecordingWithGuidance(settingsPreferences.load(), sessionLifecycle.state)) {
+            startOrRecoverLocked()
+        }
     }
 
     private suspend fun restoreGuidanceLocked(startForegroundIfActive: Boolean): Boolean {
