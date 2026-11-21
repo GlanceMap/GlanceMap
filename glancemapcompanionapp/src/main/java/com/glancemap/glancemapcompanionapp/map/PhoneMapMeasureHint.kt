@@ -8,6 +8,23 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.res.stringResource
 import com.glancemap.glancemapcompanionapp.R
 
+/** Reads and saves "hint seen" in the Layers preferences, so the map screen needs no new state for it. */
+@Composable
+internal fun BoxScope.phoneMapMeasureHint(
+    enabled: Boolean,
+    hasMeasurement: Boolean,
+    onTurnOff: () -> Unit,
+) {
+    val preferences = rememberPhoneLayerPreferences()
+    phoneMapMeasureHint(
+        enabled = enabled,
+        hasMeasurement = hasMeasurement,
+        hintSeen = preferences.state.measureHintSeen,
+        onHintSeen = preferences::markMeasureHintSeen,
+        onTurnOff = onTurnOff,
+    )
+}
+
 /**
  * Explains the two-finger measure gesture the first time Measure is turned on. Got it, Cancel or
  * placing the first measurement marks it seen for good; Cancel also turns Measure off again.

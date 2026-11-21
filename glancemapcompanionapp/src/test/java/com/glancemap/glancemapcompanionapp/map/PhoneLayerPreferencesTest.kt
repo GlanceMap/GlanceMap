@@ -83,16 +83,34 @@ class PhoneLayerPreferencesTest {
     }
 
     @Test
-    fun mapRowIndexCountsGroupLabelsSoTheSelectionCanBeScrolledIntoView() {
-        fun choice(layer: PhoneMapComparisonLayer) = LayerMapChoice(layer, label = "", detail = "")
-        val offline =
-            listOf(choice(PhoneMapComparisonLayer.Offline(alps)), choice(PhoneMapComparisonLayer.Offline(bayern)))
-        val online = listOf(choice(PhoneMapComparisonLayer.Online(topo)))
+    fun pickerOpensOnTheSlotsKindOrTheOnlyTabWithMaps() {
+        assertEquals(LayerPickerTab.OFFLINE, layerPickerInitialTab(PhoneMapComparisonLayer.Offline(alps), 0))
+        assertEquals(LayerPickerTab.ONLINE, layerPickerInitialTab(PhoneMapComparisonLayer.Online(topo), 3))
+        assertEquals(LayerPickerTab.OFFLINE, layerPickerInitialTab(null, 2))
+        assertEquals(LayerPickerTab.ONLINE, layerPickerInitialTab(null, 0))
+    }
 
-        assertEquals(1, layerMapRowItemIndex(offline, online, PhoneMapComparisonLayer.Offline(alps).recentMapKey()))
-        assertEquals(4, layerMapRowItemIndex(offline, online, PhoneMapComparisonLayer.Online(topo).recentMapKey()))
-        assertEquals(1, layerMapRowItemIndex(emptyList(), online, PhoneMapComparisonLayer.Online(topo).recentMapKey()))
-        assertEquals(-1, layerMapRowItemIndex(offline, online, null))
+    @Test
+    fun pickerSearchMatchesLabelsIgnoringCaseAndBlankQueriesKeepEverything() {
+        val choices =
+            listOf(
+                LayerMapChoice(PhoneMapComparisonLayer.Offline(alps), label = "Alps"),
+                LayerMapChoice(PhoneMapComparisonLayer.Offline(bayern), label = "Bayern"),
+            )
+
+        assertEquals(listOf("Bayern"), choices.matchingLayerSearch(" bay ").map { it.label })
+        assertEquals(choices, choices.matchingLayerSearch("  "))
+        assertEquals(emptyList<LayerMapChoice>(), choices.matchingLayerSearch("cape"))
+    }
+
+    @Test
+    fun offlineFileNamesBecomeReadableMapNames() {
+        assertEquals("Balkan", phoneOfflineMapFriendlyName("Balkan_oam.osm.map"))
+        assertEquals("Cape Verde", phoneOfflineMapFriendlyName("CapeVerde_oam.osm.map"))
+        assertEquals("Bosnia-Herzegovina", phoneOfflineMapFriendlyName("Bosnia-Herzegovina_oam.osm.map"))
+        assertEquals("my alps 2024", phoneOfflineMapFriendlyName("my_alps_2024.MAP"))
+        assertEquals("alps", phoneOfflineMapFriendlyName("alps"))
+        assertEquals(".map", phoneOfflineMapFriendlyName(".map"))
     }
 
     @Test

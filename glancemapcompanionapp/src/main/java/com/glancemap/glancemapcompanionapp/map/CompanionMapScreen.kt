@@ -5042,12 +5042,9 @@ internal fun CompanionMapScreen(
                             onlineElevationRepository.takeIf { mapSettings.onlineElevationEnabled },
                     )
                 }
-                val layerPreferences = rememberPhoneLayerPreferences()
                 phoneMapMeasureHint(
                     enabled = mapSettings.distanceMeasurementEnabled,
                     hasMeasurement = distanceMeasurement != null,
-                    hintSeen = layerPreferences.state.measureHintSeen,
-                    onHintSeen = layerPreferences::markMeasureHintSeen,
                     onTurnOff = {
                         mapSettings = mapSettingsPreferences.save(mapSettings.copy(distanceMeasurementEnabled = false))
                     },

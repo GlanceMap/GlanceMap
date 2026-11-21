@@ -1,34 +1,23 @@
 package com.glancemap.glancemapcompanionapp.map
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.Compare
-import androidx.compose.material.icons.filled.DownloadForOffline
-import androidx.compose.material.icons.filled.FolderOpen
+import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -36,9 +25,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -52,11 +39,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 
-private const val LAYER_QUICK_MAP_LIMIT = 6
-
 /**
- * Layers panel: map display shortcuts first, then a fast map-switch row. Compare mode adds a
- * second row for the comparison map; the A/B blend slider lives on the map itself.
+ * Layers panel: map display shortcuts first, then the chosen map. Compare mode shows map A and
+ * map B; each opens a picker sheet with Offline and Online tabs. The A/B blend slider lives on the map.
  */
 @Composable
 internal fun mapToolsLayerPanel(
@@ -87,10 +72,10 @@ internal fun mapToolsLayerPanel(
             onPreferencesChanged = actions.onLayerPreferencesChanged,
         )
         if (state.comparison.layer == null) {
-            layerMapRow(
+            layerMapSlot(
                 state,
                 LayerMapRole.BASE,
-                stringResource(R.string.map_layer_maps),
+                stringResource(R.string.map_layer_picker_map),
                 rowCallbacks(LayerMapRole.BASE),
             )
             layerCompareStartButton {
@@ -109,7 +94,7 @@ internal fun mapToolsLayerPanel(
     }
 }
 
-/** What a map chip row does: select a map, open the full picker, or open the theme sheet. */
+/** What a map slot does: select a map, open the picker sheet, or open the theme sheet. */
 private data class LayerMapRowCallbacks(
     val onSelect: (PhoneMapComparisonLayer) -> Unit,
     val onOpenPicker: () -> Unit,
@@ -159,7 +144,7 @@ private fun layerThemeSheetFor(
         return
     }
     layerThemeSheet(
-        mapName = selected.map.displayName,
+        mapName = comparisonLayerLabel(selected),
         config = if (role == LayerMapRole.BASE) state.baseThemeConfig else state.comparisonThemeConfig,
         side = role.tag,
         onChange = if (role == LayerMapRole.BASE) actions.onBaseThemeChanged else actions.onComparisonThemeChanged,
@@ -190,13 +175,13 @@ private fun layerCompareSection(
                 Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.map_layer_clear))
             }
         }
-        layerMapRow(
+        layerMapSlot(
             state,
             LayerMapRole.BASE,
             stringResource(R.string.map_layer_compare_a),
             rowCallbacks(LayerMapRole.BASE),
         )
-        layerMapRow(
+        layerMapSlot(
             state,
             LayerMapRole.COMPARISON,
             stringResource(R.string.map_layer_compare_b),
@@ -210,180 +195,103 @@ private fun layerCompareSection(
     }
 }
 
+/**
+ * One side of the map (A or B): the chosen map's name, whether it is offline or online, and its theme.
+ * Tapping it opens the picker sheet; the palette button opens the theme sheet for an offline map.
+ */
 @Composable
-private fun layerMapRow(
+private fun layerMapSlot(
     state: MapToolsLayerState,
     role: LayerMapRole,
     title: String,
     callbacks: LayerMapRowCallbacks,
 ) {
     val selected = layerSelected(state, role)
-    val choices = layerMapChoices(state, role, LAYER_QUICK_MAP_LIMIT)
-    // Offline maps first, then online, each under its own small label.
-    val (offline, online) = choices.partition { it.layer is PhoneMapComparisonLayer.Offline }
-    val listState = rememberLazyListState()
-    val selectedKey = selected?.recentMapKey()
-    // The row reorders by recent use, so bring the selection back into view whenever it changes.
-    LaunchedEffect(selectedKey, choices.map { it.layer.recentMapKey() }) {
-        val chipIndex = layerMapRowItemIndex(offline, online, selectedKey)
-        if (chipIndex >= 0) listState.animateScrollToItem((chipIndex - 1).coerceAtLeast(0))
-    }
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.height(32.dp)) {
-            Text(
-                title,
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.weight(1f),
-            )
-            if (selected is PhoneMapComparisonLayer.Offline) {
-                TextButton(
-                    onClick = callbacks.onOpenTheme,
-                    contentPadding = PaddingValues(horizontal = 8.dp),
-                    modifier = Modifier.testTag("layer-${role.tag}-theme-link"),
-                ) {
-                    Icon(Icons.Filled.Palette, contentDescription = null, modifier = Modifier.size(16.dp))
-                    Text(
-                        layerThemeSummary(state, role),
-                        style = MaterialTheme.typography.labelMedium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(start = 4.dp),
-                    )
-                }
-            }
-        }
-        LazyRow(
-            state = listState,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.testTag("layer-${role.tag}-maps"),
-        ) {
-            listOf(
-                Triple(LAYER_GROUP_OFFLINE, offline, R.string.map_layer_group_offline),
-                Triple(LAYER_GROUP_ONLINE, online, R.string.map_layer_group_online),
-            ).filter { it.second.isNotEmpty() }.forEach { (group, groupChoices, label) ->
-                item(key = group) { layerMapGroupLabel(group, stringResource(label)) }
-                layerMapChipItems(groupChoices, selected, role, callbacks)
-            }
-            item(key = "all") {
-                layerAllMapsChip(tag = "layer-${role.tag}-all-maps", onClick = callbacks.onOpenPicker)
-            }
-        }
-    }
-}
-
-private fun LazyListScope.layerMapChipItems(
-    choices: List<LayerMapChoice>,
-    selected: PhoneMapComparisonLayer?,
-    role: LayerMapRole,
-    callbacks: LayerMapRowCallbacks,
-) {
-    items(choices, key = { it.layer.recentMapKey() + it.label }) { choice ->
-        layerMapChip(
-            choice = choice,
-            selected = choice.layer == selected,
-            tag = "layer-${role.tag}-map-${choice.layer.recentMapKey()}",
-            onClick = { if (choice.layer != selected) callbacks.onSelect(choice.layer) },
-            onLongClick =
-                if (choice.layer is PhoneMapComparisonLayer.Offline) {
-                    {
-                        if (choice.layer != selected) callbacks.onSelect(choice.layer)
-                        callbacks.onOpenTheme()
-                    }
-                } else {
-                    null
-                },
-        )
-    }
-}
-
-@Composable
-@OptIn(ExperimentalFoundationApi::class)
-private fun layerMapChip(
-    choice: LayerMapChoice,
-    selected: Boolean,
-    tag: String,
-    onClick: () -> Unit,
-    onLongClick: (() -> Unit)?,
-) {
     val colors = MaterialTheme.colorScheme
-    val themeLabel = stringResource(R.string.map_layer_theme_open)
-    Surface(
-        shape = RoundedCornerShape(12.dp),
-        color = if (selected) colors.secondaryContainer else colors.surface,
-        border =
-            BorderStroke(
-                if (selected) 2.dp else 1.dp,
-                if (selected) colors.primary else colors.outlineVariant,
-            ),
-        modifier =
-            Modifier
-                .width(104.dp)
-                .testTag(tag)
-                .combinedClickable(
-                    onClick = onClick,
-                    onLongClick = onLongClick,
-                    onLongClickLabel = onLongClick?.let { themeLabel },
-                ),
-    ) {
-        Column(Modifier.padding(horizontal = 8.dp, vertical = 6.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+    val offline = selected is PhoneMapComparisonLayer.Offline
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(title, style = MaterialTheme.typography.labelLarge, color = colors.onSurfaceVariant)
+        Surface(
+            onClick = callbacks.onOpenPicker,
+            shape = RoundedCornerShape(12.dp),
+            border = BorderStroke(1.dp, colors.outlineVariant),
+            modifier = Modifier.fillMaxWidth().testTag("layer-${role.tag}-slot"),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(start = 12.dp, top = 8.dp, bottom = 8.dp, end = 4.dp),
+            ) {
                 Icon(
-                    if (choice.layer is PhoneMapComparisonLayer.Offline) {
-                        Icons.Filled.DownloadForOffline
-                    } else {
-                        Icons.Filled.Cloud
-                    },
+                    if (offline) Icons.Filled.Map else Icons.Filled.Public,
                     contentDescription = null,
-                    modifier = Modifier.size(18.dp),
+                    tint = colors.primary,
+                    modifier = Modifier.size(22.dp),
                 )
-                Spacer(Modifier.weight(1f))
-                if (selected) {
-                    Icon(
-                        Icons.Filled.CheckCircle,
-                        contentDescription = stringResource(R.string.map_layer_selected),
-                        tint = colors.primary,
-                        modifier = Modifier.size(18.dp),
-                    )
+                layerMapSlotText(state, role, selected, Modifier.weight(1f).padding(start = 12.dp))
+                if (offline) {
+                    IconButton(
+                        onClick = callbacks.onOpenTheme,
+                        modifier = Modifier.testTag("layer-${role.tag}-theme-link"),
+                    ) {
+                        Icon(Icons.Filled.Palette, contentDescription = stringResource(R.string.map_layer_theme_open))
+                    }
                 }
+                Icon(
+                    Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    contentDescription = stringResource(R.string.map_layer_picker_change),
+                    tint = colors.onSurfaceVariant,
+                )
             }
-            Text(
-                choice.label,
-                style = MaterialTheme.typography.bodySmall,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                choice.detail,
-                style = MaterialTheme.typography.labelSmall,
-                color = colors.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
         }
     }
 }
 
+/** The slot's map name, then its Offline/Online pill and, for an offline map, the theme. */
 @Composable
-private fun layerAllMapsChip(
-    tag: String,
-    onClick: () -> Unit,
+private fun layerMapSlotText(
+    state: MapToolsLayerState,
+    role: LayerMapRole,
+    selected: PhoneMapComparisonLayer?,
+    modifier: Modifier,
 ) {
-    Surface(
-        onClick = onClick,
-        shape = RoundedCornerShape(12.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        modifier = Modifier.width(80.dp).testTag(tag),
-    ) {
-        Column(
-            Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Icon(Icons.Filled.FolderOpen, contentDescription = null, modifier = Modifier.size(18.dp))
-            Text(stringResource(R.string.map_layer_all_maps), style = MaterialTheme.typography.bodySmall, maxLines = 1)
-            Text(" ", style = MaterialTheme.typography.labelSmall)
+    val offline = selected is PhoneMapComparisonLayer.Offline
+    Column(modifier) {
+        Text(
+            selected?.let { comparisonLayerLabel(it) } ?: stringResource(R.string.map_layer_picker_none),
+            style = MaterialTheme.typography.bodyLarge,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (selected != null) layerMapKindTag(offline)
+            if (offline) {
+                Text(
+                    layerThemeSummary(state, role),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(start = 6.dp),
+                )
+            }
         }
+    }
+}
+
+/** Small "Offline" / "Online" pill, so the kind of map is readable without its icon. */
+@Composable
+internal fun layerMapKindTag(offline: Boolean) {
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        shape = RoundedCornerShape(6.dp),
+        color = if (offline) colors.tertiaryContainer else colors.secondaryContainer,
+        contentColor = if (offline) colors.onTertiaryContainer else colors.onSecondaryContainer,
+    ) {
+        Text(
+            stringResource(if (offline) R.string.map_layer_group_offline else R.string.map_layer_group_online),
+            style = MaterialTheme.typography.labelSmall,
+            modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp),
+        )
     }
 }
 

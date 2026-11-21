@@ -2132,8 +2132,6 @@
     <string name="map_layer_shortcuts_edit_hint">Drag to reorder. Tap to hide or show.</string>
     <string name="map_layer_shortcuts_done">Done</string>
     <string name="map_layer_shortcuts_hidden">Hidden</string>
-    <string name="map_layer_maps">Maps</string>
-    <string name="map_layer_all_maps">All maps</string>
     <string name="map_layer_selected">Selected</string>
     <string name="map_measure_hint_title">Measure a distance</string>
     <string name="map_measure_hint">Hold two fingers on the map. Drag either point to adjust.</string>

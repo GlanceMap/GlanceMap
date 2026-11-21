@@ -21,20 +21,26 @@ From top to bottom (`PhoneLayerPanel.kt`):
    a measurement is placed or "Got it" is tapped. It shows only the first time: placing a
    measurement, "Got it" or Cancel saves `measure_hint_seen` in the Layers panel preferences.
    Its Cancel button also turns Measure off.
-2. **Maps**: a horizontal row of up to six map chips, then **All maps**, which opens a
-   full-height picker grouped offline then online. Tapping a chip switches the base map.
-   Chips are grouped under small **Offline** (download icon) and **Online** (cloud icon)
-   labels. The selected chip has a filled background, a primary border and a check mark.
-   Because the row reorders by recent use, it scrolls the selection back into view
-   whenever it changes.
+2. **Map**: one row for the current map (`layerMapSlot`): its name, an **Offline** or
+   **Online** pill and, for an offline map, its theme. Tapping the row opens the map picker
+   sheet (`layerMapPickerSheet`). Offline file names are shown readable
+   (`phoneOfflineMapFriendlyName`: "CapeVerde_oam.osm.map" becomes "Cape Verde").
 
 The Layers header keeps the title on the left and the legend and settings buttons on the right.
 3. **Compare two maps**: starts comparison. On an offline base it starts on the same map
    with another theme; otherwise on the most recent other map.
 
-While comparing, the Maps row becomes a **Compare** card with an **A · Base map** row, a
-**B · Compare with** row, swap and clear. B's first chip is "Same map, different theme"
-when the base is offline. Clearing keeps the last blend value.
+While comparing, the Map row becomes a **Compare** card with an **A · Base map** row, a
+**B · Compare with** row, swap and clear. Clearing keeps the last blend value.
+
+## Map picker
+
+Tapping a map row opens a sheet with two tabs, **Offline (n)** and **Online (n)**, so offline
+and online maps never share a list. It opens on the tab of the map already in that slot,
+or on the only tab that has maps. Each tab lists its maps vertically, recently used first,
+with the selected one highlighted and checked. A search field appears once a tab holds 7 or
+more maps. For B on an offline base, the Offline tab starts with "Same map, different theme".
+With no offline maps the Offline tab points to the Library, which stays the place to add maps.
 
 ## Blend on the map
 
@@ -46,9 +52,8 @@ same offline map. Swap stays in the panel.
 
 ## Themes
 
-Theme settings are hidden by default. The selected offline chip's row shows a one-line
-theme summary; tapping it, or long-pressing an offline chip, opens a bottom sheet with
-theme and style chips. Overlay groups and presets sit under **Advanced overlays** in that
+Theme settings are hidden by default. An offline map's row shows a one-line theme summary
+and a palette button that opens a bottom sheet with theme and style chips. Overlay groups and presets sit under **Advanced overlays** in that
 sheet. Base and comparison themes stay independent.
 
 ## Saved preferences
@@ -58,7 +63,7 @@ sheet. Base and comparison themes stay independent.
 - the visible shortcuts in order (everything else is hidden). Long-press a shortcut to
   edit: drag to reorder, tap to hide, tap a hidden tile to add it back;
 - up to eight recent map keys (`online:<source>` or `offline:<absolute path>`, ignoring
-  the file's content revision). `PhoneLayerRecentMapsEffect` records the base and
+  the file's content revision), which order each picker tab. `PhoneLayerRecentMapsEffect` records the base and
   comparison maps whenever they change, wherever they were chosen.
 
 One app-wide `PhoneLayerPreferencesHolder` backs both the panel and the map overlay.

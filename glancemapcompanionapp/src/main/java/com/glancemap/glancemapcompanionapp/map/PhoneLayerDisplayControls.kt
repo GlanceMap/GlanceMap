@@ -409,7 +409,7 @@ internal fun comparisonLayerOptions(
 internal fun comparisonLayerLabel(layer: PhoneMapComparisonLayer): String =
     when (layer) {
         is PhoneMapComparisonLayer.Online -> PhoneMapRendererCatalog.onlineSourceLabel(layer.source)
-        is PhoneMapComparisonLayer.Offline -> layer.map.displayName
+        is PhoneMapComparisonLayer.Offline -> phoneOfflineMapFriendlyName(layer.map.displayName)
     }
 
 internal fun PhoneMapSource.asComparisonLayer(onlineSource: PhoneOnlineMapSource): PhoneMapComparisonLayer =

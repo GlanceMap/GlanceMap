@@ -1,26 +1,11 @@
 package com.glancemap.glancemapcompanionapp.map
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Cloud
-import androidx.compose.material.icons.filled.DownloadForOffline
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 
-/** Which side of the map a chip row or sheet edits: the base map (A) or the comparison layer (B). */
+/** Which side of the map a slot or sheet edits: the base map (A) or the comparison layer (B). */
 internal enum class LayerMapRole(
     val tag: String,
 ) {
@@ -28,11 +13,11 @@ internal enum class LayerMapRole(
     COMPARISON("comparison"),
 }
 
-/** One entry in a map chip row or the full map picker. */
+/** One entry in the map picker; [detail] is the theme of the selected offline map, else empty. */
 internal data class LayerMapChoice(
     val layer: PhoneMapComparisonLayer,
     val label: String,
-    val detail: String,
+    val detail: String = "",
 )
 
 /** Compare starts on the same offline map with another theme, else on the most recent other map. */
@@ -76,8 +61,6 @@ internal fun layerMapChoices(
 ): List<LayerMapChoice> {
     val base = state.base.asComparisonLayer(state.baseOnlineSource)
     val selected = layerSelected(state, role)
-    val onlineLabel = stringResource(R.string.map_layer_group_online)
-    val offlineLabel = stringResource(R.string.map_layer_group_offline)
     val sameMapLabel = stringResource(R.string.map_layer_same_map_theme)
     val themeSummary = layerThemeSummary(state, role)
     val layers =
@@ -107,57 +90,54 @@ internal fun layerMapChoices(
         LayerMapChoice(
             layer = layer,
             label = if (sameMap) sameMapLabel else comparisonLayerLabel(layer),
-            detail =
-                when {
-                    layer == selected && layer is PhoneMapComparisonLayer.Offline -> themeSummary
-                    layer is PhoneMapComparisonLayer.Offline -> offlineLabel
-                    else -> onlineLabel
-                },
+            detail = if (layer == selected && layer is PhoneMapComparisonLayer.Offline) themeSummary else "",
         )
     }
 }
 
-internal const val LAYER_GROUP_OFFLINE = "offline"
-internal const val LAYER_GROUP_ONLINE = "online"
-
-/** Position of the selected chip among the row's items (group labels count as items). */
-internal fun layerMapRowItemIndex(
-    offline: List<LayerMapChoice>,
-    online: List<LayerMapChoice>,
-    selectedKey: String?,
-): Int {
-    var index = 0
-    listOf(offline, online).filter { it.isNotEmpty() }.forEach { group ->
-        index++ // the group label
-        group.forEach { choice ->
-            if (choice.layer.recentMapKey() == selectedKey) return index
-            index++
-        }
-    }
-    return -1
+/** Offline file names without the extension and OpenAndroMaps suffix: "CapeVerde_oam.osm.map" → "Cape Verde". */
+internal fun phoneOfflineMapFriendlyName(fileName: String): String {
+    var name = fileName
+    OFFLINE_MAP_NAME_SUFFIXES.forEach { suffix -> name = name.removeSuffix(suffix, ignoreCase = true) }
+    val friendly =
+        name
+            .replace('_', ' ')
+            .replace(CAMEL_CASE_BOUNDARY, "$1 $2")
+            .replace(REPEATED_SPACES, " ")
+            .trim()
+    return friendly.ifBlank { fileName }
 }
 
-/** Small "Offline" / "Online" marker that starts each group of chips in the row. */
-@Composable
-internal fun layerMapGroupLabel(
-    group: String,
-    label: String,
-) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.width(48.dp).testTag("layer-map-group-$group").semantics { heading() },
-    ) {
-        Icon(
-            if (group == LAYER_GROUP_OFFLINE) Icons.Filled.DownloadForOffline else Icons.Filled.Cloud,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(18.dp),
-        )
-        Text(
-            label,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-        )
-    }
+private fun String.removeSuffix(
+    suffix: String,
+    ignoreCase: Boolean,
+): String = if (endsWith(suffix, ignoreCase)) dropLast(suffix.length) else this
+
+private val OFFLINE_MAP_NAME_SUFFIXES = listOf(".map", ".osm", "_oam", "-oam", ".oam")
+private val CAMEL_CASE_BOUNDARY = Regex("([a-z])([A-Z])")
+private val REPEATED_SPACES = Regex("\\s+")
+
+/** Which tab of the map picker is showing. */
+internal enum class LayerPickerTab {
+    OFFLINE,
+    ONLINE,
 }
+
+/** Opens on the tab of the map already in this slot, or on the only tab that has maps. */
+internal fun layerPickerInitialTab(
+    selected: PhoneMapComparisonLayer?,
+    offlineCount: Int,
+): LayerPickerTab =
+    when {
+        selected is PhoneMapComparisonLayer.Offline -> LayerPickerTab.OFFLINE
+        selected is PhoneMapComparisonLayer.Online -> LayerPickerTab.ONLINE
+        offlineCount > 0 -> LayerPickerTab.OFFLINE
+        else -> LayerPickerTab.ONLINE
+    }
+
+/** Search only matters once a tab holds more maps than fit on screen at a glance. */
+internal const val LAYER_PICKER_SEARCH_MIN_MAPS = 7
+
+internal fun List<LayerMapChoice>.matchingLayerSearch(query: String): List<LayerMapChoice> =
+    query.trim().takeIf(String::isNotEmpty)?.let { text -> filter { it.label.contains(text, ignoreCase = true) } }
+        ?: this

@@ -12,6 +12,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -20,6 +21,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -93,7 +95,7 @@ class MapLayerPanelTest {
     }
 
     @Test
-    fun shortcutsSitAboveTheMapRowAndThemeSettingsStayHidden() {
+    fun shortcutsSitAboveTheMapSlotAndThemeSettingsStayHidden() {
         state.value = state.value.copy(base = PhoneMapSource.Offline(offlineMap))
         setContent()
 
@@ -103,7 +105,7 @@ class MapLayerPanelTest {
                 .boundsInRoot.bottom
         val mapsTop =
             composeRule
-                .onNodeWithTag("layer-base-maps")
+                .onNodeWithTag("layer-base-slot")
                 .fetchSemanticsNode()
                 .boundsInRoot.top
         assertTrue(shortcutsBottom < mapsTop)
@@ -136,21 +138,32 @@ class MapLayerPanelTest {
     }
 
     @Test
-    fun mapChipSwitchesTheBaseAndAllMapsOpensTheFullPicker() {
+    fun mapSlotOpensAPickerWithOfflineAndOnlineTabs() {
         setContent()
-        composeRule.onNodeWithTag("layer-map-group-offline").assertExists()
-        composeRule.onNodeWithTag("layer-map-group-online").assertExists()
-        composeRule.onNodeWithTag("layer-base-map-${offlineLayer.recentMapKey()}").performClick()
-        composeRule.onNodeWithContentDescription(composeRule.activity.getString(R.string.map_layer_selected)).assertIsDisplayed()
-        composeRule.runOnIdle { assertEquals(PhoneMapSource.Offline(offlineMap), state.value.base) }
-
-        composeRule.onNodeWithTag("layer-base-all-maps").performScrollTo().performClick()
+        composeRule.onNodeWithTag("layer-base-slot").assertTextContains("OpenTopoMap", substring = true)
+        composeRule.onNodeWithTag("layer-base-slot").performClick()
         composeRule.onNodeWithTag("layer-map-picker").assertExists()
-        composeRule.onNodeWithTag("layer-picker-${onlineLayer.recentMapKey()}").performScrollTo().performClick()
-        composeRule.runOnIdle {
-            assertEquals(PhoneMapSource.Online, state.value.base)
-            assertEquals(onlineLayer.source, state.value.baseOnlineSource)
-        }
+        // The base is online, so the picker opens on the Online tab.
+        composeRule.onNodeWithTag("layer-picker-${onlineLayer.recentMapKey()}").assertExists()
+        composeRule.onNodeWithTag("layer-picker-${offlineLayer.recentMapKey()}").assertDoesNotExist()
+
+        composeRule.onNodeWithTag("layer-picker-tab-offline").performClick()
+        composeRule.onNodeWithTag("layer-picker-${onlineLayer.recentMapKey()}").assertDoesNotExist()
+        composeRule.onNodeWithTag("layer-picker-${offlineLayer.recentMapKey()}").performClick()
+        composeRule.runOnIdle { assertEquals(PhoneMapSource.Offline(offlineMap), state.value.base) }
+        composeRule.onNodeWithTag("layer-map-picker").assertDoesNotExist()
+        composeRule.onNodeWithTag("layer-base-slot").assertTextContains("Long offline map name", substring = true)
+    }
+
+    @Test
+    fun onlineTabSearchFiltersTheList() {
+        setContent()
+        composeRule.onNodeWithTag("layer-base-slot").performClick()
+        composeRule.onNodeWithTag("layer-picker-search").performTextInput("street")
+        composeRule.onNodeWithTag("layer-picker-${onlineLayer.recentMapKey()}").assertExists()
+        composeRule
+            .onNodeWithTag("layer-picker-${PhoneMapComparisonLayer.Online(PhoneOnlineMapSource.OPEN_FREE_MAP).recentMapKey()}")
+            .assertDoesNotExist()
     }
 
     @Test
@@ -185,7 +198,9 @@ class MapLayerPanelTest {
         setContent()
         composeRule.onNodeWithTag("layer-compare-start").performClick()
         composeRule.onNodeWithTag("layer-compare-section").assertExists()
-        composeRule.onNodeWithTag("layer-comparison-map-${onlineLayer.recentMapKey()}").performScrollTo().performClick()
+        composeRule.onNodeWithTag("layer-comparison-slot").performClick()
+        composeRule.onNodeWithTag("layer-picker-tab-online").performClick()
+        composeRule.onNodeWithTag("layer-picker-${onlineLayer.recentMapKey()}").performScrollTo().performClick()
         composeRule.runOnIdle {
             assertEquals(onlineLayer, state.value.comparison.layer)
             state.value = state.value.copy(comparison = state.value.comparison.withTransparency(75f))
