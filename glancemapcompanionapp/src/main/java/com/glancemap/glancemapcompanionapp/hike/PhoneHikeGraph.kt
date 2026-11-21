@@ -43,6 +43,12 @@ private val graphClock: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
 private val LivePositionColor = Color(0xFF0284C7)
 private val CursorColor = Color(0xFF7C3AED)
 
+/** Deep navy behind the hours after sunset, dark enough to read as night on both themes. */
+private val NightColor = Color(0xFF1B2547)
+
+/** Dusk orange for the sunset line, apart from the cursor, live-position and checkpoint colours. */
+private val SunsetColor = Color(0xFFE07A2F)
+
 internal data class PhoneHikeGraphInputs(
     val model: PhoneHikeRouteModel,
     val plan: PhoneHikePlan,
@@ -89,7 +95,7 @@ private class GraphColors(
     val label = scheme.onSurfaceVariant
     val checkpoint = scheme.tertiary
     val surface = scheme.surface
-    val night = scheme.scrim.copy(alpha = .12f)
+    val night = NightColor.copy(alpha = .32f)
     val bubble = scheme.inverseSurface
     val onBubble = scheme.inverseOnSurface
 }
@@ -113,6 +119,7 @@ internal fun PhoneHikeGraph(
     val points = remember(inputs.model, timeline) { phoneHikeProfilePoints(inputs.model, timeline) }
     val runs = remember(points) { phoneHikeProfileRuns(points) }
     val elevations = remember(points) { points.mapNotNull { it.elevation?.takeIf(Double::isFinite) } }
+    val distanceTicks = phoneHikeDistanceTicks(inputs.model, timeline, inputs.metric)
     val colors = GraphColors(MaterialTheme.colorScheme)
     Box(
         Modifier
@@ -130,7 +137,7 @@ internal fun PhoneHikeGraph(
             }.phoneHikeTimelineGestures(timeline.totalSeconds) { latestInspect(it) },
     ) {
         Canvas(Modifier.fillMaxSize()) {
-            drawGraph(inputs, GraphShape(runs, elevations, checkpoints, checkpointLabels), colors)
+            drawGraph(inputs, GraphShape(runs, elevations, checkpoints, checkpointLabels, distanceTicks), colors)
         }
         if (elevations.isEmpty()) {
             Text(
@@ -155,6 +162,7 @@ private class GraphShape(
     val elevations: List<Double>,
     val checkpoints: List<Pair<PhoneHikeCheckpoint, PhoneHikePosition>>,
     val checkpointLabels: List<String>,
+    val distanceTicks: List<PhoneHikeGraphTick>,
 )
 
 private fun DrawScope.drawGraph(
@@ -185,7 +193,9 @@ private fun DrawScope.drawGraph(
             elevationRange = minimum.takeIf { shape.elevations.isNotEmpty() }?.rangeTo(maximum),
         )
     drawPhoneHikeSky(inputs.bands, inputs.weather, frame, colors.night)
+    drawPhoneHikeSunsetLine(inputs.departure, inputs.sunset, timeline.totalSeconds, frame, SunsetColor)
     drawProfile(shape.runs, frame, colors.profile)
+    drawPhoneHikeDistanceAxis(shape.distanceTicks, frame, paints.label, colors.label)
     drawLine(colors.label.copy(alpha = .5f), Offset(frame.left, plotBottom), Offset(frame.right, plotBottom))
     inputs.weather?.let { chart -> drawFreezingLabel(chart, frame, inputs.metric, paints) }
     if (shape.elevations.isNotEmpty()) {
@@ -291,19 +301,30 @@ private fun DrawScope.drawTimeAxis(
 ) {
     val departure = inputs.departure ?: return
     val baseline = size.height - 6.dp.toPx()
-    val taken = mutableListOf<ClosedFloatingPointRange<Float>>()
     val finish = departure.plusSeconds(inputs.timeline.totalSeconds.toLong())
+    val taken =
+        drawPhoneHikeTimeAnchors(
+            departure.atZone(inputs.zone).format(graphClock),
+            finish.atZone(inputs.zone).format(graphClock),
+            frame,
+            baseline,
+            paints.label,
+        ).toMutableList()
     inputs.sunset?.takeIf { it.isAfter(departure) && it.isBefore(finish) }?.let { sunset ->
         val x = frame.x((sunset.epochSecond - departure.epochSecond).toDouble())
         val text = sunset.atZone(inputs.zone).format(graphClock)
         val width = 12.dp.toPx() + paints.label.measureText(text)
         val start = (x - width / 2f).coerceIn(frame.left, frame.right - width)
+        if (taken.any { it.start < start + width && start < it.endInclusive }) return@let
         val moon = Offset(start + 5.dp.toPx(), baseline - 4.dp.toPx())
         drawPhoneHikeSymbol(PhoneHikeSymbol.CLEAR, night = true, moon, 12.dp.toPx())
+        val labelColor = paints.label.color
+        paints.label.color = SunsetColor.toArgb()
         nativeText(text, start + 12.dp.toPx(), baseline, paints.label)
+        paints.label.color = labelColor
         taken += start..(start + width)
     }
-    val ticks = inputs.marks.map { it.seconds to it.instant }.ifEmpty { listOf(0.0 to departure) }
+    val ticks = inputs.marks.map { it.seconds to it.instant }
     ticks.forEach { (seconds, instant) ->
         val text = instant.atZone(inputs.zone).format(graphClock)
         val half = paints.centered.measureText(text) / 2f

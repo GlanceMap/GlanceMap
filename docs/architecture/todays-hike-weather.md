@@ -5,7 +5,13 @@ walking-time projection. A checkpoint's arrival is before its own stop; a stop b
 occupies time at the same route position. The profile is a planned timeline, including while live
 guidance is active. Existing live checkpoint estimates remain separate.
 
-The whole hike fits the graph width; tap or slide on the graph only inspects. The start moves from one
+The whole hike fits the graph width; tap or slide on the graph only inspects. The time axis always shows
+departure at the bottom left and arrival at the bottom right, with hours between; round distances and the
+total sit just inside the top of the plot at the time the plan reaches them (`PhoneHikeGraphTick.kt`), so
+stops spread them unevenly. Hours after sunset are shaded deep navy, and a sunset during the activity gets an
+orange full-height line with its time in orange on the axis. A route opened from the Library (recordings included) starts now when it has no
+start or one on a day already over; a start later today or on a future day is kept, and a mission day keeps
+its planned date and start (`phoneHikePlanStartingNow`). The start moves from one
 control, the handle under the graph (slide, or the arrows for 15-minute steps; saved on release). The pace
 follows a per-plan Hike/Bike choice, kept with the plan. "Arrive by" works the start back from the planned
 duration and saves it as the start. A start on an earlier day, or a hike ending after the last loaded

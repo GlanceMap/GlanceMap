@@ -292,16 +292,19 @@ internal class PhoneHikeViewModel(
                 updateData(data.openTab(route.id, route.title))
                 mutableState.value = state.value.copy(revealOnMap = true)
                 // A mission day brings its planned date and start, whether it opens as Today's hike or in a tab.
-                // Its checkpoints and breaks stay; a day with no start time keeps the one set here.
-                if (day != null) {
-                    val plan = data.plan(route.id)
-                    val missionPlan =
+                // Its checkpoints and breaks stay; a day with no start time keeps the one set here. Any other
+                // route, recordings included, starts now unless it already has a start today or later.
+                val plan = data.plan(route.id)
+                val openedPlan =
+                    if (day != null) {
                         plan.copy(
                             date = day.day.plannedDate ?: plan.date,
                             startTime = day.day.plannedStartTime ?: plan.startTime,
                         )
-                    if (missionPlan != plan) updatePlan(missionPlan)
-                }
+                    } else {
+                        phoneHikePlanStartingNow(plan, Instant.now(), ZoneId.systemDefault())
+                    }
+                if (openedPlan != plan) updatePlan(openedPlan)
                 showSelected()
                 if (today && token == generation) requestUseForToday()
                 PhoneDebugCapture.log("PhoneHike", "event=route_preview_loaded")

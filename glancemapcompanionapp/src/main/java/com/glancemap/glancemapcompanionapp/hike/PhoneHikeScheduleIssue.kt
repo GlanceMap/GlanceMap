@@ -54,3 +54,19 @@ internal fun phoneHikeDaylightMinutes(
     finish: Instant?,
     sunset: Instant?,
 ): Long? = if (finish == null || sunset == null) null else Duration.between(finish, sunset).toMinutes()
+
+/**
+ * The plan a route opens with: a start that is missing, or on a day already over, becomes [now] so the
+ * forecast can cover it. A start later today or on a future day is the user's choice and is kept.
+ */
+internal fun phoneHikePlanStartingNow(
+    plan: PhoneHikePlan,
+    now: Instant,
+    fallbackZone: ZoneId,
+): PhoneHikePlan {
+    val zone = plan.zoneId?.let { runCatching { ZoneId.of(it) }.getOrNull() } ?: fallbackZone
+    val today = now.atZone(zone)
+    val departure = plan.departureInstant(zone)
+    if (departure != null && departure.atZone(zone).toLocalDate() >= today.toLocalDate()) return plan
+    return plan.copy(date = today.toLocalDate().toString(), startTime = today.toLocalTime().format(HIKE_TIME_FORMAT))
+}
