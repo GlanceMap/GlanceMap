@@ -63,6 +63,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -545,13 +546,53 @@ private class PhoneMapLibreViewSession(
     fun mapReady(activeMap: MapLibreMap) {
         if (disposed || mapView.isDestroyed || !callbacks.isRendererCurrent(renderer)) return
         map = activeMap
+        activeMap.phoneMapVisibleBottomInsetPx = visibleBottomInsetPx
+        activeMap.removeOnCameraMoveListener(viewportCameraListener)
+        activeMap.addOnCameraMoveListener(viewportCameraListener)
+        mapView.removeOnLayoutChangeListener(viewportLayoutListener)
+        mapView.addOnLayoutChangeListener(viewportLayoutListener)
         callbacks.onMapReady(mapView, activeMap)
         applyRequestedStyle()
+    }
+
+    private var visibleBottomInsetPx = 0
+    private val viewportTelemetry = PhoneMapViewportTelemetry { "maplibre_${renderer.identity.rendererId}" }
+    private var lastViewportCamera: List<Any?>? = null
+
+    // Padding updates for the visible area also report camera moves; count only real camera changes.
+    private val viewportCameraListener =
+        MapLibreMap.OnCameraMoveListener {
+            val camera = map?.cameraPosition ?: return@OnCameraMoveListener
+            val key = listOf(camera.target, camera.zoom, camera.bearing, camera.tilt)
+            if (key != lastViewportCamera) {
+                lastViewportCamera = key
+                viewportTelemetry.onCameraMoved()
+            }
+        }
+    private val viewportLayoutListener =
+        View.OnLayoutChangeListener { view, _, _, _, _, _, _, _, _ ->
+            viewportTelemetry.onRendererSize(view.width, view.height, visibleBottomInsetPx)
+        }
+
+    /** The docked panel covers this much of the full-height map (see [PhoneMapVisibleArea]). */
+    fun updateVisibleBottomInset(insetPx: Int) {
+        if (visibleBottomInsetPx == insetPx) return
+        visibleBottomInsetPx = insetPx
+        val activeMap = map?.takeUnless { disposed || mapView.isDestroyed } ?: return
+        activeMap.phoneMapVisibleBottomInsetPx = insetPx
+        var paddingChanged = false
+        viewportTelemetry.ownCameraMove {
+            paddingChanged = activeMap.phoneMapLastMarkerAnchor?.let(activeMap::applyPhoneMapMarkerAnchor) == true
+        }
+        viewportTelemetry.onInsetApplied(insetPx, paddingChanged)
     }
 
     fun disposeListeners() {
         if (disposed) return
         disposed = true
+        map?.removeOnCameraMoveListener(viewportCameraListener)
+        mapView.removeOnLayoutChangeListener(viewportLayoutListener)
+        viewportTelemetry.dispose()
         cleanup.dispose()
     }
 
@@ -5773,7 +5814,10 @@ private fun observeOnlineLiveMapPosition(
             val target =
                 runCatching {
                     activeMap.projection.fromScreenLocation(
-                        PointF(activeMap.width / 2f, activeMap.height / 2f),
+                        PointF(
+                            activeMap.width / 2f,
+                            phoneMapVisibleCenterYPx(activeMap.height.toInt(), activeMap.phoneMapVisibleBottomInsetPx),
+                        ),
                     )
                 }.getOrNull() ?: return
             val userScreenPoint =
@@ -6440,7 +6484,15 @@ private fun mapSurfaceAndroidView(
     callbacks: PhoneMapViewCallbacks,
     modifier: Modifier,
 ) {
+    val viewport = LocalPhoneMapVisibleArea.current
     key(surfaceMode) {
+        var createdView by remember { mutableStateOf<MapView?>(null) }
+        LaunchedEffect(createdView, viewport) {
+            val view = createdView ?: return@LaunchedEffect
+            snapshotFlow { viewport.bottomInsetPx }.collect { inset ->
+                (view.tag as? PhoneMapLibreViewSession)?.updateVisibleBottomInset(inset)
+            }
+        }
         AndroidView(
             factory = { viewContext ->
                 createMapView(
@@ -6459,6 +6511,7 @@ private fun mapSurfaceAndroidView(
                     isEnabled = isInteractive
                     isClickable = isInteractive
                     isLongClickable = isInteractive
+                    createdView = this
                 }
             },
             update = { mapView ->
@@ -6469,7 +6522,7 @@ private fun mapSurfaceAndroidView(
                     initialCamera = initialCamera,
                 )
             },
-            modifier = modifier,
+            modifier = modifier.phoneMapFullHeightRenderer(viewport),
         )
     }
 }
@@ -7382,8 +7435,12 @@ private fun rememberPhoneMapMarkerTrustNow(
 // MapLibre's replacement moves padding into camera updates; this keeps the validated immediate inset.
 @Suppress("DEPRECATION")
 private fun MapLibreMap.applyPhoneMapMarkerAnchor(anchor: PhoneMapMarkerAnchor): Boolean {
-    val heightPx = height.toInt()
-    if (heightPx <= 0) return false
+    phoneMapLastMarkerAnchor = anchor
+    val rendererHeightPx = height.toInt()
+    if (rendererHeightPx <= 0) return false
+    // Below a docked panel the full-height map is padded down to the visible area.
+    val bottomPadding = phoneMapVisibleBottomInsetPx.coerceIn(0, rendererHeightPx - 1)
+    val heightPx = phoneMapVisibleHeightPx(rendererHeightPx, bottomPadding)
     val topPadding =
         if (anchor == PhoneMapMarkerAnchor.LOWER) {
             (heightPx * 0.64f).toInt()
@@ -7395,9 +7452,9 @@ private fun MapLibreMap.applyPhoneMapMarkerAnchor(anchor: PhoneMapMarkerAnchor):
         currentPadding[0] != 0 ||
             currentPadding[1] != topPadding ||
             currentPadding[2] != 0 ||
-            currentPadding[3] != 0
+            currentPadding[3] != bottomPadding
     if (paddingNeedsUpdate) {
-        setPadding(0, topPadding, 0, 0)
+        setPadding(0, topPadding, 0, bottomPadding)
     }
     return paddingNeedsUpdate
 }

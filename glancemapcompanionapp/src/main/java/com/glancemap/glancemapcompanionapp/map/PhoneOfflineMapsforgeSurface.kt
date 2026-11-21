@@ -17,12 +17,14 @@ import android.widget.FrameLayout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
@@ -203,6 +205,7 @@ internal fun offlineMapSurface(
         val currentCallbacks by rememberUpdatedState(callbacks)
         var holder by remember { mutableStateOf<PhoneOfflineMapsforgeView?>(null) }
         phoneMapOrientationTelemetry(holder) { holder?.orientationDiagnosticSample() }
+        val viewport = rememberPhoneOfflineMapVisibleArea(holder)
 
         AndroidView(
             factory = { context ->
@@ -242,13 +245,27 @@ internal fun offlineMapSurface(
                 activeHolder.setRenderActive(renderActive)
                 activeHolder.render(state)
             },
-            modifier = modifier.phoneOfflineMapCompositing(state.transparentBackground),
+            modifier =
+                modifier
+                    .phoneMapFullHeightRenderer(viewport)
+                    .phoneOfflineMapCompositing(state.transparentBackground),
         )
 
         DisposableEffect(Unit) {
             onDispose { holder?.dispose() }
         }
     }
+}
+
+/** Feeds the docked panel's covered height to the renderer without recomposing the surface. */
+@Composable
+private fun rememberPhoneOfflineMapVisibleArea(holder: PhoneOfflineMapsforgeView?): PhoneMapVisibleArea {
+    val viewport = LocalPhoneMapVisibleArea.current
+    LaunchedEffect(holder, viewport) {
+        val activeHolder = holder ?: return@LaunchedEffect
+        snapshotFlow { viewport.bottomInsetPx }.collect(activeHolder::setVisibleBottomInset)
+    }
+    return viewport
 }
 
 /** Persistent Android host for one Mapsforge MapView and its delayed renderer lifecycle. */
@@ -314,11 +331,12 @@ internal class PhoneOfflineMapsforgeView(
                 publishUserCameraInput { callbacks.onUserRotation(currentMapBearing()) }
             },
             onRotation = { delta ->
+                val pivot = mapView.phoneMapRotationPivot()
                 mapView.rotate(
                     Rotation(
                         mapsforgeRotationDegreesFor(currentMapBearing() + delta),
-                        mapView.width * 0.5f,
-                        mapView.height * 0.5f,
+                        pivot.x.toFloat(),
+                        pivot.y.toFloat(),
                     ),
                 )
             },
@@ -357,8 +375,11 @@ internal class PhoneOfflineMapsforgeView(
             toleranceDp = PHONE_OFFLINE_MAP_FEATURE_TAP_TOLERANCE_DP,
             onFeatureTap = ::publishFeatureTap,
         )
+    private val viewportTelemetry =
+        PhoneMapViewportTelemetry { "mapsforge_${rendererRole.name.lowercase()}_${System.identityHashCode(this)}" }
     private val cameraObserver =
         Observer {
+            viewportTelemetry.onCameraMoved()
             publishUserRotationIfNeeded()
             publishCamera()
         }
@@ -382,7 +403,10 @@ internal class PhoneOfflineMapsforgeView(
             }
         }
     private val mapViewLayoutListener =
-        View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> onMapViewLifecycleChanged() }
+        View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            viewportTelemetry.onRendererSize(mapView.width, mapView.height, mapView.visibleBottomInsetPx)
+            onMapViewLifecycleChanged()
+        }
     private val mapViewAttachListener =
         object : View.OnAttachStateChangeListener {
             override fun onViewAttachedToWindow(view: View) {
@@ -565,6 +589,7 @@ internal class PhoneOfflineMapsforgeView(
         disposed = true
         diagnosticsScope.cancel()
         mapView.model.mapViewPosition.removeObserver(cameraObserver)
+        viewportTelemetry.dispose()
         mapView.removeInputListener(inputListener)
         mapView.removeOnLayoutChangeListener(mapViewLayoutListener)
         mapView.removeOnAttachStateChangeListener(mapViewAttachListener)
@@ -656,19 +681,38 @@ internal class PhoneOfflineMapsforgeView(
         applyMapZoomSettings(settings, initialCamera)
     }
 
-    private fun applyMapMarkerAnchor(anchor: PhoneMapMarkerAnchor) {
-        val heightPx = mapView.height
-        if (heightPx <= 0) return
+    /** The docked panel covers this much of the full-height map; centring uses only the visible part. */
+    fun setVisibleBottomInset(insetPx: Int) {
+        if (mapView.visibleBottomInsetPx == insetPx) return
+        mapView.visibleBottomInsetPx = insetPx
+        if (disposed) return
+        val centerMoved = latestState?.let { state -> applyMapMarkerAnchor(state.mapSettings.markerAnchor) } == true
+        viewportTelemetry.ownCameraMove {
+            if (mapView.mapRotation.degrees != 0f) applyMapBearing(currentMapBearing())
+            // Mapsforge stores a new view centre without redrawing; without a resize to redraw the map, it
+            // would only show on the next camera move (the next location fix in follow mode).
+            if (centerMoved) mapView.model.mapViewPosition.notifyObservers()
+        }
+        viewportTelemetry.onInsetApplied(insetPx, centerMoved)
+    }
+
+    /** Returns whether the camera centre moved on screen. */
+    private fun applyMapMarkerAnchor(anchor: PhoneMapMarkerAnchor): Boolean {
+        val rendererHeightPx = mapView.height
+        if (rendererHeightPx <= 0) return false
+        val heightPx = phoneMapVisibleHeightPx(rendererHeightPx, mapView.visibleBottomInsetPx)
         val density = resources.displayMetrics.density
-        val desiredCenterY =
+        val visibleCenterY =
             if (anchor == PhoneMapMarkerAnchor.LOWER) {
                 (0.82f - 10f * density / heightPx).coerceIn(0.74f, 0.86f)
             } else {
                 0.5f
             }
-        if (abs(mapView.mapViewCenterY - desiredCenterY) > 0.001f) {
-            mapView.setMapViewCenterY(desiredCenterY)
-        }
+        val desiredCenterY =
+            phoneMapRendererCenterFraction(visibleCenterY, rendererHeightPx, mapView.visibleBottomInsetPx)
+        val moved = abs(mapView.mapViewCenterY - desiredCenterY) > 0.001f
+        if (moved) mapView.setMapViewCenterY(desiredCenterY)
+        return moved
     }
 
     private fun applyMapZoomSettings(
@@ -773,7 +817,8 @@ internal class PhoneOfflineMapsforgeView(
             if (degrees == 0f) {
                 Rotation.NULL_ROTATION
             } else {
-                Rotation(degrees, mapView.width * 0.5f, mapView.height * 0.5f)
+                val pivot = mapView.phoneMapRotationPivot()
+                Rotation(degrees, pivot.x.toFloat(), pivot.y.toFloat())
             }
         applyingProgrammaticRotation = true
         try {
@@ -907,7 +952,7 @@ internal class PhoneOfflineMapsforgeView(
         } else {
             val rotationDegrees = mapView.mapRotation.degrees.toDouble()
             val pivot = mapView.phoneMapRotationPivot()
-            val screenCenter = Point(mapView.width / 2.0, mapView.height / 2.0)
+            val screenCenter = pivot
             val mapSpaceCenter =
                 phoneMapsforgeMapPointFromScreen(
                     point = screenCenter,
@@ -1279,6 +1324,9 @@ internal class PhoneOfflineMapsforgeMapView(
             field = value
             postInvalidateOnAnimation()
         }
+
+    /** Bottom part of this full-height view covered by the docked tool panel (see [PhoneMapVisibleArea]). */
+    var visibleBottomInsetPx = 0
 
     /** Constant-size markers (tap pin, hike markers), drawn on the displayed frame like the location marker. */
     private val screenMarkers = mutableListOf<PhoneOfflineScreenMarker>()
@@ -1811,10 +1859,11 @@ internal fun phoneMapsforgeMapPointFromScreen(
     )
 }
 
+// Centre of the visible area: below a docked panel the full-height view extends out of sight.
 private fun MapView.phoneMapRotationPivot(): Point =
     Point(
         width / 2.0,
-        height / 2.0,
+        phoneMapVisibleCenterYPx(height, (this as? PhoneOfflineMapsforgeMapView)?.visibleBottomInsetPx ?: 0).toDouble(),
     )
 
 private fun MapView.phoneMapPointFromScreen(

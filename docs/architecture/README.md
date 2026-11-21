@@ -35,6 +35,9 @@ This folder documents the watch-side architecture and major runtime flows.
 - `phone-map-popups.md`
   - The four phone map popup standards: place, prompt, result and notice cards.
 
+- `phone-map-visible-area.md`
+  - Full-height map renderers under the docked portrait panel and how they centre on the visible area.
+
 - `phone-layer-panel.md`
   - Layers panel shortcuts, quick map switching, two-map comparison and the on-map blend slider.
 
