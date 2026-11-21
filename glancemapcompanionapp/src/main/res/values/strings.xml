@@ -1576,7 +1576,6 @@
     <string name="briefing_preparing_day_gpx">"Preparing day GPX…"</string>
     <string name="briefing_send_planned_day_to_watch">"Send planned day to watch"</string>
     <string name="briefing_send_selected_route_to_watch">"Send selected route to watch"</string>
-    <string name="briefing_change_route">"Change route"</string>
     <string name="briefing_forecasts_are_available_without_a_mission_plan">"Forecasts are available without a mission plan."</string>
     <string name="briefing_choose_an_imported_gpx_route_to_load">"Choose an imported GPX route to load its forecast."</string>
     <string name="briefing_preparing_gpx_forecast_location">"Preparing GPX forecast location…"</string>

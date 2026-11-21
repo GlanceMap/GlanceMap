@@ -71,11 +71,3 @@ internal fun weatherDayLabel(
         null -> "—"
         else -> date.format(DateTimeFormatter.ofPattern("EEE d MMM", LocalConfiguration.current.locales[0]))
     }
-
-@Composable
-internal fun weatherHighLow(day: WeatherDailyOutlook?): String =
-    stringResource(
-        R.string.route_weather_high_low,
-        weatherNumber(day?.maximumTemperatureCelsius, "°"),
-        weatherNumber(day?.minimumTemperatureCelsius, "°"),
-    )

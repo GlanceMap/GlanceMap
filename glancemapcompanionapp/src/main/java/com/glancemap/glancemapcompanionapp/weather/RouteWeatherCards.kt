@@ -1,155 +1,215 @@
 package com.glancemap.glancemapcompanionapp.weather
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AcUnit
 import androidx.compose.material.icons.filled.Air
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.WaterDrop
-import androidx.compose.material3.Card
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
+import java.time.LocalDate
 
+/** One line for the selected hour (or now): rain, wind with gusts, freezing level, low visibility. */
 @Composable
-internal fun weatherSummary(
-    selection: RouteWeatherSelection,
-    label: String,
-) {
-    Card(Modifier.fillMaxWidth().testTag("weather-summary").semantics(mergeDescendants = true) {}) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(label, style = MaterialTheme.typography.labelMedium)
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                weatherConditionIcon(selection.code, Modifier.size(56.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        if (selection.current == null && selection.hour == null) {
-                            weatherNumber(selection.day?.maximumTemperatureCelsius, "°C")
-                        } else {
-                            weatherNumber(selection.temperature, "°C")
-                        },
-                        style = MaterialTheme.typography.headlineLarge,
-                    )
-                    Text(weatherConditionLabel(selection.code), style = MaterialTheme.typography.titleMedium)
-                }
-            }
-            if (selection.current == null && selection.hour == null) {
-                Text(weatherHighLow(selection.day), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            } else {
-                Text(
-                    stringResource(R.string.route_weather_feels_like, weatherNumber(selection.feelsLike, "°C")),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+internal fun weatherSelectedDetails(selection: RouteWeatherSelection) {
+    HorizontalDivider()
+    FlowRow(
+        modifier = Modifier.fillMaxWidth().testTag("weather-selected-details").padding(vertical = 10.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        weatherDetail(
+            Icons.Default.WaterDrop,
+            stringResource(R.string.route_weather_rain),
+            weatherNumber(selection.rainChance, "%"),
+        )
+        weatherDetail(
+            Icons.Default.Air,
+            stringResource(R.string.route_weather_wind),
+            weatherRange(weatherNumber(selection.wind, ""), weatherNumber(selection.gusts, " km/h")),
+        )
+        weatherDetail(
+            Icons.Default.AcUnit,
+            stringResource(R.string.route_weather_freezing),
+            weatherNumber(selection.freezingLevel, " m"),
+        )
+        if (isLowWeatherVisibility(selection.visibility)) {
+            weatherDetail(
+                Icons.Default.VisibilityOff,
+                stringResource(R.string.route_weather_visibility),
+                weatherNumber(selection.visibility?.div(METERS_PER_KILOMETER), " km", 1),
+                MaterialTheme.colorScheme.error,
+            )
         }
     }
+    HorizontalDivider()
 }
 
 @Composable
-internal fun weatherMetricCards(selection: RouteWeatherSelection) {
-    val daily = selection.current == null && selection.hour == null
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Card(Modifier.weight(1f)) {
-            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Icon(Icons.Default.WaterDrop, null, tint = MaterialTheme.colorScheme.primary)
-                Text(stringResource(R.string.route_weather_rain), style = MaterialTheme.typography.titleMedium)
-                Text(weatherNumber(selection.rainChance, "%"), style = MaterialTheme.typography.headlineSmall)
-                Text(stringResource(R.string.route_weather_probability), style = MaterialTheme.typography.labelSmall)
-                Text(
-                    stringResource(
-                        if (daily) R.string.route_weather_daily_amount else R.string.route_weather_hourly_amount,
-                        weatherNumber(selection.rainAmount, " mm", 1),
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            }
-        }
-        Card(Modifier.weight(1f)) {
-            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Icon(Icons.Default.Air, null, tint = MaterialTheme.colorScheme.primary)
-                Text(stringResource(R.string.route_weather_wind), style = MaterialTheme.typography.titleMedium)
-                Text(weatherNumber(selection.wind, " km/h"), style = MaterialTheme.typography.headlineSmall)
-                Text(stringResource(R.string.route_weather_speed), style = MaterialTheme.typography.labelSmall)
-                Text(
-                    stringResource(
-                        if (daily) R.string.route_weather_max_gusts else R.string.route_weather_gusts,
-                        weatherNumber(selection.gusts, " km/h"),
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-internal fun weatherMountainDetails(selection: RouteWeatherSelection) {
-    var expanded by rememberSaveable { mutableStateOf(false) }
-    val expansion = stringResource(if (expanded) R.string.route_weather_expanded else R.string.route_weather_collapsed)
-    Card(Modifier.fillMaxWidth()) {
-        TextButton(
-            onClick = { expanded = !expanded },
-            modifier =
-                Modifier.fillMaxWidth().testTag("weather-mountain-toggle").semantics {
-                    stateDescription =
-                        expansion
-                },
-        ) {
-            Text(stringResource(R.string.route_weather_mountain), Modifier.weight(1f))
-            Icon(if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null)
-        }
-        if (expanded) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                weatherDetailRow(
-                    stringResource(R.string.route_weather_visibility),
-                    weatherNumber(selection.hour?.visibilityMeters?.div(1000.0), " km", 1),
-                )
-                weatherDetailRow(
-                    stringResource(R.string.route_weather_freezing),
-                    weatherNumber(selection.hour?.freezingLevelHeightMeters, " m"),
-                )
-                weatherDetailRow(
-                    stringResource(R.string.route_weather_sunrise),
-                    weatherClock(selection.day?.sunriseIso8601),
-                )
-                weatherDetailRow(
-                    stringResource(R.string.route_weather_sunset),
-                    weatherClock(selection.day?.sunsetIso8601),
-                )
-                if (selection.hour == null) {
-                    Text(stringResource(R.string.route_weather_pick_hour), style = MaterialTheme.typography.bodySmall)
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun weatherDetailRow(
+private fun weatherDetail(
+    icon: ImageVector,
     label: String,
     value: String,
+    color: Color = Color.Unspecified,
 ) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(label, Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(value)
+    Row(
+        modifier = Modifier.semantics(mergeDescendants = true) {},
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Icon(
+            icon,
+            label,
+            Modifier.size(16.dp),
+            tint = if (color == Color.Unspecified) MaterialTheme.colorScheme.onSurfaceVariant else color,
+        )
+        Text(value, style = MaterialTheme.typography.bodyMedium, color = color)
     }
 }
+
+/** A day row; tapping it opens the morning / afternoon / evening / night split. */
+@Composable
+internal fun weatherDayRow(
+    forecast: WeatherForecast,
+    day: WeatherDailyOutlook,
+    today: LocalDate,
+    expanded: Boolean,
+    onToggle: () -> Unit,
+) {
+    val expansion = stringResource(if (expanded) R.string.route_weather_expanded else R.string.route_weather_collapsed)
+    val date = weatherDate(day.date)
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .testTag("weather-day-${day.date}")
+            .clickable(role = Role.Button, onClick = onToggle)
+            .semantics { stateDescription = expansion }
+            .padding(vertical = 10.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(weatherDayLabel(date, today), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+            weatherNotableRain(day.precipitationProbabilityPercent, Modifier.width(40.dp), TextAlign.End)
+            weatherConditionIcon(day.weatherCode, Modifier.padding(horizontal = 10.dp).size(22.dp))
+            Text(
+                weatherNumber(day.minimumTemperatureCelsius, "°"),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                weatherNumber(day.maximumTemperatureCelsius, "°"),
+                Modifier.padding(start = 6.dp),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Icon(
+                if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                null,
+                Modifier.padding(start = 6.dp).size(20.dp),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        if (expanded && date != null) {
+            weatherDayParts(forecast.weatherDayParts(date))
+        }
+    }
+    HorizontalDivider()
+}
+
+@Composable
+private fun weatherDayParts(parts: List<WeatherDayPart>) {
+    if (parts.isEmpty()) {
+        Text(
+            stringResource(R.string.route_weather_no_hours),
+            Modifier.padding(top = 8.dp),
+            style = MaterialTheme.typography.bodySmall,
+        )
+        return
+    }
+    Row(Modifier.fillMaxWidth().padding(top = 8.dp)) {
+        parts.forEach { part ->
+            Column(
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .testTag("weather-day-part-${part.kind.name.lowercase()}")
+                        .semantics(mergeDescendants = true) {},
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Text(
+                    stringResource(part.kind.labelRes()),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                weatherConditionIcon(part.weatherCode, Modifier.size(20.dp))
+                Text(weatherTemperatureRange(part), style = MaterialTheme.typography.bodyMedium)
+                weatherNotableRain(part.rainChancePercent)
+            }
+        }
+    }
+}
+
+/** Rain chance in the accent colour, or an empty line of the same height when it is not notable. */
+@Composable
+internal fun weatherNotableRain(
+    percent: Double?,
+    modifier: Modifier = Modifier,
+    textAlign: TextAlign? = null,
+) {
+    Text(
+        if (isNotableRainChance(percent)) weatherNumber(percent, "%") else "",
+        modifier,
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.primary,
+        textAlign = textAlign,
+        minLines = 1,
+    )
+}
+
+@Composable
+private fun weatherRange(
+    low: String,
+    high: String,
+): String = stringResource(R.string.route_weather_range, low, high)
+
+@Composable
+private fun weatherTemperatureRange(part: WeatherDayPart): String {
+    val low = weatherNumber(part.minimumTemperatureCelsius, "")
+    val high = weatherNumber(part.maximumTemperatureCelsius, "")
+    return if (low == high) "$high°" else weatherRange(low, "$high°")
+}
+
+private fun WeatherDayPartKind.labelRes(): Int =
+    when (this) {
+        WeatherDayPartKind.MORNING -> R.string.route_weather_morning
+        WeatherDayPartKind.AFTERNOON -> R.string.route_weather_afternoon
+        WeatherDayPartKind.EVENING -> R.string.route_weather_evening
+        WeatherDayPartKind.NIGHT -> R.string.route_weather_night
+    }
+
+private const val METERS_PER_KILOMETER = 1000.0

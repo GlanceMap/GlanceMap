@@ -29,8 +29,22 @@ visible. The current and map-selected coordinates are disclosed in the companion
 privacy policies; there is no new weather service, dependency, credential or automatic
 background polling.
 
+## Page layout
+
+The page is kept to what matters on a hike. One row of Here / Map / Route chips picks the
+source (Route opens the GPX picker); below it a single place line (route and forecast point,
+a map-picked name, or coordinates for generic points) and one muted line with update time,
+today's sunset and the cached state. The hourly row starts with current conditions (labelled
+Now, or the update time once the forecast is older than the current hour) and then looks 24
+hours ahead across midnight. One detail line follows the selected tile: rain chance, wind with
+gusts and freezing level, plus visibility only below 5 km. Rain chance is shown in the hourly
+tiles, day rows and day parts only from 10%. The day list starts tomorrow; tapping a day opens
+morning, afternoon, evening and night (06–12, 12–18, 18–24, 00–06 of the next day), each with
+its most severe WMO code, temperature range and highest rain chance. Parts without hourly data
+are omitted. The rain-increase hint is kept and now spans the next 24 hours.
+
 Fixture tests cover fresh-fix validation, missing permission/fix, selected location and refresh,
 cache display, source changes, cancellation and late replies. Compose tests cover no-GPX
-entry actions, generic location labels, refresh and the map-centre/cancel controls. Real-phone
+entry actions, hour selection, day parts, generic location labels, refresh and the map-centre/cancel controls. Real-phone
 verification remains necessary for permission denial, GPS availability, selecting points and
 search results on both map renderers, returning/cancelling, and cached/offline forecasts.

@@ -27,7 +27,7 @@ class RouteWeatherScreenTest {
     val compose = createAndroidComposeRule<ComponentActivity>()
 
     @Test
-    fun selectingTomorrowAndAnHourUpdatesTheSummaryAndExpandsMountainDetails() {
+    fun selectingAnHourUpdatesTheDetailLineAndTomorrowOpensIntoDayParts() {
         val forecast = testForecast()
         val day = forecast.daily.single().date
         val hour = forecast.hourly.single().timeIso8601
@@ -38,21 +38,24 @@ class RouteWeatherScreenTest {
                 }
             }
         }
-        compose
-            .onNodeWithTag("weather-day-$day")
-            .performScrollTo()
-            .performClick()
-            .assertIsSelected()
-        compose.onNodeWithTag("weather-summary").assertTextContains("14° high / 4° low", substring = true)
+        compose.onNodeWithTag("weather-current").assertIsSelected()
+        compose.onNodeWithText("4.0 km").assertDoesNotExist()
         compose
             .onNodeWithTag("weather-hour-$hour")
             .performScrollTo()
             .performClick()
             .assertIsSelected()
-        compose.onNodeWithTag("weather-summary").assertTextContains("8°C", substring = true)
-        compose.onNodeWithTag("weather-mountain-toggle").performScrollTo().performClick()
-        compose.onNodeWithText("2500 m").assertExists()
-        compose.onNodeWithText("5.0 km").assertExists()
+        compose.onNodeWithTag("weather-current").assertIsNotSelected()
+        compose.onNodeWithTag("weather-selected-details").assertTextContains("60%", substring = true)
+        compose.onNodeWithTag("weather-selected-details").assertTextContains("14–35 km/h", substring = true)
+        compose.onNodeWithTag("weather-selected-details").assertTextContains("2500 m", substring = true)
+        compose.onNodeWithTag("weather-selected-details").assertTextContains("4.0 km", substring = true)
+        compose.onNodeWithTag("weather-day-part-morning").assertDoesNotExist()
+        compose.onNodeWithTag("weather-day-$day").performScrollTo().performClick()
+        compose.onNodeWithTag("weather-day-part-morning").assertTextContains("8°", substring = true)
+        compose.onNodeWithTag("weather-day-part-morning").assertTextContains("60%", substring = true)
+        compose.onNodeWithTag("weather-day-$day").performClick()
+        compose.onNodeWithTag("weather-day-part-morning").assertDoesNotExist()
     }
 
     @Test
@@ -79,14 +82,14 @@ class RouteWeatherScreenTest {
                 )
             }
         }
-        compose.onNodeWithText("Forest loop").assertExists()
-        compose.onNodeWithText("Cached").assertExists()
+        compose.onNodeWithText("Forest loop · Route start").assertExists()
+        compose.onNodeWithText("Cached", substring = true).assertExists()
         compose.onNodeWithText("Showing a cached forecast — unable to update.").assertExists()
         compose.onNodeWithContentDescription("Refresh weather").performClick()
         compose.onNodeWithText("Loading route forecast…").assertExists()
-        compose.onNodeWithTag("weather-summary").assertExists()
+        compose.onNodeWithTag("weather-current").assertExists()
         compose.onNodeWithContentDescription("Refresh weather").assertIsNotEnabled()
-        compose.onNodeWithText("Change route").performClick()
+        compose.onNodeWithText("Route").performClick()
         compose.runOnIdle {
             assertEquals(true, refresh)
             assertEquals(1, choose)
@@ -110,8 +113,8 @@ class RouteWeatherScreenTest {
                 )
             }
         }
-        compose.onNodeWithText("Current location").performClick()
-        compose.onNodeWithText("Choose on map").performClick()
+        compose.onNodeWithText("Here").performClick()
+        compose.onNodeWithText("Map").performClick()
         compose.runOnIdle {
             assertEquals(1, current)
             assertEquals(1, selected)
@@ -141,7 +144,7 @@ class RouteWeatherScreenTest {
                 )
             }
         }
-        compose.onNodeWithText("Selected location · 45.0000, 6.0000").assertExists()
+        compose.onNodeWithText("45.0000, 6.0000").assertExists()
         compose.onNodeWithContentDescription("Refresh weather").performClick()
         compose.runOnIdle { assertEquals(true, refresh) }
     }
@@ -178,7 +181,7 @@ class RouteWeatherScreenTest {
                         61,
                         14.0,
                         35.0,
-                        5000.0,
+                        4000.0,
                         2500.0,
                         "${tomorrow}T08:00",
                         8.0,

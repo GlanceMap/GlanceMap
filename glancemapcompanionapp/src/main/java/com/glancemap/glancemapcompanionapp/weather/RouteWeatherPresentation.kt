@@ -5,6 +5,11 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
+import java.time.temporal.ChronoUnit
+
+private const val WEATHER_HOURS_AHEAD = 24
+private const val LOW_VISIBILITY_METERS = 5_000.0
+private const val NOTABLE_RAIN_CHANCE_PERCENT = 10.0
 
 internal data class RouteWeatherScreenState(
     val routeName: String?,
@@ -35,65 +40,60 @@ internal fun WeatherForecast.currentWeatherHour(now: LocalDateTime): WeatherHour
             now.withMinute(0).withSecond(0).withNano(0)
     }
 
-internal fun WeatherForecast.weatherHours(
-    date: LocalDate,
+/** The hours after the current one, crossing midnight, so the strip always looks ahead. */
+internal fun WeatherForecast.weatherHoursAhead(
     now: LocalDateTime,
-): List<WeatherHourlyOutlook> =
-    hourly
-        .filter { hour ->
-            val time = weatherTime(hour.timeIso8601)
-            time?.toLocalDate() == date && !time.isBefore(now.withMinute(0).withSecond(0).withNano(0))
-        }.sortedBy { it.timeIso8601 }
+    count: Int = WEATHER_HOURS_AHEAD,
+): List<WeatherHourlyOutlook> {
+    val currentHour = now.truncatedTo(ChronoUnit.HOURS)
+    return timedHours()
+        .filter { (time, _) -> time.isAfter(currentHour) }
+        .sortedBy { (time, _) -> time }
+        .take(count)
+        .map { (_, hour) -> hour }
+}
 
 internal data class RouteWeatherSelection(
     val current: WeatherCurrentConditions?,
     val hour: WeatherHourlyOutlook?,
-    val day: WeatherDailyOutlook?,
 ) {
     val temperature get() = if (current != null) current.temperatureCelsius else hour?.temperatureCelsius
-    val feelsLike get() = if (current != null) current.apparentTemperatureCelsius else hour?.apparentTemperatureCelsius
-    val code get() =
-        if (current != null) {
-            current.weatherCode
-        } else if (hour != null) {
-            hour.weatherCode
-        } else {
-            day?.weatherCode
-        }
-    val rainChance get() =
-        if (current != null ||
-            hour != null
-        ) {
-            hour?.precipitationProbabilityPercent
-        } else {
-            day?.precipitationProbabilityPercent
-        }
-    val rainAmount get() =
-        if (current != null || hour != null) hour?.precipitationMillimeters else day?.precipitationMillimeters
+    val code get() = if (current != null) current.weatherCode else hour?.weatherCode
+    val rainChance get() = hour?.precipitationProbabilityPercent
     val wind get() = if (current != null) current.windSpeedKilometersPerHour else hour?.windSpeedKilometersPerHour
-    val gusts get() =
-        if (current != null) {
-            current.windGustKilometersPerHour
-        } else if (hour != null) {
-            hour.windGustKilometersPerHour
-        } else {
-            day?.windGustKilometersPerHour
-        }
+    val gusts get() = if (current != null) current.windGustKilometersPerHour else hour?.windGustKilometersPerHour
+    val freezingLevel get() = hour?.freezingLevelHeightMeters
+    val visibility get() = hour?.visibilityMeters
 }
 
+/** A chosen hour shows only that hour; otherwise current conditions plus their matching hour. */
 internal fun WeatherForecast.weatherSelection(
-    day: String?,
     hour: String?,
     now: LocalDateTime,
 ): RouteWeatherSelection {
     val selectedHour = hour?.let { time -> hourly.firstOrNull { it.timeIso8601 == time } }
-    val selectedDate = weatherTime(selectedHour?.timeIso8601)?.toLocalDate() ?: weatherDate(day)
-    val showCurrent = selectedHour == null && selectedDate == null
-    return RouteWeatherSelection(
-        current = current.takeIf { showCurrent },
-        hour = selectedHour ?: currentWeatherHour(now).takeIf { showCurrent },
-        day = daily.firstOrNull { weatherDate(it.date) == (selectedDate ?: now.toLocalDate()) },
-    )
+    return if (selectedHour != null) {
+        RouteWeatherSelection(current = null, hour = selectedHour)
+    } else {
+        RouteWeatherSelection(current = current, hour = currentWeatherHour(now))
+    }
+}
+
+/** Visibility is only called out when it is low enough to matter on the trail. */
+internal fun isLowWeatherVisibility(visibilityMeters: Double?): Boolean {
+    val meters = visibilityMeters ?: return false
+    return meters.isFinite() && meters < LOW_VISIBILITY_METERS
+}
+
+/** Rain chance is only shown when it is worth noticing. */
+internal fun isNotableRainChance(percent: Double?): Boolean {
+    val chance = percent ?: return false
+    return chance.isFinite() && chance >= NOTABLE_RAIN_CHANCE_PERCENT
+}
+
+internal fun WeatherForecast.timedHours(): List<Pair<LocalDateTime, WeatherHourlyOutlook>> {
+    val timed = hourly.mapNotNull { hour -> weatherTime(hour.timeIso8601)?.let { time -> time to hour } }
+    return timed
 }
 
 /** Report a material increase only when both probabilities are present in this day's data. */
