@@ -77,18 +77,22 @@ internal object GpsChipSleepTest {
     val state: StateFlow<GpsChipTestState> = _state.asStateFlow()
 
     @Volatile
-    private var gpsSessionActive = false
+    var gpsSessionActive = false
+        private set
 
     val running: Boolean
         get() = job?.isActive == true
 
     /**
      * Set by the activity from recording and guidance state. A session starting mid-test stops
-     * the test, so the session's own GPS request is never mixed into a probe.
+     * the test and the screen-off batching check, so the session's own GPS request is never mixed in.
      */
     fun setGpsSessionActive(active: Boolean) {
         gpsSessionActive = active
-        if (active) cancel()
+        if (active) {
+            cancel()
+            GpsBatchingCheck.cancel()
+        }
     }
 
     fun loadSavedResult(context: Context) {
@@ -103,9 +107,9 @@ internal object GpsChipSleepTest {
         val manager = appContext.getSystemService(LocationManager::class.java)
         val failure =
             when {
-                gpsSessionActive -> GpsChipTestFailure.GPS_IN_USE
-                !hasFinePermission(appContext) -> GpsChipTestFailure.NO_PERMISSION
-                manager == null || !gpsProviderEnabled(manager) -> GpsChipTestFailure.GPS_UNAVAILABLE
+                gpsSessionActive || GpsBatchingCheck.running -> GpsChipTestFailure.GPS_IN_USE
+                !hasFineLocationPermission(appContext) -> GpsChipTestFailure.NO_PERMISSION
+                manager == null || !isGpsProviderEnabled(manager) -> GpsChipTestFailure.GPS_UNAVAILABLE
                 else -> null
             }
         if (failure != null) {
@@ -166,7 +170,7 @@ internal object GpsChipSleepTest {
             TAG,
             "event=test_result awakeUpToMs=${range.awakeUpToMs ?: "na"} " +
                 "sleepsFromMs=${range.sleepsFromMs ?: "na"} sleepFixSpacingMs=${range.sleepFixSpacingMs ?: "na"} " +
-                "batching=${batching.verdict.telemetryValue}",
+                "weakSignal=${range.weakSignal} batching=${batching.verdict.telemetryValue}",
         )
         _state.value = GpsChipTestState(phase = GpsChipTestPhase.DONE, lastResult = saved)
     }
@@ -238,11 +242,11 @@ internal object GpsChipSleepTest {
     }
 }
 
-private fun hasFinePermission(context: Context): Boolean =
+internal fun hasFineLocationPermission(context: Context): Boolean =
     ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) ==
         PackageManager.PERMISSION_GRANTED
 
-private fun gpsProviderEnabled(manager: LocationManager): Boolean {
+internal fun isGpsProviderEnabled(manager: LocationManager): Boolean {
     val enabled = runCatching { manager.isProviderEnabled(LocationManager.GPS_PROVIDER) }
     return enabled.getOrDefault(false)
 }
@@ -253,6 +257,7 @@ private object GpsChipTestResultStore {
     private const val KEY_AWAKE_UP_TO_MS = "awake_up_to_ms"
     private const val KEY_SLEEPS_FROM_MS = "sleeps_from_ms"
     private const val KEY_SLEEP_FIX_SPACING_MS = "sleep_fix_spacing_ms"
+    private const val KEY_WEAK_SIGNAL = "weak_signal"
     private const val KEY_BATCHING = "batching"
     private const val KEY_TESTED_AT = "tested_at_epoch_ms"
     private const val NO_VALUE = -1L
@@ -270,6 +275,7 @@ private object GpsChipTestResultStore {
                     awakeUpToMs = prefs.getLong(KEY_AWAKE_UP_TO_MS, NO_VALUE).takeIf { it != NO_VALUE },
                     sleepsFromMs = prefs.getLong(KEY_SLEEPS_FROM_MS, NO_VALUE).takeIf { it != NO_VALUE },
                     sleepFixSpacingMs = prefs.getLong(KEY_SLEEP_FIX_SPACING_MS, NO_VALUE).takeIf { it != NO_VALUE },
+                    weakSignal = prefs.getBoolean(KEY_WEAK_SIGNAL, false),
                 ),
             batching = batching,
             testedAtEpochMs = testedAt,
@@ -286,6 +292,7 @@ private object GpsChipTestResultStore {
             .putLong(KEY_AWAKE_UP_TO_MS, saved.sleepRange.awakeUpToMs ?: NO_VALUE)
             .putLong(KEY_SLEEPS_FROM_MS, saved.sleepRange.sleepsFromMs ?: NO_VALUE)
             .putLong(KEY_SLEEP_FIX_SPACING_MS, saved.sleepRange.sleepFixSpacingMs ?: NO_VALUE)
+            .putBoolean(KEY_WEAK_SIGNAL, saved.sleepRange.weakSignal)
             .putString(KEY_BATCHING, saved.batching.telemetryValue)
             .putLong(KEY_TESTED_AT, saved.testedAtEpochMs)
             .apply()
@@ -301,6 +308,7 @@ private class GpsChipTestSession(
     val statusAtMs = ArrayList<Long>()
     val statusUsed = ArrayList<Int>()
     val fixAtMs = ArrayList<Long>()
+    private val firstFixTtffMs = ArrayList<Long>()
     val batchSizes = ArrayList<Int>()
     var engineStops = 0
         private set
@@ -317,6 +325,10 @@ private class GpsChipTestSession(
 
     private val statusCallback =
         object : GnssStatus.Callback() {
+            override fun onFirstFix(ttffMillis: Int) {
+                firstFixTtffMs += ttffMillis.coerceAtLeast(0).toLong()
+            }
+
             override fun onStopped() {
                 engineStops += 1
             }
@@ -351,7 +363,10 @@ private class GpsChipTestSession(
         requested = true
     }
 
-    /** Requests [intervalMs], watches one probe window and classifies what the chip did. */
+    /**
+     * Requests [intervalMs], watches one probe window and classifies what the chip did. A sleeping
+     * chip is watched longer, until enough fixes arrive to measure their spacing.
+     */
     suspend fun probe(
         intervalMs: Long,
         minUpdateIntervalMs: Long? = null,
@@ -359,7 +374,12 @@ private class GpsChipTestSession(
         request(intervalMs = intervalMs, minUpdateIntervalMs = minUpdateIntervalMs)
         val windowStart = clear()
         delay(gpsChipProbeDurationMs(intervalMs))
-        return classifyGpsChipProbe(observation(intervalMs, windowStart))
+        var result = classifyGpsChipProbe(observation(intervalMs, windowStart))
+        while (result.wantsMoreFixes && SystemClock.elapsedRealtime() - windowStart < GPS_CHIP_SLEEP_PROBE_MAX_MS) {
+            delay(PROBE_EXTEND_POLL_MS)
+            result = classifyGpsChipProbe(observation(intervalMs, windowStart))
+        }
+        return result
     }
 
     /** Starts a new observation window and returns its start time. */
@@ -367,6 +387,7 @@ private class GpsChipTestSession(
         statusAtMs.clear()
         statusUsed.clear()
         fixAtMs.clear()
+        firstFixTtffMs.clear()
         batchSizes.clear()
         engineStops = 0
         return SystemClock.elapsedRealtime()
@@ -383,6 +404,7 @@ private class GpsChipTestSession(
             statusAtMs = statusAtMs.toList(),
             statusUsed = statusUsed.toList(),
             fixAtMs = fixAtMs.toList(),
+            firstFixTtffMs = firstFixTtffMs.toList(),
         )
 
     @SuppressLint("MissingPermission") // Cleanup must also run after permission revocation; failures are ignored.
@@ -402,4 +424,5 @@ private const val WARMUP_TIMEOUT_MS = 60_000L
 private const val WARMUP_POLL_MS = 1_000L
 private const val BATCHING_MAX_DELAY_MS = 30_000L
 private const val BATCHING_DURATION_MS = 40_000L
+private const val PROBE_EXTEND_POLL_MS = 1_000L
 private const val NANOS_PER_MS = 1_000_000L

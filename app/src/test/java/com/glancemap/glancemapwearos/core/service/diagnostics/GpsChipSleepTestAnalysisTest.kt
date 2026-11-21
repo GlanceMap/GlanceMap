@@ -137,6 +137,44 @@ class GpsChipSleepTestAnalysisTest {
     }
 
     @Test
+    fun sleepingProbeWantsMoreFixesUntilThree() {
+        // OnePlus OPWWE251 indoors at 15 s: one fix in the 60 s window, the next ~30 s later.
+        assertTrue(result(15_000L, GpsChipProbeVerdict.ASLEEP, fixCount = 1).wantsMoreFixes)
+        assertTrue(result(15_000L, GpsChipProbeVerdict.ASLEEP, fixCount = 2).wantsMoreFixes)
+        assertFalse(result(15_000L, GpsChipProbeVerdict.ASLEEP, fixCount = 3).wantsMoreFixes)
+        assertFalse(result(10_000L, GpsChipProbeVerdict.AWAKE, fixCount = 1).wantsMoreFixes)
+    }
+
+    @Test
+    fun slowWakeFixesMarkWeakSignalAndDropTheSpacing() {
+        // OnePlus OPWWE251 indoors on 2026-11-21: 8-11 s to fix after waking, 8 satellites.
+        val indoor =
+            classifyGpsChipProbe(
+                GpsChipProbeObservation(
+                    intervalMs = 12_000L,
+                    windowStartMs = 0L,
+                    windowEndMs = 70_000L,
+                    statusAtMs = listOf(6_000L, 8_000L, 36_000L, 38_000L),
+                    statusUsed = listOf(0, 8, 0, 8),
+                    fixAtMs = listOf(8_100L, 38_200L),
+                    firstFixTtffMs = listOf(8_114L, 9_100L),
+                ),
+            )
+        assertEquals(9_100L, indoor.medianTtffMs)
+        assertEquals(8, indoor.medianUsedAtFix)
+        assertTrue(indoor.weakSignal)
+        assertEquals(
+            GpsChipSleepRange(awakeUpToMs = 10_000L, sleepsFromMs = 12_000L, weakSignal = true),
+            gpsChipSleepRange(listOf(result(10_000L, GpsChipProbeVerdict.AWAKE), indoor)),
+        )
+
+        // By an open window: 3-5 s to fix with 14-15 satellites.
+        val window = result(15_000L, GpsChipProbeVerdict.ASLEEP).copy(medianUsedAtFix = 15, medianTtffMs = 4_459L)
+        assertFalse(window.weakSignal)
+        assertTrue(window.copy(medianUsedAtFix = 8).weakSignal)
+    }
+
+    @Test
     fun ladderEndsAtEitherExtreme() {
         val asleep10 = listOf(result(10_000L, GpsChipProbeVerdict.ASLEEP))
         assertEquals(5_000L, nextGpsChipProbeIntervalMs(asleep10))
@@ -196,7 +234,8 @@ class GpsChipSleepTestAnalysisTest {
 
         assertEquals(
             "event=probe_result intervalMs=10000 verdict=unknown maxStatusSilenceMs=na " +
-                "silenceThresholdMs=5000 medianFixSpacingMs=na medianUsedAtFix=na statusCount=0 fixCount=1",
+                "silenceThresholdMs=5000 medianFixSpacingMs=na medianUsedAtFix=na medianTtffMs=na weakSignal=false " +
+                "statusCount=0 fixCount=1",
             line,
         )
     }
@@ -219,6 +258,7 @@ class GpsChipSleepTestAnalysisTest {
         intervalMs: Long,
         verdict: GpsChipProbeVerdict,
         medianFixSpacingMs: Long? = null,
+        fixCount: Int = 0,
     ) = GpsChipProbeResult(
         intervalMs = intervalMs,
         verdict = verdict,
@@ -226,6 +266,6 @@ class GpsChipSleepTestAnalysisTest {
         medianFixSpacingMs = medianFixSpacingMs,
         medianUsedAtFix = null,
         statusCount = 0,
-        fixCount = 0,
+        fixCount = fixCount,
     )
 }

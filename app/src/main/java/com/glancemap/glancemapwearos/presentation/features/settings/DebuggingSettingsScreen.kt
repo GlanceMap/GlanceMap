@@ -895,6 +895,9 @@ fun DebuggingSettingsScreen(
         item {
             GpsChipTestChip(enabled = !exportInProgress)
         }
+        item {
+            GpsBatchingCheckChip(enabled = !exportInProgress)
+        }
 
         if (BuildConfig.DEBUG) {
             item {

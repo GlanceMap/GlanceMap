@@ -129,6 +129,8 @@ private fun gpsChipTestResultText(
     val sleeps =
         when {
             sleepsFrom == null -> resources.getString(R.string.settings_gps_chip_never_sleeps)
+            result.sleepRange.weakSignal ->
+                resources.getString(R.string.settings_gps_chip_sleeps_from_weak, (sleepsFrom / MS_PER_SECOND).toInt())
             spacing == null ->
                 resources.getString(R.string.settings_gps_chip_sleeps_from, (sleepsFrom / MS_PER_SECOND).toInt())
             else ->

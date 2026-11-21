@@ -1647,7 +1647,7 @@
     <string name="settings_gps_accuracy_circle">"GPS accuracy circle"</string>
     <string name="settings_gps_chip_test">"GPS chip test"</string>
     <string name="settings_gps_chip_test_stop">"Stop GPS chip test"</string>
-    <string name="settings_gps_chip_test_idle">"Outdoors, about 5 min. Finds when GPS sleeps"</string>
+    <string name="settings_gps_chip_test_idle">"Outdoors, about 7 min. Finds when GPS sleeps"</string>
     <string name="settings_gps_chip_test_warmup">"Waiting for a good fix…"</string>
     <string name="settings_gps_chip_test_probe">"Testing GPS every %1$d s…"</string>
     <string name="settings_gps_chip_test_batching">"Checking batching…"</string>
@@ -1656,6 +1656,7 @@
     <string name="settings_gps_chip_awake_none">"sleeps at every interval"</string>
     <string name="settings_gps_chip_sleeps_from">"sleeps at %1$d s"</string>
     <string name="settings_gps_chip_sleeps_from_spacing">"sleeps at %1$d s (fix every ~%2$d s)"</string>
+    <string name="settings_gps_chip_sleeps_from_weak">"sleeps at %1$d s (weak signal, retry outdoors)"</string>
     <string name="settings_gps_chip_never_sleeps">"no sleep seen"</string>
     <string name="settings_gps_chip_batching_yes">"batching works"</string>
     <string name="settings_gps_chip_batching_no">"no batching"</string>
@@ -1666,6 +1667,20 @@
     <string name="settings_gps_chip_failed_poor_sky">"No good fix. Retry in open sky"</string>
     <string name="settings_gps_chip_failed_inconclusive">"No clear GPS data. Retry"</string>
     <string name="settings_gps_chip_failed_cancelled">"Test stopped"</string>
+    <string name="settings_gps_batching_check">"Screen-off batching check"</string>
+    <string name="settings_gps_batching_check_stop">"Stop batching check"</string>
+    <string name="settings_gps_batching_check_idle">"Outdoors, about 4 min. Screen off when asked"</string>
+    <string name="settings_gps_batching_check_turn_screen_off">"Turn the screen off now"</string>
+    <string name="settings_gps_batching_check_screen_off">"Checking with screen off…"</string>
+    <string name="settings_gps_batching_check_notification">"Keep the screen off until the watch vibrates"</string>
+    <string name="settings_gps_batching_check_batched">"Screen off: batching works (%1$d fixes at once)"</string>
+    <string name="settings_gps_batching_check_not_batched">"Screen off: no batching"</string>
+    <string name="settings_gps_batching_check_gps_paused">"Screen off: GPS paused"</string>
+    <string name="settings_gps_batching_check_unknown">"Screen off: batching unknown"</string>
+    <string name="settings_gps_batching_check_failed_gps_in_use">"Stop recording, guidance and GPS tests first"</string>
+    <string name="settings_gps_batching_check_failed_unsupported">"Needs Android 12 or later"</string>
+    <string name="settings_gps_batching_check_failed_screen_stayed_on">"Screen stayed on. Retry"</string>
+    <string name="settings_gps_batching_check_failed_screen_on_early">"Screen turned on too early. Retry"</string>
     <string name="settings_gps_dem_sensors">"GPS, DEM, sensors"</string>
     <string name="settings_gps_settings_info">"GPS settings info"</string>
     <string name="settings_gpx_appearance">"GPX appearance"</string>

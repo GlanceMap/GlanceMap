@@ -60,7 +60,9 @@ From the GPS chip test (stored per watch):
 - `sleepsFrom`: shortest tested interval at which it slept (for example 15 s), or none.
 - `sleepFixSpacing`: the spacing actually delivered at `sleepsFrom`. On the OnePlus OPWWE251 a
   sleeping chip delivered about every second requested interval (15 s gave about 31 s), so Long
-  battery must be chosen by delivered spacing, not requested interval.
+  battery must be chosen by delivered spacing, not requested interval. It is the chip's own
+  schedule (one fix per wake), not Android delivery rules. There is no middle ground: 10 s gives a
+  fix about every 9 s, 12 s already about every 30 s. Not stored when the test saw a weak signal.
 - `batching`: batched, not batched, or unknown.
 
 No result means: use today's values everywhere and offer the check. The chip test does not apply
@@ -137,7 +139,8 @@ Choosing any Advanced value switches the profile to Custom, as today.
 - TBT mode is named "Alerts".
 - No smart recording.
 - The chip test probes may stay screen-on if the OnePlus run reproduces the known 10 s / 20 s
-  behaviour; the batching check moves to a screen-off run inside `LocationService`.
+  behaviour; the batching check moves to a screen-off run in its own foreground location service (kept
+  separate from `LocationService` so recording and guidance requests are untouched).
 
 ## Battery runs
 
@@ -165,9 +168,10 @@ run 3, with a phone reference track for accuracy.
 
 ## Validation plan
 
-1. OnePlus chip test outdoors, twice: expect awake at 10 s, asleep at 20 s (15 s decides the
-   point); record the batching verdict.
-2. Screen-off batching check inside `LocationService` on the OnePlus.
+1. OnePlus chip test under open sky (earlier runs were by a window and indoors): expect awake at
+   10 s, asleep at 12 s, no weak signal; record the delivered spacing and batching verdict.
+2. Screen-off batching check on the OnePlus (Debugging → Screen-off batching check, its own
+   foreground service; `docs/architecture/wear-location-service.md`).
 3. Battery runs above; before/after evidence for any battery claim
    (`docs/location/CONTRIBUTING.md`).
 4. Recording comparison against a phone reference at each profile (distance, deviation, gaps),
