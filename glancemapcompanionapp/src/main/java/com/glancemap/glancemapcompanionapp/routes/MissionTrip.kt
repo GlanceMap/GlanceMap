@@ -42,11 +42,10 @@ internal data class MissionTripActions(
     val onSelectDay: (String) -> Unit,
     val onShowNights: (Boolean) -> Unit,
     val onOpenDay: (MissionPlanDayUi) -> Unit,
-    val onMoveNights: () -> Unit,
     /** Saves a day's new GPX finish; the next linked day's start follows it. */
     val onMoveNight: (dayId: String, gpxEndMeters: Double) -> Unit,
-    /** Ticks a day as done; a non-null arrival is where the hiker really stopped on the day's GPX. */
-    val onCompleteDay: (dayId: String, arrivalMeters: Double?) -> Unit,
+    /** Starts ticking a day as done; the host asks where the hiker really stopped. */
+    val onMarkDone: (dayId: String) -> Unit,
     val onReopenDay: (dayId: String) -> Unit,
     val onRebalance: () -> Unit,
     val onOpenRecap: () -> Unit,
@@ -143,7 +142,7 @@ private fun RouteLibraryRouteDetails.locationAt(distanceMeters: Double): GeoPoin
 
 private fun GeoPoint.toCoordinate() = PhoneMapCoordinate(latitude, longitude)
 
-/** Green, olive, blue, orange: the same order as the stage planner's graphs. */
+/** Green, olive, blue, orange. */
 internal val MISSION_STAGE_COLORS_ARGB =
     listOf(0xFF2E7D5B.toInt(), 0xFF8A7A12.toInt(), 0xFF187AA3.toInt(), 0xFFBC670E.toInt())
 internal const val MISSION_REST_COLOR_ARGB = 0xFF8C978F.toInt()

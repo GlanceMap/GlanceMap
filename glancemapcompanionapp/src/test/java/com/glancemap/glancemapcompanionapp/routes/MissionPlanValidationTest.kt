@@ -6,7 +6,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Test
 import java.io.File
-import java.io.IOException
 import kotlin.io.path.createTempDirectory
 
 class MissionPlanValidationTest {
@@ -47,16 +46,6 @@ class MissionPlanValidationTest {
                 MissionAdventure("trip", "Trip", startDate = "2026-10-18", endDate = "2026-10-17")
             }
         assertEquals("The adventure end date is before its start date.", date.message)
-    }
-
-    @Test
-    fun stageDialogShowsValidationReasonsAndKeepsStorageErrorsGeneric() {
-        val fallback = "Could not load this GPX. Choose another route or try again."
-        val reason = "This adventure no longer exists. Reopen Adventures and try again."
-        assertEquals(reason, IllegalArgumentException(reason).missionStageErrorMessage(fallback))
-        assertEquals(fallback, IllegalArgumentException().missionStageErrorMessage(fallback))
-        assertEquals(fallback, IllegalArgumentException(" ").missionStageErrorMessage(fallback))
-        assertEquals(fallback, IOException("Private storage path").missionStageErrorMessage(fallback))
     }
 
     @Test

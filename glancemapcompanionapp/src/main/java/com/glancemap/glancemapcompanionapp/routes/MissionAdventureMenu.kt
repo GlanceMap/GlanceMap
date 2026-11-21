@@ -38,6 +38,7 @@ import com.glancemap.glancemapcompanionapp.R
 @Composable
 internal fun MissionAdventureMenu(
     onEdit: () -> Unit,
+    onLoadRoute: () -> Unit,
     onDuplicate: () -> Unit,
     onDelete: () -> Unit,
 ) {
@@ -52,6 +53,10 @@ internal fun MissionAdventureMenu(
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             DropdownMenuItem(text = { Text(stringResource(R.string.adventure_edit)) }, onClick = { choose(onEdit) })
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.adventure_load_route_all_days)) },
+                onClick = { choose(onLoadRoute) },
+            )
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.adventure_duplicate)) },
                 onClick = { choose(onDuplicate) },

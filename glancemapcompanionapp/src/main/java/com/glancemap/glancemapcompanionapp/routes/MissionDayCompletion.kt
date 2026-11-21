@@ -1,6 +1,9 @@
 package com.glancemap.glancemapcompanionapp.routes
 
+import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.geo.haversineDistanceMeters
+import com.glancemap.trailcore.geo.projectPointOntoRoute
+import com.glancemap.trailcore.profile.TrailRouteProfile
 import kotlin.math.roundToLong
 
 /**
@@ -57,6 +60,39 @@ internal fun MissionPlanUiState.arrivalRange(dayId: String): MissionArrivalRange
         nextDayNumber = linkedNext?.dayNumber,
         nextDayEndMeters = linkedNext?.endDistanceMeters,
     ).takeIf { max > min && it.plannedMeters in min..max }
+}
+
+/** A map point or the hiker's position, placed on the day's GPX. */
+internal data class MissionArrivalFix(
+    val arrivalMeters: Double,
+    /** How far the point was from the GPX; a large value means the hiker left the route. */
+    val offRouteMeters: Double,
+)
+
+/**
+ * The place on the GPX nearest to [point], searched only between the arrivals [range] allows so that a route
+ * passing the same spot twice cannot resolve to another day.
+ */
+internal fun TrailRouteProfile.arrivalNear(
+    point: GeoPoint,
+    range: MissionArrivalRange,
+): MissionArrivalFix? {
+    val inside = points.indices.filter { cumulativeDistanceMeters[it] in range.minMeters..range.maxMeters }
+    val section =
+        inside.firstOrNull()?.let { (it - 1).coerceAtLeast(0)..(inside.last() + 1).coerceAtMost(points.lastIndex) }
+    return section
+        ?.let { indices ->
+            projectPointOntoRoute(
+                points = indices.map { points[it].location },
+                cumulativeDistancesMeters = indices.map { cumulativeDistanceMeters[it] },
+                point = point,
+            )
+        }?.let { projection ->
+            MissionArrivalFix(
+                arrivalMeters = projection.distanceFromStartMeters.coerceIn(range.minMeters, range.maxMeters),
+                offRouteMeters = projection.distanceToRouteMeters,
+            )
+        }
 }
 
 /** Ticks a day as done, optionally at the position where the hiker really stopped. */

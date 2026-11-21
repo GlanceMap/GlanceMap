@@ -2,6 +2,13 @@
 
 package com.glancemap.glancemapcompanionapp.routes
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,9 +22,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -39,76 +47,121 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.weather.WeatherForecastLocation
 import kotlin.math.roundToInt
 
-/** Everything needed to set up one day for meal prep and lodging, in one bottom sheet. */
+/**
+ * Everything needed to set up one day for meal prep and lodging, in one bottom sheet. Swiping sideways, or the
+ * arrows beside the title, moves to the day before or after.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
-@Suppress("LongParameterList") // The sheet shows the same immutable day state as its recap row.
 @Composable
 internal fun MissionDaySheet(
-    day: MissionPlanDay,
-    routeDay: MissionPlanDayUi?,
+    page: MissionDaySheetPage,
     people: Int,
-    weather: MissionDayWeatherUiState?,
-    weatherLocation: WeatherForecastLocation?,
     restDayKcal: Double,
-    selected: Boolean,
     dayCount: Int,
     actions: MissionDaySheetActions,
 ) {
-    val weatherDay = if (day.isRestDay) day.copy(weatherLocation = weatherLocation) else day
-    val hasWeatherLocation = if (day.isRestDay) weatherLocation != null else routeDay != null
+    val day = page.day
+    val weatherDay = if (day.isRestDay) day.copy(weatherLocation = page.weatherLocation) else day
+    val hasWeatherLocation = if (day.isRestDay) page.weatherLocation != null else page.routeDay != null
     val canLoadWeather = day.hasForecastDate() && hasWeatherLocation
-    LaunchedEffect(weatherDay.weatherKey(), day.plannedDate, day.plannedStartTime) {
-        if (weather == null && canLoadWeather) actions.onLoadWeather(false)
+    LaunchedEffect(day.id, weatherDay.weatherKey(), day.plannedDate, day.plannedStartTime) {
+        if (page.weather == null && canLoadWeather) actions.onLoadWeather(false)
     }
+    val latestActions by rememberUpdatedState(actions)
     ModalBottomSheet(
         onDismissRequest = actions.onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     ) {
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp)
-                .navigationBarsPadding()
-                .padding(bottom = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            MissionDaySheetHeader(day, routeDay, dayCount, actions)
-            MissionDayTypeToggle(day, actions.onUpdate)
-            if (!day.isRestDay) {
-                if (routeDay == null) {
-                    OutlinedButton(onClick = actions.onChooseRoute, modifier = Modifier.fillMaxWidth()) {
-                        Text(stringResource(R.string.adventure_choose_route))
-                    }
-                } else {
-                    MissionDayStats(day, routeDay)
-                }
-            }
-            MissionSheetWeather(weatherDay, weather, canLoadWeather, actions)
-            val dayKcal = if (day.isRestDay) restDayKcal else routeDay?.energy?.dayKcal
-            MissionSheetMeals(day, people, dayKcal, actions.onUpdate)
-            MissionSheetNight(day, actions)
-            day.notes?.let { notes ->
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(stringResource(R.string.day_sheet_notes), style = MaterialTheme.typography.titleSmall)
-                    Text(notes, style = MaterialTheme.typography.bodyMedium)
-                }
-            }
-            HorizontalDivider()
-            MissionSheetActionRow(routeDay != null, selected, actions)
+        AnimatedContent(
+            targetState = page,
+            contentKey = { it.day.id },
+            transitionSpec = {
+                val forward = targetState.day.dayNumber > initialState.day.dayNumber
+                val enter = slideInHorizontally { width -> if (forward) width else -width } + fadeIn()
+                val exit = slideOutHorizontally { width -> if (forward) -width else width } + fadeOut()
+                enter togetherWith exit
+            },
+            modifier =
+                Modifier.pointerInput(Unit) {
+                    var dragged = 0f
+                    detectHorizontalDragGestures(
+                        onDragStart = { dragged = 0f },
+                        onDragEnd = {
+                            when {
+                                dragged <= -DAY_SWIPE_DISTANCE.toPx() -> latestActions.onNextDay?.invoke()
+                                dragged >= DAY_SWIPE_DISTANCE.toPx() -> latestActions.onPreviousDay?.invoke()
+                            }
+                        },
+                        onHorizontalDrag = { _, amount -> dragged += amount },
+                    )
+                },
+            label = "mission-day-sheet",
+        ) { shown ->
+            MissionDaySheetContent(shown, people, restDayKcal, dayCount, actions)
         }
+    }
+}
+
+@Composable
+private fun MissionDaySheetContent(
+    page: MissionDaySheetPage,
+    people: Int,
+    restDayKcal: Double,
+    dayCount: Int,
+    actions: MissionDaySheetActions,
+) {
+    val day = page.day
+    val routeDay = page.routeDay
+    val weatherDay = if (day.isRestDay) day.copy(weatherLocation = page.weatherLocation) else day
+    val canLoadWeather =
+        day.hasForecastDate() && if (day.isRestDay) page.weatherLocation != null else routeDay != null
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp)
+            .navigationBarsPadding()
+            .padding(bottom = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        MissionDaySheetHeader(day, routeDay, dayCount, actions)
+        if (!day.isRestDay && routeDay != null) MissionDaySchedule(day, routeDay, actions.onUpdate)
+        MissionDayTypeToggle(day, actions.onUpdate)
+        if (!day.isRestDay) {
+            if (routeDay == null) {
+                OutlinedButton(onClick = actions.onChooseRoute, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.adventure_choose_route))
+                }
+            } else {
+                MissionDayStats(routeDay)
+            }
+        }
+        MissionSheetWeather(weatherDay, page.weather, canLoadWeather, actions)
+        val dayKcal = if (day.isRestDay) restDayKcal else routeDay?.energy?.dayKcal
+        MissionSheetMeals(day, people, dayKcal, actions.onUpdate)
+        MissionSheetNight(day, actions)
+        day.notes?.let { notes ->
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(stringResource(R.string.day_sheet_notes), style = MaterialTheme.typography.titleSmall)
+                Text(notes, style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+        HorizontalDivider()
+        MissionSheetActionRow(routeDay != null, page.selected, actions)
     }
 }
 
@@ -119,7 +172,12 @@ private fun MissionDaySheetHeader(
     dayCount: Int,
     actions: MissionDaySheetActions,
 ) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        IconButton(
+            onClick = { actions.onPreviousDay?.invoke() },
+            enabled = actions.onPreviousDay != null,
+            modifier = Modifier.testTag("day-sheet-previous"),
+        ) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(R.string.day_sheet_previous_day)) }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(day.dayTitle(), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
             (day.name ?: routeDay?.route?.displayName)?.let {
@@ -127,17 +185,11 @@ private fun MissionDaySheetHeader(
             }
             MissionStopReviewWarning(day)
         }
-        if (!day.isRestDay && routeDay != null) {
-            AssistChip(
-                onClick = actions.onDetails,
-                label = {
-                    Text(
-                        day.plannedStartTime?.let { stringResource(R.string.day_sheet_start, it) }
-                            ?: stringResource(R.string.day_sheet_set_start),
-                    )
-                },
-            )
-        }
+        IconButton(
+            onClick = { actions.onNextDay?.invoke() },
+            enabled = actions.onNextDay != null,
+            modifier = Modifier.testTag("day-sheet-next"),
+        ) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(R.string.day_sheet_next_day)) }
         MissionDaySheetMenu(day, dayCount, actions)
     }
 }
@@ -220,26 +272,18 @@ private fun MissionDayTypeToggle(
 }
 
 @Composable
-private fun MissionDayStats(
-    day: MissionPlanDay,
-    routeDay: MissionPlanDayUi,
-) {
+private fun MissionDayStats(routeDay: MissionPlanDayUi) {
     val briefing = routeDay.briefing
-    val arrival = day.plannedStartTime?.missionArrivalTime(briefing.estimatedDurationSeconds)
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         MissionStatTile(stringResource(R.string.recap_distance), briefing.distanceMeters.toMissionPlanDistance())
         MissionStatTile(
             stringResource(R.string.day_sheet_up_down),
             "${briefing.ascentMeters.roundToInt()}/${briefing.descentMeters.roundToInt()} m",
         )
-        if (arrival != null) {
-            MissionStatTile(stringResource(R.string.day_sheet_arrive), arrival)
-        } else {
-            MissionStatTile(
-                stringResource(R.string.recap_walking),
-                briefing.estimatedDurationSeconds.toMissionPlanDuration(),
-            )
-        }
+        MissionStatTile(
+            stringResource(R.string.recap_walking),
+            briefing.estimatedDurationSeconds.toMissionPlanDuration(),
+        )
         MissionStatTile(
             stringResource(R.string.day_sheet_burn),
             routeDay.energy.activityKcal.kcalOrDash(),
@@ -372,4 +416,5 @@ private fun MissionSheetMeals(
 }
 
 private val MEAL_LABEL_WIDTH = 76.dp
+private val DAY_SWIPE_DISTANCE = 64.dp
 private const val RAIN_HIGHLIGHT_PERCENT = 50

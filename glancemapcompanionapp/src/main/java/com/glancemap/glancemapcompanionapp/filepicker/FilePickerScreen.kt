@@ -62,10 +62,12 @@ import com.glancemap.glancemapcompanionapp.activehike.PhoneActiveHikeSnapshot
 import com.glancemap.glancemapcompanionapp.companionAdaptiveSpec
 import com.glancemap.glancemapcompanionapp.diagnostics.CompanionJourneyDiagnostics
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeCheckpointLibrary
+import com.glancemap.glancemapcompanionapp.hike.PhoneHikeStartAction
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeTabActions
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeTabRow
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeViewModel
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeWorkspace
+import com.glancemap.glancemapcompanionapp.hike.phoneHikeGuidanceDraft
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryActions
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryFilter
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryHeaderActions
@@ -95,6 +97,9 @@ import com.glancemap.glancemapcompanionapp.map.PhoneRecordingService
 import com.glancemap.glancemapcompanionapp.map.phoneGuidanceEtaConfig
 import com.glancemap.glancemapcompanionapp.map.phoneMapLegendViewsSaver
 import com.glancemap.glancemapcompanionapp.routes.CompanionGpxRouteParser
+import com.glancemap.glancemapcompanionapp.routes.MissionAdventure
+import com.glancemap.glancemapcompanionapp.routes.MissionAdventureShareExporter
+import com.glancemap.glancemapcompanionapp.routes.MissionArrivalPickHost
 import com.glancemap.glancemapcompanionapp.routes.MissionPlanDayUi
 import com.glancemap.glancemapcompanionapp.routes.MissionPlanScreen
 import com.glancemap.glancemapcompanionapp.routes.MissionPlanUiState
@@ -111,7 +116,7 @@ import com.glancemap.glancemapcompanionapp.routes.TrailIntelligenceContext
 import com.glancemap.glancemapcompanionapp.routes.completedAt
 import com.glancemap.glancemapcompanionapp.routes.liveHikeWeatherContext
 import com.glancemap.glancemapcompanionapp.routes.matchesActiveHike
-import com.glancemap.glancemapcompanionapp.routes.missionPlanTodaySummary
+import com.glancemap.glancemapcompanionapp.routes.rememberMissionArrivalPickState
 import com.glancemap.glancemapcompanionapp.routes.reversedForGuidance
 import com.glancemap.glancemapcompanionapp.routes.toUpdate
 import com.glancemap.glancemapcompanionapp.routes.trailIntelligenceFor
@@ -127,9 +132,10 @@ import com.glancemap.glancemapcompanionapp.weather.rememberCurrentWeatherRequest
 import com.glancemap.glancemapcompanionapp.weather.routeWeatherScreen
 import com.glancemap.glancemapcompanionapp.weather.weatherConditionText
 import com.glancemap.shared.transfer.ActiveHikePhase
-import com.glancemap.shared.transfer.ActiveHikeSnapshot
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -176,6 +182,7 @@ internal fun FilePickerScreen(
     }.collectAsState(initial = null)
     var missionTabDayId by rememberSaveable { mutableStateOf<String?>(null) }
     var missionTabShowNights by rememberSaveable { mutableStateOf(true) }
+    val missionArrivalPick = rememberMissionArrivalPickState()
     val missionLayer =
         remember(
             missionTabId,
@@ -252,8 +259,7 @@ internal fun FilePickerScreen(
     var discoveryMenuRequest by rememberSaveable { mutableStateOf(0L) }
     var weatherRouteId by remember { mutableStateOf<String?>(null) }
     var pendingMissionRouteDayId by rememberSaveable { mutableStateOf<String?>(null) }
-    var stagePlannerRequested by rememberSaveable { mutableStateOf(false) }
-    var stagePlannerRouteId by rememberSaveable { mutableStateOf<String?>(null) }
+    var missionPendingRouteId by rememberSaveable { mutableStateOf<String?>(null) }
     var showRefugesDialog by remember { mutableStateOf(false) }
     var showRoutingMenu by remember { mutableStateOf(false) }
     var showThemeLegendMenu by remember { mutableStateOf(false) }
@@ -275,8 +281,67 @@ internal fun FilePickerScreen(
             guidanceStartingKey = null
         }
     }
+    // Start on a Library GPX and Start in the Hike header share this; returns false when another start is in progress.
+    val launchGuidance: (String, suspend () -> PhoneGuidanceRouteDraft, () -> Unit) -> Boolean =
+        launch@{ key, loadRoute, onStarted ->
+            val alreadyActive =
+                phoneGuidanceState.session != null || phoneGuidanceState.message == PhoneGuidanceMessage.LOADING
+            if (guidanceStartingKey != null || alreadyActive) return@launch false
+            val generation = guidanceStartGate.begin(alreadyActive = alreadyActive) ?: return@launch false
+            guidanceStartingKey = key
+            coroutineScope.launch {
+                var serviceStarted = false
+                try {
+                    check(PhoneMapLocationContext.hasPermission(context)) {
+                        fileSaveTextResources.getString(R.string.phone_guidance_location_permission_required)
+                    }
+                    val routeDraft = withContext(Dispatchers.IO) { loadRoute() }
+                    if (!guidanceStartGate.isCurrent(generation)) return@launch
+                    withContext(Dispatchers.IO) { PhoneGuidanceDraftStore(context).saveRoute(routeDraft) }
+                    if (!guidanceStartGate.isCurrent(generation)) return@launch
+                    PhoneGuidanceSessionStore.publish(PhoneGuidanceUiState(message = PhoneGuidanceMessage.LOADING))
+                    PhoneRecordingService.request(context, PhoneRecordingService.ACTION_GUIDANCE_START)
+                    serviceStarted = true
+                    onStarted()
+                } catch (error: Exception) {
+                    if (guidanceStartGate.isCurrent(generation)) {
+                        PhoneGuidanceSessionStore.publish(PhoneGuidanceUiState(message = PhoneGuidanceMessage.FAILED))
+                        Toast
+                            .makeText(
+                                context,
+                                error.message ?: fileSaveTextResources.getString(R.string.phone_guidance_start_failed),
+                                Toast.LENGTH_LONG,
+                            ).show()
+                    }
+                } finally {
+                    if (!serviceStarted && guidanceStartGate.complete(generation)) guidanceStartingKey = null
+                }
+            }
+            true
+        }
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     var libraryMapTool by rememberSaveable { mutableStateOf<MapTool?>(null) }
+    val openMissionOnMap: (MissionAdventure, String?) -> Unit = { adventure, dayId ->
+        hikeController.openMission(adventure.id, adventure.name)
+        missionTabDayId = dayId
+        libraryMapTool = MapTool.HIKE
+        activeHomeArea = CompanionHomeArea.MAP
+    }
+    // Picking the real stop needs the Mission tab's map; leaving it returns to the "day done" dialog.
+    LaunchedEffect(missionTabId, activeHomeArea) {
+        if (missionTabId == null || activeHomeArea != CompanionHomeArea.MAP) missionArrivalPick.pickingOnMap = false
+    }
+    // The map already knows how to hand one tapped point to the Hike panel; the Mission tab borrows that.
+    LaunchedEffect(missionArrivalPick.pickingOnMap) {
+        if (missionArrivalPick.pickingOnMap) {
+            hikeController.pickMapPoint(missionArrivalPick::onMapTap)
+            // Back, or closing the panel, cancels the pick on the map's side.
+            hikeController.state.first { !it.pickingCheckpoint }
+            missionArrivalPick.pickingOnMap = false
+        } else {
+            hikeController.cancelMapPoint()
+        }
+    }
     var libraryFilter by rememberSaveable { mutableStateOf(PhoneLibraryFilter.GPX) }
     var librarySearchOpen by rememberSaveable { mutableStateOf(false) }
     val librarySaveableState = rememberSaveableStateHolder()
@@ -832,6 +897,14 @@ internal fun FilePickerScreen(
                     },
                 ),
         ) {
+            MissionArrivalPickHost(
+                state = missionArrivalPick,
+                uiState = missionPlanUiState,
+                locate = missionPlanViewModel::arrivalNear,
+                onComplete = { dayId, arrivalMeters ->
+                    missionPlanViewModel.changeDay(dayId) { it.completedAt(arrivalMeters) }
+                },
+            )
             RetainedMapDestination(
                 area = activeHomeArea,
                 mapContent = { mapVisible ->
@@ -888,8 +961,7 @@ internal fun FilePickerScreen(
                             onRouteSaved = routeLibraryViewModel::refresh,
                             onPlanAcrossDays = { routeId ->
                                 pendingMissionRouteDayId = null
-                                stagePlannerRouteId = routeId ?: routeLibraryUiState.selectedRouteId
-                                stagePlannerRequested = true
+                                missionPendingRouteId = routeId ?: routeLibraryUiState.selectedRouteId
                                 libraryMapTool = null
                                 activeHomeArea = CompanionHomeArea.MISSION_PLAN
                             },
@@ -990,181 +1062,88 @@ internal fun FilePickerScreen(
                                                 guidanceActive =
                                                     phoneGuidanceState.session != null ||
                                                         phoneGuidanceState.message == PhoneGuidanceMessage.LOADING,
-                                                onStartGuidance = startGuidance@{ item ->
-                                                    if (guidanceStartingKey != null ||
-                                                        phoneGuidanceState.session != null ||
-                                                        phoneGuidanceState.message == PhoneGuidanceMessage.LOADING
-                                                    ) {
-                                                        return@startGuidance
-                                                    }
-                                                    val generation =
-                                                        guidanceStartGate.begin(
-                                                            alreadyActive =
-                                                                phoneGuidanceState.session != null ||
-                                                                    phoneGuidanceState.message ==
-                                                                    PhoneGuidanceMessage.LOADING,
-                                                        ) ?: return@startGuidance
-                                                    guidanceStartingKey = item.key
-                                                    if (item is PhoneLibraryItem.Gpx) {
-                                                        routeLibraryViewModel
-                                                            .selectRoute(
-                                                                item.route.id,
-                                                            )
-                                                    }
-                                                    coroutineScope.launch {
-                                                        var serviceStarted = false
-                                                        try {
-                                                            check(PhoneMapLocationContext.hasPermission(context)) {
-                                                                fileSaveTextResources.getString(
-                                                                    R.string.phone_guidance_location_permission_required,
-                                                                )
-                                                            }
+                                                onStartGuidance = { item ->
+                                                    val started =
+                                                        launchGuidance(item.key, {
                                                             val routeInputs =
-                                                                withContext(Dispatchers.IO) {
-                                                                    when (item) {
-                                                                        is PhoneLibraryItem.Gpx -> {
-                                                                            val missionDay =
-                                                                                missionPlanUiState.selectedDay
-                                                                                    ?.takeIf {
-                                                                                        it.route.id ==
-                                                                                            item.route.id
-                                                                                    }
-                                                                            val uri =
-                                                                                missionDay?.let { selected ->
-                                                                                    routeLibraryViewModel
-                                                                                        .contentUriFor(
-                                                                                            selected.day,
-                                                                                        )
+                                                                when (item) {
+                                                                    is PhoneLibraryItem.Gpx -> {
+                                                                        val missionDay =
+                                                                            missionPlanUiState.selectedDay
+                                                                                ?.takeIf {
+                                                                                    it.route.id ==
+                                                                                        item.route.id
                                                                                 }
-                                                                                    ?: routeLibraryViewModel.contentUriFor(
-                                                                                        item.route.id,
+                                                                        val uri =
+                                                                            missionDay?.let { selected ->
+                                                                                routeLibraryViewModel
+                                                                                    .contentUriFor(
+                                                                                        selected.day,
                                                                                     )
-                                                                            val parsed =
-                                                                                uri?.let { source ->
-                                                                                    context.contentResolver
-                                                                                        .openInputStream(source)
-                                                                                        ?.use(
-                                                                                            CompanionGpxRouteParser::parse,
-                                                                                        )
-                                                                                }
-                                                                                    ?: error(
-                                                                                        fileSaveTextResources.getString(
-                                                                                            R.string.library_gpx_unavailable,
-                                                                                        ),
-                                                                                    )
-                                                                            Triple(
-                                                                                item.route.displayName,
-                                                                                parsed.points,
-                                                                                missionDay?.day?.startDistanceMeters
-                                                                                    ?: 0.0,
-                                                                            )
-                                                                        }
-                                                                        is PhoneLibraryItem.FolderGpx ->
-                                                                            Triple(
-                                                                                item.item.displayName,
-                                                                                item.item.track.points,
-                                                                                0.0,
-                                                                            )
-                                                                        is PhoneLibraryItem.ReceivedGpx -> {
-                                                                            val parsed =
-                                                                                item.file
-                                                                                    .inputStream()
-                                                                                    .use(
+                                                                            }
+                                                                                ?: routeLibraryViewModel.contentUriFor(
+                                                                                    item.route.id,
+                                                                                )
+                                                                        val parsed =
+                                                                            uri?.let { source ->
+                                                                                context.contentResolver
+                                                                                    .openInputStream(source)
+                                                                                    ?.use(
                                                                                         CompanionGpxRouteParser::parse,
                                                                                     )
-                                                                            Triple(item.title, parsed.points, 0.0)
-                                                                        }
-                                                                        else ->
-                                                                            error(
-                                                                                fileSaveTextResources.getString(
-                                                                                    R.string.phone_guidance_route_unavailable,
-                                                                                ),
-                                                                            )
+                                                                            }
+                                                                                ?: error(
+                                                                                    fileSaveTextResources.getString(
+                                                                                        R.string.library_gpx_unavailable,
+                                                                                    ),
+                                                                                )
+                                                                        Triple(
+                                                                            item.route.displayName,
+                                                                            parsed.points,
+                                                                            missionDay?.day?.startDistanceMeters
+                                                                                ?: 0.0,
+                                                                        )
                                                                     }
+                                                                    is PhoneLibraryItem.FolderGpx ->
+                                                                        Triple(
+                                                                            item.item.displayName,
+                                                                            item.item.track.points,
+                                                                            0.0,
+                                                                        )
+                                                                    is PhoneLibraryItem.ReceivedGpx -> {
+                                                                        val parsed =
+                                                                            item.file
+                                                                                .inputStream()
+                                                                                .use(
+                                                                                    CompanionGpxRouteParser::parse,
+                                                                                )
+                                                                        Triple(item.title, parsed.points, 0.0)
+                                                                    }
+                                                                    else ->
+                                                                        error(
+                                                                            fileSaveTextResources.getString(
+                                                                                R.string.phone_guidance_route_unavailable,
+                                                                            ),
+                                                                        )
                                                                 }
                                                             require(routeInputs.second.size >= 2) {
-                                                                fileSaveTextResources.getString(
-                                                                    R.string.phone_guidance_route_unavailable,
-                                                                )
+                                                                fileSaveTextResources.getString(R.string.phone_guidance_route_unavailable)
                                                             }
-                                                            val routeDraft =
-                                                                withContext(Dispatchers.IO) {
-                                                                    val general =
-                                                                        PhoneGeneralSettingsPreferences(
-                                                                            context,
-                                                                        ).load()
-                                                                    val gpx =
-                                                                        PhoneMapGpxSettingsPreferences(
-                                                                            context,
-                                                                        ).load()
-                                                                    PhoneGuidanceRouteDraft(
-                                                                        trackId = item.key,
-                                                                        trackTitle = routeInputs.first,
-                                                                        points = routeInputs.second,
-                                                                        routeOffsetMeters = routeInputs.third,
-                                                                        activityProfile = general.activityProfile.storageValue,
-                                                                        etaConfig =
-                                                                            phoneGuidanceEtaConfig(
-                                                                                gpx,
-                                                                                general,
-                                                                            ),
-                                                                    )
-                                                                }
-                                                            if (!guidanceStartGate.isCurrent(
-                                                                    generation,
-                                                                )
-                                                            ) {
-                                                                return@launch
-                                                            }
-                                                            withContext(Dispatchers.IO) {
-                                                                PhoneGuidanceDraftStore(
-                                                                    context,
-                                                                ).saveRoute(routeDraft)
-                                                            }
-                                                            if (!guidanceStartGate.isCurrent(
-                                                                    generation,
-                                                                )
-                                                            ) {
-                                                                return@launch
-                                                            }
-                                                            PhoneGuidanceSessionStore.publish(
-                                                                PhoneGuidanceUiState(
-                                                                    message = PhoneGuidanceMessage.LOADING,
-                                                                ),
+                                                            val general = PhoneGeneralSettingsPreferences(context).load()
+                                                            val gpx = PhoneMapGpxSettingsPreferences(context).load()
+                                                            PhoneGuidanceRouteDraft(
+                                                                trackId = item.key,
+                                                                trackTitle = routeInputs.first,
+                                                                points = routeInputs.second,
+                                                                routeOffsetMeters = routeInputs.third,
+                                                                activityProfile = general.activityProfile.storageValue,
+                                                                etaConfig = phoneGuidanceEtaConfig(gpx, general),
                                                             )
-                                                            PhoneRecordingService.request(
-                                                                context,
-                                                                PhoneRecordingService.ACTION_GUIDANCE_START,
-                                                            )
-                                                            serviceStarted = true
+                                                        }) {
                                                             hikeController.selectToday()
                                                             mapActions.onOpenTool(MapTool.HIKE)
-                                                        } catch (error: Exception) {
-                                                            if (guidanceStartGate.isCurrent(generation)) {
-                                                                PhoneGuidanceSessionStore.publish(
-                                                                    PhoneGuidanceUiState(
-                                                                        message = PhoneGuidanceMessage.FAILED,
-                                                                    ),
-                                                                )
-                                                                Toast
-                                                                    .makeText(
-                                                                        context,
-                                                                        error.message
-                                                                            ?: fileSaveTextResources.getString(
-                                                                                R.string.phone_guidance_start_failed,
-                                                                            ),
-                                                                        Toast.LENGTH_LONG,
-                                                                    ).show()
-                                                            }
-                                                        } finally {
-                                                            if (!serviceStarted &&
-                                                                guidanceStartGate.complete(generation)
-                                                            ) {
-                                                                guidanceStartingKey =
-                                                                    null
-                                                            }
                                                         }
-                                                    }
+                                                    if (started && item is PhoneLibraryItem.Gpx) routeLibraryViewModel.selectRoute(item.route.id)
                                                 },
                                                 onUseRoute = { id ->
                                                     hikeController.useLibraryRoute(id)
@@ -1242,24 +1221,12 @@ internal fun FilePickerScreen(
                                                 onSelectDay = { missionTabDayId = it },
                                                 onShowNights = { missionTabShowNights = it },
                                                 onOpenDay = hikeController::openMissionDay,
-                                                onMoveNights = {
-                                                    stagePlannerRouteId =
-                                                        missionPlanUiState.planDays
-                                                            .firstOrNull { it.id == missionTabDayId }
-                                                            ?.routeId
-                                                            ?: missionPlanUiState.planDays
-                                                                .firstNotNullOfOrNull { it.routeId }
-                                                    stagePlannerRequested = true
-                                                    activeHomeArea = CompanionHomeArea.MISSION_PLAN
-                                                },
                                                 onMoveNight = { dayId, gpxEndMeters ->
                                                     missionPlanViewModel.changeDay(dayId) { day ->
                                                         day.toUpdate().copy(endDistanceMeters = gpxEndMeters)
                                                     }
                                                 },
-                                                onCompleteDay = { dayId, arrivalMeters ->
-                                                    missionPlanViewModel.changeDay(dayId) { it.completedAt(arrivalMeters) }
-                                                },
+                                                onMarkDone = missionArrivalPick::begin,
                                                 onReopenDay = { dayId ->
                                                     missionPlanViewModel.changeDay(dayId) { day ->
                                                         day.toUpdate().copy(completed = false)
@@ -1269,33 +1236,21 @@ internal fun FilePickerScreen(
                                                 onOpenRecap = { activeHomeArea = CompanionHomeArea.MISSION_PLAN },
                                                 onUseAdventure = { missionPlanViewModel.selectAdventure(adventureId) },
                                             ),
+                                        arrivalPick = missionArrivalPick,
                                     )
                                     return@hikeContent
                                 }
                                 CompanionTodayHikeContent(
                                     hikeController = hikeController,
+                                    start =
+                                        PhoneHikeStartAction(guidanceStartingKey) { route ->
+                                            launchGuidance(route.trackId, { phoneHikeGuidanceDraft(route) }) {}
+                                        },
                                     libraryState = routeLibraryUiState,
                                     selectedRouteDetails = selectedRouteDetails,
                                     activeHikeSnapshot = activeHikeSnapshot,
                                     routeWeatherUiState = routeWeatherUiState,
                                     missionPlanUiState = missionPlanUiState,
-                                    onLoadRouteWeather = {
-                                        snapshot,
-                                        phoneGuidanceDistanceMeters,
-                                        forceRefresh,
-                                        plannedStartDistanceMeters,
-                                        ->
-                                        routeLibraryViewModel.loadRouteWeather(
-                                            activeHikeSnapshot = snapshot,
-                                            forceRefresh = forceRefresh,
-                                            plannedStartDistanceMeters = plannedStartDistanceMeters,
-                                            phoneGuidanceDistanceMeters = phoneGuidanceDistanceMeters,
-                                            phoneGuidancePositionLabel =
-                                                fileSaveTextResources.getString(
-                                                    R.string.phone_guidance_weather_position,
-                                                ),
-                                        )
-                                    },
                                     onSendSelectedRouteToWatch = {
                                         val plannedDay = missionPlanUiState.selectedDay
                                         if (plannedDay?.route?.id == routeLibraryUiState.selectedRoute?.id) {
@@ -1465,28 +1420,50 @@ internal fun FilePickerScreen(
                                 routeLibraryViewModel.selectRoute(dayUi.route.id)
                                 activeHomeArea = CompanionHomeArea.MAP
                             },
-                            onUpdateDay = missionPlanViewModel::updateDay,
                             onChangeDay = missionPlanViewModel::changeDay,
                             onMoveDay = missionPlanViewModel::moveDay,
                             onRemoveDay = missionPlanViewModel::removeDay,
                             onLoadDayWeather = missionPlanViewModel::loadDayWeather,
                             onRetry = missionPlanViewModel::refresh,
-                            onLoadStageSource = missionPlanViewModel::loadStageSource,
-                            onImportStageRoute = { uri ->
-                                missionPlanViewModel.importStageRoute(uri).also { routeLibraryViewModel.refresh() }
+                            onPlanAdventureRoute = { routeId ->
+                                missionPlanViewModel.planAdventureRoute(routeId) {
+                                    missionPlanUiState.selectedAdventure?.let { openMissionOnMap(it, null) }
+                                }
                             },
-                            onApplyStages = missionPlanViewModel::saveStages,
-                            stagePlannerRequested = stagePlannerRequested,
-                            stagePlannerRouteId = stagePlannerRouteId,
-                            onStagePlannerRequestConsumed = { stagePlannerRequested = false },
+                            onImportAdventureRoute = { uri ->
+                                missionPlanViewModel.importAdventureRoute(uri) {
+                                    routeLibraryViewModel.refresh()
+                                    missionPlanUiState.selectedAdventure?.let { openMissionOnMap(it, null) }
+                                }
+                            },
+                            pendingRouteId = missionPendingRouteId,
+                            onPendingRouteConsumed = { missionPendingRouteId = null },
                             onLoadAllWeather = missionPlanViewModel::loadAllWeather,
                             onDuplicateAdventure = missionPlanViewModel::duplicateAdventure,
                             onDeleteAdventure = missionPlanViewModel::deleteAdventure,
-                            onOpenOnMap = { adventure ->
-                                hikeController.openMission(adventure.id, adventure.name)
-                                missionTabDayId = null
+                            onDeleteAdventures = missionPlanViewModel::deleteAdventures,
+                            onShareAdventures = { ids, onReady ->
+                                coroutineScope.launch {
+                                    val share =
+                                        runCatching {
+                                            withContext(Dispatchers.IO) {
+                                                MissionAdventureShareExporter(context.applicationContext).export(ids)
+                                            }
+                                        }.onFailure { if (it is CancellationException) throw it }
+                                            .getOrNull()
+                                    onReady(share)
+                                }
+                            },
+                            onSetAdventureStartTime = missionPlanViewModel::setAdventureStartTime,
+                            onOpenOnMap = openMissionOnMap,
+                            onOpenDayHike = { dayUi ->
+                                hikeController.openMissionDay(dayUi)
                                 libraryMapTool = MapTool.HIKE
                                 activeHomeArea = CompanionHomeArea.MAP
+                            },
+                            onMarkDayDone = { dayId ->
+                                missionPlanUiState.selectedAdventure?.let { openMissionOnMap(it, dayId) }
+                                missionArrivalPick.begin(dayId)
                             },
                         )
                     }
@@ -2033,17 +2010,17 @@ private fun SelectedFilesCompactSummary(
 @Composable
 private fun CompanionTodayHikeContent(
     hikeController: PhoneHikeViewModel,
+    start: PhoneHikeStartAction,
     libraryState: RouteLibraryUiState,
     selectedRouteDetails: RouteLibraryRouteDetails?,
     activeHikeSnapshot: PhoneActiveHikeSnapshot?,
     routeWeatherUiState: RouteWeatherUiState,
     missionPlanUiState: MissionPlanUiState,
-    onLoadRouteWeather: (ActiveHikeSnapshot?, Double?, Boolean, Double) -> Unit,
     onSendSelectedRouteToWatch: () -> Unit,
 ) {
     val phoneGuidance by PhoneGuidanceSessionStore.state.collectAsState()
     val hike by hikeController.state.collectAsState()
-    PhoneHikeWorkspace(hikeController) {
+    PhoneHikeWorkspace(hikeController, start) {
         if (libraryState.isImporting) LinearProgressIndicator(Modifier.fillMaxWidth())
         libraryState.message?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         if (hike.model?.route?.trackId == libraryState.selectedRoute?.let { "gpx/${it.id}" } &&
@@ -2065,7 +2042,6 @@ private fun CompanionTodayHikeContent(
                 routeWeatherUiState = routeWeatherUiState,
                 missionDay = missionPlanUiState.selectedDay?.takeIf { it.route.id == libraryState.selectedRoute?.id },
                 isPreparingMissionTransfer = missionPlanUiState.isPreparingTransfer,
-                onLoadRouteWeather = onLoadRouteWeather,
                 onSendSelectedRouteToWatch = onSendSelectedRouteToWatch,
             )
         } else {
@@ -2083,7 +2059,6 @@ private fun TodayHikeCard(
     routeWeatherUiState: RouteWeatherUiState,
     missionDay: MissionPlanDayUi?,
     isPreparingMissionTransfer: Boolean,
-    onLoadRouteWeather: (ActiveHikeSnapshot?, Double?, Boolean, Double) -> Unit,
     onSendSelectedRouteToWatch: () -> Unit,
 ) {
     val textResources = LocalResources.current
@@ -2140,14 +2115,7 @@ private fun TodayHikeCard(
         if (liveHikeSnapshot != null) {
             Spacer(modifier = Modifier.height(14.dp))
         }
-        if (selectedRoute == null) {
-            Text(
-                text = textResources.getString(R.string.briefing_choose_a_gpx_route_to_prepare_a),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyMedium,
-            )
-            Spacer(modifier = Modifier.height(12.dp))
-        } else {
+        if (selectedRoute != null) {
             missionDay?.let { dayUi ->
                 Text(
                     text = textResources.getString(R.string.briefing_day_value_mission_plan, dayUi.day.dayNumber),
@@ -2156,44 +2124,7 @@ private fun TodayHikeCard(
                 )
                 Spacer(modifier = Modifier.height(4.dp))
             }
-            Text(
-                text = selectedRoute.displayName,
-                style = MaterialTheme.typography.titleMedium,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = missionDay?.missionPlanTodaySummary() ?: todayRouteSummary(selectedRoute),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyMedium,
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            if (trailIntelligence == null) {
-                Text(
-                    text = firstThirtyMinutesBriefing(selectedRoute),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodySmall,
-                )
-                Spacer(modifier = Modifier.height(12.dp))
-            } else {
-                Spacer(modifier = Modifier.height(8.dp))
-            }
-            if (selectedRouteDetails != null) {
-                RouteWeatherBriefing(
-                    uiState = routeWeatherUiState,
-                    onLoad = { forceRefresh ->
-                        onLoadRouteWeather(
-                            activeHikeSnapshot?.snapshot,
-                            phoneDistanceMeters,
-                            forceRefresh,
-                            missionDay?.day?.startDistanceMeters ?: 0.0,
-                        )
-                    },
-                )
-                Spacer(modifier = Modifier.height(12.dp))
-            }
-            Button(
+            OutlinedButton(
                 onClick = onSendSelectedRouteToWatch,
                 enabled = !isPreparingMissionTransfer,
                 modifier = Modifier.fillMaxWidth(),
@@ -2381,197 +2312,6 @@ private fun TrailIntelligenceWeatherBriefing(uiState: RouteWeatherUiState) {
     }
 }
 
-@Composable
-private fun RouteWeatherBriefing(
-    uiState: RouteWeatherUiState,
-    onLoad: (Boolean) -> Unit,
-) {
-    val textResources = LocalResources.current
-    val context = LocalContext.current
-    Text(
-        text = textResources.getString(R.string.briefing_route_weather),
-        color = MaterialTheme.colorScheme.primary,
-        style = MaterialTheme.typography.labelMedium,
-    )
-    when {
-        uiState.isLoading -> {
-            Spacer(modifier = Modifier.height(6.dp))
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(16.dp),
-                    strokeWidth = 2.dp,
-                )
-                Text(
-                    text = textResources.getString(R.string.briefing_loading_route_forecast),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            }
-        }
-
-        uiState.forecast == null -> {
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = textResources.getString(R.string.briefing_load_a_forecast_for_this_route_weather),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodySmall,
-            )
-            uiState.message?.let { message ->
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = message,
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            }
-            TextButton(onClick = { onLoad(false) }) {
-                Text(textResources.getString(R.string.briefing_load_route_weather))
-            }
-        }
-
-        else -> {
-            val forecast = checkNotNull(uiState.forecast)
-            val outlook = forecast.nextHour
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = "${localizedWeatherLocationLabel(
-                    forecast.location.label,
-                )} • ${weatherConditionText(textResources, forecast.current.weatherCode)}",
-                style = MaterialTheme.typography.bodyMedium,
-            )
-            Text(
-                text =
-                    textResources.getString(
-                        R.string.mission_plan_updated_value,
-                        forecast.fetchedAtEpochMillis.toWeatherUpdatedText(),
-                    ) +
-                        textResources.getQuantityString(
-                            R.plurals.weather_saved_snapshots,
-                            uiState.savedSnapshotCount,
-                            uiState.savedSnapshotCount,
-                        ),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodySmall,
-            )
-            val currentMetrics =
-                listOfNotNull(
-                    forecast.current.temperatureCelsius?.let { temperature -> temperature.toWeatherTemperatureText() },
-                    forecast.current.apparentTemperatureCelsius?.let { apparent ->
-                        textResources.getString(R.string.briefing_feels_value, apparent.toWeatherTemperatureText())
-                    },
-                    forecast.current.windSpeedKilometersPerHour?.let { wind ->
-                        textResources.getString(R.string.briefing_wind_value_km_h, wind.roundToInt())
-                    },
-                    forecast.current.windGustKilometersPerHour?.let { gust ->
-                        textResources.getString(R.string.mission_plan_gusts_value_km_h, gust.roundToInt())
-                    },
-                )
-            if (currentMetrics.isNotEmpty()) {
-                Text(
-                    text = currentMetrics.joinToString("  •  "),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            }
-            val nextHourMetrics =
-                listOfNotNull(
-                    outlook?.precipitationProbabilityPercent?.let { probability ->
-                        textResources.getString(R.string.mission_plan_rain_value, probability.roundToInt())
-                    },
-                    outlook?.windGustKilometersPerHour?.let { gust ->
-                        textResources.getString(R.string.mission_plan_gusts_value_km_h, gust.roundToInt())
-                    },
-                    outlook?.visibilityMeters?.let { visibility ->
-                        textResources.getString(R.string.mission_plan_visibility_value, visibility.toKilometersText())
-                    },
-                    outlook?.freezingLevelHeightMeters?.let { height ->
-                        textResources.getString(R.string.briefing_freezing_value_m, height.roundToInt())
-                    },
-                )
-            if (nextHourMetrics.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text =
-                        textResources.getString(
-                            R.string.briefing_next_hour_value,
-                            nextHourMetrics.joinToString("  •  "),
-                        ),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            }
-            if (forecast.daily.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(6.dp))
-                Text(
-                    text = textResources.getString(R.string.briefing_outlook),
-                    color = MaterialTheme.colorScheme.primary,
-                    style = MaterialTheme.typography.labelMedium,
-                )
-                forecast.daily.take(3).forEach { day ->
-                    val dayMetrics =
-                        listOfNotNull(
-                            day.minimumTemperatureCelsius?.let { value ->
-                                textResources.getString(R.string.briefing_value_low, value.toWeatherTemperatureText())
-                            },
-                            day.maximumTemperatureCelsius?.let { value ->
-                                textResources.getString(R.string.briefing_value_high, value.toWeatherTemperatureText())
-                            },
-                            day.precipitationProbabilityPercent?.let { value ->
-                                textResources.getString(R.string.mission_plan_rain_value, value.roundToInt())
-                            },
-                            day.windGustKilometersPerHour?.let { value ->
-                                textResources.getString(R.string.mission_plan_gusts_value_km_h, value.roundToInt())
-                            },
-                        )
-                    Text(
-                        text =
-                            "${day.date} • ${weatherConditionText(textResources, day.weatherCode)}" +
-                                dayMetrics
-                                    .takeIf { metrics -> metrics.isNotEmpty() }
-                                    ?.let { metrics -> " • ${metrics.joinToString("  •  ")}" }
-                                    .orEmpty(),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                }
-            }
-            if (uiState.isStale) {
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = textResources.getString(R.string.briefing_showing_a_cached_forecast_unable_to_update),
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            }
-            uiState.message?.let { message ->
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = message,
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            }
-            TextButton(onClick = { onLoad(true) }) {
-                Text(
-                    if (uiState.isCached) {
-                        textResources.getString(
-                            R.string.briefing_update_weather,
-                        )
-                    } else {
-                        textResources.getString(R.string.briefing_refresh_weather)
-                    },
-                )
-            }
-        }
-    }
-    TextButton(onClick = { openCompanionUrl(context, OPEN_METEO_URL) }) {
-        Text(textResources.getString(R.string.briefing_weather_data_by_open_meteo_com))
-    }
-}
-
 private fun Double.toWeatherTemperatureText(): String = "${roundToInt()}°C"
 
 private fun Long.toWeatherUpdatedText(): String = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(this))
@@ -2596,8 +2336,6 @@ private fun TrailIntelligence.trailIntelligenceTitle(remainingMinutes: Int): Str
     }
 }
 
-private const val OPEN_METEO_URL = "https://open-meteo.com/"
-
 @Composable
 private fun activeHikeStatusText(
     phase: ActiveHikePhase,
@@ -2615,23 +2353,6 @@ private fun activeHikeStatusText(
         ActiveHikePhase.RECORDING_PAUSED -> textResources.getString(R.string.briefing_recording_paused_on_watch)
         ActiveHikePhase.IDLE -> textResources.getString(R.string.live_hike_no_active_hike)
     }
-}
-
-private fun todayRouteSummary(route: RouteLibraryRoute): String =
-    listOf(
-        route.summary.distanceMeters.toKilometersText(),
-        "+${route.summary.elevationGainMeters.toInt()} m",
-        route.summary.estimatedDurationSeconds.toDurationText(),
-    ).joinToString("  •  ")
-
-@Composable
-private fun firstThirtyMinutesBriefing(route: RouteLibraryRoute): String {
-    val textResources = LocalResources.current
-    return textResources.getString(
-        R.string.route_first_thirty_minutes_summary,
-        route.summary.firstThirtyMinutesDistanceMeters.toKilometersText(),
-        route.summary.firstThirtyMinutesAscentMeters.toInt(),
-    )
 }
 
 private fun Double.toKilometersText(): String =
@@ -2826,15 +2547,6 @@ private fun openCompanionUrl(
         Toast.makeText(context, context.getString(R.string.briefing_unable_to_open_link), Toast.LENGTH_SHORT).show()
     }
 }
-
-@Composable
-private fun localizedWeatherLocationLabel(label: String): String =
-    when (label) {
-        "Current route position" -> stringResource(R.string.weather_location_current_route_position)
-        "Planned day start" -> stringResource(R.string.weather_location_planned_day_start)
-        "Route start" -> stringResource(R.string.weather_location_route_start)
-        else -> label
-    }
 
 private fun themeTransferDisplayLabel(name: String): String =
     if (com.glancemap.shared.transfer.MapsforgeThemePackage

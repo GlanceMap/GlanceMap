@@ -19,7 +19,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -45,18 +44,17 @@ internal fun MissionTripProgressLine(uiState: MissionPlanUiState) {
 }
 
 /**
- * Ticking the selected day as done (at its planned finish or where the hiker really stopped), un-ticking it, and
- * the optional rebalance of the days that are left.
+ * Ticking the selected day as done or un-ticking it, and the optional rebalance of the days that are left. The
+ * host asks where the hiker really stopped.
  */
 @Composable
 internal fun MissionTripDoneControls(
     selected: MissionTripStage?,
     uiState: MissionPlanUiState,
-    onCompleteDay: (dayId: String, arrivalMeters: Double?) -> Unit,
+    onMarkDone: (dayId: String) -> Unit,
     onReopenDay: (dayId: String) -> Unit,
     onRebalance: () -> Unit,
 ) {
-    var doneDayId by rememberSaveable { mutableStateOf<String?>(null) }
     var confirmRebalance by remember { mutableStateOf(false) }
     val day = selected?.day?.takeIf { !it.isRestDay && selected.ui != null }
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -70,7 +68,7 @@ internal fun MissionTripDoneControls(
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (day != null) {
                 OutlinedButton(
-                    onClick = { if (day.completed) onReopenDay(day.id) else doneDayId = day.id },
+                    onClick = { if (day.completed) onReopenDay(day.id) else onMarkDone(day.id) },
                     modifier = Modifier.testTag("mission-day-done"),
                 ) {
                     if (!day.completed) Icon(Icons.Default.Check, contentDescription = null, Modifier.size(18.dp))
@@ -91,17 +89,6 @@ internal fun MissionTripDoneControls(
                 ) { Text(stringResource(R.string.trip_rebalance)) }
             }
         }
-    }
-    uiState.planDays.firstOrNull { it.id == doneDayId }?.let { doneDay ->
-        MissionDayDoneDialog(
-            day = doneDay,
-            range = uiState.arrivalRange(doneDay.id),
-            onDismiss = { doneDayId = null },
-            onConfirm = { arrival ->
-                onCompleteDay(doneDay.id, arrival)
-                doneDayId = null
-            },
-        )
     }
     if (confirmRebalance) {
         MissionRebalanceDialog(

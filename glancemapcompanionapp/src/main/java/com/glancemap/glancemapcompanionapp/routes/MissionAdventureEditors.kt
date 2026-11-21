@@ -34,7 +34,6 @@ import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.weather.WeatherForecastLocation
 import java.time.Instant
 import java.time.LocalDate
-import java.time.LocalTime
 import java.time.ZoneOffset
 import java.time.temporal.ChronoUnit
 
@@ -59,6 +58,8 @@ internal fun MissionAdventureEditor(
     }
     var people by remember { mutableStateOf((adventure?.people ?: 1).toString()) }
     var notes by remember { mutableStateOf(adventure?.notes.orEmpty()) }
+    var startTime by remember { mutableStateOf(adventure?.defaultStartTime ?: MISSION_DEFAULT_START_TIME) }
+    var pickStartTime by remember { mutableStateOf(false) }
     var dateField by remember { mutableStateOf<Int?>(null) }
     var error by remember { mutableStateOf<Int?>(null) }
     AlertDialog(
@@ -82,6 +83,15 @@ internal fun MissionAdventureEditor(
                         Text(stringResource(R.string.adventure_end_date), style = MaterialTheme.typography.labelSmall)
                         OutlinedButton(onClick = { dateField = 1 }) { Text(end.missionPlanDateLabel() ?: end) }
                     }
+                }
+                Column {
+                    Text(stringResource(R.string.adventure_daily_start), style = MaterialTheme.typography.labelSmall)
+                    OutlinedButton(onClick = { pickStartTime = true }) { Text(startTime) }
+                    Text(
+                        stringResource(R.string.adventure_daily_start_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
                 OutlinedTextField(
                     people,
@@ -119,11 +129,24 @@ internal fun MissionAdventureEditor(
                         count < existingDays -> R.string.adventure_dates_preserve_days
                         else -> null
                     }
-                if (error == null) onSave(MissionAdventureUpdate(name.trim(), start, end, requireNotNull(party), notes))
+                if (error == null) {
+                    onSave(MissionAdventureUpdate(name.trim(), start, end, requireNotNull(party), notes, startTime))
+                }
             }) { Text(stringResource(R.string.common_action_save)) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_action_cancel)) } },
     )
+    if (pickStartTime) {
+        MissionTimeDialog(
+            title = stringResource(R.string.adventure_daily_start),
+            time = startTime,
+            onDismiss = { pickStartTime = false },
+            onPick = {
+                startTime = it
+                pickStartTime = false
+            },
+        )
+    }
     dateField?.let { field ->
         MissionDatePicker(
             date = if (field == 0) start else end,
@@ -187,10 +210,10 @@ internal fun MissionDayDetailsEditor(
     routeDay: MissionPlanDayUi?,
     inheritedLocation: WeatherForecastLocation?,
     onDismiss: () -> Unit,
-    onSave: (MissionPlanDayUpdate) -> Unit,
+    /** Applied to the saved day, so fields this editor does not show keep their saved values. */
+    onSave: ((MissionPlanDay) -> MissionPlanDayUpdate) -> Unit,
 ) {
     var name by remember(day.id) { mutableStateOf(day.name.orEmpty()) }
-    var startTime by remember(day.id) { mutableStateOf(day.plannedStartTime.orEmpty()) }
     var overnight by remember(day.id) { mutableStateOf(day.overnight.orEmpty()) }
     var notes by remember(day.id) { mutableStateOf(day.notes.orEmpty()) }
     var range by remember(day.id) { mutableStateOf(false) }
@@ -238,13 +261,6 @@ internal fun MissionDayDetailsEditor(
                     { notes = it },
                     label = { Text(stringResource(R.string.mission_plan_notes_optional)) },
                     minLines = 2,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                OutlinedTextField(
-                    startTime,
-                    { startTime = it },
-                    label = { Text(stringResource(R.string.mission_plan_planned_start_hh_mm_optional)) },
-                    singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 if (day.stopReviewRequired) {
@@ -309,7 +325,6 @@ internal fun MissionDayDetailsEditor(
         },
         confirmButton = {
             TextButton(onClick = {
-                val time = startTime.trim().takeIf(String::isNotEmpty)
                 val start =
                     if (range) {
                         startKm
@@ -351,9 +366,6 @@ internal fun MissionDayDetailsEditor(
                 val routeEnd = routeDay?.route?.summary?.distanceMeters
                 error =
                     when {
-                        time != null &&
-                            runCatching { LocalTime.parse(time) }.isFailure ->
-                            R.string.mission_plan_use_a_24_hour_start_time_like
                         range &&
                             (
                                 start == null ||
@@ -377,18 +389,18 @@ internal fun MissionDayDetailsEditor(
                         else -> null
                     }
                 if (error == null) {
-                    onSave(
-                        day.toUpdate().copy(
+                    val startMeters = requireNotNull(start)
+                    onSave { saved ->
+                        saved.toUpdate().copy(
                             name = name,
-                            plannedStartTime = time,
                             overnight = overnight,
                             notes = notes,
-                            startDistanceMeters = requireNotNull(start),
+                            startDistanceMeters = startMeters,
                             endDistanceMeters = end,
-                            weatherLocation = if (day.isRestDay) location else day.weatherLocation,
+                            weatherLocation = if (saved.isRestDay) location else saved.weatherLocation,
                             reviewedStop = reviewedStop,
-                        ),
-                    )
+                        )
+                    }
                 }
             }) { Text(stringResource(R.string.common_action_save)) }
         },

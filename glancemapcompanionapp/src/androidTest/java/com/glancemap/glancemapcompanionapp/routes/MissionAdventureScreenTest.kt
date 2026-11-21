@@ -208,15 +208,11 @@ class MissionAdventureScreenTest {
                     onImportRoute = { _, _ -> },
                     onCreateRoute = {},
                     onSetToday = {},
-                    onUpdateDay = { _, _ -> },
                     onChangeDay = onChange,
                     onMoveDay = { _, _ -> },
                     onRemoveDay = {},
                     onLoadDayWeather = { _, _ -> },
                     onRetry = {},
-                    onLoadStageSource = { _, _ -> error("Unused in this screen fixture") },
-                    onImportStageRoute = { error("Unused in this screen fixture") },
-                    onApplyStages = { _, _, _, _ -> },
                 )
             }
         }

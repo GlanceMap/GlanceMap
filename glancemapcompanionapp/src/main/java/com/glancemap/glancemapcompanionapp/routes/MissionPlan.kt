@@ -55,9 +55,15 @@ data class MissionPlanDay(
     /** The hiker ticked this day as done; its finish is where they really stopped. Missing in older plans. */
     @field:SerializedName(value = "completed", alternate = ["u"])
     val completed: Boolean = false,
+    /** Planned breaks for the whole day, in minutes; they push the estimated arrival back. Missing in older plans. */
+    @field:SerializedName(value = "breakMinutes", alternate = ["v"])
+    val breakMinutes: Int? = null,
 ) {
     init {
         require(id.isNotBlank()) { "A planned day is missing its ID." }
+        require(
+            breakMinutes == null || breakMinutes in 0..MAX_MISSION_BREAK_MINUTES,
+        ) { "A planned day has invalid break time." }
         require(dayNumber > 0) { "A planned day has an invalid day number." }
         require(routeId == null || routeId.isNotBlank()) { "A planned day has an empty GPX reference." }
         weatherLocation?.let { WeatherForecastLocation(it.latitude, it.longitude, it.elevationMeters, it.label) }
@@ -113,6 +119,7 @@ data class MissionPlanDayUpdate(
     val weatherLocation: WeatherForecastLocation? = null,
     val reviewedStop: Boolean = false,
     val completed: Boolean = false,
+    val breakMinutes: Int? = null,
 )
 
 data class MissionPlanDayUi(
@@ -148,6 +155,8 @@ data class MissionPlanUiState(
     val restLocations: Map<String, WeatherForecastLocation> = emptyMap(),
     /** Food-planning energy for a day off, per hiker. */
     val restDayKcal: Double = 0.0,
+    /** Day counts for every adventure, for the Adventures list. */
+    val adventureInfo: Map<String, MissionAdventureListInfo> = emptyMap(),
 ) {
     val selectedAdventure: MissionAdventure?
         get() = adventures.firstOrNull { it.id == selectedAdventureId }
@@ -201,6 +210,7 @@ internal fun MissionPlanDay.toUpdate(): MissionPlanDayUpdate =
         booking,
         weatherLocation,
         completed = completed,
+        breakMinutes = breakMinutes,
     )
 
 internal fun MissionPlanDay.withUpdate(update: MissionPlanDayUpdate): MissionPlanDay =
@@ -221,6 +231,7 @@ internal fun MissionPlanDay.withUpdate(update: MissionPlanDayUpdate): MissionPla
         weatherLocation = update.weatherLocation,
         stopReviewRequired = stopReviewRequired && !update.reviewedStop,
         completed = update.completed,
+        breakMinutes = update.breakMinutes?.takeIf { it > 0 },
     )
 
 internal fun MissionPlanUiState.weatherPlanDay(dayId: String): MissionPlanDay? =
@@ -259,3 +270,13 @@ internal fun List<MissionPlanDay>.unlinkReorderedStageGroups(): List<MissionPlan
             .toSet()
     return unlinkStageGroups(broken)
 }
+
+/** A hiking day with no start time of its own starts at the adventure's usual start time. */
+internal fun List<MissionPlanDay>.withDefaultStartTime(adventure: MissionAdventure?): List<MissionPlanDay> {
+    val usual = adventure?.defaultStartTime ?: return this
+    return map { day ->
+        if (day.isRestDay || day.plannedStartTime != null) day else day.copy(plannedStartTime = usual)
+    }
+}
+
+internal const val MAX_MISSION_BREAK_MINUTES = 600

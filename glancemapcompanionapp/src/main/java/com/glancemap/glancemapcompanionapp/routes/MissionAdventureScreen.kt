@@ -3,9 +3,11 @@
 package com.glancemap.glancemapcompanionapp.routes
 
 import android.net.Uri
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -20,7 +22,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.Map
+import androidx.compose.material.icons.filled.Route
+import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.Timeline
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -40,10 +46,16 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.library.PhoneLibraryItem
+import com.glancemap.glancemapcompanionapp.library.libraryItemSummary
 import kotlin.math.roundToInt
 
 @Suppress(
@@ -63,22 +75,30 @@ fun MissionPlanScreen(
     onImportRoute: (String, Uri) -> Unit,
     onCreateRoute: (String) -> Unit,
     onSetToday: (MissionPlanDayUi) -> Unit,
-    onUpdateDay: (String, MissionPlanDayUpdate) -> Unit,
     onChangeDay: (String, (MissionPlanDay) -> MissionPlanDayUpdate) -> Unit,
     onMoveDay: (String, Int) -> Unit,
     onRemoveDay: (String) -> Unit,
     onLoadDayWeather: (String, Boolean) -> Unit,
     onRetry: () -> Unit,
-    onLoadStageSource: suspend (String, String) -> MissionRouteStageSource,
-    onImportStageRoute: suspend (Uri) -> String,
-    onApplyStages: suspend (String, String, List<String>, List<Double>) -> Unit,
-    stagePlannerRequested: Boolean = false,
-    stagePlannerRouteId: String? = null,
-    onStagePlannerRequestConsumed: () -> Unit = {},
+    /** Uses one library GPX for every hiking day of the open adventure; the host then shows it on the map. */
+    onPlanAdventureRoute: (String) -> Unit = {},
+    onImportAdventureRoute: (Uri) -> Unit = {},
+    /** A GPX chosen elsewhere (the map's route tools) that is waiting for its adventure. */
+    pendingRouteId: String? = null,
+    onPendingRouteConsumed: () -> Unit = {},
     onLoadAllWeather: () -> Unit = {},
     onDuplicateAdventure: (String, MissionAdventureDuplicate) -> Unit = { _, _ -> },
     onDeleteAdventure: (String) -> Unit = {},
-    onOpenOnMap: ((MissionAdventure) -> Unit)? = null,
+    onDeleteAdventures: (Set<String>) -> Unit = {},
+    /** Prepares the plan text and day GPX files of these adventures for the share sheet. */
+    onShareAdventures: (Set<String>, (MissionAdventureShare?) -> Unit) -> Unit = { _, _ -> },
+    onSetAdventureStartTime: (String, String) -> Unit = { _, _ -> },
+    /** Opens the adventure as the map's Mission tab, on a given day when one is named. */
+    onOpenOnMap: ((MissionAdventure, String?) -> Unit)? = null,
+    /** Opens one day in the map's Hike panel. */
+    onOpenDayHike: (MissionPlanDayUi) -> Unit = {},
+    /** Ticks a day as done on the map, where the hiker can point at their real stop. */
+    onMarkDayDone: ((String) -> Unit)? = null,
 ) {
     var showAdventures by rememberSaveable { mutableStateOf(uiState.selectedAdventureId == null) }
     var sheetDayId by rememberSaveable(uiState.selectedAdventureId) { mutableStateOf<String?>(null) }
@@ -87,25 +107,40 @@ fun MissionPlanScreen(
     var editAdventure by remember { mutableStateOf(false) }
     var duplicateAdventure by remember { mutableStateOf<MissionAdventure?>(null) }
     var deleteAdventure by remember { mutableStateOf<MissionAdventure?>(null) }
+    var selectedAdventures by remember { mutableStateOf<Set<String>?>(null) }
+    var deleteAdventures by remember { mutableStateOf<Set<String>?>(null) }
+    val context = LocalContext.current
+    val shareAdventures: (Set<String>) -> Unit = { ids ->
+        onShareAdventures(ids) { share ->
+            if (share == null) {
+                Toast.makeText(context, R.string.adventure_share_failed, Toast.LENGTH_SHORT).show()
+            } else {
+                context.startActivity(missionAdventureShareIntent(context, share))
+            }
+        }
+    }
     var doneDayId by rememberSaveable { mutableStateOf<String?>(null) }
     var adventureToEdit by remember { mutableStateOf<MissionAdventure?>(null) }
     var routeDayId by rememberSaveable { mutableStateOf<String?>(null) }
     var importDayId by rememberSaveable { mutableStateOf<String?>(null) }
     var detailsDayId by rememberSaveable { mutableStateOf<String?>(null) }
-    var timelineDayId by rememberSaveable { mutableStateOf<String?>(null) }
-    var profileDayId by rememberSaveable { mutableStateOf<String?>(null) }
     var removeDayId by rememberSaveable { mutableStateOf<String?>(null) }
-    var showStagePlanner by rememberSaveable { mutableStateOf(false) }
-    var stageFocusDayId by rememberSaveable { mutableStateOf<String?>(null) }
-    var stageInitialRouteId by rememberSaveable { mutableStateOf<String?>(null) }
-    LaunchedEffect(stagePlannerRequested) {
-        if (stagePlannerRequested) {
-            stageInitialRouteId = stagePlannerRouteId
-            stageFocusDayId = null
-            showStagePlanner = true
-            onStagePlannerRequestConsumed()
+    var pickAdventureRoute by rememberSaveable { mutableStateOf(false) }
+    var confirmReplaceRoutes by rememberSaveable { mutableStateOf(false) }
+    var pickAdventureStart by remember { mutableStateOf(false) }
+    // The adventures that existed when "New adventure" was saved; the new one then asks for its GPX.
+    var adventuresBeforeNew by remember { mutableStateOf<List<String>?>(null) }
+    LaunchedEffect(uiState.selectedAdventureId, adventuresBeforeNew) {
+        val known = adventuresBeforeNew ?: return@LaunchedEffect
+        if (uiState.selectedAdventureId != null && uiState.selectedAdventureId !in known) {
+            adventuresBeforeNew = null
+            pickAdventureRoute = pendingRouteId == null
         }
     }
+    val adventureImportLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            if (uri != null) onImportAdventureRoute(uri)
+        }
     val importLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             val dayId = importDayId
@@ -115,37 +150,55 @@ fun MissionPlanScreen(
     val adventure = uiState.selectedAdventure
     val listVisible = showAdventures || adventure == null
     BackHandler(enabled = !listVisible && !editAdventure) { showAdventures = true }
+    BackHandler(enabled = listVisible && selectedAdventures != null) { selectedAdventures = null }
+    // Ticks of adventures that were deleted meanwhile are dropped.
+    LaunchedEffect(uiState.adventures) {
+        val ids = uiState.adventures.map(MissionAdventure::id).toSet()
+        selectedAdventures = selectedAdventures?.intersect(ids)?.takeIf { it.isNotEmpty() }
+    }
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(
-            Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            FilledTonalIconButton(onClick = { if (listVisible) onBack() else showAdventures = true }) {
-                Icon(
-                    Icons.AutoMirrored.Filled.ArrowBack,
-                    stringResource(R.string.common_back_to_home_content_description),
-                )
-            }
-            Text(
-                if (listVisible) stringResource(R.string.adventure_list) else requireNotNull(adventure).name,
-                Modifier.weight(1f),
-                style = MaterialTheme.typography.titleLarge,
+        val selecting = selectedAdventures.takeIf { listVisible }
+        if (selecting != null) {
+            MissionAdventureSelectionBar(
+                selected = selecting,
+                onClose = { selectedAdventures = null },
+                onShare = { shareAdventures(selecting) },
+                onDelete = { deleteAdventures = selecting },
             )
-            if (listVisible) {
-                TextButton(onClick = {
-                    adventureToEdit = null
-                    editAdventure = true
-                }) { Text(stringResource(R.string.adventure_new)) }
-            } else {
-                MissionAdventureMenu(
-                    onEdit = {
-                        adventureToEdit = adventure
-                        editAdventure = true
-                    },
-                    onDuplicate = { duplicateAdventure = adventure },
-                    onDelete = { deleteAdventure = adventure },
+        } else {
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                FilledTonalIconButton(onClick = { if (listVisible) onBack() else showAdventures = true }) {
+                    Icon(
+                        Icons.AutoMirrored.Filled.ArrowBack,
+                        stringResource(R.string.common_back_to_home_content_description),
+                    )
+                }
+                Text(
+                    if (listVisible) stringResource(R.string.adventure_list) else requireNotNull(adventure).name,
+                    Modifier.weight(1f),
+                    style = MaterialTheme.typography.titleLarge,
                 )
+                if (!listVisible) {
+                    MissionAdventureMenu(
+                        onEdit = {
+                            adventureToEdit = adventure
+                            editAdventure = true
+                        },
+                        onLoadRoute = {
+                            if (uiState.planDays.any { it.routeId != null }) {
+                                confirmReplaceRoutes = true
+                            } else {
+                                pickAdventureRoute = true
+                            }
+                        },
+                        onDuplicate = { duplicateAdventure = adventure },
+                        onDelete = { deleteAdventure = adventure },
+                    )
+                }
             }
         }
         uiState.message?.let { message ->
@@ -155,28 +208,30 @@ fun MissionPlanScreen(
         if (uiState.isLoading) {
             CircularProgressIndicator()
         } else if (listVisible) {
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (uiState.adventures.isEmpty()) {
-                    item {
-                        Text(stringResource(R.string.adventure_empty), style = MaterialTheme.typography.bodyMedium)
-                        Button(onClick = {
-                            adventureToEdit = null
+            MissionAdventureList(
+                uiState = uiState,
+                pendingRouteWaiting = pendingRouteId != null,
+                selection = MissionAdventureSelection(selectedAdventures) { selectedAdventures = it },
+                actions =
+                    MissionAdventureListActions(
+                        onOpen = { item ->
+                            onSelectAdventure(item.id)
+                            showAdventures = false
+                        },
+                        onOpenOnMap = onOpenOnMap?.let { open -> { item -> open(item, null) } },
+                        onEdit = { item ->
+                            adventureToEdit = item
                             editAdventure = true
-                        }) { Text(stringResource(R.string.adventure_new)) }
-                    }
-                }
-                items(uiState.adventures, key = MissionAdventure::id) { item ->
-                    Card(onClick = {
-                        onSelectAdventure(item.id)
-                        showAdventures = false
-                    }, modifier = Modifier.fillMaxWidth()) {
-                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(item.name, style = MaterialTheme.typography.titleMedium)
-                            Text(item.adventureSchedule(), style = MaterialTheme.typography.bodySmall)
-                        }
-                    }
-                }
-            }
+                        },
+                        onDuplicate = { item -> duplicateAdventure = item },
+                        onShare = shareAdventures,
+                        onDelete = { item -> deleteAdventure = item },
+                    ),
+                onNew = {
+                    adventureToEdit = null
+                    editAdventure = true
+                },
+            )
         } else {
             LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(RECAP_ROW_SPACING)) {
                 item {
@@ -187,21 +242,29 @@ fun MissionPlanScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         adventure.notes?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-                        MissionAdventureSummary(uiState.adventureTotals())
+                        AssistChip(
+                            onClick = { pickAdventureStart = true },
+                            label = {
+                                Text(
+                                    stringResource(
+                                        R.string.adventure_daily_start_value,
+                                        adventure.defaultStartTime ?: stringResource(R.string.day_schedule_set),
+                                    ),
+                                )
+                            },
+                            leadingIcon = { Icon(Icons.Default.Schedule, contentDescription = null) },
+                            modifier = Modifier.testTag("adventure-daily-start"),
+                        )
+                        val totals = uiState.adventureTotals()
+                        if (totals.hikingDays > 0 && uiState.planDays.none { it.routeId != null }) {
+                            MissionLoadRouteCard(totals.hikingDays) { pickAdventureRoute = true }
+                        }
+                        MissionAdventureSummary(totals)
                         MissionTripProgressLine(uiState)
                         MissionRecapActions(
                             uiState = uiState,
                             onUpdateWeather = onLoadAllWeather,
-                            planOnMap = onOpenOnMap != null,
-                            onPlanAcrossDays = {
-                                if (onOpenOnMap != null) {
-                                    onOpenOnMap(adventure)
-                                } else {
-                                    stageInitialRouteId = null
-                                    stageFocusDayId = null
-                                    showStagePlanner = true
-                                }
-                            },
+                            onPlanOnMap = onOpenOnMap?.let { open -> { open(adventure, null) } },
                         )
                     }
                 }
@@ -246,13 +309,16 @@ fun MissionPlanScreen(
         val day = uiState.planDays[sheetIndex]
         val routeDay = uiState.days.firstOrNull { it.day.id == day.id }
         MissionDaySheet(
-            day = day,
-            routeDay = routeDay,
+            page =
+                MissionDaySheetPage(
+                    day = day,
+                    routeDay = routeDay,
+                    weather = uiState.weatherFor(day),
+                    weatherLocation = uiState.restLocations[day.id],
+                    selected = day.id == uiState.selectedDayId,
+                ),
             people = adventure.people,
-            weather = uiState.weatherFor(day),
-            weatherLocation = uiState.restLocations[day.id],
             restDayKcal = uiState.restDayKcal,
-            selected = day.id == uiState.selectedDayId,
             dayCount = uiState.planDays.size,
             actions =
                 MissionDaySheetActions(
@@ -261,50 +327,102 @@ fun MissionPlanScreen(
                     onDetails = { detailsDayId = day.id },
                     onChangeArrival = {
                         sheetDayId = null
-                        stageInitialRouteId = day.routeId
-                        stageFocusDayId = day.id
-                        showStagePlanner = true
+                        onOpenOnMap?.invoke(adventure, day.id)
                     },
                     onLoadWeather = { force -> onLoadDayWeather(day.id, force) },
                     onSetToday = {
                         sheetDayId = null
                         routeDay?.let(onSetToday)
                     },
-                    onJourney = { timelineDayId = day.id },
-                    onProfile = { profileDayId = day.id },
+                    onOpenHike = {
+                        sheetDayId = null
+                        routeDay?.let(onOpenDayHike)
+                    },
                     onRemove = { removeDayId = day.id },
                     onToggleDone = {
-                        if (day.completed) {
-                            onChangeDay(day.id) { it.toUpdate().copy(completed = false) }
-                        } else {
-                            doneDayId = day.id
+                        when {
+                            day.completed -> onChangeDay(day.id) { it.toUpdate().copy(completed = false) }
+                            onMarkDayDone != null -> {
+                                sheetDayId = null
+                                onMarkDayDone(day.id)
+                            }
+                            else -> doneDayId = day.id
                         }
                     },
                     onDismiss = { sheetDayId = null },
+                    onPreviousDay =
+                        uiState.planDays.getOrNull(sheetIndex - 1)?.let { previous -> { sheetDayId = previous.id } },
+                    onNextDay = uiState.planDays.getOrNull(sheetIndex + 1)?.let { next -> { sheetDayId = next.id } },
                 ),
         )
     }
-    if (showStagePlanner) {
-        MissionStagePlanner(
-            adventures = uiState.adventures,
+    val routeWaiting = routes.firstOrNull { it.id == pendingRouteId }
+    LaunchedEffect(pendingRouteId, routes) {
+        if (pendingRouteId != null && routes.isNotEmpty() && routeWaiting == null) onPendingRouteConsumed()
+    }
+    val routeToConfirm = routeWaiting?.takeUnless { listVisible || editAdventure }
+    if (routeToConfirm != null && adventure != null) {
+        MissionUseRouteDialog(
+            message =
+                stringResource(
+                    if (uiState.planDays.any { it.routeId != null }) {
+                        R.string.adventure_use_route_replace
+                    } else {
+                        R.string.adventure_use_route
+                    },
+                    routeWaiting.displayName,
+                    adventure.name,
+                ),
+            onDismiss = onPendingRouteConsumed,
+            onConfirm = {
+                onPendingRouteConsumed()
+                onPlanAdventureRoute(routeWaiting.id)
+            },
+        )
+    }
+    if (confirmReplaceRoutes) {
+        MissionUseRouteDialog(
+            message = stringResource(R.string.adventure_load_route_replace),
+            onDismiss = { confirmReplaceRoutes = false },
+            onConfirm = {
+                confirmReplaceRoutes = false
+                pickAdventureRoute = true
+            },
+        )
+    }
+    if (pickAdventureRoute && adventure != null) {
+        MissionRoutePicker(
+            title = stringResource(R.string.adventure_load_route),
             routes = routes,
-            initialAdventureId = uiState.selectedAdventureId,
-            initialRouteId = stageInitialRouteId,
-            focusDayId = stageFocusDayId,
-            onLoad = onLoadStageSource,
-            onImport = onImportStageRoute,
-            onApply = onApplyStages,
-            onDismiss = { showStagePlanner = false },
-            onApplied = {
-                showStagePlanner = false
-                showAdventures = false
+            onPick = {
+                pickAdventureRoute = false
+                onPlanAdventureRoute(it)
+            },
+            onImport = {
+                pickAdventureRoute = false
+                adventureImportLauncher.launch(arrayOf("*/*"))
+            },
+            onCreate = null,
+            onDismiss = { pickAdventureRoute = false },
+        )
+    }
+    if (pickAdventureStart && adventure != null) {
+        MissionTimeDialog(
+            title = stringResource(R.string.adventure_daily_start),
+            time = adventure.defaultStartTime ?: MISSION_DEFAULT_START_TIME,
+            onDismiss = { pickAdventureStart = false },
+            onPick = { time ->
+                onSetAdventureStartTime(adventure.id, time)
+                pickAdventureStart = false
             },
         )
     }
     uiState.planDays.firstOrNull { it.id == doneDayId }?.let { doneDay ->
         MissionDayDoneDialog(
             day = doneDay,
-            range = uiState.arrivalRange(doneDay.id),
+            range = null,
+            arrival = MissionDayDoneArrival(),
+            actions = MissionDayDoneActions(),
             onDismiss = { doneDayId = null },
             onConfirm = { arrival ->
                 onChangeDay(doneDay.id) { it.completedAt(arrival) }
@@ -320,6 +438,19 @@ fun MissionPlanScreen(
                 onDuplicateAdventure(original.id, copy)
                 duplicateAdventure = null
                 sheetDayId = null
+            },
+        )
+    }
+    deleteAdventures?.let { doomed ->
+        MissionDeleteAdventuresDialog(
+            count = doomed.size,
+            onDismiss = { deleteAdventures = null },
+            onDelete = {
+                onDeleteAdventures(doomed)
+                deleteAdventures = null
+                selectedAdventures = null
+                sheetDayId = null
+                showAdventures = true
             },
         )
     }
@@ -341,6 +472,7 @@ fun MissionPlanScreen(
             existingDays = if (adventureToEdit == null) 0 else uiState.planDays.size,
             onDismiss = { editAdventure = false },
             onSave = { update ->
+                if (adventureToEdit == null) adventuresBeforeNew = uiState.adventures.map(MissionAdventure::id)
                 onSaveAdventure(adventureToEdit?.id, update)
                 showAdventures = false
                 editAdventure = false
@@ -349,6 +481,7 @@ fun MissionPlanScreen(
     }
     routeDayId?.let { id ->
         MissionRoutePicker(
+            title = stringResource(R.string.adventure_choose_route),
             routes = routes,
             onPick = {
                 onAssignRoute(id, it)
@@ -372,20 +505,11 @@ fun MissionPlanScreen(
             routeDay = uiState.days.firstOrNull { it.day.id == day.id },
             inheritedLocation = uiState.restLocations[day.id],
             onDismiss = { detailsDayId = null },
-            onSave = {
-                onUpdateDay(day.id, it)
+            onSave = { edit ->
+                onChangeDay(day.id, edit)
                 detailsDayId = null
             },
         )
-    }
-    uiState.days.firstOrNull { it.day.id == timelineDayId }?.let {
-        MissionDayTimelineDialog(it) { timelineDayId = null }
-    }
-    uiState.days.firstOrNull { it.day.id == profileDayId }?.let {
-        MissionDayPlanProfileDialog(
-            it,
-            uiState.weatherFor(it.day),
-        ) { profileDayId = null }
     }
     removeDayId?.let { id ->
         AlertDialog(
@@ -416,34 +540,82 @@ private fun MissionAdventure.adventureSchedule(): String =
         stringResource(R.string.adventure_people_count, people),
     ).joinToString(" · ")
 
+@Suppress("LongParameterList") // One picker serves a single day and the whole adventure.
 @Composable
 private fun MissionRoutePicker(
+    title: String,
     routes: List<RouteLibraryRoute>,
     onPick: (String) -> Unit,
     onImport: () -> Unit,
-    onCreate: () -> Unit,
+    onCreate: (() -> Unit)?,
     onDismiss: () -> Unit,
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.adventure_choose_route)) },
+        title = { Text(title) },
         text = {
-            Column {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = onImport) { Text(stringResource(R.string.adventure_import_gpx)) }
-                    OutlinedButton(onClick = onCreate) { Text(stringResource(R.string.adventure_create_route)) }
+                    Button(onClick = onImport, modifier = Modifier.testTag("mission-import-gpx")) {
+                        Text(stringResource(R.string.adventure_import_gpx))
+                    }
+                    onCreate?.let { create ->
+                        OutlinedButton(onClick = create) { Text(stringResource(R.string.adventure_create_route)) }
+                    }
+                }
+                if (routes.isNotEmpty()) {
+                    Text(
+                        stringResource(R.string.adventure_library_routes),
+                        style = MaterialTheme.typography.labelMedium,
+                    )
                 }
                 LazyColumn(Modifier.heightIn(max = 360.dp)) {
                     items(routes, key = RouteLibraryRoute::id) { route ->
-                        TextButton(
-                            onClick = { onPick(route.id) },
-                            modifier = Modifier.fillMaxWidth(),
-                        ) { Text(route.displayName) }
+                        MissionRoutePickerRow(route) { onPick(route.id) }
                     }
                 }
             }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_action_cancel)) } },
+    )
+}
+
+/** The first thing a new adventure needs: its GPX, split across the hiking days. */
+@Composable
+private fun MissionLoadRouteCard(
+    hikingDays: Int,
+    onLoad: () -> Unit,
+) {
+    Card(
+        Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+    ) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.adventure_load_route_title), style = MaterialTheme.typography.titleMedium)
+            Text(
+                pluralStringResource(R.plurals.adventure_load_route_message, hikingDays, hikingDays),
+                style = MaterialTheme.typography.bodySmall,
+            )
+            Button(onClick = onLoad, modifier = Modifier.fillMaxWidth().testTag("adventure-load-gpx")) {
+                Icon(Icons.Default.Route, contentDescription = null)
+                Text(stringResource(R.string.adventure_load_route), Modifier.padding(start = 8.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun MissionUseRouteDialog(
+    message: String,
+    onDismiss: () -> Unit,
+    onConfirm: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.adventure_load_route)) },
+        text = { Text(message) },
+        confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(R.string.common_action_continue)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_action_cancel)) } },
     )
 }
 
@@ -496,8 +668,7 @@ private fun MissionAdventureSummary(totals: MissionAdventureTotals) {
 private fun MissionRecapActions(
     uiState: MissionPlanUiState,
     onUpdateWeather: () -> Unit,
-    planOnMap: Boolean,
-    onPlanAcrossDays: () -> Unit,
+    onPlanOnMap: (() -> Unit)?,
 ) {
     val weather = uiState.weatherByDayId.values
     val loading = weather.any(MissionDayWeatherUiState::isLoading)
@@ -513,12 +684,11 @@ private fun MissionRecapActions(
                 }
                 Text(stringResource(R.string.recap_update_weather), Modifier.padding(start = 8.dp))
             }
-            OutlinedButton(onClick = onPlanAcrossDays, modifier = Modifier.weight(1f)) {
-                Icon(Icons.Default.Map, contentDescription = null)
-                Text(
-                    stringResource(if (planOnMap) R.string.recap_plan_on_map else R.string.stage_plan_across_days),
-                    Modifier.padding(start = 8.dp),
-                )
+            onPlanOnMap?.let { plan ->
+                OutlinedButton(onClick = plan, modifier = Modifier.weight(1f)) {
+                    Icon(Icons.Default.Map, contentDescription = null)
+                    Text(stringResource(R.string.recap_plan_on_map), Modifier.padding(start = 8.dp))
+                }
             }
         }
         Text(
@@ -564,3 +734,42 @@ private fun MissionAdventureOutstanding(totals: MissionAdventureTotals) {
 
 /** Shared by the list layout and the drag maths, so a dragged row moves by whole row pitches. */
 private val RECAP_ROW_SPACING = 8.dp
+
+/** Name, then the same distance, climb, descent and time line as the route's Library row. */
+@Composable
+private fun MissionRoutePickerRow(
+    route: RouteLibraryRoute,
+    onPick: () -> Unit,
+) {
+    val item = PhoneLibraryItem.Gpx(route)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onPick)
+            .padding(vertical = 8.dp)
+            .testTag("mission-route-${route.id}"),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Icon(
+            if (route.isRecording) Icons.Default.Timeline else Icons.Default.Route,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+        )
+        Column(Modifier.weight(1f)) {
+            Text(
+                route.displayName,
+                style = MaterialTheme.typography.bodyLarge,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                libraryItemSummary(item),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}

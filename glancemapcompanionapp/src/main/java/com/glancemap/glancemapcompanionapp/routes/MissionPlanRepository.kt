@@ -50,6 +50,7 @@ internal class MissionPlanRepository private constructor(
                     update.endDate,
                     update.people,
                     update.notes.normalizedMissionPlanText(),
+                    update.defaultStartTime,
                 )
             val days = current.days.filter { it.adventureId == adventureId }.scheduleAdventure(adventureId, update)
             writeIndex(
@@ -62,6 +63,26 @@ internal class MissionPlanRepository private constructor(
             )
         }
 
+    /** Changes the usual start of hiking days; days with their own start time keep it. */
+    suspend fun setAdventureStartTime(
+        id: String,
+        startTime: String,
+    ): MissionPlanIndex =
+        mutex.withLock {
+            val current = readIndex()
+            require(
+                current.adventures.any { it.id == id },
+            ) { "This adventure no longer exists. Reopen Adventures and try again." }
+            writeIndex(
+                current.copy(
+                    adventures =
+                        current.adventures.map {
+                            if (it.id == id) it.copy(defaultStartTime = startTime) else it
+                        },
+                ),
+            )
+        }
+
     suspend fun duplicateAdventure(
         id: String,
         duplicate: MissionAdventureDuplicate,
@@ -69,6 +90,13 @@ internal class MissionPlanRepository private constructor(
 
     suspend fun deleteAdventure(id: String): MissionPlanIndex =
         mutex.withLock { writeIndex(readIndex().withoutAdventure(id)) }
+
+    /** Removes several adventures in one write, so a failure leaves all of them in place. */
+    suspend fun deleteAdventures(ids: Set<String>): MissionPlanIndex =
+        mutex.withLock {
+            val remaining = ids.fold(readIndex()) { index, id -> index.withoutAdventure(id) }
+            writeIndex(remaining)
+        }
 
     suspend fun selectAdventure(id: String): MissionPlanIndex =
         mutex.withLock {

@@ -23,6 +23,21 @@
     <string name="adventure_choose_route">Choose GPX</string>
     <string name="adventure_import_gpx">Import GPX</string>
     <string name="adventure_create_route">Create route</string>
+    <string name="adventure_library_routes">From your library</string>
+    <string name="adventure_load_route">Load GPX</string>
+    <string name="adventure_load_route_all_days">Load GPX for all days</string>
+    <string name="adventure_load_route_title">Start with your route</string>
+    <plurals name="adventure_load_route_message">
+        <item quantity="one">Load the GPX of your hike. You can then see it on the map.</item>
+        <item quantity="other">Load one GPX for the whole trip. It is split across your %1$d hiking days, and you can then move each night on the map.</item>
+    </plurals>
+    <string name="adventure_load_route_replace">This replaces the GPX of every hiking day and splits the new one across them. Meals, nights and notes stay with their days.</string>
+    <string name="adventure_use_route">Use %1$s for %2$s? It is split across the hiking days.</string>
+    <string name="adventure_use_route_replace">Use %1$s for %2$s? It replaces the GPX of every hiking day and is split across them.</string>
+    <string name="adventure_route_waiting">Open or create the adventure that should use this GPX.</string>
+    <string name="adventure_daily_start">Usual start time</string>
+    <string name="adventure_daily_start_value">Usual start %1$s</string>
+    <string name="adventure_daily_start_hint">Used for every hiking day. You can change it for a single day.</string>
     <string name="adventure_route_to_choose">Plan this stage</string>
     <string name="adventure_route_missing">Route to choose or replace</string>
     <string name="adventure_meals_per_person">Meals · per person</string>
@@ -68,4 +83,34 @@
     <string name="adventure_longitude">Longitude</string>
     <string name="adventure_coordinates_invalid">Enter a valid latitude (−90 to 90) and longitude (−180 to 180).</string>
     <string name="adventure_weather_attribution">Weather data by Open-Meteo.com</string>
+    <string name="adventure_empty_title">Plan a multi-day hike</string>
+    <string name="adventure_open_on_map">Open on map</string>
+    <string name="adventure_edit_details">Edit details</string>
+    <string name="adventure_share">Share plan</string>
+    <string name="adventure_select">Select</string>
+    <string name="adventure_actions_for">Actions for %1$s</string>
+    <string name="adventure_selection_close">Stop selecting</string>
+    <plurals name="adventure_selected_count">
+        <item quantity="one">%d selected</item>
+        <item quantity="other">%d selected</item>
+    </plurals>
+    <plurals name="adventure_delete_many_title">
+        <item quantity="one">Delete %d adventure?</item>
+        <item quantity="other">Delete %d adventures?</item>
+    </plurals>
+    <string name="adventure_delete_many_message">Their days, meals, nights and notes are removed. GPX files stay in your library. This cannot be undone.</string>
+    <plurals name="adventure_list_days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <plurals name="adventure_list_hiking">
+        <item quantity="one">%d hiking day</item>
+        <item quantity="other">%d hiking days</item>
+    </plurals>
+    <string name="adventure_list_no_gpx">No GPX yet</string>
+    <string name="adventure_list_done">%1$d of %2$d done</string>
+    <string name="adventure_share_day_label">Day %1$d</string>
+    <string name="adventure_share_night">Night: %1$s</string>
+    <string name="adventure_share_files_attached">A GPX file for each hiking day is attached.</string>
+    <string name="adventure_share_failed">Couldn’t prepare this plan to share.</string>
 </resources>

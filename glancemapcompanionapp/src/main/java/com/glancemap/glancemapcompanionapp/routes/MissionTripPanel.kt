@@ -7,7 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -15,12 +15,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -43,6 +44,7 @@ import kotlin.math.roundToInt
  * The whole adventure inside the map's Hike panel: one chip per day, the trip's elevation profile coloured per
  * stage, and the selected day's numbers. A day opens in the normal single-day hike view.
  */
+@Suppress("LongParameterList") // The tab reads the host's plan, selection and "day done" state as they are.
 @Composable
 internal fun MissionTripPanel(
     uiState: MissionPlanUiState,
@@ -50,9 +52,18 @@ internal fun MissionTripPanel(
     selectedDayId: String?,
     showNights: Boolean,
     actions: MissionTripActions,
+    arrivalPick: MissionArrivalPickState? = null,
 ) {
     val adventure = uiState.adventures.firstOrNull { it.id == missionAdventureId }
-    Column(Modifier.fillMaxWidth().testTag("mission-trip-panel"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(
+        Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 12.dp)
+            .padding(bottom = 12.dp)
+            .testTag("mission-trip-panel"),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
         when {
             adventure == null -> Text(stringResource(R.string.mission_tab_missing))
             uiState.selectedAdventureId != missionAdventureId -> {
@@ -64,6 +75,10 @@ internal fun MissionTripPanel(
                 val selected = stages.firstOrNull { it.day.id == selectedDayId } ?: stages.firstOrNull()
                 // The last dragged night: its day and the GPX finish it had before the move.
                 var undo by remember(missionAdventureId) { mutableStateOf<Pair<String, Double>?>(null) }
+                // A night moved before a day was ticked as done must not be undone underneath that tick.
+                val doneDays = uiState.planDays.count(MissionPlanDay::completed)
+                LaunchedEffect(doneDays) { undo = null }
+                arrivalPick?.let { MissionArrivalPickBanner(it, uiState) }
                 MissionTripProgressLine(uiState)
                 MissionTripDayChips(stages, selected?.day?.id, actions.onSelectDay)
                 selected?.let { MissionTripSelectedDay(it, uiState.weatherFor(it.day)) }
@@ -76,10 +91,7 @@ internal fun MissionTripPanel(
                 MissionTripDoneControls(
                     selected,
                     uiState,
-                    onCompleteDay = { dayId, arrival ->
-                        undo = null
-                        actions.onCompleteDay(dayId, arrival)
-                    },
+                    onMarkDone = actions.onMarkDone,
                     onReopenDay = actions.onReopenDay,
                     onRebalance = {
                         undo = null
@@ -207,7 +219,6 @@ private fun MissionTripControls(
                 Text(stringResource(R.string.mission_tab_open_day, ui.day.dayNumber))
             }
         }
-        OutlinedButton(onClick = actions.onMoveNights) { Text(stringResource(R.string.mission_tab_move_nights)) }
         FilterChip(
             selected = showNights,
             onClick = { actions.onShowNights(!showNights) },

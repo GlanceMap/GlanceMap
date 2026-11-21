@@ -15,6 +15,7 @@ import com.glancemap.glancemapcompanionapp.weather.OpenMeteoWeatherForecastProvi
 import com.glancemap.glancemapcompanionapp.weather.WeatherForecastLocation
 import com.glancemap.glancemapcompanionapp.weather.WeatherForecastRepository
 import com.glancemap.glancemapcompanionapp.weather.WeatherForecastSource
+import com.glancemap.trailcore.geo.GeoPoint
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -83,10 +84,14 @@ class MissionPlanViewModel(
         }
     }
 
-    fun deleteAdventure(id: String) {
+    fun deleteAdventure(id: String) = deleteAdventures(setOf(id))
+
+    /** Deletes one or several adventures as one change; their GPX files stay in the library. */
+    fun deleteAdventures(ids: Set<String>) {
+        if (ids.isEmpty()) return
         CompanionJourneyDiagnostics.missionPlanMutationStarted(MissionPlanMutationOperation.DELETE_ADVENTURE)
         viewModelScope.launch {
-            mutate(MissionPlanMutationOperation.DELETE_ADVENTURE) { missionPlanRepository.deleteAdventure(id) }
+            mutate(MissionPlanMutationOperation.DELETE_ADVENTURE) { missionPlanRepository.deleteAdventures(ids) }
         }
     }
 
@@ -125,52 +130,89 @@ class MissionPlanViewModel(
         }
     }
 
-    suspend fun loadStageSource(
-        adventureId: String,
+    /** Uses one library GPX for the whole adventure, split evenly in walking time across its hiking days. */
+    fun planAdventureRoute(
         routeId: String,
-    ): MissionRouteStageSource =
-        withContext(Dispatchers.IO) {
-            val index = missionPlanRepository.load()
-            require(
-                index.adventures.any { it.id == adventureId },
-            ) { "This adventure no longer exists. Reopen Adventures and try again." }
-            MissionRouteStageSource(
-                requireNotNull(
-                    routeLibraryRepository.routeDetails(routeId),
-                ) { "This GPX is no longer in your library. Import it again or choose another route." },
-                index.days.filter { it.adventureId == adventureId }.sortedBy { it.dayNumber },
-            )
-        }
+        onPlanned: () -> Unit,
+    ) = planAdventureRoute({ routeId }, onPlanned)
 
-    suspend fun importStageRoute(uri: Uri): String =
-        withContext(Dispatchers.IO) {
-            requireNotNull(routeLibraryRepository.importRoute(uri).selectedRouteId)
-        }
+    /** Imports a GPX file and uses it for the whole adventure. */
+    fun importAdventureRoute(
+        uri: Uri,
+        onPlanned: () -> Unit,
+    ) = planAdventureRoute({ requireNotNull(routeLibraryRepository.importRoute(uri).selectedRouteId) }, onPlanned)
 
-    suspend fun saveStages(
-        adventureId: String,
-        routeId: String,
-        dayIds: List<String>,
-        stops: List<Double>,
+    private fun planAdventureRoute(
+        route: suspend () -> String,
+        onPlanned: () -> Unit,
     ) {
-        mutationMutex.withLock {
-            val index =
-                withContext(Dispatchers.IO) {
-                    val details =
-                        requireNotNull(
-                            routeLibraryRepository.routeDetails(routeId),
-                        ) { "This GPX is no longer in your library. Import it again or choose another route." }
-                    val distances = details.profile.cumulativeDistanceMeters.toSet()
-                    require(stops.all { it in distances }) { "Choose stops on this GPX." }
-                    missionPlanRepository.planStages(
-                        adventureId,
-                        routeId,
-                        dayIds,
-                        stops,
-                        details.profile.totalDistanceMeters,
-                    )
-                }
-            publish(index)
+        viewModelScope.launch {
+            var planned = false
+            mutate(MissionPlanMutationOperation.UPDATE_SEGMENT) {
+                val routeId = route()
+                val details =
+                    requireNotNull(
+                        routeLibraryRepository.routeDetails(routeId),
+                    ) { "This GPX is no longer in your library. Import it again or choose another route." }
+                val current = missionPlanRepository.load()
+                val adventureId =
+                    requireNotNull(current.selectedAdventureId) { "Choose an adventure before loading its GPX." }
+                val hikes =
+                    current.days
+                        .filter { it.adventureId == adventureId && !it.isRestDay }
+                        .sortedBy { it.dayNumber }
+                require(hikes.isNotEmpty()) { "Add a hiking day before loading a GPX." }
+                val index =
+                    if (hikes.size == 1) {
+                        missionPlanRepository.assignRoute(hikes.single().id, routeId)
+                    } else {
+                        missionPlanRepository.planStages(
+                            adventureId,
+                            routeId,
+                            hikes.map { it.id },
+                            details.profile.suggestStageStops(hikes.size),
+                            details.profile.totalDistanceMeters,
+                        )
+                    }
+                planned = true
+                index
+            }
+            if (planned) onPlanned()
+        }
+    }
+
+    fun setAdventureStartTime(
+        adventureId: String,
+        startTime: String,
+    ) {
+        viewModelScope.launch {
+            mutate(MissionPlanMutationOperation.UPDATE_ADVENTURE) {
+                missionPlanRepository.setAdventureStartTime(adventureId, startTime)
+            }
+        }
+    }
+
+    /** Where [point] falls on the day's GPX, within the arrivals the day can be ticked at; null when unknown. */
+    @Suppress("TooGenericExceptionCaught", "SwallowedException") // An unreadable GPX reads as "no position".
+    internal suspend fun arrivalNear(
+        dayId: String,
+        point: GeoPoint,
+    ): MissionArrivalFix? {
+        val state = _uiState.value
+        val range = state.arrivalRange(dayId)
+        val routeId = state.planDays.firstOrNull { it.id == dayId }?.routeId
+        return try {
+            if (range == null || routeId == null) {
+                null
+            } else {
+                withContext(Dispatchers.IO) { routeLibraryRepository.routeDetails(routeId) }
+                    ?.profile
+                    ?.arrivalNear(point, range)
+            }
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (_: Exception) {
+            null
         }
     }
 
@@ -493,9 +535,10 @@ class MissionPlanViewModel(
         val general = withContext(Dispatchers.IO) { PhoneGeneralSettingsPreferences(getApplication()).load() }
         val routesById = routeState.routes.associateBy(RouteLibraryRoute::id)
         val planDays =
-            index.days.filter { it.adventureId == index.selectedAdventureId }.sortedBy(
-                MissionPlanDay::dayNumber,
-            )
+            index.days
+                .filter { it.adventureId == index.selectedAdventureId }
+                .sortedBy(MissionPlanDay::dayNumber)
+                .withDefaultStartTime(index.selectedAdventure)
         val dayUi = mutableListOf<MissionPlanDayUi>()
         val restLocations = mutableMapOf<String, WeatherForecastLocation>()
         var previousFinish: WeatherForecastLocation? = null
@@ -530,6 +573,7 @@ class MissionPlanViewModel(
                 days = dayUi,
                 selectedDayId = index.selectedDayId?.takeIf { selected -> dayUi.any { it.day.id == selected } },
                 adventures = index.adventures,
+                adventureInfo = missionAdventureListInfo(index.days),
                 selectedAdventureId = index.selectedAdventureId,
                 planDays = planDays,
                 restLocations = restLocations,

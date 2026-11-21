@@ -2,6 +2,7 @@ package com.glancemap.glancemapcompanionapp.routes
 
 import com.google.gson.annotations.SerializedName
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.temporal.ChronoUnit
 import java.util.UUID
 
@@ -24,9 +25,15 @@ data class MissionAdventure(
     val people: Int = 1,
     @field:SerializedName(value = "notes", alternate = ["f"])
     val notes: String? = null,
+    /** Usual local start (`HH:mm`) of a hiking day; a day can override it. Missing in older plans. */
+    @field:SerializedName(value = "defaultStartTime", alternate = ["g"])
+    val defaultStartTime: String? = null,
 ) {
     init {
         require(id.isNotBlank() && name.isNotBlank()) { "An adventure is missing its ID or name." }
+        require(
+            defaultStartTime == null || runCatching { LocalTime.parse(defaultStartTime) }.isSuccess,
+        ) { "The adventure start time is invalid." }
         require(people in 1..99) { "An adventure must have between 1 and 99 hikers." }
         require(
             startDate == null || runCatching { LocalDate.parse(startDate) }.isSuccess,
@@ -46,6 +53,8 @@ data class MissionAdventureUpdate(
     val endDate: String,
     val people: Int,
     val notes: String?,
+    /** Usual local start (`HH:mm`) of a hiking day, or null to leave days without one. */
+    val defaultStartTime: String? = null,
 ) {
     val dayCount: Int
         get() = (ChronoUnit.DAYS.between(LocalDate.parse(startDate), LocalDate.parse(endDate)) + 1).toInt()
@@ -140,3 +149,5 @@ internal fun MissionPlanUiState.adventureTotals(): MissionAdventureTotals {
         missingRoutes = plannedHikes.size - hikes.size,
     )
 }
+
+internal const val MISSION_DEFAULT_START_TIME = "08:00"

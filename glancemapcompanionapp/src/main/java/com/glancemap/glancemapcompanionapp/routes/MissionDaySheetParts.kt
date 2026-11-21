@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.Terrain
-import androidx.compose.material.icons.filled.Timeline
 import androidx.compose.material.icons.filled.Today
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -86,12 +85,7 @@ internal fun MissionSheetActionRow(
             MissionSheetAction(
                 Icons.Default.Terrain,
                 stringResource(R.string.mission_plan_elevation_weather_profile),
-                actions.onProfile,
-            )
-            MissionSheetAction(
-                Icons.Default.Timeline,
-                stringResource(R.string.mission_plan_view_journey),
-                actions.onJourney,
+                actions.onOpenHike,
             )
             MissionSheetAction(
                 Icons.Default.Today,
@@ -144,6 +138,17 @@ internal fun RowScope.MissionStatTile(
             Text(label, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(value, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1)
         }
+    }
+}
+
+@Composable
+internal fun MissionStopReviewWarning(day: MissionPlanDay) {
+    if (day.stopReviewRequired) {
+        Text(
+            stringResource(R.string.stage_review_stay),
+            color = MaterialTheme.colorScheme.error,
+            style = MaterialTheme.typography.labelSmall,
+        )
     }
 }
 

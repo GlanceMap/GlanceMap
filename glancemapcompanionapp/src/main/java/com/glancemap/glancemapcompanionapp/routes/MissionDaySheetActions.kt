@@ -1,5 +1,6 @@
 package com.glancemap.glancemapcompanionapp.routes
 
+import com.glancemap.glancemapcompanionapp.weather.WeatherForecastLocation
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import kotlin.math.roundToInt
@@ -12,12 +13,24 @@ data class MissionDaySheetActions(
     val onChangeArrival: () -> Unit,
     val onLoadWeather: (Boolean) -> Unit,
     val onSetToday: () -> Unit,
-    val onJourney: () -> Unit,
-    val onProfile: () -> Unit,
+    /** Opens the day in the map's Hike panel, with its elevation profile and weather along the route. */
+    val onOpenHike: () -> Unit,
     val onRemove: () -> Unit,
     /** Ticks the day as done (asking where the hiker really stopped) or un-ticks it. */
     val onToggleDone: () -> Unit,
     val onDismiss: () -> Unit,
+    /** Shows the day before or after this one; null at either end of the adventure. */
+    val onPreviousDay: (() -> Unit)? = null,
+    val onNextDay: (() -> Unit)? = null,
+)
+
+/** What one day's sheet shows; swiping swaps the whole page for the day before or after. */
+internal data class MissionDaySheetPage(
+    val day: MissionPlanDay,
+    val routeDay: MissionPlanDayUi?,
+    val weather: MissionDayWeatherUiState?,
+    val weatherLocation: WeatherForecastLocation?,
+    val selected: Boolean,
 )
 
 internal fun MissionPlanDayUpdate.withMeal(
@@ -30,11 +43,18 @@ internal fun MissionPlanDayUpdate.withMeal(
         else -> copy(dinner = meal)
     }
 
-/** Planned arrival from a local `HH:mm` start and the day's walking estimate, or null if the start is invalid. */
-internal fun String.missionArrivalTime(durationSeconds: Double): String? =
+/**
+ * Planned arrival from a local `HH:mm` start, the day's walking estimate and its planned breaks, or null if the
+ * start is invalid.
+ */
+internal fun String.missionArrivalTime(
+    durationSeconds: Double,
+    breakMinutes: Int = 0,
+): String? =
     runCatching {
         LocalTime
             .parse(this)
             .plusSeconds(durationSeconds.roundToInt().toLong())
+            .plusMinutes(breakMinutes.toLong())
             .format(DateTimeFormatter.ofPattern("HH:mm"))
     }.getOrNull()
