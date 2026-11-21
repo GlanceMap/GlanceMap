@@ -6818,12 +6818,12 @@ private fun BoxScope.phoneMapLiveMetrics(
     if (!liveElevationEnabled && !liveDistanceEnabled) return
 
     if (liveDistanceEnabled) phoneMapLiveDistanceGuide(position)
-    if (liveElevationEnabled) {
-        phoneMapLiveElevationCard(elevationMeters, isMetric)
-    }
-    liveDistance?.let { distance ->
-        phoneMapLiveDistanceCard(distance, isMetric)
-    }
+    PhoneMapLiveMetricChips(
+        elevation = formatPhoneMapElevation(elevationMeters ?: Double.NaN, isMetric).takeIf { liveElevationEnabled },
+        distance = liveDistance?.let { formatPhoneMapMeasuredDistance(it, isMetric) },
+        elevationLabel = stringResource(R.string.map_popup_stat_elevation),
+        distanceLabel = stringResource(R.string.map_popup_stat_distance),
+    )
 }
 
 @Composable
@@ -6842,49 +6842,6 @@ private fun BoxScope.phoneMapLiveDistanceGuide(position: PhoneMapLiveMetricsPosi
                 pathEffect = PathEffect.dashPathEffect(floatArrayOf(14f, 10f), 0f),
             )
         }
-    }
-}
-
-@Composable
-private fun BoxScope.phoneMapLiveElevationCard(
-    elevationMeters: Double?,
-    isMetric: Boolean,
-) {
-    Card(
-        modifier =
-            Modifier
-                .align(Alignment.TopCenter)
-                .statusBarsPadding()
-                .padding(top = 72.dp),
-    ) {
-        Text(
-            stringResource(
-                R.string.map_live_elevation_value,
-                formatPhoneMapElevation(elevationMeters ?: Double.NaN, isMetric),
-            ),
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-        )
-    }
-}
-
-@Composable
-private fun BoxScope.phoneMapLiveDistanceCard(
-    distanceMeters: Double,
-    isMetric: Boolean,
-) {
-    Card(
-        modifier =
-            Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = 148.dp),
-    ) {
-        Text(
-            stringResource(
-                R.string.map_live_distance_value,
-                formatPhoneMapMeasuredDistance(distanceMeters, isMetric),
-            ),
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-        )
     }
 }
 

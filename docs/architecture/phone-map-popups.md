@@ -62,3 +62,12 @@ hands over to the prompt card.
 
 The checkpoint callout is the one popup anchored to a map point instead of a screen edge. It
 reuses the card style and is described in `phone-hike-checkpoint-callout.md`.
+
+## Live metric chips
+
+With live elevation or live distance on and the map moved away from your location, the
+pointer's values show as one centred row of chips near the top (`PhoneMapLiveMetricChips`):
+an icon, a small label and a bold value each, in the card style. They rest just below the
+menu, search and compass row. Every top-aligned card reports its bottom edge to
+`PhoneMapTopOverlays`, and the chips slide just below the lowest open one (8 dp gap), then back
+when it closes. A short card that ends above the chips' resting place does not move them.

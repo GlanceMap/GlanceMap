@@ -134,8 +134,8 @@ internal fun MissionTripProfile(
                     )
                 },
         ) {
-            drawTripProfile(profile, selectedDayId, colors)
-            drawNightHandles(profile, handles, drag, dragLine)
+            drawTripProfile(profile, selectedDayId, colors, drag?.handle?.dayId)
+            drawNightHandles(profile, drag, colors, dragLine)
         }
     }
 }
@@ -188,6 +188,7 @@ private fun DrawScope.drawTripProfile(
     profile: List<MissionTripProfileStage>,
     selectedDayId: String?,
     colors: TripProfileColors,
+    draggedDayId: String?,
 ) {
     val scale = TripProfileScale(this, profile)
     drawLine(colors.baseline, Offset(0f, size.height - 1f), Offset(size.width, size.height - 1f))
@@ -210,41 +211,65 @@ private fun DrawScope.drawTripProfile(
         }
         drawPath(path, color, style = Stroke(width = PROFILE_STROKE.toPx()))
     }
-    // Night stops: the end of every hiking day, drawn last so they sit on top of the lines.
-    profile.forEach { stage ->
+    // Night stops: the end of every hiking day but the last, as a moon, drawn last so they sit on top of the
+    // lines. The trip's finish keeps a plain ring. A night being dragged is drawn where it would land instead.
+    profile.forEachIndexed { index, stage ->
+        if (stage.dayId == draggedDayId) return@forEachIndexed
         val centre = Offset(scale.x(stage.endMeters), scale.y(stage.points.lastOrNull()?.second))
         val radius = (if (stage.dayId == selectedDayId) SELECTED_MARKER_RADIUS else MARKER_RADIUS).toPx()
-        drawCircle(colors.marker, radius, centre)
-        drawCircle(Color(stage.colorArgb), radius, centre, style = Stroke(width = MARKER_STROKE.toPx()))
+        if (index == profile.lastIndex) {
+            drawCircle(colors.marker, radius, centre)
+            drawCircle(Color(stage.colorArgb), radius, centre, style = Stroke(width = MARKER_STROKE.toPx()))
+        } else {
+            drawNightMoon(centre, radius, Color(stage.colorArgb), colors.marker)
+        }
     }
 }
 
-/** A filled centre marks a night that can be dragged; a dragged night shows a line and a dot where it would land. */
+/** A night stop: a crescent moon inside a ring in the day's colour. */
+private fun DrawScope.drawNightMoon(
+    centre: Offset,
+    radius: Float,
+    color: Color,
+    background: Color,
+) {
+    drawCircle(background, radius, centre)
+    drawCircle(color, radius, centre, style = Stroke(width = MARKER_STROKE.toPx()))
+    val moon = radius * MOON_SIZE
+    drawCircle(color, moon, centre)
+    val shift = moon * MOON_SHADOW_SHIFT
+    drawCircle(background, moon * MOON_SHADOW_SIZE, centre + Offset(shift, -shift))
+}
+
+/** While a night is dragged, its moon follows the finger along the profile, with a guide line under it. */
 private fun DrawScope.drawNightHandles(
     profile: List<MissionTripProfileStage>,
-    handles: List<MissionNightHandle>,
     drag: MissionNightDrag?,
+    colors: TripProfileColors,
     dragLine: Color,
 ) {
-    val scale = TripProfileScale(this, profile)
-    handles.forEach { handle ->
-        val stage = profile.firstOrNull { it.dayId == handle.dayId } ?: return@forEach
-        val centre = Offset(scale.x(handle.tripMeters), scale.y(stage.points.lastOrNull()?.second))
-        drawCircle(Color(stage.colorArgb), HANDLE_GRIP_RADIUS.toPx(), centre)
-    }
     drag ?: return
+    val scale = TripProfileScale(this, profile)
+    val stage = profile.firstOrNull { it.dayId == drag.handle.dayId }
     val target = drag.targetTripMeters
     val x = scale.x(target)
-    drawLine(dragLine, Offset(x, 0f), Offset(x, size.height), strokeWidth = MARKER_STROKE.toPx())
-    drawCircle(dragLine, SELECTED_MARKER_RADIUS.toPx(), Offset(x, scale.y(profile.elevationAt(target))))
+    drawLine(dragLine.copy(alpha = DRAG_LINE_ALPHA), Offset(x, 0f), Offset(x, size.height), MARKER_STROKE.toPx())
+    val centre = Offset(x, scale.y(profile.elevationAt(target)))
+    val color = stage?.let { Color(it.colorArgb) } ?: dragLine
+    drawNightMoon(centre, SELECTED_MARKER_RADIUS.toPx(), color, colors.marker)
 }
 
 private val PROFILE_HEIGHT = 96.dp
 private val PROFILE_STROKE = 2.5.dp
-private val MARKER_RADIUS = 5.dp
-private val SELECTED_MARKER_RADIUS = 8.dp
+private val MARKER_RADIUS = 7.dp
+private val SELECTED_MARKER_RADIUS = 9.dp
 private val MARKER_STROKE = 2.dp
-private val HANDLE_GRIP_RADIUS = 2.5.dp
+
+/** Crescent proportions inside a night's ring: moon radius, then the offset shadow disc that cuts it. */
+private const val MOON_SIZE = 0.62f
+private const val MOON_SHADOW_SIZE = 0.85f
+private const val MOON_SHADOW_SHIFT = 0.45f
+private const val DRAG_LINE_ALPHA = 0.5f
 
 /** How far from a night's dot a drag may start and still grab it. */
 private val HANDLE_REACH = 28.dp

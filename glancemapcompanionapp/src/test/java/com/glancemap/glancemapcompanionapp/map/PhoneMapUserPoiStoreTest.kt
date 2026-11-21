@@ -16,4 +16,11 @@ class PhoneMapUserPoiStoreTest {
         assertEquals(80, normalized.length)
         assertEquals("x".repeat(80), normalized)
     }
+
+    @Test
+    fun settingsResetKeepsMyCreationVisible() {
+        val hidden = phoneMapPoiFilesHiddenByReset(listOf("my-places.poi", "refuges.poi", "alps.poi", "refuges.poi"))
+
+        assertEquals(setOf("refuges.poi", "alps.poi"), hidden)
+    }
 }

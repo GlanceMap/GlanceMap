@@ -25,9 +25,13 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.boundsInParent
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -229,13 +233,21 @@ private fun BoxScope.PhoneMapFloatingCard(
     style: PhoneMapCardStyle = PhoneMapCardStyle(),
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    // Top cards publish their bottom edge so the live metric chips can move below them.
+    val overlays = LocalPhoneMapTopOverlays.current
+    val overlayKey = remember { Any() }
+    val reportsTopEdge = alignment == Alignment.TopCenter
+    DisposableEffect(overlays, reportsTopEdge) { onDispose { overlays.clear(overlayKey) } }
     Surface(
         modifier =
             Modifier
                 .align(alignment)
                 .then(modifier)
                 .widthIn(max = 560.dp)
-                .fillMaxWidth(),
+                .fillMaxWidth()
+                .onGloballyPositioned { coordinates ->
+                    if (reportsTopEdge) overlays.report(overlayKey, coordinates.boundsInParent().bottom)
+                },
         shape = RoundedCornerShape(style.cornerRadius.dp),
         color = MaterialTheme.colorScheme.surface,
         shadowElevation = 6.dp,

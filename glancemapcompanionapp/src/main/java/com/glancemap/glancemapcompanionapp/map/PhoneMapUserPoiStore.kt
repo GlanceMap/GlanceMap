@@ -6,11 +6,18 @@ import com.glancemap.glancemapcompanionapp.refuges.PoiSqlitePoint
 import com.glancemap.glancemapcompanionapp.refuges.PoiSqliteWriteOptions
 import java.io.File
 
-/** Persists phone-created POIs in the same SQLite format already consumed by the map overlay. */
+/**
+ * Persists phone-created POIs in the same SQLite format already consumed by the map overlay. [onCreated] runs
+ * after a new place is written; the app uses it to turn My creation back on so the new place shows.
+ */
 internal class PhoneMapUserPoiStore(
     private val poiDirectoryProvider: () -> File,
+    private val onCreated: () -> Unit = {},
 ) {
-    constructor(context: Context) : this({ PhoneOfflineStorage(context).poiDirectory() })
+    constructor(context: Context) : this(
+        { PhoneOfflineStorage(context).poiDirectory() },
+        { PhoneMapPoiSourceVisibilityPreferences(context).setEnabled(USER_POI_FILE_NAME, true) },
+    )
 
     fun create(
         latitude: Double,
@@ -40,6 +47,7 @@ internal class PhoneMapUserPoiStore(
                 )
 
         writeAll(directory, updatedPoints)
+        onCreated()
         return normalizedName
     }
 
@@ -102,3 +110,12 @@ internal fun normalizePhoneUserPoiName(name: String): String =
         .ifBlank { "Point" }
 
 private const val MAX_PHONE_USER_POI_NAME_LENGTH = 80
+
+/**
+ * Files a settings reset hides: every POI file except the user's own places, which stay on the map so a
+ * place they made is never hidden without them choosing it.
+ */
+internal fun phoneMapPoiFilesHiddenByReset(fileNames: Collection<String>): Set<String> {
+    val userPlaces = PhoneMapUserPoiStore.USER_POI_FILE_NAME
+    return fileNames.filterNot { it.equals(userPlaces, ignoreCase = true) }.toSet()
+}

@@ -723,8 +723,6 @@
     <string name="map_tools_gpx_uphill_rate">Uphill rate: %1$d m/h</string>
     <string name="map_tools_gpx_downhill_rate">Downhill rate: %1$d m/h</string>
     <string name="map_tools_gpx_stamina_adjustment">Long-route stamina adjustment</string>
-    <string name="map_live_elevation_value">Elevation: %1$s</string>
-    <string name="map_live_distance_value">Distance: %1$s</string>
     <string name="map_tools_gpx_open_analysis">Open GPX details</string>
     <string name="map_gpx_analysis_loading">Calculating GPX statistics…</string>
     <string name="map_gpx_analysis_distance">Distance</string>

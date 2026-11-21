@@ -265,8 +265,10 @@ internal class PhoneMapPoiViewModel(
     }
 
     suspend fun resetVisibility() {
-        val fileNames = repository.sources().mapTo(mutableSetOf(), PhoneMapPoiSource::fileName)
-        fileNames.addAll(sourceVisibility.disabledFileNames())
+        val fileNames =
+            phoneMapPoiFilesHiddenByReset(
+                repository.sources().map(PhoneMapPoiSource::fileName) + sourceVisibility.disabledFileNames(),
+            )
         sourceRefreshGeneration += 1
         queryJob?.cancel()
         requestId += 1
