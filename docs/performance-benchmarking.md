@@ -57,6 +57,25 @@ Run only the phone companion idle baseline:
   -Pandroid.testInstrumentationRunnerArguments.class=com.glancemap.glancemapcompanionapp.macrobenchmark.PhoneCompanionBenchmarks#filePickerIdleBaseline
 ```
 
+For phone map return and gesture measurements, configure the phone in English, dismiss onboarding
+and permissions, select the map screen, and choose the same map, viewport, zoom, GPX overlays,
+network and device conditions for each run. Run once with the offline map and again with the online
+map; retain the same long GPX overlay for each comparison. These benchmarks do not install map or
+GPX fixtures, clear tile caches, or prove that all tiles or overlays are visible. Record the cache
+state and use the phone debug capture to compare viewport completion separately.
+
+```sh
+./gradlew :companionmacrobenchmark:connectedBenchmarkAndroidTest \
+  -Pandroid.testInstrumentationRunnerArguments.class=com.glancemap.glancemapcompanionapp.macrobenchmark.PhoneCompanionBenchmarks#mapBackgroundReturn
+./gradlew :companionmacrobenchmark:connectedBenchmarkAndroidTest \
+  -Pandroid.testInstrumentationRunnerArguments.class=com.glancemap.glancemapcompanionapp.macrobenchmark.PhoneCompanionBenchmarks#mapColdReturn
+```
+
+The first measures returning from Home to the retained process and includes two pans; the second
+uses cold startup and includes the same pans. Frame timing does not measure when tiles finish
+loading. Benchmark startup may kill the process between iterations, but does not clear app data or
+the disk cache, so a cold process is not necessarily a cold tile cache.
+
 For recording statistics, profile a long active recording with the recording statistics panel open
 using a CPU trace. Compare the time in `phoneRecordingTrackStatistics` at matched point counts and
 settings; repeat with the panel closed to separate recording work from display work. Elevation and
