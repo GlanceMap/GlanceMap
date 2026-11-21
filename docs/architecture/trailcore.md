@@ -44,6 +44,9 @@ retention budget; files over either budget are parsed but not retained. The sour
 not a measurement of heap use. Files are still read on every reload, and process restart clears the
 cache.
 
+MapLibre retains prepared features for unchanged overlays for the life of a style; the full source
+is still submitted on each overlay update.
+
 ## Ownership Rules
 
 - Add reusable geometry, GPX analysis, ETA, guidance, and trail-intelligence calculations here.
