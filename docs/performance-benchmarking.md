@@ -57,6 +57,13 @@ Run only the phone companion idle baseline:
   -Pandroid.testInstrumentationRunnerArguments.class=com.glancemap.glancemapcompanionapp.macrobenchmark.PhoneCompanionBenchmarks#filePickerIdleBaseline
 ```
 
+For recording statistics, profile a long active recording with the recording statistics panel open
+using a CPU trace. Compare the time in `phoneRecordingTrackStatistics` at matched point counts and
+settings; repeat with the panel closed to separate recording work from display work. Elevation and
+calorie filters depend on the whole recording, so any incremental replacement needs parity tests
+covering missing elevation, segment boundaries, tail revisions, missed revisions and restoration.
+Do not infer battery impact from CPU timing alone.
+
 Run only the navigation recomposition/memory baseline:
 
 ```sh
