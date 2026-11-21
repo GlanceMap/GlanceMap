@@ -3,13 +3,13 @@
 package com.glancemap.glancemapcompanionapp.map
 
 import androidx.annotation.StringRes
+import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.FiberManualRecord
 import androidx.compose.material.icons.filled.FolderOpen
-import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Place
@@ -26,9 +26,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -47,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.layout.CompanionWidthClass
 import com.glancemap.glancemapcompanionapp.layout.LocalCompanionLayoutContext
+import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 /** Tool bar height. It stays the same whether or not a panel is docked: the resize grips sit at its ends. */
@@ -94,6 +97,9 @@ internal fun MapToolScaffold(
     headerContent: @Composable (MapTool) -> Unit = {},
 ) {
     var toolbarCollapsed by rememberSaveable { mutableStateOf(false) }
+    // Dragging the handle below the smallest size slides the panel down until it closes.
+    val closeOverscroll = remember { Animatable(0f) }
+    val coroutineScope = rememberCoroutineScope()
     val scaffoldActions =
         actions.copy(
             onDragClose = { beforeDrag ->
@@ -101,9 +107,18 @@ internal fun MapToolScaffold(
                 toolbarCollapsed = true
             },
         )
+    val onCloseOverscroll: (Float, Boolean) -> Unit = { overscrollPx, animate ->
+        coroutineScope.launch {
+            if (animate) closeOverscroll.animateTo(0f) else closeOverscroll.snapTo(overscrollPx)
+        }
+    }
     val state = presentation.panel
+    // The bar's grip reopens the last bar panel when no panel is open.
+    var lastBarTool by rememberSaveable { mutableStateOf(MapTool.LIBRARY) }
     LaunchedEffect(state.activeTool) {
-        if (state.activeTool != null) toolbarCollapsed = false
+        val tool = state.activeTool ?: return@LaunchedEffect
+        toolbarCollapsed = false
+        if (tool in mapToolBarPanelTools) lastBarTool = tool
     }
     val isWide = LocalCompanionLayoutContext.current.widthClass != CompanionWidthClass.COMPACT
     var availableSize by remember { mutableStateOf(IntSize.Zero) }
@@ -121,7 +136,29 @@ internal fun MapToolScaffold(
     val minMapSize = with(LocalDensity.current) { (if (isWide) 240.dp else 0.dp).roundToPx() }
     val fractionRange = mapToolPanelFractionRange(axisSize, minPanelSize, minMapSize)
     val mapTouchSignal = remember { PhoneMapTouchSignal() }
-    val resizeModifier = mapToolPanelResizeModifier(state, isWide, axisSize, fractionRange, scaffoldActions)
+    val mapViewport = remember { PhoneMapVisibleArea() }
+    // Same sizing the layout below uses: the docked portrait panel covers this much of a full-height renderer.
+    val portraitSplit = panelOpen && state.mode == MapToolPanelMode.SPLIT && !isWide
+    val rendererBottomInsetPx =
+        if (PHONE_MAP_FULL_HEIGHT_RENDERER_ENABLED && portraitSplit) {
+            mapToolPortraitPanelHeightPx(
+                heightPx = availableSize.height,
+                panelFraction = state.normalizedSizing().splitFraction.coerceIn(fractionRange),
+                launcherHeightPx = launcherHeight,
+                closeOverscrollPx = closeOverscroll.value,
+            )
+        } else {
+            0
+        }
+    SideEffect { mapViewport.bottomInsetPx = rendererBottomInsetPx }
+    val gripHint = rememberMapToolGripHint()
+    val resizeModifier =
+        mapToolPanelResizeModifier(
+            state = state,
+            axis = MapToolPanelResizeAxis(isWide, axisSize, fractionRange),
+            actions = scaffoldActions,
+            onCloseOverscroll = onCloseOverscroll,
+        )
     val chrome =
         MapToolPanelChrome(
             resizeModifier = resizeModifier,
@@ -140,6 +177,7 @@ internal fun MapToolScaffold(
                         0.dp
                     },
                 LocalPhoneMapTouchSignal provides mapTouchSignal,
+                LocalPhoneMapVisibleArea provides mapViewport,
             ) {
                 mapToolMapSurface(
                     presentation = presentation,
@@ -159,23 +197,41 @@ internal fun MapToolScaffold(
                     )
                 }
             }
-            Box {
+            Column {
                 if (presentation.toolbarVisible && !presentation.fullScreenPage) {
                     if (toolbarCollapsed) {
                         mapToolReopenHandle { toolbarCollapsed = false }
                     } else {
+                        // Shown once, above a bar a split panel is docked to.
+                        if (gripHint.visible && docked && !dockedAtTop) mapToolGripHintCard(gripHint::dismiss)
                         mapToolLauncher(
                             presentation = presentation,
                             actions = actions,
                             dock =
                                 MapToolBarDock(
                                     resizeGrip = mapToolBarResizeGripSlot(state, chrome, actions),
+                                    closeButton =
+                                        if (docked) {
+                                            { mapToolBarCloseGrip(chrome.resizeModifier, actions.onClose) }
+                                        } else {
+                                            null
+                                        },
                                     atTop = dockedAtTop,
                                     onHideToolbar =
                                         if (!isWide && !panelOpen) {
                                             {
                                                 if (presentation.launcherExpanded) actions.onToggleLauncher()
                                                 toolbarCollapsed = true
+                                            }
+                                        } else {
+                                            null
+                                        },
+                                    openGripDotRows = mapToolPanelSizeDotRows(state.splitFraction),
+                                    onOpenPanel =
+                                        if (!isWide && !panelOpen) {
+                                            {
+                                                if (presentation.launcherExpanded) actions.onToggleLauncher()
+                                                actions.onToolSelected(lastBarTool)
                                             }
                                         } else {
                                             null
@@ -197,7 +253,7 @@ internal fun MapToolScaffold(
         val panelFraction = state.normalizedSizing().splitFraction.coerceIn(range)
         // Portrait split fractions include the toolbar, which overlays the bottom of the map.
         val portraitPanelHeight =
-            ((height * panelFraction).roundToInt() - launcherHeight.coerceAtMost(height)).coerceAtLeast(0)
+            mapToolPortraitPanelHeightPx(height, panelFraction, launcherHeight, closeOverscroll.value)
         val mapWidth =
             if (panelOpen && state.mode == MapToolPanelMode.SPLIT && isWide) {
                 width - (width * panelFraction).roundToInt()
@@ -381,11 +437,14 @@ private fun mapToolPanelHeader(
                         )
                     }
                 }
-                IconButton(onClick = actions.onClose) {
-                    Icon(
-                        imageVector = if (dockedToToolbar) Icons.Filled.KeyboardArrowDown else Icons.Filled.Close,
-                        contentDescription = stringResource(R.string.common_action_close),
-                    )
+                // A docked panel closes from the end of the toolbar instead.
+                if (!dockedToToolbar) {
+                    IconButton(onClick = actions.onClose) {
+                        Icon(
+                            imageVector = Icons.Filled.Close,
+                            contentDescription = stringResource(R.string.common_action_close),
+                        )
+                    }
                 }
             }
             if (compactRecording) {
@@ -403,11 +462,15 @@ private fun mapToolBarResizeGripSlot(
     state: MapToolPanelState,
     chrome: MapToolPanelChrome,
     actions: MapToolScaffoldActions,
-): (@Composable (Boolean) -> Unit)? {
+): (@Composable () -> Unit)? {
     if (!chrome.dockedToToolbar) return null
     val description = mapToolNextSizeDescription(state) + ". " + stringResource(R.string.map_tool_resize_hint)
-    return { primary -> mapToolBarResizeGrip(description, chrome.resizeModifier, actions.onCycleSize, primary) }
+    val next = MapToolGripNext(grows = state.nextSizeGrows(), dotRows = state.nextSizeDotRows())
+    return { mapToolBarResizeGrip(description, chrome.resizeModifier, actions.onCycleSize, next) }
 }
+
+/** Tools on the bar whose panel the closed bar's grip can reopen. */
+private val mapToolBarPanelTools = setOf(MapTool.LIBRARY, MapTool.LAYER, MapTool.HIKE)
 
 @Composable
 private fun mapToolNextSizeDescription(state: MapToolPanelState): String =

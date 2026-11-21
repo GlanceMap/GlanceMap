@@ -6,6 +6,7 @@ import com.glancemap.glancemapcompanionapp.map.PhoneMapGpxSettings
 import com.glancemap.glancemapcompanionapp.map.PhoneMapRouteBounds
 import com.glancemap.glancemapcompanionapp.map.PhoneMapRouteSegment
 import com.glancemap.glancemapcompanionapp.map.boundsOrNull
+import com.glancemap.glancemapcompanionapp.map.phoneMapVisibleBottomInsetPx
 import com.glancemap.glancemapcompanionapp.map.toPhoneMapGpxRenderSegments
 import com.glancemap.trailcore.geo.GeoPoint
 import org.maplibre.android.camera.CameraUpdateFactory
@@ -154,11 +155,11 @@ private fun MapView.fitBoundsWhenLaidOut(
             return@post
         }
         onCameraInput()
+        val fitPadding = (ROUTE_FIT_PADDING_DP * resources.displayMetrics.density).toInt()
+        // Fit into the part of the map that the docked panel leaves visible.
+        val bottomInset = map.phoneMapVisibleBottomInsetPx
         map.moveCamera(
-            CameraUpdateFactory.newLatLngBounds(
-                bounds,
-                (ROUTE_FIT_PADDING_DP * resources.displayMetrics.density).toInt(),
-            ),
+            CameraUpdateFactory.newLatLngBounds(bounds, fitPadding, fitPadding, fitPadding, fitPadding + bottomInset),
         )
         onFitted()
     }

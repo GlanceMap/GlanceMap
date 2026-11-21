@@ -484,6 +484,9 @@
     <string name="map_tool_action_default_size">Set map tool panel to default size (%1$d%%)</string>
     <string name="map_tool_action_custom_size">Restore custom panel size (%1$d%%)</string>
     <string name="map_tool_hide_toolbar">Hide map toolbar</string>
+    <string name="map_tool_open_panel">Open the last panel</string>
+    <string name="map_tool_grip_hint">Drag this grip to resize. Tap it to switch between full and your usual size.</string>
+    <string name="map_tool_grip_hint_dismiss">Got it</string>
     <string name="map_tool_resize_hint">Touch and hold, then drag to resize</string>
     <string name="map_tool_resize_increase">Increase panel size</string>
     <string name="map_tool_resize_decrease">Decrease panel size</string>

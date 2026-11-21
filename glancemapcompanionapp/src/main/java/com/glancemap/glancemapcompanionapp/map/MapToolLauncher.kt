@@ -4,7 +4,6 @@ import androidx.annotation.StringRes
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
@@ -23,21 +22,15 @@ import androidx.compose.material.icons.filled.Today
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
@@ -88,10 +81,14 @@ internal fun mapToolLauncher(
         if (!atTop) shortcuts()
         mapToolBar(
             Modifier.height(mapToolLauncherHeight).testTag("map-tool-toolbar"),
-            grip =
-                dock.resizeGrip ?: dock.onHideToolbar?.let { hide ->
-                    { primary -> mapToolBarHideGrip(hide, primary) }
-                },
+            ends =
+                MapToolBarEnds(
+                    start =
+                        dock.resizeGrip ?: dock.onOpenPanel?.let { open ->
+                            { mapToolBarOpenGrip(open, dock.onHideToolbar, dock.openGripDotRows) }
+                        },
+                    end = dock.closeButton ?: dock.onHideToolbar?.let { hide -> { mapToolBarHideGrip(hide) } },
+                ),
             rounded = dock.resizeGrip != null && !atTop,
         ) {
             mapToolBarItems(presentation, expanded, selectTool, actions.onToggleLauncher)
@@ -161,23 +158,33 @@ private fun RowScope.mapToolBarItems(
 }
 
 /**
- * Where the bar sits relative to a docked portrait panel. [resizeGrip] draws one end grip; it is called
- * for the start and end of the bar, with `true` for the one that carries the accessibility semantics.
+ * Where the bar sits relative to a docked portrait panel. While docked, [resizeGrip] is the start end and
+ * [closeButton] the end. Without a panel, the start grip opens [onOpenPanel] and both ends can hide the bar.
  */
 internal data class MapToolBarDock(
-    val resizeGrip: (@Composable (primary: Boolean) -> Unit)? = null,
+    val resizeGrip: (@Composable () -> Unit)? = null,
+    val closeButton: (@Composable () -> Unit)? = null,
     val atTop: Boolean = false,
     val onHideToolbar: (() -> Unit)? = null,
+    val onOpenPanel: (() -> Unit)? = null,
+    /** Dot rows for the size [onOpenPanel] opens at (see [mapToolPanelSizeDotRows]). */
+    val openGripDotRows: Int = 2,
+)
+
+/** What sits at each end of the bar; a missing end shows a plain grip mark. */
+private data class MapToolBarEnds(
+    val start: (@Composable () -> Unit)?,
+    val end: (@Composable () -> Unit)?,
 )
 
 /**
- * Equal-width items whose selection pill is centred on the icon. While a portrait panel is docked to the
- * bar, a resize grip sits at each end so either thumb can reach it. The marks remain visible when closed.
+ * Equal-width items whose selection pill is centred on the icon, between two end slots: the resize grip
+ * (start) and the close button (end) while a portrait panel is docked to the bar.
  */
 @Composable
 private fun mapToolBar(
     modifier: Modifier,
-    grip: (@Composable (primary: Boolean) -> Unit)?,
+    ends: MapToolBarEnds,
     rounded: Boolean,
     content: @Composable RowScope.() -> Unit,
 ) {
@@ -196,119 +203,28 @@ private fun mapToolBar(
                 Modifier.width(mapToolBarGripWidth).fillMaxHeight().testTag("map-tool-grip-start"),
                 contentAlignment = Alignment.Center,
             ) {
-                if (grip != null) grip(true) else mapToolBarGripMark()
+                ends.start?.invoke() ?: mapToolBarGripMark()
             }
             Row(
                 modifier = Modifier.weight(1f).fillMaxHeight().selectableGroup(),
                 verticalAlignment = Alignment.CenterVertically,
                 content = content,
             )
-            // The second grip repeats the first for the other thumb, so screen readers skip it.
             Box(
                 Modifier
                     .width(mapToolBarGripWidth)
                     .fillMaxHeight()
-                    .testTag("map-tool-grip-end")
-                    .clearAndSetSemantics {},
+                    .testTag("map-tool-grip-end"),
                 contentAlignment = Alignment.Center,
             ) {
-                if (grip != null) grip(false) else mapToolBarGripMark()
+                ends.end?.invoke() ?: mapToolBarGripMark()
             }
         }
     }
 }
 
-/** Tap cycles the panel size; long-press and drag resizes it (gesture and semantics come from [resizeModifier]). */
-@Composable
-internal fun mapToolBarResizeGrip(
-    description: String,
-    resizeModifier: Modifier,
-    onCycleSize: () -> Unit,
-    primary: Boolean,
-) {
-    Box(
-        modifier =
-            Modifier
-                .width(mapToolBarGripWidth)
-                .fillMaxHeight()
-                .then(resizeModifier)
-                .clickable(onClick = onCycleSize, role = Role.Button, interactionSource = null, indication = null)
-                .then(
-                    if (primary) {
-                        Modifier.semantics { contentDescription = description }.testTag("map-tool-resize-handle")
-                    } else {
-                        Modifier
-                    },
-                ),
-        contentAlignment = Alignment.Center,
-    ) {
-        mapToolBarGripMark()
-    }
-}
-
-@Composable
-private fun mapToolBarHideGrip(
-    onHide: () -> Unit,
-    primary: Boolean,
-) {
-    val description = stringResource(R.string.map_tool_hide_toolbar)
-    val currentOnHide by rememberUpdatedState(onHide)
-    val threshold = with(LocalDensity.current) { 8.dp.toPx() }
-    Box(
-        modifier =
-            Modifier
-                .width(mapToolBarGripWidth)
-                .fillMaxHeight()
-                .pointerInput(threshold) {
-                    var distance = 0f
-                    detectVerticalDragGestures(
-                        onDragStart = { distance = 0f },
-                        onDragEnd = { if (distance >= threshold) currentOnHide() },
-                        onVerticalDrag = { change, amount ->
-                            change.consume()
-                            distance += amount
-                        },
-                    )
-                }.then(
-                    if (primary) {
-                        Modifier.semantics {
-                            contentDescription = description
-                            customActions =
-                                listOf(
-                                    CustomAccessibilityAction(description) {
-                                        currentOnHide()
-                                        true
-                                    },
-                                )
-                        }
-                    } else {
-                        Modifier
-                    },
-                ),
-        contentAlignment = Alignment.Center,
-    ) {
-        mapToolBarGripMark()
-    }
-}
-
-@Composable
-private fun mapToolBarGripMark() {
-    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-        repeat(3) {
-            Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                repeat(2) {
-                    Box(
-                        Modifier
-                            .size(3.dp)
-                            .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f), CircleShape),
-                    )
-                }
-            }
-        }
-    }
-}
-
-private val mapToolBarGripWidth = 28.dp
+// Wide enough for a comfortable touch target on the close button.
+private val mapToolBarGripWidth = 40.dp
 
 /** What a bottom bar item shows; the dot marks a tool with active settings. */
 private data class MapToolBarItem(

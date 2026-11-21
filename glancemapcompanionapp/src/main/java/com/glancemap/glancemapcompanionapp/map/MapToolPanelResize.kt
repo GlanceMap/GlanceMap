@@ -23,16 +23,24 @@ import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 import kotlin.math.roundToInt
 
+/** Where a resize drag starts: a full panel drags down from the largest split size. */
+private fun MapToolPanelState.dragStartFraction(fractionRange: ClosedFloatingPointRange<Float>): Float {
+    val full = mode == MapToolPanelMode.EXPANDED
+    return if (full) fractionRange.endInclusive else splitFraction.coerceIn(fractionRange)
+}
+
+/** [onCloseOverscroll] gets how far (px) the handle is below the smallest size; `animate` springs it back. */
 @Composable
 internal fun mapToolPanelResizeModifier(
     state: MapToolPanelState,
-    isWide: Boolean,
-    axisSizePx: Int,
-    fractionRange: ClosedFloatingPointRange<Float>,
+    axis: MapToolPanelResizeAxis,
     actions: MapToolScaffoldActions,
+    onCloseOverscroll: (overscrollPx: Float, animate: Boolean) -> Unit = { _, _ -> },
 ): Modifier {
+    val (isWide, axisSizePx, fractionRange) = axis
     val currentState by rememberUpdatedState(state)
     val currentActions by rememberUpdatedState(actions)
+    val currentOnCloseOverscroll by rememberUpdatedState(onCloseOverscroll)
     val haptics = LocalHapticFeedback.current
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     // Portrait only: pulling the docked handle this far below the smallest size closes the panel.
@@ -48,12 +56,14 @@ internal fun mapToolPanelResizeModifier(
             val finishResize = {
                 if (didResize) currentActions.onResizeFinished()
                 didResize = false
+                currentOnCloseOverscroll(0f, true)
             }
             val endDrag = {
                 if (!isWide && rawFraction < closeFraction) {
                     // Closing must not keep the tiny size the drag passed through.
                     didResize = false
                     currentActions.onDragClose?.invoke(stateBeforeDrag) ?: currentActions.onClose()
+                    currentOnCloseOverscroll(0f, false)
                 } else {
                     finishResize()
                 }
@@ -62,12 +72,7 @@ internal fun mapToolPanelResizeModifier(
                 onDragStart = {
                     haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                     stateBeforeDrag = currentState
-                    dragFraction =
-                        if (currentState.mode == MapToolPanelMode.EXPANDED) {
-                            fractionRange.endInclusive
-                        } else {
-                            currentState.splitFraction.coerceIn(fractionRange)
-                        }
+                    dragFraction = currentState.dragStartFraction(fractionRange)
                     rawFraction = dragFraction
                 },
                 onDragEnd = endDrag,
@@ -85,6 +90,7 @@ internal fun mapToolPanelResizeModifier(
                             dragFraction = rawFraction.coerceIn(fractionRange)
                             currentActions.onResize(dragFraction)
                             didResize = true
+                            if (!isWide) currentOnCloseOverscroll(axis.closeOverscrollPx(rawFraction), false)
                         }
                     }
                 },
