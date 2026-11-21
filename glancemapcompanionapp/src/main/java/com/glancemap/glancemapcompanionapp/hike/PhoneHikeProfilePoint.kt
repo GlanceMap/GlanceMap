@@ -3,8 +3,6 @@ package com.glancemap.glancemapcompanionapp.hike
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.awaitHorizontalTouchSlopOrCancellation
-import androidx.compose.foundation.gestures.awaitLongPressOrCancellation
-import androidx.compose.foundation.gestures.drag
 import androidx.compose.foundation.gestures.horizontalDrag
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
@@ -61,40 +59,20 @@ internal fun phoneHikeElevationText(
 ): String = if (metric) "${meters.roundToInt()} m" else "${(meters * 3.28084).roundToInt()} ft"
 
 /**
- * Tap or slide sideways to move the cursor. When [shift] is set, press and hold, then slide to move the
- * planned start instead; vertical drags are left to the scrolling panel.
+ * Tap or slide sideways to move the cursor; this never changes the plan. Vertical drags are left to the
+ * scrolling panel.
  */
 internal fun Modifier.phoneHikeTimelineGestures(
     totalSeconds: Double,
-    shift: () -> PhoneHikeStartShift?,
-    onShiftStarted: () -> Unit,
     onInspect: (Double) -> Unit,
 ): Modifier =
     pointerInput(totalSeconds) {
         val inset = PHONE_HIKE_GRAPH_INSET_DP * density
-        val width = { (size.width - 2 * inset).coerceAtLeast(1f) }
-        val toSeconds = { x: Float -> ((x - inset) / width()).coerceIn(0f, 1f) * totalSeconds }
+        val toSeconds = { x: Float ->
+            ((x - inset) / (size.width - 2 * inset).coerceAtLeast(1f)).coerceIn(0f, 1f) * totalSeconds
+        }
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false)
-            val startShift = shift()
-            if (startShift != null) {
-                val held = awaitLongPressOrCancellation(down.id)
-                if (held != null) {
-                    onShiftStarted()
-                    val completed =
-                        drag(held.id) { change ->
-                            change.consume()
-                            startShift.onMove((change.position.x - held.position.x) / width() * totalSeconds)
-                        }
-                    startShift.onEnd(completed)
-                    return@awaitEachGesture
-                }
-                val pointer = currentEvent.changes.firstOrNull { it.id == down.id }
-                if (pointer == null || !pointer.pressed) {
-                    if (pointer?.isConsumed != true) onInspect(toSeconds(down.position.x))
-                    return@awaitEachGesture
-                }
-            }
             val slop = awaitHorizontalTouchSlopOrCancellation(down.id) { change, _ -> change.consume() }
             if (slop != null) {
                 onInspect(toSeconds(slop.position.x))

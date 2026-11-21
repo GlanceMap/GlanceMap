@@ -1,5 +1,6 @@
 package com.glancemap.glancemapcompanionapp.hike
 
+import java.time.Duration
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -9,6 +10,9 @@ internal const val PHONE_HIKE_GUST_ALERT_KMH = 50.0
 
 /** Feels-like temperatures at or below this value are flagged in the Hike weather warnings. */
 internal const val PHONE_HIKE_COLD_ALERT_CELSIUS = 0.0
+
+/** Finishing with less daylight than this before sunset is flagged in the Hike weather warnings. */
+internal const val PHONE_HIKE_DAYLIGHT_MARGIN_MINUTES = 60L
 
 internal sealed interface PhoneHikeWeatherAlert {
     /** First continuous stretch of rain, snow or storm along the planned timeline. */
@@ -34,6 +38,12 @@ internal sealed interface PhoneHikeWeatherAlert {
 
     data class AfterSunset(
         val sunset: Instant,
+    ) : PhoneHikeWeatherAlert
+
+    /** The finish is before sunset, but with less than [PHONE_HIKE_DAYLIGHT_MARGIN_MINUTES] to spare. */
+    data class LowDaylight(
+        val sunset: Instant,
+        val minutesLeft: Long,
     ) : PhoneHikeWeatherAlert
 }
 
@@ -72,6 +82,10 @@ internal fun phoneHikeWeatherSummary(
                 ?.takeIf { it.second <= PHONE_HIKE_COLD_ALERT_CELSIUS }
                 ?.let { (step, feels) -> PhoneHikeWeatherAlert.Cold(feels, at(step), step.meters) },
             sunset?.takeIf { finish.isAfter(it) }?.let(PhoneHikeWeatherAlert::AfterSunset),
+            sunset
+                ?.let { Duration.between(finish, it).toMinutes() }
+                ?.takeIf { it in 0 until PHONE_HIKE_DAYLIGHT_MARGIN_MINUTES }
+                ?.let { PhoneHikeWeatherAlert.LowDaylight(sunset, it) },
         )
     return PhoneHikeWeatherSummary(alerts, sunset)
 }

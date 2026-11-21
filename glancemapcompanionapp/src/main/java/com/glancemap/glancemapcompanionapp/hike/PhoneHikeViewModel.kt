@@ -292,10 +292,15 @@ internal class PhoneHikeViewModel(
                 updateData(data.openTab(route.id, route.title))
                 mutableState.value = state.value.copy(revealOnMap = true)
                 // A mission day brings its planned date and start, whether it opens as Today's hike or in a tab.
-                if (day != null && data.plans.none { it.routeId == route.id }) {
-                    updatePlan(
-                        data.plan(route.id).copy(date = day.day.plannedDate, startTime = day.day.plannedStartTime),
-                    )
+                // Its checkpoints and breaks stay; a day with no start time keeps the one set here.
+                if (day != null) {
+                    val plan = data.plan(route.id)
+                    val missionPlan =
+                        plan.copy(
+                            date = day.day.plannedDate ?: plan.date,
+                            startTime = day.day.plannedStartTime ?: plan.startTime,
+                        )
+                    if (missionPlan != plan) updatePlan(missionPlan)
                 }
                 showSelected()
                 if (today && token == generation) requestUseForToday()
@@ -619,11 +624,28 @@ internal class PhoneHikeViewModel(
             )
     }
 
+    /** A map tap requested through [pickMapPoint]; not saved, so it ends with the process. */
+    private var mapPointRequest: ((GeoPoint) -> Unit)? = null
+
     fun pickCheckpointOnMap() {
         mutableState.value = state.value.copy(pickingCheckpoint = true)
     }
 
+    /**
+     * Borrows the map's checkpoint pick for another panel (the Mission tab): the next tapped point goes to
+     * [onPicked] instead of becoming a checkpoint.
+     */
+    fun pickMapPoint(onPicked: (GeoPoint) -> Unit) {
+        mapPointRequest = onPicked
+        mutableState.value = state.value.copy(pickingCheckpoint = true)
+    }
+
+    fun cancelMapPoint() {
+        if (mapPointRequest != null) cancelCheckpoint()
+    }
+
     fun cancelCheckpoint() {
+        mapPointRequest = null
         checkpointJob?.cancel()
         mutableState.value = state.value.copy(checkpointDraft = null, pickingCheckpoint = false)
     }
@@ -634,6 +656,11 @@ internal class PhoneHikeViewModel(
         placeId: String = UUID.randomUUID().toString(),
         requireOnRoute: Boolean = true,
     ) {
+        mapPointRequest?.let { onPicked ->
+            cancelCheckpoint()
+            onPicked(point)
+            return
+        }
         val model = state.value.model ?: return
         val previous =
             (

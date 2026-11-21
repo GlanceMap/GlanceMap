@@ -5,9 +5,11 @@ walking-time projection. A checkpoint's arrival is before its own stop; a stop b
 occupies time at the same route position. The profile is a planned timeline, including while live
 guidance is active. Existing live checkpoint estimates remain separate.
 
-The whole hike fits the graph width; tap or slide to move the cursor, or press, hold and slide to move
-the start in 15-minute steps (saved on release). The pace follows a per-plan Hike/Bike choice, kept with
-the plan. "Arrive by" works the start back from the planned duration and saves it as the start.
+The whole hike fits the graph width; tap or slide on the graph only inspects. The start moves from one
+control, the handle under the graph (slide, or the arrows for 15-minute steps; saved on release). The pace
+follows a per-plan Hike/Bike choice, kept with the plan. "Arrive by" works the start back from the planned
+duration and saves it as the start. A start on an earlier day, or a hike ending after the last loaded
+forecast hour, is reported with the reason (`PhoneHikeScheduleIssue.kt`) instead of a generic message.
 Inspection stores the canonical route position for the
 map marker and an in-memory planned time, so a pause can be inspected without moving the marker.
 Changing departure shifts the timeline against the already-loaded forecasts without a request.
@@ -20,7 +22,11 @@ hourly forecast, as an approximation, not spatial or temporal interpolation. A m
 missing condition, or uncovered forecast time produces an uncolored region. Colored regions and
 condition-change markers are approximate and do not imply a precise boundary. The textual weather
 and freshness state remain available. The warnings card flags the first wet stretch, gusts of at least 50 km/h, feels-like
-temperatures at or below 0 °C, and a finish after sunset (`PhoneHikeWeatherAlerts.kt`).
+temperatures at or below 0 °C, a finish after sunset, and a finish with under 60 minutes of daylight
+left (`PhoneHikeWeatherAlerts.kt`). "Find best start" scores a start every 30 minutes between 05:00 and
+15:00 for three days from the already loaded forecasts and lists the best of each day
+(`PhoneHikeBestStart.kt`); it makes no request. The Stops list shows start, checkpoints, breaks and finish
+with the forecast on arrival, and "Share plan" sends that as text through the system share sheet.
 
 ## Tabs
 

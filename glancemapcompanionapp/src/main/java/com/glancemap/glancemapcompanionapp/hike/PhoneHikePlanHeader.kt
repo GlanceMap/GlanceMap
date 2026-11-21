@@ -1,34 +1,38 @@
 package com.glancemap.glancemapcompanionapp.hike
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.DirectionsBike
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Cloud
-import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.Hiking
-import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Navigation
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -39,17 +43,32 @@ import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.PhoneActivityProfile
 
 internal data class PhoneHikeHeaderInfo(
-    val title: String,
-    val isToday: Boolean,
     val departureLabel: String?,
     val finishLabel: String,
-    val distanceLabel: String,
+    /** Walking time shown between departure and arrival. */
     val durationLabel: String,
+    /** Distance, climb, descent and time to sunset, each with its icon, on one small line. */
+    val stats: List<PhoneHikeStat>,
     val activity: PhoneActivityProfile,
-    val paceLabel: String,
+    /** Flat pace of the chosen activity, shown in the Hike / Bike menu. */
+    val pace: String = "",
     val weatherLoaded: Boolean,
     val weatherLoading: Boolean,
+    /** Route title for the Start button's description, and whether that button shows. */
+    val routeTitle: String = "",
+    val start: PhoneHikeStartState = PhoneHikeStartState.HIDDEN,
 )
+
+/** The Hike header's Start button, which starts phone navigation like Start on a Library GPX. */
+internal enum class PhoneHikeStartState {
+    /** No start action, or this route is already being guided (the navigation panel takes over). */
+    HIDDEN,
+    READY,
+
+    /** Another route is being guided or prepared. */
+    BUSY,
+    STARTING,
+}
 
 internal class PhoneHikeHeaderActions(
     val onDeparture: () -> Unit,
@@ -57,11 +76,12 @@ internal class PhoneHikeHeaderActions(
     /** Loads route weather; true forces a refresh of saved forecasts. */
     val onWeather: (Boolean) -> Unit,
     val onActivity: (PhoneActivityProfile) -> Unit,
+    val onStart: () -> Unit = {},
 )
 
 /**
- * Route title, departure and arrival (either one can be set; the other follows the walking time),
- * the route-weather button, and the pacing the times are based on.
+ * One row with departure, walking time and arrival (either time can be set; the other follows), the pacing menu,
+ * the route-weather button and Start, then one small line of route numbers. The tab above already names the route.
  */
 @Suppress("FunctionNaming")
 @Composable
@@ -69,97 +89,35 @@ internal fun PhoneHikePlanHeader(
     info: PhoneHikeHeaderInfo,
     actions: PhoneHikeHeaderActions,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        TitleRow(info)
-        if (info.departureLabel == null) {
-            FilledTonalButton(
-                onClick = actions.onDeparture,
-                modifier = Modifier.fillMaxWidth().testTag("hike-departure"),
-            ) {
-                Icon(Icons.Default.Schedule, null, Modifier.size(18.dp))
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.hike_set_departure_cta))
-            }
-        } else {
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                TimeChip(
-                    info.departureLabel,
-                    Icons.Default.PlayArrow,
-                    stringResource(R.string.hike_depart_chip, info.departureLabel),
-                    "hike-departure",
-                    actions.onDeparture,
-                )
-                TimeChip(
-                    info.finishLabel,
-                    Icons.Default.Flag,
-                    stringResource(R.string.hike_arrive_chip, info.finishLabel),
-                    "hike-arrival",
-                    actions.onArrival,
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (info.departureLabel == null) {
+                FilledTonalButton(
+                    onClick = actions.onDeparture,
+                    modifier = Modifier.weight(1f).testTag("hike-departure"),
+                ) {
+                    Icon(Icons.Default.Schedule, null, Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        stringResource(R.string.hike_set_departure_cta),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            } else {
+                PhoneHikeTimeSpan(
+                    PhoneHikeTimeSpanLabels(info.departureLabel, info.durationLabel, info.finishLabel),
+                    onDeparture = actions.onDeparture,
+                    onArrival = actions.onArrival,
                 )
                 Spacer(Modifier.weight(1f))
-                WeatherButton(info, actions.onWeather)
             }
+            ActivityMenu(info.activity, info.pace, actions.onActivity)
+            WeatherButton(info, actions.onWeather)
+            StartButton(info, actions.onStart)
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                listOf(info.distanceLabel, info.durationLabel, info.paceLabel).joinToString(" · "),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-            )
-            ActivityChip(PhoneActivityProfile.HIKE, Icons.Default.Hiking, R.string.hike_activity_hike, info, actions)
-            ActivityChip(
-                PhoneActivityProfile.BIKE,
-                Icons.AutoMirrored.Filled.DirectionsBike,
-                R.string.hike_activity_bike,
-                info,
-                actions,
-            )
-        }
+        PhoneHikeStatsLine(info.stats)
     }
-}
-
-@Suppress("FunctionNaming")
-@Composable
-private fun TitleRow(info: PhoneHikeHeaderInfo) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            info.title,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.weight(1f, fill = false),
-        )
-        if (info.isToday) {
-            Spacer(Modifier.width(8.dp))
-            Icon(Icons.Default.Star, null, Modifier.size(14.dp), tint = MaterialTheme.colorScheme.tertiary)
-            Text(
-                stringResource(R.string.hike_today_badge),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.tertiary,
-                maxLines = 1,
-            )
-        }
-    }
-}
-
-@Suppress("FunctionNaming")
-@Composable
-private fun TimeChip(
-    time: String,
-    icon: ImageVector,
-    description: String,
-    tag: String,
-    onClick: () -> Unit,
-) {
-    AssistChip(
-        onClick = onClick,
-        label = { Text(time) },
-        leadingIcon = { Icon(icon, null, Modifier.size(16.dp)) },
-        modifier = Modifier.testTag(tag).semantics { contentDescription = description },
-    )
 }
 
 @Suppress("FunctionNaming")
@@ -174,32 +132,99 @@ private fun WeatherButton(
                 CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
             }
         info.weatherLoaded ->
-            OutlinedIconButton(onClick = { onWeather(true) }, modifier = Modifier.testTag("hike-refresh-weather")) {
-                Icon(Icons.Default.Refresh, stringResource(R.string.hike_refresh))
+            IconButton(onClick = { onWeather(true) }, modifier = Modifier.size(40.dp).testTag("hike-refresh-weather")) {
+                // A cloud with a small refresh arrow, so it reads as "refresh weather", not a generic reload.
+                Box(Modifier.size(24.dp)) {
+                    Icon(Icons.Default.Cloud, stringResource(R.string.hike_refresh_weather))
+                    Icon(
+                        Icons.Default.Refresh,
+                        null,
+                        Modifier
+                            .size(12.dp)
+                            .align(Alignment.BottomEnd)
+                            .background(MaterialTheme.colorScheme.surface, CircleShape),
+                    )
+                }
             }
         else ->
-            FilledTonalButton(onClick = { onWeather(false) }, modifier = Modifier.testTag("hike-load-weather")) {
-                Icon(Icons.Default.Cloud, null, Modifier.size(18.dp))
-                Spacer(Modifier.width(6.dp))
-                Text(stringResource(R.string.hike_weather_button))
+            FilledTonalIconButton(
+                onClick = { onWeather(false) },
+                modifier = Modifier.size(40.dp).testTag("hike-load-weather"),
+            ) {
+                Icon(Icons.Default.Cloud, stringResource(R.string.hike_load_weather))
             }
     }
 }
 
+/** Same tonal navigation icon as Start on a Library GPX row. */
 @Suppress("FunctionNaming")
 @Composable
-private fun ActivityChip(
-    profile: PhoneActivityProfile,
-    icon: ImageVector,
-    label: Int,
+private fun StartButton(
     info: PhoneHikeHeaderInfo,
-    actions: PhoneHikeHeaderActions,
+    onStart: () -> Unit,
 ) {
-    FilterChip(
-        selected = info.activity == profile,
-        onClick = { actions.onActivity(profile) },
-        label = { Text(stringResource(label)) },
-        leadingIcon = { Icon(icon, null, Modifier.size(16.dp)) },
-        modifier = Modifier.testTag("hike-activity-${profile.storageValue}"),
-    )
+    if (info.start == PhoneHikeStartState.HIDDEN) return
+    val starting = info.start == PhoneHikeStartState.STARTING
+    val description =
+        stringResource(
+            if (starting) R.string.phone_guidance_starting_cd else R.string.phone_guidance_start_cd,
+            info.routeTitle,
+        )
+    FilledTonalIconButton(
+        onClick = onStart,
+        enabled = info.start == PhoneHikeStartState.READY,
+        modifier = Modifier.size(40.dp).testTag("hike-start-guidance").semantics { contentDescription = description },
+    ) {
+        if (starting) {
+            CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+        } else {
+            Icon(Icons.Default.Navigation, contentDescription = null, modifier = Modifier.size(20.dp))
+        }
+    }
+}
+
+/** The pacing the times are based on, as one icon that opens a Hike / Bike choice. */
+@Suppress("FunctionNaming")
+@Composable
+private fun ActivityMenu(
+    activity: PhoneActivityProfile,
+    pace: String,
+    onActivity: (PhoneActivityProfile) -> Unit,
+) {
+    var open by remember { mutableStateOf(false) }
+    val icon = { profile: PhoneActivityProfile ->
+        if (profile == PhoneActivityProfile.BIKE) Icons.AutoMirrored.Filled.DirectionsBike else Icons.Default.Hiking
+    }
+    val label = { profile: PhoneActivityProfile ->
+        if (profile == PhoneActivityProfile.BIKE) R.string.hike_activity_bike else R.string.hike_activity_hike
+    }
+    Box {
+        IconButton(onClick = { open = true }, modifier = Modifier.size(40.dp).testTag("hike-activity")) {
+            Icon(icon(activity), stringResource(label(activity)))
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            PhoneActivityProfile.entries.forEach { profile ->
+                DropdownMenuItem(
+                    text = {
+                        val name = stringResource(label(profile))
+                        // Only the chosen activity's pace is known; the menu replaces it in the header line.
+                        Text(
+                            if (profile == activity && pace.isNotEmpty()) {
+                                stringResource(R.string.hike_activity_with_pace, name, pace)
+                            } else {
+                                name
+                            },
+                        )
+                    },
+                    leadingIcon = { Icon(icon(profile), null) },
+                    trailingIcon = { if (profile == activity) Icon(Icons.Default.Check, null) },
+                    onClick = {
+                        open = false
+                        onActivity(profile)
+                    },
+                    modifier = Modifier.testTag("hike-activity-${profile.storageValue}"),
+                )
+            }
+        }
+    }
 }

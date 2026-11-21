@@ -2,6 +2,7 @@ package com.glancemap.glancemapcompanionapp.hike
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -14,27 +15,28 @@ import androidx.compose.material.icons.filled.AcUnit
 import androidx.compose.material.icons.filled.Air
 import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.Thunderstorm
-import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.WaterDrop
 import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material.icons.filled.WbTwilight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.weather.WeatherHourlyOutlook
-import com.glancemap.glancemapcompanionapp.weather.weatherConditionText
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -43,7 +45,10 @@ import kotlin.math.roundToInt
 
 private val hikeClock: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
 
-/** Plain-language warnings for the planned timeline, or a short all-clear with the sunset time. */
+/**
+ * Warnings for the planned timeline on one line: the first one, with "+N" to show the rest. Nothing is drawn
+ * when there is nothing to warn about.
+ */
 @Suppress("FunctionNaming")
 @Composable
 internal fun PhoneHikeWeatherAlertsCard(
@@ -51,28 +56,34 @@ internal fun PhoneHikeWeatherAlertsCard(
     zone: ZoneId,
     distance: @Composable (Double) -> String,
 ) {
-    val warn = summary.alerts.isNotEmpty()
+    if (summary.alerts.isEmpty()) return
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    val more = summary.alerts.size - 1
     Surface(
-        color = if (warn) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.surfaceContainer,
-        contentColor =
-            if (warn) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-        shape = MaterialTheme.shapes.medium,
-        modifier = Modifier.fillMaxWidth().testTag("hike-weather-alerts"),
+        color = MaterialTheme.colorScheme.tertiaryContainer,
+        contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+        shape = MaterialTheme.shapes.small,
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clickable(enabled = more > 0) { expanded = !expanded }
+                .testTag("hike-weather-alerts"),
     ) {
         Column(
-            Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+            Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+            verticalArrangement = Arrangement.spacedBy(3.dp),
         ) {
-            if (!warn) {
-                Text(stringResource(R.string.hike_no_weather_alerts), style = MaterialTheme.typography.bodyMedium)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f)) { AlertLine(summary.alerts.first(), zone, distance) }
+                if (more > 0) {
+                    Text(
+                        if (expanded) "–" else "+$more",
+                        style = MaterialTheme.typography.labelLarge,
+                        modifier = Modifier.padding(start = 8.dp),
+                    )
+                }
             }
-            summary.alerts.forEach { alert -> AlertLine(alert, zone, distance) }
-            summary.sunset?.takeIf { summary.alerts.none { it is PhoneHikeWeatherAlert.AfterSunset } }?.let {
-                Text(
-                    stringResource(R.string.hike_sunset, it.atZone(zone).format(hikeClock)),
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            }
+            if (expanded) summary.alerts.drop(1).forEach { alert -> AlertLine(alert, zone, distance) }
         }
     }
 }
@@ -115,15 +126,18 @@ private fun AlertLine(
                     )
             is PhoneHikeWeatherAlert.AfterSunset ->
                 Icons.Default.WbTwilight to stringResource(R.string.hike_alert_after_sunset, time(alert.sunset))
+            is PhoneHikeWeatherAlert.LowDaylight ->
+                Icons.Default.WbTwilight to
+                    stringResource(R.string.hike_alert_low_daylight, alert.minutesLeft.toInt(), time(alert.sunset))
         }
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Icon(icon, null, Modifier.size(18.dp))
-        Spacer(Modifier.width(8.dp))
-        Text(text, style = MaterialTheme.typography.bodyMedium)
+        Icon(icon, null, Modifier.size(16.dp))
+        Spacer(Modifier.width(6.dp))
+        Text(text, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
 
-/** Weather at the profile cursor: one card instead of repeated text lines. */
+/** What the cursor points at, in two short lines: where and when, then the forecast there. */
 @Suppress("FunctionNaming")
 @Composable
 internal fun PhoneHikeCursorWeatherCard(
@@ -132,94 +146,57 @@ internal fun PhoneHikeCursorWeatherCard(
     emptyMessage: String,
     emptyAction: Pair<String, () -> Unit>?,
 ) {
-    OutlinedCard(Modifier.fillMaxWidth().testTag("hike-inspection-weather")) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Row(
+        Modifier.fillMaxWidth().testTag("hike-inspection-weather"),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            phoneHikeCondition(forecast?.weatherCode)?.let(::phoneHikeConditionIcon) ?: Icons.Default.Cloud,
+            null,
+            Modifier.size(22.dp),
+            tint = if (forecast == null) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.primary,
+        )
+        Spacer(Modifier.width(8.dp))
+        Column(Modifier.weight(1f)) {
             Text(
                 positionLabel,
                 style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.testTag("hike-inspection-summary"),
             )
-            if (forecast == null) {
-                Text(emptyMessage, style = MaterialTheme.typography.bodySmall)
-                emptyAction?.let { (label, action) -> TextButton(onClick = action) { Text(label) } }
-            } else {
-                ForecastRow(forecast)
-            }
-        }
-    }
-}
-
-@Suppress("FunctionNaming")
-@Composable
-private fun ForecastRow(forecast: WeatherHourlyOutlook) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        val condition = phoneHikeCondition(forecast.weatherCode)
-        Icon(
-            condition?.let(::phoneHikeConditionIcon) ?: Icons.Default.Cloud,
-            null,
-            Modifier.size(32.dp),
-            tint = MaterialTheme.colorScheme.primary,
-        )
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-            Row(verticalAlignment = Alignment.Bottom) {
-                Text(
-                    forecast.temperatureCelsius?.let { "${it.roundToInt()}°C" } ?: "—",
-                    style = MaterialTheme.typography.titleLarge,
-                )
-                forecast.apparentTemperatureCelsius?.let {
-                    Spacer(Modifier.width(6.dp))
-                    Text(
-                        stringResource(R.string.hike_feels_like, it.roundToInt()),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
             Text(
-                weatherConditionText(LocalResources.current, forecast.weatherCode),
+                forecast?.let { forecastLine(it) } ?: emptyMessage,
                 style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
         }
-        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            forecast.precipitationProbabilityPercent?.let { probability ->
-                MetricLine(
-                    Icons.Default.WaterDrop,
-                    forecast.precipitationMillimeters?.takeIf { it > 0.0 }?.let {
-                        stringResource(R.string.hike_weather_rain_amount, probability.roundToInt(), it)
-                    } ?: stringResource(R.string.hike_weather_rain_chance, probability.roundToInt()),
-                )
-            }
-            forecast.windGustKilometersPerHour?.let { gust ->
-                MetricLine(
-                    Icons.Default.Air,
-                    forecast.windSpeedKilometersPerHour?.let {
-                        stringResource(R.string.hike_weather_wind, it.roundToInt(), gust.roundToInt())
-                    } ?: stringResource(R.string.hike_weather_gust_only, gust.roundToInt()),
-                )
-            }
-            forecast.visibilityMeters?.let {
-                MetricLine(Icons.Default.Visibility, stringResource(R.string.hike_weather_visibility, it / 1_000.0))
-            }
-        }
+        if (forecast == null) emptyAction?.let { (label, action) -> TextButton(onClick = action) { Text(label) } }
     }
 }
 
-@Suppress("FunctionNaming")
 @Composable
-private fun MetricLine(
-    icon: ImageVector,
-    text: String,
-) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Icon(icon, null, Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-        Spacer(Modifier.width(4.dp))
-        Text(text, style = MaterialTheme.typography.bodySmall)
-    }
-}
+private fun forecastLine(forecast: WeatherHourlyOutlook): String =
+    listOfNotNull(
+        forecast.temperatureCelsius?.let { "${it.roundToInt()}°C" },
+        forecast.apparentTemperatureCelsius?.let { stringResource(R.string.hike_feels_like, it.roundToInt()) },
+        forecast.precipitationProbabilityPercent?.let { probability ->
+            forecast.precipitationMillimeters?.takeIf { it > 0.0 }?.let {
+                stringResource(R.string.hike_bubble_rain_amount, probability.roundToInt(), it)
+            } ?: stringResource(R.string.hike_bubble_rain, probability.roundToInt())
+        },
+        forecast.windGustKilometersPerHour?.let { stringResource(R.string.hike_weather_gust_only, it.roundToInt()) },
+        forecast.visibilityMeters?.takeIf { it < LOW_VISIBILITY_METERS }?.let {
+            stringResource(R.string.hike_weather_visibility, it / 1_000.0)
+        },
+    ).joinToString(" · ")
 
-/** Forecast freshness and Open-Meteo attribution; loading lives in the plan header. */
+/** Visibility is only worth a mention in the cursor line when it is poor. */
+private const val LOW_VISIBILITY_METERS = 5_000.0
+
+/** Forecast freshness and Open-Meteo attribution on one small line; loading lives in the plan header. */
 @Suppress("FunctionNaming")
 @Composable
 internal fun PhoneHikeWeatherFooter(
@@ -227,31 +204,25 @@ internal fun PhoneHikeWeatherFooter(
     zone: ZoneId,
     onAttribution: () -> Unit,
 ) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            if (samples.isNotEmpty()) {
-                val fetched =
-                    Instant
-                        .ofEpochMilli(samples.minOf { it.forecast.fetchedAtEpochMillis })
-                        .atZone(zone)
-                        .format(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT))
-                Text(
-                    stringResource(
-                        if (samples.any { it.stale }) R.string.hike_forecast_stale else R.string.hike_forecast_updated,
-                        fetched,
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Text(
-                stringResource(R.string.briefing_weather_data_by_open_meteo_com),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.clickable(onClick = onAttribution),
-            )
-        }
-    }
+    if (samples.isEmpty()) return
+    val fetched =
+        Instant
+            .ofEpochMilli(samples.minOf { it.forecast.fetchedAtEpochMillis })
+            .atZone(zone)
+            .format(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT))
+    val freshness =
+        stringResource(
+            if (samples.any { it.stale }) R.string.hike_forecast_stale else R.string.hike_forecast_updated,
+            fetched,
+        )
+    Text(
+        "$freshness · ${stringResource(R.string.briefing_weather_data_by_open_meteo_com)}",
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onAttribution).testTag("hike-weather-footer"),
+    )
 }
 
 internal fun phoneHikeConditionIcon(condition: PhoneHikeCondition): ImageVector =

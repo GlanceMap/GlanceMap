@@ -5,13 +5,11 @@ import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
-import kotlin.math.abs
 import kotlin.math.ceil
 
 private const val STEP_SECONDS = 600.0
 private const val MIN_STEPS = 16
 private const val MAX_STEPS = 384
-private const val CHECKPOINT_MATCH_METERS = 0.5
 private const val DEFAULT_MAX_MARKS = 7
 
 /** One point of the planned timeline with the forecast the profile would show there. */
@@ -101,9 +99,9 @@ private fun isDark(
     return sunrise != null && time.isBefore(sunrise) || sunset != null && time.isAfter(sunset)
 }
 
-internal enum class PhoneHikeStopKind { START, CHECKPOINT, MIDDLE, FINISH }
+internal enum class PhoneHikeStopKind { START, CHECKPOINT, FINISH }
 
-/** One card of the along-the-route weather strip: a weather sample location at its planned arrival. */
+/** One row of the Stops list: the start, a checkpoint or break, or the finish, at its planned arrival. */
 internal data class PhoneHikeRouteWeatherStop(
     val kind: PhoneHikeStopKind,
     val name: String?,
@@ -111,8 +109,11 @@ internal data class PhoneHikeRouteWeatherStop(
     val seconds: Double,
     val arrival: Instant?,
     val outlook: WeatherHourlyOutlook?,
+    val checkpoint: PhoneHikeCheckpoint? = null,
+    val position: PhoneHikePosition? = null,
 )
 
+/** Start, every checkpoint in route order, then the finish, each with the forecast on arrival when known. */
 internal fun phoneHikeRouteWeatherStops(
     model: PhoneHikeRouteModel,
     plan: PhoneHikePlan,
@@ -121,29 +122,24 @@ internal fun phoneHikeRouteWeatherStops(
     zone: ZoneId,
 ): List<PhoneHikeRouteWeatherStop> {
     val timeline = PhoneHikeTimeline(model, plan)
-    val checkpoints = model.orderedCheckpoints(plan)
-    val finish = model.totalDistanceMeters - CHECKPOINT_MATCH_METERS
-    return phoneHikeWeatherPositions(model, plan).map { position ->
-        val checkpoint =
-            checkpoints.firstOrNull {
-                abs(it.second.distanceMeters - position.distanceMeters) < CHECKPOINT_MATCH_METERS
-            }
-        val kind =
-            when {
-                position.distanceMeters <= CHECKPOINT_MATCH_METERS -> PhoneHikeStopKind.START
-                position.distanceMeters >= finish -> PhoneHikeStopKind.FINISH
-                checkpoint != null -> PhoneHikeStopKind.CHECKPOINT
-                else -> PhoneHikeStopKind.MIDDLE
-            }
+    val ends =
+        listOfNotNull(
+            model.atDistance(0.0)?.let { Triple(PhoneHikeStopKind.START, null, it) },
+            model.atDistance(model.totalDistanceMeters)?.let { Triple(PhoneHikeStopKind.FINISH, null, it) },
+        )
+    val checkpoints = model.orderedCheckpoints(plan).map { Triple(PhoneHikeStopKind.CHECKPOINT, it.first, it.second) }
+    return (ends.take(1) + checkpoints + ends.drop(1)).map { (kind, checkpoint, position) ->
         val seconds = timeline.secondsAt(position)
         val arrival = departure?.plusSeconds(seconds.toLong())
         PhoneHikeRouteWeatherStop(
             kind,
-            checkpoint?.first?.name,
+            checkpoint?.name,
             position.distanceMeters,
             seconds,
             arrival,
             arrival?.let { lookup.at(position, it, zone)?.outlook },
+            checkpoint,
+            position,
         )
     }
 }

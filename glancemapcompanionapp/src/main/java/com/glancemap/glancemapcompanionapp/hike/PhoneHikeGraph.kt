@@ -25,8 +25,6 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
@@ -106,12 +104,9 @@ private class GraphColors(
 internal fun PhoneHikeGraph(
     inputs: PhoneHikeGraphInputs,
     onInspect: (Double) -> Unit,
-    startShift: PhoneHikeStartShift? = null,
 ) {
     val timeline = inputs.timeline
     val latestInspect by rememberUpdatedState(onInspect)
-    val latestShift by rememberUpdatedState(startShift)
-    val haptics = LocalHapticFeedback.current
     val profileDescription = stringResource(R.string.hike_profile_description)
     val checkpoints = remember(inputs.model, inputs.plan.checkpoints) { inputs.model.orderedCheckpoints(inputs.plan) }
     val checkpointLabels = checkpoints.map { (checkpoint, _) -> checkpointLabel(checkpoint) }
@@ -122,7 +117,7 @@ internal fun PhoneHikeGraph(
     Box(
         Modifier
             .fillMaxWidth()
-            .height(220.dp)
+            .height(200.dp)
             .testTag("hike-profile")
             .semantics {
                 contentDescription = profileDescription
@@ -132,11 +127,7 @@ internal fun PhoneHikeGraph(
                     latestInspect(value.toDouble().coerceIn(0.0, timeline.totalSeconds))
                     true
                 }
-            }.phoneHikeTimelineGestures(
-                timeline.totalSeconds,
-                shift = { latestShift },
-                onShiftStarted = { haptics.performHapticFeedback(HapticFeedbackType.LongPress) },
-            ) { latestInspect(it) },
+            }.phoneHikeTimelineGestures(timeline.totalSeconds) { latestInspect(it) },
     ) {
         Canvas(Modifier.fillMaxSize()) {
             drawGraph(inputs, GraphShape(runs, elevations, checkpoints, checkpointLabels), colors)
