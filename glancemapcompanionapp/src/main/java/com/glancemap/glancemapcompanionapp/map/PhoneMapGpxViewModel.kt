@@ -87,6 +87,7 @@ internal class PhoneMapGpxViewModel(
 ) : AndroidViewModel(application) {
     private val repository = RouteLibraryRepository(application)
     private val folderSource = PhoneGpxFolderSource(application)
+    private val contentCache = PhoneGpxContentCache()
     private val enabledPreferences = PhoneMapGpxEnabledPreferences(application)
     private var enabledState = enabledPreferences.load()
     private val _uiState = MutableStateFlow(PhoneMapGpxUiState(savedEnabledIds = enabledState.enabledIds))
@@ -295,7 +296,8 @@ internal class PhoneMapGpxViewModel(
     }
 
     private suspend fun routeLibraryGpxItem(source: PhoneMapGpxSource): PhoneMapGpxItem? =
-        repository.routeMapPoints(source.id)?.let { points ->
+        repository.routeMapBytes(source.id)?.let { bytes ->
+            val points = contentCache.parse(bytes).points
             PhoneMapGpxItem(
                 id = source.id,
                 displayName = phoneGpxDisplayNameFromFileName(source.displayName),
@@ -308,7 +310,7 @@ internal class PhoneMapGpxViewModel(
 
     private fun folderGpxItem(source: PhoneGpxFolderFile): PhoneMapGpxItem? {
         val inputStream = folderSource::openInputStream
-        return phoneGpxFolderTrackItem(source, inputStream)
+        return phoneGpxFolderTrackItem(source, contentCache, inputStream)
     }
 
     private companion object {
@@ -320,11 +322,19 @@ internal class PhoneMapGpxViewModel(
 /** A malformed or unavailable folder document is omitted without interrupting other GPX sources. */
 internal fun phoneGpxFolderTrackItem(
     source: PhoneGpxFolderFile,
+    cache: PhoneGpxContentCache? = null,
     openInputStream: (PhoneGpxFolderFile) -> java.io.InputStream?,
 ): PhoneMapGpxItem? =
     runCatching {
         val input = openInputStream(source) ?: return null
-        val parsed = input.use(CompanionGpxRouteParser::parse)
+        val parsed =
+            input.use { stream ->
+                if (cache == null) {
+                    CompanionGpxRouteParser.parse(stream)
+                } else {
+                    cache.parse(CompanionGpxRouteParser.readBoundedGpx(stream))
+                }
+            }
         PhoneMapGpxItem(
             id = source.id,
             displayName = phoneGpxDisplayNameFromFileName(source.displayName),

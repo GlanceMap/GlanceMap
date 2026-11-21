@@ -37,6 +37,13 @@ time where available, while planned files use a pacing estimate.
 When a managed route is on a removable volume outside Android FileProvider’s configured roots,
 the phone stages a private cache copy for its content URI; the original route stays on the SD card.
 
+The phone map reuses parsed GPX data in memory across library reloads only after hashing the full
+bounded file contents. A changed file is parsed again even when its name and metadata are unchanged.
+The cache retains at most 16 entries, 100,000 points and waypoints, and 8 MiB of source data as a
+retention budget; files over either budget are parsed but not retained. The source-byte budget is
+not a measurement of heap use. Files are still read on every reload, and process restart clears the
+cache.
+
 ## Ownership Rules
 
 - Add reusable geometry, GPX analysis, ETA, guidance, and trail-intelligence calculations here.

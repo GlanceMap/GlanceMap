@@ -84,7 +84,7 @@ object CompanionGpxRouteParser {
         }
     }
 
-    private fun readBoundedGpx(input: InputStream): ByteArray {
+    internal fun readBoundedGpx(input: InputStream): ByteArray {
         val output = ByteArrayOutputStream()
         val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
         while (true) {

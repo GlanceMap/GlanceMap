@@ -398,6 +398,14 @@ class RouteLibraryRepository(
             file.inputStream().use(CompanionGpxRouteParser::parse).points
         }
 
+    internal suspend fun routeMapBytes(routeId: String): ByteArray? =
+        mutex.withLock {
+            val route = readIndex().routes.firstOrNull { it.id == routeId } ?: return@withLock null
+            val file = File(routesDirectory, route.storedFileName)
+            if (!file.isFile) return@withLock null
+            file.inputStream().use(CompanionGpxRouteParser::readBoundedGpx)
+        }
+
     suspend fun routeDetails(routeId: String): RouteLibraryRouteDetails? =
         mutex.withLock {
             val route = readIndex().routes.firstOrNull { it.id == routeId } ?: return@withLock null
