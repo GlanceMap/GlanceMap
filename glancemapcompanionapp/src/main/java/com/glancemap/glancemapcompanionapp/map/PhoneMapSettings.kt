@@ -374,8 +374,16 @@ internal class PhoneMapSettingsPreferences(
         editor.apply()
     }
 
+    /** Whether the one-time hint about the toolbar resize grip was dismissed. */
+    fun toolPanelGripHintSeen(): Boolean = preferences.getBoolean(KEY_TOOL_PANEL_GRIP_HINT_SEEN, false)
+
+    fun markToolPanelGripHintSeen() {
+        preferences.edit().putBoolean(KEY_TOOL_PANEL_GRIP_HINT_SEEN, true).apply()
+    }
+
     private companion object {
         const val PREFERENCES_NAME = "phone_map_settings"
+        const val KEY_TOOL_PANEL_GRIP_HINT_SEEN = "tool_panel_grip_hint_seen"
         const val KEY_TOOL_PANEL_FRACTION = "tool_panel_fraction"
         const val KEY_TOOL_PANEL_CUSTOM_FRACTION = "tool_panel_custom_fraction"
         const val KEY_MARKER_ANCHOR = "marker_anchor"
