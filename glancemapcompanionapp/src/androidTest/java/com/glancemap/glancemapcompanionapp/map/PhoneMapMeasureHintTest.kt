@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.glancemap.glancemapcompanionapp.R
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -24,6 +25,7 @@ class PhoneMapMeasureHintTest {
     val composeRule = createAndroidComposeRule<ComponentActivity>()
     private val enabled = mutableStateOf(false)
     private val hasMeasurement = mutableStateOf(false)
+    private val hintSeen = mutableStateOf(false)
 
     @Test
     fun hintShowsWhenMeasureTurnsOnAndHidesOnceAPointIsPlaced() {
@@ -41,18 +43,35 @@ class PhoneMapMeasureHintTest {
     }
 
     @Test
-    fun gotItDismissesUntilMeasureIsTurnedOnAgainAndCancelTurnsItOff() {
+    fun gotItMarksTheHintSeenSoItDoesNotComeBack() {
         enabled.value = true
         setContent()
         composeRule.onNodeWithText(composeRule.activity.getString(R.string.map_measure_hint_got_it)).performClick()
+        composeRule.runOnIdle { assertTrue(hintSeen.value) }
         prompt().assertDoesNotExist()
 
         composeRule.runOnIdle { enabled.value = false }
         composeRule.runOnIdle { enabled.value = true }
-        prompt().assertExists()
+        prompt().assertDoesNotExist()
+    }
 
+    @Test
+    fun placingAMeasurementMarksTheHintSeen() {
+        enabled.value = true
+        setContent()
+        composeRule.runOnIdle { hasMeasurement.value = true }
+        composeRule.runOnIdle { assertTrue(hintSeen.value) }
+    }
+
+    @Test
+    fun cancelTurnsMeasureOffAndMarksTheHintSeen() {
+        enabled.value = true
+        setContent()
         composeRule.onNodeWithText(composeRule.activity.getString(R.string.common_action_cancel)).performClick()
-        composeRule.runOnIdle { assertFalse(enabled.value) }
+        composeRule.runOnIdle {
+            assertFalse(enabled.value)
+            assertTrue(hintSeen.value)
+        }
         prompt().assertDoesNotExist()
     }
 
@@ -65,6 +84,8 @@ class PhoneMapMeasureHintTest {
                     phoneMapMeasureHint(
                         enabled = enabled.value,
                         hasMeasurement = hasMeasurement.value,
+                        hintSeen = hintSeen.value,
+                        onHintSeen = { hintSeen.value = true },
                         onTurnOff = { enabled.value = false },
                     )
                 }

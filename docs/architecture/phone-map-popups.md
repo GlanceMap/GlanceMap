@@ -8,11 +8,12 @@ review). New map popups should pick one of these rather than build their own car
 |---|---|---|---|
 | Place | `PhoneMapPlaceCard` | Compact card between the top map controls and the zoom buttons, 6 dp from the screen edges | Your POIs, offline map features, search results |
 | Prompt | `PhoneMapPromptCard` | Add POI sits below the top controls; other prompts sit above the toolbar | Add POI, weather point, route analysis point B |
-| Result | `PhoneMapResultCard` | Compact card at the top, under the status bar | Distance measurement, route analysis |
+| Result | `PhoneMapResultCard` | Compact card just below the menu, search and compass row | Distance measurement, route analysis |
 | Notice | `PhoneMapNotice` | Short card at the top, under the status bar | Offline map errors, online render errors, location messages, route tool messages |
 
 All four share one shell: a rounded surface with a soft shadow, at most 560 dp wide.
 Prompt, result and notice cards use 20 dp corners and sit 12 dp from the screen edges.
+Result cards start 72 dp below the status bar, like place cards, so a measurement never hides the top controls.
 Place cards use 14 dp corners, sit 6 dp from the screen edges and start 72 dp below the
 status bar, so they clear the menu, search and compass row and end above the zoom buttons. Bottom prompt cards keep 120 dp clear
 of the bottom edge (plus the navigation bar) so they never cover the toolbar or the mode button.
@@ -27,6 +28,9 @@ Place, result and notice cards share the top, so a notice covers a place card un
   pill buttons with an icon and a short label (Navigate, Save), the filled primary
   action last (Checkpoint). Short labels keep their full screen-reader label ("Navigate
   to this place"). A POI description adds at most two lines between the rows.
+  Tapped offline map features and search results share the same Navigate and Save
+  shortcuts (`phoneMapPlaceShortcuts`): Navigate routes from your location to the place
+  (`PhoneMapNavigationTarget`), Save opens POI creation there with its name filled in.
 - **Prompt:** an icon tile, a bold title and a hint, then a tonal primary action (Use
   pointer, Use map centre) and Cancel.
 - **Result:** up to three label-over-value columns, or a bold title when there are no
@@ -42,8 +46,8 @@ and tests can match both (`hasText("Elevation A") and hasText("0 m")`).
 
 Only one notice shows at a time. The order is: offline map error, then online render
 errors, then the location message, then the route tool message, which waits until the
-others are dismissed. A result card and a notice both sit at the top, as the old cards
-did, so the notice covers a measurement until it is dismissed.
+others are dismissed. A notice sits at the top, under the status bar, while a result card starts below the top
+controls, so a one-line notice no longer covers a measurement.
 
 ## Add POI
 

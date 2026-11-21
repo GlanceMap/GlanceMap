@@ -285,7 +285,7 @@ internal class PhoneOfflineMapsforgeView(
     private val twoFingerTapDetector =
         PhoneTwoFingerTapDetector(
             context = context,
-            onTwoFingerTap = ::publishTwoFingerMeasurement,
+            onTwoFingerTap = ::publishRecognizedTwoFingerMeasurement,
             onTwoFingerMove = ::publishTwoFingerMeasurement,
             measurementHandleAt = ::measurementHandleAt,
             onMeasurementPointMove = ::publishMeasurementPointMove,
@@ -305,12 +305,13 @@ internal class PhoneOfflineMapsforgeView(
             onMeasurementPointDragEnd = { cancelled ->
                 if (!cancelled) suppressNextMapTap = true
             },
+            onCandidateCancelled = { reason -> recordMeasureGesture("measure_gesture_cancelled", "reason=$reason") },
         )
     private val rotationDetector: AndroidGesturesManager =
         phoneMapRotationGestureDetector(
             context = context,
             onRotationStart = {
-                twoFingerTapDetector.cancelPendingMeasurement()
+                twoFingerTapDetector.cancelPendingMeasurement("rotation")
                 publishUserCameraInput { callbacks.onUserRotation(currentMapBearing()) }
             },
             onRotation = { delta ->
@@ -377,7 +378,7 @@ internal class PhoneOfflineMapsforgeView(
             }
 
             override fun onZoomEvent() {
-                twoFingerTapDetector.cancelPendingMeasurement()
+                twoFingerTapDetector.cancelPendingMeasurement("zoom")
                 publishUserCameraInput()
             }
         }
@@ -443,6 +444,9 @@ internal class PhoneOfflineMapsforgeView(
         mapView.touchGestureHandler.setRotationEnabled(false)
         mapView.setOnTouchListener { _, event ->
             if (event.actionMasked == MotionEvent.ACTION_DOWN) suppressNextMapTap = false
+            if (event.actionMasked == MotionEvent.ACTION_POINTER_DOWN && event.pointerCount == 2) {
+                recordMeasureGesture("measure_two_finger_down", "")
+            }
             val measurementOwnsGesture = twoFingerTapDetector.onTouchEvent(event)
             if (measurementOwnsGesture) {
                 tapCandidate = false
@@ -1163,6 +1167,16 @@ internal class PhoneOfflineMapsforgeView(
         )
     }
 
+    private fun publishRecognizedTwoFingerMeasurement(
+        firstX: Float,
+        firstY: Float,
+        secondX: Float,
+        secondY: Float,
+    ) {
+        recordMeasureGesture("measure_gesture_recognized", "")
+        publishTwoFingerMeasurement(firstX, firstY, secondX, secondY)
+    }
+
     private fun publishTwoFingerMeasurement(
         firstX: Float,
         firstY: Float,
@@ -1176,7 +1190,24 @@ internal class PhoneOfflineMapsforgeView(
                 PhoneMapCoordinate(first.latitude, first.longitude),
                 PhoneMapCoordinate(second.latitude, second.longitude),
             )
+        }.onFailure { error ->
+            recordMeasureGesture("measure_point_conversion_failed", "error=${error.javaClass.simpleName}")
         }
+    }
+
+    /** Diagnostics for the two-finger measure gesture, with the state that decides whether it may start. */
+    private fun recordMeasureGesture(
+        event: String,
+        detail: String,
+    ) {
+        val state = latestState
+        PhoneOfflineMapRendererDiagnostics.recordLifecycleEvent(
+            event = event,
+            detail =
+                "renderer=${rendererRole.name.lowercase()} mapView=${System.identityHashCode(mapView)} " +
+                    "measurementEnabled=${state?.measurementEnabled} interactive=${state?.isInteractive} " +
+                    "renderActive=$renderActive mapEnabled=${mapView.isEnabled} $detail".trimEnd(),
+        )
     }
 
     private fun measurementHandleAt(

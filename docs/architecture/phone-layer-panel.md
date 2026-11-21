@@ -18,8 +18,9 @@ From top to bottom (`PhoneLayerPanel.kt`):
    Tiles keep the former chips' semantics (checkbox role with a selected state).
    **Measure** keeps its two-finger gesture. Turning it on shows a prompt card
    (`phoneMapMeasureHint`) at the top of the map explaining it. The card goes away once
-   a measurement is placed or "Got it" is tapped, and comes back the next time Measure is
-   turned on. Its Cancel button turns Measure off.
+   a measurement is placed or "Got it" is tapped. It shows only the first time: placing a
+   measurement, "Got it" or Cancel saves `measure_hint_seen` in the Layers panel preferences.
+   Its Cancel button also turns Measure off.
 2. **Maps**: a horizontal row of up to six map chips, then **All maps**, which opens a
    full-height picker grouped offline then online. Tapping a chip switches the base map.
    Chips are grouped under small **Offline** (download icon) and **Online** (cloud icon)

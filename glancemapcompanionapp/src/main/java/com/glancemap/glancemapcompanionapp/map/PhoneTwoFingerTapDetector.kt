@@ -23,6 +23,8 @@ internal class PhoneTwoFingerTapDetector(
     private val onMeasurementPointDragStart: () -> Unit = {},
     private val onMeasurementPointDragEnd: (cancelled: Boolean) -> Unit = { _ -> },
     private val isMeasurementEnabled: () -> Boolean = { true },
+    /** Diagnostics only: why a pending two-finger press was dropped before it became a measurement. */
+    private val onCandidateCancelled: (reason: String) -> Unit = { _ -> },
 ) {
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop.toFloat()
     private val handler = Handler(Looper.getMainLooper())
@@ -53,7 +55,7 @@ internal class PhoneTwoFingerTapDetector(
         } else if (measurementGestureOwned) {
             reset()
         } else {
-            cancelCandidate()
+            cancelCandidate(CANCEL_REASON_DISABLED)
         }
         return ownedBeforeEvent || measurementGestureOwned
     }
@@ -92,7 +94,7 @@ internal class PhoneTwoFingerTapDetector(
             updateLatestPoints(event)
             handler.postDelayed(activateRunnable, TWO_FINGER_RECOGNITION_DELAY_MS)
         } else {
-            cancelCandidate()
+            cancelCandidate("pointers_${event.pointerCount}")
         }
     }
 
@@ -118,8 +120,9 @@ internal class PhoneTwoFingerTapDetector(
                 val currentPoint = latestPoints[pointerId]
                 currentPoint != null && initialPoint.distanceTo(currentPoint) > touchSlop
             }
-        if (candidate && (hasTwoFingerTransform() || movedBeyondSlop)) {
-            cancelCandidate()
+        if (candidate) {
+            val transformed = hasTwoFingerTransform()
+            if (transformed || movedBeyondSlop) cancelCandidate(if (transformed) "transform" else "moved")
         }
     }
 
@@ -140,8 +143,8 @@ internal class PhoneTwoFingerTapDetector(
     }
 
     /** Native zoom/rotation has started; measurement must wait for a fresh gesture. */
-    fun cancelPendingMeasurement() {
-        if (!measurementGestureOwned) cancelCandidate()
+    fun cancelPendingMeasurement(reason: String = "native_gesture") {
+        if (!measurementGestureOwned) cancelCandidate(reason)
     }
 
     private fun handlePointerUp(event: MotionEvent) {
@@ -164,7 +167,7 @@ internal class PhoneTwoFingerTapDetector(
             active = false
             clearTouchTracking()
         } else {
-            cancelCandidate()
+            cancelCandidate("pointer_up")
         }
     }
 
@@ -179,7 +182,7 @@ internal class PhoneTwoFingerTapDetector(
 
     private fun activateIfPossible() {
         if (!isMeasurementEnabled()) {
-            cancelCandidate()
+            cancelCandidate(CANCEL_REASON_DISABLED)
         } else if (!candidate || active) {
             return
         } else {
@@ -207,7 +210,8 @@ internal class PhoneTwoFingerTapDetector(
         onMeasurementPointDragEnd(cancelled)
     }
 
-    private fun cancelCandidate() {
+    private fun cancelCandidate(reason: String? = null) {
+        if (candidate && reason != null) onCandidateCancelled(reason)
         handler.removeCallbacks(activateRunnable)
         candidate = false
         active = false
@@ -254,3 +258,4 @@ private data class ScreenPoint(
 private fun MotionEvent.screenPoint(index: Int): ScreenPoint = ScreenPoint(x = getX(index), y = getY(index))
 
 private const val TWO_FINGER_RECOGNITION_DELAY_MS = 180L
+private const val CANCEL_REASON_DISABLED = "disabled"

@@ -18,6 +18,34 @@ internal data class OfflineFeatureActions(
     val onSavePoi: (() -> Unit)? = null,
 )
 
+/**
+ * The Navigate and Save shortcuts shared by place cards (tapped map features and search
+ * results): Navigate routes there from your location, Save opens POI creation at that spot.
+ */
+@Composable
+internal fun phoneMapPlaceShortcuts(
+    onNavigate: (() -> Unit)?,
+    onSave: (() -> Unit)?,
+): List<PhoneMapPopupAction> =
+    listOfNotNull(
+        onNavigate?.let { action ->
+            PhoneMapPopupAction(
+                label = stringResource(R.string.map_popup_action_navigate),
+                onClick = action,
+                icon = Icons.Filled.Navigation,
+                contentDescription = stringResource(R.string.offline_feature_navigate),
+            )
+        },
+        onSave?.let { action ->
+            PhoneMapPopupAction(
+                label = stringResource(R.string.map_popup_action_save),
+                onClick = action,
+                icon = Icons.Filled.BookmarkAdd,
+                contentDescription = stringResource(R.string.offline_feature_save_poi),
+            )
+        },
+    )
+
 /** Details for a named feature tapped on the offline map: what it is and, when known, its elevation. */
 @Composable
 internal fun BoxScope.phoneOfflineMapFeatureCard(
@@ -42,25 +70,7 @@ internal fun BoxScope.phoneOfflineMapFeatureCard(
                     )
                 },
             ),
-        actions =
-            listOfNotNull(
-                actions.onNavigate?.let { action ->
-                    PhoneMapPopupAction(
-                        label = stringResource(R.string.map_popup_action_navigate),
-                        onClick = action,
-                        icon = Icons.Filled.Navigation,
-                        contentDescription = stringResource(R.string.offline_feature_navigate),
-                    )
-                },
-                actions.onSavePoi?.let { action ->
-                    PhoneMapPopupAction(
-                        label = stringResource(R.string.map_popup_action_save),
-                        onClick = action,
-                        icon = Icons.Filled.BookmarkAdd,
-                        contentDescription = stringResource(R.string.offline_feature_save_poi),
-                    )
-                },
-            ),
+        actions = phoneMapPlaceShortcuts(onNavigate = actions.onNavigate, onSave = actions.onSavePoi),
         primaryAction =
             actions.onUseAsCheckpoint?.let { onUse ->
                 PhoneMapPopupAction(

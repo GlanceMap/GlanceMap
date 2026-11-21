@@ -5,37 +5,36 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Straighten
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import com.glancemap.glancemapcompanionapp.R
 
 /**
- * Explains the two-finger measure gesture each time Measure is turned on, until the first
- * measurement is placed or the hint is dismissed. Cancel turns Measure off again.
+ * Explains the two-finger measure gesture the first time Measure is turned on. Got it, Cancel or
+ * placing the first measurement marks it seen for good; Cancel also turns Measure off again.
  */
 @Composable
 internal fun BoxScope.phoneMapMeasureHint(
     enabled: Boolean,
     hasMeasurement: Boolean,
+    hintSeen: Boolean,
+    onHintSeen: () -> Unit,
     onTurnOff: () -> Unit,
 ) {
-    // Keyed on enabled, so turning Measure off and on again shows the hint again.
-    var dismissed by rememberSaveable(enabled) { mutableStateOf(false) }
-    LaunchedEffect(hasMeasurement) {
-        if (hasMeasurement) dismissed = true
+    LaunchedEffect(enabled, hasMeasurement, hintSeen) {
+        if (enabled && hasMeasurement && !hintSeen) onHintSeen()
     }
-    if (!enabled || dismissed || hasMeasurement) return
+    if (!enabled || hintSeen || hasMeasurement) return
     PhoneMapPromptCard(
         title = stringResource(R.string.map_measure_hint_title),
         hint = stringResource(R.string.map_measure_hint),
-        onCancel = onTurnOff,
+        onCancel = {
+            onHintSeen()
+            onTurnOff()
+        },
         primaryAction =
             PhoneMapPopupAction(
                 label = stringResource(R.string.map_measure_hint_got_it),
-                onClick = { dismissed = true },
+                onClick = onHintSeen,
             ),
         icon = Icons.Filled.Straighten,
         compactTop = true,

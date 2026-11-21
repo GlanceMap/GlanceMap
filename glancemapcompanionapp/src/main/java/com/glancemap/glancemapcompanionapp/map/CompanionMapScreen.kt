@@ -3715,6 +3715,15 @@ internal fun CompanionMapScreen(
                             onDismiss = { searchSelection = null },
                             eyebrow = stringResource(R.string.map_popup_search_result),
                             subtitle = result.detail.takeIf(String::isNotBlank),
+                            actions =
+                                phoneMapPlaceShortcuts(
+                                    onNavigate = { navigateToOfflineFeature(result.navigationTarget()) },
+                                    onSave = {
+                                        poiNameInput = result.label
+                                        onSelectPoiPoint(result.point)
+                                        searchSelection = null
+                                    },
+                                ),
                         )
                     }
                     phoneMapLiveMetrics(
@@ -4861,6 +4870,15 @@ internal fun CompanionMapScreen(
                         onDismiss = { searchSelection = null },
                         eyebrow = stringResource(R.string.map_popup_search_result),
                         subtitle = result.detail.takeIf(String::isNotBlank),
+                        actions =
+                            phoneMapPlaceShortcuts(
+                                onNavigate = { navigateToOfflineFeature(result.navigationTarget()) },
+                                onSave = {
+                                    poiNameInput = result.label
+                                    onSelectPoiPoint(result.point)
+                                    searchSelection = null
+                                },
+                            ),
                     )
                 }
 
@@ -4908,7 +4926,7 @@ internal fun CompanionMapScreen(
                         onDismiss = { identifiedMapFeature = null },
                         actions =
                             OfflineFeatureActions(
-                                onNavigate = { navigateToOfflineFeature(feature) },
+                                onNavigate = { navigateToOfflineFeature(feature.navigationTarget()) },
                                 onSavePoi = {
                                     poiNameInput = feature.name
                                     onSelectPoiPoint(
@@ -4983,9 +5001,12 @@ internal fun CompanionMapScreen(
                             onlineElevationRepository.takeIf { mapSettings.onlineElevationEnabled },
                     )
                 }
+                val layerPreferences = rememberPhoneLayerPreferences()
                 phoneMapMeasureHint(
                     enabled = mapSettings.distanceMeasurementEnabled,
                     hasMeasurement = distanceMeasurement != null,
+                    hintSeen = layerPreferences.state.measureHintSeen,
+                    onHintSeen = layerPreferences::markMeasureHintSeen,
                     onTurnOff = {
                         mapSettings = mapSettingsPreferences.save(mapSettings.copy(distanceMeasurementEnabled = false))
                     },

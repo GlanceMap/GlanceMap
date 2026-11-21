@@ -147,7 +147,7 @@ internal fun BoxScope.PhoneMapResultCard(
     primaryAction: PhoneMapPopupAction? = null,
     content: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
-    PhoneMapFloatingCard(Alignment.TopCenter, Modifier.phoneMapTopCardPlacement().testTag("map-result-card")) {
+    PhoneMapFloatingCard(Alignment.TopCenter, Modifier.phoneMapResultCardPlacement().testTag("map-result-card")) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (stats.isEmpty()) {
                 Text(
@@ -217,6 +217,11 @@ private fun Modifier.phoneMapTopCardPlacement(): Modifier =
     statusBarsPadding()
         .padding(start = 12.dp, end = 12.dp, top = 12.dp)
 
+/** Below the menu, search and compass row, so a measurement never hides the top map controls. */
+private fun Modifier.phoneMapResultCardPlacement(): Modifier =
+    statusBarsPadding()
+        .padding(start = 12.dp, end = 12.dp, top = PHONE_MAP_TOP_CONTROLS_CLEARANCE)
+
 @Composable
 private fun BoxScope.PhoneMapFloatingCard(
     alignment: Alignment,
@@ -253,6 +258,6 @@ private data class PhoneMapCardStyle(
 /** Keeps bottom cards clear of the map toolbar and the mode button above it. */
 private val PHONE_MAP_BOTTOM_CARD_CLEARANCE = 120.dp
 
-/** Keeps place cards below the top row of map controls (menu, search and compass). */
+/** Keeps place and result cards below the top row of map controls (menu, search and compass). */
 private val PHONE_MAP_TOP_CONTROLS_CLEARANCE = 72.dp
 private const val NOTICE_TILE_SIZE = 36

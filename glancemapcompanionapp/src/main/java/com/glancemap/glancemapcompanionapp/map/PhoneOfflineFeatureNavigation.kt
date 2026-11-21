@@ -25,6 +25,19 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
+/** Where "Navigate" routes to: a tapped map feature or a search result. */
+internal data class PhoneMapNavigationTarget(
+    val name: String,
+    val location: GeoPoint,
+)
+
+internal fun PhoneOfflineMapFeature.navigationTarget() = PhoneMapNavigationTarget(name, location)
+
+internal fun PhoneMapSearchResult.navigationTarget(): PhoneMapNavigationTarget {
+    val destination = GeoPoint(point.latitude, point.longitude)
+    return PhoneMapNavigationTarget(label, destination)
+}
+
 internal data class PhoneOfflineFeatureNavigation(
     val location: PhoneMapLocation?,
     val locationAvailable: Boolean,
@@ -38,12 +51,12 @@ internal fun rememberOfflineFeatureNavigation(
     context: Context,
     inputs: PhoneOfflineFeatureNavigation,
     onRouteSaved: () -> Unit,
-): (PhoneOfflineMapFeature) -> Unit {
+): (PhoneMapNavigationTarget) -> Unit {
     val scope = rememberCoroutineScope()
-    var replacement by remember { mutableStateOf<Pair<PhoneOfflineMapFeature, TrailGuidanceSession>?>(null) }
+    var replacement by remember { mutableStateOf<Pair<PhoneMapNavigationTarget, TrailGuidanceSession>?>(null) }
     var failure by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
-    val start: (PhoneOfflineMapFeature, TrailGuidanceSession?) -> Unit = { feature, previous ->
+    val start: (PhoneMapNavigationTarget, TrailGuidanceSession?) -> Unit = { feature, previous ->
         if (!busy) {
             busy = true
             scope.launch {
@@ -96,7 +109,7 @@ internal fun rememberOfflineFeatureNavigation(
 private suspend fun startOfflineFeatureGuidance(
     context: Context,
     inputs: PhoneOfflineFeatureNavigation,
-    feature: PhoneOfflineMapFeature,
+    feature: PhoneMapNavigationTarget,
     previous: TrailGuidanceSession?,
     onRouteSaved: () -> Unit,
 ) {

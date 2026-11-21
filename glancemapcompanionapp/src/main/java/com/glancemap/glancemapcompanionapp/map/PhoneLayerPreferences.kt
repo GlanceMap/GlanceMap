@@ -25,6 +25,7 @@ internal enum class PhoneLayerShortcut {
 internal data class PhoneLayerPreferencesState(
     val visibleShortcuts: List<PhoneLayerShortcut> = PhoneLayerShortcut.entries,
     val recentMapKeys: List<String> = emptyList(),
+    val measureHintSeen: Boolean = false,
 ) {
     val hiddenShortcuts: List<PhoneLayerShortcut>
         get() = PhoneLayerShortcut.entries.filterNot { it in visibleShortcuts }
@@ -115,7 +116,11 @@ internal class PhoneLayerPreferences(
                 ?.split('\n')
                 ?.filter(String::isNotBlank)
                 .orEmpty()
-        return PhoneLayerPreferencesState(visibleShortcuts = visible, recentMapKeys = recent)
+        return PhoneLayerPreferencesState(
+            visibleShortcuts = visible,
+            recentMapKeys = recent,
+            measureHintSeen = preferences.getBoolean(KEY_MEASURE_HINT_SEEN, false),
+        )
     }
 
     fun save(state: PhoneLayerPreferencesState): PhoneLayerPreferencesState {
@@ -123,6 +128,7 @@ internal class PhoneLayerPreferences(
             .edit()
             .putString(KEY_VISIBLE_SHORTCUTS, state.visibleShortcuts.joinToString(",") { it.name })
             .putString(KEY_RECENT_MAPS, state.recentMapKeys.joinToString("\n"))
+            .putBoolean(KEY_MEASURE_HINT_SEEN, state.measureHintSeen)
             .apply()
         return state
     }
@@ -137,6 +143,7 @@ internal class PhoneLayerPreferences(
         const val PREFERENCES_NAME = "phone_layer_panel"
         const val KEY_VISIBLE_SHORTCUTS = "visible_shortcuts"
         const val KEY_RECENT_MAPS = "recent_maps"
+        const val KEY_MEASURE_HINT_SEEN = "measure_hint_seen"
     }
 }
 
@@ -150,6 +157,10 @@ internal class PhoneLayerPreferencesHolder private constructor(
 
     fun update(preferences: PhoneLayerPreferencesState) {
         state = store.save(preferences)
+    }
+
+    fun markMeasureHintSeen() {
+        if (!state.measureHintSeen) update(state.copy(measureHintSeen = true))
     }
 
     fun recordRecent(layers: List<PhoneMapComparisonLayer>) {

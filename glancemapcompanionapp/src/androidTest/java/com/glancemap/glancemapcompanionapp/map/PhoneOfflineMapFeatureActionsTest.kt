@@ -56,7 +56,7 @@ class PhoneOfflineMapFeatureActionsTest {
                                 ),
                             isMetric = true,
                             onDismiss = {},
-                            actions = OfflineFeatureActions(onNavigate = { navigate(featureForTest()) }),
+                            actions = OfflineFeatureActions(onNavigate = { navigate(featureForTest().navigationTarget()) }),
                         )
                     }
                 }
