@@ -33,8 +33,13 @@ internal fun LazyListScope.libraryFolderEntries(
     val browse = browser.browse
     val folders =
         state.organization.folders
-            .filter { it.category == state.filter && it.parentId == browse.folderId && browse.query.isBlank() }
-            .sortedBy { it.name }
+            .filter {
+                it.category == state.filter &&
+                    it.parentId == browse.folderId &&
+                    browse.query.isBlank() &&
+                    // The on-map filter lists routes from every folder, so folder rows step aside.
+                    !(browse.onMapOnly && state.filter == PhoneLibraryFilter.GPX)
+            }.sortedBy { it.name }
     val regionPoiNames = phoneLibraryRegionPoiNames(browser.allItems)
     val deleteEnabled = !state.isImporting && !actions.guidanceActive && actions.guidanceStartingKey == null
     items(folders, key = { "folder/${it.id}" }) { folder ->

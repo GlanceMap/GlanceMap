@@ -68,7 +68,9 @@ internal fun libraryCompactRow(
             if (guided) {
                 libraryGuidanceControls(paused = guidance.paused)
             } else if (item.isNavigableGpx()) {
-                libraryStartButton(row)
+                libraryStartButton(row) {
+                    showLibraryItemOnMap(item, visibility, state.gpx.globalVisible, actions)
+                }
             }
             libraryRowTrailing(row, visibility, actions, onDetails)
         }

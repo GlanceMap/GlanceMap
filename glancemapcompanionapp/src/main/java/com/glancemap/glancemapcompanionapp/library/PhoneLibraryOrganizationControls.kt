@@ -50,8 +50,10 @@ internal fun libraryCreateFolderDialog(
 internal fun libraryGpxGrouping(
     browse: PhoneLibraryBrowseState,
     onBrowse: (PhoneLibraryBrowseState) -> Unit,
+    onMap: PhoneLibraryOnMapState,
 ) {
     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        libraryOnMapChip(onMap, selected = browse.onMapOnly) { onBrowse(browse.copy(onMapOnly = !browse.onMapOnly)) }
         PhoneLibraryGpxKind.entries.forEach { kind ->
             FilterChip(
                 selected = browse.kind == kind,

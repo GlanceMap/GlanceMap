@@ -42,6 +42,7 @@ internal val phoneLibraryBrowseSaver =
                 it.poiFile.orEmpty(),
                 it.poiCategoryId?.toString().orEmpty(),
                 it.poiSection?.name.orEmpty(),
+                if (it.onMapOnly) "1" else "",
             )
         },
         restore = {
@@ -61,6 +62,7 @@ internal val phoneLibraryBrowseSaver =
                 poiFile = it.getOrNull(5)?.ifEmpty { null },
                 poiCategoryId = it.getOrNull(6)?.toIntOrNull(),
                 poiSection = PhoneLibraryPoiSection.entries.firstOrNull { section -> section.name == it.getOrNull(7) },
+                onMapOnly = it.getOrNull(8) == "1",
             )
         },
     )
@@ -192,7 +194,8 @@ private fun LazyListScope.libraryBrowserHeaderEntries(
     if (state.filter == PhoneLibraryFilter.GPX) {
         item(key = "grouping") {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.weight(1f)) { libraryGpxGrouping(browse, navigation.onBrowse) }
+                val onMap = phoneLibraryOnMapState(browser.allItems, mapState)
+                Box(Modifier.weight(1f)) { libraryGpxGrouping(browse, navigation.onBrowse, onMap) }
                 libraryRouteListMenu(state, mapState, mapActions, browser)
             }
         }
@@ -226,9 +229,6 @@ private fun LazyListScope.libraryOpenFolderEntries(
             }
             libraryMessage(state)
         }
-    }
-    if (folderId == null && state.filter == PhoneLibraryFilter.GPX && !browser.selection.active) {
-        item(key = "on-map-count") { libraryOnMapCounter(browser.allItems, mapState) }
     }
     if (folderId != null && !browser.selection.active) {
         item(key = "folder-show-all") {

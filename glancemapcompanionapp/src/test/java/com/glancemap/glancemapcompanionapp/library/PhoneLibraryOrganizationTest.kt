@@ -75,6 +75,34 @@ class PhoneLibraryOrganizationTest {
     }
 
     @Test
+    fun onMapFilterListsShownRoutesFromEveryFolderBelowTheOpenOne() {
+        val shown = route("shown", "Shown route")
+        val nested = route("nested", "Nested route")
+        val hidden = route("hidden", "Hidden route")
+        val organization =
+            PhoneLibraryOrganization()
+                .createFolder("trip", "Trip", null)
+                .createFolder("day", "Day", "trip")
+                .move(nested, "day")
+        val items = listOf(shown, nested, hidden)
+        val onMap = setOf(shown.key, nested.key)
+        val root = PhoneLibraryBrowseState(onMapOnly = true)
+
+        assertEquals(
+            listOf(shown, nested),
+            browsePhoneLibraryItems(items, PhoneLibraryFilter.GPX, root, organization, onMap),
+        )
+        assertEquals(
+            listOf(nested),
+            browsePhoneLibraryItems(items, PhoneLibraryFilter.GPX, root.copy(folderId = "trip"), organization, onMap),
+        )
+        assertEquals(
+            listOf(shown, hidden),
+            browsePhoneLibraryItems(items, PhoneLibraryFilter.GPX, PhoneLibraryBrowseState(), organization, onMap),
+        )
+    }
+
+    @Test
     fun receivedGpxKeepsItsFolderAndActivityAfterImport() {
         val received = PhoneLibraryItem.ReceivedGpx(File("watch.gpx"), 100L, 1L)
         val imported = route("imported", "Recorded hike", recorded = true)

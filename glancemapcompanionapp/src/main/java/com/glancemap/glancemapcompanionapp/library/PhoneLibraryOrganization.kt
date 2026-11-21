@@ -150,6 +150,8 @@ internal data class PhoneLibraryBrowseState(
     val poiCategoryId: Int? = null,
     /** A POI section chip, such as GPX waypoints; `null` lists every section. */
     val poiSection: PhoneLibraryPoiSection? = null,
+    /** Routes tab: list only routes shown on the map, from every folder below the open one. */
+    val onMapOnly: Boolean = false,
 )
 
 internal data class PhoneLibraryOrganizationActions(
@@ -184,37 +186,6 @@ internal fun PhoneLibraryItem.gpxKind(): PhoneLibraryGpxKind? =
         is PhoneLibraryItem.FolderGpx ->
             if (item.isRecording) PhoneLibraryGpxKind.RECORDING else PhoneLibraryGpxKind.ROUTE
         else -> null
-    }
-
-internal fun browsePhoneLibraryItems(
-    items: List<PhoneLibraryItem>,
-    category: PhoneLibraryFilter,
-    browse: PhoneLibraryBrowseState,
-    organization: PhoneLibraryOrganization,
-): List<PhoneLibraryItem> =
-    filterPhoneLibraryItems(items, category, browse.query).filter { item ->
-        val entry = organization.entry(item)
-        val inFolder =
-            if (!category.hasFolders) {
-                true
-            } else if (browse.query.isBlank()) {
-                entry.folderId == browse.folderId
-            } else {
-                organization.containsFolder(browse.folderId, entry.folderId)
-            }
-        inFolder &&
-            (category != PhoneLibraryFilter.BUNDLES || item.offlineSection() == browse.offlineSection) &&
-            (category != PhoneLibraryFilter.GPX || browse.kind == null || item.gpxKind() == browse.kind) &&
-            (
-                category != PhoneLibraryFilter.POIS ||
-                    browse.poiSection == null ||
-                    (item as? PhoneLibraryItem.Pois)?.source?.section() == browse.poiSection
-            ) &&
-            (
-                category != PhoneLibraryFilter.GPX ||
-                    browse.activity == null ||
-                    entry.activity == browse.activity
-            )
     }
 
 internal fun PhoneLibraryItem.offlineSection(): PhoneLibraryOfflineSection =

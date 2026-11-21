@@ -122,9 +122,11 @@ internal fun libraryPanelContent(
             browse = PhoneLibraryBrowseState(offlineSection = browse.offlineSection)
         }
     val sort = rememberPhoneLibrarySort(state.filter)
+    val onMapKeys = if (browse.onMapOnly) phoneLibraryOnMapState(state.items, mapState).shownKeys else emptySet()
     val visible =
-        remember(state.items, state.filter, browse, state.organization, sort.sort) {
-            browsePhoneLibraryItems(state.items, state.filter, browse, state.organization).sortedForLibrary(sort.sort)
+        remember(state.items, state.filter, browse, state.organization, sort.sort, onMapKeys) {
+            browsePhoneLibraryItems(state.items, state.filter, browse, state.organization, onMapKeys)
+                .sortedForLibrary(sort.sort)
         }
     LaunchedEffect(state.filter, state.organization) {
         if (state.organization.folder(browse.folderId)?.category != state.filter) {

@@ -39,7 +39,10 @@ internal fun libraryVisibilitySwitch(
 
 /** Icon-only so compact rows fit; the content description still names the route. */
 @Composable
-internal fun libraryStartButton(row: PhoneLibraryRowState) {
+internal fun libraryStartButton(
+    row: PhoneLibraryRowState,
+    onShowOnMap: () -> Unit = {},
+) {
     val item = row.item
     val description =
         stringResource(
@@ -47,7 +50,10 @@ internal fun libraryStartButton(row: PhoneLibraryRowState) {
             item.title,
         )
     FilledTonalIconButton(
-        onClick = { row.onStartGuidance(item) },
+        onClick = {
+            onShowOnMap()
+            row.onStartGuidance(item)
+        },
         enabled = row.enabled && row.guidanceEnabled && !row.guidanceLoading,
         modifier =
             Modifier.testTag("library-guidance-${item.key}").semantics {
@@ -111,4 +117,19 @@ internal fun setLibraryItemVisible(
         is PhoneLibraryItem.Pois -> actions.onPoiSourceVisibilityChanged(item.source.fileName, visible)
         else -> Unit
     }
+}
+
+/**
+ * Starting a route puts it on the map: its own switch and the GPX layer are turned on if they were off.
+ * The camera is left alone.
+ */
+internal fun showLibraryItemOnMap(
+    item: PhoneLibraryItem,
+    visibility: PhoneLibraryVisibility?,
+    gpxLayerVisible: Boolean,
+    actions: MapToolsPanelActions,
+) {
+    if (visibility == null || !visibility.available) return
+    if (!visibility.checked) setLibraryItemVisible(item, true, actions)
+    if (!gpxLayerVisible) actions.onGpxVisibilityChanged(true)
 }
