@@ -30,16 +30,14 @@ private fun MapToolPanelState.dragStartFraction(fractionRange: ClosedFloatingPoi
     return if (full) fractionRange.endInclusive else splitFraction.coerceIn(fractionRange)
 }
 
-/** What a grip drag reports to: panel actions, the slide below the smallest size, and opening a closed panel. */
+/** What a grip drag reports to: panel actions and the slide below the smallest size. */
 internal class MapToolPanelResizeHandlers(
     val actions: MapToolScaffoldActions,
     val onCloseOverscroll: (overscrollPx: Float, animate: Boolean) -> Unit,
-    val onOpen: (() -> Unit)?,
 )
 
 /**
- * One drag on a panel grip. A closed panel opens on the first upward move and grows from the toolbar
- * with the finger; any panel dragged below its smallest size slides down and closes on release past
+ * One drag on a panel grip. A panel dragged below its smallest size slides down and closes on release past
  * [closeFraction], otherwise it springs back.
  */
 private class MapToolPanelResizeGesture(
@@ -51,30 +49,21 @@ private class MapToolPanelResizeGesture(
     private var rawFraction = DEFAULT_MAP_TOOL_PANEL_FRACTION
     private var stateBeforeDrag: MapToolPanelState? = null
     private var didResize = false
-    private var openOnMove = false
 
     fun start(state: MapToolPanelState) {
         stateBeforeDrag = state
         didResize = false
-        openOnMove = state.mode == MapToolPanelMode.CLOSED && !axis.isWide && handlers().onOpen != null
-        rawFraction = if (openOnMove) axis.closedStartFraction() else state.dragStartFraction(axis.fractionRange)
+        rawFraction = state.dragStartFraction(axis.fractionRange)
     }
 
     /** Returns whether the move crossed the close point, for a haptic tick. */
     fun move(amount: Offset): Boolean {
         val delta = if (axis.isWide) amount.x * (if (isRtl) -1 else 1) else amount.y
-        // A closed panel only opens upwards.
-        val ignored = delta == 0f || openOnMove && delta > 0f
-        if (axis.axisSizePx <= 0 || ignored) return false
+        if (axis.axisSizePx <= 0 || delta == 0f) return false
         val wasPastClose = rawFraction < closeFraction
         rawFraction -= delta / axis.axisSizePx
         val current = handlers()
-        // Set the slide first, so a panel opening here never shows a frame at its smallest size.
         if (!axis.isWide) current.onCloseOverscroll(axis.closeOverscrollPx(rawFraction), false)
-        if (openOnMove) {
-            openOnMove = false
-            current.onOpen?.invoke()
-        }
         current.actions.onResize(rawFraction.coerceIn(axis.fractionRange))
         didResize = true
         return !axis.isWide && wasPastClose != rawFraction < closeFraction
@@ -94,14 +83,10 @@ private class MapToolPanelResizeGesture(
             current.onCloseOverscroll(0f, true)
         }
         didResize = false
-        openOnMove = false
     }
 }
 
-/**
- * Long-press and drag resizes the panel; on a closed panel it opens [handlers]' `onOpen` panel and pulls
- * it up from the toolbar.
- */
+/** Long-press and drag resizes the panel; dragging it below its smallest size closes it. */
 @Composable
 internal fun mapToolPanelResizeModifier(
     state: MapToolPanelState,

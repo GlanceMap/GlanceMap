@@ -3,7 +3,6 @@ package com.glancemap.glancemapcompanionapp.map
 import androidx.annotation.StringRes
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
@@ -84,34 +83,13 @@ internal fun mapToolLauncher(
             ends =
                 MapToolBarEnds(
                     start = dock.resizeGrip,
-                    end = dock.closeButton ?: dock.onHideToolbar?.let { hide -> { mapToolBarHideGrip(hide) } },
+                    end = dock.closeButton,
                 ),
             rounded = dock.closeButton != null && !atTop,
         ) {
             mapToolBarItems(presentation, expanded, selectTool, actions.onToggleLauncher)
         }
         if (atTop) shortcuts()
-    }
-}
-
-@Composable
-internal fun mapToolReopenHandle(onOpen: () -> Unit) {
-    val description = stringResource(R.string.menu_open_content_description)
-    Box(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .height(24.dp)
-                .semantics { contentDescription = description }
-                .testTag("map-tool-reopen-handle")
-                .clickable(onClick = onOpen),
-        contentAlignment = Alignment.Center,
-    ) {
-        Box(
-            Modifier
-                .size(width = 48.dp, height = 6.dp)
-                .background(MaterialTheme.colorScheme.onSurfaceVariant, RoundedCornerShape(50)),
-        )
     }
 }
 
@@ -155,15 +133,13 @@ private fun RowScope.mapToolBarItems(
 }
 
 /**
- * Where the bar sits relative to a docked portrait panel. [resizeGrip] is the start end, docked or not (it
- * reopens the last panel when none is open); [closeButton] is the end while docked, otherwise the end hides
- * the bar with [onHideToolbar].
+ * Where the bar sits relative to a docked portrait panel: [resizeGrip] at the start and [closeButton] at the
+ * end. Without a docked panel both ends show plain grip dots and do nothing.
  */
 internal data class MapToolBarDock(
     val resizeGrip: (@Composable () -> Unit)? = null,
     val closeButton: (@Composable () -> Unit)? = null,
     val atTop: Boolean = false,
-    val onHideToolbar: (() -> Unit)? = null,
 )
 
 /** What sits at each end of the bar; a missing end shows a plain grip mark. */

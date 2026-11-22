@@ -28,18 +28,10 @@ class MapToolPanelSizingTest {
     }
 
     @Test
-    fun gripArrowAndDotsShowWhereATapGoes() {
+    fun gripArrowShowsWhichWayATapGoes() {
         val split = MapToolPanelState().select(MapTool.LAYER)
         assertTrue(split.nextSizeGrows())
-        assertEquals(3, split.nextSizeDotRows())
         assertFalse(split.cycleSize().nextSizeGrows())
-        assertEquals(2, split.cycleSize().nextSizeDotRows())
-        // From full, a small dragged size shows one row, a larger one two.
-        assertEquals(1, split.resize(0.25f).expand().nextSizeDotRows())
-        assertEquals(2, split.resize(0.6f).expand().nextSizeDotRows())
-        assertEquals(1, mapToolPanelSizeDotRows(0.25f))
-        assertEquals(2, mapToolPanelSizeDotRows(0.4f))
-        assertEquals(3, mapToolPanelSizeDotRows(0.4f, full = true))
     }
 
     @Test
@@ -90,14 +82,6 @@ class MapToolPanelSizingTest {
         }
         val backFromFull = hike.cycleSize().cycleSize()
         assertEquals(0.61f, backFromFull.select(MapTool.LAYER).splitFraction, 0f)
-    }
-
-    @Test
-    fun closedPanelsGrowFromTheToolbar() {
-        val axis = MapToolPanelResizeAxis(isWide = false, axisSizePx = 1_000, fractionRange = 0.1f..1f, launcherPx = 50)
-        assertEquals(0.05f, axis.closedStartFraction(), 0.0001f)
-        // At that point the whole smallest panel (100 px - 50 px toolbar) is slid away.
-        assertEquals(50f, axis.closeOverscrollPx(axis.closedStartFraction()), 0.01f)
     }
 
     @Test

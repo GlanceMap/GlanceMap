@@ -25,14 +25,12 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
@@ -98,9 +96,7 @@ internal fun MapToolScaffold(
     panelContent: @Composable (MapTool, MapToolContentMode, MapToolFeatureSettingsSection) -> Unit,
     headerContent: @Composable (MapTool) -> Unit = {},
 ) {
-    var toolbarCollapsed by rememberSaveable { mutableStateOf(false) }
-    // Dragging a handle below the smallest size slides the panel down until it closes. Set synchronously
-    // during a drag so a panel opening from the closed bar never shows a frame at its smallest size.
+    // Dragging a handle below the smallest size slides the panel down until it closes.
     var closeOverscrollPx by remember { mutableFloatStateOf(0f) }
     var closeOverscrollSpring by remember { mutableStateOf<Job?>(null) }
     val coroutineScope = rememberCoroutineScope()
@@ -116,13 +112,6 @@ internal fun MapToolScaffold(
         }
     }
     val state = presentation.panel
-    // The bar's grip reopens the last bar panel when no panel is open.
-    var lastBarTool by rememberSaveable { mutableStateOf(MapTool.LIBRARY) }
-    LaunchedEffect(state.activeTool) {
-        val tool = state.activeTool ?: return@LaunchedEffect
-        toolbarCollapsed = false
-        if (tool in mapToolBarPanelTools) lastBarTool = tool
-    }
     val isWide = LocalCompanionLayoutContext.current.widthClass != CompanionWidthClass.COMPACT
     var availableSize by remember { mutableStateOf(IntSize.Zero) }
     val axisSize = if (isWide) availableSize.width else availableSize.height
@@ -155,21 +144,11 @@ internal fun MapToolScaffold(
         }
     SideEffect { mapViewport.bottomInsetPx = rendererBottomInsetPx }
     val gripHint = rememberMapToolGripHint()
-    // With no panel open, the bar's start grip reopens the last bar panel (tap, or hold and pull up).
-    val openLastPanel: (() -> Unit)? =
-        if (!isWide && !panelOpen) {
-            {
-                if (presentation.launcherExpanded) actions.onToggleLauncher()
-                actions.onToolSelected(lastBarTool)
-            }
-        } else {
-            null
-        }
     val resizeModifier =
         mapToolPanelResizeModifier(
             state = state,
-            axis = MapToolPanelResizeAxis(isWide, axisSize, fractionRange, launcherHeight),
-            handlers = MapToolPanelResizeHandlers(actions, onCloseOverscroll, openLastPanel),
+            axis = MapToolPanelResizeAxis(isWide, axisSize, fractionRange),
+            handlers = MapToolPanelResizeHandlers(actions, onCloseOverscroll),
         )
     val chrome =
         MapToolPanelChrome(
@@ -183,11 +162,7 @@ internal fun MapToolScaffold(
             // Keep this slot unconditional: Android map views retain their composition identity as panels resize.
             CompositionLocalProvider(
                 LocalMapToolbarHeight provides
-                    if (presentation.toolbarVisible) {
-                        if (toolbarCollapsed) 24.dp else toolbarHeight
-                    } else {
-                        0.dp
-                    },
+                    if (presentation.toolbarVisible) toolbarHeight else 0.dp,
                 LocalPhoneMapTouchSignal provides mapTouchSignal,
                 LocalPhoneMapVisibleArea provides mapViewport,
             ) {
@@ -211,37 +186,24 @@ internal fun MapToolScaffold(
             }
             Column {
                 if (presentation.toolbarVisible && !presentation.fullScreenPage) {
-                    if (toolbarCollapsed) {
-                        mapToolReopenHandle { toolbarCollapsed = false }
-                    } else {
-                        // Shown once, above a bar a split panel is docked to.
-                        if (gripHint.visible && docked && !dockedAtTop) mapToolGripHintCard(gripHint::dismiss)
-                        mapToolLauncher(
-                            presentation = presentation,
-                            actions = actions,
-                            dock =
-                                MapToolBarDock(
-                                    resizeGrip = mapToolBarResizeGripSlot(state, chrome, actions, openLastPanel),
-                                    closeButton =
-                                        if (docked) {
-                                            { mapToolBarCloseGrip(chrome.resizeModifier, actions.onClose) }
-                                        } else {
-                                            null
-                                        },
-                                    atTop = dockedAtTop,
-                                    onHideToolbar =
-                                        if (!isWide && !panelOpen) {
-                                            {
-                                                if (presentation.launcherExpanded) actions.onToggleLauncher()
-                                                toolbarCollapsed = true
-                                            }
-                                        } else {
-                                            null
-                                        },
-                                ),
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                    }
+                    // Shown once, above a bar a split panel is docked to.
+                    if (gripHint.visible && docked && !dockedAtTop) mapToolGripHintCard(gripHint::dismiss)
+                    mapToolLauncher(
+                        presentation = presentation,
+                        actions = actions,
+                        dock =
+                            MapToolBarDock(
+                                resizeGrip = mapToolBarResizeGripSlot(state, chrome, actions),
+                                closeButton =
+                                    if (docked) {
+                                        { mapToolBarCloseGrip(chrome.resizeModifier, actions.onClose) }
+                                    } else {
+                                        null
+                                    },
+                                atTop = dockedAtTop,
+                            ),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
                 }
             }
         },
@@ -458,36 +420,18 @@ private fun mapToolPanelHeader(
     }
 }
 
-/**
- * The toolbar's start grip: it replaces the header resize button while a portrait panel is docked to the
- * bar, and reopens the last bar panel when none is open.
- */
+/** The toolbar's start grip replaces the header resize button while a portrait panel is docked to the bar. */
 @Composable
 private fun mapToolBarResizeGripSlot(
     state: MapToolPanelState,
     chrome: MapToolPanelChrome,
     actions: MapToolScaffoldActions,
-    openPanel: (() -> Unit)?,
 ): (@Composable () -> Unit)? {
-    val docked = chrome.dockedToToolbar
-    if (!docked && openPanel == null) return null
-    val action =
-        if (docked) mapToolNextSizeDescription(state) else stringResource(R.string.map_tool_open_panel)
-    val description = action + ". " + stringResource(R.string.map_tool_resize_hint)
-    val onTap = if (docked) actions.onCycleSize else requireNotNull(openPanel)
-    val next =
-        if (docked) {
-            MapToolGripNext(grows = state.nextSizeGrows(), dotRows = state.nextSizeDotRows())
-        } else {
-            MapToolGripNext(grows = true, dotRows = mapToolPanelSizeDotRows(state.splitFraction))
-        }
-    // One call site for the closed and docked grip, so a hold-and-pull from the closed bar keeps its gesture
-    // when the panel opens under the finger.
-    return { mapToolBarResizeGrip(description, chrome.resizeModifier, onTap, next) }
+    if (!chrome.dockedToToolbar) return null
+    val description = mapToolNextSizeDescription(state) + ". " + stringResource(R.string.map_tool_resize_hint)
+    val tapGrows = state.nextSizeGrows()
+    return { mapToolBarResizeGrip(description, chrome.resizeModifier, actions.onCycleSize, tapGrows) }
 }
-
-/** Tools on the bar whose panel the closed bar's grip can reopen. */
-private val mapToolBarPanelTools = setOf(MapTool.LIBRARY, MapTool.LAYER, MapTool.HIKE)
 
 @Composable
 private fun mapToolNextSizeDescription(state: MapToolPanelState): String =

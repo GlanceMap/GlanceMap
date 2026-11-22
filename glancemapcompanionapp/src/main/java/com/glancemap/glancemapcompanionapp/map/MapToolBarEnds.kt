@@ -2,7 +2,6 @@ package com.glancemap.glancemapcompanionapp.map
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,33 +16,28 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 
-// The end slots of the map toolbar: the resize/open grip at the start, the close button or hide grip at the end.
+// The end grips of the map toolbar: resize at the start, close at the end. A closed bar shows plain dots.
 
 /**
  * Tap cycles the panel size; long-press and drag resizes it (gesture and semantics come from [resizeModifier]).
- * The arrow shows which way a tap moves the panel and the dot rows the size it lands on.
+ * The arrow above the dots shows which way a tap moves the panel.
  */
 @Composable
 internal fun mapToolBarResizeGrip(
     description: String,
     resizeModifier: Modifier,
     onCycleSize: () -> Unit,
-    next: MapToolGripNext,
+    tapGrows: Boolean,
 ) {
     Box(
         modifier =
@@ -55,7 +49,7 @@ internal fun mapToolBarResizeGrip(
                 .testTag("map-tool-resize-handle"),
         contentAlignment = Alignment.Center,
     ) {
-        mapToolBarGripMark(arrowUp = next.grows, dotRows = next.dotRows)
+        mapToolBarGripMark(arrowUp = tapGrows)
     }
 }
 
@@ -78,54 +72,18 @@ internal fun mapToolBarCloseGrip(
                 .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) {
-        mapToolBarGripMark(arrowUp = false, dotRows = 2)
+        // Dots first and the arrow below, the start grip's mirror image.
+        mapToolBarGripMark(arrowUp = false, arrowBelow = true)
     }
 }
 
-@Composable
-internal fun mapToolBarHideGrip(onHide: () -> Unit) {
-    val description = stringResource(R.string.map_tool_hide_toolbar)
-    val currentOnHide by rememberUpdatedState(onHide)
-    val threshold = with(LocalDensity.current) { 8.dp.toPx() }
-    Box(
-        modifier =
-            Modifier
-                .fillMaxSize()
-                .pointerInput(threshold) {
-                    var distance = 0f
-                    detectVerticalDragGestures(
-                        onDragStart = { distance = 0f },
-                        onDragEnd = { if (distance >= threshold) currentOnHide() },
-                        onVerticalDrag = { change, amount ->
-                            change.consume()
-                            distance += amount
-                        },
-                    )
-                }.semantics {
-                    contentDescription = description
-                    customActions =
-                        listOf(
-                            CustomAccessibilityAction(description) {
-                                currentOnHide()
-                                true
-                            },
-                        )
-                },
-        contentAlignment = Alignment.Center,
-    ) {
-        mapToolBarGripMark()
-    }
-}
-
+/** Six grip dots, with an optional arrow above them or, with [arrowBelow], under them. */
 @Composable
 internal fun mapToolBarGripMark(
     arrowUp: Boolean? = null,
-    dotRows: Int = 3,
+    arrowBelow: Boolean = false,
 ) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(3.dp),
-    ) {
+    val arrow: @Composable () -> Unit = {
         if (arrowUp != null) {
             Icon(
                 imageVector = if (arrowUp) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
@@ -134,7 +92,21 @@ internal fun mapToolBarGripMark(
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        repeat(dotRows) {
+    }
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(3.dp),
+    ) {
+        if (!arrowBelow) arrow()
+        mapToolBarGripDots()
+        if (arrowBelow) arrow()
+    }
+}
+
+@Composable
+private fun mapToolBarGripDots() {
+    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        repeat(3) {
             Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                 repeat(2) {
                     Box(
@@ -147,9 +119,3 @@ internal fun mapToolBarGripMark(
         }
     }
 }
-
-/** What a tap on the start grip does next: which way the panel moves and how many dot rows its size gets. */
-internal data class MapToolGripNext(
-    val grows: Boolean,
-    val dotRows: Int,
-)
