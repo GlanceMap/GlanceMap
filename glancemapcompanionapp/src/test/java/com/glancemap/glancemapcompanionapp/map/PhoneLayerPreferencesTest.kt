@@ -56,6 +56,17 @@ class PhoneLayerPreferencesTest {
     }
 
     @Test
+    fun pickerOnlineMapsFollowSettingsRatherThanRecentOrder() {
+        val choices =
+            listOf(
+                LayerMapChoice(PhoneMapComparisonLayer.Online(osm), "OSM"),
+                LayerMapChoice(PhoneMapComparisonLayer.Online(topo), "Topo"),
+            )
+
+        assertEquals(choices.reversed(), choices.inOnlineSourceOrder(listOf(topo, osm)))
+    }
+
+    @Test
     fun shortcutMoveReordersOnlyValidIndices() {
         val order = listOf(PhoneLayerShortcut.ELEVATION, PhoneLayerShortcut.MEASURE, PhoneLayerShortcut.NIGHT)
 

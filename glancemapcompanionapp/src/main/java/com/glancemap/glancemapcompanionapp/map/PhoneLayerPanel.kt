@@ -121,7 +121,7 @@ private fun layerPickerSheetFor(
     onClose: () -> Unit,
 ) {
     layerMapPickerSheet(
-        choices = layerMapChoices(state, role, limit = Int.MAX_VALUE),
+        choices = layerMapChoices(state, role, limit = Int.MAX_VALUE).inOnlineSourceOrder(state.onlineSources),
         selected = layerSelected(state, role),
         title =
             stringResource(

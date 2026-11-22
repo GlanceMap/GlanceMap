@@ -20,6 +20,15 @@ internal data class LayerMapChoice(
     val detail: String = "",
 )
 
+/** Preserve offline ordering while presenting online maps in the user's settings order. */
+internal fun List<LayerMapChoice>.inOnlineSourceOrder(sources: List<PhoneOnlineMapSource>): List<LayerMapChoice> =
+    sortedBy { choice ->
+        when (val layer = choice.layer) {
+            is PhoneMapComparisonLayer.Offline -> -1
+            is PhoneMapComparisonLayer.Online -> sources.indexOf(layer.source).takeIf { it >= 0 } ?: Int.MAX_VALUE
+        }
+    }
+
 /** Compare starts on the same offline map with another theme, else on the most recent other map. */
 internal fun layerDefaultComparison(state: MapToolsLayerState): PhoneMapComparisonLayer? {
     val base = state.base.asComparisonLayer(state.baseOnlineSource)
