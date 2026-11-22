@@ -864,7 +864,8 @@ internal fun FilePickerScreen(
                             CompanionJourneyDiagnostics.liveHikeDashboardOpened(activeHikeSnapshot?.snapshot)
                         }
                         if (area == CompanionHomeArea.ROUTE_WEATHER) {
-                            weatherRouteId = routeLibraryUiState.selectedRoute?.id
+                            weatherRouteId = null
+                            useRouteWeather = true
                         }
                         activeHomeArea = area
                         coroutineScope.launch { drawerState.close() }
@@ -1361,7 +1362,7 @@ internal fun FilePickerScreen(
                                     weather =
                                         if (useRouteWeather) {
                                             routeWeatherUiState.takeIf {
-                                                weatherRoute?.id == routeLibraryUiState.selectedRoute?.id
+                                                weatherRoute != null && weatherRoute.id == routeLibraryUiState.selectedRoute?.id
                                             } ?: RouteWeatherUiState()
                                         } else {
                                             locationWeatherState.weather
