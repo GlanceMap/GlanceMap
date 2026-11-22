@@ -17,6 +17,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -75,11 +76,45 @@ internal fun phoneRecordingLiveStatisticsGrid(
                     setOf(R.string.activity_average_power, R.string.activity_max_power, R.string.activity_max_cadence)
             }
         }
+    val profile = if (recording.session.isActive) recording.activityProfile else settings.activityProfile
+    phoneRecordingDashboardGrid(metrics, profile)
+}
+
+@Composable
+private fun phoneRecordingDashboardGrid(
+    metrics: List<PhoneActivityMetric>,
+    profile: PhoneActivityProfile,
+) {
+    val context = LocalContext.current
+    val dashboardPreferences = remember(context) { PhoneRecordingDashboardPreferences(context) }
+    val dashboardRevision by PhoneRecordingDashboardChanges.revision.collectAsState()
+    val pages = remember(profile, dashboardRevision) { dashboardPreferences.load(profile) }
+    val metricsByLabel = metrics.associateBy { it.label }
+    var selectedPage by remember(profile) { mutableIntStateOf(-1) }
+    val currentPage = selectedPage.takeIf { it in pages.indices } ?: -1
     Column(
         Modifier.fillMaxWidth().testTag("recording-live-statistics"),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        metrics.chunked(4).forEach { row ->
+        mapToolsMapSettingPicker(
+            label = stringResource(R.string.phone_rec_dashboard),
+            selectedLabel =
+                if (currentPage < 0) {
+                    stringResource(R.string.phone_rec_dashboard_all)
+                } else {
+                    stringResource(R.string.phone_rec_dashboard_page, currentPage + 1, pages.size)
+                },
+            options =
+                listOf(-1 to stringResource(R.string.phone_rec_dashboard_all)) +
+                    pages.indices.map { it to stringResource(R.string.phone_rec_dashboard_page, it + 1, pages.size) },
+            onSelect = { selectedPage = it },
+        )
+        visiblePhoneDashboardPages(pages, currentPage).forEach { page ->
+            val row =
+                page.map { name ->
+                    val label = PhoneDashboardMetric.entries.first { it.name == name }.label
+                    metricsByLabel[label] ?: PhoneActivityMetric(label, "—")
+                }
             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 row.forEach { metric ->
                     Surface(

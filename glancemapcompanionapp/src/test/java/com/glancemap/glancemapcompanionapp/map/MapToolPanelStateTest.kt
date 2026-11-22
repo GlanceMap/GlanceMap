@@ -302,6 +302,14 @@ class MapToolPanelStateTest {
     }
 
     @Test
+    fun recordingDashboardBackReturnsToRecordingSettings() {
+        val root = MapToolPanelState().select(MapTool.SETTINGS)
+        val page = root.showFeatureSettingsSection(MapToolFeatureSettingsSection.GENERAL_RECORDING_DASHBOARD)
+        assertEquals(MapToolFeatureSettingsSection.GENERAL_RECORDING, page.back().featureSettingsSection)
+        assertEquals(MapToolFeatureSettingsSection.ROOT, page.back().back().featureSettingsSection)
+    }
+
+    @Test
     fun mapModeToggleAndRecenterKeepOrientationAndFollowAsSeparateState() {
         val northUp = PhoneMapMode()
         val headingUp = northUp.toggleOrientation()

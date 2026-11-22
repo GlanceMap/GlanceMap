@@ -46,6 +46,7 @@ internal enum class MapToolFeatureSettingsSection {
     GENERAL_DATA,
     GENERAL_ACTIVITY,
     GENERAL_RECORDING,
+    GENERAL_RECORDING_DASHBOARD,
     GENERAL_TURN_BY_TURN,
     GENERAL_GPS,
     GENERAL_COMPASS,
@@ -119,6 +120,9 @@ internal data class MapToolPanelState(
         when {
             contentMode == MapToolContentMode.FEATURE_SETTINGS && activeTool == MapTool.LAYER -> showMainContent()
             contentMode == MapToolContentMode.FEATURE_SETTINGS &&
+                featureSettingsSection == MapToolFeatureSettingsSection.GENERAL_RECORDING_DASHBOARD ->
+                copy(featureSettingsSection = MapToolFeatureSettingsSection.GENERAL_RECORDING)
+            contentMode == MapToolContentMode.FEATURE_SETTINGS &&
                 featureSettingsSection != MapToolFeatureSettingsSection.ROOT ->
                 copy(featureSettingsSection = MapToolFeatureSettingsSection.ROOT)
             contentMode == MapToolContentMode.FEATURE_SETTINGS -> showMainContent()
@@ -185,6 +189,7 @@ internal data class MapToolPanelState(
                 MapToolFeatureSettingsSection.GENERAL_DATA,
                 MapToolFeatureSettingsSection.GENERAL_ACTIVITY,
                 MapToolFeatureSettingsSection.GENERAL_RECORDING,
+                MapToolFeatureSettingsSection.GENERAL_RECORDING_DASHBOARD,
                 MapToolFeatureSettingsSection.GENERAL_TURN_BY_TURN,
                 MapToolFeatureSettingsSection.GENERAL_GPS,
                 MapToolFeatureSettingsSection.GENERAL_COMPASS,

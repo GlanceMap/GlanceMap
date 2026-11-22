@@ -76,6 +76,7 @@ internal fun MapToolFeatureSettingsSection.titleResource(tool: MapTool): Int =
         MapToolFeatureSettingsSection.GENERAL_DATA -> R.string.map_tools_settings_data_title
         MapToolFeatureSettingsSection.GENERAL_ACTIVITY -> R.string.phone_profile_title
         MapToolFeatureSettingsSection.GENERAL_RECORDING -> R.string.phone_rec_settings_title
+        MapToolFeatureSettingsSection.GENERAL_RECORDING_DASHBOARD -> R.string.phone_rec_dashboard
         MapToolFeatureSettingsSection.GENERAL_TURN_BY_TURN -> R.string.phone_settings_turn_by_turn
         MapToolFeatureSettingsSection.GENERAL_GPS -> R.string.map_tools_settings_gps_title
         MapToolFeatureSettingsSection.GENERAL_COMPASS -> R.string.map_tools_maps_compass_heading

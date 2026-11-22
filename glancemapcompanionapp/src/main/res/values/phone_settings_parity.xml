@@ -5,6 +5,14 @@
     <string name="phone_rec_distance_vibration">Distance vibration</string>
     <string name="phone_rec_time_vibration">Time vibration</string>
     <string name="phone_rec_with_guidance">Start recording with guidance</string>
+    <string name="phone_rec_dashboard">Dashboard</string>
+    <string name="phone_rec_dashboard_summary">Pages and metrics</string>
+    <string name="phone_rec_dashboard_page">Page %1$d of %2$d</string>
+    <string name="phone_rec_dashboard_all">All pages</string>
+    <string name="phone_rec_dashboard_add">Add dashboard page</string>
+    <string name="phone_rec_dashboard_delete">Delete this page</string>
+    <string name="phone_rec_dashboard_slot">Metric %1$d</string>
+    <string name="phone_rec_dashboard_add_metric">Add metric</string>
     <string name="phone_guidance_turn_alerts">Turn alerts</string>
     <string name="phone_guidance_turn_alerts_all">All turns</string>
     <string name="phone_guidance_turn_alerts_important">Major turns</string>

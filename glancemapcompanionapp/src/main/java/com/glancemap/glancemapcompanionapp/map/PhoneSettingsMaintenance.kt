@@ -114,6 +114,7 @@ private fun resetPhoneSettings(context: Context) {
             .commit()
     }
     PhoneRecordingSettingsState.publish(PhoneRecordingSettingsPreferences(context).load())
+    PhoneRecordingDashboardChanges.invalidate()
 }
 
 /** General settings maintenance rows, mirroring the watch's advanced settings. */

@@ -77,6 +77,10 @@ session does not start a new recording.
 The phone recording panel caches distance and fastest-speed prefixes across sequential point
 revisions and rebuilds them after missed revisions. Elevation and calorie statistics still run
 their full existing calculations because their filters can depend on the complete recording.
+The phone recording dashboard stores hiking and cycling metric pages separately, using stable
+metric names. Its default pages preserve the existing phone statistics order and are displayed
+as rows in the live recording panel, where the user can show all pages or select one. Unsupported readings display a dash; dashboard selection
+does not change recording, sensor-source or GPX calculations.
 - Do not expose Mapsforge or MapLibre types from this module.
 - Keep public units explicit in names, for example `distanceMeters` and `initialBearingDegrees`.
 - Preserve existing behavior with focused unit tests whenever extracting watch logic.

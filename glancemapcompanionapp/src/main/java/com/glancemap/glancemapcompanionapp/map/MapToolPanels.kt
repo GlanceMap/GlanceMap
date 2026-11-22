@@ -824,7 +824,12 @@ internal fun mapToolsSettingsPanel(
                 )
             }
 
-        MapToolFeatureSettingsSection.GENERAL_RECORDING -> phoneRecordingGeneralSettings(state)
+        MapToolFeatureSettingsSection.GENERAL_RECORDING ->
+            phoneRecordingGeneralSettings(state) {
+                onOpenSettingsSection(MapToolFeatureSettingsSection.GENERAL_RECORDING_DASHBOARD)
+            }
+
+        MapToolFeatureSettingsSection.GENERAL_RECORDING_DASHBOARD -> phoneRecordingDashboardSettings(state)
 
         MapToolFeatureSettingsSection.GENERAL_TURN_BY_TURN -> PhoneHikeSettingsPanel()
 

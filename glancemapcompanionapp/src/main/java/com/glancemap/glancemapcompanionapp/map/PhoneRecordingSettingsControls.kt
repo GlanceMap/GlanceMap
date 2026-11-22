@@ -64,10 +64,18 @@ internal fun rememberPhoneRecordingSettingsControls(general: MapToolsGeneralStat
 
 /** General settings > Recording: the REC panel's recording options plus the phone's sensor capabilities. */
 @Composable
-internal fun phoneRecordingGeneralSettings(general: MapToolsGeneralState) {
+internal fun phoneRecordingGeneralSettings(
+    general: MapToolsGeneralState,
+    onOpenDashboard: () -> Unit,
+) {
     val context = LocalContext.current
     val controls = rememberPhoneRecordingSettingsControls(general)
     mapToolPanelColumn(verticalSpacing = 8.dp) {
+        mapToolsSettingsSection(
+            title = stringResource(R.string.phone_rec_dashboard),
+            summary = stringResource(R.string.phone_rec_dashboard_summary),
+            onClick = onOpenDashboard,
+        )
         phoneRecordingFeedbackSettings(controls, context)
         mapToolsMapsToggle(
             label = stringResource(R.string.phone_rec_with_guidance),
