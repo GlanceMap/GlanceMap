@@ -66,6 +66,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.hypot
+import kotlin.math.ln
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
@@ -381,6 +382,7 @@ internal class PhoneOfflineMapsforgeView(
     private val cameraObserver =
         Observer {
             viewportTelemetry.onCameraMoved()
+            cancelMeasurementIfMapZoomed()
             publishUserRotationIfNeeded()
             publishCamera()
         }
@@ -399,7 +401,9 @@ internal class PhoneOfflineMapsforgeView(
             }
 
             override fun onZoomEvent() {
-                twoFingerTapDetector.cancelPendingMeasurement("zoom")
+                // Mapsforge reports this from onScaleBegin, as soon as two fingers are down and before the map
+                // zooms, so only an actual scale change may cancel a two-finger measure press.
+                cancelMeasurementIfMapZoomed()
                 publishUserCameraInput()
             }
         }
@@ -444,6 +448,9 @@ internal class PhoneOfflineMapsforgeView(
     private var hasLocationPermission = false
     private var locationFollowUnavailableReported = false
     private var suppressNextMapTap = false
+
+    /** Map scale when the second finger went down, to tell a pinch from a two-finger measure press. */
+    private var scaleAtTwoFingerDown: Double? = null
     private var renderReadyReported = false
     private var applyingProgrammaticRotation = false
     private var disposed = false
@@ -470,6 +477,9 @@ internal class PhoneOfflineMapsforgeView(
             if (event.actionMasked == MotionEvent.ACTION_DOWN) suppressNextMapTap = false
             if (event.actionMasked == MotionEvent.ACTION_POINTER_DOWN && event.pointerCount == 2) {
                 recordMeasureGesture("measure_two_finger_down", "")
+                scaleAtTwoFingerDown = mapView.model.mapViewPosition.scaleFactor
+            } else if (event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL) {
+                scaleAtTwoFingerDown = null
             }
             val measurementOwnsGesture = twoFingerTapDetector.onTouchEvent(event)
             if (measurementOwnsGesture) {
@@ -1240,7 +1250,17 @@ internal class PhoneOfflineMapsforgeView(
         }
     }
 
+    /** A two-finger press becomes a pinch only once the map's scale actually moved since the second finger. */
+    private fun cancelMeasurementIfMapZoomed() {
+        val start = scaleAtTwoFingerDown ?: return
+        if (phoneMapsforgeScaleChangedForMeasure(start, mapView.model.mapViewPosition.scaleFactor)) {
+            scaleAtTwoFingerDown = null
+            twoFingerTapDetector.cancelPendingMeasurement("zoom")
+        }
+    }
+
     /** Diagnostics for the two-finger measure gesture, with the state that decides whether it may start. */
+
     private fun recordMeasureGesture(
         event: String,
         detail: String,
@@ -2097,3 +2117,15 @@ private val PHONE_OFFLINE_SCREEN_MARKER_KINDS =
 
 /** A point-selection marker bitmap is cached per marker kind and label. */
 private typealias PointSelectionMarkerKey = Pair<PhoneMapPointSelectionMarkerKind, String?>
+
+/** True once the map scale moved by more than [PHONE_MAPSFORGE_MEASURE_ZOOM_TOLERANCE] zoom levels. */
+internal fun phoneMapsforgeScaleChangedForMeasure(
+    startScaleFactor: Double,
+    currentScaleFactor: Double,
+): Boolean {
+    val valid = startScaleFactor > 0.0 && currentScaleFactor > 0.0
+    return valid && abs(ln(currentScaleFactor / startScaleFactor) / ln(2.0)) > PHONE_MAPSFORGE_MEASURE_ZOOM_TOLERANCE
+}
+
+/** Zoom levels a two-finger press may drift before it counts as a pinch. */
+private const val PHONE_MAPSFORGE_MEASURE_ZOOM_TOLERANCE = 0.02

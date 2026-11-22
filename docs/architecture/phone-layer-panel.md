@@ -21,6 +21,12 @@ From top to bottom (`PhoneLayerPanel.kt`):
    a measurement is placed or "Got it" is tapped. It shows only the first time: placing a
    measurement, "Got it" or Cancel saves `measure_hint_seen` in the Layers panel preferences.
    Its Cancel button also turns Measure off.
+   On the offline map, Mapsforge reports a zoom event from `onScaleBegin`, as soon as two
+   fingers are down and before anything zooms, so a two-finger press is cancelled as a pinch
+   only once the map scale actually moved by more than 0.02 zoom levels since the second
+   finger (`phoneMapsforgeScaleChangedForMeasure`). Before this, every offline two-finger
+   press was dropped about 20 ms in, so a measurement could only be started on the online map.
+   The 3D terrain view has no measuring, because two fingers tilt it there.
 2. **Map**: one row for the current map (`layerMapSlot`): its name, an **Offline** or
    **Online** pill and, for an offline map, its theme. The row has two separate tap
    targets: the map part opens the map picker sheet (`layerMapPickerSheet`), and an
