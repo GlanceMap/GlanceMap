@@ -157,7 +157,6 @@ private const val PHONE_STORAGE_OPERATION_POLL_DELAY_MS = 50L
 private const val PHONE_STORAGE_RENDER_STOP_DELAY_MS = 100L
 private const val PHONE_MAP_FEATURE_DIAGNOSTICS_TAG = "PhoneMapFeature"
 private const val PHONE_MAP_NANOS_PER_MILLISECOND = 1_000_000L
-private const val PHONE_ROUTE_TOOLS_PREVIEW_OVERLAY_ID = "route-tools-preview"
 
 private fun PhoneOfflineStorageMigrationPhase.isPhoneStorageMigrationActive(): Boolean =
     this in
@@ -387,6 +386,25 @@ private data class GpxOverlayState(
     val isVisible: Boolean,
     val settings: PhoneMapGpxSettings,
 )
+
+@Composable
+private fun rememberGpxOverlayState(
+    gpxOverlays: List<PhoneMapGpxOverlay>,
+    routePreview: PhoneMapGpxOverlay?,
+    showTracks: Boolean,
+    settings: PhoneMapGpxSettings,
+): GpxOverlayState =
+    remember(gpxOverlays, routePreview, showTracks, settings) {
+        val overlays =
+            gpxOverlays.filterNot { it.id == PHONE_ROUTE_TOOLS_PREVIEW_OVERLAY_ID } +
+                listOfNotNull(routePreview)
+        GpxOverlayState(
+            overlays = overlays,
+            segments = overlays.flatMap(PhoneMapGpxOverlay::segments),
+            isVisible = showTracks || routePreview != null,
+            settings = settings,
+        )
+    }
 
 private data class GpxFitCallbacks(
     val onFitted: () -> Unit,
@@ -1279,107 +1297,28 @@ internal fun CompanionMapScreen(
                 }
             }
     }
-    val recordingDisplayName = stringResource(R.string.phone_rec_activity_name)
-    val savedGpxGeometry =
-        remember(
-            gpxUiState.items,
-            mapUiState.contentVisibility.gpxTracks,
-            recordingSettings.showSavedActivities,
-        ) {
-            gpxUiState.items.enabledOverlays(
-                globalVisible = mapUiState.contentVisibility.gpxTracks,
+    val trackOverlays =
+        rememberPhoneMapTrackOverlays(
+            PhoneMapTrackOverlayInputs(
+                items = gpxUiState.items,
+                showTracks = mapUiState.contentVisibility.gpxTracks,
                 showSavedActivities = recordingSettings.showSavedActivities,
-            )
-        }
-    val savedGpxOverlays =
-        remember(savedGpxGeometry, gpxCustomization, gpxSettings, libraryOrganization) {
-            savedGpxGeometry.withAppearance(gpxUiState.items, gpxCustomization, gpxSettings, libraryOrganization)
-        }
-    val discoveryOverlay =
-        remember(discoveredPreview, discoveryOpen, mapUiState.toolPanel.activeTool) {
-            val visible = discoveryOpen && mapUiState.toolPanel.activeTool == MapTool.GPX
-            discoveredPreview?.takeIf { visible }?.let { trail ->
-                PhoneMapGpxOverlay(
-                    "discovery/${trail.id}",
-                    trail.title,
-                    PhoneMapGpxTrack(trail.id, trail.geometry).toRouteSegments(),
-                )
-            }
-        }
-    val discoveryOverlays =
-        remember(discoveryMapSelection, discoveryOverlay) {
-            discoveryMapOverlays(discoveryMapSelection.visibleTrails, discoveryOverlay)
-        }
-    val savedGpxFitSegments =
-        remember(savedGpxGeometry, discoveryOverlay) {
-            discoveryOverlay?.segments ?: savedGpxGeometry.flatMap { it.segments }
-        }
-    val recordingOverlay =
-        remember(recordingState.pointsRevision, recordingState.session.isActive, recordingDisplayName) {
-            phoneRecordingOverlay(recordingState, recordingDisplayName)
-        }
-    val hikeOverlay =
-        remember(hikeUi.model, hikeTrackEnabled) {
-            hikeUi.model?.takeIf { hikeTrackEnabled }?.let { model ->
-                PhoneMapGpxOverlay("hike/${model.route.id}", model.route.title, model.mapSegments)
-            }
-        }
-    val gpxOverlays =
-        remember(
-            savedGpxOverlays,
-            recordingOverlay,
-            hikeOverlay,
-            discoveryOverlays,
-            mapUiState.contentVisibility.gpxTracks,
-            missionLayer?.overlays,
-        ) {
-            if (!mapUiState.contentVisibility.gpxTracks && discoveryOverlays.isNotEmpty()) {
-                discoveryOverlays
-            } else {
-                savedGpxOverlays.filterNot { hikeOverlay != null && it.id == hikeTrackId } +
-                    listOfNotNull(recordingOverlay, hikeOverlay) + discoveryOverlays +
-                    missionLayer?.overlays.orEmpty()
-            }
-        }
-    val visibleMultiPointRoutePreview = routeToolsState.visibleMultiPointRoutePreview()
-    val multiPointDraftConnectorPoints = routeToolsState.multiPointDraftConnectorPoints()
-    val routePreviewName = stringResource(R.string.map_route_tools_route_preview)
-    val routePreviewOverlay =
-        remember(
-            visibleMultiPointRoutePreview,
-            multiPointDraftConnectorPoints,
-            routePreviewName,
-            gpxSettings,
-        ) {
-            val routeSegments =
-                visibleMultiPointRoutePreview
-                    ?.let { preview ->
-                        PhoneMapGpxTrack(
-                            id = PHONE_ROUTE_TOOLS_PREVIEW_OVERLAY_ID,
-                            points = preview.points,
-                        ).toRouteSegments()
-                    }.orEmpty()
-            val connectorSegment =
-                multiPointDraftConnectorPoints
-                    .takeIf { it.size >= 2 }
-                    ?.let { points -> PhoneMapRouteSegment(points) }
-            val segments = routeSegments + listOfNotNull(connectorSegment)
-            if (segments.isNotEmpty()) {
-                PhoneMapGpxOverlay(
-                    id = PHONE_ROUTE_TOOLS_PREVIEW_OVERLAY_ID,
-                    displayName = routePreviewName,
-                    segments = segments,
-                    settings = gpxSettings,
-                )
-            } else {
-                null
-            }
-        }
-    val mapGpxOverlays =
-        remember(gpxOverlays, routePreviewOverlay) {
-            gpxOverlays.filterNot { overlay -> overlay.id == PHONE_ROUTE_TOOLS_PREVIEW_OVERLAY_ID } +
-                listOfNotNull(routePreviewOverlay)
-        }
+                customization = gpxCustomization,
+                settings = gpxSettings,
+                organization = libraryOrganization,
+                discoverySelection = discoveryMapSelection,
+                discoveredPreview =
+                    discoveredPreview.takeIf {
+                        discoveryOpen && mapUiState.toolPanel.activeTool == MapTool.GPX
+                    },
+                recording = recordingState,
+                hike = hikeUi.model.takeIf { hikeTrackEnabled },
+                missionOverlays = missionLayer?.overlays,
+            ),
+        )
+    val savedGpxGeometry = trackOverlays.savedGeometry
+    val savedGpxFitSegments = trackOverlays.fitSegments
+    val gpxOverlays = trackOverlays.overlays
     val switchToOfflineMap: (PhoneOfflineMap) -> Unit = { selectedMap ->
         mapUiState = mapUiState.nextComparisonSelectionRequest()
         mapSourcePreference = mapSourcePreferences.saveOffline(selectedMap)
@@ -1702,12 +1641,46 @@ internal fun CompanionMapScreen(
                 ),
             onRouteSaved = onRouteSaved,
         )
+    val liveRoute =
+        rememberPhoneLiveRoute(
+            PhoneLiveRouteInputs(
+                enabled = mapSettings.liveRoutingEnabled,
+                visible =
+                    mapActive &&
+                        mapUiState.toolPanel.mode == MapToolPanelMode.CLOSED &&
+                        !mapUiState.mapMode.isOffline &&
+                        !storageMigrationState.phase.isPhoneStorageMigrationActive() &&
+                        pendingOfflineMap == null &&
+                        terrainPreview == null &&
+                        !routeToolsState.isOpen &&
+                        !weatherPointSelection &&
+                        !hikeUi.pickingCheckpoint &&
+                        !discoveryPickingPoint &&
+                        !poiCreationActive &&
+                        !poiCreationDialogVisible &&
+                        !searchOpen &&
+                        searchSelection == null &&
+                        selectedPoi == null &&
+                        identifiedMapFeature == null &&
+                        distanceMeasurement == null &&
+                        routeAnalysis == null &&
+                        (
+                            !mapSettings.distanceMeasurementEnabled ||
+                                rememberPhoneLayerPreferences().state.measureHintSeen
+                        ),
+                location = mapLocation.takeIf { locationState.hasPermission && locationMarkerFresh },
+                target = liveMapPosition?.target.takeIf { mapUiState.mapMode.isDetachedFromLocation },
+                routingDataVersion = routingDataVersion,
+                gpx = gpxSettings,
+                general = generalSettings,
+            ),
+        )
     val gpxOverlayState =
-        GpxOverlayState(
-            overlays = mapGpxOverlays,
-            segments = mapGpxOverlays.flatMap(PhoneMapGpxOverlay::segments),
-            isVisible =
-                mapUiState.contentVisibility.gpxTracks || discoveryOverlays.isNotEmpty() || routePreviewOverlay != null,
+        rememberGpxOverlayState(
+            gpxOverlays = gpxOverlays,
+            routePreview =
+                rememberPhoneRouteToolsPreviewOverlay(routeToolsState, gpxSettings) ?: liveRoute?.preview?.overlay,
+            showTracks = mapUiState.contentVisibility.gpxTracks || trackOverlays.hasDiscoveryOverlays,
             settings = gpxSettings,
         )
     val selectLocalMapLauncher =
@@ -2185,6 +2158,7 @@ internal fun CompanionMapScreen(
                                     pendingMigration.phase == PhoneOfflineStorageMigrationPhase.VERIFYING,
                             message = migrationTextResources.getString(R.string.map_tools_settings_storage_checking),
                         )
+                    liveMapPosition = null
                     bundleViewModel.cancel()
                     fileTransferViewModel.cancelTransfer()
                     fileTransferViewModel.cancelPoiImport(context)
@@ -3936,8 +3910,7 @@ internal fun CompanionMapScreen(
                                 enabled =
                                     !comparisonOwnsSemanticOverlays &&
                                         (
-                                            mapSettings.liveElevationEnabled ||
-                                                mapSettings.liveDistanceEnabled ||
+                                            mapSettings.livePointerEnabled ||
                                                 routePointSelectionPhase != null ||
                                                 poiCreationActive
                                         ),
@@ -4170,8 +4143,7 @@ internal fun CompanionMapScreen(
                                     observeOnlineLiveMapPosition(
                                         runtime = activeComparisonMapRuntime,
                                         enabled =
-                                            mapSettings.liveElevationEnabled ||
-                                                mapSettings.liveDistanceEnabled ||
+                                            mapSettings.livePointerEnabled ||
                                                 routePointSelectionPhase != null ||
                                                 poiCreationActive,
                                         location = mapLocation,
@@ -4572,8 +4544,7 @@ internal fun CompanionMapScreen(
                                     observeOnlineLiveMapPosition(
                                         runtime = activeComparisonMapRuntime,
                                         enabled =
-                                            mapSettings.liveElevationEnabled ||
-                                                mapSettings.liveDistanceEnabled ||
+                                            mapSettings.livePointerEnabled ||
                                                 routePointSelectionPhase != null ||
                                                 poiCreationActive,
                                         location = mapLocation,
@@ -5089,6 +5060,14 @@ internal fun CompanionMapScreen(
                     onTurnOff = {
                         mapSettings = mapSettingsPreferences.save(mapSettings.copy(distanceMeasurementEnabled = false))
                     },
+                )
+                PhoneLiveRouteCard(
+                    state = liveRoute,
+                    isMetric = generalSettings.isMetric,
+                    onClose = {
+                        mapSettings = mapSettingsPreferences.save(mapSettings.copy(liveRoutingEnabled = false))
+                    },
+                    saveScope = coroutineScope,
                 )
                 phoneMapLiveMetrics(
                     location = mapLocation,

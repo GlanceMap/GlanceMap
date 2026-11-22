@@ -149,9 +149,16 @@ internal fun BoxScope.PhoneMapResultCard(
     stats: List<PhoneMapPopupStat> = emptyList(),
     closeLabel: String = stringResource(R.string.common_action_close),
     primaryAction: PhoneMapPopupAction? = null,
+    modifier: Modifier = Modifier,
+    compact: Boolean = false,
     content: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
-    PhoneMapFloatingCard(Alignment.TopCenter, Modifier.phoneMapResultCardPlacement().testTag("map-result-card")) {
+    val style = if (compact) PhoneMapCardStyle(verticalSpacing = 6, contentPadding = 10) else PhoneMapCardStyle()
+    PhoneMapFloatingCard(
+        alignment = Alignment.TopCenter,
+        modifier = modifier.phoneMapResultCardPlacement().testTag("map-result-card"),
+        style = style,
+    ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (stats.isEmpty()) {
                 Text(
@@ -163,7 +170,10 @@ internal fun BoxScope.PhoneMapResultCard(
                     modifier = Modifier.weight(1f),
                 )
             } else {
-                Row(modifier = Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    modifier = Modifier.weight(1f),
+                    horizontalArrangement = Arrangement.spacedBy(if (compact) 6.dp else 8.dp),
+                ) {
                     stats.forEach { stat -> PhoneMapPopupStatColumn(stat, Modifier.weight(1f)) }
                 }
             }

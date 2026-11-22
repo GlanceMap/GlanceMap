@@ -1,8 +1,14 @@
 package com.glancemap.glancemapcompanionapp.map
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.res.stringResource
+import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.profile.TrailPoint
 import com.glancemap.trailcore.profile.buildTrailRouteProfile
+
+internal const val PHONE_ROUTE_TOOLS_PREVIEW_OVERLAY_ID = "route-tools-preview"
 
 /** Distance, elevation, and time summary shared by direct estimates and routed previews. */
 internal data class PhoneRouteSelectionPreview(
@@ -37,6 +43,25 @@ internal fun PhoneRouteToolsUiState.multiPointDraftConnectorPoints(): List<GeoPo
         chainPoints.takeLast(2)
     } else {
         emptyList()
+    }
+}
+
+@Composable
+internal fun rememberPhoneRouteToolsPreviewOverlay(
+    state: PhoneRouteToolsUiState,
+    settings: PhoneMapGpxSettings,
+): PhoneMapGpxOverlay? {
+    val preview = state.visibleMultiPointRoutePreview()
+    val draft = state.multiPointDraftConnectorPoints()
+    val name = stringResource(R.string.map_route_tools_route_preview)
+    return remember(preview, draft, name, settings) {
+        val segments =
+            preview
+                ?.let { PhoneMapGpxTrack(PHONE_ROUTE_TOOLS_PREVIEW_OVERLAY_ID, it.points).toRouteSegments() }
+                .orEmpty() + listOfNotNull(draft.takeIf { it.size >= 2 }?.let { PhoneMapRouteSegment(it) })
+        segments.takeIf { it.isNotEmpty() }?.let {
+            PhoneMapGpxOverlay(PHONE_ROUTE_TOOLS_PREVIEW_OVERLAY_ID, name, it, settings = settings)
+        }
     }
 }
 

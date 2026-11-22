@@ -9,7 +9,7 @@ them. Rendering, comparison validation and theme storage are unchanged by this p
 From top to bottom (`PhoneLayerPanel.kt`):
 
 1. **Shortcuts** (`PhoneLayerDisplayControls.kt`): a 4-column grid of map display toggles
-   (elevation, distance, measure, night, slope, 3D buildings, 3D terrain). Night and slope
+   (elevation, distance, live routing, measure, night, slope, 3D buildings, 3D terrain). Night and slope
    only appear on an offline base, and slope is disabled without elevation data, as before.
    **3D buildings** (the 45° tilted view) only appears when OpenFreeMap is map A or B,
    because its vector style is the only one that extrudes buildings. It is disabled while
@@ -91,7 +91,7 @@ One app-wide `PhoneLayerPreferencesHolder` backs both the panel and the map over
 
 ## Constraint: `CompanionMapScreen` size
 
-The `CompanionMapScreen` composable body compiles to roughly 65,525 bytes, just under the
-JVM's 65,535-byte method limit. Layers panel logic therefore lives in its own files and
-reaches shared state through `rememberPhoneLayerPreferences()` instead of new locals or
-parameters in that method. Adding code directly to that body will fail with "Method too large".
+The `CompanionMapScreen` composable has reached the JVM's 65,535-byte method limit in
+past builds. Layers panel logic lives in its own files and reaches shared state through
+`rememberPhoneLayerPreferences()`. `PhoneMapTrackOverlays.kt` prepares GPX overlays outside
+the screen method.

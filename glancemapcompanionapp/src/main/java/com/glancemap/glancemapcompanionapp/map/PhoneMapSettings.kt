@@ -133,6 +133,7 @@ internal data class PhoneMapSettings(
     val zoomMaxScaleMeters: Int = DEFAULT_PHONE_MAP_ZOOM_MAX_SCALE_METERS,
     val liveElevationEnabled: Boolean = false,
     val liveDistanceEnabled: Boolean = false,
+    val liveRoutingEnabled: Boolean = false,
     val distanceMeasurementEnabled: Boolean = false,
     val hillShadingEnabled: Boolean = false,
     val tiltedViewEnabled: Boolean = false,
@@ -148,6 +149,9 @@ internal data class PhoneMapSettings(
     val hiddenOnlineSources: Set<PhoneOnlineMapSource> = emptySet(),
     val onlineSourceOrder: List<PhoneOnlineMapSource> = PhoneOnlineMapSource.entries,
 ) {
+    val livePointerEnabled: Boolean
+        get() = liveElevationEnabled || liveDistanceEnabled || liveRoutingEnabled
+
     fun normalized(): PhoneMapSettings {
         val farthestOut = nearestPhoneMapScaleStep(zoomMinScaleMeters)
         val closestIn = nearestPhoneMapScaleStep(zoomMaxScaleMeters)
@@ -276,6 +280,7 @@ internal class PhoneMapSettingsPreferences(
                     ),
                 liveElevationEnabled = preferences.getBoolean(KEY_LIVE_ELEVATION_ENABLED, false),
                 liveDistanceEnabled = preferences.getBoolean(KEY_LIVE_DISTANCE_ENABLED, false),
+                liveRoutingEnabled = preferences.getBoolean(KEY_LIVE_ROUTING_ENABLED, false),
                 distanceMeasurementEnabled = preferences.getBoolean(KEY_DISTANCE_MEASUREMENT_ENABLED, false),
                 hillShadingEnabled = preferences.getBoolean(KEY_HILL_SHADING_ENABLED, false),
                 tiltedViewEnabled = preferences.getBoolean(KEY_TILTED_VIEW_ENABLED, false),
@@ -337,6 +342,7 @@ internal class PhoneMapSettingsPreferences(
             .putInt(KEY_ZOOM_MAX_SCALE_METERS, normalized.zoomMaxScaleMeters)
             .putBoolean(KEY_LIVE_ELEVATION_ENABLED, normalized.liveElevationEnabled)
             .putBoolean(KEY_LIVE_DISTANCE_ENABLED, normalized.liveDistanceEnabled)
+            .putBoolean(KEY_LIVE_ROUTING_ENABLED, normalized.liveRoutingEnabled)
             .putBoolean(KEY_DISTANCE_MEASUREMENT_ENABLED, normalized.distanceMeasurementEnabled)
             .putBoolean(KEY_HILL_SHADING_ENABLED, normalized.hillShadingEnabled)
             .putBoolean(KEY_TILTED_VIEW_ENABLED, normalized.tiltedViewEnabled)
@@ -391,6 +397,7 @@ internal class PhoneMapSettingsPreferences(
         const val KEY_ZOOM_MAX_SCALE_METERS = "zoom_max_scale_meters"
         const val KEY_LIVE_ELEVATION_ENABLED = "live_elevation_enabled"
         const val KEY_LIVE_DISTANCE_ENABLED = "live_distance_enabled"
+        const val KEY_LIVE_ROUTING_ENABLED = "live_routing_enabled"
         const val KEY_DISTANCE_MEASUREMENT_ENABLED = "distance_measurement_enabled"
         const val KEY_HILL_SHADING_ENABLED = "hill_shading_enabled"
         const val KEY_TILTED_VIEW_ENABLED = "tilted_view_enabled"

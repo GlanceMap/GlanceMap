@@ -14,6 +14,7 @@ import androidx.compose.ui.platform.LocalContext
 internal enum class PhoneLayerShortcut {
     ELEVATION,
     DISTANCE,
+    LIVE_ROUTING,
     MEASURE,
     NIGHT,
     SLOPE,
@@ -109,6 +110,13 @@ internal class PhoneLayerPreferences(
             preferences
                 .getString(KEY_VISIBLE_SHORTCUTS, null)
                 ?.let(::parseShortcuts)
+                ?.let { saved ->
+                    if (preferences.getBoolean(KEY_LIVE_ROUTING_SHORTCUT_ADDED, false)) {
+                        saved
+                    } else {
+                        (saved + PhoneLayerShortcut.LIVE_ROUTING).distinct()
+                    }
+                }
                 ?: PhoneLayerShortcut.entries
         val recent =
             preferences
@@ -127,6 +135,7 @@ internal class PhoneLayerPreferences(
         preferences
             .edit()
             .putString(KEY_VISIBLE_SHORTCUTS, state.visibleShortcuts.joinToString(",") { it.name })
+            .putBoolean(KEY_LIVE_ROUTING_SHORTCUT_ADDED, true)
             .putString(KEY_RECENT_MAPS, state.recentMapKeys.joinToString("\n"))
             .putBoolean(KEY_MEASURE_HINT_SEEN, state.measureHintSeen)
             .apply()
@@ -142,6 +151,7 @@ internal class PhoneLayerPreferences(
     private companion object {
         const val PREFERENCES_NAME = "phone_layer_panel"
         const val KEY_VISIBLE_SHORTCUTS = "visible_shortcuts"
+        const val KEY_LIVE_ROUTING_SHORTCUT_ADDED = "live_routing_shortcut_added"
         const val KEY_RECENT_MAPS = "recent_maps"
         const val KEY_MEASURE_HINT_SEEN = "measure_hint_seen"
     }

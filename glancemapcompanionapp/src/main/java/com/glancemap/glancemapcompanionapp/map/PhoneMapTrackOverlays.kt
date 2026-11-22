@@ -1,0 +1,101 @@
+package com.glancemap.glancemapcompanionapp.map
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.res.stringResource
+import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.discovery.PublishedTrail
+import com.glancemap.glancemapcompanionapp.discovery.TrailMapSelectionState
+import com.glancemap.glancemapcompanionapp.hike.PhoneHikeRouteModel
+import com.glancemap.glancemapcompanionapp.library.PhoneLibraryOrganization
+
+internal data class PhoneMapTrackOverlayInputs(
+    val items: List<PhoneMapGpxItem>,
+    val showTracks: Boolean,
+    val showSavedActivities: Boolean,
+    val customization: PhoneGpxCustomizationState,
+    val settings: PhoneMapGpxSettings,
+    val organization: PhoneLibraryOrganization,
+    val discoverySelection: TrailMapSelectionState,
+    val discoveredPreview: PublishedTrail?,
+    val recording: PhoneRecordingUiState,
+    val hike: PhoneHikeRouteModel?,
+    val missionOverlays: List<PhoneMapGpxOverlay>?,
+)
+
+internal data class PhoneMapTrackOverlays(
+    val savedGeometry: List<PhoneMapGpxOverlay>,
+    val fitSegments: List<PhoneMapRouteSegment>,
+    val overlays: List<PhoneMapGpxOverlay>,
+    val hasDiscoveryOverlays: Boolean,
+)
+
+/** Builds route overlays outside the map screen's JVM method. */
+@Composable
+internal fun rememberPhoneMapTrackOverlays(inputs: PhoneMapTrackOverlayInputs): PhoneMapTrackOverlays {
+    val recordingDisplayName = stringResource(R.string.phone_rec_activity_name)
+    val savedGeometry =
+        remember(inputs.items, inputs.showTracks, inputs.showSavedActivities) {
+            inputs.items.enabledOverlays(
+                globalVisible = inputs.showTracks,
+                showSavedActivities = inputs.showSavedActivities,
+            )
+        }
+    val savedOverlays =
+        remember(savedGeometry, inputs.customization, inputs.settings, inputs.organization) {
+            savedGeometry.withAppearance(inputs.items, inputs.customization, inputs.settings, inputs.organization)
+        }
+    val discoveryOverlay = rememberDiscoveredPreview(inputs.discoveredPreview)
+    val discoveryOverlays =
+        remember(inputs.discoverySelection, discoveryOverlay) {
+            discoveryMapOverlays(inputs.discoverySelection.visibleTrails, discoveryOverlay)
+        }
+    val fitSegments =
+        remember(savedGeometry, discoveryOverlay) {
+            discoveryOverlay?.segments ?: savedGeometry.flatMap { it.segments }
+        }
+    val recordingOverlay =
+        remember(inputs.recording.pointsRevision, inputs.recording.session.isActive, recordingDisplayName) {
+            phoneRecordingOverlay(inputs.recording, recordingDisplayName)
+        }
+    val hikeOverlay =
+        remember(inputs.hike) {
+            inputs.hike?.let { model ->
+                PhoneMapGpxOverlay("hike/${model.route.id}", model.route.title, model.mapSegments)
+            }
+        }
+    val overlays =
+        remember(
+            savedOverlays,
+            recordingOverlay,
+            hikeOverlay,
+            discoveryOverlays,
+            inputs.showTracks,
+            inputs.missionOverlays,
+        ) {
+            if (!inputs.showTracks && discoveryOverlays.isNotEmpty()) {
+                discoveryOverlays
+            } else {
+                val hikeTrackId =
+                    inputs.hike
+                        ?.route
+                        ?.trackId
+                        ?.removePrefix("gpx/")
+                savedOverlays.filterNot { hikeOverlay != null && it.id == hikeTrackId } +
+                    listOfNotNull(recordingOverlay, hikeOverlay) + discoveryOverlays + inputs.missionOverlays.orEmpty()
+            }
+        }
+    return PhoneMapTrackOverlays(savedGeometry, fitSegments, overlays, discoveryOverlays.isNotEmpty())
+}
+
+@Composable
+private fun rememberDiscoveredPreview(trail: PublishedTrail?): PhoneMapGpxOverlay? =
+    remember(trail) {
+        trail?.let {
+            PhoneMapGpxOverlay(
+                "discovery/${it.id}",
+                it.title,
+                PhoneMapGpxTrack(it.id, it.geometry).toRouteSegments(),
+            )
+        }
+    }

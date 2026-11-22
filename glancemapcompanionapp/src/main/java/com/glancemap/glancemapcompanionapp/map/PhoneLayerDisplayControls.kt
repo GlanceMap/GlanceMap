@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddCircle
 import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.Directions
 import androidx.compose.material.icons.filled.Landscape
 import androidx.compose.material.icons.filled.LocationCity
 import androidx.compose.material.icons.filled.RemoveCircle
@@ -103,6 +104,15 @@ private fun layerShortcutSpecs(
             enabled = true,
             shown = true,
         ) { onSettings(settings.copy(liveDistanceEnabled = !settings.liveDistanceEnabled)) },
+        LayerShortcutSpec(
+            PhoneLayerShortcut.LIVE_ROUTING,
+            R.string.map_layer_live_routing,
+            R.string.map_layer_live_routing,
+            Icons.Filled.Directions,
+            checked = settings.liveRoutingEnabled,
+            enabled = true,
+            shown = true,
+        ) { onSettings(settings.copy(liveRoutingEnabled = !settings.liveRoutingEnabled)) },
         LayerShortcutSpec(
             PhoneLayerShortcut.MEASURE,
             R.string.map_layer_quick_measure,
