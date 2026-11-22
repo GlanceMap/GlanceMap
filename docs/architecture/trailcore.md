@@ -81,6 +81,9 @@ The phone recording dashboard stores hiking and cycling metric pages separately,
 metric names. Its default pages preserve the existing phone statistics order and are displayed
 as rows in the live recording panel, where the user can show all pages or select one. Unsupported readings display a dash; dashboard selection
 does not change recording, sensor-source or GPX calculations.
+Guidance dashboard pages use the phone's current route state and preserve the default remaining
+distance, time, ascent and descent. Turn instructions and off-route warnings stay outside the
+configurable metric pages. Page preferences are phone-local and reset with guidance settings.
 - Do not expose Mapsforge or MapLibre types from this module.
 - Keep public units explicit in names, for example `distanceMeters` and `initialBearingDegrees`.
 - Preserve existing behavior with focused unit tests whenever extracting watch logic.

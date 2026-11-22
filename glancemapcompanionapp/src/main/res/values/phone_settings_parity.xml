@@ -13,6 +13,15 @@
     <string name="phone_rec_dashboard_delete">Delete this page</string>
     <string name="phone_rec_dashboard_slot">Metric %1$d</string>
     <string name="phone_rec_dashboard_add_metric">Add metric</string>
+    <string name="phone_guidance_metric_remaining">Remaining distance</string>
+    <string name="phone_guidance_metric_time">Remaining time</string>
+    <string name="phone_guidance_metric_ascent">Remaining ascent</string>
+    <string name="phone_guidance_metric_descent">Remaining descent</string>
+    <string name="phone_guidance_metric_travelled">Route distance covered</string>
+    <string name="phone_guidance_metric_altitude">Current altitude</string>
+    <string name="phone_guidance_metric_progress">Route progress</string>
+    <string name="phone_guidance_metric_value">%1$s: %2$s</string>
+    <string name="phone_guidance_progress_value">%1$d%%</string>
     <string name="phone_guidance_turn_alerts">Turn alerts</string>
     <string name="phone_guidance_turn_alerts_all">All turns</string>
     <string name="phone_guidance_turn_alerts_important">Major turns</string>

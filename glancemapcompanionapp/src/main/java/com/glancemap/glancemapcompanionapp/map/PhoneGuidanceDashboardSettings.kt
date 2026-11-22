@@ -1,0 +1,64 @@
+package com.glancemap.glancemapcompanionapp.map
+
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.glancemap.glancemapcompanionapp.R
+
+@Composable
+internal fun phoneGuidanceDashboardSettings() {
+    val context = LocalContext.current
+    val preferences = remember(context) { PhoneGuidanceDashboardPreferences(context) }
+    val revision by PhoneGuidanceDashboardChanges.revision.collectAsState()
+    val pages = remember(revision) { preferences.load() }
+    var selectedPage by remember { mutableIntStateOf(0) }
+    val index = selectedPage.coerceIn(pages.indices)
+    OutlinedButton(onClick = { selectedPage = (index + 1) % pages.size }) {
+        Text(stringResource(R.string.phone_rec_dashboard_page, index + 1, pages.size))
+    }
+    if (pages.size < 5) {
+        OutlinedButton(onClick = {
+            preferences.save(addGuidanceDashboardPage(pages))
+            selectedPage = pages.size
+        }) { Text(stringResource(R.string.phone_rec_dashboard_add)) }
+    }
+    if (pages.size > 1) {
+        OutlinedButton(onClick = {
+            preferences.save(removePhoneDashboardPage(pages, index))
+            selectedPage = index.coerceAtMost(pages.size - 2)
+        }) { Text(stringResource(R.string.phone_rec_dashboard_delete)) }
+    }
+    pages[index].forEachIndexed { slot, name ->
+        val current = PhoneGuidanceMetric.entries.first { it.name == name }
+        mapToolsMapSettingPicker(
+            label = stringResource(R.string.phone_rec_dashboard_slot, slot + 1),
+            selectedLabel = stringResource(current.label),
+            options = PhoneGuidanceMetric.entries.map { it.name to stringResource(it.label) },
+            onSelect = { metric ->
+                val updated =
+                    pages.mapIndexed { pageIndex, page ->
+                        if (pageIndex == index) {
+                            page.mapIndexed { slotIndex, value ->
+                                if (slotIndex == slot) metric else value
+                            }
+                        } else {
+                            page
+                        }
+                    }
+                preferences.save(updated)
+            },
+        )
+    }
+    if (pages[index].size < 4) {
+        OutlinedButton(onClick = {
+            preferences.save(pages.mapIndexed { i, page -> if (i == index) page + "REMAINING" else page })
+        }) { Text(stringResource(R.string.phone_rec_dashboard_add_metric)) }
+    }
+}

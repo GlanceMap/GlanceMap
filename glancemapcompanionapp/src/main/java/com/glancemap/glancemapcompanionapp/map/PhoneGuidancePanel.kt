@@ -198,15 +198,25 @@ internal fun PhoneHikeSettingsPanel() {
     val context = LocalContext.current
     val preferences = remember(context) { PhoneGuidanceFeedbackPreferences(context) }
     var settings by remember(context) { mutableStateOf(preferences.load()) }
-    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    var dashboard by remember { mutableStateOf(false) }
+    Column(
+        modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
         Text(stringResource(R.string.phone_guidance_title), style = MaterialTheme.typography.titleSmall)
-        GuidanceFeedbackSwitches(settings) {
-            settings = it
-            preferences.save(it)
-        }
-        PhoneGuidanceOptions(settings) {
-            settings = it
-            preferences.save(it)
+        if (dashboard) {
+            OutlinedButton(onClick = { dashboard = false }) { Text(stringResource(R.string.common_action_back)) }
+            phoneGuidanceDashboardSettings()
+        } else {
+            OutlinedButton(onClick = { dashboard = true }) { Text(stringResource(R.string.phone_rec_dashboard)) }
+            GuidanceFeedbackSwitches(settings) {
+                settings = it
+                preferences.save(it)
+            }
+            PhoneGuidanceOptions(settings) {
+                settings = it
+                preferences.save(it)
+            }
         }
     }
 }
@@ -497,37 +507,7 @@ private fun GuidanceSummary(
             }
         }
     }
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(
-            stringResource(
-                R.string.phone_guidance_remaining,
-                formatGuidanceDistance(context, guidance.distanceRemainingMeters, isMetric),
-            ),
-            style = MaterialTheme.typography.bodySmall,
-        )
-        guidance.estimatedRemainingSeconds?.let { seconds ->
-            Text(
-                stringResource(R.string.phone_guidance_time, formatGuidanceDuration(context, seconds)),
-                style = MaterialTheme.typography.bodySmall,
-            )
-        }
-    }
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(
-            stringResource(
-                R.string.phone_guidance_ascent,
-                formatGuidanceDistance(context, guidance.remainingAscentMeters, isMetric),
-            ),
-            style = MaterialTheme.typography.bodySmall,
-        )
-        Text(
-            stringResource(
-                R.string.phone_guidance_descent,
-                formatGuidanceDistance(context, guidance.remainingDescentMeters, isMetric),
-            ),
-            style = MaterialTheme.typography.bodySmall,
-        )
-    }
+    phoneGuidanceDashboardDisplay(context, guidance, isMetric)
 }
 
 private fun guidanceArrow(guidance: TrailGuidanceState): String =
