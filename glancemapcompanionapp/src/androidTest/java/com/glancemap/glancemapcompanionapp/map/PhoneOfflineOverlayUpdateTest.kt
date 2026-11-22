@@ -11,8 +11,10 @@ import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.poi.PoiType
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -169,6 +171,39 @@ class PhoneOfflineOverlayUpdateTest {
                     .filterIsInstance<Marker>()
                     .size,
             )
+        }
+    }
+
+    @Test
+    fun removingAndReaddingPoisKeepsSharedCachedBitmapUsable() {
+        setContent()
+        composeRule.runOnIdle {
+            val first = state.pois.single()
+            val second = first.copy(id = "second")
+            overlays.update(state.copy(pois = listOf(first, second)))
+            val bitmap =
+                mapView.layerManager.layers
+                    .filterIsInstance<Marker>()
+                    .first()
+                    .bitmap
+
+            overlays.update(state.copy(pois = listOf(second)))
+            assertFalse(bitmap.isDestroyed)
+            assertTrue(bitmap.width > 0)
+
+            overlays.update(state.copy(pois = emptyList()))
+            assertFalse(bitmap.isDestroyed)
+            overlays.update(state.copy(pois = listOf(first)))
+            assertSame(
+                bitmap,
+                mapView.layerManager.layers
+                    .filterIsInstance<Marker>()
+                    .single()
+                    .bitmap,
+            )
+            assertTrue(bitmap.width > 0)
+            overlays.dispose()
+            assertTrue(bitmap.isDestroyed)
         }
     }
 

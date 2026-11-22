@@ -1575,6 +1575,8 @@ internal class PhoneOfflineMapsforgeOverlayLayers(
             pointSelectionMarkers.clear()
             poiMarkersById.values.forEach { marker -> removePoiMarker(layers, marker) }
             poiMarkersById.clear()
+            poiMarkerBitmapCache.values.forEach { bitmaps -> bitmaps.values.forEach { it.decrementRefCount() } }
+            poiMarkerBitmapCache.clear()
             locationAccuracyCircle?.let { circle -> layers.remove(circle) }
             locationAccuracyCircle = null
         }
@@ -1843,6 +1845,11 @@ private class PhoneOfflinePoiMarker(
         0,
         0,
     ) {
+    init {
+        // The cache and each marker own separate references to this shared bitmap.
+        bitmap.incrementRefCount()
+    }
+
     override fun onTap(
         tapLatLong: LatLong,
         tapXY: Point,
