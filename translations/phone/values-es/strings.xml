@@ -11,7 +11,6 @@
     <string name="library_activity_title">"Actividad"</string>
     <string name="library_folder_create">"Crear"</string>
     <string name="library_item_route">"Ruta"</string>
-    <string name="library_item_recording">"Grabación"</string>
     <string name="library_clear_search">"Borrar búsqueda"</string>
     <string name="map_title">"Mapa"</string>
     <string name="map_tool_poi_title">"POI"</string>

@@ -1,0 +1,13 @@
+<resources>
+    <string name="phone_worldwind_loading_percent">"Chargement du terrain 3D, %1$d%%"</string>
+    <string name="phone_worldwind_loaded">"Terrain 3D chargé"</string>
+    <string name="map_tools_maps_settings_3d_title">"3D - Bêta"</string>
+    <string name="map_tools_maps_3d_hiking_theme">"Thème randonnée 3D"</string>
+    <string name="map_tools_maps_3d_hiking_theme_summary">"Utilise le thème randonnée pour les cartes 3D hors ligne. Désactivez cette option pour utiliser le thème de carte sélectionné."</string>
+    <string name="map_tools_maps_settings_3d_summary">"Couleurs d’altitude et ombrage du relief"</string>
+    <string name="map_tools_maps_3d_elevation_colors">"Couleurs d’altitude"</string>
+    <string name="map_tools_maps_3d_elevation_colors_summary">"Colore le terrain 3D en bleu pour la zone visible la plus basse et en rouge pour la plus haute."</string>
+    <string name="map_tools_maps_3d_relief_strength">"Intensité du relief : %1$d%%"</string>
+    <string name="map_tools_maps_3d_relief_strength_off">"Intensité du relief : désactivée"</string>
+    <string name="map_tools_maps_3d_relief_strength_summary">"Ombrage les pentes depuis le nord-ouest pour rendre le relief plus lisible."</string>
+</resources>

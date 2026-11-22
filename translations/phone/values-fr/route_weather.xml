@@ -1,5 +1,37 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="route_weather_speed">"Vitesse"</string>
     <string name="weather_current_location">"Position actuelle"</string>
+    <string name="route_weather_location">"%1$s · %2$s"</string>
+    <string name="route_weather_cached">"En cache"</string>
+    <string name="route_weather_upcoming">"Jours à venir"</string>
+    <string name="route_weather_today">"Aujourd’hui"</string>
+    <string name="route_weather_tomorrow">"Demain"</string>
+    <string name="route_weather_rain">"Pluie"</string>
+    <string name="route_weather_rain_increase">"Le risque de pluie atteint %1$s à %2$s."</string>
+    <string name="route_weather_wind">"Vent"</string>
+    <string name="route_weather_visibility">"Visibilité"</string>
+    <string name="route_weather_freezing">"Limite du gel"</string>
+    <string name="route_weather_no_hours">"Aucune prévision horaire à venir pour ce jour. Essayez d’actualiser les prévisions."</string>
+    <string name="route_weather_expanded">"Développé"</string>
+    <string name="route_weather_collapsed">"Réduit"</string>
+    <string name="route_weather_ready_to_load">"Charger les prévisions à cette position du GPX."</string>
+    <string name="weather_choose_location">"Choisir sur la carte"</string>
+    <string name="weather_selected_location">"Position sélectionnée"</string>
+    <string name="weather_choose_location_hint">"Touchez un point ou recherchez un lieu pour charger sa météo."</string>
+    <string name="weather_finding_location">"Recherche de votre position actuelle…"</string>
+    <string name="weather_location_unavailable">"Position indisponible. Autorisez l’accès à la position et réessayez, ou choisissez un point sur la carte."</string>
+    <string name="weather_choose_source">"Choisissez un itinéraire, utilisez votre position actuelle ou sélectionnez un point sur la carte."</string>
+    <string name="weather_loading">"Chargement des prévisions…"</string>
+    <string name="weather_load">"Charger la météo"</string>
+    <string name="weather_ready_to_load">"Charger les prévisions pour cette position."</string>
+    <string name="route_weather_now">"Maintenant"</string>
+    <string name="route_weather_range">"%1$s–%2$s"</string>
+    <string name="route_weather_sunset_at">"Coucher du soleil %1$s"</string>
+    <string name="route_weather_morning">"Matin"</string>
+    <string name="route_weather_afternoon">"Après-midi"</string>
+    <string name="route_weather_evening">"Soir"</string>
+    <string name="route_weather_night">"Nuit"</string>
+    <string name="weather_source_here">"Ici"</string>
+    <string name="weather_source_map">"Carte"</string>
+    <string name="weather_source_route">"Itinéraire"</string>
 </resources>
