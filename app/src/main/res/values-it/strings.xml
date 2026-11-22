@@ -2051,6 +2051,8 @@
     <string name="navigation_missing_map_not_now">"Non ora"</string>
     <string name="navigation_missing_map_never_again">"Non mostrare più"</string>
     <string name="settings_fullscreen_mode">"Schermo intero"</string>
+    <string name="settings_fullscreen_auto_mode">Modalità automatica</string>
+    <string name="settings_fullscreen_auto_delay">Ritardo: %1$ss</string>
     <string name="settings_choose_visible_controls">"Scegli comandi visibili"</string>
     <string name="settings_fullscreen_controls_help">"Scegli i comandi da tenere visibili. Restano valide le normali impostazioni della mappa. Puoi sempre uscire."</string>
     <string name="settings_fullscreen_show_menu">"Mostra pulsante menu"</string>
