@@ -1509,12 +1509,15 @@ internal class PhoneOfflineMapsforgeOverlayLayers(
     private var appliedMapSettings = PhoneMapSettings()
     private var appliedLocation: PhoneMapLocation? = null
     private var updatePending = false
+    private var disposed = false
 
     fun update(state: PhoneOfflineMapSurfaceState) {
-        if (!updatePending && matchesAppliedState(state)) return
+        // Marker bitmaps are released on dispose, so a late update must not add markers again.
+        if (disposed || (!updatePending && matchesAppliedState(state))) return
         // Even a return to the applied state must replace an older gesture-deferred update.
         updatePending = true
         PhoneMapLayerMutationCoordinator.mutateLayers(mapView, OVERLAY_MUTATION_KEY) { layers ->
+            if (disposed) return@mutateLayers
             if (appliedGpxOverlays != state.gpxOverlays || appliedGpxSettings != state.gpxSettings) {
                 syncGpxLayers(layers, state.gpxOverlays, state.gpxSettings)
             }
@@ -1558,6 +1561,8 @@ internal class PhoneOfflineMapsforgeOverlayLayers(
             appliedLocation == state.location
 
     fun dispose() {
+        if (disposed) return
+        disposed = true
         PhoneMapLayerMutationCoordinator.mutateLayersImmediately(mapView) { layers ->
             gpxLayersById.values.flatten().forEach { layer ->
                 layers.remove(layer)
@@ -1566,6 +1571,8 @@ internal class PhoneOfflineMapsforgeOverlayLayers(
             gpxLayersById.clear()
             routeAnalysisMarkers.values.forEach(layers::remove)
             routeAnalysisMarkers.clear()
+            // These markers are removed without onDestroy, so the cached bitmaps hold the only reference.
+            routeAnalysisMarkerBitmaps.values.forEach(AndroidBitmap::decrementRefCount)
             distanceMeasurementLine?.let { line ->
                 layers.remove(line)
                 line.latLongs.clear()
@@ -1573,6 +1580,8 @@ internal class PhoneOfflineMapsforgeOverlayLayers(
             distanceMeasurementLine = null
             pointSelectionMarkers.forEach(layers::remove)
             pointSelectionMarkers.clear()
+            pointSelectionMarkerBitmaps.values.forEach(AndroidBitmap::decrementRefCount)
+            pointSelectionMarkerBitmaps.clear()
             poiMarkersById.values.forEach { marker -> removePoiMarker(layers, marker) }
             poiMarkersById.clear()
             poiMarkerBitmapCache.values.forEach { bitmaps -> bitmaps.values.forEach { it.decrementRefCount() } }
@@ -1759,6 +1768,10 @@ internal class PhoneOfflineMapsforgeOverlayLayers(
                     bitmap = requireNotNull(markerBitmapByIcon[poi.icon]),
                     onPoiSelected = onPoiSelected,
                 ).also(layers::add)
+        }
+        // Every remaining marker now uses the current appearance; markers own their own references.
+        (poiMarkerBitmapCache.keys - appearanceKey).forEach { staleKey ->
+            poiMarkerBitmapCache.remove(staleKey)?.values?.forEach(AndroidBitmap::decrementRefCount)
         }
     }
 

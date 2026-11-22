@@ -207,6 +207,48 @@ class PhoneOfflineOverlayUpdateTest {
         }
     }
 
+    @Test
+    fun poiAppearanceChangeReleasesStaleBitmapsAndKeepsCurrentOnes() {
+        setContent()
+        composeRule.runOnIdle {
+            overlays.update(state)
+            val original = poiMarkerBitmap()
+            val small = state.copy(poiSettings = state.poiSettings.copy(iconSize = PhoneMapPoiIconSize.SMALL))
+            overlays.update(small)
+            val current = poiMarkerBitmap()
+            assertNotSame(original, current)
+            assertTrue(original.isDestroyed)
+            assertFalse(current.isDestroyed)
+            assertTrue(current.width > 0)
+        }
+    }
+
+    @Test
+    fun disposeReleasesSelectionBitmapsAndIgnoresLaterUpdates() {
+        setContent()
+        composeRule.runOnIdle {
+            val selection =
+                PhoneMapPointSelectionMarker(PhoneMapPointSelectionMarkerKind.POINT_A, PhoneMapCoordinate(51.0, 0.0))
+            overlays.update(state.copy(pois = emptyList(), pointSelectionMarkers = listOf(selection)))
+            val bitmap =
+                mapView.layerManager.layers
+                    .filterIsInstance<Marker>()
+                    .single()
+                    .bitmap
+            overlays.dispose()
+            assertTrue(bitmap.isDestroyed)
+
+            overlays.update(state)
+            assertTrue(mapView.layerManager.layers.none { it is Marker || it is Polyline })
+        }
+    }
+
+    private fun poiMarkerBitmap() =
+        mapView.layerManager.layers
+            .filterIsInstance<Marker>()
+            .single()
+            .bitmap
+
     private fun setContent() {
         composeRule.runOnUiThread { AndroidGraphicFactory.createInstance(composeRule.activity.application) }
         composeRule.setContent {
