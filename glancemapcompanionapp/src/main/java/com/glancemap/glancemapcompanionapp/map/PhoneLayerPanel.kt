@@ -191,11 +191,6 @@ private fun layerCompareSection(
             stringResource(R.string.map_layer_compare_b),
             rowCallbacks(LayerMapRole.COMPARISON),
         )
-        Text(
-            stringResource(R.string.map_layer_compare_hint),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }
 

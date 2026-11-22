@@ -519,7 +519,9 @@ private fun RowScope.mapToolHeaderTitle(
                             tool.titleResource(state.contentMode)
                         },
                     ),
-                modifier = Modifier.weight(1f, fill = false),
+                // Layers' short title takes only its width, so the spacer below can push legend and settings
+                // to the trailing edge instead of sharing the free space with the title.
+                modifier = if (tool == MapTool.LAYER) Modifier else Modifier.weight(1f, fill = false),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

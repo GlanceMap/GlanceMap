@@ -2140,7 +2140,6 @@
     <string name="map_layer_compare_b">B · Compare with</string>
     <string name="map_layer_compare_a_short">A</string>
     <string name="map_layer_compare_b_short">B</string>
-    <string name="map_layer_compare_hint">Use the slider on the map to blend A and B.</string>
     <string name="map_legend_selected_map_intro">Legend and reference material for the selected map.</string>
     <string name="hike_preview">Route preview</string>
     <string name="hike_close_tab">Close activity tab</string>
