@@ -17,8 +17,24 @@ class PhoneGpxContentCacheTest {
         assertEquals(1.1, location.latitude, 0.0)
     }
 
-    private fun gpx(latitude: String): ByteArray {
-        val xml = "<gpx><trk><trkseg><trkpt lat=\"$latitude\" lon=\"2\"/><trkpt lat=\"3\" lon=\"4\"/></trkseg></trk></gpx>"
+    @Test
+    fun fileOverCombinedPointBudgetIsNotRetainedAndKeepsExistingEntries() {
+        val cache = PhoneGpxContentCache(maxPoints = 3)
+        val retained = cache.parse(gpx("1.0"))
+        // Two track points plus two waypoints exceed the combined budget although each count fits alone.
+        val withWaypoints = gpx("5.0", waypoints = 2)
+        val oversized = cache.parse(withWaypoints)
+        assertNotSame(oversized, cache.parse(withWaypoints))
+        assertSame(retained, cache.parse(gpx("1.0")))
+    }
+
+    private fun gpx(
+        latitude: String,
+        waypoints: Int = 0,
+    ): ByteArray {
+        val wpts = (1..waypoints).joinToString("") { index -> "<wpt lat=\"$index\" lon=\"$index\"/>" }
+        val track = "<trk><trkseg><trkpt lat=\"$latitude\" lon=\"2\"/><trkpt lat=\"3\" lon=\"4\"/></trkseg></trk>"
+        val xml = "<gpx>$wpts$track</gpx>"
         return xml.toByteArray()
     }
 }

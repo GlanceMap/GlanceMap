@@ -6,11 +6,17 @@ import java.security.MessageDigest
 import java.util.LinkedHashMap
 
 /** Reuses parsed data only for identical file contents; failed parses are never cached. */
-internal class PhoneGpxContentCache {
+internal class PhoneGpxContentCache(
+    private val maxEntries: Int = MAX_ENTRIES,
+    private val maxPoints: Int = MAX_POINTS,
+    private val maxBytes: Int = MAX_BYTES,
+) {
     private data class Entry(
         val parsed: ParsedCompanionRoute,
         val bytes: Int,
-    )
+    ) {
+        val points: Int get() = parsed.points.size + parsed.waypoints.size
+    }
 
     private val entries = LinkedHashMap<List<Byte>, Entry>(16, 0.75f, true)
     private var retainedPoints = 0
@@ -20,17 +26,24 @@ internal class PhoneGpxContentCache {
     fun parse(bytes: ByteArray): ParsedCompanionRoute {
         val key = MessageDigest.getInstance("SHA-256").digest(bytes).toList()
         entries[key]?.let { return it.parsed }
-        val parsed = CompanionGpxRouteParser.parse(bytes.inputStream())
-        if (parsed.points.size > MAX_POINTS || parsed.waypoints.size > MAX_POINTS || bytes.size > MAX_BYTES) return parsed
-        entries[key] = Entry(parsed, bytes.size)
-        retainedPoints += parsed.points.size + parsed.waypoints.size
-        retainedBytes += bytes.size
-        while (entries.size > MAX_ENTRIES || retainedPoints > MAX_POINTS || retainedBytes > MAX_BYTES) {
+        val entry = Entry(CompanionGpxRouteParser.parse(bytes.inputStream()), bytes.size)
+        // Admission uses the same combined point budget as eviction, so an oversized file cannot flush the cache.
+        if (entry.points <= maxPoints && entry.bytes <= maxBytes) retain(key, entry)
+        return entry.parsed
+    }
+
+    private fun retain(
+        key: List<Byte>,
+        entry: Entry,
+    ) {
+        entries[key] = entry
+        retainedPoints += entry.points
+        retainedBytes += entry.bytes
+        while (entries.size > maxEntries || retainedPoints > maxPoints || retainedBytes > maxBytes) {
             val evicted = entries.remove(entries.keys.first()) ?: break
-            retainedPoints -= evicted.parsed.points.size + evicted.parsed.waypoints.size
+            retainedPoints -= evicted.points
             retainedBytes -= evicted.bytes
         }
-        return parsed
     }
 
     private companion object {

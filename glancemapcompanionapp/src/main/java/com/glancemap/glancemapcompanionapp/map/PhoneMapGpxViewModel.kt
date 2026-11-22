@@ -9,6 +9,7 @@ import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -211,6 +212,8 @@ internal class PhoneMapGpxViewModel(
             val items =
                 buildList {
                     routeSources.forEach { source ->
+                        // Stop a superseded load between files so it does not compete with its replacement.
+                        ensureActive()
                         val item = routeLibraryGpxItem(source)
                         if (item == null) {
                             skippedCount += 1
@@ -220,6 +223,7 @@ internal class PhoneMapGpxViewModel(
                         }
                     }
                     folderSources.forEach { source ->
+                        ensureActive()
                         val item = folderGpxItem(source)
                         if (item == null) {
                             skippedCount += 1
