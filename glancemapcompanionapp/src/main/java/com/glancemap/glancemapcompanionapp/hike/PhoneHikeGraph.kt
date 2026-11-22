@@ -34,12 +34,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.PhoneClockFormat
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import kotlin.math.roundToInt
 
-private val graphClock: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
+private val graphClock: DateTimeFormatter get() = PhoneClockFormat.time
 private val LivePositionColor = Color(0xFF0284C7)
 private val CursorColor = Color(0xFF7C3AED)
 

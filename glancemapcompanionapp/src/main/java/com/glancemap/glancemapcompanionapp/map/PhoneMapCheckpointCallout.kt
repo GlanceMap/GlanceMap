@@ -337,7 +337,7 @@ private fun checkpointDuration(seconds: Double): String {
 
 private fun Double.roundToLong(): Long = kotlin.math.round(this).toLong()
 
-private val CLOCK_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
+private val CLOCK_FORMAT: DateTimeFormatter get() = PhoneClockFormat.time
 private const val CALLOUT_WIDTH = 264
 private const val TAIL_WIDTH = 20
 private const val TAIL_HEIGHT = 10

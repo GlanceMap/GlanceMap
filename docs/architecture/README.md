@@ -29,6 +29,9 @@ This folder documents the watch-side architecture and major runtime flows.
 - `phone-offline-map-feature-identify.md`
   - Tapping named features drawn on the phone's offline map.
 
+- `phone-clock-format.md`
+  - The profile's 12/24-hour time format and where displayed times use it.
+
 - `phone-hike-checkpoint-callout.md`
   - Tapping a hike checkpoint flag on the phone map: live distance, climb, time and ETA.
 

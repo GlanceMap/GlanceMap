@@ -1,6 +1,7 @@
 package com.glancemap.glancemapcompanionapp.map
 
 import android.content.Context
+import android.text.format.DateFormat
 
 internal enum class PhoneActivityProfile(
     val storageValue: String,
@@ -22,6 +23,7 @@ internal data class PhoneGeneralSettings(
     val userWeightKg: Float = DEFAULT_PHONE_USER_WEIGHT_KG,
     val backpackWeightKg: Float = DEFAULT_PHONE_BACKPACK_WEIGHT_KG,
     val bikeWeightKg: Float = DEFAULT_PHONE_BIKE_WEIGHT_KG,
+    val timeFormat: PhoneTimeFormat = PhoneTimeFormat.SYSTEM,
 ) {
     fun normalized(): PhoneGeneralSettings =
         copy(
@@ -34,10 +36,17 @@ internal data class PhoneGeneralSettings(
 internal class PhoneGeneralSettingsPreferences(
     context: Context,
 ) {
-    private val preferences =
-        context.applicationContext.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
+    private val appContext = context.applicationContext
+    private val preferences = appContext.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
 
-    fun load(): PhoneGeneralSettings =
+    /** Loading also refreshes [PhoneClockFormat], which picks up a change to the phone's own setting. */
+    fun load(): PhoneGeneralSettings = readSettings().also(::applyClockFormat)
+
+    private fun applyClockFormat(settings: PhoneGeneralSettings) {
+        PhoneClockFormat.apply(settings.timeFormat, DateFormat.is24HourFormat(appContext))
+    }
+
+    private fun readSettings(): PhoneGeneralSettings =
         PhoneGeneralSettings(
             isMetric = preferences.getBoolean(KEY_IS_METRIC, true),
             activityProfile =
@@ -47,6 +56,7 @@ internal class PhoneGeneralSettingsPreferences(
             userWeightKg = preferences.getFloat(KEY_USER_WEIGHT_KG, DEFAULT_PHONE_USER_WEIGHT_KG),
             backpackWeightKg = preferences.getFloat(KEY_BACKPACK_WEIGHT_KG, DEFAULT_PHONE_BACKPACK_WEIGHT_KG),
             bikeWeightKg = preferences.getFloat(KEY_BIKE_WEIGHT_KG, DEFAULT_PHONE_BIKE_WEIGHT_KG),
+            timeFormat = PhoneTimeFormat.fromStorageValue(preferences.getString(KEY_TIME_FORMAT, null)),
         ).normalized()
 
     fun isOnlineSearchEnabled(): Boolean = preferences.getBoolean(KEY_ONLINE_SEARCH_ENABLED, true)
@@ -70,7 +80,9 @@ internal class PhoneGeneralSettingsPreferences(
             .putFloat(KEY_USER_WEIGHT_KG, normalized.userWeightKg)
             .putFloat(KEY_BACKPACK_WEIGHT_KG, normalized.backpackWeightKg)
             .putFloat(KEY_BIKE_WEIGHT_KG, normalized.bikeWeightKg)
+            .putString(KEY_TIME_FORMAT, normalized.timeFormat.storageValue)
             .apply()
+        applyClockFormat(normalized)
         return normalized
     }
 
@@ -81,6 +93,7 @@ internal class PhoneGeneralSettingsPreferences(
         const val KEY_USER_WEIGHT_KG = "user_weight_kg"
         const val KEY_BACKPACK_WEIGHT_KG = "backpack_weight_kg"
         const val KEY_BIKE_WEIGHT_KG = "bike_weight_kg"
+        const val KEY_TIME_FORMAT = "time_format"
         const val KEY_ONLINE_SEARCH_ENABLED = "online_search_enabled"
         const val KEY_ONLINE_ROUTING_ENABLED = "online_routing_enabled"
     }

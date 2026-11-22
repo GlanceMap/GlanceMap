@@ -21,6 +21,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
 import com.glancemap.glancemapcompanionapp.filepicker.FilePickerScreen
@@ -28,6 +30,7 @@ import com.glancemap.glancemapcompanionapp.layout.companionLayoutProvider
 import com.glancemap.glancemapcompanionapp.livetracking.LiveTrackingOpenIntentContract
 import com.glancemap.glancemapcompanionapp.livetracking.LiveTrackingStopReconciliationWork
 import com.glancemap.glancemapcompanionapp.localization.PhoneAppLanguageSettings
+import com.glancemap.glancemapcompanionapp.map.PhoneGeneralSettingsPreferences
 import com.glancemap.glancemapcompanionapp.map.PhoneMapPoiViewModel
 import com.glancemap.glancemapcompanionapp.map.hasPhoneMapLocationPermission
 import com.glancemap.glancemapcompanionapp.map.phoneMapLocationPermissions
@@ -49,6 +52,7 @@ class MainActivityMobile : ComponentActivity() {
         super.onCreate(savedInstanceState)
         AndroidGraphicFactory.createInstance(application)
         PhoneDebugCapture.initialize(applicationContext)
+        keepPhoneClockFormatCurrent()
         runCatching { LiveTrackingStopReconciliationWork.enqueuePending(applicationContext) }
 
         handleLaunchIntent(intent)
@@ -221,4 +225,18 @@ private fun requestPhoneMapLocationPermission() {
             locationPermissionLauncher.launch(phoneMapLocationPermissions)
         }
     }
+}
+
+/**
+ * Resolves the profile's 12/24-hour choice before the first screen formats a time, and again on
+ * every resume, because "System" follows the phone's setting, which may change while the app is away.
+ */
+private fun ComponentActivity.keepPhoneClockFormatCurrent() {
+    val preferences = PhoneGeneralSettingsPreferences(applicationContext)
+    preferences.load()
+    lifecycle.addObserver(
+        LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) preferences.load()
+        },
+    )
 }

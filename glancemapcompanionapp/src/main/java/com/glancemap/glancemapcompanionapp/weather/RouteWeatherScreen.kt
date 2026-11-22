@@ -36,8 +36,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
+import com.glancemap.glancemapcompanionapp.map.PhoneClockFormat
 
 @Composable
 internal fun routeWeatherScreen(
@@ -203,13 +202,11 @@ private fun weatherStatusLine(
     val updated = forecast.localWeatherTime(forecast.fetchedAtEpochMillis)
     val now = forecast.localWeatherTime(System.currentTimeMillis())
     val updatedText =
-        updated.format(
-            if (updated.toLocalDate() == now.toLocalDate()) {
-                DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
-            } else {
-                DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT)
-            },
-        )
+        if (updated.toLocalDate() == now.toLocalDate()) {
+            updated.format(PhoneClockFormat.time)
+        } else {
+            PhoneClockFormat.shortDateTime(updated)
+        }
     val sunset =
         forecast.daily
             .firstOrNull { weatherDate(it.date) == now.toLocalDate() }

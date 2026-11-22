@@ -33,12 +33,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.PhoneClockFormat
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -49,7 +49,7 @@ import java.time.format.DateTimeFormatter
 
 private val DEFAULT_START: LocalTime = LocalTime.of(8, 0)
 private val BREAK_CHOICES = listOf(10, 15, 30, 45, 60)
-private val dateTimeLabel: DateTimeFormatter = DateTimeFormatter.ofPattern("MMM d, HH:mm")
+private val dateTimeLabel: DateTimeFormatter get() = PhoneClockFormat.withDate("MMM d, ")
 
 @Suppress("FunctionNaming")
 @Composable
@@ -82,7 +82,7 @@ internal fun PhoneHikeScheduleDialog(
     val firstShown = if (arriveFirst) phoneHikeArrivalForStart(plannedStart, durationSeconds) else plannedStart
     var date by rememberSaveable { mutableStateOf(firstShown.toLocalDate().toString()) }
     var shown by rememberSaveable { mutableStateOf(firstShown.toLocalTime().format(HIKE_TIME_FORMAT)) }
-    val is24Hour = DateFormat.is24HourFormat(LocalContext.current)
+    val is24Hour = PhoneClockFormat.is24Hour
     // Bumped by "Now" so the time fields are rebuilt from the new `shown` value.
     var timeReset by rememberSaveable { mutableStateOf(0) }
     val time =
@@ -250,7 +250,7 @@ private fun OtherTime(
     Text(
         stringResource(
             if (arrive) R.string.hike_start_computed else R.string.hike_arrive_computed,
-            other.format(if (other.toLocalDate() == picked.toLocalDate()) HIKE_TIME_FORMAT else dateTimeLabel),
+            other.format(if (other.toLocalDate() == picked.toLocalDate()) PhoneClockFormat.time else dateTimeLabel),
         ),
         style = MaterialTheme.typography.bodyMedium,
         modifier = Modifier.testTag("hike-schedule-other-time"),

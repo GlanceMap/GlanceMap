@@ -36,14 +36,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.PhoneClockFormat
 import com.glancemap.glancemapcompanionapp.weather.WeatherHourlyOutlook
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 import kotlin.math.roundToInt
 
-private val hikeClock: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
+private val hikeClock: DateTimeFormatter get() = PhoneClockFormat.time
 
 /**
  * Warnings for the planned timeline on one line: the first one, with "+N" to show the rest. Nothing is drawn
@@ -206,10 +206,9 @@ internal fun PhoneHikeWeatherFooter(
 ) {
     if (samples.isEmpty()) return
     val fetched =
-        Instant
-            .ofEpochMilli(samples.minOf { it.forecast.fetchedAtEpochMillis })
-            .atZone(zone)
-            .format(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT))
+        PhoneClockFormat.shortDateTime(
+            Instant.ofEpochMilli(samples.minOf { it.forecast.fetchedAtEpochMillis }).atZone(zone),
+        )
     val freshness =
         stringResource(
             if (samples.any { it.stale }) R.string.hike_forecast_stale else R.string.hike_forecast_updated,

@@ -22,6 +22,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.PhoneActivityProfile
+import com.glancemap.glancemapcompanionapp.map.PhoneClockFormat
 import com.glancemap.glancemapcompanionapp.map.PhoneGeneralSettingsPreferences
 import com.glancemap.glancemapcompanionapp.map.PhoneGuidancePanel
 import com.glancemap.glancemapcompanionapp.map.PhoneGuidanceSessionStore
@@ -101,7 +102,7 @@ internal fun PhoneHikeWorkspace(
             val departure =
                 savedDeparture?.let { base -> shiftSeconds?.let { phoneHikeShiftedDeparture(base, it) } ?: base }
             val finish = departure?.plusSeconds(timeline.totalSeconds.toLong())
-            val timeFormat = DateTimeFormatter.ofPattern("HH:mm")
+            val timeFormat = PhoneClockFormat.time
             val selectedSeconds =
                 ui.cursorPlannedSeconds?.takeIf { seconds ->
                     plan.inspecting &&
@@ -465,11 +466,12 @@ internal fun hikeClockLabel(
 ): String {
     val time = instant.atZone(zone)
     val days = ChronoUnit.DAYS.between(referenceDate, time.toLocalDate())
+    val clock = PhoneClockFormat.timePattern
     val pattern =
         when {
-            days == 0L -> "HH:mm"
-            days in -6L..6L -> "EEE HH:mm"
-            else -> "MMM d, HH:mm"
+            days == 0L -> clock
+            days in -6L..6L -> "EEE $clock"
+            else -> "MMM d, $clock"
         }
     return time.format(DateTimeFormatter.ofPattern(pattern))
 }

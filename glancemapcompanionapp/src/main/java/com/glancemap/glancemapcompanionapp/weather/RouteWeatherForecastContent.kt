@@ -27,9 +27,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.PhoneClockFormat
 import java.time.LocalDateTime
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 import java.time.temporal.ChronoUnit
 
 /**
@@ -101,7 +100,7 @@ private fun weatherNowLabel(
     if (updated.truncatedTo(ChronoUnit.HOURS) == now.truncatedTo(ChronoUnit.HOURS)) {
         stringResource(R.string.route_weather_now)
     } else {
-        updated.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT))
+        updated.format(PhoneClockFormat.time)
     }
 
 @Composable

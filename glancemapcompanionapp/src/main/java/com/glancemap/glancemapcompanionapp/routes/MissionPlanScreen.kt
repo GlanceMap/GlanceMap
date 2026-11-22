@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.PhoneClockFormat
 import com.glancemap.glancemapcompanionapp.weather.weatherConditionText
 import java.text.DateFormat
 import java.time.LocalDate
@@ -223,5 +224,5 @@ internal fun String.toMissionWeatherTimeText(): String =
     runCatching {
         java.time.LocalDateTime
             .parse(this)
-            .format(DateTimeFormatter.ofPattern("HH:mm"))
+            .format(PhoneClockFormat.time)
     }.getOrDefault(this)

@@ -6,6 +6,7 @@
 
 package com.glancemap.glancemapcompanionapp.map
 
+import android.text.format.DateFormat
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -44,6 +45,7 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -898,6 +900,7 @@ private fun mapToolsActivitySettings(
     ) {
         Text(stringResource(settings.unitsLabelResource()))
     }
+    phoneTimeFormatSetting(settings, onSettingsChanged)
     Text(stringResource(R.string.map_tools_settings_activity_profile))
     OutlinedButton(
         onClick = {
@@ -959,5 +962,41 @@ internal fun mapToolPanelColumn(
     ) {
         content()
         Spacer(modifier = Modifier.height(8.dp))
+    }
+}
+
+/** Cycles System → 24-hour → 12-hour; System names the clock style the phone currently uses. */
+@Composable
+private fun phoneTimeFormatSetting(
+    settings: PhoneGeneralSettings,
+    onSettingsChanged: (PhoneGeneralSettings) -> Unit,
+) {
+    val context = LocalContext.current
+    val systemIs24Hour = DateFormat.is24HourFormat(context)
+    Text(stringResource(R.string.map_tools_settings_time_format))
+    OutlinedButton(
+        onClick = {
+            val next = PhoneTimeFormat.entries[(settings.timeFormat.ordinal + 1) % PhoneTimeFormat.entries.size]
+            onSettingsChanged(settings.copy(timeFormat = next))
+        },
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Text(
+            when (settings.timeFormat) {
+                PhoneTimeFormat.SYSTEM ->
+                    stringResource(
+                        R.string.map_tools_settings_time_format_system,
+                        stringResource(
+                            if (systemIs24Hour) {
+                                R.string.map_tools_settings_time_format_24
+                            } else {
+                                R.string.map_tools_settings_time_format_12
+                            },
+                        ),
+                    )
+                PhoneTimeFormat.H24 -> stringResource(R.string.map_tools_settings_time_format_24)
+                PhoneTimeFormat.H12 -> stringResource(R.string.map_tools_settings_time_format_12)
+            },
+        )
     }
 }

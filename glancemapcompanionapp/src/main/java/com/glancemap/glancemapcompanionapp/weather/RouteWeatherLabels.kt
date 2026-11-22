@@ -18,9 +18,9 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.PhoneClockFormat
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 import java.util.Locale
 
 @Composable
@@ -57,7 +57,7 @@ internal fun weatherNumber(
 
 internal fun weatherClock(value: String?): String {
     val time = weatherTime(value)?.toLocalTime() ?: return "—"
-    return time.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT))
+    return time.format(PhoneClockFormat.time)
 }
 
 @Composable
