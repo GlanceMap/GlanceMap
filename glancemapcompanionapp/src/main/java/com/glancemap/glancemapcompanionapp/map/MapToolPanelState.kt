@@ -207,6 +207,8 @@ internal data class PhoneMapComparisonState(
     val transparencyPercent: Float = DEFAULT_PHONE_MAP_COMPARISON_TRANSPARENCY_PERCENT,
     val selectionGeneration: Long = 0L,
     val validationRequestGeneration: Long = 0L,
+    /** Set by the panel or the blend bar; the map screen runs the swap and clears it. Not saved. */
+    val swapRequested: Boolean = false,
 ) {
     @Suppress("MaxLineLength") // Keep this compact immutable state helper readable at its call sites.
     fun withTransparency(percent: Float): PhoneMapComparisonState = copy(transparencyPercent = percent.coerceIn(0f, 100f))

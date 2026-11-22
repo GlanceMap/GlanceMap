@@ -33,6 +33,23 @@ class PhoneMapComparisonTest {
     }
 
     @Test
+    fun closingFromTheBlendBarMatchesThePanelClear() {
+        val comparing =
+            PhoneMapUiState(
+                comparison =
+                    PhoneMapComparisonState(PhoneMapComparisonLayer.Online(PhoneOnlineMapSource.OPEN_STREET_MAP))
+                        .withTransparency(30f),
+            )
+
+        val closed = comparing.copy(comparison = comparing.comparison.closed())
+
+        // The panel's clear goes through the same two state steps.
+        assertEquals(comparing.nextComparisonSelectionRequest().selectComparisonLayer(null), closed)
+        assertEquals(null, closed.comparison.layer)
+        assertEquals(30f, closed.comparison.transparencyPercent, 0f)
+    }
+
+    @Test
     fun transparencyControlsOnlyTheUpperLayerOpacity() {
         val comparison =
             PhoneMapComparisonState(

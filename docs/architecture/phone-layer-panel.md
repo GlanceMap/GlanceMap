@@ -59,7 +59,11 @@ The A↔B blend slider is not in the panel. `phoneMapComparisonBlendOverlay` flo
 the bottom of the map, above the mode button and quick controls, whenever a comparison
 layer is active (and route point selection is not). Its A and B buttons jump to 100 % and
 0 % transparency. It is labelled with map names, or theme names when both sides are the
-same offline map. Swap stays in the panel.
+same offline map. Between the two names a swap button swaps A and B, and a close button
+at the end of that row stops comparing. Both do exactly what the panel's swap and clear
+do. The panel and the bar only set `swapRequested` on the comparison state; one effect at
+the top of the map content runs the swap and clears it, which keeps `CompanionMapScreen`'s
+own method from growing. Close keeps the last blend value.
 
 ## Themes
 

@@ -214,8 +214,10 @@ class MapLayerPanelTest {
     }
 
     @Test
-    fun blendBarOnTheMapSetsTheMixAndJumpsToEitherMap() {
+    fun blendBarOnTheMapSetsTheMixJumpsToEitherMapAndSwapsOrCloses() {
         var transparency = 50f
+        var swaps = 0
+        var closes = 0
         composeRule.setContent {
             MaterialTheme {
                 Box(Modifier.size(360.dp, 400.dp)) {
@@ -227,7 +229,12 @@ class MapLayerPanelTest {
                             comparisonTheme = PhoneOfflineThemeCatalog.defaultConfig,
                         ),
                         toolbarVisible = false,
-                        onTransparencyChanged = { transparency = it },
+                        onComparisonChange = { change ->
+                            val updated = PhoneMapComparisonState(onlineLayer).withTransparency(transparency).change()
+                            transparency = updated.transparencyPercent
+                            if (updated.layer == null) closes += 1
+                            if (updated.swapRequested) swaps += 1
+                        },
                     )
                 }
             }
@@ -239,6 +246,12 @@ class MapLayerPanelTest {
         composeRule.runOnIdle { assertEquals(100f, transparency, 0f) }
         composeRule.onNodeWithTag("layer-show-comparison").performClick()
         composeRule.runOnIdle { assertEquals(0f, transparency, 0f) }
+        composeRule.onNodeWithTag("layer-mix-swap").performClick()
+        composeRule.onNodeWithTag("layer-mix-close").performClick()
+        composeRule.runOnIdle {
+            assertEquals(1, swaps)
+            assertEquals(1, closes)
+        }
     }
 
     @Test
@@ -254,7 +267,7 @@ class MapLayerPanelTest {
                             comparisonTheme = PhoneOfflineThemeCatalog.defaultConfig,
                         ),
                         toolbarVisible = false,
-                        onTransparencyChanged = {},
+                        onComparisonChange = {},
                     )
                 }
             }

@@ -3632,6 +3632,45 @@ internal fun CompanionMapScreen(
                 onDragClose = { beforeDrag -> mapUiState = mapUiState.closeToolAfterDrag(beforeDrag) },
             ),
         mapContent = map@{
+            // One place runs a swap of A and B, requested from the Layers panel or the blend bar.
+            LaunchedEffect(mapUiState.comparison.swapRequested) {
+                if (!mapUiState.comparison.swapRequested) return@LaunchedEffect
+                mapUiState = mapUiState.copy(comparison = mapUiState.comparison.copy(swapRequested = false))
+                val upper = mapUiState.comparison.layer
+                if (upper != null) {
+                    val request = mapUiState.nextComparisonSelectionRequest()
+                    mapUiState = request
+                    coroutineScope.launch {
+                        val error =
+                            if (upper is PhoneMapComparisonLayer.Offline) {
+                                withContext(Dispatchers.IO) { offlineMapStore.validate(upper.map) }
+                            } else {
+                                null
+                            }
+                        val selectionIsCurrent =
+                            mapUiState.comparison.validationRequestGeneration ==
+                                request.comparison.validationRequestGeneration &&
+                                mapUiState.comparison.layer == upper &&
+                                mapUiState.source == request.source
+                        if (selectionIsCurrent) {
+                            if (error != null) {
+                                offlineMapError = error
+                            } else {
+                                val oldBaseTheme = currentBaseThemeConfig()
+                                val oldComparisonTheme = comparisonThemeConfig
+                                val swapped = mapUiState.swapComparison(selectedOnlineSource)
+                                when (upper) {
+                                    is PhoneMapComparisonLayer.Online -> selectOnlineMap(upper.source)
+                                    is PhoneMapComparisonLayer.Offline -> switchToOfflineMap(upper.map)
+                                }
+                                mapUiState = swapped
+                                changeBaseTheme(oldComparisonTheme)
+                                comparisonThemeConfig = offlineThemePreferences.saveComparison(oldBaseTheme)
+                            }
+                        }
+                    }
+                }
+            }
             val preview = terrainPreview?.takeIf { isVisible }
             if (preview != null) {
                 Box(Modifier.fillMaxSize()) {
@@ -4868,7 +4907,9 @@ internal fun CompanionMapScreen(
                             comparisonTheme = comparisonThemeConfig,
                         ),
                         toolbarVisible = mapToolbarVisible,
-                        onTransparencyChanged = { mapUiState = mapUiState.setComparisonTransparency(it) },
+                        onComparisonChange = { change ->
+                            mapUiState = mapUiState.copy(comparison = mapUiState.comparison.change())
+                        },
                     )
                 }
 
@@ -5341,40 +5382,7 @@ internal fun CompanionMapScreen(
                             comparisonThemeConfig = offlineThemePreferences.saveComparison(config)
                         },
                         onSwapComparison = {
-                            val upper = mapUiState.comparison.layer
-                            if (upper != null) {
-                                val request = mapUiState.nextComparisonSelectionRequest()
-                                mapUiState = request
-                                coroutineScope.launch {
-                                    val error =
-                                        if (upper is PhoneMapComparisonLayer.Offline) {
-                                            withContext(Dispatchers.IO) { offlineMapStore.validate(upper.map) }
-                                        } else {
-                                            null
-                                        }
-                                    val selectionIsCurrent =
-                                        mapUiState.comparison.validationRequestGeneration ==
-                                            request.comparison.validationRequestGeneration &&
-                                            mapUiState.comparison.layer == upper &&
-                                            mapUiState.source == request.source
-                                    if (selectionIsCurrent) {
-                                        if (error != null) {
-                                            offlineMapError = error
-                                        } else {
-                                            val oldBaseTheme = currentBaseThemeConfig()
-                                            val oldComparisonTheme = comparisonThemeConfig
-                                            val swapped = mapUiState.swapComparison(selectedOnlineSource)
-                                            when (upper) {
-                                                is PhoneMapComparisonLayer.Online -> selectOnlineMap(upper.source)
-                                                is PhoneMapComparisonLayer.Offline -> switchToOfflineMap(upper.map)
-                                            }
-                                            mapUiState = swapped
-                                            changeBaseTheme(oldComparisonTheme)
-                                            comparisonThemeConfig = offlineThemePreferences.saveComparison(oldBaseTheme)
-                                        }
-                                    }
-                                }
-                            }
+                            mapUiState = mapUiState.copy(comparison = mapUiState.comparison.copy(swapRequested = true))
                         },
                         onComparisonLayerChanged = { layer ->
                             val offlineLayer = layer as? PhoneMapComparisonLayer.Offline
