@@ -1,5 +1,6 @@
 package com.glancemap.glancemapcompanionapp.library
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
@@ -18,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.state.ToggleableState
@@ -73,6 +75,7 @@ internal fun LazyListScope.libraryPoiDrillEntries(
                         poi = poi,
                         editable = source.isUserPlaces,
                         shown = source.isPoiShown(poi, listed.categoryId),
+                        tapToCenterEnabled = mapState.poi.settings.poiListTapToCenterEnabled,
                     )
                 libraryPoiPointRow(row, actions, reload) { mapActions.onShowPoi(poi) }
             }
@@ -251,6 +254,7 @@ private data class PhoneLibraryPoiPointRow(
     val poi: PhoneMapPoi,
     val editable: Boolean,
     val shown: Boolean,
+    val tapToCenterEnabled: Boolean,
 )
 
 @Composable
@@ -264,7 +268,15 @@ private fun libraryPoiPointRow(
     val scope = rememberCoroutineScope()
     val name = poi.label ?: stringResource(R.string.library_poi_unnamed)
     val description = stringResource(R.string.library_show_on_map, name)
-    Card(onClick = onShow, modifier = Modifier.fillMaxWidth().testTag("library-poi-point-${poi.id}")) {
+    val tapModifier =
+        if (row.tapToCenterEnabled) Modifier.clickable(role = Role.Button, onClick = onShow) else Modifier
+    Card(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .testTag("library-poi-point-${poi.id}")
+                .then(tapModifier),
+    ) {
         Row(
             Modifier.padding(start = 4.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically,

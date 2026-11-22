@@ -6577,6 +6577,12 @@ private fun mapControls(
 ) {
     val toolbarHeight = if (toolbarVisible) LocalMapToolbarHeight.current else 0.dp
     Box(modifier = Modifier.fillMaxSize()) {
+        if (mapSettings.showTimeOnMap) {
+            phoneMapClock(
+                use24Hour = mapSettings.mapTime24Hour,
+                modifier = Modifier.align(Alignment.BottomStart).padding(start = 16.dp, bottom = toolbarHeight + 12.dp),
+            )
+        }
         FilledTonalIconButton(
             onClick = onOpenMenu,
             modifier =

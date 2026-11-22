@@ -13,6 +13,7 @@ class PhoneMapPoiSettingsTest {
         assertEquals(PhoneMapPoiMarkerStyle.BADGE, settings.markerStyle)
         assertTrue(settings.linkGpxWaypointPoiFolders)
         assertTrue(settings.popupAutoCloseEnabled)
+        assertTrue(settings.poiListTapToCenterEnabled)
         assertEquals(5, settings.popupTimeoutSeconds)
         // The tapped-feature pin stays after its popup closes unless the user ties them together.
         assertTrue(!settings.tapPinClosesWithPopup)
@@ -25,6 +26,14 @@ class PhoneMapPoiSettingsTest {
         assertTrue(!disabled.linkGpxWaypointPoiFolders)
         assertEquals(PhoneMapPoiIconSize.MEDIUM, disabled.iconSize)
         assertEquals(PhoneMapPoiMarkerStyle.BADGE, disabled.markerStyle)
+    }
+
+    @Test
+    fun disablingPoiListTapDoesNotChangeMarkerAppearance() {
+        val settings = PhoneMapPoiSettings()
+        val disabled = settings.copy(poiListTapToCenterEnabled = false).normalized()
+        assertTrue(!disabled.poiListTapToCenterEnabled)
+        assertEquals(settings.markerAppearanceKey, disabled.markerAppearanceKey)
     }
 
     @Test

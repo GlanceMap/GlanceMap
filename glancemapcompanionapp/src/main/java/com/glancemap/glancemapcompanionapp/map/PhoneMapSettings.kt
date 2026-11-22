@@ -127,6 +127,8 @@ internal data class PhoneMapSettings(
     val zoomButtonsFadeEnabled: Boolean = true,
     val zoomButtonsFadeMode: PhoneMapZoomButtonsFadeMode = PhoneMapZoomButtonsFadeMode.PROGRESSIVE,
     val tapToToggleToolbarEnabled: Boolean = false,
+    val showTimeOnMap: Boolean = false,
+    val mapTime24Hour: Boolean = true,
     val gpsAccuracyCircleEnabled: Boolean = false,
     val zoomDefaultScaleMeters: Int = DEFAULT_PHONE_MAP_ZOOM_DEFAULT_SCALE_METERS,
     val zoomMinScaleMeters: Int = DEFAULT_PHONE_MAP_ZOOM_MIN_SCALE_METERS,
@@ -259,6 +261,8 @@ internal class PhoneMapSettingsPreferences(
                     ),
                 tapToToggleToolbarEnabled = preferences.getBoolean(KEY_TAP_TO_TOGGLE_TOOLBAR_ENABLED, false),
                 gpsAccuracyCircleEnabled = preferences.getBoolean(KEY_GPS_ACCURACY_CIRCLE_ENABLED, false),
+                showTimeOnMap = preferences.getBoolean(KEY_SHOW_TIME_ON_MAP, false),
+                mapTime24Hour = preferences.getBoolean(KEY_MAP_TIME_24_HOUR, true),
                 zoomDefaultScaleMeters =
                     preferences.getInt(
                         KEY_ZOOM_DEFAULT_SCALE_METERS,
@@ -331,6 +335,8 @@ internal class PhoneMapSettingsPreferences(
             .putBoolean(KEY_ZOOM_BUTTONS_FADE_ENABLED, normalized.zoomButtonsFadeEnabled)
             .putString(KEY_ZOOM_BUTTONS_FADE_MODE, normalized.zoomButtonsFadeMode.storageValue)
             .putBoolean(KEY_TAP_TO_TOGGLE_TOOLBAR_ENABLED, normalized.tapToToggleToolbarEnabled)
+            .putBoolean(KEY_SHOW_TIME_ON_MAP, normalized.showTimeOnMap)
+            .putBoolean(KEY_MAP_TIME_24_HOUR, normalized.mapTime24Hour)
             .putBoolean(KEY_GPS_ACCURACY_CIRCLE_ENABLED, normalized.gpsAccuracyCircleEnabled)
             .putInt(KEY_ZOOM_DEFAULT_SCALE_METERS, normalized.zoomDefaultScaleMeters)
             .putInt(KEY_ZOOM_MIN_SCALE_METERS, normalized.zoomMinScaleMeters)
@@ -385,6 +391,8 @@ internal class PhoneMapSettingsPreferences(
         const val KEY_ZOOM_BUTTONS_FADE_ENABLED = "zoom_buttons_fade_enabled"
         const val KEY_ZOOM_BUTTONS_FADE_MODE = "zoom_buttons_fade_mode"
         const val KEY_TAP_TO_TOGGLE_TOOLBAR_ENABLED = "tap_to_toggle_toolbar_enabled"
+        const val KEY_SHOW_TIME_ON_MAP = "show_time_on_map"
+        const val KEY_MAP_TIME_24_HOUR = "map_time_24_hour"
         const val KEY_GPS_ACCURACY_CIRCLE_ENABLED = "gps_accuracy_circle_enabled"
         const val KEY_ZOOM_DEFAULT_SCALE_METERS = "zoom_default_scale_meters"
         const val KEY_ZOOM_MIN_SCALE_METERS = "zoom_min_scale_meters"

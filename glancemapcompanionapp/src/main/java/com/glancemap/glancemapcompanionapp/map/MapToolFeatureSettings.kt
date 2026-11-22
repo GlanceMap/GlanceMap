@@ -642,6 +642,24 @@ private fun mapToolsMapDisplayOptions(
     settings: PhoneMapSettings,
     onSettingsChanged: (PhoneMapSettings) -> Unit,
 ) {
+    mapToolsMapsToggle(
+        label = stringResource(R.string.phone_map_show_time),
+        checked = settings.showTimeOnMap,
+        onCheckedChange = { enabled -> onSettingsChanged(settings.copy(showTimeOnMap = enabled)) },
+    )
+    if (settings.showTimeOnMap) {
+        mapToolsMapSettingPicker(
+            label = stringResource(R.string.phone_map_time_format),
+            selectedLabel =
+                stringResource(if (settings.mapTime24Hour) R.string.phone_map_time_24 else R.string.phone_map_time_12),
+            options =
+                listOf(
+                    true to stringResource(R.string.phone_map_time_24),
+                    false to stringResource(R.string.phone_map_time_12),
+                ),
+            onSelect = { onSettingsChanged(settings.copy(mapTime24Hour = it)) },
+        )
+    }
     mapToolsMapSettingPicker(
         label = stringResource(R.string.map_tools_maps_north_indicator),
         selectedLabel = stringResource(settings.northIndicatorMode.labelResource()),
@@ -1457,7 +1475,7 @@ private fun mapToolsPoiSourceSettings(
             },
         )
         HorizontalDivider()
-        Text(stringResource(R.string.map_tools_poi_settings_limit))
+        Text(stringResource(R.string.phone_poi_category_visibility_available))
     }
 }
 
@@ -1469,6 +1487,11 @@ private fun mapToolsPoiAppearanceSettings(
     val minPopupTimeout = MIN_PHONE_MAP_POI_POPUP_TIMEOUT_SECONDS.toFloat()
     val maxPopupTimeout = MAX_PHONE_MAP_POI_POPUP_TIMEOUT_SECONDS.toFloat()
     Text(stringResource(R.string.map_tools_poi_settings_appearance_heading))
+    mapToolsMapsToggle(
+        label = stringResource(R.string.phone_poi_list_tap_to_center),
+        checked = settings.poiListTapToCenterEnabled,
+        onCheckedChange = { enabled -> onSettingsChanged(settings.copy(poiListTapToCenterEnabled = enabled)) },
+    )
     mapToolsMapSettingPicker(
         label = stringResource(R.string.map_tools_poi_icon_size),
         selectedLabel = stringResource(settings.iconSize.labelResource()),

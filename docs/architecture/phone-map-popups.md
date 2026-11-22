@@ -18,6 +18,8 @@ Place cards use 14 dp corners, sit 6 dp from the screen edges and start 72 dp be
 status bar, so they clear the menu, search and compass row and end above the zoom buttons. Bottom prompt cards keep 120 dp clear
 of the bottom edge (plus the navigation bar) so they never cover the toolbar or the mode button.
 The compact Add POI prompt instead sits below the top controls and leaves the zoom controls clear.
+The optional map clock sits at the lower left above the toolbar. It is off by default and uses
+the selected 12- or 24-hour format and the phone's local time zone.
 Place, result and notice cards share the top, so a notice covers a place card until dismissed.
 
 ## Contents

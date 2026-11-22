@@ -6,7 +6,8 @@ opens like a folder onto its category tree, read from the Mapsforge
 `poi_categories` table. A single `root` category, as GlanceMap and Mapsforge
 writers add, is dropped so its children become the top level. A category with
 no sub-categories, or a file with only one category, lists its POIs; tapping a
-POI centres the map on it, and places in My creation can be renamed or deleted.
+POI centres the map on it by default, and places in My creation can be renamed or deleted.
+The POI settings can disable this list-row action independently of the POI visibility switches.
 
 Each file keeps its existing on/off switch. Categories can also be hidden per
 file; they are stored with the hidden files as `file#categoryId` entries and

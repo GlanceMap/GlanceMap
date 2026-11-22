@@ -48,6 +48,7 @@ internal data class PhoneMapPoiSettings(
     val iconSize: PhoneMapPoiIconSize = PhoneMapPoiIconSize.MEDIUM,
     val markerStyle: PhoneMapPoiMarkerStyle = PhoneMapPoiMarkerStyle.BADGE,
     val linkGpxWaypointPoiFolders: Boolean = true,
+    val poiListTapToCenterEnabled: Boolean = true,
     val popupAutoCloseEnabled: Boolean = true,
     val popupTimeoutSeconds: Int = DEFAULT_PHONE_MAP_POI_POPUP_TIMEOUT_SECONDS,
     /** False keeps the pin of a tapped map feature after its popup closes, until another map tap. */
@@ -81,6 +82,7 @@ internal class PhoneMapPoiSettingsPreferences(
                         preferences.getString(KEY_MARKER_STYLE, PhoneMapPoiMarkerStyle.BADGE.storageValue),
                     ),
                 linkGpxWaypointPoiFolders = preferences.getBoolean(KEY_LINK_GPX_WAYPOINT_POI_FOLDERS, true),
+                poiListTapToCenterEnabled = preferences.getBoolean(KEY_POI_LIST_TAP_TO_CENTER_ENABLED, true),
                 popupAutoCloseEnabled = preferences.getBoolean(KEY_POPUP_AUTO_CLOSE_ENABLED, true),
                 popupTimeoutSeconds =
                     preferences.getInt(
@@ -100,6 +102,7 @@ internal class PhoneMapPoiSettingsPreferences(
             .putString(KEY_ICON_SIZE, normalized.iconSize.storageValue)
             .putString(KEY_MARKER_STYLE, normalized.markerStyle.storageValue)
             .putBoolean(KEY_LINK_GPX_WAYPOINT_POI_FOLDERS, normalized.linkGpxWaypointPoiFolders)
+            .putBoolean(KEY_POI_LIST_TAP_TO_CENTER_ENABLED, normalized.poiListTapToCenterEnabled)
             .putBoolean(KEY_POPUP_AUTO_CLOSE_ENABLED, normalized.popupAutoCloseEnabled)
             .putInt(KEY_POPUP_TIMEOUT_SECONDS, normalized.popupTimeoutSeconds)
             .putBoolean(KEY_TAP_PIN_CLOSES_WITH_POPUP, normalized.tapPinClosesWithPopup)
@@ -108,6 +111,7 @@ internal class PhoneMapPoiSettingsPreferences(
     }
 
     private companion object {
+        const val KEY_POI_LIST_TAP_TO_CENTER_ENABLED = "poi_list_tap_to_center_enabled"
         const val PREFERENCES_NAME = "phone_map_poi_settings"
         const val KEY_ICON_SIZE = "icon_size"
         const val KEY_MARKER_STYLE = "marker_style"

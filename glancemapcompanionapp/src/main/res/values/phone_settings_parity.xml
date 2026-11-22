@@ -22,6 +22,12 @@
     <string name="phone_guidance_metric_progress">Route progress</string>
     <string name="phone_guidance_metric_value">%1$s: %2$s</string>
     <string name="phone_guidance_progress_value">%1$d%%</string>
+    <string name="phone_map_show_time">Show time on map</string>
+    <string name="phone_map_time_format">Time format</string>
+    <string name="phone_map_time_24">24-hour</string>
+    <string name="phone_map_time_12">12-hour</string>
+    <string name="phone_poi_category_visibility_available">Choose POI files and categories in Library.</string>
+    <string name="phone_poi_list_tap_to_center">Tap a POI in Library to show it on the map</string>
     <string name="phone_guidance_turn_alerts">Turn alerts</string>
     <string name="phone_guidance_turn_alerts_all">All turns</string>
     <string name="phone_guidance_turn_alerts_important">Major turns</string>
