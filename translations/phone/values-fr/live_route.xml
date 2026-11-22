@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_layer_live_routing">Calcul d’itinéraire en direct</string>
+    <string name="map_live_route_close">Désactiver le calcul d’itinéraire en direct</string>
+    <string name="map_live_route_title">Itinéraire en direct %1$s</string>
+    <string name="map_live_route_aim">Déplacez la carte pour choisir une destination.</string>
+    <string name="map_live_route_waiting_for_gps">En attente de votre position GPS…</string>
+    <string name="map_live_route_calculating">Recherche d’un itinéraire vers le repère…</string>
+    <string name="map_live_route_download_packs">Téléchargez les données d’itinéraire pour cette zone dans la bibliothèque.</string>
+    <string name="map_live_route_enable_online_fallback">Activer le calcul en ligne de secours</string>
+    <string name="map_live_route_online_fallback_description">Les packs d’itinéraires manquent ici. Le calcul en ligne de secours envoie votre position et le repère à BRouter pendant l’affichage de cet aperçu.</string>
+    <string name="map_live_route_target_gap">L’itinéraire se termine à %1$s du repère.</string>
+    <string name="map_live_route_save">Enregistrer l’itinéraire</string>
+    <string name="map_live_route_lock">Verrouiller l’itinéraire</string>
+    <string name="map_live_route_unlock">Déverrouiller l’itinéraire</string>
+    <string name="map_live_route_saving">Enregistrement…</string>
+    <string name="map_live_route_saved">Itinéraire enregistré</string>
+    <string name="map_live_route_retry_save">Échec de l’enregistrement · Réessayer</string>
+</resources>
