@@ -1,23 +1,26 @@
 package com.glancemap.glancemapcompanionapp.map
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Compare
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Palette
-import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -25,6 +28,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -212,37 +216,64 @@ private fun layerMapSlot(
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(title, style = MaterialTheme.typography.labelLarge, color = colors.onSurfaceVariant)
         Surface(
-            onClick = callbacks.onOpenPicker,
             shape = RoundedCornerShape(12.dp),
             border = BorderStroke(1.dp, colors.outlineVariant),
-            modifier = Modifier.fillMaxWidth().testTag("layer-${role.tag}-slot"),
+            modifier = Modifier.fillMaxWidth(),
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(start = 12.dp, top = 8.dp, bottom = 8.dp, end = 4.dp),
-            ) {
-                Icon(
-                    if (offline) Icons.Filled.Map else Icons.Filled.Public,
-                    contentDescription = null,
-                    tint = colors.primary,
-                    modifier = Modifier.size(22.dp),
-                )
-                layerMapSlotText(state, role, selected, Modifier.weight(1f).padding(start = 12.dp))
-                if (offline) {
-                    IconButton(
-                        onClick = callbacks.onOpenTheme,
-                        modifier = Modifier.testTag("layer-${role.tag}-theme-link"),
-                    ) {
-                        Icon(Icons.Filled.Palette, contentDescription = stringResource(R.string.map_layer_theme_open))
+            Row(Modifier.height(IntrinsicSize.Min)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier =
+                        Modifier
+                            .weight(1f)
+                            .clickable(
+                                onClickLabel = stringResource(R.string.map_layer_picker_change),
+                                onClick = callbacks.onOpenPicker,
+                            ).padding(horizontal = 12.dp, vertical = 10.dp)
+                            .testTag("layer-${role.tag}-slot"),
+                ) {
+                    if (selected is PhoneMapComparisonLayer.Online) {
+                        phoneOnlineMapPreview(selected.source, size = 32.dp)
+                    } else {
+                        Icon(
+                            Icons.Filled.Map,
+                            contentDescription = null,
+                            tint = colors.primary,
+                            modifier = Modifier.size(22.dp),
+                        )
                     }
+                    layerMapSlotText(state, role, selected, Modifier.weight(1f).padding(start = 12.dp))
                 }
-                Icon(
-                    Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                    contentDescription = stringResource(R.string.map_layer_picker_change),
-                    tint = colors.onSurfaceVariant,
-                )
+                if (offline) layerThemeButton(role, callbacks.onOpenTheme)
             }
         }
+    }
+}
+
+/** Second, separate action of an offline map row: a divided "Theme" button at its end. */
+@Composable
+private fun layerThemeButton(
+    role: LayerMapRole,
+    onClick: () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    VerticalDivider(Modifier.padding(vertical = 10.dp), color = colors.outlineVariant)
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+        modifier =
+            Modifier
+                .fillMaxHeight()
+                .width(76.dp)
+                .clickable(onClickLabel = stringResource(R.string.map_layer_theme_open), onClick = onClick)
+                .testTag("layer-${role.tag}-theme-link"),
+    ) {
+        Icon(Icons.Filled.Palette, contentDescription = null, tint = colors.primary, modifier = Modifier.size(22.dp))
+        Text(
+            stringResource(R.string.map_theme_selector_theme_label),
+            style = MaterialTheme.typography.labelMedium,
+            color = colors.primary,
+        )
     }
 }
 

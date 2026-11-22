@@ -14,11 +14,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Cloud
-import androidx.compose.material.icons.filled.DownloadForOffline
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Map
-import androidx.compose.material.icons.filled.Public
+import androidx.compose.material.icons.filled.OfflinePin
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -116,7 +115,7 @@ private fun layerPickerTabs(
                 shape = SegmentedButtonDefaults.itemShape(index, LayerPickerTab.entries.size),
                 icon = {
                     Icon(
-                        if (offline) Icons.Filled.DownloadForOffline else Icons.Filled.Cloud,
+                        if (offline) Icons.Filled.OfflinePin else Icons.Filled.Cloud,
                         contentDescription = null,
                         modifier = Modifier.size(18.dp),
                     )
@@ -158,10 +157,10 @@ private fun layerPickerList(
                 supportingContent =
                     choice.detail.takeIf(String::isNotEmpty)?.let { detail -> { Text(detail, maxLines = 1) } },
                 leadingContent = {
-                    Icon(
-                        if (choice.layer is PhoneMapComparisonLayer.Offline) Icons.Filled.Map else Icons.Filled.Public,
-                        contentDescription = null,
-                    )
+                    when (val layer = choice.layer) {
+                        is PhoneMapComparisonLayer.Offline -> Icon(Icons.Filled.Map, contentDescription = null)
+                        is PhoneMapComparisonLayer.Online -> phoneOnlineMapPreview(layer.source, size = 40.dp)
+                    }
                 },
                 trailingContent = {
                     if (isSelected) {

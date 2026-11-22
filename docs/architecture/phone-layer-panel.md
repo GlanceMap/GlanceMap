@@ -22,8 +22,10 @@ From top to bottom (`PhoneLayerPanel.kt`):
    measurement, "Got it" or Cancel saves `measure_hint_seen` in the Layers panel preferences.
    Its Cancel button also turns Measure off.
 2. **Map**: one row for the current map (`layerMapSlot`): its name, an **Offline** or
-   **Online** pill and, for an offline map, its theme. Tapping the row opens the map picker
-   sheet (`layerMapPickerSheet`). Offline file names are shown readable
+   **Online** pill and, for an offline map, its theme. The row has two separate tap
+   targets: the map part opens the map picker sheet (`layerMapPickerSheet`), and an
+   offline map's **Theme** button, set apart by a divider at the row's end, opens the
+   theme sheet. There is no chevron, so neither action looks like the row's only one. Offline file names are shown readable
    (`phoneOfflineMapFriendlyName`: "CapeVerde_oam.osm.map" becomes "Cape Verde").
 
 The Layers header keeps the title on the left and the legend and settings buttons on the right.
@@ -42,6 +44,15 @@ with the selected one highlighted and checked. A search field appears once a tab
 more maps. For B on an offline base, the Offline tab starts with "Same map, different theme".
 With no offline maps the Offline tab points to the Library, which stays the place to add maps.
 
+Online maps show a small preview instead of a globe, in the picker list and on their map
+row (`PhoneOnlineMapPreview.kt`). Each preview is one zoom-12 tile from the provider's own
+tile address, at a fixed spot: Chamonix, the centre of the provider's bounds, or a listed
+spot inside a regional provider's area (Zermatt, Yosemite, the Wetterstein). It never uses
+the user's location. The tile is downloaded the first time that preview is shown, saved
+under `files/online-map-previews/` and never refreshed unless the provider's tile address
+changes. A failed download shows the globe and is retried the next time the app starts.
+OpenFreeMap is a vector style without tiles, so it keeps the globe.
+
 ## Blend on the map
 
 The A↔B blend slider is not in the panel. `phoneMapComparisonBlendOverlay` floats it over
@@ -53,7 +64,7 @@ same offline map. Swap stays in the panel.
 ## Themes
 
 Theme settings are hidden by default. An offline map's row shows a one-line theme summary
-and a palette button that opens a bottom sheet with theme and style chips. Overlay groups and presets sit under **Advanced overlays** in that
+and a **Theme** button that opens a bottom sheet with theme and style chips. Overlay groups and presets sit under **Advanced overlays** in that
 sheet. Base and comparison themes stay independent.
 
 ## Saved preferences
