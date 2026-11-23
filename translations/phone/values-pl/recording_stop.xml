@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_rec_discard_confirm_message">To nagranie zostanie trwale usunięte i nie może zostać odzyskane.</string>
+
+    <string name="phone_rec_discard_confirm_title">Wyrzucić nagranie?</string>
+
+    <string name="phone_rec_no_track_stop_message">Zapisano mniej niż dwa GPS points. Nagrywanie w celu zebrania utworu lub odrzucenia tego nagrania.</string>
+
+    <string name="phone_rec_stop_title">Zapisz zapis</string>
+
+</resources>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_layer_live_routing">Routing dal vivo</string>
+
+    <string name="map_live_route_aim">Riquadro la mappa per scegliere una destinazione.</string>
+
+    <string name="map_live_route_calculating">Trovare un percorso per il pointer…</string>
+
+    <string name="map_live_route_close">Spegni il routing dal vivo</string>
+
+    <string name="map_live_route_download_packs">Scarica i dati di routing per questa area nella Biblioteca.</string>
+
+    <string name="map_live_route_enable_online_fallback">Attivare il ricaduta online</string>
+
+    <string name="map_live_route_lock">Bloccare la rotta</string>
+
+    <string name="map_live_route_online_fallback_description">Le confezioni di routing sono mancanti qui. Il fallback online invia la tua posizione e pointer a BRouter mentre questa anteprima è aperta.</string>
+
+    <string name="map_live_route_retry_save">Salvare fallita · Retry</string>
+
+    <string name="map_live_route_save">Salvare il percorso</string>
+
+    <string name="map_live_route_saved">Percorso salvato</string>
+
+    <string name="map_live_route_saving">Risparmio …</string>
+
+    <string name="map_live_route_target_gap">Il percorso termina %1$s dal pointer.</string>
+
+    <string name="map_live_route_title">Strada del live %1$s</string>
+
+    <string name="map_live_route_unlock">Sblocca il percorso</string>
+
+    <string name="map_live_route_waiting_for_gps">Attendere il vostro GPS posizione…</string>
+
+</resources>

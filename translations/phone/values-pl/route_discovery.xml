@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="discovery_apply">Zastosuj konfigurację źródła</string>
+
+    <string name="discovery_available_offline">Dostępny w trybie offline</string>
+
+    <string name="discovery_back_results">Powrót do wyników</string>
+
+    <string name="discovery_choose_point">Wybierz na mapie</string>
+
+    <string name="discovery_datatourisme_limit">DATATOURISME obejmuje Francję i wymaga skonfigurowanego klucza API. Wyniki dostarczają obecnie tylko informacji.</string>
+
+    <string name="discovery_detail_failed">Nie można było załadować pełnej geometrii trasy.</string>
+
+    <string name="discovery_detail_loading">Geometria załadunku …</string>
+
+    <string name="discovery_detail_retry">Retry</string>
+
+    <string name="discovery_distance">%1$.1f km</string>
+
+    <string name="discovery_download">Pobierz do offline</string>
+
+    <string name="discovery_download_failed">Nie można pobrać tej trasy. Spróbuj ponownie.</string>
+
+    <string name="discovery_download_info_scope">Pobieranie danych i tylko kredytów źródłowych. Geometria trasy nawigacyjnej nie jest dostępna.</string>
+
+    <string name="discovery_download_route_scope">Zapisuje geometrię do biblioteki tras, ze szczegółami i kredytami źródłowymi dostępnymi tutaj offline.</string>
+
+    <string name="discovery_downloads">Ściągnięty</string>
+
+    <string name="discovery_duration">Szacowany czas wędrówki: %1$.1f h</string>
+
+    <string name="discovery_elevation">Aspect %1$.0f m · Descent %2$.0f m</string>
+
+    <string name="discovery_empty">Nie znaleziono tu żadnych opublikowanych tras.</string>
+
+    <string name="discovery_geotrek_help">Geotrek posiada katalogi regionalne. Dodaj do 8 przypadków publicznych, jeden na linię: nazwa 124; HTTPS baza URL 124; licencja 124; przypisanie 124; turystyka praktyki ID. Sprawdź każdy operator API dostępu i licencji treści najpierw.</string>
+
+    <string name="discovery_geotrek_registry">Przypadki Geotrek</string>
+
+    <string name="discovery_intro">Odkryj opublikowane wycieczki z wybranych źródeł.</string>
+
+    <string name="discovery_invalid_settings">Sprawdź format URL i instancji HTTPS. Wymagane są wszystkie pola pięciu instancji.</string>
+
+    <string name="discovery_library">Biblioteka Trasy</string>
+
+    <string name="discovery_loading">Znalezienie opublikowanych routes…</string>
+
+    <string name="discovery_location_permission">Umożliwić dostęp do lokalizacji, aby szukać w pobliżu, lub wybrać point na mapie.</string>
+
+    <string name="discovery_location_waiting">Czekam na aktualny lokacja…</string>
+
+    <string name="discovery_map_failed">Nie można pokazać tej trasy na mapie. Spróbuj ponownie.</string>
+
+    <string name="discovery_map_loading">Trasa załadunku dla map…</string>
+
+    <string name="discovery_map_selection_hint">Na mapie tej sesji pozostają sprawdzone trasy.</string>
+
+    <string name="discovery_near_me">Blisko mnie</string>
+
+    <string name="discovery_no_geometry">Całkowita geometria trasy jest niedostępna. Możesz pobrać tylko informacje.</string>
+
+    <string name="discovery_no_sources">Umożliwia odkrywanie tras z wykorzystaniem źródła trasy.</string>
+
+    <string name="discovery_offline_empty">Otwórz trasę i wybierz Pobierz do offline, aby utrzymać ją tutaj.</string>
+
+    <string name="discovery_offline_failed">Nie można odczytać pobranych tras. Twoje zapisane pliki zostały zachowane.</string>
+
+    <string name="discovery_offline_geometry_missing">Biblioteka GPX jest brakowana lub nieczytelna. Ściągnięte dane są nadal dostępne.</string>
+
+    <string name="discovery_offline_reading">Odczyt pobranych informacji</string>
+
+    <string name="discovery_offline_scope">Ściągnięta geometria trasy i szczegóły są dostępne bez połączenia.</string>
+
+    <string name="discovery_original">Wyświetl oryginalne źródło</string>
+
+    <string name="discovery_overpass_limit">Publiczna usługa Overpass ma ograniczoną pojemność. Większe rozmieszczenie wymaga aprobaty operatora lub samoobsługowego wsparcia.</string>
+
+    <string name="discovery_overpass_url">OSM Przekroczenie HTTPS endpoint</string>
+
+    <string name="discovery_partial">Niektóre źródła są niedostępne. Dostępne wyniki przedstawiono poniżej.</string>
+
+    <string name="discovery_partial_empty">Niektóre źródła są niedostępne. Nie znaleziono żadnych dróg w źródłach, które odpowiedziały.</string>
+
+    <string name="discovery_pick_hint">Dotknij point na mapie, aby przeszukać okolicę lub skorzystaj z centrum mapy.</string>
+
+    <string name="discovery_preview">Podgląd trasy pokazany na mapie.</string>
+
+    <string name="discovery_radius">Szukaj około 10 km wokół centrum mapy. Niektóre źródła obejmują również obszary dalej na rogu.</string>
+
+    <string name="discovery_save">Zapisz do biblioteki</string>
+
+    <string name="discovery_saved">Uratowana do biblioteki</string>
+
+    <string name="discovery_search_area">Przeszukajcie ten obszar</string>
+
+    <string name="discovery_search_place">Miejsce wyszukiwania</string>
+
+    <string name="discovery_search_source">Szukaj %1$s</string>
+
+    <string name="discovery_search_tab">Szukaj online</string>
+
+    <string name="discovery_segments">Ta trasa zawiera oddzielne segmenty. W podglądzie zachowane są luki i zapisane GPX.</string>
+
+    <string name="discovery_selected_for_map">Wybrane do mapy</string>
+
+    <string name="discovery_show_on_map">Pokaż na mapie</string>
+
+    <string name="discovery_show_route_on_map">Pokaż %1$s na mapie</string>
+
+    <string name="discovery_source_failed">Nie można wczytać tego źródła. Spróbuj ponownie szukać.</string>
+
+    <string name="discovery_source_rate_limited">Za dużo żądań.</string>
+
+    <string name="discovery_source_settings">Konfiguracja źródeł trasy</string>
+
+    <string name="discovery_source_timeout">To źródło zajęło zbyt dużo czasu, aby odpowiedzieć. Spróbuj ponownie później.</string>
+
+    <string name="discovery_source_too_large">Obszar ten zwrócił zbyt wiele danych o trasie. Spróbuj innego wyszukiwania point lub źródła.</string>
+
+    <string name="discovery_source_unavailable">To źródło jest tymczasowo niedostępne lub przeciążone. Spróbuj ponownie później.</string>
+
+    <string name="discovery_sources">Źródła trasy</string>
+
+    <string name="discovery_title">Odkryj trasy</string>
+
+    <string name="discovery_unavailable">Nie można przeszukać źródła trasy. Spróbuj ponownie później lub skonfigurować źródła trasy.</string>
+
+    <string name="discovery_updated">Ostatnia aktualizacja: %1$s</string>
+
+    <string name="discovery_use_center">Użyj centrum mapy</string>
+
+    <string name="discovery_wanderer_limit">Tułacz jest niedostępny: wymagana jest zatwierdzona instancja i jej treść. Federacja nie dostarcza katalogu na całym świecie.</string>
+
+</resources>

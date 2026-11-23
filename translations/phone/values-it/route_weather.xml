@@ -1,4 +1,72 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="weather_current_location">"Posizione attuale"</string>
+    <string name="route_weather_afternoon">Pomeriggio</string>
+
+    <string name="route_weather_cached">Cached</string>
+
+    <string name="route_weather_collapsed">Collasso</string>
+
+    <string name="route_weather_evening">Serata</string>
+
+    <string name="route_weather_expanded">Espansione</string>
+
+    <string name="route_weather_freezing">Livello di congelamento</string>
+
+    <string name="route_weather_location">%1$s · %2$s</string>
+
+    <string name="route_weather_morning">Buongiorno.</string>
+
+    <string name="route_weather_night">Notte</string>
+
+    <string name="route_weather_no_hours">Non ci sono dati orali in arrivo per questo giorno. Prova a rinfrescare le previsioni.</string>
+
+    <string name="route_weather_now">Ora</string>
+
+    <string name="route_weather_rain">Pioggia</string>
+
+    <string name="route_weather_rain_increase">La possibilità di pioggia sale a %1$s al %2$s.</string>
+
+    <string name="route_weather_range">%1$s–%2$s</string>
+
+    <string name="route_weather_ready_to_load">Caricare le previsioni in questo GPX posizione.</string>
+
+    <string name="route_weather_sunset_at">Tramonto %1$s</string>
+
+    <string name="route_weather_today">Oggi</string>
+
+    <string name="route_weather_tomorrow">Domani</string>
+
+    <string name="route_weather_upcoming">I prossimi giorni</string>
+
+    <string name="route_weather_visibility">Visibilità</string>
+
+    <string name="route_weather_wind">Vento vento</string>
+
+    <string name="weather_choose_location">Scegli sulla mappa</string>
+
+    <string name="weather_choose_location_hint">Toccare un point o cercare un posto per caricare il suo tempo.</string>
+
+    <string name="weather_choose_source">Scegli un percorso, utilizza la tua posizione corrente, oppure seleziona un point sulla mappa.</string>
+
+    <string name="weather_finding_location">Trovare la tua posizione attuale…</string>
+
+    <string name="weather_load">Tempo di carico</string>
+
+    <string name="weather_loading">Previsioni di caricamento…</string>
+
+    <string name="weather_location_unavailable">Permette l'accesso alla posizione e riprova, o scegli sulla mappa.</string>
+
+    <string name="weather_ready_to_load">Caricare le previsioni per questa posizione.</string>
+
+    <string name="weather_selected_location">Posizione selezionata</string>
+
+    <string name="weather_source_here">Qui</string>
+
+    <string name="weather_source_map">Mappa</string>
+
+    <string name="weather_source_route">Percorso</string>
+
+    <string name="route_weather_history">Cronologia</string>
+    <string name="route_weather_forecast_days">Giorni di previsione</string>
 </resources>

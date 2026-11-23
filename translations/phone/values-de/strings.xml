@@ -1,5 +1,40 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
+    <string name="app_name">GlanceMap</string>
+
+
+
+    <string name="briefing_choose_a_gpx_route_to_prepare_a">Wähle eine GPX-Route, um vor dem Aufbruch eine Tourenübersicht vorzubereiten.</string>
+    <string name="briefing_choose_a_route">Route auswählen</string>
+    <string name="briefing_choose_an_imported_gpx_route_to_load">Wähle eine importierte GPX-Route, um ihre Wettervorhersage zu laden.</string>
+    <string name="briefing_choose_another_route">Andere Route auswählen</string>
+    <string name="briefing_day_start_value">TAGESSTART • %1$s</string>
+    <string name="briefing_day_value_mission_plan">TAG %1$d • TOURPLAN</string>
+    <string name="briefing_feels_value">fühlt sich an wie %1$s</string>
+    <string name="briefing_following_the_route">Der Route folgen</string>
+    <string name="briefing_forecasts_are_available_without_a_mission_plan">Vorhersagen sind auch ohne Tourenplan verfügbar.</string>
+    <string name="briefing_freezing_value_m">frostig bei %1$d m</string>
+    <string name="briefing_heading_to_the_route_start">Auf dem Weg zum Routenstart</string>
+    <string name="briefing_live_from_watch">LIVE VON DER UHR</string>
+    <string name="briefing_load_a_forecast_for_this_route_weather">Lade eine Vorhersage für diese Route. Das Wetter dient als Kontext, nicht als Grundlage für Sicherheitsentscheidungen.</string>
+    <string name="briefing_load_route_weather">Wetter entlang der Route laden</string>
+    <string name="briefing_loading_route_forecast">Routenvorhersage wird geladen…</string>
+    <string name="briefing_navigation_paused_on_watch">Navigation auf der Uhr pausiert</string>
+    <string name="briefing_next_30_minutes">NÄCHSTE 30 MINUTEN</string>
+    <string name="briefing_next_hour_value">Nächste Stunde • %1$s</string>
+    <string name="briefing_outlook">AUSBLICK</string>
+    <string name="briefing_preparing_day_gpx">Tages-GPX wird vorbereitet…</string>
+    <string name="briefing_preparing_gpx_forecast_location">GPX-Wetterort wird vorbereitet…</string>
+    <string name="briefing_recording_on_watch">Auf der Uhr wird aufgezeichnet</string>
+    <string name="briefing_recording_paused_on_watch">Aufzeichnung auf der Uhr pausiert</string>
+    <string name="briefing_refresh_weather">Wetter aktualisieren</string>
+    <string name="briefing_route_weather">ROUTENWETTER</string>
+    <string name="briefing_send_planned_day_to_watch">Geplanten Tag an die Uhr senden</string>
+    <string name="briefing_send_selected_route_to_watch">Ausgewählte Route an die Uhr senden</string>
+    <string name="briefing_showing_a_cached_forecast_unable_to_update">Gespeicherte Vorhersage wird angezeigt — Aktualisierung nicht möglich.</string>
+    <string name="briefing_to_finish_next_value_min">BIS ZUM ZIEL • NOCH %1$d MIN</string>
+    <string name="briefing_today_s_hike">HEUTIGE WANDERUNG</string>
+    <string name="briefing_unable_to_open_link">Link kann nicht geöffnet werden.</string>
     <string name="library_offline_routing">"Routenberechnung"</string>
     <string name="library_offline_ready">"Bereit"</string>
     <string name="library_offline_missing">"Fehlt"</string>
@@ -364,4 +399,6643 @@
     <string name="menu_section_share">"Teilen"</string>
     <string name="menu_section_map">"Karte"</string>
     <string name="menu_footer_legal">"Rechtliches"</string>
+    <string name="briefing_up_next_value_in_value">"Weiter oben: %1$s in %2$s"</string>
+
+
+
+    <string name="briefing_update_weather">"Update Wetter"</string>
+
+
+
+    <string name="briefing_value_high">"%1$s hoch"</string>
+
+
+
+    <string name="briefing_value_left">"%1$s links"</string>
+
+
+
+    <string name="briefing_value_low">"%1$s niedrig"</string>
+
+
+
+    <string name="briefing_value_m_descent">"-%1$d m Sinkflug"</string>
+
+
+
+    <string name="briefing_value_m_to_climb">"+%1$d m zum Klettern"</string>
+
+
+
+    <string name="briefing_value_remaining">"%1$s verbleibende"</string>
+
+
+
+    <string name="briefing_waiting_for_a_gps_position">"Warten auf eine GPS-Position"</string>
+
+
+
+    <string name="briefing_weather">"WIEDERHALT"</string>
+
+
+
+    <string name="briefing_weather_data_by_open_meteo_com">"Wetterdaten von Open-Meteo.com"</string>
+
+
+
+    <string name="briefing_weather_is_not_loaded_for_this_route">"Das Wetter ist für dieses Streckensegment nicht geladen."</string>
+
+
+
+    <string name="briefing_wind_value_km_h">"Wind %1$d km/h"</string>
+
+
+
+    <string name="bundle_notification_bundle_ready">"Bundle ready"</string>
+
+
+
+    <string name="bundle_notification_downloading_poi">"Download POI"</string>
+
+
+
+    <string name="bundle_notification_downloading_refuges_info">"Download von Refuges.info"</string>
+
+
+
+    <string name="bundle_notification_downloading_routing">"Download des Routings"</string>
+
+
+
+    <string name="bundle_notification_installing_poi">"Installation POI"</string>
+
+
+
+    <string name="bundle_notification_network_error">"Netzwerkfehler."</string>
+
+
+
+    <string name="bundle_notification_offline_bundle_download_complete">"Offline Bundle Download komplett"</string>
+
+
+
+    <string name="bundle_notification_offline_bundle_download_failed">"Offline-Bundle-Download fehlgeschlagen"</string>
+
+
+
+    <string name="bundle_notification_offline_bundle_download_paused">"Offline-Bundle-Download angehalten"</string>
+
+
+
+    <string name="bundle_notification_offline_bundle_download_stopped">"Offline-Bundle-Download gestoppt"</string>
+
+
+
+    <string name="bundle_notification_offline_map_downloads">"Offline-Kartendownloads"</string>
+
+
+
+    <string name="bundle_notification_partial_files_saved_for_value">"Teildateien für %1$s gespeichert"</string>
+
+
+
+    <string name="bundle_notification_preparing_value">"Herstellung von %1$s"</string>
+
+
+
+    <string name="bundle_notification_storage_error">"Speicherfehler."</string>
+
+
+
+    <string name="bundle_notification_the_archive_was_invalid">"Das Archiv war ungültig."</string>
+
+
+
+    <string name="bundle_notification_the_download_server_rejected_the_file">"Der Download-Server lehnte die Datei ab."</string>
+
+
+
+    <string name="bundle_notification_the_download_was_cancelled">"Der Download wurde abgesagt."</string>
+
+
+
+    <string name="bundle_notification_the_map_was_invalid">"Die Karte war ungültig."</string>
+
+
+
+    <string name="bundle_notification_the_poi_database_was_invalid">"Die Datenbank POI war ungültig."</string>
+
+
+
+    <string name="bundle_notification_the_refuges_info_database_was_invalid">"Die Datenbank Refuges.info war ungültig."</string>
+
+
+
+    <string name="bundle_notification_value_partial_files_saved_retry_to_resume">"%1$s Teildateien gespeichert; erneut versuchen, dies fortzusetzen."</string>
+
+
+
+    <string name="common_action_dismiss">Entlassung</string>
+
+
+
+    <string name="common_action_next">Nächster Artikel</string>
+
+
+
+    <string name="common_action_send">Senden</string>
+
+
+
+    <string name="common_action_stop">Stopp</string>
+
+
+
+    <string name="common_refresh_watch_list_content_description">Erfrischende Beobachtungsliste</string>
+
+
+
+    <string name="common_status_waiting">Warten…</string>
+
+
+
+    <string name="compass_label_android_sensors">"Android Sensoren"</string>
+
+
+
+    <string name="compass_label_google_fused">"Google Fused"</string>
+
+
+
+    <string name="compass_label_heading_sensor">"Kurssensor"</string>
+
+
+
+    <string name="compass_label_magnetometer_accelerometer">"Magnetometer + Beschleunigungsmesser"</string>
+
+
+
+    <string name="diagnostics_no_email_app_available">"Keine E-Mail-App verfügbar"</string>
+
+
+
+    <string name="diagnostics_no_saved_phone_recording_available">"Keine gespeicherte Telefonaufzeichnung verfügbar"</string>
+
+
+
+    <string name="diagnostics_notification_diagnostics_email">"Diagnose E-Mail"</string>
+
+
+
+    <string name="diagnostics_notification_diagnostics_ready">"Diagnosebereitschaft"</string>
+
+
+
+    <string name="diagnostics_notification_notifications_for_diagnostics_email_drafts">"Benachrichtigungen für Diagnose-E-Mail-Entwürfe"</string>
+
+
+
+    <string name="diagnostics_notification_tap_to_open_email_draft">"Tippen Sie auf E-Mail-Entwurf öffnen"</string>
+
+
+
+    <string name="gpx_appearance_apply">Änderungen anwenden</string>
+
+
+
+    <string name="gpx_appearance_apply_all">Alle GPXs</string>
+
+
+
+    <string name="gpx_appearance_apply_description">Nur geerbte Einstellungen behalten benutzerdefinierte Datei- und Ordnerwerte. Alle GPXs ersetzen benutzerdefinierte Werte für die Eigenschaften, die Sie geändert haben. Andere Eigenschaften bleiben unverändert.</string>
+
+
+
+    <string name="gpx_appearance_apply_inherited">Nur geerbte Einstellungen</string>
+
+
+
+    <string name="gpx_appearance_apply_title">GPX Aussehensänderungen anwenden</string>
+
+
+
+    <string name="gpx_appearance_inheritance_hint">Jede Eigenschaft folgt der Datei, dem nächstgelegenen Ordner, den übergeordneten Ordnern, dann den allgemeinen Einstellungen.</string>
+
+
+
+    <string name="gpx_appearance_opacity">Gleistrübung</string>
+
+
+
+    <string name="gpx_appearance_width">Spurweite</string>
+
+
+
+    <string name="gpx_inherit_arrows">Vererbte Richtungspfeile verwenden</string>
+
+
+
+    <string name="gpx_inherit_color">Vererbte Farbe verwenden</string>
+
+
+
+    <string name="gpx_inherit_mode">Vererbter Farbmodus</string>
+
+
+
+    <string name="gpx_inherit_opacity">Vererbte Trübung verwenden</string>
+
+
+
+    <string name="gpx_inherit_width">Vererbte Breite verwenden</string>
+
+
+
+    <string name="gpx_notification_added_to_routes">"Zu Routen hinzugefügt"</string>
+
+
+
+    <string name="gpx_notification_content">"%1$s. %2$s"</string>
+
+
+
+    <string name="gpx_notification_could_not_receive_gpx">"konnte GPX nicht erhalten"</string>
+
+
+
+    <string name="gpx_notification_gpx_ready">"GPX bereit"</string>
+
+
+
+    <string name="gpx_notification_gpx_transfer_failed">"GPX Übertragung fehlgeschlagen"</string>
+
+
+
+    <string name="gpx_notification_invalid_gpx_export_request">"Ungültiger GPX-Exportantrag."</string>
+
+
+
+    <string name="gpx_notification_open">"Offen"</string>
+
+
+
+    <string name="gpx_notification_received_from_watch">"Empfangen von Watch"</string>
+
+
+
+    <string name="gpx_notification_received_gpx_checksum_did_not_match">"Die erhaltene GPX Prüfsumme stimmte nicht überein."</string>
+
+
+
+    <string name="gpx_notification_routes_added">"Routen, die von Ihrer Uhr hinzugefügt wurden: %1$d"</string>
+
+
+
+    <string name="gpx_notification_save_copy">"Speicherkopie"</string>
+
+
+
+    <string name="gpx_notification_share">"Anteil"</string>
+
+
+
+    <string name="gpx_notification_share_gpx">"Anteil GPX"</string>
+
+
+
+    <string name="gpx_notification_watch_gpx_exports">"GPX Exporte ansehen"</string>
+
+
+
+    <string name="hike_add_checkpoint">Checkpoint hinzufügen</string>
+
+
+
+    <string name="hike_checkpoint">Checkpoint</string>
+
+
+
+    <string name="hike_checkpoint_default">Checkpoint %1$d</string>
+
+
+
+    <string name="hike_checkpoint_leg">%1$s → %2$s · %3$s · %4$s</string>
+
+
+
+    <string name="hike_checkpoint_map">Wählen Sie checkpoint auf der Karte</string>
+
+
+
+    <string name="hike_checkpoint_name">Name</string>
+
+
+
+    <string name="hike_checkpoint_route_time">Die Zeiten folgen dem GPX, ohne Umweg zu einem nahe gelegenen Ort.</string>
+
+
+
+    <string name="hike_checkpoints">Checkpoints</string>
+
+
+
+    <string name="hike_choose_route">Tippen Sie auf eine GPX in der Bibliothek oder verwenden Sie + oben, um eine zu öffnen.</string>
+
+
+
+    <string name="hike_close_tab">Schließen Sie den Aktivitäts-Tab</string>
+
+
+
+    <string name="hike_date">Datum (JJJJ-MM-TT)</string>
+
+
+
+    <string name="hike_delete_checkpoint">Löschen checkpoint</string>
+
+
+
+    <string name="hike_departure">Abfahrt</string>
+
+
+
+    <string name="hike_distance_km">%1$.1f km</string>
+
+
+
+    <string name="hike_distance_mi">%1$.1f mi</string>
+
+
+
+    <string name="hike_duration_hours">%1$d h %2$d min</string>
+
+
+
+    <string name="hike_edit_checkpoint">Bearbeiten checkpoint</string>
+
+
+
+    <string name="hike_elevation_unavailable">Höhe nicht verfügbar</string>
+
+
+
+    <string name="hike_forecast_stale">Ältere gespeicherte Prognose · %1$s</string>
+
+
+
+    <string name="hike_forecast_updated">Prognose aktualisiert · %1$s</string>
+
+
+
+    <string name="hike_live_estimate_unavailable">Current-to-Checkpoint Schätzung benötigt eine neue Position auf dieser Route.</string>
+
+
+
+    <string name="hike_load_failed">Die gespeicherte Aktivität konnte nicht geladen oder gespeichert werden.</string>
+
+
+
+    <string name="hike_load_weather">Beladungsstreckenwetter</string>
+
+
+
+    <string name="hike_next_checkpoint">Nächster Beitrag: %1$s · %2$s · %3$s</string>
+
+
+
+    <string name="hike_no_checkpoints">Fügen Sie checkpoints aus dem Höhenprofil, der Karte oder einem POI hinzu.</string>
+
+
+
+    <string name="hike_pick_map_hint">Tippen Sie auf die Route, um eine checkpoint zu platzieren, und wählen Sie zuerst den gewünschten Abschnitt im Profil aus, wo sich die Route überschneidet.</string>
+
+
+
+    <string name="hike_preview">Streckenvorschau</string>
+
+
+
+    <string name="hike_profile_scroll_hint">Slide Profil zum Erkunden</string>
+
+
+
+    <string name="hike_replace_today">Machen Sie die heutige Aktivität</string>
+
+
+
+    <string name="hike_replace_today_message">Die Telefonführung folgt der aktuellen Aktivität von Heute und wird aufhören. Diese Aktivität bleibt in einem Tab geöffnet. REC und Watch Guidance werden separat fortgesetzt.</string>
+
+
+
+    <string name="hike_replace_today_title">Telefonische Führung stoppen?</string>
+
+
+
+    <string name="hike_return_live">Rückkehr in die Live-Position</string>
+
+
+
+    <string name="hike_reuse_checkpoint">Hier verwenden</string>
+
+
+
+    <string name="hike_route_details">Streckenaktionen und Einzelheiten</string>
+
+
+
+    <string name="hike_set_departure_weather">Legen Sie ein Abfahrtsdatum und eine Abfahrtszeit fest, um das Wetter bei der geschätzten Ankunft zu sehen.</string>
+
+
+
+    <string name="hike_start_time">Lokale Startzeit (HH:mm)</string>
+
+
+
+    <string name="hike_stop_duration">Geplanter Stopp (Minuten)</string>
+
+
+
+    <string name="hike_stop_minutes">%1$d min Halten</string>
+
+
+
+    <string name="hike_time_zone">Zeitzone (fakultativ)</string>
+
+
+
+    <string name="hike_times_estimated">Gehzeiten nutzen Ihre GPX Tempo-Einstellungen. Geplante Haltestellen beeinflussen Ankunftszeiten und Wetter.</string>
+
+
+
+    <string name="hike_use_today">Machen Sie diese heutige Aktivität</string>
+
+
+
+    <string name="hike_weather_time_unavailable">Für diese Ankunftszeit ist keine Prognose verfügbar.</string>
+
+
+
+    <string name="hike_weather_unavailable">Route Wetter konnte nicht geladen werden. Überprüfen Sie Ihre Verbindung und versuchen Sie es erneut.</string>
+
+
+
+    <string name="hike_zone_auto">Automatisches Routenwetter</string>
+
+
+
+    <string name="hike_zone_help">Lassen Sie die Wetterzone der Route leer, oder geben Sie eine ID wie Europa/Paris ein.</string>
+
+
+
+    <plurals name="home_debug_capture_active_message"><item quantity="one">Schließen Sie diesen Dialog, um fortzufahren, oder stoppen und speichern Sie, wenn Sie fertig sind.\n\nEingefangene Linie: %1$d</item><item quantity="other">Schließen Sie diesen Dialog, um fortzufahren, oder stoppen und speichern Sie, wenn Sie fertig sind.\n\nGefangene Linien: %1$d</item></plurals>
+    <string name="home_debug_capture_share_latest_action">Aktuelle Meldungen …</string>
+
+
+
+    <string name="home_debug_capture_share_previous_action">Aktien vorheriger Erfassung…</string>
+
+
+
+    <string name="home_debug_capture_start_action">Fangbeginn</string>
+
+
+
+    <string name="home_debug_capture_start_content_description">Telefondiagnose</string>
+
+
+
+    <string name="home_debug_capture_start_message">Wenn Sie eine App-Diagnose sammeln, während Sie ein Problem reproduzieren, werden die Protokolle auf diesem Telefon gespeichert, und Sie wählen, wann Sie sie teilen möchten.</string>
+
+
+
+    <string name="home_debug_capture_start_new_action">Starten Sie neue Capture</string>
+
+
+
+    <string name="home_debug_capture_stop_content_description">Telefondiagnose</string>
+
+
+
+    <string name="home_debug_capture_stop_share_action">Stop &amp; Share</string>
+
+
+
+    <string name="home_debug_capture_title">Telefondiagnose</string>
+
+
+
+    <string name="home_title">GlanceMap Begleiter</string>
+
+
+
+    <string name="library_bundle_elevation">Höhe: %1$d Fliesen</string>
+
+
+
+
+
+
+    <string name="library_bundle_map">Karte: %1$s</string>
+
+
+
+    <string name="library_bundle_poi">POIs: %1$s</string>
+
+
+
+    <string name="library_bundle_routing">Routing: %1$d Dateien</string>
+
+
+
+    <string name="library_empty_description">"Versuchen Sie einen anderen Filter oder fügen Sie Dateien mit + oder Map-Tools hinzu."</string>
+
+
+
+    <string name="library_empty_title">"Keine übereinstimmenden Punkte"</string>
+
+
+
+    <string name="library_entries_empty_description">Wählen Sie einen Ordner, ändern Sie die Filter oder fügen Sie eine Datei hinzu.</string>
+
+
+
+    <string name="library_filter_all">"alle"</string>
+
+
+
+    <string name="library_filter_pois">"POIs"</string>
+
+
+
+    <string name="library_folder_count">%1$d/%2$d</string>
+
+
+
+    <plurals name="library_folder_delete_device_files"><item quantity="one">%1$d Datei in Ihrem ausgewählten Geräteordner wird auch von Ihrem Gerät gelöscht.</item><item quantity="other">%1$d Dateien in Ihrem ausgewählten Geräteordner werden ebenfalls von Ihrem Gerät gelöscht.</item></plurals>
+    <string name="library_folder_delete_failed">Einige Elemente konnten nicht gelöscht werden, so dass der Ordner beibehalten wurde.</string>
+
+
+
+    <plurals name="library_folder_delete_message"><item quantity="one">%1$s und das darin enthaltene Element %2$d werden gelöscht, einschließlich aller Unterordner.</item><item quantity="other">%1$s und die darin enthaltenen %2$d Elemente werden gelöscht, einschließlich aller Unterordner.</item></plurals>
+    <plurals name="library_folder_delete_region_pois"><item quantity="one">%1$d POI Sammlung gehört zu einer Offline-Region und bleibt in Ihrer Bibliothek.</item><item quantity="other">%1$d POI Sammlungen gehören zu einer Offline-Region und bleiben in Ihrer Bibliothek.</item></plurals>
+    <string name="library_folder_gpx_description">Diese GPX stammt aus dem ausgewählten Ordner. Öffnen Sie GPX Werkzeuge, um die Datei zu analysieren oder zu verwalten.</string>
+
+
+
+    <string name="library_folder_gpx_summary">GPX aus ausgewähltem Ordner · %1$d points</string>
+
+
+
+    <string name="library_folder_invalid">Verwenden Sie einen eindeutigen Ordnernamen (bis zu 80 Zeichen) in diesem Ordner.</string>
+
+
+
+    <string name="library_gpx_unavailable">Diese GPX ist nicht mehr auf dem Telefon verfügbar.</string>
+
+
+
+    <string name="library_hidden_by_layers">Versteckt durch die Layers Display Setting</string>
+
+
+
+    <string name="library_import_from_storage">Einfuhr GPX aus Lagerbeständen</string>
+
+
+
+    <string name="library_import_gpx">"Einfuhr GPX"</string>
+
+
+
+    <string name="library_import_route">"Einfuhr als Route"</string>
+
+
+
+    <string name="library_kind_summary">%1$s · %2$s</string>
+
+
+
+    <string name="library_load_error">"Lokale Bibliotheksdateien konnten nicht geladen werden."</string>
+
+
+
+    <string name="library_local_count">"%1$d Artikel auf diesem Telefon gespeichert"</string>
+
+
+
+    <string name="library_map_coverage_available">verfügbar (%1$d/%2$d)</string>
+
+
+
+    <string name="library_map_coverage_partial">Teilweise (%1$d/%2$d)</string>
+
+
+
+    <string name="library_map_data_brouter">BRouter Routing</string>
+
+
+
+    <string name="library_map_data_busy">Beenden oder stornieren Sie zuerst den aktuellen Offline-Download.</string>
+
+
+
+    <string name="library_map_data_download">Download ausgewählt</string>
+
+
+
+    <string name="library_map_data_no_bounds">Die Kartenabdeckung konnte nicht gelesen werden.</string>
+
+
+
+    <string name="library_map_data_shared">Es werden nur fehlende Dateien heruntergeladen. Dateien können von anderen Karten geteilt werden.</string>
+
+
+
+    <string name="library_map_data_title">Download Daten für %1$s</string>
+
+
+
+    <string name="library_map_open_error">"Diese Offline-Karte konnte nicht geöffnet werden. Überprüfen Sie, ob die Datei noch verfügbar und gültig ist."</string>
+
+
+
+    <string name="library_move_item">Zug %1$s</string>
+
+
+
+    <plurals name="library_move_items"><item quantity="one">%1$d Route verschieben</item><item quantity="other">%1$d Routen bewegen</item></plurals>
+    <string name="library_offline_area_usage">Flächendeckung: %1$s</string>
+
+
+
+    <string name="library_offline_areas_description">Karten herunterladen, POIs, Routing und Höhe für einen Bereich.</string>
+
+
+
+    <string name="library_offline_automatic">Automatisch verfügbar, wenn diese Datei Abdeckung bietet. Bibliotheksordner organisieren Dateien, ohne ihre Verfügbarkeit zu ändern.</string>
+
+
+
+    <string name="library_offline_coverage">Abdeckung: %1$.0f° bis %2$.0f° Breite · %3$.0f° bis %4$.0f° Länge</string>
+
+
+
+    <string name="library_offline_elevation_description">Höhenlagendaten für Gelände- und Höhenlagen ohne Internet, Dateien, die separat und aus Gebieten hinzugefügt werden, sind hier verfügbar.</string>
+
+
+
+    <string name="library_offline_import_error">Einige Dateien konnten nicht importiert werden. Vorhandene Offline-Daten sind noch verfügbar.</string>
+
+
+
+    <string name="library_offline_import_result">%1$d hinzugefügt · %2$d bereits installiert · %3$d ungültig</string>
+
+
+
+    <string name="library_offline_routing_description">Daten zur Erstellung von Routen ohne Internet. Dateien, die separat und aus Bereichen hinzugefügt werden, sind hier verfügbar.</string>
+
+
+
+    <string name="library_offline_summary">"Offline-Karte · %1$s"</string>
+
+
+
+    <string name="library_offline_unknown_coverage">Coverage konnte nicht aus dem Dateinamen identifiziert werden.</string>
+
+
+
+    <string name="library_on_map_count">Auf der Karte %1$d/%2$d</string>
+
+
+
+    <string name="library_on_phone">"Telefonisch"</string>
+
+
+
+    <plurals name="library_online_maps_count"><item quantity="one">%1$d Karte</item><item quantity="other">%1$d Karten</item></plurals>
+    <string name="library_online_previews_attribution">Previews © OpenStreetMap-Mitwirkende und der Anbieter jeder Karte</string>
+
+
+
+    <string name="library_open_gpx_tools">"Offene GPX Werkzeuge"</string>
+
+
+
+    <string name="library_open_map">"Offline-Karte öffnen"</string>
+
+
+
+    <string name="library_organization_load_error">Bibliotheksordner konnten nicht geladen werden. Ihre Dateien sind noch verfügbar; Ordneränderungen werden angehalten.</string>
+
+
+
+    <string name="library_organization_save_error">Diese Bibliotheksänderung konnte nicht gespeichert werden. Ihre Dateien wurden nicht verschoben oder gelöscht.</string>
+
+
+
+    <string name="library_picker_empty">Keine übereinstimmenden GPX Dateien. Fügen Sie zuerst eine GPX zu Ihrer Bibliothek hinzu.</string>
+
+
+
+    <string name="library_poi_unreadable">"POI Sammlung · Konnte diese Datei nicht lesen"</string>
+
+
+
+    <string name="library_received_description">"Diese GPX ist bereits auf dem Telefon gespeichert. Fügen Sie sie Ihrer Bibliothek als Route hinzu und organisieren Sie sie bei Bedarf in einem Ordner."</string>
+
+
+
+    <string name="library_received_summary">"Geliefert GPX · %1$s"</string>
+
+
+
+    <string name="library_refresh">"Refresh Bibliothek"</string>
+
+
+
+    <string name="library_route_estimated_time">~%1$s</string>
+
+
+
+    <string name="library_route_export_failed">Ich konnte diese GPX nicht exportieren.</string>
+
+
+
+    <string name="library_route_summary">%1$.1f km · ↑%2$d ↓%3$d m</string>
+
+
+
+    <string name="library_route_summary_optional_elevation">%1$.1f km · ↑%2$s ↓%3$s m</string>
+
+
+
+    <string name="library_search">"Durchsuchen Sie Ihre Bibliothek"</string>
+
+
+
+    <plurals name="library_selected_count"><item quantity="one">%1$d ausgewählt</item><item quantity="other">%1$d ausgewählt</item></plurals>
+    <string name="library_show_on_map">%1$s auf der Karte anzeigen</string>
+
+
+
+    <string name="library_title">"Bibliothek"</string>
+
+
+
+    <string name="library_use_for_hike">"Nutzung für die heutige Aktivität"</string>
+
+
+
+    <string name="library_use_map">Verwenden Sie %1$s als Karte</string>
+
+
+
+    <string name="live_hike_active_hike">"Aktive Wanderung"</string>
+
+
+
+    <string name="live_hike_active_time">"AKTIVE ZEIT"</string>
+
+
+
+    <string name="live_hike_add_a_date_to_value_in_mission">"Fügen Sie ein Datum zu %1$s im Missionsplan hinzu, bevor Sie die Prognose laden."</string>
+
+
+
+    <string name="live_hike_add_a_planned_start_time_in_mission">"Fügen Sie eine geplante Startzeit im Missionsplan hinzu, um das Wetter an den GPX Standorten auszurichten."</string>
+
+
+
+    <string name="live_hike_altitude">"AUSGLEICH"</string>
+
+
+
+    <string name="live_hike_climb_left">"KLIMM LINKE"</string>
+
+
+
+    <string name="live_hike_descent_left">"Sinkende LINKS"</string>
+
+
+
+    <string name="live_hike_distance">"ABWEICHUNGEN"</string>
+
+
+
+    <string name="live_hike_done">"DON"</string>
+
+
+
+    <string name="live_hike_heading_to_the_start">"Auf dem Weg zum Anfang"</string>
+
+
+
+    <string name="live_hike_if_this_stays_empty_install_a_watch">"Wenn dieser leer bleibt, installieren Sie einen Uhrenbau, der die Live-Hike-Synchronisierung unterstützt. Der Begleiter startet oder schätzt eine Uhrenwanderung nie von selbst."</string>
+
+
+
+    <string name="live_hike_left">"LINKE"</string>
+
+
+
+    <string name="live_hike_live_hike_sync_is_off">"Live Hike Sync ist ausgeschaltet"</string>
+
+
+
+    <string name="live_hike_live_recording">"Lebendaktivität"</string>
+
+
+
+    <string name="live_hike_load_daily_forecast">"Tägliche Lastprognose"</string>
+
+
+
+    <string name="live_hike_load_planned_weather">"geplantes Wetterlast"</string>
+
+
+
+    <string name="live_hike_navigation_paused">"Navigation angehalten"</string>
+
+
+
+    <string name="live_hike_nearest_planned_point_value">"Geplante nächste point: %1$s"</string>
+
+
+
+    <string name="live_hike_no_active_hike">"Keine aktive Wanderung"</string>
+
+
+
+    <string name="live_hike_no_planned_finish_is_set_for_this">"Für diese Aufnahme ist kein geplanter Abschluss festgelegt."</string>
+
+
+
+    <string name="live_hike_no_selected_mission_plan_day_matches_this">"Kein ausgewählter Missionsplan-Tag passt zu dieser Beobachtungsroute."</string>
+
+
+
+    <string name="live_hike_off_route_check_the_watch">"Außerhalb der Strecke — Uhr überprüfen"</string>
+
+
+
+    <string name="live_hike_prepare_weather_for_value_start_value_before">"Bereiten Sie das Wetter für %1$s • Start %2$s vor, bevor Sie das Signal verlieren."</string>
+
+
+
+    <string name="live_hike_progress_will_appear_here_as_soon_as">"Der Fortschritt erscheint hier, sobald die Uhr einen aktiven Wanderungs-Snapshot sendet."</string>
+
+
+
+    <string name="live_hike_recording_paused">"Aufzeichnungspause"</string>
+
+
+
+    <string name="live_hike_refresh_planned_weather">"Geplantes Wetter erfrischen"</string>
+
+
+
+    <string name="live_hike_speed">"GESCHWINDIGKEIT"</string>
+
+
+
+    <string name="live_hike_start_turn_by_turn_navigation_or_recording">"Starten Sie die Turn-by-Turn-Navigation oder die Aufzeichnung auf der Uhr und halten Sie den Begleiter offen, während er sich verbindet."</string>
+
+
+
+    <string name="live_hike_time_left">"ZEIT LINK"</string>
+
+
+
+    <string name="live_hike_turn_it_on_to_receive_watch_progress">"Schalten Sie es ein, um den Fortschritt der Uhr während der Navigation oder der Aufzeichnung zu erhalten."</string>
+
+
+
+    <string name="live_hike_turn_on_live_hike_sync">"Aktivieren Sie Live Hike Sync"</string>
+
+
+
+    <string name="live_hike_value_of_route_complete">"%1$d%% der Route vollständig"</string>
+
+
+
+    <string name="live_hike_value_planned_start_value">"%1$s • geplanter Start %2$s"</string>
+
+
+
+    <string name="live_hike_waiting_for_a_watch_update">"Warten auf ein Watch Update"</string>
+
+
+
+    <string name="live_hike_watch_session">"Sitzungssitzungen ansehen"</string>
+
+
+
+    <string name="live_hike_watch_update_value">"Update %1$s ansehen"</string>
+
+
+
+    <string name="live_hike_weather_along_the_hike">"WEATHER ALONG THE WIKE"</string>
+
+
+
+    <string name="live_tracking_action_add">Additiv</string>
+
+
+
+    <string name="live_tracking_action_change_group">Änderungsgruppe</string>
+
+
+
+    <string name="live_tracking_action_choose_another">Wähle einen anderen</string>
+
+
+
+    <string name="live_tracking_action_comment_sent">Stellungnahme</string>
+
+
+
+    <string name="live_tracking_action_connect">Steckverbinder</string>
+
+
+
+    <string name="live_tracking_action_create_group">Gruppen erstellen</string>
+
+
+
+    <string name="live_tracking_action_delete_recorded_tracks">Aufgezeichnete Tracks löschen</string>
+
+
+
+    <string name="live_tracking_action_deleting">Löschen</string>
+
+
+
+    <string name="live_tracking_action_download_my_gpx">Downloaden Sie meine GPX</string>
+
+
+
+    <string name="live_tracking_action_downloading">Download</string>
+
+
+
+    <string name="live_tracking_action_edit_setup">Bearbeiten Sie Live-Tracking-Setup</string>
+
+
+
+    <string name="live_tracking_action_email_arkluz">E-Mail Arkluz</string>
+
+
+
+    <string name="live_tracking_action_open_battery_settings">Offene Batterieeinstellungen</string>
+
+
+
+    <string name="live_tracking_action_open_location_settings">Offene Standorteinstellungen</string>
+
+
+
+    <string name="live_tracking_action_save_return">Sparen und Zurückgeben</string>
+
+
+
+    <string name="live_tracking_action_saving">Sparen</string>
+
+
+
+    <string name="live_tracking_action_send_update">Senden Sie Update</string>
+
+
+
+    <string name="live_tracking_action_sending">Versendung</string>
+
+
+
+    <string name="live_tracking_action_set_up">Live-Tracking einrichten</string>
+
+
+
+    <string name="live_tracking_action_start_foreground_service">Beginnen Sie mit dem Vordergrund-Service</string>
+
+
+
+    <string name="live_tracking_action_starting">Beginn</string>
+
+
+
+    <string name="live_tracking_action_update_alerts">Aktualisierungswarnungen</string>
+
+
+
+    <string name="live_tracking_action_use_this_gpx">Verwenden Sie diese GPX</string>
+
+
+
+    <string name="live_tracking_active_update_hint">Das Tracking ist aktiv. Sie können den GPX ändern oder kommentieren und dann auf Update senden tippen.</string>
+
+
+
+    <string name="live_tracking_alert_recipients_label">Senden Sie auch Sicherheitswarnungen an:</string>
+
+
+
+    <string name="live_tracking_arkluz_pending_message">Arkluz noch nicht gemeldet worden ist, so dass noch immer keine bewegungsunfähige Ausschreibung ausgelöst werden kann.</string>
+
+
+
+    <string name="live_tracking_arkluz_website_action">Arkluz Website</string>
+
+
+
+    <string name="live_tracking_background_location_message">GlanceMap sammelt und überträgt Ihren Standort während einer aktiven Live-Tracking-Sitzung, auch wenn die App geschlossen oder nicht in Gebrauch ist. Dadurch wird Ihre gemeinsame Live-Position auf dem ausgewählten Tracking-Server aktualisiert. Es wird nicht für Werbung verwendet. Wählen Sie auf Android 11 und neuer Standort und dann die ganze Zeit in den Systemeinstellungen zulassen.</string>
+
+
+
+    <string name="live_tracking_background_location_title">GPS Tracking im Hintergrund</string>
+
+
+
+    <string name="live_tracking_battery_optimization_message">Batteriesparen kann das Langzeit-Tracking stoppen. Erlaube uneingeschränkten Akkuverbrauch für GlanceMap. Stellen Sie bei Samsung auch sicher, dass die App nicht in Sleeping-Apps oder Deep Sleeping-Apps ist.</string>
+
+
+
+    <string name="live_tracking_battery_optimization_title">Schützen Sie Live-Tracking vor Batterieeinsparung</string>
+
+
+
+    <string name="live_tracking_change_group_message">Diese trennt sich von %1$s und stoppt das Live-Tracking, wenn es aktiv ist.</string>
+
+
+
+    <string name="live_tracking_change_group_title">Gruppe wechseln?</string>
+
+
+
+    <string name="live_tracking_checking_group">"Prüfgruppe"</string>
+
+
+
+    <string name="live_tracking_checking_sms_alerts">"Überprüfung von SMS-Benachrichtigungen"</string>
+
+
+
+    <string name="live_tracking_choose_a_phone_number_with_a_country">"Wählen Sie eine Telefonnummer mit einer Ländervorwahl, die mit + beginnt"</string>
+
+
+
+    <string name="live_tracking_choose_where_to_save_the_recorded_gpx">"Wählen Sie, wo Sie die aufgezeichneten GPX speichern"</string>
+
+
+
+    <string name="live_tracking_clear_gpx_content_description">Klar ausgewählt GPX</string>
+
+
+
+    <string name="live_tracking_comments_label">Anmerkungen</string>
+
+
+
+    <string name="live_tracking_comments_placeholder">Geschätzte Ankunftszeit</string>
+
+
+
+    <string name="live_tracking_connected">"Verbunden"</string>
+
+
+
+    <string name="live_tracking_connected_to_group">Angebunden an %1$s</string>
+
+
+
+    <string name="live_tracking_contact_action">Kontakt</string>
+
+
+
+    <string name="live_tracking_contributions">Beiträge: Jérôme Seydoux.</string>
+
+
+
+    <string name="live_tracking_could_not_check_sms_support_value">"SMS-Unterstützung konnte nicht überprüft werden: %1$s"</string>
+
+
+
+    <string name="live_tracking_could_not_verify_sms_alerts_value">"SMS-Benachrichtigungen konnten nicht überprüft werden: %1$s"</string>
+
+
+
+    <string name="live_tracking_create_group_message">Diese Gruppe existiert noch nicht. Geben Sie das Passwort erneut ein, um es zu erstellen.</string>
+
+
+
+    <string name="live_tracking_create_group_title">Gruppen erstellen?</string>
+
+
+
+    <string name="live_tracking_create_join_in_settings_first">"Erstellen / Verbinden Sie zuerst Einstellungen."</string>
+
+
+
+    <string name="live_tracking_created_connected">"Erstellt + verbunden"</string>
+
+
+
+    <string name="live_tracking_creating_group">"Gruppen erstellen"</string>
+
+
+
+    <string name="live_tracking_current_group">Die aktuelle Gruppe</string>
+
+
+
+    <string name="live_tracking_delete_failed_value">"Löschen fehlgeschlagen: %1$s"</string>
+
+
+
+    <string name="live_tracking_deleting_recorded_tracks">"Löschung aufgezeichneter Spuren"</string>
+
+
+
+    <string name="live_tracking_diagnostics_description">Lokale, gekürzte Geschichte. Sie wird gelöscht, wenn der App-Prozess aufhört.</string>
+
+
+
+    <string name="live_tracking_diagnostics_empty">Arkluz Anträge wurden noch registriert.</string>
+
+
+
+    <string name="live_tracking_diagnostics_hide">Hide (%1$d)</string>
+
+
+
+    <string name="live_tracking_diagnostics_show">Show (%1$d)</string>
+
+
+
+    <string name="live_tracking_diagnostics_title">Debug-Diagnostik</string>
+
+
+
+    <string name="live_tracking_download_cancelled">"Download abgesagt"</string>
+
+
+
+    <string name="live_tracking_download_failed_value">"Download fehlgeschlagen: %1$s"</string>
+
+
+
+    <string name="live_tracking_downloading_recorded_gpx">"Herunterladen aufgezeichnet GPX"</string>
+
+
+
+    <string name="live_tracking_duration_minutes_seconds">%1$d min %2$d sec</string>
+
+
+
+    <plurals name="live_tracking_duration_seconds"><item quantity="one">%1$d Sekunden</item><item quantity="other">%1$d Sekunden</item></plurals>
+    <string name="live_tracking_email_already_added_error">E-Mail bereits hinzugefügt</string>
+
+
+
+    <string name="live_tracking_email_or_phone_placeholder">email@example.com oder +33612345678</string>
+
+
+
+    <string name="live_tracking_email_placeholder">email@example.com</string>
+
+
+
+    <string name="live_tracking_enable_no_movement_alerts">Warnmeldungen ohne Bewegungsfreiheit aktivieren</string>
+
+
+
+    <string name="live_tracking_enter_a_valid_alert_email_address_or">"Geben Sie eine gültige E-Mail-Adresse oder Telefonnummer ein, die mit + beginnt."</string>
+
+
+
+    <string name="live_tracking_enter_a_valid_value_address">"Geben Sie eine gültige %1$s-Adresse ein."</string>
+
+
+
+    <string name="live_tracking_gps_update_frequency">GPS Update-Frequenz: alle %1$s</string>
+
+
+
+    <string name="live_tracking_group">Gruppe</string>
+
+
+
+    <string name="live_tracking_group_created_but_viewer_password_was_not">"Gruppen erstellt, aber das Viewer-Passwort wurde nicht zurückgegeben"</string>
+
+
+
+    <string name="live_tracking_group_does_not_exist">"Eine Gruppe existiert nicht."</string>
+
+
+
+    <string name="live_tracking_group_label">Gruppe</string>
+
+
+
+    <string name="live_tracking_guide_content_description">Live Tracking Guide</string>
+
+
+
+    <string name="live_tracking_hide_password_content_description">Passwort ausblenden</string>
+
+
+
+    <string name="live_tracking_home_description">Teilen Sie Ihren GPS Standort</string>
+
+
+
+    <string name="live_tracking_invalid_email_error">Geben Sie eine gültige E-Mail-Adresse ein</string>
+
+
+
+    <string name="live_tracking_invalid_recipient_error">Geben Sie eine gültige E-Mail-Adresse oder Telefonnummer ein, die mit + beginnt</string>
+
+
+
+    <string name="live_tracking_last_selected_gpx">Die letzten GPX ausgewählt in Send to Watch</string>
+
+
+
+    <string name="live_tracking_location_disclosure_message">GlanceMap sammelt Ihren Standort während einer aktiven Live-Tracking-Sitzung, um Ihre Position anzuzeigen und Updates an den ausgewählten Tracking-Server und Personen mit Ihrem gemeinsamen Tracking-Link zu senden.</string>
+
+
+
+    <string name="live_tracking_location_disclosure_title">Ort für die Live-Tracking</string>
+
+
+
+    <string name="live_tracking_location_permission_is_required_to_start_live">"Die Standortberechtigung ist erforderlich, um das Live-Tracking zu starten."</string>
+
+
+
+    <string name="live_tracking_minutes_label">Minuten</string>
+
+
+
+    <string name="live_tracking_no_contacts_app_found">"Keine Kontakt-App gefunden"</string>
+
+
+
+    <string name="live_tracking_no_email_address_selected">"Keine E-Mail-Adresse ausgewählt"</string>
+
+
+
+    <string name="live_tracking_no_gpx_selected">Nr. GPX selected</string>
+
+
+
+    <string name="live_tracking_no_movement_alert_must_be_at_least">"Der Warnhinweis ohne Bewegung muss mindestens 10 Minuten lang sein oder deaktiviert sein."</string>
+
+
+
+    <string name="live_tracking_no_movement_alert_time">Sicherheitsalarm senden, wenn keine Bewegung erfolgt für:</string>
+
+
+
+    <string name="live_tracking_no_movement_minimum">Mindestens 10 Minuten</string>
+
+
+
+    <string name="live_tracking_none">"nicht"</string>
+
+
+
+    <string name="live_tracking_notification_recipients_label">Senden Sie Tracking-Benachrichtigungen und Sicherheitswarnungen an:</string>
+
+
+
+    <string name="live_tracking_notifications_off_message">Das Live-Tracking kann fortgesetzt werden, aber die laufende Statusbenachrichtigung ist möglicherweise nicht sichtbar. Android</string>
+
+
+
+    <string name="live_tracking_notifications_off_title">Benachrichtigungen sind ausgeschaltet</string>
+
+
+
+    <string name="live_tracking_participant_fallback">Teilnehmer</string>
+
+
+
+    <string name="live_tracking_participant_name_is_required">"Der Teilnehmername ist erforderlich."</string>
+
+
+
+    <string name="live_tracking_participant_name_label">Name des Teilnehmers</string>
+
+
+
+    <string name="live_tracking_participant_panel_title">Teilnehmer:</string>
+
+
+
+    <string name="live_tracking_participant_password_is_required">"Das Teilnehmerpasswort ist erforderlich."</string>
+
+
+
+    <string name="live_tracking_password_confirmation_does_not_match">"Die Passwortbestätigung stimmt nicht überein."</string>
+
+
+
+    <string name="live_tracking_password_confirmation_label">Passwortbestätigung</string>
+
+
+
+    <string name="live_tracking_password_label">Passwort</string>
+
+
+
+    <string name="live_tracking_pick_email_content_description">Wählen Sie E-Mails von Kontakten</string>
+
+
+
+    <string name="live_tracking_pick_phone_content_description">Wählen Sie die Telefonnummer von Kontakten</string>
+
+
+
+    <string name="live_tracking_plan_optional_hint">Fügen Sie eine GPX-Route oder Kommentare nur hinzu, wenn Sie sie mit dem Tracking einschließen möchten.</string>
+
+
+
+    <string name="live_tracking_planned_route_title">Geplante Route &amp; Kommentare (fakultativ)</string>
+
+
+
+    <string name="live_tracking_please_wait_for_the_current_send_to">"Bitte warten Sie, bis der aktuelle Versand abgeschlossen ist, bevor Sie beginnen."</string>
+
+
+
+    <string name="live_tracking_privacy_email_data">Benachrichtigungs- und Benachrichtigungs-E-Mails werden aus Bequemlichkeitsgründen lokal gespeichert und nur dann an Arkluz gesendet, wenn Sie sie konfigurieren.</string>
+
+
+
+    <string name="live_tracking_privacy_intro">Live Tracking ist optional und verwendet Arkluz.</string>
+
+
+
+    <string name="live_tracking_privacy_offline_data">Wenn das Netzwerk nicht verfügbar ist, können GPS points lokal für die Wiederholung gespeichert werden. Arkluz Spuren werden voraussichtlich nach 7 Tagen gelöscht.</string>
+
+
+
+    <string name="live_tracking_privacy_tracking_data">Wenn das Tracking aktiv ist, werden GPS Positionen, Gruppendetails, Teilnehmername, Batteriestand und optionale GPX/Kommentare an Arkluz gesendet.</string>
+
+
+
+    <string name="live_tracking_private_group">Privatunternehmen</string>
+
+
+
+    <string name="live_tracking_private_group_is_required">"Private Gruppe ist erforderlich."</string>
+
+
+
+    <string name="live_tracking_private_group_title">Private Gruppe</string>
+
+
+
+    <string name="live_tracking_recipient_already_added_error">Empfänger bereits hinzugefügt</string>
+
+
+
+    <string name="live_tracking_recorded_tracks_deleted">"Aufgezeichnete Spuren gelöscht"</string>
+
+
+
+    <string name="live_tracking_remove_email_content_description">%1$s entfernen</string>
+
+
+
+    <string name="live_tracking_save_failed_value">"Save failed: %1$s"</string>
+
+
+
+    <string name="live_tracking_save_settings_message">Sie haben Änderungen nicht gespeichert. Speichern Sie sie, bevor Sie das Setup verlassen?</string>
+
+
+
+    <string name="live_tracking_save_settings_title">Einstellungen speichern?</string>
+
+
+
+    <string name="live_tracking_saving_recorded_gpx">"Sparen aufgezeichnet GPX"</string>
+
+
+
+    <string name="live_tracking_saving_settings">"Speichereinstellungen"</string>
+
+
+
+    <string name="live_tracking_selected_gpx_fallback">Ausgewählt GPX</string>
+
+
+
+    <string name="live_tracking_selected_gpx_name">GPX Bezeichnung: %1$s</string>
+
+
+
+    <string name="live_tracking_send_failed_value">"Send failed: %1$s"</string>
+
+
+
+    <string name="live_tracking_sending_planned_route">"geplante Route senden"</string>
+
+
+
+    <string name="live_tracking_sent">"Gesendet"</string>
+
+
+
+    <string name="live_tracking_session_title">Sitzung</string>
+
+
+
+    <string name="live_tracking_set_up_live_tracking_first">"Richten Sie zuerst Live-Tracking ein."</string>
+
+
+
+    <string name="live_tracking_settings_saved">"Gespeicherte Einstellungen"</string>
+
+
+
+    <string name="live_tracking_setup_description">Verbinden Sie sich mit einer bestehenden Gruppe oder erstellen Sie eine neue private Gruppe.</string>
+
+
+
+    <string name="live_tracking_setup_group_options_hint">Ihre Tracking-Links und Optionen sind mit dieser Gruppe verknüpft.</string>
+
+
+
+    <string name="live_tracking_setup_title">Live-Tracking-Setup</string>
+
+
+
+    <string name="live_tracking_share_track_content_description">%1$s Track teilen</string>
+
+
+
+    <string name="live_tracking_share_track_link">"Anteilsspurverbindlichkeit"</string>
+
+
+
+    <string name="live_tracking_show_password_content_description">Passwort anzeigen</string>
+
+
+
+    <string name="live_tracking_sms_alerts_are_not_supported_for_value">"SMS-Benachrichtigungen werden für %1$s nicht unterstützt."</string>
+
+
+
+    <string name="live_tracking_sms_alerts_are_not_supported_for_value_2">"SMS-Benachrichtigungen werden für %1$s nicht unterstützt."</string>
+
+
+
+    <string name="live_tracking_sms_alerts_message">SMS-Benachrichtigungen werden für %1$s nicht mehr unterstützt.</string>
+
+
+
+    <string name="live_tracking_sms_alerts_title">SMS-Benachrichtigungen müssen aktualisiert werden</string>
+
+
+
+    <string name="live_tracking_start_live_tracking_before_sending_a_route">"Starten Sie Live-Tracking, bevor Sie eine Route oder einen Kommentar senden."</string>
+
+
+
+    <string name="live_tracking_status_not_started">"Nicht begonnen"</string>
+
+
+
+    <string name="live_tracking_status_paused_on_phone_arkluz_has_not_received">"Telefonisch unterbrochen. Arkluz hat die Pause noch nicht erhalten; es kann weiterhin eine Warnmeldung ohne Bewegung gesendet werden."</string>
+
+
+
+    <string name="live_tracking_status_stopped">"Angehalten"</string>
+
+
+
+    <string name="live_tracking_status_tracking_resumed_arkluz_notification_pending">"Wiederaufnahme des Trackings — Arkluz Benachrichtigung anhängig"</string>
+
+
+
+    <string name="live_tracking_status_tracking_with_errors">"Tracking mit Fehlern"</string>
+
+
+
+    <string name="live_tracking_title">Live-Tracking</string>
+
+
+
+    <string name="live_tracking_title_development">Live Tracking (Dev)</string>
+
+
+
+    <string name="live_tracking_tracking_notification_email">"Tracking-Benachrichtigung E-Mail"</string>
+
+
+
+    <string name="live_tracking_tracks_retention_hint">Tracks werden automatisch alle 7 Tage vom Server gelöscht.</string>
+
+
+
+    <string name="live_tracking_tracks_title">View &amp; Share Tracks</string>
+
+
+
+    <string name="live_tracking_unable_to_connect_value">"Verbindung nicht möglich: %1$s"</string>
+
+
+
+    <string name="live_tracking_unable_to_create_group_value">"Gruppe nicht erstellen: %1$s"</string>
+
+
+
+    <string name="live_tracking_update_planned_route_hint">Wählen Sie jederzeit eine weitere GPX und tippen Sie dann auf Aktualisieren senden, um die geplante Route zu aktualisieren.</string>
+
+
+
+    <string name="live_tracking_use_selected_gpx_title">Verwenden Sie ausgewählte GPX?</string>
+
+
+
+    <string name="live_tracking_value_last_successful_update_value">"%1$s Letzte erfolgreiche Aktualisierung: %2$s"</string>
+
+
+
+    <string name="live_tracking_value_to_value">"%1$s bis %2$s"</string>
+
+
+
+    <string name="live_tracking_view_track_content_description">%1$s Track ansehen</string>
+
+
+
+    <string name="live_tracking_viewer_password_missing">"Verbunden, aber das Viewer-Passwort wurde nicht zurückgegeben"</string>
+
+
+
+    <string name="map_auto_center_disabled">Autocenter ausgeschaltet</string>
+
+
+
+    <string name="map_auto_center_enabled">Autocenter auf</string>
+
+
+
+    <string name="map_auto_center_turn_off">Autocenter ausschalten</string>
+
+
+
+    <string name="map_auto_center_turn_on">Autocenter einschalten</string>
+
+
+
+    <string name="map_bundle_action_back_to_download">Zurück zum Download</string>
+
+
+
+    <string name="map_bundle_action_open_contents">Konfigurieren von Bundle Content</string>
+
+
+
+    <string name="map_bundle_action_refresh">Installierte Bundles auffrischen</string>
+
+
+
+    <string name="map_bundle_action_refresh_selected">Refresh selected (%1$d)</string>
+
+
+
+    <string name="map_bundle_action_restart">Neustart</string>
+
+
+
+    <string name="map_bundle_action_stop">Stopp</string>
+
+
+
+    <string name="map_bundle_area_installed">Installiert</string>
+
+
+
+    <string name="map_bundle_area_partial">Teilweise — Download erneut zum Abschluss</string>
+
+
+
+    <string name="map_bundle_area_recovery">Wiederherstellung verfügbar — erneut herunterladen</string>
+
+
+
+    <string name="map_bundle_area_sizes">%1$s Karte · %2$s POI</string>
+
+
+
+    <string name="map_bundle_content_map">Offline-Karte (.map)</string>
+
+
+
+    <string name="map_bundle_content_title">Bündelinhalt</string>
+
+
+
+    <string name="map_bundle_error_archive">Das heruntergeladene Archiv war keine gültige Karte oder POI Bundle.</string>
+
+
+
+    <string name="map_bundle_error_http">Der Download-Server hat die angeforderte Datei nicht bereitgestellt.</string>
+
+
+
+    <string name="map_bundle_error_invalid_map">Die heruntergeladene Karte konnte nicht validiert werden.</string>
+
+
+
+    <string name="map_bundle_error_invalid_poi">Die heruntergeladene POI-Datenbank konnte nicht validiert werden.</string>
+
+
+
+    <string name="map_bundle_error_invalid_refuges">Die Datenbank Refuges.info POI konnte nicht validiert werden.</string>
+
+
+
+    <string name="map_bundle_error_network">Der Download konnte seinen Server nicht erreichen.</string>
+
+
+
+    <string name="map_bundle_error_storage">Die heruntergeladenen Dateien konnten nicht gespeichert werden.</string>
+
+
+
+    <string name="map_bundle_failure_dem">Elevation Download fehlgeschlagen</string>
+
+
+
+    <string name="map_bundle_failure_map">Map Download fehlgeschlagen</string>
+
+
+
+    <string name="map_bundle_failure_poi">POI Download fehlgeschlagen</string>
+
+
+
+    <string name="map_bundle_failure_refuges">Refuges.info Download fehlgeschlagen</string>
+
+
+
+    <string name="map_bundle_failure_routing">Routing Download fehlgeschlagen</string>
+
+
+
+    <string name="map_bundle_folder_area_count">%1$d Gebiete</string>
+
+
+
+    <string name="map_bundle_folder_area_count_selected">%1$d Gebiete · ausgewählt</string>
+
+
+
+    <string name="map_bundle_no_areas">Kein passender OpenAndroMaps-Bereich.</string>
+
+
+
+    <string name="map_bundle_other_websites">Andere Karten-Websites</string>
+
+
+
+    <string name="map_bundle_other_websites_hint">Diese Seiten geben Ihnen eine Kartendatei. Fügen Sie sie in der Bibliothek mit Karte importieren hinzu.</string>
+
+
+
+    <string name="map_bundle_phase_downloading_dem">Herunterladen der Höhe</string>
+
+
+
+    <string name="map_bundle_phase_downloading_map">Karte herunterladen</string>
+
+
+
+    <string name="map_bundle_phase_downloading_poi">Download der POI-Datenbank</string>
+
+
+
+    <string name="map_bundle_phase_downloading_refuges">Download von Refuges.info POI</string>
+
+
+
+    <string name="map_bundle_phase_downloading_routing">Download von Routing Packs</string>
+
+
+
+    <string name="map_bundle_phase_installing_map">Installationskarte</string>
+
+
+
+    <string name="map_bundle_phase_installing_poi">Installation der POI-Datenbank</string>
+
+
+
+    <string name="map_bundle_progress_known">%1$s von %2$s</string>
+
+
+
+    <string name="map_bundle_progress_unknown">%1$s heruntergeladen</string>
+
+
+
+    <string name="map_bundle_refresh_checking">Überprüfung installierter Bundles…</string>
+
+
+
+    <string name="map_bundle_refresh_results">Status des installierten Pakets</string>
+
+
+
+    <string name="map_bundle_search_label">Suchen Sie OpenAndroMaps Bereiche</string>
+
+
+
+    <string name="map_bundle_selector_title">Download Offline Bundle</string>
+
+
+
+    <string name="map_bundle_source">Karten von %1$s</string>
+
+
+
+    <string name="map_bundle_status_cancelled">Download abgesagt.</string>
+
+
+
+    <string name="map_bundle_status_complete">%1$s installiert ist.</string>
+
+
+
+    <string name="map_bundle_status_paused">Download angehalten. Teildateien wurden aufbewahrt.</string>
+
+
+
+    <string name="map_bundle_status_retry">Download fehlgeschlagen. Wiederholen Sie die Wiederaufnahme aus gespeicherten Teildateien.</string>
+
+
+
+    <string name="map_bundle_status_stopped">Download gestoppt. Teildateien wurden aufbewahrt.</string>
+
+
+
+    <string name="map_checkpoint_climb">Klettern</string>
+
+
+
+    <string name="map_checkpoint_climb_value">↑ %1$s ↓ %2$s</string>
+
+
+
+    <string name="map_checkpoint_distance">Entfernung</string>
+
+
+
+    <string name="map_checkpoint_eta">ETA</string>
+
+
+
+    <string name="map_checkpoint_number">Checkpoint %1$d</string>
+
+
+
+    <string name="map_checkpoint_off_route_hint">Live-Distanz und ETA-Rückkehr, wenn Sie wieder auf dem GPX sind.</string>
+
+
+
+    <string name="map_checkpoint_passed">Pass · %1$s hinter Ihnen</string>
+
+
+
+    <string name="map_checkpoint_planned_arrival">Geplante Ankunft %1$s</string>
+
+
+
+    <string name="map_checkpoint_planned_from_start">Geplant %1$s von Anfang an</string>
+
+
+
+    <string name="map_checkpoint_stops_included">Beinhaltet %1$s geplante Stopps</string>
+
+
+
+    <string name="map_checkpoint_time">Uhrzeit</string>
+
+
+
+    <string name="map_content_delete_failed">Ich konnte diesen Artikel nicht löschen.</string>
+
+
+
+
+
+
+
+
+
+    <string name="map_content_delete_message">%1$s löschen?</string>
+
+
+
+    <string name="map_content_rename_failed">Konnte diesen Artikel nicht umbenennen.</string>
+
+
+
+    <string name="map_custom_theme_damaged">Das Thema ZIP ist beschädigt.</string>
+
+
+
+    <string name="map_custom_theme_delete_failed">Das Theme-Paket konnte nicht entfernt werden.</string>
+
+
+
+    <string name="map_custom_theme_delete_message">Dadurch werden alle Themen in diesem Paket entfernt.</string>
+
+
+
+    <string name="map_custom_theme_delete_title">Custom Theme löschen?</string>
+
+
+
+    <string name="map_custom_theme_import">Einfuhrthema ZIP</string>
+
+
+
+    <string name="map_custom_theme_invalid">Dies ist kein gültiges Mapsforge-Thema-ZIP.</string>
+
+
+
+    <string name="map_custom_theme_missing_resources">Dem Thema ZIP fehlen die benötigten Ressourcen.</string>
+
+
+
+    <string name="map_custom_theme_too_large">Das Themenpaket ist zu groß.</string>
+
+
+
+    <string name="map_custom_themes_title">Zolltarife</string>
+
+
+
+    <string name="map_elevation_folder_change">Höhenordner ändern</string>
+
+
+
+    <string name="map_elevation_folder_clear">Klare Höhenmappe</string>
+
+
+
+    <string name="map_elevation_folder_copy_failed">Eine Höhenlagedatei konnte nicht importiert werden.</string>
+
+
+
+    <string name="map_elevation_folder_heading">Zusätzliche Höhenlagenordner</string>
+
+
+
+    <string name="map_elevation_folder_managed_summary">Höhenlagendateien werden in GlanceMap Speicher für Geländeüberlagerungen importiert.</string>
+
+
+
+    <string name="map_elevation_folder_none">Keine zusätzliche Höhenlage ausgewählt</string>
+
+
+
+    <string name="map_elevation_folder_permission_lost">Die Berechtigung für den Ordner "Elevation" ging verloren.</string>
+
+
+
+    <string name="map_elevation_folder_rescan">Höhenordner abtasten</string>
+
+
+
+    <string name="map_elevation_folder_scan_failed">Der Höhenordner konnte nicht gescannt werden.</string>
+
+
+
+    <string name="map_elevation_folder_select">Höhenordner auswählen</string>
+
+
+
+    <string name="map_elevation_folder_selected">Zusätzlicher Höhenordner ausgewählt</string>
+
+
+
+    <string name="map_elevation_folder_status">%1$d gültig · %2$d importiert · %3$d wiederverwendet · %4$d ungültig</string>
+
+
+
+    <string name="map_feature_type_camp">Campingplatz</string>
+
+
+
+    <string name="map_feature_type_drinking_water">Trinkwasser</string>
+
+
+
+    <string name="map_feature_type_forest">Wald</string>
+
+
+
+    <string name="map_feature_type_glacier">Gletscher</string>
+
+
+
+    <string name="map_feature_type_hut">Hut</string>
+
+
+
+    <string name="map_feature_type_lake">See</string>
+
+
+
+    <string name="map_feature_type_other">Kartenfunktion</string>
+
+
+
+    <string name="map_feature_type_pass">Pass</string>
+
+
+
+    <string name="map_feature_type_peak">Peak</string>
+
+
+
+    <string name="map_feature_type_place">Ort</string>
+
+
+
+    <string name="map_feature_type_river">Fluss</string>
+
+
+
+    <string name="map_feature_type_road">Straße</string>
+
+
+
+    <string name="map_feature_type_shelter">Schutzraum</string>
+
+
+
+    <string name="map_feature_type_spring">Frühling</string>
+
+
+
+    <string name="map_feature_type_stream">Strom</string>
+
+
+
+    <string name="map_feature_type_track">Gleisketten</string>
+
+
+
+    <string name="map_feature_type_trail">Trail</string>
+
+
+
+    <string name="map_feature_type_viewpoint">Viewpoint</string>
+
+
+
+    <string name="map_feature_type_waterfall">Wasserfall</string>
+
+
+
+    <string name="map_gpx_analysis_ascent">Höhenverstärkung</string>
+
+
+
+    <string name="map_gpx_analysis_descent">Höhenverlust</string>
+
+
+
+    <string name="map_gpx_analysis_highest">Höchste point</string>
+
+
+
+    <string name="map_gpx_analysis_loading">Berechnung von GPX Statistiken…</string>
+
+
+
+    <string name="map_gpx_analysis_lowest">Niedrigste point</string>
+
+
+
+    <string name="map_gpx_analysis_points">Track points: %1$d</string>
+
+
+
+    <string name="map_gpx_analysis_speed">Geschätzt auf %1$s</string>
+
+
+
+    <string name="map_gpx_analysis_time">Geschätzte Zeit</string>
+
+
+
+    <string name="map_gpx_hide_content_description">Verstecken GPX Spur</string>
+
+
+
+    <string name="map_gpx_show_content_description">GPX Track anzeigen</string>
+
+
+
+    <string name="map_home_description">Erkunden Sie die topographische Karte</string>
+
+
+
+    <string name="map_layer_advanced_overlays">Fortgeschrittene Overlays</string>
+
+
+
+    <string name="map_layer_base_source">Basiskarte</string>
+
+
+
+    <string name="map_layer_clear">Klarer Vergleich</string>
+
+
+
+    <string name="map_layer_compare_a">A · Basiskarte</string>
+
+
+
+    <string name="map_layer_compare_a_short">A</string>
+
+
+
+    <string name="map_layer_compare_b">B · Vergleichen Sie mit</string>
+
+
+
+    <string name="map_layer_compare_b_short">B</string>
+
+
+
+    <string name="map_layer_compare_start">Vergleichen Sie zwei Karten</string>
+
+
+
+    <string name="map_layer_compare_title">Vergleichen</string>
+
+
+
+    <string name="map_layer_comparison">Vergleichsvergleich</string>
+
+
+
+    <string name="map_layer_group_offline">Offline</string>
+
+
+
+    <string name="map_layer_group_online">Online</string>
+
+
+
+    <string name="map_layer_mix">Kartenvergleichsmischung</string>
+
+
+
+    <string name="map_layer_no_offline_maps">Importieren Sie eine Offline-Karte, um sie mit der Online-Karte zu vergleichen.</string>
+
+
+
+    <string name="map_layer_none">Keine</string>
+
+
+
+    <string name="map_layer_online">Online-Karte</string>
+
+
+
+    <string name="map_layer_quick_measure">Maßnahme</string>
+
+
+
+    <string name="map_layer_quick_shading">Schattierung</string>
+
+
+
+    <string name="map_layer_quick_slope">Steigung</string>
+
+
+
+    <string name="map_layer_quick_terrain">3D-Gegend</string>
+
+
+
+    <string name="map_layer_same_map_theme">Gleiche Karte, anderes Thema</string>
+
+
+
+    <string name="map_layer_satellite_unavailable">Satellite ist nicht verfügbar, da MapTiler-Zugriff in diesem Build nicht konfiguriert ist.</string>
+
+
+
+    <string name="map_layer_select_source">Vergleichsschicht</string>
+
+
+
+    <string name="map_layer_selected">Ausgewählt</string>
+
+
+
+    <string name="map_layer_shortcuts_add">Abkürzungen hinzufügen</string>
+
+
+
+    <string name="map_layer_shortcuts_done">Geschehen</string>
+
+
+
+    <string name="map_layer_shortcuts_edit">Abkürzungen bearbeiten</string>
+
+
+
+    <string name="map_layer_shortcuts_edit_hint">Ziehen Sie zum Nachbestellen, tippen Sie zum Verstecken oder Zeigen.</string>
+
+
+
+    <string name="map_layer_shortcuts_hidden">Versteckt</string>
+
+
+
+    <string name="map_layer_slope_title">Hang/Relief</string>
+
+
+
+    <string name="map_layer_swap">Swap-Basis und Vergleichskarten</string>
+
+
+
+    <string name="map_layer_theme_open">Änderungsthema</string>
+
+
+
+    <string name="map_layer_tracestrack_unavailable">Tracestrack Topo ist nicht verfügbar, da der Tracestrack-Zugriff in diesem Build nicht konfiguriert ist.</string>
+
+
+
+    <string name="map_layer_transparency">Transparenz: %1$d%%</string>
+
+
+
+    <string name="map_legend_action_open_day_pdf">Tag der offenen Tür Legende PDF</string>
+
+
+
+    <string name="map_legend_action_open_discussion">Offene Themendiskussion</string>
+
+
+
+    <string name="map_legend_action_open_night_pdf">Open Night Legende PDF</string>
+
+
+
+    <string name="map_legend_action_open_pdf">Open Legend PDF</string>
+
+
+
+    <string name="map_legend_action_open_website">Open Theme Website</string>
+
+
+
+    <string name="map_legend_home_description">Offene Themenlegenden und Referenzseiten</string>
+
+
+
+    <string name="map_legend_intro">Wählen Sie ein gebündeltes Thema und öffnen Sie die Legende oder Referenzseite.</string>
+
+
+
+    <string name="map_legend_no_public_link">Es wurde noch kein öffentlicher Legendenlink zu diesem Thema gefunden.</string>
+
+
+
+    <string name="map_legend_select_theme_content_description">Thema auswählen</string>
+
+
+
+    <string name="map_legend_selected_map_intro">Legende und Referenzmaterial für die ausgewählte Karte.</string>
+
+
+
+    <string name="map_legend_theme_label">Legende</string>
+
+
+
+    <string name="map_legend_title">Kartenlegende</string>
+
+
+
+    <string name="map_location_outside_offline_map">Der aktuelle Standort befindet sich außerhalb dieser Offline-Karte.</string>
+
+
+
+    <string name="map_location_waiting">Warten auf Standort</string>
+
+
+
+    <string name="map_measure_hint">Halten Sie zwei Finger auf der Karte. Ziehen Sie entweder point, um sich anzupassen.</string>
+
+
+
+    <string name="map_measure_hint_got_it">Got it</string>
+
+
+
+    <string name="map_measure_hint_title">Messen Sie eine Distanz</string>
+
+
+
+    <string name="map_mode_content_description">Kartenmodus: %1$s</string>
+
+
+
+    <string name="map_mode_follow">Follower / Neuere</string>
+
+
+
+    <string name="map_mode_heading_up">Heading up</string>
+
+
+
+    <string name="map_mode_north_up">nach Norden</string>
+
+
+
+    <string name="map_mode_offline">Offline-Modus (Tipp für North Up)</string>
+
+
+
+    <string name="map_mode_offline_enter">Offline-Map-Browsen aktivieren</string>
+
+
+
+    <string name="map_mode_offline_exit">Zurück zu GPS folgen</string>
+
+
+
+    <string name="map_mode_recenter">Rezentrum</string>
+
+
+
+    <string name="map_offline_map_copy_failed">Die lokale Karte konnte nicht hinzugefügt werden.</string>
+
+
+
+    <string name="map_offline_map_file_not_map">Die ausgewählte Datei ist keine .map-Datei.</string>
+
+
+
+    <string name="map_offline_map_file_not_readable">Die ausgewählte Karte konnte nicht geöffnet werden.</string>
+
+
+
+    <string name="map_offline_map_folder_permission_lost">Der Zugriff auf den Map-Ordner ist nicht mehr verfügbar.</string>
+
+
+
+    <string name="map_offline_map_folder_scan_failed">Der Map-Ordner konnte nicht gescannt werden.</string>
+
+
+
+    <string name="map_offline_map_invalid">Diese Datei ist keine gültige Mapsforge-Karte.</string>
+
+
+
+    <string name="map_offline_map_missing">Die ausgewählte Offline-Karte ist nicht mehr verfügbar.</string>
+
+
+
+    <string name="map_offline_preferred_map_missing">Ihre bevorzugte Offline-Karte ist nicht mehr verfügbar, zeigt stattdessen die Online-Karte an, importiert die Karte erneut oder wählt eine andere Karte aus.</string>
+
+
+
+    <string name="map_online_base_render_failed">Die Online-Basiskarte konnte nicht angezeigt werden.</string>
+
+
+
+    <string name="map_online_comparison_render_failed">Die Online-Vergleichskarte konnte nicht angezeigt werden.</string>
+
+
+
+    <string name="map_online_source_satellite_unavailable">Nicht verfügbar: Der MapTiler-Zugriff ist in diesem Build nicht konfiguriert.</string>
+
+
+
+    <string name="map_online_source_tracestrack_unavailable">Nicht verfügbar: Der Tracestrack-Zugriff ist in diesem Build nicht konfiguriert.</string>
+
+
+
+    <string name="map_online_source_unavailable">Nicht verfügbar in diesem Build.</string>
+
+
+
+    <string name="map_phone_gps">Telefon GPS</string>
+
+
+
+    <string name="map_picker_area_size_looks_ok_poi_count_is">"Die Flächengröße sieht OK aus. Die POI-Zählung wird beim Import überprüft."</string>
+
+
+
+    <string name="map_picker_center_on_my_location">"Zentrum auf meinem Standort"</string>
+
+
+
+    <string name="map_picker_darker_square_poi_already_imported">"Dunkleres Quadrat: POI bereits importiert"</string>
+
+
+
+    <string name="map_picker_fine_control">"Feinkontrolle"</string>
+
+
+
+    <string name="map_picker_glancemap_uses_your_location_only_to_centre">"GlanceMap verwendet Ihren Standort nur, um diesen Kartenwähler auf Ihre aktuelle Position zu zentrieren. Ihr Standort bleibt auf diesem Gerät und wird nicht an den Tracking-Service gesendet."</string>
+
+
+
+
+
+
+
+
+
+    <string name="map_picker_large_for_osm_it_may_be_slow">"Groß für OSM. Es kann langsam sein oder in dichten Bereichen versagen."</string>
+
+
+
+    <string name="map_picker_location_for_map_selection">"Ort der Kartenauswahl"</string>
+
+
+
+    <string name="map_picker_map_picker_unavailable">"Map Picker nicht verfügbar"</string>
+
+
+
+    <string name="map_picker_move_or_zoom_the_map_to_select">"Bewegen oder Zoomen Sie die Karte, um einen Bereich auszuwählen."</string>
+
+
+
+    <string name="map_picker_pan_the_map_tap_to_recenter_long">"Schwenken Sie die Karte, tippen Sie auf neuere, drücken Sie das mittlere Symbol, um den Bereich zu verschieben, und ändern Sie dann die Größe."</string>
+
+
+
+    <string name="map_picker_this_device_does_not_report_vulkan_support">"Dieses Gerät meldet keine Vulkan-Unterstützung, sondern verwendet stattdessen manuelle bbox oder watch map area."</string>
+
+
+
+    <string name="map_picker_too_large_for_poi_import_zoom_in">"Zu groß für POI Import. Zoom in oder wählen Sie einen kleineren Bereich."</string>
+
+
+
+    <string name="map_picker_use_area">"Nutzungsfläche"</string>
+
+
+
+    <string name="map_poi_add_title">Addition POI</string>
+
+
+
+    <string name="map_poi_change_location">Ort des Wechsels</string>
+
+
+
+    <string name="map_poi_hide_content_description">Verstecken points von Interesse</string>
+
+
+
+    <string name="map_poi_name_hint">Name</string>
+
+
+
+    <string name="map_poi_save_failed">Konnte diese POI nicht retten.</string>
+
+
+
+    <string name="map_poi_show_content_description">points von Interesse zeigen</string>
+
+
+
+    <string name="map_poi_tap_to_add">Bewegen Sie die Karte so, dass sie die pointer positioniert, und wählen Sie dann Verwenden pointer.</string>
+
+
+
+    <string name="map_poi_tap_to_add_compact">Bewegen Sie die Karte oder tippen Sie auf eine point.</string>
+
+
+
+    <string name="map_poi_type_bike">Fahrrad</string>
+
+
+
+    <string name="map_poi_type_custom">Zoll point</string>
+
+
+
+    <string name="map_poi_type_generic">Point Zinsen</string>
+
+
+
+    <string name="map_poi_type_toilet">Toilette</string>
+
+
+
+    <string name="map_poi_use_pointer">Verwenden Sie pointer</string>
+
+
+
+    <string name="map_pointer_content_description">Kartenzentrum pointer</string>
+
+
+
+    <string name="map_popup_action_checkpoint">Checkpoint</string>
+
+
+
+    <string name="map_popup_action_navigate">Navigieren</string>
+
+
+
+    <string name="map_popup_action_save">Sparen</string>
+
+
+
+    <string name="map_popup_clear">klar</string>
+
+
+
+    <string name="map_popup_feature_source">Offline-Karte</string>
+
+
+
+    <string name="map_popup_search_result">Suchergebnis</string>
+
+
+
+    <string name="map_popup_stat_distance">Entfernung</string>
+
+
+
+    <string name="map_popup_stat_elevation">Höhe</string>
+
+
+
+    <string name="map_popup_stat_elevation_a">Höhe A</string>
+
+
+
+    <string name="map_popup_stat_elevation_b">Höhe B</string>
+
+
+
+    <string name="map_popup_stat_sleeping_places">Schlafplätze</string>
+
+
+
+    <string name="map_popup_stat_status">Status</string>
+
+
+
+    <string name="map_popup_value_feet">%1$d ft</string>
+
+
+
+    <string name="map_popup_value_meters">%1$d m2</string>
+
+
+
+    <string name="map_route_analyzer_a_to_b">A → B</string>
+
+
+
+    <string name="map_route_analyzer_a_to_end">A → E</string>
+
+
+
+    <string name="map_route_analyzer_add_second_point">Addieren Sie zweite point (B)</string>
+
+
+
+    <string name="map_route_analyzer_ascent_header">↑</string>
+
+
+
+    <string name="map_route_analyzer_b_to_end">B → E</string>
+
+
+
+    <string name="map_route_analyzer_descent_header">↓</string>
+
+
+
+    <string name="map_route_analyzer_segment_header">Segment</string>
+
+
+
+    <string name="map_route_analyzer_select_point_b">Wählen Sie point B</string>
+
+
+
+    <string name="map_route_analyzer_select_point_b_hint">Lange drücken Sie die gleiche GPX Spur, um point B zu platzieren.</string>
+
+
+
+    <string name="map_route_analyzer_start_to_a">S → A</string>
+
+
+
+    <string name="map_route_analyzer_title">Streckenanalysator</string>
+
+
+
+    <string name="map_route_tools_change_destination">Bestimmungsort der Änderung</string>
+
+
+
+    <string name="map_route_tools_choose_type">Wählen Sie, wie Sie die Route erstellen.</string>
+
+
+
+    <string name="map_route_tools_clear_points_content_description">Alle Routen points löschen</string>
+
+
+
+    <string name="map_route_tools_coordinates_hint">Erstellen Sie eine Route von Ihrem aktuellen Standort zu den eingegebenen Koordinaten.</string>
+
+
+
+    <string name="map_route_tools_current_location_missing">Ein aktueller Standort ist erforderlich.</string>
+
+
+
+    <string name="map_route_tools_current_to_destination">Aktueller Standort → Ziel</string>
+
+
+
+    <string name="map_route_tools_destination_hint">Bewegen Sie die Karte, um das Ziel unter dem Fadenkreuz zu platzieren, und drücken Sie dann +.</string>
+
+
+
+    <string name="map_route_tools_destination_missing">Zielort nicht ausgewählt.</string>
+
+
+
+    <string name="map_route_tools_destination_selected">Ausgewählter Bestimmungsort.</string>
+
+
+
+    <string name="map_route_tools_direct_estimate">Direkte Schätzung von ausgewählten points</string>
+
+
+
+    <string name="map_route_tools_extend">Speichern Sie die erweiterte Route</string>
+
+
+
+    <string name="map_route_tools_extend_destination_hint">Legen Sie das Verlängerungsziel unter das Fadenkreuz, dann drücken Sie +.</string>
+
+
+
+    <string name="map_route_tools_extend_hint">Wählen Sie eine GPX, dann legen Sie das Ziel unter dem Fadenkreuz und drücken Sie +.</string>
+
+
+
+    <string name="map_route_tools_extend_route">Erweitern Sie eine GPX</string>
+
+
+
+    <string name="map_route_tools_keep_section">Nur A–B</string>
+
+
+
+    <string name="map_route_tools_modify_hint">Wählen Sie eine Bearbeitung, wählen Sie eine GPX, und folgen Sie dann der Eingabeaufforderung.</string>
+
+
+
+    <string name="map_route_tools_modify_route">Ändern einer GPX-Route</string>
+
+
+
+    <string name="map_route_tools_multi_point">Multi-point-Route</string>
+
+
+
+    <string name="map_route_tools_multi_point_count">%1$d points selected</string>
+
+
+
+    <string name="map_route_tools_multi_point_hint">Legen Sie jeden point unter das Fadenkreuz und drücken Sie +. Wählen Sie mindestens zwei points aus und erstellen Sie dann die Route.</string>
+
+
+
+    <string name="map_route_tools_new_end_hint">Legen Sie das neue Ende unter das Fadenkreuz, dann drücken Sie +.</string>
+
+
+
+    <string name="map_route_tools_new_end_missing">Neues Ende nicht ausgewählt.</string>
+
+
+
+    <string name="map_route_tools_new_start_hint">Platzieren Sie den neuen Start unter das Fadenkreuz, dann drücken Sie +.</string>
+
+
+
+    <string name="map_route_tools_new_start_missing">Neustart nicht ausgewählt.</string>
+
+
+
+    <string name="map_route_tools_no_routes">Es sind keine geladenen GPX Routen verfügbar.</string>
+
+
+
+    <string name="map_route_tools_point_a_hint">Bewegen Sie die Karte, um point A unter dem Fadenkreuz zu platzieren, und drücken Sie dann +.</string>
+
+
+
+    <string name="map_route_tools_point_a_missing">Point A nicht ausgewählt.</string>
+
+
+
+    <string name="map_route_tools_point_a_to_b">Point A → point B</string>
+
+
+
+    <string name="map_route_tools_point_a_to_b_hint">Stellen Sie A und B unter das Fadenkreuz und drücken Sie + nach jeweils point.</string>
+
+
+
+    <string name="map_route_tools_point_b_hint">Bewegen Sie die Karte, um point B unter dem Fadenkreuz zu platzieren, und drücken Sie dann +.</string>
+
+
+
+    <string name="map_route_tools_point_b_missing">Point B nicht ausgewählt.</string>
+
+
+
+    <string name="map_route_tools_point_selected">Route point ausgewählt.</string>
+
+
+
+    <string name="map_route_tools_points_progress">%1$d points selected</string>
+
+
+
+    <string name="map_route_tools_points_selected">Points A und B ausgewählt.</string>
+
+
+
+    <string name="map_route_tools_replace_section">Ersetzen A–B</string>
+
+
+
+    <string name="map_route_tools_reset_coordinates">Klare Koordinaten</string>
+
+
+
+    <string name="map_route_tools_reset_points">Wählen Sie die Route points erneut</string>
+
+
+
+    <string name="map_route_tools_reshape_anchor_hint">Legen Sie ein GPX point unter das Fadenkreuz und drücken Sie +, um den neuen Biegestart einzustellen.</string>
+
+
+
+    <string name="map_route_tools_reshape_anchor_missing">Streckenanker nicht ausgewählt.</string>
+
+
+
+    <string name="map_route_tools_reshape_bend_hint">Platzieren Sie die neue Biegung unter dem Fadenkreuz und drücken Sie +; die Route wird weiter voran zurückkehren.</string>
+
+
+
+    <string name="map_route_tools_reshape_bend_missing">Neue Biegung nicht ausgewählt.</string>
+
+
+
+    <string name="map_route_tools_reverse_ready">GPX bereit zum Rückwärtsfahren.</string>
+
+
+
+    <string name="map_route_tools_route_missing">Wählen Sie eine GPX-Route.</string>
+
+
+
+    <string name="map_route_tools_routing">Route … erstellen</string>
+
+
+
+    <string name="map_route_tools_save_modified">Speichern Sie die modifizierte Route</string>
+
+
+
+    <string name="map_route_tools_select_center_content_description">Wählen Sie das Zentrum point</string>
+
+
+
+    <string name="map_route_tools_step_progress">Schritt %1$d von %2$d</string>
+
+
+
+    <string name="map_route_tools_title">Streckenwerkzeuge</string>
+
+
+
+    <string name="map_routing_folder_change">Routingordner ändern</string>
+
+
+
+    <string name="map_routing_folder_clear">Klare Routing-Ordner</string>
+
+
+
+    <string name="map_routing_folder_copy_failed">Eine Routing-Datei konnte nicht importiert werden.</string>
+
+
+
+    <string name="map_routing_folder_heading">Zusätzlicher Routing-Ordner</string>
+
+
+
+    <string name="map_routing_folder_managed_summary">Valid BRouter .rd5 Dateien werden in GlanceMap Routing-Speicher importiert.</string>
+
+
+
+    <string name="map_routing_folder_none">Kein zusätzlicher Routing-Ordner ausgewählt</string>
+
+
+
+    <string name="map_routing_folder_permission_lost">Der Zugriff auf den Routing-Ordner ist nicht verfügbar.</string>
+
+
+
+    <string name="map_routing_folder_rescan">Routing-Ordner rescannen</string>
+
+
+
+    <string name="map_routing_folder_scan_failed">Der Routing-Ordner konnte nicht gescannt werden.</string>
+
+
+
+    <string name="map_routing_folder_select">Routingordner auswählen</string>
+
+
+
+    <string name="map_routing_folder_selected">Zusätzlicher Routing-Ordner ausgewählt</string>
+
+
+
+    <string name="map_routing_folder_status">%1$d gültig · %2$d importiert · %3$d wiederverwendet · %4$d ungültig</string>
+
+
+
+    <string name="map_search_attribution">Suche: Photon · © OpenStreetMap-Mitwirkende</string>
+
+
+
+    <string name="map_search_empty">Keine passenden Orte gefunden.</string>
+
+
+
+    <string name="map_search_hint">Search…</string>
+
+
+
+    <string name="map_search_loading">Die Suche nach … Erstmals POI kann länger dauern.</string>
+
+
+
+    <string name="map_search_local_failed">Einige heruntergeladene POI Dateien konnten nicht durchsucht werden.</string>
+
+
+
+    <string name="map_search_offline_scope">Offline: nur POIs heruntergeladen</string>
+
+
+
+    <string name="map_search_online_failed">Die Online-Suche ist nicht verfügbar. Lokale POI-Ergebnisse werden angezeigt, wenn sie verfügbar sind.</string>
+
+
+
+    <string name="map_source_action_download_elevation">Herunterladen von Höhendaten</string>
+
+
+
+    <string name="map_source_action_elevation_ready">Höhendaten sind bereit</string>
+
+
+
+    <string name="map_source_alternativas_libres">Alternativas Libres</string>
+
+
+
+    <string name="map_source_bbbike">BBBike</string>
+
+
+
+    <string name="map_source_bbbike_guidance">Generieren Sie eine Karte für Ihre Region und wählen Sie dann das Format: Mapsforge OSM.</string>
+
+
+
+    <string name="map_source_capability">Höhe: %1$s · Routing: %2$s</string>
+
+
+
+    <string name="map_source_capability_available">verfügbar</string>
+
+
+
+    <string name="map_source_capability_missing">nicht verfügbar</string>
+
+
+
+    <string name="map_source_clear_map_folder">Übersichtlicher Kartenordner</string>
+
+
+
+    <string name="map_source_download_offline_bundle">Download OpenAndroMaps Bereich</string>
+
+
+
+    <string name="map_source_import_local_map">Wählen Sie die lokale .map Datei</string>
+
+
+
+    <string name="map_source_loading_offline_maps">Laden von Offline-Maps…</string>
+
+
+
+    <string name="map_source_map_folder_selected">Map-Ordner ausgewählt</string>
+
+
+
+    <string name="map_source_no_offline_maps">Es sind keine lokalen Offline-Karten verfügbar.</string>
+
+
+
+    <string name="map_source_offline">Offline: %1$s</string>
+
+
+
+    <string name="map_source_offline_label">Offline</string>
+
+
+
+    <string name="map_source_online">Online</string>
+
+
+
+    <string name="map_source_open_andro_maps">OpenAndroMaps (empfohlen, weltweit)</string>
+
+
+
+    <string name="map_source_open_andro_maps_guidance">Kartendownloads &gt; Wählen Sie Ihren Bereich &gt; Laden Sie V5 Karte herunter: Karte/Karte.</string>
+
+
+
+    <string name="map_source_open_hiking">OpenHiking (Europa)</string>
+
+
+
+    <string name="map_source_rescan_map_folder">Kartenordner rescannen</string>
+
+
+
+    <string name="map_source_select_map_folder">Map-Ordner auswählen</string>
+
+
+
+    <string name="map_source_select_offline">Offline: %1$s</string>
+
+
+
+    <string name="map_source_select_online">Online-Karte</string>
+
+
+
+    <string name="map_source_selector_title">Kartenquelle</string>
+
+
+
+    <string name="map_source_vector_city">Vector City</string>
+
+
+
+    <string name="map_sources_category_non_topographic">Nichttopografische Karten</string>
+
+
+
+    <string name="map_sources_category_other">Sonstige</string>
+
+
+
+    <string name="map_sources_category_topographic">Topografische Karten</string>
+
+
+
+    <string name="map_sources_mapsforge_intro">GlanceMap wird von %1$s unterstützt. Kompatible Kartendateien: .map (v3/v4/v5).</string>
+
+
+
+    <string name="map_theme_elevate">Höhe</string>
+
+
+
+    <string name="map_theme_mapsforge">Mapsforge</string>
+
+
+
+    <string name="map_theme_overlay_all">alle</string>
+
+
+
+    <string name="map_theme_overlay_minimal">Minimal</string>
+
+
+
+    <string name="map_theme_overlays_heading">Kartenüberlagerungen</string>
+
+
+
+    <string name="map_theme_style_classic">Klassisch</string>
+
+
+
+    <string name="map_theme_style_cycling">Radfahren</string>
+
+
+
+    <string name="map_theme_style_dark">Dunkel</string>
+
+
+
+    <string name="map_theme_style_hiking">Wandern</string>
+
+
+
+    <string name="map_theme_style_mountain_biking">Mountainbiken</string>
+
+
+
+    <string name="map_tool_action_collapse_content_description">Kollapskarten-Tool-Panel</string>
+
+
+
+    <string name="map_tool_action_expand_content_description">Erweiterungs-Karten-Tool-Panel</string>
+
+
+
+    <string name="map_tool_action_settings_content_description">Open Map Tool Einstellungen</string>
+
+
+
+    <string name="map_tool_action_split_size">Größe des Wiederherstellungspanels (%1$d%%)</string>
+
+
+
+    <string name="map_tool_gpx_tools_title">GPX Werkzeuge</string>
+
+
+
+    <string name="map_tool_grip_hint">Berühren und halten Sie diesen Griff, dann ziehen Sie ihn, um die Größe zu ändern. Tippen Sie darauf, um zwischen voller und Ihrer Größe zu wechseln.</string>
+
+
+
+    <string name="map_tool_grip_hint_dismiss">Got it</string>
+
+
+
+    <string name="map_tool_launcher_content_description">Öffnen oder Schließen von Kartenwerkzeugen</string>
+
+
+
+    <string name="map_tool_launcher_label">Werkzeuge</string>
+
+
+
+    <string name="map_tool_layer_title">Schicht</string>
+
+
+
+    <string name="map_tool_maps_settings_title">Karteneinstellungen</string>
+
+
+
+    <string name="map_tool_resize_decrease">Verringern Sie die Größe der Platte</string>
+
+
+
+    <string name="map_tool_resize_hint">Berühren und Halten, dann ziehen Sie die Größe zu ändern</string>
+
+
+
+    <string name="map_tool_resize_increase">Vergrößern Sie Panel Größe</string>
+
+
+
+    <string name="map_tool_shortcut_add_poi">Addition POI</string>
+
+
+
+    <string name="map_tool_size_full_screen">Panelgröße: Vollbild</string>
+
+
+
+    <string name="map_tool_size_percent">Größe des Panels: %1$d%%</string>
+
+
+
+    <string name="map_tools_gpx_downhill_rate">Gefällegeschwindigkeit: %1$d m/h</string>
+
+
+
+    <string name="map_tools_gpx_empty">Es sind GPX Dateien verfügbar.</string>
+
+
+
+    <string name="map_tools_gpx_flat_speed">Flat-Geschwindigkeit: %1$.1f %2$s</string>
+
+
+
+    <string name="map_tools_gpx_global_visibility">GPX Tracks auf der Karte anzeigen</string>
+
+
+
+    <string name="map_tools_gpx_loading">Laden GPX Dateien…</string>
+
+
+
+    <string name="map_tools_gpx_open_analysis">Offene GPX Details</string>
+
+
+
+    <string name="map_tools_gpx_routes_heading">GPX Dateien</string>
+
+
+
+    <string name="map_tools_gpx_settings_analysis_heading">GPX Analyse und ETA</string>
+
+
+
+    <string name="map_tools_gpx_settings_analysis_summary">Routenanalyse und ETA-Verhalten</string>
+
+
+
+    <string name="map_tools_gpx_settings_appearance_summary">Spurfarbe, -breite und -richtung</string>
+
+
+
+    <string name="map_tools_gpx_settings_change_folder">Ordner GPX ändern</string>
+
+
+
+    <string name="map_tools_gpx_settings_clear_folder">Ordner GPX löschen</string>
+
+
+
+    <string name="map_tools_gpx_settings_folder_heading">GPX Ordner</string>
+
+
+
+    <string name="map_tools_gpx_settings_folder_permission_lost">GPX Ordnerzugriff ist nicht verfügbar.</string>
+
+
+
+    <string name="map_tools_gpx_settings_folder_scan_failed">Der GPX-Ordner konnte nicht gescannt werden.</string>
+
+
+
+    <string name="map_tools_gpx_settings_folder_selected">GPX Ordner ausgewählt</string>
+
+
+
+    <string name="map_tools_gpx_settings_folder_selected_name">GPX Ordner: %1$s</string>
+
+
+
+    <string name="map_tools_gpx_settings_rescan_folder">Ordner GPX rescannen</string>
+
+
+
+    <string name="map_tools_gpx_settings_route_library">Routenbibliothek</string>
+
+
+
+    <string name="map_tools_gpx_settings_route_library_available">Verfügbare Routen werden im Live-Panel GPX angezeigt.</string>
+
+
+
+    <string name="map_tools_gpx_settings_select_folder">GPX-Ordner auswählen</string>
+
+
+
+    <string name="map_tools_gpx_settings_sources_heading">GPX Quellen</string>
+
+
+
+    <string name="map_tools_gpx_settings_sources_summary">Routenbibliothek und GPX Ordner</string>
+
+
+
+    <string name="map_tools_gpx_stamina_adjustment">Anpassung der Langstrecken-Ausdauer</string>
+
+
+
+    <string name="map_tools_gpx_track_color">Spurweite</string>
+
+
+
+    <string name="map_tools_gpx_track_opacity_value">Gleistrübung: %1$d%%</string>
+
+
+
+    <string name="map_tools_gpx_track_width_value">Spurweite: %1$d dp</string>
+
+
+
+    <string name="map_tools_gpx_uphill_rate">Steigung: %1$d m/h</string>
+
+
+
+    <string name="map_tools_gpx_visibility_count">%1$d / %2$d Tracks ausgewählt</string>
+
+
+
+    <string name="map_tools_maps_active_heading">Aktive Karte</string>
+
+
+
+    <string name="map_tools_maps_auto_recenter">Auto-Recenter nach Kartengesten</string>
+
+
+
+    <string name="map_tools_maps_auto_recenter_delay">Auto-Recenter-Verzögerung: %1$d s</string>
+
+
+
+    <string name="map_tools_maps_compass_accuracy">Genauigkeit: %1$s</string>
+
+
+
+    <string name="map_tools_maps_compass_accuracy_display">Genauigkeit der Anzeige</string>
+
+
+
+    <string name="map_tools_maps_compass_calibration_alerts">Kalibrierwarnungen</string>
+
+
+
+    <string name="map_tools_maps_compass_calibration_needed">Kompass-Kalibrierung empfohlen</string>
+
+
+
+    <string name="map_tools_maps_compass_heading">Kompass</string>
+
+
+
+    <string name="map_tools_maps_compass_recalibrate">Kompasskalibrierung zurücksetzen</string>
+
+
+
+    <string name="map_tools_maps_compass_source">Quelle: %1$s</string>
+
+
+
+    <string name="map_tools_maps_compass_summary">Anbieter, Überschrift und Kalibrierung</string>
+
+
+
+    <string name="map_tools_maps_dem_source">Höhenlagenquelle</string>
+
+
+
+    <string name="map_tools_maps_dem_source_detail">%1$s · %2$s</string>
+
+
+
+    <string name="map_tools_maps_distance_measurement">Zwei-Finger-Abstandsmessung</string>
+
+
+
+    <string name="map_tools_maps_elevation_available">Höhendaten sind für Geländeüberlagerungen verfügbar.</string>
+
+
+
+    <string name="map_tools_maps_elevation_missing">Importieren Sie die .hgt/.hgt.gz/.hgt.zip-Dateien der Uhr, um Geländeüberlagerungen zu aktivieren.</string>
+
+
+
+    <string name="map_tools_maps_import_elevation">Daten zu den Einfuhrhöhen</string>
+
+
+
+    <string name="map_tools_maps_live_distance">Live Entfernung zum Kartenzentrum</string>
+
+
+
+    <string name="map_tools_maps_live_elevation">Lebendhöhe</string>
+
+
+
+    <string name="map_tools_maps_marker_position">Position der Positionsmarkierung</string>
+
+
+
+    <string name="map_tools_maps_marker_position_center">Zentrum</string>
+
+
+
+    <string name="map_tools_maps_marker_position_lower">Unter</string>
+
+
+
+    <string name="map_tools_maps_marker_style">Art der Ortskennzeichnung</string>
+
+
+
+    <string name="map_tools_maps_marker_style_dot">Punkt + Richtung</string>
+
+
+
+    <string name="map_tools_maps_north_indicator_compass_only">Nur Kompassmodus</string>
+
+
+
+    <string name="map_tools_maps_north_indicator_north_up_only">Nur nach Norden</string>
+
+
+
+    <string name="map_tools_maps_north_reference">Kompass Nord-Bezugsnummer</string>
+
+
+
+    <string name="map_tools_maps_online_elevation">Online-Ausweichrückhaltesystem</string>
+
+
+
+    <string name="map_tools_maps_online_elevation_summary">Wenn die lokale Höhe fehlt, werden zwischengespeicherte Kartengeländekacheln verwendet. Anfragen an AWS identifizieren den angezeigten Kartenbereich. Die Abschattung von Hügeln wird separat gesteuert.</string>
+
+
+
+    <string name="map_tools_maps_quick_display_heading">Schnelle Kartendarstellung</string>
+
+
+
+    <string name="map_tools_maps_relief_overlay">Reliefüberlagerung</string>
+
+
+
+    <string name="map_tools_maps_settings_behavior_heading">Kartenverhalten und Anzeige</string>
+
+
+
+    <string name="map_tools_maps_settings_data_summary">Maps importieren und Map- und Routingordner verwalten</string>
+
+
+
+    <string name="map_tools_maps_settings_data_title">Kartendaten</string>
+
+
+
+    <string name="map_tools_maps_settings_display_summary">Markierungs-, Orientierungs- und Kartensteuerungen</string>
+
+
+
+    <string name="map_tools_maps_settings_display_title">Kartenanzeige</string>
+
+
+
+    <string name="map_tools_maps_settings_download_heading">Offline-Bundle</string>
+
+
+
+    <string name="map_tools_maps_settings_storage_heading">Offline-Kartenspeicherung</string>
+
+
+
+    <string name="map_tools_maps_settings_terrain_summary">Höhenlagenquellen und Geländedaten</string>
+
+
+
+    <string name="map_tools_maps_settings_terrain_title">Gelände und Höhenlagen</string>
+
+
+
+    <string name="map_tools_maps_settings_theme_summary">Wählen Sie das Offline-Kartenthema und -stil</string>
+
+
+
+    <string name="map_tools_maps_settings_zoom_heading">Zoomeinstellungen</string>
+
+
+
+    <string name="map_tools_maps_settings_zoom_summary">Zoom-Tasten, Standard-Skala und Zoom-Limits</string>
+
+
+
+    <string name="map_tools_maps_storage_external_unavailable">Externer App-Speicher ist nicht verfügbar</string>
+
+
+
+    <string name="map_tools_maps_storage_location">Datenstandort: %1$s</string>
+
+
+
+    <string name="map_tools_maps_storage_selector">Datenstandort</string>
+
+
+
+    <string name="map_tools_maps_terrain_attribution">Karten von Geländedatenquellen und Credits</string>
+
+
+
+    <string name="map_tools_maps_terrain_heading">Terrain- und Kartenanzeige</string>
+
+
+
+    <string name="map_tools_maps_theme_value">Kartenthema: %1$s · %2$s</string>
+
+
+
+    <string name="map_tools_maps_zoom_buttons_fade">Fade Zoom Tasten</string>
+
+
+
+    <string name="map_tools_maps_zoom_buttons_fade_always">Immer</string>
+
+
+
+    <string name="map_tools_maps_zoom_buttons_fade_always_summary">Die Tasten bleiben fast unsichtbar, auch wenn Sie sie drücken, und blinken bei jedem Zoom kurz.</string>
+
+
+
+    <string name="map_tools_maps_zoom_buttons_fade_mode">Fade Style</string>
+
+
+
+    <string name="map_tools_maps_zoom_buttons_fade_progressive">Progressive</string>
+
+
+
+    <string name="map_tools_maps_zoom_buttons_fade_progressive_summary">Die Tasten werden angezeigt, wenn Sie auf die Karte tippen, und nach 3 Sekunden verblassen.</string>
+
+
+
+    <string name="map_tools_maps_zoom_range_heading">Zoombereich</string>
+
+
+
+    <string name="map_tools_poi_empty">Es sind keine Telefon POI-Datenbanken verfügbar.</string>
+
+
+
+    <string name="map_tools_poi_global_visibility">points von Interesse auf der Karte anzeigen</string>
+
+
+
+    <string name="map_tools_poi_popup_auto_close">Automatisches Schließen des POI-Popups</string>
+
+
+
+    <string name="map_tools_poi_popup_timeout">Popup Timeout: %1$d s</string>
+
+
+
+    <string name="map_tools_poi_settings_appearance_heading">POI Aussehen</string>
+
+
+
+    <string name="map_tools_poi_settings_appearance_summary">Icons, Marker und Popup-Verhalten</string>
+
+
+
+    <string name="map_tools_poi_settings_limit">Wählen Sie sichtbare POI Sammlungen aus der Bibliothek. Die Steuerung auf Kategorieebene bleibt auf der Uhr verfügbar.</string>
+
+
+
+    <string name="map_tools_poi_settings_sources_heading">POI Quellen</string>
+
+
+
+    <string name="map_tools_poi_settings_sources_summary">POI Datenbanken und GPX Waypoint Links</string>
+
+
+
+    <string name="map_tools_poi_source_available">Verfügbar</string>
+
+
+
+    <string name="map_tools_poi_source_count">%1$d POI</string>
+
+
+
+    <string name="map_tools_poi_sources_heading">POI Ordner</string>
+
+
+
+    <string name="map_tools_poi_visibility_count">%1$d / %2$d Ordner aktiviert · %3$d POIs</string>
+
+
+
+    <string name="map_tools_settings_activity_profile">Tätigkeitsprofil</string>
+
+
+
+    <string name="map_tools_settings_activity_summary">%1$s · Gewichte und Routing-Eingaben</string>
+
+
+
+    <string name="map_tools_settings_backpack_weight">Rucksackgewicht: %1$.1f kg</string>
+
+
+
+    <string name="map_tools_settings_bike_weight">Fahrradgewicht: %1$.1f kg</string>
+
+
+
+    <string name="map_tools_settings_body_weight">Körpergewicht: %1$.1f kg</string>
+
+
+
+    <string name="map_tools_settings_clear_cache">Cache-Cache</string>
+
+
+
+    <string name="map_tools_settings_clear_cache_done">Cache gelöscht: %1$s befreit</string>
+
+
+
+    <string name="map_tools_settings_clear_cache_message">Entfernt temporäre Kartenkacheln, Vorschaukarten, Suchindex und Relief-Caches. Sie werden bei Bedarf neu erstellt. Ihre Karten, Routen, POIs und Aufnahmen werden beibehalten.</string>
+
+
+
+    <string name="map_tools_settings_clear_cache_summary">%1$s Kartenkacheln, Vorschaukarten, Such- und Relief-Caches</string>
+
+
+
+    <string name="map_tools_settings_clear_partial">Klare Teildateien</string>
+
+
+
+    <string name="map_tools_settings_clear_partial_done">Teildateien gelöscht: %1$d</string>
+
+
+
+    <string name="map_tools_settings_clear_partial_download_running">Warten Sie, bis der aktuelle Download oder die Datenbewegung abgeschlossen ist</string>
+
+
+
+    <string name="map_tools_settings_clear_partial_message">Löscht %1$d unfertige Download- und Importdateien (%2$s).</string>
+
+
+
+    <string name="map_tools_settings_clear_partial_none">Keine Teildateien zum Löschen</string>
+
+
+
+    <string name="map_tools_settings_clear_partial_summary">%1$d unfertige Dateien · %2$s</string>
+
+
+
+    <string name="map_tools_settings_data_title">Daten &amp; Offline</string>
+
+
+
+    <string name="map_tools_settings_download_bundle">Verwalten Sie Offline-Bundle</string>
+
+
+
+    <string name="map_tools_settings_download_summary">Download und Verwaltung von Offline-Map-Bundles</string>
+
+
+
+    <string name="map_tools_settings_general_heading">Generalgeneral</string>
+
+
+
+    <string name="map_tools_settings_gps_summary">GPS vorgegeben, Intervalle festlegen und Gleisglättung</string>
+
+
+
+    <string name="map_tools_settings_gps_title">GPS</string>
+
+
+
+    <string name="map_tools_settings_library_heading">Routen, POIs &amp; Karten</string>
+
+
+
+    <string name="map_tools_settings_maintenance_heading">Fortgeschrittene</string>
+
+
+
+    <string name="map_tools_settings_maintenance_measuring">Messung…</string>
+
+
+
+    <string name="map_tools_settings_profile_summary">%1$s · %2$s · Gewichte und Sprache</string>
+
+
+
+    <string name="map_tools_settings_recording_summary">Autopause, Vibration, Elevation und Sensoren</string>
+
+
+
+    <string name="map_tools_settings_reset_defaults">Zurücksetzen auf Standardwerte</string>
+
+
+
+    <string name="map_tools_settings_reset_defaults_done">Einstellungen auf Standard zurückgesetzt</string>
+
+
+
+    <string name="map_tools_settings_reset_defaults_message">Stellen Sie Einstellungen und Themen auf ihre Standardwerte wieder her und deaktivieren Sie aktive GPX Tracks und POI Quellen. Ihre Dateien, Offline-Karten, Speicherort und Sprache werden beibehalten.</string>
+
+
+
+    <string name="map_tools_settings_reset_defaults_recording">Stoppen Sie die Aufzeichnung, bevor Sie die Einstellungen zurücksetzen</string>
+
+
+
+    <string name="map_tools_settings_reset_defaults_summary">Profil, Aufnahme, GPS, Kompass und Anzeigeeinstellungen</string>
+
+
+
+    <string name="map_tools_settings_reset_now">Jetzt zurücksetzen</string>
+
+
+
+    <string name="map_tools_settings_sensor_available">Verfügbar</string>
+
+
+
+    <string name="map_tools_settings_sensors_heading">Sensorfähigkeit</string>
+
+
+
+    <string name="map_tools_settings_storage_bytes_progress">%1$s / %2$s kopiert</string>
+
+
+
+    <string name="map_tools_settings_storage_cancel">Stornierungsbewegung</string>
+
+
+
+    <string name="map_tools_settings_storage_cancelled">Datenverschiebung storniert</string>
+
+
+
+    <string name="map_tools_settings_storage_cancelling">Streichung von Move…</string>
+
+
+
+    <string name="map_tools_settings_storage_checking">Überprüfung vorhandener Daten…</string>
+
+
+
+    <string name="map_tools_settings_storage_cleanup">Alte Daten bereinigen…</string>
+
+
+
+    <string name="map_tools_settings_storage_complete">Datenverzeichnis geändert</string>
+
+
+
+    <string name="map_tools_settings_storage_external_unavailable">Kein app-kompatibles SD-Kartenverzeichnis verfügbar</string>
+
+
+
+    <string name="map_tools_settings_storage_failed">Datenverzeichnis verschieben fehlgeschlagen</string>
+
+
+
+    <string name="map_tools_settings_storage_heading">Hauptdatenverzeichnis</string>
+
+
+
+    <string name="map_tools_settings_storage_legacy">Vorhandene Daten befinden sich im vorherigen App-Standort.</string>
+
+
+
+    <string name="map_tools_settings_storage_location_summary">Lagerung: %1$s</string>
+
+
+
+    <string name="map_tools_settings_storage_merging">Zusammenführen und Wiederverwenden von vorhandenen GlanceMap Dateien, wo immer möglich.</string>
+
+
+
+    <string name="map_tools_settings_storage_move_to_glancemap">Verschieben Sie Daten in GlanceMap Ordner</string>
+
+
+
+    <string name="map_tools_settings_storage_moving">GlanceMap Daten …</string>
+
+
+
+    <string name="map_tools_settings_storage_progress">%1$d/%2$d Dateien (%3$d%%)</string>
+
+
+
+    <string name="map_tools_settings_storage_ready">Datenverzeichnis bereit</string>
+
+
+
+    <string name="map_tools_settings_storage_selector">Datenstandort</string>
+
+
+
+    <string name="map_tools_settings_storage_space_progress">Verbleibend: %1$s erforderlich · %2$s verfügbar</string>
+
+
+
+    <string name="map_tools_settings_storage_summary">%1$d Dateien wiederverwendet · %2$d Dateien kopiert · %3$d ungültige Dateien ersetzt</string>
+
+
+
+    <string name="map_tools_settings_storage_switching">Aktivierung des neuen Datenverzeichnisses…</string>
+
+
+
+    <string name="map_tools_settings_storage_title">Datenspeicherung</string>
+
+
+
+    <string name="map_tools_settings_storage_verifying">Überprüfung kopierter Daten…</string>
+
+
+
+    <string name="map_tools_settings_switch_to_imperial">Wechsel zu Imperial</string>
+
+
+
+    <string name="map_tools_settings_switch_to_metric">Wechsel zu Metrik</string>
+
+
+
+    <string name="map_tools_settings_time_format">Zeitformat</string>
+
+
+
+    <string name="map_tools_settings_time_format_12">12 Stunden</string>
+
+
+
+    <string name="map_tools_settings_time_format_24">24 Stunden</string>
+
+
+
+    <string name="map_tools_settings_time_format_system">System (%1$s)</string>
+
+
+
+    <string name="map_tools_tap_pin_closes_with_popup">Entfernen Sie den Map Pin, wenn sein Popup geschlossen wird</string>
+
+
+
+    <string name="menu_footer_debug">Deugug</string>
+
+
+
+    <string name="menu_live_hike">Lebendaktivität</string>
+
+
+
+    <string name="menu_live_hike_sync">Live Activity Sync</string>
+
+
+
+    <string name="menu_mission_plan">Missionsplan</string>
+
+
+
+    <string name="menu_title">GlanceMap</string>
+
+
+
+    <string name="menu_today_hike">Die heutige Aktivität</string>
+
+
+
+    <string name="menu_watch_enabled">Verwenden Sie eine Uhr</string>
+
+
+
+    <string name="menu_watch_off_hint">Schalten Sie das Senden von Dateien ein und synchronisieren Sie Live Hike.</string>
+
+
+
+    <string name="mission_plan_add_a_date_in_edit_day_to">"Fügen Sie ein Datum in den Edit-Tag hinzu, um eine Prognose für diese geplante Wanderung zu laden."</string>
+
+
+
+    <string name="mission_plan_add_a_date_to_this_day_before">"Fügen Sie ein Datum zu diesem Tag hinzu, bevor Sie die geplante Prognose laden."</string>
+
+
+
+    <string name="mission_plan_add_a_day">"ADD A DAY"</string>
+
+
+
+    <string name="mission_plan_add_a_route_below_for_each_hiking">"Fügen Sie unten für jeden Wandertag eine Route hinzu oder fügen Sie die gleichen langen GPX mehr als einmal hinzu und legen Sie die Reichweite für jeden Tag fest."</string>
+
+
+
+    <string name="mission_plan_aligns_hourly_weather_to_the_gpx_start">"Richtet stündliches Wetter auf den GPX Start, Mitte point und Ziel aus."</string>
+
+
+
+    <string name="mission_plan_around_value">"Rund %1$s"</string>
+
+
+
+    <string name="mission_plan_cached">" • zwischengespeichert"</string>
+
+
+
+    <string name="mission_plan_cached_unable_to_update">" • zwischengespeichert, nicht aktualisierbar"</string>
+
+
+
+    <string name="mission_plan_climb">"KLIMM"</string>
+
+
+
+    <string name="mission_plan_could_not_load_routes_for_this_mission">"Konnte keine Routen für diesen Missionsplan laden."</string>
+
+
+
+    <string name="mission_plan_could_not_load_the_mission_plan">"Konnte den Missionsplan nicht laden."</string>
+
+
+
+    <string name="mission_plan_could_not_prepare_this_day_s_gpx">"Konnte nicht vorbereiten, diesen Tag GPX für den transfer."</string>
+
+
+
+    <string name="mission_plan_could_not_update_the_mission_plan">"Konnte den Missionsplan nicht aktualisieren."</string>
+
+
+
+    <string name="mission_plan_daily_outlook">"Täglicher Ausblick"</string>
+
+
+
+    <string name="mission_plan_date_yyyy_mm_dd_optional">"Datum (JJJJ-MM-TT, fakultativ)"</string>
+
+
+
+    <string name="mission_plan_day_name_optional">"Name des Tages (fakultativ)"</string>
+
+
+
+    <string name="mission_plan_day_range">"Tagesspanne"</string>
+
+
+
+    <string name="mission_plan_day_value_journey">"Tag %1$d Reise"</string>
+
+
+
+    <string name="mission_plan_day_value_weather">"Tag %1$d Wetter"</string>
+
+
+
+    <string name="mission_plan_day_valuevalue">"TAG %1$d%2$s"</string>
+
+
+
+    <string name="mission_plan_day_weather">"Tageswetter"</string>
+
+
+
+    <string name="mission_plan_day_weather_is_unavailable_check_your_connection">"Tageswetter ist nicht verfügbar. Überprüfen Sie Ihre Verbindung und versuchen Sie es erneut."</string>
+
+
+
+    <string name="mission_plan_days">"TAGE"</string>
+
+
+
+    <string name="mission_plan_edit_day">"Tag der Bearbeitung"</string>
+
+
+
+    <string name="mission_plan_edit_day_value">"Edit Tag %1$d"</string>
+
+
+
+    <string name="mission_plan_elevation_weather_profile">"Höhen- und Wetterprofil"</string>
+
+
+
+    <string name="mission_plan_end_km_optional">"Ende (km, fakultativ)"</string>
+
+
+
+    <string name="mission_plan_enter_a_valid_non_negative_start_distance">"Geben Sie eine gültige nicht negative Startdistanz ein."</string>
+
+
+
+    <string name="mission_plan_finish">"FINISH"</string>
+
+
+
+    <string name="mission_plan_forecast_unavailable">"Prognose nicht verfügbar"</string>
+
+
+
+    <string name="mission_plan_from_gpx_route_distance_elevation_and_waypoints">"Von GPX Streckenentfernung, -höhe und -wegenpoints. Es schließt keine Streckenbedingungen oder Gefahren ab."</string>
+
+
+
+    <string name="mission_plan_gpx_start_midpoint_and_finish">"GPX Start, Mitte point und Ende"</string>
+
+
+
+    <string name="mission_plan_gpx_waypoint">"GPX WAYPOINT"</string>
+
+
+
+    <string name="mission_plan_gusts_value_km_h">"Böen %1$d km/h"</string>
+
+
+
+    <string name="mission_plan_high_value">"hoch %1$s"</string>
+
+
+
+    <string name="mission_plan_import_a_gpx_route_first_you_can">"Importieren Sie zuerst eine GPX-Route. Sie können dann einen Tag aus der vollständigen Route oder nur eine Reichweite machen."</string>
+
+
+
+    <string name="mission_plan_import_gpx_routes_first_then_add_each">"Importieren Sie zuerst GPX Routen und fügen Sie dann jede zu Ihrem Plan hinzu."</string>
+
+
+
+    <string name="mission_plan_load_forecasts">"Lastprognosen"</string>
+
+
+
+    <string name="mission_plan_load_forecasts_when_you_are_ready_they">"Ladevorhersagen, wenn Sie bereit sind. Sie bleiben offline aus dem lokalen Cache verfügbar."</string>
+
+
+
+    <string name="mission_plan_loading_day_weather">"Beladetag Wetter…"</string>
+
+
+
+    <string name="mission_plan_loading_three_route_forecasts">"Lade drei Routenprognosen…"</string>
+
+
+
+    <string name="mission_plan_low_value">"niedrig %1$s"</string>
+
+
+
+    <string name="mission_plan_move_down">"Bewegt euch nach unten"</string>
+
+
+
+    <string name="mission_plan_move_up">"Aufwärtsbewegung"</string>
+
+
+
+    <string name="mission_plan_name_date_start_time_overnight_and_notes">"Name, Datum, Startzeit, Übernachtung und Notizen live mit dieser Mission. "</string>
+
+
+
+    <string name="mission_plan_no_forecast_is_available_for_value_at">"Für %1$s steht an diesem Standort keine Prognose zur Verfügung."</string>
+
+
+
+    <string name="mission_plan_notes_optional">"Anmerkungen (fakultativ)"</string>
+
+
+
+    <string name="mission_plan_open_route_library">"Offene Routenbibliothek"</string>
+
+
+
+    <string name="mission_plan_overnight_optional">"Übernachtung (fakultativ)"</string>
+
+
+
+    <string name="mission_plan_overnight_value">"Übernachtung: %1$s"</string>
+
+
+
+    <string name="mission_plan_plan_each_hiking_day_without_copying_gpx">"Planen Sie jeden Wandertag, ohne GPX Dateien zu kopieren"</string>
+
+
+
+    <string name="mission_plan_planned_start_hh_mm_optional">"Geplanter Start (HH:mm, fakultativ)"</string>
+
+
+
+    <string name="mission_plan_planned_time">"Planzeit"</string>
+
+
+
+    <string name="mission_plan_rain_value">"Regen %1$d%%"</string>
+
+
+
+    <string name="mission_plan_remove">"Abnehmen"</string>
+
+
+
+    <string name="mission_plan_route_range">"Routenbereich • %1$s – %2$s"</string>
+
+
+
+    <string name="mission_plan_route_value">"Route: %1$s"</string>
+
+
+
+    <string name="mission_plan_set_today">"Heute eingestellt"</string>
+
+
+
+    <string name="mission_plan_start_km">"Start (km)"</string>
+
+
+
+    <string name="mission_plan_the_end_must_be_after_the_start">"Das Ende muss nach dem Start sein."</string>
+
+
+
+    <string name="mission_plan_the_end_must_be_within_this_gpx">"Das Ende muss innerhalb dieses GPX sein."</string>
+
+
+
+    <string name="mission_plan_this_day_s_gpx_is_no_longer">"Der GPX ist heute nicht mehr verfügbar."</string>
+
+
+
+    <string name="mission_plan_this_gpx_day_has_no_route_distance">"Dieser GPX Tag hat keine Routenentfernung zum Proben."</string>
+
+
+
+    <string name="mission_plan_to_use_the_rest_of_this_gpx">"den Rest dieses GPX (%1$s) zu verwenden."</string>
+
+
+
+    <string name="mission_plan_today">" • HEUTE"</string>
+
+
+
+    <string name="mission_plan_today_2">"Heute"</string>
+
+
+
+    <string name="mission_plan_try_again">"Versuchen Sie es noch einmal"</string>
+
+
+
+    <string name="mission_plan_update">"Aktualisierung"</string>
+
+
+
+    <string name="mission_plan_updated_value">"Aktualisiert %1$s"</string>
+
+
+
+    <string name="mission_plan_use_a_24_hour_start_time_like">"Verwenden Sie eine 24-Stunden-Startzeit wie 07:30."</string>
+
+
+
+    <string name="mission_plan_use_a_calendar_date_like_2026_08">"Verwenden Sie ein Kalenderdatum wie 2026-08-12."</string>
+
+
+
+    <string name="mission_plan_value_of_value_weather_samples_could_not">"%1$d von %2$d Wetterproben konnten nicht geladen werden."</string>
+
+
+
+    <string name="mission_plan_view_day_weather">"Tageswetter anzeigen"</string>
+
+
+
+    <string name="mission_plan_view_journey">"Blickflug"</string>
+
+
+
+    <string name="mission_plan_visibility_value">"Sichtweite %1$s"</string>
+
+
+
+    <string name="mission_plan_weather_is_planning_context_not_a_safety">"Wetter ist Planungskontext, keine Sicherheitsentscheidung. Daten von Open-Meteo.com."</string>
+
+
+
+    <string name="mission_plan_your_mission_starts_here">"Deine Mission beginnt hier"</string>
+
+
+
+    <string name="mission_profile_add_a_date_and_planned_start_time">"Fügen Sie ein Datum und eine geplante Startzeit hinzu und laden Sie dann das Tageswetter, um das Wetter auf der Zeitleiste zu platzieren."</string>
+
+
+
+    <string name="mission_profile_daily_outlook_value">"Tagesausblick • %1$s"</string>
+
+
+
+    <string name="mission_profile_day_value_plan_profile">"Tag %1$d Planprofil"</string>
+
+
+
+    <string name="mission_profile_elevation_comes_from_the_gpx_weather_is">"Die Höhe kommt von der GPX. Das Wetter wird nur bei vorbereiteten GPX Start-, Mitte point- und Endproben gezeigt - es gibt kein erfundenes Wetter zwischen ihnen."</string>
+
+
+
+    <string name="mission_profile_elevation_distance_planned_time">"ELEVATION • ABWEICH • PLANZIERTE ZEIT"</string>
+
+
+
+    <string name="mission_profile_finish_value">"Finish • %1$s"</string>
+
+
+
+    <string name="mission_profile_forecast_unavailable_at_this_gpx_location">"Prognose nicht verfügbar an diesem GPX Standort."</string>
+
+
+
+    <string name="mission_profile_load_day_weather_to_add_start_midpoint">"Load Day Wetter, um Start, Mitte point und Endbedingungen zu diesem Profil hinzuzufügen."</string>
+
+
+
+    <string name="mission_profile_loading_planned_weather">"Beladung geplante Wetter…"</string>
+
+
+
+    <string name="mission_profile_planned_time_unavailable">"geplante Zeit nicht verfügbar"</string>
+
+
+
+    <string name="mission_profile_start_0_km">"Start • 0 km"</string>
+
+
+
+    <string name="mission_profile_the_gpx_has_insufficient_elevation_values_so">"Der GPX hat unzureichende Höhenwerte, so dass nur die Entfernungs- und Wettermarkierungen angezeigt werden."</string>
+
+
+
+    <string name="mission_profile_this_gpx_day_does_not_contain_enough">"Dieser GPX Tag enthält nicht genügend points für ein Höhenprofil."</string>
+
+
+
+    <string name="mission_profile_value_value_m_scroll_sideways_to_inspect">"%1$d–%2$d m • scrollen seitlich, um die Route zu inspizieren"</string>
+
+
+
+    <string name="mission_profile_weather_markers">"WEATHER-KENNZEICHEN"</string>
+
+
+
+    <string name="mission_timeline_ascent">%1$d m Aufstieg</string>
+
+
+
+    <string name="mission_timeline_climb">"Klettern"</string>
+
+
+
+    <plurals name="mission_unavailable_days"><item quantity="one">"%1$d gespeicherter Tag ist nicht verfügbar, weil seine GPX Route nicht gelesen werden kann."</item><item quantity="other">"%1$d gespeicherte Tage sind nicht verfügbar, weil die GPX Route nicht gelesen werden kann."</item></plurals>
+    <string name="mission_weather_midpoint">"Midpoint"</string>
+
+
+
+    <string name="offline_bundle_a_map_is_required_for_a_phone">"Eine Karte ist für ein Telefonbündel erforderlich."</string>
+
+
+
+    <string name="offline_bundle_brouter_routing">"BRouter Routing"</string>
+
+
+
+    <string name="offline_bundle_cannot_read_map_bounds_for_elevation">"Kann die Kartengrenzen für die Höhe nicht lesen."</string>
+
+
+
+    <string name="offline_bundle_could_not_verify_retry_refresh">"Konnte nicht überprüft werden — Refresh-Test"</string>
+
+
+
+    <string name="offline_bundle_download_refuges_and_mountain_poi_for_this">"Downloaden Sie Zufluchtsorte und Berg POI für diese Karte"</string>
+
+
+
+    <string name="offline_bundle_download_routing_packs_for_this_map">"Download Routing Packs für diese Karte"</string>
+
+
+
+    <string name="offline_bundle_http_value_for_value">"HTTP %1$d für %2$s"</string>
+
+
+
+
+
+
+
+
+
+    <string name="offline_bundle_incomplete_download_for_value_value_value_bytes">"Unvollständiger Download für %1$s: %2$d/%3$d Bytes."</string>
+
+
+
+    <string name="offline_bundle_map_already_on_phone">"Karte bereits am Telefon."</string>
+
+
+
+    <string name="offline_bundle_maps_must_be_installed_before_routing_elevation">"Karten müssen vor Routing, Elevation oder Refuges.info installiert werden."</string>
+
+
+
+    <string name="offline_bundle_poi_already_on_phone">"POI bereits am Telefon."</string>
+
+
+
+    <string name="offline_bundle_poi_must_be_installed_for_a_phone">"POI muss für ein Telefonbündel installiert werden."</string>
+
+
+
+    <string name="offline_bundle_reconnecting">Wiederverbindung…</string>
+
+
+
+    <string name="offline_bundle_routing_bundle_is_incomplete">"Routing Bundle ist unvollständig."</string>
+
+
+
+    <string name="offline_bundle_up_to_date">"Aktuell"</string>
+
+
+
+    <string name="offline_bundle_using_saved_value_archive">"Mit gespeichertem %1$s-Archiv."</string>
+
+
+
+    <string name="offline_bundle_value_optional_coverage_tile_s_unavailable">"%1$d optionale Abdeckungskachel(n) nicht verfügbar."</string>
+
+
+
+    <string name="offline_feature_navigate">Navigieren Sie zu diesem Ort</string>
+
+
+
+    <string name="offline_feature_navigation_failed">Navigation nicht verfügbar</string>
+
+
+
+    <string name="offline_feature_replace_action">Ersatzroute</string>
+
+
+
+    <string name="offline_feature_replace_message">Die aktuelle Turn-by-Turn-Route wird gestoppt, wenn die neue Route fertig ist.</string>
+
+
+
+    <string name="offline_feature_replace_title">Ersetzen Sie die aktuelle Navigation?</string>
+
+
+
+    <string name="offline_feature_routing_failed">Keine Route erstellen. Überprüfen Sie Ihre Verbindung oder laden Sie Routingdaten für diesen Bereich herunter.</string>
+
+
+
+
+
+
+    <string name="offline_feature_save_poi">Sparen Sie sich wie POI</string>
+
+
+
+    <string name="offline_feature_session_changed">Die Navigation änderte sich, während die Route vorbereitet wurde. Versuchen Sie es noch einmal.</string>
+
+
+
+    <string name="offline_feature_stop_failed">Die aktuelle Navigation konnte nicht gestoppt werden.</string>
+
+
+
+    <string name="phone_arkluz_authentication">GlanceMap konnte sich mit Arkluz nicht authentifizieren. Aktualisieren Sie die App oder kontaktieren Sie den Support, wenn er bereits auf dem neuesten Stand ist.</string>
+
+
+
+    <string name="phone_arkluz_network_interrupted">Die Netzwerkverbindung zu Arkluz wurde unterbrochen.</string>
+
+
+
+    <string name="phone_arkluz_server_error">Serverfehler</string>
+
+
+
+    <string name="phone_arkluz_timeout">Arkluz hat nicht rechtzeitig geantwortet.</string>
+
+
+
+    <string name="phone_arkluz_unknown_error">unbekannter Fehler</string>
+
+
+
+    <string name="phone_arkluz_unreachable">Arkluz ist vorübergehend nicht erreichbar. Überprüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.</string>
+
+
+
+    <string name="phone_files_adding_imported_poi_to_selected_files">"Hinzufügen von importiertem POI zu ausgewählten Dateien…"</string>
+
+
+
+    <string name="phone_files_adding_routing_packs_to_selected_files">"Hinzufügen von Routing-Paketen zu ausgewählten Dateien…"</string>
+
+
+
+    <string name="phone_files_cancelling_poi_import">"Streichung von POI import…"</string>
+
+
+
+    <string name="phone_files_cancelling_routing_download">"Abbrechen des Routing Downloads…"</string>
+
+
+
+    <string name="phone_files_connect_to_watch_first">"Verbinden Sie sich, um zuerst zu sehen."</string>
+
+
+
+    <string name="phone_files_converted_value_file_s_to_poi">"Konvertierte %1$d-Datei(en) in .poi"</string>
+
+
+
+    <string name="phone_files_converted_value_waypoint_gpx_file_s_to">"Konvertierte %1$d Waypoint GPX Datei(en) zu .poi"</string>
+
+
+
+    <string name="phone_files_converting_geojson_to_poi">"Konvertieren von GeoJSON zu POI…"</string>
+
+
+
+    <string name="phone_files_could_not_open_email_draft">"Konnte E-Mail-Entwurf nicht öffnen"</string>
+
+
+
+    <string name="phone_files_extracted_poi_from_value_gpx_file_s">"Auszug aus der Datei (den Datei(en) POI von %1$d GPX, "</string>
+
+
+
+    <string name="phone_files_failed_to_open_selected_folder">"Ausgewählter Ordner wurde nicht geöffnet."</string>
+
+
+
+    <string name="phone_files_failed_to_read_selected_file_s">"Ausgewählte Datei(en) nicht lesen."</string>
+
+
+
+    <string name="phone_files_failed_to_save_files_on_phone">"Es ist nicht gelungen, Dateien am Telefon zu speichern."</string>
+
+
+
+    <string name="phone_files_failed_to_save_value">"Es gelang ihm nicht, %1$s zu retten."</string>
+
+
+
+    <string name="phone_files_finalizing_merged_poi">"Finalisierung fusioniert POI…"</string>
+
+
+
+    <string name="phone_files_finalizing_osm_poi">"Finalisierung OSM POI…"</string>
+
+
+
+    <string name="phone_files_finalizing_poi">"Finalisierung POI…"</string>
+
+
+
+    <string name="phone_files_geojson_is_too_large_valuemb_please_use">"GeoJSON ist zu groß (%1$dMB). Bitte verwenden Sie eine kleinere Datei."</string>
+
+
+
+    <string name="phone_files_import_area_is_too_large_for_this">"Der Importbereich ist zu groß für dieses Telefon."</string>
+
+
+
+    <string name="phone_files_import_complete">"Einfuhr vollständig."</string>
+
+
+
+    <string name="phone_files_importing_from_refuges_info">"Importieren von Refuges.info…"</string>
+
+
+
+    <string name="phone_files_importing_osm_data_for_enrichment">"Importieren von OSM Daten für die Anreicherung…"</string>
+
+
+
+    <string name="phone_files_merging_refuges_info_osm">"Zusammenführung von Refuges.info + OSM…"</string>
+
+
+
+    <string name="phone_files_no_file_available_to_save">"Keine Datei zum Speichern verfügbar."</string>
+
+
+
+    <string name="phone_files_no_files">"Keine Dateien"</string>
+
+
+
+    <string name="phone_files_no_phone_files_were_removed">"Es wurden keine Telefondateien entfernt."</string>
+
+
+
+    <string name="phone_files_no_phone_recording_available">"Keine Telefonaufzeichnung verfügbar"</string>
+
+
+
+    <string name="phone_files_no_previous_phone_recording_available">"Keine vorherige Telefonaufzeichnung verfügbar"</string>
+
+
+
+    <string name="phone_files_no_previous_refuges_import_found">"Keine vorherigen Refuges Import gefunden."</string>
+
+
+
+    <string name="phone_files_no_previous_routing_download_found">"Kein früherer Routing-Download gefunden."</string>
+
+
+
+    <string name="phone_files_no_requested_routing_packs_are_available">"Keine angeforderten Routing Packs sind verfügbar "</string>
+
+
+
+    <string name="phone_files_no_saved_phone_recording_available">"Keine gespeicherte Telefonaufzeichnung verfügbar"</string>
+
+
+
+    <string name="phone_files_phone_debug_capture_started">"Telefon Debug Capture gestartet"</string>
+
+
+
+    <string name="phone_files_poi_import_already_running">"POI Import bereits läuft."</string>
+
+
+
+    <string name="phone_files_poi_import_cancelled">"POI Einfuhren gestrichen."</string>
+
+
+
+    <string name="phone_files_poi_import_failed">"POI Importe sind gescheitert."</string>
+
+
+
+    <string name="phone_files_poi_imported_value_points">"POI importiert: %1$d points"</string>
+
+
+
+    <string name="phone_files_preparing_openstreetmap_import">"Vorbereitung von OpenStreetMap import…"</string>
+
+
+
+    <string name="phone_files_preparing_routing_packs">"Vorbereitung von Routing Packs…"</string>
+
+
+
+    <string name="phone_files_reading_geojson_file">"GeoJSON file… lesen"</string>
+
+
+
+    <string name="phone_files_reading_map_bounds">"Kartengrenzen lesen…"</string>
+
+
+
+    <string name="phone_files_refreshing_selected_routing_packs">"Erfrischen ausgewählter Routing-Pakete…"</string>
+
+
+
+    <string name="phone_files_route_kept_when_present">"Route, wenn vorhanden."</string>
+
+
+
+    <string name="phone_files_routing_already_available_value_pack_s_already">"bereits verfügbare Beförderung (%1$d Packungen bereits vorhanden), "</string>
+
+
+
+    <string name="phone_files_routing_already_available_value_pack_s_already_2">"Routing bereits verfügbar (%1$d Packung(en) bereits vorhanden)."</string>
+
+
+
+    <string name="phone_files_routing_download_already_running">"Routing Download läuft bereits."</string>
+
+
+
+    <string name="phone_files_routing_download_cancelled">"Routing Download abgesagt."</string>
+
+
+
+    <string name="phone_files_routing_download_failed">"Routing Download fehlgeschlagen."</string>
+
+
+
+    <string name="phone_files_routing_packs_ready">"Routingpakete bereit."</string>
+
+
+
+    <string name="phone_files_routing_ready_value_downloaded">"Routing bereit: %1$d heruntergeladen, "</string>
+
+
+
+    <string name="phone_files_routing_ready_value_downloaded_value_already_present">"Routing bereit: %1$d heruntergeladen, %2$d bereits vorhanden."</string>
+
+
+
+    <string name="phone_files_routing_ready_value_pack_s_downloaded">"Routing bereit: %1$d Pack(s) heruntergeladen."</string>
+
+
+
+    <string name="phone_files_routing_refreshed_value_pack_s_updated">"Routing aktualisiert: %1$d Packung(en) aktualisiert, "</string>
+
+
+
+    <string name="phone_files_routing_refreshed_value_pack_s_updated_2">"Routing aktualisiert: %1$d Packung(en) aktualisiert."</string>
+
+
+
+    <string name="phone_files_starting_import">"Starteinfuhr …"</string>
+
+
+
+    <string name="phone_files_transfer_in_progress_please_wait_or_cancel">"Transfer in progress. Bitte warten oder abbrechen."</string>
+
+
+
+    <string name="phone_files_unable_to_create_value">"Es kann %1$s nicht erstellt werden."</string>
+
+
+
+    <string name="phone_files_unable_to_open_destination_file">"Zieldatei kann nicht geöffnet werden."</string>
+
+
+
+    <string name="phone_files_unable_to_open_source_file">"Es kann keine Open Source Datei verwendet werden."</string>
+
+
+
+    <string name="phone_files_unable_to_open_value">"Es kann %1$s nicht geöffnet werden."</string>
+
+
+
+    <string name="phone_files_unable_to_open_value_for_writing">"Es kann %1$s nicht zum Schreiben geöffnet werden."</string>
+
+
+
+    <string name="phone_files_value_file_s_saved_on_phone">"%1$d Datei(en) am Telefon gespeichert."</string>
+
+
+
+    <string name="phone_files_value_file_s_value">"%1$d Datei(en) · %2$s"</string>
+
+
+
+    <string name="phone_files_value_phone_file_s_cleared">"%1$d Telefondatei(en) gelöscht."</string>
+
+
+
+    <string name="phone_files_value_poi_file_s_cleared">"%1$d POI Datei(en) gelöscht."</string>
+
+
+
+    <string name="phone_files_value_routing_file_s_cleared">"%1$d Routing-Datei(en) gelöscht."</string>
+
+
+
+    <string name="phone_files_value_saved_on_phone">"%1$s am Telefon gespeichert."</string>
+
+
+
+    <string name="phone_files_value_unavailable">"(%1$d nicht verfügbar)."</string>
+
+
+
+    <string name="phone_files_value_unavailable_2">"%1$d nicht verfügbar."</string>
+
+
+
+    <string name="phone_files_value_value_file_s_saved_on_phone">"%1$d/%2$d Datei(en) am Telefon gespeichert. %3$s"</string>
+
+
+
+    <string name="phone_guidance_collapse_controls">Navigationskontrollen für den Zusammenbruch</string>
+
+
+
+    <string name="phone_guidance_distance_left">%1$s links</string>
+
+
+
+    <string name="phone_guidance_duration_hours">%1$d h %2$d min</string>
+
+
+
+    <string name="phone_guidance_end">Endführung</string>
+
+
+
+    <string name="phone_guidance_expand_controls">Erweiterung der Navigationssteuerung</string>
+
+
+
+    <string name="phone_guidance_gps_unavailable">GPS ist nicht verfügbar. Die Anleitung wird fortgesetzt, wenn ein Standortfix verfügbar ist.</string>
+
+
+
+    <string name="phone_guidance_haptics">Vibrationsalarm</string>
+
+
+
+    <string name="phone_guidance_idle">Wählen Sie Start Telefonnavigation neben einer GPX Route, um zu beginnen.</string>
+
+
+
+    <string name="phone_guidance_in_distance">In %1$s</string>
+
+
+
+    <string name="phone_guidance_kilometers">%1$.1f km</string>
+
+
+
+    <string name="phone_guidance_live_progress">Fortschritte bei der Telefonführung</string>
+
+
+
+    <string name="phone_guidance_loading">Vorbereitung der Route…</string>
+
+
+
+    <string name="phone_guidance_location_permission_required">Erlauben Sie den Standortzugriff, um die Telefonnavigation zu starten.</string>
+
+
+
+    <string name="phone_guidance_miles">%1$.1f mi</string>
+
+
+
+    <string name="phone_guidance_notification_active">Nach %1$s</string>
+
+
+
+    <string name="phone_guidance_notification_channel">Telefonnavigation</string>
+
+
+
+    <string name="phone_guidance_notification_gps_unavailable">Warten auf GPS zur Wiederaufnahme der Navigation</string>
+
+
+
+    <string name="phone_guidance_notification_pause">Pausennavigation</string>
+
+
+
+    <string name="phone_guidance_notification_paused">Telefonnavigation angehalten</string>
+
+
+
+    <string name="phone_guidance_notification_permission_required">Standortberechtigung ist erforderlich, um die Navigation wieder aufzunehmen</string>
+
+
+
+    <string name="phone_guidance_notification_resume">Navigation fortsetzen</string>
+
+
+
+    <string name="phone_guidance_notification_stop">Stoppen der Navigation</string>
+
+
+
+    <string name="phone_guidance_notification_title">GlanceMap Navigation</string>
+
+
+
+    <string name="phone_guidance_paused_short">Angehalten</string>
+
+
+
+    <string name="phone_guidance_permission_required">Die Standortberechtigung ist erforderlich, um die Telefonnavigation fortzusetzen.</string>
+
+
+
+    <string name="phone_guidance_remaining">Verbleibende %1$s</string>
+
+
+
+    <string name="phone_guidance_retry_location">Ort des Rücklaufs</string>
+
+
+
+    <string name="phone_guidance_reverse_action">Rückwärtsstrecke</string>
+
+
+
+    <string name="phone_guidance_reverse_message">Sie sind näher am Routenende. Folgen Sie der GPX in umgekehrter Richtung?</string>
+
+
+
+    <string name="phone_guidance_reverse_title">Diesen Weg umkehren?</string>
+
+
+
+    <string name="phone_guidance_route_unavailable">Diese GPX-Route ist nicht verfügbar oder hat nicht genügend points.</string>
+
+
+
+    <string name="phone_guidance_speech_arrived">Sie sind angekommen.</string>
+
+
+
+    <string name="phone_guidance_speech_back_on_route">Zurück auf der Route.</string>
+
+
+
+    <string name="phone_guidance_speech_continue">Fahren Sie geradeaus.</string>
+
+
+
+    <string name="phone_guidance_speech_left">Biegen Sie links ab.</string>
+
+
+
+    <string name="phone_guidance_speech_right">Biegen Sie nach rechts ab.</string>
+
+
+
+    <string name="phone_guidance_speech_sharp_left">Drehen Sie scharf nach links.</string>
+
+
+
+    <string name="phone_guidance_speech_sharp_right">Drehen Sie scharf nach rechts.</string>
+
+
+
+    <string name="phone_guidance_speech_slight_left">Bär leicht links.</string>
+
+
+
+    <string name="phone_guidance_speech_slight_right">Etwas nach rechts tragen.</string>
+
+
+
+    <string name="phone_guidance_start">Starten Sie die Telefonnavigation</string>
+
+
+
+    <string name="phone_guidance_start_cd">Starten Sie die Telefonnavigation für %1$s</string>
+
+
+
+    <string name="phone_guidance_start_failed">Die Telefonnavigation konnte nicht gestartet werden.</string>
+
+
+
+    <string name="phone_guidance_start_here_action">Beginnen Sie hier</string>
+
+
+
+    <string name="phone_guidance_start_here_message">Du bist auf der Route. Beginne die Führung von deiner aktuellen Position aus?</string>
+
+
+
+    <string name="phone_guidance_start_here_title">Fangen Sie von hier an?</string>
+
+
+
+    <string name="phone_guidance_starting_cd">Vorbereitung der Telefonnavigation für %1$s</string>
+
+
+
+    <string name="phone_guidance_stop">Stopp</string>
+
+
+
+    <string name="phone_guidance_time">Zeit %1$s</string>
+
+
+
+    <string name="phone_guidance_title">Telefonnavigation</string>
+
+
+
+    <string name="phone_guidance_to_start">Kopf zum Routenstart</string>
+
+
+
+    <string name="phone_guidance_unavailable">—</string>
+
+
+
+    <string name="phone_guidance_waiting_location">Warten auf einen Location Fix</string>
+
+
+
+    <string name="phone_guidance_weather_position">Aktuelle Telefonroutenposition</string>
+
+
+
+    <string name="phone_language_english">Englisch</string>
+
+
+
+    <string name="phone_language_french">Français</string>
+
+
+
+    <string name="phone_language_german">Deutsch</string>
+
+
+
+    <string name="phone_language_italian">Italienisch</string>
+
+
+
+    <string name="phone_language_label">Sprache</string>
+
+
+
+    <string name="phone_language_polish">Polski</string>
+
+
+
+    <string name="phone_language_spanish">Español</string>
+
+
+
+    <string name="phone_language_system">Systemfehler</string>
+
+
+
+    <string name="phone_profile_title">Nutzerprofil</string>
+
+
+
+    <string name="phone_rec_activity_name">Aufgezeichnete Tätigkeit</string>
+
+
+
+    <string name="phone_rec_auto_pause">Autopause für %1$s</string>
+
+
+
+    <string name="phone_rec_backpack_weight">Packungsgewicht: %1$d kg</string>
+
+
+
+    <string name="phone_rec_bike_weight">Fahrradgewicht: %1$d kg</string>
+
+
+
+    <string name="phone_rec_discard_message">Diese Aufzeichnung und ihr Wiederherstellungsentwurf werden gelöscht.</string>
+
+
+
+    <string name="phone_rec_discard_title">Verwerfen Sie diese Aufzeichnung?</string>
+
+
+
+    <string name="phone_rec_distance">Entfernung: %1$s</string>
+
+
+
+    <string name="phone_rec_distance_kilometers">%1$.2f km</string>
+
+
+
+    <string name="phone_rec_distance_miles">%1$.2f mi</string>
+
+
+
+    <string name="phone_rec_duration">Zeit: %1$s</string>
+
+
+
+    <string name="phone_rec_elevation_auto">Automatik</string>
+
+
+
+    <string name="phone_rec_elevation_dem">Lokale DEM</string>
+
+
+
+    <string name="phone_rec_elevation_gps">GPS Höhenlagen</string>
+
+
+
+    <string name="phone_rec_elevation_source">Höhe: %1$s</string>
+
+
+
+    <string name="phone_rec_gps_custom">Zoll</string>
+
+
+
+    <string name="phone_rec_gps_preset">GPS Preset: %1$s</string>
+
+
+
+    <string name="phone_rec_imperial_units">Kaiserliche Einheiten</string>
+
+
+
+    <string name="phone_rec_interval_seconds">%1$d s</string>
+
+
+
+    <string name="phone_rec_location_permission_request">Erlauben Sie den Standortzugriff, während Sie die App zum Aufzeichnen verwenden.</string>
+
+
+
+    <string name="phone_rec_metric_units">Metrische Einheiten</string>
+
+
+
+    <string name="phone_rec_no_elevation_sensor">Kein Barometer; Elevation verwendet lokales DEM oder GPS Fallback.</string>
+
+
+
+    <string name="phone_rec_notification_channel">Aufzeichnung der Tätigkeit</string>
+
+
+
+    <string name="phone_rec_notification_paused">Aufzeichnungspause</string>
+
+
+
+    <string name="phone_rec_notification_recording">Aufzeichnungstätigkeit</string>
+
+
+
+    <string name="phone_rec_notification_title">GlanceMap Aufzeichnung</string>
+
+
+
+    <string name="phone_rec_points">%1$d points</string>
+
+
+
+    <string name="phone_rec_profile">Tätigkeit: %1$s</string>
+
+
+
+    <string name="phone_rec_progress_vibration">Fortschrittsschwingung: %1$s</string>
+
+
+
+    <string name="phone_rec_save">Sparen Sie die Aktivität</string>
+
+
+
+    <string name="phone_rec_screen_off_interval">GPS fix, Bildschirm ausgeschaltet</string>
+
+
+
+    <string name="phone_rec_screen_on_interval">GPS fix, Bildschirm auf</string>
+
+
+
+    <string name="phone_rec_sensor_barometer">Barometer</string>
+
+
+
+    <string name="phone_rec_sensor_gps_fallback">GPS Fallback</string>
+
+
+
+    <string name="phone_rec_sensor_status">Sensoren: %1$s</string>
+
+
+
+    <string name="phone_rec_sensor_step_counter">Schrittzähler</string>
+
+
+
+    <string name="phone_rec_settings_activity">Tätigkeit</string>
+
+
+
+    <string name="phone_rec_settings_collapsed">kollabiert</string>
+
+
+
+    <string name="phone_rec_settings_elevation_sensors">Höhenlagen und Sensoren</string>
+
+
+
+    <string name="phone_rec_settings_expanded">expandiert</string>
+
+
+
+    <string name="phone_rec_settings_feedback">Feedback</string>
+
+
+
+    <string name="phone_rec_settings_gps_track">GPS &amp; Track</string>
+
+
+
+    <string name="phone_rec_settings_title">Aufzeichnungseinstellungen</string>
+
+
+
+    <string name="phone_rec_show_saved_activities">Gespeicherte Aktivitäten auf der Karte anzeigen</string>
+
+
+
+    <string name="phone_rec_smoothing">Gleisglättung für %1$s: %2$s</string>
+
+
+
+    <string name="phone_rec_status_auto_paused">Autopause</string>
+
+
+
+    <string name="phone_rec_status_idle">Aufzeichnungsbereit</string>
+
+
+
+    <string name="phone_rec_status_location_unavailable">Standort nicht verfügbar. Überprüfen Sie die Standorteinstellungen, halten Sie an und versuchen Sie es erneut.</string>
+
+
+
+    <string name="phone_rec_status_permission">Die Standortberechtigung ist erforderlich, um aufzuzeichnen.</string>
+
+
+
+    <string name="phone_rec_status_save_failed">Speichern Sie fehlgeschlagen. Ihr Entwurf ist noch verfügbar; versuchen Sie es noch einmal.</string>
+
+
+
+    <string name="phone_rec_status_saved">Aufzeichnung gespeichert in Bibliothek.</string>
+
+
+
+    <string name="phone_rec_status_saving">Speichern in Bibliothek…</string>
+
+
+
+    <string name="phone_rec_stop">Stopp</string>
+
+
+
+    <string name="phone_rec_stop_and_save">Stoppen und speichern Sie die Aktivität</string>
+
+
+
+    <string name="phone_rec_time_format">%1$02d:%2$02d:%3$02d</string>
+
+
+
+    <string name="phone_rec_user_weight">Körpergewicht: %1$d kg</string>
+
+
+
+    <string name="phone_rec_vibration_every_distance">Alle %1$s</string>
+
+
+
+    <string name="phone_rec_vibration_every_minutes">Alle %1$d Minuten</string>
+
+
+
+    <string name="phone_rec_weights">Gewichte: Benutzer %1$d kg · Packung %2$d kg · Fahrrad %3$d kg</string>
+
+
+
+    <string name="phone_rec_weights_title">Aktivitätsgewichte</string>
+
+
+
+    <string name="phone_sensor_accelerometer">Beschleunigungsmesser</string>
+
+
+
+    <string name="phone_sensor_compass">Kompass</string>
+
+
+
+    <string name="phone_sensor_gyroscope">Gyroskop</string>
+
+
+
+    <string name="phone_sensor_heading">Kurssensor</string>
+
+
+
+    <string name="phone_sensor_magnetometer">Magnetometer</string>
+
+
+
+    <string name="phone_sensor_rotation">Rotationsvektor</string>
+
+
+
+    <string name="phone_sensor_step_detector">Stufendetektor</string>
+
+
+
+    <string name="phone_theme_city">Stadt</string>
+
+
+
+    <string name="phone_theme_day_dynamic">Tag · Dynamische Skala</string>
+
+
+
+    <string name="phone_theme_day_explorer">Tag · Explorer 1:25k</string>
+
+
+
+    <string name="phone_theme_day_landranger">Tag · Landranger 1:50k</string>
+
+
+
+    <string name="phone_theme_hiking_wintersport">Wandern &amp; Wintersport</string>
+
+
+
+    <string name="phone_theme_mountain_bike">Mountainbike</string>
+
+
+
+    <string name="phone_theme_multi">Mehrfach</string>
+
+
+
+    <string name="phone_theme_night_dynamic">Nacht · Dynamische Skala</string>
+
+
+
+    <string name="phone_theme_night_explorer">Nacht · Explorer 1:25k</string>
+
+
+
+    <string name="phone_theme_night_landranger">Nacht · Landranger 1:50k</string>
+
+
+
+    <string name="phone_theme_road">Straße</string>
+
+
+
+    <string name="phone_theme_transparent">Transparent</string>
+
+
+
+    <string name="phone_theme_white_ski">Weißer Ski</string>
+
+
+
+    <string name="phone_theme_yellow">Gelb</string>
+
+
+
+    <string name="phone_tracking_gps_registration_failed">Nicht registrierbar GPS Updates</string>
+
+
+
+    <string name="phone_tracking_gps_stored_retry">GPS für den Wiederversuch gespeichert</string>
+
+
+
+    <string name="phone_tracking_processing_error">Tracking-Daten konnten nicht verarbeitet werden: %1$s</string>
+
+
+
+    <string name="phone_tracking_rejected_data_retained">Arkluz lehnte die Anfrage ab; ausstehende Tracking-Daten werden beibehalten</string>
+
+
+
+    <string name="phone_tracking_stop_confirmation_pending">Anhängige Stoppbestätigung</string>
+
+
+
+    <string name="phone_tracking_stop_data_retained">Stop pending; Tracking-Daten gespeichert</string>
+
+
+
+    <string name="phone_tracking_stop_no_position">Stop pending: keine gespeicherte GPS-Position</string>
+
+
+
+    <string name="phone_tracking_stopped_confirmation_pending">Angehalten; Server-Bestätigung ausstehend</string>
+
+
+
+    <string name="phone_tracking_stopped_positions_retained">Angehalten; %1$d Positionen für Wiederholung beibehalten</string>
+
+
+
+    <string name="phone_tracking_stored_error">GPS für den Versuch gespeichert: %1$s</string>
+
+
+
+    <string name="phone_tracking_waiting_confirm_stop">Warten auf Bestätigung des Stopps</string>
+
+
+
+    <string name="phone_worldwind_missing_dem">Keine lokalen Höhendaten. Gelände ist flach.</string>
+
+
+
+    <string name="phone_worldwind_no_dem_here">Keine gültige Höhe an dieser Stelle; das Gelände darf flach sein.</string>
+
+
+
+
+
+
+    <string name="phone_worldwind_online_dem_disabled">Keine lokalen Höhendaten; Online-Höhen können Gelände anzeigen.</string>
+
+
+
+    <string name="phone_worldwind_online_dem_unavailable">Online-Höhen sind hier nicht verfügbar.</string>
+
+
+
+    <string name="phone_worldwind_unavailable">3D-Gelände konnte nicht starten. Schalten Sie die 3D-Geländeschicht aus und versuchen Sie es erneut.</string>
+
+
+
+    <string name="phone_worldwind_vector_unavailable">3D-Gelände ist für diesen Online-Kartenstil noch nicht verfügbar. Wählen Sie eine Rasterkarte oder schalten Sie die 3D-Geländeschicht aus.</string>
+
+
+
+    <string name="quick_guide_book_icon_content_description">Quick Guide</string>
+
+
+
+    <string name="quick_guide_bullet_line">• %1$s</string>
+
+
+
+    <string name="quick_guide_dialog_title_general">Quick Guide</string>
+
+
+
+    <string name="quick_guide_dialog_title_live_tracking">Live-Tracking</string>
+
+
+
+    <string name="quick_guide_dialog_title_map_legend">Map Legend Guide</string>
+
+
+
+    <string name="quick_guide_dialog_title_transfer">Senden Sie an Watch Guide</string>
+
+
+
+    <string name="quick_guide_general_title">Willkommen bei GlanceMap Companion</string>
+
+
+
+    <string name="quick_guide_live_tracking_icon_content_description">Live-Tracking</string>
+
+
+
+    <string name="quick_guide_live_tracking_links_group">Der Gruppenlink öffnet die freigegebene Gruppenkarte.</string>
+
+
+
+    <string name="quick_guide_live_tracking_links_participant">Der Teilnehmerlink öffnet Ihren eigenen Live-Track.</string>
+
+
+
+    <string name="quick_guide_live_tracking_links_share">Verwenden Sie View &amp; Share, um Ihre Live-Tracking-Links zu öffnen oder zu teilen.</string>
+
+
+
+    <string name="quick_guide_live_tracking_links_title">Gleisketten</string>
+
+
+
+    <string name="quick_guide_live_tracking_start_group">Verbinden Sie sich mit einer bestehenden privaten Gruppe oder erstellen Sie eine.</string>
+
+
+
+    <string name="quick_guide_live_tracking_start_intro">Live-Tracking wird von Arkluz bereitgestellt. GlanceMap fungiert als Telefonschnittstelle, um es zu konfigurieren.</string>
+
+
+
+    <string name="quick_guide_live_tracking_start_options">Fügen Sie Ihren Namen, die Aktualisierungshäufigkeit GPS und Sicherheitswarnungen hinzu.</string>
+
+
+
+    <string name="quick_guide_live_tracking_start_setup">Tippen Sie auf Live-Tracking einrichten.</string>
+
+
+
+    <string name="quick_guide_live_tracking_start_title">Startschuss</string>
+
+
+
+    <string name="quick_guide_live_tracking_updates_change">Während des Trackings können Sie GPX ändern und einen neuen Kommentar teilen, indem Sie auf "Update senden" klicken.</string>
+
+
+
+    <string name="quick_guide_live_tracking_updates_plan">Laden Sie optional eine GPX-Route hoch oder fügen Sie einen Kommentar hinzu, den Sie an Ihre Kontakte senden können.</string>
+
+
+
+    <string name="quick_guide_live_tracking_updates_start">Starten Sie die Verfolgung.</string>
+
+
+
+    <string name="quick_guide_live_tracking_updates_title">Aktienaktualisierungen</string>
+
+
+
+    <string name="quick_guide_map_legend_external">Diese Links sind externe Referenzen und können in Ihrem Browser geöffnet werden.</string>
+
+
+
+    <string name="quick_guide_map_legend_intro">Verwenden Sie diesen Bereich, um Referenzmaterial für die von GlanceMap verwendeten Kartenthemen zu öffnen.</string>
+
+
+
+    <string name="quick_guide_map_legend_reference">Öffnen Sie die Legenden-PDF- oder Referenzseite, um Symbole, Farben und Pfade zu verstehen.</string>
+
+
+
+    <string name="quick_guide_map_legend_select">Wählen Sie das Thema, das Sie auf der Uhr verwenden.</string>
+
+
+
+    <string name="quick_guide_map_legend_title">Kartenlegende</string>
+
+
+
+    <string name="quick_guide_send_to_watch_icon_content_description">Senden Sie zu Watch</string>
+
+
+
+    <string name="quick_guide_stay_open">• Tippen Sie auf %1$s Werkzeuge, dann %2$s Bleiben.</string>
+
+
+
+    <string name="quick_guide_step">Schritt %1$d von %2$d</string>
+
+
+
+    <string name="quick_guide_tools_icon_content_description">Werkzeuge</string>
+
+
+
+    <string name="quick_guide_transfer_areas_choose">Für POI und Routing-Downloads wählen Sie zuerst den Bereich, den Sie benötigen.</string>
+
+
+
+    <string name="quick_guide_transfer_areas_map">Sie können einen Bereich auf der Karte auswählen, eine Region auswählen.</string>
+
+
+
+    <string name="quick_guide_transfer_areas_poi">POI Downloads OSM points von Interesse.</string>
+
+
+
+    <string name="quick_guide_transfer_areas_refresh">Der letzte Import wird aktualisiert und wiederholt den vorherigen Bereich.</string>
+
+
+
+    <string name="quick_guide_transfer_areas_routing">Routing lädt Daten zum Erstellen von GPX Routen offline auf der Uhr herunter.</string>
+
+
+
+    <string name="quick_guide_transfer_areas_title">POI &amp; Routing Areas</string>
+
+
+
+    <string name="quick_guide_transfer_files_download">Verwenden Sie 1. Downloaden Sie Mapsforge OSM .map, POI, GPX oder Routing-Dateien.</string>
+
+
+
+    <string name="quick_guide_transfer_files_elevation">.hgt / .hgt.zip / .hgt.gz = Höhendaten für Bergschattungen / Steigung</string>
+
+
+
+    <string name="quick_guide_transfer_files_gpx">.gpx = Strecke/Strecke</string>
+
+
+
+    <string name="quick_guide_transfer_files_map">.map = Offline-Karte</string>
+
+
+
+    <string name="quick_guide_transfer_files_poi">.poi = points von Interesse</string>
+
+
+
+    <string name="quick_guide_transfer_files_routing">.rd5 = Offline-Routing-Kachel</string>
+
+
+
+    <string name="quick_guide_transfer_files_select">Tippen Sie auf 2. Wählen Sie Datei(en), um Dateien vom Telefon hinzuzufügen:</string>
+
+
+
+    <string name="quick_guide_transfer_files_title">Dateien bereit machen</string>
+
+
+
+    <string name="quick_guide_transfer_send_close">Tippen Sie auf Senden und Telefon halten und schauen Sie nah, bis es fertig ist.</string>
+
+
+
+    <string name="quick_guide_transfer_send_history">Die Historie zeigt jeden Transferstatus.</string>
+
+
+
+    <string name="quick_guide_transfer_send_resume">Wenn es aufhört, senden Sie die gleiche Datei erneut; es wird normalerweise aus der Teildatei, die bereits auf der Uhr vorhanden ist, fortgesetzt.</string>
+
+
+
+    <string name="quick_guide_transfer_send_title">Senden</string>
+
+
+
+    <string name="quick_guide_transfer_watch_bluetooth">Ohne Wi-Fi können Bluetooth Dateien bis zu 50 MB senden.</string>
+
+
+
+    <string name="quick_guide_transfer_watch_large_files">Für große Transfers laden Sie die Uhr auf und verwenden Sie den gleichen Wi-Fi oder Telefon-Hotspot.</string>
+
+
+
+    <string name="quick_guide_transfer_watch_open">Öffnen Sie GlanceMap auf der Uhr und halten Sie sie in der Nähe des Telefons.</string>
+
+
+
+    <string name="quick_guide_transfer_watch_title">Bereiten Sie die Uhr</string>
+
+
+
+    <string name="quick_guide_welcome_book_icon">Öffnen Sie das Kartenmenü und tippen Sie auf das Buchsymbol %1$s, um die Schnellanleitung zu öffnen.</string>
+
+
+
+    <string name="quick_guide_welcome_download_intro">Starten Sie auf der Uhr und verwenden Sie %1$s zum Herunterladen von Offline-Karten.</string>
+
+
+
+    <string name="quick_guide_welcome_live_tracking">%1$s Starten Sie Live-Tracking vom Telefon aus, um Ihre GPS-Position an Freunde und Familie zu teilen.</string>
+
+
+
+    <string name="quick_guide_welcome_send_to_watch">%1$s Verwenden Sie den Telefonbegleiter, um GPX Routen an Ihre Uhr zu senden.Sie können auch Karten, POI, Routing-Daten und Höhenlagendateien senden.</string>
+
+
+
+    <string name="refuges_action_edit_area_map">Bereich auf der Karte bearbeiten</string>
+
+
+
+    <string name="refuges_action_edit_map_picker">Ausgewähltes Gebiet bearbeiten</string>
+
+
+
+    <string name="refuges_action_import">Einfuhr</string>
+
+
+
+    <string name="refuges_action_importing">Einfuhr …</string>
+
+
+
+    <string name="refuges_action_open_map_picker">Offener Kartenpicker</string>
+
+
+
+    <string name="refuges_action_save_on_phone">Speichern Sie am Telefon</string>
+
+
+
+    <string name="refuges_area_bbox">Area BBox: %1$s</string>
+
+
+
+    <string name="refuges_area_method_manual_bbox">BBox manuell eingeben</string>
+
+
+
+    <string name="refuges_area_method_manual_bbox_description">Geben Sie Ihr eigenes Rechteck als West, Süd, Ost, Nord ein.</string>
+
+
+
+    <string name="refuges_area_method_map_picker_description">Schwenken und zoomen Sie eine Online-Karte, um das Import-Rechteck auszuwählen.</string>
+
+
+
+    <string name="refuges_area_method_region">Wählen Sie refuges.info region</string>
+
+
+
+    <string name="refuges_area_method_region_description">Wählen Sie eine Region refuges.info preset, um den Bereich automatisch zu füllen.</string>
+
+
+
+    <string name="refuges_area_method_watch_map">Auto aus Watch Map</string>
+
+
+
+    <string name="refuges_area_method_watch_map_description">Verwenden Sie eine .map-Datei auf der Uhr, um den Bereich automatisch zu erkennen (BBox).</string>
+
+
+
+    <string name="refuges_bbox_label">BOX</string>
+
+
+
+    <string name="refuges_compact_zones">Liste der Kompaktzonen (empfohlen)</string>
+
+
+
+    <string name="refuges_compact_zones_hint">Kleinere offizielle Liste (~25 Zonen, empfohlen)</string>
+
+
+
+    <string name="refuges_custom_region">Zoll</string>
+
+
+
+    <string name="refuges_detailed_massifs">Detaillierte Liste der Massive</string>
+
+
+
+    <string name="refuges_detailed_massifs_hint">Große Liste (~490 Massive)</string>
+
+
+
+    <string name="refuges_enrich_with_osm">Anreichern mit OSM</string>
+
+
+
+    <string name="refuges_file_name_label">Dateiname (.poi)</string>
+
+
+
+    <string name="refuges_import_complete_hint">Importieren Sie es komplett. Sie können es am Telefon speichern oder an die Uhr senden.</string>
+
+
+
+    <string name="refuges_import_finished_status">Einfuhr fertig.</string>
+
+
+
+    <string name="refuges_import_title">Einfuhr POI</string>
+
+
+
+    <string name="refuges_importing_status">Einfuhr POI…</string>
+
+
+
+    <string name="refuges_loading_watch_maps">Ladeuhrkarten…</string>
+
+
+
+    <string name="refuges_manual_bbox_hint">Geben Sie BBox (Rechteck) als West, Süd, Ost, Nord (minLon, minLat, maxLon, maxLat) ein Beispiel: 1.40,42.43,1.79,42.66</string>
+
+
+
+    <string name="refuges_no_area_selected">Noch kein ausgewählter Bereich.</string>
+
+
+
+    <string name="refuges_no_map_area_selected">Noch kein Kartenbereich ausgewählt.</string>
+
+
+
+    <string name="refuges_no_watch_maps_hint">Keine Kartendateien auf watch. zuerst eine Karte übertragen oder die Methode des Bereichs wechseln.</string>
+
+
+
+    <string name="refuges_no_watches_hint">Keine Uhren gefunden. Halten Sie die Uhr App geöffnet und tippen Sie auf Aktualisieren.</string>
+
+
+
+    <string name="refuges_osm_categories_hint">Alle OSM Kategorien sind unten aufgeführt. Essentials = Hütten, Wasser, Spitzen.</string>
+
+
+
+    <string name="refuges_osm_categories_label">OSM Kategorien</string>
+
+
+
+    <string name="refuges_osm_category_all">"alle"</string>
+
+
+
+    <string name="refuges_osm_category_error">Wählen Sie mindestens eine OSM Kategorie.</string>
+
+
+
+    <string name="refuges_osm_category_essentials">"Wesentliche Bestandteile"</string>
+
+
+
+    <string name="refuges_osm_category_huts">"Hütten"</string>
+
+
+
+    <string name="refuges_point_types_label">Point-Typen</string>
+
+
+
+    <string name="refuges_preset_all">alle</string>
+
+
+
+    <string name="refuges_preset_huts_only">Nur Hütten</string>
+
+
+
+    <string name="refuges_preset_huts_water">Hütten + Wasser</string>
+
+
+
+    <string name="refuges_reconnect_watch_first">Watch zuerst wieder verbinden</string>
+
+
+
+    <string name="refuges_refresh_watch_maps_content_description">Erfrischen Sie Watch Maps</string>
+
+
+
+    <string name="refuges_region_preset_label">Vorgabe der Region</string>
+
+
+
+    <string name="refuges_select_area_source_label">Auswählen der Flächenquelle</string>
+
+
+
+    <string name="refuges_select_map_hint">Tippen Sie auf die Karte auswählen</string>
+
+
+
+    <string name="refuges_select_map_on_watch_label">Karte auswählen auf watch</string>
+
+
+
+    <string name="refuges_select_preset_hint">Wählen Sie eine Voreinstellung, um den Bereich zu definieren.</string>
+
+
+
+    <string name="refuges_select_region_hint">Tippen Sie auf Region auswählen</string>
+
+
+
+    <string name="refuges_select_type_error">Wählen Sie mindestens einen Typ aus.</string>
+
+
+
+    <string name="refuges_select_watch_first">Uhr zuerst auswählen</string>
+
+
+
+    <string name="refuges_select_watch_hint">Tippen Sie auf Uhr auswählen</string>
+
+
+
+    <string name="refuges_select_watch_hint_for_map">Wählen Sie zuerst eine Uhr aus, wenn Sie Auto von watch map verwenden möchten.</string>
+
+
+
+    <string name="refuges_select_watch_label">Auswählen der Uhr</string>
+
+
+
+    <string name="refuges_source_description">refuges.info POIs für Frankreich, die Alpen und die Pyrenäen.</string>
+
+
+
+    <string name="refuges_types_label">Typen</string>
+
+
+
+    <string name="refuges_watch_disconnected">%1$s (Disconnected)</string>
+
+
+
+    <string name="refuges_watch_disconnected_hint">%1$s Sie können auch auf die manuelle BBox oder eine refuges.info Region wechseln.</string>
+
+
+
+    <string name="refuges_watch_map_disconnected_hint">%1$s Verwenden Sie manuelle BBox oder eine refuges.info Region, während die Uhr getrennt ist.</string>
+
+
+
+    <string name="route_first_thirty_minutes_summary">"Erste 30 min • %1$s • +%2$d m Aufstieg"</string>
+
+
+
+    <string name="route_library_1f_km">"%1$.1f km"</string>
+
+
+
+    <string name="route_library_build_a_briefing_before_you_hike">"Bauen Sie ein Briefing auf, bevor Sie wandern"</string>
+
+
+
+    <string name="route_library_cannot_read_the_selected_gpx_file">"Kann die ausgewählte GPX-Datei nicht lesen."</string>
+
+
+
+    <string name="route_library_choose">"Wählen"</string>
+
+
+
+    <string name="route_library_could_not_import_the_gpx_route">"Konnte die GPX-Route nicht importieren."</string>
+
+
+
+    <string name="route_library_could_not_load_routes">"Es konnten keine Routen geladen werden."</string>
+
+
+
+    <string name="route_library_could_not_read_the_generated_gpx_route">"Konnte die generierte GPX-Route nicht lesen."</string>
+
+
+
+    <string name="route_library_could_not_read_the_gpx_route">"Konnte die GPX-Route nicht lesen."</string>
+
+
+
+    <string name="route_library_could_not_select_the_route">"Die Route konnte nicht gewählt werden."</string>
+
+
+
+    <string name="route_library_import_a_gpx_to_see_distance_climb">"Importieren Sie eine GPX um die Entfernung, den Aufstieg und die ersten 30 Minuten zu sehen."</string>
+
+
+
+    <string name="route_library_import_gpx_route">"Einfuhrroute GPX"</string>
+
+
+
+    <string name="route_library_importing_route">"Importieren Route…"</string>
+
+
+
+    <string name="route_library_no_routes_yet">"Noch keine Routen"</string>
+
+
+
+    <string name="route_library_selected_route">"Ausgewählte Route"</string>
+
+
+
+    <string name="route_library_the_gpx_route_could_not_be_deleted">"Die Route GPX konnte nicht gelöscht werden."</string>
+
+
+
+    <string name="route_library_the_gpx_route_could_not_be_found">"Die GPX Route konnte nicht gefunden werden."</string>
+
+
+
+    <string name="route_library_value_h_value_min">"%1$d h %2$s min"</string>
+
+
+
+    <string name="route_library_value_m_climb">"+%1$d m Anstieg"</string>
+
+
+
+    <string name="route_library_weather">"Wetter"</string>
+
+
+
+    <string name="route_library_weather_forecast_is_unavailable_check_your_connection">"Wettervorhersage ist nicht verfügbar. Überprüfen Sie Ihre Verbindung und versuchen Sie es erneut."</string>
+
+
+
+    <string name="route_tools_choose_a_route_type_first">"Wählen Sie zuerst einen Routentyp."</string>
+
+
+
+    <string name="route_tools_choose_an_editable_gpx_route">"Wählen Sie eine editierbare GPX-Route."</string>
+
+
+
+    <string name="route_tools_enter_a_valid_latitude_between_90_and">"Geben Sie einen gültigen Breitengrad zwischen -90 und 90 ein."</string>
+
+
+
+    <string name="route_tools_enter_a_valid_longitude_between_180_and">"Geben Sie einen gültigen Längengrad zwischen -180 und 180 ein."</string>
+
+
+
+    <string name="route_tools_move_the_selected_point_closer_to_the">"Bewegen Sie den ausgewählten point näher an den aktiven GPX."</string>
+
+
+
+    <string name="route_tools_new_gpx">"neue GPX"</string>
+
+
+
+    <string name="route_tools_pick_a_route_point_before_the_end">"Wählen Sie eine Route point vor dem Ende des GPX."</string>
+
+
+
+    <string name="route_tools_pick_point_a_on_the_route_first">"Wählen Sie point A auf der Route zuerst."</string>
+
+
+
+    <string name="route_tools_pick_point_b_on_the_route_first">"Wählen Sie point B auf der Route zuerst."</string>
+
+
+
+    <string name="route_tools_route_saved_value">"Gespeicherte Route: %1$s"</string>
+
+
+
+    <string name="route_tools_select_a_route_point_first">"Wählen Sie zuerst eine Route point."</string>
+
+
+
+    <string name="route_tools_select_two_different_points">"Wählen Sie zwei verschiedene points."</string>
+
+
+
+    <string name="route_tools_select_two_different_points_on_the_route">"Wählen Sie zwei verschiedene points auf der Route."</string>
+
+
+
+    <string name="route_tools_the_selected_gpx_has_no_editable_route">"Der ausgewählte GPX hat keine editierbare Route."</string>
+
+
+
+    <string name="route_tools_the_selected_gpx_has_no_route_points">"Der ausgewählte GPX hat keine Route points."</string>
+
+
+
+    <string name="route_tools_this_route_action_does_not_use_a">"Diese Routenaktion verwendet keine einzige Routenanforderung."</string>
+
+
+
+    <string name="routing_action_downloading">Download …</string>
+
+
+
+    <string name="routing_action_edit_tiles">Bearbeiten von Routing Kacheln</string>
+
+
+
+    <string name="routing_action_open_tile_picker">Offener Fliesenpicker</string>
+
+
+
+    <string name="routing_action_save_on_phone">Speichern Sie am Telefon</string>
+
+
+
+    <string name="routing_area_bbox">Area BBox: %1$s</string>
+
+
+
+    <string name="routing_area_method_manual_bbox">BBox manuell eingeben</string>
+
+
+
+    <string name="routing_area_method_manual_bbox_description">Geben Sie West, Süd, Ost, Nord manuell ein.</string>
+
+
+
+    <string name="routing_area_method_tile_picker">Pflück-Routing-Kacheln</string>
+
+
+
+    <string name="routing_area_method_tile_picker_description">Tippen Sie auf 5° BRouter Kacheln auf einer Karte.</string>
+
+
+
+    <string name="routing_area_method_watch_map">Auto aus Watch Map</string>
+
+
+
+    <string name="routing_area_method_watch_map_description">Verwenden Sie die bbox einer .map bereits auf der Uhr vorhanden.</string>
+
+
+
+    <string name="routing_bbox_label">BOX</string>
+
+
+
+    <string name="routing_download_complete_hint">Sie können die Routing-Datei(en) am Telefon speichern oder an die Uhr senden.</string>
+
+
+
+    <string name="routing_download_files_hint">Die Dateien werden auf Ihr Telefon heruntergeladen. Wählen Sie in Abschnitt 2 die Dateien aus, die Sie an die Uhr senden möchten.</string>
+
+
+
+    <string name="routing_download_finished_status">Routing Download fertig.</string>
+
+
+
+    <string name="routing_download_intro">Laden Sie Daten für die Bereiche herunter, die Sie verwenden, um GPX Routen direkt auf Ihrer Uhr zu erstellen, auch ohne Verbindung.</string>
+
+
+
+    <string name="routing_download_title">Planen Sie Routen offline</string>
+
+
+
+    <string name="routing_downloading_status">Download von Routing Packs…</string>
+
+
+
+    <string name="routing_loading_watch_maps">Ladeuhrkarten…</string>
+
+
+
+    <string name="routing_manual_bbox_hint">Geben Sie BBox (Rechteck) als West, Süd, Ost, Nord (minLon, minLat, maxLon, maxLat) ein Beispiel: 1.40,42.43,1.79,42.66</string>
+
+
+
+    <string name="routing_no_tiles_selected">Es wurden noch keine Routing-Kacheln ausgewählt.</string>
+
+
+
+    <string name="routing_no_watch_found">Keine Uhr gefunden</string>
+
+
+
+    <string name="routing_no_watch_maps_hint">Keine Kartendateien auf watch. zuerst eine Karte übertragen oder die Methode des Bereichs wechseln.</string>
+
+
+
+    <string name="routing_no_watches_hint">Keine Uhren gefunden. Halten Sie die Uhr App geöffnet und tippen Sie auf Aktualisieren.</string>
+
+
+
+    <plurals name="routing_packs_title"><item quantity="one">Routingpack (%1$d)</item><item quantity="other">Transportmittel (%1$d)</item></plurals>
+    <string name="routing_picker_darker_square_routing_already_on_watch">"Darker square: Routing bereits auf Uhr"</string>
+
+
+
+    <string name="routing_picker_pan_the_map_then_tap_tiles_to">"Schwenken Sie die Karte, dann tippen Sie auf Kacheln, um Routing-Pakete auszuwählen oder zu entfernen."</string>
+
+
+
+    <string name="routing_picker_routing_picker_unavailable">"Routing Picker nicht verfügbar"</string>
+
+
+
+    <string name="routing_picker_selected_routing_packs_value">"Ausgewählte Routing-Pakete (%1$d)"</string>
+
+
+
+    <string name="routing_picker_tap_tiles_on_the_map">"Tippen Sie auf die Karte."</string>
+
+
+
+    <string name="routing_picker_use_tiles">"Gebrauchsfliesen"</string>
+
+
+
+    <string name="routing_reconnect_watch_first">Watch zuerst wieder verbinden</string>
+
+
+
+    <string name="routing_select_area_source_label">Auswählen der Flächenquelle</string>
+
+
+
+    <string name="routing_select_map_on_watch_label">Karte auswählen auf watch</string>
+
+
+
+    <string name="routing_select_watch">Auswählen der Uhr</string>
+
+
+
+    <string name="routing_select_watch_first">Uhr zuerst auswählen</string>
+
+
+
+    <string name="routing_select_watch_hint">Tippen Sie auf Uhr auswählen</string>
+
+
+
+    <string name="routing_select_watch_hint_for_map">Wählen Sie zuerst eine Uhr aus, wenn Sie Auto von watch map verwenden möchten.</string>
+
+
+
+    <string name="routing_select_watch_label">Auswählen der Uhr</string>
+
+
+
+    <string name="routing_tile_bbox">Kachelbbox: %1$s</string>
+
+
+
+    <string name="routing_update_watch_list_content_description">Aktualisierte Beobachtungsliste</string>
+
+
+
+    <string name="routing_update_watch_maps_content_description">Update Watch Maps</string>
+
+
+
+    <string name="routing_watch_disconnected">%1$s (Disconnected)</string>
+
+
+
+    <string name="routing_watch_disconnected_hint">%1$s Verwenden Sie den Kachelpicker oder die manuelle BBox, während die Uhr getrennt ist.</string>
+
+
+
+    <string name="settings_contact_contributions_title">Kontakt &amp; Beiträge</string>
+
+
+
+    <string name="settings_credits_legal_home_description">Datenschutz, Lizenzen und Anerkennungen</string>
+
+
+
+    <string name="settings_legal_document_load_error">Dieses Dokument kann nicht geladen werden.</string>
+
+
+
+    <string name="settings_legal_hike_ride_sight_label">Wandern, Ride &amp; Sight</string>
+
+
+
+    <string name="settings_privacy_contact_action">E-Mail Datenschutz Kontakt</string>
+
+
+
+    <string name="settings_privacy_contact_email_subject">GlanceMap Datenschutzfrage</string>
+
+
+
+    <string name="settings_privacy_policy_title">Datenschutzpolitik</string>
+
+
+
+    <string name="storage_label_internal_storage_glancemap">"Interne Lagerung / GlanceMap"</string>
+
+
+
+    <string name="storage_label_sd_card_glancemap">"SD-Karte / GlanceMap"</string>
+
+
+
+    <string name="storage_migration_a_previous_data_move_can_be_resumed">"Eine vorherige Datenbewegung kann wieder aufgenommen werden."</string>
+
+
+
+    <string name="storage_migration_active_data_operations_did_not_stop_in">"Aktive Datenoperationen haben nicht rechtzeitig gestoppt."</string>
+
+
+
+
+
+
+
+
+
+    <string name="storage_migration_cancelled_resume">Die ursprüngliche Speicherung ist noch in Gebrauch. Kopierte Dateien werden gespeichert; wählen Sie das Ziel erneut aus, um es wieder aufzunehmen.</string>
+
+
+
+    <string name="storage_migration_finish_the_pending_move_to_value_first">"Beenden Sie den anstehenden Umzug zu %1$s zuerst."</string>
+
+
+
+    <string name="storage_migration_for_the_remaining_files_value_available">"für die übrigen Dateien %1$s verfügbar."</string>
+
+
+
+    <string name="storage_migration_not_enough_free_space_value_bytes_required">"Nicht genug freier Speicherplatz: %1$s Bytes erforderlich "</string>
+
+
+
+    <string name="storage_migration_obsolete_migration_staging_files_could_not_be">"Veraltete Migrations-Staging-Dateien konnten nicht entfernt werden."</string>
+
+
+
+    <string name="storage_migration_the_active_glancemap_directory_did_not_pass">"Das aktive GlanceMap-Verzeichnis hat die Integritätsprüfung nicht bestanden."</string>
+
+
+
+    <string name="storage_migration_the_copied_file_could_not_be_verified">"Die kopierte Datei konnte nicht verifiziert werden: %1$s"</string>
+
+
+
+    <string name="storage_migration_the_duplicate_migration_staging_directory_could_not">"Das doppelte Migrationsstaging-Verzeichnis konnte nicht entfernt werden."</string>
+
+
+
+    <string name="storage_migration_the_existing_target_directory_could_not_be">"Das bestehende Zielverzeichnis konnte nicht erhalten bleiben."</string>
+
+
+
+    <string name="storage_migration_the_existing_target_directory_could_not_be_2">"Das bestehende Zielverzeichnis konnte nicht sicher disambiguiert werden."</string>
+
+
+
+    <string name="storage_migration_the_glancemap_data_move_failed">"Die GlanceMap Datenbewegung ist fehlgeschlagen."</string>
+
+
+
+    <string name="storage_migration_the_incomplete_migration_was_kept_inactive_and">"Die unvollständige Migration wurde inaktiv gehalten und kann wiederholt werden."</string>
+
+
+
+    <string name="storage_migration_the_incomplete_migration_was_rolled_back_safely">"Die unvollständige Migration wurde sicher zurückgerollt und kann erneut getestet werden."</string>
+
+
+
+    <string name="storage_migration_the_interrupted_storage_switch_cannot_be_verified">"Der unterbrochene Speicherschalter kann noch nicht verifiziert werden."</string>
+
+
+
+    <string name="storage_migration_the_interrupted_storage_switch_could_not_be">"Der unterbrochene Speicherschalter konnte nicht zurückgewonnen werden."</string>
+
+
+
+    <string name="storage_migration_the_invalid_migration_staging_directory_could_not">"Das ungültige Migrations-Staging-Verzeichnis konnte nicht entfernt werden."</string>
+
+
+
+    <string name="storage_migration_the_migration_manifest_could_not_be_removed">"Das Migrationsmanifest konnte noch nicht entfernt werden."</string>
+
+
+
+
+
+
+
+
+
+    <string name="storage_migration_the_migration_staging_data_is_incomplete_and">"Die Migrationsstaging-Daten sind unvollständig und das Ziel wird nicht verifiziert."</string>
+
+
+
+    <string name="storage_migration_the_migration_staging_directory_cannot_be_created">"Das Migrations-Staging-Verzeichnis kann nicht erstellt werden."</string>
+
+
+
+    <string name="storage_migration_the_migration_was_restored_safely_and_can">"Die Migration wurde sicher wiederhergestellt und kann erneut versucht werden."</string>
+
+
+
+    <string name="storage_migration_the_new_storage_is_active_but_the">"Der neue Speicher ist aktiv, die alten Daten konnten jedoch noch nicht gelöscht werden."</string>
+
+
+
+    <string name="storage_migration_the_previous_target_directory_could_not_be">"Das vorherige Zielverzeichnis konnte nicht wiederhergestellt werden."</string>
+
+
+
+    <string name="storage_migration_the_selected_storage_directory_cannot_be_created">"Das ausgewählte Speicherverzeichnis kann nicht erstellt werden."</string>
+
+
+
+    <string name="storage_migration_the_selected_storage_is_unavailable">"Der ausgewählte Speicher ist nicht verfügbar."</string>
+
+
+
+    <string name="storage_migration_the_staged_glancemap_data_did_not_pass">"Die inszenierten GlanceMap Daten bestanden die Integritätsprüfung nicht."</string>
+
+
+
+    <string name="storage_migration_the_unverified_migration_staging_directory_could_not">"Das nicht verifizierte Migrationsstaging-Verzeichnis konnte nicht entfernt werden."</string>
+
+
+
+    <string name="storage_migration_the_unverified_migration_was_kept_inactive_and">"Die nicht verifizierte Migration wurde inaktiv gehalten und kann erneut versucht werden."</string>
+
+
+
+    <string name="storage_migration_the_verified_glancemap_directory_could_not_be">"Das verifizierte GlanceMap-Verzeichnis konnte nicht aktiviert werden."</string>
+
+
+
+    <string name="today_hike_add_or_change_gpx">Hinzufügen oder Ändern von GPX</string>
+
+
+
+    <string name="tracking_notification_gps_stored_for_retry_value_waiting">"GPS für den Versuch gespeichert (%1$d warten)"</string>
+
+
+
+    <string name="tracking_notification_gps_stored_for_retry_value_waiting_value">"GPS für die Wiederholung gespeichert (%1$d warten): %2$s"</string>
+
+
+
+    <string name="tracking_notification_live_tracking_active">"Live Tracking aktiv"</string>
+
+
+
+    <string name="tracking_notification_live_tracking_error">"Live-Tracking-Fehler"</string>
+
+
+
+    <string name="tracking_notification_live_tracking_paused">"Live-Tracking angehalten"</string>
+
+
+
+    <string name="tracking_notification_live_tracking_running">"Live-Tracking läuft"</string>
+
+
+
+    <string name="tracking_notification_live_tracking_start_failed">"Live-Tracking-Start fehlgeschlagen"</string>
+
+
+
+    <string name="tracking_notification_live_tracking_stopped">"Live-Tracking gestoppt"</string>
+
+
+
+    <string name="tracking_notification_live_tracking_stopped_waiting_for_server_confirmation">"Live-Tracking gestoppt, warten auf Server-Bestätigung"</string>
+
+
+
+    <string name="tracking_notification_live_tracking_stopped_waiting_for_server_confirmation_2">"Live-Tracking gestoppt, warten auf Server-Bestätigung (Retry %1$d)"</string>
+
+
+
+    <string name="tracking_notification_location_permission_is_required">"Standortgenehmigung erforderlich"</string>
+
+
+
+    <string name="tracking_notification_missing_live_tracking_settings">"Fehlende Live-Tracking-Einstellungen"</string>
+
+
+
+    <plurals name="tracking_notification_offline_positions_dropped"><item quantity="one">"Warteschlange voll; %1$d älteste gespeicherte GPS Position wurde ersetzt."</item><item quantity="other">"Warteschlange voll; %1$d ältesten gespeichert GPS Positionen wurden ersetzt."</item></plurals>
+    <string name="tracking_notification_pause_pending_a_no_movement_alert_may">"Wartepause; eine Warnmeldung ohne Bewegung kann weiterhin gesendet werden"</string>
+
+
+
+    <string name="tracking_notification_position_sent">"Position gesendet"</string>
+
+
+
+    <string name="tracking_notification_position_sent_stored_gps_points_still_waiting">"Position gesendet; gespeichert GPS points noch wartend (%1$s)"</string>
+
+
+
+    <string name="tracking_notification_restoring_gps_tracking">"Wiederherstellung des GPS-Trackings"</string>
+
+
+
+    <string name="tracking_notification_restoring_live_tracking">"Wiederherstellung des Live-Trackings"</string>
+
+
+
+    <string name="tracking_notification_started_and_position_sent">"Start und Position gesendet"</string>
+
+
+
+    <string name="tracking_notification_starting_live_tracking">"Starten des Live-Trackings"</string>
+
+
+
+    <string name="tracking_notification_stop_confirmation_failed">"Stopbestätigung fehlgeschlagen"</string>
+
+
+
+    <string name="tracking_notification_stop_live_tracking">"Live-Tracking stoppen"</string>
+
+
+
+    <string name="tracking_notification_stop_sent">"Stop gesendet"</string>
+
+
+
+    <string name="tracking_notification_stopped_confirmation_failed">"Angehalten, Bestätigung fehlgeschlagen"</string>
+
+
+
+    <string name="tracking_notification_stored_gps_point_could_not_be_replayed">"Gespeichert GPS point konnte nicht wiederholt werden"</string>
+
+
+
+    <string name="tracking_notification_stored_gps_points_still_waiting">"Gespeichert GPS points noch warten"</string>
+
+
+
+    <string name="tracking_notification_tracking_active">"Tracking aktiv"</string>
+
+
+
+    <string name="tracking_notification_tracking_active_arkluz_notification_pending">"Tracking aktiv; Arkluz Benachrichtigung anhängig"</string>
+
+
+
+    <string name="tracking_notification_tracking_resumed_notifying_arkluz">"Tracking wieder aufgenommen; Benachrichtigung Arkluz"</string>
+
+
+
+    <string name="tracking_notification_unable_to_send_position">"Position nicht senden können"</string>
+
+
+
+    <string name="tracking_notification_wait_for_the_first_gps_position_before">"Warten Sie auf die erste Position GPS vor dem Pausieren"</string>
+
+
+
+    <string name="tracking_notification_waiting_for_gps_confirmation">"Warten auf GPS Bestätigung"</string>
+
+
+
+    <string name="tracking_notification_waiting_for_gps_fix">"Warten auf GPS Fix"</string>
+
+
+
+    <string name="tracking_notification_waiting_for_network_to_start_tracking">"Warten auf das Netzwerk, um mit dem Tracking zu beginnen"</string>
+
+
+
+    <string name="tracking_notification_waiting_for_network_to_start_tracking_gps">"Warten auf das Tracking des Netzwerks; GPS für die Wiederholung gespeichert (%1$d warten)"</string>
+
+
+
+    <plurals name="tracking_replayed_gps_points"><item quantity="one">"%1$s; %2$d gespeichert GPS point"</item><item quantity="other">"%1$s; %2$d gespeicherte GPS points"</item></plurals>
+    <string name="transfer_action_cancel_transfer">Transfer abbrechen?</string>
+
+
+
+    <string name="transfer_action_confirm_stop">Ja, Halt</string>
+
+
+
+    <string name="transfer_action_continue_sending">Nein, Fortfahren</string>
+
+
+
+    <string name="transfer_action_enable_notifications">Notifizierungen ermöglichen</string>
+
+
+
+    <string name="transfer_action_manage_downloads">Verwalten Sie heruntergeladene Dateien</string>
+
+
+
+    <string name="transfer_action_select_files">Auswähldatei(n)</string>
+
+
+
+    <string name="transfer_action_stopping">Stoping…</string>
+
+
+
+    <plurals name="transfer_additional_files"><item quantity="one">+%1$d mehr</item><item quantity="other">+%1$d mehr</item></plurals>
+    <string name="transfer_cancel_transfer_message">Sind Sie sicher, dass Sie aufhören wollen, Dateien zu senden?</string>
+
+
+
+    <string name="transfer_channel_progress">"Kanal: %1$s"</string>
+
+
+
+    <string name="transfer_checksum_progress">"Prüfsumme: %1$s"</string>
+
+
+
+    <string name="transfer_completion_value_file_s">"%1$d Datei(en)"</string>
+
+
+
+    <string name="transfer_completion_value_sent_value_skipped">"%1$d gesendet, %2$d übersprungen"</string>
+
+
+
+    <string name="transfer_download_gpx_content_description">Download GPX</string>
+
+
+
+    <string name="transfer_download_notifications_off">Benachrichtigungen sind ausgeschaltet. Übertragungen funktionieren weiterhin, aber Hintergrund-Fortschrittsmeldungen können versteckt werden.</string>
+
+
+
+    <string name="transfer_download_poi_content_description">Download POI</string>
+
+
+
+    <string name="transfer_download_routing_action">Download Routing Daten</string>
+
+
+
+    <string name="transfer_file_line">"Datei %1$s"</string>
+
+
+
+    <string name="transfer_gpx_intro">GlanceMap kann .gpx Spuren lesen und anzeigen.</string>
+
+
+
+    <string name="transfer_gpx_route_planning_hint">Senden Sie Routenplanungsdaten an die Uhr, um GPX Routen direkt in der Uhren-App zu erstellen.</string>
+
+
+
+    <string name="transfer_gpx_sources_intro">Laden Sie GPX von Ihrer Lieblings-Website herunter oder erstellen Sie Ihre eigene Route:</string>
+
+
+
+    <string name="transfer_history_empty">Noch keine Transferhistorie.</string>
+
+
+
+    <string name="transfer_history_failure">Fehlschlag</string>
+
+
+
+    <string name="transfer_import_poi_action">Import POI (Flüchtlinge / OSM)</string>
+
+
+
+    <string name="transfer_manage_clear_all">Alle klar</string>
+
+
+
+    <string name="transfer_manage_clear_poi">Klar POI</string>
+
+
+
+    <string name="transfer_manage_clear_routing">Klare Wegeführung</string>
+
+
+
+    <string name="transfer_manage_clearing_phone_files">Löschen von Telefondateien…</string>
+
+
+
+    <string name="transfer_manage_downloads_message">Generierte POI und Routing-Dateien bleiben in der Begleiter-App, bis Sie sie löschen.</string>
+
+
+
+    <string name="transfer_manage_imported_poi_label">Importiert POI</string>
+
+
+
+    <string name="transfer_manage_loading_phone_files">Telefondateien laden…</string>
+
+
+
+    <string name="transfer_manage_routing_packs_label">Transportpakete (.rd5)</string>
+
+
+
+    <string name="transfer_map_sources_content_description">Kartenquellen</string>
+
+
+
+    <string name="transfer_map_sources_title">Empfohlene Websites zum Herunterladen von Karten</string>
+
+
+
+    <string name="transfer_message_progress">"Meldung: %1$s"</string>
+
+
+
+    <string name="transfer_no_file_selected">Keine Datei ausgewählt</string>
+
+
+
+    <string name="transfer_no_watches_found">Keine Uhren gefunden.</string>
+
+
+
+    <string name="transfer_notification_sent_value_to_value">"%1$s bis %2$s"</string>
+
+
+
+    <string name="transfer_notification_transfer_complete">"Transfer vollständig"</string>
+
+
+
+    <string name="transfer_notification_transfer_failed">"Übertragung fehlgeschlagen"</string>
+
+
+
+    <string name="transfer_notification_transferring">"Übertragen…"</string>
+
+
+
+    <string name="transfer_quick_guide_offline_hint">Sobald Dateien auf der Uhr sind, kann GlanceMap offline ohne Telefon arbeiten.</string>
+
+
+
+    <string name="transfer_refresh_last_download_action">Refresh letzten Download</string>
+
+
+
+    <string name="transfer_refresh_last_import_action">Erfrischen Sie den letzten Import</string>
+
+
+
+    <string name="transfer_routing_content_description">Download Routing Daten</string>
+
+
+
+    <string name="transfer_section_download_title">1. Download</string>
+
+
+
+    <string name="transfer_section_history_title">5. Geschichte</string>
+
+
+
+    <string name="transfer_section_select_files_title">2. Dateien auswählen (.gpx / .map / .poi / .rd5 / .hgt / .hgt.gz / Thema .zip)</string>
+
+
+
+    <string name="transfer_section_select_watch_title">3. Uhr auswählen</string>
+
+
+
+    <string name="transfer_section_transfer_title">4. Übertragung</string>
+
+
+
+    <string name="transfer_selected_file_row">%1$d. %2$s</string>
+
+
+
+    <plurals name="transfer_selected_files_title"><item quantity="one">%1$d ausgewählte Datei</item><item quantity="other">%1$d ausgewählte Dateien</item></plurals>
+    <string name="transfer_send_to_watch_description">Karten, GPX, POI und Routing-Dateien</string>
+
+
+
+    <string name="transfer_status_preparing">"Herstellung …"</string>
+
+
+
+    <string name="transfer_status_sending">"Sending…"</string>
+
+
+
+    <string name="transfer_status_sending_2">"Versendung..."</string>
+
+
+
+    <string name="transfer_status_sending_file_to_watch">"Senden von Dateien an watch…"</string>
+
+
+
+    <string name="transfer_status_sending_file_to_watch_value">"Senden von Dateien an watch… %1$s%%"</string>
+
+
+
+    <string name="transfer_status_stopping">"Stoppen Sie..."</string>
+
+
+
+    <string name="transfer_status_verifying">"Verifizierung…"</string>
+
+
+
+    <string name="transfer_status_waiting">"Warten..."</string>
+
+
+
+    <string name="transfer_status_waiting_for_watch_reconnect">"Warten auf Uhr reconnect…"</string>
+
+
+
+    <string name="transfer_status_waiting_for_watch_reconnect_value">"Warten auf Uhr reconnect… %1$s%%"</string>
+
+
+
+    <string name="transfer_title_send_to_watch">Senden Sie an Watch</string>
+
+
+
+    <string name="watch_connection_failed_to_read_watch_maps">"Sie haben keine Watch Maps gelesen."</string>
+
+
+
+    <string name="watch_status_disconnected">"Ausgewählte Uhr ist derzeit nicht mit dem Telefon über Bluetooth / Wear OS verbunden."</string>
+
+
+
+    <string name="watch_status_timeout">"Die Uhr hat nicht geantwortet. Überprüfen Sie die Bluetooth / Wear OS-Verbindung, öffnen Sie die Uhr-App und tippen Sie dann auf Aktualisieren."</string>
+
+
+
+    <string name="weather_condition_drizzle">"Drizzle"</string>
+
+
+
+    <string name="weather_condition_fog">"Nebel"</string>
+
+
+
+    <string name="weather_condition_mainly_clear">"Hauptsächlich klar"</string>
+
+
+
+    <string name="weather_condition_overcast">"Überschüssig"</string>
+
+
+
+    <string name="weather_condition_partly_cloudy">"teilweise trüb"</string>
+
+
+
+    <string name="weather_condition_rain">"Regen"</string>
+
+
+
+    <string name="weather_condition_rain_showers">"Regenschauer"</string>
+
+
+
+    <string name="weather_condition_snow">"Schnee"</string>
+
+
+
+    <string name="weather_condition_snow_showers">"Schneeduschen"</string>
+
+
+
+    <string name="weather_condition_thunderstorm">"Gewitter"</string>
+
+
+
+
+
+
+
+
+
+    <string name="weather_location_current_route_position">"Aktuelle Streckenposition"</string>
+
+
+
+    <string name="weather_location_planned_day_start">"Geplanter Tagesbeginn"</string>
+
+
+
+    <string name="weather_location_route_start">"Streckenbeginn"</string>
+
+
+
+    <plurals name="weather_saved_snapshots"><item quantity="one">" • %1$d gespeicherter Snapshot"</item><item quantity="other">" • %1$d gespeicherte Snapshots"</item></plurals>
+    <string name="whats_new_feature_request_action">Schlagen Sie ein Feature vor</string>
+
+
+
+    <string name="whats_new_feature_request_body">Hi GlanceMap Team,\n\nIch möchte vorschlagen:\n\n\nWarum es helfen würde:\n</string>
+
+
+
+
+
+
+    <string name="whats_new_feature_request_message">Haben Sie eine Idee? Sagen Sie uns, was Sie als nächstes sehen möchten.</string>
+
+
+
+    <string name="whats_new_feature_request_subject">GlanceMap Feature Request</string>
+
+
+
+    <string name="whats_new_installed_version">Installierte Version %1$s</string>
+
+
+
+    <string name="whats_new_open_content_description">Open What's New ist neu</string>
+
+
+
+    <string name="whats_new_phone_section_title">Telefon-App</string>
+
+
+
+    <string name="whats_new_release_version">Version %1$s</string>
+
+
+
+    <string name="whats_new_review_action">Hinterlasse eine Überprüfung</string>
+
+
+
+    <string name="whats_new_review_message">Genießen Sie GlanceMap? Hinterlassen Sie eine kurze Überprüfung des Play Store — es hilft wirklich.</string>
+
+
+
+    <string name="whats_new_title">Was ist neu</string>
+
+
+
+    <string name="whats_new_watch_section_title">App ansehen</string>
+
+
+
 </resources>

@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_layer_live_routing">Live-Routing</string>
+
+
+
+    <string name="map_live_route_aim">Schwenken Sie die Karte, um ein Ziel auszuwählen.</string>
+
+
+
+    <string name="map_live_route_calculating">Suche nach einer Route zum pointer…</string>
+
+
+
+    <string name="map_live_route_close">Live-Routing ausschalten</string>
+
+
+
+    <string name="map_live_route_download_packs">Laden Sie Routingdaten für diesen Bereich in der Bibliothek herunter.</string>
+
+
+
+    <string name="map_live_route_enable_online_fallback">Online-Fallback ermöglichen</string>
+
+
+
+    <string name="map_live_route_lock">Schleusenroute</string>
+
+
+
+    <string name="map_live_route_online_fallback_description">Online-Fallback sendet Ihren Standort und pointer an BRouter, während diese Vorschau geöffnet ist.</string>
+
+
+
+    <string name="map_live_route_retry_save">Speichern fehlgeschlagen · Retry</string>
+
+
+
+    <string name="map_live_route_save">Speicherstrecke</string>
+
+
+
+    <string name="map_live_route_saved">Gespeicherte Route</string>
+
+
+
+    <string name="map_live_route_saving">Saving…</string>
+
+
+
+    <string name="map_live_route_target_gap">Die Route endet %1$s von der pointer.</string>
+
+
+
+    <string name="map_live_route_title">Live Route %1$s</string>
+
+
+
+    <string name="map_live_route_unlock">Entsperrstrecke</string>
+
+
+
+    <string name="map_live_route_waiting_for_gps">Warten auf Ihren GPS Standort…</string>
+
+
+
+</resources>

@@ -1,4 +1,35 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="poi_creation_pick_map">"Scegli sulla mappa"</string>
+    <string name="library_poi_my_creation_empty">Nessun posto</string>
+
+    <string name="library_poi_my_creation_empty_hint">I posti che aggiungi sulla mappa o le coordinate appaiono qui.</string>
+
+    <string name="poi_creation_choose_location">Dove vuoi aggiungere il tuo POI?</string>
+
+    <string name="poi_creation_coordinates_hint">Immettere latitudine e longitudine in gradi decimali. I segni di Minus e le virgole decimali sono supportate.</string>
+
+    <string name="poi_creation_file_failed">Questo file non può essere aggiunto: %1$s</string>
+
+    <string name="poi_creation_file_imported">%1$s aggiunto ai tuoi file POI.</string>
+
+    <plurals name="poi_creation_file_imported_count"><item quantity="one">%2$d posto da %1$s aggiunto ai tuoi file POI.</item><item quantity="other">%2$d posti da %1$s aggiunto ai tuoi file POI.</item><item quantity="many">%2$d posti da %1$s aggiunto ai tuoi file POI.</item></plurals>
+    <string name="poi_creation_from_file">Da un file</string>
+
+    <string name="poi_creation_from_file_hint">Aggiungere ogni posto da un GPX di modopoints, un GeoJSON o un file .poi, come un'esportazione Refuges.info.</string>
+
+    <string name="poi_creation_latitude_range">Tra −90 e 90</string>
+
+    <string name="poi_creation_longitude_range">Tra −180 e 180</string>
+
+    <string name="poi_creation_name_hint">Opzionale. Lasciare vuoto per usare Point.</string>
+
+    <string name="poi_creation_pick_map_hint">Toccare un point o posizionare il centro pointer.</string>
+
+    <string name="poi_creation_saved_in_library">Salvata nella tua libreria POI.</string>
+
+    <string name="poi_creation_type_coordinates">Coordinate di tipo</string>
+
+    <string name="poi_creation_use_location">Utilizzare questa posizione</string>
+
 </resources>

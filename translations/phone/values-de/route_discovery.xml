@@ -1,0 +1,267 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="discovery_apply">Anwenden der Quellkonfiguration</string>
+
+
+
+    <string name="discovery_available_offline">Offline verfügbar</string>
+
+
+
+    <string name="discovery_back_results">Zurück zu den Ergebnissen</string>
+
+
+
+    <string name="discovery_choose_point">Wählen Sie auf der Karte</string>
+
+
+
+    <string name="discovery_datatourisme_limit">DATAtourisme deckt Frankreich ab und benötigt einen konfigurierten API-Schlüssel.</string>
+
+
+
+    <string name="discovery_detail_failed">Die vollständige Routengeometrie konnte nicht geladen werden.</string>
+
+
+
+    <string name="discovery_detail_loading">Beladeroutengeometrie…</string>
+
+
+
+    <string name="discovery_detail_retry">Versuch</string>
+
+
+
+    <string name="discovery_distance">%1$.1f km</string>
+
+
+
+    <string name="discovery_download">Download für Offline</string>
+
+
+
+    <string name="discovery_download_failed">Ich konnte diese Route nicht herunterladen.</string>
+
+
+
+    <string name="discovery_download_info_scope">Downloads und Quellennachweise, keine schiffbare Routengeometrie verfügbar.</string>
+
+
+
+    <string name="discovery_download_route_scope">Speichert Geometrie in der Routenbibliothek, wobei Details und Quellcodes hier offline verfügbar sind.</string>
+
+
+
+    <string name="discovery_downloads">Heruntergeladen</string>
+
+
+
+    <string name="discovery_duration">Geschätzte Wanderzeit: %1$.1f h</string>
+
+
+
+    <string name="discovery_elevation">Anstieg %1$.0f m · Abstieg %2$.0f m</string>
+
+
+
+    <string name="discovery_empty">Keine veröffentlichten Routen hier gefunden. Versuchen Sie einen anderen Bereich oder Quelle.</string>
+
+
+
+    <string name="discovery_geotrek_help">Geotrek verfügt über regionale Kataloge. Fügen Sie bis zu 8 öffentliche Instanzen hinzu, eine pro Zeile: name|HTTPS base URL|licence|attribution|hiking practice ID. Überprüfen Sie zuerst die API-Zugriffs- und Inhaltslizenz jedes Betreibers.</string>
+
+
+
+    <string name="discovery_geotrek_registry">Geotrek-Instanzen</string>
+
+
+
+    <string name="discovery_intro">Entdecken Sie veröffentlichte Wanderungen aus den von Ihnen ausgewählten Quellen.</string>
+
+
+
+    <string name="discovery_invalid_settings">Überprüfen Sie die HTTPS-URL und das Instanzformat. Alle fünf Instanzfelder sind erforderlich.</string>
+
+
+
+    <string name="discovery_library">Routenbibliothek</string>
+
+
+
+    <string name="discovery_loading">Veröffentlichte Routen finden…</string>
+
+
+
+    <string name="discovery_location_permission">Erlauben Sie dem Standortzugriff, um in Ihrer Nähe zu suchen, oder wählen Sie einen point auf der Karte aus.</string>
+
+
+
+    <string name="discovery_location_waiting">Warten auf einen aktuellen Standort…</string>
+
+
+
+    <string name="discovery_map_failed">Ich konnte diese Route nicht auf der Karte zeigen.</string>
+
+
+
+    <string name="discovery_map_loading">Laderoute für die Map…</string>
+
+
+
+    <string name="discovery_map_selection_hint">Die überprüften Routen bleiben für diese Sitzung auf der Karte.</string>
+
+
+
+    <string name="discovery_near_me">In meiner Nähe</string>
+
+
+
+    <string name="discovery_no_geometry">Die vollständige Routengeometrie ist nicht verfügbar, Sie können nur die Informationen herunterladen.</string>
+
+
+
+    <string name="discovery_no_sources">Aktivieren Sie eine Routenquelle, um Routen zu entdecken.</string>
+
+
+
+    <string name="discovery_offline_empty">Öffnen Sie eine Route und wählen Sie Download for offline, um sie hier zu behalten.</string>
+
+
+
+    <string name="discovery_offline_failed">Die heruntergeladenen Routen konnten nicht gelesen werden. Ihre gespeicherten Dateien wurden aufbewahrt.</string>
+
+
+
+    <string name="discovery_offline_geometry_missing">Die Bibliothek GPX fehlt oder ist nicht lesbar. Heruntergeladene Details sind noch verfügbar.</string>
+
+
+
+    <string name="discovery_offline_reading">Lesen von heruntergeladenen Informationen</string>
+
+
+
+    <string name="discovery_offline_scope">Heruntergeladene Routengeometrie und Details sind ohne Verbindung verfügbar.</string>
+
+
+
+    <string name="discovery_original">Originalquelle anzeigen</string>
+
+
+
+    <string name="discovery_overpass_limit">Der öffentliche Overpass-Dienst hat nur eine begrenzte Kapazität. Für größere Einsätze ist ein vom Betreiber genehmigtes oder eigenhändig gehostetes Backend erforderlich.</string>
+
+
+
+    <string name="discovery_overpass_url">OSM HTTPS endpoint Überholen</string>
+
+
+
+    <string name="discovery_partial">Einige Quellen sind nicht verfügbar, die verfügbaren Ergebnisse sind unten aufgeführt.</string>
+
+
+
+    <string name="discovery_partial_empty">Einige Quellen sind nicht verfügbar, und es wurden keine Routen in den Quellen gefunden, die darauf reagierten.</string>
+
+
+
+    <string name="discovery_pick_hint">Tippen Sie auf eine point auf der Karte, um in der Nähe zu suchen, oder verwenden Sie das Kartenzentrum.</string>
+
+
+
+    <string name="discovery_preview">Routenvorschau auf der Karte angezeigt.</string>
+
+
+
+    <string name="discovery_radius">Etwa 10 km um das Kartenzentrum herum suchen, einige Quellen schließen auch weiter entfernte Ecken ein.</string>
+
+
+
+    <string name="discovery_save">Speichern in der Bibliothek</string>
+
+
+
+    <string name="discovery_saved">In der Bibliothek gespeichert</string>
+
+
+
+    <string name="discovery_search_area">Durchsuchen Sie diesen Bereich</string>
+
+
+
+    <string name="discovery_search_place">Suchort</string>
+
+
+
+    <string name="discovery_search_source">Suche %1$s</string>
+
+
+
+    <string name="discovery_search_tab">Online suchen</string>
+
+
+
+    <string name="discovery_segments">Diese Route enthält separate Segmente, Lücken werden in der Vorschau erhalten und GPX gespeichert.</string>
+
+
+
+    <string name="discovery_selected_for_map">Ausgewählt für Karte</string>
+
+
+
+    <string name="discovery_show_on_map">Auf der Karte anzeigen</string>
+
+
+
+    <string name="discovery_show_route_on_map">%1$s auf der Karte anzeigen</string>
+
+
+
+    <string name="discovery_source_failed">Konnte diese Quelle nicht laden. Versuchen Sie es noch einmal.</string>
+
+
+
+    <string name="discovery_source_rate_limited">Zu viele Anfragen. Warten Sie, bevor Sie erneut suchen.</string>
+
+
+
+    <string name="discovery_source_settings">Konfigurieren von Routenquellen</string>
+
+
+
+    <string name="discovery_source_timeout">Diese Quelle brauchte zu lange, um zu antworten. Versuchen Sie es später noch einmal.</string>
+
+
+
+    <string name="discovery_source_too_large">Dieser Bereich hat zu viele Routendaten zurückgegeben. poi</string>
+
+
+
+    <string name="discovery_source_unavailable">Diese Quelle ist vorübergehend nicht verfügbar oder überlastet. Versuchen Sie es später noch einmal.</string>
+
+
+
+    <string name="discovery_sources">Streckenquellen</string>
+
+
+
+    <string name="discovery_title">Routen entdecken</string>
+
+
+
+    <string name="discovery_unavailable">Es konnte keine aktivierte Routenquelle durchsucht werden. Versuchen Sie es später erneut oder konfigurieren Sie Routenquellen.</string>
+
+
+
+    <string name="discovery_updated">Aktualisiert: %1$s</string>
+
+
+
+    <string name="discovery_use_center">Kartennutzungszentrum</string>
+
+
+
+    <string name="discovery_wanderer_limit">Wanderer ist nicht verfügbar: eine zugelassene Instanz und ihre Wiederverwendungsbedingungen sind erforderlich. Federation stellt keinen weltweiten Katalog zur Verfügung.</string>
+
+
+
+</resources>

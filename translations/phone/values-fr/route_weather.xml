@@ -34,4 +34,6 @@
     <string name="weather_source_here">"Ici"</string>
     <string name="weather_source_map">"Carte"</string>
     <string name="weather_source_route">"Itinéraire"</string>
+    <string name="route_weather_history">Historique</string>
+    <string name="route_weather_forecast_days">Jours de prévision</string>
 </resources>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_layer_live_routing">En vivo</string>
+
+    <string name="map_live_route_aim">Pásate el mapa para elegir un destino.</string>
+
+    <string name="map_live_route_calculating">Encontrar una ruta al pointer…</string>
+
+    <string name="map_live_route_close">Apagad la ruta en vivo</string>
+
+    <string name="map_live_route_download_packs">Descarga datos de enrutamiento para esta área en la Biblioteca.</string>
+
+    <string name="map_live_route_enable_online_fallback">Activar el retroceso en línea</string>
+
+    <string name="map_live_route_lock">Ruta de bloqueo</string>
+
+    <string name="map_live_route_online_fallback_description">Los paquetes de rutina están desaparecidos aquí. El desplome en línea envía su ubicación y pointer a BRouter mientras que este avance está abierto.</string>
+
+    <string name="map_live_route_retry_save">Guardar fallido · Retry</string>
+
+    <string name="map_live_route_save">Guardar ruta</string>
+
+    <string name="map_live_route_saved">Ruta salvada</string>
+
+    <string name="map_live_route_saving">Salvación…</string>
+
+    <string name="map_live_route_target_gap">La ruta termina %1$s desde el pointer.</string>
+
+    <string name="map_live_route_title">Ruta en vivo %1$s</string>
+
+    <string name="map_live_route_unlock">Desbloquear la ruta</string>
+
+    <string name="map_live_route_waiting_for_gps">Esperando su ubicación GPS…</string>
+
+</resources>

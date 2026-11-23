@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_route_tools_elevation_gain_loss">Anstieg/Abstieg</string>
+
+
+
+    <string name="map_route_tools_preview_empty">BRouter gab keine Routengeometrie zurück.</string>
+
+
+
+    <string name="map_route_tools_preview_failed">Es konnte keine Routenvorschau aktualisiert werden.</string>
+
+
+
+    <string name="map_route_tools_preview_updating">Aktualisierung der Route preview…</string>
+
+
+
+    <string name="map_route_tools_route_preview">Streckenvorschau</string>
+
+
+
+    <string name="map_route_tools_routed_preview">Geroutete Vorschau</string>
+
+
+
+</resources>
