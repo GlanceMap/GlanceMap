@@ -7,9 +7,19 @@ internal enum class PhoneMapLocationRequestProfile(
     /** Map browsing still refreshes the puck, but avoids a continuous GNSS-rate request. */
     BROWSE(10_000L),
 
-    /** Following the user's position needs responsive, precise fixes for camera recentering. */
+    /** Following and live routing both need responsive, precise fixes. */
     FOLLOW(2_000L),
 }
+
+internal fun preferredPhoneMapLocationRequestProfile(
+    followMode: PhoneMapFollowMode,
+    liveRoutingEnabled: Boolean,
+): PhoneMapLocationRequestProfile =
+    if (followMode == PhoneMapFollowMode.FOLLOW_LOCATION || liveRoutingEnabled) {
+        PhoneMapLocationRequestProfile.FOLLOW
+    } else {
+        PhoneMapLocationRequestProfile.BROWSE
+    }
 
 /** Match the watch marker policy: three expected intervals, bounded between ten and thirty seconds. */
 internal fun phoneMapMarkerFreshnessMaxAgeMillis(expectedIntervalMillis: Long): Long {
@@ -38,15 +48,11 @@ internal fun isPhoneMapLocationFreshForMarker(
 /** Returns null when the visible map should leave location acquisition to another owner or stop. */
 internal fun selectPhoneMapLocationRequestProfile(
     mapActive: Boolean,
-    onlineMap: Boolean,
+    gpsEnabled: Boolean,
     hasLocationPermission: Boolean,
     recordingServiceOwnsLocation: Boolean,
-    followMode: PhoneMapFollowMode,
+    preferredProfile: PhoneMapLocationRequestProfile,
 ): PhoneMapLocationRequestProfile? {
-    if (!mapActive || !onlineMap || !hasLocationPermission || recordingServiceOwnsLocation) return null
-    return if (followMode == PhoneMapFollowMode.FOLLOW_LOCATION) {
-        PhoneMapLocationRequestProfile.FOLLOW
-    } else {
-        PhoneMapLocationRequestProfile.BROWSE
-    }
+    if (!mapActive || !gpsEnabled || !hasLocationPermission || recordingServiceOwnsLocation) return null
+    return preferredProfile
 }

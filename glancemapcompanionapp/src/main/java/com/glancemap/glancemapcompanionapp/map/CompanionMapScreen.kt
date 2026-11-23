@@ -964,6 +964,15 @@ internal fun CompanionMapScreen(
         val initialState = PhoneMapUiState(toolPanel = mapSettingsPreferences.loadToolPanelSizing())
         mutableStateOf(initialTool?.let { initialState.openToolPage(it, initialToolSettings) } ?: initialState)
     }
+    var mapSettings by remember(mapSettingsPreferences) {
+        mutableStateOf(mapSettingsPreferences.load())
+    }
+    var terrainPreview by remember { mutableStateOf<PhoneWorldWindPreview?>(null) }
+    val preferredLocationProfile =
+        preferredPhoneMapLocationRequestProfile(
+            followMode = mapUiState.mapMode.follow,
+            liveRoutingEnabled = mapSettings.liveRoutingEnabled && terrainPreview == null,
+        )
     val rawMapLocation =
         (recordingState.latestLocation.takeIf { recordingState.locationUpdatesActive } ?: mapSourceLocation)
             .takeUnless { mapUiState.mapMode.isOffline }
@@ -976,12 +985,7 @@ internal fun CompanionMapScreen(
                 hasAcceptedLocation = hasAcceptedMapLocation,
                 nowElapsedRealtimeMillis = SystemClock.elapsedRealtime(),
                 expectedIntervalMillis =
-                    recordingState.locationIntervalMillis
-                        ?: if (mapUiState.mapMode.follow == PhoneMapFollowMode.FOLLOW_LOCATION) {
-                            PhoneMapLocationRequestProfile.FOLLOW.expectedIntervalMillis
-                        } else {
-                            PhoneMapLocationRequestProfile.BROWSE.expectedIntervalMillis
-                        },
+                    recordingState.locationIntervalMillis ?: preferredLocationProfile.expectedIntervalMillis,
             )
         }
     LaunchedEffect(mapLocation != null, mapUiState.mapMode.isOffline) {
@@ -1105,9 +1109,6 @@ internal fun CompanionMapScreen(
     var offlineThemeConfig by remember(offlineThemePreferences) {
         mutableStateOf(offlineThemePreferences.load())
     }
-    var mapSettings by remember(mapSettingsPreferences) {
-        mutableStateOf(mapSettingsPreferences.load())
-    }
     var mapToolbarHidden by rememberSaveable(mapSettings.tapToToggleToolbarEnabled) { mutableStateOf(false) }
     val mapToolbarVisible = !mapSettings.tapToToggleToolbarEnabled || !mapToolbarHidden
     var comparisonThemeConfig by remember(offlineThemePreferences) {
@@ -1137,7 +1138,6 @@ internal fun CompanionMapScreen(
         mutableStateOf(PhoneMapCameraState(defaultPhoneMapCamera))
     }
     val mapCamera = cameraState.camera
-    var terrainPreview by remember { mutableStateOf<PhoneWorldWindPreview?>(null) }
     var terrainPreviewRequested by rememberSaveable { mutableStateOf(false) }
     val terrainCenter = remember { arrayOfNulls<GeoPoint>(1) }
     val terrainTilt = rememberSaveable { doubleArrayOf(PHONE_WORLDWIND_DEFAULT_TILT_DEGREES) }
@@ -1378,11 +1378,11 @@ internal fun CompanionMapScreen(
     val mapLocationProfile =
         selectPhoneMapLocationRequestProfile(
             mapActive = mapActive,
-            onlineMap = !mapUiState.mapMode.isOffline,
+            gpsEnabled = !mapUiState.mapMode.isOffline,
             hasLocationPermission = hasLocationPermission,
             recordingServiceOwnsLocation =
                 recordingState.session.acceptsFixes || recordingState.locationUpdatesActive || guidanceNeedsLocation,
-            followMode = mapUiState.mapMode.follow,
+            preferredProfile = preferredLocationProfile,
         )
     phoneMapLocationLifecycle(
         source = mapLocationSource,

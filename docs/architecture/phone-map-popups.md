@@ -78,8 +78,12 @@ The Layers shortcut enables an offline-first BRouter preview on either 2D map re
 tool panel is closed. The card immediately asks the user to pan the map or reports that it is
 waiting for GPS. It uses the current trusted GPS fix and the detached map pointer. Offline routing
 starts after 150 ms of pointer stillness. The card reports that it is finding a route as soon as
-a destination is available. GPS movements under 15 m reuse the
-current origin for that target. Leaving the map, turning GPS off, opening a competing map
+a destination is available. When the foreground 2D map owns location updates, enabling Live
+Routing selects the high-accuracy profile. It requests a fix every 2 seconds without a
+minimum movement distance and treats fixes as fresh for 10 seconds. The camera keeps its
+current follow mode. Active recording or guidance supplies fixes at its own cadence, with
+the existing interval-based freshness window. GPS movements under 15 m reuse the current
+origin for that target. Leaving the map, turning GPS off, opening a competing map
 tool, starting a storage move, or changing the target cancels the old request. The preview
 tries installed routing packs for every target. When packs are missing and Online routing is
 enabled in Route Tools, the card offers online fallback for the current preview session.
