@@ -61,6 +61,7 @@ import org.mapsforge.map.layer.overlay.Polyline
 import org.mapsforge.map.layer.renderer.TileRendererLayer
 import org.mapsforge.map.model.common.Observer
 import org.mapsforge.map.util.MapPositionUtil
+import org.mapsforge.map.view.FrameBuffer
 import org.mapsforge.map.view.InputListener
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.abs
@@ -72,33 +73,6 @@ import kotlin.math.sin
 
 private const val PHONE_OFFLINE_MAP_RENDER_APPLY_DELAY_MS = 16L
 private const val PHONE_OFFLINE_RUNTIME_DIAGNOSTICS_INTERVAL_MS = 250L
-
-/** Keeps Mapsforge's process-global framebuffer format enabled only while alpha-capable views exist. */
-private object PhoneMapsforgeFramebufferFormat {
-    private var alphaViewCount = 0
-    private var previous32BitColor = false
-
-    @Synchronized
-    fun acquire() {
-        if (alphaViewCount == 0) previous32BitColor = Parameters.ANDROID_32BIT_COLOR
-        alphaViewCount += 1
-        Parameters.ANDROID_32BIT_COLOR = true
-    }
-
-    @Synchronized
-    fun release() {
-        if (alphaViewCount == 0) return
-        alphaViewCount -= 1
-        if (alphaViewCount == 0) Parameters.ANDROID_32BIT_COLOR = previous32BitColor
-    }
-}
-
-/** Mapsforge allocates its framebuffer from the global format before the MapView constructor returns. */
-private fun preparePhoneMapsforgeFramebuffer(transparentBackground: Boolean): Boolean {
-    Parameters.FRACTIONAL_ZOOM = true
-    if (transparentBackground) PhoneMapsforgeFramebufferFormat.acquire()
-    return transparentBackground
-}
 
 internal data class PhoneOfflineMapsforgeCallbacks(
     val onCameraChanged: (PhoneMapCameraSnapshot) -> Unit,
@@ -154,9 +128,10 @@ internal fun PhoneOfflineMapSurfaceState.isOpacityOnlyChangeFrom(previous: Phone
         baseLayerOpacity != previous.baseLayerOpacity &&
         copy(baseLayerOpacity = previous.baseLayerOpacity) == previous
 
-private fun PhoneOfflineMapSurfaceState.hasSameBaseRequestAs(other: PhoneOfflineMapSurfaceState?): Boolean = other != null &&
-    map.rendererIdentity == other.map.rendererIdentity &&
-    themeConfig == other.themeConfig
+private fun PhoneOfflineMapSurfaceState.hasSameBaseRequestAs(other: PhoneOfflineMapSurfaceState?): Boolean =
+    other != null &&
+        map.rendererIdentity == other.map.rendererIdentity &&
+        themeConfig == other.themeConfig
 
 /** Bearing echoes are camera observations, not changes to tiles, overlays, or location. */
 internal fun PhoneOfflineMapSurfaceState.hasOnlyCompassChangesFrom(previous: PhoneOfflineMapSurfaceState?): Boolean =
@@ -178,11 +153,6 @@ internal fun PhoneOfflineMapSurfaceState.needsLocationUpdateFrom(previous: Phone
         locationMarkerFresh != previous.locationMarkerFresh ||
         compassConeTrustworthy != previous.compassConeTrustworthy
 
-internal data class PhoneOfflineMapsforgeRendererOwner(
-    val role: PhoneOfflineMapRendererRole = PhoneOfflineMapRendererRole.BASE,
-    val generation: Long = 0L,
-)
-
 internal fun phoneOfflineBaseLayerOpacityUpdate(
     currentAlpha: Float,
     requestedOpacity: Float,
@@ -203,11 +173,12 @@ internal fun offlineMapSurface(
     callbacks: PhoneOfflineMapsforgeCallbacks,
     modifier: Modifier = Modifier.fillMaxSize(),
     isVisible: Boolean = true,
-    rendererOwner: PhoneOfflineMapsforgeRendererOwner = PhoneOfflineMapsforgeRendererOwner(),
+    rendererRole: PhoneOfflineMapRendererRole = PhoneOfflineMapRendererRole.BASE,
 ) {
     val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
     val renderActive = isVisible && lifecycleState.isAtLeast(Lifecycle.State.RESUMED)
-    key(rendererOwner.generation, rendererOwner.role) {
+    // A new map or theme reuses this view, so the old layer stays visible until the new one is ready.
+    key(rendererRole) {
         val currentCallbacks by rememberUpdatedState(callbacks)
         var holder by remember { mutableStateOf<PhoneOfflineMapsforgeView?>(null) }
         phoneMapOrientationTelemetry(holder) { holder?.orientationDiagnosticSample() }
@@ -218,7 +189,7 @@ internal fun offlineMapSurface(
                 PhoneOfflineMapsforgeView(
                     context = context,
                     transparentBackground = state.transparentBackground,
-                    rendererRole = rendererOwner.role,
+                    rendererRole = rendererRole,
                     callbacks =
                         PhoneOfflineMapsforgeCallbacks(
                             onCameraChanged = { currentCallbacks.onCameraChanged(it) },
@@ -283,11 +254,10 @@ internal class PhoneOfflineMapsforgeView(
     private val rendererRole: PhoneOfflineMapRendererRole,
     private val callbacks: PhoneOfflineMapsforgeCallbacks,
 ) : FrameLayout(context) {
-    private val usesTransparentFramebuffer = transparentBackground
     private val mapView =
         PhoneOfflineMapsforgeMapView(
             context = context,
-            transparentBackground = preparePhoneMapsforgeFramebuffer(transparentBackground),
+            transparentBackground = transparentBackground,
             onAndroidDrawObserved = ::publishRuntimeDiagnostics,
         ).apply {
             isClickable = true
@@ -360,6 +330,7 @@ internal class PhoneOfflineMapsforgeView(
             mapView = mapView,
             role = rendererRole,
             canApplyBaseLayer = { currentReadiness().isReady },
+            baseLayerOpacity = { latestState?.baseLayerOpacity ?: 1f },
             onMapBoundsChanged = { bounds ->
                 mapBounds = bounds
                 post { if (!disposed && renderActive) applyLocationFromLatestState() }
@@ -630,7 +601,6 @@ internal class PhoneOfflineMapsforgeView(
         disposeLocationMarkers()
         renderer.destroy()
         runCatching { mapView.destroyAll() }
-        if (usesTransparentFramebuffer) PhoneMapsforgeFramebufferFormat.release()
         removeAllViews()
     }
 
@@ -840,14 +810,18 @@ internal class PhoneOfflineMapsforgeView(
                     mapLibrePixelRatio = mapLibrePixelRatio,
                 )
         if (current != null && !phoneMapComparisonCameraNeedsSync(current, target)) return
-        mapViewPosition.setMapPosition(
-            target.toRendererMapPosition(
-                mapsforgeTileSizePx = mapsforgeTileSizePx,
-                mapLibrePixelRatio = mapLibrePixelRatio,
-            ),
-            false,
-        )
-        applyMapBearing(target.bearingDegrees)
+        // Position and bearing change together: Mapsforge can draw a frame between two separate updates,
+        // and that frame's labels and symbols would be turned to the wrong bearing.
+        withProgrammaticRotation {
+            mapViewPosition.setMapPosition(
+                target.toRendererMapPosition(
+                    mapsforgeTileSizePx = mapsforgeTileSizePx,
+                    mapLibrePixelRatio = mapLibrePixelRatio,
+                    rotation = mapRotationFor(target.bearingDegrees),
+                ),
+                false,
+            )
+        }
         requestMapRedraw()
     }
 
@@ -861,17 +835,20 @@ internal class PhoneOfflineMapsforgeView(
     }
 
     private fun applyMapBearing(mapBearingDegrees: Float) {
+        withProgrammaticRotation { mapView.rotate(mapRotationFor(mapBearingDegrees)) }
+    }
+
+    private fun mapRotationFor(mapBearingDegrees: Float): Rotation {
         val degrees = mapsforgeRotationDegreesFor(mapBearingDegrees)
-        val rotation =
-            if (degrees == 0f) {
-                Rotation.NULL_ROTATION
-            } else {
-                val pivot = mapView.phoneMapRotationPivot()
-                Rotation(degrees, pivot.x.toFloat(), pivot.y.toFloat())
-            }
+        if (degrees == 0f) return Rotation.NULL_ROTATION
+        val pivot = mapView.phoneMapRotationPivot()
+        return Rotation(degrees, pivot.x.toFloat(), pivot.y.toFloat())
+    }
+
+    private inline fun withProgrammaticRotation(change: () -> Unit) {
         applyingProgrammaticRotation = true
         try {
-            mapView.rotate(rotation)
+            change()
         } finally {
             applyingProgrammaticRotation = false
         }
@@ -1403,6 +1380,13 @@ internal class PhoneOfflineMapsforgeMapView(
     private val displayFrameObserver = Observer { updateDisplayFrameTransform() }
     private val markerMatrix = Matrix()
 
+    /** Read by Mapsforge's layer thread, which MapView starts before this class is built. */
+    @Volatile
+    private var alphaFrameBuffer: PhoneMapsforgeAlphaFrameBuffer? =
+        if (transparentBackground) PhoneMapsforgeAlphaFrameBuffer(this) else null
+
+    override fun getFrameBuffer(): FrameBuffer = alphaFrameBuffer?.frameBuffer ?: super.getFrameBuffer()
+
     @Volatile private var displayFrame: PhoneMapsforgeMarkerFrame? = null
 
     var locationMarker: PhoneOfflineLocationMarker? = null
@@ -1428,6 +1412,7 @@ internal class PhoneOfflineMapsforgeMapView(
     }
 
     init {
+        Parameters.FRACTIONAL_ZOOM = true
         // Set before the first layout and before observers, so the first frame buffer uses it.
         model.frameBufferModel.overdrawFactor = PHONE_MAPSFORGE_OVERDRAW_FACTOR
         if (transparentBackground) {
@@ -1494,8 +1479,14 @@ internal class PhoneOfflineMapsforgeMapView(
 
     override fun onDraw(canvas: Canvas) {
         if (androidDrawObserved.compareAndSet(false, true)) post(onAndroidDrawObserved)
-        super.onDraw(canvas)
-        // Match the image actually displayed, including a buffer swap inside super.onDraw.
+        val alphaBuffer = alphaFrameBuffer
+        if (alphaBuffer == null) {
+            super.onDraw(canvas)
+        } else {
+            // super.onDraw would allocate and draw Mapsforge's own buffer, which has no alpha channel.
+            alphaBuffer.draw(canvas, mapRotation)
+        }
+        // Match the image actually displayed, including a buffer swap while drawing it.
         val frame = displayFrame.takeIf { Parameters.ROTATION_MATRIX } ?: return
         val marker = locationMarker
         val markers = screenMarkers.toList()
@@ -1529,6 +1520,7 @@ internal class PhoneOfflineMapsforgeMapView(
         model.mapViewDimension.removeObserver(displayFrameObserver)
         model.displayModel.removeObserver(displayFrameObserver)
         super.destroy()
+        alphaFrameBuffer?.destroy()
     }
 }
 

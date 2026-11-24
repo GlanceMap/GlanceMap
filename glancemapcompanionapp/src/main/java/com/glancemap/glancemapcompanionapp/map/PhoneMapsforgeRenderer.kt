@@ -446,7 +446,10 @@ private fun phoneFirstVisibleTileCallbacks(
     )
 
 /** Owns only the current Mapsforge base layer and its map-file/cache resources. */
-@Suppress("TooManyFunctions") // Lifecycle ownership is intentionally explicit for Mapsforge resources.
+@Suppress(
+    "TooManyFunctions", // Lifecycle ownership is intentionally explicit for Mapsforge resources.
+    "LongParameterList", // The host passes each callback by name.
+)
 internal class PhoneMapsforgeRenderer(
     private val context: Context,
     private val mapView: MapView,
@@ -455,6 +458,7 @@ internal class PhoneMapsforgeRenderer(
     private val onRendererFailure: (PhoneOfflineMapError) -> Unit,
     private val onRuntimeChanged: () -> Unit,
     private val canApplyBaseLayer: () -> Boolean = { true },
+    private val baseLayerOpacity: () -> Float = { 1f },
 ) {
     private var rendererIdentity = PhoneOfflineMapRendererDiagnostics.registerRenderer(role)
     private val rendererId = rendererIdentity.rendererId
@@ -521,7 +525,9 @@ internal class PhoneMapsforgeRenderer(
             val tileSizePx = mapView.model.displayModel.tileSize
             baseLayerPreparation =
                 scope.launch {
-                    preparationMutex.withLock { prepareAndSwapBaseLayer(map, desired, initialCamera, change, tileSizePx) }
+                    preparationMutex.withLock {
+                        prepareAndSwapBaseLayer(map, desired, initialCamera, change, tileSizePx)
+                    }
                     onRuntimeChanged()
                 }
         }
@@ -765,7 +771,8 @@ internal class PhoneMapsforgeRenderer(
                 MapPosition(
                     LatLong(camera.camera.latitude, camera.camera.longitude),
                     camera.rendererZoom,
-                    Rotation.NULL_ROTATION,
+                    // Keep the shown bearing; the surface applies a new one once the layer is attached.
+                    mapView.mapRotation,
                 ),
                 false,
             )
@@ -813,6 +820,8 @@ internal class PhoneMapsforgeRenderer(
                     "renderer=$rendererId layer=${System.identityHashCode(prepared.layer)} " +
                         "cache=${prepared.cacheId}",
             )
+            // Before attaching, so no frame shows the new map at full strength.
+            prepared.layer.alpha = baseLayerOpacity()
             layers.add(0, prepared.layer)
             currentIdentity = identity
             currentBase = prepared
@@ -1308,6 +1317,7 @@ private class PhoneFirstVisibleTileRendererLayer(
 internal fun PhoneMapCameraSnapshot.toRendererMapPosition(
     mapsforgeTileSizePx: Double = PHONE_MAPLIBRE_CAMERA_TILE_SIZE_PX,
     mapLibrePixelRatio: Double = 1.0,
+    rotation: Rotation = Rotation.NULL_ROTATION,
 ): MapPosition {
     val mapsforgeZoom =
         groundResolutionMetersPerPixel?.let { resolution ->
@@ -1316,6 +1326,6 @@ internal fun PhoneMapCameraSnapshot.toRendererMapPosition(
     return MapPosition(
         LatLong(latitude, longitude),
         mapsforgeZoom.coerceIn(0.0, Byte.MAX_VALUE.toDouble()),
-        Rotation.NULL_ROTATION,
+        rotation,
     )
 }

@@ -109,6 +109,19 @@ the drawn zoom changes, which forces a reschedule, and logs
 `tile_queue_reprioritized fromZoom toZoom pendingJobs`. `viewport_tiles_complete`
 also reports `renderedDuringFill` and `tilesPerSec` for device comparisons.
 
+### Comparison rendering
+
+Tiles of both maps stay in Mapsforge's 16-bit format while two maps are compared. Only the
+comparison view needs transparency, so it draws into its own 32-bit frame buffer
+(`PhoneMapsforgeAlphaFrameBuffer`). Mapsforge's process-wide 32-bit switch is not used: it
+halves how many tiles of both maps fit in memory, and Mapsforge cannot reuse a 16-bit bitmap
+to decode a 32-bit tile, so it drops that stored tile and renders it again.
+
+Changing the comparison's map or theme reuses its view, so the previous layer stays visible
+until the replacement is prepared. A new layer gets the current blend before it is attached.
+The map that follows the other one takes position and bearing in a single update; as two
+updates, Mapsforge could draw a frame with labels and symbols turned to the wrong bearing.
+
 ### Memory tile cache
 
 Each phone renderer keeps decoded tiles in a first-level memory cache ahead of the disk

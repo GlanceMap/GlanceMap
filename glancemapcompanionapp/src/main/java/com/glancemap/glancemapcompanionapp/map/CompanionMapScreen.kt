@@ -4829,11 +4829,7 @@ internal fun CompanionMapScreen(
                                 ),
                             modifier = Modifier.fillMaxSize(),
                             isVisible = isVisible && offlineComparisonActive,
-                            rendererOwner =
-                                PhoneOfflineMapsforgeRendererOwner(
-                                    role = PhoneOfflineMapRendererRole.COMPARISON,
-                                    generation = offlineComparisonSelectionGeneration,
-                                ),
+                            rendererRole = PhoneOfflineMapRendererRole.COMPARISON,
                         )
                     }
                 }
