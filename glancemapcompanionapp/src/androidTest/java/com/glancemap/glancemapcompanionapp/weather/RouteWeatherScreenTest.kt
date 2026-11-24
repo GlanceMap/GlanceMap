@@ -18,6 +18,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
 
@@ -74,7 +75,7 @@ class RouteWeatherScreenTest {
                             weather.value,
                         ),
                     onBack = { back++ },
-                    onChooseRoute = { choose++ },
+                    onChooseSource = { if (it == WeatherSource.ROUTE) choose++ },
                     onLoadWeather = {
                         refresh = it
                         weather.value = weather.value.copy(isLoading = true)
@@ -105,11 +106,15 @@ class RouteWeatherScreenTest {
             MaterialTheme {
                 routeWeatherScreen(
                     RouteWeatherScreenState(null, false, RouteWeatherUiState()),
-                    {},
-                    {},
-                    {},
-                    onCurrentLocation = { current++ },
-                    onChooseLocation = { selected++ },
+                    onBack = {},
+                    onChooseSource = { source ->
+                        when (source) {
+                            WeatherSource.HERE -> current++
+                            WeatherSource.MAP -> selected++
+                            WeatherSource.ROUTE -> error("Route was not chosen")
+                        }
+                    },
+                    onLoadWeather = {},
                 )
             }
         }
@@ -147,6 +152,45 @@ class RouteWeatherScreenTest {
         compose.onNodeWithText("45.0000, 6.0000").assertExists()
         compose.onNodeWithContentDescription("Refresh weather").performClick()
         compose.runOnIdle { assertEquals(true, refresh) }
+    }
+
+    @Test
+    fun tappingAHistoryEntryShowsItsOriginalForecastDates() {
+        val fixture = testForecast()
+        val snapshot =
+            fixture.copy(
+                location = fixture.location.copy(label = "Lakeside"),
+                fetchedAtEpochMillis = Instant.parse("2023-08-05T08:30:00Z").toEpochMilli(),
+                hourly = fixture.hourly.map { it.copy(timeIso8601 = "2023-08-05T09:00") },
+                daily = fixture.daily.map { it.copy(date = "2023-08-06") },
+            )
+        val selected = mutableStateOf<WeatherForecast?>(null)
+        compose.setContent {
+            MaterialTheme {
+                routeWeatherScreen(
+                    state =
+                        RouteWeatherScreenState(
+                            routeName = selected.value?.location?.label,
+                            isPreparingRoute = false,
+                            weather = RouteWeatherUiState(forecast = selected.value, isCached = true),
+                            isRoute = false,
+                            isSavedSnapshot = selected.value != null,
+                            savedForecasts = listOf(snapshot),
+                        ),
+                    onBack = {},
+                    onChooseSource = {},
+                    onLoadWeather = {},
+                    onOpenSavedForecast = { selected.value = it },
+                )
+            }
+        }
+        compose.onNodeWithText("History").performClick()
+        compose.onNodeWithText("Lakeside").performClick()
+        compose.onNodeWithText("Saved forecast", substring = true).assertExists()
+        compose.onNodeWithTag("weather-hour-2023-08-05T09:00").assertExists()
+        compose.onNodeWithTag("weather-day-2023-08-06").assertExists()
+        compose.onNodeWithText("Now").assertDoesNotExist()
+        compose.onNodeWithText("Tomorrow").assertDoesNotExist()
     }
 
     @Test

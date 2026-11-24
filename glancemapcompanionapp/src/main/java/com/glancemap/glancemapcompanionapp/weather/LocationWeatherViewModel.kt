@@ -16,6 +16,9 @@ internal class LocationWeatherViewModel(
             OpenMeteoWeatherForecastProvider(),
             FileWeatherForecastStore(application),
         )
+
+    suspend fun savedForecasts(): List<WeatherForecast> = withContext(Dispatchers.IO) { repository.history() }
+
     val controller =
         LocationWeatherController(
             scope = viewModelScope,

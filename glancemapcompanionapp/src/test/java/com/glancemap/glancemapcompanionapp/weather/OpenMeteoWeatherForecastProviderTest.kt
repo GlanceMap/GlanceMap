@@ -191,6 +191,8 @@ class OpenMeteoWeatherForecastProviderTest {
                             @Suppress("MaxLineLength")
                             override suspend fun history(location: WeatherForecastLocation): List<WeatherForecast> = error("Unreadable cache")
 
+                            override suspend fun history(): List<WeatherForecast> = error("Unreadable cache")
+
                             override suspend fun record(forecast: WeatherForecast) {
                                 error("Unwritable cache")
                             }
@@ -241,6 +243,8 @@ class OpenMeteoWeatherForecastProviderTest {
             snapshots.removeAll { snapshot -> snapshot.fetchedAtEpochMillis == forecast.fetchedAtEpochMillis }
             snapshots.add(0, forecast)
         }
+
+        override suspend fun history() = snapshots.toList()
 
         private fun matching(location: WeatherForecastLocation) = snapshots.filter { it.location == location }
     }

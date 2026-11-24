@@ -3,6 +3,7 @@ package com.glancemap.glancemapcompanionapp.weather
 import android.content.Context
 import com.glancemap.glancemapcompanionapp.map.PhoneOfflineStorage
 import com.google.gson.Gson
+import com.google.gson.annotations.SerializedName
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.io.File
@@ -13,19 +14,17 @@ internal interface WeatherForecastStore {
 
     suspend fun history(location: WeatherForecastLocation): List<WeatherForecast>
 
+    suspend fun history(): List<WeatherForecast>
+
     suspend fun record(forecast: WeatherForecast)
 }
 
 internal class FileWeatherForecastStore(
-    context: Context,
+    private val directory: () -> File,
 ) : WeatherForecastStore {
-    private val appContext = context.applicationContext
+    constructor(context: Context) : this(PhoneOfflineStorage(context)::weatherDirectory)
+
     private val gson = Gson()
-    private val storage = PhoneOfflineStorage(appContext)
-    private val directory: File
-        get() = storage.weatherDirectory()
-    private val storeFile: File
-        get() = File(directory, STORE_FILE_NAME)
 
     override suspend fun latest(location: WeatherForecastLocation): WeatherForecast? = history(location).firstOrNull()
 
@@ -33,6 +32,11 @@ internal class FileWeatherForecastStore(
         sharedMutex.withLock {
             val key = WeatherForecastStoreKey.from(location)
             readSnapshots().filter { snapshot -> WeatherForecastStoreKey.from(snapshot.location) == key }
+        }
+
+    override suspend fun history(): List<WeatherForecast> =
+        sharedMutex.withLock {
+            readSnapshots().sortedByDescending(WeatherForecast::fetchedAtEpochMillis)
         }
 
     override suspend fun record(forecast: WeatherForecast) {
@@ -55,15 +59,31 @@ internal class FileWeatherForecastStore(
     }
 
     private fun readSnapshots(): List<WeatherForecast> {
+        val storeFile = File(directory(), STORE_FILE_NAME)
         if (!storeFile.isFile) return emptyList()
         return runCatching {
             storeFile.reader().use { reader ->
-                gson.fromJson(reader, WeatherForecastSnapshotIndex::class.java)?.snapshots.orEmpty()
+                gson
+                    .fromJson(reader, WeatherForecastSnapshotIndex::class.java)
+                    ?.snapshots
+                    .orEmpty()
+                    .filterNotNull()
+                    .filter(::hasDisplayData)
             }
         }.getOrDefault(emptyList())
     }
 
+    private fun hasDisplayData(snapshot: WeatherForecast?): Boolean {
+        val location = snapshot?.location
+        val current = snapshot?.current
+        val hours = snapshot?.hourly
+        val days = snapshot?.daily
+        return location?.label?.isNotBlank() == true && current != null && hours != null && days != null
+    }
+
     private fun writeSnapshots(snapshots: List<WeatherForecast>) {
+        val directory = directory()
+        val storeFile = File(directory, STORE_FILE_NAME)
         directory.mkdirs()
         val temporaryFile = File(directory, "$STORE_FILE_NAME.tmp")
         temporaryFile.writer().use { writer -> gson.toJson(WeatherForecastSnapshotIndex(snapshots), writer) }
@@ -74,6 +94,7 @@ internal class FileWeatherForecastStore(
     }
 
     private data class WeatherForecastSnapshotIndex(
+        @field:SerializedName(value = "snapshots", alternate = ["a"])
         val snapshots: List<WeatherForecast> = emptyList(),
     )
 

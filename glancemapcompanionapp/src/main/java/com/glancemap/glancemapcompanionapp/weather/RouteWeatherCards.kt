@@ -98,7 +98,7 @@ private fun weatherDetail(
 internal fun weatherDayRow(
     forecast: WeatherForecast,
     day: WeatherDailyOutlook,
-    today: LocalDate,
+    today: LocalDate?,
     expanded: Boolean,
     onToggle: () -> Unit,
 ) {

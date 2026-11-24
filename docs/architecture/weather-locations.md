@@ -18,8 +18,8 @@ balanced-power Google Play services fix, accepts a monotonic fix age of at most 
 and waits at most 20 seconds (15-second location acquisition request). Missing permission,
 missing/stale/future fixes and invalid coordinates produce a recoverable error with map
 selection still available. Cancellation cancels the location token. No recording, background
-permission, navigation mode, GPS cadence or watch behavior is changed. A location snapshot
-is fetched again only when the user chooses Current location again.
+permission, navigation mode, GPS cadence or watch behavior is changed. The app requests a
+new phone fix only when the user chooses Current location again.
 
 Both modes reuse Open-Meteo, existing hourly/daily presentation, forecast timezone handling,
 refresh, and the bounded shared app-private cache. Optional elevation is omitted for these
@@ -28,6 +28,15 @@ coordinates and gets the current requested display label. The cache/stale indica
 visible. The current and map-selected coordinates are disclosed in the companion/public
 privacy policies; there is no new weather service, dependency, credential or automatic
 background polling.
+
+## Saved forecasts
+
+Weather reads the existing app-private forecast cache when the page opens. History lists
+saved forecasts newest first, with their place, coordinates and fetch time. It includes
+snapshots from route and hike weather because those flows share the cache. Opening an
+entry displays that exact snapshot offline, with hours and dates anchored to the fetch
+time. Refresh is explicit and uses the saved coordinates and elevation. The existing
+limits of 12 snapshots per location and 96 overall apply.
 
 ## Page layout
 

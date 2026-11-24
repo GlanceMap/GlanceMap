@@ -17,6 +17,8 @@ internal data class RouteWeatherScreenState(
     val weather: RouteWeatherUiState,
     val isRoute: Boolean = true,
     val isLocating: Boolean = false,
+    val isSavedSnapshot: Boolean = false,
+    val savedForecasts: List<WeatherForecast> = emptyList(),
 )
 
 internal fun weatherTime(value: String?): LocalDateTime? =

@@ -127,7 +127,9 @@ import com.glancemap.glancemapcompanionapp.transfer.PhoneWatchUsage
 import com.glancemap.glancemapcompanionapp.transfer.rememberPhoneWatchKnown
 import com.glancemap.glancemapcompanionapp.weather.LocationWeatherViewModel
 import com.glancemap.glancemapcompanionapp.weather.RouteWeatherScreenState
+import com.glancemap.glancemapcompanionapp.weather.WeatherForecast
 import com.glancemap.glancemapcompanionapp.weather.WeatherForecastLocation
+import com.glancemap.glancemapcompanionapp.weather.WeatherSource
 import com.glancemap.glancemapcompanionapp.weather.rememberCurrentWeatherRequest
 import com.glancemap.glancemapcompanionapp.weather.routeWeatherScreen
 import com.glancemap.glancemapcompanionapp.weather.weatherConditionText
@@ -1330,6 +1332,13 @@ internal fun FilePickerScreen(
             ) {
                 when (activeHomeArea) {
                     CompanionHomeArea.ROUTE_WEATHER -> {
+                        val savedForecasts by produceState(
+                            emptyList<WeatherForecast>(),
+                            routeWeatherUiState.forecast,
+                            locationWeatherState.weather.forecast,
+                        ) {
+                            value = locationWeatherViewModel.savedForecasts()
+                        }
                         val currentWeatherRequest =
                             rememberCurrentWeatherRequest { granted ->
                                 useRouteWeather = false
@@ -1359,6 +1368,8 @@ internal fun FilePickerScreen(
                                     isPreparingRoute = useRouteWeather && isPreparingWeatherRoute,
                                     isRoute = useRouteWeather,
                                     isLocating = !useRouteWeather && locationWeatherState.isLocating,
+                                    isSavedSnapshot = !useRouteWeather && locationWeatherState.isSavedSnapshot,
+                                    savedForecasts = savedForecasts,
                                     weather =
                                         if (useRouteWeather) {
                                             routeWeatherUiState.takeIf {
@@ -1369,15 +1380,23 @@ internal fun FilePickerScreen(
                                         },
                                 ),
                             onBack = returnToMapMenu,
-                            onChooseRoute = {
-                                pickGpxForWeather = true
-                                showGpxPicker = true
+                            onChooseSource = { source ->
+                                when (source) {
+                                    WeatherSource.HERE -> currentWeatherRequest()
+                                    WeatherSource.MAP -> {
+                                        weatherPointSelection = true
+                                        libraryMapTool = null
+                                        activeHomeArea = CompanionHomeArea.MAP
+                                    }
+                                    WeatherSource.ROUTE -> {
+                                        pickGpxForWeather = true
+                                        showGpxPicker = true
+                                    }
+                                }
                             },
-                            onCurrentLocation = currentWeatherRequest,
-                            onChooseLocation = {
-                                weatherPointSelection = true
-                                libraryMapTool = null
-                                activeHomeArea = CompanionHomeArea.MAP
+                            onOpenSavedForecast = { forecast ->
+                                useRouteWeather = false
+                                locationWeatherViewModel.controller.showSaved(forecast)
                             },
                             onLoadWeather = { forceRefresh ->
                                 if (useRouteWeather) {

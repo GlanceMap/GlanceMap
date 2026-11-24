@@ -47,6 +47,36 @@ class LocationWeatherControllerTest {
         }
 
     @Test
+    fun openingAnOlderSnapshotShowsTheExactForecastWithoutRequestingWeather() =
+        runBlocking {
+            val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+            val old = CompletableDeferred<RouteWeatherUiState>()
+            var requestCount = 0
+            val controller =
+                controller(scope, forecast = { _, _ ->
+                    requestCount++
+                    withContext(NonCancellable) { old.await() }
+                })
+            val snapshot = checkNotNull(weather(first).forecast)
+            try {
+                controller.load(second)
+                controller.showSaved(snapshot)
+                old.complete(weather(second))
+
+                val state = controller.state.value
+                assertEquals(first, state.location)
+                assertEquals(snapshot, state.weather.forecast)
+                assertEquals(1, requestCount)
+                assertTrue(state.weather.isCached)
+                assertTrue(state.isSavedSnapshot)
+                assertFalse(state.weather.isLoading)
+            } finally {
+                old.complete(weather(second))
+                scope.cancel()
+            }
+        }
+
+    @Test
     fun missingOrDeniedCurrentLocationDoesNotRequestWeather() =
         runBlocking {
             val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)

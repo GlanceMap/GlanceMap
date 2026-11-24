@@ -36,16 +36,19 @@ import java.time.temporal.ChronoUnit
  * days (today is covered by the hourly row), each opening into four parts of the day.
  */
 @Composable
-internal fun routeWeatherForecastContent(forecast: WeatherForecast) {
+internal fun routeWeatherForecastContent(
+    forecast: WeatherForecast,
+    isSavedSnapshot: Boolean = false,
+) {
     var hour by rememberSaveable(forecast.location, forecast.fetchedAtEpochMillis) { mutableStateOf<String?>(null) }
     var openDay by rememberSaveable(forecast.location, forecast.fetchedAtEpochMillis) { mutableStateOf<String?>(null) }
-    val now = forecast.localWeatherTime(System.currentTimeMillis())
     val updated = forecast.localWeatherTime(forecast.fetchedAtEpochMillis)
+    val now = if (isSavedSnapshot) updated else forecast.localWeatherTime(System.currentTimeMillis())
     val hours = forecast.weatherHoursAhead(now)
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         val nowTile =
             WeatherHourTileData(
-                label = weatherNowLabel(updated, now),
+                label = if (isSavedSnapshot) updated.format(PhoneClockFormat.time) else weatherNowLabel(updated, now),
                 code = forecast.current.weatherCode,
                 temperature = forecast.current.temperatureCelsius,
                 rainChance = forecast.currentWeatherHour(updated)?.precipitationProbabilityPercent,
@@ -69,13 +72,14 @@ internal fun routeWeatherForecastContent(forecast: WeatherForecast) {
     val days = forecast.daily.filter { day -> weatherDate(day.date)?.isAfter(today) == true }
     if (days.isNotEmpty()) {
         Column(Modifier.testTag("weather-days")) {
+            val title = if (isSavedSnapshot) R.string.route_weather_forecast_days else R.string.route_weather_upcoming
             Text(
-                stringResource(R.string.route_weather_upcoming),
+                stringResource(title),
                 Modifier.padding(bottom = 2.dp),
                 style = MaterialTheme.typography.titleSmall,
             )
             days.forEach { day ->
-                weatherDayRow(forecast, day, today, openDay == day.date) {
+                weatherDayRow(forecast, day, today.takeUnless { isSavedSnapshot }, openDay == day.date) {
                     openDay = day.date.takeUnless { it == openDay }
                 }
             }
