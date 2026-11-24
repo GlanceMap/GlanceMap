@@ -20,7 +20,7 @@
 
 
 
-    <string name="hike_add_checkpoint_here">Checkpoint am Cursor</string>
+    <string name="hike_add_checkpoint_here">Checkpoint an der Markierung</string>
 
 
 
@@ -108,7 +108,7 @@
 
 
 
-    <string name="hike_checkpoint_near_route">Wählen Sie einen point näher an der GPX. Schieben Sie das Profil zuerst dort, wo sich die Route überlappt.</string>
+    <string name="hike_checkpoint_near_route">Wähle einen Punkt näher am GPX. Verschiebe zuerst das Profil dorthin, wo sich die Route überlappt.</string>
 
 
 
@@ -224,7 +224,7 @@
 
 
 
-    <string name="hike_profile_description">Geplante Routenhöhe und Zeitprofil; die Route einstellen.</string>
+    <string name="hike_profile_description">Höhen- und Zeitprofil der geplanten Route. Verschiebe es, um die Route zu erkunden.</string>
 
 
 
@@ -340,7 +340,7 @@
 
 
 
-    <string name="hike_weather_partial">Einige Streckenvorhersagen sind nicht verfügbar, geladene Prognosen bleiben verfügbar.</string>
+    <string name="hike_weather_partial">Einige Routenvorhersagen sind nicht verfügbar. Bereits geladene Vorhersagen bleiben verfügbar.</string>
 
 
 

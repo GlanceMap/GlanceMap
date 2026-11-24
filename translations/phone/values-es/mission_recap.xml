@@ -2,7 +2,7 @@
 <resources>
     <string name="adventure_delete">Eliminar la aventura</string>
 
-    <string name="adventure_delete_message">Sus días, comidas, noches y notas se eliminan. GPX archivos permanecen en su biblioteca. Esto no puede ser deshecho.</string>
+    <string name="adventure_delete_message">Se eliminan sus días, comidas, noches y notas. Los archivos GPX permanecen en tu biblioteca. Esta acción no se puede deshacer.</string>
 
     <string name="adventure_delete_title">¿Suprímase %1$s?</string>
 
@@ -32,7 +32,7 @@
 
     <string name="day_done_day_length">Día %1$d: %2$s</string>
 
-    <string name="day_done_location_unavailable">Su ubicación no está disponible. Permite el acceso a la ubicación, o elija el point en el mapa.</string>
+    <string name="day_done_location_unavailable">Tu ubicación no está disponible. Permite el acceso a la ubicación o elige el punto en el mapa.</string>
 
     <string name="day_done_map_hint">Toque el mapa donde el día %1$d realmente terminó.</string>
 
@@ -44,9 +44,9 @@
 
     <string name="day_done_next_day">El día %1$d comienza allí y se convierte en %2$s.</string>
 
-    <string name="day_done_not_on_route">Ese point no se podía colocar en el GPX de este día. Intente de nuevo más cerca de la ruta.</string>
+    <string name="day_done_not_on_route">No se pudo colocar ese punto en el GPX de este día. Inténtalo de nuevo más cerca de la ruta.</string>
 
-    <string name="day_done_off_route">Este point es de %1$s del GPX; el lugar más cercano en la ruta es utilizado.</string>
+    <string name="day_done_off_route">Este punto está a %1$s del GPX; se usa el lugar más cercano de la ruta.</string>
 
     <string name="day_done_own_gpx">Al día siguiente tiene su propio GPX, por lo que no cambia.</string>
 

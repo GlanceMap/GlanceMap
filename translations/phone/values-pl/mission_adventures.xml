@@ -43,7 +43,7 @@
 
     <string name="adventure_day_off">Dzień wolny</string>
 
-    <string name="adventure_delete_many_message">Ich dni, posiłki, noce i notatki są usuwane. GPX plików pozostają w bibliotece.</string>
+    <string name="adventure_delete_many_message">Ich dni, posiłki, noclegi i notatki zostaną usunięte. Pliki GPX pozostaną w bibliotece. Tej operacji nie można cofnąć.</string>
 
     <plurals name="adventure_delete_many_title"><item quantity="one">Usuwa %1$d przygodę?</item><item quantity="few">Usuwa %1$d przygód?</item><item quantity="many">Usuwa %1$d przygód?</item><item quantity="other">Usuwa %1$d przygód?</item></plurals>
     <string name="adventure_details_notes">Miejsce, uwagi i szczegóły</string>
@@ -70,7 +70,7 @@
 
     <string name="adventure_hiking_day">Dzień wędrówki</string>
 
-    <string name="adventure_import_gpx">Import GPX</string>
+    <string name="adventure_import_gpx">Importuj GPX</string>
 
     <string name="adventure_incomplete_distance">Brak tras: %1$d · odległość i wysokość całkowita są niekompletne</string>
 
@@ -82,7 +82,7 @@
     <string name="adventure_list_done">%1$d z %2$d zrobione</string>
 
     <plurals name="adventure_list_hiking"><item quantity="one">%1$d dzień turystyki pieszej</item><item quantity="few">%1$d dni pieszych</item><item quantity="many">%1$d dni pieszych</item><item quantity="other">%1$d dni pieszych</item></plurals>
-    <string name="adventure_list_no_gpx">Nr GPX</string>
+    <string name="adventure_list_no_gpx">Brak GPX</string>
 
     <string name="adventure_load_route">Ładunek GPX</string>
 

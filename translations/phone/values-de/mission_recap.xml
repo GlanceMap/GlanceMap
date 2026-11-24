@@ -4,7 +4,7 @@
 
 
 
-    <string name="adventure_delete_message">Ihre Tage, Mahlzeiten, Nächte und Notizen werden entfernt. GPX Akten bleiben in Ihrer Bibliothek.</string>
+    <string name="adventure_delete_message">Tage, Mahlzeiten, Nächte und Notizen werden entfernt. GPX-Dateien bleiben in deiner Bibliothek. Dies kann nicht rückgängig gemacht werden.</string>
 
 
 
@@ -36,7 +36,7 @@
 
 
 
-    <string name="adventure_duplicate_message">Machen Sie eine Kopie von %1$s um andere Etappen oder freie Tage auszuprobieren.</string>
+    <string name="adventure_duplicate_message">Erstelle eine Kopie von %1$s, um andere Etappen oder Ruhetage auszuprobieren. Das Original bleibt unverändert.</string>
 
 
 
@@ -64,7 +64,7 @@
 
 
 
-    <string name="day_done_location_unavailable">Der Standort ist nicht verfügbar. Erlauben Sie den Standortzugriff, oder wählen Sie die point auf der Karte.</string>
+    <string name="day_done_location_unavailable">Dein Standort ist nicht verfügbar. Erlaube den Standortzugriff oder wähle den Punkt auf der Karte.</string>
 
 
 
@@ -88,11 +88,11 @@
 
 
 
-    <string name="day_done_not_on_route">Das point konnte nicht auf diesem Tag GPX platziert werden. Versuchen Sie es noch einmal näher an der Route.</string>
+    <string name="day_done_not_on_route">Dieser Punkt konnte nicht auf dem GPX dieses Tages platziert werden. Versuche es näher an der Route erneut.</string>
 
 
 
-    <string name="day_done_off_route">Diese point ist %1$s von der GPX; der nächste Ort auf der Route wird verwendet.</string>
+    <string name="day_done_off_route">Dieser Punkt ist %1$s vom GPX entfernt; die nächstgelegene Stelle auf der Route wird verwendet.</string>
 
 
 
@@ -345,7 +345,7 @@
 
 
 
-    <string name="recap_update_weather">Update Wetter</string>
+    <string name="recap_update_weather">Wetter aktualisieren</string>
 
 
 
@@ -377,7 +377,7 @@
 
 
 
-    <string name="trip_rebalance_message">Die Tage, die noch nicht fertig sind, verteilen sich gleichmäßig wieder. Die Tage, die fertig sind, und die gebuchten Nächte bleiben dort, wo sie sind.</string>
+    <string name="trip_rebalance_message">Verteilt die noch nicht erledigten Tage wieder gleichmäßig. Erledigte Tage und gebuchte Nächte bleiben, wo sie sind. Andere Nächte können sich verschieben und werden zur Überprüfung markiert.</string>
 
 
 

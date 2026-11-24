@@ -31,7 +31,7 @@
 
     <string name="adventure_daily_start">Tempo di inizio solitario</string>
 
-    <string name="adventure_daily_start_hint">Usato per ogni giorno di escursionismo, puoi cambiarlo per un solo giorno.</string>
+    <string name="adventure_daily_start_hint">Usato per ogni giorno di escursione. Puoi cambiarlo per un singolo giorno.</string>
 
     <string name="adventure_daily_start_value">Inizio %1$s</string>
 
@@ -43,7 +43,7 @@
 
     <string name="adventure_day_off">Giorno libero</string>
 
-    <string name="adventure_delete_many_message">I loro giorni, pasti, notti e note vengono rimossi. GPX file rimangono nella vostra biblioteca.</string>
+    <string name="adventure_delete_many_message">I loro giorni, pasti, notti e note vengono rimossi. I file GPX restano nella tua libreria. Questa operazione non può essere annullata.</string>
 
     <plurals name="adventure_delete_many_title"><item quantity="one">Eliminare %1$d avventura?</item><item quantity="other">Eliminare %1$d avventure?</item><item quantity="many">Eliminare %1$d avventure?</item></plurals>
     <string name="adventure_details_notes">Luogo, note e dettagli</string>

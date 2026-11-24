@@ -4,7 +4,7 @@
 
     <string name="phone_rec_discard_confirm_title">Disattivare la registrazione?</string>
 
-    <string name="phone_rec_no_track_stop_message">Sono stati registrati meno di due GPS points, che continuano a registrare per raccogliere una traccia o scartare questa registrazione.</string>
+    <string name="phone_rec_no_track_stop_message">Sono stati registrati meno di due punti GPS. Continua a registrare per ottenere una traccia oppure scarta questa registrazione.</string>
 
     <string name="phone_rec_stop_title">Salva registrazione</string>
 

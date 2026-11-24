@@ -54,7 +54,7 @@
 
     <string name="hike_bubble_rain_amount">Pioggia %1$d%% · %2$.1f mm</string>
 
-    <string name="hike_checkpoint_near_route">Scegli un point più vicino al GPX. Scorrere il profilo prima dove il percorso si sovrappone.</string>
+    <string name="hike_checkpoint_near_route">Scegli un punto più vicino al GPX. Scorri prima il profilo dove il percorso si sovrappone.</string>
 
     <string name="hike_climb">+%1$s</string>
 
@@ -136,7 +136,7 @@
 
     <string name="hike_start_handle">Avviare %1$s</string>
 
-    <string name="hike_start_handle_description">Scorrere per spostare l'inizio prima o poi</string>
+    <string name="hike_start_handle_description">Scorri per anticipare o posticipare la partenza</string>
 
     <string name="hike_start_later">Avviare 15 minuti dopo</string>
 
@@ -170,7 +170,7 @@
 
     <string name="hike_weather_not_loaded">Caricare il tempo di percorso per vedere le condizioni lungo il profilo.</string>
 
-    <string name="hike_weather_partial">Alcune previsioni di rotta non sono disponibili.</string>
+    <string name="hike_weather_partial">Alcune previsioni del percorso non sono disponibili. Le previsioni già caricate restano disponibili.</string>
 
     <string name="hike_weather_visibility">%1$.0f km</string>
 

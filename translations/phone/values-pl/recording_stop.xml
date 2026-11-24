@@ -4,7 +4,7 @@
 
     <string name="phone_rec_discard_confirm_title">Wyrzucić nagranie?</string>
 
-    <string name="phone_rec_no_track_stop_message">Zapisano mniej niż dwa GPS points. Nagrywanie w celu zebrania utworu lub odrzucenia tego nagrania.</string>
+    <string name="phone_rec_no_track_stop_message">Zarejestrowano mniej niż dwa punkty GPS. Kontynuuj nagrywanie, aby zebrać ślad, lub odrzuć to nagranie.</string>
 
     <string name="phone_rec_stop_title">Zapisz zapis</string>
 

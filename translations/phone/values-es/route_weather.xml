@@ -45,9 +45,9 @@
 
     <string name="weather_choose_location">Elija en el mapa</string>
 
-    <string name="weather_choose_location_hint">Toque un point o busque un lugar para cargar su tiempo.</string>
+    <string name="weather_choose_location_hint">Toca un punto o busca un lugar para cargar su tiempo.</string>
 
-    <string name="weather_choose_source">Elija una ruta, utilice su ubicación actual, o seleccione un point en el mapa.</string>
+    <string name="weather_choose_source">Elige una ruta, usa tu ubicación actual o selecciona un punto en el mapa.</string>
 
     <string name="weather_finding_location">Encontrar su ubicación actual…</string>
 

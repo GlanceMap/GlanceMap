@@ -8,7 +8,7 @@
 
 
 
-    <string name="phone_rec_no_track_stop_message">Es wurden weniger als zwei GPS points aufgezeichnet.</string>
+    <string name="phone_rec_no_track_stop_message">Es wurden weniger als zwei GPS-Punkte aufgezeichnet. Zeichne weiter auf, um einen Track zu erhalten, oder verwirf diese Aufzeichnung.</string>
 
 
 

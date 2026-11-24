@@ -4,7 +4,7 @@
 
     <string name="phone_route_offline_title">Ruting sin conexión</string>
 
-    <string name="phone_route_online_description">Envia la ruta seleccionada points a brouter.de. No se necesitan archivos de enrutamiento en este teléfono.</string>
+    <string name="phone_route_online_description">Envía los puntos de ruta seleccionados a brouter.de. No se necesitan archivos de enrutamiento en este teléfono.</string>
 
     <string name="phone_route_online_title">Enrutamiento en línea</string>
 

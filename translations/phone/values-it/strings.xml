@@ -266,7 +266,7 @@
     <string name="offline_bundle_update_available">"Aggiornamento disponibile"</string>
     <string name="route_analysis_value_ft">"%1$d ft"</string>
     <string name="transfer_status_paused">"In pausa"</string>
-    <string name="bundle_notification_downloading_offline_bundle">"Download pacchetto offline"</string>
+    <string name="bundle_notification_downloading_offline_bundle">Download del pacchetto offline</string>
     <string name="offline_bundle_cannot_read_map_bounds_for_routing">"Impossibile leggere i limiti della mappa per il calcolo percorsi."</string>
     <string name="offline_bundle_cannot_read_map_bounds_for_refuges_info">"Impossibile leggere i limiti della mappa per Refuges.info."</string>
     <string name="common_action_ok">"OK"</string>
@@ -437,7 +437,7 @@
 
     <string name="bundle_notification_offline_bundle_download_complete">"Scarica il pacchetto Offline completo"</string>
 
-    <string name="bundle_notification_offline_bundle_download_failed">"Offline il download del pacchetto non è riuscito"</string>
+    <string name="bundle_notification_offline_bundle_download_failed">Download del pacchetto offline non riuscito</string>
 
     <string name="bundle_notification_offline_bundle_download_paused">"Offline bundle scaricare pausa"</string>
 
@@ -455,7 +455,7 @@
 
     <string name="bundle_notification_the_download_server_rejected_the_file">"Il server di download ha respinto il file."</string>
 
-    <string name="bundle_notification_the_download_was_cancelled">"Il download è stato cancellato."</string>
+    <string name="bundle_notification_the_download_was_cancelled">Il download è stato annullato.</string>
 
     <string name="bundle_notification_the_map_was_invalid">"La mappa non era valida."</string>
 
@@ -501,13 +501,13 @@
 
     <string name="gpx_appearance_apply_all">Tutti i GPX</string>
 
-    <string name="gpx_appearance_apply_description">Tutte le GPXs sostituisce i valori personalizzati per le proprietà che hai modificato. Altre proprietà rimangono invariate.</string>
+    <string name="gpx_appearance_apply_description">Solo le impostazioni ereditate mantiene i valori personalizzati di file e cartelle. Tutti i GPX sostituisce i valori personalizzati delle proprietà che hai modificato. Le altre proprietà restano invariate.</string>
 
     <string name="gpx_appearance_apply_inherited">Solo le impostazioni ereditate</string>
 
     <string name="gpx_appearance_apply_title">Applicare GPX modifiche aspetto</string>
 
-    <string name="gpx_appearance_inheritance_hint">Ogni proprietà segue il file, la cartella più vicina, le cartelle dei genitori, poi le impostazioni generali.</string>
+    <string name="gpx_appearance_inheritance_hint">Ogni proprietà segue il file, la cartella più vicina, le cartelle superiori e poi le impostazioni generali. Modificando una proprietà la personalizzi qui.</string>
 
     <string name="gpx_appearance_opacity">Tracciare l'opacità</string>
 
@@ -553,13 +553,13 @@
 
     <string name="hike_add_checkpoint">Aggiungi il controllopoint</string>
 
-    <string name="hike_checkpoint">Controllo poi</string>
+    <string name="hike_checkpoint">Checkpoint</string>
 
     <string name="hike_checkpoint_default">Controllo poi del %1$d</string>
 
     <string name="hike_checkpoint_leg">%1$s → %2$s · %3$s · %4$s</string>
 
-    <string name="hike_checkpoint_map">Scegli checkpoint sulla mappa</string>
+    <string name="hike_checkpoint_map">Scegli il checkpoint sulla mappa</string>
 
     <string name="hike_checkpoint_name">Nome</string>
 
@@ -591,7 +591,7 @@
 
     <string name="hike_forecast_updated">Previsioni aggiornate · %1$s</string>
 
-    <string name="hike_live_estimate_unavailable">La stima attuale point richiede una posizione nuova su questo percorso.</string>
+    <string name="hike_live_estimate_unavailable">La stima dalla posizione attuale al checkpoint richiede una posizione aggiornata su questo percorso.</string>
 
     <string name="hike_load_failed">L'attività salvata non poteva essere caricata o salvata. I file esistenti sono stati conservati.</string>
 
@@ -601,7 +601,7 @@
 
     <string name="hike_no_checkpoints">Aggiungi checkpoints dal profilo di elevazione, mappa, o un POI.</string>
 
-    <string name="hike_pick_map_hint">Toccare il percorso per posizionare un checkpoint. Selezionare la sezione desiderata sul profilo prima dove il percorso si sovrappone.</string>
+    <string name="hike_pick_map_hint">Tocca il percorso per posizionare un checkpoint. Dove il percorso si sovrappone, seleziona prima la sezione desiderata sul profilo.</string>
 
     <string name="hike_preview">Anteprima del percorso</string>
 
@@ -641,7 +641,7 @@
 
     <string name="hike_zone_help">Lasciare vuoto per utilizzare il fuso orario di percorso, o inserire un ID come Europa / Paris. Il tempo del dispositivo viene utilizzato fino a quando il tempo di percorso viene caricato.</string>
 
-    <plurals name="home_debug_capture_active_message"><item quantity="one">Chiudi questa finestra di dialogo per continuare, o fermarti e salvare quando hai finito.\n\nLinea catturata: %1$d</item><item quantity="other">Chiudi questa finestra di dialogo per continuare, o fermarti e salvare quando hai finito.\n\nLinee catturate: %1$d</item><item quantity="many">Chiudi questa finestra di dialogo per continuare, o fermarti e salvare quando hai finito.\n\nLinee catturate: %1$d</item></plurals>
+    <plurals name="home_debug_capture_active_message"><item quantity="one">Acquisizione diagnostica in corso. Chiudi questa finestra per continuare, oppure interrompi e salva quando hai finito.\n\nRiga acquisita: %1$d</item><item quantity="other">Acquisizione diagnostica in corso. Chiudi questa finestra per continuare, oppure interrompi e salva quando hai finito.\n\nRighe acquisite: %1$d</item><item quantity="many">Acquisizione diagnostica in corso. Chiudi questa finestra per continuare, oppure interrompi e salva quando hai finito.\n\nRighe acquisite: %1$d</item></plurals>
     <string name="home_debug_capture_share_latest_action">Condividi l'ultima cattura…</string>
 
     <string name="home_debug_capture_share_previous_action">Condividi la precedente cattura…</string>
@@ -686,11 +686,11 @@
     <plurals name="library_folder_delete_device_files"><item quantity="one">%1$d file nella cartella del dispositivo selezionata verrà anche eliminato dal dispositivo.</item><item quantity="other">%1$d file nella cartella del dispositivo selezionata verranno cancellati dal dispositivo.</item><item quantity="many">%1$d file nella cartella del dispositivo selezionata verranno cancellati dal dispositivo.</item></plurals>
     <string name="library_folder_delete_failed">Alcuni elementi non potrebbero essere eliminati, quindi la cartella è stata mantenuta. Gli oggetti già cancellati non possono essere ripristinati.</string>
 
-    <plurals name="library_folder_delete_message"><item quantity="one">%1$s e l'elemento %2$d all'interno sarà eliminato, compresi eventuali sottocartelle.</item><item quantity="other">%1$s e %2$d elementi all'interno saranno eliminati, compresi eventuali sottocartelle.</item><item quantity="many">%1$s e %2$d elementi all'interno saranno eliminati, compresi eventuali sottocartelle.</item></plurals>
+    <plurals name="library_folder_delete_message"><item quantity="one">%1$s e l\'elemento al suo interno (%2$d) verranno eliminati, incluse eventuali sottocartelle. Questa operazione non può essere annullata.</item><item quantity="other">%1$s e i %2$d elementi al suo interno verranno eliminati, incluse eventuali sottocartelle. Questa operazione non può essere annullata.</item><item quantity="many">%1$s e i %2$d elementi al suo interno verranno eliminati, incluse eventuali sottocartelle. Questa operazione non può essere annullata.</item></plurals>
     <plurals name="library_folder_delete_region_pois"><item quantity="one">%1$d POI collezione appartiene ad una regione offline e rimarrà nella tua Biblioteca.</item><item quantity="other">%1$d POI collezioni appartengono a una regione offline e rimarrà nella tua Biblioteca.</item><item quantity="many">%1$d POI collezioni appartengono a una regione offline e rimarrà nella tua Biblioteca.</item></plurals>
     <string name="library_folder_gpx_description">Questo GPX proviene dalla cartella selezionata. Aprire gli strumenti GPX per analizzare o gestire il file.</string>
 
-    <string name="library_folder_gpx_summary">GPX dalla cartella selezionata · %1$d points</string>
+    <string name="library_folder_gpx_summary">GPX dalla cartella selezionata · %1$d punti</string>
 
     <string name="library_folder_invalid">Utilizzare un nome di cartella unico (fino a 80 caratteri) all'interno di questa cartella.</string>
 
@@ -706,7 +706,7 @@
 
     <string name="library_kind_summary">%1$s · %2$s</string>
 
-    <string name="library_load_error">"Non poteva caricare i file della biblioteca locale."</string>
+    <string name="library_load_error">Impossibile caricare i file della libreria locale. Prova ad aggiornare.</string>
 
     <string name="library_local_count">"%1$d elementi memorizzati su questo telefono"</string>
 
@@ -714,15 +714,15 @@
 
     <string name="library_map_coverage_partial">parziale (%1$d/%2$d)</string>
 
-    <string name="library_map_data_brouter">BRouter routing</string>
+    <string name="library_map_data_brouter">Routing BRouter</string>
 
-    <string name="library_map_data_busy">Terminare o annullare il download offline corrente prima.</string>
+    <string name="library_map_data_busy">Completa o annulla prima il download offline in corso.</string>
 
     <string name="library_map_data_download">Scarica selezionato</string>
 
     <string name="library_map_data_no_bounds">La copertura della mappa non poteva essere letta.</string>
 
-    <string name="library_map_data_shared">I file mancanti vengono scaricati solo e i file possono essere condivisi da altre mappe.</string>
+    <string name="library_map_data_shared">Vengono scaricati solo i file mancanti. I file possono essere condivisi con altre mappe.</string>
 
     <string name="library_map_data_title">Scarica i dati per %1$s</string>
 
@@ -762,7 +762,7 @@
 
     <string name="library_open_map">"Aprire la mappa offline"</string>
 
-    <string name="library_organization_load_error">I file sono ancora disponibili; le modifiche della cartella sono interrotte.</string>
+    <string name="library_organization_load_error">Impossibile caricare le cartelle della Libreria. I tuoi file sono ancora disponibili; le modifiche alle cartelle sono sospese.</string>
 
     <string name="library_organization_save_error">Non è possibile salvare questo cambiamento Biblioteca. I file non sono stati spostati o cancellati.</string>
 
@@ -778,7 +778,7 @@
 
     <string name="library_route_estimated_time">- %1$s</string>
 
-    <string name="library_route_export_failed">Non ho potuto esportare questo GPX.</string>
+    <string name="library_route_export_failed">Impossibile esportare questo GPX. Riprova.</string>
 
     <string name="library_route_summary">%1$.1f km · ↑%2$d ↓%3$d m</string>
 
@@ -797,27 +797,27 @@
 
     <string name="live_hike_active_hike">"Escursione attiva"</string>
 
-    <string name="live_hike_active_time">"TEMPO ACTIVE"</string>
+    <string name="live_hike_active_time">TEMPO ATTIVO</string>
 
     <string name="live_hike_add_a_date_to_value_in_mission">"Aggiungi una data a %1$s nel Piano Missione prima di caricare le sue previsioni."</string>
 
     <string name="live_hike_add_a_planned_start_time_in_mission">"Aggiungi un tempo di inizio previsto nel Piano Missione per allineare il tempo con le GPX posizioni."</string>
 
-    <string name="live_hike_altitude">"ALTITUTO"</string>
+    <string name="live_hike_altitude">ALTITUDINE</string>
 
-    <string name="live_hike_climb_left">"LEGAZZO DI CLIMB"</string>
+    <string name="live_hike_climb_left">SALITA RIMANENTE</string>
 
-    <string name="live_hike_descent_left">"SUL PRODOTTO"</string>
+    <string name="live_hike_descent_left">DISCESA RIMANENTE</string>
 
-    <string name="live_hike_distance">"DISTENZA"</string>
+    <string name="live_hike_distance">DISTANZA</string>
 
-    <string name="live_hike_done">"D"</string>
+    <string name="live_hike_done">FATTO</string>
 
     <string name="live_hike_heading_to_the_start">"Proseguire fino all'inizio"</string>
 
     <string name="live_hike_if_this_stays_empty_install_a_watch">"Se questo rimane vuoto, installa una costruzione di orologi che supporta la sincronizzazione Live Hike. Il compagno non inizia mai o stima un'escursione di orologi da solo."</string>
 
-    <string name="live_hike_left">"SINISTRA"</string>
+    <string name="live_hike_left">RIMANENTE</string>
 
     <string name="live_hike_live_hike_sync_is_off">"La sincronizzazione di Hike dal vivo è spenta"</string>
 
@@ -829,7 +829,7 @@
 
     <string name="live_hike_navigation_paused">"Navigazione in pausa"</string>
 
-    <string name="live_hike_nearest_planned_point_value">"Più vicino pianificato point: %1$s"</string>
+    <string name="live_hike_nearest_planned_point_value">Punto pianificato più vicino: %1$s</string>
 
     <string name="live_hike_no_active_hike">"Nessuna escursione attiva"</string>
 
@@ -847,11 +847,11 @@
 
     <string name="live_hike_refresh_planned_weather">"Tempo previsto di Refresh"</string>
 
-    <string name="live_hike_speed">"SPESE"</string>
+    <string name="live_hike_speed">VELOCITÀ</string>
 
     <string name="live_hike_start_turn_by_turn_navigation_or_recording">"Iniziare la navigazione turn-by-turn o la registrazione sull'orologio, quindi tenere il compagno aperto mentre si collega."</string>
 
-    <string name="live_hike_time_left">"TIME SUL PROGETTO"</string>
+    <string name="live_hike_time_left">TEMPO RIMANENTE</string>
 
     <string name="live_hike_turn_it_on_to_receive_watch_progress">"Accendere per ricevere i progressi dell'orologio durante la navigazione o la registrazione."</string>
 
@@ -867,7 +867,7 @@
 
     <string name="live_hike_watch_update_value">"Guarda l'aggiornamento %1$s"</string>
 
-    <string name="live_hike_weather_along_the_hike">"ALTRE DONNE AL SUOIKE"</string>
+    <string name="live_hike_weather_along_the_hike">METEO LUNGO L\'ESCURSIONE</string>
 
     <string name="live_tracking_action_add">Aggiungi</string>
 
@@ -891,7 +891,7 @@
 
     <string name="live_tracking_action_edit_setup">Modificare la configurazione di tracciamento dal vivo</string>
 
-    <string name="live_tracking_action_email_arkluz">Email Arkluz</string>
+    <string name="live_tracking_action_email_arkluz">Scrivi ad Arkluz</string>
 
     <string name="live_tracking_action_open_battery_settings">Impostazioni della batteria aperte</string>
 
@@ -915,11 +915,11 @@
 
     <string name="live_tracking_action_use_this_gpx">Utilizzare questo GPX</string>
 
-    <string name="live_tracking_active_update_hint">È possibile modificare il GPX o commentare, quindi toccare Invia aggiornamento.</string>
+    <string name="live_tracking_active_update_hint">Il tracciamento è attivo. Puoi modificare il GPX o il commento, poi toccare Invia aggiornamento.</string>
 
     <string name="live_tracking_alert_recipients_label">Inviare anche avvisi di sicurezza a:</string>
 
-    <string name="live_tracking_arkluz_pending_message">Arkluz non è ancora stato notificato.</string>
+    <string name="live_tracking_arkluz_pending_message">Arkluz non è ancora stato avvisato. Gli avvisi di assenza di movimento possono ancora essere attivati.</string>
 
     <string name="live_tracking_arkluz_website_action">Arkluz Sito web</string>
 
@@ -927,7 +927,7 @@
 
     <string name="live_tracking_background_location_title">Tenere GPS tracciamento in background</string>
 
-    <string name="live_tracking_battery_optimization_message">Permette l'uso della batteria non limitato per GlanceMap. Su Samsung, anche assicurarsi che l'app non sia in applicazioni di sonno o applicazioni a sonno profondo.</string>
+    <string name="live_tracking_battery_optimization_message">Il risparmio energetico può interrompere un tracciamento prolungato. Consenti l\'uso illimitato della batteria per GlanceMap. Sui dispositivi Samsung, assicurati anche che l\'app non sia tra le app in sospensione o in sospensione profonda.</string>
 
     <string name="live_tracking_battery_optimization_title">Proteggere il monitoraggio dal vivo dal risparmio di batteria</string>
 
@@ -1030,7 +1030,7 @@
 
     <string name="live_tracking_last_selected_gpx">Gli ultimi GPX selezionati in Invia a Guarda</string>
 
-    <string name="live_tracking_location_disclosure_message">GlanceMap raccoglie la tua posizione durante una sessione attiva di live-tracking per mostrare la tua posizione e inviare aggiornamenti al server di tracciamento selezionato e alle persone con il tuo link di tracciamento condiviso.</string>
+    <string name="live_tracking_location_disclosure_message">GlanceMap raccoglie la tua posizione durante una sessione di live tracking attiva per mostrare la tua posizione e inviare aggiornamenti al server di tracciamento selezionato e alle persone che hanno il tuo link di tracciamento condiviso. Non viene usata per la pubblicità.</string>
 
     <string name="live_tracking_location_disclosure_title">Posizione per il live tracking</string>
 
@@ -1054,7 +1054,7 @@
 
     <string name="live_tracking_notification_recipients_label">Invia notifiche di monitoraggio e avvisi di sicurezza a:</string>
 
-    <string name="live_tracking_notifications_off_message">Il monitoraggio dal vivo può continuare, ma la sua notifica di stato in corso potrebbe non essere visibile. Android</string>
+    <string name="live_tracking_notifications_off_message">Il live tracking può continuare, ma la sua notifica di stato potrebbe non essere visibile. Puoi attivare le notifiche più tardi nelle impostazioni di Android.</string>
 
     <string name="live_tracking_notifications_off_title">Le notifiche sono spente</string>
 
@@ -1088,7 +1088,7 @@
 
     <string name="live_tracking_privacy_intro">Live Tracking è facoltativo e utilizza Arkluz.</string>
 
-    <string name="live_tracking_privacy_offline_data">Se la rete non è disponibile, GPS points può essere memorizzato localmente per la riprova. Arkluz tracce sono attesi per essere cancellati dopo 7 giorni.</string>
+    <string name="live_tracking_privacy_offline_data">Se la rete non è disponibile, i punti GPS possono essere salvati localmente per un nuovo invio. Le tracce Arkluz dovrebbero essere eliminate dopo 7 giorni.</string>
 
     <string name="live_tracking_privacy_tracking_data">Quando il tracciamento è attivo, GPS posizioni, i dettagli del gruppo, il nome del partecipante, il livello della batteria e i componenti opzionali GPX/ sono inviati a Arkluz.</string>
 
@@ -1106,7 +1106,7 @@
 
     <string name="live_tracking_save_failed_value">"Salvare fallito: %1$s"</string>
 
-    <string name="live_tracking_save_settings_message">Hai cambiato le cose, salvale prima di lasciare la configurazione?</string>
+    <string name="live_tracking_save_settings_message">Hai modifiche non salvate. Vuoi salvarle prima di uscire dalla configurazione?</string>
 
     <string name="live_tracking_save_settings_title">Salvare le impostazioni?</string>
 
@@ -1154,7 +1154,7 @@
 
     <string name="live_tracking_status_not_started">"Non è iniziato"</string>
 
-    <string name="live_tracking_status_paused_on_phone_arkluz_has_not_received">"Arkluz non ha ancora ricevuto la pausa; un avviso di no-movement può essere ancora inviato."</string>
+    <string name="live_tracking_status_paused_on_phone_arkluz_has_not_received">In pausa sul telefono. Arkluz non ha ancora ricevuto la pausa; potrebbe comunque essere inviato un avviso di assenza di movimento.</string>
 
     <string name="live_tracking_status_stopped">"Non so."</string>
 
@@ -1230,19 +1230,19 @@
 
     <string name="map_bundle_error_invalid_refuges">Il database Refuges.info POI non poteva essere convalidato.</string>
 
-    <string name="map_bundle_error_network">Il download non poteva raggiungere il suo server.</string>
+    <string name="map_bundle_error_network">Il download non è riuscito a raggiungere il server.</string>
 
     <string name="map_bundle_error_storage">I file scaricati non potrebbero essere memorizzati.</string>
 
     <string name="map_bundle_failure_dem">Scarica l'estrazione non riuscita</string>
 
-    <string name="map_bundle_failure_map">Mappa download non riuscita</string>
+    <string name="map_bundle_failure_map">Download della mappa non riuscito</string>
 
     <string name="map_bundle_failure_poi">POI scaricare non riuscito</string>
 
     <string name="map_bundle_failure_refuges">Refuges.info scaricare non riuscito</string>
 
-    <string name="map_bundle_failure_routing">Il download di routine è fallito</string>
+    <string name="map_bundle_failure_routing">Download del routing non riuscito</string>
 
     <string name="map_bundle_folder_area_count">%1$d zone</string>
 
@@ -1290,7 +1290,7 @@
 
     <string name="map_bundle_status_retry">Scarica fallita. Cerca di riprendere da file parziali salvati.</string>
 
-    <string name="map_bundle_status_stopped">I file parziali sono stati conservati.</string>
+    <string name="map_bundle_status_stopped">Download interrotto. I file parziali sono stati conservati.</string>
 
     <string name="map_checkpoint_climb">Salite!</string>
 
@@ -1398,7 +1398,7 @@
 
     <string name="map_feature_type_trail">Sentiero</string>
 
-    <string name="map_feature_type_viewpoint">Vista poi</string>
+    <string name="map_feature_type_viewpoint">Punto panoramico</string>
 
     <string name="map_feature_type_waterfall">Cascata</string>
 
@@ -1406,13 +1406,13 @@
 
     <string name="map_gpx_analysis_descent">Perdita di elevazione</string>
 
-    <string name="map_gpx_analysis_highest">Più alto point</string>
+    <string name="map_gpx_analysis_highest">Punto più alto</string>
 
     <string name="map_gpx_analysis_loading">Calcolo GPX statistiche…</string>
 
-    <string name="map_gpx_analysis_lowest">Più basso point</string>
+    <string name="map_gpx_analysis_lowest">Punto più basso</string>
 
-    <string name="map_gpx_analysis_points">Traccia points: %1$d</string>
+    <string name="map_gpx_analysis_points">Punti traccia: %1$d</string>
 
     <string name="map_gpx_analysis_speed">Esame al %1$s</string>
 
@@ -1520,7 +1520,7 @@
 
     <string name="map_location_waiting">Attendere la posizione</string>
 
-    <string name="map_measure_hint">Tenere due dita sulla mappa. Trascinare point per regolare.</string>
+    <string name="map_measure_hint">Tieni due dita sulla mappa. Trascina uno dei due punti per regolare.</string>
 
     <string name="map_measure_hint_got_it">Capito.</string>
 
@@ -1548,7 +1548,7 @@
 
     <string name="map_offline_map_file_not_readable">La mappa selezionata non potrebbe essere aperta.</string>
 
-    <string name="map_offline_map_folder_permission_lost">L'accesso alla cartella della mappa non è più disponibile.</string>
+    <string name="map_offline_map_folder_permission_lost">L\'accesso alla cartella delle mappe non è più disponibile. Selezionala di nuovo.</string>
 
     <string name="map_offline_map_folder_scan_failed">La cartella della mappa non poteva essere scansionata.</string>
 
@@ -1602,31 +1602,31 @@
 
     <string name="map_poi_change_location">Cambia posizione</string>
 
-    <string name="map_poi_hide_content_description">Nascondi points di interesse</string>
+    <string name="map_poi_hide_content_description">Nascondi i punti di interesse</string>
 
     <string name="map_poi_name_hint">Nome</string>
 
     <string name="map_poi_save_failed">Non poteva salvare questo POI.</string>
 
-    <string name="map_poi_show_content_description">Mostra points of interest</string>
+    <string name="map_poi_show_content_description">Mostra i punti di interesse</string>
 
-    <string name="map_poi_tap_to_add">Spostare la mappa per posizionare il pointer, quindi scegliere Usa pointer. È inoltre possibile toccare la mappa.</string>
+    <string name="map_poi_tap_to_add">Sposta la mappa per posizionare il puntatore, poi scegli Usa puntatore. Puoi anche toccare la mappa.</string>
 
-    <string name="map_poi_tap_to_add_compact">Spostare la mappa o toccare per scegliere un point.</string>
+    <string name="map_poi_tap_to_add_compact">Sposta la mappa o tocca per scegliere un punto.</string>
 
     <string name="map_poi_type_bike">Bicicletta</string>
 
-    <string name="map_poi_type_custom">point doganale</string>
+    <string name="map_poi_type_custom">Punto personalizzato</string>
 
-    <string name="map_poi_type_generic">Point di interesse</string>
+    <string name="map_poi_type_generic">Punto di interesse</string>
 
     <string name="map_poi_type_toilet">Servizi igienici</string>
 
-    <string name="map_poi_use_pointer">Utilizzare pointer</string>
+    <string name="map_poi_use_pointer">Usa puntatore</string>
 
-    <string name="map_pointer_content_description">Mappa pointer</string>
+    <string name="map_pointer_content_description">Puntatore al centro della mappa</string>
 
-    <string name="map_popup_action_checkpoint">Controllo poi</string>
+    <string name="map_popup_action_checkpoint">Checkpoint</string>
 
     <string name="map_popup_action_navigate">Navigare</string>
 
@@ -1658,7 +1658,7 @@
 
     <string name="map_route_analyzer_a_to_end">A → E</string>
 
-    <string name="map_route_analyzer_add_second_point">Aggiungere il secondo point (B)</string>
+    <string name="map_route_analyzer_add_second_point">Aggiungi il secondo punto (B)</string>
 
     <string name="map_route_analyzer_ascent_header">↑</string>
 
@@ -1668,9 +1668,9 @@
 
     <string name="map_route_analyzer_segment_header">Segmento</string>
 
-    <string name="map_route_analyzer_select_point_b">Selezionare point B</string>
+    <string name="map_route_analyzer_select_point_b">Seleziona il punto B</string>
 
-    <string name="map_route_analyzer_select_point_b_hint">Long-press la stessa GPX traccia per posizionare point B.</string>
+    <string name="map_route_analyzer_select_point_b_hint">Tieni premuto sulla stessa traccia GPX per posizionare il punto B.</string>
 
     <string name="map_route_analyzer_start_to_a">S → A</string>
 
@@ -1680,7 +1680,7 @@
 
     <string name="map_route_tools_choose_type">Scegli come creare il percorso.</string>
 
-    <string name="map_route_tools_clear_points_content_description">Cancella tutto il percorso points</string>
+    <string name="map_route_tools_clear_points_content_description">Cancella tutti i punti del percorso</string>
 
     <string name="map_route_tools_coordinates_hint">Crea un percorso dalla tua posizione attuale alle coordinate inserite.</string>
 
@@ -1694,7 +1694,7 @@
 
     <string name="map_route_tools_destination_selected">Destinazione selezionata.</string>
 
-    <string name="map_route_tools_direct_estimate">Stime dirette da points selezionati</string>
+    <string name="map_route_tools_direct_estimate">Stima diretta dai punti selezionati</string>
 
     <string name="map_route_tools_extend">Salvare il percorso esteso</string>
 
@@ -1710,11 +1710,11 @@
 
     <string name="map_route_tools_modify_route">Modificare un percorso GPX</string>
 
-    <string name="map_route_tools_multi_point">Multi-point percorso</string>
+    <string name="map_route_tools_multi_point">Percorso a più punti</string>
 
-    <string name="map_route_tools_multi_point_count">%1$d points selezionati</string>
+    <string name="map_route_tools_multi_point_count">%1$d punti selezionati</string>
 
-    <string name="map_route_tools_multi_point_hint">Posizionare ogni point sotto il balestra e premere +. Selezionare almeno due points, quindi creare il percorso.</string>
+    <string name="map_route_tools_multi_point_hint">Posiziona ogni punto sotto il mirino e premi +. Seleziona almeno due punti, poi crea il percorso.</string>
 
     <string name="map_route_tools_new_end_hint">Posizionare la nuova estremità sotto il balestra, quindi premere +.</string>
 
@@ -1726,31 +1726,31 @@
 
     <string name="map_route_tools_no_routes">Non sono disponibili percorsi GPX caricati.</string>
 
-    <string name="map_route_tools_point_a_hint">Spostare la mappa per posizionare point A sotto il baldacchino, quindi premere +.</string>
+    <string name="map_route_tools_point_a_hint">Sposta la mappa per posizionare il punto A sotto il mirino, poi premi +.</string>
 
-    <string name="map_route_tools_point_a_missing">Point A non selezionato.</string>
+    <string name="map_route_tools_point_a_missing">Punto A non selezionato.</string>
 
-    <string name="map_route_tools_point_a_to_b">Poi A → point B</string>
+    <string name="map_route_tools_point_a_to_b">Punto A → punto B</string>
 
-    <string name="map_route_tools_point_a_to_b_hint">Posizionare A e B sotto il balestra e premere + dopo ogni point.</string>
+    <string name="map_route_tools_point_a_to_b_hint">Posiziona A e B sotto il mirino e premi + dopo ogni punto.</string>
 
-    <string name="map_route_tools_point_b_hint">Spostare la mappa per posizionare point B sotto il baldacchino, quindi premere +.</string>
+    <string name="map_route_tools_point_b_hint">Sposta la mappa per posizionare il punto B sotto il mirino, poi premi +.</string>
 
-    <string name="map_route_tools_point_b_missing">Point B non selezionato.</string>
+    <string name="map_route_tools_point_b_missing">Punto B non selezionato.</string>
 
-    <string name="map_route_tools_point_selected">Percorso point selezionato.</string>
+    <string name="map_route_tools_point_selected">Punto del percorso selezionato.</string>
 
-    <string name="map_route_tools_points_progress">%1$d points selezionati</string>
+    <string name="map_route_tools_points_progress">%1$d punti selezionati</string>
 
-    <string name="map_route_tools_points_selected">Points A e B selezionati.</string>
+    <string name="map_route_tools_points_selected">Punti A e B selezionati.</string>
 
     <string name="map_route_tools_replace_section">Sostituire A–B</string>
 
     <string name="map_route_tools_reset_coordinates">Coordinate chiare</string>
 
-    <string name="map_route_tools_reset_points">Scegli il percorso points di nuovo</string>
+    <string name="map_route_tools_reset_points">Scegli di nuovo i punti del percorso</string>
 
-    <string name="map_route_tools_reshape_anchor_hint">Posizionare un GPX point sotto il balestra e premere + per impostare il nuovo inizio curva.</string>
+    <string name="map_route_tools_reshape_anchor_hint">Posiziona un punto del GPX sotto il mirino e premi + per impostare l\'inizio della nuova curva.</string>
 
     <string name="map_route_tools_reshape_anchor_missing">Percorso ancoraggio non selezionato.</string>
 
@@ -1766,7 +1766,7 @@
 
     <string name="map_route_tools_save_modified">Salvare il percorso modificato</string>
 
-    <string name="map_route_tools_select_center_content_description">Selezionare il centro point</string>
+    <string name="map_route_tools_select_center_content_description">Seleziona il punto centrale</string>
 
     <string name="map_route_tools_step_progress">Fase %1$d di %2$d</string>
 
@@ -1846,7 +1846,7 @@
 
     <string name="map_source_open_andro_maps">OpenAndroMaps (consigliato, in tutto il mondo)</string>
 
-    <string name="map_source_open_andro_maps_guidance">Mappa download &gt; selezionare la tua area &gt; Scarica V5 Mappa: Karte/Map.</string>
+    <string name="map_source_open_andro_maps_guidance">Map downloads > seleziona la tua area > Download V5 Map: Karte/Map.</string>
 
     <string name="map_source_open_hiking">OpenHiking (Europa)</string>
 
@@ -1926,17 +1926,17 @@
 
     <string name="map_tools_gpx_downhill_rate">Tasso di discesa: %1$d m/h</string>
 
-    <string name="map_tools_gpx_empty">No GPX file sono disponibili.</string>
+    <string name="map_tools_gpx_empty">Nessun file GPX disponibile.</string>
 
     <string name="map_tools_gpx_flat_speed">Velocità piana: %1$.1f %2$s</string>
 
     <string name="map_tools_gpx_global_visibility">Visualizza GPX tracce sulla mappa</string>
 
-    <string name="map_tools_gpx_loading">Caricamento GPX file…</string>
+    <string name="map_tools_gpx_loading">Caricamento dei file GPX…</string>
 
     <string name="map_tools_gpx_open_analysis">Aprire GPX dettagli</string>
 
-    <string name="map_tools_gpx_routes_heading">GPX file</string>
+    <string name="map_tools_gpx_routes_heading">File GPX</string>
 
     <string name="map_tools_gpx_settings_analysis_heading">GPX analisi e ETA</string>
 
@@ -2038,7 +2038,7 @@
 
     <string name="map_tools_maps_online_elevation">Ritardo di elevazione online</string>
 
-    <string name="map_tools_maps_online_elevation_summary">Utilizzare le piastrelle di terreno Mapzen memorizzate nella cache quando manca l'altezza locale. Richieste di AWS identificare l'area della mappa vista.</string>
+    <string name="map_tools_maps_online_elevation_summary">Usa le tile del terreno Mapzen in cache quando mancano i dati di elevazione locali. Le richieste ad AWS identificano l\'area della mappa visualizzata. L\'ombreggiatura del rilievo si controlla separatamente.</string>
 
     <string name="map_tools_maps_quick_display_heading">Visualizzazione rapida della mappa</string>
 
@@ -2090,13 +2090,13 @@
 
     <string name="map_tools_maps_zoom_buttons_fade_progressive">Progressi</string>
 
-    <string name="map_tools_maps_zoom_buttons_fade_progressive_summary">I pulsanti appaiono quando si tocca la mappa, poi sbiadiscono dopo 3 secondi.</string>
+    <string name="map_tools_maps_zoom_buttons_fade_progressive_summary">I pulsanti compaiono quando tocchi la mappa e svaniscono dopo 3 secondi. Durante lo spostamento restano nascosti.</string>
 
     <string name="map_tools_maps_zoom_range_heading">Gamma di zoom</string>
 
     <string name="map_tools_poi_empty">Non sono disponibili database telefonici POI.</string>
 
-    <string name="map_tools_poi_global_visibility">Mostra points di interesse sulla mappa</string>
+    <string name="map_tools_poi_global_visibility">Mostra i punti di interesse sulla mappa</string>
 
     <string name="map_tools_poi_popup_auto_close">Automaticamente chiudi POI popup</string>
 
@@ -2110,7 +2110,7 @@
 
     <string name="map_tools_poi_settings_sources_heading">POI fonti</string>
 
-    <string name="map_tools_poi_settings_sources_summary">POI database e GPX waypoint link</string>
+    <string name="map_tools_poi_settings_sources_summary">Database POI e collegamenti ai waypoint GPX</string>
 
     <string name="map_tools_poi_source_available">Disponibile</string>
 
@@ -2134,7 +2134,7 @@
 
     <string name="map_tools_settings_clear_cache_done">Cache sgomberato: %1$s liberato</string>
 
-    <string name="map_tools_settings_clear_cache_message">Rimuove le tessere, le anteprime, l'indice di ricerca e le cache di rilievo, vengono ricostruite quando necessario. Le mappe, le rotte, POIs e le registrazioni sono conservate.</string>
+    <string name="map_tools_settings_clear_cache_message">Rimuove tile temporanee della mappa, anteprime, indice di ricerca e cache del rilievo. Vengono ricreati quando servono. Mappe, percorsi, POI e registrazioni vengono conservati.</string>
 
     <string name="map_tools_settings_clear_cache_summary">%1$s di mappe, anteprime, ricerca e salvataggi</string>
 
@@ -2142,9 +2142,9 @@
 
     <string name="map_tools_settings_clear_partial_done">File parziali cancellati: %1$d</string>
 
-    <string name="map_tools_settings_clear_partial_download_running">Attendere che il download corrente o i dati si muovano per finire</string>
+    <string name="map_tools_settings_clear_partial_download_running">Attendi il completamento del download o dello spostamento dei dati in corso</string>
 
-    <string name="map_tools_settings_clear_partial_message">Elimina %1$d file di download e importazione incompiuti (%2$s). Un pacchetto di download in pausa riavvia dall'inizio.</string>
+    <string name="map_tools_settings_clear_partial_message">Elimina %1$d file di download e importazione incompleti (%2$s). Un download di pacchetto in pausa ricomincerà dall\'inizio.</string>
 
     <string name="map_tools_settings_clear_partial_none">Nessun file parziale per cancellare</string>
 
@@ -2324,7 +2324,7 @@
 
     <string name="mission_plan_forecast_unavailable">"Previsione non disponibile"</string>
 
-    <string name="mission_plan_from_gpx_route_distance_elevation_and_waypoints">"A partire da GPX distanza, altezza e viapoints, non inferisce condizioni di percorso o pericoli."</string>
+    <string name="mission_plan_from_gpx_route_distance_elevation_and_waypoints">In base a distanza, dislivello e waypoint del percorso GPX. Non deduce le condizioni del sentiero né i pericoli.</string>
 
     <string name="mission_plan_gpx_start_midpoint_and_finish">"GPX inizio, metàpoint, e finire"</string>
 
@@ -2334,7 +2334,7 @@
 
     <string name="mission_plan_high_value">"alto %1$s"</string>
 
-    <string name="mission_plan_import_a_gpx_route_first_you_can">"Importa prima un percorso GPX, poi puoi fare un giorno dall'itinerario completo o semplicemente un intervallo."</string>
+    <string name="mission_plan_import_a_gpx_route_first_you_can">Importa prima un percorso GPX. Poi potrai creare un giorno dall\'intero percorso o solo da un tratto.</string>
 
     <string name="mission_plan_import_gpx_routes_first_then_add_each">"Importare GPX percorsi prima, poi aggiungere ciascuno al vostro piano."</string>
 
@@ -2364,7 +2364,7 @@
 
     <string name="mission_plan_overnight_value">"Pernottamento: %1$s"</string>
 
-    <string name="mission_plan_plan_each_hiking_day_without_copying_gpx">"Pianifica ogni giorno di escursioni senza copiare GPX file"</string>
+    <string name="mission_plan_plan_each_hiking_day_without_copying_gpx">Pianifica ogni giorno di escursione senza copiare i file GPX</string>
 
     <string name="mission_plan_planned_start_hh_mm_optional">"Inizio pianificato (HH:mm, opzionale)"</string>
 
@@ -2424,7 +2424,7 @@
 
     <string name="mission_profile_day_value_plan_profile">"Giorno %1$d profilo piano"</string>
 
-    <string name="mission_profile_elevation_comes_from_the_gpx_weather_is">"Il tempo viene mostrato solo a GPX inizio preparato, metà point e campioni di finitura - non c'è tempo inventato tra loro. GPX"</string>
+    <string name="mission_profile_elevation_comes_from_the_gpx_weather_is">L\'altitudine proviene dal GPX. Il meteo viene mostrato solo nei campioni preparati di partenza, metà percorso e arrivo del GPX: tra questi non viene inventato alcun meteo.</string>
 
     <string name="mission_profile_elevation_distance_planned_time">"ELEVAZIONE • DISTENZA • TEMPO DI LAVORO"</string>
 
@@ -2442,7 +2442,7 @@
 
     <string name="mission_profile_the_gpx_has_insufficient_elevation_values_so">"Il GPX ha valori di elevazione insufficienti, quindi vengono mostrati solo i marcatori di distanza e di tempo."</string>
 
-    <string name="mission_profile_this_gpx_day_does_not_contain_enough">"Questo GPX giorno non contiene abbastanza points per un profilo di elevazione."</string>
+    <string name="mission_profile_this_gpx_day_does_not_contain_enough">Questo giorno GPX non contiene abbastanza punti per un profilo altimetrico.</string>
 
     <string name="mission_profile_value_value_m_scroll_sideways_to_inspect">"%1$d–%2$d m • scorrimento lateralmente per ispezionare il percorso"</string>
 
@@ -2452,12 +2452,12 @@
 
     <string name="mission_timeline_climb">"Salite!"</string>
 
-    <plurals name="mission_unavailable_days"><item quantity="one">"%1$d giorno salvato non è disponibile perché il suo percorso GPX non può essere letto."</item><item quantity="other">"%1$d giorni salvati non sono disponibili perché il suo percorso GPX non può essere letto."</item><item quantity="many">"%1$d giorni salvati non sono disponibili perché il suo percorso GPX non può essere letto."</item></plurals>
+    <plurals name="mission_unavailable_days"><item quantity="one">%1$d giorno salvato non è disponibile perché il suo percorso GPX non può essere letto. Importa di nuovo il percorso corrispondente prima di inviare quel giorno all\'orologio.</item><item quantity="other">%1$d giorni salvati non sono disponibili perché il loro percorso GPX non può essere letto. Importa di nuovo il percorso corrispondente prima di inviare quei giorni all\'orologio.</item><item quantity="many">%1$d giorni salvati non sono disponibili perché il loro percorso GPX non può essere letto. Importa di nuovo il percorso corrispondente prima di inviare quei giorni all\'orologio.</item></plurals>
     <string name="mission_weather_midpoint">"Midpoi"</string>
 
     <string name="offline_bundle_a_map_is_required_for_a_phone">"Una mappa è necessaria per un pacchetto telefonico."</string>
 
-    <string name="offline_bundle_brouter_routing">"BRouter routing"</string>
+    <string name="offline_bundle_brouter_routing">Routing BRouter</string>
 
     <string name="offline_bundle_cannot_read_map_bounds_for_elevation">"Non è possibile leggere i limiti della mappa per l'elevazione."</string>
 
@@ -2506,17 +2506,17 @@
 
     <string name="offline_feature_save_poi">Salvare POI</string>
 
-    <string name="offline_feature_session_changed">La navigazione è cambiata mentre la rotta era in fase di preparazione.</string>
+    <string name="offline_feature_session_changed">La navigazione è cambiata mentre il percorso veniva preparato. Riprova.</string>
 
-    <string name="offline_feature_stop_failed">La navigazione attuale non poteva essere fermata.</string>
+    <string name="offline_feature_stop_failed">Impossibile interrompere la navigazione in corso. Riprova.</string>
 
     <string name="phone_arkluz_authentication">GlanceMap non poteva autenticarsi con Arkluz. Aggiornare l'app, o il supporto di contatto se è già aggiornato.</string>
 
-    <string name="phone_arkluz_network_interrupted">La connessione di rete a Arkluz è stata interrotta.</string>
+    <string name="phone_arkluz_network_interrupted">La connessione di rete ad Arkluz è stata interrotta. Riprova.</string>
 
     <string name="phone_arkluz_server_error">Errore del server</string>
 
-    <string name="phone_arkluz_timeout">Arkluz non ha risposto in tempo.</string>
+    <string name="phone_arkluz_timeout">Arkluz non ha risposto in tempo. Riprova.</string>
 
     <string name="phone_arkluz_unknown_error">errore sconosciuto</string>
 
@@ -2528,19 +2528,19 @@
 
     <string name="phone_files_cancelling_poi_import">"Annullamento POI importazione…"</string>
 
-    <string name="phone_files_cancelling_routing_download">"Cancellazione routing download…"</string>
+    <string name="phone_files_cancelling_routing_download">Annullamento del download del routing…</string>
 
     <string name="phone_files_connect_to_watch_first">"Collegatevi per guardare prima."</string>
 
     <string name="phone_files_converted_value_file_s_to_poi">"Convertito %1$d file(i) in .poi"</string>
 
-    <string name="phone_files_converted_value_waypoint_gpx_file_s_to">"Convertito %1$d modopoint GPX file(i) a .poi"</string>
+    <string name="phone_files_converted_value_waypoint_gpx_file_s_to">%1$d file GPX di waypoint convertiti in .poi</string>
 
     <string name="phone_files_converting_geojson_to_poi">"Convertire GeoJSON in POI…"</string>
 
     <string name="phone_files_could_not_open_email_draft">"Non potrebbe aprire la bozza di email"</string>
 
-    <string name="phone_files_extracted_poi_from_value_gpx_file_s">"Estratto POI da %1$d GPX file(i), "</string>
+    <string name="phone_files_extracted_poi_from_value_gpx_file_s">"POI estratti da %1$d file GPX, "</string>
 
     <string name="phone_files_failed_to_open_selected_folder">"Non è riuscito ad aprire la cartella selezionata."</string>
 
@@ -2558,7 +2558,7 @@
 
     <string name="phone_files_geojson_is_too_large_valuemb_please_use">"GeoJSON è troppo grande (%1$dMB). Si prega di utilizzare un file più piccolo."</string>
 
-    <string name="phone_files_import_area_is_too_large_for_this">"L'area di importazione è troppo grande per questo telefono."</string>
+    <string name="phone_files_import_area_is_too_large_for_this">L\'area di importazione è troppo grande per questo telefono. Usa un\'area più piccola.</string>
 
     <string name="phone_files_import_complete">"Importa completa."</string>
 
@@ -2566,7 +2566,7 @@
 
     <string name="phone_files_importing_osm_data_for_enrichment">"Importazione di OSM dati per arricchimento…"</string>
 
-    <string name="phone_files_merging_refuges_info_osm">"Merging Refuges.info + OSM…"</string>
+    <string name="phone_files_merging_refuges_info_osm">Unione di Refuges.info + OSM…</string>
 
     <string name="phone_files_no_file_available_to_save">"Nessun file disponibile per salvare."</string>
 
@@ -2594,9 +2594,9 @@
 
     <string name="phone_files_poi_import_failed">"POI importazione fallita."</string>
 
-    <string name="phone_files_poi_imported_value_points">"POI importato: %1$d points"</string>
+    <string name="phone_files_poi_imported_value_points">POI importati: %1$d punti</string>
 
-    <string name="phone_files_preparing_openstreetmap_import">"Preparazione di OpenStreetMap import…"</string>
+    <string name="phone_files_preparing_openstreetmap_import">Preparazione dell\'importazione OpenStreetMap…</string>
 
     <string name="phone_files_preparing_routing_packs">"Preparare i pacchetti di routing…"</string>
 
@@ -2612,11 +2612,11 @@
 
     <string name="phone_files_routing_already_available_value_pack_s_already_2">"Routing già disponibile (%1$d pack(s) già presenti)."</string>
 
-    <string name="phone_files_routing_download_already_running">"Routing download già in esecuzione."</string>
+    <string name="phone_files_routing_download_already_running">Download del routing già in corso.</string>
 
-    <string name="phone_files_routing_download_cancelled">"Il download di routine è stato cancellato."</string>
+    <string name="phone_files_routing_download_cancelled">Download del routing annullato.</string>
 
-    <string name="phone_files_routing_download_failed">"Il download di routine è fallito."</string>
+    <string name="phone_files_routing_download_failed">Download del routing non riuscito.</string>
 
     <string name="phone_files_routing_packs_ready">"Preparate i pacchetti di routing."</string>
 
@@ -2722,7 +2722,7 @@
 
     <string name="phone_guidance_reverse_title">Invertire questa strada?</string>
 
-    <string name="phone_guidance_route_unavailable">Questo percorso GPX non è disponibile o non ha abbastanza points.</string>
+    <string name="phone_guidance_route_unavailable">Questo percorso GPX non è disponibile o non ha abbastanza punti.</string>
 
     <string name="phone_guidance_speech_arrived">Sei arrivato.</string>
 
@@ -2750,7 +2750,7 @@
 
     <string name="phone_guidance_start_here_action">Inizia qui</string>
 
-    <string name="phone_guidance_start_here_message">Sei sulla strada, inizia la guida dalla tua posizione attuale?</string>
+    <string name="phone_guidance_start_here_message">Sei sul percorso. Vuoi iniziare la guida dalla tua posizione attuale?</string>
 
     <string name="phone_guidance_start_here_title">Cominci da qui?</string>
 
@@ -2838,7 +2838,7 @@
 
     <string name="phone_rec_notification_title">GlanceMap registrazione</string>
 
-    <string name="phone_rec_points">%1$d poi</string>
+    <string name="phone_rec_points">%1$d punti</string>
 
     <string name="phone_rec_profile">Attività: %1$s</string>
 
@@ -2880,7 +2880,7 @@
 
     <string name="phone_rec_status_idle">Pronti a registrare</string>
 
-    <string name="phone_rec_status_location_unavailable">Controllare le impostazioni della posizione, poi mettere in pausa e riprendere a riprovare.</string>
+    <string name="phone_rec_status_location_unavailable">Posizione non disponibile. Controlla le impostazioni di localizzazione, poi metti in pausa e riprendi per riprovare.</string>
 
     <string name="phone_rec_status_permission">Il permesso di localizzazione è necessario per registrare.</string>
 
@@ -2972,7 +2972,7 @@
 
     <string name="phone_worldwind_missing_dem">Nessun dato locale di elevazione. Terrain è piatto.</string>
 
-    <string name="phone_worldwind_no_dem_here">Non c'è nessuna elevazione valida in questa posizione.</string>
+    <string name="phone_worldwind_no_dem_here">Nessuna altitudine valida in questa posizione. Il terreno potrebbe apparire piatto.</string>
 
 
     <string name="phone_worldwind_online_dem_disabled">Nessun dato locale di elevazione. Abilitare l'elevazione online per mostrare terreno.</string>
@@ -2993,7 +2993,7 @@
 
     <string name="quick_guide_dialog_title_map_legend">Mappa Guida alla leggenda</string>
 
-    <string name="quick_guide_dialog_title_transfer">Invia a Watch Guide</string>
+    <string name="quick_guide_dialog_title_transfer">Guida all\'invio all\'orologio</string>
 
     <string name="quick_guide_general_title">Benvenuti al GlanceMap Companion</string>
 
@@ -3043,11 +3043,11 @@
 
     <string name="quick_guide_tools_icon_content_description">Strumenti</string>
 
-    <string name="quick_guide_transfer_areas_choose">Per POI e download di routing, prima scegliere l'area di cui hai bisogno.</string>
+    <string name="quick_guide_transfer_areas_choose">Per i download di POI e routing, scegli prima l\'area che ti serve.</string>
 
     <string name="quick_guide_transfer_areas_map">Puoi scegliere un'area sulla mappa, scegliere una regione.</string>
 
-    <string name="quick_guide_transfer_areas_poi">POI downloads OSM points di interesse.</string>
+    <string name="quick_guide_transfer_areas_poi">POI scarica i punti di interesse di OSM.</string>
 
     <string name="quick_guide_transfer_areas_refresh">L'ultima importazione rinfrescante ripete l'area precedente.</string>
 
@@ -3107,7 +3107,7 @@
 
     <string name="refuges_action_save_on_phone">Salvare sul telefono</string>
 
-    <string name="refuges_area_bbox">Area BBox: %1$s</string>
+    <string name="refuges_area_bbox">BBox dell\'area: %1$s</string>
 
     <string name="refuges_area_method_manual_bbox">Inserisci BBox manualmente</string>
 
@@ -3265,27 +3265,27 @@
 
     <string name="route_tools_enter_a_valid_longitude_between_180_and">"Inserisci una longitudine valida tra -180 e 180."</string>
 
-    <string name="route_tools_move_the_selected_point_closer_to_the">"Spostare il selezionato point più vicino al attivo GPX."</string>
+    <string name="route_tools_move_the_selected_point_closer_to_the">Sposta il punto selezionato più vicino al GPX attivo.</string>
 
     <string name="route_tools_new_gpx">"nuovo GPX"</string>
 
-    <string name="route_tools_pick_a_route_point_before_the_end">"Scegli una rotta point prima della fine del GPX."</string>
+    <string name="route_tools_pick_a_route_point_before_the_end">Scegli un punto del percorso prima della fine del GPX.</string>
 
-    <string name="route_tools_pick_point_a_on_the_route_first">"Scegli point A sulla rotta prima."</string>
+    <string name="route_tools_pick_point_a_on_the_route_first">Scegli prima il punto A sul percorso.</string>
 
-    <string name="route_tools_pick_point_b_on_the_route_first">"Scegli point B sulla rotta prima."</string>
+    <string name="route_tools_pick_point_b_on_the_route_first">Scegli prima il punto B sul percorso.</string>
 
     <string name="route_tools_route_saved_value">"Percorso salvato: %1$s"</string>
 
-    <string name="route_tools_select_a_route_point_first">"Selezionare un percorso point prima."</string>
+    <string name="route_tools_select_a_route_point_first">Seleziona prima un punto del percorso.</string>
 
-    <string name="route_tools_select_two_different_points">"Seleziona due differenti points."</string>
+    <string name="route_tools_select_two_different_points">Seleziona due punti diversi.</string>
 
-    <string name="route_tools_select_two_different_points_on_the_route">"Selezionare due differenti points sulla rotta."</string>
+    <string name="route_tools_select_two_different_points_on_the_route">Seleziona due punti diversi sul percorso.</string>
 
     <string name="route_tools_the_selected_gpx_has_no_editable_route">"Il GPX selezionato non ha alcuna via modificabile."</string>
 
-    <string name="route_tools_the_selected_gpx_has_no_route_points">"Il GPX selezionato non ha percorso points."</string>
+    <string name="route_tools_the_selected_gpx_has_no_route_points">Il GPX selezionato non ha punti di percorso.</string>
 
     <string name="route_tools_this_route_action_does_not_use_a">"Questa azione di rotta non utilizza una singola richiesta di percorso."</string>
 
@@ -3297,7 +3297,7 @@
 
     <string name="routing_action_save_on_phone">Salvare sul telefono</string>
 
-    <string name="routing_area_bbox">Area BBox: %1$s</string>
+    <string name="routing_area_bbox">BBox dell\'area: %1$s</string>
 
     <string name="routing_area_method_manual_bbox">Inserisci BBox manualmente</string>
 
@@ -3313,7 +3313,7 @@
 
     <string name="routing_bbox_label">Bistecca</string>
 
-    <string name="routing_download_complete_hint">È possibile salvare il file di routing (s) al telefono o inviarli all'orologio.</string>
+    <string name="routing_download_complete_hint">Download completato. Puoi salvare i file di routing sul telefono o inviarli all\'orologio.</string>
 
     <string name="routing_download_files_hint">I file vengono scaricati al telefono. Nella sezione 2, selezionare quelli che si desidera inviare all'orologio.</string>
 
@@ -3400,7 +3400,7 @@
 
 
 
-    <string name="storage_migration_cancelled_resume">I file copiati vengono salvati; selezionare nuovamente la destinazione per riprendere.</string>
+    <string name="storage_migration_cancelled_resume">La memoria originale è ancora in uso. I file copiati sono salvati; seleziona di nuovo la destinazione per riprendere.</string>
 
     <string name="storage_migration_finish_the_pending_move_to_value_first">"Finisci prima la mossa in sospeso a %1$s."</string>
 
@@ -3489,7 +3489,7 @@
 
     <string name="tracking_notification_position_sent">"Posizione inviata"</string>
 
-    <string name="tracking_notification_position_sent_stored_gps_points_still_waiting">"Posizione inviata; memorizzato GPS points ancora in attesa (%1$s)"</string>
+    <string name="tracking_notification_position_sent_stored_gps_points_still_waiting">Posizione inviata; punti GPS salvati ancora in attesa (%1$s)</string>
 
     <string name="tracking_notification_restoring_gps_tracking">"Ripristino GPS tracciamento"</string>
 
@@ -3507,9 +3507,9 @@
 
     <string name="tracking_notification_stopped_confirmation_failed">"Non è stata confermata, non è stata confermata."</string>
 
-    <string name="tracking_notification_stored_gps_point_could_not_be_replayed">"Archiviato GPS point non poteva essere riprodotto"</string>
+    <string name="tracking_notification_stored_gps_point_could_not_be_replayed">Impossibile reinviare un punto GPS salvato</string>
 
-    <string name="tracking_notification_stored_gps_points_still_waiting">"Archiviato GPS points ancora in attesa"</string>
+    <string name="tracking_notification_stored_gps_points_still_waiting">Punti GPS salvati ancora in attesa</string>
 
     <string name="tracking_notification_tracking_active">"Monitoraggio attivo"</string>
 
@@ -3529,7 +3529,7 @@
 
     <string name="tracking_notification_waiting_for_network_to_start_tracking_gps">"In attesa di una rete per iniziare a tracciare; GPS memorizzato per la riprovazione (%1$d in attesa)"</string>
 
-    <plurals name="tracking_replayed_gps_points"><item quantity="one">"%1$s; riprodotto %2$d conservato GPS point"</item><item quantity="other">"%1$s; riprodotto %2$d conservato GPS points"</item><item quantity="many">"%1$s; riprodotto %2$d conservato GPS points"</item></plurals>
+    <plurals name="tracking_replayed_gps_points"><item quantity="one">%1$s; reinviato %2$d punto GPS salvato</item><item quantity="other">%1$s; reinviati %2$d punti GPS salvati</item><item quantity="many">%1$s; reinviati %2$d punti GPS salvati</item></plurals>
     <string name="transfer_action_cancel_transfer">Annullare il trasferimento?</string>
 
     <string name="transfer_action_confirm_stop">Sì, fermati.</string>
@@ -3557,7 +3557,7 @@
 
     <string name="transfer_download_gpx_content_description">Scarica GPX</string>
 
-    <string name="transfer_download_notifications_off">I trasferimenti funzionano ancora, ma gli avvisi di progresso di sfondo possono essere nascosti.</string>
+    <string name="transfer_download_notifications_off">Le notifiche sono disattivate. I trasferimenti funzionano comunque, ma gli avvisi di avanzamento in background potrebbero essere nascosti.</string>
 
     <string name="transfer_download_poi_content_description">Scarica POI</string>
 
@@ -3613,7 +3613,7 @@
 
     <string name="transfer_quick_guide_offline_hint">Una volta che i file sono sull'orologio, GlanceMap può lavorare offline senza il telefono.</string>
 
-    <string name="transfer_refresh_last_download_action">Aggiornare l'ultimo download</string>
+    <string name="transfer_refresh_last_download_action">Aggiorna l\'ultimo download</string>
 
     <string name="transfer_refresh_last_import_action">Ultimo aggiornamento</string>
 
@@ -3660,7 +3660,7 @@
 
     <string name="watch_status_disconnected">"L'orologio selezionato non è attualmente collegato al telefono oltre Bluetooth / Wear OS. Ricollegalo e tocca rinfresca."</string>
 
-    <string name="watch_status_timeout">"Controllare la connessione Bluetooth / Indossare OS, aprire l'applicazione orologio, quindi toccare rinfrescare."</string>
+    <string name="watch_status_timeout">L\'orologio non ha risposto. Controlla la connessione Bluetooth / Wear OS, apri l\'app sull\'orologio, poi tocca Aggiorna.</string>
 
     <string name="weather_condition_drizzle">"Dritto"</string>
 
@@ -3696,7 +3696,7 @@
     <string name="whats_new_feature_request_body">Ciao GlanceMap squadra,\n\nVorrei suggerire:\n\n\nPerché avrebbe aiutato:\n</string>
 
 
-    <string name="whats_new_feature_request_message">Dicci cosa ti piacerebbe vedere dopo.</string>
+    <string name="whats_new_feature_request_message">Hai un\'idea? Dicci cosa ti piacerebbe vedere in futuro.</string>
 
     <string name="whats_new_feature_request_subject">GlanceMap richiesta caratteristica</string>
 

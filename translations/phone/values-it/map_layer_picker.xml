@@ -6,7 +6,7 @@
 
     <string name="map_layer_picker_no_match">Nessuna mappa corrisponde alla tua ricerca.</string>
 
-    <string name="map_layer_picker_no_offline">Non sono ancora mappe offline.</string>
+    <string name="map_layer_picker_no_offline">Non ci sono ancora mappe offline. Aggiungile dalla Libreria.</string>
 
     <string name="map_layer_picker_none">Nessuna mappa</string>
 

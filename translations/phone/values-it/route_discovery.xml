@@ -20,9 +20,9 @@
 
     <string name="discovery_download">Scarica per offline</string>
 
-    <string name="discovery_download_failed">Non è possibile scaricare questo percorso.</string>
+    <string name="discovery_download_failed">Impossibile scaricare questo percorso. Riprova.</string>
 
-    <string name="discovery_download_info_scope">Download dettagli e crediti di origine solo. Non è disponibile nessuna geometria navigabile del percorso.</string>
+    <string name="discovery_download_info_scope">Scarica solo i dettagli e le fonti. Non è disponibile alcuna geometria del percorso navigabile.</string>
 
     <string name="discovery_download_route_scope">Salva la geometria nella Route Library, con dettagli e crediti di origine disponibili qui offline.</string>
 
@@ -46,11 +46,11 @@
 
     <string name="discovery_loading">Trovare percorsi pubblicati…</string>
 
-    <string name="discovery_location_permission">Permette l'accesso alla posizione per cercare vicino a te, o scegli un point sulla mappa.</string>
+    <string name="discovery_location_permission">Consenti l\'accesso alla posizione per cercare vicino a te oppure scegli un punto sulla mappa.</string>
 
     <string name="discovery_location_waiting">In attesa di una posizione corrente…</string>
 
-    <string name="discovery_map_failed">Non poteva mostrare questa rotta sulla mappa.</string>
+    <string name="discovery_map_failed">Impossibile mostrare questo percorso sulla mappa. Riprova.</string>
 
     <string name="discovery_map_loading">Carico percorso per la mappa…</string>
 
@@ -62,7 +62,7 @@
 
     <string name="discovery_no_sources">Abilitare una fonte di percorso per scoprire le rotte.</string>
 
-    <string name="discovery_offline_empty">Aprire un percorso e scegliere Download per offline per tenerlo qui.</string>
+    <string name="discovery_offline_empty">Apri un percorso e scegli Scarica per offline per tenerlo qui.</string>
 
     <string name="discovery_offline_failed">Non è possibile leggere le rotte scaricate. I file salvati sono stati conservati.</string>
 
@@ -74,19 +74,19 @@
 
     <string name="discovery_original">Visualizza fonte originale</string>
 
-    <string name="discovery_overpass_limit">Il servizio pubblico Overpass ha una capacità limitata, le più grandi distribuzioni richiedono un operatore approvato o self-host backend.</string>
+    <string name="discovery_overpass_limit">Il servizio pubblico Overpass ha una capacità limitata. Per usi più estesi serve un backend approvato dall\'operatore o ospitato in proprio.</string>
 
     <string name="discovery_overpass_url">OSM Overpass HTTPS endpoint</string>
 
     <string name="discovery_partial">Alcune fonti non sono disponibili. I risultati disponibili sono mostrati qui sotto.</string>
 
-    <string name="discovery_partial_empty">Alcune fonti non sono disponibili, non sono state trovate rotte nelle fonti che hanno risposto.</string>
+    <string name="discovery_partial_empty">Alcune fonti non sono disponibili. Nessun percorso trovato nelle fonti che hanno risposto.</string>
 
-    <string name="discovery_pick_hint">Toccare un point sulla mappa per cercare nelle vicinanze, o utilizzare il centro della mappa.</string>
+    <string name="discovery_pick_hint">Tocca un punto sulla mappa per cercare nelle vicinanze oppure usa il centro della mappa.</string>
 
     <string name="discovery_preview">Anteprima percorso mostrata sulla mappa.</string>
 
-    <string name="discovery_radius">Cercate circa 10 km intorno al centro della mappa, alcune fonti includono anche aree più lontane agli angoli.</string>
+    <string name="discovery_radius">Cerca nel raggio di circa 10 km dal centro della mappa. Alcune fonti includono anche aree più lontane agli angoli.</string>
 
     <string name="discovery_save">Salva nella Biblioteca</string>
 
@@ -108,17 +108,17 @@
 
     <string name="discovery_show_route_on_map">Mostra %1$s sulla mappa</string>
 
-    <string name="discovery_source_failed">Non poteva caricare questa fonte.</string>
+    <string name="discovery_source_failed">Impossibile caricare questa fonte. Prova a cercare di nuovo.</string>
 
-    <string name="discovery_source_rate_limited">Troppe richieste, aspettate prima di cercare di nuovo.</string>
+    <string name="discovery_source_rate_limited">Troppe richieste. Attendi prima di cercare di nuovo.</string>
 
     <string name="discovery_source_settings">Configurare le fonti di route</string>
 
-    <string name="discovery_source_timeout">Questa fonte ha richiesto troppo tempo per rispondere.</string>
+    <string name="discovery_source_timeout">Questa fonte ha impiegato troppo tempo a rispondere. Riprova più tardi.</string>
 
-    <string name="discovery_source_too_large">Questa zona ha restituito troppi dati di percorso. Prova un'altra ricerca point o fonte.</string>
+    <string name="discovery_source_too_large">Quest\'area ha restituito troppi dati sui percorsi. Prova un altro punto di ricerca o un\'altra fonte.</string>
 
-    <string name="discovery_source_unavailable">Questa fonte è temporaneamente non disponibile o sovraccaricata.</string>
+    <string name="discovery_source_unavailable">Questa fonte è temporaneamente non disponibile o sovraccarica. Riprova più tardi.</string>
 
     <string name="discovery_sources">Fonti di rotta</string>
 

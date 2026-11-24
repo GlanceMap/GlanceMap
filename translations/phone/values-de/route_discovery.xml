@@ -16,7 +16,7 @@
 
 
 
-    <string name="discovery_datatourisme_limit">DATAtourisme deckt Frankreich ab und benötigt einen konfigurierten API-Schlüssel.</string>
+    <string name="discovery_datatourisme_limit">DATAtourisme deckt Frankreich ab und erfordert einen konfigurierten API-Schlüssel. Die Ergebnisse enthalten derzeit nur Informationen.</string>
 
 
 
@@ -36,15 +36,15 @@
 
 
 
-    <string name="discovery_download">Download für Offline</string>
+    <string name="discovery_download">Für offline herunterladen</string>
 
 
 
-    <string name="discovery_download_failed">Ich konnte diese Route nicht herunterladen.</string>
+    <string name="discovery_download_failed">Diese Route konnte nicht heruntergeladen werden. Versuche es erneut.</string>
 
 
 
-    <string name="discovery_download_info_scope">Downloads und Quellennachweise, keine schiffbare Routengeometrie verfügbar.</string>
+    <string name="discovery_download_info_scope">Lädt nur Details und Quellenangaben herunter. Es ist keine navigierbare Routengeometrie verfügbar.</string>
 
 
 
@@ -92,7 +92,7 @@
 
 
 
-    <string name="discovery_location_permission">Erlauben Sie dem Standortzugriff, um in Ihrer Nähe zu suchen, oder wählen Sie einen point auf der Karte aus.</string>
+    <string name="discovery_location_permission">Erlaube den Standortzugriff, um in deiner Nähe zu suchen, oder wähle einen Punkt auf der Karte.</string>
 
 
 
@@ -100,7 +100,7 @@
 
 
 
-    <string name="discovery_map_failed">Ich konnte diese Route nicht auf der Karte zeigen.</string>
+    <string name="discovery_map_failed">Diese Route konnte nicht auf der Karte angezeigt werden. Versuche es erneut.</string>
 
 
 
@@ -108,7 +108,7 @@
 
 
 
-    <string name="discovery_map_selection_hint">Die überprüften Routen bleiben für diese Sitzung auf der Karte.</string>
+    <string name="discovery_map_selection_hint">Ausgewählte Routen bleiben während dieser Sitzung auf der Karte. Lade sie für die Offline-Nutzung separat herunter.</string>
 
 
 
@@ -116,7 +116,7 @@
 
 
 
-    <string name="discovery_no_geometry">Die vollständige Routengeometrie ist nicht verfügbar, Sie können nur die Informationen herunterladen.</string>
+    <string name="discovery_no_geometry">Die vollständige Routengeometrie ist nicht verfügbar. Du kannst nur die Informationen herunterladen.</string>
 
 
 
@@ -124,7 +124,7 @@
 
 
 
-    <string name="discovery_offline_empty">Öffnen Sie eine Route und wählen Sie Download for offline, um sie hier zu behalten.</string>
+    <string name="discovery_offline_empty">Öffne eine Route und wähle „Für offline herunterladen“, um sie hier zu behalten.</string>
 
 
 
@@ -156,15 +156,15 @@
 
 
 
-    <string name="discovery_partial">Einige Quellen sind nicht verfügbar, die verfügbaren Ergebnisse sind unten aufgeführt.</string>
+    <string name="discovery_partial">Einige Quellen sind nicht verfügbar. Die verfügbaren Ergebnisse werden unten angezeigt.</string>
 
 
 
-    <string name="discovery_partial_empty">Einige Quellen sind nicht verfügbar, und es wurden keine Routen in den Quellen gefunden, die darauf reagierten.</string>
+    <string name="discovery_partial_empty">Einige Quellen sind nicht verfügbar. In den Quellen, die geantwortet haben, wurden keine Routen gefunden.</string>
 
 
 
-    <string name="discovery_pick_hint">Tippen Sie auf eine point auf der Karte, um in der Nähe zu suchen, oder verwenden Sie das Kartenzentrum.</string>
+    <string name="discovery_pick_hint">Tippe auf einen Punkt auf der Karte, um in der Nähe zu suchen, oder verwende die Kartenmitte.</string>
 
 
 
@@ -172,7 +172,7 @@
 
 
 
-    <string name="discovery_radius">Etwa 10 km um das Kartenzentrum herum suchen, einige Quellen schließen auch weiter entfernte Ecken ein.</string>
+    <string name="discovery_radius">Sucht im Umkreis von etwa 10 km um die Kartenmitte. Einige Quellen beziehen auch weiter entfernte Bereiche an den Ecken ein.</string>
 
 
 
@@ -200,7 +200,7 @@
 
 
 
-    <string name="discovery_segments">Diese Route enthält separate Segmente, Lücken werden in der Vorschau erhalten und GPX gespeichert.</string>
+    <string name="discovery_segments">Diese Route besteht aus getrennten Segmenten. Lücken bleiben in der Vorschau und im gespeicherten GPX erhalten.</string>
 
 
 
@@ -232,7 +232,7 @@
 
 
 
-    <string name="discovery_source_too_large">Dieser Bereich hat zu viele Routendaten zurückgegeben. poi</string>
+    <string name="discovery_source_too_large">Dieser Bereich hat zu viele Routendaten geliefert. Versuche einen anderen Suchpunkt oder eine andere Quelle.</string>
 
 
 

@@ -10,7 +10,7 @@
 
     <string name="hike_add_break_here">Przerwa na kursor</string>
 
-    <string name="hike_add_checkpoint_here">Sprawdzić point przy kursorze</string>
+    <string name="hike_add_checkpoint_here">Punkt kontrolny przy kursorze</string>
 
     <string name="hike_alert_after_sunset">Wykończenie po zachodzie słońca (%1$s)</string>
 
@@ -54,11 +54,11 @@
 
     <string name="hike_bubble_rain_amount">Deszcz %1$d%% · %2$.1f mm</string>
 
-    <string name="hike_checkpoint_near_route">Wybierz point bliżej GPX. Przesuń profil najpierw tam, gdzie trasa się pokrywa.</string>
+    <string name="hike_checkpoint_near_route">Wybierz punkt bliżej GPX. Najpierw przesuń profil tam, gdzie trasa się nakłada.</string>
 
     <string name="hike_climb">+ %1$s</string>
 
-    <string name="hike_close_all_message">Przewodnik telefoniczny jest zgodny z dzisiejszą działalnością i zatrzyma się. Wszystkie plany są przechowywane, jeśli ponownie otworzysz trasy.</string>
+    <string name="hike_close_all_message">Prowadzenie w telefonie podąża za dzisiejszą aktywnością i zostanie zatrzymane. Wszystkie plany zostaną zachowane, jeśli ponownie otworzysz trasy. REC i prowadzenie na zegarku działają niezależnie.</string>
 
     <string name="hike_close_all_tabs">Zamknij wszystkie zakładki</string>
 
@@ -170,7 +170,7 @@
 
     <string name="hike_weather_not_loaded">Załaduj warunki pogodowe na trasie.</string>
 
-    <string name="hike_weather_partial">Niektóre prognozy trasy są niedostępne.</string>
+    <string name="hike_weather_partial">Niektóre prognozy dla trasy są niedostępne. Wczytane prognozy pozostają dostępne.</string>
 
     <string name="hike_weather_visibility">%1$.0f km</string>
 

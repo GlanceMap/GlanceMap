@@ -40,13 +40,13 @@
 
     <string name="discovery_intro">Descubre las caminatas publicadas de las fuentes que elijas.</string>
 
-    <string name="discovery_invalid_settings">Compruebe la URL y el formato de instancia HTTPS.</string>
+    <string name="discovery_invalid_settings">Comprueba la URL HTTPS y el formato de la instancia. Los cinco campos de la instancia son obligatorios.</string>
 
     <string name="discovery_library">Biblioteca de ruta</string>
 
     <string name="discovery_loading">Encontrar rutas publicadas…</string>
 
-    <string name="discovery_location_permission">Permitir el acceso a la ubicación para buscar cerca de usted, o elegir un point en el mapa.</string>
+    <string name="discovery_location_permission">Permite el acceso a la ubicación para buscar cerca de ti o elige un punto en el mapa.</string>
 
     <string name="discovery_location_waiting">Esperando una ubicación actual…</string>
 
@@ -82,7 +82,7 @@
 
     <string name="discovery_partial_empty">Algunas fuentes no están disponibles. No se encontraron rutas en las fuentes que respondieron.</string>
 
-    <string name="discovery_pick_hint">Pulse un point en el mapa para buscar en las inmediaciones o utilice el centro de mapa.</string>
+    <string name="discovery_pick_hint">Toca un punto del mapa para buscar en los alrededores o usa el centro del mapa.</string>
 
     <string name="discovery_preview">Ruta vista previa mostrada en el mapa.</string>
 
@@ -108,15 +108,15 @@
 
     <string name="discovery_show_route_on_map">Mostrar %1$s en el mapa</string>
 
-    <string name="discovery_source_failed">No podía cargar esta fuente, intenta buscar de nuevo.</string>
+    <string name="discovery_source_failed">No se pudo cargar esta fuente. Intenta buscar de nuevo.</string>
 
-    <string name="discovery_source_rate_limited">Espera antes de buscar otra vez.</string>
+    <string name="discovery_source_rate_limited">Demasiadas solicitudes. Espera antes de volver a buscar.</string>
 
     <string name="discovery_source_settings">Configurar las fuentes de ruta</string>
 
     <string name="discovery_source_timeout">Esta fuente tardó demasiado en responder. Inténtalo de nuevo más tarde.</string>
 
-    <string name="discovery_source_too_large">Esta zona devolvió demasiados datos de ruta. Prueba otra búsqueda point o fuente.</string>
+    <string name="discovery_source_too_large">Esta zona ha devuelto demasiados datos de rutas. Prueba otro punto de búsqueda u otra fuente.</string>
 
     <string name="discovery_source_unavailable">Esta fuente no está disponible o sobrecargada temporalmente. Inténtelo de nuevo más tarde.</string>
 

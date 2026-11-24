@@ -4,7 +4,7 @@
 
     <string name="phone_rec_discard_confirm_title">¿Clase de disco?</string>
 
-    <string name="phone_rec_no_track_stop_message">Se han registrado menos de 2 GPS points. Mantenga la grabación para recoger una pista o descarte esta grabación.</string>
+    <string name="phone_rec_no_track_stop_message">Se han registrado menos de dos puntos GPS. Sigue grabando para obtener un track o descarta esta grabación.</string>
 
     <string name="phone_rec_stop_title">Guardar grabación</string>
 

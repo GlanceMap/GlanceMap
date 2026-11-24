@@ -45,9 +45,9 @@
 
     <string name="weather_choose_location">Wybierz na mapie</string>
 
-    <string name="weather_choose_location_hint">Stuknij pozycję point lub znajdź miejsce, gdzie można załadować jej pogodę.</string>
+    <string name="weather_choose_location_hint">Dotknij punktu lub wyszukaj miejsce, aby wczytać jego pogodę.</string>
 
-    <string name="weather_choose_source">Wybierz trasę, użyj swojej obecnej lokalizacji lub wybierz point na mapie.</string>
+    <string name="weather_choose_source">Wybierz trasę, użyj bieżącej lokalizacji lub wybierz punkt na mapie.</string>
 
     <string name="weather_finding_location">Znalezienie aktualnego miejsca pobytu …</string>
 

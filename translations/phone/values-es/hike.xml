@@ -10,7 +10,7 @@
 
     <string name="hike_add_break_here">Rompe el cursor</string>
 
-    <string name="hike_add_checkpoint_here">Checkpoint en el cursor</string>
+    <string name="hike_add_checkpoint_here">Punto de control en el cursor</string>
 
     <string name="hike_alert_after_sunset">Finales después de la puesta de sol (%1$s)</string>
 
@@ -54,7 +54,7 @@
 
     <string name="hike_bubble_rain_amount">Lluvia %1$d%% · %2$.1f mm</string>
 
-    <string name="hike_checkpoint_near_route">Elige un point más cerca del GPX. Deslice el perfil primero donde la ruta se superpone.</string>
+    <string name="hike_checkpoint_near_route">Elige un punto más cerca del GPX. Desliza primero el perfil hasta donde la ruta se superpone.</string>
 
     <string name="hike_climb">+%1$s</string>
 

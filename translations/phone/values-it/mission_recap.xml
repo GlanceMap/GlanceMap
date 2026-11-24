@@ -2,7 +2,7 @@
 <resources>
     <string name="adventure_delete">Eliminare l'avventura</string>
 
-    <string name="adventure_delete_message">I suoi giorni, i pasti, le notti e le note vengono rimossi. GPX file rimangono nella vostra biblioteca.</string>
+    <string name="adventure_delete_message">I suoi giorni, pasti, notti e note vengono rimossi. I file GPX restano nella tua libreria. Questa operazione non può essere annullata.</string>
 
     <string name="adventure_delete_title">Eliminare %1$s?</string>
 
@@ -12,7 +12,7 @@
 
     <string name="adventure_duplicate_default_name">%1$s · Piano B</string>
 
-    <string name="adventure_duplicate_gpx_shared">Utilizza gli stessi GPX file della libreria.</string>
+    <string name="adventure_duplicate_gpx_shared">Usa gli stessi file GPX della tua libreria. Il meteo viene ricaricato per la copia.</string>
 
     <string name="adventure_duplicate_keep_logistics">Tenere i pasti, le notti e le prenotazioni</string>
 
@@ -32,7 +32,7 @@
 
     <string name="day_done_day_length">Giorno %1$d: %2$s</string>
 
-    <string name="day_done_location_unavailable">Permettete l'accesso alla posizione o scegliete il point sulla mappa.</string>
+    <string name="day_done_location_unavailable">La tua posizione non è disponibile. Consenti l\'accesso alla posizione o scegli il punto sulla mappa.</string>
 
     <string name="day_done_map_hint">Tocca la mappa dove il Giorno %1$d è veramente finito.</string>
 
@@ -44,9 +44,9 @@
 
     <string name="day_done_next_day">Il giorno %1$d inizia lì e diventa %2$s.</string>
 
-    <string name="day_done_not_on_route">Che point non poteva essere posizionato su GPX di questo giorno.</string>
+    <string name="day_done_not_on_route">Non è stato possibile posizionare quel punto sul GPX di questo giorno. Riprova più vicino al percorso.</string>
 
-    <string name="day_done_off_route">Questo point è %1$s dal GPX; il posto più vicino sulla rotta è utilizzato.</string>
+    <string name="day_done_off_route">Questo punto è a %1$s dal GPX; viene usato il punto più vicino sul percorso.</string>
 
     <string name="day_done_own_gpx">Il giorno successivo ha il suo GPX, quindi non cambia.</string>
 
@@ -123,7 +123,7 @@
 
     <string name="mission_tab_drag_preview">Giorno %1$d: %2$s · Giorno %3$d: %4$s</string>
 
-    <string name="mission_tab_missing">Questa avventura non esiste più, chiudi questa scheda e apri un'altra dal Piano Missione.</string>
+    <string name="mission_tab_missing">Questa avventura non esiste più. Chiudi questa scheda e aprine un\'altra dal Piano missione.</string>
 
     <string name="mission_tab_night">Notte: %1$s</string>
 

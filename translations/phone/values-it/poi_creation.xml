@@ -22,9 +22,9 @@
 
     <string name="poi_creation_longitude_range">Tra −180 e 180</string>
 
-    <string name="poi_creation_name_hint">Opzionale. Lasciare vuoto per usare Point.</string>
+    <string name="poi_creation_name_hint">Facoltativo. Lascia vuoto per usare «Punto».</string>
 
-    <string name="poi_creation_pick_map_hint">Toccare un point o posizionare il centro pointer.</string>
+    <string name="poi_creation_pick_map_hint">Tocca un punto o posiziona il puntatore centrale.</string>
 
     <string name="poi_creation_saved_in_library">Salvata nella tua libreria POI.</string>
 

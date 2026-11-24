@@ -89,11 +89,11 @@
 
 
 
-    <string name="weather_choose_location_hint">Tippen Sie auf einen point oder suchen Sie nach einem Ort, um sein Wetter zu laden.</string>
+    <string name="weather_choose_location_hint">Tippe auf einen Punkt oder suche nach einem Ort, um sein Wetter zu laden.</string>
 
 
 
-    <string name="weather_choose_source">Wählen Sie eine Route, verwenden Sie Ihren aktuellen Standort oder wählen Sie eine point auf der Karte.</string>
+    <string name="weather_choose_source">Wähle eine Route, verwende deinen aktuellen Standort oder wähle einen Punkt auf der Karte.</string>
 
 
 

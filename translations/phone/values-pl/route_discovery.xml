@@ -30,9 +30,9 @@
 
     <string name="discovery_duration">Szacowany czas wędrówki: %1$.1f h</string>
 
-    <string name="discovery_elevation">Aspect %1$.0f m · Descent %2$.0f m</string>
+    <string name="discovery_elevation">Podejście %1$.0f m · Zejście %2$.0f m</string>
 
-    <string name="discovery_empty">Nie znaleziono tu żadnych opublikowanych tras.</string>
+    <string name="discovery_empty">Nie znaleziono tu opublikowanych tras. Spróbuj innego obszaru lub źródła.</string>
 
     <string name="discovery_geotrek_help">Geotrek posiada katalogi regionalne. Dodaj do 8 przypadków publicznych, jeden na linię: nazwa 124; HTTPS baza URL 124; licencja 124; przypisanie 124; turystyka praktyki ID. Sprawdź każdy operator API dostępu i licencji treści najpierw.</string>
 
@@ -46,7 +46,7 @@
 
     <string name="discovery_loading">Znalezienie opublikowanych routes…</string>
 
-    <string name="discovery_location_permission">Umożliwić dostęp do lokalizacji, aby szukać w pobliżu, lub wybrać point na mapie.</string>
+    <string name="discovery_location_permission">Zezwól na dostęp do lokalizacji, aby szukać w pobliżu, lub wybierz punkt na mapie.</string>
 
     <string name="discovery_location_waiting">Czekam na aktualny lokacja…</string>
 
@@ -54,7 +54,7 @@
 
     <string name="discovery_map_loading">Trasa załadunku dla map…</string>
 
-    <string name="discovery_map_selection_hint">Na mapie tej sesji pozostają sprawdzone trasy.</string>
+    <string name="discovery_map_selection_hint">Zaznaczone trasy pozostają na mapie w tej sesji. Aby używać ich offline, pobierz je osobno.</string>
 
     <string name="discovery_near_me">Blisko mnie</string>
 
@@ -82,7 +82,7 @@
 
     <string name="discovery_partial_empty">Niektóre źródła są niedostępne. Nie znaleziono żadnych dróg w źródłach, które odpowiedziały.</string>
 
-    <string name="discovery_pick_hint">Dotknij point na mapie, aby przeszukać okolicę lub skorzystaj z centrum mapy.</string>
+    <string name="discovery_pick_hint">Dotknij punktu na mapie, aby szukać w pobliżu, lub użyj środka mapy.</string>
 
     <string name="discovery_preview">Podgląd trasy pokazany na mapie.</string>
 
@@ -110,13 +110,13 @@
 
     <string name="discovery_source_failed">Nie można wczytać tego źródła. Spróbuj ponownie szukać.</string>
 
-    <string name="discovery_source_rate_limited">Za dużo żądań.</string>
+    <string name="discovery_source_rate_limited">Zbyt wiele żądań. Odczekaj przed ponownym wyszukiwaniem.</string>
 
     <string name="discovery_source_settings">Konfiguracja źródeł trasy</string>
 
     <string name="discovery_source_timeout">To źródło zajęło zbyt dużo czasu, aby odpowiedzieć. Spróbuj ponownie później.</string>
 
-    <string name="discovery_source_too_large">Obszar ten zwrócił zbyt wiele danych o trasie. Spróbuj innego wyszukiwania point lub źródła.</string>
+    <string name="discovery_source_too_large">Ten obszar zwrócił zbyt dużo danych o trasach. Spróbuj innego punktu wyszukiwania lub innego źródła.</string>
 
     <string name="discovery_source_unavailable">To źródło jest tymczasowo niedostępne lub przeciążone. Spróbuj ponownie później.</string>
 

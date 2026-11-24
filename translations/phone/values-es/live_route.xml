@@ -4,7 +4,7 @@
 
     <string name="map_live_route_aim">Pásate el mapa para elegir un destino.</string>
 
-    <string name="map_live_route_calculating">Encontrar una ruta al pointer…</string>
+    <string name="map_live_route_calculating">Buscando una ruta hasta el marcador…</string>
 
     <string name="map_live_route_close">Apagad la ruta en vivo</string>
 
@@ -14,7 +14,7 @@
 
     <string name="map_live_route_lock">Ruta de bloqueo</string>
 
-    <string name="map_live_route_online_fallback_description">Los paquetes de rutina están desaparecidos aquí. El desplome en línea envía su ubicación y pointer a BRouter mientras que este avance está abierto.</string>
+    <string name="map_live_route_online_fallback_description">Aquí faltan paquetes de enrutamiento. Mientras esta vista previa esté abierta, la alternativa en línea envía tu ubicación y el marcador a BRouter.</string>
 
     <string name="map_live_route_retry_save">Guardar fallido · Retry</string>
 
@@ -24,7 +24,7 @@
 
     <string name="map_live_route_saving">Salvación…</string>
 
-    <string name="map_live_route_target_gap">La ruta termina %1$s desde el pointer.</string>
+    <string name="map_live_route_target_gap">La ruta termina a %1$s del marcador.</string>
 
     <string name="map_live_route_title">Ruta en vivo %1$s</string>
 

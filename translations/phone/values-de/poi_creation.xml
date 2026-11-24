@@ -13,7 +13,7 @@
 
 
 
-    <string name="poi_creation_coordinates_hint">Breite und Länge in Dezimalgrad eingeben, Minuszeichen und Dezimalkommas werden unterstützt.</string>
+    <string name="poi_creation_coordinates_hint">Gib Breite und Länge in Dezimalgrad ein. Minuszeichen und Dezimalkommas werden unterstützt.</string>
 
 
 
@@ -30,7 +30,7 @@
 
 
 
-    <string name="poi_creation_from_file_hint">Fügen Sie jeden Ort aus einer GPX Waypoints, einer GeoJSON- oder einer .poi-Datei hinzu, z. B. einen Export von Refuges.info.</string>
+    <string name="poi_creation_from_file_hint">Füge alle Orte aus einer GPX-Datei mit Wegpunkten, einer GeoJSON- oder einer .poi-Datei hinzu, z. B. einem Export von Refuges.info.</string>
 
 
 
@@ -42,11 +42,11 @@
 
 
 
-    <string name="poi_creation_name_hint">Optional. Leer lassen, um Point zu verwenden.</string>
+    <string name="poi_creation_name_hint">Optional. Leer lassen, um „Punkt“ zu verwenden.</string>
 
 
 
-    <string name="poi_creation_pick_map_hint">Tippen Sie auf eine point oder positionieren Sie die Mitte pointer.</string>
+    <string name="poi_creation_pick_map_hint">Tippe auf einen Punkt oder positioniere die Markierung in der Mitte.</string>
 
 
 

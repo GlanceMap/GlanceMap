@@ -4,7 +4,7 @@
 
     <string name="phone_route_offline_title">Routing offline</string>
 
-    <string name="phone_route_online_description">Wysyła wybraną trasę points do brouter.de. nie są potrzebne pliki routingu na tym telefonie.</string>
+    <string name="phone_route_online_description">Wysyła wybrane punkty trasy do brouter.de. Pliki routingu nie są potrzebne w tym telefonie.</string>
 
     <string name="phone_route_online_title">Routing online</string>
 

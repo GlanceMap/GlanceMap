@@ -43,7 +43,7 @@
 
     <string name="adventure_day_off">Día libre</string>
 
-    <string name="adventure_delete_many_message">Sus días, comidas, noches y notas se eliminan. GPX archivos permanecen en su biblioteca. Esto no puede ser deshecho.</string>
+    <string name="adventure_delete_many_message">Se eliminan sus días, comidas, noches y notas. Los archivos GPX permanecen en tu biblioteca. Esta acción no se puede deshacer.</string>
 
     <plurals name="adventure_delete_many_title"><item quantity="one">¿Eliminar %1$d aventura?</item><item quantity="many">¿Eliminar %1$d aventuras?</item><item quantity="other">¿Eliminar %1$d aventuras?</item></plurals>
     <string name="adventure_details_notes">Lugar, notas &amp;amp; detalles</string>

@@ -2,7 +2,7 @@
 <resources>
     <string name="adventure_delete">Usuń przygodę</string>
 
-    <string name="adventure_delete_message">Jego dni, posiłki, noce i notatki są usuwane. GPX plików pozostają w bibliotece.</string>
+    <string name="adventure_delete_message">Jej dni, posiłki, noclegi i notatki zostaną usunięte. Pliki GPX pozostaną w bibliotece. Tej operacji nie można cofnąć.</string>
 
     <string name="adventure_delete_title">Usuwa %1$s?</string>
 
@@ -12,7 +12,7 @@
 
     <string name="adventure_duplicate_default_name">%1$s · Plan B</string>
 
-    <string name="adventure_duplicate_gpx_shared">Używa tych samych GPX plików z biblioteki. Pogoda przeładowuje się do kopii.</string>
+    <string name="adventure_duplicate_gpx_shared">Używa tych samych plików GPX z biblioteki. Pogoda dla kopii zostanie wczytana ponownie.</string>
 
     <string name="adventure_duplicate_keep_logistics">Posiłki, noce i rezerwacje</string>
 
@@ -32,7 +32,7 @@
 
     <string name="day_done_day_length">Dzień %1$d: %2$s</string>
 
-    <string name="day_done_location_unavailable">Lokalizacja jest niedostępna. Umożliw dostęp do lokalizacji lub wybierz point na mapie.</string>
+    <string name="day_done_location_unavailable">Twoja lokalizacja jest niedostępna. Zezwól na dostęp do lokalizacji lub wybierz punkt na mapie.</string>
 
     <string name="day_done_map_hint">Dotknij mapy, gdzie dzień %1$d naprawdę się skończył.</string>
 
@@ -44,9 +44,9 @@
 
     <string name="day_done_next_day">Dzień %1$d zaczyna się tam i staje się %2$s.</string>
 
-    <string name="day_done_not_on_route">Że point nie może być umieszczony na tym dniu GPX. Spróbuj ponownie bliżej trasy.</string>
+    <string name="day_done_not_on_route">Nie udało się umieścić tego punktu na GPX tego dnia. Spróbuj ponownie bliżej trasy.</string>
 
-    <string name="day_done_off_route">Ten point to %1$s z GPX; jest to najbliższe miejsce na trasie.</string>
+    <string name="day_done_off_route">Ten punkt jest %1$s od GPX; użyto najbliższego miejsca na trasie.</string>
 
     <string name="day_done_own_gpx">Następnego dnia ma swój własny GPX, więc nie zmienia.</string>
 

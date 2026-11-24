@@ -59,7 +59,7 @@
 
 
 
-    <string name="adventure_daily_start_hint">Sie können es für jeden Wandertag ändern.</string>
+    <string name="adventure_daily_start_hint">Gilt für jeden Wandertag. Du kannst sie für einzelne Tage ändern.</string>
 
 
 
@@ -83,7 +83,7 @@
 
 
 
-    <string name="adventure_delete_many_message">Ihre Tage, Mahlzeiten, Nächte und Notizen werden entfernt. GPX Akten bleiben in Ihrer Bibliothek.</string>
+    <string name="adventure_delete_many_message">Ihre Tage, Mahlzeiten, Nächte und Notizen werden entfernt. GPX-Dateien bleiben in deiner Bibliothek. Dies kann nicht rückgängig gemacht werden.</string>
 
 
 

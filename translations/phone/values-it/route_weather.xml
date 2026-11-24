@@ -45,9 +45,9 @@
 
     <string name="weather_choose_location">Scegli sulla mappa</string>
 
-    <string name="weather_choose_location_hint">Toccare un point o cercare un posto per caricare il suo tempo.</string>
+    <string name="weather_choose_location_hint">Tocca un punto o cerca un luogo per caricarne il meteo.</string>
 
-    <string name="weather_choose_source">Scegli un percorso, utilizza la tua posizione corrente, oppure seleziona un point sulla mappa.</string>
+    <string name="weather_choose_source">Scegli un percorso, usa la tua posizione attuale oppure seleziona un punto sulla mappa.</string>
 
     <string name="weather_finding_location">Trovare la tua posizione attuale…</string>
 
@@ -55,7 +55,7 @@
 
     <string name="weather_loading">Previsioni di caricamento…</string>
 
-    <string name="weather_location_unavailable">Permette l'accesso alla posizione e riprova, o scegli sulla mappa.</string>
+    <string name="weather_location_unavailable">Posizione non disponibile. Consenti l\'accesso alla posizione e riprova, oppure scegli sulla mappa.</string>
 
     <string name="weather_ready_to_load">Caricare le previsioni per questa posizione.</string>
 

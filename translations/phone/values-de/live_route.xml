@@ -8,7 +8,7 @@
 
 
 
-    <string name="map_live_route_calculating">Suche nach einer Route zum pointer…</string>
+    <string name="map_live_route_calculating">Route zur Markierung wird gesucht…</string>
 
 
 
@@ -28,7 +28,7 @@
 
 
 
-    <string name="map_live_route_online_fallback_description">Online-Fallback sendet Ihren Standort und pointer an BRouter, während diese Vorschau geöffnet ist.</string>
+    <string name="map_live_route_online_fallback_description">Hier fehlen Routing-Pakete. Solange diese Vorschau geöffnet ist, sendet der Online-Fallback deinen Standort und die Markierung an BRouter.</string>
 
 
 
@@ -48,7 +48,7 @@
 
 
 
-    <string name="map_live_route_target_gap">Die Route endet %1$s von der pointer.</string>
+    <string name="map_live_route_target_gap">Die Route endet %1$s von der Markierung entfernt.</string>
 
 
 
