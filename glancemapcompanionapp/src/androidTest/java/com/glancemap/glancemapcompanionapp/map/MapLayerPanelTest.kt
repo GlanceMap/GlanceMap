@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -256,10 +257,10 @@ class MapLayerPanelTest {
     }
 
     @Test
-    fun blendBarStacksThemeStylesAndCentersTheActions() {
+    fun blendBarIsSymmetricWithStylesBelowTheSliderAndFloatingActions() {
         composeRule.setContent {
             MaterialTheme {
-                Box(Modifier.size(320.dp, 400.dp)) {
+                Box(Modifier.size(320.dp, 400.dp).testTag("blend-bar-root")) {
                     phoneMapComparisonBlendOverlay(
                         PhoneMapComparisonBlendInput(
                             base = offlineLayer,
@@ -278,16 +279,46 @@ class MapLayerPanelTest {
         val swap = composeRule.onNodeWithTag("layer-mix-swap").fetchSemanticsNode().boundsInRoot
         val close = composeRule.onNodeWithTag("layer-mix-close").fetchSemanticsNode().boundsInRoot
         val slider = composeRule.onNode(progress).fetchSemanticsNode().boundsInRoot
-        assertEquals(card.center.x, swap.center.x, 1f)
-        assertEquals(card.center.x, close.center.x, 1f)
-        assertTrue(swap.bottom <= slider.top)
-        assertTrue(close.top >= slider.bottom)
-        assertTrue(card.height < with(composeRule.density) { 88.dp.toPx() })
+        val root = composeRule.onNodeWithTag("blend-bar-root").fetchSemanticsNode().boundsInRoot
+        assertEquals(root.center.x, card.center.x, 1f)
+        assertEquals(card.center.x, slider.center.x, 1f)
+        assertEquals(card.center.y, slider.center.y, 1f)
+        assertEquals(card.center.y, swap.center.y, 1f)
+        assertEquals(card.center.y, close.center.y, 1f)
+        assertTrue(swap.right <= card.left)
+        assertTrue(close.left >= card.right)
+        assertEquals(card.left - swap.left, close.right - card.right, 1f)
+        assertTrue(card.height < with(composeRule.density) { 80.dp.toPx() })
         val hiking = composeRule.activity.getString(R.string.map_theme_style_hiking)
         val theme = composeRule.onNodeWithText("Elevate").fetchSemanticsNode().boundsInRoot
         val style = composeRule.onNodeWithText(hiking).fetchSemanticsNode().boundsInRoot
-        assertTrue(style.top >= theme.bottom - 1f)
+        assertTrue(theme.bottom <= slider.top)
+        assertTrue(style.top >= slider.bottom)
+        assertEquals(theme.left, style.left, 1f)
         composeRule.onNodeWithText("OpenHiking layers").assertIsDisplayed()
+    }
+
+    @Test
+    fun blendBarShowsTheThemeOrOnlineUnderTwoDifferentMaps() {
+        composeRule.setContent {
+            MaterialTheme {
+                Box(Modifier.size(360.dp, 400.dp)) {
+                    phoneMapComparisonBlendOverlay(
+                        PhoneMapComparisonBlendInput(
+                            base = offlineLayer,
+                            comparison = PhoneMapComparisonState(onlineLayer),
+                            baseTheme = PhoneOfflineThemeCatalog.defaultConfig,
+                            comparisonTheme = PhoneOfflineThemeCatalog.defaultConfig,
+                        ),
+                        toolbarVisible = false,
+                        onComparisonChange = {},
+                    )
+                }
+            }
+        }
+
+        composeRule.onNodeWithText("Elevate").assertIsDisplayed()
+        composeRule.onNodeWithText(composeRule.activity.getString(R.string.map_layer_online)).assertIsDisplayed()
     }
 
     @Test
