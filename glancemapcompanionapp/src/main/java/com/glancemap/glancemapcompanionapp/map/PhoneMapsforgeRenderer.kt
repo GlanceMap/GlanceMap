@@ -57,6 +57,15 @@ private const val PHONE_MAP_CONSTRAINED_MEMORY_BUDGET_FRACTION = 1.0 / 20.0
 private const val PHONE_MAP_CONSTRAINED_MEMORY_BUDGET_CAP_BYTES = 8L * 1024L * 1024L
 private const val PHONE_MAP_CONSTRAINED_MEMORY_CLASS_MB = 128
 private const val PHONE_MAP_CONSTRAINED_MAX_HEAP_BYTES = 160L * 1024L * 1024L
+
+/**
+ * Mapsforge pins the visible tiles in memory and evicts everything else beyond the first-level
+ * capacity. Dense phone tiles (about 672-896 px) made the heap-fraction budget hold one screen or
+ * less, so panning back or zooming out and in reread or re-rendered tiles. Regular-memory phones
+ * keep at least this many screens, within [PHONE_MAP_SCREEN_FLOOR_CAP_BYTES] of tile pixels.
+ */
+private const val PHONE_MAP_SCREENS_RETAINED = 2
+private const val PHONE_MAP_SCREEN_FLOOR_CAP_BYTES = 64L * 1024L * 1024L
 private const val PHONE_MAP_MAX_PARENT_TILE_DEPTH = 4
 private const val PHONE_FIRST_VISIBLE_TILE_COVERAGE_SAMPLE_INTERVAL_MS = 250L
 
@@ -66,6 +75,7 @@ internal data class PhoneMapsforgeTileCacheConfig(
     val constrainedMemory: Boolean,
     val tileSizePx: Int,
     val bytesPerPixel: Int,
+    val tilesPerScreen: Int = 0,
 ) {
     val estimatedFirstLevelBitmapBytes: Long
         get() = phoneMapsforgeEstimatedFirstLevelBitmapBytes(tileSizePx, bytesPerPixel, firstLevelTiles)
@@ -92,8 +102,10 @@ internal fun phoneMapsforgeTileCacheConfig(
     bytesPerPixel: Int,
     memoryClassMb: Int,
     maxHeapBytes: Long,
+    tilesPerScreen: Int = 0,
 ): PhoneMapsforgeTileCacheConfig {
     require(tileSize > 0 && bytesPerPixel > 0) { "Tile and pixel sizes must be positive." }
+    require(tilesPerScreen >= 0) { "Tiles per screen must not be negative." }
     val constrained =
         (memoryClassMb in 1..PHONE_MAP_CONSTRAINED_MEMORY_CLASS_MB) ||
             maxHeapBytes <= PHONE_MAP_CONSTRAINED_MAX_HEAP_BYTES
@@ -117,13 +129,25 @@ internal fun phoneMapsforgeTileCacheConfig(
         if (constrained) PHONE_MAP_CONSTRAINED_CACHE_MAX_TILES else PHONE_MAP_CACHE_MAX_TILES
     val tileBytes = tileSize.toLong() * tileSize * bytesPerPixel
     require(tileBytes in 1..budget) { "A map tile must fit within the cache memory budget." }
-    val calculated = (budget / tileBytes).coerceAtMost(maximum.toLong()).toInt()
+    val heapTiles = budget / tileBytes
+    // Constrained devices keep the heap-fraction budget only; the floor would outgrow it there.
+    val screenFloorTiles =
+        if (constrained) {
+            0L
+        } else {
+            min(
+                tilesPerScreen.toLong() * PHONE_MAP_SCREENS_RETAINED,
+                PHONE_MAP_SCREEN_FLOOR_CAP_BYTES / tileBytes,
+            )
+        }
+    val calculated = maxOf(heapTiles, screenFloorTiles).coerceAtMost(maximum.toLong()).toInt()
     return PhoneMapsforgeTileCacheConfig(
         firstLevelTiles = calculated,
-        memoryBudgetBytes = budget,
+        memoryBudgetBytes = maxOf(budget, screenFloorTiles * tileBytes),
         constrainedMemory = constrained,
         tileSizePx = tileSize,
         bytesPerPixel = bytesPerPixel,
+        tilesPerScreen = tilesPerScreen,
     )
 }
 
@@ -839,6 +863,7 @@ internal class PhoneMapsforgeRenderer(
                 bytesPerPixel = bytesPerPixel,
                 memoryClassMb = context.getSystemService(ActivityManager::class.java)?.memoryClass ?: 0,
                 maxHeapBytes = Runtime.getRuntime().maxMemory(),
+                tilesPerScreen = context.displayTilesPerScreen(tileSizePx),
             )
         val appContext = context.applicationContext
         val cacheRoots = listOfNotNull(appContext.externalCacheDir, appContext.cacheDir)
@@ -861,6 +886,7 @@ internal class PhoneMapsforgeRenderer(
             event = "tile_cache_created",
             detail =
                 "renderer=$rendererId cache=$cacheId tiles=${drawableCache.capacityFirstLevel} " +
+                    "tilesPerScreen=${config.tilesPerScreen} " +
                     "constrained=${config.constrainedMemory} persistent=true " +
                     "diskFallbackMs=$PHONE_MAP_DISK_INDEX_FALLBACK_MS",
         )

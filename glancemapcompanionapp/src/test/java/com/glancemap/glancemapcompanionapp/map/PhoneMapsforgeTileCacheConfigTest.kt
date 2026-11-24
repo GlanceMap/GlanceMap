@@ -83,15 +83,79 @@ class PhoneMapsforgeTileCacheConfigTest {
                             bytesPerPixel,
                             memoryClassMb = heapMb,
                             maxHeapBytes = heapMb * MEBIBYTE,
+                            tilesPerScreen = phoneMapsforgeTilesPerScreen(1_440, 3_120, tileSize),
                         )
 
                     assertTrue(config.firstLevelTiles > 0)
+                    assertTrue(config.memoryBudgetBytes <= 64L * MEBIBYTE)
                     assertTrue(
                         config.firstLevelTiles * tileSize.toLong() * tileSize * bytesPerPixel <=
                             config.memoryBudgetBytes,
                     )
                 }
             }
+        }
+    }
+
+    @Test
+    fun tilesPerScreenCoverTheRotatedFrameBufferDiagonal() {
+        assertEquals(16, phoneMapsforgeTilesPerScreen(720, 1_336, 512))
+        assertEquals(25, phoneMapsforgeTilesPerScreen(1_080, 2_400, 672))
+        assertEquals(36, phoneMapsforgeTilesPerScreen(1_344, 2_992, 768))
+        assertEquals(
+            phoneMapsforgeTilesPerScreen(1_080, 2_400, 672),
+            phoneMapsforgeTilesPerScreen(2_400, 1_080, 672),
+        )
+    }
+
+    @Test
+    fun unknownViewOrTileSizeHasNoScreenTileCount() {
+        assertEquals(0, phoneMapsforgeTilesPerScreen(0, 2_400, 672))
+        assertEquals(0, phoneMapsforgeTilesPerScreen(1_080, 0, 672))
+        assertEquals(0, phoneMapsforgeTilesPerScreen(1_080, 2_400, 0))
+    }
+
+    @Test
+    fun aRegularPhoneWithDenseTilesRetainsTwoScreens() {
+        // 1080x2400 at 672 px tiles: the 16 MiB heap budget alone holds 18 tiles, less than one screen.
+        val config = phoneMapsforgeTileCacheConfig(672, 2, 256, 256L * MEBIBYTE, tilesPerScreen = 25)
+
+        assertFalse(config.constrainedMemory)
+        assertEquals(50, config.firstLevelTiles)
+        assertEquals(25, config.tilesPerScreen)
+        assertEquals(config.estimatedFirstLevelBitmapBytes, config.memoryBudgetBytes)
+    }
+
+    @Test
+    fun theScreenFloorStaysWithinItsPixelCap() {
+        val config = phoneMapsforgeTileCacheConfig(896, 4, 512, 512L * MEBIBYTE, tilesPerScreen = 36)
+
+        assertEquals(20, config.firstLevelTiles)
+        assertTrue(config.estimatedFirstLevelBitmapBytes <= 64L * MEBIBYTE)
+        assertTrue(config.estimatedFirstLevelBitmapBytes <= config.memoryBudgetBytes)
+    }
+
+    @Test
+    fun constrainedMemoryIgnoresTheScreenFloor() {
+        val config = phoneMapsforgeTileCacheConfig(768, 4, 128, 512L * MEBIBYTE, tilesPerScreen = 25)
+
+        assertTrue(config.constrainedMemory)
+        assertEquals(8L * MEBIBYTE, config.memoryBudgetBytes)
+        assertEquals(3, config.firstLevelTiles)
+    }
+
+    @Test
+    fun theScreenFloorNeverLowersTheHeapBasedCapacity() {
+        val config = phoneMapsforgeTileCacheConfig(256, 2, 512, 512L * MEBIBYTE, tilesPerScreen = 9)
+
+        assertEquals(256, config.firstLevelTiles)
+        assertEquals(32L * MEBIBYTE, config.memoryBudgetBytes)
+    }
+
+    @Test
+    fun aNegativeScreenTileCountIsRejected() {
+        assertThrows(IllegalArgumentException::class.java) {
+            phoneMapsforgeTileCacheConfig(512, 2, 512, 512L * MEBIBYTE, tilesPerScreen = -1)
         }
     }
 

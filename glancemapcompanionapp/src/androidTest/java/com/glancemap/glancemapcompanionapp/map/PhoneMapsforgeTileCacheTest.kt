@@ -43,6 +43,9 @@ class PhoneMapsforgeTileCacheTest {
                             bytesPerPixel,
                             context.getSystemService(ActivityManager::class.java).memoryClass,
                             Runtime.getRuntime().maxMemory(),
+                            context.resources.displayMetrics.let { metrics ->
+                                phoneMapsforgeTilesPerScreen(metrics.widthPixels, metrics.heightPixels, tileSize)
+                            },
                         )
 
                     listOf(directory, null).forEach { cacheDirectory ->
