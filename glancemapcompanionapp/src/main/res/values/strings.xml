@@ -23,8 +23,8 @@
     <string name="library_online_maps">Online maps</string>
     <string name="library_online_maps_hint">Needs a connection</string>
     <plurals name="library_online_maps_count">
-        <item quantity="one">%d map</item>
-        <item quantity="other">%d maps</item>
+        <item quantity="one">%1$d map</item>
+        <item quantity="other">%1$d maps</item>
     </plurals>
     <string name="library_offline_maps_hint">Works without signal</string>
     <string name="library_route_summary_optional_elevation">%1$.1f km · ↑%2$s ↓%3$s m</string>
@@ -1441,7 +1441,7 @@
     <string name="route_library_choose">"Choose"</string>
     <string name="route_library_weather">"Weather"</string>
     <string name="route_library_value_m_climb">"+%1$d m climb"</string>
-    <string name="route_library_1f_km">"%.1f km"</string>
+    <string name="route_library_1f_km">"%1$.1f km"</string>
     <string name="route_library_value_h_value_min">"%1$d h %2$s min"</string>
     <string name="mission_plan_plan_each_hiking_day_without_copying_gpx">"Plan each hiking day without copying GPX files"</string>
     <string name="mission_plan_try_again">"Try again"</string>
