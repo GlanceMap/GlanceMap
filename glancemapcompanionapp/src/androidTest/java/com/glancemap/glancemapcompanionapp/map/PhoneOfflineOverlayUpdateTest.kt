@@ -88,12 +88,13 @@ class PhoneOfflineOverlayUpdateTest {
                     .filterIsInstance<Marker>()
                     .single(),
             )
-            assertEquals(
-                2,
+            val measurementLines =
                 mapView.layerManager.layers
                     .filterIsInstance<Polyline>()
-                    .size,
-            )
+                    .filter { it !== line }
+            val density = mapView.resources.displayMetrics.density
+            assertEquals(listOf(4f * density, 2f * density), measurementLines.map { it.paintStroke.strokeWidth })
+            assertEquals(measurementLines.first().latLongs, measurementLines.last().latLongs)
 
             val updatedWidth = state.gpxSettings.trackWidth + 2f
             overlays.update(state.copy(gpxSettings = state.gpxSettings.copy(trackWidth = updatedWidth)))

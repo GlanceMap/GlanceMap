@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -31,13 +32,19 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.glancemap.glancemapcompanionapp.R
 
 /** What the on-map blend control shows for an active comparison. */
 internal data class PhoneMapComparisonBlendState(
     val transparencyPercent: Float,
-    val baseLabel: String,
-    val comparisonLabel: String,
+    val baseLabel: PhoneMapComparisonBlendLabel,
+    val comparisonLabel: PhoneMapComparisonBlendLabel,
+)
+
+internal data class PhoneMapComparisonBlendLabel(
+    val name: String,
+    val style: String? = null,
 )
 
 /** Clearance above the bottom map controls (mode button, guidance and recording chips). */
@@ -46,8 +53,8 @@ private val blendBarBottomClearance = 64.dp
 /**
  * A↔B blend slider floating over the map while two maps are compared, so the effect of each
  * drag is visible on the map. Left shows only the base (A), right only the comparison (B).
- * The name row also swaps A and B (between the two names) and stops comparing (at its end),
- * doing exactly what the Layers panel's swap and clear do.
+ * Swap is centered above the slider and Close is centered below it, using the same actions
+ * as the Layers panel.
  */
 @Composable
 internal fun BoxScope.phoneMapComparisonBlendBar(
@@ -70,13 +77,13 @@ internal fun BoxScope.phoneMapComparisonBlendBar(
                 .padding(start = 12.dp, end = 12.dp, bottom = toolbarHeight + blendBarBottomClearance)
                 .testTag("layer-comparison-mix"),
     ) {
-        Column(Modifier.padding(horizontal = 4.dp)) {
-            blendBarNameRow(state, actions)
-            Row(Modifier.padding(end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.padding(horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            blendBarNameRow(state, actions.onSwap)
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 TextButton(
                     onClick = { onTransparencyChanged(100f) },
                     contentPadding = PaddingValues(0.dp),
-                    modifier = Modifier.size(40.dp).testTag("layer-show-base"),
+                    modifier = Modifier.size(40.dp, 28.dp).testTag("layer-show-base"),
                 ) {
                     Text(stringResource(R.string.map_layer_compare_a_short))
                 }
@@ -85,16 +92,23 @@ internal fun BoxScope.phoneMapComparisonBlendBar(
                     onValueChange = { onTransparencyChanged(100f - it) },
                     valueRange = 0f..100f,
                     steps = 99,
-                    modifier = Modifier.weight(1f).semantics { contentDescription = description },
+                    modifier = Modifier.weight(1f).height(28.dp).semantics { contentDescription = description },
                 )
                 TextButton(
                     onClick = { onTransparencyChanged(0f) },
                     contentPadding = PaddingValues(0.dp),
-                    modifier = Modifier.size(40.dp).testTag("layer-show-comparison"),
+                    modifier = Modifier.size(40.dp, 28.dp).testTag("layer-show-comparison"),
                 ) {
                     Text(stringResource(R.string.map_layer_compare_b_short))
                 }
             }
+            blendBarIconButton(
+                Icons.Filled.Close,
+                stringResource(R.string.map_layer_clear),
+                "layer-mix-close",
+                actions.onClose,
+                Modifier.size(48.dp, 24.dp),
+            )
         }
     }
 }
@@ -106,55 +120,66 @@ internal data class PhoneMapComparisonBlendActions(
     val onClose: () -> Unit,
 )
 
-/** Base name, the swap button, comparison name, then the close button at the row's end. */
 @Composable
 private fun blendBarNameRow(
     state: PhoneMapComparisonBlendState,
-    actions: PhoneMapComparisonBlendActions,
+    onSwap: () -> Unit,
 ) {
     Row(
-        Modifier.padding(start = 12.dp, end = 4.dp, top = 4.dp),
+        Modifier.fillMaxWidth().padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            state.baseLabel,
-            style = MaterialTheme.typography.labelSmall,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
+        blendBarLabel(state.baseLabel, TextAlign.Start, Modifier.weight(1f))
         blendBarIconButton(
             Icons.Filled.SwapHoriz,
             stringResource(R.string.map_layer_swap),
             "layer-mix-swap",
-            actions.onSwap,
+            onSwap,
+            Modifier.size(48.dp, 28.dp),
         )
-        Text(
-            state.comparisonLabel,
-            style = MaterialTheme.typography.labelSmall,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            textAlign = TextAlign.End,
-            modifier = Modifier.weight(1f),
-        )
-        blendBarIconButton(
-            Icons.Filled.Close,
-            stringResource(R.string.map_layer_clear),
-            "layer-mix-close",
-            actions.onClose,
-        )
+        blendBarLabel(state.comparisonLabel, TextAlign.End, Modifier.weight(1f))
     }
 }
 
-/** A small round icon button that fits the bar's label row without making it taller. */
+@Composable
+private fun blendBarLabel(
+    label: PhoneMapComparisonBlendLabel,
+    textAlign: TextAlign,
+    modifier: Modifier,
+) {
+    val style = MaterialTheme.typography.labelSmall.copy(lineHeight = 14.sp)
+    Column(modifier) {
+        Text(
+            label.name,
+            modifier = Modifier.fillMaxWidth(),
+            style = style,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = textAlign,
+        )
+        label.style?.let { detail ->
+            Text(
+                detail,
+                modifier = Modifier.fillMaxWidth(),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = style,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = textAlign,
+            )
+        }
+    }
+}
+
 @Composable
 private fun blendBarIconButton(
     icon: ImageVector,
     label: String,
     tag: String,
     onClick: () -> Unit,
+    modifier: Modifier,
 ) {
-    IconButton(onClick = onClick, modifier = Modifier.size(36.dp).testTag(tag)) {
+    IconButton(onClick = onClick, modifier = modifier.testTag(tag)) {
         Icon(icon, contentDescription = label, modifier = Modifier.size(18.dp))
     }
 }
@@ -186,16 +211,14 @@ internal fun BoxScope.phoneMapComparisonBlendOverlay(
     onComparisonChange: (PhoneMapComparisonState.() -> PhoneMapComparisonState) -> Unit,
 ) {
     val layer = input.comparison.layer ?: return
-    val text = LocalResources.current
     // Two themes of one offline map are told apart by theme, everything else by map name.
     val sameMap = layer is PhoneMapComparisonLayer.Offline && layer == input.base
     phoneMapComparisonBlendBar(
         state =
             PhoneMapComparisonBlendState(
                 transparencyPercent = input.comparison.transparencyPercent,
-                baseLabel = if (sameMap) input.baseTheme.summary(text::getString) else comparisonLayerLabel(input.base),
-                comparisonLabel =
-                    if (sameMap) input.comparisonTheme.summary(text::getString) else comparisonLayerLabel(layer),
+                baseLabel = comparisonBlendLabel(input.base, input.baseTheme.takeIf { sameMap }),
+                comparisonLabel = comparisonBlendLabel(layer, input.comparisonTheme.takeIf { sameMap }),
             ),
         toolbarVisible = toolbarVisible,
         actions =
@@ -205,4 +228,15 @@ internal fun BoxScope.phoneMapComparisonBlendOverlay(
                 onClose = { onComparisonChange { closed() } },
             ),
     )
+}
+
+@Composable
+private fun comparisonBlendLabel(
+    layer: PhoneMapComparisonLayer,
+    themeConfig: PhoneOfflineThemeConfig?,
+): PhoneMapComparisonBlendLabel {
+    if (themeConfig == null) return PhoneMapComparisonBlendLabel(comparisonLayerLabel(layer))
+    val theme = PhoneOfflineThemeCatalog.themeFor(themeConfig.themeId)
+    val resources = LocalResources.current
+    return PhoneMapComparisonBlendLabel(theme.label, theme.styleLabel(themeConfig.styleId, resources::getString))
 }

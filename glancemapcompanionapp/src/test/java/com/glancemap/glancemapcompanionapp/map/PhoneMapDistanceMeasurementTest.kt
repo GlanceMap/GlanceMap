@@ -1,5 +1,6 @@
 package com.glancemap.glancemapcompanionapp.map
 
+import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -22,17 +23,24 @@ class PhoneMapDistanceMeasurementTest {
     }
 
     @Test
-    fun distanceMeasurementUsesPreciseMetersOnly() {
-        assertEquals("1500.0 m", formatPhoneMapDistanceMeters(1_500.0))
-        assertEquals("12.3 m", formatPhoneMapDistanceMeters(12.34))
+    fun distanceMeasurementFormatsMetersWithThousandsAndKilometersAboveNineThousandNineHundredNinetyNine() {
+        assertEquals("12 m", formatPhoneMapDistanceMeters(12.34))
+        assertEquals("1 000 m", formatPhoneMapDistanceMeters(1_000.0))
+        assertEquals("1 500 m", formatPhoneMapDistanceMeters(1_500.0))
+        assertEquals("9 999 m", formatPhoneMapDistanceMeters(9_999.0))
+        assertEquals(String.format(Locale.getDefault(), "%.2f km", 10.12), formatPhoneMapDistanceMeters(10_120.0))
         assertEquals("—", formatPhoneMapDistanceMeters(Double.NaN))
+        assertEquals("—", formatPhoneMapDistanceMeters(-5.0))
     }
 
     @Test
     fun endpointElevationsPreserveSeaLevelNegativeValuesAndSelectedUnits() {
         assertEquals("0 m", formatPhoneMapElevation(0.0, isMetric = true))
         assertEquals("-12 m", formatPhoneMapElevation(-12.0, isMetric = true))
+        assertEquals("1 200 m", formatPhoneMapElevation(1_200.0, isMetric = true))
+        assertEquals("-1 200 m", formatPhoneMapElevation(-1_200.0, isMetric = true))
         assertEquals("328 ft", formatPhoneMapElevation(100.0, isMetric = false))
+        assertEquals("10 000 ft", formatPhoneMapElevation(3_048.0, isMetric = false))
         assertEquals("—", formatPhoneMapElevation(Double.NaN, isMetric = true))
         assertEquals("—", formatPhoneMapElevation(Double.POSITIVE_INFINITY, isMetric = false))
     }

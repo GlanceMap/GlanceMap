@@ -6,7 +6,9 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Typeface
+import androidx.compose.ui.graphics.toArgb
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.ui.theme.TrailGreen40
 import com.glancemap.trailcore.geo.GeoPoint
 
 /** A temporary, renderer-neutral map marker used while the user is choosing a POI or route point. */
@@ -15,6 +17,7 @@ internal data class PhoneMapPointSelectionMarker(
     val point: PhoneMapCoordinate,
     /** Text drawn on the marker where its kind shows one, such as a checkpoint's route number. */
     val label: String? = null,
+    val isDraggedMeasurementEndpoint: Boolean = false,
 )
 
 internal enum class PhoneMapPointSelectionMarkerKind(
@@ -29,8 +32,8 @@ internal enum class PhoneMapPointSelectionMarkerKind(
     POINT_B(label = "B", colorArgb = 0xFFEA580C.toInt()),
     DESTINATION(label = "D", colorArgb = 0xFF7C3AED.toInt()),
     WAYPOINT(label = "•", colorArgb = 0xFF0891B2.toInt()),
-    MEASUREMENT_FIRST(label = "A", colorArgb = 0xFF0284C7.toInt()),
-    MEASUREMENT_SECOND(label = "B", colorArgb = 0xFFDC2626.toInt()),
+    MEASUREMENT_FIRST(label = "A", colorArgb = TrailGreen40.toArgb()),
+    MEASUREMENT_SECOND(label = "B", colorArgb = TrailGreen40.toArgb()),
 
     /** The map feature a tap identified, drawn as a pin whose tip marks the spot. */
     SELECTED_PLACE(label = "", colorArgb = 0xFF2D6A4F.toInt()),
@@ -373,6 +376,7 @@ internal fun phoneMapPointSelectionMarkers(
 
 internal fun phoneMapDistanceMeasurementMarkers(
     measurement: PhoneMapDistanceMeasurement?,
+    draggedEndpoint: Int? = null,
 ): List<PhoneMapPointSelectionMarker> =
     measurement
         ?.let { value ->
@@ -380,10 +384,12 @@ internal fun phoneMapDistanceMeasurementMarkers(
                 PhoneMapPointSelectionMarker(
                     kind = PhoneMapPointSelectionMarkerKind.MEASUREMENT_FIRST,
                     point = value.first,
+                    isDraggedMeasurementEndpoint = draggedEndpoint == 0,
                 ),
                 PhoneMapPointSelectionMarker(
                     kind = PhoneMapPointSelectionMarkerKind.MEASUREMENT_SECOND,
                     point = value.second,
+                    isDraggedMeasurementEndpoint = draggedEndpoint == 1,
                 ),
             )
         }.orEmpty()
@@ -438,12 +444,17 @@ internal fun PhoneRouteToolsUiState.pointSelectionHintResource(
 internal fun createPhoneMapPointSelectionMarkerBitmap(
     kind: PhoneMapPointSelectionMarkerKind,
     label: String? = null,
+    measurementPalette: PhoneMapMeasurementPalette = PhoneMapMeasurementPalette.LIGHT,
+    isDraggedMeasurementEndpoint: Boolean = false,
 ): Bitmap =
     when (kind) {
         PhoneMapPointSelectionMarkerKind.SELECTED_PLACE -> createPhoneMapPinBitmap(kind.colorArgb)
         PhoneMapPointSelectionMarkerKind.CHECKPOINT ->
             createPhoneMapCheckpointBadgeBitmap(label.orEmpty(), kind.colorArgb)
         PhoneMapPointSelectionMarkerKind.HIKE_INSPECTION -> createPhoneMapProfileCursorBitmap(kind.colorArgb)
+        PhoneMapPointSelectionMarkerKind.MEASUREMENT_FIRST,
+        PhoneMapPointSelectionMarkerKind.MEASUREMENT_SECOND,
+        -> createPhoneMapMeasurementMarkerBitmap(kind.label, measurementPalette, isDraggedMeasurementEndpoint)
         else -> createPhoneMapCircleMarkerBitmap(kind)
     }
 

@@ -20,6 +20,7 @@ class PhoneTwoFingerTapDetectorTest {
         var cancelled = false
         var moved = 0
         var starts = 0
+        var draggedEndpoint: Int? = null
         val detector =
             PhoneTwoFingerTapDetector(
                 context = context,
@@ -27,6 +28,7 @@ class PhoneTwoFingerTapDetectorTest {
                 measurementHandleAt = { x, _ -> 0.takeIf { x == 10f } },
                 onMeasurementPointMove = { _, _, _ -> moved += 1 },
                 onMeasurementGestureStart = { starts += 1 },
+                onMeasurementPointDragStart = { draggedEndpoint = it },
                 onMeasurementPointDragEnd = { wasCancelled -> cancelled = wasCancelled },
             )
 
@@ -42,6 +44,7 @@ class PhoneTwoFingerTapDetectorTest {
 
         assertEquals(1, starts)
         assertEquals(1, moved)
+        assertEquals(0, draggedEndpoint)
         assertTrue(cancelled)
     }
 

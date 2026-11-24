@@ -430,10 +430,10 @@ internal fun PhoneMapSource.asComparisonLayer(onlineSource: PhoneOnlineMapSource
 
 internal fun PhoneOfflineThemeConfig.summary(text: (Int) -> String): String {
     val theme = PhoneOfflineThemeCatalog.themeFor(themeId)
-    val style =
-        theme.styles
-            .firstOrNull { it.id == styleId }
-            ?.localizedLabel(text)
-            .orEmpty()
-    return "${theme.label} · $style"
+    return "${theme.label} · ${theme.styleLabel(styleId, text).orEmpty()}"
 }
+
+internal fun PhoneOfflineTheme.styleLabel(
+    styleId: String,
+    text: (Int) -> String,
+): String? = styles.firstOrNull { it.id == styleId }?.localizedLabel(text)

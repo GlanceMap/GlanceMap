@@ -63,6 +63,15 @@ hands over to the prompt card.
 The checkpoint callout is the one popup anchored to a map point instead of a screen edge. It
 reuses the card style and is described in `phone-hike-checkpoint-callout.md`.
 
+## Distance measurement
+
+Measure uses the shared result card and two hollow A/B rings. The map stays visible
+inside each ring, including during a drag. A contrasting outline and a center dot
+mark the coordinate, with the label above it. The selected endpoint shows a halo
+around the ring during a drag. MapLibre and Mapsforge use the same light and dark theme colors,
+and draw the thin connector over a contrasting casing. The existing 36 dp grab
+radius and two-finger gesture also apply to the smaller markers.
+
 ## Live metric chips
 
 With live elevation or live distance on and the map moved away from your location, the

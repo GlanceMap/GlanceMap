@@ -13,6 +13,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -246,12 +247,47 @@ class MapLayerPanelTest {
         composeRule.runOnIdle { assertEquals(100f, transparency, 0f) }
         composeRule.onNodeWithTag("layer-show-comparison").performClick()
         composeRule.runOnIdle { assertEquals(0f, transparency, 0f) }
-        composeRule.onNodeWithTag("layer-mix-swap").performClick()
-        composeRule.onNodeWithTag("layer-mix-close").performClick()
+        composeRule.onNodeWithTag("layer-mix-swap").performTouchInput { click() }
+        composeRule.onNodeWithTag("layer-mix-close").performTouchInput { click() }
         composeRule.runOnIdle {
             assertEquals(1, swaps)
             assertEquals(1, closes)
         }
+    }
+
+    @Test
+    fun blendBarStacksThemeStylesAndCentersTheActions() {
+        composeRule.setContent {
+            MaterialTheme {
+                Box(Modifier.size(320.dp, 400.dp)) {
+                    phoneMapComparisonBlendOverlay(
+                        PhoneMapComparisonBlendInput(
+                            base = offlineLayer,
+                            comparison = PhoneMapComparisonState(offlineLayer),
+                            baseTheme = PhoneOfflineThemeCatalog.defaultConfig,
+                            comparisonTheme = PhoneOfflineThemeConfig(PhoneOfflineThemeCatalog.OPENHIKING_THEME_ID, "topo"),
+                        ),
+                        toolbarVisible = false,
+                        onComparisonChange = {},
+                    )
+                }
+            }
+        }
+
+        val card = composeRule.onNodeWithTag("layer-comparison-mix").fetchSemanticsNode().boundsInRoot
+        val swap = composeRule.onNodeWithTag("layer-mix-swap").fetchSemanticsNode().boundsInRoot
+        val close = composeRule.onNodeWithTag("layer-mix-close").fetchSemanticsNode().boundsInRoot
+        val slider = composeRule.onNode(progress).fetchSemanticsNode().boundsInRoot
+        assertEquals(card.center.x, swap.center.x, 1f)
+        assertEquals(card.center.x, close.center.x, 1f)
+        assertTrue(swap.bottom <= slider.top)
+        assertTrue(close.top >= slider.bottom)
+        assertTrue(card.height < with(composeRule.density) { 88.dp.toPx() })
+        val hiking = composeRule.activity.getString(R.string.map_theme_style_hiking)
+        val theme = composeRule.onNodeWithText("Elevate").fetchSemanticsNode().boundsInRoot
+        val style = composeRule.onNodeWithText(hiking).fetchSemanticsNode().boundsInRoot
+        assertTrue(style.top >= theme.bottom - 1f)
+        composeRule.onNodeWithText("OpenHiking layers").assertIsDisplayed()
     }
 
     @Test

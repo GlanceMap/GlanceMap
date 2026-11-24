@@ -6,6 +6,7 @@ import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.pow
 import kotlin.math.roundToInt
+import kotlin.math.roundToLong
 import kotlin.math.sin
 import kotlin.math.sqrt
 
@@ -111,9 +112,25 @@ internal fun formatPhoneMapMeasuredDistance(
     }
 }
 
-internal fun formatPhoneMapDistanceMeters(meters: Double): String {
+internal fun formatPhoneMapDistanceMeters(
+    meters: Double,
+    isMetric: Boolean = true,
+): String {
     if (!meters.isFinite() || meters < 0.0) return "—"
-    return String.format(Locale.getDefault(), "%.1f m", meters)
+    return if (isMetric) {
+        if (meters.roundToLong() > 9_999L) {
+            String.format(Locale.getDefault(), "%.2f km", meters / 1_000.0)
+        } else {
+            "${formatThousands(meters.roundToLong())} m"
+        }
+    } else {
+        val feet = meters * METERS_TO_FEET
+        if (feet.roundToLong() > 9_999L) {
+            String.format(Locale.getDefault(), "%.2f mi", feet / FEET_PER_MILE)
+        } else {
+            "${formatThousands(feet.roundToLong())} ft"
+        }
+    }
 }
 
 internal fun formatPhoneMapElevation(
@@ -122,10 +139,29 @@ internal fun formatPhoneMapElevation(
 ): String {
     if (!meters.isFinite()) return "—"
     return if (isMetric) {
-        "${meters.roundToInt()} m"
+        "${formatThousands(meters.roundToLong())} m"
     } else {
-        "${(meters * 3.28084).roundToInt()} ft"
+        "${formatThousands((meters * METERS_TO_FEET).roundToLong())} ft"
     }
+}
+
+private fun formatThousands(value: Long): String {
+    val isNegative = value < 0
+    val absValue = kotlin.math.abs(value).toString()
+    val length = absValue.length
+    if (length <= 3) {
+        return if (isNegative) "-$absValue" else absValue
+    }
+    val builder = StringBuilder()
+    if (isNegative) builder.append('-')
+    val remainder = length % 3
+    val firstGroupLength = if (remainder == 0) 3 else remainder
+    builder.append(absValue.substring(0, firstGroupLength))
+    for (i in firstGroupLength until length step 3) {
+        builder.append(' ')
+        builder.append(absValue.substring(i, i + 3))
+    }
+    return builder.toString()
 }
 
 private const val EARTH_RADIUS_METERS = 6_371_008.8

@@ -53,10 +53,12 @@ internal class PhoneMapTouchDetectorCleanup(
 ) {
     private var disposed = false
 
+    fun resetMeasurementGesture() = twoFingerTapDetector.reset()
+
     fun dispose() {
         if (disposed) return
         disposed = true
-        twoFingerTapDetector.reset()
+        resetMeasurementGesture()
         longPressDetector.cancelPhoneMapLongPress()
         onDispose()
     }

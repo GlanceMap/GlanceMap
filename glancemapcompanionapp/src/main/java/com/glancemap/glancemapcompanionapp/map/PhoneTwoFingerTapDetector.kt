@@ -20,7 +20,7 @@ internal class PhoneTwoFingerTapDetector(
     private val onMeasurementPointMove: (index: Int, x: Float, y: Float) -> Unit =
         { _, _, _ -> },
     private val onMeasurementGestureStart: () -> Unit = {},
-    private val onMeasurementPointDragStart: () -> Unit = {},
+    private val onMeasurementPointDragStart: (Int) -> Unit = {},
     private val onMeasurementPointDragEnd: (cancelled: Boolean) -> Unit = { _ -> },
     private val isMeasurementEnabled: () -> Boolean = { true },
     /** Diagnostics only: why a pending two-finger press was dropped before it became a measurement. */
@@ -73,7 +73,7 @@ internal class PhoneTwoFingerTapDetector(
             draggedPointerId = pointerId
             draggedHandleIndex = handleIndex
             onMeasurementGestureStart()
-            onMeasurementPointDragStart()
+            onMeasurementPointDragStart(handleIndex)
         }
     }
 

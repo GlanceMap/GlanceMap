@@ -112,6 +112,7 @@ internal data class PhoneOfflineMapsforgeCallbacks(
     val onMapLongPress: (PhoneMapCoordinate) -> Unit,
     val onTwoFingerTap: (PhoneMapCoordinate, PhoneMapCoordinate) -> Unit,
     val onMeasurementPointMoved: (Int, PhoneMapCoordinate) -> Unit = { _, _ -> },
+    val onMeasurementDragChanged: (Int?) -> Unit = {},
     val onUserPan: (Float) -> Unit,
     val onUserRotation: (Float) -> Unit,
     val onCameraCommandHandled: (Long) -> Unit,
@@ -228,6 +229,7 @@ internal fun offlineMapSurface(
                             onMeasurementPointMoved = { index, point ->
                                 currentCallbacks.onMeasurementPointMoved(index, point)
                             },
+                            onMeasurementDragChanged = { currentCallbacks.onMeasurementDragChanged(it) },
                             onUserPan = { currentCallbacks.onUserPan(it) },
                             onUserRotation = { currentCallbacks.onUserRotation(it) },
                             onCameraCommandHandled = { currentCallbacks.onCameraCommandHandled(it) },
@@ -320,7 +322,9 @@ internal class PhoneOfflineMapsforgeView(
                     PhoneMapLayerMutationCoordinator.setGestureActive(mapView, false)
                 }
             },
+            onMeasurementPointDragStart = { callbacks.onMeasurementDragChanged(it) },
             onMeasurementPointDragEnd = { cancelled ->
+                callbacks.onMeasurementDragChanged(null)
                 if (!cancelled) suppressNextMapTap = true
             },
             onCandidateCancelled = { reason -> recordMeasureGesture("measure_gesture_cancelled", "reason=$reason") },
@@ -556,6 +560,7 @@ internal class PhoneOfflineMapsforgeView(
     }
 
     private fun cancelActiveGestures() {
+        twoFingerTapDetector.reset()
         mapView.cancelPhoneMapNativeGesture()
         rotationDetector.cancelPhoneMapRotation()
         rotationGestureTracker.reset()
@@ -1517,7 +1522,8 @@ internal class PhoneOfflineMapsforgeOverlayLayers(
     private val routeAnalysisMarkers = mutableMapOf<String, Marker>()
     private val pointSelectionMarkerBitmaps = mutableMapOf<PointSelectionMarkerKey, AndroidBitmap>()
     private val pointSelectionMarkers = mutableListOf<Layer>()
-    private var distanceMeasurementLine: Polyline? = null
+    private val distanceMeasurementLines = mutableListOf<Polyline>()
+    private val measurementPalette = mapView.resources.phoneMapMeasurementPalette()
     private var locationAccuracyCircle: Circle? = null
     private var appliedGpxOverlays: List<PhoneMapGpxOverlay> = emptyList()
     private var appliedGpxSettings = PhoneMapGpxSettings()
@@ -1593,11 +1599,7 @@ internal class PhoneOfflineMapsforgeOverlayLayers(
             routeAnalysisMarkers.clear()
             // These markers are removed without onDestroy, so the cached bitmaps hold the only reference.
             routeAnalysisMarkerBitmaps.values.forEach(AndroidBitmap::decrementRefCount)
-            distanceMeasurementLine?.let { line ->
-                layers.remove(line)
-                line.latLongs.clear()
-            }
-            distanceMeasurementLine = null
+            clearDistanceMeasurementLines(layers)
             pointSelectionMarkers.forEach(layers::remove)
             pointSelectionMarkers.clear()
             pointSelectionMarkerBitmaps.values.forEach(AndroidBitmap::decrementRefCount)
@@ -1715,23 +1717,44 @@ internal class PhoneOfflineMapsforgeOverlayLayers(
         layers: Layers,
         measurement: PhoneMapDistanceMeasurement?,
     ) {
-        distanceMeasurementLine?.let { line ->
-            layers.remove(line)
-            line.latLongs.clear()
+        if (measurement == null) {
+            clearDistanceMeasurementLines(layers)
+            return
         }
-        distanceMeasurementLine = null
-        measurement ?: return
-
-        distanceMeasurementLine =
-            Polyline(createDistanceMeasurementPaint(), AndroidGraphicFactory.INSTANCE).also { line ->
-                line.latLongs.addAll(
-                    listOf(
-                        LatLong(measurement.first.latitude, measurement.first.longitude),
-                        LatLong(measurement.second.latitude, measurement.second.longitude),
+        if (distanceMeasurementLines.isEmpty()) {
+            val density = mapView.resources.displayMetrics.density
+            distanceMeasurementLines +=
+                Polyline(
+                    createDistanceMeasurementPaint(
+                        measurementPalette.casing,
+                        PHONE_MAP_MEASUREMENT_CASING_WIDTH * density,
                     ),
+                    AndroidGraphicFactory.INSTANCE,
                 )
-                layers.add(line)
-            }
+            distanceMeasurementLines +=
+                Polyline(
+                    createDistanceMeasurementPaint(
+                        measurementPalette.accent,
+                        PHONE_MAP_MEASUREMENT_LINE_WIDTH * density,
+                    ),
+                    AndroidGraphicFactory.INSTANCE,
+                )
+            distanceMeasurementLines.forEach(layers::add)
+        }
+        val points =
+            listOf(
+                LatLong(measurement.first.latitude, measurement.first.longitude),
+                LatLong(measurement.second.latitude, measurement.second.longitude),
+            )
+        distanceMeasurementLines.forEach { it.setPoints(points) }
+    }
+
+    private fun clearDistanceMeasurementLines(layers: Layers) {
+        distanceMeasurementLines.forEach { line ->
+            layers.remove(line)
+            line.clear()
+        }
+        distanceMeasurementLines.clear()
     }
 
     private fun syncPointSelectionMarkers(
@@ -1742,9 +1765,17 @@ internal class PhoneOfflineMapsforgeOverlayLayers(
         pointSelectionMarkers.clear()
         markers.forEach { marker ->
             val latLong = LatLong(marker.point.latitude, marker.point.longitude)
+            val bitmapKey = Triple(marker.kind, marker.label, marker.isDraggedMeasurementEndpoint)
             val bitmap =
-                pointSelectionMarkerBitmaps.getOrPut(marker.kind to marker.label) {
-                    AndroidBitmap(createPhoneMapPointSelectionMarkerBitmap(marker.kind, marker.label))
+                pointSelectionMarkerBitmaps.getOrPut(bitmapKey) {
+                    AndroidBitmap(
+                        createPhoneMapPointSelectionMarkerBitmap(
+                            marker.kind,
+                            marker.label,
+                            measurementPalette,
+                            marker.isDraggedMeasurementEndpoint,
+                        ),
+                    )
                 }
             pointSelectionMarkers +=
                 if (marker.kind in PHONE_OFFLINE_SCREEN_MARKER_KINDS) {
@@ -1984,10 +2015,14 @@ private fun createTrackPaint(
         setStyle(org.mapsforge.core.graphics.Style.STROKE)
     }
 
-private fun createDistanceMeasurementPaint(): org.mapsforge.core.graphics.Paint =
+private fun createDistanceMeasurementPaint(
+    color: Int,
+    width: Float,
+): org.mapsforge.core.graphics.Paint =
     AndroidGraphicFactory.INSTANCE.createPaint().apply {
-        setColor(0xFF0284C7.toInt())
-        setStrokeWidth(5f)
+        setColor(color)
+        setStrokeWidth(width)
+        setStrokeCap(org.mapsforge.core.graphics.Cap.ROUND)
         setStyle(org.mapsforge.core.graphics.Style.STROKE)
     }
 
@@ -2113,10 +2148,12 @@ private val PHONE_OFFLINE_SCREEN_MARKER_KINDS =
         PhoneMapPointSelectionMarkerKind.SELECTED_PLACE,
         PhoneMapPointSelectionMarkerKind.CHECKPOINT,
         PhoneMapPointSelectionMarkerKind.HIKE_INSPECTION,
+        PhoneMapPointSelectionMarkerKind.MEASUREMENT_FIRST,
+        PhoneMapPointSelectionMarkerKind.MEASUREMENT_SECOND,
     )
 
-/** A point-selection marker bitmap is cached per marker kind and label. */
-private typealias PointSelectionMarkerKey = Pair<PhoneMapPointSelectionMarkerKind, String?>
+/** A point-selection bitmap is cached per kind, label and measurement drag state. */
+private typealias PointSelectionMarkerKey = Triple<PhoneMapPointSelectionMarkerKind, String?, Boolean>
 
 /** True once the map scale moved by more than [PHONE_MAPSFORGE_MEASURE_ZOOM_TOLERANCE] zoom levels. */
 internal fun phoneMapsforgeScaleChangedForMeasure(

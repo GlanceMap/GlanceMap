@@ -33,7 +33,7 @@ internal fun BoxScope.phoneMapDistanceMeasurementCard(
             listOf(
                 PhoneMapPopupStat(
                     stringResource(R.string.map_popup_stat_distance),
-                    formatPhoneMapDistanceMeters(measurement.distanceMeters),
+                    formatPhoneMapDistanceMeters(measurement.distanceMeters, isMetric),
                 ),
                 PhoneMapPopupStat(
                     stringResource(R.string.map_popup_stat_elevation_a),

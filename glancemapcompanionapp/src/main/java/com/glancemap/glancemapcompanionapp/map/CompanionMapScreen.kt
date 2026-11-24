@@ -443,6 +443,7 @@ private data class PhoneMapLibreRenderFailure(
 private data class PhoneMapViewCallbacks(
     val onTwoFingerTap: (PhoneMapCoordinate, PhoneMapCoordinate) -> Unit,
     val onMeasurementPointMoved: (Int, PhoneMapCoordinate) -> Unit = { _, _ -> },
+    val onMeasurementDragChanged: (Int?) -> Unit = {},
     val onMapTap: (PhoneMapCoordinate) -> Unit,
     val onMapLongPress: (PhoneMapCoordinate) -> Unit,
     val onCreated: (MapView) -> Long,
@@ -473,6 +474,7 @@ private data class PhoneMapViewRendererCallbacks(
 private data class PhoneMapViewGestures(
     val onTwoFingerTap: (PhoneMapCoordinate, PhoneMapCoordinate) -> Unit,
     val onMeasurementPointMoved: (Int, PhoneMapCoordinate) -> Unit,
+    val onMeasurementDragChanged: (Int?) -> Unit,
     val onMapTap: (PhoneMapCoordinate) -> Unit,
     val onMapLongPress: (PhoneMapCoordinate) -> Unit,
 )
@@ -509,6 +511,8 @@ private class PhoneMapLibreViewSession(
     private var currentInitialCamera = initialCamera
     private var styleRequestId = 0L
     private var disposed = false
+
+    fun resetMeasurementGesture() = cleanup.resetMeasurementGesture()
 
     fun updateStyle(
         style: PhoneMapLibreStyleKey,
@@ -1232,9 +1236,14 @@ internal fun CompanionMapScreen(
         routeAnalysisTrackRevision = null
         routeAnalysisSelectingPointB = false
     }
+    var draggedMeasurementEndpoint by remember { mutableStateOf<Int?>(null) }
+    LaunchedEffect(distanceMeasurement == null) {
+        if (distanceMeasurement == null) draggedMeasurementEndpoint = null
+    }
+    val onMeasurementDragChanged: (Int?) -> Unit = { draggedMeasurementEndpoint = it }
     val pointSelectionMarkers =
         phoneMapPointSelectionMarkers(poiCreationPoint, routeToolsState) +
-            phoneMapDistanceMeasurementMarkers(distanceMeasurement) +
+            phoneMapDistanceMeasurementMarkers(distanceMeasurement, draggedMeasurementEndpoint) +
             listOfNotNull(
                 (
                     searchSelection?.point ?: discoverySearchPoint?.takeIf {
@@ -3982,6 +3991,7 @@ internal fun CompanionMapScreen(
                                 onMapLongPress = onMapLongPress,
                                 onTwoFingerTap = onDistanceMeasurementGesture,
                                 onMeasurementPointMoved = onDistanceMeasurementPointMoved,
+                                onMeasurementDragChanged = onMeasurementDragChanged,
                                 isMeasurementEnabled = {
                                     mapSettings.distanceMeasurementEnabled && !comparisonOwnsSemanticOverlays
                                 },
@@ -4212,6 +4222,7 @@ internal fun CompanionMapScreen(
                                     onMapLongPress = onMapLongPress,
                                     onTwoFingerTap = onDistanceMeasurementGesture,
                                     onMeasurementPointMoved = onDistanceMeasurementPointMoved,
+                                    onMeasurementDragChanged = onMeasurementDragChanged,
                                     isMeasurementEnabled = {
                                         mapSettings.distanceMeasurementEnabled && onlineComparisonActive
                                     },
@@ -4437,6 +4448,11 @@ internal fun CompanionMapScreen(
                                                 onDistanceMeasurementPointMoved(index, point)
                                             }
                                         },
+                                        onMeasurementDragChanged = { index ->
+                                            if (index == null || !comparisonOwnsSemanticOverlays) {
+                                                onMeasurementDragChanged(index)
+                                            }
+                                        },
                                         onMapError = { error ->
                                             pendingOfflineMap = null
                                             switchToOnlineMap()
@@ -4610,6 +4626,7 @@ internal fun CompanionMapScreen(
                                     onMapLongPress = onMapLongPress,
                                     onTwoFingerTap = onDistanceMeasurementGesture,
                                     onMeasurementPointMoved = onDistanceMeasurementPointMoved,
+                                    onMeasurementDragChanged = onMeasurementDragChanged,
                                     isMeasurementEnabled = {
                                         mapSettings.distanceMeasurementEnabled && onlineComparisonActive
                                     },
@@ -4785,6 +4802,7 @@ internal fun CompanionMapScreen(
                                     onMapLongPress = onMapLongPress,
                                     onTwoFingerTap = onDistanceMeasurementGesture,
                                     onMeasurementPointMoved = onDistanceMeasurementPointMoved,
+                                    onMeasurementDragChanged = onMeasurementDragChanged,
                                     onUserPan = { bearing ->
                                         discoveryViewModel.controller.onUserMapPan()
                                         mapUiState =
@@ -6381,8 +6399,8 @@ private fun synchronizePointSelectionOverlay(
 ) {
     val currentRuntime by rememberUpdatedState(runtime)
     LaunchedEffect(runtime.map, runtime.generation.styleReplayKey, markers) {
-        runtime.withCurrentLoadedStyle(latestRuntime = { currentRuntime }) { _, _, style ->
-            style.renderPointSelectionMarkers(markers)
+        runtime.withCurrentLoadedStyle(latestRuntime = { currentRuntime }) { _, view, style ->
+            style.renderPointSelectionMarkers(markers, view.resources.phoneMapMeasurementPalette())
             currentRuntime.recordStyleReplayPartApplied(PhoneMapLibreStyleReplayPart.SELECTION)
         }
     }
@@ -6395,8 +6413,8 @@ private fun synchronizeDistanceMeasurementOverlay(
 ) {
     val currentRuntime by rememberUpdatedState(runtime)
     LaunchedEffect(runtime.map, runtime.generation.styleReplayKey, measurement) {
-        runtime.withCurrentLoadedStyle(latestRuntime = { currentRuntime }) { _, _, style ->
-            style.renderDistanceMeasurement(measurement)
+        runtime.withCurrentLoadedStyle(latestRuntime = { currentRuntime }) { _, view, style ->
+            style.renderDistanceMeasurement(measurement, view.resources.phoneMapMeasurementPalette())
             currentRuntime.recordStyleReplayPartApplied(PhoneMapLibreStyleReplayPart.DISTANCE)
         }
     }
@@ -6418,6 +6436,7 @@ private fun mapSurface(
     onMapLongPress: (PhoneMapCoordinate) -> Unit,
     onTwoFingerTap: (PhoneMapCoordinate, PhoneMapCoordinate) -> Unit,
     onMeasurementPointMoved: (Int, PhoneMapCoordinate) -> Unit = { _, _ -> },
+    onMeasurementDragChanged: (Int?) -> Unit = {},
     distanceMeasurement: PhoneMapDistanceMeasurement? = null,
     onMapViewCreated: (MapView) -> Long,
     currentGeneration: () -> Long,
@@ -6439,7 +6458,13 @@ private fun mapSurface(
                 mapMode,
                 distanceMeasurement,
                 isMeasurementEnabled,
-                PhoneMapViewGestures(onTwoFingerTap, onMeasurementPointMoved, onMapTap, onMapLongPress),
+                PhoneMapViewGestures(
+                    onTwoFingerTap,
+                    onMeasurementPointMoved,
+                    onMeasurementDragChanged,
+                    onMapTap,
+                    onMapLongPress,
+                ),
                 PhoneMapViewRendererCallbacks(
                     isRendererCurrent,
                     onStyleReplacementRequested,
@@ -6452,6 +6477,7 @@ private fun mapSurface(
         PhoneMapViewCallbacks(
             onTwoFingerTap = { first, second -> latest.value.gestures.onTwoFingerTap(first, second) },
             onMeasurementPointMoved = { i, p -> latest.value.gestures.onMeasurementPointMoved(i, p) },
+            onMeasurementDragChanged = { latest.value.gestures.onMeasurementDragChanged(it) },
             onMapTap = { point -> latest.value.gestures.onMapTap(point) },
             onMapLongPress = { point -> latest.value.gestures.onMapLongPress(point) },
             onCreated = onMapViewCreated,
@@ -6538,11 +6564,16 @@ private fun MapView.updateMapSurface(
     style: PhoneMapLibreStyleKey,
     initialCamera: PhoneMapCameraSnapshot,
 ) {
+    val session = tag as? PhoneMapLibreViewSession
+    val wasInteractive = isEnabled && visibility == View.VISIBLE
+    if (wasInteractive && (!isInteractive || !isVisible)) {
+        session?.resetMeasurementGesture()
+    }
     visibility = if (isVisible) View.VISIBLE else View.INVISIBLE
     isEnabled = isInteractive
     isClickable = isInteractive
     isLongClickable = isInteractive
-    (tag as? PhoneMapLibreViewSession)?.updateStyle(style, initialCamera)
+    session?.updateStyle(style, initialCamera)
 }
 
 @Composable
@@ -7013,7 +7044,9 @@ private fun createMapView(
                     mapView.cancelPhoneMapNativeGesture()
                     longPressDetector.cancelPhoneMapLongPress()
                 },
+                onMeasurementPointDragStart = { callbacks.onMeasurementDragChanged(it) },
                 onMeasurementPointDragEnd = { cancelled ->
+                    callbacks.onMeasurementDragChanged(null)
                     if (!cancelled) suppressNextMapTap = true
                 },
             )
