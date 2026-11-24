@@ -17,6 +17,9 @@ internal interface WeatherForecastStore {
     suspend fun history(): List<WeatherForecast>
 
     suspend fun record(forecast: WeatherForecast)
+
+    /** Deletes every saved snapshot, for all locations. */
+    suspend fun clear()
 }
 
 internal class FileWeatherForecastStore(
@@ -55,6 +58,15 @@ internal class FileWeatherForecastStore(
                         otherLocations + sameLocation.take(MAX_SNAPSHOTS_PER_LOCATION - 1)
                     }
             writeSnapshots((listOf(forecast) + remaining).take(MAX_TOTAL_SNAPSHOTS))
+        }
+    }
+
+    override suspend fun clear() {
+        sharedMutex.withLock {
+            val directory = directory()
+            File(directory, "$STORE_FILE_NAME.tmp").delete()
+            val storeFile = File(directory, STORE_FILE_NAME)
+            check(!storeFile.exists() || storeFile.delete()) { "Unable to delete weather history" }
         }
     }
 

@@ -11,6 +11,12 @@ private const val WEATHER_HOURS_AHEAD = 24
 private const val LOW_VISIBILITY_METERS = 5_000.0
 private const val NOTABLE_RAIN_CHANCE_PERCENT = 10.0
 
+/** What the History dialog can do: open one saved forecast, or delete them all. */
+internal data class WeatherHistoryActions(
+    val onOpen: (WeatherForecast) -> Unit = {},
+    val onClear: () -> Unit = {},
+)
+
 internal data class RouteWeatherScreenState(
     val routeName: String?,
     val isPreparingRoute: Boolean,

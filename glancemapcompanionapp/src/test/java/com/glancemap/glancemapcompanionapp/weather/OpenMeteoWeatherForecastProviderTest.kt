@@ -2,8 +2,10 @@ package com.glancemap.glancemapcompanionapp.weather
 
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.IOException
 
@@ -134,6 +136,34 @@ class OpenMeteoWeatherForecastProviderTest {
         }
 
     @Test
+    fun `clearing history forgets saved and in-memory forecasts`() =
+        runBlocking {
+            val persisted = forecast(fetchedAtEpochMillis = 1_000L)
+            val live = forecast(fetchedAtEpochMillis = 1_500L)
+            var requestCount = 0
+            val repository =
+                WeatherForecastRepository(
+                    provider =
+                        object : WeatherForecastProvider {
+                            override suspend fun forecast(location: WeatherForecastLocation): WeatherForecast {
+                                requestCount += 1
+                                return live
+                            }
+                        },
+                    store = InMemoryWeatherForecastStore(persisted),
+                    nowEpochMillis = { 2_000L },
+                )
+            repository.forecast(testLocation(), forceRefresh = true)
+
+            assertTrue(repository.clearHistory())
+
+            assertEquals(emptyList<WeatherForecast>(), repository.history())
+            val reloaded = repository.forecast(testLocation(), forceRefresh = false)
+            assertEquals(WeatherForecastSource.NETWORK, reloaded.source)
+            assertEquals(2, requestCount)
+        }
+
+    @Test
     fun `repository refreshes a legacy snapshot when planned weather needs hourly data`() =
         runBlocking {
             val legacySnapshot = forecast(fetchedAtEpochMillis = 1_000L)
@@ -196,6 +226,10 @@ class OpenMeteoWeatherForecastProviderTest {
                             override suspend fun record(forecast: WeatherForecast) {
                                 error("Unwritable cache")
                             }
+
+                            override suspend fun clear() {
+                                error("Unwritable cache")
+                            }
                         },
                     nowEpochMillis = { 2_000L },
                 )
@@ -205,6 +239,7 @@ class OpenMeteoWeatherForecastProviderTest {
             assertSame(liveForecast, result.forecast)
             assertEquals(WeatherForecastSource.NETWORK, result.source)
             assertEquals(emptyList<WeatherForecast>(), repository.history(testLocation()))
+            assertFalse(repository.clearHistory())
         }
 
     private fun testLocation(): WeatherForecastLocation =
@@ -245,6 +280,8 @@ class OpenMeteoWeatherForecastProviderTest {
         }
 
         override suspend fun history() = snapshots.toList()
+
+        override suspend fun clear() = snapshots.clear()
 
         private fun matching(location: WeatherForecastLocation) = snapshots.filter { it.location == location }
     }

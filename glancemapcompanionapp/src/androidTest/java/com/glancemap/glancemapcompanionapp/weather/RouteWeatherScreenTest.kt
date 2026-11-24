@@ -180,7 +180,7 @@ class RouteWeatherScreenTest {
                     onBack = {},
                     onChooseSource = {},
                     onLoadWeather = {},
-                    onOpenSavedForecast = { selected.value = it },
+                    historyActions = WeatherHistoryActions(onOpen = { selected.value = it }),
                 )
             }
         }
@@ -191,6 +191,38 @@ class RouteWeatherScreenTest {
         compose.onNodeWithTag("weather-day-2023-08-06").assertExists()
         compose.onNodeWithText("Now").assertDoesNotExist()
         compose.onNodeWithText("Tomorrow").assertDoesNotExist()
+    }
+
+    @Test
+    fun clearingHistoryAsksFirstAndCancelKeepsIt() {
+        var cleared = 0
+        compose.setContent {
+            MaterialTheme {
+                routeWeatherScreen(
+                    state =
+                        RouteWeatherScreenState(
+                            routeName = null,
+                            isPreparingRoute = false,
+                            weather = RouteWeatherUiState(),
+                            savedForecasts = listOf(testForecast()),
+                        ),
+                    onBack = {},
+                    onChooseSource = {},
+                    onLoadWeather = {},
+                    historyActions = WeatherHistoryActions(onClear = { cleared++ }),
+                )
+            }
+        }
+        compose.onNodeWithText("History").performClick()
+        compose.onNodeWithText("Clear history").performClick()
+        compose.onNodeWithText("Clear weather history?").assertExists()
+        compose.onNodeWithText("Cancel").performClick()
+        compose.runOnIdle { assertEquals(0, cleared) }
+        compose.onNodeWithText("History").performClick()
+        compose.onNodeWithText("Clear history").performClick()
+        compose.onNodeWithText("Clear").performClick()
+        compose.onNodeWithText("Clear weather history?").assertDoesNotExist()
+        compose.runOnIdle { assertEquals(1, cleared) }
     }
 
     @Test

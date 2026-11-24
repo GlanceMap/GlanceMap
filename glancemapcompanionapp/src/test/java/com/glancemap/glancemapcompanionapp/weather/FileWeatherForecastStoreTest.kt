@@ -29,6 +29,23 @@ class FileWeatherForecastStoreTest {
         }
 
     @Test
+    fun clearDeletesEveryLocationAndTheStoreKeepsWorking() =
+        runBlocking {
+            val directory = folder.newFolder()
+            val store = FileWeatherForecastStore { directory }
+            store.record(forecast("First place", 48.0, 1_000L))
+            store.record(forecast("Other place", 49.0, 2_000L))
+
+            store.clear()
+            store.clear()
+
+            assertEquals(emptyList<WeatherForecast>(), FileWeatherForecastStore { directory }.history())
+            val next = forecast("Next place", 47.0, 3_000L)
+            store.record(next)
+            assertEquals(listOf(next), store.history())
+        }
+
+    @Test
     fun readsPreviousMinifiedSnapshotsAlongsideUnreadableEntries() =
         runBlocking {
             val directory = folder.newFolder()

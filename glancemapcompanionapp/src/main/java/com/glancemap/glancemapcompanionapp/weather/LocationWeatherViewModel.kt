@@ -19,6 +19,8 @@ internal class LocationWeatherViewModel(
 
     suspend fun savedForecasts(): List<WeatherForecast> = withContext(Dispatchers.IO) { repository.history() }
 
+    suspend fun clearSavedForecasts(): Boolean = withContext(Dispatchers.IO) { repository.clearHistory() }
+
     val controller =
         LocationWeatherController(
             scope = viewModelScope,

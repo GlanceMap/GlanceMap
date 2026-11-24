@@ -43,7 +43,7 @@ internal fun routeWeatherScreen(
     onBack: () -> Unit,
     onChooseSource: (WeatherSource) -> Unit,
     onLoadWeather: (Boolean) -> Unit,
-    onOpenSavedForecast: (WeatherForecast) -> Unit = {},
+    historyActions: WeatherHistoryActions = WeatherHistoryActions(),
 ) {
     Column(modifier = Modifier.fillMaxSize()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -59,7 +59,7 @@ internal fun routeWeatherScreen(
                 style = MaterialTheme.typography.titleLarge,
             )
             if (state.savedForecasts.isNotEmpty()) {
-                weatherHistoryButton(state.savedForecasts, onOpenSavedForecast)
+                weatherHistoryButton(state.savedForecasts, historyActions)
             }
             IconButton(
                 onClick = { onLoadWeather(true) },

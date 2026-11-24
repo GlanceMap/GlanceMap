@@ -38,6 +38,16 @@ entry displays that exact snapshot offline, with hours and dates anchored to the
 time. Refresh is explicit and uses the saved coordinates and elevation. The existing
 limits of 12 snapshots per location and 96 overall apply.
 
+Leaving and reopening Weather keeps the last forecast shown (route, place or saved snapshot);
+opening the menu entry no longer resets it. When there is nothing to show, such as on the first
+visit after the app restarts, Weather opens the newest saved forecast as a saved snapshot.
+
+History's Clear history button asks for confirmation, then deletes the whole shared snapshot
+file and the location repository's in-memory cache. Because route, Mission Plan and Hike
+weather share that file, they need a fresh load before they work offline again. A displayed
+saved snapshot is cleared with it; a live forecast on screen stays. If deletion fails, a toast
+says so and the history is unchanged.
+
 ## Page layout
 
 The page is kept to what matters on a hike. One row of Here / Map / Route chips picks the

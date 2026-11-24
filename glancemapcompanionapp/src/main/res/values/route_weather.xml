@@ -3,6 +3,10 @@
     <string name="route_weather_location">%1$s · %2$s</string>
     <string name="route_weather_cached">Cached</string>
     <string name="route_weather_history">History</string>
+    <string name="route_weather_clear_history">Clear history</string>
+    <string name="route_weather_clear_history_title">Clear weather history?</string>
+    <string name="route_weather_clear_history_message">This deletes every saved forecast on this phone. Routes, plans and hikes will need their weather loaded again before it works offline.</string>
+    <string name="route_weather_clear_history_failed">Couldn\'t clear the weather history. Try again.</string>
     <string name="route_weather_forecast_days">Forecast days</string>
     <string name="route_weather_upcoming">Upcoming days</string>
     <string name="route_weather_today">Today</string>

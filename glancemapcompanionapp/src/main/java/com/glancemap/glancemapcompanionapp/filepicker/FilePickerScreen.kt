@@ -129,6 +129,7 @@ import com.glancemap.glancemapcompanionapp.weather.LocationWeatherViewModel
 import com.glancemap.glancemapcompanionapp.weather.RouteWeatherScreenState
 import com.glancemap.glancemapcompanionapp.weather.WeatherForecast
 import com.glancemap.glancemapcompanionapp.weather.WeatherForecastLocation
+import com.glancemap.glancemapcompanionapp.weather.WeatherHistoryActions
 import com.glancemap.glancemapcompanionapp.weather.WeatherSource
 import com.glancemap.glancemapcompanionapp.weather.rememberCurrentWeatherRequest
 import com.glancemap.glancemapcompanionapp.weather.routeWeatherScreen
@@ -865,10 +866,6 @@ internal fun FilePickerScreen(
                         if (area == CompanionHomeArea.LIVE_HIKE) {
                             CompanionJourneyDiagnostics.liveHikeDashboardOpened(activeHikeSnapshot?.snapshot)
                         }
-                        if (area == CompanionHomeArea.ROUTE_WEATHER) {
-                            weatherRouteId = null
-                            useRouteWeather = true
-                        }
                         activeHomeArea = area
                         coroutineScope.launch { drawerState.close() }
                     },
@@ -1332,12 +1329,28 @@ internal fun FilePickerScreen(
             ) {
                 when (activeHomeArea) {
                     CompanionHomeArea.ROUTE_WEATHER -> {
+                        var weatherHistoryVersion by remember { mutableIntStateOf(0) }
                         val savedForecasts by produceState(
                             emptyList<WeatherForecast>(),
                             routeWeatherUiState.forecast,
                             locationWeatherState.weather.forecast,
+                            weatherHistoryVersion,
                         ) {
                             value = locationWeatherViewModel.savedForecasts()
+                        }
+                        // Reopening Weather keeps what it last showed; with nothing to show (first visit,
+                        // or after the app restarted) it opens the newest saved forecast.
+                        val showsNothing =
+                            useRouteWeather &&
+                                weatherRouteId == null &&
+                                locationWeatherState.location == null &&
+                                locationWeatherState.weather.forecast == null
+                        LaunchedEffect(savedForecasts, showsNothing) {
+                            val newest = savedForecasts.firstOrNull()
+                            if (showsNothing && newest != null) {
+                                useRouteWeather = false
+                                locationWeatherViewModel.controller.showSaved(newest)
+                            }
                         }
                         val currentWeatherRequest =
                             rememberCurrentWeatherRequest { granted ->
@@ -1394,10 +1407,30 @@ internal fun FilePickerScreen(
                                     }
                                 }
                             },
-                            onOpenSavedForecast = { forecast ->
-                                useRouteWeather = false
-                                locationWeatherViewModel.controller.showSaved(forecast)
-                            },
+                            historyActions =
+                                WeatherHistoryActions(
+                                    onOpen = { forecast ->
+                                        useRouteWeather = false
+                                        locationWeatherViewModel.controller.showSaved(forecast)
+                                    },
+                                    onClear = {
+                                        coroutineScope.launch {
+                                            val cleared = locationWeatherViewModel.clearSavedForecasts()
+                                            if (cleared && !useRouteWeather && locationWeatherState.isSavedSnapshot) {
+                                                locationWeatherViewModel.controller.clear()
+                                            }
+                                            if (!cleared) {
+                                                Toast
+                                                    .makeText(
+                                                        context,
+                                                        R.string.route_weather_clear_history_failed,
+                                                        Toast.LENGTH_LONG,
+                                                    ).show()
+                                            }
+                                            weatherHistoryVersion += 1
+                                        }
+                                    },
+                                ),
                             onLoadWeather = { forceRefresh ->
                                 if (useRouteWeather) {
                                     routeLibraryViewModel.loadRouteWeather(

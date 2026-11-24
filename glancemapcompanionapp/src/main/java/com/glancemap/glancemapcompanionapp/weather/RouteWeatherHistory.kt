@@ -6,6 +6,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -23,9 +24,10 @@ import com.glancemap.glancemapcompanionapp.map.PhoneClockFormat
 @Composable
 internal fun weatherHistoryButton(
     forecasts: List<WeatherForecast>,
-    onOpenForecast: (WeatherForecast) -> Unit,
+    actions: WeatherHistoryActions,
 ) {
     var open by rememberSaveable { mutableStateOf(false) }
+    var confirmClear by rememberSaveable { mutableStateOf(false) }
     TextButton(onClick = { open = true }) {
         Text(stringResource(R.string.route_weather_history))
     }
@@ -47,7 +49,7 @@ internal fun weatherHistoryButton(
                             modifier =
                                 Modifier.clickable(role = Role.Button) {
                                     open = false
-                                    onOpenForecast(forecast)
+                                    actions.onOpen(forecast)
                                 },
                         )
                     }
@@ -58,6 +60,46 @@ internal fun weatherHistoryButton(
                     Text(stringResource(R.string.common_action_close))
                 }
             },
+            dismissButton = {
+                TextButton(onClick = {
+                    open = false
+                    confirmClear = true
+                }) {
+                    Text(stringResource(R.string.route_weather_clear_history))
+                }
+            },
         )
     }
+    if (confirmClear) {
+        weatherClearHistoryDialog(
+            onConfirm = {
+                confirmClear = false
+                actions.onClear()
+            },
+            onDismiss = { confirmClear = false },
+        )
+    }
+}
+
+/** Clearing deletes every saved forecast, so it always asks first. */
+@Composable
+private fun weatherClearHistoryDialog(
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.route_weather_clear_history_title)) },
+        text = { Text(stringResource(R.string.route_weather_clear_history_message)) },
+        confirmButton = {
+            TextButton(onClick = onConfirm) {
+                Text(stringResource(R.string.common_action_clear), color = MaterialTheme.colorScheme.error)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.common_action_cancel))
+            }
+        },
+    )
 }

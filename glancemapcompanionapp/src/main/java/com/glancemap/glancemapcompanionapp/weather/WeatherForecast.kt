@@ -157,6 +157,12 @@ internal class WeatherForecastRepository(
 
     suspend fun history(): List<WeatherForecast> = runStoreOperation { history() }.orEmpty()
 
+    /** Forgets saved and in-memory forecasts; returns false when the saved history could not be deleted. */
+    suspend fun clearHistory(): Boolean {
+        synchronized(cache) { cache.clear() }
+        return runStoreOperation { clear() } != null
+    }
+
     private suspend fun requestForecast(
         location: WeatherForecastLocation,
         cacheKey: WeatherForecastCacheKey,
