@@ -5,6 +5,17 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.os.SystemClock
 import com.glancemap.glancemapcompanionapp.BuildConfig
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import org.mapsforge.core.graphics.Canvas
 import org.mapsforge.core.graphics.GraphicFactory
 import org.mapsforge.core.graphics.TileBitmap
@@ -36,6 +47,7 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.math.min
+import kotlinx.coroutines.Job as CoroutineJob
 
 private const val PHONE_MAP_CACHE_MAX_TILES = 256
 private const val PHONE_MAP_CONSTRAINED_CACHE_MAX_TILES = 80
@@ -418,6 +430,7 @@ internal class PhoneMapsforgeRenderer(
     private val onMapBoundsChanged: (BoundingBox?) -> Unit,
     private val onRendererFailure: (PhoneOfflineMapError) -> Unit,
     private val onRuntimeChanged: () -> Unit,
+    private val canApplyBaseLayer: () -> Boolean = { true },
 ) {
     private var rendererIdentity = PhoneOfflineMapRendererDiagnostics.registerRenderer(role)
     private val rendererId = rendererIdentity.rendererId
@@ -425,7 +438,9 @@ internal class PhoneMapsforgeRenderer(
     private var requestedIdentity: PhoneMapsforgeBaseLayerIdentity? = null
     private var cacheReuseEventFor: PhoneMapsforgeBaseLayerIdentity? = null
     private var currentBase: PhoneMapsforgePreparedBaseLayer? = null
-    private var currentTrace: PhoneOfflineMapRendererTrace? = null
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    private val preparationMutex = Mutex()
+    private var baseLayerPreparation: CoroutineJob? = null
     private var requestedTerrainSettings = PhoneMapSettings()
     private var requestedTerrainDataVersion: Long = 0L
     private var requestedTerrainDataAvailable = false
@@ -447,6 +462,9 @@ internal class PhoneMapsforgeRenderer(
     val isBaseLayerReady: Boolean
         get() = currentBase != null && currentIdentity == requestedIdentity
 
+    val isPreparingBaseLayer: Boolean
+        get() = baseLayerPreparation?.isActive == true
+
     val mapZoomLevelMin: Byte?
         get() = currentBase?.mapFile?.mapFileInfo?.zoomLevelMin
 
@@ -461,9 +479,8 @@ internal class PhoneMapsforgeRenderer(
         if (destroyed) return
         val resolvedTheme = PhoneOfflineThemeCatalog.resolve(themeConfig)
         val desired = PhoneMapsforgeBaseLayerIdentity(map.rendererIdentity, resolvedTheme)
-        val change = phoneMapsforgeBaseLayerChange(currentIdentity, desired)
-        if (change == PhoneMapsforgeBaseLayerChange.NONE && requestedIdentity == desired) {
-            if (cacheReuseEventFor != desired) {
+        if (requestedIdentity == desired) {
+            if (currentIdentity == desired && cacheReuseEventFor != desired) {
                 cacheReuseEventFor = desired
                 PhoneOfflineMapRendererDiagnostics.recordLifecycleEvent(
                     event = "tile_cache_reused",
@@ -472,20 +489,25 @@ internal class PhoneMapsforgeRenderer(
             }
             return
         }
+        cancelPendingBaseLayer()
         requestedIdentity = desired
         cacheReuseEventFor = null
-        PhoneMapLayerMutationCoordinator.mutateLayers(mapView, BASE_LAYER_MUTATION_KEY) { layers ->
-            if (destroyed || requestedIdentity != desired) return@mutateLayers
-            val appliedChange = phoneMapsforgeBaseLayerChange(currentIdentity, desired)
-            if (appliedChange == PhoneMapsforgeBaseLayerChange.NONE) return@mutateLayers
-            swapBaseLayer(
-                layers = layers,
-                map = map,
-                identity = desired,
-                initialCamera = initialCamera,
-                change = appliedChange,
-            )
+        val change = phoneMapsforgeBaseLayerChange(currentIdentity, desired)
+        if (change != PhoneMapsforgeBaseLayerChange.NONE) {
+            val tileSizePx = mapView.model.displayModel.tileSize
+            baseLayerPreparation =
+                scope.launch {
+                    preparationMutex.withLock { prepareAndSwapBaseLayer(map, desired, initialCamera, change, tileSizePx) }
+                    onRuntimeChanged()
+                }
         }
+    }
+
+    fun cancelPendingBaseLayer() {
+        if (!isPreparingBaseLayer) return
+        baseLayerPreparation?.cancel()
+        baseLayerPreparation = null
+        requestedIdentity = currentIdentity
     }
 
     /** Terrain is independent from the base layer and can be toggled without reopening the map. */
@@ -512,6 +534,7 @@ internal class PhoneMapsforgeRenderer(
     fun destroy() {
         if (destroyed) return
         destroyed = true
+        scope.cancel()
         PhoneMapLayerMutationCoordinator.mutateLayersImmediately(mapView) { layers ->
             clearCurrentBaseLayer(layers, reason = "renderer_destroyed")
         }
@@ -548,14 +571,13 @@ internal class PhoneMapsforgeRenderer(
             firstVisibleBaseTileObserved = currentBase?.layer?.hasFirstVisibleBaseTileObserved == true,
         )
 
-    // Mapsforge constructors expose several unchecked failures; cleanup is identical.
-    @Suppress("TooGenericExceptionCaught")
-    private fun swapBaseLayer(
-        layers: Layers,
+    @Suppress("TooGenericExceptionCaught") // Mapsforge constructors expose unchecked failures.
+    private suspend fun prepareAndSwapBaseLayer(
         map: PhoneOfflineMap,
         identity: PhoneMapsforgeBaseLayerIdentity,
         initialCamera: PhoneMapCameraSnapshot,
         change: PhoneMapsforgeBaseLayerChange,
+        tileSizePx: Int,
     ) {
         rendererIdentity =
             PhoneOfflineMapRendererDiagnostics.beginGeneration(
@@ -563,58 +585,104 @@ internal class PhoneMapsforgeRenderer(
                 offlineMapId = map.opaqueDiagnosticId(),
             )
         val trace = PhoneOfflineMapRendererTrace(rendererIdentity, identity.themeConfig)
-        currentTrace = trace
         trace.complete(PhoneOfflineMapRendererStage.MAP_SELECTED)
         if (mapView.isAttachedToWindow) trace.viewAttached()
+        var unclaimed: PhoneMapsforgeBaseResources? = null
         try {
-            clearCurrentBaseLayer(layers, reason = change.name.lowercase())
-            val prepared = createBaseLayer(map, identity, initialCamera, change, trace)
-            attachBaseLayer(layers, prepared, identity, trace)
-            if (change == PhoneMapsforgeBaseLayerChange.MAP_SWAP) {
-                PhoneOfflineMapRendererDiagnostics.recordLifecycleEvent(
-                    event = "map_switched",
-                    detail =
-                        "role=${role.name.lowercase()} renderer=$rendererId " +
-                            "generation=${rendererIdentity.generation} offlineMap=${rendererIdentity.offlineMapId}",
-                )
+            val resources =
+                withContext(Dispatchers.IO) {
+                    prepareBaseResources(map, identity, tileSizePx, trace).also { unclaimed = it }
+                }
+            mutateBaseLayerWhenIdle { layers ->
+                clearCurrentBaseLayer(layers, reason = change.name.lowercase())
+                val camera = configureMapFile(resources.mapFile, initialCamera, change, trace)
+                trace.tileCacheCreated()
+                trace.complete(PhoneOfflineMapRendererStage.TILE_CACHE_CREATE)
+                val layer = createTileLayer(resources, identity.themeConfig, trace)
+                val base =
+                    PhoneMapsforgePreparedBaseLayer(
+                        resources.sourceFile,
+                        resources.mapFile,
+                        resources.cache,
+                        resources.cacheId,
+                        layer,
+                        camera.bounds,
+                    )
+                unclaimed = null
+                attachBaseLayer(layers, base, identity, trace)
+                if (change == PhoneMapsforgeBaseLayerChange.MAP_SWAP) {
+                    PhoneOfflineMapRendererDiagnostics.recordLifecycleEvent(
+                        event = "map_switched",
+                        detail =
+                            "role=${role.name.lowercase()} renderer=$rendererId " +
+                                "generation=${trace.generation} offlineMap=${trace.offlineMapId}",
+                    )
+                }
             }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
         } catch (error: Exception) {
-            onBaseLayerFailure(layers, trace, error)
+            mutateBaseLayerWhenIdle { layers -> onBaseLayerFailure(layers, trace, error) }
+        } finally {
+            // Cancellation can win after IO finishes or while the gesture queue holds the swap.
+            unclaimed?.let { resources ->
+                withContext(NonCancellable + Dispatchers.IO) { resources.release() }
+            }
         }
     }
 
-    // The partially built MapFile/cache/layer must be released for any Mapsforge failure.
-    @Suppress("TooGenericExceptionCaught")
-    private fun createBaseLayer(
+    private suspend fun mutateBaseLayerWhenIdle(mutation: (Layers) -> Unit) {
+        suspendCancellableCoroutine { continuation ->
+            PhoneMapLayerMutationCoordinator.mutateLayers(mapView, BASE_LAYER_MUTATION_KEY) { layers ->
+                if (!continuation.isActive) return@mutateLayers
+                continuation.resumeWith(
+                    runCatching {
+                        if (canApplyBaseLayer()) {
+                            mutation(layers)
+                        } else {
+                            // The surface retries pending state once the view is ready again.
+                            requestedIdentity = currentIdentity
+                        }
+                    },
+                )
+            }
+        }
+    }
+
+    @Suppress("TooGenericExceptionCaught") // Release partially opened Mapsforge resources on any failure.
+    private fun prepareBaseResources(
         map: PhoneOfflineMap,
         identity: PhoneMapsforgeBaseLayerIdentity,
-        initialCamera: PhoneMapCameraSnapshot,
-        change: PhoneMapsforgeBaseLayerChange,
+        tileSizePx: Int,
         trace: PhoneOfflineMapRendererTrace,
-    ): PhoneMapsforgePreparedBaseLayer {
+    ): PhoneMapsforgeBaseResources {
+        trace.begin(PhoneOfflineMapRendererStage.MAPFILE_OPEN)
         check(isPhoneOfflineMapCandidate(map.file)) { "Selected map is unavailable." }
         val mapFile = MapFile(map.file)
         var cache: TileCache? = null
-        var layer: PhoneFirstVisibleTileRendererLayer? = null
         try {
-            val camera = configureMapFile(mapFile, initialCamera, change, trace)
+            trace.begin(PhoneOfflineMapRendererStage.TILE_CACHE_CREATE)
             val cacheId =
                 phoneMapsforgeTileCacheId(
                     identity = identity,
-                    role = rendererIdentity.role,
+                    role = role,
                     renderSignature =
                         phoneMapsforgeTileRenderSignature(
-                            tileSizePx = mapView.model.displayModel.tileSize,
+                            tileSizePx = tileSizePx,
                             appVersionCode = BuildConfig.VERSION_CODE,
                         ),
                 )
-            cache = createTileCache(cacheId)
-            trace.tileCacheCreated()
-            trace.complete(PhoneOfflineMapRendererStage.TILE_CACHE_CREATE)
-            layer = createTileLayer(cache, mapFile, identity.themeConfig, trace)
-            return PhoneMapsforgePreparedBaseLayer(map.file, mapFile, cache, cacheId, layer, camera.bounds)
+            cache = createTileCache(cacheId, tileSizePx)
+            trace.begin(PhoneOfflineMapRendererStage.THEME_CREATE)
+            val theme =
+                PhoneOfflineThemeCatalog.renderTheme(
+                    config = identity.themeConfig,
+                    context = context,
+                    onResourceProviderFailure = trace::resourceProviderFailed,
+                )
+            return PhoneMapsforgeBaseResources(map.file, mapFile, cache, cacheId, theme)
         } catch (error: Exception) {
-            layer?.let { runCatching { it.onDestroy() } } ?: runCatching { mapFile.close() }
+            runCatching { mapFile.close() }
             runCatching { cache?.destroy() }
             throw error
         }
@@ -682,24 +750,17 @@ internal class PhoneMapsforgeRenderer(
     }
 
     private fun createTileLayer(
-        cache: TileCache,
-        mapFile: MapFile,
+        resources: PhoneMapsforgeBaseResources,
         themeConfig: PhoneOfflineThemeConfig,
         trace: PhoneOfflineMapRendererTrace,
     ): PhoneFirstVisibleTileRendererLayer {
-        trace.begin(PhoneOfflineMapRendererStage.THEME_CREATE)
-        val renderTheme =
-            PhoneOfflineThemeCatalog.renderTheme(
-                config = themeConfig,
-                context = context,
-                onResourceProviderFailure = trace::resourceProviderFailed,
-            )
+        val renderTheme = resources.theme
         trace.themeCreated(themeConfig, renderTheme.fallbackUsed)
         trace.complete(PhoneOfflineMapRendererStage.THEME_CREATE)
         trace.begin(PhoneOfflineMapRendererStage.TILE_LAYER_CREATE)
         return PhoneFirstVisibleTileRendererLayer(
-            cache = cache,
-            mapDataStore = mapFile,
+            cache = resources.cache,
+            mapDataStore = resources.mapFile,
             mapViewPosition = mapView.model.mapViewPosition,
             graphicFactory = AndroidGraphicFactory.INSTANCE,
             callbacks = phoneFirstVisibleTileCallbacks(rendererId, onRuntimeChanged, ::cacheStats),
@@ -746,7 +807,6 @@ internal class PhoneMapsforgeRenderer(
                 event = "renderer_ready",
                 detail = "renderer=$rendererId mapView=${System.identityHashCode(mapView)}",
             )
-            applyTerrainLayers(layers)
             onRuntimeChanged()
         } catch (error: Exception) {
             layers.remove(prepared.layer)
@@ -767,10 +827,12 @@ internal class PhoneMapsforgeRenderer(
         onRuntimeChanged()
     }
 
-    internal fun createTileCache(cacheId: String): TileCache {
+    internal fun createTileCache(
+        cacheId: String,
+        tileSizePx: Int = mapView.model.displayModel.tileSize,
+    ): TileCache {
         val bytesPerPixel =
             if (AndroidGraphicFactory.INSTANCE.nonTransparentBitmapConfig == Bitmap.Config.RGB_565) 2 else 4
-        val tileSizePx = mapView.model.displayModel.tileSize
         val config =
             phoneMapsforgeTileCacheConfig(
                 tileSize = tileSizePx,
@@ -1053,6 +1115,19 @@ internal data class PhoneMapsforgeRendererRuntimeSnapshot(
     fun layerPresentIn(layers: Iterable<Layer>): Boolean {
         val expectedLayerId = layerId ?: return false
         return layers.any { System.identityHashCode(it) == expectedLayerId }
+    }
+}
+
+private data class PhoneMapsforgeBaseResources(
+    val sourceFile: File,
+    val mapFile: MapFile,
+    val cache: TileCache,
+    val cacheId: String,
+    val theme: PhoneOfflineRenderTheme,
+) {
+    fun release() {
+        runCatching { mapFile.close() }
+        runCatching { cache.destroy() }
     }
 }
 

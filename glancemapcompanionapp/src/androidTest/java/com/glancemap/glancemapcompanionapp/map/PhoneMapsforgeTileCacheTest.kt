@@ -14,6 +14,9 @@ import org.mapsforge.map.android.view.MapView
 import org.mapsforge.map.layer.cache.TwoLevelTileCache
 import java.io.File
 import java.nio.file.Files
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 
 @RunWith(AndroidJUnit4::class)
 class PhoneMapsforgeTileCacheTest {
@@ -82,6 +85,50 @@ class PhoneMapsforgeTileCacheTest {
             }
         } finally {
             directory.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun preparingAReplacementDoesNotBlockTheUiOrReportSupersededFailures() {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val context = instrumentation.targetContext
+        val failures = AtomicInteger()
+        var failuresBeforeReturningToMainLoop = -1
+        val failed = CountDownLatch(1)
+        val camera = PhoneMapCameraSnapshot(47.0, 11.0, 12.0)
+        val theme = PhoneOfflineThemeCatalog.defaultConfig
+        lateinit var view: MapView
+        lateinit var renderer: PhoneMapsforgeRenderer
+
+        try {
+            instrumentation.runOnMainSync {
+                AndroidGraphicFactory.createInstance(context.applicationContext)
+                view = MapView(context)
+                renderer =
+                    PhoneMapsforgeRenderer(
+                        context = context,
+                        mapView = view,
+                        role = PhoneOfflineMapRendererRole.BASE,
+                        onMapBoundsChanged = {},
+                        onRendererFailure = {
+                            failures.incrementAndGet()
+                            failed.countDown()
+                        },
+                        onRuntimeChanged = {},
+                    )
+                renderer.updateBaseLayer(PhoneOfflineMap(File(context.cacheDir, "missing-previous.map")), theme, camera)
+                renderer.updateBaseLayer(PhoneOfflineMap(File(context.cacheDir, "missing-replacement.map")), theme, camera)
+                failuresBeforeReturningToMainLoop = failures.get()
+            }
+            assertEquals(0, failuresBeforeReturningToMainLoop)
+            assertTrue("The latest failure must be delivered", failed.await(5, TimeUnit.SECONDS))
+            instrumentation.waitForIdleSync()
+            assertEquals(1, failures.get())
+        } finally {
+            instrumentation.runOnMainSync {
+                renderer.destroy()
+                view.destroyAll()
+            }
         }
     }
 }

@@ -64,7 +64,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
@@ -1059,7 +1058,6 @@ internal fun CompanionMapScreen(
     val selectedOnlineProvider =
         PhoneMapRendererCatalog.providerForOnlineSource(selectedOnlineSource)
             ?: PhoneMapRendererCatalog.mainOnlineRasterProvider
-    var pendingOfflineMap by remember { mutableStateOf<PhoneOfflineMap?>(null) }
     var onlineGestureState by remember { mutableStateOf(PhoneOnlineGestureState()) }
     var generalSettings by remember(generalSettingsPreferences) {
         mutableStateOf(generalSettingsPreferences.load())
@@ -1330,7 +1328,10 @@ internal fun CompanionMapScreen(
         }
         liveMapPosition = null
         mapRuntime = mapRuntime.invalidate()
-        pendingOfflineMap = selectedMap
+        mapUiState =
+            mapUiState
+                .changeBaseSource(PhoneMapSource.Offline(selectedMap))
+                .clearUnavailableComparison(offlineMaps)
         offlineMapError = null
         mapLocationMessage = null
     }
@@ -1344,7 +1345,6 @@ internal fun CompanionMapScreen(
             }
             missingStartupOfflineMap = false
             liveMapPosition = null
-            pendingOfflineMap = null
             mapUiState =
                 mapUiState
                     .nextComparisonSelectionRequest()
@@ -1422,16 +1422,6 @@ internal fun CompanionMapScreen(
                     nowElapsedRealtimeMillis = markerTrustNowElapsedRealtimeMillis,
                 ),
         )
-    LaunchedEffect(pendingOfflineMap) {
-        val selectedMap = pendingOfflineMap ?: return@LaunchedEffect
-        withFrameNanos { }
-        if (pendingOfflineMap != selectedMap) return@LaunchedEffect
-        mapUiState =
-            mapUiState
-                .changeBaseSource(PhoneMapSource.Offline(selectedMap))
-                .clearUnavailableComparison(offlineMaps)
-        pendingOfflineMap = null
-    }
     LaunchedEffect(compassSettings) {
         compassSensorSource.configure(compassSettings)
     }
@@ -1650,7 +1640,6 @@ internal fun CompanionMapScreen(
                         mapUiState.toolPanel.mode == MapToolPanelMode.CLOSED &&
                         !mapUiState.mapMode.isOffline &&
                         !storageMigrationState.phase.isPhoneStorageMigrationActive() &&
-                        pendingOfflineMap == null &&
                         terrainPreview == null &&
                         !routeToolsState.isOpen &&
                         !weatherPointSelection &&
@@ -1899,8 +1888,7 @@ internal fun CompanionMapScreen(
         var startupSelectionRequested = false
         val startupSelectionIsCurrent = {
             mapSourcePreference == startupPreference &&
-                mapUiState.source == startupSource &&
-                pendingOfflineMap == null
+                mapUiState.source == startupSource
         }
         try {
             loadPhoneOfflineMapsOnStartup(
@@ -1963,7 +1951,6 @@ internal fun CompanionMapScreen(
     }
     LaunchedEffect(offlineMaps, offlineMapsLoaded) {
         mapUiState = mapUiState.refreshOfflineMapSelections(offlineMaps.takeIf { offlineMapsLoaded })
-        pendingOfflineMap = pendingOfflineMap?.refreshedFrom(offlineMaps)
     }
     LaunchedEffect(gpxFolderSource) {
         gpxFolderScan = withContext(Dispatchers.IO) { gpxFolderSource.scanSelectedFolder() }
@@ -3807,7 +3794,6 @@ internal fun CompanionMapScreen(
             ) {
                 if (
                     storageMigrationState.phase.isPhoneStorageMigrationActive() ||
-                    pendingOfflineMap != null ||
                     waitingForOfflineMaps
                 ) {
                     Box(modifier = Modifier.fillMaxSize())
@@ -4438,7 +4424,6 @@ internal fun CompanionMapScreen(
                                             }
                                         },
                                         onMapError = { error ->
-                                            pendingOfflineMap = null
                                             switchToOnlineMap()
                                             offlineMapError = error
                                         },

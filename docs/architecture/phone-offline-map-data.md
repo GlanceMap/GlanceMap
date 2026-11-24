@@ -44,6 +44,12 @@ so the dialog keeps fitting on screen.
 
 ## Rendered tile cache
 
+Offline map and theme changes open the replacement map file and tile cache and prepare
+the theme on an I/O dispatcher. The existing offline layer stays visible during that
+preparation. Layer attachment and camera updates run on the UI thread after preparation.
+A superseded request or disposed map view releases the unused resources. An uncached
+viewport can still fill tile by tile after the replacement layer attaches.
+
 The phone Mapsforge base and comparison layers keep rendered tiles in a persistent
 disk bucket named `phone-offline-<map hash>-<theme hash>`. The map part is the
 installed file revision. The theme part covers the theme, style, enabled overlays and
