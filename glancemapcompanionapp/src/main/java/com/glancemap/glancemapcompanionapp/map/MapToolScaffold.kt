@@ -206,11 +206,21 @@ internal fun MapToolScaffold(
                     )
                 }
             }
+            Box {
+                // Only while the strip can be seen: a full wide panel covers the bar, and a full page hides it.
+                val stripVisible =
+                    presentation.launcherExpanded &&
+                        presentation.toolbarVisible &&
+                        !presentation.fullScreenPage &&
+                        !(isWide && panelOpen && state.mode == MapToolPanelMode.EXPANDED)
+                if (stripVisible) mapNewDismissArea(actions.onToggleLauncher)
+            }
         },
     ) { measurables, constraints ->
         val map = measurables[0]
         val panel = measurables[1]
         val toolbar = measurables[2]
+        val newDismissArea = measurables[3]
         val width = constraints.maxWidth
         val height = constraints.maxHeight
         val range = mapToolPanelFractionRange(if (isWide) width else height, minPanelSize, minMapSize)
@@ -246,6 +256,7 @@ internal fun MapToolScaffold(
                 ),
             )
         val toolbarPlaceable = toolbar.measure(Constraints(mapWidth, mapWidth, 0, height))
+        val newDismissPlaceable = newDismissArea.measure(Constraints.fixed(width, height))
         val toolbarTop = if (dockedAtTop) 0 else mapHeight - toolbarPlaceable.height
         // Only an undocked full panel (wide layouts) still covers the toolbar.
         val toolbarCovered = panelOpen && state.mode == MapToolPanelMode.EXPANDED && !dockedAtTop
@@ -259,6 +270,7 @@ internal fun MapToolScaffold(
                     panelTop,
                 )
             }
+            newDismissPlaceable.placeRelative(0, 0)
             if (!toolbarCovered) toolbarPlaceable.placeRelative(0, toolbarTop)
         }
     }

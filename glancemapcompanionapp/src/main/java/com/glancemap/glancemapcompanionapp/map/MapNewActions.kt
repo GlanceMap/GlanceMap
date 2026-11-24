@@ -1,0 +1,247 @@
+package com.glancemap.glancemapcompanionapp.map
+
+import androidx.annotation.StringRes
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.FiberManualRecord
+import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.filled.Route
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.collapse
+import androidx.compose.ui.semantics.expand
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.trailcore.recording.RecordingSessionLifecycleState
+import com.glancemap.trailcore.recording.RecordingSessionPhase
+
+// The toolbar's New button and the strip of actions it opens. Unlike its neighbours it opens no panel of its own.
+
+/** A button, not a tab: always filled, never selected, and its plus turns into a cross while the strip is open. */
+@Composable
+internal fun RowScope.mapNewBarItem(
+    expanded: Boolean,
+    onToggle: () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    val rotation by animateFloatAsState(if (expanded) CROSS_ROTATION_DEGREES else 0f, label = "mapNewIcon")
+    Column(
+        modifier =
+            Modifier
+                .weight(1f)
+                .fillMaxHeight()
+                .clickable(onClick = onToggle, role = Role.Button, interactionSource = null, indication = null)
+                .semantics {
+                    val toggle = {
+                        onToggle()
+                        true
+                    }
+                    if (expanded) collapse(action = toggle) else expand(action = toggle)
+                }.testTag("map-new-button"),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Box(
+            modifier = Modifier.size(width = 56.dp, height = 28.dp).background(colors.primary, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                Icons.Filled.Add,
+                contentDescription = null,
+                tint = colors.onPrimary,
+                modifier = Modifier.size(22.dp).rotate(rotation),
+            )
+        }
+        Spacer(Modifier.height(2.dp))
+        Text(
+            stringResource(R.string.map_tool_launcher_label),
+            color = colors.onSurfaceVariant,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.Medium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+/** Equal tiles along the bar: record, add a POI, create or modify a route. Each one closes the strip. */
+@Composable
+internal fun mapNewActionStrip(
+    panel: MapToolPanelState,
+    actions: MapToolScaffoldActions,
+    startRecording: () -> Unit,
+    atTop: Boolean,
+) {
+    val recording by PhoneRecordingSessionStore.state.collectAsState()
+    val choose: (() -> Unit) -> Unit = { action ->
+        actions.onToggleLauncher()
+        action()
+    }
+    val corner = 16.dp
+    Surface(
+        modifier = Modifier.fillMaxWidth().testTag("map-new-strip"),
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        shape =
+            if (atTop) {
+                RoundedCornerShape(bottomStart = corner, bottomEnd = corner)
+            } else {
+                RoundedCornerShape(topStart = corner, topEnd = corner)
+            },
+    ) {
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            Row(
+                modifier =
+                    Modifier
+                        .widthIn(max = 480.dp)
+                        .fillMaxWidth()
+                        .height(IntrinsicSize.Min)
+                        .padding(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                mapNewTile(recordingTile(recording.session)) {
+                    choose {
+                        when {
+                            recording.session.phase == RecordingSessionPhase.IDLE -> startRecording()
+                            // Opening REC again would close it.
+                            panel.activeTool != MapTool.REC || panel.mode == MapToolPanelMode.CLOSED ->
+                                actions.onOpenRecording()
+                        }
+                    }
+                }
+                mapNewTile(MapNewTile(R.string.map_tool_shortcut_poi, Icons.Filled.Place)) {
+                    choose(actions.onAddPoi)
+                }
+                mapNewTile(MapNewTile(R.string.map_tool_shortcut_route, Icons.Filled.Route)) {
+                    choose(actions.onOpenGpxTools)
+                }
+            }
+        }
+    }
+}
+
+/** Covers the map and panels while the strip is open, so a touch there only closes it. */
+@Composable
+internal fun mapNewDismissArea(onDismiss: () -> Unit) {
+    val currentOnDismiss by rememberUpdatedState(onDismiss)
+    Box(
+        Modifier
+            .fillMaxSize()
+            .testTag("map-new-dismiss")
+            .pointerInput(Unit) {
+                awaitEachGesture {
+                    awaitFirstDown().consume()
+                    currentOnDismiss()
+                }
+            },
+    )
+}
+
+/** What a tile shows; unspecified colours use the plain tile look. */
+private data class MapNewTile(
+    @StringRes val label: Int,
+    val icon: ImageVector,
+    val containerColor: Color = Color.Unspecified,
+    val contentColor: Color = Color.Unspecified,
+    val iconColor: Color = contentColor,
+)
+
+/** Starts a recording when idle; otherwise shows the recording's state, in its usual colours. */
+private fun recordingTile(session: RecordingSessionLifecycleState): MapNewTile {
+    val icon = Icons.Filled.FiberManualRecord
+    return when (session.phase) {
+        RecordingSessionPhase.IDLE ->
+            MapNewTile(R.string.map_tool_shortcut_rec, icon, iconColor = phoneRecordingActiveColor)
+        RecordingSessionPhase.PAUSED ->
+            MapNewTile(
+                if (session.autoPaused) R.string.phone_rec_status_auto_paused else R.string.phone_rec_status_paused,
+                icon,
+                phoneRecordingPausedColor,
+                phoneRecordingPausedContentColor,
+            )
+        RecordingSessionPhase.RECORDING ->
+            MapNewTile(R.string.phone_rec_status_recording, icon, phoneRecordingActiveColor, Color.White)
+        RecordingSessionPhase.SAVING ->
+            MapNewTile(R.string.phone_rec_status_saving, icon, phoneRecordingActiveColor, Color.White)
+    }
+}
+
+@Composable
+private fun RowScope.mapNewTile(
+    tile: MapNewTile,
+    onClick: () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        onClick = onClick,
+        modifier = Modifier.weight(1f).fillMaxHeight(),
+        shape = RoundedCornerShape(12.dp),
+        color = tile.containerColor.orElse(colors.surfaceContainerHighest),
+        contentColor = tile.contentColor.orElse(colors.onSurface),
+    ) {
+        Column(
+            modifier = Modifier.heightIn(min = 64.dp).padding(horizontal = 4.dp, vertical = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Icon(
+                tile.icon,
+                contentDescription = null,
+                tint = tile.iconColor.orElse(colors.primary),
+                modifier = Modifier.size(24.dp),
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                stringResource(tile.label),
+                style = MaterialTheme.typography.labelMedium,
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+private fun Color.orElse(fallback: Color): Color = if (this == Color.Unspecified) fallback else this
+
+private const val CROSS_ROTATION_DEGREES = 45f

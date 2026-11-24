@@ -54,9 +54,9 @@ import com.glancemap.trailcore.recording.RecordingSessionPhase
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
-private val phoneRecordingActiveColor = Color(0xFFD32F2F)
-private val phoneRecordingPausedColor = Color(0xFFFFD54F)
-private val phoneRecordingPausedContentColor = Color(0xFF202020)
+internal val phoneRecordingActiveColor = Color(0xFFD32F2F)
+internal val phoneRecordingPausedColor = Color(0xFFFFD54F)
+internal val phoneRecordingPausedContentColor = Color(0xFF202020)
 
 @Composable
 internal fun rememberPhoneRecordingStartAction(

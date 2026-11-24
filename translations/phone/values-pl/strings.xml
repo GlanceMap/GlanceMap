@@ -53,9 +53,9 @@
     <string name="map_tool_settings_title">"Ustawienia"</string>
     <string name="map_tool_poi_settings_title">"Ustawienia POI"</string>
     <string name="map_tool_gpx_settings_title">"Ustawienia GPX"</string>
-    <string name="map_tool_shortcut_poi">"+ POI"</string>
-    <string name="map_tool_shortcut_rec">"REC"</string>
-    <string name="map_tool_shortcut_gpx">"GPX"</string>
+    <string name="map_tool_shortcut_poi">"POI"</string>
+    <string name="map_tool_shortcut_rec">"Nagraj"</string>
+    <string name="map_tool_shortcut_route">"Trasa"</string>
     <string name="phone_rec_start">"Start"</string>
     <string name="phone_rec_pause">"Pauza"</string>
     <string name="phone_rec_resume">"Wznów"</string>
@@ -1964,9 +1964,7 @@
 
     <string name="map_tool_grip_hint_dismiss">Mam.</string>
 
-    <string name="map_tool_launcher_content_description">Narzędzia do otwierania lub zamykania map</string>
-
-    <string name="map_tool_launcher_label">Narzędzia</string>
+    <string name="map_tool_launcher_label">Nowe</string>
 
     <string name="map_tool_layer_title">Warstwa</string>
 

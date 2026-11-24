@@ -55,9 +55,9 @@
     <string name="map_tool_settings_title">"Einstellungen"</string>
     <string name="map_tool_poi_settings_title">"Einstellungen für POI"</string>
     <string name="map_tool_gpx_settings_title">"GPX-Einstellungen"</string>
-    <string name="map_tool_shortcut_poi">"+ POI"</string>
-    <string name="map_tool_shortcut_rec">"REC"</string>
-    <string name="map_tool_shortcut_gpx">"GPX"</string>
+    <string name="map_tool_shortcut_poi">"POI"</string>
+    <string name="map_tool_shortcut_rec">"Aufzeichnen"</string>
+    <string name="map_tool_shortcut_route">"Route"</string>
     <string name="phone_rec_start">"Starten"</string>
     <string name="phone_rec_pause">"Pause"</string>
     <string name="phone_rec_resume">"Fortsetzen"</string>
@@ -3410,11 +3410,7 @@
 
 
 
-    <string name="map_tool_launcher_content_description">Öffnen oder Schließen von Kartenwerkzeugen</string>
-
-
-
-    <string name="map_tool_launcher_label">Werkzeuge</string>
+    <string name="map_tool_launcher_label">Neu</string>
 
 
 

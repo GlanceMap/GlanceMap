@@ -367,12 +367,11 @@
     <string name="map_tool_poi_settings_title">POI settings</string>
     <string name="map_tool_gpx_settings_title">GPX settings</string>
     <string name="map_tool_maps_settings_title">Maps settings</string>
-    <string name="map_tool_launcher_label">Tools</string>
-    <string name="map_tool_launcher_content_description">Open or close map tools</string>
+    <string name="map_tool_launcher_label">New</string>
     <string name="map_tool_shortcut_add_poi">Add POI</string>
-    <string name="map_tool_shortcut_poi">+ POI</string>
-    <string name="map_tool_shortcut_rec">REC</string>
-    <string name="map_tool_shortcut_gpx">GPX</string>
+    <string name="map_tool_shortcut_poi">POI</string>
+    <string name="map_tool_shortcut_rec">Record</string>
+    <string name="map_tool_shortcut_route">Route</string>
     <string name="phone_rec_start">Start</string>
     <string name="phone_rec_pause">Pause</string>
     <string name="phone_rec_resume">Resume</string>

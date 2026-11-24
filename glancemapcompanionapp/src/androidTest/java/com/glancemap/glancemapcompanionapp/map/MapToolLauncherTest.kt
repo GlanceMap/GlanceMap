@@ -2,6 +2,7 @@ package com.glancemap.glancemapcompanionapp.map
 
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.width
@@ -9,6 +10,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -17,6 +19,9 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryFilter
 import com.glancemap.glancemapcompanionapp.library.phoneLibraryHeader
+import com.glancemap.trailcore.recording.RecordingSessionLifecycleState
+import com.glancemap.trailcore.recording.RecordingSessionPhase
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -30,8 +35,13 @@ class MapToolLauncherTest {
     val composeRule = createAndroidComposeRule<ComponentActivity>()
     private val ui = mutableStateOf(PhoneMapUiState())
     private val opened = mutableListOf<String>()
+    private var mapTaps = 0
+    private val originalRecording = PhoneRecordingSessionStore.state.value
     private val toolbarVisible = mutableStateOf(true)
     private val libraryFilter = mutableStateOf(PhoneLibraryFilter.GPX)
+
+    @After
+    fun restoreRecording() = PhoneRecordingSessionStore.publish(originalRecording)
 
     @Test
     fun bothGripsStayVisibleWhenThePanelOpensAndCloses() {
@@ -48,7 +58,7 @@ class MapToolLauncherTest {
     }
 
     @Test
-    fun libraryOpensItsOwnSplitPanelAndToolsStaySeparate() {
+    fun libraryOpensItsOwnSplitPanelAndNewStaysSeparate() {
         setContent()
         click(R.string.library_title)
         composeRule.onNodeWithText("Library content").assertIsDisplayed()
@@ -58,18 +68,57 @@ class MapToolLauncherTest {
             assertFalse(ui.value.toolLauncherExpanded)
             assertTrue(opened.isEmpty())
         }
-        listOf(R.string.map_tool_poi_title, R.string.map_tool_gpx_title, R.string.map_tool_maps_title).forEach {
-            composeRule.onNodeWithTag("map-shortcut-$it").assertDoesNotExist()
-        }
+        composeRule.onNodeWithTag("map-new-strip").assertDoesNotExist()
         click(R.string.library_title)
         composeRule.runOnIdle { assertEquals(MapToolPanelMode.CLOSED, ui.value.toolPanel.mode) }
         click(R.string.map_tool_launcher_label)
         composeRule.onNodeWithText(label(R.string.map_tool_settings_title)).assertDoesNotExist()
         click(R.string.map_tool_shortcut_poi)
         assertEquals(listOf("add-poi"), opened)
+    }
+
+    @Test
+    fun touchingTheMapOrAPanelOnlyClosesTheNewStrip() {
+        setContent()
         click(R.string.map_tool_launcher_label)
-        click(R.string.map_tool_shortcut_rec)
-        assertEquals(listOf("add-poi", "rec"), opened)
+        composeRule.onNodeWithTag("map-new-strip").assertIsDisplayed()
+        composeRule.onNodeWithTag("map-new-dismiss").performTouchInput { click(topCenter) }
+        composeRule.onNodeWithTag("map-new-strip").assertDoesNotExist()
+        composeRule.runOnIdle { assertEquals(0, mapTaps) }
+        composeRule.onNodeWithTag("map").performTouchInput { click(topCenter) }
+        composeRule.runOnIdle { assertEquals(1, mapTaps) }
+
+        click(R.string.library_title)
+        click(R.string.map_tool_launcher_label)
+        composeRule.onNodeWithTag("map-new-dismiss").performTouchInput { click(bottomCenter) }
+        composeRule.onNodeWithTag("map-new-strip").assertDoesNotExist()
+        composeRule.onNodeWithText("Library content").assertIsDisplayed()
+        click(R.string.map_tool_launcher_label)
+        pressBack()
+        composeRule.onNodeWithTag("map-new-strip").assertDoesNotExist()
+        composeRule.onNodeWithText("Library content").assertIsDisplayed()
+    }
+
+    @Test
+    fun recordTileOpensTheRecordingWhileOneIsActive() {
+        PhoneRecordingSessionStore.publish(
+            PhoneRecordingUiState(session = RecordingSessionLifecycleState(phase = RecordingSessionPhase.PAUSED)),
+        )
+        setContent()
+        click(R.string.map_tool_launcher_label)
+        composeRule.onNodeWithText(label(R.string.map_tool_shortcut_rec)).assertDoesNotExist()
+        click(R.string.phone_rec_status_paused)
+        composeRule.onNodeWithTag("map-new-strip").assertDoesNotExist()
+        assertEquals(listOf("rec"), opened)
+        composeRule.runOnIdle {
+            ui.value = ui.value.copy(toolPanel = MapToolPanelState().select(MapTool.REC))
+        }
+        click(R.string.map_tool_launcher_label)
+        click(R.string.phone_rec_status_paused)
+        composeRule.runOnIdle {
+            assertEquals(listOf("rec"), opened)
+            assertEquals(MapTool.REC, ui.value.toolPanel.activeTool)
+        }
     }
 
     @Test
@@ -107,13 +156,13 @@ class MapToolLauncherTest {
     }
 
     @Test
-    fun toolsGpxOpensTheResizablePanelAndBackReturnsToTheMap() {
+    fun newRouteOpensTheResizablePanelAndBackReturnsToTheMap() {
         setContent()
         composeRule.runOnIdle {
             ui.value = ui.value.copy(toolPanel = MapToolPanelState(splitFraction = 0.61f))
         }
         click(R.string.map_tool_launcher_label)
-        click(R.string.map_tool_shortcut_gpx)
+        click(R.string.map_tool_shortcut_route)
         composeRule.onNodeWithText("GPX tools content").assertIsDisplayed()
         composeRule.runOnIdle {
             assertFalse(ui.value.toolLauncherExpanded)
@@ -226,7 +275,14 @@ class MapToolLauncherTest {
                                 onClose = { ui.value = ui.value.closeTool() },
                                 onFeatureSettings = {},
                             ),
-                        mapContent = { Box(Modifier.fillMaxSize().testTag("map")) },
+                        mapContent = {
+                            Box(
+                                Modifier
+                                    .fillMaxSize()
+                                    .testTag("map")
+                                    .pointerInput(Unit) { detectTapGestures { mapTaps++ } },
+                            )
+                        },
                         panelContent = { tool, _, _ ->
                             Box(Modifier.fillMaxSize().testTag("panel")) {
                                 if (tool == MapTool.GPX_TOOLS) Text("GPX tools content")

@@ -272,9 +272,9 @@ Pourquoi cela serait utile :
     <string name="map_tool_settings_title">"Paramètres"</string>
     <string name="map_tool_poi_settings_title">"Paramètres POI"</string>
     <string name="map_tool_gpx_settings_title">"Paramètres GPX"</string>
-    <string name="map_tool_shortcut_poi">"+ POI"</string>
-    <string name="map_tool_shortcut_rec">"REC"</string>
-    <string name="map_tool_shortcut_gpx">"GPX"</string>
+    <string name="map_tool_shortcut_poi">"POI"</string>
+    <string name="map_tool_shortcut_rec">"Enregistrer"</string>
+    <string name="map_tool_shortcut_route">"Itinéraire"</string>
     <string name="phone_rec_start">"Démarrer"</string>
     <string name="phone_rec_pause">"Pause"</string>
     <string name="phone_rec_resume">"Reprendre"</string>
@@ -1237,8 +1237,7 @@ Pourquoi cela serait utile :
     <string name="map_tool_gpx_tools_title">Outils GPX</string>
     <string name="map_tool_layer_title">Couche</string>
     <string name="map_tool_maps_settings_title">Paramètres des cartes</string>
-    <string name="map_tool_launcher_label">Outils</string>
-    <string name="map_tool_launcher_content_description">Ouvrir ou fermer les outils de la carte</string>
+    <string name="map_tool_launcher_label">Nouveau</string>
     <string name="map_tool_shortcut_add_poi">Ajouter un POI</string>
     <string name="map_poi_add_title">Ajouter un POI</string>
     <string name="map_poi_tap_to_add_compact">Déplacez la carte ou touchez-la pour choisir un point.</string>

@@ -35,6 +35,9 @@ This folder documents the watch-side architecture and major runtime flows.
 - `phone-hike-checkpoint-callout.md`
   - Tapping a hike checkpoint flag on the phone map: live distance, climb, time and ETA.
 
+- `phone-map-new-button.md`
+  - The toolbar's New button: record, add a POI, or create a route.
+
 - `phone-map-popups.md`
   - The four phone map popup standards: place, prompt, result and notice cards.
 
