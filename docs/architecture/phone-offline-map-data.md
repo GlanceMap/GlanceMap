@@ -44,6 +44,12 @@ so the dialog keeps fitting on screen.
 
 ## Rendered tile cache
 
+Offline map and theme changes open the replacement map file and tile cache and prepare
+the theme on an I/O dispatcher. The existing offline layer stays visible during that
+preparation. Layer attachment and camera updates run on the UI thread after preparation.
+A superseded request or disposed map view releases the unused resources. An uncached
+viewport can still fill tile by tile after the replacement layer attaches.
+
 The phone Mapsforge base and comparison layers keep rendered tiles in a persistent
 disk bucket named `phone-offline-<map hash>-<theme hash>`. The map part is the
 installed file revision. The theme part covers the theme, style, enabled overlays and
@@ -102,6 +108,24 @@ tiles on screen. As on the watch, the phone tile layer requeues one waiting job 
 the drawn zoom changes, which forces a reschedule, and logs
 `tile_queue_reprioritized fromZoom toZoom pendingJobs`. `viewport_tiles_complete`
 also reports `renderedDuringFill` and `tilesPerSec` for device comparisons.
+
+### Memory tile cache
+
+Each phone renderer keeps decoded tiles in a first-level memory cache ahead of the disk
+bucket. Mapsforge pins the visible tiles and evicts every other tile beyond the first-level
+capacity. The heap budget is 1/16 of the maximum heap, capped at 32 MiB (1/20 and 8 MiB on
+constrained devices). Phone tiles scale with density, to about 672 px on a 1080x2400 phone and
+768–896 px on denser screens. That budget held about one screen of tiles or less. Panning back
+or zooming out and in then read the tiles from disk or rendered them again.
+
+On devices that are not memory-constrained, the capacity is at least two screens of tiles
+(`PHONE_MAP_SCREENS_RETAINED`). The floor is limited to 64 MiB of tile pixels
+(`PHONE_MAP_SCREEN_FLOOR_CAP_BYTES`) and never lowers a larger heap-based capacity. One screen is
+the worst-case tile count over the display diagonal times the overdraw, plus one tile per
+axis (`phoneMapsforgeTilesPerScreen`): 25 tiles for 1080x2400 at 672 px. The display size is
+used because the base layer can be prepared before the view is laid out. Constrained devices
+keep the heap budget only. `tile_cache_created` logs `tiles` and `tilesPerScreen`. "Configured
+cache memory budget bytes" in the runtime report includes the floor.
 
 `PhoneMapsforgeTileCacheRetention` registers live buckets and runs one low-priority
 cleanup per process, using the same limits as the watch renderer. It deletes buckets

@@ -154,6 +154,10 @@ internal fun PhoneOfflineMapSurfaceState.isOpacityOnlyChangeFrom(previous: Phone
         baseLayerOpacity != previous.baseLayerOpacity &&
         copy(baseLayerOpacity = previous.baseLayerOpacity) == previous
 
+private fun PhoneOfflineMapSurfaceState.hasSameBaseRequestAs(other: PhoneOfflineMapSurfaceState?): Boolean = other != null &&
+    map.rendererIdentity == other.map.rendererIdentity &&
+    themeConfig == other.themeConfig
+
 /** Bearing echoes are camera observations, not changes to tiles, overlays, or location. */
 internal fun PhoneOfflineMapSurfaceState.hasOnlyCompassChangesFrom(previous: PhoneOfflineMapSurfaceState?): Boolean =
     previous != null &&
@@ -355,14 +359,21 @@ internal class PhoneOfflineMapsforgeView(
             context = context.applicationContext,
             mapView = mapView,
             role = rendererRole,
+            canApplyBaseLayer = { currentReadiness().isReady },
             onMapBoundsChanged = { bounds ->
                 mapBounds = bounds
                 post { if (!disposed && renderActive) applyLocationFromLatestState() }
             },
-            onRendererFailure = { error -> post { if (!disposed) callbacks.onMapError(error) } },
+            onRendererFailure = { error ->
+                val failedState = latestState
+                post {
+                    if (!disposed && failedState?.hasSameBaseRequestAs(latestState) == true) callbacks.onMapError(error)
+                }
+            },
             onRuntimeChanged = {
                 mapView.post {
                     if (!disposed && renderActive) {
+                        resumeRendererStateAfterPreparation()
                         latestState?.baseLayerOpacity?.let(::applyBaseLayerOpacity)
                         publishRuntimeDiagnostics()
                     }
@@ -570,14 +581,12 @@ internal class PhoneOfflineMapsforgeView(
 
     fun render(state: PhoneOfflineMapSurfaceState) {
         if (disposed) return
-        if (!state.isInteractive && latestState?.isInteractive == true) {
-            cancelActiveGestures()
+        if (renderer.isPreparingBaseLayer && !state.hasSameBaseRequestAs(latestState)) {
+            renderer.cancelPendingBaseLayer()
         }
-        mapView.isEnabled = renderActive && state.isInteractive
-        mapView.isClickable = renderActive && state.isInteractive
-        mapView.isLongClickable = renderActive && state.isInteractive
-        mapView.isFocusable = renderActive && state.isInteractive
         latestState = state
+        updateMapInteraction(state)
+        if (state == lastAppliedState && !workGate.hasPendingWork()) return
         // Heading samples must not wait for tile/layer work or take Mapsforge's Layers monitor.
         val canUpdateCompass = renderer.isBaseLayerReady && !workGate.hasPendingWork() && currentReadiness().isReady
         if (canUpdateCompass && state.hasOnlyCompassChangesFrom(lastAppliedState)) {
@@ -655,6 +664,20 @@ internal class PhoneOfflineMapsforgeView(
         )
     }
 
+    private fun resumeRendererStateAfterPreparation() {
+        if (!renderer.isPreparingBaseLayer) schedulePendingRendererWorkIfReady()
+    }
+
+    private fun updateMapInteraction(state: PhoneOfflineMapSurfaceState) {
+        val hasPresentedBase = lastAppliedState?.hasSameBaseRequestAs(state) != false
+        val enabled = renderActive && state.isInteractive && hasPresentedBase && !renderer.isPreparingBaseLayer
+        if (!enabled && mapView.isEnabled) cancelActiveGestures()
+        mapView.isEnabled = enabled
+        mapView.isClickable = enabled
+        mapView.isLongClickable = enabled
+        mapView.isFocusable = enabled
+    }
+
     private fun applyRendererState(state: PhoneOfflineMapSurfaceState) {
         if (state.isOpacityOnlyChangeFrom(lastAppliedState) && renderer.isBaseLayerReady) {
             applyBaseLayerOpacity(state.baseLayerOpacity)
@@ -662,6 +685,12 @@ internal class PhoneOfflineMapsforgeView(
             return
         }
         renderer.updateBaseLayer(state.map, state.themeConfig, state.initialCamera)
+        updateMapInteraction(state)
+        if (renderer.isPreparingBaseLayer) {
+            // Apply camera commands and overlays when the matching base layer owns the viewport.
+            workGate.requestWork()
+            return
+        }
         applyBaseLayerOpacity(state.baseLayerOpacity)
         renderer.updateTerrain(state.mapSettings, state.terrainDataVersion, state.hasTerrainData)
         applyMapSettings(state.mapSettings, state.initialCamera)
@@ -683,6 +712,7 @@ internal class PhoneOfflineMapsforgeView(
         publishCamera()
         publishRuntimeDiagnostics()
         lastAppliedState = state
+        updateMapInteraction(state)
     }
 
     private fun applyBaseLayerOpacity(opacity: Float) {
