@@ -36,6 +36,15 @@ internal fun PhoneMapGpxEnabledState.withItems(
     )
 }
 
+/** Shows or hides tracks by id, whether or not they are loaded yet. */
+internal fun PhoneMapGpxEnabledState.withVisibility(
+    ids: Set<String>,
+    visible: Boolean,
+): PhoneMapGpxEnabledState {
+    val current = enabledIds.orEmpty()
+    return copy(enabledIds = if (visible) current + ids else current - ids)
+}
+
 internal class PhoneMapGpxEnabledPreferences(
     context: Context,
 ) {

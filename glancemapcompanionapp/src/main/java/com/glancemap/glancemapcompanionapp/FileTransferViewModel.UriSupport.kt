@@ -75,13 +75,7 @@ internal suspend fun prepareSelectedUrisForTransfer(
                     Log.w("FileTransferVM", "Failed to read GPX waypoints for $uri", it)
                     null
                 }
-            val gpxTransferFileName =
-                chooseGpxTransferFileName(
-                    displayName = resolveUriDisplayName(context, uri),
-                    uriCandidates = uriNameCandidates(uri),
-                    gpxText = gpxTextForName,
-                    preferFallbackName = uri.authority.orEmpty().contains("whatsapp", ignoreCase = true),
-                )
+            val gpxTransferFileName = resolveGpxFileName(context, uri, gpxTextForName)
             val gpxOutcome =
                 gpxTextForName
                     ?.takeIf { shouldImportGpxWaypoints(linkGpxWaypointPoiFolders, it) }
@@ -283,6 +277,19 @@ internal fun resolveUriDisplayName(
             ?.trim()
             .orEmpty()
 }
+
+/** The GPX's file name, also for sharing providers that hide it behind a label or an opaque id. */
+internal fun resolveGpxFileName(
+    context: Context,
+    uri: Uri,
+    gpxText: String?,
+): String =
+    chooseGpxTransferFileName(
+        displayName = resolveUriDisplayName(context, uri),
+        uriCandidates = uriNameCandidates(uri),
+        gpxText = gpxText,
+        preferFallbackName = uri.authority.orEmpty().contains("whatsapp", ignoreCase = true),
+    )
 
 internal fun chooseGpxTransferFileName(
     displayName: String,

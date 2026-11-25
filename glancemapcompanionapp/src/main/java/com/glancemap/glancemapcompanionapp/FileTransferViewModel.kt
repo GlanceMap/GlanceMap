@@ -397,12 +397,34 @@ class FileTransferViewModel : ViewModel() {
             }
     }
 
+    /** Selects GPX files confirmed in the open sheet and starts sending them once they are prepared. */
+    fun sendOpenedGpx(
+        context: Context,
+        uris: List<Uri>,
+        watch: WatchNode,
+        extractWaypoints: Boolean,
+    ) {
+        if (uris.isEmpty() || isTransferInProgress()) return
+        val requestId = selectionRequestState.beginRequest()
+        selectionPreparationJob?.cancel()
+        onWatchSelected(context, watch)
+        val appContext = context.applicationContext
+        selectionPreparationJob =
+            viewModelScope.launch {
+                prepareAndPublishSelectedFiles(appContext, uris, requestId, extractWaypoints) { prepared ->
+                    if (prepared.isNotEmpty()) startTransfer(appContext, prepared, watch)
+                }
+            }
+    }
+
     private suspend fun prepareAndPublishSelectedFiles(
         appContext: Context,
         uris: List<Uri>,
         requestId: Long,
+        extractGpxWaypoints: Boolean = true,
+        onPublished: (List<Uri>) -> Unit = {},
     ) {
-        val result = runCatching { prepareFilesSelection(appContext, uris) }
+        val result = runCatching { prepareFilesSelection(appContext, uris, extractGpxWaypoints) }
         val error = result.exceptionOrNull()
         if (error != null) {
             if (error is CancellationException) throw error
@@ -431,11 +453,13 @@ class FileTransferViewModel : ViewModel() {
 
         showSelectionConversionToasts(appContext, prepared.preparedUris)
         deliverSelectedFiles(requestId, prepared.publication)
+        onPublished(prepared.publication.items.map(FileItem::uri))
     }
 
     private suspend fun prepareFilesSelection(
         appContext: Context,
         uris: List<Uri>,
+        extractGpxWaypoints: Boolean,
     ): PreparedFilesSelection =
         withContext(Dispatchers.IO) {
             val preparedUris =
@@ -445,7 +469,8 @@ class FileTransferViewModel : ViewModel() {
                     refugesImporter = getRefugesImporter(appContext),
                     gpxWaypointPoiImporter = getGpxWaypointPoiImporter(appContext),
                     maxGeoJsonImportBytes = MAX_GEOJSON_IMPORT_BYTES,
-                    maxGpxWaypointImportBytes = MAX_GPX_WAYPOINT_IMPORT_BYTES,
+                    // No GPX text is read for waypoints the user chose to leave out.
+                    maxGpxWaypointImportBytes = if (extractGpxWaypoints) MAX_GPX_WAYPOINT_IMPORT_BYTES else 0L,
                 )
             val metadata =
                 prepareSelectionMetadata(preparedUris.uris) { uri ->
@@ -601,7 +626,14 @@ class FileTransferViewModel : ViewModel() {
             Log.e("FileTransferVM", "Missing URIs or watch.")
             return
         }
+        startTransfer(context, uris, watch)
+    }
 
+    private fun startTransfer(
+        context: Context,
+        uris: List<Uri>,
+        watch: WatchNode,
+    ) {
         val intent =
             Intent(context, FileTransferService::class.java).apply {
                 action = FileTransferService.ACTION_START_MULTI

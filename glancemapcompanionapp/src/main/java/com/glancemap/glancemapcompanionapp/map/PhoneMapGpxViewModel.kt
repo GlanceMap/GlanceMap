@@ -299,6 +299,20 @@ internal class PhoneMapGpxViewModel(
         _uiState.value = _uiState.value.copy(items = items, savedEnabledIds = enabledState.enabledIds)
     }
 
+    /** Also works for a route just saved: its choice is kept until the list loads it. */
+    fun setVisible(
+        ids: Set<String>,
+        visible: Boolean,
+    ) {
+        if (ids.isEmpty()) return
+        enabledState = enabledState.withVisibility(ids, visible).also(enabledPreferences::save)
+        _uiState.value =
+            _uiState.value.copy(
+                items = _uiState.value.items.map { if (it.id in ids) it.copy(enabled = visible) else it },
+                savedEnabledIds = enabledState.enabledIds,
+            )
+    }
+
     private suspend fun routeLibraryGpxItem(source: PhoneMapGpxSource): PhoneMapGpxItem? =
         repository.routeMapBytes(source.id)?.let { bytes ->
             val points = contentCache.parse(bytes).points

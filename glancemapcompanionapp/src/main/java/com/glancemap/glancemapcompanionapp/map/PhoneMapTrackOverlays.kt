@@ -6,6 +6,8 @@ import androidx.compose.ui.res.stringResource
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.discovery.PublishedTrail
 import com.glancemap.glancemapcompanionapp.discovery.TrailMapSelectionState
+import com.glancemap.glancemapcompanionapp.gpxopen.PhoneGpxOpenFile
+import com.glancemap.glancemapcompanionapp.gpxopen.phoneGpxOpenOverlays
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeRouteModel
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryOrganization
 
@@ -21,13 +23,15 @@ internal data class PhoneMapTrackOverlayInputs(
     val recording: PhoneRecordingUiState,
     val hike: PhoneHikeRouteModel?,
     val missionOverlays: List<PhoneMapGpxOverlay>?,
+    /** GPX files opened with Just look; shown even while the tracks layer is off. */
+    val openedFiles: List<PhoneGpxOpenFile> = emptyList(),
 )
 
 internal data class PhoneMapTrackOverlays(
     val savedGeometry: List<PhoneMapGpxOverlay>,
     val fitSegments: List<PhoneMapRouteSegment>,
     val overlays: List<PhoneMapGpxOverlay>,
-    val hasDiscoveryOverlays: Boolean,
+    val hasTemporaryOverlays: Boolean,
 )
 
 /** Builds route overlays outside the map screen's JVM method. */
@@ -50,6 +54,9 @@ internal fun rememberPhoneMapTrackOverlays(inputs: PhoneMapTrackOverlayInputs): 
         remember(inputs.discoverySelection, discoveryOverlay) {
             discoveryMapOverlays(inputs.discoverySelection.visibleTrails, discoveryOverlay)
         }
+    val openedOverlays =
+        remember(inputs.openedFiles, inputs.settings) { phoneGpxOpenOverlays(inputs.openedFiles, inputs.settings) }
+    val temporaryOverlays = remember(discoveryOverlays, openedOverlays) { discoveryOverlays + openedOverlays }
     val fitSegments =
         remember(savedGeometry, discoveryOverlay) {
             discoveryOverlay?.segments ?: savedGeometry.flatMap { it.segments }
@@ -69,12 +76,12 @@ internal fun rememberPhoneMapTrackOverlays(inputs: PhoneMapTrackOverlayInputs): 
             savedOverlays,
             recordingOverlay,
             hikeOverlay,
-            discoveryOverlays,
+            temporaryOverlays,
             inputs.showTracks,
             inputs.missionOverlays,
         ) {
-            if (!inputs.showTracks && discoveryOverlays.isNotEmpty()) {
-                discoveryOverlays
+            if (!inputs.showTracks && temporaryOverlays.isNotEmpty()) {
+                temporaryOverlays
             } else {
                 val hikeTrackId =
                     inputs.hike
@@ -82,10 +89,10 @@ internal fun rememberPhoneMapTrackOverlays(inputs: PhoneMapTrackOverlayInputs): 
                         ?.trackId
                         ?.removePrefix("gpx/")
                 savedOverlays.filterNot { hikeOverlay != null && it.id == hikeTrackId } +
-                    listOfNotNull(recordingOverlay, hikeOverlay) + discoveryOverlays + inputs.missionOverlays.orEmpty()
+                    listOfNotNull(recordingOverlay, hikeOverlay) + temporaryOverlays + inputs.missionOverlays.orEmpty()
             }
         }
-    return PhoneMapTrackOverlays(savedGeometry, fitSegments, overlays, discoveryOverlays.isNotEmpty())
+    return PhoneMapTrackOverlays(savedGeometry, fitSegments, overlays, temporaryOverlays.isNotEmpty())
 }
 
 @Composable

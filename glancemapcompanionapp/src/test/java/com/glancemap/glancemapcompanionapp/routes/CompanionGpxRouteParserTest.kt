@@ -11,6 +11,15 @@ import java.io.InputStream
 
 class CompanionGpxRouteParserTest {
     @Test
+    fun `contents of a waypoint-only GPX can be read while route parsing still rejects it`() {
+        val xml = """<gpx version="1.1"><wpt lat="46.5" lon="11.9"><name>Hut</name></wpt></gpx>"""
+        val parsed = CompanionGpxRouteParser.parseContents(ByteArrayInputStream(xml.toByteArray()))
+        assertTrue(parsed.points.isEmpty())
+        assertEquals("Hut", parsed.waypoints.single().title)
+        assertTrue(runCatching { parseGpx(xml) }.isFailure)
+    }
+
+    @Test
     fun `rejects document types in utf16 gpx`() {
         val xml =
             """<?xml version="1.0" encoding="UTF-16"?><!DOCTYPE gpx [<!ENTITY title "test">]>

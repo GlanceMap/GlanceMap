@@ -161,6 +161,9 @@ class GpxWaypointPoiImporter(
             )
         }
 
+    /** How many places this GPX would add; turn instructions stored as waypoints are not counted. */
+    internal fun countWaypointPois(gpxText: String): Int = parseGpxWaypoints(gpxText, categoryName = null).points.size
+
     /**
      * Imports a waypoint-only GPX, such as a Refuges.info Garmin export, as a POI file of its own.
      * Each waypoint is filed under its GPX `<type>` (or Garmin `<sym>`), so the Library can switch

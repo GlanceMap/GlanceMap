@@ -8,6 +8,16 @@ import org.junit.Test
 
 class PhoneMapGpxEnabledStateTest {
     @Test
+    fun `a saved route keeps its visibility choice before the list loads it`() {
+        val shown = PhoneMapGpxEnabledState(enabledIds = setOf("a")).withVisibility(setOf("new"), visible = true)
+        assertEquals(setOf("a", "new"), shown.enabledIds)
+        assertEquals(setOf("a", "new"), shown.withItems(emptyList()).enabledIds)
+        assertEquals(setOf("a"), shown.withVisibility(setOf("new"), visible = false).enabledIds)
+        val first = PhoneMapGpxEnabledState().withVisibility(setOf("new"), visible = true)
+        assertEquals(setOf("new"), first.enabledIds)
+    }
+
+    @Test
     fun aNewSessionRestoresTheTracksTurnedOnAndOffInTheLastOne() {
         val loaded = listOf(item("a"), item("b"), item("c"))
 

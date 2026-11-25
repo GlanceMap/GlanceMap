@@ -29,6 +29,9 @@ This folder documents the watch-side architecture and major runtime flows.
 - `phone-offline-map-feature-identify.md`
   - Tapping named features drawn on the phone's offline map.
 
+- `gpx-open-sheet.md`
+  - Opening or sharing a GPX to the phone: overview, Library, watch, and Just look.
+
 - `phone-clock-format.md`
   - The profile's 12/24-hour time format and where displayed times use it.
 

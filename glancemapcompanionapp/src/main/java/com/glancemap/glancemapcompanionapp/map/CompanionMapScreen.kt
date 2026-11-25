@@ -99,6 +99,9 @@ import com.glancemap.glancemapcompanionapp.discovery.TrailDiscoverySearchActions
 import com.glancemap.glancemapcompanionapp.discovery.TrailDiscoveryViewModel
 import com.glancemap.glancemapcompanionapp.discovery.discoveryCurrentLocationQuery
 import com.glancemap.glancemapcompanionapp.ensureMapLibreConfigured
+import com.glancemap.glancemapcompanionapp.gpxopen.PhoneGpxOpenFile
+import com.glancemap.glancemapcompanionapp.gpxopen.PhoneGpxOpenFocusEffect
+import com.glancemap.glancemapcompanionapp.gpxopen.PhoneGpxOpenPreviewCard
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeMapEffects
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeUiState
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeViewModel
@@ -844,6 +847,7 @@ internal fun CompanionMapScreen(
     onRouteSaved: () -> Unit,
     onPlannedRouteFinished: ((String?) -> Unit)? = null,
     onPlanAcrossDays: ((String?) -> Unit)? = null,
+    openedGpxFiles: List<PhoneGpxOpenFile> = emptyList(),
     onOpenMenu: () -> Unit,
     mapGpsOff: Boolean = false,
     isVisible: Boolean = true,
@@ -1322,6 +1326,7 @@ internal fun CompanionMapScreen(
                 recording = recordingState,
                 hike = hikeUi.model.takeIf { hikeTrackEnabled },
                 missionOverlays = missionLayer?.overlays,
+                openedFiles = openedGpxFiles,
             ),
         )
     val savedGpxGeometry = trackOverlays.savedGeometry
@@ -1679,7 +1684,7 @@ internal fun CompanionMapScreen(
             gpxOverlays = gpxOverlays,
             routePreview =
                 rememberPhoneRouteToolsPreviewOverlay(routeToolsState, gpxSettings) ?: liveRoute?.preview?.overlay,
-            showTracks = mapUiState.contentVisibility.gpxTracks || trackOverlays.hasDiscoveryOverlays,
+            showTracks = mapUiState.contentVisibility.gpxTracks || trackOverlays.hasTemporaryOverlays,
             settings = gpxSettings,
         )
     val selectLocalMapLauncher =
@@ -3175,6 +3180,27 @@ internal fun CompanionMapScreen(
         if (comparisonOwnsFollowAndCommands) onComparisonCameraInput() else onBaseCameraInput()
         mapUiState = mapUiState.requestSearchTarget(focus, mapCamera.bearingDegrees)
     }
+    PhoneGpxOpenFocusEffect(mapActive = mapActive, viewport = hikeMapViewport) { focus, camera ->
+        if (camera != null) {
+            hasFittedGpxOverlay = true
+            if (comparisonOwnsFollowAndCommands) onComparisonCameraInput() else onBaseCameraInput()
+        }
+        val shown = mapUiState.contentVisibility
+        mapUiState =
+            mapUiState
+                .closeTool()
+                .copy(
+                    contentVisibility =
+                        shown.copy(
+                            gpxTracks = shown.gpxTracks || focus.showTracks,
+                            pois = shown.pois || focus.showPois,
+                        ),
+                ).let { shownState ->
+                    camera?.let { (target, zoom) ->
+                        shownState.requestTrackTarget(target, zoom, mapCamera.bearingDegrees)
+                    } ?: shownState
+                }
+    }
     PhoneHikeMapEffects(
         controller = hikeController,
         ui = hikeUi,
@@ -3762,6 +3788,10 @@ internal fun CompanionMapScreen(
                             PhoneMapSearchPanel(state = searchState, actions = mapSearchActions)
                         }
                     }
+                    PhoneGpxOpenPreviewCard(
+                        visible = !searchOpen && searchSelection == null,
+                        isMetric = generalSettings.isMetric,
+                    )
                     searchSelection?.takeUnless { searchOpen }?.let { result ->
                         PhoneMapPlaceCard(
                             title = result.label,
@@ -4919,6 +4949,12 @@ internal fun CompanionMapScreen(
                     }
                 }
 
+                PhoneGpxOpenPreviewCard(
+                    visible =
+                        !searchOpen &&
+                            listOf(searchSelection, selectedPoi, identifiedMapFeature).all { it == null },
+                    isMetric = generalSettings.isMetric,
+                )
                 searchSelection?.takeUnless { searchOpen }?.let { result ->
                     PhoneMapPlaceCard(
                         title = result.label,

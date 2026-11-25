@@ -349,6 +349,18 @@ internal data class PhoneMapUiState(
             nextCameraCommandId = nextCameraCommandId + 1L,
         )
 
+    /** Frames an opened GPX: the map leaves the location and takes a zoom that fits the track. */
+    fun requestTrackTarget(
+        target: PhoneMapCoordinate,
+        zoom: Double,
+        currentBearingDegrees: Float? = null,
+    ): PhoneMapUiState =
+        copy(
+            mapMode = mapMode.detachFromLocation(currentBearingDegrees),
+            cameraCommand = PhoneMapCameraCommand(id = nextCameraCommandId, target = target, restoredZoom = zoom),
+            nextCameraCommandId = nextCameraCommandId + 1L,
+        )
+
     /** Startup centering keeps follow mode and zoom; only user camera actions detach. */
     fun requestStartCenter(
         target: PhoneMapCoordinate,

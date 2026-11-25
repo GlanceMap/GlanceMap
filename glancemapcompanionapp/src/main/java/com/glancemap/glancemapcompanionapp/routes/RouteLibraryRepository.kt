@@ -127,18 +127,41 @@ class RouteLibraryRepository(
             )
         }
 
-    @Suppress("LongMethod") // Import, parse, profile, and index updates are one atomic repository operation.
     suspend fun importRoute(
         uri: Uri,
         isRecording: Boolean = false,
         sourceExportId: String? = null,
+    ): RouteLibraryUiState = importRoute(uri, displayNameFor(uri), isRecording, sourceExportId)
+
+    /** Adds a GPX opened from another app; [select] false keeps the selection, so the track stays hidden. */
+    internal suspend fun importOpenedRoute(
+        uri: Uri,
+        displayName: String,
+        select: Boolean,
+    ): RouteLibraryRoute = importRoute(uri, displayName, select = select).routes.first()
+
+    /** The stored route with exactly this file content, so opening the same GPX again is recognised. */
+    internal suspend fun findRouteByContent(bytes: ByteArray): RouteLibraryRoute? =
+        mutex.withLock {
+            readIndex().routes.firstOrNull { route ->
+                val file = File(routesDirectory, route.storedFileName)
+                file.isFile && file.length() == bytes.size.toLong() && file.readBytes().contentEquals(bytes)
+            }
+        }
+
+    @Suppress("LongMethod") // Import, parse, profile, and index updates are one atomic repository operation.
+    private suspend fun importRoute(
+        uri: Uri,
+        displayName: String,
+        isRecording: Boolean = false,
+        sourceExportId: String? = null,
+        select: Boolean = true,
     ): RouteLibraryUiState =
         mutex.withLock {
             routesDirectory.mkdirs()
             val id = UUID.randomUUID().toString()
             val storedFileName = "$id.gpx"
             val destination = File(routesDirectory, storedFileName)
-            val displayName = displayNameFor(uri)
             appContext.contentResolver.openInputStream(uri)?.use { input ->
                 destination.outputStream().use { output -> input.copyTo(output) }
             } ?: error(appContext.getString(R.string.route_library_cannot_read_the_selected_gpx_file))
@@ -159,6 +182,7 @@ class RouteLibraryRepository(
                 displayName = displayName,
                 isRecording = isRecording,
                 sourceExportId = sourceExportId,
+                select = select,
             )
         }
 
@@ -498,6 +522,7 @@ class RouteLibraryRepository(
         isRecording: Boolean = false,
         sourceExportId: String? = null,
         publishedTrailId: String? = null,
+        select: Boolean = true,
     ): RouteLibraryUiState {
         val id = destination.nameWithoutExtension
         val profile =
@@ -540,7 +565,7 @@ class RouteLibraryRepository(
         val next =
             RouteLibraryIndex(
                 routes = listOf(route) + previous.routes.filterNot { existing -> existing.id == route.id },
-                selectedRouteId = route.id,
+                selectedRouteId = if (select) route.id else previous.selectedRouteId,
             )
         writeIndex(next)
         CompanionJourneyDiagnostics.routeImportSucceeded(
@@ -550,7 +575,7 @@ class RouteLibraryRepository(
         )
         return RouteLibraryUiState(
             routes = next.routes,
-            selectedRouteId = route.id,
+            selectedRouteId = next.selectedRouteId,
             isLoading = false,
         )
     }

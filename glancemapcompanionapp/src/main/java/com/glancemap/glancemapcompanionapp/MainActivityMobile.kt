@@ -26,6 +26,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
 import com.glancemap.glancemapcompanionapp.filepicker.FilePickerScreen
+import com.glancemap.glancemapcompanionapp.gpxopen.PhoneGpxOpenViewModel
 import com.glancemap.glancemapcompanionapp.layout.companionLayoutProvider
 import com.glancemap.glancemapcompanionapp.livetracking.LiveTrackingOpenIntentContract
 import com.glancemap.glancemapcompanionapp.livetracking.LiveTrackingStopReconciliationWork
@@ -38,11 +39,17 @@ import com.glancemap.glancemapcompanionapp.routes.MissionPlanViewModel
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryViewModel
 import com.glancemap.glancemapcompanionapp.transfer.WatchGpxSaveIntentContract
 import com.glancemap.glancemapcompanionapp.ui.theme.GlanceMapTheme
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.mapsforge.map.android.graphics.AndroidGraphicFactory
 
 class MainActivityMobile : ComponentActivity() {
     private var incomingUris by mutableStateOf<List<Uri>>(emptyList())
     private var incomingIntentToken by mutableStateOf(0L)
+    private var openSendToWatchToken by mutableStateOf(0L)
+
+    // Rotation and Recents deliver the same intent again; its files were already offered once.
+    private var incomingIsRepeated = false
     private var pendingWatchGpxSaveFiles by mutableStateOf<List<GeneratedPhoneFile>>(emptyList())
     private var pendingWatchGpxSaveToken by mutableStateOf(0L)
     private var openLiveTrackingToken by mutableStateOf(0L)
@@ -55,7 +62,7 @@ class MainActivityMobile : ComponentActivity() {
         keepPhoneClockFormatCurrent()
         runCatching { LiveTrackingStopReconciliationWork.enqueuePending(applicationContext) }
 
-        handleLaunchIntent(intent)
+        handleLaunchIntent(intent, isRecreated = savedInstanceState != null)
 
         setContent {
             requestPhoneMapLocationPermission()
@@ -68,32 +75,22 @@ class MainActivityMobile : ComponentActivity() {
                     val routeLibraryViewModel: RouteLibraryViewModel = viewModel()
                     val missionPlanViewModel: MissionPlanViewModel = viewModel()
                     val phoneMapPoiViewModel: PhoneMapPoiViewModel = viewModel()
+                    val gpxOpenViewModel: PhoneGpxOpenViewModel = viewModel()
 
                     LaunchedEffect(incomingIntentToken) {
                         val uris = incomingUris
                         if (uris.isEmpty()) return@LaunchedEffect
 
-                        uris.forEach { uri ->
-                            try {
-                                val takeFlags = (
-                                    intent.flags and
-                                        (
-                                            Intent.FLAG_GRANT_READ_URI_PERMISSION or
-                                                Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION
-                                        )
-                                )
-                                if (takeFlags and Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION != 0) {
-                                    contentResolver.takePersistableUriPermission(
-                                        uri,
-                                        Intent.FLAG_GRANT_READ_URI_PERMISSION,
-                                    )
-                                }
-                            } catch (_: Exception) {
-                                // Ignore providers that do not expose persistable permissions.
-                            }
+                        persistIncomingPermissions(uris)
+                        val repeated = incomingIsRepeated
+                        val onlyGpx =
+                            withContext(Dispatchers.IO) { uris.all { isGpxUri(this@MainActivityMobile, it) } }
+                        if (!onlyGpx) {
+                            vm.loadFilesFromUris(this@MainActivityMobile, uris)
+                            if (!repeated) openSendToWatchToken = incomingIntentToken
+                        } else if (!repeated) {
+                            gpxOpenViewModel.open(uris)
                         }
-
-                        vm.loadFilesFromUris(this@MainActivityMobile, uris)
                     }
 
                     companionLayoutProvider(activity = this@MainActivityMobile) {
@@ -102,7 +99,7 @@ class MainActivityMobile : ComponentActivity() {
                             routeLibraryViewModel = routeLibraryViewModel,
                             missionPlanViewModel = missionPlanViewModel,
                             phoneMapPoiViewModel = phoneMapPoiViewModel,
-                            openSendToWatchToken = incomingIntentToken,
+                            openSendToWatchToken = openSendToWatchToken,
                             openLiveTrackingToken = openLiveTrackingToken,
                             watchGpxSaveToken = pendingWatchGpxSaveToken,
                             watchGpxSaveFiles = pendingWatchGpxSaveFiles,
@@ -126,10 +123,15 @@ class MainActivityMobile : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        handleLaunchIntent(intent)
+        handleLaunchIntent(intent, isRecreated = false)
     }
 
-    private fun handleLaunchIntent(intent: Intent?) {
+    private fun handleLaunchIntent(
+        intent: Intent?,
+        isRecreated: Boolean,
+    ) {
+        val flags = intent?.flags ?: 0
+        incomingIsRepeated = isRecreated || flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
         when (intent?.action) {
             WatchGpxSaveIntentContract.ACTION_SAVE_WATCH_GPX -> updateWatchGpxSaveRequest(intent)
             LiveTrackingOpenIntentContract.ACTION_OPEN_LIVE_TRACKING -> openLiveTracking()
@@ -209,6 +211,17 @@ class MainActivityMobile : ComponentActivity() {
                 "scheme=${data?.scheme ?: "none"} host=${data?.host ?: "none"} " +
                 "path=${data?.path ?: "none"} flags=${intent.flags}",
         )
+    }
+}
+
+private fun ComponentActivity.persistIncomingPermissions(uris: List<Uri>) {
+    if (intent.flags and Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION == 0) return
+    uris.forEach { uri ->
+        try {
+            contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        } catch (_: Exception) {
+            // Ignore providers that do not expose persistable permissions.
+        }
     }
 }
 

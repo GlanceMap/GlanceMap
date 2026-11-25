@@ -59,6 +59,11 @@ import com.glancemap.glancemapcompanionapp.activehike.LiveHikeDashboardScreen
 import com.glancemap.glancemapcompanionapp.activehike.LiveHikeDashboardWaitingScreen
 import com.glancemap.glancemapcompanionapp.companionAdaptiveSpec
 import com.glancemap.glancemapcompanionapp.diagnostics.CompanionJourneyDiagnostics
+import com.glancemap.glancemapcompanionapp.gpxopen.PhoneGpxOpenHost
+import com.glancemap.glancemapcompanionapp.gpxopen.PhoneGpxOpenHostActions
+import com.glancemap.glancemapcompanionapp.gpxopen.PhoneGpxOpenViewModel
+import com.glancemap.glancemapcompanionapp.gpxopen.PhoneGpxOpenWatch
+import com.glancemap.glancemapcompanionapp.gpxopen.phoneGpxOpenPois
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeCheckpointLibrary
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeSendToWatchButton
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeStartAction
@@ -314,6 +319,12 @@ internal fun FilePickerScreen(
         }
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     var libraryMapTool by rememberSaveable { mutableStateOf<MapTool?>(null) }
+    val gpxOpenModel: PhoneGpxOpenViewModel = composeViewModel()
+    val gpxOpenState by gpxOpenModel.uiState.collectAsState()
+    val mapPois =
+        remember(phoneMapPoiUiState.pois, gpxOpenState.preview) {
+            phoneMapPoiUiState.pois + phoneGpxOpenPois(gpxOpenState.preview)
+        }
     val openMissionOnMap: (MissionAdventure, String?) -> Unit = { adventure, dayId ->
         hikeController.openMission(adventure.id, adventure.name)
         missionTabDayId = dayId
@@ -937,7 +948,8 @@ internal fun FilePickerScreen(
                                 },
                             initiallyEnabledGpxId = routeLibraryUiState.selectedRouteId,
                             gpxSourcesLoading = routeLibraryUiState.isLoading,
-                            pois = phoneMapPoiUiState.pois,
+                            pois = mapPois,
+                            openedGpxFiles = gpxOpenState.preview,
                             poiSources = phoneMapPoiUiState.sources,
                             onPoiViewportChanged = phoneMapPoiViewModel::onViewportChanged,
                             onPoiVisibilityChanged = phoneMapPoiViewModel::setPoiVisible,
@@ -1847,6 +1859,37 @@ internal fun FilePickerScreen(
                         }
                     }
                 }
+
+                PhoneGpxOpenHost(
+                    poiModel = phoneMapPoiViewModel,
+                    watch =
+                        PhoneGpxOpenWatch(
+                            isKnown =
+                                rememberPhoneWatchKnown(
+                                    reachableNow = uiState.availableWatches.isNotEmpty(),
+                                    watchEnabled = watchEnabled,
+                                ),
+                            available = uiState.availableWatches,
+                            selected = uiState.selectedWatch,
+                            isBusy = transferSessionActive,
+                        ),
+                    actions =
+                        PhoneGpxOpenHostActions(
+                            onShowMap = {
+                                libraryMapTool = null
+                                activeHomeArea = CompanionHomeArea.MAP
+                            },
+                            onOpenLibrary = { filter ->
+                                libraryFilter = filter
+                                activeHomeArea = CompanionHomeArea.LIBRARY
+                            },
+                            onSelectWatch = { watch -> viewModel.onWatchSelected(context, watch) },
+                            onSend = { files, watch, extractWaypoints ->
+                                viewModel.sendOpenedGpx(context, files.map { it.uri }, watch, extractWaypoints)
+                                activeHomeArea = CompanionHomeArea.SEND_TO_WATCH
+                            },
+                        ),
+                )
 
                 if (showDebugDialog) {
                     DebugCaptureDialog(
