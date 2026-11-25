@@ -9,8 +9,6 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -20,9 +18,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.FiberManualRecord
@@ -105,56 +105,44 @@ internal fun RowScope.mapNewBarItem(
     }
 }
 
-/** Equal tiles along the bar: record, add a POI, create or modify a route. Each one closes the strip. */
+/** Equal tiles stacked on the New button's side: record, add a POI, build a route. Each one closes the strip. */
 @Composable
 internal fun mapNewActionStrip(
     panel: MapToolPanelState,
     actions: MapToolScaffoldActions,
     startRecording: () -> Unit,
-    atTop: Boolean,
+    modifier: Modifier = Modifier,
 ) {
     val recording by PhoneRecordingSessionStore.state.collectAsState()
     val choose: (() -> Unit) -> Unit = { action ->
         actions.onToggleLauncher()
         action()
     }
-    val corner = 16.dp
     Surface(
-        modifier = Modifier.fillMaxWidth().testTag("map-new-strip"),
+        modifier = modifier.padding(8.dp).width(MAP_NEW_STRIP_WIDTH).testTag("map-new-strip"),
         color = MaterialTheme.colorScheme.surfaceContainer,
-        shape =
-            if (atTop) {
-                RoundedCornerShape(bottomStart = corner, bottomEnd = corner)
-            } else {
-                RoundedCornerShape(topStart = corner, topEnd = corner)
-            },
+        shape = RoundedCornerShape(16.dp),
+        shadowElevation = 3.dp,
     ) {
-        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            Row(
-                modifier =
-                    Modifier
-                        .widthIn(max = 480.dp)
-                        .fillMaxWidth()
-                        .height(IntrinsicSize.Min)
-                        .padding(12.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                mapNewTile(recordingTile(recording.session)) {
-                    choose {
-                        when {
-                            recording.session.phase == RecordingSessionPhase.IDLE -> startRecording()
-                            // Opening REC again would close it.
-                            panel.activeTool != MapTool.REC || panel.mode == MapToolPanelMode.CLOSED ->
-                                actions.onOpenRecording()
-                        }
+        Column(
+            modifier = Modifier.verticalScroll(rememberScrollState()).padding(6.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            mapNewTile(recordingTile(recording.session)) {
+                choose {
+                    when {
+                        recording.session.phase == RecordingSessionPhase.IDLE -> startRecording()
+                        // Opening REC again would close it.
+                        panel.activeTool != MapTool.REC || panel.mode == MapToolPanelMode.CLOSED ->
+                            actions.onOpenRecording()
                     }
                 }
-                mapNewTile(MapNewTile(R.string.map_tool_shortcut_poi, Icons.Filled.Place)) {
-                    choose(actions.onAddPoi)
-                }
-                mapNewTile(MapNewTile(R.string.map_tool_shortcut_route, Icons.Filled.Route)) {
-                    choose(actions.onOpenGpxTools)
-                }
+            }
+            mapNewTile(MapNewTile(R.string.map_tool_shortcut_poi, Icons.Filled.Place)) {
+                choose(actions.onAddPoi)
+            }
+            mapNewTile(MapNewTile(R.string.map_tool_shortcut_route, Icons.Filled.Route)) {
+                choose(actions.onOpenGpxTools)
             }
         }
     }
@@ -207,20 +195,20 @@ private fun recordingTile(session: RecordingSessionLifecycleState): MapNewTile {
 }
 
 @Composable
-private fun RowScope.mapNewTile(
+private fun mapNewTile(
     tile: MapNewTile,
     onClick: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     Surface(
         onClick = onClick,
-        modifier = Modifier.weight(1f).fillMaxHeight(),
+        modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
         color = tile.containerColor.orElse(colors.surfaceContainerHighest),
         contentColor = tile.contentColor.orElse(colors.onSurface),
     ) {
         Column(
-            modifier = Modifier.heightIn(min = 64.dp).padding(horizontal = 4.dp, vertical = 8.dp),
+            modifier = Modifier.heightIn(min = 52.dp).padding(horizontal = 2.dp, vertical = 6.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
@@ -228,9 +216,9 @@ private fun RowScope.mapNewTile(
                 tile.icon,
                 contentDescription = null,
                 tint = tile.iconColor.orElse(colors.primary),
-                modifier = Modifier.size(24.dp),
+                modifier = Modifier.size(20.dp),
             )
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(2.dp))
             Text(
                 stringResource(tile.label),
                 style = MaterialTheme.typography.labelMedium,
@@ -245,3 +233,8 @@ private fun RowScope.mapNewTile(
 private fun Color.orElse(fallback: Color): Color = if (this == Color.Unspecified) fallback else this
 
 private const val CROSS_ROTATION_DEGREES = 45f
+
+private val MAP_NEW_STRIP_WIDTH = 92.dp
+
+/** Room the strip needs above the bar; with less it opens below. Three 52dp tiles, their gaps and the padding. */
+internal val mapNewStripHeight = 200.dp

@@ -44,14 +44,19 @@ internal fun mapToolLauncher(
         if (expanded) actions.onToggleLauncher()
         actions.onToolSelected(tool)
     }
-    // The strip opens towards the map: above a bottom bar, below a bar docked at the top of a full panel.
-    val newActions: @Composable () -> Unit = {
+    // Weighted so the bar keeps its height and a strip with too little room scrolls.
+    val newActions: @Composable ColumnScope.() -> Unit = {
         if (expanded) {
-            mapNewActionStrip(presentation.panel, actions, startRecording, atTop)
+            mapNewActionStrip(
+                presentation.panel,
+                actions,
+                startRecording,
+                Modifier.align(Alignment.End).weight(1f, fill = false),
+            )
         }
     }
     Column(modifier) {
-        if (!atTop) newActions()
+        if (!dock.stripBelow) newActions()
         mapToolBar(
             Modifier.height(mapToolLauncherHeight).testTag("map-tool-toolbar"),
             ends =
@@ -59,13 +64,12 @@ internal fun mapToolLauncher(
                     start = dock.resizeGrip,
                     end = dock.closeButton,
                 ),
-            // An open strip sits flush on the bar.
-            rounded = dock.closeButton != null && !atTop && !expanded,
+            rounded = dock.closeButton != null && !atTop,
         ) {
             mapToolBarItems(presentation, selectTool)
             mapNewBarItem(expanded, actions.onToggleLauncher)
         }
-        if (atTop) newActions()
+        if (dock.stripBelow) newActions()
     }
 }
 
@@ -103,12 +107,14 @@ private fun RowScope.mapToolBarItems(
 
 /**
  * Where the bar sits relative to a docked portrait panel: [resizeGrip] at the start and [closeButton] at the
- * end. Without a docked panel both ends show plain grip dots and do nothing.
+ * end. Without a docked panel both ends show plain grip dots and do nothing. [stripBelow] opens the New strip
+ * under the bar, when the map above it is too short.
  */
 internal data class MapToolBarDock(
     val resizeGrip: (@Composable () -> Unit)? = null,
     val closeButton: (@Composable () -> Unit)? = null,
     val atTop: Boolean = false,
+    val stripBelow: Boolean = atTop,
 )
 
 /** What sits at each end of the bar; a missing end shows a plain grip mark. */

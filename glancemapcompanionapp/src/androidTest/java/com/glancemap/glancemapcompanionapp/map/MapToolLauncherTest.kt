@@ -100,6 +100,35 @@ class MapToolLauncherTest {
     }
 
     @Test
+    fun newStripStacksItsTilesOnTheRightAndOpensBelowTheBarWhenTheMapIsShort() {
+        setContent()
+        click(R.string.map_tool_launcher_label)
+        val bar = composeRule.onNodeWithTag("map-tool-toolbar").fetchSemanticsNode().boundsInRoot
+        val strip = composeRule.onNodeWithTag("map-new-strip").fetchSemanticsNode().boundsInRoot
+        assertTrue(strip.bottom <= bar.top)
+        assertTrue(strip.left > bar.center.x && strip.right <= bar.right)
+        val tiles =
+            listOf(R.string.map_tool_shortcut_rec, R.string.map_tool_shortcut_poi, R.string.map_tool_shortcut_route)
+                .map {
+                    composeRule
+                        .onNodeWithText(label(it))
+                        .assertIsDisplayed()
+                        .fetchSemanticsNode()
+                        .boundsInRoot
+                }
+        assertTrue(tiles[0].bottom <= tiles[1].top && tiles[1].bottom <= tiles[2].top)
+        click(R.string.map_tool_launcher_label)
+
+        composeRule.runOnIdle { ui.value = ui.value.copy(toolPanel = MapToolPanelState(splitFraction = 0.9f)) }
+        click(R.string.library_title)
+        click(R.string.map_tool_launcher_label)
+        val shortBar = composeRule.onNodeWithTag("map-tool-toolbar").fetchSemanticsNode().boundsInRoot
+        val below = composeRule.onNodeWithTag("map-new-strip").fetchSemanticsNode().boundsInRoot
+        assertTrue(below.top >= shortBar.bottom)
+        composeRule.onNodeWithText(label(R.string.map_tool_shortcut_route)).assertIsDisplayed()
+    }
+
+    @Test
     fun recordTileOpensTheRecordingWhileOneIsActive() {
         PhoneRecordingSessionStore.publish(
             PhoneRecordingUiState(session = RecordingSessionLifecycleState(phase = RecordingSessionPhase.PAUSED)),

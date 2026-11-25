@@ -10,7 +10,9 @@ a selected tab. The code is in `MapNewActions.kt`; `MapToolScaffold` places the 
 - **POI** opens the POI creation form.
 - **Route** opens the GPX tools panel, which creates and modifies routes.
 
-The strip sits above the bar, or below it while a full portrait panel docks the bar at the top. Choosing
+The strip is a column of equal tiles at the right edge. It sits above the bar, or below it while a full
+portrait panel docks the bar at the top or a tall split panel leaves too little map above the bar
+(`mapNewStripHeight`). Where it still does not fit, such as a short landscape screen, it scrolls. Choosing
 a tile, Back, the New button or any touch on the map or a panel closes it. A dismiss area above the map
 and panels takes that touch, so it does nothing else: it places no point, hides no toolbar, moves no map.
 

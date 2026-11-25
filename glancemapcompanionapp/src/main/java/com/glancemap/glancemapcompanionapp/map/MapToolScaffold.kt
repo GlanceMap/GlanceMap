@@ -127,6 +127,9 @@ internal fun MapToolScaffold(
         }
     val minMapSize = with(LocalDensity.current) { (if (isWide) 240.dp else 0.dp).roundToPx() }
     val fractionRange = mapToolPanelFractionRange(axisSize, minPanelSize, minMapSize)
+    val mapAboveBarPx = availableSize.height * (1f - state.normalizedSizing().splitFraction.coerceIn(fractionRange))
+    val newStripHeightPx = with(LocalDensity.current) { mapNewStripHeight.toPx() }
+    val newStripBelow = dockedAtTop || (docked && mapAboveBarPx < newStripHeightPx)
     val mapTouchSignal = remember { PhoneMapTouchSignal() }
     val mapViewport = remember { PhoneMapVisibleArea() }
     // Same sizing the layout below uses: the docked portrait panel covers this much of a full-height renderer.
@@ -187,7 +190,8 @@ internal fun MapToolScaffold(
             Column {
                 if (presentation.toolbarVisible && !presentation.fullScreenPage) {
                     // Shown once, above a bar a split panel is docked to.
-                    if (gripHint.visible && docked && !dockedAtTop) mapToolGripHintCard(gripHint::dismiss)
+                    val showGripHint = gripHint.visible && !presentation.launcherExpanded
+                    if (showGripHint && docked && !dockedAtTop) mapToolGripHintCard(gripHint::dismiss)
                     mapToolLauncher(
                         presentation = presentation,
                         actions = actions,
@@ -201,6 +205,7 @@ internal fun MapToolScaffold(
                                         null
                                     },
                                 atTop = dockedAtTop,
+                                stripBelow = newStripBelow,
                             ),
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -255,9 +260,16 @@ internal fun MapToolScaffold(
                     height - panelTop,
                 ),
             )
-        val toolbarPlaceable = toolbar.measure(Constraints(mapWidth, mapWidth, 0, height))
+        val barTop = if (dockedAtTop) 0 else (mapHeight - launcherHeight).coerceAtLeast(0)
+        val toolbarMaxHeight = if (newStripBelow) height - barTop else mapHeight.coerceAtLeast(launcherHeight)
+        val toolbarPlaceable = toolbar.measure(Constraints(mapWidth, mapWidth, 0, toolbarMaxHeight))
         val newDismissPlaceable = newDismissArea.measure(Constraints.fixed(width, height))
-        val toolbarTop = if (dockedAtTop) 0 else mapHeight - toolbarPlaceable.height
+        val toolbarTop =
+            if (dockedAtTop || (newStripBelow && presentation.launcherExpanded)) {
+                barTop
+            } else {
+                mapHeight - toolbarPlaceable.height
+            }
         // Only an undocked full panel (wide layouts) still covers the toolbar.
         val toolbarCovered = panelOpen && state.mode == MapToolPanelMode.EXPANDED && !dockedAtTop
 
