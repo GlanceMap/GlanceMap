@@ -41,7 +41,7 @@ import kotlin.math.roundToInt
 internal fun PhoneHikeWorkspace(
     controller: PhoneHikeViewModel,
     start: PhoneHikeStartAction? = null,
-    watchContent: @Composable () -> Unit = {},
+    footer: @Composable () -> Unit = {},
 ) {
     val ui by controller.state.collectAsState()
     val guidance by PhoneGuidanceSessionStore.state.collectAsState()
@@ -331,10 +331,8 @@ internal fun PhoneHikeWorkspace(
                 zone = zone,
                 onAttribution = { runCatching { uriHandler.openUri("https://open-meteo.com/") } },
             )
-            if (!ui.data.previewSelected) {
-                PhoneGuidancePanel()
-                watchContent()
-            }
+            if (!ui.data.previewSelected) PhoneGuidancePanel()
+            footer()
             if (bestStartOpen) {
                 PhoneHikeBestStartDialog(
                     timeline,
@@ -345,10 +343,8 @@ internal fun PhoneHikeWorkspace(
             }
         } else if (!ui.loading) {
             Text(stringResource(R.string.hike_choose_route), style = MaterialTheme.typography.bodyMedium)
-            if (!ui.data.previewSelected) {
-                PhoneGuidancePanel()
-                watchContent()
-            }
+            if (!ui.data.previewSelected) PhoneGuidancePanel()
+            footer()
         }
     }
     if (scheduleOpen && plan != null && model != null) {

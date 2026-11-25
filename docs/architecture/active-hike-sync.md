@@ -86,8 +86,8 @@ route by ID and can optionally bound it by start and end route distances. This s
 separate GPX for every day and multiple days drawn from one long GPX, without copying the original
 route files.
 
-- Selecting **Set today** selects the corresponding route in the companion library and makes the
-  existing Home briefing, weather context, and Send to Watch action refer to that day.
+- Selecting **Set today** selects the corresponding route in the companion library and opens that
+  day as Today's activity, so its Send to Watch button sends that day.
 - Day distance, ascent, descent, and estimated duration are calculated from the shared trail
   profile over the saved distance range.
 - A full-route day sends the original GPX. A bounded day is exported as a disposable GPX in the

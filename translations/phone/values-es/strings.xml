@@ -6,32 +6,18 @@
     <string name="briefing_choose_a_route">Elegir una ruta</string>
     <string name="briefing_choose_an_imported_gpx_route_to_load">Elige una ruta GPX importada para cargar su pronóstico.</string>
     <string name="briefing_choose_another_route">Elegir otra ruta</string>
-    <string name="briefing_day_start_value">INICIO DEL DÍA • %1$s</string>
-    <string name="briefing_day_value_mission_plan">DÍA %1$d • PLAN DE RUTA</string>
     <string name="briefing_feels_value">sensación de %1$s</string>
-    <string name="briefing_following_the_route">Siguiendo la ruta</string>
     <string name="briefing_forecasts_are_available_without_a_mission_plan">Puedes consultar el pronóstico sin un plan de ruta.</string>
     <string name="briefing_freezing_value_m">heladas a %1$d m</string>
-    <string name="briefing_heading_to_the_route_start">De camino al inicio de la ruta</string>
-    <string name="briefing_live_from_watch">EN DIRECTO DESDE EL RELOJ</string>
     <string name="briefing_load_a_forecast_for_this_route_weather">Carga el pronóstico de esta ruta. El tiempo es información de contexto, no una decisión de seguridad.</string>
     <string name="briefing_load_route_weather">Cargar el tiempo de la ruta</string>
     <string name="briefing_loading_route_forecast">Cargando el pronóstico de la ruta…</string>
-    <string name="briefing_navigation_paused_on_watch">Navegación pausada en el reloj</string>
-    <string name="briefing_next_30_minutes">PRÓXIMOS 30 MINUTOS</string>
     <string name="briefing_next_hour_value">Próxima hora • %1$s</string>
     <string name="briefing_outlook">PREVISIÓN</string>
-    <string name="briefing_preparing_day_gpx">Preparando el GPX del día…</string>
     <string name="briefing_preparing_gpx_forecast_location">Preparando la ubicación del pronóstico GPX…</string>
-    <string name="briefing_recording_on_watch">Grabando en el reloj</string>
-    <string name="briefing_recording_paused_on_watch">Grabación pausada en el reloj</string>
     <string name="briefing_refresh_weather">Actualizar el tiempo</string>
     <string name="briefing_route_weather">TIEMPO EN LA RUTA</string>
-    <string name="briefing_send_planned_day_to_watch">Enviar el día planificado al reloj</string>
-    <string name="briefing_send_selected_route_to_watch">Enviar la ruta seleccionada al reloj</string>
     <string name="briefing_showing_a_cached_forecast_unable_to_update">Se muestra un pronóstico guardado; no se pudo actualizar.</string>
-    <string name="briefing_to_finish_next_value_min">HASTA EL FINAL • PRÓXIMOS %1$d MIN</string>
-    <string name="briefing_today_s_hike">RUTA DE HOY</string>
     <string name="briefing_unable_to_open_link">No se puede abrir el enlace.</string>
     <string name="library_offline_routing">"Cálculo de rutas"</string>
     <string name="library_offline_ready">"Listo"</string>
@@ -323,29 +309,21 @@
     <string name="hike_elevation_m">"%1$d m"</string>
     <string name="hike_elevation_ft">"%1$d ft"</string>
     <string name="hike_duration_min">"%1$d min"</string>
-    <string name="briefing_up_next_value_in_value">"Siguiente: %1$s en %2$s"</string>
 
     <string name="briefing_update_weather">"Tiempo de actualización"</string>
 
     <string name="briefing_value_high">"%1$s alto"</string>
 
-    <string name="briefing_value_left">"%1$s izquierda"</string>
 
     <string name="briefing_value_low">"%1$s bajo"</string>
 
-    <string name="briefing_value_m_descent">"ascendencia de 73 a 142 m %1$d"</string>
 
-    <string name="briefing_value_m_to_climb">"+%1$d m para subir"</string>
 
-    <string name="briefing_value_remaining">"%1$s restantes"</string>
 
-    <string name="briefing_waiting_for_a_gps_position">"Esperando una posición GPS"</string>
 
-    <string name="briefing_weather">"WEATHER"</string>
 
     <string name="briefing_weather_data_by_open_meteo_com">"Datos meteorológicos por Open-Meteo.com"</string>
 
-    <string name="briefing_weather_is_not_loaded_for_this_route">"El tiempo no está cargado para este segmento de la ruta."</string>
 
     <string name="briefing_wind_value_km_h">"viento %1$d km/h"</string>
 
@@ -852,8 +830,8 @@
     <string name="library_use_map">Use %1$s como mapa</string>
 
     <string name="library_use_online_map">Uso de mapas en línea</string>
-
     <string name="live_hike_active_hike">"Hila activa"</string>
+
 
 
     <string name="live_hike_add_a_date_to_value_in_mission">"Añada una fecha a %1$s en el Plan de Misión antes de cargar su pronóstico."</string>
@@ -2746,7 +2724,6 @@
 
     <string name="phone_guidance_kilometers">%1$.1f km</string>
 
-    <string name="phone_guidance_live_progress">Progresos en la orientación telefónica</string>
 
     <string name="phone_guidance_loading">Preparación de la ruta…</string>
 
@@ -3315,7 +3292,6 @@
 
     <string name="route_library_value_h_value_min">"%1$d h %2$s min"</string>
 
-    <string name="route_library_value_m_climb">"+%1$d m de subida"</string>
 
     <string name="route_library_weather">"El tiempo"</string>
 

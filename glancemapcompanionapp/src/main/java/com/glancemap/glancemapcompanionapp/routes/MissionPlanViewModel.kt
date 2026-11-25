@@ -435,14 +435,11 @@ class MissionPlanViewModel(
             }.forEach { day -> loadDayWeather(day.id, forceRefresh = true) }
     }
 
-    fun prepareSelectedDayForTransfer(onPrepared: (Uri?) -> Unit) {
+    fun prepareDayForTransfer(
+        day: MissionPlanDay,
+        onPrepared: (Uri?) -> Unit,
+    ) {
         CompanionJourneyDiagnostics.missionDayTransferRequested()
-        val day =
-            _uiState.value.selectedDay?.day
-                ?: run {
-                    CompanionJourneyDiagnostics.missionDayTransferPrepared(success = false)
-                    return onPrepared(null)
-                }
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isPreparingTransfer = true, message = null)
             val transferUri =

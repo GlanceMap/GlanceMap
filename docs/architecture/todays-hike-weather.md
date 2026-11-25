@@ -42,6 +42,12 @@ Every tab can close, Today's included (confirmed only while phone guidance follo
 deletes a plan. At most six tabs stay open. The old single "Route preview" slot is folded into the tab
 list when a saved workspace loads (`PhoneHikeTabs.kt`).
 
+**Send to Watch** sits at the bottom of every activity tab that shows a Library GPX, while the watch is enabled. It sends
+what the tab shows: the whole GPX, or the planned mission day cut from it (`PhoneHikeWatchSend.kt`). A day
+is recognised by its route, start and length; tabs from other sources, or from a day outside the selected
+adventure, have no button. The old briefing card that held this button is gone: live progress is in the
+guidance card, and watch progress is on its own screen.
+
 Weather-colored GPX is deferred. A future implementation can derive contiguous route-distance
 intervals from this same planned forecast, intersect them with the original GPX segment geometry,
 and pass explicitly colored render segments through the shared phone map overlay boundary. Both

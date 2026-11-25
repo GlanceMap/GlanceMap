@@ -6,32 +6,18 @@
     <string name="briefing_choose_a_route">Wybierz trasę</string>
     <string name="briefing_choose_an_imported_gpx_route_to_load">Wybierz zaimportowaną trasę GPX, aby wczytać prognozę.</string>
     <string name="briefing_choose_another_route">Wybierz inną trasę</string>
-    <string name="briefing_day_start_value">POCZĄTEK DNIA • %1$s</string>
-    <string name="briefing_day_value_mission_plan">DZIEŃ %1$d • PLAN WYPRAWY</string>
     <string name="briefing_feels_value">odczuwalna %1$s</string>
-    <string name="briefing_following_the_route">Podążanie trasą</string>
     <string name="briefing_forecasts_are_available_without_a_mission_plan">Prognozy są dostępne także bez planu wyprawy.</string>
     <string name="briefing_freezing_value_m">mróz na wysokości %1$d m</string>
-    <string name="briefing_heading_to_the_route_start">W drodze do początku trasy</string>
-    <string name="briefing_live_from_watch">NA ŻYWO Z ZEGARKA</string>
     <string name="briefing_load_a_forecast_for_this_route_weather">Wczytaj prognozę dla tej trasy. Pogoda to informacja dodatkowa, a nie podstawa decyzji o bezpieczeństwie.</string>
     <string name="briefing_load_route_weather">Wczytaj pogodę dla trasy</string>
     <string name="briefing_loading_route_forecast">Wczytywanie prognozy dla trasy…</string>
-    <string name="briefing_navigation_paused_on_watch">Nawigacja w zegarku wstrzymana</string>
-    <string name="briefing_next_30_minutes">NASTĘPNE 30 MINUT</string>
     <string name="briefing_next_hour_value">Następna godzina • %1$s</string>
     <string name="briefing_outlook">PROGNOZA</string>
-    <string name="briefing_preparing_day_gpx">Przygotowywanie pliku GPX na ten dzień…</string>
     <string name="briefing_preparing_gpx_forecast_location">Przygotowywanie lokalizacji prognozy GPX…</string>
-    <string name="briefing_recording_on_watch">Nagrywanie na zegarku</string>
-    <string name="briefing_recording_paused_on_watch">Nagrywanie na zegarku wstrzymane</string>
     <string name="briefing_refresh_weather">Odśwież pogodę</string>
     <string name="briefing_route_weather">POGODA NA TRASIE</string>
-    <string name="briefing_send_planned_day_to_watch">Wyślij zaplanowany dzień do zegarka</string>
-    <string name="briefing_send_selected_route_to_watch">Wyślij wybraną trasę do zegarka</string>
     <string name="briefing_showing_a_cached_forecast_unable_to_update">Wyświetlana jest zapisana prognoza — nie udało się jej zaktualizować.</string>
-    <string name="briefing_to_finish_next_value_min">DO KOŃCA • NASTĘPNE %1$d MIN</string>
-    <string name="briefing_today_s_hike">DZISIEJSZA WĘDRÓWKA</string>
     <string name="briefing_unable_to_open_link">Nie można otworzyć linku.</string>
     <string name="library_offline_routing">"Wyznaczanie tras"</string>
     <string name="library_offline_ready">"Gotowe"</string>
@@ -323,29 +309,21 @@
     <string name="hike_elevation_m">"%1$d m"</string>
     <string name="hike_elevation_ft">"%1$d ft"</string>
     <string name="hike_duration_min">"%1$d min"</string>
-    <string name="briefing_up_next_value_in_value">"Następny: %1$s w %2$s"</string>
 
     <string name="briefing_update_weather">"Aktualizuj pogodę"</string>
 
     <string name="briefing_value_high">"%1$s wysoki"</string>
 
-    <string name="briefing_value_left">"Pozostało %1$s"</string>
 
     <string name="briefing_value_low">"%1$s niski"</string>
 
-    <string name="briefing_value_m_descent">"− %1$d m zejście"</string>
 
-    <string name="briefing_value_m_to_climb">"+ %1$d m do wspinaczki"</string>
 
-    <string name="briefing_value_remaining">"Pozostały %1$s"</string>
 
-    <string name="briefing_waiting_for_a_gps_position">"Czekając na pozycję GPS"</string>
 
-    <string name="briefing_weather">"CHŁOPIEC"</string>
 
     <string name="briefing_weather_data_by_open_meteo_com">"Dane pogodowe: Open-Meteo.com"</string>
 
-    <string name="briefing_weather_is_not_loaded_for_this_route">"Pogoda nie jest załadowana dla tego segmentu trasy."</string>
 
     <string name="briefing_wind_value_km_h">"wiatr %1$d km / h"</string>
 
@@ -852,8 +830,8 @@
     <string name="library_use_map">Użyj %1$s jako mapy</string>
 
     <string name="library_use_online_map">Użycie mapy online.</string>
-
     <string name="live_hike_active_hike">"Aktywna wędrówka"</string>
+
 
 
     <string name="live_hike_add_a_date_to_value_in_mission">"Dodać datę do %1$s w planie misji przed załadunkiem prognozy."</string>
@@ -2746,7 +2724,6 @@
 
     <string name="phone_guidance_kilometers">%1$.1f km</string>
 
-    <string name="phone_guidance_live_progress">Postępy w zakresie poradnictwa telefonicznego</string>
 
     <string name="phone_guidance_loading">Przygotowanie route…</string>
 
@@ -3315,7 +3292,6 @@
 
     <string name="route_library_value_h_value_min">"%1$d h %2$s min"</string>
 
-    <string name="route_library_value_m_climb">"+ %1$d m wspinaczka"</string>
 
     <string name="route_library_weather">"Pogoda"</string>
 

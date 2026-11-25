@@ -16,7 +16,7 @@ The first extraction is `com.glancemap.trailcore.geo`:
 
 - `TrailPoint` and `TrailRouteProfile`, which preserve GPX track-segment boundaries.
 - distance, ascent, descent, and a transparent initial hiking-time estimate.
-- a distance-anchored time window for planning the “Next 30 minutes” briefing.
+- a distance-anchored time window, used for the first 30 minutes of a Library route summary.
 
 `com.glancemap.trailcore.recording.estimatePlannedCalories` replays an untimed section of a
 `TrailRouteProfile` through the validated recording calorie model, using the profile's pacing

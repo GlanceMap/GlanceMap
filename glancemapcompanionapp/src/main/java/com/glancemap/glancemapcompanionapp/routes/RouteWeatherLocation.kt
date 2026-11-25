@@ -55,6 +55,22 @@ private fun ActiveHikeSnapshot.matchedActiveDistanceFor(
             routeDetails.matchesActiveHike(this)
     }
 
+fun RouteLibraryRouteDetails.matchesActiveHike(snapshot: ActiveHikeSnapshot): Boolean {
+    val activeFileName = snapshot.routeId?.fileNameOrNull()
+    val sameTransferredFile = activeFileName == route.storedFileName
+    val sameTitle =
+        snapshot.routeTitle?.trim()?.let { title ->
+            title.equals(route.displayName.trim(), ignoreCase = true) ||
+                title.equals(route.metadataTitle?.trim(), ignoreCase = true)
+        } == true
+    return sameTransferredFile || sameTitle
+}
+
+@Suppress("ktlint:standard:function-expression-body")
+private fun String.fileNameOrNull(): String? {
+    return substringAfterLast('/').substringAfterLast('\\').takeIf(String::isNotBlank)
+}
+
 private fun TrailRouteProfile.pointNearestToDistance(targetDistanceMeters: Double) =
     points.indices
         .minByOrNull { index -> abs(cumulativeDistanceMeters[index] - targetDistanceMeters) }

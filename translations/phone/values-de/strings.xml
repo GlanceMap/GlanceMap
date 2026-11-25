@@ -8,32 +8,18 @@
     <string name="briefing_choose_a_route">Route auswählen</string>
     <string name="briefing_choose_an_imported_gpx_route_to_load">Wähle eine importierte GPX-Route, um ihre Wettervorhersage zu laden.</string>
     <string name="briefing_choose_another_route">Andere Route auswählen</string>
-    <string name="briefing_day_start_value">TAGESSTART • %1$s</string>
-    <string name="briefing_day_value_mission_plan">TAG %1$d • TOURPLAN</string>
     <string name="briefing_feels_value">fühlt sich an wie %1$s</string>
-    <string name="briefing_following_the_route">Der Route folgen</string>
     <string name="briefing_forecasts_are_available_without_a_mission_plan">Vorhersagen sind auch ohne Tourenplan verfügbar.</string>
     <string name="briefing_freezing_value_m">frostig bei %1$d m</string>
-    <string name="briefing_heading_to_the_route_start">Auf dem Weg zum Routenstart</string>
-    <string name="briefing_live_from_watch">LIVE VON DER UHR</string>
     <string name="briefing_load_a_forecast_for_this_route_weather">Lade eine Vorhersage für diese Route. Das Wetter dient als Kontext, nicht als Grundlage für Sicherheitsentscheidungen.</string>
     <string name="briefing_load_route_weather">Wetter entlang der Route laden</string>
     <string name="briefing_loading_route_forecast">Routenvorhersage wird geladen…</string>
-    <string name="briefing_navigation_paused_on_watch">Navigation auf der Uhr pausiert</string>
-    <string name="briefing_next_30_minutes">NÄCHSTE 30 MINUTEN</string>
     <string name="briefing_next_hour_value">Nächste Stunde • %1$s</string>
     <string name="briefing_outlook">AUSBLICK</string>
-    <string name="briefing_preparing_day_gpx">Tages-GPX wird vorbereitet…</string>
     <string name="briefing_preparing_gpx_forecast_location">GPX-Wetterort wird vorbereitet…</string>
-    <string name="briefing_recording_on_watch">Auf der Uhr wird aufgezeichnet</string>
-    <string name="briefing_recording_paused_on_watch">Aufzeichnung auf der Uhr pausiert</string>
     <string name="briefing_refresh_weather">Wetter aktualisieren</string>
     <string name="briefing_route_weather">ROUTENWETTER</string>
-    <string name="briefing_send_planned_day_to_watch">Geplanten Tag an die Uhr senden</string>
-    <string name="briefing_send_selected_route_to_watch">Ausgewählte Route an die Uhr senden</string>
     <string name="briefing_showing_a_cached_forecast_unable_to_update">Gespeicherte Vorhersage wird angezeigt — Aktualisierung nicht möglich.</string>
-    <string name="briefing_to_finish_next_value_min">BIS ZUM ZIEL • NOCH %1$d MIN</string>
-    <string name="briefing_today_s_hike">HEUTIGE WANDERUNG</string>
     <string name="briefing_unable_to_open_link">Link kann nicht geöffnet werden.</string>
     <string name="library_offline_routing">"Routenberechnung"</string>
     <string name="library_offline_ready">"Bereit"</string>
@@ -399,7 +385,6 @@
     <string name="menu_section_share">"Teilen"</string>
     <string name="menu_section_map">"Karte"</string>
     <string name="menu_footer_legal">"Rechtliches"</string>
-    <string name="briefing_up_next_value_in_value">"Weiter oben: %1$s in %2$s"</string>
 
 
 
@@ -411,7 +396,6 @@
 
 
 
-    <string name="briefing_value_left">"%1$s links"</string>
 
 
 
@@ -419,23 +403,18 @@
 
 
 
-    <string name="briefing_value_m_descent">"-%1$d m Sinkflug"</string>
 
 
 
-    <string name="briefing_value_m_to_climb">"+%1$d m zum Klettern"</string>
 
 
 
-    <string name="briefing_value_remaining">"%1$s verbleibende"</string>
 
 
 
-    <string name="briefing_waiting_for_a_gps_position">"Warten auf eine GPS-Position"</string>
 
 
 
-    <string name="briefing_weather">"WIEDERHALT"</string>
 
 
 
@@ -443,7 +422,6 @@
 
 
 
-    <string name="briefing_weather_is_not_loaded_for_this_route">"Das Wetter ist für dieses Streckensegment nicht geladen."</string>
 
 
 
@@ -1186,10 +1164,10 @@
 
 
     <string name="library_use_map">Verwenden Sie %1$s als Karte</string>
-
-
-
     <string name="live_hike_active_hike">"Aktive Wanderung"</string>
+
+
+
 
 
 
@@ -4956,7 +4934,6 @@
 
 
 
-    <string name="phone_guidance_live_progress">Fortschritte bei der Telefonführung</string>
 
 
 
@@ -6095,7 +6072,6 @@
 
 
 
-    <string name="route_library_value_m_climb">"+%1$d m Anstieg"</string>
 
 
 
