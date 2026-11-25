@@ -28,6 +28,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.shared.transfer.ActiveHikePhase
+import com.glancemap.shared.transfer.ActiveHikeSnapshot
 import kotlinx.coroutines.launch
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -221,23 +223,13 @@ class CompanionNavigationDrawerTest {
     }
 
     @Test
-    fun watchGroupKeepsSyncIndependentAndBackRestoresItsShortcuts() {
+    fun watchGroupShowsRecordingStatusAndBackRestoresItsShortcuts() {
         val area = mutableStateOf(CompanionHomeArea.MAP)
-        val sync = mutableStateOf(false)
-        val drawer = setWatchContent(area, sync)
+        val drawer = setWatchContent(area)
         composeRule.onNodeWithText("Open menu").performClick()
-        val toggle =
-            composeRule.onNodeWithContentDescription(composeRule.activity.getString(R.string.menu_live_hike_sync))
-        toggle
-            .assertIsOff()
-            .performClick()
-            .assertIsOn()
-            .performClick()
-            .assertIsOff()
-        composeRule.runOnIdle {
-            assertEquals(CompanionHomeArea.MAP, area.value)
-            assertTrue(drawer.isOpen)
-        }
+        composeRule
+            .onNodeWithText(composeRule.activity.getString(R.string.live_hike_recording_paused))
+            .assertIsDisplayed()
         listOf(CompanionHomeArea.LIVE_HIKE, CompanionHomeArea.SEND_TO_WATCH).forEach { destination ->
             composeRule.onNodeWithText(composeRule.activity.getString(destination.titleResource)).performClick()
             composeRule.onNodeWithText("Watch destination").assertIsDisplayed()
@@ -254,10 +246,7 @@ class CompanionNavigationDrawerTest {
         }
     }
 
-    private fun setWatchContent(
-        area: MutableState<CompanionHomeArea>,
-        sync: MutableState<Boolean>,
-    ): DrawerState {
+    private fun setWatchContent(area: MutableState<CompanionHomeArea>): DrawerState {
         lateinit var drawer: DrawerState
         composeRule.setContent {
             drawer = rememberDrawerState(DrawerValue.Closed)
@@ -274,7 +263,7 @@ class CompanionNavigationDrawerTest {
                         CompanionMenuState(
                             area.value,
                             debugCaptureActive = false,
-                            liveHikeSyncEnabled = sync.value,
+                            watchSnapshot = pausedRecording,
                         ),
                     actions =
                         CompanionMenuActions(
@@ -285,7 +274,6 @@ class CompanionNavigationDrawerTest {
                             onDebug = {},
                             onQuickGuide = {},
                             onCreditsLegal = {},
-                            onLiveHikeSyncChanged = { sync.value = it },
                         ),
                 ) {
                     Box(Modifier.fillMaxSize()) {
@@ -314,4 +302,19 @@ class CompanionNavigationDrawerTest {
                 .performClick()
         }
     }
+
+    private val pausedRecording =
+        ActiveHikeSnapshot(
+            phase = ActiveHikePhase.RECORDING_PAUSED,
+            routeId = null,
+            routeTitle = null,
+            distanceFromStartMeters = null,
+            distanceRemainingMeters = null,
+            progressFraction = null,
+            estimatedRemainingSeconds = null,
+            remainingAscentMeters = null,
+            remainingDescentMeters = null,
+            offRoute = false,
+            recordedAtEpochMillis = System.currentTimeMillis(),
+        )
 }

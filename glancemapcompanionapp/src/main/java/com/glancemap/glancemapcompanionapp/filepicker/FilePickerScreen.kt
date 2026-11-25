@@ -849,7 +849,7 @@ internal fun FilePickerScreen(
                 CompanionMenuState(
                     activeArea = activeHomeArea,
                     debugCaptureActive = debugCaptureState.active,
-                    liveHikeSyncEnabled = liveHikeSyncEnabled,
+                    watchSnapshot = activeHikeSnapshot?.snapshot,
                     mapGpsOff = mapGpsOff,
                     watchEnabled = watchEnabled,
                 ),
@@ -883,7 +883,6 @@ internal fun FilePickerScreen(
                         showWhatsNewDialog = true
                         coroutineScope.launch { drawerState.close() }
                     },
-                    onLiveHikeSyncChanged = { enabled -> viewModel.setLiveHikeSyncEnabled(context, enabled) },
                     onMapGpsOffChanged = { enabled -> mapGpsOff = enabled },
                     onWatchEnabledChanged = { enabled ->
                         watchEnabled = enabled
@@ -1522,7 +1521,12 @@ internal fun FilePickerScreen(
                     }
 
                     CompanionHomeArea.LIVE_HIKE -> {
-                        activeHikeSnapshot?.let { update ->
+                        val onSyncEnabledChanged: (Boolean) -> Unit = { enabled ->
+                            viewModel.setLiveHikeSyncEnabled(context, enabled)
+                        }
+                        val runningUpdate =
+                            activeHikeSnapshot?.takeIf { it.snapshot.phase != ActiveHikePhase.IDLE }
+                        runningUpdate?.let { update ->
                             val activeMissionDay =
                                 missionPlanUiState.selectedDay?.takeIf { dayUi ->
                                     dayUi.matchesActiveHike(update.snapshot)
@@ -1544,11 +1548,13 @@ internal fun FilePickerScreen(
                                             missionPlanViewModel.loadDayWeather(dayUi.day.id, forceRefresh)
                                         }
                                     },
+                                onSyncEnabledChanged = onSyncEnabledChanged,
                                 onBack = returnToMapMenu,
                             )
                         } ?: LiveHikeDashboardWaitingScreen(
                             syncEnabled = liveHikeSyncEnabled,
-                            onEnableSync = { viewModel.setLiveHikeSyncEnabled(context, true) },
+                            watchIdle = liveHikeSyncEnabled && activeHikeSnapshot != null,
+                            onSyncEnabledChanged = onSyncEnabledChanged,
                             onBack = returnToMapMenu,
                         )
                     }

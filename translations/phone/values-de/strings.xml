@@ -1193,7 +1193,6 @@
 
 
 
-    <string name="live_hike_active_time">"AKTIVE ZEIT"</string>
 
 
 
@@ -1205,23 +1204,22 @@
 
 
 
-    <string name="live_hike_altitude">HÖHE</string>
+    <string name="live_hike_altitude">Höhe</string>
 
 
 
-    <string name="live_hike_climb_left">ANSTIEG VERBLEIBEND</string>
+    <string name="live_hike_climb_left">Anstieg verbleibend</string>
 
 
 
-    <string name="live_hike_descent_left">ABSTIEG VERBLEIBEND</string>
+    <string name="live_hike_descent_left">Abstieg verbleibend</string>
 
 
 
-    <string name="live_hike_distance">DISTANZ</string>
 
 
 
-    <string name="live_hike_done">ERLEDIGT</string>
+    <string name="live_hike_done">Erledigt</string>
 
 
 
@@ -1229,19 +1227,17 @@
 
 
 
-    <string name="live_hike_if_this_stays_empty_install_a_watch">"Wenn dieser leer bleibt, installieren Sie einen Uhrenbau, der die Live-Hike-Synchronisierung unterstützt. Der Begleiter startet oder schätzt eine Uhrenwanderung nie von selbst."</string>
+    <string name="live_hike_if_this_stays_empty_install_a_watch">Falls hier nichts erscheint, aktualisieren Sie GlanceMap auf der Uhr. Das Telefon startet nie selbst eine Aufzeichnung auf der Uhr.</string>
 
 
 
-    <string name="live_hike_left">VERBLEIBEND</string>
+    <string name="live_hike_left">Verbleibend</string>
 
 
 
-    <string name="live_hike_live_hike_sync_is_off">"Live Hike Sync ist ausgeschaltet"</string>
+    <string name="live_hike_live_hike_sync_is_off">Uhr-REC ist aus</string>
 
 
-
-    <string name="live_hike_live_recording">"Lebendaktivität"</string>
 
 
 
@@ -1261,11 +1257,10 @@
 
 
 
-    <string name="live_hike_no_active_hike">"Keine aktive Wanderung"</string>
+    <string name="live_hike_no_active_hike">Auf der Uhr läuft nichts</string>
 
 
 
-    <string name="live_hike_no_planned_finish_is_set_for_this">"Für diese Aufnahme ist kein geplanter Abschluss festgelegt."</string>
 
 
 
@@ -1281,7 +1276,7 @@
 
 
 
-    <string name="live_hike_progress_will_appear_here_as_soon_as">"Der Fortschritt erscheint hier, sobald die Uhr einen aktiven Wanderungs-Snapshot sendet."</string>
+    <string name="live_hike_progress_will_appear_here_as_soon_as">Der Fortschritt erscheint hier, sobald die Uhr ihn sendet.</string>
 
 
 
@@ -1293,7 +1288,7 @@
 
 
 
-    <string name="live_hike_speed">"GESCHWINDIGKEIT"</string>
+    <string name="live_hike_speed">Geschwindigkeit</string>
 
 
 
@@ -1301,15 +1296,13 @@
 
 
 
-    <string name="live_hike_time_left">RESTZEIT</string>
+    <string name="live_hike_time_left">Restzeit</string>
 
 
 
-    <string name="live_hike_turn_it_on_to_receive_watch_progress">"Schalten Sie es ein, um den Fortschritt der Uhr während der Navigation oder der Aufzeichnung zu erhalten."</string>
+    <string name="live_hike_turn_it_on_to_receive_watch_progress">Einschalten, um Aufzeichnung oder Navigation der Uhr hier zu sehen.</string>
 
 
-
-    <string name="live_hike_turn_on_live_hike_sync">"Aktivieren Sie Live Hike Sync"</string>
 
 
 
@@ -1325,7 +1318,6 @@
 
 
 
-    <string name="live_hike_watch_session">"Sitzungssitzungen ansehen"</string>
 
 
 
@@ -1333,7 +1325,7 @@
 
 
 
-    <string name="live_hike_weather_along_the_hike">WETTER ENTLANG DER WANDERUNG</string>
+    <string name="live_hike_weather_along_the_hike">Wetter entlang der Wanderung</string>
 
 
 
@@ -4098,11 +4090,11 @@
 
 
 
-    <string name="menu_live_hike">Lebendaktivität</string>
+    <string name="menu_live_hike">Uhr-REC</string>
 
 
 
-    <string name="menu_live_hike_sync">Live Activity Sync</string>
+    <string name="menu_live_hike_sync">Von der Uhr empfangen</string>
 
 
 
@@ -4122,7 +4114,7 @@
 
 
 
-    <string name="menu_watch_off_hint">Schalten Sie das Senden von Dateien ein und synchronisieren Sie Live Hike.</string>
+    <string name="menu_watch_off_hint">Einschalten, um Dateien zu senden und Uhr-REC zu verfolgen.</string>
 
 
 

@@ -855,31 +855,27 @@
 
     <string name="live_hike_active_hike">"Hila activa"</string>
 
-    <string name="live_hike_active_time">TIEMPO ACTIVO</string>
 
     <string name="live_hike_add_a_date_to_value_in_mission">"Añada una fecha a %1$s en el Plan de Misión antes de cargar su pronóstico."</string>
 
     <string name="live_hike_add_a_planned_start_time_in_mission">"Añada un tiempo de inicio previsto en el Plan de Misión para alinear el clima con las GPX ubicaciones."</string>
 
-    <string name="live_hike_altitude">ALTITUD</string>
+    <string name="live_hike_altitude">Altitud</string>
 
-    <string name="live_hike_climb_left">ASCENSO RESTANTE</string>
+    <string name="live_hike_climb_left">Ascenso restante</string>
 
-    <string name="live_hike_descent_left">DESCENSO RESTANTE</string>
+    <string name="live_hike_descent_left">Descenso restante</string>
 
-    <string name="live_hike_distance">DISTANCIA</string>
 
-    <string name="live_hike_done">HECHO</string>
+    <string name="live_hike_done">Hecho</string>
 
     <string name="live_hike_heading_to_the_start">"Dirigiéndose al comienzo"</string>
 
-    <string name="live_hike_if_this_stays_empty_install_a_watch">"Si esto se mantiene vacío, instale una construcción de reloj que soporta el sincronizado Live Hike. El compañero nunca comienza o estima una caminata de reloj por su cuenta."</string>
+    <string name="live_hike_if_this_stays_empty_install_a_watch">Si no aparece nada, actualiza GlanceMap en el reloj. El teléfono nunca inicia por sí solo una grabación en el reloj.</string>
 
-    <string name="live_hike_left">RESTANTE</string>
+    <string name="live_hike_left">Restante</string>
 
-    <string name="live_hike_live_hike_sync_is_off">"Sincronización de Hike en vivo está apagado"</string>
-
-    <string name="live_hike_live_recording">"Actividad en vivo"</string>
+    <string name="live_hike_live_hike_sync_is_off">REC del reloj desactivado</string>
 
     <string name="live_hike_load_daily_forecast">"Pronóstico diario de carga"</string>
 
@@ -889,9 +885,8 @@
 
     <string name="live_hike_nearest_planned_point_value">Punto planificado más cercano: %1$s</string>
 
-    <string name="live_hike_no_active_hike">"No hay caminata activa"</string>
+    <string name="live_hike_no_active_hike">Nada en curso en el reloj</string>
 
-    <string name="live_hike_no_planned_finish_is_set_for_this">"No se ha fijado ningún final planeado para esta grabación."</string>
 
     <string name="live_hike_no_selected_mission_plan_day_matches_this">"No se ha seleccionado el día del Plan de Misión."</string>
 
@@ -899,21 +894,19 @@
 
     <string name="live_hike_prepare_weather_for_value_start_value_before">"Prepare el tiempo para %1$s • iniciar %2$s antes de perder la señal."</string>
 
-    <string name="live_hike_progress_will_appear_here_as_soon_as">"El progreso aparecerá aquí tan pronto como el reloj envía una instantánea de alta activa."</string>
+    <string name="live_hike_progress_will_appear_here_as_soon_as">El progreso aparecerá aquí en cuanto el reloj lo envíe.</string>
 
     <string name="live_hike_recording_paused">"Grabación de pausa"</string>
 
     <string name="live_hike_refresh_planned_weather">"Tiempo previsto para reducir"</string>
 
-    <string name="live_hike_speed">VELOCIDAD</string>
+    <string name="live_hike_speed">Velocidad</string>
 
     <string name="live_hike_start_turn_by_turn_navigation_or_recording">"Comience la navegación de vuelta o la grabación en el reloj, luego mantenga al compañero abierto mientras se conecta."</string>
 
-    <string name="live_hike_time_left">TIEMPO RESTANTE</string>
+    <string name="live_hike_time_left">Tiempo restante</string>
 
-    <string name="live_hike_turn_it_on_to_receive_watch_progress">"Enciende para recibir el progreso de reloj durante la navegación o la grabación."</string>
-
-    <string name="live_hike_turn_on_live_hike_sync">"Activar el sincronizador Live Hike"</string>
+    <string name="live_hike_turn_it_on_to_receive_watch_progress">Actívalo para ver aquí la grabación o la navegación del reloj.</string>
 
     <string name="live_hike_value_of_route_complete">"%1$d%% de ruta completa"</string>
 
@@ -921,11 +914,10 @@
 
     <string name="live_hike_waiting_for_a_watch_update">"Esperando una actualización de reloj"</string>
 
-    <string name="live_hike_watch_session">"Sesión de observación"</string>
 
     <string name="live_hike_watch_update_value">"Ver actualización %1$s"</string>
 
-    <string name="live_hike_weather_along_the_hike">TIEMPO A LO LARGO DE LA RUTA</string>
+    <string name="live_hike_weather_along_the_hike">Tiempo a lo largo de la ruta</string>
 
     <string name="live_tracking_action_add">Añadir</string>
 
@@ -2310,9 +2302,9 @@
 
     <string name="menu_footer_legal">Legal</string>
 
-    <string name="menu_live_hike">Actividad en vivo</string>
+    <string name="menu_live_hike">REC del reloj</string>
 
-    <string name="menu_live_hike_sync">Sincronización de actividad en vivo</string>
+    <string name="menu_live_hike_sync">Recibir del reloj</string>
 
     <string name="menu_mission_plan">Plan de Misión</string>
 
@@ -2334,7 +2326,7 @@
 
     <string name="menu_watch_enabled">Usa un reloj</string>
 
-    <string name="menu_watch_off_hint">Enciende para enviar archivos y sincronizar Live Hike.</string>
+    <string name="menu_watch_off_hint">Actívalo para enviar archivos y seguir el REC del reloj.</string>
 
     <string name="mission_plan_add_a_date_in_edit_day_to">"Añada una fecha en Editar día para cargar un pronóstico para esta caminata planeada."</string>
 

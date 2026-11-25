@@ -84,7 +84,7 @@ internal fun phonePlannedRouteMetrics(
     )
 }
 
-private class ActivityMetricFormatter(
+internal class ActivityMetricFormatter(
     private val context: Context,
     private val isMetric: Boolean,
 ) {

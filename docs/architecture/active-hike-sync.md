@@ -35,10 +35,15 @@ The message is a latest-state hint, not a reliable event log:
 The first implementation publishes while the watch navigation screen is active. A future
 background mission session may reuse this contract without changing the companion dashboard.
 
+The menu calls this feature **Watch REC** (code and protocol names keep `LiveHike`/`ActiveHike`).
+Its row only opens the screen: it shows the last reported status, with a red icon while a recording
+update is at most 60 seconds old and the last update time after that. The switch that stops the
+watch from sending lives on the screen. An idle watch shows the waiting screen, not an empty dashboard.
+
 The companion's **Live Hike Dashboard** is a presentation of this state. Routed TBT sessions show
 completed and remaining distance, time left, ETA, remaining climb/descent, progress, and off-route
-status. REC sessions intentionally show only measured distance, active duration, speed, and
-altitude because a recording has no planned destination or defensible ETA. The watch prioritizes
+status. REC sessions show only measured distance, active duration, speed, altitude, and the
+average speed and pace derived from that distance and duration, because a recording has no planned destination or defensible ETA. The watch prioritizes
 an active or paused TBT session over a simultaneous recording; standalone recording metrics need
 a version-2 watch build.
 

@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
@@ -36,6 +38,7 @@ import androidx.compose.ui.unit.dp
 // smaller switch than NavigationDrawerItem to keep every label on one line.
 private val rowHorizontalPadding = 10.dp
 private val rowIconSize = 20.dp
+private val chevronSize = 18.dp
 private val compactSwitchWidth = 38.dp
 private const val COMPACT_SWITCH_SCALE = 0.7f
 
@@ -60,8 +63,10 @@ internal fun companionDrawerRow(
     action: DrawerRowAction,
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
+    iconTint: Color? = null,
     compact: Boolean = false,
-    trailing: @Composable RowScope.() -> Unit = {},
+    supportingText: String? = null,
+    showChevron: Boolean = false,
 ) {
     val selected = action is DrawerRowAction.Navigate && action.selected
     val colors = MaterialTheme.colorScheme
@@ -90,32 +95,67 @@ internal fun companionDrawerRow(
         horizontalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 10.dp),
     ) {
         if (icon != null) {
-            Icon(icon, contentDescription = null, tint = contentColor, modifier = Modifier.size(rowIconSize))
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = iconTint ?: contentColor,
+                modifier = Modifier.size(rowIconSize),
+            )
         }
-        Text(
-            text = label,
-            style = if (compact) MaterialTheme.typography.labelMedium else MaterialTheme.typography.labelLarge,
-            color = if (selected) contentColor else MaterialTheme.colorScheme.onSurface,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+        drawerRowLabel(
+            label = label,
+            supportingText = supportingText,
+            compact = compact,
+            selectedColor = contentColor.takeIf { selected },
             modifier = Modifier.weight(1f),
         )
         if (action is DrawerRowAction.Toggle) {
             // The whole row toggles; the switch only shows the state.
-            compactDrawerSwitch(checked = action.checked, onCheckedChange = null)
+            compactDrawerSwitch(action.checked)
         }
-        trailing()
+        if (showChevron) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = null,
+                tint = contentColor,
+                modifier = Modifier.size(chevronSize),
+            )
+        }
     }
 }
 
 @Composable
-internal fun compactDrawerSwitch(
-    checked: Boolean,
-    onCheckedChange: ((Boolean) -> Unit)?,
-    modifier: Modifier = Modifier,
+private fun drawerRowLabel(
+    label: String,
+    supportingText: String?,
+    compact: Boolean,
+    selectedColor: Color?,
+    modifier: Modifier,
 ) {
-    Box(modifier = modifier.size(width = compactSwitchWidth, height = 32.dp), contentAlignment = Alignment.Center) {
-        Switch(checked = checked, onCheckedChange = onCheckedChange, modifier = Modifier.scale(COMPACT_SWITCH_SCALE))
+    Column(modifier = modifier) {
+        Text(
+            text = label,
+            style = if (compact) MaterialTheme.typography.labelMedium else MaterialTheme.typography.labelLarge,
+            color = selectedColor ?: MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        if (supportingText != null) {
+            Text(
+                text = supportingText,
+                style = MaterialTheme.typography.labelSmall,
+                color = selectedColor ?: MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+@Composable
+private fun compactDrawerSwitch(checked: Boolean) {
+    Box(modifier = Modifier.size(width = compactSwitchWidth, height = 32.dp), contentAlignment = Alignment.Center) {
+        Switch(checked = checked, onCheckedChange = null, modifier = Modifier.scale(COMPACT_SWITCH_SCALE))
     }
 }
 
