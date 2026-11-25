@@ -10,4 +10,6 @@
     <string name="map_tools_maps_3d_relief_strength">"Intensité du relief : %1$d%%"</string>
     <string name="map_tools_maps_3d_relief_strength_off">"Intensité du relief : désactivée"</string>
     <string name="map_tools_maps_3d_relief_strength_summary">"Ombrage les pentes depuis le nord-ouest pour rendre le relief plus lisible."</string>
+    <string name="phone_worldwind_online_dem_retrying">L’altitude en ligne est lente à charger. Nouvelle tentative…</string>
+    <string name="phone_worldwind_viewing_angle">Angle de vue 3D</string>
 </resources>

@@ -44,4 +44,6 @@
 
 
 
+    <string name="phone_worldwind_online_dem_retrying">Online-Höhendaten laden langsam. Neuer Versuch läuft…</string>
+    <string name="phone_worldwind_viewing_angle">3D-Blickwinkel</string>
 </resources>

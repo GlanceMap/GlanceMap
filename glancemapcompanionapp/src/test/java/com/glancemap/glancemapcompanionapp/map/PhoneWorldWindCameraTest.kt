@@ -12,6 +12,17 @@ import org.junit.Test
 
 class PhoneWorldWindCameraTest {
     @Test
+    fun tiltPresetsCycleAndSkipOnesTooCloseToNotice() {
+        assertEquals(35.0, phoneWorldWindNextTiltPreset(0.0), 0.0)
+        assertEquals(PHONE_WORLDWIND_MAX_TILT_DEGREES, phoneWorldWindNextTiltPreset(35.0), 0.0)
+        assertEquals(0.0, phoneWorldWindNextTiltPreset(PHONE_WORLDWIND_MAX_TILT_DEGREES), 0.0)
+        // The 55 degree default is nearly the steepest preset, so its first tap looks straight down.
+        assertEquals(0.0, phoneWorldWindNextTiltPreset(PHONE_WORLDWIND_DEFAULT_TILT_DEGREES), 0.0)
+        assertEquals(35.0, phoneWorldWindNextTiltPreset(20.0), 0.0)
+        assertEquals(PHONE_WORLDWIND_MAX_TILT_DEGREES, phoneWorldWindNextTiltPreset(30.0), 0.0)
+    }
+
+    @Test
     fun cameraReanchorsWhenTerrainArrivesButIgnoresSmallRefinements() {
         assertTrue(phoneWorldWindGroundMoved(0.0, 2_400.0))
         assertTrue(phoneWorldWindGroundMoved(2_400.0, 2_380.0))

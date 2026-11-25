@@ -63,8 +63,8 @@ private const val PHONE_MAP_ZOOM_REPEAT_INTERVAL_MS = 120L
 
 /** Progressive fade: how long the buttons stay fully visible after the last map tap. */
 internal const val PHONE_MAP_ZOOM_FADE_DELAY_MS = 3_000L
-private const val PHONE_MAP_ZOOM_FADE_OUT_MS = 1_000
-private const val PHONE_MAP_ZOOM_FADE_IN_MS = 150
+internal const val PHONE_MAP_ZOOM_FADE_OUT_MS = 1_000
+internal const val PHONE_MAP_ZOOM_FADE_IN_MS = 150
 
 /** A faded button never lights back up; a short white flash confirms each zoom step instead. */
 private const val PHONE_MAP_ZOOM_BLINK_MS = 220
@@ -159,22 +159,41 @@ internal fun Modifier.observePhoneMapTaps(signal: PhoneMapTouchSignal): Modifier
 
 internal val LocalPhoneMapTouchSignal = staticCompositionLocalOf { PhoneMapTouchSignal() }
 
-/** The + / − pair. With fading on it switches to outlined symbols per [PhoneMapZoomButtonsFadeMode]. */
+/**
+ * The + / − pair, with the 3D button below it when [tilt] is given. With fading on they switch together
+ * to outlined symbols per [PhoneMapZoomButtonsFadeMode]. Hiding the zoom pair keeps the 3D button.
+ */
 @Composable
 internal fun phoneMapZoomButtons(
     settings: PhoneMapSettings,
     onZoomIn: () -> Unit,
     onZoomOut: () -> Unit,
+    tilt: PhoneWorldWindTiltControl? = null,
 ) {
-    if (settings.zoomButtonsMode == PhoneMapZoomButtonsMode.HIDE_BOTH) return
+    val zoomVisible = settings.zoomButtonsMode != PhoneMapZoomButtonsMode.HIDE_BOTH
+    if (!zoomVisible && tilt == null) return
     var pressed by remember { mutableStateOf(false) }
     val faded = rememberPhoneMapZoomFaded(settings, pressed)
+    if (zoomVisible) phoneMapZoomPair(settings, onZoomIn, onZoomOut, PhoneMapZoomButtonFade(faded) { pressed = it })
+    if (tilt?.visible == true) {
+        if (zoomVisible) Spacer(Modifier.height(8.dp))
+        PhoneWorldWindTiltButton(tilt, fade = PhoneMapZoomButtonFade(faded) { pressed = it })
+    }
+}
+
+@Composable
+private fun phoneMapZoomPair(
+    settings: PhoneMapSettings,
+    onZoomIn: () -> Unit,
+    onZoomOut: () -> Unit,
+    fade: PhoneMapZoomButtonFade,
+) {
     if (settings.zoomButtonsMode != PhoneMapZoomButtonsMode.HIDE_PLUS) {
         PhoneMapZoomButton(
             onZoom = onZoomIn,
             imageVector = Icons.Filled.Add,
             contentDescription = stringResource(R.string.map_zoom_in_content_description),
-            fade = PhoneMapZoomButtonFade(faded) { pressed = it },
+            fade = fade,
         )
         // Extra room between + and − so the pair is harder to mis-tap.
         Spacer(Modifier.height(8.dp))
@@ -183,7 +202,7 @@ internal fun phoneMapZoomButtons(
         onZoom = onZoomOut,
         imageVector = Icons.Filled.Remove,
         contentDescription = stringResource(R.string.map_zoom_out_content_description),
-        fade = PhoneMapZoomButtonFade(faded) { pressed = it },
+        fade = fade,
     )
 }
 
@@ -329,7 +348,7 @@ private fun DrawScope.drawOutlinedZoomGlyph(glyph: PhoneMapZoomGlyph) {
 
 /** Reports press and release without consuming, so taps and the long-press repeat still work. */
 @Composable
-private fun Modifier.reportPressed(onPressedChange: (Boolean) -> Unit): Modifier {
+internal fun Modifier.reportPressed(onPressedChange: (Boolean) -> Unit): Modifier {
     val currentOnPressedChange by rememberUpdatedState(onPressedChange)
     return pointerInput(Unit) {
         awaitEachGesture {

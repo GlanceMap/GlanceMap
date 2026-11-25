@@ -1143,6 +1143,7 @@ internal fun CompanionMapScreen(
     var terrainPreviewRequested by rememberSaveable { mutableStateOf(false) }
     val terrainCenter = remember { arrayOfNulls<GeoPoint>(1) }
     val terrainTilt = rememberSaveable { doubleArrayOf(PHONE_WORLDWIND_DEFAULT_TILT_DEGREES) }
+    val terrainTiltControl = remember { PhoneWorldWindTiltControl() }
     val storageMigration = remember(context) { PhoneOfflineStorageMigration(context.applicationContext) }
     var storageMigrationState by remember(storageMigration) {
         mutableStateOf(
@@ -3658,6 +3659,7 @@ internal fun CompanionMapScreen(
                     phoneWorldWindSurface(
                         preview = preview,
                         onlineElevation = onlineElevationRepository,
+                        tiltControl = terrainTiltControl,
                         live =
                             PhoneWorldWindLiveState(
                                 tracks = gpxOverlayState.segments.takeIf { gpxOverlayState.isVisible }.orEmpty(),
@@ -3724,6 +3726,7 @@ internal fun CompanionMapScreen(
                         showModeControl = true,
                         toolbarVisible = mapToolbarVisible,
                         onModeButtonBounds = mapTapGuard::updateGuardedBounds,
+                        tiltControl = terrainTiltControl,
                     )
                     // The credit sits against the top edge, above the menu, search and compass row.
                     phoneMapAttribution(
@@ -6573,6 +6576,7 @@ private fun mapControls(
     showModeControl: Boolean,
     toolbarVisible: Boolean,
     onModeButtonBounds: (Rect?) -> Unit = {},
+    tiltControl: PhoneWorldWindTiltControl? = null,
 ) {
     val toolbarHeight = if (toolbarVisible) LocalMapToolbarHeight.current else 0.dp
     Box(modifier = Modifier.fillMaxSize()) {
@@ -6612,7 +6616,12 @@ private fun mapControls(
                 // Lowers the zoom pair so + sits just below where − used to be (80dp further down).
                 Spacer(Modifier.height(120.dp))
             }
-            phoneMapZoomButtons(settings = mapSettings, onZoomIn = onZoomIn, onZoomOut = onZoomOut)
+            phoneMapZoomButtons(
+                settings = mapSettings,
+                onZoomIn = onZoomIn,
+                onZoomOut = onZoomOut,
+                tilt = tiltControl,
+            )
         }
 
         if (showModeControl) {

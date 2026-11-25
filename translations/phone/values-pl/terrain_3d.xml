@@ -22,4 +22,6 @@
 
     <string name="phone_worldwind_loading_percent">Ładowanie terenu 3D, %1$d%%</string>
 
+    <string name="phone_worldwind_online_dem_retrying">Dane wysokości online wczytują się wolno. Ponawianie…</string>
+    <string name="phone_worldwind_viewing_angle">Kąt widzenia 3D</string>
 </resources>

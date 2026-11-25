@@ -22,4 +22,6 @@
 
     <string name="phone_worldwind_loading_percent">Cargando terreno 3D, %1$d%%</string>
 
+    <string name="phone_worldwind_online_dem_retrying">La elevación en línea tarda en cargar. Reintentando…</string>
+    <string name="phone_worldwind_viewing_angle">Ángulo de vista 3D</string>
 </resources>

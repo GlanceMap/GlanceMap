@@ -25,6 +25,10 @@ private const val ONLINE_DEM_CACHE_ENTRIES = 32
 private const val ONLINE_DEM_PARALLEL_LOADS = 4
 private const val ONLINE_DEM_LOAD_STRIPES = 16
 internal const val PHONE_ONLINE_DEM_FAILURE_RETRY_MS = 30_000L
+
+/** Shorter than WorldWind's five seconds between attempts, so each of those reaches the network. */
+internal const val PHONE_ONLINE_DEM_FIRST_RETRY_MS = 4_000L
+private const val ONLINE_DEM_FAST_RETRIES = 3
 internal const val PHONE_MAP_LIVE_ELEVATION_RESAMPLE_DISTANCE_METERS = 3.0
 
 internal data class PhoneOnlineDemTileId(
@@ -131,6 +135,7 @@ internal class PhoneOnlineElevationRepository(
     private data class Entry(
         val tile: PhoneTerrariumTile?,
         val loadedAtMillis: Long,
+        val failures: Int,
     )
 
     private val cacheLock = Any()
@@ -148,9 +153,10 @@ internal class PhoneOnlineElevationRepository(
     suspend fun elevationAt(
         point: PhoneMapCoordinate,
         zoom: Int = ONLINE_DEM_READING_ZOOM,
+        retryFailed: Boolean = true,
     ): Double? {
         val sample = phoneOnlineDemPoint(point, zoom) ?: return null
-        return tile(sample.tile)?.elevationAt(sample.pixelX, sample.pixelY)
+        return tile(sample.tile, retryFailed)?.elevationAt(sample.pixelX, sample.pixelY)
     }
 
     /** Loads every tile in [ids] at once, so a later sampling pass finds them in memory. */
@@ -159,20 +165,46 @@ internal class PhoneOnlineElevationRepository(
             ids.distinct().forEach { id -> launch { tile(id) } }
         }
 
-    private suspend fun tile(id: PhoneOnlineDemTileId): PhoneTerrariumTile? {
-        cached(id)?.let { return it.tile }
+    private suspend fun tile(
+        id: PhoneOnlineDemTileId,
+        retryFailed: Boolean = true,
+    ): PhoneTerrariumTile? {
+        cached(id, retryFailed)?.let { return it.tile }
         return tileLocks[Math.floorMod(id.hashCode(), ONLINE_DEM_LOAD_STRIPES)].withLock {
-            cached(id)?.tile ?: loads
-                .withPermit { fetchTile(id) }
-                .also { loaded -> synchronized(cacheLock) { tiles[id] = Entry(loaded, clockMillis()) } }
+            val entry = cached(id, retryFailed)
+            if (entry != null) {
+                entry.tile
+            } else {
+                loads.withPermit { fetchTile(id) }.also { loaded -> store(id, loaded) }
+            }
         }
     }
 
-    /** A loaded tile is kept until evicted; a failed load is retried after [PHONE_ONLINE_DEM_FAILURE_RETRY_MS]. */
-    private fun cached(id: PhoneOnlineDemTileId): Entry? =
+    private fun store(
+        id: PhoneOnlineDemTileId,
+        loaded: PhoneTerrariumTile?,
+    ) = synchronized(cacheLock) {
+        val failures = if (loaded == null) (tiles[id]?.failures ?: 0) + 1 else 0
+        tiles[id] = Entry(loaded, clockMillis(), failures)
+    }
+
+    /**
+     * A loaded tile is kept until evicted. A failed load is retried after [PHONE_ONLINE_DEM_FIRST_RETRY_MS]
+     * at first, then only after [PHONE_ONLINE_DEM_FAILURE_RETRY_MS].
+     */
+    private fun cached(
+        id: PhoneOnlineDemTileId,
+        retryFailed: Boolean,
+    ): Entry? =
         synchronized(cacheLock) {
             tiles[id]?.takeIf { entry ->
-                entry.tile != null || clockMillis() - entry.loadedAtMillis in 0 until PHONE_ONLINE_DEM_FAILURE_RETRY_MS
+                val retryMillis =
+                    if (entry.failures <= ONLINE_DEM_FAST_RETRIES) {
+                        PHONE_ONLINE_DEM_FIRST_RETRY_MS
+                    } else {
+                        PHONE_ONLINE_DEM_FAILURE_RETRY_MS
+                    }
+                entry.tile != null || !retryFailed || clockMillis() - entry.loadedAtMillis in 0 until retryMillis
             }
         }
 

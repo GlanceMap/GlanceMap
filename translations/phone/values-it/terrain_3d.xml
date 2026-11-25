@@ -22,4 +22,6 @@
 
     <string name="phone_worldwind_loading_percent">Carico terreno 3D, %1$d%%</string>
 
+    <string name="phone_worldwind_online_dem_retrying">L’altitudine online è lenta a caricarsi. Nuovo tentativo…</string>
+    <string name="phone_worldwind_viewing_angle">Angolo di visuale 3D</string>
 </resources>
