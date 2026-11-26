@@ -30,6 +30,7 @@ object TransferDataLayerContract {
     const val PATH_TRANSFER_ACK = "/glancemap/transfer_ack"
     const val PATH_CANCEL_TRANSFER = "/glancemap/cancel_transfer"
     const val PATH_ACTIVE_HIKE_SNAPSHOT = "/glancemap/active_hike_snapshot"
+    const val PATH_ACTIVE_HIKE_SNAPSHOT_REQUEST = "/glancemap/active_hike_snapshot_request"
     const val PATH_LIVE_HIKE_SYNC_SETTINGS = "/glancemap/live_hike_sync_settings"
 
     const val FGS_DATA_SYNC_QUOTA_EXHAUSTED = "FGS_DATA_SYNC_QUOTA_EXHAUSTED"

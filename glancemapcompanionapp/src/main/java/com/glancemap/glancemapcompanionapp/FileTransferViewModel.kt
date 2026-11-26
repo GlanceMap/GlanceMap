@@ -347,6 +347,10 @@ class FileTransferViewModel : ViewModel() {
         serviceRef?.get()?.updateLiveHikeSync(enabled)
     }
 
+    fun requestActiveHikeSnapshot() {
+        serviceRef?.get()?.requestActiveHikeSnapshot()
+    }
+
     private fun loadLiveHikeSyncSetting(context: Context) {
         if (hasLoadedLiveHikeSyncSetting) return
         _liveHikeSyncEnabled.value = CompanionLiveHikeSyncPreferences.isEnabled(context)

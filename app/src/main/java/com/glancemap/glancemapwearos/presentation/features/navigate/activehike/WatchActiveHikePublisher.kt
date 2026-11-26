@@ -24,6 +24,7 @@ internal class WatchActiveHikePublisher(
     private var lastSentStateKey: String? = null
 
     fun publish(snapshot: ActiveHikeSnapshot) {
+        rememberGuidance(snapshot)
         if (!WatchLiveHikeSyncPreferences.isEnabled(appContext)) return
 
         val stateKey = snapshot.stateKey()
@@ -53,6 +54,15 @@ internal class WatchActiveHikePublisher(
                     Log.d(TAG, "Active-hike snapshot send failed: ${error.message}")
                 }
             }
+        }
+    }
+
+    /** Kept so a later phone request can be answered while the map is not shown. */
+    private fun rememberGuidance(snapshot: ActiveHikeSnapshot) {
+        when (snapshot.phase) {
+            ActiveHikePhase.RECORDING, ActiveHikePhase.RECORDING_PAUSED -> Unit
+            ActiveHikePhase.IDLE -> app.container.latestGuidanceSnapshot = null
+            else -> app.container.latestGuidanceSnapshot = snapshot
         }
     }
 

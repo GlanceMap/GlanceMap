@@ -57,6 +57,7 @@ import com.glancemap.glancemapcompanionapp.RefugesImportDialog
 import com.glancemap.glancemapcompanionapp.RoutingDownloadDialog
 import com.glancemap.glancemapcompanionapp.activehike.LiveHikeDashboardScreen
 import com.glancemap.glancemapcompanionapp.activehike.LiveHikeDashboardWaitingScreen
+import com.glancemap.glancemapcompanionapp.activehike.watchRecRequestEffect
 import com.glancemap.glancemapcompanionapp.companionAdaptiveSpec
 import com.glancemap.glancemapcompanionapp.diagnostics.CompanionJourneyDiagnostics
 import com.glancemap.glancemapcompanionapp.gpxopen.PhoneGpxOpenHost
@@ -319,6 +320,15 @@ internal fun FilePickerScreen(
             true
         }
     val drawerState = rememberDrawerState(DrawerValue.Closed)
+    watchRecRequestEffect(
+        isActive = {
+            watchEnabled &&
+                liveHikeSyncEnabled &&
+                (activeHomeArea == CompanionHomeArea.LIVE_HIKE || drawerState.isOpen)
+        },
+        snapshot = activeHikeSnapshot?.snapshot,
+        onRequest = viewModel::requestActiveHikeSnapshot,
+    )
     var libraryMapTool by rememberSaveable { mutableStateOf<MapTool?>(null) }
     val gpxOpenModel: PhoneGpxOpenViewModel = composeViewModel()
     val gpxOpenState by gpxOpenModel.uiState.collectAsState()

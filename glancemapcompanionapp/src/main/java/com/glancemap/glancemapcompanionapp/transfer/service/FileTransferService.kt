@@ -14,6 +14,7 @@ import com.glancemap.glancemapcompanionapp.FileTransferUiState
 import com.glancemap.glancemapcompanionapp.WatchNode
 import com.glancemap.glancemapcompanionapp.activehike.PhoneActiveHikeSnapshot
 import com.glancemap.glancemapcompanionapp.activehike.decodePhoneActiveHikeSnapshot
+import com.glancemap.glancemapcompanionapp.activehike.replaces
 import com.glancemap.glancemapcompanionapp.diagnostics.CompanionJourneyDiagnostics
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneTransferDiagnostics
 import com.glancemap.glancemapcompanionapp.transfer.FileExistenceChecker
@@ -396,6 +397,8 @@ class FileTransferService : LifecycleService() {
         }
     }
 
+    fun requestActiveHikeSnapshot() = liveHikeSyncController.requestSnapshot()
+
     suspend fun requestInstalledMaps(nodeId: String): WatchInstalledMapsRequester.Result = installedMapsRequester.list(nodeId)
 
     private fun handleStatusUpdate(data: ByteArray) {
@@ -643,9 +646,7 @@ class FileTransferService : LifecycleService() {
                 "Ignored invalid active-hike snapshot",
             )
         } else {
-            val current = _activeHikeSnapshot.value
-            val currentRecordedAtEpochMillis = current?.snapshot?.recordedAtEpochMillis ?: Long.MIN_VALUE
-            if (currentRecordedAtEpochMillis <= incoming.snapshot.recordedAtEpochMillis) {
+            if (incoming.replaces(_activeHikeSnapshot.value)) {
                 _activeHikeSnapshot.value = incoming
                 CompanionJourneyDiagnostics.activeHikeSnapshotAccepted(incoming.snapshot)
             }

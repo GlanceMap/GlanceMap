@@ -32,8 +32,23 @@ The message is a latest-state hint, not a reliable event log:
   replaces earlier data.
 - The phone never persists this stream as hike history.
 
-The first implementation publishes while the watch navigation screen is active. A future
-background mission session may reuse this contract without changing the companion dashboard.
+The watch pushes these updates only while its map screen is composed, so they stop in ambient
+mode, on other watch screens, or when the app is in the background. Two things cover that gap:
+
+- **The phone asks.** While Watch REC or the phone menu is visible, the companion sends an empty
+  `/glancemap/active_hike_snapshot_request`. It asks every 10 seconds, every 30 seconds when the
+  watch is idle, paused or finished, and not at all within 8 seconds of an update. Nothing is sent
+  while the phone app is hidden, the screen is off, or the switch is off.
+- **The watch listener answers** from process-wide state with one normal snapshot, sent once. It
+  never creates the recording or GPX view model: a request that woke the process answers idle
+  instead of restoring a recording. Older watch apps ignore the request path.
+
+A requested **recording** snapshot is current. A GPS speed older than 60 seconds is left out, since
+screen-off GPS may be sparse. **Turn-by-turn progress** is calculated only by the map screen, so a
+request returns its last values with their original time and the phone shows them as old. If that
+progress is over 60 seconds old and a recording is running, the watch answers with the recording.
+The listener does not run guidance. An idle answer from one watch does not replace a session that
+another watch reported in the last 60 seconds.
 
 The menu calls this feature **Watch REC** (code and protocol names keep `LiveHike`/`ActiveHike`).
 Its row only opens the screen: it shows the last reported status, with a red icon while a recording

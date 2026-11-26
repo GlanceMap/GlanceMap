@@ -4,6 +4,9 @@ import com.glancemap.glancemapwearos.presentation.features.recording.TraceRecord
 import com.glancemap.shared.transfer.ActiveHikePhase
 import com.glancemap.shared.transfer.ActiveHikeSnapshot
 
+/** A GPS speed older than this is history, not the current speed, e.g. with sparse screen-off GPS. */
+private const val GPS_SPEED_MAX_AGE_MILLIS = 60_000L
+
 internal fun TraceRecordingUiState.toActiveHikeSnapshot(
     recordedAtEpochMillis: Long = System.currentTimeMillis(),
 ): ActiveHikeSnapshot =
@@ -22,7 +25,11 @@ internal fun TraceRecordingUiState.toActiveHikeSnapshot(
             externalSpeedMps
                 ?.toDouble()
                 .nonNegativeFiniteOrNull()
-                ?: latestLivePoint?.speedMps?.toDouble().nonNegativeFiniteOrNull(),
+                ?: latestLivePoint
+                    ?.takeIf { recordedAtEpochMillis - it.timeMillis <= GPS_SPEED_MAX_AGE_MILLIS }
+                    ?.speedMps
+                    ?.toDouble()
+                    .nonNegativeFiniteOrNull(),
         currentAltitudeMeters = latestLivePoint?.elevationMeters?.takeIf(Double::isFinite),
         offRoute = false,
         recordedAtEpochMillis = recordedAtEpochMillis,
