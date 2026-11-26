@@ -4889,7 +4889,7 @@ internal fun CompanionMapScreen(
                     onCycleMapMode = onMapModePressed,
                     onToggleAutoRecenter = onToggleAutoRecenter,
                     northIndicatorVisible = northIndicatorVisible,
-                    showModeControl = !routeBuilderVisible,
+                    showModeControl = true,
                     toolbarVisible = mapToolbarVisible,
                     onModeButtonBounds = mapTapGuard::updateGuardedBounds,
                 )

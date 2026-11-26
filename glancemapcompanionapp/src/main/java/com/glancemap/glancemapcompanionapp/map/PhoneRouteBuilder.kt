@@ -145,7 +145,7 @@ private fun RouteBuilderText(
     )
 }
 
-/** Undo, add and save. Add stays on the map's centre line, under the crosshair. */
+/** Undo, add and save, just above the map mode button. Add stays on the map's centre line, under the crosshair. */
 @Composable
 internal fun BoxScope.PhoneRouteBuilderControls(
     state: PhoneRouteToolsUiState,
@@ -156,7 +156,7 @@ internal fun BoxScope.PhoneRouteBuilderControls(
         modifier =
             Modifier
                 .align(Alignment.BottomCenter)
-                .padding(start = 12.dp, end = 12.dp, bottom = toolbarHeight + 8.dp)
+                .padding(start = 12.dp, end = 12.dp, bottom = toolbarHeight + ROUTE_BUILDER_ABOVE_MODE_BUTTON)
                 .fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -266,3 +266,6 @@ internal fun BoxScope.PhoneRouteSavedCard(
         )
     }
 }
+
+/** Clears the map mode button below: its 8 dp gap above the toolbar, its 48 dp touch target and 8 dp more. */
+private val ROUTE_BUILDER_ABOVE_MODE_BUTTON = 64.dp

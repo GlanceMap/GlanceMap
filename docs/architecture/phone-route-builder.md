@@ -10,7 +10,8 @@ toolbar, and an options sheet that opens only on request. The UI is in `PhoneRou
 - **Card:** the mode and point count (tap to change mode), options, delete and close, then distance, ascent,
   descent and time in one row. Before the second point it shows what to place. Routing errors appear there
   with Retry. It gives its place to a place, search or measurement card.
-- **Buttons:** undo, add (under the crosshair), save. Undo and add stay available while the route is calculated.
+- **Buttons:** undo, add (under the crosshair), save, in a row just above the map mode button, which stays
+  available to recenter. Undo and add stay available while the route is calculated.
   A tap on the map also adds a point.
 - **Points:** a green start dot, white in-between dots and a numbered last point. Every point-selection marker
   keeps a constant size on both renderers.
