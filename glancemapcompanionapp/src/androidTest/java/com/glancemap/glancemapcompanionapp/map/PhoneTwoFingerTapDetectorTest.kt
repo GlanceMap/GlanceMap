@@ -105,6 +105,28 @@ class PhoneTwoFingerTapDetectorTest {
     }
 
     @Test
+    fun leftFingerIsAWhenTheRightFingerTouchesFirst() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val reported = mutableListOf<List<Float>>()
+        val detector =
+            PhoneTwoFingerTapDetector(
+                context = context,
+                onTwoFingerTap = { x1, y1, x2, y2 -> reported += listOf(x1, y1, x2, y2) },
+                onTwoFingerMove = { x1, y1, x2, y2 -> reported += listOf(x1, y1, x2, y2) },
+            )
+
+        singleEvent(MotionEvent.ACTION_DOWN, 300f, 50f).consume(detector::onTouchEvent)
+        multiEvent(MotionEvent.ACTION_POINTER_DOWN, 300f, 50f, 100f, 60f, pointerActionIndex = 1)
+            .consume(detector::onTouchEvent)
+        SystemClock.sleep(220L)
+        InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+        multiEvent(MotionEvent.ACTION_MOVE, 320f, 50f, 120f, 60f).consume(detector::onTouchEvent)
+
+        assertEquals(listOf(100f, 60f, 300f, 50f), reported.first())
+        assertEquals(listOf(120f, 60f, 320f, 50f), reported.last())
+    }
+
+    @Test
     fun resetCancelsPendingTwoFingerRecognition() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         var starts = 0

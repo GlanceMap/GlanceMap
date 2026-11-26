@@ -186,11 +186,22 @@ internal class PhoneTwoFingerTapDetector(
         } else if (!candidate || active) {
             return
         } else {
+            orderPointersLeftToRight()
             val points = currentTwoFingerPoints() ?: return
             active = true
             measurementGestureOwned = true
             onMeasurementGestureStart()
             onTwoFingerTap(points.first.x, points.first.y, points.second.x, points.second.y)
+        }
+    }
+
+    /** The left finger is A and the right one B, whichever touched first; kept while they move. */
+    private fun orderPointersLeftToRight() {
+        val points = currentTwoFingerPoints() ?: return
+        if (points.first.x > points.second.x) {
+            val first = firstPointerId
+            firstPointerId = secondPointerId
+            secondPointerId = first
         }
     }
 

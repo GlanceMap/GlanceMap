@@ -1460,11 +1460,9 @@
 
     <string name="map_layer_compare_a">A · Mapa de base</string>
 
-    <string name="map_layer_compare_a_short">A</string>
 
     <string name="map_layer_compare_b">B · Comparación con</string>
 
-    <string name="map_layer_compare_b_short">B</string>
 
     <string name="map_layer_compare_start">Comparar dos mapas</string>
 

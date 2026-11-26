@@ -1,6 +1,5 @@
 package com.glancemap.glancemapcompanionapp.map
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -25,7 +24,6 @@ import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalResources
@@ -57,7 +55,7 @@ internal data class PhoneMapComparisonBlendLabel(
 /** Clearance above the bottom map controls (mode button, guidance and recording chips). */
 private val blendBarBottomClearance = 64.dp
 
-/** Left and right inset of the names, the A and B letters and the details. */
+/** Left and right inset of the names, the slider and the details. */
 private val blendBarInset = 16.dp
 private val blendBarTonalElevation = 3.dp
 private val blendBarShadowElevation = 4.dp
@@ -116,29 +114,20 @@ private fun blendBarCard(
         shadowElevation = blendBarShadowElevation,
         modifier = modifier.testTag("layer-comparison-mix"),
     ) {
-        Column(Modifier.padding(vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Column(Modifier.padding(vertical = 4.dp)) {
             blendBarTextRow(state.baseLabel.name, state.comparisonLabel.name, MaterialTheme.colorScheme.onSurface)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                blendBarJump(
-                    stringResource(R.string.map_layer_compare_a_short),
-                    "layer-show-base",
-                    Alignment.CenterStart,
-                    onClick = { onTransparencyChanged(100f) },
-                )
-                Slider(
-                    value = 100f - state.transparencyPercent,
-                    onValueChange = { onTransparencyChanged(100f - it) },
-                    valueRange = 0f..100f,
-                    steps = 99,
-                    modifier = Modifier.weight(1f).height(28.dp).semantics { contentDescription = description },
-                )
-                blendBarJump(
-                    stringResource(R.string.map_layer_compare_b_short),
-                    "layer-show-comparison",
-                    Alignment.CenterEnd,
-                    onClick = { onTransparencyChanged(0f) },
-                )
-            }
+            Slider(
+                value = 100f - state.transparencyPercent,
+                onValueChange = { onTransparencyChanged(100f - it) },
+                valueRange = 0f..100f,
+                steps = 99,
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = blendBarInset)
+                        .height(28.dp)
+                        .semantics { contentDescription = description },
+            )
             blendBarTextRow(
                 state.baseLabel.detail,
                 state.comparisonLabel.detail,
@@ -178,33 +167,6 @@ private fun blendBarTextRow(
                 textAlign = textAlign,
             )
         }
-    }
-}
-
-/** The A or B letter, aligned with the texts on its side, that shows only that map. */
-@Composable
-private fun blendBarJump(
-    letter: String,
-    tag: String,
-    alignment: Alignment,
-    onClick: () -> Unit,
-) {
-    Box(
-        Modifier
-            .size(36.dp, 28.dp)
-            .clip(RoundedCornerShape(14.dp))
-            .clickable(role = Role.Button, onClick = onClick)
-            .testTag(tag)
-            .padding(horizontal = blendBarInset),
-        contentAlignment = alignment,
-    ) {
-        Text(
-            letter,
-            color = MaterialTheme.colorScheme.primary,
-            style = MaterialTheme.typography.labelLarge,
-            maxLines = 1,
-            softWrap = false,
-        )
     }
 }
 

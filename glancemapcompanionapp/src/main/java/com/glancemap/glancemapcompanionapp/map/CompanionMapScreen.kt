@@ -3065,6 +3065,12 @@ internal fun CompanionMapScreen(
     val onlineComparisonRendererProvider =
         onlineComparisonProvider ?: PhoneMapRendererCatalog.mainOnlineRasterProvider
     val onlineComparisonActive = onlineComparisonProvider != null && comparisonOverlayAlpha > 0f
+    val handover =
+        rememberPhoneMapComparisonHandover(
+            comparisonOwns = offlineComparisonActive || onlineComparisonActive,
+            comparisonCoversBase =
+                mapUiState.source is PhoneMapSource.Offline && terrainPreview == null && comparisonOverlayAlpha >= 1f,
+        )
     val activeOnlineBaseSource = selectedOnlineSource.takeIf { mapUiState.source == PhoneMapSource.Online }
     val activeOnlineBaseProviderId = selectedOnlineProvider.id.takeIf { activeOnlineBaseSource != null }
     val activeOnlineComparisonSource = onlineComparison?.source
@@ -3073,7 +3079,7 @@ internal fun CompanionMapScreen(
     // The 3D view drapes the base map only, so an offline overlay is credited in 2D alone.
     val visibleOfflineMaps =
         listOfNotNull(
-            (mapUiState.source as? PhoneMapSource.Offline)?.map,
+            (mapUiState.source as? PhoneMapSource.Offline)?.map?.takeIf { handover.baseVisible },
             offlineComparison?.map?.takeIf { terrainPreview == null && offlineComparisonActive },
         )
     val offlineMapCreditKey = visibleOfflineMaps.map(PhoneOfflineMap::rendererIdentity)
@@ -3875,14 +3881,14 @@ internal fun CompanionMapScreen(
                                 compassPresentation = compassPresentation,
                                 locationMarkerFresh = locationMarkerFresh,
                                 compassConeTrustworthy = compassConeTrustworthy,
-                                showLocationMarker = !comparisonOwnsSemanticOverlays,
+                                showLocationMarker = handover.baseOverlays,
                                 ownsLocationFollow = !comparisonOwnsFollowAndCommands,
                                 onCameraInput = onBaseCameraInput,
                             )
                             synchronizeGpxOverlay(
                                 runtime = activeMapRuntime,
                                 overlayState =
-                                    if (comparisonOwnsSemanticOverlays) {
+                                    if (!handover.baseOverlays) {
                                         gpxOverlayState.copy(
                                             segments =
                                                 phoneMapComparisonBaseGpxSegments(
@@ -3909,26 +3915,26 @@ internal fun CompanionMapScreen(
                             )
                             synchronizeRouteAnalysisOverlay(
                                 runtime = activeMapRuntime,
-                                analysis = routeAnalysis.takeUnless { comparisonOwnsSemanticOverlays },
+                                analysis = routeAnalysis.takeIf { handover.baseOverlays },
                             )
                             synchronizePoiOverlay(
                                 runtime = activeMapRuntime,
                                 pois = pois,
                                 isVisible =
-                                    mapUiState.contentVisibility.pois && !comparisonOwnsSemanticOverlays,
+                                    mapUiState.contentVisibility.pois && handover.baseOverlays,
                                 settings = poiSettings,
                             )
                             synchronizePointSelectionOverlay(
                                 runtime = activeMapRuntime,
                                 markers =
                                     pointSelectionMarkers
-                                        .takeUnless { comparisonOwnsSemanticOverlays }
+                                        .takeIf { handover.baseOverlays }
                                         .orEmpty(),
                             )
                             synchronizeDistanceMeasurementOverlay(
                                 runtime = activeMapRuntime,
                                 measurement =
-                                    distanceMeasurement.takeUnless { comparisonOwnsSemanticOverlays },
+                                    distanceMeasurement.takeIf { handover.baseOverlays },
                             )
                             if (!comparisonOwnsSemanticOverlays) {
                                 observePoiViewport(
@@ -4132,7 +4138,7 @@ internal fun CompanionMapScreen(
                                     compassPresentation = compassPresentation,
                                     locationMarkerFresh = locationMarkerFresh,
                                     compassConeTrustworthy = compassConeTrustworthy,
-                                    showLocationMarker = onlineComparisonActive,
+                                    showLocationMarker = handover.comparisonOverlays,
                                     terrainOpacity = if (onlineComparisonActive) comparisonOverlayAlpha else 0f,
                                     ownsLocationFollow = comparisonOwnsFollowAndCommands,
                                     rendererRole = PhoneMapCameraRenderer.COMPARISON,
@@ -4142,7 +4148,7 @@ internal fun CompanionMapScreen(
                                     runtime = activeComparisonMapRuntime,
                                     overlayState =
                                         gpxOverlayState.copy(
-                                            isVisible = gpxOverlayState.isVisible && onlineComparisonActive,
+                                            isVisible = gpxOverlayState.isVisible && handover.comparisonOverlays,
                                         ),
                                     hasFittedGpxOverlay = hasFittedGpxOverlay,
                                     fitRequest =
@@ -4163,21 +4169,21 @@ internal fun CompanionMapScreen(
                                 )
                                 synchronizeRouteAnalysisOverlay(
                                     runtime = activeComparisonMapRuntime,
-                                    analysis = routeAnalysis.takeIf { onlineComparisonActive },
+                                    analysis = routeAnalysis.takeIf { handover.comparisonOverlays },
                                 )
                                 synchronizePoiOverlay(
                                     runtime = activeComparisonMapRuntime,
                                     pois = pois,
-                                    isVisible = mapUiState.contentVisibility.pois && onlineComparisonActive,
+                                    isVisible = mapUiState.contentVisibility.pois && handover.comparisonOverlays,
                                     settings = poiSettings,
                                 )
                                 synchronizePointSelectionOverlay(
                                     runtime = activeComparisonMapRuntime,
-                                    markers = pointSelectionMarkers.takeIf { onlineComparisonActive }.orEmpty(),
+                                    markers = pointSelectionMarkers.takeIf { handover.comparisonOverlays }.orEmpty(),
                                 )
                                 synchronizeDistanceMeasurementOverlay(
                                     runtime = activeComparisonMapRuntime,
-                                    measurement = distanceMeasurement.takeIf { onlineComparisonActive },
+                                    measurement = distanceMeasurement.takeIf { handover.comparisonOverlays },
                                 )
                                 if (onlineComparisonActive) {
                                     observeOnlineCamera(
@@ -4345,14 +4351,14 @@ internal fun CompanionMapScreen(
                                             )?.let { nextErrors -> mapLibreRenderErrors = nextErrors }
                                     },
                                     modifier = Modifier.fillMaxSize(),
-                                    isVisible = isVisible && onlineComparisonActive,
+                                    isVisible = isVisible && handover.comparisonVisible,
                                 )
                             }
                         }
 
                         is PhoneMapSource.Offline -> {
                             offlineMapSurface(
-                                isVisible = isVisible,
+                                isVisible = isVisible && handover.baseVisible,
                                 state =
                                     PhoneOfflineMapSurfaceState(
                                         map = source.map,
@@ -4368,20 +4374,20 @@ internal fun CompanionMapScreen(
                                         cameraOverride =
                                             cameraState.cameraForSynchronization(PhoneMapCameraRenderer.BASE),
                                         gpxOverlays =
-                                            if (comparisonOwnsSemanticOverlays) emptyList() else gpxOverlayState.overlays,
+                                            if (handover.baseOverlays) gpxOverlayState.overlays else emptyList(),
                                         gpxSettings = gpxOverlayState.settings,
-                                        routeAnalysis = routeAnalysis.takeUnless { comparisonOwnsSemanticOverlays },
+                                        routeAnalysis = routeAnalysis.takeIf { handover.baseOverlays },
                                         pointSelectionMarkers =
                                             pointSelectionMarkers
-                                                .takeUnless { comparisonOwnsSemanticOverlays }
+                                                .takeIf { handover.baseOverlays }
                                                 .orEmpty(),
                                         distanceMeasurement =
-                                            distanceMeasurement.takeUnless { comparisonOwnsSemanticOverlays },
+                                            distanceMeasurement.takeIf { handover.baseOverlays },
                                         pois =
-                                            if (comparisonOwnsSemanticOverlays) {
-                                                emptyList()
-                                            } else {
+                                            if (handover.baseOverlays) {
                                                 pois.takeIf { mapUiState.contentVisibility.pois }.orEmpty()
+                                            } else {
+                                                emptyList()
                                             },
                                         poiSettings = poiSettings,
                                         mapMode =
@@ -4401,25 +4407,28 @@ internal fun CompanionMapScreen(
                                                             follow = PhoneMapFollowMode.FREE,
                                                             manualBearingDegrees = mapCamera.bearingDegrees,
                                                         ),
-                                                    headingDegrees = null,
+                                                    headingDegrees =
+                                                        compassState.headingDegrees.takeIf {
+                                                            handover.baseOverlays && compassState.isRenderable
+                                                        },
                                                 )
                                             } else {
                                                 compassPresentation
                                             },
                                         location =
                                             displayLocationState.location.takeIf {
-                                                locationState.hasPermission && !comparisonOwnsFollowAndCommands
+                                                locationState.hasPermission && handover.baseOverlays
                                             },
                                         locationMarkerFresh =
                                             locationMarkerFresh &&
                                                 locationState.hasPermission &&
-                                                !comparisonOwnsFollowAndCommands,
+                                                handover.baseOverlays,
                                         compassConeTrustworthy =
                                             compassConeTrustworthy &&
                                                 locationState.hasPermission &&
-                                                !comparisonOwnsFollowAndCommands,
+                                                handover.baseOverlays,
                                         hasLocationPermission =
-                                            locationState.hasPermission && !comparisonOwnsFollowAndCommands,
+                                            locationState.hasPermission && handover.baseOverlays,
                                         cameraCommand =
                                             mapUiState.cameraCommand.takeUnless { comparisonOwnsFollowAndCommands },
                                     ),
@@ -4527,7 +4536,7 @@ internal fun CompanionMapScreen(
                                     compassPresentation = compassPresentation,
                                     locationMarkerFresh = locationMarkerFresh,
                                     compassConeTrustworthy = compassConeTrustworthy,
-                                    showLocationMarker = onlineComparisonActive,
+                                    showLocationMarker = handover.comparisonOverlays,
                                     terrainOpacity = if (onlineComparisonActive) comparisonOverlayAlpha else 0f,
                                     ownsLocationFollow = comparisonOwnsFollowAndCommands,
                                     rendererRole = PhoneMapCameraRenderer.COMPARISON,
@@ -4537,7 +4546,7 @@ internal fun CompanionMapScreen(
                                     runtime = activeComparisonMapRuntime,
                                     overlayState =
                                         gpxOverlayState.copy(
-                                            isVisible = gpxOverlayState.isVisible && onlineComparisonActive,
+                                            isVisible = gpxOverlayState.isVisible && handover.comparisonOverlays,
                                         ),
                                     hasFittedGpxOverlay = hasFittedGpxOverlay,
                                     fitRequest =
@@ -4558,21 +4567,21 @@ internal fun CompanionMapScreen(
                                 )
                                 synchronizeRouteAnalysisOverlay(
                                     runtime = activeComparisonMapRuntime,
-                                    analysis = routeAnalysis.takeIf { onlineComparisonActive },
+                                    analysis = routeAnalysis.takeIf { handover.comparisonOverlays },
                                 )
                                 synchronizePoiOverlay(
                                     runtime = activeComparisonMapRuntime,
                                     pois = pois,
-                                    isVisible = mapUiState.contentVisibility.pois && onlineComparisonActive,
+                                    isVisible = mapUiState.contentVisibility.pois && handover.comparisonOverlays,
                                     settings = poiSettings,
                                 )
                                 synchronizePointSelectionOverlay(
                                     runtime = activeComparisonMapRuntime,
-                                    markers = pointSelectionMarkers.takeIf { onlineComparisonActive }.orEmpty(),
+                                    markers = pointSelectionMarkers.takeIf { handover.comparisonOverlays }.orEmpty(),
                                 )
                                 synchronizeDistanceMeasurementOverlay(
                                     runtime = activeComparisonMapRuntime,
-                                    measurement = distanceMeasurement.takeIf { onlineComparisonActive },
+                                    measurement = distanceMeasurement.takeIf { handover.comparisonOverlays },
                                 )
                                 if (onlineComparisonActive) {
                                     observePoiViewport(
@@ -4748,7 +4757,7 @@ internal fun CompanionMapScreen(
                                             )?.let { nextErrors -> mapLibreRenderErrors = nextErrors }
                                     },
                                     modifier = Modifier.fillMaxSize(),
-                                    isVisible = isVisible && onlineComparisonActive,
+                                    isVisible = isVisible && handover.comparisonVisible,
                                 )
                             }
                         }
@@ -4772,19 +4781,19 @@ internal fun CompanionMapScreen(
                                     terrainDataVersion = 0L,
                                     hasTerrainData = false,
                                     gpxOverlays =
-                                        if (offlineComparisonActive) {
+                                        if (handover.comparisonOverlays) {
                                             gpxOverlayState.overlays
                                         } else {
                                             emptyList()
                                         },
                                     gpxSettings = gpxOverlayState.settings,
-                                    routeAnalysis = routeAnalysis.takeIf { offlineComparisonActive },
+                                    routeAnalysis = routeAnalysis.takeIf { handover.comparisonOverlays },
                                     pointSelectionMarkers =
-                                        pointSelectionMarkers.takeIf { offlineComparisonActive }.orEmpty(),
+                                        pointSelectionMarkers.takeIf { handover.comparisonOverlays }.orEmpty(),
                                     distanceMeasurement =
-                                        distanceMeasurement.takeIf { offlineComparisonActive },
+                                        distanceMeasurement.takeIf { handover.comparisonOverlays },
                                     pois =
-                                        if (offlineComparisonActive) {
+                                        if (handover.comparisonOverlays) {
                                             pois.takeIf { mapUiState.contentVisibility.pois }.orEmpty()
                                         } else {
                                             emptyList()
@@ -4802,14 +4811,14 @@ internal fun CompanionMapScreen(
                                     compassPresentation = compassPresentation,
                                     location =
                                         displayLocationState.location.takeIf {
-                                            locationState.hasPermission && offlineComparisonActive
+                                            locationState.hasPermission && handover.comparisonOverlays
                                         },
                                     locationMarkerFresh =
-                                        locationMarkerFresh && locationState.hasPermission && offlineComparisonActive,
+                                        locationMarkerFresh && locationState.hasPermission && handover.comparisonOverlays,
                                     compassConeTrustworthy =
-                                        compassConeTrustworthy && locationState.hasPermission && offlineComparisonActive,
+                                        compassConeTrustworthy && locationState.hasPermission && handover.comparisonOverlays,
                                     hasLocationPermission =
-                                        locationState.hasPermission && offlineComparisonActive,
+                                        locationState.hasPermission && handover.comparisonOverlays,
                                     cameraCommand = mapUiState.cameraCommand.takeIf { comparisonOwnsFollowAndCommands },
                                 ),
                             callbacks =
@@ -4877,7 +4886,7 @@ internal fun CompanionMapScreen(
                                     },
                                 ),
                             modifier = Modifier.fillMaxSize(),
-                            isVisible = isVisible && offlineComparisonActive,
+                            isVisible = isVisible && handover.comparisonVisible,
                             rendererRole = PhoneOfflineMapRendererRole.COMPARISON,
                         )
                     }

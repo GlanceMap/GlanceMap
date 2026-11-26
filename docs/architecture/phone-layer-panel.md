@@ -21,6 +21,9 @@ From top to bottom (`PhoneLayerPanel.kt`):
    a measurement is placed or "Got it" is tapped. It shows only the first time: placing a
    measurement, "Got it" or Cancel saves `measure_hint_seen` in the Layers panel preferences.
    Its Cancel button also turns Measure off.
+   The finger further left on the screen when the measurement starts becomes A and the other B,
+   whichever touched first; each point then stays with its finger while they move
+   (`PhoneTwoFingerTapDetector`). Before this, the first finger down was A.
    On the offline map, Mapsforge reports a zoom event from `onScaleBegin`, as soon as two
    fingers are down and before anything zooms, so a two-finger press is cancelled as a pinch
    only once the map scale actually moved by more than 0.02 zoom levels since the second
@@ -64,14 +67,23 @@ OpenFreeMap is a vector style without tiles, so it keeps the globe.
 
 The A↔B blend slider is not in the panel. `phoneMapComparisonBlendOverlay` floats it over
 the bottom of the map, above the mode button and quick controls, whenever a comparison
-layer is active (and route point selection is not). Its A and B buttons jump to 100 % and
-0 % transparency. Its card mirrors left to right and top to bottom, with one text row above the
+layer is active (and route point selection is not). Its card mirrors left to right and top to bottom, with one text row above the
 slider and one below it. For two themes of one offline map, the top row names the themes and
 the bottom row their styles. Otherwise the top row names the maps, and the bottom row gives an
 offline map's theme or "Online map". Round, opaque swap and close buttons float to the left
 and right of the card and use the panel's swap and clear actions. The panel and the bar only set `swapRequested` on the comparison state; one effect at
 the top of the map content runs the swap and clears it, which keeps `CompanionMapScreen`'s
 own method from growing. Close keeps the last blend value.
+
+## Handover between A and B
+
+At 100 % A the base map owns the camera, gestures, taps, marker and overlays, as if it were the
+only map. At any other blend B owns them when the base is offline; above an online base, B takes
+gestures and overlays while the base keeps following the location. `PhoneMapComparisonHandover`
+overlaps the marker and overlays of both maps for 300 ms around 100 % A, so they never disappear
+between the old owner removing them and the new one drawing them. After a second at 100 % A,
+B stops rendering. After a second at 100 % B, an offline base stops rendering and is no longer
+credited; an online base keeps running because it follows the location.
 
 ## Themes
 

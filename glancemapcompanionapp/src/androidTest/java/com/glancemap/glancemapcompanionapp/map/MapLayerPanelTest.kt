@@ -229,7 +229,7 @@ class MapLayerPanelTest {
     }
 
     @Test
-    fun blendBarOnTheMapSetsTheMixJumpsToEitherMapAndSwapsOrCloses() {
+    fun blendBarOnTheMapReachesEitherMapAndSwapsOrCloses() {
         var transparency = 50f
         var swaps = 0
         var closes = 0
@@ -257,9 +257,9 @@ class MapLayerPanelTest {
         composeRule.onNodeWithTag("layer-comparison-mix").assertIsDisplayed()
         composeRule.onNode(progress).performSemanticsAction(SemanticsActions.SetProgress) { it(25f) }
         composeRule.runOnIdle { assertEquals(75f, transparency, 0f) }
-        composeRule.onNodeWithTag("layer-show-base").performClick()
+        composeRule.onNode(progress).performSemanticsAction(SemanticsActions.SetProgress) { it(0f) }
         composeRule.runOnIdle { assertEquals(100f, transparency, 0f) }
-        composeRule.onNodeWithTag("layer-show-comparison").performClick()
+        composeRule.onNode(progress).performSemanticsAction(SemanticsActions.SetProgress) { it(100f) }
         composeRule.runOnIdle { assertEquals(0f, transparency, 0f) }
         composeRule.onNodeWithTag("layer-mix-swap").performTouchInput { click() }
         composeRule.onNodeWithTag("layer-mix-close").performTouchInput { click() }
@@ -301,7 +301,7 @@ class MapLayerPanelTest {
         assertTrue(swap.right <= card.left)
         assertTrue(close.left >= card.right)
         assertEquals(card.left - swap.left, close.right - card.right, 1f)
-        assertTrue(card.height < with(composeRule.density) { 80.dp.toPx() })
+        assertTrue(card.height < with(composeRule.density) { 72.dp.toPx() })
         val hiking = composeRule.activity.getString(R.string.map_theme_style_hiking)
         val theme = composeRule.onNodeWithText("Elevate").fetchSemanticsNode().boundsInRoot
         val style = composeRule.onNodeWithText(hiking).fetchSemanticsNode().boundsInRoot
