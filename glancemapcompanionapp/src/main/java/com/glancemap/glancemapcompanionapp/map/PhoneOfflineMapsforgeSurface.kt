@@ -1804,17 +1804,14 @@ internal class PhoneOfflineMapsforgeOverlayLayers(
                         ),
                     )
                 }
+            // A plain Mapsforge marker would grow and blur between zoom levels.
             pointSelectionMarkers +=
-                if (marker.kind in PHONE_OFFLINE_SCREEN_MARKER_KINDS) {
-                    PhoneOfflineScreenMarker(
-                        position = latLong,
-                        bitmap = bitmap,
-                        mapViewPosition = mapView.model.mapViewPosition,
-                        displayFrameOwner = mapView as? PhoneOfflineMapsforgeMapView,
-                    )
-                } else {
-                    Marker(latLong, bitmap, 0, 0)
-                }.also(layers::add)
+                PhoneOfflineScreenMarker(
+                    position = latLong,
+                    bitmap = bitmap,
+                    mapViewPosition = mapView.model.mapViewPosition,
+                    displayFrameOwner = mapView as? PhoneOfflineMapsforgeMapView,
+                ).also(layers::add)
         }
     }
 
@@ -2168,16 +2165,6 @@ private class PhoneOfflineMapFeatureTapLayer(
         return false
     }
 }
-
-/** Point-selection kinds drawn at a constant, sharp size instead of as plain Mapsforge markers. */
-private val PHONE_OFFLINE_SCREEN_MARKER_KINDS =
-    setOf(
-        PhoneMapPointSelectionMarkerKind.SELECTED_PLACE,
-        PhoneMapPointSelectionMarkerKind.CHECKPOINT,
-        PhoneMapPointSelectionMarkerKind.HIKE_INSPECTION,
-        PhoneMapPointSelectionMarkerKind.MEASUREMENT_FIRST,
-        PhoneMapPointSelectionMarkerKind.MEASUREMENT_SECOND,
-    )
 
 /** A point-selection bitmap is cached per kind, label and measurement drag state. */
 private typealias PointSelectionMarkerKey = Triple<PhoneMapPointSelectionMarkerKind, String?, Boolean>

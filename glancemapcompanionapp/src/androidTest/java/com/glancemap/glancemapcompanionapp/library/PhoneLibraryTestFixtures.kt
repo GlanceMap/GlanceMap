@@ -57,10 +57,8 @@ internal fun libraryTestMapActions(state: MutableState<MapToolsPanelState>): Map
                         ),
                 )
         },
-        onOpenGpxAnalysis = {},
         onRenameGpxItem = {},
         onDeleteGpxItem = {},
-        onOpenRouteTools = {},
         onGpxSettingsChanged = {},
         onSelectGpxFolder = {},
         onRescanGpxFolder = {},

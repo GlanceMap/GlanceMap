@@ -113,9 +113,6 @@
     <string name="map_route_analyzer_distance_header">"Entf."</string>
     <string name="map_route_analyzer_eta_header">"ETA"</string>
     <string name="map_tools_gpx_advanced_eta">"Erweiterte ETA"</string>
-    <string name="map_gpx_analysis_distance">"Entfernung"</string>
-    <string name="map_gpx_analysis_elevation_profile">"Höhenprofil"</string>
-    <string name="map_gpx_analysis_no_elevation">"Keine Höhendaten in diesem GPX."</string>
     <string name="map_tools_gpx_color_mode_solid">"Einfarbig"</string>
     <string name="map_tools_gpx_color_mode_elevation">"Höhe"</string>
     <string name="map_tools_gpx_track_direction">"Trackrichtung"</string>
@@ -303,8 +300,8 @@
     <string name="phone_guidance_duration_minutes">"%1$d min"</string>
     <string name="phone_guidance_notification_finished">"Route abgeschlossen"</string>
     <string name="phone_guidance_speech_off_route">"Du bist abseits der Route."</string>
-    <string name="map_layer_quick_elevation">"Höhe"</string>
-    <string name="map_layer_quick_distance">"Entfernung"</string>
+    <string name="map_layer_quick_elevation">"Live-Höhe"</string>
+    <string name="map_layer_quick_distance">"Live-Entfernung"</string>
     <string name="map_layer_quick_night">"Nacht"</string>
     <string name="hike_refresh">"Aktualisieren"</string>
     <string name="hike_retry">"Wiederholen"</string>
@@ -2374,35 +2371,27 @@
 
 
 
-    <string name="map_gpx_analysis_ascent">Höhenverstärkung</string>
 
 
 
-    <string name="map_gpx_analysis_descent">Höhenverlust</string>
 
 
 
-    <string name="map_gpx_analysis_highest">Höchster Punkt</string>
 
 
 
-    <string name="map_gpx_analysis_loading">Berechnung von GPX Statistiken…</string>
 
 
 
-    <string name="map_gpx_analysis_lowest">Tiefster Punkt</string>
 
 
 
-    <string name="map_gpx_analysis_points">Trackpunkte: %1$d</string>
 
 
 
-    <string name="map_gpx_analysis_speed">Geschätzt auf %1$s</string>
 
 
 
-    <string name="map_gpx_analysis_time">Geschätzte Zeit</string>
 
 
 
@@ -2922,11 +2911,9 @@
 
 
 
-    <string name="map_route_tools_change_destination">Bestimmungsort der Änderung</string>
 
 
 
-    <string name="map_route_tools_choose_type">Wählen Sie, wie Sie die Route erstellen.</string>
 
 
 
@@ -2946,27 +2933,21 @@
 
 
 
-    <string name="map_route_tools_destination_hint">Bewegen Sie die Karte, um das Ziel unter dem Fadenkreuz zu platzieren, und drücken Sie dann +.</string>
 
 
 
-    <string name="map_route_tools_destination_missing">Zielort nicht ausgewählt.</string>
 
 
 
-    <string name="map_route_tools_destination_selected">Ausgewählter Bestimmungsort.</string>
 
 
 
-    <string name="map_route_tools_direct_estimate">Direkte Schätzung aus den ausgewählten Punkten</string>
 
 
 
-    <string name="map_route_tools_extend">Speichern Sie die erweiterte Route</string>
 
 
 
-    <string name="map_route_tools_extend_destination_hint">Legen Sie das Verlängerungsziel unter das Fadenkreuz, dann drücken Sie +.</string>
 
 
 
@@ -2974,7 +2955,6 @@
 
 
 
-    <string name="map_route_tools_extend_route">Erweitern Sie eine GPX</string>
 
 
 
@@ -2990,19 +2970,15 @@
 
 
 
-    <string name="map_route_tools_multi_point">Route mit mehreren Punkten</string>
 
 
 
-    <string name="map_route_tools_multi_point_count">%1$d Punkte ausgewählt</string>
 
 
 
-    <string name="map_route_tools_multi_point_hint">Platziere jeden Punkt unter dem Fadenkreuz und drücke +. Wähle mindestens zwei Punkte aus und erstelle dann die Route.</string>
 
 
 
-    <string name="map_route_tools_new_end_hint">Legen Sie das neue Ende unter das Fadenkreuz, dann drücken Sie +.</string>
 
 
 
@@ -3010,7 +2986,6 @@
 
 
 
-    <string name="map_route_tools_new_start_hint">Platzieren Sie den neuen Start unter das Fadenkreuz, dann drücken Sie +.</string>
 
 
 
@@ -3022,7 +2997,6 @@
 
 
 
-    <string name="map_route_tools_point_a_hint">Verschiebe die Karte, um Punkt A unter dem Fadenkreuz zu platzieren, und drücke dann +.</string>
 
 
 
@@ -3030,15 +3004,12 @@
 
 
 
-    <string name="map_route_tools_point_a_to_b">Point A → point B</string>
 
 
 
-    <string name="map_route_tools_point_a_to_b_hint">Platziere A und B unter dem Fadenkreuz und drücke nach jedem Punkt +.</string>
 
 
 
-    <string name="map_route_tools_point_b_hint">Verschiebe die Karte, um Punkt B unter dem Fadenkreuz zu platzieren, und drücke dann +.</string>
 
 
 
@@ -3050,7 +3021,6 @@
 
 
 
-    <string name="map_route_tools_points_progress">%1$d Punkte ausgewählt</string>
 
 
 
@@ -3070,7 +3040,6 @@
 
 
 
-    <string name="map_route_tools_reshape_anchor_hint">Platziere einen GPX-Punkt unter dem Fadenkreuz und drücke +, um den Beginn der neuen Biegung festzulegen.</string>
 
 
 
@@ -3102,15 +3071,12 @@
 
 
 
-    <string name="map_route_tools_select_center_content_description">Mittelpunkt auswählen</string>
 
 
 
-    <string name="map_route_tools_step_progress">Schritt %1$d von %2$d</string>
 
 
 
-    <string name="map_route_tools_title">Streckenwerkzeuge</string>
 
 
 
@@ -3426,15 +3392,12 @@
 
 
 
-    <string name="map_tools_gpx_global_visibility">GPX Tracks auf der Karte anzeigen</string>
 
 
 
-    <string name="map_tools_gpx_loading">Laden GPX Dateien…</string>
 
 
 
-    <string name="map_tools_gpx_open_analysis">Offene GPX Details</string>
 
 
 
@@ -3490,7 +3453,7 @@
 
 
 
-    <string name="map_tools_gpx_settings_route_library_available">Verfügbare Routen werden im Live-Panel GPX angezeigt.</string>
+    <string name="map_tools_gpx_settings_route_library_available">Verfügbare Routen werden in der Bibliothek angezeigt.</string>
 
 
 
@@ -3526,7 +3489,6 @@
 
 
 
-    <string name="map_tools_gpx_visibility_count">%1$d / %2$d Tracks ausgewählt</string>
 
 
 
@@ -6117,7 +6079,6 @@
 
 
 
-    <string name="route_tools_this_route_action_does_not_use_a">"Diese Routenaktion verwendet keine einzige Routenanforderung."</string>
 
 
 

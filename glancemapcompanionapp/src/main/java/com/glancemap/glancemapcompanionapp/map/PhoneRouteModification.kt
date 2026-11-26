@@ -4,6 +4,8 @@ package com.glancemap.glancemapcompanionapp.map
 
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.geo.haversineDistanceMeters
+import com.glancemap.trailcore.profile.TrailGuidanceHint
+import com.glancemap.trailcore.profile.TrailGuidanceHintSource
 import com.glancemap.trailcore.profile.TrailPoint
 import java.util.Locale
 import kotlin.math.abs
@@ -84,7 +86,12 @@ internal fun nearestPhoneRoutePointIndex(
     return original.nearestPointIndex(target)
 }
 
-internal fun mergePhoneRoutePoints(vararg sections: List<TrailPoint>): List<TrailPoint> =
+internal fun mergePhoneRoutePoints(vararg sections: List<TrailPoint>): List<TrailPoint> {
+    val allSections = sections.asList()
+    return mergePhoneRouteSections(allSections)
+}
+
+internal fun mergePhoneRouteSections(sections: List<List<TrailPoint>>): List<TrailPoint> =
     buildList {
         sections.forEach { section -> section.forEach(::appendDistinct) }
     }
@@ -92,6 +99,7 @@ internal fun mergePhoneRoutePoints(vararg sections: List<TrailPoint>): List<Trai
 internal fun encodePhoneRouteGpx(
     title: String,
     points: List<TrailPoint>,
+    includeGuidanceHints: Boolean = false,
 ): ByteArray {
     require(points.size >= 2) { "At least two route points are required." }
     val escapedTitle = title.escapeXml()
@@ -109,10 +117,24 @@ internal fun encodePhoneRouteGpx(
             point.elevationMeters?.let { elevation ->
                 append("<ele>").append(elevation.toGpxCoordinate()).append("</ele>")
             }
+            if (includeGuidanceHints) appendGuidanceHint(point.guidanceHint)
             append("</trkpt>")
         }
         append("</trkseg></trk></gpx>")
     }.toByteArray(Charsets.UTF_8)
+}
+
+private fun StringBuilder.appendGuidanceHint(hint: TrailGuidanceHint?) {
+    if (hint == null) return
+    hint.message?.let { message -> append("<desc>").append(message.escapeXml()).append("</desc>") }
+    val command = hint.commandCode?.escapeXml() ?: return
+    when (hint.source) {
+        TrailGuidanceHintSource.GPX_SYMBOL -> append("<sym>").append(command).append("</sym>")
+        TrailGuidanceHintSource.BROUTER ->
+            append("<extensions><brouter:voicehint xmlns:brouter=\"http://brouter.de/brouter\">")
+                .append(command)
+                .append("</brouter:voicehint></extensions>")
+    }
 }
 
 private fun List<TrailPoint>.nearestPointIndex(target: GeoPoint): Int =

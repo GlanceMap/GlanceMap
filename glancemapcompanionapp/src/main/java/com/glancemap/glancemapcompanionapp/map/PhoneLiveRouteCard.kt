@@ -41,7 +41,7 @@ internal fun BoxScope.PhoneLiveRouteCard(
         title = title,
         onClose = onClose,
         closeLabel = stringResource(R.string.map_live_route_close),
-        stats = preview?.let { liveRouteStats(it.summary, isMetric) }.orEmpty(),
+        stats = preview?.let { phoneRouteStats(it.summary, isMetric) }.orEmpty(),
         primaryAction =
             state.enableOnlineFallback?.let {
                 PhoneMapPopupAction(stringResource(R.string.map_live_route_enable_online_fallback), onClick = it)
@@ -118,8 +118,9 @@ private fun rememberLiveRouteSaveAction(
     )
 }
 
+/** Distance, ascent, descent and time of a routed line, in one row. */
 @Composable
-private fun liveRouteStats(
+internal fun phoneRouteStats(
     summary: PhoneRouteSelectionPreview,
     isMetric: Boolean,
 ): List<PhoneMapPopupStat> =

@@ -21,9 +21,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -35,10 +32,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Card
 import androidx.compose.material3.FilledTonalIconButton
@@ -1212,8 +1206,6 @@ internal fun CompanionMapScreen(
     var contentNameInput by remember { mutableStateOf("") }
     var contentActionError by remember { mutableStateOf<String?>(null) }
     var contentActionBusy by remember { mutableStateOf(false) }
-    var selectedGpxAnalysisId by rememberSaveable { mutableStateOf<String?>(null) }
-    val selectedGpxAnalysis = gpxUiState.items.firstOrNull { it.id == selectedGpxAnalysisId }
     var savedRouteAnalysisSelection by rememberSaveable(stateSaver = phoneMapRouteAnalysisSelectionSaver) {
         mutableStateOf<PhoneMapRouteAnalysisSavedSelection?>(null)
     }
@@ -1270,45 +1262,26 @@ internal fun CompanionMapScreen(
             } + missionLayer?.markers.orEmpty().takeIf { mapUiState.contentVisibility.gpxTracks }.orEmpty()
     val routePointSelectionPhase = routeToolsState.pointSelectionPhase()
     val currentLocationAvailable = mapLocation != null && hasLocationPermission
-    val routeCreationControlsVisible = routeToolsState.usesMapRouteCreationControls()
-    val routeCreationPreviewPoints =
-        routeToolsState.mapRouteCreationPoints(
+    // Another map prompt only hides the builder; its points stay and it returns afterwards.
+    val routeBuilderVisible =
+        routeToolsState.isMapBuilder() &&
+            !weatherPointSelection &&
+            !hikeUi.pickingCheckpoint &&
+            !discoveryPickingPoint &&
+            !poiCreationActive &&
+            !poiCreationDialogVisible &&
+            poiCreationPoint == null
+    val routeBuilder = remember(routeToolsViewModel) { PhoneRouteBuilderController(routeToolsViewModel) }
+    val routeBuilderScreen =
+        PhoneRouteBuilderScreen(
+            state = routeToolsState,
+            gpxItems = gpxUiState.items,
+            gpxSettings = gpxSettings,
+            generalSettings = generalSettings,
             currentLocation =
-                mapLocation?.let { location ->
-                    GeoPoint(latitude = location.latitude, longitude = location.longitude)
-                },
+                mapLocation?.takeIf { currentLocationAvailable }?.let { GeoPoint(it.latitude, it.longitude) },
+            panelOpen = mapUiState.toolPanel.activeTool == MapTool.GPX_TOOLS,
         )
-    var routeCreationPreview by remember { mutableStateOf<PhoneRouteSelectionPreview?>(null) }
-    LaunchedEffect(routeToolsState.mode, routeToolsState.chainPoints, gpxSettings, generalSettings) {
-        routeToolsViewModel.previewMultiPointRoute(gpxSettings, generalSettings)
-    }
-    LaunchedEffect(
-        routeCreationPreviewPoints,
-        routeToolsState.mode,
-        gpxSettings,
-        generalSettings,
-        terrainDataVersion,
-    ) {
-        routeCreationPreview =
-            if (
-                routeToolsState.mode == PhoneRouteCreationMode.MULTI_POINT_CHAIN ||
-                routeCreationPreviewPoints.size < 2
-            ) {
-                null
-            } else {
-                withContext(Dispatchers.IO) {
-                    buildPhoneRouteSelectionPreview(
-                        points = routeCreationPreviewPoints,
-                        elevationsMeters =
-                            routeCreationPreviewPoints.map { point ->
-                                elevationRepository.elevationAt(point.latitude, point.longitude)
-                            },
-                        settings = gpxSettings,
-                        generalSettings = generalSettings,
-                    )
-                }
-            }
-    }
     val trackOverlays =
         rememberPhoneMapTrackOverlays(
             PhoneMapTrackOverlayInputs(
@@ -1495,11 +1468,6 @@ internal fun CompanionMapScreen(
             gpxFolderScanLoaded &&
             !gpxUiState.isLoading &&
             gpxViewModel.loadedSources == (gpxSources to gpxFolderScan.files)
-    LaunchedEffect(selectedGpxAnalysisId, gpxUiState.items, gpxSourcesReady) {
-        if (gpxSourcesReady && selectedGpxAnalysisId != null && selectedGpxAnalysis == null) {
-            selectedGpxAnalysisId = null
-        }
-    }
     LaunchedEffect(
         savedRouteAnalysisSelection,
         gpxUiState.items,
@@ -2066,14 +2034,12 @@ internal fun CompanionMapScreen(
             if (mapUiState.toolPanel.activeTool == MapTool.GPX_TOOLS) mapUiState = mapUiState.closeTool()
         }
     }
-    LaunchedEffect(mapUiState.toolPanel.activeTool) {
-        if (mapUiState.toolPanel.activeTool == MapTool.GPX_TOOLS) {
-            if (!routeToolsViewModel.uiState.value.isOpen) routeToolsViewModel.open(gpxUiState.items)
-        } else if (routeToolsViewModel.uiState.value.isOpen) {
-            routeToolsViewModel.cancel()
-            onPlannedRouteFinished?.invoke(null)
-        }
-    }
+    PhoneRouteBuilderEffects(
+        viewModel = routeToolsViewModel,
+        screen = routeBuilderScreen,
+        onClosePanel = { mapUiState = mapUiState.closeTool() },
+        onLeft = { onPlannedRouteFinished?.invoke(null) },
+    )
     LaunchedEffect(routePointSelectionPhase) {
         if (routePointSelectionPhase != null && mapUiState.toolPanel.activeTool == MapTool.GPX_TOOLS) {
             mapUiState = mapUiState.collapseTool()
@@ -2568,27 +2534,17 @@ internal fun CompanionMapScreen(
                 latitude = mapCamera.latitude,
                 longitude = mapCamera.longitude,
             )
-    val onSelectRoutePointAtCenter = {
+    val onSelectRoutePoint: (PhoneMapCoordinate) -> Unit = { point ->
         routeToolsViewModel.selectMapPoint(
-            GeoPoint(
-                latitude = mapPointerCoordinate.latitude,
-                longitude = mapPointerCoordinate.longitude,
-            ),
+            point = GeoPoint(latitude = point.latitude, longitude = point.longitude),
+            currentLocation = routeBuilderScreen.currentLocation,
         )
     }
-    val onOpenRouteToolsSettings = {
-        routeToolsViewModel.cancel()
-        mapUiState =
-            mapUiState
-                .closeTool()
-                .copy(toolLauncherExpanded = false)
-                .selectTool(MapTool.GPX)
-                .showFeatureSettings()
-    }
+    val onOpenRouteToolsSettings = { mapUiState = mapUiState.openFeatureSettings(MapTool.GPX) }
     val routeToolsActions =
         PhoneRouteToolsActions(
             onChooseToolKind = routeToolsViewModel::chooseToolKind,
-            onChooseMode = routeToolsViewModel::chooseMode,
+            onOnlineRouting = routeToolsViewModel::setOnlineRouting,
             onSelectModificationMode = routeToolsViewModel::chooseModificationMode,
             onSelectRoute = routeToolsViewModel::selectRoute,
             onCoordinatesChanged = routeToolsViewModel::updateCoordinates,
@@ -2614,12 +2570,25 @@ internal fun CompanionMapScreen(
         poiCreationActive = false
         poiCreationPoint = null
         poiCreationDialogVisible = false
-        routeToolsViewModel.open(gpxUiState.items)
-        mapUiState = mapUiState.openToolPage(MapTool.GPX_TOOLS, featureSettings = false)
+        selectedPoi = null
+        identifiedMapFeature = null
+        tappedFeaturePin = null
+        selectedCheckpointId = null
+        distanceMeasurement = null
+        routeToolsViewModel.openBuilder(gpxUiState.items)
+        mapUiState = mapUiState.closeTool().copy(toolLauncherExpanded = false)
     }
+    val routeBuilderActions =
+        PhoneRouteBuilderScreenActions(
+            onAddPoint = { onSelectRoutePoint(mapPointerCoordinate) },
+            onOpenPanel = { mapUiState = mapUiState.openToolPage(MapTool.GPX_TOOLS, featureSettings = false) },
+            onOpenSettings = routeToolsActions.onOpenSettings,
+            onDismiss = routeToolsActions.onDismiss,
+            onCreate = routeToolsActions.onCreate,
+            onPlanAcrossDays = routeToolsActions.onPlanAcrossDays,
+        )
     val onAddPoi = {
         clearRouteAnalysis()
-        routeToolsViewModel.cancel()
         selectedPoi = null
         searchOpen = false
         searchViewModel.controller.cancel()
@@ -2724,9 +2693,7 @@ internal fun CompanionMapScreen(
         } else if (poiCreationActive) {
             onSelectPoiPoint(point)
         } else if (routeToolsState.isOpen) {
-            routeToolsViewModel.selectMapPoint(
-                GeoPoint(latitude = point.latitude, longitude = point.longitude),
-            )
+            onSelectRoutePoint(point)
         } else if (checkpointHit != null) {
             selectedPoi = null
             selectedCheckpointId = checkpointHit
@@ -3002,7 +2969,6 @@ internal fun CompanionMapScreen(
                 searchViewModel.controller.cancel()
             }
             searchSelection != null -> searchSelection = null
-            selectedGpxAnalysisId != null -> selectedGpxAnalysisId = null
             routeAnalysis != null ||
                 savedRouteAnalysisSelection != null ||
                 routeAnalysisJob != null ||
@@ -3020,6 +2986,9 @@ internal fun CompanionMapScreen(
                 poiCreationError = false
             }
             poiCreationActive -> poiCreationActive = false
+            routeBuilderVisible &&
+                mapUiState.toolPanel.mode == MapToolPanelMode.CLOSED &&
+                !mapUiState.toolLauncherExpanded -> routeBuilder.close(routeToolsActions.onDismiss)
             else -> onToolPanelBack()
         }
     }
@@ -3035,7 +3004,7 @@ internal fun CompanionMapScreen(
                 poiCreationActive ||
                 poiCreationDialogVisible ||
                 poiCreationPoint != null ||
-                selectedGpxAnalysisId != null ||
+                (isVisible && routeBuilderVisible) ||
                 routeAnalysis != null ||
                 savedRouteAnalysisSelection != null ||
                 routeAnalysisJob != null ||
@@ -4920,13 +4889,13 @@ internal fun CompanionMapScreen(
                     onCycleMapMode = onMapModePressed,
                     onToggleAutoRecenter = onToggleAutoRecenter,
                     northIndicatorVisible = northIndicatorVisible,
-                    showModeControl = !routeCreationControlsVisible,
+                    showModeControl = !routeBuilderVisible,
                     toolbarVisible = mapToolbarVisible,
                     onModeButtonBounds = mapTapGuard::updateGuardedBounds,
                 )
                 val comparisonBase = mapUiState.source.asComparisonLayer(selectedOnlineSource)
                 PhoneLayerRecentMapsEffect(comparisonBase, mapUiState.comparison.layer)
-                if (!routeCreationControlsVisible) {
+                if (!routeBuilderVisible) {
                     phoneMapComparisonBlendOverlay(
                         PhoneMapComparisonBlendInput(
                             base = comparisonBase,
@@ -5184,14 +5153,21 @@ internal fun CompanionMapScreen(
                             onDismiss = { mapLocationMessage = null },
                         )
                     }
-                routeToolsState.message
-                    ?.takeIf { !routeToolsState.isOpen && offlineMapError == null && mapLocationMessage == null }
-                    ?.let { message ->
-                        PhoneMapNotice(
-                            message = message,
-                            onDismiss = routeToolsViewModel::dismissMessage,
-                        )
-                    }
+                if (offlineMapError == null && mapLocationMessage == null) {
+                    PhoneRouteSavedMessage(
+                        viewModel = routeToolsViewModel,
+                        state = routeToolsState,
+                        gpxItems = gpxUiState.items,
+                        onRename = { item -> openContentRename(PhoneMapManagedContent.Gpx(item)) },
+                        onOpenHike =
+                            hikeController?.let { controller ->
+                                { item ->
+                                    controller.preview(item)
+                                    mapUiState = mapUiState.openToolPage(MapTool.HIKE, featureSettings = false)
+                                }
+                            },
+                    )
+                }
                 routeAnalysis?.let { analysis ->
                     PhoneMapRouteAnalysisPopup(
                         analysis = analysis,
@@ -5258,13 +5234,18 @@ internal fun CompanionMapScreen(
                             ),
                     )
                 }
-                if (routeCreationControlsVisible) {
-                    phoneMapRouteSelectionControls(
-                        state = routeToolsState,
-                        onUndo = routeToolsViewModel::undoLastMapPoint,
-                        onClear = routeToolsViewModel::resetMapPoints,
-                        onSelectCenter = onSelectRoutePointAtCenter,
-                        toolbarVisible = mapToolbarVisible,
+                if (isVisible && routeBuilderVisible) {
+                    PhoneRouteBuilderOverlay(
+                        controller = routeBuilder,
+                        screen = routeBuilderScreen,
+                        screenActions = routeBuilderActions,
+                        showCard =
+                            !searchOpen &&
+                                searchSelection == null &&
+                                selectedPoi == null &&
+                                identifiedMapFeature == null &&
+                                distanceMeasurement == null,
+                        toolbarHeight = if (mapToolbarVisible) LocalMapToolbarHeight.current else 0.dp,
                     )
                 }
             }
@@ -5282,15 +5263,6 @@ internal fun CompanionMapScreen(
                         state = routeToolsState,
                         currentLocationAvailable = currentLocationAvailable,
                         actions = routeToolsActions,
-                        mapSelectionContent = {
-                            phoneMapRouteCreationSummary(
-                                state = routeToolsState,
-                                preview = routeCreationPreview,
-                                isMetric = generalSettings.isMetric,
-                                currentLocationAvailable = currentLocationAvailable,
-                                actions = routeToolsActions,
-                            )
-                        },
                     )
                 },
                 libraryContent = libraryContent,
@@ -5317,7 +5289,10 @@ internal fun CompanionMapScreen(
                                 hasFittedGpxOverlay = true
                             }
                         },
-                        onLibrary = { discoveryOpen = false },
+                        onLibrary = {
+                            discoveryOpen = false
+                            mapUiState = mapUiState.openToolPage(MapTool.LIBRARY, featureSettings = false)
+                        },
                         mapActions =
                             TrailDiscoverySearchActions(
                                 onNearMe = {
@@ -5370,18 +5345,9 @@ internal fun CompanionMapScreen(
                             }
                             gpxViewModel.toggle(id)
                         },
-                        onOpenGpxAnalysis = { item ->
-                            if (hikeController != null) {
-                                hikeController.preview(item)
-                                mapUiState = mapUiState.openToolPage(MapTool.HIKE, featureSettings = false)
-                            } else {
-                                selectedGpxAnalysisId = item.id
-                            }
-                        },
                         onRenameGpxItem = { item -> openContentRename(PhoneMapManagedContent.Gpx(item)) },
                         onDeleteGpxItem = { item -> openContentDelete(PhoneMapManagedContent.Gpx(item)) },
                         onDeleteGpxItemNow = { item -> deleteContent(PhoneMapManagedContent.Gpx(item)) },
-                        onOpenRouteTools = onOpenRouteTools,
                         onGpxSettingsChanged = { settings ->
                             if (!settings.inspectionEnabled) clearRouteAnalysis() else invalidateRouteAnalysisRequest()
                             gpxSettings = gpxSettingsPreferences.save(settings)
@@ -5497,7 +5463,7 @@ internal fun CompanionMapScreen(
                             if (settingsPage) {
                                 navigation.onOpenSettings(tool)
                             } else {
-                                mapUiState = mapUiState.closeTool().selectTool(tool).showFeatureSettings()
+                                mapUiState = mapUiState.openFeatureSettings(tool)
                             }
                         },
                         onFeatureSettingsSection = { section ->
@@ -5531,15 +5497,6 @@ internal fun CompanionMapScreen(
             )
         },
     )
-
-    selectedGpxAnalysis?.takeIf { isVisible }?.let { item ->
-        PhoneMapGpxAnalysisDialog(
-            item = item,
-            settings = gpxCustomization.settingsForFile(item.libraryKey, gpxSettings, libraryOrganization),
-            generalSettings = generalSettings,
-            onDismiss = { selectedGpxAnalysisId = null },
-        )
-    }
 
     val renameFailedMessage = stringResource(R.string.map_content_rename_failed)
     val deleteFailedMessage = stringResource(R.string.map_content_delete_failed)
@@ -6706,144 +6663,6 @@ private fun mapControls(
                         .align(Alignment.BottomCenter)
                         .padding(bottom = toolbarHeight + 8.dp)
                         .onGloballyPositioned { coordinates -> onModeButtonBounds(coordinates.boundsInRoot()) },
-            )
-        }
-    }
-}
-
-@Composable
-private fun ColumnScope.phoneMapRouteCreationSummary(
-    state: PhoneRouteToolsUiState,
-    preview: PhoneRouteSelectionPreview?,
-    isMetric: Boolean,
-    currentLocationAvailable: Boolean,
-    actions: PhoneRouteToolsActions,
-) {
-    val routedPreview = state.visibleMultiPointRoutePreview()
-    state.pointSelectionProgress()?.let { progress ->
-        Text(
-            text =
-                progress.total?.let { total ->
-                    stringResource(
-                        R.string.map_route_tools_step_progress,
-                        progress.currentStep,
-                        total,
-                    )
-                } ?: stringResource(
-                    R.string.map_route_tools_points_progress,
-                    progress.completed,
-                ),
-        )
-    }
-    state.pointSelectionPhase()?.let { selectionPhase ->
-        Text(text = stringResource(state.pointSelectionHintResource(selectionPhase)))
-    }
-    if (state.mode == PhoneRouteCreationMode.CURRENT_TO_DESTINATION && !currentLocationAvailable) {
-        Text(stringResource(R.string.map_route_tools_current_location_missing))
-    }
-    val estimate =
-        if (state.mode == PhoneRouteCreationMode.MULTI_POINT_CHAIN) {
-            routedPreview?.summary
-        } else {
-            preview
-        }
-    if (state.mode == PhoneRouteCreationMode.MULTI_POINT_CHAIN) {
-        when {
-            state.isMultiPointPreviewLoading -> Text(stringResource(R.string.map_route_tools_preview_updating))
-            estimate != null -> Text(stringResource(R.string.map_route_tools_routed_preview))
-            state.multiPointPreviewMessage != null -> Text(state.multiPointPreviewMessage)
-        }
-    } else if (estimate != null) {
-        Text(stringResource(R.string.map_route_tools_direct_estimate))
-    }
-    estimate?.let {
-        Row(modifier = Modifier.fillMaxWidth()) {
-            phoneMapRouteCreationMetric(
-                label = stringResource(R.string.map_gpx_analysis_distance),
-                value = formatPhoneMapMeasuredDistance(it.distanceMeters, isMetric),
-            )
-            phoneMapRouteCreationMetric(
-                label = stringResource(R.string.map_route_tools_elevation_gain_loss),
-                value = formatPhoneMapElevationGainLoss(it, isMetric),
-            )
-            phoneMapRouteCreationMetric(
-                label = stringResource(R.string.map_gpx_analysis_time),
-                value = formatPhoneMapDuration(it.estimatedDurationSeconds),
-            )
-        }
-    }
-    if (state.canCreateFromMapControls(currentLocationAvailable)) {
-        TextButton(onClick = actions.onCreate, modifier = Modifier.align(Alignment.End)) {
-            Text(stringResource(R.string.map_route_tools_create))
-        }
-    }
-}
-
-private fun formatPhoneMapElevationGainLoss(
-    preview: PhoneRouteSelectionPreview,
-    isMetric: Boolean,
-): String {
-    val ascent = preview.elevationGainMeters ?: return "—"
-    val descent = preview.elevationLossMeters ?: return "—"
-    return "↑${formatPhoneMapElevation(ascent, isMetric)} / ↓${formatPhoneMapElevation(descent, isMetric)}"
-}
-
-@Composable
-private fun RowScope.phoneMapRouteCreationMetric(
-    label: String,
-    value: String,
-) {
-    Column(modifier = Modifier.weight(1f)) {
-        Text(text = label)
-        Text(text = value)
-    }
-}
-
-@Composable
-private fun BoxScope.phoneMapRouteSelectionControls(
-    state: PhoneRouteToolsUiState,
-    onUndo: () -> Unit,
-    onClear: () -> Unit,
-    onSelectCenter: () -> Unit,
-    toolbarVisible: Boolean,
-) {
-    val toolbarHeight = if (toolbarVisible) LocalMapToolbarHeight.current else 0.dp
-    Row(
-        modifier =
-            Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = toolbarHeight + 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        FilledTonalIconButton(
-            onClick = onSelectCenter,
-            enabled = state.pointSelectionPhase() != null,
-            modifier = Modifier.size(48.dp),
-        ) {
-            Icon(
-                imageVector = Icons.Filled.Add,
-                contentDescription = stringResource(R.string.map_route_tools_select_center_content_description),
-            )
-        }
-        FilledTonalIconButton(
-            onClick = onUndo,
-            enabled = state.canUndoLastMapPoint(),
-            modifier = Modifier.size(48.dp),
-        ) {
-            Icon(
-                imageVector = Icons.Filled.Remove,
-                contentDescription = stringResource(R.string.map_route_tools_undo_point_content_description),
-            )
-        }
-        FilledTonalIconButton(
-            onClick = onClear,
-            enabled = state.canUndoLastMapPoint(),
-            modifier = Modifier.size(48.dp),
-        ) {
-            Icon(
-                imageVector = Icons.Filled.Delete,
-                contentDescription = stringResource(R.string.map_route_tools_clear_points_content_description),
             )
         }
     }

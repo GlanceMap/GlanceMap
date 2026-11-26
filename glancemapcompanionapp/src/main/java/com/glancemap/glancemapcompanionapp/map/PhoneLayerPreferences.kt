@@ -16,10 +16,10 @@ internal enum class PhoneLayerShortcut {
     DISTANCE,
     LIVE_ROUTING,
     MEASURE,
-    NIGHT,
-    SLOPE,
-    TILT,
     TERRAIN_3D,
+    SLOPE,
+    NIGHT,
+    TILT,
 }
 
 /** Which shortcuts the Layers panel shows, in which order, and which maps were used last. */
@@ -31,6 +31,9 @@ internal data class PhoneLayerPreferencesState(
     val hiddenShortcuts: List<PhoneLayerShortcut>
         get() = PhoneLayerShortcut.entries.filterNot { it in visibleShortcuts }
 }
+
+/** The saved order is also written when nothing was rearranged, so a new default order is applied to it once. */
+internal fun List<PhoneLayerShortcut>.inDefaultOrder(): List<PhoneLayerShortcut> = sortedBy { it.ordinal }
 
 internal const val PHONE_LAYER_RECENT_MAP_LIMIT = 8
 
@@ -116,6 +119,9 @@ internal class PhoneLayerPreferences(
                     } else {
                         (saved + PhoneLayerShortcut.LIVE_ROUTING).distinct()
                     }
+                }?.let { saved ->
+                    val isCurrent = preferences.getInt(KEY_SHORTCUT_ORDER, 0) >= SHORTCUT_ORDER_VERSION
+                    if (isCurrent) saved else saved.inDefaultOrder()
                 }
                 ?: PhoneLayerShortcut.entries
         val recent =
@@ -136,6 +142,7 @@ internal class PhoneLayerPreferences(
             .edit()
             .putString(KEY_VISIBLE_SHORTCUTS, state.visibleShortcuts.joinToString(",") { it.name })
             .putBoolean(KEY_LIVE_ROUTING_SHORTCUT_ADDED, true)
+            .putInt(KEY_SHORTCUT_ORDER, SHORTCUT_ORDER_VERSION)
             .putString(KEY_RECENT_MAPS, state.recentMapKeys.joinToString("\n"))
             .putBoolean(KEY_MEASURE_HINT_SEEN, state.measureHintSeen)
             .apply()
@@ -152,6 +159,10 @@ internal class PhoneLayerPreferences(
         const val PREFERENCES_NAME = "phone_layer_panel"
         const val KEY_VISIBLE_SHORTCUTS = "visible_shortcuts"
         const val KEY_LIVE_ROUTING_SHORTCUT_ADDED = "live_routing_shortcut_added"
+        const val KEY_SHORTCUT_ORDER = "shortcut_order"
+
+        /** Raise when the default order changes, to apply it once to saved orders. */
+        const val SHORTCUT_ORDER_VERSION = 1
         const val KEY_RECENT_MAPS = "recent_maps"
         const val KEY_MEASURE_HINT_SEEN = "measure_hint_seen"
     }

@@ -60,13 +60,11 @@ class MapLayerPanelTest {
     private val progress = SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo)
 
     @Test
-    fun shortcutsOmitGpxAndPoiAndAddSlopeAndNightForOfflineBase() {
+    fun shortcutsOmitPoiAndAddSlopeAndNightForOfflineBase() {
         setContent()
-        listOf(R.string.map_tools_gpx_global_visibility, R.string.map_tools_poi_global_visibility).forEach { label ->
-            composeRule
-                .onNodeWithContentDescription(composeRule.activity.getString(label))
-                .assertDoesNotExist()
-        }
+        composeRule
+            .onNodeWithContentDescription(composeRule.activity.getString(R.string.map_tools_poi_global_visibility))
+            .assertDoesNotExist()
         val night = composeRule.activity.getString(R.string.map_tools_maps_night_mode)
         composeRule.onNodeWithContentDescription(night).assertDoesNotExist()
         val slopeRelief = composeRule.activity.getString(R.string.map_layer_slope_title)

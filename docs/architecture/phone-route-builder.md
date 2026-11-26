@@ -1,0 +1,53 @@
+# Phone route builder
+
+A route is built on the map, without a panel: a small card below the top controls, three buttons above the
+toolbar, and an options sheet that opens only on request. The UI is in `PhoneRouteBuilder.kt` and
+`PhoneRouteOptionsSheet.kt`. `PhoneRouteBuilderHost.kt` connects it to the map screen, and
+`PhoneRouteToolsViewModel` owns the state.
+
+## On the map
+
+- **Card:** the mode and point count (tap to change mode), options, delete and close, then distance, ascent,
+  descent and time in one row. Before the second point it shows what to place. Routing errors appear there
+  with Retry. It gives its place to a place, search or measurement card.
+- **Buttons:** undo, add (under the crosshair), save. Undo and add stay available while the route is calculated.
+  A tap on the map also adds a point.
+- **Points:** a green start dot, white in-between dots and a numbered last point. Every point-selection marker
+  keeps a constant size on both renderers.
+- **Modes:** multi-point, to a destination, A to B and extend use the same card and buttons. Extend first
+  chooses its GPX in the GPX tools panel, which then closes. Coordinates and the modify tools stay in that panel.
+- The last mode that starts on the map, the routing style for each activity profile, elevation and ferries are
+  remembered (`PhoneRouteToolsPreferences`).
+- Deleting, closing, Back and changing mode ask first once there are two points.
+
+## GPX settings
+
+The options sheet links to the GPX settings. Back from there returns to the map and the unfinished route
+(`openFeatureSettings`). The old GPX list panel is gone: routes are managed in the Library, and a `MapTool.GPX`
+panel without route discovery leads there.
+
+## Draft lifetime
+
+The draft belongs to the view model, so opening Library, Layers, settings or Add POI, or leaving the map, keeps
+it. Other map prompts hide the builder until they finish. The draft ends when it is saved, deleted or closed,
+or with the app process. A mode that lives in the GPX tools panel still ends when the panel closes
+(`phoneRoutePanelAction`).
+
+## Routing
+
+`PhoneRouteDraftRouter` routes one section between two points at a time and keeps each result for the draft's
+lifetime. Adding a point calculates one section, undo calculates none, and a section in progress continues when
+another point is added. A changed style, elevation, ferry or online choice is part of a section's key, so it
+calculates every section again. A section that is not routed yet is drawn straight; it never counts in the totals.
+A multi-point route has at most 100 points.
+
+A route to a destination starts at the location known when the destination was placed, or at the first fix after.
+
+## Saving
+
+Save writes the exact points shown on the map. They are not routed again, so the saved route matches the preview.
+Sections are read back from BRouter's GPX to keep its turn hints. Only the last section keeps its "arrive" hint.
+Hints are written for new routes; extended and modified routes are written without hints, as before, because a
+changed or reversed line can contradict them. BRouter's from, via and to waypoints are not saved.
+
+The saved card then offers Rename and Open in Hike.

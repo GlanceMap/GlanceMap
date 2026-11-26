@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="map_route_tools_elevation_gain_loss">Salita / discesa</string>
 
     <string name="map_route_tools_preview_empty">BRouter non ha restituito nessuna geometria del percorso.</string>
 
@@ -10,6 +9,5 @@
 
     <string name="map_route_tools_route_preview">Anteprima del percorso</string>
 
-    <string name="map_route_tools_routed_preview">Anteprima rotta</string>
 
 </resources>

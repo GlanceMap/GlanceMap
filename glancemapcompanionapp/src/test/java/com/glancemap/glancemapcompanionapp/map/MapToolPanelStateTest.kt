@@ -182,6 +182,23 @@ class MapToolPanelStateTest {
     }
 
     @Test
+    fun settingsOpenedFromOutsideTheirPanelReturnToTheMap() {
+        val settings = PhoneMapUiState().selectTool(MapTool.LAYER).openFeatureSettings(MapTool.GPX)
+        assertEquals(MapTool.GPX, settings.toolPanel.activeTool)
+        assertEquals(MapToolContentMode.FEATURE_SETTINGS, settings.toolPanel.contentMode)
+
+        val section =
+            settings.copy(
+                toolPanel = settings.toolPanel.showFeatureSettingsSection(MapToolFeatureSettingsSection.GPX_APPEARANCE),
+            )
+        assertEquals(settings, section.onMapBack())
+        assertEquals(MapToolPanelMode.CLOSED, settings.onMapBack().toolPanel.mode)
+        val expanded = settings.expandTool()
+        assertEquals(MapToolPanelMode.CLOSED, expanded.onMapBack().toolPanel.mode)
+        assertFalse(settings.selectTool(MapTool.LIBRARY).toolPanel.openedOnSettings)
+    }
+
+    @Test
     fun explicitExpandAndCollapsePreserveTheSplitMode() {
         val split = MapToolPanelState().select(MapTool.MAPS)
         val expanded = split.expand()

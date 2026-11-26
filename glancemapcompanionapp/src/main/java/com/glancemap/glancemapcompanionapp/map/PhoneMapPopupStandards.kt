@@ -232,12 +232,12 @@ private fun Modifier.phoneMapTopCardPlacement(): Modifier =
         .padding(start = 12.dp, end = 12.dp, top = 12.dp)
 
 /** Below the menu, search and compass row, so a measurement never hides the top map controls. */
-private fun Modifier.phoneMapResultCardPlacement(): Modifier =
+internal fun Modifier.phoneMapResultCardPlacement(): Modifier =
     statusBarsPadding()
         .padding(start = 12.dp, end = 12.dp, top = PHONE_MAP_TOP_CONTROLS_CLEARANCE)
 
 @Composable
-private fun BoxScope.PhoneMapFloatingCard(
+internal fun BoxScope.PhoneMapFloatingCard(
     alignment: Alignment,
     modifier: Modifier,
     style: PhoneMapCardStyle = PhoneMapCardStyle(),
@@ -271,7 +271,7 @@ private fun BoxScope.PhoneMapFloatingCard(
 }
 
 /** Spacing and corner size of a floating card, in dp. */
-private data class PhoneMapCardStyle(
+internal data class PhoneMapCardStyle(
     val verticalSpacing: Int = 14,
     val contentPadding: Int = 16,
     val cornerRadius: Int = 20,

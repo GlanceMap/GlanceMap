@@ -233,14 +233,14 @@ class PhoneOfflineOverlayUpdateTest {
             overlays.update(state.copy(pois = emptyList(), pointSelectionMarkers = listOf(selection)))
             val bitmap =
                 mapView.layerManager.layers
-                    .filterIsInstance<Marker>()
+                    .filterIsInstance<PhoneOfflineScreenMarker>()
                     .single()
                     .bitmap
             overlays.dispose()
             assertTrue(bitmap.isDestroyed)
 
             overlays.update(state)
-            assertTrue(mapView.layerManager.layers.none { it is Marker || it is Polyline })
+            assertTrue(mapView.layerManager.layers.none { it is PhoneOfflineScreenMarker || it is Marker || it is Polyline })
         }
     }
 

@@ -8,7 +8,8 @@ a selected tab. The code is in `MapNewActions.kt`; `MapToolScaffold` places the 
   auto-paused, saving) in the recording colours and opens the recording panel instead. It never closes
   a recording panel that is already open.
 - **POI** opens the POI creation form.
-- **Route** opens the GPX tools panel, which creates and modifies routes.
+- **Route** starts the route builder on the map (see `phone-route-builder.md`). It returns to an unfinished
+  route if there is one.
 
 The strip is a column of equal tiles at the right edge. It sits above the bar, or below it while a full
 portrait panel docks the bar at the top or a tall split panel leaves too little map above the bar

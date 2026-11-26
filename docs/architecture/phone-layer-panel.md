@@ -9,7 +9,8 @@ them. Rendering, comparison validation and theme storage are unchanged by this p
 From top to bottom (`PhoneLayerPanel.kt`):
 
 1. **Shortcuts** (`PhoneLayerDisplayControls.kt`): a 4-column grid of map display toggles
-   (elevation, distance, live routing, measure, night, slope, 3D buildings, 3D terrain). Night and slope
+   (live elevation, live distance, live routing and measure, then 3D terrain, slope, night and 3D buildings).
+   Labels shrink to stay whole. Night and slope
    only appear on an offline base, and slope is disabled without elevation data, as before.
    **3D buildings** (the 45° tilted view) only appears when OpenFreeMap is map A or B,
    because its vector style is the only one that extrudes buildings. It is disabled while
@@ -97,7 +98,8 @@ sheet. Base and comparison themes stay independent.
 `PhoneLayerPreferences` (`phone_layer_panel` shared preferences) stores:
 
 - the visible shortcuts in order (everything else is hidden). Long-press a shortcut to
-  edit: drag to reorder, tap to hide, tap a hidden tile to add it back;
+  edit: drag to reorder, tap to hide, tap a hidden tile to add it back.
+  A changed default order is applied once to the saved order (`SHORTCUT_ORDER_VERSION`); hidden ones stay hidden;
 - up to eight recent map keys (`online:<source>` or `offline:<absolute path>`, ignoring
   the file's content revision), which order each picker tab. `PhoneLayerRecentMapsEffect` records the base and
   comparison maps whenever they change, wherever they were chosen.

@@ -41,6 +41,9 @@ This folder documents the watch-side architecture and major runtime flows.
 - `phone-map-new-button.md`
   - The toolbar's New button: record, add a POI, or create a route.
 
+- `phone-route-builder.md`
+  - Building a route on the phone map: the card, the buttons, section-by-section routing and saving.
+
 - `phone-map-popups.md`
   - The four phone map popup standards: place, prompt, result and notice cards.
 

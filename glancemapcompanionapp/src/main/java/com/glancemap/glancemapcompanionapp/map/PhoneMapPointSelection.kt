@@ -5,9 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
-import android.graphics.Typeface
 import androidx.compose.ui.graphics.toArgb
-import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.ui.theme.TrailGreen40
 import com.glancemap.trailcore.geo.GeoPoint
 
@@ -28,10 +26,14 @@ internal enum class PhoneMapPointSelectionMarkerKind(
     SEARCH(label = "•", colorArgb = 0xFF7C3AED.toInt()),
     HIKE_INSPECTION(label = "◆", colorArgb = 0xFF7C3AED.toInt()),
     CHECKPOINT(label = "⚑", colorArgb = 0xFF15803D.toInt()),
-    POINT_A(label = "A", colorArgb = 0xFF16A34A.toInt()),
-    POINT_B(label = "B", colorArgb = 0xFFEA580C.toInt()),
-    DESTINATION(label = "D", colorArgb = 0xFF7C3AED.toInt()),
-    WAYPOINT(label = "•", colorArgb = 0xFF0891B2.toInt()),
+    POINT_A(label = "A", colorArgb = TrailGreen40.toArgb()),
+    POINT_B(label = "B", colorArgb = TrailGreen40.toArgb()),
+    DESTINATION(label = "D", colorArgb = TrailGreen40.toArgb()),
+
+    /** A multi-point route's first point, its in-between points, and its numbered last point. */
+    ROUTE_START(label = "", colorArgb = TrailGreen40.toArgb()),
+    WAYPOINT(label = "", colorArgb = TrailGreen40.toArgb()),
+    ROUTE_END(label = "", colorArgb = TrailGreen40.toArgb()),
     MEASUREMENT_FIRST(label = "A", colorArgb = TrailGreen40.toArgb()),
     MEASUREMENT_SECOND(label = "B", colorArgb = TrailGreen40.toArgb()),
 
@@ -74,7 +76,7 @@ internal fun PhoneRouteToolsUiState.pointSelectionPhase(): PhoneMapPointSelectio
 
         PhoneRouteCreationMode.MULTI_POINT_CHAIN ->
             PhoneMapPointSelectionPhase.CHAIN_POINT.takeIf {
-                !isRouting && !isMultiPointPreviewLoading && chainPoints.size < PHONE_ROUTE_TOOLS_MAX_CHAIN_POINTS
+                !isRouting && chainPoints.size < PHONE_ROUTE_TOOLS_MAX_CHAIN_POINTS
             }
 
         PhoneRouteCreationMode.EXTEND_ROUTE_TO_DESTINATION ->
@@ -178,7 +180,7 @@ internal fun PhoneRouteToolsUiState.canUndoLastMapPoint(): Boolean =
         -> destination != null
 
         PhoneRouteCreationMode.POINT_A_TO_B -> pointB != null || pointA != null
-        PhoneRouteCreationMode.MULTI_POINT_CHAIN -> chainPoints.isNotEmpty() && !isMultiPointPreviewLoading
+        PhoneRouteCreationMode.MULTI_POINT_CHAIN -> chainPoints.isNotEmpty()
         PhoneRouteCreationMode.COORDINATES -> coordinateLatitude.isNotBlank() || coordinateLongitude.isNotBlank()
         PhoneRouteCreationMode.MODIFY_ROUTE ->
             when (modificationMode) {
@@ -200,7 +202,7 @@ internal fun PhoneRouteToolsUiState.undoLastMapPoint(): PhoneRouteToolsUiState {
     return when (mode) {
         PhoneRouteCreationMode.CURRENT_TO_DESTINATION,
         PhoneRouteCreationMode.EXTEND_ROUTE_TO_DESTINATION,
-        -> copy(destination = null, message = null)
+        -> copy(origin = null, destination = null, message = null)
 
         PhoneRouteCreationMode.POINT_A_TO_B ->
             when {
@@ -283,14 +285,7 @@ internal fun phoneMapPointSelectionMarkers(
             }
 
             PhoneRouteCreationMode.MULTI_POINT_CHAIN ->
-                routeTools.chainPoints.forEach { point ->
-                    add(
-                        PhoneMapPointSelectionMarker(
-                            PhoneMapPointSelectionMarkerKind.WAYPOINT,
-                            point.toCoordinate(),
-                        ),
-                    )
-                }
+                addAll(phoneRouteChainMarkers(routeTools.chainPoints))
 
             PhoneRouteCreationMode.EXTEND_ROUTE_TO_DESTINATION ->
                 routeTools.destination?.let { point ->
@@ -374,6 +369,21 @@ internal fun phoneMapPointSelectionMarkers(
         }
     }
 
+private fun phoneRouteChainMarkers(points: List<GeoPoint>): List<PhoneMapPointSelectionMarker> =
+    points.mapIndexed { index, point ->
+        val kind =
+            when (index) {
+                0 -> PhoneMapPointSelectionMarkerKind.ROUTE_START
+                points.lastIndex -> PhoneMapPointSelectionMarkerKind.ROUTE_END
+                else -> PhoneMapPointSelectionMarkerKind.WAYPOINT
+            }
+        PhoneMapPointSelectionMarker(
+            kind = kind,
+            point = point.toCoordinate(),
+            label = (index + 1).toString().takeIf { kind == PhoneMapPointSelectionMarkerKind.ROUTE_END },
+        )
+    }
+
 internal fun phoneMapDistanceMeasurementMarkers(
     measurement: PhoneMapDistanceMeasurement?,
     draggedEndpoint: Int? = null,
@@ -394,53 +404,6 @@ internal fun phoneMapDistanceMeasurementMarkers(
             )
         }.orEmpty()
 
-@Suppress("CyclomaticComplexMethod") // Each route-tool phase has a distinct user-facing instruction.
-internal fun PhoneRouteToolsUiState.pointSelectionHintResource(
-    phase: PhoneMapPointSelectionPhase,
-): Int =
-    when {
-        mode == PhoneRouteCreationMode.MULTI_POINT_CHAIN ->
-            R.string.map_route_tools_multi_point_hint
-
-        mode == PhoneRouteCreationMode.EXTEND_ROUTE_TO_DESTINATION ->
-            R.string.map_route_tools_extend_destination_hint
-
-        mode == PhoneRouteCreationMode.MODIFY_ROUTE &&
-            modificationMode == PhoneRouteModificationMode.RESHAPE_ROUTE &&
-            phase == PhoneMapPointSelectionPhase.POINT_A ->
-            R.string.map_route_tools_reshape_anchor_hint
-
-        mode == PhoneRouteCreationMode.MODIFY_ROUTE &&
-            modificationMode == PhoneRouteModificationMode.RESHAPE_ROUTE &&
-            phase == PhoneMapPointSelectionPhase.RESHAPE_BEND ->
-            R.string.map_route_tools_reshape_bend_hint
-
-        mode == PhoneRouteCreationMode.MODIFY_ROUTE &&
-            modificationMode == PhoneRouteModificationMode.TRIM_START_TO_HERE ->
-            R.string.map_route_tools_new_start_hint
-
-        mode == PhoneRouteCreationMode.MODIFY_ROUTE &&
-            modificationMode == PhoneRouteModificationMode.TRIM_END_FROM_HERE ->
-            R.string.map_route_tools_new_end_hint
-
-        phase == PhoneMapPointSelectionPhase.DESTINATION ->
-            R.string.map_route_tools_destination_hint
-
-        phase == PhoneMapPointSelectionPhase.POINT_A ->
-            R.string.map_route_tools_point_a_hint
-
-        phase == PhoneMapPointSelectionPhase.POINT_B ->
-            R.string.map_route_tools_point_b_hint
-
-        phase == PhoneMapPointSelectionPhase.CHAIN_POINT ->
-            R.string.map_route_tools_multi_point_hint
-
-        phase == PhoneMapPointSelectionPhase.RESHAPE_BEND ->
-            R.string.map_route_tools_reshape_bend_hint
-
-        else -> R.string.map_route_tools_destination_hint
-    }
-
 internal fun createPhoneMapPointSelectionMarkerBitmap(
     kind: PhoneMapPointSelectionMarkerKind,
     label: String? = null,
@@ -455,41 +418,12 @@ internal fun createPhoneMapPointSelectionMarkerBitmap(
         PhoneMapPointSelectionMarkerKind.MEASUREMENT_FIRST,
         PhoneMapPointSelectionMarkerKind.MEASUREMENT_SECOND,
         -> createPhoneMapMeasurementMarkerBitmap(kind.label, measurementPalette, isDraggedMeasurementEndpoint)
-        else -> createPhoneMapCircleMarkerBitmap(kind)
+        PhoneMapPointSelectionMarkerKind.ROUTE_START ->
+            createPhoneMapDotBitmap(fillArgb = kind.colorArgb, strokeArgb = Color.WHITE)
+        PhoneMapPointSelectionMarkerKind.WAYPOINT ->
+            createPhoneMapDotBitmap(fillArgb = Color.WHITE, strokeArgb = kind.colorArgb)
+        else -> createPhoneMapCircleMarkerBitmap(kind.colorArgb, label ?: kind.label)
     }
-
-private fun createPhoneMapCircleMarkerBitmap(kind: PhoneMapPointSelectionMarkerKind): Bitmap {
-    val size = 64
-    val center = size / 2f
-    val textPaint =
-        Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.WHITE
-            textAlign = Paint.Align.CENTER
-            textSize = if (kind.label.length == 1) 26f else 15f
-            typeface = Typeface.DEFAULT_BOLD
-        }
-    return Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888).also { bitmap ->
-        Canvas(bitmap).apply {
-            drawCircle(center, center, 24f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = kind.colorArgb })
-            drawCircle(
-                center,
-                center,
-                24f,
-                Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                    color = Color.WHITE
-                    style = Paint.Style.STROKE
-                    strokeWidth = 4f
-                },
-            )
-            drawText(
-                kind.label,
-                center,
-                center - (textPaint.fontMetrics.ascent + textPaint.fontMetrics.descent) / 2f,
-                textPaint,
-            )
-        }
-    }
-}
 
 /**
  * A teardrop pin whose tip is the bitmap's centre, so renderers that centre marker bitmaps on
@@ -569,4 +503,4 @@ private const val PIN_DOT_RADIUS_DP = 2.5f
 
 private fun GeoPoint.toCoordinate(): PhoneMapCoordinate = PhoneMapCoordinate(latitude, longitude)
 
-internal const val PHONE_ROUTE_TOOLS_MAX_CHAIN_POINTS = 12
+internal const val PHONE_ROUTE_TOOLS_MAX_CHAIN_POINTS = 100

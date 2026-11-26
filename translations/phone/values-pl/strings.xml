@@ -111,9 +111,6 @@
     <string name="map_route_analyzer_distance_header">"Dyst."</string>
     <string name="map_route_analyzer_eta_header">"ETA"</string>
     <string name="map_tools_gpx_advanced_eta">"Zaawansowane ETA"</string>
-    <string name="map_gpx_analysis_distance">"Dystans"</string>
-    <string name="map_gpx_analysis_elevation_profile">"Profil wysokości"</string>
-    <string name="map_gpx_analysis_no_elevation">"Brak danych wysokości w tym GPX."</string>
     <string name="map_tools_gpx_color_mode_solid">"Jednolity kolor"</string>
     <string name="map_tools_gpx_color_mode_elevation">"Wysokość"</string>
     <string name="map_tools_gpx_track_direction">"Kierunek śladu"</string>
@@ -301,8 +298,8 @@
     <string name="phone_guidance_duration_minutes">"%1$d min"</string>
     <string name="phone_guidance_notification_finished">"Trasa ukończona"</string>
     <string name="phone_guidance_speech_off_route">"Jesteś poza trasą."</string>
-    <string name="map_layer_quick_elevation">"Wysokość"</string>
-    <string name="map_layer_quick_distance">"Dystans"</string>
+    <string name="map_layer_quick_elevation">"Wysokość na żywo"</string>
+    <string name="map_layer_quick_distance">"Dystans na żywo"</string>
     <string name="map_layer_quick_night">"Noc"</string>
     <string name="hike_refresh">"Odśwież"</string>
     <string name="hike_retry">"Ponów"</string>
@@ -1430,21 +1427,13 @@
 
     <string name="map_feature_type_waterfall">Wodospad</string>
 
-    <string name="map_gpx_analysis_ascent">Zwiększenie</string>
 
-    <string name="map_gpx_analysis_descent">Utrata wzrostu</string>
 
-    <string name="map_gpx_analysis_highest">Najwyższy punkt</string>
 
-    <string name="map_gpx_analysis_loading">Obliczanie GPX statystyki …</string>
 
-    <string name="map_gpx_analysis_lowest">Najniższy punkt</string>
 
-    <string name="map_gpx_analysis_points">Punkty śladu: %1$d</string>
 
-    <string name="map_gpx_analysis_speed">Szacunkowa wartość %1$s</string>
 
-    <string name="map_gpx_analysis_time">Szacowany czas</string>
 
     <string name="map_gpx_hide_content_description">Ukryj GPX utwór</string>
 
@@ -1704,9 +1693,7 @@
 
     <string name="map_route_analyzer_title">Analizator drogi</string>
 
-    <string name="map_route_tools_change_destination">Zmień cel</string>
 
-    <string name="map_route_tools_choose_type">Wybierz sposób tworzenia trasy.</string>
 
     <string name="map_route_tools_clear_points_content_description">Wyczyść wszystkie punkty trasy</string>
 
@@ -1716,21 +1703,14 @@
 
     <string name="map_route_tools_current_to_destination">Obecna lokalizacja → cel</string>
 
-    <string name="map_route_tools_destination_hint">Przesuń mapę, aby umieścić cel pod krzyżykiem, a następnie naciśnij +.</string>
 
-    <string name="map_route_tools_destination_missing">Miejsce przeznaczenia nie wybrane.</string>
 
-    <string name="map_route_tools_destination_selected">Cel wybrany.</string>
 
-    <string name="map_route_tools_direct_estimate">Bezpośredni szacunek z wybranych punktów</string>
 
-    <string name="map_route_tools_extend">Zapisz przedłużoną trasę</string>
 
-    <string name="map_route_tools_extend_destination_hint">Umieść cel rozszerzenia pod krzyżykiem, a następnie naciśnij +.</string>
 
     <string name="map_route_tools_extend_hint">Wybierz GPX, a następnie umieścić cel pod krzyżykiem i naciśnij +.</string>
 
-    <string name="map_route_tools_extend_route">Wydłuż GPX</string>
 
     <string name="map_route_tools_keep_section">Przechowywać tylko A- B</string>
 
@@ -1738,37 +1718,27 @@
 
     <string name="map_route_tools_modify_route">Zmień trasę GPX</string>
 
-    <string name="map_route_tools_multi_point">Trasa wielopunktowa</string>
 
-    <string name="map_route_tools_multi_point_count">Wybrane punkty: %1$d</string>
 
-    <string name="map_route_tools_multi_point_hint">Umieść każdy punkt pod celownikiem i naciśnij +. Wybierz co najmniej dwa punkty, a następnie utwórz trasę.</string>
 
-    <string name="map_route_tools_new_end_hint">Umieść nowy koniec pod krzyżówką, a następnie naciśnij +.</string>
 
     <string name="map_route_tools_new_end_missing">Nowy koniec nie został wybrany.</string>
 
-    <string name="map_route_tools_new_start_hint">Umieść nowy start pod krzyżówką, a następnie naciśnij +.</string>
 
     <string name="map_route_tools_new_start_missing">Nowy start nie został wybrany.</string>
 
     <string name="map_route_tools_no_routes">Nie ma załadowanych GPX tras.</string>
 
-    <string name="map_route_tools_point_a_hint">Przesuń mapę, aby umieścić punkt A pod celownikiem, a następnie naciśnij +.</string>
 
     <string name="map_route_tools_point_a_missing">Nie wybrano punktu A.</string>
 
-    <string name="map_route_tools_point_a_to_b">Point A → point B</string>
 
-    <string name="map_route_tools_point_a_to_b_hint">Umieść A i B pod celownikiem i naciśnij + po każdym punkcie.</string>
 
-    <string name="map_route_tools_point_b_hint">Przesuń mapę, aby umieścić punkt B pod celownikiem, a następnie naciśnij +.</string>
 
     <string name="map_route_tools_point_b_missing">Nie wybrano punktu B.</string>
 
     <string name="map_route_tools_point_selected">Wybrano punkt trasy.</string>
 
-    <string name="map_route_tools_points_progress">Wybrane punkty: %1$d</string>
 
     <string name="map_route_tools_points_selected">Wybrano punkty A i B.</string>
 
@@ -1778,7 +1748,6 @@
 
     <string name="map_route_tools_reset_points">Wybierz ponownie punkty trasy</string>
 
-    <string name="map_route_tools_reshape_anchor_hint">Umieść punkt GPX pod celownikiem i naciśnij +, aby ustawić początek nowego zakrętu.</string>
 
     <string name="map_route_tools_reshape_anchor_missing">Nie wybrano kotwicy trasy.</string>
 
@@ -1794,11 +1763,8 @@
 
     <string name="map_route_tools_save_modified">Zapisz zmodyfikowaną trasę</string>
 
-    <string name="map_route_tools_select_center_content_description">Wybierz punkt środkowy</string>
 
-    <string name="map_route_tools_step_progress">Etap %1$d z %2$d</string>
 
-    <string name="map_route_tools_title">Narzędzia do przechodzenia</string>
 
     <string name="map_routing_folder_change">Zmień folder routingu</string>
 
@@ -1956,11 +1922,8 @@
 
     <string name="map_tools_gpx_flat_speed">Prędkość płaska: %1$.1f %2$s</string>
 
-    <string name="map_tools_gpx_global_visibility">Pokaż GPX utwory na mapie</string>
 
-    <string name="map_tools_gpx_loading">Wczytywanie plików GPX…</string>
 
-    <string name="map_tools_gpx_open_analysis">Otwórz GPX szczegóły</string>
 
     <string name="map_tools_gpx_routes_heading">Pliki GPX</string>
 
@@ -1988,7 +1951,7 @@
 
     <string name="map_tools_gpx_settings_route_library">Biblioteka Trasy</string>
 
-    <string name="map_tools_gpx_settings_route_library_available">Dostępne trasy są pokazane w panelu na żywo GPX.</string>
+    <string name="map_tools_gpx_settings_route_library_available">Dostępne trasy są pokazane w bibliotece.</string>
 
     <string name="map_tools_gpx_settings_select_folder">Wybierz GPX folder</string>
 
@@ -2006,7 +1969,6 @@
 
     <string name="map_tools_gpx_uphill_rate">Prędkość wrzenia: %1$d m / h</string>
 
-    <string name="map_tools_gpx_visibility_count">Wybrane tory %1$d / %2$d</string>
 
     <string name="map_tools_maps_active_heading">Aktywna mapa</string>
 
@@ -3313,7 +3275,6 @@
 
     <string name="route_tools_the_selected_gpx_has_no_route_points">Wybrany GPX nie ma punktów trasy.</string>
 
-    <string name="route_tools_this_route_action_does_not_use_a">"Ta akcja trasowa nie wykorzystuje jednego żądania trasy."</string>
 
     <string name="routing_action_downloading">Pobieranie …</string>
 

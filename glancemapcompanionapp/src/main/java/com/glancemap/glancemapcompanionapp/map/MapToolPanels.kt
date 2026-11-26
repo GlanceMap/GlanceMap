@@ -26,7 +26,6 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Landscape
-import androidx.compose.material.icons.filled.Timeline
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -38,6 +37,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -214,10 +214,8 @@ internal data class MapToolsPanelActions(
     val maps: MapToolsMapsActions,
     val onGpxVisibilityChanged: (Boolean) -> Unit,
     val onGpxItemToggled: (String) -> Unit,
-    val onOpenGpxAnalysis: (PhoneMapGpxItem) -> Unit,
     val onRenameGpxItem: (PhoneMapGpxItem) -> Unit,
     val onDeleteGpxItem: (PhoneMapGpxItem) -> Unit,
-    val onOpenRouteTools: () -> Unit,
     val onGpxSettingsChanged: (PhoneMapGpxSettings) -> Unit,
     val onSelectGpxFolder: () -> Unit,
     val onRescanGpxFolder: () -> Unit,
@@ -288,15 +286,8 @@ internal fun MapToolPanelContent(
                     if (discoveryOpen) {
                         discoveryContent()
                     } else {
-                        mapToolsGpxPanel(
-                            state = state.gpx,
-                            onGlobalVisibilityChanged = actions.onGpxVisibilityChanged,
-                            onItemToggled = actions.onGpxItemToggled,
-                            onOpenAnalysis = actions.onOpenGpxAnalysis,
-                            onRenameItem = actions.onRenameGpxItem,
-                            onDeleteItem = actions.onDeleteGpxItem,
-                            onOpenRouteTools = actions.onOpenRouteTools,
-                        )
+                        // Routes live in the Library; nothing else is left to show here.
+                        LaunchedEffect(Unit) { actions.onOpenTool(MapTool.LIBRARY) }
                     }
                 MapTool.POI ->
                     mapToolsPoiPanel(
@@ -532,82 +523,6 @@ private fun mapToolsOfflineMapDetails(
             onRename = onRename,
             onDelete = onDelete,
         )
-    }
-}
-
-@Composable
-private fun mapToolsGpxPanel(
-    state: MapToolsGpxState,
-    onGlobalVisibilityChanged: (Boolean) -> Unit,
-    onItemToggled: (String) -> Unit,
-    onOpenAnalysis: (PhoneMapGpxItem) -> Unit,
-    onRenameItem: (PhoneMapGpxItem) -> Unit,
-    onDeleteItem: (PhoneMapGpxItem) -> Unit,
-    onOpenRouteTools: () -> Unit,
-) {
-    mapToolPanelColumn {
-        ListItem(
-            headlineContent = { Text(stringResource(R.string.map_tools_gpx_global_visibility)) },
-            supportingContent = {
-                Text(
-                    stringResource(
-                        R.string.map_tools_gpx_visibility_count,
-                        state.items.count(PhoneMapGpxItem::enabled),
-                        state.items.size,
-                    ),
-                )
-            },
-            trailingContent = {
-                Switch(
-                    checked = state.globalVisible,
-                    onCheckedChange = onGlobalVisibilityChanged,
-                )
-            },
-        )
-        when {
-            state.isLoading -> Text(stringResource(R.string.map_tools_gpx_loading))
-            state.items.isEmpty() -> Text(stringResource(R.string.map_tools_gpx_empty))
-            else ->
-                Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
-                    state.items.forEach { item ->
-                        Row(
-                            modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    .clickable { onItemToggled(item.id) },
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                text = item.displayName,
-                                modifier = Modifier.weight(1f),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Switch(
-                                    checked = item.enabled,
-                                    onCheckedChange = { onItemToggled(item.id) },
-                                )
-                                IconButton(onClick = { onOpenAnalysis(item) }) {
-                                    Icon(
-                                        imageVector = Icons.Filled.Timeline,
-                                        contentDescription =
-                                            stringResource(R.string.map_tools_gpx_open_analysis),
-                                    )
-                                }
-                                mapToolEditDeleteActions(
-                                    onRename = { onRenameItem(item) },
-                                    onDelete = { onDeleteItem(item) },
-                                    enabled = item.isEditable,
-                                )
-                            }
-                        }
-                    }
-                }
-        }
-        OutlinedButton(onClick = onOpenRouteTools, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.map_route_tools_title))
-        }
     }
 }
 

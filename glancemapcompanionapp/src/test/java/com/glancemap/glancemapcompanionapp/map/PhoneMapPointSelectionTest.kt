@@ -2,6 +2,7 @@ package com.glancemap.glancemapcompanionapp.map
 
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.trailcore.geo.GeoPoint
+import com.glancemap.trailcore.profile.TrailPoint
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -63,7 +64,7 @@ class PhoneMapPointSelectionTest {
     }
 
     @Test
-    fun multiPointSelectionKeepsEveryWaypointMarker() {
+    fun multiPointRouteMarksItsStartInBetweenAndNumberedEnd() {
         val points = listOf(GeoPoint(46.0, 6.0), GeoPoint(46.1, 6.1), GeoPoint(46.2, 6.2))
         val state =
             PhoneRouteToolsUiState(
@@ -75,11 +76,16 @@ class PhoneMapPointSelectionTest {
         assertEquals(PhoneMapPointSelectionPhase.CHAIN_POINT, state.pointSelectionPhase())
         assertEquals(
             listOf(
+                PhoneMapPointSelectionMarkerKind.ROUTE_START,
                 PhoneMapPointSelectionMarkerKind.WAYPOINT,
-                PhoneMapPointSelectionMarkerKind.WAYPOINT,
-                PhoneMapPointSelectionMarkerKind.WAYPOINT,
+                PhoneMapPointSelectionMarkerKind.ROUTE_END,
             ),
             phoneMapPointSelectionMarkers(null, state).map { marker -> marker.kind },
+        )
+        assertEquals("3", phoneMapPointSelectionMarkers(null, state).last().label)
+        assertEquals(
+            listOf(PhoneMapPointSelectionMarkerKind.ROUTE_START),
+            phoneMapPointSelectionMarkers(null, state.copy(chainPoints = points.take(1))).map { it.kind },
         )
     }
 
@@ -95,10 +101,6 @@ class PhoneMapPointSelectionTest {
             )
 
         assertEquals(PhoneMapPointSelectionPhase.RESHAPE_BEND, state.pointSelectionPhase())
-        assertEquals(
-            R.string.map_route_tools_reshape_bend_hint,
-            state.pointSelectionHintResource(PhoneMapPointSelectionPhase.RESHAPE_BEND),
-        )
     }
 
     @Test
@@ -152,55 +154,146 @@ class PhoneMapPointSelectionTest {
     }
 
     @Test
-    fun mapCreationControlsStayAvailableAfterRequiredPointsAreSelected() {
+    fun aRouteIsSavedOnlyOnceItsPreviewIsComplete() {
+        val points = listOf(GeoPoint(46.0, 6.0), GeoPoint(46.1, 6.1))
+        val summary = PhoneRouteSelectionPreview(1_000.0, null, null, 600.0)
+        val ready =
+            PhoneRouteDraft(
+                waypoints = points,
+                legs = listOf(points.map(::TrailPoint)),
+                summary = summary,
+            )
         val state =
             PhoneRouteToolsUiState(
                 isOpen = true,
                 mode = PhoneRouteCreationMode.POINT_A_TO_B,
-                pointA = GeoPoint(46.0, 6.0),
-                pointB = GeoPoint(46.1, 6.1),
+                pointA = points.first(),
+                pointB = points.last(),
+                draft = ready,
             )
 
-        assertTrue(state.usesMapRouteCreationControls())
-        assertTrue(state.canCreateFromMapControls(currentLocationAvailable = false))
-        assertFalse(
+        assertTrue(state.isMapBuilder())
+        assertTrue(state.canSaveFromMap())
+        assertFalse(state.copy(draft = null).canSaveFromMap())
+        assertFalse(state.copy(draft = ready.copy(isUpdating = true)).canSaveFromMap())
+        assertFalse(state.copy(draft = ready.copy(error = "No route found.")).canSaveFromMap())
+        assertFalse(state.copy(isRouting = true).canSaveFromMap())
+    }
+
+    @Test
+    fun pointsCanBeAddedAndUndoneWhileTheRouteIsCalculated() {
+        val state =
             PhoneRouteToolsUiState(
                 isOpen = true,
-                mode = PhoneRouteCreationMode.MODIFY_ROUTE,
-            ).usesMapRouteCreationControls(),
+                mode = PhoneRouteCreationMode.MULTI_POINT_CHAIN,
+                chainPoints = listOf(GeoPoint(46.0, 6.0), GeoPoint(46.1, 6.1)),
+            )
+        val updating =
+            state.copy(draft = PhoneRouteDraft(state.chainPoints, listOf(null), isUpdating = true))
+
+        assertEquals(PhoneMapPointSelectionPhase.CHAIN_POINT, updating.pointSelectionPhase())
+        assertTrue(updating.canUndoLastMapPoint())
+    }
+
+    @Test
+    fun aRouteOnTheMapSurvivesItsPanelClosingButPanelModesDoNot() {
+        val builder = PhoneRouteToolsUiState(isOpen = true, mode = PhoneRouteCreationMode.MULTI_POINT_CHAIN)
+        val modify = builder.copy(mode = PhoneRouteCreationMode.MODIFY_ROUTE)
+        val extend = builder.copy(mode = PhoneRouteCreationMode.EXTEND_ROUTE_TO_DESTINATION)
+
+        assertEquals(PhoneRoutePanelAction.NONE, phoneRoutePanelAction(panelOpen = false, builder))
+        assertEquals(PhoneRoutePanelAction.CLOSE_PANEL, phoneRoutePanelAction(panelOpen = true, builder))
+        assertEquals(PhoneRoutePanelAction.NONE, phoneRoutePanelAction(panelOpen = true, modify))
+        assertEquals(PhoneRoutePanelAction.LEAVE, phoneRoutePanelAction(panelOpen = false, modify))
+        assertEquals(PhoneRoutePanelAction.NONE, phoneRoutePanelAction(panelOpen = true, extend))
+        assertEquals(
+            PhoneRoutePanelAction.CLOSE_PANEL,
+            phoneRoutePanelAction(panelOpen = true, extend.copy(selectedRouteId = "route")),
+        )
+        assertEquals(
+            PhoneRoutePanelAction.NONE,
+            phoneRoutePanelAction(panelOpen = false, PhoneRouteToolsUiState()),
         )
     }
 
     @Test
-    fun directPointPreviewUsesPacingSettingsAndOnlyReportsCompleteElevation() {
-        val points = listOf(GeoPoint(46.0, 6.0), GeoPoint(46.01, 6.0))
-        val slow =
-            buildPhoneRouteSelectionPreview(
-                points = points,
-                elevationsMeters = listOf(1_000.0, 1_100.0),
-                settings = PhoneMapGpxSettings(flatSpeedMetersPerSecond = 1f),
-                generalSettings = PhoneGeneralSettings(),
-            )
-        val fast =
-            buildPhoneRouteSelectionPreview(
-                points = points,
-                elevationsMeters = listOf(1_000.0, 1_100.0),
-                settings = PhoneMapGpxSettings(flatSpeedMetersPerSecond = 2f),
-                generalSettings = PhoneGeneralSettings(),
-            )
-        val elevationUnavailable =
-            buildPhoneRouteSelectionPreview(
-                points = points,
-                elevationsMeters = listOf(null, null),
-                settings = PhoneMapGpxSettings(),
-                generalSettings = PhoneGeneralSettings(),
+    fun onlyARealRouteAsksBeforeItIsDiscarded() {
+        val start = GeoPoint(46.0, 6.0)
+        val state =
+            PhoneRouteToolsUiState(
+                isOpen = true,
+                mode = PhoneRouteCreationMode.MULTI_POINT_CHAIN,
+                chainPoints = listOf(start),
             )
 
-        requireNotNull(slow)
-        requireNotNull(fast)
-        requireNotNull(elevationUnavailable)
+        assertFalse(state.hasDraftToLose())
+        assertTrue(state.copy(chainPoints = listOf(start, GeoPoint(46.1, 6.1))).hasDraftToLose())
+    }
+
+    @Test
+    fun aRouteToADestinationNeedsItsStart() {
+        val destination = GeoPoint(46.1, 6.1)
+        val state =
+            PhoneRouteToolsUiState(
+                isOpen = true,
+                mode = PhoneRouteCreationMode.CURRENT_TO_DESTINATION,
+                destination = destination,
+            )
+
+        assertEquals(listOf(destination), state.mapRouteCreationPoints())
+        assertEquals(
+            R.string.route_builder_waiting_for_location,
+            state.builderHintResource(currentLocationAvailable = false),
+        )
+        val located = state.copy(origin = GeoPoint(46.0, 6.0))
+        assertEquals(listOf(GeoPoint(46.0, 6.0), destination), located.mapRouteCreationPoints())
+        assertNull(located.undoLastMapPoint().origin)
+    }
+
+    @Test
+    fun returningToTheStartClosesTheRouteOnce() {
+        val points = listOf(GeoPoint(46.0, 6.0), GeoPoint(46.1, 6.1))
+        val closed = points.returningToStart()
+
+        assertEquals(points + points.first(), closed)
+        assertEquals(closed, closed.returningToStart())
+        assertEquals(points.take(1), points.take(1).returningToStart())
+        val full = List(PHONE_ROUTE_TOOLS_MAX_CHAIN_POINTS) { GeoPoint(46.0 + it / 1_000.0, 6.0) }
+        assertEquals(full, full.returningToStart())
+    }
+
+    @Test
+    fun theBuilderReopensOnlyInModesThatStartOnTheMap() {
+        assertEquals(PhoneRouteCreationMode.MULTI_POINT_CHAIN, rememberedRouteMode(null))
+        assertEquals(PhoneRouteCreationMode.POINT_A_TO_B, rememberedRouteMode("POINT_A_TO_B"))
+        assertEquals(PhoneRouteCreationMode.MULTI_POINT_CHAIN, rememberedRouteMode("MODIFY_ROUTE"))
+    }
+
+    @Test
+    fun routedPreviewUsesPacingSettingsAndOnlyReportsCompleteElevation() {
+        val points =
+            listOf(
+                TrailPoint(GeoPoint(46.0, 6.0), elevationMeters = 1_000.0),
+                TrailPoint(GeoPoint(46.01, 6.0), elevationMeters = 1_100.0),
+            )
+        val slow = preview(points, speed = 1f)
+        val fast = preview(points, speed = 2f)
+        val elevationUnavailable = preview(points.map { it.copy(elevationMeters = null) }, speed = 1f)
+
         assertEquals(100.0, requireNotNull(slow.elevationGainMeters), 0.0)
         assertTrue(slow.estimatedDurationSeconds > fast.estimatedDurationSeconds)
         assertNull(elevationUnavailable.elevationGainMeters)
     }
+
+    private fun preview(
+        points: List<TrailPoint>,
+        speed: Float,
+    ): PhoneRouteSelectionPreview =
+        requireNotNull(
+            buildPhoneRoutedRouteSelectionPreview(
+                points = points,
+                settings = PhoneMapGpxSettings(flatSpeedMetersPerSecond = speed),
+                generalSettings = PhoneGeneralSettings(),
+            ),
+        )
 }

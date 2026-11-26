@@ -9,7 +9,7 @@ review). New map popups should pick one of these rather than build their own car
 | Place | `PhoneMapPlaceCard` | Compact card between the top map controls and the zoom buttons, 6 dp from the screen edges | Your POIs, offline map features, search results |
 | Prompt | `PhoneMapPromptCard` | Add POI sits below the top controls; other prompts sit above the toolbar | Add POI, weather point, route analysis point B |
 | Result | `PhoneMapResultCard` | Compact card just below the menu, search and compass row | Distance measurement, route analysis, live routing |
-| Notice | `PhoneMapNotice` | Short card just below the menu, search and compass row, like place and result cards | Offline map errors, online render errors, location messages, route tool messages |
+| Notice | `PhoneMapNotice` | Short card just below the menu, search and compass row, like place and result cards | Offline map errors, online render errors, location messages |
 
 All four share one shell: a rounded surface with a soft shadow, at most 560 dp wide.
 Prompt, result and notice cards use 20 dp corners and sit 12 dp from the screen edges.
@@ -45,8 +45,8 @@ and tests can match both (`hasText("Elevation A") and hasText("0 m")`).
 ## Stacking
 
 Only one notice shows at a time. The order is: offline map error, then online render
-errors, then the location message, then the route tool message, which waits until the
-others are dismissed. A notice shares the result position, below the top
+errors, then the location message. The saved-route card, in the result position, waits until
+the offline map error and the location message are dismissed. A notice shares the result position, below the top
 controls, so it covers a measurement until dismissed.
 
 ## Add POI

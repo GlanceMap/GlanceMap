@@ -57,6 +57,8 @@ internal data class MapToolPanelState(
     val contentMode: MapToolContentMode = MapToolContentMode.MAIN,
     val featureSettingsSection: MapToolFeatureSettingsSection = MapToolFeatureSettingsSection.ROOT,
     val splitFraction: Float = DEFAULT_MAP_TOOL_PANEL_FRACTION,
+    /** Opened straight on its settings, so Back returns to the map instead of a panel that was never shown. */
+    val openedOnSettings: Boolean = false,
 ) {
     val hasFeatureSettingsBack: Boolean
         get() = contentMode == MapToolContentMode.FEATURE_SETTINGS
@@ -73,7 +75,7 @@ internal data class MapToolPanelState(
                 )
             mode == MapToolPanelMode.CLOSED -> copy(activeTool = tool, mode = MapToolPanelMode.SPLIT)
             else -> copy(activeTool = tool, contentMode = MapToolContentMode.MAIN)
-        }
+        }.copy(openedOnSettings = false)
 
     fun showFeatureSettings(): MapToolPanelState =
         takeIf { activeTool in featureSettingsTools }
@@ -120,6 +122,7 @@ internal data class MapToolPanelState(
             contentMode == MapToolContentMode.FEATURE_SETTINGS &&
                 featureSettingsSection != MapToolFeatureSettingsSection.ROOT ->
                 copy(featureSettingsSection = MapToolFeatureSettingsSection.ROOT)
+            contentMode == MapToolContentMode.FEATURE_SETTINGS && openedOnSettings -> close()
             contentMode == MapToolContentMode.FEATURE_SETTINGS -> showMainContent()
             else ->
                 when (mode) {
@@ -266,6 +269,15 @@ internal data class PhoneMapUiState(
 
     /** Drag-to-close passes through tiny sizes; keep the sizing the panel had before the drag. */
     fun closeToolAfterDrag(beforeDrag: MapToolPanelState): PhoneMapUiState = copy(toolPanel = beforeDrag.close())
+
+    /** Settings opened from outside their panel, such as from the route builder. */
+    fun openFeatureSettings(tool: MapTool): PhoneMapUiState {
+        val settings = closeTool().selectTool(tool).showFeatureSettings()
+        return settings.copy(
+            toolPanel = settings.toolPanel.copy(openedOnSettings = true),
+            toolLauncherExpanded = false,
+        )
+    }
 
     fun showFeatureSettings(): PhoneMapUiState = copy(toolPanel = toolPanel.showFeatureSettings())
 
