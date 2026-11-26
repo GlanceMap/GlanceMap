@@ -17,6 +17,7 @@ import androidx.compose.material.icons.filled.Hiking
 import androidx.compose.material.icons.filled.Navigation
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.Watch
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -54,12 +55,17 @@ internal data class PhoneHikeHeaderInfo(
     val pace: String = "",
     val weatherLoaded: Boolean,
     val weatherLoading: Boolean,
-    /** Route title for the Start button's description, and whether that button shows. */
+    /** When the loaded forecasts were fetched, as a clock time under the weather icon. */
+    val weatherUpdatedLabel: String? = null,
+    /** True when an older saved forecast is shown because a fresh one could not be loaded. */
+    val weatherStale: Boolean = false,
+    /** Route title for the navigation icon's description, and whether that icon shows. */
     val routeTitle: String = "",
     val start: PhoneHikeStartState = PhoneHikeStartState.HIDDEN,
+    val sendToWatch: PhoneHikeSendToWatchState = PhoneHikeSendToWatchState.HIDDEN,
 )
 
-/** The Hike header's Start button, which starts phone navigation like Start on a Library GPX. */
+/** The Activity header's navigation icon, which starts phone navigation like Start on a Library GPX. */
 internal enum class PhoneHikeStartState {
     /** No start action, or this route is already being guided (the navigation panel takes over). */
     HIDDEN,
@@ -70,6 +76,16 @@ internal enum class PhoneHikeStartState {
     STARTING,
 }
 
+/** The Activity header's Send to Watch icon. */
+internal enum class PhoneHikeSendToWatchState {
+    /** The watch is off, or the tab does not show a Library GPX. */
+    HIDDEN,
+    READY,
+
+    /** A mission day is being cut from its GPX for the watch. */
+    PREPARING,
+}
+
 internal class PhoneHikeHeaderActions(
     val onDeparture: () -> Unit,
     val onArrival: () -> Unit,
@@ -77,11 +93,13 @@ internal class PhoneHikeHeaderActions(
     val onWeather: (Boolean) -> Unit,
     val onActivity: (PhoneActivityProfile) -> Unit,
     val onStart: () -> Unit = {},
+    val onSendToWatch: () -> Unit = {},
 )
 
 /**
  * One row with departure, walking time and arrival (either time can be set; the other follows), the pacing menu,
- * the route-weather button and Start, then one small line of route numbers. The tab above already names the route.
+ * and the route-weather button, then one small line of route numbers ending with the phone-navigation and Send to
+ * Watch icons. The tab above already names the route.
  */
 @Suppress("FunctionNaming")
 @Composable
@@ -114,9 +132,12 @@ internal fun PhoneHikePlanHeader(
             }
             ActivityMenu(info.activity, info.pace, actions.onActivity)
             WeatherButton(info, actions.onWeather)
-            StartButton(info, actions.onStart)
         }
-        PhoneHikeStatsLine(info.stats)
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f)) { PhoneHikeStatsLine(info.stats) }
+            StartButton(info, actions.onStart)
+            SendToWatchButton(info.sendToWatch, actions.onSendToWatch)
+        }
     }
 }
 
@@ -132,18 +153,21 @@ private fun WeatherButton(
                 CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
             }
         info.weatherLoaded ->
-            IconButton(onClick = { onWeather(true) }, modifier = Modifier.size(40.dp).testTag("hike-refresh-weather")) {
-                // A cloud with a small refresh arrow, so it reads as "refresh weather", not a generic reload.
-                Box(Modifier.size(24.dp)) {
-                    Icon(Icons.Default.Cloud, stringResource(R.string.hike_refresh_weather))
-                    Icon(
-                        Icons.Default.Refresh,
-                        null,
-                        Modifier
-                            .size(12.dp)
-                            .align(Alignment.BottomEnd)
-                            .background(MaterialTheme.colorScheme.surface, CircleShape),
-                    )
+            IconButton(onClick = { onWeather(true) }, modifier = Modifier.size(48.dp).testTag("hike-refresh-weather")) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    // A cloud with a small refresh arrow, so it reads as "refresh weather", not a generic reload.
+                    Box(Modifier.size(22.dp)) {
+                        Icon(Icons.Default.Cloud, stringResource(R.string.hike_refresh_weather), Modifier.size(22.dp))
+                        Icon(
+                            Icons.Default.Refresh,
+                            null,
+                            Modifier
+                                .size(11.dp)
+                                .align(Alignment.BottomEnd)
+                                .background(MaterialTheme.colorScheme.surface, CircleShape),
+                        )
+                    }
+                    info.weatherUpdatedLabel?.let { WeatherUpdatedLabel(it, info.weatherStale) }
                 }
             }
         else ->
@@ -156,14 +180,35 @@ private fun WeatherButton(
     }
 }
 
-/** Same tonal navigation icon as Start on a Library GPX row. */
+/** When the forecasts were fetched, under the weather icon; in the error colour when an older one is shown. */
+@Suppress("FunctionNaming")
+@Composable
+private fun WeatherUpdatedLabel(
+    label: String,
+    stale: Boolean,
+) {
+    val description =
+        stringResource(if (stale) R.string.hike_forecast_stale else R.string.hike_forecast_updated, label)
+    Text(
+        label,
+        style = MaterialTheme.typography.labelSmall,
+        color = if (stale) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 1,
+        modifier = Modifier.testTag("hike-weather-updated").semantics { contentDescription = description },
+    )
+}
+
+/**
+ * Same tonal navigation icon as Start on a Library GPX row. Hidden while any route is guided or being prepared, whose
+ * card then shows its own Pause and Stop.
+ */
 @Suppress("FunctionNaming")
 @Composable
 private fun StartButton(
     info: PhoneHikeHeaderInfo,
     onStart: () -> Unit,
 ) {
-    if (info.start == PhoneHikeStartState.HIDDEN) return
+    if (info.start != PhoneHikeStartState.READY && info.start != PhoneHikeStartState.STARTING) return
     val starting = info.start == PhoneHikeStartState.STARTING
     val description =
         stringResource(
@@ -172,13 +217,36 @@ private fun StartButton(
         )
     FilledTonalIconButton(
         onClick = onStart,
-        enabled = info.start == PhoneHikeStartState.READY,
+        enabled = !starting,
         modifier = Modifier.size(40.dp).testTag("hike-start-guidance").semantics { contentDescription = description },
     ) {
         if (starting) {
             CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
         } else {
             Icon(Icons.Default.Navigation, contentDescription = null, modifier = Modifier.size(20.dp))
+        }
+    }
+}
+
+/** Sends what the tab shows to the watch: the whole GPX, or the mission day cut from it. */
+@Suppress("FunctionNaming")
+@Composable
+private fun SendToWatchButton(
+    state: PhoneHikeSendToWatchState,
+    onSendToWatch: () -> Unit,
+) {
+    if (state == PhoneHikeSendToWatchState.HIDDEN) return
+    val preparing = state == PhoneHikeSendToWatchState.PREPARING
+    val description = stringResource(R.string.transfer_title_send_to_watch)
+    FilledTonalIconButton(
+        onClick = onSendToWatch,
+        enabled = !preparing,
+        modifier = Modifier.size(40.dp).testTag("hike-send-to-watch").semantics { contentDescription = description },
+    ) {
+        if (preparing) {
+            CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+        } else {
+            Icon(Icons.Default.Watch, contentDescription = null, modifier = Modifier.size(20.dp))
         }
     }
 }

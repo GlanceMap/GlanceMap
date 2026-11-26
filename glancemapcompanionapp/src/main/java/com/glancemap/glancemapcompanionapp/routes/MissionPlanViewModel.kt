@@ -142,6 +142,25 @@ class MissionPlanViewModel(
         onPlanned: () -> Unit,
     ) = planAdventureRoute({ requireNotNull(routeLibraryRepository.importRoute(uri).selectedRouteId) }, onPlanned)
 
+    /** Creates the adventure in [update] and splits one library GPX across its days, as for a whole trip. */
+    fun createAdventureFromRoute(
+        routeId: String,
+        update: MissionAdventureUpdate,
+        onCreated: (MissionAdventure) -> Unit,
+    ) {
+        viewModelScope.launch {
+            var created: MissionAdventure? = null
+            mutate(MissionPlanMutationOperation.UPDATE_ADVENTURE) {
+                val details = requireNotNull(routeLibraryRepository.routeDetails(routeId)) { MISSING_GPX }
+                val adventureId = missionPlanRepository.saveAdventure(null, update).selectedAdventureId
+                missionPlanRepository.planSelectedAdventureRoute(routeId, details).also { index ->
+                    created = index.adventures.firstOrNull { it.id == adventureId }
+                }
+            }
+            created?.let(onCreated)
+        }
+    }
+
     private fun planAdventureRoute(
         route: suspend () -> String,
         onPlanned: () -> Unit,
@@ -150,30 +169,8 @@ class MissionPlanViewModel(
             var planned = false
             mutate(MissionPlanMutationOperation.UPDATE_SEGMENT) {
                 val routeId = route()
-                val details =
-                    requireNotNull(
-                        routeLibraryRepository.routeDetails(routeId),
-                    ) { "This GPX is no longer in your library. Import it again or choose another route." }
-                val current = missionPlanRepository.load()
-                val adventureId =
-                    requireNotNull(current.selectedAdventureId) { "Choose an adventure before loading its GPX." }
-                val hikes =
-                    current.days
-                        .filter { it.adventureId == adventureId && !it.isRestDay }
-                        .sortedBy { it.dayNumber }
-                require(hikes.isNotEmpty()) { "Add a hiking day before loading a GPX." }
-                val index =
-                    if (hikes.size == 1) {
-                        missionPlanRepository.assignRoute(hikes.single().id, routeId)
-                    } else {
-                        missionPlanRepository.planStages(
-                            adventureId,
-                            routeId,
-                            hikes.map { it.id },
-                            details.profile.suggestStageStops(hikes.size),
-                            details.profile.totalDistanceMeters,
-                        )
-                    }
+                val details = requireNotNull(routeLibraryRepository.routeDetails(routeId)) { MISSING_GPX }
+                val index = missionPlanRepository.planSelectedAdventureRoute(routeId, details)
                 planned = true
                 index
             }

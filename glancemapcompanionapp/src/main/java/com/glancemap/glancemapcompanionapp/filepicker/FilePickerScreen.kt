@@ -66,7 +66,8 @@ import com.glancemap.glancemapcompanionapp.gpxopen.PhoneGpxOpenViewModel
 import com.glancemap.glancemapcompanionapp.gpxopen.PhoneGpxOpenWatch
 import com.glancemap.glancemapcompanionapp.gpxopen.phoneGpxOpenPois
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeCheckpointLibrary
-import com.glancemap.glancemapcompanionapp.hike.PhoneHikeSendToWatchButton
+import com.glancemap.glancemapcompanionapp.hike.PhoneHikeMissionRequest
+import com.glancemap.glancemapcompanionapp.hike.PhoneHikeRouteActions
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeStartAction
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeTabActions
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeTabRow
@@ -74,6 +75,7 @@ import com.glancemap.glancemapcompanionapp.hike.PhoneHikeViewModel
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeWatchTarget
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeWorkspace
 import com.glancemap.glancemapcompanionapp.hike.phoneHikeGuidanceDraft
+import com.glancemap.glancemapcompanionapp.hike.phoneHikeSendToWatchState
 import com.glancemap.glancemapcompanionapp.hike.phoneHikeWatchTarget
 import com.glancemap.glancemapcompanionapp.hike.tabSection
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryActions
@@ -121,6 +123,7 @@ import com.glancemap.glancemapcompanionapp.routes.RouteWeatherUiState
 import com.glancemap.glancemapcompanionapp.routes.completedAt
 import com.glancemap.glancemapcompanionapp.routes.liveHikeWeatherContext
 import com.glancemap.glancemapcompanionapp.routes.matchesActiveHike
+import com.glancemap.glancemapcompanionapp.routes.missionAdventureUpdateForRoute
 import com.glancemap.glancemapcompanionapp.routes.rememberMissionArrivalPickState
 import com.glancemap.glancemapcompanionapp.routes.toUpdate
 import com.glancemap.glancemapcompanionapp.routes.tripMapLayer
@@ -1267,6 +1270,17 @@ internal fun FilePickerScreen(
                                     libraryState = routeLibraryUiState,
                                     missionPlanUiState = missionPlanUiState,
                                     watchEnabled = watchEnabled,
+                                    onPlanMission = { routeId, request, startTime ->
+                                        missionPlanViewModel.createAdventureFromRoute(
+                                            routeId,
+                                            missionAdventureUpdateForRoute(
+                                                request.name,
+                                                request.startDate,
+                                                request.days,
+                                                startTime,
+                                            ),
+                                        ) { adventure -> openMissionOnMap(adventure, null) }
+                                    },
                                     onSendToWatch = { target ->
                                         val send = { uri: Uri? ->
                                             if (uri == null) {
@@ -2104,8 +2118,10 @@ private fun CompanionTodayHikeContent(
     missionPlanUiState: MissionPlanUiState,
     watchEnabled: Boolean,
     onSendToWatch: (PhoneHikeWatchTarget) -> Unit,
+    onPlanMission: (routeId: String, PhoneHikeMissionRequest, startTime: String?) -> Unit,
 ) {
     val hike by hikeController.state.collectAsState()
+    var planningMission by remember { mutableStateOf(false) }
     val watchTarget =
         remember(hike.model, libraryState.routes, missionPlanUiState.days) {
             hike.model?.let { model ->
@@ -2116,15 +2132,29 @@ private fun CompanionTodayHikeContent(
                 )
             }
         }
-    PhoneHikeWorkspace(hikeController, start) {
+    PhoneHikeWorkspace(
+        hikeController,
+        start,
+        PhoneHikeRouteActions(
+            sendToWatch = phoneHikeSendToWatchState(watchEnabled, watchTarget, missionPlanUiState.isPreparingTransfer),
+            onSendToWatch = { watchTarget?.let(onSendToWatch) },
+            // Only a whole Library GPX can be split into the days of a new mission.
+            onPlanMission =
+                watchTarget?.takeIf { it.day == null }?.let { target ->
+                    { request ->
+                        planningMission = true
+                        onPlanMission(target.routeId, request, hike.plan?.startTime)
+                    }
+                },
+        ),
+    ) {
         if (libraryState.isImporting) LinearProgressIndicator(Modifier.fillMaxWidth())
         libraryState.message?.takeIf(String::isNotBlank)?.let {
             Text(it, color = MaterialTheme.colorScheme.error)
         }
-        // With the watch turned off, the Send to Watch screen is not reachable either.
-        if (watchEnabled && watchTarget != null) {
-            PhoneHikeSendToWatchButton(enabled = !missionPlanUiState.isPreparingTransfer) {
-                onSendToWatch(watchTarget)
+        if (planningMission) {
+            missionPlanUiState.message?.takeIf(String::isNotBlank)?.let {
+                Text(it, color = MaterialTheme.colorScheme.error)
             }
         }
     }

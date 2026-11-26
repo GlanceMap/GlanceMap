@@ -41,6 +41,7 @@ import kotlin.math.roundToInt
 internal fun PhoneHikeWorkspace(
     controller: PhoneHikeViewModel,
     start: PhoneHikeStartAction? = null,
+    routeActions: PhoneHikeRouteActions = PhoneHikeRouteActions(),
     footer: @Composable () -> Unit = {},
 ) {
     val ui by controller.state.collectAsState()
@@ -161,13 +162,21 @@ internal fun PhoneHikeWorkspace(
                     departureLabel = departure?.let { hikeClockLabel(it, zone, LocalDate.now(zone)) },
                     finishLabel = finish?.let { hikeClockLabel(it, zone, departure.atZone(zone).toLocalDate()) } ?: "—",
                     durationLabel = hikeDuration(timeline.totalSeconds),
-                    stats = phoneHikeHeaderStats(model, metric, phoneHikeDaylightMinutes(finish, sunset)),
+                    stats =
+                        phoneHikeHeaderStats(
+                            model,
+                            metric,
+                            phoneHikeDaylightMinutes(finish, summary?.sunrise, sunset),
+                        ),
                     activity = PhoneActivityProfile.fromStorageValue(model.route.etaConfig.activityProfile),
                     pace = hikePace(model.route.etaConfig.flatSpeedMps, metric),
                     weatherLoaded = ui.weather.isNotEmpty(),
                     weatherLoading = ui.weatherLoading,
+                    weatherUpdatedLabel = phoneHikeWeatherUpdatedLabel(ui.weather, zone),
+                    weatherStale = ui.weather.any { it.stale },
                     routeTitle = model.route.title,
                     start = phoneHikeStartState(start, model.route, guidanceMatches, guidance),
+                    sendToWatch = routeActions.sendToWatch,
                 ),
                 PhoneHikeHeaderActions(
                     onDeparture = {
@@ -181,6 +190,7 @@ internal fun PhoneHikeWorkspace(
                     onWeather = controller::loadWeather,
                     onActivity = controller::setActivity,
                     onStart = { start?.onStart?.invoke(model.route) },
+                    onSendToWatch = routeActions.onSendToWatch,
                 ),
             )
             if (issue != null && shiftSeconds == null) {
@@ -332,6 +342,10 @@ internal fun PhoneHikeWorkspace(
                 onAttribution = { runCatching { uriHandler.openUri("https://open-meteo.com/") } },
             )
             if (!ui.data.previewSelected) PhoneGuidancePanel()
+            PhoneHikePlanMissionChip(
+                phoneHikeMissionRoute(model, timeline, departure, zone, metric),
+                routeActions.onPlanMission,
+            )
             footer()
             if (bestStartOpen) {
                 PhoneHikeBestStartDialog(

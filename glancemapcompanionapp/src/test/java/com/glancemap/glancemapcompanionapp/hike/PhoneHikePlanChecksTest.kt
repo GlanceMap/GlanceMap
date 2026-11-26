@@ -48,8 +48,30 @@ class PhoneHikePlanChecksTest {
         val summary = requireNotNull(phoneHikeWeatherSummary(timeline, lookup, start, zone))
         val alert = summary.alerts.filterIsInstance<PhoneHikeWeatherAlert.LowDaylight>().single()
         assertTrue(alert.minutesLeft in 29..30)
-        assertEquals(alert.minutesLeft, phoneHikeDaylightMinutes(finish, summary.sunset))
+        assertEquals(alert.minutesLeft, phoneHikeDaylightMinutes(finish, summary.sunrise, summary.sunset))
         assertTrue(summary.alerts.none { it is PhoneHikeWeatherAlert.AfterSunset })
+    }
+
+    @Test
+    fun finishingBeforeSunriseCountsDaylightFromSunrise() {
+        val finish = Instant.parse("2026-11-14T03:50:00Z")
+        val start = Instant.parse("2026-11-14T00:10:00Z")
+        val lookup = PhoneHikeForecastLookup(model, plan, samples(dry = 0..23))
+        val summary = requireNotNull(phoneHikeWeatherSummary(timeline, lookup, start, zone))
+        assertEquals(Instant.parse("2026-11-14T06:00:00Z"), summary.sunrise)
+        // 06:00 to 20:00, not 03:50 to 20:00 (16 h 10).
+        assertEquals(14 * 60L, phoneHikeDaylightMinutes(finish, summary.sunrise, summary.sunset))
+    }
+
+    @Test
+    fun daylightCountsFromTheFinishOnceTheSunIsUp() {
+        val sunrise = Instant.parse("2026-11-14T06:00:00Z")
+        val sunset = Instant.parse("2026-11-14T20:00:00Z")
+        assertEquals(14 * 60L, phoneHikeDaylightMinutes(sunrise, sunrise, sunset))
+        assertEquals(5 * 60L, phoneHikeDaylightMinutes(sunset.minusSeconds(5 * 3_600), sunrise, sunset))
+        assertEquals(-30L, phoneHikeDaylightMinutes(sunset.plusSeconds(1_800), sunrise, sunset))
+        assertEquals(60L, phoneHikeDaylightMinutes(sunset.minusSeconds(3_600), null, sunset))
+        assertNull(phoneHikeDaylightMinutes(sunset, sunrise, null))
     }
 
     @Test

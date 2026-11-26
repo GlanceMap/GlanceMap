@@ -13,6 +13,15 @@ class PhoneHikeWatchSendTest {
     private val days = listOf(first, second)
 
     @Test
+    fun sendToWatchIconHidesWithoutWatchOrTargetAndSpinsWhilePreparing() {
+        val target = PhoneHikeWatchTarget("r1")
+        assertEquals(PhoneHikeSendToWatchState.HIDDEN, phoneHikeSendToWatchState(false, target, false))
+        assertEquals(PhoneHikeSendToWatchState.HIDDEN, phoneHikeSendToWatchState(true, null, true))
+        assertEquals(PhoneHikeSendToWatchState.PREPARING, phoneHikeSendToWatchState(true, target, true))
+        assertEquals(PhoneHikeSendToWatchState.READY, phoneHikeSendToWatchState(true, target, false))
+    }
+
+    @Test
     fun `sends the whole library route when the tab shows all of it`() {
         assertEquals(PhoneHikeWatchTarget("loop"), target(0.0, 10_000.0))
     }

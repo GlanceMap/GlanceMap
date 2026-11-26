@@ -136,7 +136,7 @@ internal fun PhoneHikeStatsLine(stats: List<PhoneHikeStat>) {
     }
 }
 
-/** Distance, climb and descent for the whole route, plus time to sunset when the hike ends before it. */
+/** Distance, climb and descent for the whole route, plus the daylight left when the hike ends before sunset. */
 @Composable
 internal fun phoneHikeHeaderStats(
     model: PhoneHikeRouteModel,

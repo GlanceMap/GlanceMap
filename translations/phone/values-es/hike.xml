@@ -174,4 +174,12 @@
 
     <string name="hike_weather_visibility">%1$.0f km</string>
 
+    <string name="hike_plan_mission">Planificar como misión</string>
+    <string name="hike_plan_mission_name">Nombre</string>
+    <string name="hike_plan_mission_days">Días de marcha</string>
+    <string name="hike_plan_mission_fewer_days">Menos días</string>
+    <string name="hike_plan_mission_more_days">Más días</string>
+    <string name="hike_plan_mission_start">Fecha de inicio</string>
+    <string name="hike_plan_mission_per_day">Unos %1$s y %2$s al día</string>
+    <string name="hike_plan_mission_create">Crear</string>
 </resources>

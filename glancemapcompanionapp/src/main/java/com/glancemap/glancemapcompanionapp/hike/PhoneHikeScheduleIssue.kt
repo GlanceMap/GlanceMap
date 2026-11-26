@@ -49,11 +49,19 @@ private fun PhoneHikeWeatherSample.lastForecastHour(fallbackZone: ZoneId): Insta
         }.maxOrNull()
 }
 
-/** Minutes of daylight left when the hike finishes; negative after sunset, null when sunset is unknown. */
+/**
+ * Minutes of daylight left when the hike finishes; negative after sunset, null when sunset is unknown. A finish
+ * before [sunrise] counts from sunrise, because the night before it is not daylight.
+ */
 internal fun phoneHikeDaylightMinutes(
     finish: Instant?,
+    sunrise: Instant?,
     sunset: Instant?,
-): Long? = if (finish == null || sunset == null) null else Duration.between(finish, sunset).toMinutes()
+): Long? {
+    if (finish == null || sunset == null) return null
+    val from = sunrise?.takeIf { finish.isBefore(it) } ?: finish
+    return Duration.between(from, sunset).toMinutes()
+}
 
 /**
  * The plan a route opens with: a start that is missing, or on a day already over, becomes [now] so the

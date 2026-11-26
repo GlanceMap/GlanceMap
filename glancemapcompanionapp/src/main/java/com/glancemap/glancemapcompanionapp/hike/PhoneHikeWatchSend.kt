@@ -1,19 +1,5 @@
 package com.glancemap.glancemapcompanionapp.hike
 
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.SendToMobile
-import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
-import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.routes.MissionPlanDay
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRoute
 import kotlin.math.abs
@@ -61,21 +47,16 @@ internal fun phoneHikeWatchTarget(
     return candidates.minByOrNull { (_, length) -> abs(length - section.distanceMeters) }?.first
 }
 
-@Composable
-@Suppress("FunctionNaming") // Compose UI functions use uppercase names.
-internal fun PhoneHikeSendToWatchButton(
-    enabled: Boolean,
-    onClick: () -> Unit,
-) {
-    OutlinedButton(
-        onClick = onClick,
-        enabled = enabled,
-        modifier = Modifier.fillMaxWidth().testTag("hike-send-to-watch"),
-    ) {
-        Icon(Icons.AutoMirrored.Filled.SendToMobile, contentDescription = null)
-        Spacer(Modifier.width(8.dp))
-        Text(stringResource(R.string.transfer_title_send_to_watch))
+/** The header's Send to Watch icon; with the watch turned off, the Send to Watch screen is not reachable either. */
+internal fun phoneHikeSendToWatchState(
+    watchEnabled: Boolean,
+    target: PhoneHikeWatchTarget?,
+    preparing: Boolean,
+): PhoneHikeSendToWatchState =
+    when {
+        !watchEnabled || target == null -> PhoneHikeSendToWatchState.HIDDEN
+        preparing -> PhoneHikeSendToWatchState.PREPARING
+        else -> PhoneHikeSendToWatchState.READY
     }
-}
 
 private const val SAME_START_METERS = 1.0

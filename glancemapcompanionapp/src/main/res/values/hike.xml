@@ -87,4 +87,12 @@
     <string name="hike_best_start_dark">ends after sunset</string>
     <string name="hike_today_badge">Today’s activity</string>
     <string name="hike_settings_title">Activity settings</string>
+    <string name="hike_plan_mission">Plan as a mission</string>
+    <string name="hike_plan_mission_name">Name</string>
+    <string name="hike_plan_mission_days">Hiking days</string>
+    <string name="hike_plan_mission_fewer_days">Fewer days</string>
+    <string name="hike_plan_mission_more_days">More days</string>
+    <string name="hike_plan_mission_start">Start date</string>
+    <string name="hike_plan_mission_per_day">About %1$s and %2$s a day</string>
+    <string name="hike_plan_mission_create">Create</string>
 </resources>
