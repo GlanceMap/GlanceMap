@@ -1,7 +1,6 @@
 package com.glancemap.glancemapcompanionapp.map
 
 import android.content.Context
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -160,9 +159,9 @@ internal class PhoneGpxToolPreferences(
 
 internal const val PHONE_ROUTE_TOOLS_PREFERENCES_NAME = "phone_route_tools"
 
-/** GPX settings > GPX tools settings, in the watch's order. */
+/** GPX settings > GPX creation, in the watch's order; hike routing details sit in their own folder. */
 @Composable
-internal fun phoneGpxToolsSettings() {
+internal fun phoneGpxToolsSettings(onOpenAdvanced: () -> Unit) {
     val context = LocalContext.current
     val preferences = remember(context) { PhoneGpxToolPreferences(context) }
     val profile = remember(context) { PhoneGeneralSettingsPreferences(context).load().activityProfile }
@@ -195,7 +194,26 @@ internal fun phoneGpxToolsSettings() {
         checked = options.allowFerries,
         onCheckedChange = { onChange(options.copy(allowFerries = it)) },
     )
-    if (profile != PhoneActivityProfile.BIKE) phoneGpxAdvancedHikeSettings(options, onChange)
+    if (profile != PhoneActivityProfile.BIKE) {
+        mapToolsSettingsSection(
+            title = stringResource(R.string.phone_route_advanced_hike),
+            summary = stringResource(R.string.phone_route_advanced_hike_summary),
+            onClick = onOpenAdvanced,
+        )
+    }
+}
+
+/** GPX creation > Advanced hike routing. */
+@Composable
+internal fun phoneGpxAdvancedRoutingSettings() {
+    val context = LocalContext.current
+    val preferences = remember(context) { PhoneGpxToolPreferences(context) }
+    val profile = remember(context) { PhoneGeneralSettingsPreferences(context).load().activityProfile }
+    var options by remember(profile) { mutableStateOf(preferences.load(profile)) }
+    phoneGpxAdvancedHikeSettings(options) {
+        options = it
+        preferences.save(profile, it)
+    }
 }
 
 /** Editing any value switches to the custom hike style, as on the watch. */
@@ -208,7 +226,6 @@ private fun phoneGpxAdvancedHikeSettings(
     val onHike: (BRouterHikeProfileParams) -> Unit = {
         onChange(options.copy(preset = BRouterRoutePreset.CUSTOM_HIKE, hike = it))
     }
-    Text(stringResource(R.string.phone_route_advanced_hike))
     phoneRouteOptionPicker(R.string.phone_route_marked, hikingRouteOptions, hike.hikingRoutesPreference) {
         onHike(hike.copy(hikingRoutesPreference = it))
     }

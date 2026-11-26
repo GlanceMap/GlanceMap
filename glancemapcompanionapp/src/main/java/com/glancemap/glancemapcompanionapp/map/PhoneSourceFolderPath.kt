@@ -2,17 +2,21 @@ package com.glancemap.glancemapcompanionapp.map
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.net.Uri
 import android.provider.DocumentsContract
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.core.net.toUri
 import com.glancemap.glancemapcompanionapp.R
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 internal const val PHONE_MAP_FOLDER_PREFERENCES = "phone_offline_map_folder"
 internal const val PHONE_GPX_FOLDER_PREFERENCES = "phone_gpx_folder"
@@ -65,9 +69,9 @@ internal fun phoneFolderDisplayPath(
     }
 }
 
-/** Full path of the folder currently selected for [folder], updated when the selection changes. */
+/** Selected tree URI for [folder], updated when the selection changes. */
 @Composable
-internal fun rememberPhoneSourceFolderPath(folder: PhoneSourceFolder): String? {
+private fun rememberPhoneSourceFolderUri(folder: PhoneSourceFolder): String? {
     val context = LocalContext.current
     val preferences =
         remember(context, folder) {
@@ -89,6 +93,13 @@ internal fun rememberPhoneSourceFolderPath(folder: PhoneSourceFolder): String? {
         preferences.registerOnSharedPreferenceChangeListener(listener)
         onDispose { preferences.unregisterOnSharedPreferenceChangeListener(listener) }
     }
+    return folderUri
+}
+
+/** Full path of the folder currently selected for [folder], updated when the selection changes. */
+@Composable
+internal fun rememberPhoneSourceFolderPath(folder: PhoneSourceFolder): String? {
+    val folderUri = rememberPhoneSourceFolderUri(folder)
     val internalStorageLabel = stringResource(R.string.phone_folder_internal_storage)
     val sdCardLabel = stringResource(R.string.phone_folder_sd_card)
     return remember(folderUri, internalStorageLabel, sdCardLabel) {
@@ -97,3 +108,58 @@ internal fun rememberPhoneSourceFolderPath(folder: PhoneSourceFolder): String? {
             ?.let { documentId -> phoneFolderDisplayPath(documentId, internalStorageLabel, sdCardLabel) }
     }
 }
+
+/**
+ * Number of files in the selected folder that [folder]'s source picks up (direct children only,
+ * like its scan). Null while counting or when the folder cannot be read. [refreshKey] recounts
+ * after a rescan.
+ */
+@Composable
+internal fun rememberPhoneSourceFolderFileCount(
+    folder: PhoneSourceFolder,
+    refreshKey: Any?,
+): Int? {
+    val context = LocalContext.current
+    val folderUri = rememberPhoneSourceFolderUri(folder)
+    val count by produceState<Int?>(initialValue = null, folderUri, refreshKey) {
+        value =
+            folderUri?.let { uri ->
+                withContext(Dispatchers.IO) { countPhoneSourceFolderFiles(context, uri.toUri(), folder) }
+            }
+    }
+    return count
+}
+
+private fun countPhoneSourceFolderFiles(
+    context: Context,
+    treeUri: Uri,
+    folder: PhoneSourceFolder,
+): Int? =
+    runCatching {
+        val childrenUri =
+            DocumentsContract.buildChildDocumentsUriUsingTree(
+                treeUri,
+                DocumentsContract.getTreeDocumentId(treeUri),
+            )
+        val projection =
+            arrayOf(DocumentsContract.Document.COLUMN_DISPLAY_NAME, DocumentsContract.Document.COLUMN_MIME_TYPE)
+        context.contentResolver.query(childrenUri, projection, null, null, null)?.use { cursor ->
+            var count = 0
+            while (cursor.moveToNext()) {
+                val isFile = cursor.getString(1) != DocumentsContract.Document.MIME_TYPE_DIR
+                if (folder.picksUp(cursor.getString(0), isFile)) count++
+            }
+            count
+        }
+    }.getOrNull()
+
+private fun PhoneSourceFolder.picksUp(
+    name: String?,
+    isFile: Boolean,
+): Boolean =
+    when (this) {
+        PhoneSourceFolder.MAPS -> isPhoneOfflineMapDocumentCandidate(name, isFile)
+        PhoneSourceFolder.GPX -> name != null && isFile && isPhoneGpxFolderFileName(name)
+        // Elevation and routing folders report their own counts after each sync.
+        PhoneSourceFolder.ELEVATION, PhoneSourceFolder.ROUTING -> false
+    }

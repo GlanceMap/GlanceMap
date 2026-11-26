@@ -93,7 +93,7 @@ internal fun PhoneOfflineBundleDialog(
             pausedSelection?.demSource ?: initialDemSource,
         )
     }
-    var showingBundleContent by remember { mutableStateOf(false) }
+    var showingBundleContent by remember { mutableStateOf(PhoneOfflineBundleContentsRequest.consume()) }
 
     fun savePausedOptions() {
         if (editingPaused && pausedSelection != null) {
@@ -121,6 +121,10 @@ internal fun PhoneOfflineBundleDialog(
                 (state is PhoneOfflineBundleDownloadState.Idle && !showingRefreshResults) ||
                     (editingPaused && pausedSelection != null)
             )
+    // A contents request from Settings only applies while the bundle can still be edited.
+    LaunchedEffect(Unit) {
+        if (!canEditBundleContents) showingBundleContent = false
+    }
     val selectedArea = OamDownloadCatalog.areas.firstOrNull { it.id == selectedAreaId }
     val selectorState =
         PhoneOfflineBundleSelectorState(
@@ -131,7 +135,7 @@ internal fun PhoneOfflineBundleDialog(
             statusByAreaId = uiState.statusByAreaId,
         )
 
-    if (showingBundleContent) {
+    if (showingBundleContent && canEditBundleContents) {
         PhoneOfflineBundleContentScreen(
             onBack = { showingBundleContent = false },
             onDismiss = onDismiss,

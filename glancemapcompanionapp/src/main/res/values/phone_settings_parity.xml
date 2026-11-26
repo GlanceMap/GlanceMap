@@ -51,7 +51,7 @@
     <string name="phone_poi_list_tap_show">Show on map</string>
     <string name="phone_fullscreen_mode">Fullscreen mode</string>
     <string name="phone_fullscreen_summary">Choose visible controls</string>
-    <string name="phone_gpx_tools_settings">GPX tools settings</string>
+    <string name="phone_gpx_tools_settings">GPX creation</string>
     <string name="phone_gpx_tools_summary">Route creation defaults</string>
     <string name="phone_gpx_advanced_filter">Advanced Filter</string>
     <string name="phone_gpx_advanced_filter_summary">Fine-tune ascent and descent in guidance and hike plans. Most tracks can stay on the defaults.</string>
@@ -119,4 +119,21 @@
     <string name="phone_folder_internal_storage">Internal storage</string>
     <string name="phone_folder_sd_card">SD card</string>
     <string name="phone_map_folder_selected_path">Map folder: %1$s</string>
+    <plurals name="phone_folder_gpx_file_count">
+        <item quantity="one">%1$d GPX file</item>
+        <item quantity="other">%1$d GPX files</item>
+    </plurals>
+    <plurals name="phone_folder_map_file_count">
+        <item quantity="one">%1$d map file</item>
+        <item quantity="other">%1$d map files</item>
+    </plurals>
+    <string name="phone_rec_source">Source</string>
+    <string name="phone_rec_source_summary">GPS, DEM &amp; sensors</string>
+    <string name="phone_rec_advanced_summary">Smoothing, progress vibration</string>
+    <string name="map_tools_settings_luggage_weight">Luggage weight: %1$.1f kg</string>
+    <string name="phone_rec_luggage_weight">Luggage weight: %1$d kg</string>
+    <string name="phone_settings_advanced_general_summary">Storage, cache and reset</string>
+    <string name="phone_guidance_advanced_summary">Route start, turn alerts, off-route, screen-off saver</string>
+    <string name="phone_gpx_advanced_filter_folder_summary">Ascent and descent filter</string>
+    <string name="phone_route_advanced_hike_summary">Marked routes, paths and difficulty</string>
 </resources>

@@ -33,12 +33,10 @@ internal enum class MapToolFeatureSettingsSection {
     ROOT,
     MAP_DATA,
     MAP_ONLINE,
-    MAP_THEME,
     MAP_DISPLAY,
     MAP_FULLSCREEN,
     MAP_TERRAIN,
     MAP_3D,
-    MAP_ZOOM,
     GPX_SOURCES,
     GPX_TOOLS,
     GPX_APPEARANCE,
@@ -47,6 +45,12 @@ internal enum class MapToolFeatureSettingsSection {
     GENERAL_ACTIVITY,
     GENERAL_RECORDING,
     GENERAL_RECORDING_DASHBOARD,
+    GENERAL_RECORDING_SOURCE,
+    GENERAL_RECORDING_ADVANCED,
+    GENERAL_ADVANCED,
+    GUIDANCE_ADVANCED,
+    GPX_ELEVATION_FILTER,
+    GPX_ROUTING_ADVANCED,
     GENERAL_TURN_BY_TURN,
     GENERAL_GPS,
     GENERAL_COMPASS,
@@ -59,9 +63,15 @@ internal data class MapToolPanelState(
     val contentMode: MapToolContentMode = MapToolContentMode.MAIN,
     val featureSettingsSection: MapToolFeatureSettingsSection = MapToolFeatureSettingsSection.ROOT,
     val splitFraction: Float = DEFAULT_MAP_TOOL_PANEL_FRACTION,
+    /** Content settings (Routes, POI or Maps) shown inside the Library panel, like Layers' settings. */
+    val librarySettingsTool: MapTool? = null,
 ) {
     val hasFeatureSettingsBack: Boolean
         get() = contentMode == MapToolContentMode.FEATURE_SETTINGS
+
+    /** Tool whose settings the panel shows: the Library's content tool, otherwise the active tool. */
+    val settingsTool: MapTool?
+        get() = librarySettingsTool ?: activeTool
 
     fun select(tool: MapTool): MapToolPanelState =
         when {
@@ -72,9 +82,10 @@ internal data class MapToolPanelState(
                     activeTool = tool,
                     mode = if (mode == MapToolPanelMode.EXPANDED) mode else MapToolPanelMode.SPLIT,
                     contentMode = MapToolContentMode.MAIN,
+                    librarySettingsTool = null,
                 )
             mode == MapToolPanelMode.CLOSED -> copy(activeTool = tool, mode = MapToolPanelMode.SPLIT)
-            else -> copy(activeTool = tool, contentMode = MapToolContentMode.MAIN)
+            else -> copy(activeTool = tool, contentMode = MapToolContentMode.MAIN, librarySettingsTool = null)
         }
 
     fun showFeatureSettings(): MapToolPanelState =
@@ -90,10 +101,20 @@ internal data class MapToolPanelState(
             )
             ?: this
 
+    /** Opens a Library content tool's settings inside the Library panel. */
+    fun showLibrarySettings(tool: MapTool): MapToolPanelState =
+        takeIf { activeTool == MapTool.LIBRARY && tool in libraryContentSettingsTools }
+            ?.copy(
+                contentMode = MapToolContentMode.FEATURE_SETTINGS,
+                featureSettingsSection = MapToolFeatureSettingsSection.ROOT,
+                librarySettingsTool = tool,
+            )
+            ?: this
+
     fun showFeatureSettingsSection(section: MapToolFeatureSettingsSection): MapToolPanelState =
         takeIf {
-            activeTool in featureSettingsTools &&
-                activeTool?.let { tool -> sectionBelongsToTool(section, tool) } == true
+            settingsTool in featureSettingsTools &&
+                settingsTool?.let { tool -> sectionBelongsToTool(section, tool) } == true
         }?.copy(
             contentMode = MapToolContentMode.FEATURE_SETTINGS,
             featureSettingsSection = section,
@@ -104,6 +125,7 @@ internal data class MapToolPanelState(
         copy(
             contentMode = MapToolContentMode.MAIN,
             featureSettingsSection = MapToolFeatureSettingsSection.ROOT,
+            librarySettingsTool = null,
         )
 
     fun expand(): MapToolPanelState =
@@ -119,9 +141,8 @@ internal data class MapToolPanelState(
     fun back(): MapToolPanelState =
         when {
             contentMode == MapToolContentMode.FEATURE_SETTINGS && activeTool == MapTool.LAYER -> showMainContent()
-            contentMode == MapToolContentMode.FEATURE_SETTINGS &&
-                featureSettingsSection == MapToolFeatureSettingsSection.GENERAL_RECORDING_DASHBOARD ->
-                copy(featureSettingsSection = MapToolFeatureSettingsSection.GENERAL_RECORDING)
+            contentMode == MapToolContentMode.FEATURE_SETTINGS && parentSettingsSection() != null ->
+                copy(featureSettingsSection = checkNotNull(parentSettingsSection()))
             // The general settings root is the SETTINGS main page; returning there (not to a
             // feature-settings copy of it) restores that page's saved scroll position.
             contentMode == MapToolContentMode.FEATURE_SETTINGS && activeTool == MapTool.SETTINGS -> showMainContent()
@@ -151,8 +172,8 @@ internal data class MapToolPanelState(
             MapTool.GPX -> section in gpxFeatureSettingsSections
             MapTool.POI -> section in poiFeatureSettingsSections
             MapTool.LAYER -> section == MapToolFeatureSettingsSection.MAP_DISPLAY
+            MapTool.HIKE -> section in hikeFeatureSettingsSections
             MapTool.LIBRARY,
-            MapTool.HIKE,
             MapTool.REC,
             MapTool.GPX_TOOLS,
             -> false
@@ -162,17 +183,21 @@ internal data class MapToolPanelState(
     private companion object {
         val featureSettingsTools =
             setOf(MapTool.POI, MapTool.GPX, MapTool.MAPS, MapTool.LAYER, MapTool.HIKE, MapTool.SETTINGS)
+        val libraryContentSettingsTools = setOf(MapTool.GPX, MapTool.POI, MapTool.MAPS)
+        val hikeFeatureSettingsSections =
+            setOf(
+                MapToolFeatureSettingsSection.ROOT,
+                MapToolFeatureSettingsSection.GUIDANCE_ADVANCED,
+            )
         val mapFeatureSettingsSections =
             setOf(
                 MapToolFeatureSettingsSection.ROOT,
                 MapToolFeatureSettingsSection.MAP_DATA,
                 MapToolFeatureSettingsSection.MAP_ONLINE,
-                MapToolFeatureSettingsSection.MAP_THEME,
                 MapToolFeatureSettingsSection.MAP_DISPLAY,
                 MapToolFeatureSettingsSection.MAP_FULLSCREEN,
                 MapToolFeatureSettingsSection.MAP_TERRAIN,
                 MapToolFeatureSettingsSection.MAP_3D,
-                MapToolFeatureSettingsSection.MAP_ZOOM,
             )
         val gpxFeatureSettingsSections =
             setOf(
@@ -180,6 +205,8 @@ internal data class MapToolPanelState(
                 MapToolFeatureSettingsSection.GPX_SOURCES,
                 MapToolFeatureSettingsSection.GPX_APPEARANCE,
                 MapToolFeatureSettingsSection.GPX_TOOLS,
+                MapToolFeatureSettingsSection.GPX_ELEVATION_FILTER,
+                MapToolFeatureSettingsSection.GPX_ROUTING_ADVANCED,
             )
         val poiFeatureSettingsSections =
             setOf(
@@ -193,12 +220,30 @@ internal data class MapToolPanelState(
                 MapToolFeatureSettingsSection.GENERAL_ACTIVITY,
                 MapToolFeatureSettingsSection.GENERAL_RECORDING,
                 MapToolFeatureSettingsSection.GENERAL_RECORDING_DASHBOARD,
+                MapToolFeatureSettingsSection.GENERAL_RECORDING_SOURCE,
+                MapToolFeatureSettingsSection.GENERAL_RECORDING_ADVANCED,
+                MapToolFeatureSettingsSection.GENERAL_ADVANCED,
+                MapToolFeatureSettingsSection.GUIDANCE_ADVANCED,
                 MapToolFeatureSettingsSection.GENERAL_TURN_BY_TURN,
                 MapToolFeatureSettingsSection.GENERAL_GPS,
                 MapToolFeatureSettingsSection.GENERAL_COMPASS,
             )
     }
 }
+
+/** Folder opened from another settings page (not the root); Back returns to that page. */
+private fun MapToolPanelState.parentSettingsSection(): MapToolFeatureSettingsSection? =
+    when (featureSettingsSection) {
+        MapToolFeatureSettingsSection.GENERAL_RECORDING_DASHBOARD,
+        MapToolFeatureSettingsSection.GENERAL_RECORDING_SOURCE,
+        MapToolFeatureSettingsSection.GENERAL_RECORDING_ADVANCED,
+        -> MapToolFeatureSettingsSection.GENERAL_RECORDING
+        MapToolFeatureSettingsSection.GENERAL_DATA -> MapToolFeatureSettingsSection.GENERAL_ADVANCED
+        MapToolFeatureSettingsSection.GPX_ROUTING_ADVANCED -> MapToolFeatureSettingsSection.GPX_TOOLS
+        MapToolFeatureSettingsSection.GUIDANCE_ADVANCED ->
+            MapToolFeatureSettingsSection.GENERAL_TURN_BY_TURN.takeIf { settingsTool == MapTool.SETTINGS }
+        else -> null
+    }
 
 /** The optional upper map source used to compare online and offline coverage. */
 internal sealed interface PhoneMapComparisonLayer {
@@ -276,6 +321,14 @@ internal data class PhoneMapUiState(
     fun closeToolAfterDrag(beforeDrag: MapToolPanelState): PhoneMapUiState = copy(toolPanel = beforeDrag.close())
 
     fun showFeatureSettings(): PhoneMapUiState = copy(toolPanel = toolPanel.showFeatureSettings())
+
+    /** Content settings open inside the Library when it is the open panel, else in their own tool. */
+    fun openContentSettings(tool: MapTool): PhoneMapUiState =
+        if (toolPanel.activeTool == MapTool.LIBRARY) {
+            copy(toolPanel = toolPanel.showLibrarySettings(tool))
+        } else {
+            closeTool().selectTool(tool).showFeatureSettings()
+        }
 
     fun nextComparisonSelectionRequest(): PhoneMapUiState =
         copy(

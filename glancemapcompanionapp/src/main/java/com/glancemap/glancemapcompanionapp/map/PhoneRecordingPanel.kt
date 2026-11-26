@@ -154,7 +154,16 @@ internal fun PhoneRecordingPanel(
                 onValueChange = { value -> onGeneralSettingsChanged(general.settings.copy(userWeightKg = value)) },
                 valueRange = MIN_PHONE_USER_WEIGHT_KG..MAX_PHONE_USER_WEIGHT_KG,
             )
-            Text(stringResource(R.string.phone_rec_backpack_weight, general.settings.backpackWeightKg.roundToInt()))
+            Text(
+                stringResource(
+                    if (profile == PhoneActivityProfile.BIKE) {
+                        R.string.phone_rec_luggage_weight
+                    } else {
+                        R.string.phone_rec_backpack_weight
+                    },
+                    general.settings.backpackWeightKg.roundToInt(),
+                ),
+            )
             Slider(
                 value = general.settings.backpackWeightKg,
                 onValueChange = { value -> onGeneralSettingsChanged(general.settings.copy(backpackWeightKg = value)) },

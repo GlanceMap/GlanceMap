@@ -7,7 +7,6 @@ import androidx.compose.animation.core.animate
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.FiberManualRecord
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Layers
@@ -388,7 +387,9 @@ private fun mapToolPanelSurface(
             )
             HorizontalDivider()
             Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-                content(tool, state.contentMode, state.featureSettingsSection)
+                val contentTool =
+                    if (state.hasFeatureSettingsBack) state.settingsTool ?: tool else tool
+                content(contentTool, state.contentMode, state.featureSettingsSection)
             }
         }
     }
@@ -445,12 +446,7 @@ private fun mapToolPanelHeader(
                 }
                 // A docked panel closes from the end of the toolbar instead.
                 if (!dockedToToolbar) {
-                    IconButton(onClick = actions.onClose) {
-                        Icon(
-                            imageVector = Icons.Filled.Close,
-                            contentDescription = stringResource(R.string.common_action_close),
-                        )
-                    }
+                    mapToolPanelCloseButton(fullScreenPage, actions.onClose)
                 }
             }
             if (compactRecording) {
@@ -518,7 +514,7 @@ private fun RowScope.mapToolHeaderTitle(
                 text =
                     stringResource(
                         if (state.contentMode == MapToolContentMode.FEATURE_SETTINGS) {
-                            state.featureSettingsSection.titleResource(tool)
+                            state.featureSettingsSection.titleResource(state.settingsTool ?: tool)
                         } else {
                             tool.titleResource(state.contentMode)
                         },
@@ -533,7 +529,8 @@ private fun RowScope.mapToolHeaderTitle(
         } else {
             // Layers keeps its legend and settings buttons together at the trailing edge.
             if (tool == MapTool.LAYER) Spacer(Modifier.weight(1f))
-            headerContent(tool)
+            // Library's search/filter row belongs to its list, not to the settings opened inside it.
+            if (tool != MapTool.LIBRARY || !state.hasFeatureSettingsBack) headerContent(tool)
         }
         if (!state.hasFeatureSettingsBack &&
             tool in setOf(MapTool.POI, MapTool.GPX, MapTool.MAPS, MapTool.LAYER, MapTool.HIKE)

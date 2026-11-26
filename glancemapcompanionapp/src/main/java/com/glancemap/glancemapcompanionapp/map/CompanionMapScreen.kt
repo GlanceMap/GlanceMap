@@ -5438,7 +5438,7 @@ internal fun CompanionMapScreen(
                             if (settingsPage) {
                                 navigation.onOpenSettings(tool)
                             } else {
-                                mapUiState = mapUiState.closeTool().selectTool(tool).showFeatureSettings()
+                                mapUiState = mapUiState.openContentSettings(tool)
                             }
                         },
                         onFeatureSettingsSection = { section ->

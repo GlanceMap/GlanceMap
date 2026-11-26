@@ -94,6 +94,7 @@ import com.glancemap.glancemapcompanionapp.map.PhoneMapLocationContext
 import com.glancemap.glancemapcompanionapp.map.PhoneMapPoiViewModel
 import com.glancemap.glancemapcompanionapp.map.PhoneOfflineThemeCatalog
 import com.glancemap.glancemapcompanionapp.map.PhoneRecordingService
+import com.glancemap.glancemapcompanionapp.map.PhoneSettingsCloseRequest
 import com.glancemap.glancemapcompanionapp.map.phoneGuidanceEtaConfig
 import com.glancemap.glancemapcompanionapp.map.phoneMapLegendViewsSaver
 import com.glancemap.glancemapcompanionapp.routes.CompanionGpxRouteParser
@@ -344,13 +345,15 @@ internal fun FilePickerScreen(
     }
     var libraryFilter by rememberSaveable { mutableStateOf(PhoneLibraryFilter.GPX) }
     var librarySearchOpen by rememberSaveable { mutableStateOf(false) }
+
+    // The Library header sits outside the panel content, so its settings tap is handed to the panel.
+    var librarySettingsRequest by remember { mutableStateOf<MapTool?>(null) }
     val librarySaveableState = rememberSaveableStateHolder()
     val mapSaveableState = rememberSaveableStateHolder()
     var mapLegendViews by rememberSaveable(stateSaver = phoneMapLegendViewsSaver) {
         mutableStateOf(emptyList<PhoneMapLegendView>())
     }
     var contentSettingsTool by rememberSaveable { mutableStateOf(MapTool.SETTINGS) }
-    var settingsReturnArea by rememberSaveable { mutableStateOf(CompanionHomeArea.MAP) }
     var settingsReturnToGeneral by rememberSaveable { mutableStateOf(false) }
     var showGpxPicker by rememberSaveable { mutableStateOf(false) }
     var pickGpxForWeather by rememberSaveable { mutableStateOf(false) }
@@ -360,7 +363,8 @@ internal fun FilePickerScreen(
     val returnToMapMenu: () -> Unit = {
         libraryMapTool = null
         activeHomeArea = CompanionHomeArea.MAP
-        coroutineScope.launch { drawerState.open() }
+        // Back from a menu page lands on the menu as it was left, without sliding it in again.
+        coroutineScope.launch { drawerState.snapTo(DrawerValue.Open) }
     }
     var phoneStoredFilesSummary by remember { mutableStateOf(emptyPhoneStoredFilesSummary()) }
     var isLoadingPhoneStoredFiles by remember { mutableStateOf(false) }
@@ -371,9 +375,6 @@ internal fun FilePickerScreen(
         if (settingsReturnToGeneral) {
             contentSettingsTool = MapTool.SETTINGS
             settingsReturnToGeneral = false
-        } else if (settingsReturnArea == CompanionHomeArea.LIBRARY) {
-            libraryMapTool = MapTool.LIBRARY
-            activeHomeArea = CompanionHomeArea.MAP
         } else {
             returnToMapMenu()
         }
@@ -857,7 +858,6 @@ internal fun FilePickerScreen(
                         if (area == CompanionHomeArea.DISCOVER_ROUTES) discoveryMenuRequest += 1L
                         if (area == CompanionHomeArea.SETTINGS) {
                             contentSettingsTool = MapTool.SETTINGS
-                            settingsReturnArea = CompanionHomeArea.MAP
                             settingsReturnToGeneral = false
                         }
                         if (area == CompanionHomeArea.LIVE_HIKE) {
@@ -977,7 +977,12 @@ internal fun FilePickerScreen(
                             onOpenMenu = {
                                 weatherPointSelection = false
                                 pendingMissionRouteDayId = null
-                                if (activeHomeArea == CompanionHomeArea.SETTINGS) {
+                                if (activeHomeArea == CompanionHomeArea.SETTINGS && PhoneSettingsCloseRequest.consume()) {
+                                    settingsReturnToGeneral = false
+                                    libraryMapTool = null
+                                    activeHomeArea = CompanionHomeArea.MAP
+                                    coroutineScope.launch { drawerState.close() }
+                                } else if (activeHomeArea == CompanionHomeArea.SETTINGS) {
                                     returnFromSettings()
                                 } else {
                                     coroutineScope.launch { drawerState.open() }
@@ -1004,16 +1009,17 @@ internal fun FilePickerScreen(
                                         PhoneLibraryHeaderActions(
                                             searchOpen = librarySearchOpen,
                                             onToggleSearch = { librarySearchOpen = !librarySearchOpen },
-                                            onSettings = { tool ->
-                                                contentSettingsTool = tool
-                                                settingsReturnArea = CompanionHomeArea.LIBRARY
-                                                settingsReturnToGeneral = false
-                                                activeHomeArea = CompanionHomeArea.SETTINGS
-                                            },
+                                            onSettings = { tool -> librarySettingsRequest = tool },
                                         ),
                                 ) { libraryFilter = it }
                             },
                             libraryContent = { mapState, mapActions ->
+                                LaunchedEffect(librarySettingsRequest) {
+                                    librarySettingsRequest?.let { tool ->
+                                        librarySettingsRequest = null
+                                        mapActions.onFeatureSettings(tool)
+                                    }
+                                }
                                 librarySaveableState.SaveableStateProvider("phone-library") {
                                     phoneLibraryScreen(
                                         checkpointsContent = {
@@ -1151,12 +1157,7 @@ internal fun FilePickerScreen(
                                                     mapActions.onOpenTool(MapTool.HIKE)
                                                 },
                                                 onOpenMapTools = mapActions.onOpenTool,
-                                                onOpenSettings = { tool ->
-                                                    contentSettingsTool = tool
-                                                    settingsReturnArea = CompanionHomeArea.LIBRARY
-                                                    settingsReturnToGeneral = false
-                                                    activeHomeArea = CompanionHomeArea.SETTINGS
-                                                },
+                                                onOpenSettings = mapActions.onFeatureSettings,
                                                 onMapAction = { action ->
                                                     when (action) {
                                                         MapLibraryAction.ADD_POI -> mapActions.onAddPoi()

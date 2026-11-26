@@ -258,7 +258,7 @@ class MapToolPanelStateTest {
 
         assertEquals(
             poiSettings,
-            poiSettings.showFeatureSettingsSection(MapToolFeatureSettingsSection.MAP_ZOOM),
+            poiSettings.showFeatureSettingsSection(MapToolFeatureSettingsSection.MAP_TERRAIN),
         )
     }
 
@@ -290,7 +290,7 @@ class MapToolPanelStateTest {
             MapToolFeatureSettingsSection.GENERAL_TURN_BY_TURN,
             MapToolFeatureSettingsSection.GENERAL_GPS,
             MapToolFeatureSettingsSection.GENERAL_COMPASS,
-            MapToolFeatureSettingsSection.GENERAL_DATA,
+            MapToolFeatureSettingsSection.GENERAL_ADVANCED,
         ).forEach { section ->
             val page = root.showFeatureSettingsSection(section)
 
@@ -302,11 +302,68 @@ class MapToolPanelStateTest {
     }
 
     @Test
-    fun recordingDashboardBackReturnsToRecordingSettings() {
+    fun librarySettingsOpenInsideTheLibraryAndBackReturnsToIt() {
+        val library = PhoneMapUiState().selectTool(MapTool.LIBRARY)
+        val gpxSettings = library.openContentSettings(MapTool.GPX).toolPanel
+
+        assertEquals(MapTool.LIBRARY, gpxSettings.activeTool)
+        assertEquals(MapToolContentMode.FEATURE_SETTINGS, gpxSettings.contentMode)
+        assertEquals(MapTool.GPX, gpxSettings.settingsTool)
+
+        val gpxTools = gpxSettings.showFeatureSettingsSection(MapToolFeatureSettingsSection.GPX_TOOLS)
+        assertEquals(MapToolFeatureSettingsSection.GPX_TOOLS, gpxTools.featureSettingsSection)
+        assertEquals(gpxSettings, gpxTools.back())
+        assertEquals(library.toolPanel, gpxSettings.back())
+        assertEquals(
+            gpxSettings,
+            gpxSettings.showFeatureSettingsSection(MapToolFeatureSettingsSection.MAP_3D),
+        )
+    }
+
+    @Test
+    fun contentSettingsOutsideTheLibraryStillOpenTheirOwnTool() {
+        val opened = PhoneMapUiState().selectTool(MapTool.LAYER).openContentSettings(MapTool.POI).toolPanel
+
+        assertEquals(MapTool.POI, opened.activeTool)
+        assertEquals(MapToolContentMode.FEATURE_SETTINGS, opened.contentMode)
+        assertEquals(null, opened.librarySettingsTool)
+    }
+
+    @Test
+    fun advancedFoldersBackReturnsToThePageThatOpenedThem() {
+        val settings = MapToolPanelState().select(MapTool.SETTINGS)
+        val storage = settings.showFeatureSettingsSection(MapToolFeatureSettingsSection.GENERAL_DATA)
+        assertEquals(MapToolFeatureSettingsSection.GENERAL_ADVANCED, storage.back().featureSettingsSection)
+
+        val guidance = settings.showFeatureSettingsSection(MapToolFeatureSettingsSection.GUIDANCE_ADVANCED)
+        assertEquals(MapToolFeatureSettingsSection.GENERAL_TURN_BY_TURN, guidance.back().featureSettingsSection)
+
+        val hikeSettings = MapToolPanelState().select(MapTool.HIKE).showFeatureSettings()
+        val hikeAdvanced = hikeSettings.showFeatureSettingsSection(MapToolFeatureSettingsSection.GUIDANCE_ADVANCED)
+        assertEquals(MapToolFeatureSettingsSection.GUIDANCE_ADVANCED, hikeAdvanced.featureSettingsSection)
+        assertEquals(hikeSettings, hikeAdvanced.back())
+
+        val gpxSettings = MapToolPanelState().select(MapTool.GPX).showFeatureSettings()
+        val creation = gpxSettings.showFeatureSettingsSection(MapToolFeatureSettingsSection.GPX_TOOLS)
+        val routing = creation.showFeatureSettingsSection(MapToolFeatureSettingsSection.GPX_ROUTING_ADVANCED)
+        assertEquals(creation, routing.back())
+        val filter = gpxSettings.showFeatureSettingsSection(MapToolFeatureSettingsSection.GPX_ELEVATION_FILTER)
+        assertEquals(gpxSettings, filter.back())
+    }
+
+    @Test
+    fun recordingFoldersBackReturnsToRecordingSettings() {
         val root = MapToolPanelState().select(MapTool.SETTINGS)
-        val page = root.showFeatureSettingsSection(MapToolFeatureSettingsSection.GENERAL_RECORDING_DASHBOARD)
-        assertEquals(MapToolFeatureSettingsSection.GENERAL_RECORDING, page.back().featureSettingsSection)
-        assertEquals(root, page.back().back())
+        listOf(
+            MapToolFeatureSettingsSection.GENERAL_RECORDING_DASHBOARD,
+            MapToolFeatureSettingsSection.GENERAL_RECORDING_SOURCE,
+            MapToolFeatureSettingsSection.GENERAL_RECORDING_ADVANCED,
+        ).forEach { section ->
+            val page = root.showFeatureSettingsSection(section)
+            assertEquals(section, page.featureSettingsSection)
+            assertEquals(MapToolFeatureSettingsSection.GENERAL_RECORDING, page.back().featureSettingsSection)
+            assertEquals(root, page.back().back())
+        }
     }
 
     @Test

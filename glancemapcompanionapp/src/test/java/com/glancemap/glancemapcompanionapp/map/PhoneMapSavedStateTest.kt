@@ -50,7 +50,7 @@ class PhoneMapSavedStateTest {
                                 activeTool = MapTool.MAPS,
                                 mode = MapToolPanelMode.EXPANDED,
                                 contentMode = MapToolContentMode.FEATURE_SETTINGS,
-                                featureSettingsSection = MapToolFeatureSettingsSection.MAP_ZOOM,
+                                featureSettingsSection = MapToolFeatureSettingsSection.MAP_TERRAIN,
                             ),
                         toolLauncherExpanded = true,
                         mapMode = PhoneMapMode(PhoneMapOrientation.HEADING_UP, PhoneMapFollowMode.FREE, 123f),

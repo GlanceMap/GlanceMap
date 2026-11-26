@@ -8,7 +8,6 @@ package com.glancemap.glancemapcompanionapp.map
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -26,7 +25,6 @@ import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Landscape
 import androidx.compose.material.icons.filled.Timeline
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -433,33 +431,36 @@ internal fun mapToolsOnlineSourcePicker(
 ) {
     var expanded by remember { mutableStateOf(false) }
     val selectedLabel = PhoneMapRendererCatalog.onlineSourceLabel(selected)
-    Box {
-        OutlinedButton(
-            onClick = { expanded = true },
-            enabled = sources.isNotEmpty(),
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Text(
-                text = "${stringResource(R.string.map_source_online)}: $selectedLabel",
-                modifier = Modifier.weight(1f),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Icon(Icons.Filled.ArrowDropDown, contentDescription = null)
-        }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            sources.forEach { source ->
-                DropdownMenuItem(
-                    text = { Text(PhoneMapRendererCatalog.onlineSourceLabel(source)) },
-                    leadingIcon = {
-                        if (source == selected) Icon(Icons.Filled.Check, contentDescription = null)
-                    },
-                    onClick = {
-                        expanded = false
-                        onSelect(source)
-                    },
+    mapToolsSettingMenuBox(
+        expanded = expanded,
+        onDismissRequest = { expanded = false },
+        button = {
+            OutlinedButton(
+                onClick = { expanded = true },
+                enabled = sources.isNotEmpty(),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(
+                    text = "${stringResource(R.string.map_source_online)}: $selectedLabel",
+                    modifier = Modifier.weight(1f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
+                Icon(Icons.Filled.ArrowDropDown, contentDescription = null)
             }
+        },
+    ) {
+        sources.forEach { source ->
+            DropdownMenuItem(
+                text = { Text(PhoneMapRendererCatalog.onlineSourceLabel(source)) },
+                leadingIcon = {
+                    if (source == selected) Icon(Icons.Filled.Check, contentDescription = null)
+                },
+                onClick = {
+                    expanded = false
+                    onSelect(source)
+                },
+            )
         }
     }
 }
@@ -793,12 +794,20 @@ internal fun mapToolsSettingsPanel(
                 mapToolsSettingsSection(
                     title = stringResource(R.string.map_tools_settings_download_bundle),
                     summary = stringResource(R.string.map_tools_settings_download_summary),
-                    onClick = onOpenBundleDownload,
+                    onClick = {
+                        PhoneOfflineBundleContentsRequest.request()
+                        onOpenBundleDownload()
+                    },
                 )
-                Text(
-                    text = stringResource(R.string.map_tools_settings_maintenance_heading),
-                    modifier = Modifier.padding(top = 12.dp),
+                mapToolsSettingsSection(
+                    title = stringResource(R.string.map_tools_settings_maintenance_heading),
+                    summary = stringResource(R.string.phone_settings_advanced_general_summary),
+                    onClick = { onOpenSettingsSection(MapToolFeatureSettingsSection.GENERAL_ADVANCED) },
                 )
+            }
+
+        MapToolFeatureSettingsSection.GENERAL_ADVANCED ->
+            mapToolPanelColumn(verticalSpacing = 4.dp) {
                 mapToolsSettingsSection(
                     title = stringResource(R.string.map_tools_settings_storage_title),
                     summary =
@@ -828,20 +837,32 @@ internal fun mapToolsSettingsPanel(
                 )
             }
 
-        MapToolFeatureSettingsSection.GENERAL_RECORDING ->
-            phoneRecordingGeneralSettings(state) {
-                onOpenSettingsSection(MapToolFeatureSettingsSection.GENERAL_RECORDING_DASHBOARD)
-            }
-
-        MapToolFeatureSettingsSection.GENERAL_RECORDING_DASHBOARD -> phoneRecordingDashboardSettings(state)
-
-        MapToolFeatureSettingsSection.GENERAL_TURN_BY_TURN -> PhoneHikeSettingsPanel()
-
         MapToolFeatureSettingsSection.GENERAL_GPS -> phoneRecordingGpsGeneralSettings(state)
 
         MapToolFeatureSettingsSection.GENERAL_COMPASS ->
             mapToolPanelColumn { compassSettingsContent() }
 
+        else -> mapToolsActivitySettingsPages(section, state, onOpenSettingsSection)
+    }
+}
+
+/** REC and guidance pages of General settings, with their folders. */
+@Composable
+private fun mapToolsActivitySettingsPages(
+    section: MapToolFeatureSettingsSection,
+    state: MapToolsGeneralState,
+    onOpenSettingsSection: (MapToolFeatureSettingsSection) -> Unit,
+) {
+    when (section) {
+        MapToolFeatureSettingsSection.GENERAL_RECORDING -> phoneRecordingGeneralSettings(state, onOpenSettingsSection)
+        MapToolFeatureSettingsSection.GENERAL_RECORDING_DASHBOARD -> phoneRecordingDashboardSettings(state)
+        MapToolFeatureSettingsSection.GENERAL_RECORDING_SOURCE -> phoneRecordingSourceSettings(state)
+        MapToolFeatureSettingsSection.GENERAL_RECORDING_ADVANCED -> phoneRecordingAdvancedSettings(state)
+        MapToolFeatureSettingsSection.GENERAL_TURN_BY_TURN ->
+            PhoneHikeSettingsPanel {
+                onOpenSettingsSection(MapToolFeatureSettingsSection.GUIDANCE_ADVANCED)
+            }
+        MapToolFeatureSettingsSection.GUIDANCE_ADVANCED -> PhoneHikeSettingsPanel(advanced = true)
         else -> Unit
     }
 }
@@ -925,7 +946,17 @@ private fun mapToolsActivitySettings(
         onValueChange = { value -> onSettingsChanged(settings.copy(userWeightKg = value)) },
         valueRange = MIN_PHONE_USER_WEIGHT_KG..MAX_PHONE_USER_WEIGHT_KG,
     )
-    Text(stringResource(R.string.map_tools_settings_backpack_weight, settings.backpackWeightKg))
+    // Same carried weight as the watch: "Backpack" for hiking, "Luggage" for cycling.
+    Text(
+        stringResource(
+            if (settings.activityProfile == PhoneActivityProfile.BIKE) {
+                R.string.map_tools_settings_luggage_weight
+            } else {
+                R.string.map_tools_settings_backpack_weight
+            },
+            settings.backpackWeightKg,
+        ),
+    )
     Slider(
         value = settings.backpackWeightKg,
         onValueChange = { value -> onSettingsChanged(settings.copy(backpackWeightKg = value)) },

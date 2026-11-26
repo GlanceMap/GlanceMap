@@ -193,7 +193,10 @@ internal fun PhoneGuidancePanel() {
 
 @Composable
 @Suppress("FunctionNaming", "LongMethod") // Compose naming; the rows follow the watch's order.
-internal fun PhoneHikeSettingsPanel() {
+internal fun PhoneHikeSettingsPanel(
+    advanced: Boolean = false,
+    onOpenAdvanced: () -> Unit = {},
+) {
     val context = LocalContext.current
     val preferences = remember(context) { PhoneGuidanceFeedbackPreferences(context) }
     var settings by remember(context) { mutableStateOf(preferences.load()) }
@@ -209,6 +212,10 @@ internal fun PhoneHikeSettingsPanel() {
         if (dashboard) {
             OutlinedButton(onClick = { dashboard = false }) { Text(stringResource(R.string.common_action_back)) }
             phoneGuidanceDashboardSettings()
+            return@Column
+        }
+        if (advanced) {
+            phoneGuidanceAdvancedSettings(settings, onChange)
             return@Column
         }
         mapToolsMapsToggle(
@@ -241,74 +248,17 @@ internal fun PhoneHikeSettingsPanel() {
             summary = stringResource(R.string.phone_rec_dashboard_summary),
             onClick = { dashboard = true },
         )
-        Text(stringResource(R.string.phone_settings_advanced))
-        PhoneGuidanceOptions(settings, onChange)
-        mapToolsMapsToggle(
-            label = stringResource(R.string.phone_guidance_screen_off_saver),
-            checked = settings.screenOffSaverEnabled,
-            onCheckedChange = { onChange(settings.copy(screenOffSaverEnabled = it)) },
-        )
-        mapToolsMapsToggle(
-            label = stringResource(R.string.phone_guidance_elevation_progress),
-            checked = settings.elevationProgressEnabled,
-            onCheckedChange = { onChange(settings.copy(elevationProgressEnabled = it)) },
+        mapToolsSettingsSection(
+            title = stringResource(R.string.phone_settings_advanced),
+            summary = stringResource(R.string.phone_guidance_advanced_summary),
+            onClick = onOpenAdvanced,
         )
     }
 }
 
 @Composable
 @Suppress("FunctionNaming") // Compose UI functions use uppercase names.
-private fun PhoneGuidanceOptions(
-    settings: PhoneGuidanceFeedbackSettings,
-    onChange: (PhoneGuidanceFeedbackSettings) -> Unit,
-) {
-    val startOptions =
-        listOf(
-            "GO_TO_START" to stringResource(R.string.phone_guidance_route_start_beginning),
-            "NEAREST_POINT" to stringResource(R.string.phone_guidance_route_start_nearest),
-            "ASK" to stringResource(R.string.phone_guidance_route_start_ask),
-        )
-    mapToolsMapSettingPicker(
-        label = stringResource(R.string.phone_guidance_route_start),
-        selectedLabel = startOptions.first { it.first == settings.routeStartBehavior }.second,
-        options = startOptions,
-        onSelect = { value ->
-            onChange(settings.copy(routeStartBehavior = value))
-        },
-    )
-    val reverseOptions =
-        listOf(
-            "ASK" to stringResource(R.string.phone_guidance_reverse_near_end),
-            "NEVER" to stringResource(R.string.phone_guidance_reverse_never),
-        )
-    mapToolsMapSettingPicker(
-        label = stringResource(R.string.phone_guidance_reverse_suggestion),
-        selectedLabel = reverseOptions.first { it.first == settings.reverseSuggestionMode }.second,
-        options = reverseOptions,
-        onSelect = { value ->
-            onChange(settings.copy(reverseSuggestionMode = value))
-        },
-    )
-    val turnOptions =
-        listOf(
-            "ALL" to stringResource(R.string.phone_guidance_turn_alerts_all),
-            "IMPORTANT" to stringResource(R.string.phone_guidance_turn_alerts_important),
-            "OFF" to stringResource(R.string.phone_guidance_turn_alerts_off),
-        )
-    mapToolsMapSettingPicker(
-        label = stringResource(R.string.phone_guidance_turn_alerts),
-        selectedLabel = turnOptions.first { it.first == settings.turnAlertsMode }.second,
-        options = turnOptions,
-        onSelect = { value ->
-            onChange(settings.copy(turnAlertsMode = value))
-        },
-    )
-    PhoneOffRouteOptions(settings, onChange)
-}
-
-@Composable
-@Suppress("FunctionNaming") // Compose UI functions use uppercase names.
-private fun PhoneOffRouteOptions(
+internal fun PhoneOffRouteOptions(
     settings: PhoneGuidanceFeedbackSettings,
     onChange: (PhoneGuidanceFeedbackSettings) -> Unit,
 ) {
