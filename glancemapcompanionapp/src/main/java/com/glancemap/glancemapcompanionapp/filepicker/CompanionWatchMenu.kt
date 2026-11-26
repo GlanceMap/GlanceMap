@@ -53,8 +53,6 @@ internal fun companionWatchMenu(
             companionDrawerRow(
                 label = stringResource(R.string.transfer_title_send_to_watch),
                 icon = Icons.Filled.Upload,
-                compact = true,
-                showChevron = true,
                 action =
                     DrawerRowAction.Navigate(state.activeArea == CompanionHomeArea.SEND_TO_WATCH) {
                         actions.onNavigate(CompanionHomeArea.SEND_TO_WATCH)
@@ -84,9 +82,7 @@ private fun watchRecRow(
         label = stringResource(R.string.menu_live_hike),
         icon = Icons.Filled.RadioButtonChecked,
         iconTint = MaterialTheme.colorScheme.error.takeIf { status == WatchRecStatus.RECORDING },
-        compact = true,
         supportingText = snapshot?.menuStatusText(status),
-        showChevron = true,
         action =
             DrawerRowAction.Navigate(state.activeArea == CompanionHomeArea.LIVE_HIKE) {
                 actions.onNavigate(CompanionHomeArea.LIVE_HIKE)

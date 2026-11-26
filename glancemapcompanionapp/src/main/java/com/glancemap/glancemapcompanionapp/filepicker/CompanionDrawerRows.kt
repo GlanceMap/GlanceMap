@@ -14,8 +14,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
@@ -38,7 +36,6 @@ import androidx.compose.ui.unit.dp
 // smaller switch than NavigationDrawerItem to keep every label on one line.
 private val rowHorizontalPadding = 10.dp
 private val rowIconSize = 20.dp
-private val chevronSize = 18.dp
 private val compactSwitchWidth = 38.dp
 private const val COMPACT_SWITCH_SCALE = 0.7f
 
@@ -64,9 +61,7 @@ internal fun companionDrawerRow(
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
     iconTint: Color? = null,
-    compact: Boolean = false,
     supportingText: String? = null,
-    showChevron: Boolean = false,
 ) {
     val selected = action is DrawerRowAction.Navigate && action.selected
     val colors = MaterialTheme.colorScheme
@@ -78,9 +73,8 @@ internal fun companionDrawerRow(
             is DrawerRowAction.Toggle ->
                 Modifier.toggleable(action.checked, role = Role.Switch, onValueChange = action.onCheckedChange)
         }
-    val horizontalPadding = if (compact) 4.dp else rowHorizontalPadding
     // Rows without an icon are sub-items and line up with the labels above them.
-    val startPadding = horizontalPadding + if (icon == null) drawerSubItemIndent else 0.dp
+    val startPadding = rowHorizontalPadding + if (icon == null) drawerSubItemIndent else 0.dp
     Row(
         modifier =
             modifier
@@ -90,9 +84,9 @@ internal fun companionDrawerRow(
                 .clip(CircleShape)
                 .background(if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
                 .then(interaction)
-                .padding(start = startPadding, end = horizontalPadding),
+                .padding(start = startPadding, end = rowHorizontalPadding),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         if (icon != null) {
             Icon(
@@ -105,21 +99,12 @@ internal fun companionDrawerRow(
         drawerRowLabel(
             label = label,
             supportingText = supportingText,
-            compact = compact,
             selectedColor = contentColor.takeIf { selected },
             modifier = Modifier.weight(1f),
         )
         if (action is DrawerRowAction.Toggle) {
             // The whole row toggles; the switch only shows the state.
             compactDrawerSwitch(action.checked)
-        }
-        if (showChevron) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                contentDescription = null,
-                tint = contentColor,
-                modifier = Modifier.size(chevronSize),
-            )
         }
     }
 }
@@ -128,14 +113,13 @@ internal fun companionDrawerRow(
 private fun drawerRowLabel(
     label: String,
     supportingText: String?,
-    compact: Boolean,
     selectedColor: Color?,
     modifier: Modifier,
 ) {
     Column(modifier = modifier) {
         Text(
             text = label,
-            style = if (compact) MaterialTheme.typography.labelMedium else MaterialTheme.typography.labelLarge,
+            style = MaterialTheme.typography.labelLarge,
             color = selectedColor ?: MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
