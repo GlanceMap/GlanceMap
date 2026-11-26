@@ -3180,6 +3180,11 @@ internal fun CompanionMapScreen(
         if (comparisonOwnsFollowAndCommands) onComparisonCameraInput() else onBaseCameraInput()
         mapUiState = mapUiState.requestSearchTarget(focus, mapCamera.bearingDegrees)
     }
+    PhoneOfflineBundleBackgroundEffects(
+        viewModel = bundleViewModel,
+        mapVisible = isVisible,
+        popupOpen = showOfflineBundleDownload,
+    ) { showOfflineBundleDownload = true }
     PhoneGpxOpenFocusEffect(mapActive = mapActive, viewport = hikeMapViewport) { focus, camera ->
         if (camera != null) {
             hasFittedGpxOverlay = true
@@ -3788,6 +3793,10 @@ internal fun CompanionMapScreen(
                             PhoneMapSearchPanel(state = searchState, actions = mapSearchActions)
                         }
                     }
+                    PhoneOfflineBundleBackgroundButton(
+                        download = bundleUiState.download,
+                        visible = !searchOpen,
+                    ) { showOfflineBundleDownload = true }
                     PhoneGpxOpenPreviewCard(
                         visible = !searchOpen && searchSelection == null,
                         isMetric = generalSettings.isMetric,
@@ -4949,6 +4958,10 @@ internal fun CompanionMapScreen(
                     }
                 }
 
+                PhoneOfflineBundleBackgroundButton(
+                    download = bundleUiState.download,
+                    visible = !searchOpen,
+                ) { showOfflineBundleDownload = true }
                 PhoneGpxOpenPreviewCard(
                     visible =
                         !searchOpen &&

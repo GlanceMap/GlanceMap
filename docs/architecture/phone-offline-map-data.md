@@ -156,3 +156,16 @@ modification time, published via temporary files, and trimmed to the existing
 Hill shading falls back to reading the original archive if a copy cannot be opened;
 its existing downsampling and source selection remain unchanged. Plain HGT files
 continue to be read directly.
+
+## Downloading in the background
+
+The bundle popup can be hidden while a download runs, with **Hide** or Back. The
+download itself always ran in `PhoneOfflineBundleDownloadService`, so hiding the popup
+changes nothing about pausing, resuming or the saved partial files.
+
+While a bundle is downloading, paused, stopped or failed, a round button under the map's
+menu button shows its progress ring and reopens the popup. Tapping the download
+notification opens the app on the map with the popup open
+(`PhoneOfflineBundlePopupRequests`). When a download the screen saw running finishes
+with the popup hidden, a short message names the installed bundle. A state restored after
+the app was closed does not repeat that message; the notification already said it.

@@ -171,7 +171,8 @@ internal fun PhoneOfflineBundleDialog(
         PhoneMapPopupDialog(
             title = stringResource(R.string.map_bundle_selector_title),
             onDismiss = onDismiss,
-            dismissEnabled = !isBusy,
+            // The download runs in its own service, so the popup can be hidden while it works.
+            dismissEnabled = !uiState.isCheckingUpdates,
             titleAction = {
                 IconButton(
                     onClick = { showingBundleContent = true },
@@ -288,7 +289,9 @@ internal fun PhoneOfflineBundleDialog(
                 }
             },
             dismissButton = {
-                if (!isBusy) {
+                if (isDownloading) {
+                    TextButton(onClick = onDismiss) { Text(stringResource(R.string.map_bundle_action_hide)) }
+                } else if (!isBusy) {
                     phoneOfflineBundleDismissButton(
                         state = state,
                         onDismiss = onDismiss,

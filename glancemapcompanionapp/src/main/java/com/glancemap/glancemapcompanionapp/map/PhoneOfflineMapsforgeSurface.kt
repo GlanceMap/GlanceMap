@@ -167,6 +167,11 @@ internal fun Modifier.phoneOfflineMapCompositing(transparentBackground: Boolean)
     return graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
 }
 
+private fun offlineSurfaceDetail(
+    role: PhoneOfflineMapRendererRole,
+    renderActive: Boolean,
+): String = "surface=offline role=${role.name.lowercase()} render_active=$renderActive"
+
 @Composable
 internal fun offlineMapSurface(
     state: PhoneOfflineMapSurfaceState,
@@ -213,13 +218,13 @@ internal fun offlineMapSurface(
                         ),
                 ).also { created ->
                     holder = created
-                    created.visibility = if (isVisible) View.VISIBLE else View.INVISIBLE
+                    created.setPhoneMapSurfaceVisible(isVisible) { offlineSurfaceDetail(rendererRole, renderActive) }
                     created.setRenderActive(renderActive)
                     created.render(state)
                 }
             },
             update = { activeHolder ->
-                activeHolder.visibility = if (isVisible) View.VISIBLE else View.INVISIBLE
+                activeHolder.setPhoneMapSurfaceVisible(isVisible) { offlineSurfaceDetail(rendererRole, renderActive) }
                 activeHolder.setRenderActive(renderActive)
                 activeHolder.render(state)
             },

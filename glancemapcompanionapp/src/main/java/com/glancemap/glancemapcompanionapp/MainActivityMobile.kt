@@ -33,6 +33,7 @@ import com.glancemap.glancemapcompanionapp.livetracking.LiveTrackingStopReconcil
 import com.glancemap.glancemapcompanionapp.localization.PhoneAppLanguageSettings
 import com.glancemap.glancemapcompanionapp.map.PhoneGeneralSettingsPreferences
 import com.glancemap.glancemapcompanionapp.map.PhoneMapPoiViewModel
+import com.glancemap.glancemapcompanionapp.map.PhoneOfflineBundlePopupRequests
 import com.glancemap.glancemapcompanionapp.map.hasPhoneMapLocationPermission
 import com.glancemap.glancemapcompanionapp.map.phoneMapLocationPermissions
 import com.glancemap.glancemapcompanionapp.routes.MissionPlanViewModel
@@ -135,6 +136,9 @@ class MainActivityMobile : ComponentActivity() {
         when (intent?.action) {
             WatchGpxSaveIntentContract.ACTION_SAVE_WATCH_GPX -> updateWatchGpxSaveRequest(intent)
             LiveTrackingOpenIntentContract.ACTION_OPEN_LIVE_TRACKING -> openLiveTracking()
+            // After rotation the popup keeps its own open state, so the request is not repeated.
+            PhoneOfflineBundlePopupRequests.ACTION_OPEN ->
+                if (!incomingIsRepeated) PhoneOfflineBundlePopupRequests.request()
             else -> updateIncomingSelection(intent)
         }
     }

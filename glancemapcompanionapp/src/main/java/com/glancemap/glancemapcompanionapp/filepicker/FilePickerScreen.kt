@@ -99,6 +99,7 @@ import com.glancemap.glancemapcompanionapp.map.PhoneMapGpxSource
 import com.glancemap.glancemapcompanionapp.map.PhoneMapLegendView
 import com.glancemap.glancemapcompanionapp.map.PhoneMapLocationContext
 import com.glancemap.glancemapcompanionapp.map.PhoneMapPoiViewModel
+import com.glancemap.glancemapcompanionapp.map.PhoneOfflineBundlePopupRequests
 import com.glancemap.glancemapcompanionapp.map.PhoneOfflineThemeCatalog
 import com.glancemap.glancemapcompanionapp.map.PhoneRecordingService
 import com.glancemap.glancemapcompanionapp.map.phoneGuidanceEtaConfig
@@ -425,6 +426,12 @@ internal fun FilePickerScreen(
             activeHomeArea = CompanionHomeArea.SEND_TO_WATCH
         }
         handledSendToWatchToken = openSendToWatchToken
+    }
+
+    val bundlePopupRequested by PhoneOfflineBundlePopupRequests.isRequested.collectAsState()
+    LaunchedEffect(bundlePopupRequested) {
+        // The bundle popup belongs to the map, so a request from the notification brings the map forward.
+        if (bundlePopupRequested && !activeHomeArea.usesMapDestination()) activeHomeArea = CompanionHomeArea.MAP
     }
 
     LaunchedEffect(openLiveTrackingToken) {

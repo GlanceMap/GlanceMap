@@ -613,6 +613,7 @@ internal class PhoneOfflineBundleDownloadService : Service() {
             this,
             REQUEST_OPEN_APP,
             Intent(this, MainActivityMobile::class.java).apply {
+                action = PhoneOfflineBundlePopupRequests.ACTION_OPEN
                 flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
             },
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
