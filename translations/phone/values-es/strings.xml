@@ -1490,7 +1490,7 @@
 
     <string name="map_layer_quick_slope">Pendiente</string>
 
-    <string name="map_layer_quick_terrain">Terreno 3D</string>
+    <string name="map_layer_quick_terrain">3D</string>
 
     <string name="map_layer_same_map_theme">Mismo mapa, tema diferente</string>
 
@@ -2107,18 +2107,6 @@
     <string name="map_tools_maps_terrain_heading">Terreno y pantalla de mapa</string>
 
     <string name="map_tools_maps_theme_value">Tema del mapa: %1$s · %2$s</string>
-
-    <string name="map_tools_maps_zoom_buttons_fade">Botones de zoom desfasados</string>
-
-    <string name="map_tools_maps_zoom_buttons_fade_always">Siempre</string>
-
-    <string name="map_tools_maps_zoom_buttons_fade_always_summary">Los botones permanecen casi invisibles, incluso mientras los presionas, y parpadean brevemente en cada zoom.</string>
-
-    <string name="map_tools_maps_zoom_buttons_fade_mode">Estilo de moda</string>
-
-    <string name="map_tools_maps_zoom_buttons_fade_progressive">Progresiva</string>
-
-    <string name="map_tools_maps_zoom_buttons_fade_progressive_summary">Los botones aparecen cuando pulsas el mapa, luego se desvanecen después de 3 segundos. Panning los mantiene apagados.</string>
 
     <string name="map_tools_maps_zoom_range_heading">Rango de zoom</string>
 

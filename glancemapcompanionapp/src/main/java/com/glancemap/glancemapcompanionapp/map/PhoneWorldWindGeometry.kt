@@ -11,12 +11,12 @@ import kotlin.math.pow
 import kotlin.math.sinh
 import kotlin.math.tan
 
-// WorldWind measures tilt from straight down; 60° tilt is 30° above the horizon.
+// WorldWind measures tilt from straight down; 90° looks level at the horizon.
 internal const val PHONE_WORLDWIND_DEFAULT_TILT_DEGREES = 55.0
 
 internal fun phoneWorldWindExaggeration(value: Double): Double = value.coerceIn(1.0, 1.25)
 
-internal const val PHONE_WORLDWIND_MAX_TILT_DEGREES = 60.0
+internal const val PHONE_WORLDWIND_MAX_TILT_DEGREES = 90.0
 
 internal fun phoneWorldWindClampedTilt(tilt: Double): Double = tilt.coerceIn(0.0, PHONE_WORLDWIND_MAX_TILT_DEGREES)
 

@@ -16,8 +16,6 @@ class PhoneMapSettingsTest {
         assertEquals(PhoneMapNorthIndicatorMode.ALWAYS, settings.northIndicatorMode)
         assertEquals(PhoneMapMarkerStyle.DOT, settings.markerStyle)
         assertEquals(PhoneMapZoomButtonsMode.BOTH, settings.zoomButtonsMode)
-        assertTrue(settings.zoomButtonsFadeEnabled)
-        assertEquals(PhoneMapZoomButtonsFadeMode.PROGRESSIVE, settings.zoomButtonsFadeMode)
         assertFalse(settings.tapToToggleToolbarEnabled)
         assertFalse(settings.gpsAccuracyCircleEnabled)
         assertEquals(250, settings.zoomDefaultScaleMeters)
@@ -36,17 +34,6 @@ class PhoneMapSettingsTest {
         assertEquals(PhoneOfflineDemSource.STANDARD, settings.demSource)
         assertTrue(settings.hiddenOnlineSources.isEmpty())
         assertEquals(PhoneOnlineMapSource.entries, settings.onlineSourceOrder)
-    }
-
-    @Test
-    fun zoomButtonFadeModeStorageFallsBackToProgressive() {
-        assertEquals(PhoneMapZoomButtonsFadeMode.ALWAYS, PhoneMapZoomButtonsFadeMode.fromStorageValue("ALWAYS"))
-        assertEquals(
-            PhoneMapZoomButtonsFadeMode.PROGRESSIVE,
-            PhoneMapZoomButtonsFadeMode.fromStorageValue("PROGRESSIVE"),
-        )
-        assertEquals(PhoneMapZoomButtonsFadeMode.PROGRESSIVE, PhoneMapZoomButtonsFadeMode.fromStorageValue(null))
-        assertEquals(PhoneMapZoomButtonsFadeMode.PROGRESSIVE, PhoneMapZoomButtonsFadeMode.fromStorageValue("bogus"))
     }
 
     @Test

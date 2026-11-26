@@ -579,12 +579,6 @@
     <string name="map_tools_maps_zoom_buttons_both">Show + and -</string>
     <string name="map_tools_maps_zoom_buttons_hide_both">Hide + and -</string>
     <string name="map_tools_maps_zoom_buttons_hide_plus">Hide + only</string>
-    <string name="map_tools_maps_zoom_buttons_fade">Fade zoom buttons</string>
-    <string name="map_tools_maps_zoom_buttons_fade_mode">Fade style</string>
-    <string name="map_tools_maps_zoom_buttons_fade_progressive">Progressive</string>
-    <string name="map_tools_maps_zoom_buttons_fade_always">Always</string>
-    <string name="map_tools_maps_zoom_buttons_fade_progressive_summary">The buttons appear when you tap the map, then fade after 3 seconds. Panning keeps them faded.</string>
-    <string name="map_tools_maps_zoom_buttons_fade_always_summary">The buttons stay almost invisible, even while you press them, and blink briefly on each zoom.</string>
     <string name="map_tools_maps_accuracy_circle">GPS accuracy circle</string>
     <string name="map_tools_maps_terrain_heading">Terrain and map display</string>
     <string name="map_tools_maps_live_elevation">Live elevation</string>
@@ -2093,7 +2087,7 @@
     <string name="map_layer_quick_night">Night</string>
     <string name="map_layer_mix">Map comparison blend</string>
     <string name="map_layer_quick_slope">Slope</string>
-    <string name="map_layer_quick_terrain">3D terrain</string>
+    <string name="map_layer_quick_terrain">3D</string>
     <string name="map_layer_shortcuts_add">Add shortcuts</string>
     <string name="map_layer_shortcuts_edit">Edit shortcuts</string>
     <string name="map_layer_shortcuts_edit_hint">Drag to reorder. Tap to hide or show.</string>

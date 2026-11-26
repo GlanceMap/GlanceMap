@@ -1432,7 +1432,7 @@
 
     <string name="map_layer_quick_slope">Pista</string>
 
-    <string name="map_layer_quick_terrain">Terreno 3D</string>
+    <string name="map_layer_quick_terrain">3D</string>
 
     <string name="map_layer_same_map_theme">Stessa mappa, tema diverso</string>
 
@@ -2047,18 +2047,6 @@
     <string name="map_tools_maps_terrain_heading">Visualizzazione di terra e mappa</string>
 
     <string name="map_tools_maps_theme_value">Tema della mappa: %1$s · %2$s</string>
-
-    <string name="map_tools_maps_zoom_buttons_fade">Pulsanti di zoom Fade</string>
-
-    <string name="map_tools_maps_zoom_buttons_fade_always">Sempre</string>
-
-    <string name="map_tools_maps_zoom_buttons_fade_always_summary">I pulsanti rimangono quasi invisibili, anche mentre li premete, e lampeggiare brevemente su ogni zoom.</string>
-
-    <string name="map_tools_maps_zoom_buttons_fade_mode">Stile Fade</string>
-
-    <string name="map_tools_maps_zoom_buttons_fade_progressive">Progressi</string>
-
-    <string name="map_tools_maps_zoom_buttons_fade_progressive_summary">I pulsanti compaiono quando tocchi la mappa e svaniscono dopo 3 secondi. Durante lo spostamento restano nascosti.</string>
 
     <string name="map_tools_maps_zoom_range_heading">Gamma di zoom</string>
 

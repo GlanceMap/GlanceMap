@@ -130,7 +130,6 @@ internal fun MapToolScaffold(
     val mapAboveBarPx = availableSize.height * (1f - state.normalizedSizing().splitFraction.coerceIn(fractionRange))
     val newStripHeightPx = with(LocalDensity.current) { mapNewStripHeight.toPx() }
     val newStripBelow = dockedAtTop || (docked && mapAboveBarPx < newStripHeightPx)
-    val mapTouchSignal = remember { PhoneMapTouchSignal() }
     val mapViewport = remember { PhoneMapVisibleArea() }
     // Same sizing the layout below uses: the docked portrait panel covers this much of a full-height renderer.
     val portraitSplit = panelOpen && state.mode == MapToolPanelMode.SPLIT && !isWide
@@ -166,7 +165,6 @@ internal fun MapToolScaffold(
             CompositionLocalProvider(
                 LocalMapToolbarHeight provides
                     if (presentation.toolbarVisible) toolbarHeight else 0.dp,
-                LocalPhoneMapTouchSignal provides mapTouchSignal,
                 LocalPhoneMapVisibleArea provides mapViewport,
             ) {
                 mapToolMapSurface(
@@ -297,15 +295,12 @@ private fun mapToolMapSurface(
 ) {
     var guidanceQuickControlExpanded by remember { mutableStateOf(false) }
     val toolbarHeight = LocalMapToolbarHeight.current
-    val touchSignal = LocalPhoneMapTouchSignal.current
     Column(modifier = modifier) {
         Box(
             modifier =
                 Modifier
                     .weight(1f)
-                    .fillMaxWidth()
-                    // A tap on the map, not a pan, wakes faded zoom buttons.
-                    .observePhoneMapTaps(touchSignal),
+                    .fillMaxWidth(),
         ) {
             mapContent()
             if (!presentation.fullScreenPage) {

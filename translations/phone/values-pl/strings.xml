@@ -1490,7 +1490,7 @@
 
     <string name="map_layer_quick_slope">Zmień</string>
 
-    <string name="map_layer_quick_terrain">Teren 3D</string>
+    <string name="map_layer_quick_terrain">3D</string>
 
     <string name="map_layer_same_map_theme">Ta sama mapa, inny temat</string>
 
@@ -2107,18 +2107,6 @@
     <string name="map_tools_maps_terrain_heading">Wyświetlacz terenu i mapy</string>
 
     <string name="map_tools_maps_theme_value">Temat mapy: %1$s · %2$s</string>
-
-    <string name="map_tools_maps_zoom_buttons_fade">Przyciski powiększenia zanikają</string>
-
-    <string name="map_tools_maps_zoom_buttons_fade_always">Zawsze</string>
-
-    <string name="map_tools_maps_zoom_buttons_fade_always_summary">Przyciski pozostają prawie niewidoczne, nawet podczas naciśnięcia ich, i mrugnąć krótko na każdym zoomie.</string>
-
-    <string name="map_tools_maps_zoom_buttons_fade_mode">Styl zaciemniania</string>
-
-    <string name="map_tools_maps_zoom_buttons_fade_progressive">Progresja</string>
-
-    <string name="map_tools_maps_zoom_buttons_fade_progressive_summary">Przyciski pojawiają się po naciśnięciu mapy, a następnie zanikają po 3 sekundach. Panning utrzymuje je wyblakłe.</string>
 
     <string name="map_tools_maps_zoom_range_heading">Zakres powiększenia</string>
 

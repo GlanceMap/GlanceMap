@@ -24,7 +24,6 @@ import androidx.compose.material.icons.filled.RemoveCircle
 import androidx.compose.material.icons.filled.Route
 import androidx.compose.material.icons.filled.Straighten
 import androidx.compose.material.icons.filled.Terrain
-import androidx.compose.material.icons.filled.ViewInAr
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -172,7 +171,7 @@ private fun layerMapFeatureSpecs(
             PhoneLayerShortcut.TERRAIN_3D,
             R.string.map_layer_quick_terrain,
             R.string.terrain_preview_open,
-            Icons.Filled.ViewInAr,
+            phoneTerrain3dIcon,
             checked = state.terrain3dEnabled,
             enabled = onTerrainPreview != null,
             shown = true,

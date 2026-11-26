@@ -687,7 +687,7 @@ Pourquoi cela serait utile :
     <string name="map_layer_quick_shading">Ombrage</string>
     <string name="map_layer_mix">Superposition des cartes</string>
     <string name="map_layer_quick_slope">Pente</string>
-    <string name="map_layer_quick_terrain">Relief 3D</string>
+    <string name="map_layer_quick_terrain">3D</string>
     <string name="map_layer_shortcuts_add">Ajouter des raccourcis</string>
     <string name="map_layer_shortcuts_edit">Modifier les raccourcis</string>
     <string name="map_layer_shortcuts_edit_hint">Faites glisser pour réorganiser. Touchez pour masquer ou afficher.</string>
@@ -1204,12 +1204,6 @@ Pourquoi cela serait utile :
     <string name="map_tools_maps_north_indicator_north_up_only">Mode nord en haut uniquement</string>
     <string name="map_tools_maps_marker_style">Style du marqueur de localisation</string>
     <string name="map_tools_maps_marker_style_dot">Point + direction</string>
-    <string name="map_tools_maps_zoom_buttons_fade">Atténuer les boutons de zoom</string>
-    <string name="map_tools_maps_zoom_buttons_fade_mode">Style d’atténuation</string>
-    <string name="map_tools_maps_zoom_buttons_fade_progressive">Progressif</string>
-    <string name="map_tools_maps_zoom_buttons_fade_always">Toujours</string>
-    <string name="map_tools_maps_zoom_buttons_fade_progressive_summary">Les boutons apparaissent lorsque vous touchez la carte, puis s’estompent après 3 secondes. Le déplacement de la carte les maintient estompés.</string>
-    <string name="map_tools_maps_zoom_buttons_fade_always_summary">Les boutons restent presque invisibles, même lorsque vous les touchez, et clignotent brièvement à chaque zoom.</string>
     <string name="map_tools_maps_terrain_heading">Relief et affichage de la carte</string>
     <string name="map_tools_maps_live_elevation">Altitude en direct</string>
     <string name="map_tools_maps_live_distance">Distance en direct depuis le centre de la carte</string>

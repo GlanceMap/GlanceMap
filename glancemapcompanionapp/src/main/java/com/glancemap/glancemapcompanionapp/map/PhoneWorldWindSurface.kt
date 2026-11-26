@@ -46,6 +46,7 @@ import earth.worldwind.layer.RenderableLayer
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import org.mapsforge.core.model.BoundingBox
 import java.io.Closeable
@@ -54,6 +55,9 @@ import java.util.concurrent.atomic.AtomicLong
 import javax.microedition.khronos.opengles.GL10
 
 private const val PHONE_WORLDWIND_TILT_MS = 350
+
+/** Loading has pauses between its first batches, so it counts as finished only after a quiet second. */
+private const val PHONE_WORLDWIND_LOAD_SETTLE_MS = 1_000L
 
 private class PhoneWorldWindWindow(
     context: Context,
@@ -261,6 +265,12 @@ private fun PhoneWorldWindWindow.placeView(lookAt: LookAt) {
  */
 private fun WorldWind.cameraFromLookAtBeyondLimit(lookAt: LookAt) {
     val wanted = lookAt.range
+    // WorldWind lifts a camera out of the terrain, then aims it using this altitude even when clamped to
+    // the ground. Left at sea level, a steep view in the mountains would look far too low.
+    if (lookAt.altitudeMode == AltitudeMode.CLAMP_TO_GROUND) {
+        lookAt.position.altitude =
+            globe.getElevation(lookAt.position.latitude, lookAt.position.longitude)
+    }
     cameraFromLookAt(lookAt)
     val remainder = wanted - lookAt.range
     if (remainder > 0.0) {
@@ -455,7 +465,15 @@ internal fun phoneWorldWindSurface(
     phoneWorldWindTiltEffects(window.takeUnless { failure }, viewportReady, gestureActive, tiltControl)
     LaunchedEffect(resources, firstFrame, progress) {
         // The ring starts empty and follows loading only once something is drawn.
-        tiltControl.loadedFraction = if (resources == null || !firstFrame) 0f else progress.fraction
+        if (resources == null || !firstFrame) {
+            tiltControl.startLoading()
+            return@LaunchedEffect
+        }
+        tiltControl.updateLoading(progress.fraction)
+        if (progress.complete) {
+            delay(PHONE_WORLDWIND_LOAD_SETTLE_MS)
+            tiltControl.finishLoading()
+        }
     }
     phoneWorldWindOverlayEffects(window, live)
     phoneWorldWind3dSettingsEffects(window, live.mapSettings, offline = preview.map != null)

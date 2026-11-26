@@ -2494,7 +2494,7 @@
 
 
 
-    <string name="map_layer_quick_terrain">3D-Gegend</string>
+    <string name="map_layer_quick_terrain">3D</string>
 
 
 
@@ -3725,30 +3725,6 @@
 
 
     <string name="map_tools_maps_theme_value">Kartenthema: %1$s · %2$s</string>
-
-
-
-    <string name="map_tools_maps_zoom_buttons_fade">Fade Zoom Tasten</string>
-
-
-
-    <string name="map_tools_maps_zoom_buttons_fade_always">Immer</string>
-
-
-
-    <string name="map_tools_maps_zoom_buttons_fade_always_summary">Die Tasten bleiben fast unsichtbar, auch wenn Sie sie drücken, und blinken bei jedem Zoom kurz.</string>
-
-
-
-    <string name="map_tools_maps_zoom_buttons_fade_mode">Fade Style</string>
-
-
-
-    <string name="map_tools_maps_zoom_buttons_fade_progressive">Progressive</string>
-
-
-
-    <string name="map_tools_maps_zoom_buttons_fade_progressive_summary">Die Schaltflächen erscheinen, wenn du auf die Karte tippst, und blenden nach 3 Sekunden aus. Beim Verschieben bleiben sie ausgeblendet.</string>
 
 
 

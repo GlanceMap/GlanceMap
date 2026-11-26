@@ -1,16 +1,12 @@
 package com.glancemap.glancemapcompanionapp.map
 
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -19,12 +15,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
@@ -33,12 +23,11 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 
-/** Straight down, a gentle slope and the steepest allowed tilt, in degrees from straight down. */
-private val PHONE_WORLDWIND_TILT_PRESETS = listOf(0.0, 35.0, PHONE_WORLDWIND_MAX_TILT_DEGREES)
+/** The watch's presets, in degrees from straight down. Gestures can tilt further, to the maximum. */
+private val PHONE_WORLDWIND_TILT_PRESETS = listOf(0.0, 60.0, 80.0)
 
 /** A preset this close to the current tilt would look like the tap did nothing, so it is skipped. */
 private const val PHONE_WORLDWIND_TILT_PRESET_MIN_STEP = 10.0
@@ -57,59 +46,69 @@ internal class PhoneWorldWindTiltControl {
     /** Null until the 3D surface can tilt; the button then only shows loading. */
     var onCycle: (() -> Unit)? by mutableStateOf(null)
 
-    /** 1 once nothing is left to load. */
+    /** True only until the view first has everything it asked for, not for each later batch of tiles. */
+    var loading by mutableStateOf(true)
+        private set
+
     var loadedFraction by mutableFloatStateOf(0f)
+        private set
+
+    fun startLoading() {
+        loading = true
+        loadedFraction = 0f
+    }
+
+    /** A new batch can lower the fraction, but the ring never moves back. */
+    fun updateLoading(fraction: Float) {
+        loadedFraction = maxOf(loadedFraction, fraction)
+    }
+
+    fun finishLoading() {
+        loading = false
+    }
 }
 
 /**
- * The 3D button below the zoom pair. It shares their size, colours and fade, tilts to the next preset when
- * tapped, and shows a ring while terrain loads. It does not fade while loading, so the ring stays readable.
+ * The 3D button below the zoom pair. It shares their look and tilts to the next preset when tapped. A ring
+ * shows the first load only: following every later batch made the button flash while panning.
  */
 @Composable
 @Suppress("FunctionNaming") // Compose UI functions use uppercase names.
 internal fun PhoneWorldWindTiltButton(
     control: PhoneWorldWindTiltControl,
     modifier: Modifier = Modifier,
-    fade: PhoneMapZoomButtonFade = PhoneMapZoomButtonFade(),
 ) {
     if (!control.visible) return
     val onCycle = control.onCycle
-    val loaded = control.loadedFraction >= 1f
-    val faded = fade.faded && loaded
-    val fadeAmount by animateFloatAsState(
-        targetValue = if (faded) 1f else 0f,
-        animationSpec = tween(if (faded) PHONE_MAP_ZOOM_FADE_OUT_MS else PHONE_MAP_ZOOM_FADE_IN_MS),
-        label = "tiltButtonFade",
-    )
     val label = stringResource(R.string.phone_worldwind_viewing_angle)
     val status =
-        if (loaded) {
-            stringResource(R.string.phone_worldwind_loaded)
-        } else {
+        if (control.loading) {
             stringResource(R.string.phone_worldwind_loading_percent, (control.loadedFraction * 100).toInt())
+        } else {
+            stringResource(R.string.phone_worldwind_loaded)
         }
     Box(
         modifier =
             modifier
-                .size(40.dp)
-                .reportPressed(fade.onPressedChange)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 1f - fadeAmount))
+                .phoneMapGlassButton()
                 .clickable(
                     enabled = onCycle != null,
                     onClick = { onCycle?.invoke() },
                     role = Role.Button,
-                    interactionSource = null,
-                    indication = if (faded) null else ripple(),
                 ).semantics {
                     contentDescription = label
                     stateDescription = status
-                    if (!loaded) progressBarRangeInfo = ProgressBarRangeInfo(control.loadedFraction, 0f..1f)
+                    if (control.loading) progressBarRangeInfo = ProgressBarRangeInfo(control.loadedFraction, 0f..1f)
                 },
         contentAlignment = Alignment.Center,
     ) {
-        if (!loaded) tiltButtonLoadingRing(control.loadedFraction)
-        tiltButtonLabel(fadeAmount)
+        if (control.loading) tiltButtonLoadingRing(control.loadedFraction)
+        Icon(
+            imageVector = phoneTerrain3dIcon,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSecondaryContainer,
+            modifier = Modifier.size(22.dp),
+        )
     }
 }
 
@@ -123,34 +122,5 @@ private fun tiltButtonLoadingRing(fraction: Float) {
         color = colors.primary,
         strokeWidth = 2.5.dp,
         trackColor = colors.onSecondaryContainer.copy(alpha = 0.15f),
-    )
-}
-
-/** Solid in the button, white with a soft dark edge once faded, like the zoom symbols. */
-@Composable
-private fun tiltButtonLabel(fadeAmount: Float) {
-    if (fadeAmount < 1f) {
-        tiltButtonText(MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 1f - fadeAmount))
-    }
-    if (fadeAmount > 0f) {
-        val edge = with(LocalDensity.current) { 3.dp.toPx() }
-        Box(Modifier.graphicsLayer { alpha = fadeAmount }, contentAlignment = Alignment.Center) {
-            tiltButtonText(Color.Black.copy(alpha = 0.35f), Stroke(width = edge, join = StrokeJoin.Round))
-            tiltButtonText(Color.White)
-        }
-    }
-}
-
-@Composable
-private fun tiltButtonText(
-    color: Color,
-    outline: Stroke? = null,
-) {
-    Text(
-        text = "3D",
-        modifier = Modifier.clearAndSetSemantics {},
-        color = color,
-        fontWeight = FontWeight.Bold,
-        style = MaterialTheme.typography.labelLarge.copy(drawStyle = outline),
     )
 }
