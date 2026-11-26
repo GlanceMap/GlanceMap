@@ -184,7 +184,7 @@ internal fun BoxScope.PhoneMapResultCard(
     }
 }
 
-/** A status or error at the top of the map, with an optional action and a dismiss button. */
+/** A status or error below the top map controls, with an optional action and a dismiss button. */
 @Composable
 internal fun BoxScope.PhoneMapNotice(
     message: String,
@@ -195,7 +195,7 @@ internal fun BoxScope.PhoneMapNotice(
         alignment = Alignment.TopCenter,
         modifier =
             Modifier
-                .phoneMapTopCardPlacement()
+                .phoneMapResultCardPlacement()
                 .semantics { liveRegion = LiveRegionMode.Polite }
                 .testTag("map-notice"),
         style = PhoneMapCardStyle(verticalSpacing = 0),

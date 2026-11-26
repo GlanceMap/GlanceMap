@@ -24,6 +24,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -166,6 +167,18 @@ class MapLayerPanelTest {
         composeRule
             .onNodeWithTag("layer-picker-${PhoneMapComparisonLayer.Online(PhoneOnlineMapSource.OPEN_FREE_MAP).recentMapKey()}")
             .assertDoesNotExist()
+    }
+
+    @Test
+    fun offlineTabSearchFiltersTheList() {
+        setContent()
+        composeRule.onNodeWithTag("layer-base-slot").performClick()
+        composeRule.onNodeWithTag("layer-picker-tab-offline").performClick()
+        composeRule.onNodeWithTag("layer-picker-search").performTextInput("long offline")
+        composeRule.onNodeWithTag("layer-picker-${offlineLayer.recentMapKey()}").assertExists()
+        composeRule.onNodeWithTag("layer-picker-search").performTextReplacement("no such map")
+        composeRule.onNodeWithTag("layer-picker-${offlineLayer.recentMapKey()}").assertDoesNotExist()
+        composeRule.onNodeWithTag("layer-picker-empty").assertExists()
     }
 
     @Test

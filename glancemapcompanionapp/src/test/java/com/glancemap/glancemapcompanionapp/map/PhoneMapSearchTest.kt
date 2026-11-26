@@ -10,6 +10,9 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Protocol
@@ -242,6 +245,61 @@ class PhoneMapSearchTest {
             } finally {
                 scope.cancel()
             }
+        }
+
+    @Test
+    fun typingSearchesOnceAfterAPauseAndKeepsTheLastResultsMeanwhile() =
+        runTest {
+            val requests = mutableListOf<PhoneMapSearchRequest>()
+            val pending = mutableListOf<CompletableDeferred<PhoneMapSearchReply>>()
+            val controller =
+                PhoneMapSearchController(backgroundScope) { request, partial ->
+                    requests += request
+                    partial(PhoneMapSearchReply())
+                    CompletableDeferred<PhoneMapSearchReply>().also(pending::add).await()
+                }
+
+            controller.edit("Ga", bias)
+            advanceTimeBy(PHONE_MAP_LIVE_SEARCH_PAUSE_MS * 3)
+            runCurrent()
+            assertTrue(requests.isEmpty())
+
+            controller.edit("Gar", bias)
+            advanceTimeBy(PHONE_MAP_LIVE_SEARCH_PAUSE_MS - 100)
+            controller.edit("Garm", bias)
+            advanceTimeBy(PHONE_MAP_LIVE_SEARCH_PAUSE_MS - 1)
+            runCurrent()
+            assertTrue(requests.isEmpty())
+            advanceTimeBy(2)
+            runCurrent()
+            assertEquals(listOf("Garm"), requests.map(PhoneMapSearchRequest::query))
+            assertEquals(bias, requests.single().bias)
+            assertTrue(controller.state.value.loading)
+            pending.single().complete(PhoneMapSearchReply(listOf(result)))
+            runCurrent()
+            assertEquals(listOf(result), controller.state.value.reply.results)
+
+            controller.edit("Garmi", bias)
+            assertEquals(listOf(result), controller.state.value.reply.results)
+            advanceTimeBy(PHONE_MAP_LIVE_SEARCH_PAUSE_MS + 1)
+            runCurrent()
+            assertEquals("Garmi", requests.last().query)
+            // An empty first partial does not blank the list while the search runs.
+            assertEquals(listOf(result), controller.state.value.reply.results)
+            val next = result.copy(id = "next", label = "Garmisch")
+            pending.last().complete(PhoneMapSearchReply(listOf(next)))
+            runCurrent()
+            assertEquals(listOf(next), controller.state.value.reply.results)
+
+            controller.edit("G", bias)
+            assertTrue(
+                controller.state.value.reply.results
+                    .isEmpty(),
+            )
+            controller.edit("Garmisch")
+            advanceTimeBy(PHONE_MAP_LIVE_SEARCH_PAUSE_MS * 3)
+            runCurrent()
+            assertEquals(2, requests.size)
         }
 
     private fun response(

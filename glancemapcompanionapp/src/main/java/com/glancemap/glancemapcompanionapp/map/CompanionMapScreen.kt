@@ -3475,7 +3475,9 @@ internal fun CompanionMapScreen(
     val mapSearchActions =
         PhoneMapSearchActions(
             onFocus = { searchOpen = true },
-            onQueryChanged = searchViewModel.controller::edit,
+            onQueryChanged = { query ->
+                searchViewModel.controller.edit(query, PhoneMapCoordinate(mapCamera.latitude, mapCamera.longitude))
+            },
             onOnlineChanged = { enabled ->
                 generalSettingsPreferences.setOnlineSearchEnabled(enabled)
                 onlinePlaceSearchEnabled = enabled
@@ -3790,7 +3792,12 @@ internal fun CompanionMapScreen(
                         if (isVisible &&
                             searchOpen
                         ) {
-                            PhoneMapSearchPanel(state = searchState, actions = mapSearchActions)
+                            PhoneMapSearchPanel(
+                                state = searchState,
+                                actions = mapSearchActions,
+                                center = PhoneMapCoordinate(mapCamera.latitude, mapCamera.longitude),
+                                isMetric = generalSettings.isMetric,
+                            )
                         }
                     }
                     PhoneOfflineBundleBackgroundButton(
@@ -4954,7 +4961,12 @@ internal fun CompanionMapScreen(
                         modifier = Modifier.fillMaxWidth().padding(start = 48.dp, end = 56.dp),
                     )
                     if (isVisible && searchOpen) {
-                        PhoneMapSearchPanel(state = searchState, actions = mapSearchActions)
+                        PhoneMapSearchPanel(
+                            state = searchState,
+                            actions = mapSearchActions,
+                            center = PhoneMapCoordinate(mapCamera.latitude, mapCamera.longitude),
+                            isMetric = generalSettings.isMetric,
+                        )
                     }
                 }
 

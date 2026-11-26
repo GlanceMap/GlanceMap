@@ -46,8 +46,9 @@ While comparing, the Map row becomes a **Compare** card with an **A · Base map*
 Tapping a map row opens a sheet with two tabs, **Offline (n)** and **Online (n)**, so offline
 and online maps never share a list. It opens on the tab of the map already in that slot,
 or on the only tab that has maps. Each tab lists its maps vertically, recently used first,
-with the selected one highlighted and checked. A search field appears once a tab holds 7 or
-more maps. For B on an offline base, the Offline tab starts with "Same map, different theme".
+with the selected one highlighted and checked. The sheet opens at half height and only goes
+full screen when the user drags its handle up. Both tabs have a search field whenever they hold
+at least one map. For B on an offline base, the Offline tab starts with "Same map, different theme".
 With no offline maps the Offline tab points to the Library, which stays the place to add maps.
 
 Online maps show a small preview instead of a globe, in the picker list and on their map
@@ -75,7 +76,8 @@ own method from growing. Close keeps the last blend value.
 ## Themes
 
 Theme settings are hidden by default. An offline map's row shows a one-line theme summary
-and a **Theme** button that opens a bottom sheet with theme and style chips. Overlay groups and presets sit under **Advanced overlays** in that
+and a **Theme** button that opens a bottom sheet with theme and style chips. Like the map
+picker, the sheet opens at half height and goes full screen only when its handle is dragged up. Overlay groups and presets sit under **Advanced overlays** in that
 sheet. Base and comparison themes stay independent.
 
 ## Saved preferences

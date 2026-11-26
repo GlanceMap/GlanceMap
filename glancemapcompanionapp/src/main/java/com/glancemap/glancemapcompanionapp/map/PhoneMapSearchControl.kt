@@ -75,10 +75,11 @@ internal fun phoneMapSearchControl(
         }
     }
     val search: () -> Unit = {
-        if (expanded && state.query.trim().length >= 2 && !state.loading) {
+        if (expanded && state.query.trim().length >= 2) {
             keyboard?.hide()
             focusManager.clearFocus()
-            actions.onSearch()
+            // A search started while typing is already running for this text.
+            if (!state.loading) actions.onSearch()
         } else {
             actions.onFocus()
             focusRequester.requestFocus()
@@ -147,7 +148,7 @@ private fun phoneMapSearchInput(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            IconButton(onClick = onSearch, enabled = !state.loading, modifier = Modifier.size(40.dp)) {
+            IconButton(onClick = onSearch, modifier = Modifier.size(40.dp)) {
                 Icon(Icons.Filled.Search, stringResource(R.string.map_search_action), Modifier.size(18.dp))
             }
             BasicTextField(

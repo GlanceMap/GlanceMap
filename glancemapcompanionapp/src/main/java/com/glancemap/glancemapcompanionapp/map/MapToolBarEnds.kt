@@ -30,7 +30,8 @@ import com.glancemap.glancemapcompanionapp.R
 
 /**
  * Tap cycles the panel size; long-press and drag resizes it (gesture and semantics come from [resizeModifier]).
- * The arrow above the dots shows which way a tap moves the panel.
+ * Below full size an up arrow above six dots shows that a tap grows the panel; at full size a down arrow
+ * above four dots shows that a tap returns it to the custom size.
  */
 @Composable
 internal fun mapToolBarResizeGrip(
@@ -49,7 +50,7 @@ internal fun mapToolBarResizeGrip(
                 .testTag("map-tool-resize-handle"),
         contentAlignment = Alignment.Center,
     ) {
-        mapToolBarGripMark(arrowUp = tapGrows)
+        mapToolBarGripMark(arrowUp = tapGrows, dotRows = if (tapGrows) 3 else 2)
     }
 }
 
@@ -77,11 +78,12 @@ internal fun mapToolBarCloseGrip(
     }
 }
 
-/** Six grip dots, with an optional arrow above them or, with [arrowBelow], under them. */
+/** Grip dots ([dotRows] rows of two), with an optional arrow above them or, with [arrowBelow], under them. */
 @Composable
 internal fun mapToolBarGripMark(
     arrowUp: Boolean? = null,
     arrowBelow: Boolean = false,
+    dotRows: Int = 3,
 ) {
     val arrow: @Composable () -> Unit = {
         if (arrowUp != null) {
@@ -98,15 +100,15 @@ internal fun mapToolBarGripMark(
         verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {
         if (!arrowBelow) arrow()
-        mapToolBarGripDots()
+        mapToolBarGripDots(dotRows)
         if (arrowBelow) arrow()
     }
 }
 
 @Composable
-private fun mapToolBarGripDots() {
+private fun mapToolBarGripDots(rows: Int) {
     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-        repeat(3) {
+        repeat(rows) {
             Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                 repeat(2) {
                     Box(

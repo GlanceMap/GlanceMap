@@ -14,7 +14,11 @@ start or one on a day already over; a start later today or on a future day is ke
 its planned date and start (`phoneHikePlanStartingNow`). The start moves from one
 control, the handle under the graph (slide, or the arrows for 15-minute steps; saved on release). The pace
 follows a per-plan Hike/Bike choice, kept with the plan. "Arrive by" works the start back from the planned
-duration and saves it as the start. A start on an earlier day, or a hike ending after the last loaded
+duration and saves it as the start. Tapping the departure or arrival time opens one untitled time dialog
+(`PhoneHikeScheduleDialog`): a Start at / Arrive by segmented control, Now, Today, Tomorrow and a calendar
+button in one row, the hour and minute fields, a line with the picked day and the computed other time, and a
+Time zone link beside Cancel and Save that opens the optional zone field. With no start saved yet, it opens
+as if Now were tapped: a start now, in Start at mode. A start on an earlier day, or a hike ending after the last loaded
 forecast hour, is reported with the reason (`PhoneHikeScheduleIssue.kt`) instead of a generic message.
 Inspection stores the canonical route position for the
 map marker and an in-memory planned time, so a pause can be inspected without moving the marker.

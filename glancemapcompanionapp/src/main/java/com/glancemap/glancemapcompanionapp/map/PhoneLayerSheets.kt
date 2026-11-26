@@ -60,9 +60,10 @@ internal fun layerMapPickerSheet(
     var tab by rememberSaveable { mutableStateOf(layerPickerInitialTab(selected, offline.size)) }
     var query by rememberSaveable { mutableStateOf("") }
     val tabChoices = if (tab == LayerPickerTab.OFFLINE) offline else online
+    // Opens half height; the user drags the handle up to see the whole list.
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false),
     ) {
         Column(
             Modifier
@@ -77,7 +78,7 @@ internal fun layerMapPickerSheet(
                 tab = picked
                 query = ""
             }
-            if (tabChoices.size >= LAYER_PICKER_SEARCH_MIN_MAPS) {
+            if (tabChoices.isNotEmpty()) {
                 OutlinedTextField(
                     value = query,
                     onValueChange = { query = it },
@@ -195,9 +196,10 @@ internal fun layerThemeSheet(
     val text = LocalResources.current
     val theme = PhoneOfflineThemeCatalog.themeFor(config.themeId)
     var overlaysExpanded by rememberSaveable { mutableStateOf(false) }
+    // Opens half height, like the map picker; the user drags the handle up for the rest.
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false),
     ) {
         Column(
             Modifier

@@ -144,9 +144,6 @@ internal fun layerPickerInitialTab(
         else -> LayerPickerTab.ONLINE
     }
 
-/** Search only matters once a tab holds more maps than fit on screen at a glance. */
-internal const val LAYER_PICKER_SEARCH_MIN_MAPS = 7
-
 internal fun List<LayerMapChoice>.matchingLayerSearch(query: String): List<LayerMapChoice> =
     query.trim().takeIf(String::isNotEmpty)?.let { text -> filter { it.label.contains(text, ignoreCase = true) } }
         ?: this

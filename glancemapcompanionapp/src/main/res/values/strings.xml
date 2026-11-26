@@ -2128,10 +2128,10 @@
     <string name="hike_checkpoint_route_time">Times follow the GPX, excluding any detour to a nearby place.</string>
     <string name="hike_reuse_checkpoint">Use here</string>
     <string name="hike_no_checkpoints">Add checkpoints from the elevation profile, map, or a POI.</string>
-    <string name="hike_departure">Departure</string>
     <string name="hike_date">Date (YYYY-MM-DD)</string>
     <string name="hike_start_time">Local start time (HH:mm)</string>
     <string name="hike_time_zone">Time zone (optional)</string>
+    <string name="hike_time_zone_short">Time zone</string>
     <string name="hike_zone_auto">Automatic from route weather</string>
     <string name="hike_zone_help">Leave blank to use the route weather time zone, or enter an ID such as Europe/Paris. Device time is used until route weather is loaded.</string>
     <string name="hike_return_live">Return to live position</string>
