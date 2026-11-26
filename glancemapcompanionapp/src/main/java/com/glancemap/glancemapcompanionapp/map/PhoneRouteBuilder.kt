@@ -21,7 +21,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -65,7 +65,7 @@ internal fun BoxScope.PhoneRouteBuilderCard(
             if (state.draft?.isUpdating == true) {
                 CircularProgressIndicator(Modifier.padding(horizontal = 8.dp).size(16.dp), strokeWidth = 2.dp)
             }
-            RouteBuilderIcon(Icons.Filled.Tune, R.string.route_builder_options, actions.onOpenOptions, !state.isRouting)
+            RouteBuilderIcon(Icons.Filled.Settings, R.string.route_builder_options, actions.onOpenOptions, !state.isRouting)
             if (state.canUndoLastMapPoint()) {
                 RouteBuilderIcon(
                     Icons.Filled.Delete,
