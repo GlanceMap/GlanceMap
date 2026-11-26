@@ -26,6 +26,8 @@ internal data class PhoneOfflineMapFeature(
     val name: String,
     val location: GeoPoint,
     val elevationMeters: Int?,
+    val roadNumber: String? = null,
+    val houseNumber: String? = null,
 )
 
 /** One named item from the map file: a point is a single ring with one coordinate. */
@@ -37,7 +39,8 @@ internal data class PhoneOfflineMapFeatureCandidate(
 
 /**
  * Picks the feature a tap most likely meant: the nearest point feature within the tolerance, then
- * the nearest line, then the smallest area that contains the tap.
+ * the nearest line, then the smallest area that contains the tap. With nothing named there, a house
+ * number is a feature of its own.
  */
 internal fun pickPhoneOfflineMapFeature(
     candidates: List<PhoneOfflineMapFeatureCandidate>,
@@ -49,7 +52,13 @@ internal fun pickPhoneOfflineMapFeature(
     val hits = candidates.mapNotNull { candidate -> candidate.hitOrNull(projection, tap, toleranceMeters) }
     val byKindThenRank =
         compareBy<PhoneOfflineMapFeatureHit> { hit -> hit.feature.kind.ordinal }.thenBy { hit -> hit.rank }
-    return hits.minWithOrNull(byKindThenRank)?.feature
+    val feature = hits.minWithOrNull(byKindThenRank)?.feature
+    // A named point only shows its own number: a neighbour's would look like its address.
+    return if (feature?.kind == PhoneOfflineMapFeatureKind.POINT) {
+        feature
+    } else {
+        feature.withNearestHouseNumber(candidates, tap, toleranceMeters)
+    }
 }
 
 /** Looks up and picks the feature under [query], or null when nothing named is drawn there. */
@@ -94,15 +103,18 @@ private fun PhoneOfflineMapFeatureCandidate.hitOrNull(
     val kind = kind()?.takeIf { tags.keys.none { key -> key in EXCLUDED_KEYS } }
     val name = kind?.let(::featureName)
     if (kind == null || name == null) return null
+    val type = phoneOfflineMapFeatureType(tags)
     return locate(kind, projection, tap, toleranceMeters)?.let { (location, rank) ->
         PhoneOfflineMapFeatureHit(
             feature =
                 PhoneOfflineMapFeature(
                     kind = kind,
-                    type = phoneOfflineMapFeatureType(tags),
+                    type = type,
                     name = name,
                     location = location,
                     elevationMeters = elevationMeters(),
+                    roadNumber = roadNumber(type, name),
+                    houseNumber = houseNumber(),
                 ),
             rank = rank,
         )

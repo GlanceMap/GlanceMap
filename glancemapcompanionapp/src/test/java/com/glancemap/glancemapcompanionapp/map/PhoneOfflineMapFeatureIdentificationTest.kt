@@ -96,6 +96,63 @@ class PhoneOfflineMapFeatureIdentificationTest {
     }
 
     @Test
+    fun namedRoadKeepsItsNumberAndARefTitleIsNotRepeated() {
+        val tags = mapOf("name" to "Schweinfurter Straße", "ref" to "B 8", "highway" to "primary")
+        val road = line(eastMeters = -50.0, northMeters = 5.0, toEastMeters = 50.0, tags = tags)
+        val numberOnly =
+            line(eastMeters = -50.0, northMeters = 5.0, toEastMeters = 50.0, tags = tags - "name")
+        val numberedTrailTags = trailTags("Sentier") + ("ref" to "12")
+        val trail = line(eastMeters = -50.0, northMeters = 5.0, toEastMeters = 50.0, tags = numberedTrailTags)
+
+        val named = pickPhoneOfflineMapFeature(listOf(road), tap, TOLERANCE_METERS)
+        assertEquals("Schweinfurter Straße", named?.name)
+        assertEquals("B 8", named?.roadNumber)
+        assertNull(pickPhoneOfflineMapFeature(listOf(numberOnly), tap, TOLERANCE_METERS)?.roadNumber)
+        assertNull(pickPhoneOfflineMapFeature(listOf(trail), tap, TOLERANCE_METERS)?.roadNumber)
+    }
+
+    @Test
+    fun houseNumberNearTheTapIsAddedToAStreetButNotToAnotherNamedPoint() {
+        val streetTags = mapOf("name" to "Rue A", "highway" to "residential")
+        val street = line(-50.0, northMeters = 8.0, toEastMeters = 50.0, tags = streetTags)
+        val house = point(northMeters = 4.0, tags = mapOf("addr:housenumber" to "12 a"))
+        val farHouse = point(northMeters = 20.0, tags = mapOf("addr:housenumber" to "14"))
+        val peak = point(northMeters = 10.0, tags = mapOf("name" to "Peak", "natural" to "peak"))
+        val shopTags = mapOf("name" to "Shop", "shop" to "bakery", "addr:housenumber" to "3")
+        val shop = point(northMeters = 1.0, tags = shopTags)
+
+        val onStreet = pickPhoneOfflineMapFeature(listOf(street, farHouse, house), tap, TOLERANCE_METERS)
+        assertEquals("Rue A", onStreet?.name)
+        assertEquals("12 a", onStreet?.houseNumber)
+        assertNull(pickPhoneOfflineMapFeature(listOf(street, farHouse), tap, TOLERANCE_METERS)?.houseNumber)
+        assertNull(pickPhoneOfflineMapFeature(listOf(house, peak), tap, TOLERANCE_METERS)?.houseNumber)
+        assertEquals("3", pickPhoneOfflineMapFeature(listOf(house, shop), tap, TOLERANCE_METERS)?.houseNumber)
+    }
+
+    @Test
+    fun houseNumberAloneIsAFeatureAndTheBuildingUnderTheTapWins() {
+        val building = square(halfSizeMeters = 8.0, tags = mapOf("building" to "yes", "addr:housenumber" to "7"))
+        // Map files often leave a clipped building's outline open.
+        val openBuilding = building.copy(rings = building.rings.map { it.dropLast(1) })
+        val neighbour = point(northMeters = 2.0, tags = mapOf("addr:housenumber" to "9"))
+
+        listOf(building, openBuilding).forEach { candidate ->
+            val feature = pickPhoneOfflineMapFeature(listOf(neighbour, candidate), tap, TOLERANCE_METERS)
+            assertEquals("7", feature?.name)
+            assertEquals(PhoneOfflineMapFeatureType.HOUSE, feature?.type)
+            assertNull(feature?.houseNumber)
+        }
+    }
+
+    @Test
+    fun reusedHouseNumberFieldsAreNotHouseNumbers() {
+        listOf("highway" to "motorway_junction", "highway" to "emergency_access_point", "hike_node" to "yes").forEach {
+            val marker = point(northMeters = 1.0, tags = mapOf("addr:housenumber" to "62", it))
+            assertNull(pickPhoneOfflineMapFeature(listOf(marker), tap, TOLERANCE_METERS))
+        }
+    }
+
+    @Test
     fun invalidToleranceFindsNothing() {
         val peak = point(northMeters = 0.0, tags = mapOf("name" to "Here", "natural" to "peak"))
 

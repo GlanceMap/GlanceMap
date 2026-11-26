@@ -22,6 +22,7 @@ internal enum class PhoneOfflineMapFeatureType {
     TRAIL,
     TRACK,
     ROAD,
+    HOUSE,
     OTHER,
 }
 
