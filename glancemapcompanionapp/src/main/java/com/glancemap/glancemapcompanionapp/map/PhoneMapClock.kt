@@ -39,7 +39,8 @@ internal fun phoneMapClock(
             delay(60_000L - Math.floorMod(now, 60_000L))
         }
     }
-    val locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
+    // The configuration's first locale keeps the clock in sync with language changes.
+    val locale = LocalConfiguration.current.locales[0] ?: Locale.ROOT
     val time = formatPhoneMapClock(Instant.ofEpochMilli(now), ZoneId.systemDefault(), use24Hour, locale)
     Surface(
         modifier = modifier,

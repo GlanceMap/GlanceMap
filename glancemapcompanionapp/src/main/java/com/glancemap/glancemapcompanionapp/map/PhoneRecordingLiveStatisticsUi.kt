@@ -77,7 +77,11 @@ internal fun phoneRecordingLiveStatisticsGrid(
             }
         }
     val profile = if (recording.session.isActive) recording.activityProfile else settings.activityProfile
-    phoneRecordingDashboardGrid(metrics, profile)
+    val currentMetrics =
+        remember(recording.pointsRevision, recording.points, settings.isMetric, configuration) {
+            phoneRecordingCurrentMetrics(context, recording, settings.isMetric)
+        }
+    phoneRecordingDashboardGrid(metrics + currentMetrics, profile)
 }
 
 @Composable

@@ -981,9 +981,18 @@ internal class PhoneRecordingService :
         }
         effectiveIntervalMillis = recordingIntervalMillis.takeIf { it != Long.MAX_VALUE } ?: intervalMillis
         callbackGapTracker.updateEffectiveInterval(intervalMillis)
+        val batchDelayMillis =
+            phoneGuidanceBatchDelayMs(
+                settings = guidanceFeedbackPreferences.load(),
+                screenOn = screenIsOn,
+                recordingNeedsLocation = recordingNeedsLocation,
+                intervalMs = intervalMillis,
+            )
+        // Batched fixes arrive late on purpose; freshness checks must allow for that delay.
+        val deliveryIntervalMillis = intervalMillis + batchDelayMillis
         val oldGeneration = callbackGeneration.incrementAndGet()
         activeLocationGeneration = oldGeneration
-        PhoneSharedLocationStore.start(sharedLocationOwner, oldGeneration, intervalMillis)
+        PhoneSharedLocationStore.start(sharedLocationOwner, oldGeneration, deliveryIntervalMillis)
         locationCallback?.let(locationClient::removeLocationUpdates)
         val callback =
             object : LocationCallback() {
@@ -1001,15 +1010,15 @@ internal class PhoneRecordingService :
                         PhoneRecordingLocationBatch(
                             generation = oldGeneration,
                             intervalMillis = recordingIntervalMillis,
-                            deliveryIntervalMillis = intervalMillis,
+                            deliveryIntervalMillis = deliveryIntervalMillis,
                             locations = locations,
                         ),
                     )
                 }
             }
         locationCallback = callback
-        locationDeliveryIntervalMillis = intervalMillis
-        scheduleGuidanceLocationExpiry(oldGeneration, intervalMillis)
+        locationDeliveryIntervalMillis = deliveryIntervalMillis
+        scheduleGuidanceLocationExpiry(oldGeneration, deliveryIntervalMillis)
         publish(PhoneRecordingSessionStore.state.value)
         try {
             locationClient
@@ -1017,6 +1026,7 @@ internal class PhoneRecordingService :
                     LocationRequest
                         .Builder(Priority.PRIORITY_HIGH_ACCURACY, intervalMillis)
                         .setMinUpdateIntervalMillis(max(MIN_LOCATION_INTERVAL_MILLIS, intervalMillis / 2L))
+                        .setMaxUpdateDelayMillis(batchDelayMillis)
                         .build(),
                     callback,
                     Looper.getMainLooper(),
@@ -1500,12 +1510,14 @@ internal class PhoneRecordingService :
         }
         persistGuidanceProgress(force = false)
         val nextInterval =
-            resolveTrailGuidanceGpsIntervalMs(
-                screenOn = screenIsOn,
-                state = guidance,
-                currentSpeedMps = location.speed.takeIf { location.hasSpeed() },
-                activityProfile = route.activityProfile,
-            )
+            phoneGuidanceGpsIntervalMs(feedbackSettings, screenIsOn) { screenOn ->
+                resolveTrailGuidanceGpsIntervalMs(
+                    screenOn = screenOn,
+                    state = guidance,
+                    currentSpeedMps = location.speed.takeIf { location.hasSpeed() },
+                    activityProfile = route.activityProfile,
+                )
+            }
         if (nextInterval != guidanceRequestedIntervalMillis) {
             guidanceRequestedIntervalMillis = nextInterval
             guidanceCadenceJob?.cancel()
@@ -1626,12 +1638,14 @@ internal class PhoneRecordingService :
     ) {
         val route = guidanceRoute ?: return
         guidanceRequestedIntervalMillis =
-            resolveTrailGuidanceGpsIntervalMs(
-                screenOn = screenIsOn,
-                state = state,
-                currentSpeedMps = speedMps,
-                activityProfile = route.activityProfile,
-            )
+            phoneGuidanceGpsIntervalMs(guidanceFeedbackPreferences.load(), screenIsOn) { screenOn ->
+                resolveTrailGuidanceGpsIntervalMs(
+                    screenOn = screenOn,
+                    state = state,
+                    currentSpeedMps = speedMps,
+                    activityProfile = route.activityProfile,
+                )
+            }
     }
 
     private fun handleGuidanceFeedback(event: PhoneGuidanceFeedbackEvent?) {

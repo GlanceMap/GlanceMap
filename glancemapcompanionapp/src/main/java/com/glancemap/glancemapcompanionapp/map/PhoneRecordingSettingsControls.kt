@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -20,10 +19,35 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.trailcore.recording.RecordingSettings
 import kotlin.math.roundToInt
+
+/** GPS presets in the watch's order. */
+internal val phoneRecordingGpsPresetOptions =
+    listOf(
+        RecordingSettings.GPS_USAGE_PROFILE_BALANCED,
+        RecordingSettings.GPS_USAGE_PROFILE_BEST_TRACE,
+        RecordingSettings.GPS_USAGE_PROFILE_LONG_BATTERY,
+        RecordingSettings.GPS_USAGE_PROFILE_CUSTOM,
+    )
+
+/** Track smoothing modes in the watch's order. */
+internal val phoneRecordingSmoothingOptions =
+    listOf(
+        RecordingSettings.RECORDING_TRACK_SMOOTHING_OFF,
+        RecordingSettings.RECORDING_TRACK_SMOOTHING_ADAPTIVE,
+        RecordingSettings.RECORDING_TRACK_SMOOTHING_STRONG,
+    )
+
+/** Elevation sources in the watch's order, then Off, which the watch offers as a separate switch. */
+internal val phoneRecordingElevationOptions =
+    listOf(
+        RecordingSettings.RECORDING_ELEVATION_SOURCE_AUTO,
+        RecordingSettings.RECORDING_ELEVATION_SOURCE_DEM,
+        RecordingSettings.RECORDING_ELEVATION_SOURCE_GPS,
+        RecordingSettings.RECORDING_SOURCE_DISABLED,
+    )
 
 /** Shared recording-settings inputs so the live REC panel and General settings pages edit one state. */
 internal data class PhoneRecordingSettingsControls(
@@ -62,45 +86,6 @@ internal fun rememberPhoneRecordingSettingsControls(general: MapToolsGeneralStat
     )
 }
 
-/** General settings > Recording: the REC panel's recording options plus the phone's sensor capabilities. */
-@Composable
-internal fun phoneRecordingGeneralSettings(
-    general: MapToolsGeneralState,
-    onOpenDashboard: () -> Unit,
-) {
-    val context = LocalContext.current
-    val controls = rememberPhoneRecordingSettingsControls(general)
-    mapToolPanelColumn(verticalSpacing = 8.dp) {
-        mapToolsSettingsSection(
-            title = stringResource(R.string.phone_rec_dashboard),
-            summary = stringResource(R.string.phone_rec_dashboard_summary),
-            onClick = onOpenDashboard,
-        )
-        phoneRecordingFeedbackSettings(controls, context)
-        mapToolsMapsToggle(
-            label = stringResource(R.string.phone_rec_with_guidance),
-            checked = controls.settings.startWithGuidance,
-            onCheckedChange = { enabled ->
-                controls.preferences.save(controls.settings.copy(startWithGuidance = enabled))
-            },
-        )
-        phoneRecordingSavedActivitiesSwitch(controls)
-        Text(stringResource(R.string.phone_rec_settings_elevation_sensors))
-        phoneRecordingElevationSettings(controls, general.sensorCapabilities, context)
-        mapToolsSensorCapabilities(general.sensorCapabilities)
-    }
-}
-
-/** General settings > GPS: the recording GPS preset, fix intervals and track smoothing. */
-@Composable
-internal fun phoneRecordingGpsGeneralSettings(general: MapToolsGeneralState) {
-    val context = LocalContext.current
-    val controls = rememberPhoneRecordingSettingsControls(general)
-    mapToolPanelColumn(verticalSpacing = 8.dp) {
-        phoneRecordingGpsTrackSettings(controls, context)
-    }
-}
-
 @Composable
 internal fun phoneRecordingSavedActivitiesSwitch(controls: PhoneRecordingSettingsControls) {
     val settings = controls.settings
@@ -119,6 +104,15 @@ internal fun phoneRecordingSavedActivitiesSwitch(controls: PhoneRecordingSetting
 
 @Composable
 internal fun phoneRecordingFeedbackSettings(
+    controls: PhoneRecordingSettingsControls,
+    context: Context,
+) {
+    phoneRecordingAutoPauseSetting(controls, context)
+    phoneRecordingProgressSettings(controls, context)
+}
+
+@Composable
+internal fun phoneRecordingAutoPauseSetting(
     controls: PhoneRecordingSettingsControls,
     context: Context,
 ) {
@@ -149,11 +143,10 @@ internal fun phoneRecordingFeedbackSettings(
             },
         )
     }
-    phoneRecordingProgressSettings(controls, context)
 }
 
 @Composable
-private fun phoneRecordingProgressSettings(
+internal fun phoneRecordingProgressSettings(
     controls: PhoneRecordingSettingsControls,
     context: Context,
 ) {
@@ -228,8 +221,16 @@ private fun phoneRecordingProgressInterval(
 }
 
 @Composable
-@Suppress("LongMethod") // Four sibling GPS controls stay together so their custom-preset handling stays aligned.
 internal fun phoneRecordingGpsTrackSettings(
+    controls: PhoneRecordingSettingsControls,
+    context: Context,
+) {
+    phoneRecordingGpsTimingSettings(controls, context)
+    phoneRecordingSmoothingSetting(controls, context)
+}
+
+@Composable
+internal fun phoneRecordingGpsTimingSettings(
     controls: PhoneRecordingSettingsControls,
     context: Context,
 ) {
@@ -237,18 +238,14 @@ internal fun phoneRecordingGpsTrackSettings(
     val profile = controls.profile
     val active = controls.active
     val preferences = controls.preferences
-    OutlinedButton(enabled = !active, onClick = {
-        val profiles =
-            listOf(
-                RecordingSettings.GPS_USAGE_PROFILE_BEST_TRACE,
-                RecordingSettings.GPS_USAGE_PROFILE_BALANCED,
-                RecordingSettings.GPS_USAGE_PROFILE_LONG_BATTERY,
-            )
-        val next = profiles[(profiles.indexOf(settings.gpsUsageProfile).coerceAtLeast(0) + 1) % profiles.size]
-        PhoneRecordingSettingsState.publish(preferences.applyGpsPreset(settings, profile, next))
-    }) {
-        Text(stringResource(R.string.phone_rec_gps_preset, gpsPresetLabel(context, settings.gpsUsageProfile)))
-    }
+    mapToolsSettingDropdown(
+        text = stringResource(R.string.phone_rec_gps_preset, gpsPresetLabel(context, settings.gpsUsageProfile)),
+        options = phoneRecordingGpsPresetOptions.map { it to gpsPresetLabel(context, it) },
+        enabled = !active,
+        onSelect = { preset ->
+            PhoneRecordingSettingsState.publish(preferences.applyGpsPreset(settings, profile, preset))
+        },
+    )
     phoneRecordingIntervalSlider(
         spec =
             PhoneRecordingIntervalSliderSpec(
@@ -287,33 +284,38 @@ internal fun phoneRecordingGpsTrackSettings(
             ),
         )
     }
-    OutlinedButton(enabled = !active, onClick = {
-        val choices =
-            listOf(
-                RecordingSettings.RECORDING_TRACK_SMOOTHING_OFF,
-                RecordingSettings.RECORDING_TRACK_SMOOTHING_ADAPTIVE,
-                RecordingSettings.RECORDING_TRACK_SMOOTHING_STRONG,
-            )
-        val current = settings.smoothingMode(profile)
-        val next = choices[(choices.indexOf(current).coerceAtLeast(0) + 1) % choices.size]
-        PhoneRecordingSettingsState.publish(
-            preferences.save(
-                if (profile == PhoneActivityProfile.BIKE) {
-                    settings.copy(bikeSmoothingMode = next)
-                } else {
-                    settings.copy(hikeSmoothingMode = next)
-                },
-            ),
-        )
-    }) {
-        Text(
+}
+
+@Composable
+internal fun phoneRecordingSmoothingSetting(
+    controls: PhoneRecordingSettingsControls,
+    context: Context,
+) {
+    val settings = controls.settings
+    val profile = controls.profile
+    val active = controls.active
+    val preferences = controls.preferences
+    mapToolsSettingDropdown(
+        text =
             stringResource(
                 R.string.phone_rec_smoothing,
                 profileLabel(context, profile),
                 smoothingLabel(context, settings.smoothingMode(profile)),
             ),
-        )
-    }
+        options = phoneRecordingSmoothingOptions.map { it to smoothingLabel(context, it) },
+        enabled = !active,
+        onSelect = { mode ->
+            PhoneRecordingSettingsState.publish(
+                preferences.save(
+                    if (profile == PhoneActivityProfile.BIKE) {
+                        settings.copy(bikeSmoothingMode = mode)
+                    } else {
+                        settings.copy(hikeSmoothingMode = mode)
+                    },
+                ),
+            )
+        },
+    )
 }
 
 @Composable
@@ -323,26 +325,18 @@ internal fun phoneRecordingElevationSettings(
     context: Context,
 ) {
     val settings = controls.settings
-    OutlinedButton(enabled = !controls.active, onClick = {
-        val sources =
-            listOf(
-                RecordingSettings.RECORDING_ELEVATION_SOURCE_AUTO,
-                RecordingSettings.RECORDING_ELEVATION_SOURCE_DEM,
-                RecordingSettings.RECORDING_ELEVATION_SOURCE_GPS,
-                RecordingSettings.RECORDING_SOURCE_DISABLED,
-            )
-        val index = sources.indexOf(settings.elevationSource).coerceAtLeast(0)
-        PhoneRecordingSettingsState.publish(
-            controls.preferences.save(settings.copy(elevationSource = sources[(index + 1) % sources.size])),
-        )
-    }) {
-        Text(
+    mapToolsSettingDropdown(
+        text =
             stringResource(
                 R.string.phone_rec_elevation_source,
                 elevationLabel(context, settings.elevationSource),
             ),
-        )
-    }
+        options = phoneRecordingElevationOptions.map { it to elevationLabel(context, it) },
+        enabled = !controls.active,
+        onSelect = { source ->
+            PhoneRecordingSettingsState.publish(controls.preferences.save(settings.copy(elevationSource = source)))
+        },
+    )
     val sensors =
         buildList {
             if (capabilities.barometerAvailable) {

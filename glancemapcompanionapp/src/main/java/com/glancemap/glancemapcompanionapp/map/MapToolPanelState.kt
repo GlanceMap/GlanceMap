@@ -35,14 +35,14 @@ internal enum class MapToolFeatureSettingsSection {
     MAP_ONLINE,
     MAP_THEME,
     MAP_DISPLAY,
+    MAP_FULLSCREEN,
     MAP_TERRAIN,
     MAP_3D,
     MAP_ZOOM,
     GPX_SOURCES,
+    GPX_TOOLS,
     GPX_APPEARANCE,
-    GPX_ANALYSIS,
     POI_SOURCES,
-    POI_APPEARANCE,
     GENERAL_DATA,
     GENERAL_ACTIVITY,
     GENERAL_RECORDING,
@@ -122,6 +122,9 @@ internal data class MapToolPanelState(
             contentMode == MapToolContentMode.FEATURE_SETTINGS &&
                 featureSettingsSection == MapToolFeatureSettingsSection.GENERAL_RECORDING_DASHBOARD ->
                 copy(featureSettingsSection = MapToolFeatureSettingsSection.GENERAL_RECORDING)
+            // The general settings root is the SETTINGS main page; returning there (not to a
+            // feature-settings copy of it) restores that page's saved scroll position.
+            contentMode == MapToolContentMode.FEATURE_SETTINGS && activeTool == MapTool.SETTINGS -> showMainContent()
             contentMode == MapToolContentMode.FEATURE_SETTINGS &&
                 featureSettingsSection != MapToolFeatureSettingsSection.ROOT ->
                 copy(featureSettingsSection = MapToolFeatureSettingsSection.ROOT)
@@ -166,6 +169,7 @@ internal data class MapToolPanelState(
                 MapToolFeatureSettingsSection.MAP_ONLINE,
                 MapToolFeatureSettingsSection.MAP_THEME,
                 MapToolFeatureSettingsSection.MAP_DISPLAY,
+                MapToolFeatureSettingsSection.MAP_FULLSCREEN,
                 MapToolFeatureSettingsSection.MAP_TERRAIN,
                 MapToolFeatureSettingsSection.MAP_3D,
                 MapToolFeatureSettingsSection.MAP_ZOOM,
@@ -175,13 +179,12 @@ internal data class MapToolPanelState(
                 MapToolFeatureSettingsSection.ROOT,
                 MapToolFeatureSettingsSection.GPX_SOURCES,
                 MapToolFeatureSettingsSection.GPX_APPEARANCE,
-                MapToolFeatureSettingsSection.GPX_ANALYSIS,
+                MapToolFeatureSettingsSection.GPX_TOOLS,
             )
         val poiFeatureSettingsSections =
             setOf(
                 MapToolFeatureSettingsSection.ROOT,
                 MapToolFeatureSettingsSection.POI_SOURCES,
-                MapToolFeatureSettingsSection.POI_APPEARANCE,
             )
         val generalFeatureSettingsSections =
             setOf(

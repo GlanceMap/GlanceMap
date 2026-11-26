@@ -60,6 +60,9 @@ internal val mapToolLauncherHeight = 50.dp
 /** Height the tool bar currently covers at the bottom of the map, for map overlays that must clear it. */
 internal val LocalMapToolbarHeight = staticCompositionLocalOf { mapToolLauncherHeight }
 
+/** True while fullscreen mode hides the toolbar, so map overlays can hide the controls the user left out. */
+internal val LocalMapFullscreenActive = staticCompositionLocalOf { false }
+
 internal data class MapToolScaffoldState(
     val panel: MapToolPanelState,
     val launcherExpanded: Boolean = false,
@@ -182,6 +185,7 @@ internal fun MapToolScaffold(
         content = {
             // Keep this slot unconditional: Android map views retain their composition identity as panels resize.
             CompositionLocalProvider(
+                LocalMapFullscreenActive provides !presentation.toolbarVisible,
                 LocalMapToolbarHeight provides
                     if (presentation.toolbarVisible) {
                         if (toolbarCollapsed) 24.dp else toolbarHeight

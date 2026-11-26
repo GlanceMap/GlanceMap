@@ -1,6 +1,7 @@
 package com.glancemap.glancemapcompanionapp.map
 
 import android.content.Context
+import android.text.format.DateFormat
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.trailcore.guidance.TrailGuidanceState
+import java.util.Date
 import kotlin.math.roundToInt
 
 @Composable
@@ -23,10 +25,11 @@ internal fun phoneGuidanceDashboardDisplay(
     context: Context,
     guidance: TrailGuidanceState,
     isMetric: Boolean,
+    profile: PhoneActivityProfile,
 ) {
     val preferences = remember(context) { PhoneGuidanceDashboardPreferences(context) }
     val revision by PhoneGuidanceDashboardChanges.revision.collectAsState()
-    val pages = remember(revision) { preferences.load() }
+    val pages = remember(profile, revision) { preferences.load(profile) }
     var selectedPage by remember { mutableIntStateOf(0) }
     val index = selectedPage.coerceIn(pages.indices)
     if (pages.size > 1) {
@@ -47,6 +50,7 @@ internal fun phoneGuidanceDashboardDisplay(
     }
 }
 
+@Suppress("CyclomaticComplexMethod") // One branch per dashboard metric keeps the watch metric names in one place.
 internal fun guidanceMetricText(
     context: Context,
     name: String,
@@ -96,5 +100,14 @@ internal fun guidanceMetricText(
                 progress,
             )
         }
+        "ETA" ->
+            guidance.estimatedRemainingSeconds?.takeIf { it >= 0L }?.let { seconds ->
+                val arrival = Date(System.currentTimeMillis() + seconds * 1_000L)
+                context.getString(
+                    R.string.phone_guidance_metric_value,
+                    context.getString(R.string.phone_guidance_metric_eta),
+                    DateFormat.getTimeFormat(context).format(arrival),
+                )
+            }
         else -> null
     }

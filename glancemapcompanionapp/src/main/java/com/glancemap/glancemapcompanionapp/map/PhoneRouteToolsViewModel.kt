@@ -11,7 +11,6 @@ import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.geo.haversineDistanceMeters
 import com.glancemap.trailcore.profile.TrailPoint
 import com.glancemap.trailcore.routing.BRouterRouteOutput
-import com.glancemap.trailcore.routing.BRouterRoutePreset
 import com.glancemap.trailcore.routing.BRouterRouteRequest
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -74,6 +73,7 @@ internal class PhoneRouteToolsViewModel(
     private val planner = PhoneBRouterRoutePlanner(application)
     private val repository = RouteLibraryRepository(application)
     private val generalSettings = PhoneGeneralSettingsPreferences(application)
+    private val gpxToolPreferences = PhoneGpxToolPreferences(application)
     private val _uiState = MutableStateFlow(PhoneRouteToolsUiState())
     val uiState: StateFlow<PhoneRouteToolsUiState> = _uiState.asStateFlow()
     private var multiPointPreviewJob: Job? = null
@@ -738,13 +738,18 @@ internal class PhoneRouteToolsViewModel(
         origin: GeoPoint,
         destination: GeoPoint,
         viaPoints: List<GeoPoint> = emptyList(),
-    ): BRouterRouteRequest =
-        BRouterRouteRequest(
+    ): BRouterRouteRequest {
+        val options = gpxToolPreferences.load(generalSettings.load().activityProfile)
+        return BRouterRouteRequest(
             origin = origin,
             destination = destination,
             viaPoints = viaPoints,
-            preset = selectedRoutePreset(),
+            preset = options.preset,
+            useElevation = options.useElevation,
+            allowFerries = options.allowFerries,
+            customHikeParams = options.hike,
         )
+    }
 
     private fun selectedEditableRoute(state: PhoneRouteToolsUiState): PhoneMapGpxItem =
         state.editableRoutes
@@ -813,13 +818,6 @@ internal class PhoneRouteToolsViewModel(
     }
 
     private fun PhoneMapLocation.toGeoPoint(): GeoPoint = GeoPoint(latitude = latitude, longitude = longitude)
-
-    private fun selectedRoutePreset(): BRouterRoutePreset =
-        if (generalSettings.load().activityProfile == PhoneActivityProfile.BIKE) {
-            BRouterRoutePreset.BIKE_TOURING
-        } else {
-            BRouterRoutePreset.BALANCED_HIKE
-        }
 
     private companion object {
         const val MIN_CHAIN_POINTS = 2

@@ -22,9 +22,14 @@ internal fun phoneRecordingDashboardSettings(general: MapToolsGeneralState) {
     var selectedPage by remember(controls.profile) { mutableIntStateOf(0) }
     val index = selectedPage.coerceIn(pages.indices)
     mapToolPanelColumn {
-        OutlinedButton(onClick = { selectedPage = (index + 1) % pages.size }) {
-            Text(stringResource(R.string.phone_rec_dashboard_page, index + 1, pages.size))
-        }
+        mapToolsSettingDropdown(
+            text = stringResource(R.string.phone_rec_dashboard_page, index + 1, pages.size),
+            options =
+                pages.indices.map { page ->
+                    page to stringResource(R.string.phone_rec_dashboard_page, page + 1, pages.size)
+                },
+            onSelect = { page -> selectedPage = page },
+        )
         if (pages.size < 5) {
             OutlinedButton(onClick = {
                 preferences.save(controls.profile, addPhoneDashboardPage(pages))

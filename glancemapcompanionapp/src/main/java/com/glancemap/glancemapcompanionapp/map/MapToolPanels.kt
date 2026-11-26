@@ -795,6 +795,10 @@ internal fun mapToolsSettingsPanel(
                     summary = stringResource(R.string.map_tools_settings_download_summary),
                     onClick = onOpenBundleDownload,
                 )
+                Text(
+                    text = stringResource(R.string.map_tools_settings_maintenance_heading),
+                    modifier = Modifier.padding(top = 12.dp),
+                )
                 mapToolsSettingsSection(
                     title = stringResource(R.string.map_tools_settings_storage_title),
                     summary =
@@ -904,37 +908,17 @@ private fun mapToolsActivitySettings(
     settings: PhoneGeneralSettings,
     onSettingsChanged: (PhoneGeneralSettings) -> Unit,
 ) {
-    phoneLanguagePicker()
-    Text(stringResource(R.string.map_tools_settings_units))
-    OutlinedButton(
-        onClick = { onSettingsChanged(settings.copy(isMetric = !settings.isMetric)) },
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Text(stringResource(settings.unitsLabelResource()))
-    }
-    Text(stringResource(R.string.map_tools_settings_activity_profile))
-    OutlinedButton(
-        onClick = {
-            val nextProfile =
-                if (settings.activityProfile == PhoneActivityProfile.HIKE) {
-                    PhoneActivityProfile.BIKE
-                } else {
-                    PhoneActivityProfile.HIKE
-                }
-            onSettingsChanged(settings.copy(activityProfile = nextProfile))
-        },
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Text(
-            stringResource(
-                if (settings.activityProfile == PhoneActivityProfile.BIKE) {
-                    R.string.map_tools_settings_activity_bike
-                } else {
-                    R.string.map_tools_settings_activity_hike
-                },
-            ),
+    val activityOptions =
+        listOf(
+            PhoneActivityProfile.HIKE to stringResource(R.string.map_tools_settings_activity_hike),
+            PhoneActivityProfile.BIKE to stringResource(R.string.map_tools_settings_activity_bike),
         )
-    }
+    mapToolsMapSettingPicker(
+        label = stringResource(R.string.map_tools_settings_activity_profile),
+        selectedLabel = activityOptions.first { it.first == settings.activityProfile }.second,
+        options = activityOptions,
+        onSelect = { profile -> onSettingsChanged(settings.copy(activityProfile = profile)) },
+    )
     Text(stringResource(R.string.map_tools_settings_body_weight, settings.userWeightKg))
     Slider(
         value = settings.userWeightKg,
@@ -955,6 +939,17 @@ private fun mapToolsActivitySettings(
             valueRange = MIN_PHONE_BIKE_WEIGHT_KG..MAX_PHONE_BIKE_WEIGHT_KG,
         )
     }
+    mapToolsMapSettingPicker(
+        label = stringResource(R.string.map_tools_settings_units),
+        selectedLabel = stringResource(settings.unitsLabelResource()),
+        options =
+            listOf(
+                true to stringResource(R.string.map_tools_settings_units_metric),
+                false to stringResource(R.string.map_tools_settings_units_imperial),
+            ),
+        onSelect = { isMetric -> onSettingsChanged(settings.copy(isMetric = isMetric)) },
+    )
+    phoneLanguagePicker()
 }
 
 @Composable

@@ -4,6 +4,7 @@ import android.content.Context
 import com.glancemap.trailcore.geo.haversineDistanceMeters
 import com.glancemap.trailcore.profile.TrailPacingConfig
 import com.glancemap.trailcore.profile.TrailPoint
+import com.glancemap.trailcore.recording.RecordingElevationProfileConfig
 import com.google.gson.Gson
 import com.google.gson.annotations.SerializedName
 
@@ -38,6 +39,7 @@ internal data class PhoneMapGpxSettings(
     val staminaAdjustmentEnabled: Boolean = DEFAULT_PHONE_GPX_STAMINA_ADJUSTMENT_ENABLED,
     val uphillVerticalMetersPerHour: Float = DEFAULT_PHONE_GPX_UPHILL_VERTICAL_METERS_PER_HOUR,
     val downhillVerticalMetersPerHour: Float = DEFAULT_PHONE_GPX_DOWNHILL_VERTICAL_METERS_PER_HOUR,
+    val elevationFilter: RecordingElevationProfileConfig = RecordingElevationProfileConfig(),
 ) {
     fun normalized(): PhoneMapGpxSettings =
         copy(
@@ -62,6 +64,7 @@ internal data class PhoneMapGpxSettings(
                     MIN_PHONE_GPX_VERTICAL_METERS_PER_HOUR,
                     MAX_PHONE_GPX_DOWNHILL_VERTICAL_METERS_PER_HOUR,
                 ),
+            elevationFilter = elevationFilter.sanitized(),
         )
 }
 
@@ -122,6 +125,7 @@ internal class PhoneMapGpxSettingsPreferences(
                         KEY_DOWNHILL_VERTICAL_METERS_PER_HOUR,
                         DEFAULT_PHONE_GPX_DOWNHILL_VERTICAL_METERS_PER_HOUR,
                     ),
+                elevationFilter = loadElevationFilter(),
             ).normalized()
         save(settings)
         return settings
@@ -146,12 +150,32 @@ internal class PhoneMapGpxSettingsPreferences(
                 .putBoolean(KEY_STAMINA_ADJUSTMENT_ENABLED, normalized.staminaAdjustmentEnabled)
                 .putFloat(KEY_UPHILL_VERTICAL_METERS_PER_HOUR, normalized.uphillVerticalMetersPerHour)
                 .putFloat(KEY_DOWNHILL_VERTICAL_METERS_PER_HOUR, normalized.downhillVerticalMetersPerHour)
+                .putFloat(KEY_FILTER_SMOOTHING, normalized.elevationFilter.smoothingDistanceMeters)
+                .putFloat(KEY_FILTER_NOISE, normalized.elevationFilter.neutralDiffThresholdMeters)
+                .putFloat(KEY_FILTER_TREND, normalized.elevationFilter.trendActivationThresholdMeters)
+                .putBoolean(KEY_FILTER_AUTO_ADJUST, normalized.elevationFilter.autoAdjustPerGpx)
         customization?.let { editor.putString(PHONE_GPX_CUSTOMIZATION_KEY, Gson().toJson(it)) }
         editor.apply()
+        PhoneGpxElevationFilter.apply(normalized)
         return normalized
     }
 
+    private fun loadElevationFilter(): RecordingElevationProfileConfig {
+        val defaults = RecordingElevationProfileConfig()
+        return RecordingElevationProfileConfig(
+            smoothingDistanceMeters = preferences.getFloat(KEY_FILTER_SMOOTHING, defaults.smoothingDistanceMeters),
+            neutralDiffThresholdMeters = preferences.getFloat(KEY_FILTER_NOISE, defaults.neutralDiffThresholdMeters),
+            trendActivationThresholdMeters =
+                preferences.getFloat(KEY_FILTER_TREND, defaults.trendActivationThresholdMeters),
+            autoAdjustPerGpx = preferences.getBoolean(KEY_FILTER_AUTO_ADJUST, defaults.autoAdjustPerGpx),
+        )
+    }
+
     private companion object {
+        const val KEY_FILTER_SMOOTHING = "elevation_filter_smoothing_meters"
+        const val KEY_FILTER_NOISE = "elevation_filter_noise_meters"
+        const val KEY_FILTER_TREND = "elevation_filter_trend_meters"
+        const val KEY_FILTER_AUTO_ADJUST = "elevation_filter_auto_adjust"
         const val KEY_TRACK_COLOR_ARGB = "track_color_argb"
         const val KEY_COLOR_MODE = "color_mode"
         const val KEY_TRACK_WIDTH = "track_width"

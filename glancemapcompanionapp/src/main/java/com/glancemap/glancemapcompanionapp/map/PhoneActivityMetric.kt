@@ -65,6 +65,30 @@ internal fun phoneActivityMetrics(
         .sortedBy { bikeOrder.indexOf(it.label).takeIf { index -> index >= 0 } ?: bikeOrder.size }
 }
 
+/** Readings that exist only while recording. They come from the latest recorded point and never change it. */
+internal fun phoneRecordingCurrentMetrics(
+    context: Context,
+    recording: PhoneRecordingUiState,
+    isMetric: Boolean,
+): List<PhoneActivityMetric> {
+    val format = ActivityMetricFormatter(context, isMetric)
+    val point = recording.points.lastOrNull()
+    val speed = point?.speedMps?.toDouble()
+    val pressure = point?.barometricPressureHpa?.takeIf { it.isFinite() && it > 0.0 }
+    return listOf(
+        PhoneActivityMetric(
+            R.string.phone_rec_metric_current_elevation,
+            formatPhoneMapElevation(point?.elevationMeters ?: Double.NaN, isMetric),
+        ),
+        PhoneActivityMetric(R.string.phone_rec_metric_current_speed, format.speed(speed)),
+        PhoneActivityMetric(R.string.phone_rec_metric_current_pace, format.pace(speed)),
+        PhoneActivityMetric(
+            R.string.phone_rec_metric_pressure,
+            pressure?.let { context.getString(R.string.phone_rec_metric_pressure_value, it) } ?: "—",
+        ),
+    )
+}
+
 /** A planned route has only geometry and a pacing estimate; absent values are left out, not shown as "—". */
 internal fun phonePlannedRouteMetrics(
     context: Context,

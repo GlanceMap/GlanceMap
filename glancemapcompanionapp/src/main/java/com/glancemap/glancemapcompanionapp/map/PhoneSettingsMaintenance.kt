@@ -6,7 +6,6 @@ import android.content.ContextWrapper
 import android.text.format.Formatter
 import android.widget.Toast
 import androidx.activity.ComponentActivity
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -18,11 +17,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.glancemap.glancemapcompanionapp.R
 import kotlinx.coroutines.Dispatchers
@@ -41,6 +38,7 @@ private val phoneResettableSettingsStores =
         PHONE_GPX_SETTINGS_PREFERENCES_NAME,
         "phone_map_poi_settings",
         "phone_guidance_feedback",
+        PHONE_ROUTE_TOOLS_PREFERENCES_NAME,
     )
 
 /** Cache folders whose files may still be read by a transfer or another app through a share URI. */
@@ -116,6 +114,8 @@ private fun resetPhoneSettings(context: Context) {
     PhoneRecordingSettingsState.publish(PhoneRecordingSettingsPreferences(context).load())
     PhoneRecordingDashboardChanges.invalidate()
     PhoneGuidanceDashboardChanges.invalidate()
+    PhoneGuidanceFeedbackChanges.invalidate()
+    PhoneMapGpxSettingsPreferences(context).load()
 }
 
 /** General settings maintenance rows, mirroring the watch's advanced settings. */
@@ -159,10 +159,6 @@ internal fun mapToolsSettingsMaintenance(storageMigration: PhoneOfflineStorageMi
     val partialBytes = partialFiles?.sumOf { it.length() } ?: 0L
     val partialCount = partialFiles?.size ?: 0
 
-    Text(
-        text = stringResource(R.string.map_tools_settings_maintenance_heading),
-        modifier = Modifier.padding(top = 12.dp),
-    )
     mapToolsSettingsSection(
         title = stringResource(R.string.map_tools_settings_clear_cache),
         summary =

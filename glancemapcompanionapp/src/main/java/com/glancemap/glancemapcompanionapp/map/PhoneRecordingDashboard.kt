@@ -23,7 +23,20 @@ internal enum class PhoneDashboardMetric(
     TOTAL_CALORIES(R.string.activity_total_calories),
     ACTIVE_CALORIES(R.string.activity_active_calories),
     RESTING_CALORIES(R.string.activity_resting_calories),
+    CURRENT_ELEVATION(R.string.phone_rec_metric_current_elevation),
+    CURRENT_SPEED(R.string.phone_rec_metric_current_speed),
+    CURRENT_PACE(R.string.phone_rec_metric_current_pace),
+    BAROMETRIC_PRESSURE(R.string.phone_rec_metric_pressure),
 }
+
+/** Metrics added after the first dashboard release; they are opt-in so default pages do not change. */
+private val optionalPhoneDashboardMetrics =
+    setOf(
+        PhoneDashboardMetric.CURRENT_ELEVATION,
+        PhoneDashboardMetric.CURRENT_SPEED,
+        PhoneDashboardMetric.CURRENT_PACE,
+        PhoneDashboardMetric.BAROMETRIC_PRESSURE,
+    )
 
 internal fun encodePhoneDashboardPages(
     pages: List<List<String>>,
@@ -72,7 +85,7 @@ internal fun defaultPhoneDashboardPages(profile: PhoneActivityProfile): List<Lis
                 "AVERAGE_CADENCE",
             )
         } else {
-            PhoneDashboardMetric.entries.map { it.name }
+            PhoneDashboardMetric.entries.filterNot { it in optionalPhoneDashboardMetrics }.map { it.name }
         }
     return names.chunked(4)
 }

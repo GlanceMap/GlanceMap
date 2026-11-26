@@ -182,4 +182,45 @@ class PhoneRecordingSettingsTest {
         accuracyMeters = 12f,
         speedMps = 2f,
     )
+
+    @Test
+    fun settingDropdownsOfferTheWatchOptionsInTheSameOrder() {
+        assertEquals(
+            listOf(
+                RecordingSettings.GPS_USAGE_PROFILE_BALANCED,
+                RecordingSettings.GPS_USAGE_PROFILE_BEST_TRACE,
+                RecordingSettings.GPS_USAGE_PROFILE_LONG_BATTERY,
+                RecordingSettings.GPS_USAGE_PROFILE_CUSTOM,
+            ),
+            phoneRecordingGpsPresetOptions,
+        )
+        assertEquals(
+            listOf(
+                RecordingSettings.RECORDING_TRACK_SMOOTHING_OFF,
+                RecordingSettings.RECORDING_TRACK_SMOOTHING_ADAPTIVE,
+                RecordingSettings.RECORDING_TRACK_SMOOTHING_STRONG,
+            ),
+            phoneRecordingSmoothingOptions,
+        )
+        assertEquals(
+            listOf(
+                RecordingSettings.RECORDING_ELEVATION_SOURCE_AUTO,
+                RecordingSettings.RECORDING_ELEVATION_SOURCE_DEM,
+                RecordingSettings.RECORDING_ELEVATION_SOURCE_GPS,
+                RecordingSettings.RECORDING_SOURCE_DISABLED,
+            ),
+            phoneRecordingElevationOptions,
+        )
+    }
+
+    @Test
+    fun choosingCustomGpsKeepsTheCurrentIntervals() {
+        val settings = PhoneRecordingSettings(screenOnIntervalSeconds = 7, screenOffIntervalSeconds = 22)
+
+        val custom = settings.withGpsPreset(PhoneActivityProfile.HIKE, RecordingSettings.GPS_USAGE_PROFILE_CUSTOM)
+
+        assertEquals(RecordingSettings.GPS_USAGE_PROFILE_CUSTOM, custom.gpsUsageProfile)
+        assertEquals(7, custom.screenOnIntervalSeconds)
+        assertEquals(22, custom.screenOffIntervalSeconds)
+    }
 }

@@ -14,6 +14,7 @@ import com.glancemap.trailcore.profile.TrailPoint
 import com.glancemap.trailcore.profile.buildTrailRouteProfile
 import com.glancemap.trailcore.recording.RecordingElevationProfileConfig
 import com.glancemap.trailcore.recording.RecordingElevationProfilePoint
+import com.glancemap.trailcore.recording.RecordingSettings
 import com.glancemap.trailcore.recording.buildRecordingElevationProfileCumulative
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
@@ -152,6 +153,7 @@ internal fun shouldCheckpointGuidanceProgress(
 internal fun buildPhoneGuidanceSession(
     route: PhoneGuidanceRouteDraft,
     progress: PhoneGuidanceProgressDraft = PhoneGuidanceProgressDraft(),
+    elevationFilter: RecordingElevationProfileConfig = PhoneGpxElevationFilter.config,
 ): TrailGuidanceSession {
     val points = if (progress.reversed) reverseTrailPoints(route.points) else route.points
     val profile = buildTrailRouteProfile(points, TrailPacingConfig())
@@ -173,7 +175,7 @@ internal fun buildPhoneGuidanceSession(
                     },
                 segmentLengths = segmentLengths,
                 cumulativeDistances = cumulativeDistances,
-                elevationFilterConfig = RecordingElevationProfileConfig(),
+                elevationFilterConfig = elevationFilter,
             )
         } else {
             null
@@ -201,7 +203,23 @@ internal data class PhoneGuidanceFeedbackSettings(
     val offRouteAlertsEnabled: Boolean = true,
     val offRouteThresholdMeters: Int = 40,
     val offRouteRepeatSeconds: Int = 60,
+    val compactPopupEnabled: Boolean = true,
+    val mapProgressEnabled: Boolean = false,
+    val elevationProgressEnabled: Boolean = false,
+    val screenOffSaverEnabled: Boolean = false,
+    /** Zero keeps the activity's own foreground interval. */
+    val screenOnGpsSeconds: Int = PHONE_GUIDANCE_GPS_AUTOMATIC,
+    val screenOffGpsSeconds: Int = RecordingSettings.GPS_INTERVAL_ADAPTIVE_SCREEN_OFF_SECONDS,
 )
+
+/** Bumped when guidance settings change, so the map controls read them again. */
+internal object PhoneGuidanceFeedbackChanges {
+    val revision = MutableStateFlow(0)
+
+    fun invalidate() {
+        revision.value += 1
+    }
+}
 
 internal fun phoneGuidanceVoiceInstructionKey(
     guidance: TrailGuidanceState,
@@ -258,6 +276,19 @@ internal class PhoneGuidanceFeedbackPreferences(
                 preferences.getInt(KEY_OFF_ROUTE_THRESHOLD, 40).takeIf { it in PHONE_OFF_ROUTE_DISTANCES } ?: 40,
             offRouteRepeatSeconds =
                 preferences.getInt(KEY_OFF_ROUTE_REPEAT, 60).takeIf { it in PHONE_OFF_ROUTE_REPEATS } ?: 60,
+            compactPopupEnabled = preferences.getBoolean(KEY_COMPACT_POPUP, true),
+            mapProgressEnabled = preferences.getBoolean(KEY_MAP_PROGRESS, false),
+            elevationProgressEnabled = preferences.getBoolean(KEY_ELEVATION_PROGRESS, false),
+            screenOffSaverEnabled = preferences.getBoolean(KEY_SCREEN_OFF_SAVER, false),
+            screenOnGpsSeconds =
+                preferences
+                    .getInt(KEY_SCREEN_ON_GPS, PHONE_GUIDANCE_GPS_AUTOMATIC)
+                    .takeIf { it in phoneGuidanceScreenOnGpsOptions } ?: PHONE_GUIDANCE_GPS_AUTOMATIC,
+            screenOffGpsSeconds =
+                preferences
+                    .getInt(KEY_SCREEN_OFF_GPS, RecordingSettings.GPS_INTERVAL_ADAPTIVE_SCREEN_OFF_SECONDS)
+                    .takeIf { it in phoneGuidanceScreenOffGpsOptions }
+                    ?: RecordingSettings.GPS_INTERVAL_ADAPTIVE_SCREEN_OFF_SECONDS,
         )
 
     fun save(settings: PhoneGuidanceFeedbackSettings) {
@@ -274,7 +305,14 @@ internal class PhoneGuidanceFeedbackPreferences(
             .putBoolean(KEY_OFF_ROUTE_ALERTS, settings.offRouteAlertsEnabled)
             .putInt(KEY_OFF_ROUTE_THRESHOLD, threshold)
             .putInt(KEY_OFF_ROUTE_REPEAT, settings.offRouteRepeatSeconds.takeIf { it in PHONE_OFF_ROUTE_REPEATS } ?: 60)
+            .putBoolean(KEY_COMPACT_POPUP, settings.compactPopupEnabled)
+            .putBoolean(KEY_MAP_PROGRESS, settings.mapProgressEnabled)
+            .putBoolean(KEY_ELEVATION_PROGRESS, settings.elevationProgressEnabled)
+            .putBoolean(KEY_SCREEN_OFF_SAVER, settings.screenOffSaverEnabled)
+            .putInt(KEY_SCREEN_ON_GPS, settings.screenOnGpsSeconds)
+            .putInt(KEY_SCREEN_OFF_GPS, settings.screenOffGpsSeconds)
             .apply()
+        PhoneGuidanceFeedbackChanges.invalidate()
     }
 
     private companion object {
@@ -287,6 +325,12 @@ internal class PhoneGuidanceFeedbackPreferences(
         const val KEY_OFF_ROUTE_ALERTS = "off_route_alerts"
         const val KEY_OFF_ROUTE_THRESHOLD = "off_route_threshold"
         const val KEY_OFF_ROUTE_REPEAT = "off_route_repeat"
+        const val KEY_COMPACT_POPUP = "compact_popup"
+        const val KEY_MAP_PROGRESS = "map_progress"
+        const val KEY_ELEVATION_PROGRESS = "elevation_progress"
+        const val KEY_SCREEN_OFF_SAVER = "screen_off_saver"
+        const val KEY_SCREEN_ON_GPS = "screen_on_gps_seconds"
+        const val KEY_SCREEN_OFF_GPS = "screen_off_gps_seconds"
     }
 }
 

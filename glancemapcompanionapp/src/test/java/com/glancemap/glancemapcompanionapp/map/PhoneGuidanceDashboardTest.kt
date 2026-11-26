@@ -7,7 +7,7 @@ import org.junit.Test
 class PhoneGuidanceDashboardTest {
     @Test
     fun pageSettingsRoundTripWithRepeatedMetrics() {
-        val pages = listOf(listOf("REMAINING", "TIME", "ASCENT", "DESCENT"), listOf("PROGRESS", "PROGRESS"))
+        val pages = listOf(listOf("REMAINING", "TIME", "ASCENT", "DESCENT"), listOf("PROGRESS", "ETA", "ETA"))
         assertEquals(pages, decodeGuidanceDashboardPages(encodePhoneDashboardPages(pages)))
     }
 

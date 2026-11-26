@@ -646,7 +646,8 @@ internal class PhoneOfflineMapsforgeView(
             lastAppliedState = state
             return
         }
-        renderer.updateBaseLayer(state.map, state.themeConfig, state.initialCamera)
+        val labelScale = state.mapSettings.mapLabelSize.scale
+        renderer.updateBaseLayer(state.map, state.themeConfig.copy(labelScale = labelScale), state.initialCamera)
         applyBaseLayerOpacity(state.baseLayerOpacity)
         renderer.updateTerrain(state.mapSettings, state.terrainDataVersion, state.hasTerrainData)
         applyMapSettings(state.mapSettings, state.initialCamera)

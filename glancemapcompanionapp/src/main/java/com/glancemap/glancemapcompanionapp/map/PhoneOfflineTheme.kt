@@ -22,6 +22,8 @@ internal data class PhoneOfflineThemeConfig(
     val styleId: String,
     val enabledOverlayLayerIds: Set<String>? = null,
     val externalRevision: String? = null,
+    /** Applied by the renderer from the map settings; never part of the saved theme choice. */
+    val labelScale: Float = 1f,
 )
 
 internal data class PhoneOfflineThemeStyle(
@@ -230,7 +232,10 @@ internal object PhoneOfflineThemeCatalog {
 
     fun resolve(config: PhoneOfflineThemeConfig): PhoneOfflineThemeConfig {
         val resolved = resolve(config.themeId, config.styleId)
-        return resolved.copy(enabledOverlayLayerIds = config.enabledOverlayLayerIds)
+        return resolved.copy(
+            enabledOverlayLayerIds = config.enabledOverlayLayerIds,
+            labelScale = config.labelScale,
+        )
     }
 
     fun themeFor(themeId: String): PhoneOfflineTheme = themes.firstOrNull { it.id == themeId } ?: elevate

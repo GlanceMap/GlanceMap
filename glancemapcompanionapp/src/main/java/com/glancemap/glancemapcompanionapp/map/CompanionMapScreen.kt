@@ -1090,8 +1090,8 @@ internal fun CompanionMapScreen(
     var mapSettings by remember(mapSettingsPreferences) {
         mutableStateOf(mapSettingsPreferences.load())
     }
-    var mapToolbarHidden by rememberSaveable(mapSettings.tapToToggleToolbarEnabled) { mutableStateOf(false) }
-    val mapToolbarVisible = !mapSettings.tapToToggleToolbarEnabled || !mapToolbarHidden
+    var mapToolbarHidden by rememberSaveable(mapSettings.fullscreenEnabled) { mutableStateOf(false) }
+    val mapToolbarVisible = !mapSettings.fullscreenEnabled || !mapToolbarHidden
     var comparisonThemeConfig by remember(offlineThemePreferences) {
         mutableStateOf(offlineThemePreferences.loadComparison())
     }
@@ -2755,7 +2755,7 @@ internal fun CompanionMapScreen(
             selectedPoi = null
             selectedCheckpointId = checkpointHit
         } else {
-            val togglesToolbar = mapSettings.tapToToggleToolbarEnabled && !searchOpen
+            val togglesToolbar = !searchOpen && mapSettings.tapTogglesFullscreen(mapToolbarHidden)
             if (togglesToolbar) {
                 mapToolbarHidden = !mapToolbarHidden
                 if (mapToolbarHidden) mapUiState = mapUiState.copy(toolLauncherExpanded = false)
@@ -6577,24 +6577,26 @@ private fun mapControls(
 ) {
     val toolbarHeight = if (toolbarVisible) LocalMapToolbarHeight.current else 0.dp
     Box(modifier = Modifier.fillMaxSize()) {
-        if (mapSettings.showTimeOnMap) {
+        if (mapSettings.showTimeOnMap && mapSettings.showsInFullscreen(PhoneFullscreenControl.TIME, !toolbarVisible)) {
             phoneMapClock(
                 use24Hour = mapSettings.mapTime24Hour,
                 modifier = Modifier.align(Alignment.BottomStart).padding(start = 16.dp, bottom = toolbarHeight + 12.dp),
             )
         }
-        FilledTonalIconButton(
-            onClick = onOpenMenu,
-            modifier =
-                Modifier
-                    .align(Alignment.TopStart)
-                    .statusBarsPadding()
-                    .padding(16.dp),
-        ) {
-            Icon(
-                imageVector = Icons.Filled.Menu,
-                contentDescription = stringResource(R.string.menu_open_content_description),
-            )
+        if (mapSettings.showsInFullscreen(PhoneFullscreenControl.MENU, !toolbarVisible)) {
+            FilledTonalIconButton(
+                onClick = onOpenMenu,
+                modifier =
+                    Modifier
+                        .align(Alignment.TopStart)
+                        .statusBarsPadding()
+                        .padding(16.dp),
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Menu,
+                    contentDescription = stringResource(R.string.menu_open_content_description),
+                )
+            }
         }
         Column(
             modifier =
@@ -6608,21 +6610,22 @@ private fun mapControls(
             verticalArrangement = Arrangement.spacedBy(8.dp),
             horizontalAlignment = Alignment.End,
         ) {
-            if (northIndicatorVisible) {
+            if (northIndicatorVisible && mapSettings.showsInFullscreen(PhoneFullscreenControl.NORTH, !toolbarVisible)) {
                 phoneMapNorthIndicator(
                     mapBearingDegrees = camera.bearingDegrees,
                     compassHeadingDegrees = compassHeadingDegrees,
                     mapMode = mapMode,
                 )
             }
-            if (mapSettings.zoomButtonsMode != PhoneMapZoomButtonsMode.HIDE_BOTH) {
+            val showZoom = mapSettings.showsInFullscreen(PhoneFullscreenControl.ZOOM, !toolbarVisible)
+            if (showZoom && mapSettings.zoomButtonsMode != PhoneMapZoomButtonsMode.HIDE_BOTH) {
                 // Lowers the zoom pair so + sits just below where − used to be (80dp further down).
                 Spacer(Modifier.height(120.dp))
             }
-            phoneMapZoomButtons(settings = mapSettings, onZoomIn = onZoomIn, onZoomOut = onZoomOut)
+            if (showZoom) phoneMapZoomButtons(settings = mapSettings, onZoomIn = onZoomIn, onZoomOut = onZoomOut)
         }
 
-        if (showModeControl) {
+        if (showModeControl && mapSettings.showsInFullscreen(PhoneFullscreenControl.MODE, !toolbarVisible)) {
             DisposableEffect(Unit) { onDispose { onModeButtonBounds(null) } }
             PhoneMapModeButton(
                 mode = mapMode,
@@ -6809,7 +6812,9 @@ private fun BoxScope.phoneMapLiveMetrics(
     mapSettings: PhoneMapSettings,
     isMetric: Boolean,
 ) {
-    if (!mapMode.isDetachedFromLocation || position == null) return
+    val hiddenByFullscreen =
+        !mapSettings.showsInFullscreen(PhoneFullscreenControl.METRICS, LocalMapFullscreenActive.current)
+    if (hiddenByFullscreen || !mapMode.isDetachedFromLocation || position == null) return
     val liveDistance =
         if (mapSettings.liveDistanceEnabled) {
             phoneMapLiveDistanceMeters(

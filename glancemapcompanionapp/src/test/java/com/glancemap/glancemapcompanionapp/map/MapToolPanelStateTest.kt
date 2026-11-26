@@ -296,8 +296,8 @@ class MapToolPanelStateTest {
 
             assertEquals(MapToolContentMode.FEATURE_SETTINGS, page.contentMode)
             assertEquals(section, page.featureSettingsSection)
-            assertEquals(MapToolFeatureSettingsSection.ROOT, page.back().featureSettingsSection)
-            assertEquals(MapToolContentMode.MAIN, page.back().back().contentMode)
+            // Back lands on the same main page the user left, so its saved scroll state is restored.
+            assertEquals(root, page.back())
         }
     }
 
@@ -306,7 +306,7 @@ class MapToolPanelStateTest {
         val root = MapToolPanelState().select(MapTool.SETTINGS)
         val page = root.showFeatureSettingsSection(MapToolFeatureSettingsSection.GENERAL_RECORDING_DASHBOARD)
         assertEquals(MapToolFeatureSettingsSection.GENERAL_RECORDING, page.back().featureSettingsSection)
-        assertEquals(MapToolFeatureSettingsSection.ROOT, page.back().back().featureSettingsSection)
+        assertEquals(root, page.back().back())
     }
 
     @Test

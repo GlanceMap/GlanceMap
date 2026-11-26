@@ -140,19 +140,13 @@ internal fun PhoneRecordingPanel(
             expanded = activitySettingsExpanded,
             onToggle = { activitySettingsExpanded = !activitySettingsExpanded },
         ) {
-            OutlinedButton(
-                onClick = { onGeneralSettingsChanged(general.settings.copy(isMetric = !general.settings.isMetric)) },
-            ) {
-                Text(
-                    stringResource(
-                        if (general.settings.isMetric) {
-                            R.string.phone_rec_metric_units
-                        } else {
-                            R.string.phone_rec_imperial_units
-                        },
-                    ),
-                )
-            }
+            val metricUnits = stringResource(R.string.phone_rec_metric_units)
+            val imperialUnits = stringResource(R.string.phone_rec_imperial_units)
+            mapToolsSettingDropdown(
+                text = if (general.settings.isMetric) metricUnits else imperialUnits,
+                options = listOf(true to metricUnits, false to imperialUnits),
+                onSelect = { isMetric -> onGeneralSettingsChanged(general.settings.copy(isMetric = isMetric)) },
+            )
             Text(stringResource(R.string.phone_rec_weights_title))
             Text(stringResource(R.string.phone_rec_user_weight, general.settings.userWeightKg.roundToInt()))
             Slider(

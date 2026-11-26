@@ -28,7 +28,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -116,7 +115,7 @@ internal fun PhoneGuidancePanel() {
                         }
                     }
                 guidance == null -> Unit
-                else -> GuidanceSummary(context, guidance, metric)
+                else -> GuidanceSummary(context, guidance, metric, ui.activityProfile)
             }
             if (ui.session != null) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -193,31 +192,67 @@ internal fun PhoneGuidancePanel() {
 }
 
 @Composable
-@Suppress("FunctionNaming") // Compose UI functions use uppercase names.
+@Suppress("FunctionNaming", "LongMethod") // Compose naming; the rows follow the watch's order.
 internal fun PhoneHikeSettingsPanel() {
     val context = LocalContext.current
     val preferences = remember(context) { PhoneGuidanceFeedbackPreferences(context) }
     var settings by remember(context) { mutableStateOf(preferences.load()) }
     var dashboard by remember { mutableStateOf(false) }
+    val onChange: (PhoneGuidanceFeedbackSettings) -> Unit = {
+        settings = it
+        preferences.save(it)
+    }
     Column(
         modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text(stringResource(R.string.phone_guidance_title), style = MaterialTheme.typography.titleSmall)
         if (dashboard) {
             OutlinedButton(onClick = { dashboard = false }) { Text(stringResource(R.string.common_action_back)) }
             phoneGuidanceDashboardSettings()
-        } else {
-            OutlinedButton(onClick = { dashboard = true }) { Text(stringResource(R.string.phone_rec_dashboard)) }
-            GuidanceFeedbackSwitches(settings) {
-                settings = it
-                preferences.save(it)
-            }
-            PhoneGuidanceOptions(settings) {
-                settings = it
-                preferences.save(it)
-            }
+            return@Column
         }
+        mapToolsMapsToggle(
+            label = stringResource(R.string.phone_guidance_compact_popup),
+            checked = settings.compactPopupEnabled,
+            onCheckedChange = { onChange(settings.copy(compactPopupEnabled = it)) },
+        )
+        mapToolsMapsToggle(
+            label = stringResource(R.string.phone_guidance_map_progress),
+            checked = settings.mapProgressEnabled,
+            onCheckedChange = { onChange(settings.copy(mapProgressEnabled = it)) },
+        )
+        mapToolsMapsToggle(
+            label = stringResource(R.string.phone_guidance_off_route_alerts),
+            checked = settings.offRouteAlertsEnabled,
+            onCheckedChange = { onChange(settings.copy(offRouteAlertsEnabled = it)) },
+        )
+        mapToolsMapsToggle(
+            label = stringResource(R.string.phone_guidance_haptics),
+            checked = settings.hapticsEnabled,
+            onCheckedChange = { onChange(settings.copy(hapticsEnabled = it)) },
+        )
+        mapToolsMapsToggle(
+            label = stringResource(R.string.phone_guidance_voice),
+            checked = settings.voiceEnabled,
+            onCheckedChange = { onChange(settings.copy(voiceEnabled = it)) },
+        )
+        mapToolsSettingsSection(
+            title = stringResource(R.string.phone_rec_dashboard),
+            summary = stringResource(R.string.phone_rec_dashboard_summary),
+            onClick = { dashboard = true },
+        )
+        Text(stringResource(R.string.phone_settings_advanced))
+        PhoneGuidanceOptions(settings, onChange)
+        mapToolsMapsToggle(
+            label = stringResource(R.string.phone_guidance_screen_off_saver),
+            checked = settings.screenOffSaverEnabled,
+            onCheckedChange = { onChange(settings.copy(screenOffSaverEnabled = it)) },
+        )
+        mapToolsMapsToggle(
+            label = stringResource(R.string.phone_guidance_elevation_progress),
+            checked = settings.elevationProgressEnabled,
+            onCheckedChange = { onChange(settings.copy(elevationProgressEnabled = it)) },
+        )
     }
 }
 
@@ -227,20 +262,6 @@ private fun PhoneGuidanceOptions(
     settings: PhoneGuidanceFeedbackSettings,
     onChange: (PhoneGuidanceFeedbackSettings) -> Unit,
 ) {
-    val turnOptions =
-        listOf(
-            "ALL" to stringResource(R.string.phone_guidance_turn_alerts_all),
-            "IMPORTANT" to stringResource(R.string.phone_guidance_turn_alerts_important),
-            "OFF" to stringResource(R.string.phone_guidance_turn_alerts_off),
-        )
-    mapToolsMapSettingPicker(
-        label = stringResource(R.string.phone_guidance_turn_alerts),
-        selectedLabel = turnOptions.first { it.first == settings.turnAlertsMode }.second,
-        options = turnOptions,
-        onSelect = { value ->
-            onChange(settings.copy(turnAlertsMode = value))
-        },
-    )
     val startOptions =
         listOf(
             "GO_TO_START" to stringResource(R.string.phone_guidance_route_start_beginning),
@@ -268,6 +289,20 @@ private fun PhoneGuidanceOptions(
             onChange(settings.copy(reverseSuggestionMode = value))
         },
     )
+    val turnOptions =
+        listOf(
+            "ALL" to stringResource(R.string.phone_guidance_turn_alerts_all),
+            "IMPORTANT" to stringResource(R.string.phone_guidance_turn_alerts_important),
+            "OFF" to stringResource(R.string.phone_guidance_turn_alerts_off),
+        )
+    mapToolsMapSettingPicker(
+        label = stringResource(R.string.phone_guidance_turn_alerts),
+        selectedLabel = turnOptions.first { it.first == settings.turnAlertsMode }.second,
+        options = turnOptions,
+        onSelect = { value ->
+            onChange(settings.copy(turnAlertsMode = value))
+        },
+    )
     PhoneOffRouteOptions(settings, onChange)
 }
 
@@ -277,13 +312,6 @@ private fun PhoneOffRouteOptions(
     settings: PhoneGuidanceFeedbackSettings,
     onChange: (PhoneGuidanceFeedbackSettings) -> Unit,
 ) {
-    mapToolsMapsToggle(
-        label = stringResource(R.string.phone_guidance_off_route_alerts),
-        checked = settings.offRouteAlertsEnabled,
-        onCheckedChange = { value ->
-            onChange(settings.copy(offRouteAlertsEnabled = value))
-        },
-    )
     mapToolsMapSettingPicker(
         label = stringResource(R.string.phone_guidance_off_route_distance),
         selectedLabel = stringResource(R.string.phone_guidance_distance_meters, settings.offRouteThresholdMeters),
@@ -306,29 +334,6 @@ private fun PhoneOffRouteOptions(
 
 @Composable
 @Suppress("FunctionNaming") // Compose UI functions use uppercase names.
-private fun GuidanceFeedbackSwitches(
-    settings: PhoneGuidanceFeedbackSettings,
-    onChange: (PhoneGuidanceFeedbackSettings) -> Unit,
-) {
-    listOf(
-        Triple(R.string.phone_guidance_voice, settings.voiceEnabled) { on: Boolean -> settings.copy(voiceEnabled = on) },
-        Triple(R.string.phone_guidance_haptics, settings.hapticsEnabled) { on: Boolean ->
-            settings.copy(hapticsEnabled = on)
-        },
-    ).forEach { (label, checked, update) ->
-        Row(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(stringResource(label), style = MaterialTheme.typography.bodySmall)
-            Switch(checked = checked, onCheckedChange = { onChange(update(it)) })
-        }
-    }
-}
-
-@Composable
-@Suppress("FunctionNaming") // Compose UI functions use uppercase names.
 internal fun PhoneGuidanceQuickControl(
     expanded: Boolean,
     onExpandedChange: (Boolean) -> Unit,
@@ -343,6 +348,12 @@ internal fun PhoneGuidanceQuickControl(
         if (!visible) onExpandedChange(false)
     }
     if (!visible) return
+    val revision by PhoneGuidanceFeedbackChanges.revision.collectAsState()
+    val settings = remember(context, revision) { PhoneGuidanceFeedbackPreferences(context).load() }
+    if (!phoneGuidancePopupVisible(settings, ui)) {
+        if (settings.mapProgressEnabled) PhoneGuidanceMapProgress(ui, metric)
+        return
+    }
 
     val paused = ui.paused
     val background = if (paused) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.primaryContainer
@@ -444,8 +455,10 @@ internal fun PhoneGuidanceQuickControl(
                     modifier = Modifier.size(20.dp),
                 )
             }
+            if (!expanded && settings.mapProgressEnabled) PhoneGuidanceQuickDetails(ui, metric)
             if (expanded) {
                 PhoneGuidanceQuickDetails(ui, metric)
+                if (settings.elevationProgressEnabled) PhoneGuidanceElevationProgress(ui, metric)
                 PhoneGuidanceQuickActions(paused, onDone = { onExpandedChange(false) })
             }
         }
@@ -458,6 +471,7 @@ private fun GuidanceSummary(
     context: Context,
     guidance: TrailGuidanceState,
     isMetric: Boolean,
+    profile: PhoneActivityProfile,
 ) {
     val instruction = guidance.nextInstruction
     val command = instruction?.command
@@ -507,7 +521,7 @@ private fun GuidanceSummary(
             }
         }
     }
-    phoneGuidanceDashboardDisplay(context, guidance, isMetric)
+    phoneGuidanceDashboardDisplay(context, guidance, isMetric, profile)
 }
 
 private fun guidanceArrow(guidance: TrailGuidanceState): String =

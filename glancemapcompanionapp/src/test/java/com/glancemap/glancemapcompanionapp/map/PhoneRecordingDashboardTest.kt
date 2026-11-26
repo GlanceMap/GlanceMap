@@ -39,7 +39,12 @@ class PhoneRecordingDashboardTest {
     fun defaultsKeepExistingPhoneMetricOrderForEachActivity() {
         val hike = defaultPhoneDashboardPages(PhoneActivityProfile.HIKE).flatten()
         val bike = defaultPhoneDashboardPages(PhoneActivityProfile.BIKE).flatten()
-        assertEquals(PhoneDashboardMetric.entries.map { it.name }, hike)
+        assertEquals(16, hike.size)
+        assertEquals("DISTANCE", hike.first())
+        assertEquals("RESTING_CALORIES", hike.last())
+        val current = listOf("CURRENT_ELEVATION", "CURRENT_SPEED", "CURRENT_PACE", "BAROMETRIC_PRESSURE")
+        assertEquals(false, current.any { it in hike || it in bike })
+        assertEquals(listOf(current), decodePhoneDashboardPages(encodePhoneDashboardPages(listOf(current))))
         assertEquals(listOf("DISTANCE", "TOTAL_CALORIES", "ACTIVE_CALORIES", "RESTING_CALORIES"), bike.take(4))
         assertEquals(false, "STEPS" in bike)
         assertEquals(15, bike.size)

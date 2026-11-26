@@ -65,14 +65,14 @@ internal fun MapToolFeatureSettingsSection.titleResource(tool: MapTool): Int =
         MapToolFeatureSettingsSection.MAP_ONLINE -> R.string.map_tools_maps_settings_online_title
         MapToolFeatureSettingsSection.MAP_THEME -> R.string.map_tools_maps_settings_theme_heading
         MapToolFeatureSettingsSection.MAP_DISPLAY -> R.string.map_tools_maps_settings_display_title
+        MapToolFeatureSettingsSection.MAP_FULLSCREEN -> R.string.phone_fullscreen_mode
         MapToolFeatureSettingsSection.MAP_TERRAIN -> R.string.map_tools_maps_settings_terrain_title
         MapToolFeatureSettingsSection.MAP_3D -> R.string.map_tools_maps_settings_3d_title
         MapToolFeatureSettingsSection.MAP_ZOOM -> R.string.map_tools_maps_settings_zoom_heading
         MapToolFeatureSettingsSection.GPX_SOURCES -> R.string.map_tools_gpx_settings_sources_heading
         MapToolFeatureSettingsSection.GPX_APPEARANCE -> R.string.map_tools_gpx_settings_appearance_heading
-        MapToolFeatureSettingsSection.GPX_ANALYSIS -> R.string.map_tools_gpx_settings_analysis_heading
+        MapToolFeatureSettingsSection.GPX_TOOLS -> R.string.phone_gpx_tools_settings
         MapToolFeatureSettingsSection.POI_SOURCES -> R.string.map_tools_poi_settings_sources_heading
-        MapToolFeatureSettingsSection.POI_APPEARANCE -> R.string.map_tools_poi_settings_appearance_heading
         MapToolFeatureSettingsSection.GENERAL_DATA -> R.string.map_tools_settings_data_title
         MapToolFeatureSettingsSection.GENERAL_ACTIVITY -> R.string.phone_profile_title
         MapToolFeatureSettingsSection.GENERAL_RECORDING -> R.string.phone_rec_settings_title
@@ -134,55 +134,48 @@ private fun mapToolsMapsSettingsPanel(
     when (section) {
         MapToolFeatureSettingsSection.ROOT ->
             mapToolPanelColumn {
-                Text(stringResource(R.string.map_tools_maps_settings_sections_heading))
-                mapToolsSettingsSection(
-                    title = stringResource(R.string.map_tools_maps_settings_online_title),
-                    summary = stringResource(R.string.map_tools_maps_settings_online_summary),
-                    onClick = {
-                        actions.onOpenSettingsSection(MapToolFeatureSettingsSection.MAP_ONLINE)
-                    },
-                )
-                mapToolsSettingsSection(
-                    title = stringResource(R.string.map_tools_maps_settings_data_title),
-                    summary = stringResource(R.string.map_tools_maps_settings_data_summary),
-                    onClick = {
-                        actions.onOpenSettingsSection(MapToolFeatureSettingsSection.MAP_DATA)
-                    },
-                )
-                mapToolsSettingsSection(
-                    title = stringResource(R.string.map_tools_maps_settings_terrain_title),
-                    summary = stringResource(R.string.map_tools_maps_settings_terrain_summary),
-                    onClick = {
-                        actions.onOpenSettingsSection(MapToolFeatureSettingsSection.MAP_TERRAIN)
-                    },
-                )
+                mapToolsMapLocationSettings(state.settings, actions.onSettingsChanged)
+                mapToolsMapLayerSettings(state, actions.onSettingsChanged)
                 mapToolsSettingsSection(
                     title = stringResource(R.string.map_tools_maps_settings_3d_title),
                     summary = stringResource(R.string.map_tools_maps_settings_3d_summary),
-                    onClick = {
-                        actions.onOpenSettingsSection(MapToolFeatureSettingsSection.MAP_3D)
-                    },
+                    onClick = { actions.onOpenSettingsSection(MapToolFeatureSettingsSection.MAP_3D) },
                 )
                 mapToolsSettingsSection(
                     title = stringResource(R.string.map_tools_maps_settings_theme_heading),
                     summary = stringResource(R.string.map_tools_maps_settings_theme_summary),
-                    onClick = {
-                        actions.onOpenSettingsSection(MapToolFeatureSettingsSection.MAP_THEME)
-                    },
+                    onClick = { actions.onOpenSettingsSection(MapToolFeatureSettingsSection.MAP_THEME) },
                 )
                 mapToolsSettingsSection(
                     title = stringResource(R.string.map_tools_maps_settings_display_title),
                     summary = stringResource(R.string.map_tools_maps_settings_display_summary),
-                    onClick = {
-                        actions.onOpenSettingsSection(MapToolFeatureSettingsSection.MAP_DISPLAY)
-                    },
+                    onClick = { actions.onOpenSettingsSection(MapToolFeatureSettingsSection.MAP_DISPLAY) },
+                )
+                mapToolsSettingsSection(
+                    title = stringResource(R.string.phone_fullscreen_mode),
+                    summary = stringResource(R.string.phone_fullscreen_summary),
+                    onClick = { actions.onOpenSettingsSection(MapToolFeatureSettingsSection.MAP_FULLSCREEN) },
                 )
                 mapToolsSettingsSection(
                     title = stringResource(R.string.map_tools_maps_settings_zoom_heading),
                     summary = stringResource(R.string.map_tools_maps_settings_zoom_summary),
-                    onClick = {
-                        actions.onOpenSettingsSection(MapToolFeatureSettingsSection.MAP_ZOOM)
-                    },
+                    onClick = { actions.onOpenSettingsSection(MapToolFeatureSettingsSection.MAP_ZOOM) },
+                )
+                HorizontalDivider()
+                mapToolsSettingsSection(
+                    title = stringResource(R.string.map_tools_maps_settings_online_title),
+                    summary = stringResource(R.string.map_tools_maps_settings_online_summary),
+                    onClick = { actions.onOpenSettingsSection(MapToolFeatureSettingsSection.MAP_ONLINE) },
+                )
+                mapToolsSettingsSection(
+                    title = stringResource(R.string.map_tools_maps_settings_data_title),
+                    summary = stringResource(R.string.map_tools_maps_settings_data_summary),
+                    onClick = { actions.onOpenSettingsSection(MapToolFeatureSettingsSection.MAP_DATA) },
+                )
+                mapToolsSettingsSection(
+                    title = stringResource(R.string.map_tools_maps_settings_terrain_title),
+                    summary = stringResource(R.string.map_tools_maps_settings_terrain_summary),
+                    onClick = { actions.onOpenSettingsSection(MapToolFeatureSettingsSection.MAP_TERRAIN) },
                 )
             }
 
@@ -192,7 +185,11 @@ private fun mapToolsMapsSettingsPanel(
         MapToolFeatureSettingsSection.MAP_THEME -> mapToolsMapsThemeSettings(state, actions)
         MapToolFeatureSettingsSection.MAP_DISPLAY ->
             mapToolPanelColumn {
-                mapToolsMapDisplaySettings(state.settings, actions.onSettingsChanged)
+                mapToolsMapDisplayOptions(state.settings, actions.onSettingsChanged)
+            }
+        MapToolFeatureSettingsSection.MAP_FULLSCREEN ->
+            mapToolPanelColumn {
+                mapToolsMapFullscreenSettings(state.settings, actions.onSettingsChanged)
             }
         MapToolFeatureSettingsSection.MAP_TERRAIN -> mapToolsMapsTerrainSettings(state, actions)
         MapToolFeatureSettingsSection.MAP_3D ->
@@ -220,7 +217,11 @@ private fun mapToolsMapsDataSettings(
             Text(stringResource(R.string.map_source_import_local_map))
         }
         if (state.hasSelectedFolder) {
-            Text(stringResource(R.string.map_source_map_folder_selected))
+            Text(
+                rememberPhoneSourceFolderPath(PhoneSourceFolder.MAPS)
+                    ?.let { path -> stringResource(R.string.phone_map_folder_selected_path, path) }
+                    ?: stringResource(R.string.map_source_map_folder_selected),
+            )
             OutlinedButton(
                 onClick = actions.onRescanFolder,
                 enabled = !state.isLoading,
@@ -309,7 +310,8 @@ internal fun mapToolsElevationFolderSettings(
     Text(stringResource(R.string.map_elevation_folder_managed_summary))
     if (state.hasSelectedElevationFolder) {
         Text(
-            state.elevationFolderSync.folderName
+            rememberPhoneSourceFolderPath(PhoneSourceFolder.ELEVATION)
+                ?: state.elevationFolderSync.folderName
                 ?: stringResource(R.string.map_elevation_folder_selected),
         )
         Text(
@@ -352,7 +354,8 @@ internal fun mapToolsRoutingFolderSettings(
     Text(stringResource(R.string.map_routing_folder_managed_summary))
     if (state.hasSelectedRoutingFolder) {
         Text(
-            state.routingFolderSync.folderName
+            rememberPhoneSourceFolderPath(PhoneSourceFolder.ROUTING)
+                ?: state.routingFolderSync.folderName
                 ?: stringResource(R.string.map_routing_folder_selected),
         )
         Text(
@@ -527,6 +530,15 @@ private fun mapToolsCompassSettings(
         onSelect = { mode -> actions.onCompassSettingsChanged(compass.copy(providerMode = mode)) },
     )
     mapToolsMapSettingPicker(
+        label = stringResource(R.string.map_tools_maps_north_reference),
+        selectedLabel = stringResource(state.settings.northReferenceMode.labelResource()),
+        options =
+            PhoneMapNorthReferenceMode.entries.map { mode ->
+                mode to stringResource(mode.labelResource())
+            },
+        onSelect = { mode -> actions.onSettingsChanged(state.settings.copy(northReferenceMode = mode)) },
+    )
+    mapToolsMapSettingPicker(
         label = stringResource(R.string.map_tools_maps_compass_settings_mode),
         selectedLabel = stringResource(compass.settingsMode.localizedLabelResource()),
         options =
@@ -579,22 +591,76 @@ private fun mapToolsCompassSettings(
     OutlinedButton(onClick = actions.onCalibrateCompass, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.map_tools_maps_compass_recalibrate))
     }
+    Text(stringResource(R.string.phone_compass_help_title))
+    Text(stringResource(R.string.phone_compass_help))
 }
 
 @Composable
-private fun mapToolsMapDisplaySettings(
+private fun mapToolsMapLayerSettings(
+    state: MapToolsMapsState,
+    onSettingsChanged: (PhoneMapSettings) -> Unit,
+) {
+    val settings = state.settings
+    mapToolsMapsToggle(
+        label = stringResource(R.string.map_tools_maps_live_elevation),
+        checked = settings.liveElevationEnabled,
+        onCheckedChange = { enabled -> onSettingsChanged(settings.copy(liveElevationEnabled = enabled)) },
+    )
+    mapToolsMapsToggle(
+        label = stringResource(R.string.map_tools_maps_live_distance),
+        checked = settings.liveDistanceEnabled,
+        onCheckedChange = { enabled -> onSettingsChanged(settings.copy(liveDistanceEnabled = enabled)) },
+    )
+    mapToolsMapsToggle(
+        label = stringResource(R.string.map_tools_maps_hill_shading),
+        checked = settings.hillShadingEnabled,
+        onCheckedChange = { enabled -> onSettingsChanged(settings.copy(hillShadingEnabled = enabled)) },
+    )
+    val slopeAvailable = state.source is PhoneMapSource.Offline && state.hasElevationData
+    mapToolsMapsToggle(
+        label = stringResource(R.string.map_tools_maps_relief_overlay),
+        checked = slopeAvailable && settings.reliefOverlayEnabled,
+        enabled = slopeAvailable,
+        onCheckedChange = { enabled -> onSettingsChanged(settings.copy(reliefOverlayEnabled = enabled)) },
+    )
+}
+
+@Composable
+private fun mapToolsMapFullscreenSettings(
     settings: PhoneMapSettings,
     onSettingsChanged: (PhoneMapSettings) -> Unit,
 ) {
-    mapToolsMapLocationSettings(settings, onSettingsChanged)
-    mapToolsMapDisplayOptions(settings, onSettingsChanged)
     mapToolsMapsToggle(
         label = stringResource(R.string.map_tap_to_toggle_toolbar),
         checked = settings.tapToToggleToolbarEnabled,
         onCheckedChange = { enabled -> onSettingsChanged(settings.copy(tapToToggleToolbarEnabled = enabled)) },
     )
     Text(stringResource(R.string.map_tap_to_toggle_toolbar_summary))
+    Text(stringResource(R.string.phone_fullscreen_controls_help))
+    PhoneFullscreenControl.entries.forEach { control ->
+        mapToolsMapsToggle(
+            label = stringResource(control.labelResource()),
+            checked = control in settings.fullscreenVisibleControls,
+            enabled = settings.fullscreenEnabled,
+            onCheckedChange = { visible ->
+                val controls = settings.fullscreenVisibleControls
+                onSettingsChanged(
+                    settings.copy(fullscreenVisibleControls = if (visible) controls + control else controls - control),
+                )
+            },
+        )
+    }
 }
+
+private fun PhoneFullscreenControl.labelResource(): Int =
+    when (this) {
+        PhoneFullscreenControl.MENU -> R.string.phone_fullscreen_menu
+        PhoneFullscreenControl.ZOOM -> R.string.phone_fullscreen_zoom
+        PhoneFullscreenControl.NORTH -> R.string.phone_fullscreen_north
+        PhoneFullscreenControl.MODE -> R.string.phone_fullscreen_mode_button
+        PhoneFullscreenControl.TIME -> R.string.phone_fullscreen_time
+        PhoneFullscreenControl.METRICS -> R.string.phone_fullscreen_metrics
+    }
 
 @Composable
 private fun mapToolsMapLocationSettings(
@@ -638,6 +704,7 @@ private fun mapToolsMapLocationSettings(
 }
 
 @Composable
+@Suppress("LongMethod") // Display rows follow the watch's order.
 private fun mapToolsMapDisplayOptions(
     settings: PhoneMapSettings,
     onSettingsChanged: (PhoneMapSettings) -> Unit,
@@ -668,6 +735,20 @@ private fun mapToolsMapDisplayOptions(
                 mode to stringResource(mode.labelResource())
             },
         onSelect = { mode -> onSettingsChanged(settings.copy(northIndicatorMode = mode)) },
+    )
+    mapToolsZoomButtonSettings(settings, onSettingsChanged)
+    val labelSizes =
+        listOf(
+            PhoneMapLabelSize.SMALL to stringResource(R.string.phone_map_label_small),
+            PhoneMapLabelSize.DEFAULT to stringResource(R.string.phone_map_label_default),
+            PhoneMapLabelSize.LARGE to stringResource(R.string.phone_map_label_large),
+            PhoneMapLabelSize.EXTRA_LARGE to stringResource(R.string.phone_map_label_extra_large),
+        )
+    mapToolsMapSettingPicker(
+        label = stringResource(R.string.phone_map_label_size),
+        selectedLabel = labelSizes.first { it.first == settings.mapLabelSize }.second,
+        options = labelSizes,
+        onSelect = { size -> onSettingsChanged(settings.copy(mapLabelSize = size)) },
     )
     mapToolsMapSettingPicker(
         label = stringResource(R.string.map_tools_maps_marker_style),
@@ -714,15 +795,6 @@ private fun mapToolsMapTerrainSettings(
                     )
             },
         onSelect = { source -> onSettingsChanged(settings.copy(demSource = source)) },
-    )
-    mapToolsMapSettingPicker(
-        label = stringResource(R.string.map_tools_maps_north_reference),
-        selectedLabel = stringResource(settings.northReferenceMode.labelResource()),
-        options =
-            PhoneMapNorthReferenceMode.entries.map { mode ->
-                mode to stringResource(mode.labelResource())
-            },
-        onSelect = { mode -> onSettingsChanged(settings.copy(northReferenceMode = mode)) },
     )
 }
 
@@ -771,8 +843,6 @@ private fun mapToolsMapZoomSettings(
     settings: PhoneMapSettings,
     onSettingsChanged: (PhoneMapSettings) -> Unit,
 ) {
-    Text(stringResource(R.string.map_tools_maps_settings_zoom_heading))
-    mapToolsZoomButtonSettings(settings, onSettingsChanged)
     Text(stringResource(R.string.map_tools_maps_zoom_range_heading))
     mapToolsMapScaleSetting(
         label = stringResource(R.string.map_tools_maps_default_scale),
@@ -886,18 +956,33 @@ internal fun <T> mapToolsMapSettingPicker(
     options: List<Pair<T, String>>,
     onSelect: (T) -> Unit,
 ) {
+    mapToolsSettingDropdown(
+        text = "$label: $selectedLabel",
+        options = options,
+        onSelect = onSelect,
+    )
+}
+
+/** Dropdown for settings whose button text is already a complete localized phrase. */
+@Composable
+internal fun <T> mapToolsSettingDropdown(
+    text: String,
+    options: List<Pair<T, String>>,
+    enabled: Boolean = true,
+    onSelect: (T) -> Unit,
+) {
     var expanded by remember { mutableStateOf(false) }
     Box {
-        OutlinedButton(onClick = { expanded = true }, modifier = Modifier.fillMaxWidth()) {
+        OutlinedButton(onClick = { expanded = true }, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
             Text(
-                text = "$label: $selectedLabel",
+                text = text,
                 modifier = Modifier.weight(1f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Icon(Icons.Filled.ArrowDropDown, contentDescription = null)
         }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+        DropdownMenu(expanded = expanded && enabled, onDismissRequest = { expanded = false }) {
             Column(
                 modifier =
                     Modifier
@@ -922,6 +1007,7 @@ internal fun <T> mapToolsMapSettingPicker(
 internal fun mapToolsMapsToggle(
     label: String,
     checked: Boolean,
+    enabled: Boolean = true,
     onCheckedChange: (Boolean) -> Unit,
 ) {
     Row(
@@ -931,6 +1017,7 @@ internal fun mapToolsMapsToggle(
         Text(label, modifier = Modifier.weight(1f))
         Switch(
             checked = checked,
+            enabled = enabled,
             onCheckedChange = onCheckedChange,
             modifier = Modifier.semantics { contentDescription = label },
         )
@@ -1015,27 +1102,26 @@ private fun mapToolsGpxSettingsPanel(
     when (section) {
         MapToolFeatureSettingsSection.ROOT ->
             mapToolPanelColumn {
-                Text(stringResource(R.string.map_tools_gpx_settings_sections_heading))
+                mapToolsSettingsSection(
+                    title = stringResource(R.string.phone_gpx_tools_settings),
+                    summary = stringResource(R.string.phone_gpx_tools_summary),
+                    onClick = { actions.onFeatureSettingsSection(MapToolFeatureSettingsSection.GPX_TOOLS) },
+                )
                 mapToolsSettingsSection(
                     title = stringResource(R.string.map_tools_gpx_settings_appearance_heading),
                     summary = stringResource(R.string.map_tools_gpx_settings_appearance_summary),
-                    onClick = {
-                        actions.onFeatureSettingsSection(MapToolFeatureSettingsSection.GPX_APPEARANCE)
-                    },
+                    onClick = { actions.onFeatureSettingsSection(MapToolFeatureSettingsSection.GPX_APPEARANCE) },
                 )
-                mapToolsSettingsSection(
-                    title = stringResource(R.string.map_tools_gpx_settings_analysis_heading),
-                    summary = stringResource(R.string.map_tools_gpx_settings_analysis_summary),
-                    onClick = {
-                        actions.onFeatureSettingsSection(MapToolFeatureSettingsSection.GPX_ANALYSIS)
-                    },
+                mapToolsGpxAnalysisSettings(
+                    settings = state.settings,
+                    isMetric = isMetric,
+                    onSettingsChanged = actions.onGpxSettingsChanged,
                 )
+                HorizontalDivider()
                 mapToolsSettingsSection(
                     title = stringResource(R.string.map_tools_gpx_settings_sources_heading),
                     summary = stringResource(R.string.map_tools_gpx_settings_sources_summary),
-                    onClick = {
-                        actions.onFeatureSettingsSection(MapToolFeatureSettingsSection.GPX_SOURCES)
-                    },
+                    onClick = { actions.onFeatureSettingsSection(MapToolFeatureSettingsSection.GPX_SOURCES) },
                 )
             }
 
@@ -1044,14 +1130,8 @@ private fun mapToolsGpxSettingsPanel(
             mapToolPanelColumn {
                 phoneGpxGeneralAppearanceSettings(state, actions)
             }
-        MapToolFeatureSettingsSection.GPX_ANALYSIS ->
-            mapToolPanelColumn {
-                mapToolsGpxAnalysisSettings(
-                    settings = state.settings,
-                    isMetric = isMetric,
-                    onSettingsChanged = actions.onGpxSettingsChanged,
-                )
-            }
+        MapToolFeatureSettingsSection.GPX_TOOLS ->
+            mapToolPanelColumn { phoneGpxToolsSettings() }
         else -> Unit
     }
 }
@@ -1082,7 +1162,7 @@ private fun mapToolsGpxSourceSettings(
         if (state.hasSelectedFolder) {
             Text(
                 text =
-                    state.selectedFolderName?.let { name ->
+                    (rememberPhoneSourceFolderPath(PhoneSourceFolder.GPX) ?: state.selectedFolderName)?.let { name ->
                         stringResource(R.string.map_tools_gpx_settings_folder_selected_name, name)
                     } ?: stringResource(R.string.map_tools_gpx_settings_folder_selected),
             )
@@ -1136,7 +1216,6 @@ private fun mapToolsGpxAnalysisSettings(
     isMetric: Boolean,
     onSettingsChanged: (PhoneMapGpxSettings) -> Unit,
 ) {
-    Text(stringResource(R.string.map_tools_gpx_settings_analysis_heading))
     mapToolsMapsToggle(
         label = stringResource(R.string.map_tools_gpx_route_analyzer),
         checked = settings.inspectionEnabled,
@@ -1176,6 +1255,11 @@ private fun mapToolsGpxAnalysisSettings(
         modifier = Modifier.fillMaxWidth(),
     )
     mapToolsMapsToggle(
+        label = stringResource(R.string.map_tools_gpx_stamina_adjustment),
+        checked = settings.staminaAdjustmentEnabled,
+        onCheckedChange = { enabled -> onSettingsChanged(settings.copy(staminaAdjustmentEnabled = enabled)) },
+    )
+    mapToolsMapsToggle(
         label = stringResource(R.string.map_tools_gpx_advanced_eta),
         checked = settings.advancedEtaEnabled,
         onCheckedChange = { enabled -> onSettingsChanged(settings.copy(advancedEtaEnabled = enabled)) },
@@ -1210,11 +1294,7 @@ private fun mapToolsGpxAnalysisSettings(
             modifier = Modifier.fillMaxWidth(),
         )
     }
-    mapToolsMapsToggle(
-        label = stringResource(R.string.map_tools_gpx_stamina_adjustment),
-        checked = settings.staminaAdjustmentEnabled,
-        onCheckedChange = { enabled -> onSettingsChanged(settings.copy(staminaAdjustmentEnabled = enabled)) },
-    )
+    phoneGpxElevationFilterSettings(settings, onSettingsChanged)
 }
 
 @Composable
@@ -1410,40 +1490,25 @@ private fun mapToolsPoiSettingsPanel(
     when (section) {
         MapToolFeatureSettingsSection.ROOT ->
             mapToolPanelColumn {
-                Text(stringResource(R.string.map_tools_poi_settings_sections_heading))
-                mapToolsSettingsSection(
-                    title = stringResource(R.string.map_tools_poi_settings_sources_heading),
-                    summary = stringResource(R.string.map_tools_poi_settings_sources_summary),
-                    onClick = {
-                        actions.onFeatureSettingsSection(MapToolFeatureSettingsSection.POI_SOURCES)
-                    },
-                )
-                mapToolsSettingsSection(
-                    title = stringResource(R.string.map_tools_poi_settings_appearance_heading),
-                    summary = stringResource(R.string.map_tools_poi_settings_appearance_summary),
-                    onClick = {
-                        actions.onFeatureSettingsSection(MapToolFeatureSettingsSection.POI_APPEARANCE)
-                    },
-                )
-            }
-
-        MapToolFeatureSettingsSection.POI_SOURCES -> mapToolsPoiSourceSettings(state, actions)
-        MapToolFeatureSettingsSection.POI_APPEARANCE ->
-            mapToolPanelColumn {
                 mapToolsPoiAppearanceSettings(
                     settings = state.settings,
                     onSettingsChanged = actions.onPoiSettingsChanged,
                 )
+                HorizontalDivider()
+                mapToolsSettingsSection(
+                    title = stringResource(R.string.map_tools_poi_settings_sources_heading),
+                    summary = stringResource(R.string.map_tools_poi_settings_sources_summary),
+                    onClick = { actions.onFeatureSettingsSection(MapToolFeatureSettingsSection.POI_SOURCES) },
+                )
             }
+
+        MapToolFeatureSettingsSection.POI_SOURCES -> mapToolsPoiSourceSettings(state)
         else -> Unit
     }
 }
 
 @Composable
-private fun mapToolsPoiSourceSettings(
-    state: MapToolsPoiState,
-    actions: MapToolsPanelActions,
-) {
+private fun mapToolsPoiSourceSettings(state: MapToolsPoiState) {
     mapToolPanelColumn {
         Text(stringResource(R.string.map_tools_poi_settings_sources_heading))
         if (state.sources.isEmpty()) {
@@ -1467,31 +1532,18 @@ private fun mapToolsPoiSourceSettings(
             }
         }
         HorizontalDivider()
-        mapToolsMapsToggle(
-            label = stringResource(R.string.map_tools_poi_link_gpx_waypoint_folders),
-            checked = state.settings.linkGpxWaypointPoiFolders,
-            onCheckedChange = { enabled ->
-                actions.onPoiSettingsChanged(state.settings.copy(linkGpxWaypointPoiFolders = enabled))
-            },
-        )
-        HorizontalDivider()
         Text(stringResource(R.string.phone_poi_category_visibility_available))
     }
 }
 
 @Composable
+@Suppress("LongMethod") // POI controls follow the watch's single-page order.
 private fun mapToolsPoiAppearanceSettings(
     settings: PhoneMapPoiSettings,
     onSettingsChanged: (PhoneMapPoiSettings) -> Unit,
 ) {
     val minPopupTimeout = MIN_PHONE_MAP_POI_POPUP_TIMEOUT_SECONDS.toFloat()
     val maxPopupTimeout = MAX_PHONE_MAP_POI_POPUP_TIMEOUT_SECONDS.toFloat()
-    Text(stringResource(R.string.map_tools_poi_settings_appearance_heading))
-    mapToolsMapsToggle(
-        label = stringResource(R.string.phone_poi_list_tap_to_center),
-        checked = settings.poiListTapToCenterEnabled,
-        onCheckedChange = { enabled -> onSettingsChanged(settings.copy(poiListTapToCenterEnabled = enabled)) },
-    )
     mapToolsMapSettingPicker(
         label = stringResource(R.string.map_tools_poi_icon_size),
         selectedLabel = stringResource(settings.iconSize.labelResource()),
@@ -1509,6 +1561,22 @@ private fun mapToolsPoiAppearanceSettings(
                 style to stringResource(style.labelResource())
             },
         onSelect = { style -> onSettingsChanged(settings.copy(markerStyle = style)) },
+    )
+    val listTapOptions =
+        listOf(
+            true to stringResource(R.string.phone_poi_list_tap_show),
+            false to stringResource(R.string.phone_settings_disabled),
+        )
+    mapToolsMapSettingPicker(
+        label = stringResource(R.string.phone_poi_list_tap_to_center),
+        selectedLabel = listTapOptions.first { it.first == settings.poiListTapToCenterEnabled }.second,
+        options = listTapOptions,
+        onSelect = { enabled -> onSettingsChanged(settings.copy(poiListTapToCenterEnabled = enabled)) },
+    )
+    mapToolsMapsToggle(
+        label = stringResource(R.string.map_tools_poi_link_gpx_waypoint_folders),
+        checked = settings.linkGpxWaypointPoiFolders,
+        onCheckedChange = { enabled -> onSettingsChanged(settings.copy(linkGpxWaypointPoiFolders = enabled)) },
     )
     mapToolsMapsToggle(
         label = stringResource(R.string.map_tools_poi_popup_auto_close),

@@ -223,6 +223,8 @@ internal fun phoneMapsforgeTileCacheId(
                 append(':')
                 append(overlayIds.sorted().joinToString(","))
             }
+            // Only other sizes change the key, so existing tiles at the default size stay valid.
+            if (identity.themeConfig.labelScale != 1f) append(":labels=").append(identity.themeConfig.labelScale)
             if (renderSignature.isNotEmpty()) append('|').append(renderSignature)
         }
     val id =
@@ -705,6 +707,7 @@ internal class PhoneMapsforgeRenderer(
             callbacks = phoneFirstVisibleTileCallbacks(rendererId, onRuntimeChanged, ::cacheStats),
         ).apply {
             setXmlRenderTheme(renderTheme.theme)
+            setTextScale(themeConfig.labelScale)
             trace.complete(PhoneOfflineMapRendererStage.TILE_LAYER_CREATE)
             trace.themeApplied(renderTheme.fallbackUsed)
             trace.complete(PhoneOfflineMapRendererStage.THEME_APPLY)

@@ -83,7 +83,22 @@ as rows in the live recording panel, where the user can show all pages or select
 does not change recording, sensor-source or GPX calculations.
 Guidance dashboard pages use the phone's current route state and preserve the default remaining
 distance, time, ascent and descent. Turn instructions and off-route warnings stay outside the
-configurable metric pages. Page preferences are phone-local and reset with guidance settings.
+configurable metric pages. Page preferences are phone-local and reset with guidance settings. Hike and
+bike keep separate guidance pages; pages saved before the split apply to both until one is edited.
+Current elevation, speed, pace and barometric pressure are opt-in recording metrics read from the latest
+recorded point. They never change recording calculations.
+
+The phone settings follow the watch's order and names, with phone-only rows after a divider. Guidance GPS
+timing defaults to the shared activity and adaptive policy; fixed choices replace only the guidance
+interval, and the shorter of guidance and recording still wins. The screen-off saver asks for delivery up
+to two intervals late with the screen off, only when no recording needs location, and freshness checks use
+the longer delivery interval. It is off by default and needs real-device validation.
+Hiding the guidance popup applies only while following the route normally; paused, off-route, pending
+decisions, start, finish, missing-location and permission states always show it, and the notification
+keeps its pause and end actions. Elevation progress bars replace the watch's elevation ring.
+The GPX elevation filter applies to guidance sessions and hike plans. Library and GPX analysis totals
+still use the route profile, and recording totals keep their fixed filter.
+GPX tools settings are the route builder's defaults, stored per activity in `phone_route_tools`.
 - Do not expose Mapsforge or MapLibre types from this module.
 - Keep public units explicit in names, for example `distanceMeters` and `initialBearingDegrees`.
 - Preserve existing behavior with focused unit tests whenever extracting watch logic.

@@ -116,6 +116,32 @@ internal enum class PhoneMapZoomButtonsFadeMode(
     }
 }
 
+/** Label sizes and scales match the watch. */
+internal enum class PhoneMapLabelSize(
+    val storageValue: String,
+    val scale: Float,
+) {
+    SMALL("SMALL", 0.80f),
+    DEFAULT("DEFAULT", 1f),
+    LARGE("LARGE", 1.50f),
+    EXTRA_LARGE("EXTRA_LARGE", 1.75f),
+    ;
+
+    companion object {
+        fun fromStorageValue(value: String?): PhoneMapLabelSize = entries.find { it.storageValue == value } ?: DEFAULT
+    }
+}
+
+/** Map controls the user can keep visible in fullscreen mode. */
+internal enum class PhoneFullscreenControl {
+    MENU,
+    ZOOM,
+    NORTH,
+    MODE,
+    TIME,
+    METRICS,
+}
+
 /** Phone-side equivalent of the watch Maps settings that both phone renderers can honor. */
 internal data class PhoneMapSettings(
     val markerAnchor: PhoneMapMarkerAnchor = PhoneMapMarkerAnchor.CENTER,
@@ -127,6 +153,8 @@ internal data class PhoneMapSettings(
     val zoomButtonsFadeEnabled: Boolean = true,
     val zoomButtonsFadeMode: PhoneMapZoomButtonsFadeMode = PhoneMapZoomButtonsFadeMode.PROGRESSIVE,
     val tapToToggleToolbarEnabled: Boolean = false,
+    val fullscreenVisibleControls: Set<PhoneFullscreenControl> = PhoneFullscreenControl.entries.toSet(),
+    val mapLabelSize: PhoneMapLabelSize = PhoneMapLabelSize.DEFAULT,
     val showTimeOnMap: Boolean = false,
     val mapTime24Hour: Boolean = true,
     val gpsAccuracyCircleEnabled: Boolean = false,
@@ -150,6 +178,17 @@ internal data class PhoneMapSettings(
     val hiddenOnlineSources: Set<PhoneOnlineMapSource> = emptySet(),
     val onlineSourceOrder: List<PhoneOnlineMapSource> = PhoneOnlineMapSource.entries,
 ) {
+    val fullscreenEnabled: Boolean get() = tapToToggleToolbarEnabled
+
+    /** A tap hides or restores the controls; it always restores controls that are hidden. */
+    fun tapTogglesFullscreen(controlsHidden: Boolean): Boolean = tapToToggleToolbarEnabled || controlsHidden
+
+    /** Every control shows unless fullscreen is active and the user chose to hide it. */
+    fun showsInFullscreen(
+        control: PhoneFullscreenControl,
+        fullscreenActive: Boolean,
+    ): Boolean = !fullscreenActive || control in fullscreenVisibleControls
+
     fun normalized(): PhoneMapSettings {
         val farthestOut = nearestPhoneMapScaleStep(zoomMinScaleMeters)
         val closestIn = nearestPhoneMapScaleStep(zoomMaxScaleMeters)
@@ -260,6 +299,11 @@ internal class PhoneMapSettingsPreferences(
                         preferences.getString(KEY_ZOOM_BUTTONS_FADE_MODE, null),
                     ),
                 tapToToggleToolbarEnabled = preferences.getBoolean(KEY_TAP_TO_TOGGLE_TOOLBAR_ENABLED, false),
+                fullscreenVisibleControls =
+                    preferences.getStringSet(KEY_FULLSCREEN_CONTROLS, null)?.let { saved ->
+                        PhoneFullscreenControl.entries.filterTo(mutableSetOf()) { it.name in saved }
+                    } ?: PhoneFullscreenControl.entries.toSet(),
+                mapLabelSize = PhoneMapLabelSize.fromStorageValue(preferences.getString(KEY_MAP_LABEL_SIZE, null)),
                 gpsAccuracyCircleEnabled = preferences.getBoolean(KEY_GPS_ACCURACY_CIRCLE_ENABLED, false),
                 showTimeOnMap = preferences.getBoolean(KEY_SHOW_TIME_ON_MAP, false),
                 mapTime24Hour = preferences.getBoolean(KEY_MAP_TIME_24_HOUR, true),
@@ -335,6 +379,8 @@ internal class PhoneMapSettingsPreferences(
             .putBoolean(KEY_ZOOM_BUTTONS_FADE_ENABLED, normalized.zoomButtonsFadeEnabled)
             .putString(KEY_ZOOM_BUTTONS_FADE_MODE, normalized.zoomButtonsFadeMode.storageValue)
             .putBoolean(KEY_TAP_TO_TOGGLE_TOOLBAR_ENABLED, normalized.tapToToggleToolbarEnabled)
+            .putStringSet(KEY_FULLSCREEN_CONTROLS, normalized.fullscreenVisibleControls.map { it.name }.toSet())
+            .putString(KEY_MAP_LABEL_SIZE, normalized.mapLabelSize.storageValue)
             .putBoolean(KEY_SHOW_TIME_ON_MAP, normalized.showTimeOnMap)
             .putBoolean(KEY_MAP_TIME_24_HOUR, normalized.mapTime24Hour)
             .putBoolean(KEY_GPS_ACCURACY_CIRCLE_ENABLED, normalized.gpsAccuracyCircleEnabled)
@@ -391,6 +437,8 @@ internal class PhoneMapSettingsPreferences(
         const val KEY_ZOOM_BUTTONS_FADE_ENABLED = "zoom_buttons_fade_enabled"
         const val KEY_ZOOM_BUTTONS_FADE_MODE = "zoom_buttons_fade_mode"
         const val KEY_TAP_TO_TOGGLE_TOOLBAR_ENABLED = "tap_to_toggle_toolbar_enabled"
+        const val KEY_FULLSCREEN_CONTROLS = "fullscreen_visible_controls"
+        const val KEY_MAP_LABEL_SIZE = "map_label_size"
         const val KEY_SHOW_TIME_ON_MAP = "show_time_on_map"
         const val KEY_MAP_TIME_24_HOUR = "map_time_24_hour"
         const val KEY_GPS_ACCURACY_CIRCLE_ENABLED = "gps_accuracy_circle_enabled"

@@ -14,6 +14,7 @@ internal enum class PhoneGuidanceMetric(
     DISTANCE_TRAVELLED(R.string.phone_guidance_metric_travelled),
     ALTITUDE(R.string.phone_guidance_metric_altitude),
     PROGRESS(R.string.phone_guidance_metric_progress),
+    ETA(R.string.phone_guidance_metric_eta),
 }
 
 internal val DEFAULT_GUIDANCE_DASHBOARD = listOf(listOf("REMAINING", "TIME", "ASCENT", "DESCENT"))
@@ -43,15 +44,21 @@ internal class PhoneGuidanceDashboardPreferences(
     private val preferences =
         context.applicationContext.getSharedPreferences("phone_guidance_feedback", Context.MODE_PRIVATE)
 
-    fun load(): List<List<String>> {
-        val saved = preferences.getString("dashboard_pages", null)
+    /** Pages saved before hike and bike were separate apply to both until one of them is edited. */
+    fun load(profile: PhoneActivityProfile): List<List<String>> {
+        val saved = preferences.getString(key(profile), null) ?: preferences.getString("dashboard_pages", null)
         return saved?.let(::decodeGuidanceDashboardPages) ?: DEFAULT_GUIDANCE_DASHBOARD
     }
 
-    fun save(pages: List<List<String>>) {
+    fun save(
+        profile: PhoneActivityProfile,
+        pages: List<List<String>>,
+    ) {
         val encoded = encodePhoneDashboardPages(pages)
         require(decodeGuidanceDashboardPages(encoded) != null)
-        preferences.edit().putString("dashboard_pages", encoded).apply()
+        preferences.edit().putString(key(profile), encoded).apply()
         PhoneGuidanceDashboardChanges.invalidate()
     }
+
+    private fun key(profile: PhoneActivityProfile): String = "dashboard_pages_${profile.storageValue}"
 }

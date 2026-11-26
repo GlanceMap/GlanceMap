@@ -16,22 +16,28 @@ import com.glancemap.glancemapcompanionapp.R
 internal fun phoneGuidanceDashboardSettings() {
     val context = LocalContext.current
     val preferences = remember(context) { PhoneGuidanceDashboardPreferences(context) }
+    val profile = remember(context) { PhoneGeneralSettingsPreferences(context).load().activityProfile }
     val revision by PhoneGuidanceDashboardChanges.revision.collectAsState()
-    val pages = remember(revision) { preferences.load() }
+    val pages = remember(profile, revision) { preferences.load(profile) }
     var selectedPage by remember { mutableIntStateOf(0) }
     val index = selectedPage.coerceIn(pages.indices)
-    OutlinedButton(onClick = { selectedPage = (index + 1) % pages.size }) {
-        Text(stringResource(R.string.phone_rec_dashboard_page, index + 1, pages.size))
-    }
+    mapToolsSettingDropdown(
+        text = stringResource(R.string.phone_rec_dashboard_page, index + 1, pages.size),
+        options =
+            pages.indices.map { page ->
+                page to stringResource(R.string.phone_rec_dashboard_page, page + 1, pages.size)
+            },
+        onSelect = { page -> selectedPage = page },
+    )
     if (pages.size < 5) {
         OutlinedButton(onClick = {
-            preferences.save(addGuidanceDashboardPage(pages))
+            preferences.save(profile, addGuidanceDashboardPage(pages))
             selectedPage = pages.size
         }) { Text(stringResource(R.string.phone_rec_dashboard_add)) }
     }
     if (pages.size > 1) {
         OutlinedButton(onClick = {
-            preferences.save(removePhoneDashboardPage(pages, index))
+            preferences.save(profile, removePhoneDashboardPage(pages, index))
             selectedPage = index.coerceAtMost(pages.size - 2)
         }) { Text(stringResource(R.string.phone_rec_dashboard_delete)) }
     }
@@ -52,13 +58,13 @@ internal fun phoneGuidanceDashboardSettings() {
                             page
                         }
                     }
-                preferences.save(updated)
+                preferences.save(profile, updated)
             },
         )
     }
     if (pages[index].size < 4) {
         OutlinedButton(onClick = {
-            preferences.save(pages.mapIndexed { i, page -> if (i == index) page + "REMAINING" else page })
+            preferences.save(profile, pages.mapIndexed { i, page -> if (i == index) page + "REMAINING" else page })
         }) { Text(stringResource(R.string.phone_rec_dashboard_add_metric)) }
     }
 }

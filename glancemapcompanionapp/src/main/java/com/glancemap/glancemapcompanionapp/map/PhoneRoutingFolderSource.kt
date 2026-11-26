@@ -212,8 +212,8 @@ internal class PhoneRoutingFolderSource(
     private fun preferences() = context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
 
     private companion object {
-        const val PREFERENCES_NAME = "phone_routing_folder"
-        const val KEY_FOLDER_URI = "selected_folder_uri"
+        const val PREFERENCES_NAME = PHONE_ROUTING_FOLDER_PREFERENCES
+        const val KEY_FOLDER_URI = PHONE_SOURCE_FOLDER_URI_KEY
     }
 }
 
