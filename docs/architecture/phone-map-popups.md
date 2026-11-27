@@ -78,6 +78,11 @@ around the ring during a drag. MapLibre and Mapsforge use the same light and dar
 and draw the thin connector over a contrasting casing. The existing 36 dp grab
 radius and two-finger gesture also apply to the smaller markers.
 
+A measurement stays on the map until the card's Clear button is tapped. A single tap on
+the map leaves it in place and does nothing else (no toolbar toggle, POI or feature
+selection) while it is shown. Turning Measure off, starting route tools or adding a POI
+still clear it.
+
 ## Map pointer
 
 The centre pointer (`PhoneMapPointerOverlay.kt`) is a 32 dp fine cross: four thin dark slate arms and a

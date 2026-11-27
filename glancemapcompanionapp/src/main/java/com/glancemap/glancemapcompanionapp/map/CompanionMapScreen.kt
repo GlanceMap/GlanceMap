@@ -2696,7 +2696,8 @@ internal fun CompanionMapScreen(
         } else if (discoveryPickingPoint) {
             onSelectDiscoveryPoint(point)
         } else if (distanceMeasurement != null) {
-            distanceMeasurement = null
+            // The measurement stays until its card's Clear button; a map tap leaves it alone.
+            return@mapTap
         } else if (poiCreationActive) {
             onSelectPoiPoint(point)
         } else if (routeToolsState.isOpen) {
