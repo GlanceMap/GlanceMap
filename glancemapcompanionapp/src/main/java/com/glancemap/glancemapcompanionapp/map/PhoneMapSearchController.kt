@@ -59,7 +59,7 @@ internal class PhoneMapSearchController(
             } else {
                 PhoneMapSearchUiState(query = text, online = current.online)
             }
-        if (!live || liveBias == null) return
+        if (!live) return
         val pendingGeneration = generation
         job =
             scope.launch {
