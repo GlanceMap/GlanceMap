@@ -6,9 +6,7 @@ internal fun PhoneHikeWorkspaceData.openMission(
     title: String,
 ): PhoneHikeWorkspaceData = copy(missionAdventureId = adventureId, missionTitle = title, missionSelected = true)
 
-internal fun PhoneHikeWorkspaceData.selectMission(): PhoneHikeWorkspaceData =
-    if (missionAdventureId == null) this else copy(missionSelected = true)
+internal fun PhoneHikeWorkspaceData.selectMission(): PhoneHikeWorkspaceData = if (missionAdventureId == null) this else copy(missionSelected = true)
 
 /** Closes the Mission tab; the route tab that was selected before it is selected again. */
-internal fun PhoneHikeWorkspaceData.closeMission(): PhoneHikeWorkspaceData =
-    copy(missionAdventureId = null, missionTitle = null, missionSelected = false)
+internal fun PhoneHikeWorkspaceData.closeMission(): PhoneHikeWorkspaceData = copy(missionAdventureId = null, missionTitle = null, missionSelected = false)

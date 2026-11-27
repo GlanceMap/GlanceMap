@@ -107,15 +107,16 @@ internal fun PhoneHikeWorkspaceData.closeTab(routeId: String): PhoneHikeWorkspac
 
 /** Closes every tab, Today's hike included; all plans stay archived. */
 internal fun PhoneHikeWorkspaceData.closeAllTabs(): PhoneHikeWorkspaceData =
-    (todayPlan?.let(::updatePlan) ?: this).copy(
-        todayId = null,
-        todayPlan = null,
-        previewId = null,
-        previewTabs = emptyList(),
-        previewSelected = false,
-        selectedPreviewTabId = null,
-        todayChosen = true,
-    ).closeMission()
+    (todayPlan?.let(::updatePlan) ?: this)
+        .copy(
+            todayId = null,
+            todayPlan = null,
+            previewId = null,
+            previewTabs = emptyList(),
+            previewSelected = false,
+            selectedPreviewTabId = null,
+            todayChosen = true,
+        ).closeMission()
 
 /** Drops the oldest unselected tabs other than Today's hike until at most [PHONE_HIKE_MAX_TABS] are open. */
 private fun PhoneHikeWorkspaceData.withinTabLimit(): PhoneHikeWorkspaceData {

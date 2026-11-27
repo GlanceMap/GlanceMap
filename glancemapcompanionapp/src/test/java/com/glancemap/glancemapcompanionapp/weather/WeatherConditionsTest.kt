@@ -104,7 +104,13 @@ class WeatherConditionsTest {
     @Test
     fun `snow codes make the wet warning a snow warning`() {
         val hours = listOf(hour("2026-11-27T10:00", rain = 40.0, code = 73, mm = 0.8))
-        assertTrue(forecast(hours).weatherWarnings(now).filterIsInstance<WeatherWarning.Wet>().single().snow)
+        assertTrue(
+            forecast(hours)
+                .weatherWarnings(now)
+                .filterIsInstance<WeatherWarning.Wet>()
+                .single()
+                .snow,
+        )
     }
 
     @Test

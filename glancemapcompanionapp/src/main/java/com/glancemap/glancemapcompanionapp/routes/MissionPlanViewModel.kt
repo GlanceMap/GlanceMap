@@ -215,7 +215,11 @@ class MissionPlanViewModel(
     fun rebalanceRemainingDays() {
         val state = _uiState.value
         val adventureId = state.selectedAdventureId ?: return
-        val routeIds = state.planDays.filter { it.stageGroupId != null }.mapNotNull { it.routeId }.distinct()
+        val routeIds =
+            state.planDays
+                .filter { it.stageGroupId != null }
+                .mapNotNull { it.routeId }
+                .distinct()
         viewModelScope.launch {
             mutate(MissionPlanMutationOperation.UPDATE_SEGMENT) {
                 val profiles =

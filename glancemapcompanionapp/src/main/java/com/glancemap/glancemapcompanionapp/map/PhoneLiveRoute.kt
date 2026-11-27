@@ -143,9 +143,7 @@ internal fun rememberPhoneLiveRoute(inputs: PhoneLiveRouteInputs): PhoneLiveRout
  * The route to keep on the card: a new calculation starting (null) keeps the last route, a finished
  * one replaces it, and an error clears it so the card never shows figures of a route that failed.
  */
-internal fun PhoneLiveRoutePreview?.keptFor(calculation: PhoneLiveRouteCalculation?): PhoneLiveRoutePreview? {
-    return if (calculation == null) this else calculation.preview
-}
+internal fun PhoneLiveRoutePreview?.keptFor(calculation: PhoneLiveRouteCalculation?): PhoneLiveRoutePreview? = if (calculation == null) this else calculation.preview
 
 private suspend fun calculatePhoneLiveRoutePreview(
     context: Context,
