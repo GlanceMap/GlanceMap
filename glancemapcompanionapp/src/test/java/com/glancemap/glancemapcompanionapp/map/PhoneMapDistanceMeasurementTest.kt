@@ -2,6 +2,7 @@ package com.glancemap.glancemapcompanionapp.map
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import java.text.DecimalFormatSymbols
 import java.util.Locale
 
 class PhoneMapDistanceMeasurementTest {
@@ -31,6 +32,17 @@ class PhoneMapDistanceMeasurementTest {
         assertEquals(String.format(Locale.getDefault(), "%.2f km", 10.12), formatPhoneMapDistanceMeters(10_120.0))
         assertEquals("—", formatPhoneMapDistanceMeters(Double.NaN))
         assertEquals("—", formatPhoneMapDistanceMeters(-5.0))
+    }
+
+    @Test
+    fun kilometresAndMilesGroupThousandsLikeMetres() {
+        val separator = DecimalFormatSymbols.getInstance(Locale.getDefault()).decimalSeparator
+        assertEquals("999${separator}99 km", formatPhoneMapDistanceMeters(999_990.0))
+        assertEquals("2 424${separator}50 km", formatPhoneMapDistanceMeters(2_424_500.0))
+        assertEquals("13 853${separator}00 km", formatPhoneMapDistanceMeters(13_853_000.0))
+        assertEquals("1 000${separator}00 km", formatPhoneMapDistanceMeters(999_999.0))
+        assertEquals("2 424${separator}50 mi", formatPhoneMapDistanceMeters(2_424.5 * 1_609.344, isMetric = false))
+        assertEquals("13 853${separator}0 km", formatPhoneMapMeasuredDistance(13_853_000.0, isMetric = true))
     }
 
     @Test

@@ -1,5 +1,6 @@
 package com.glancemap.glancemapcompanionapp.map
 
+import java.text.DecimalFormatSymbols
 import java.util.Locale
 import kotlin.math.atan2
 import kotlin.math.cos
@@ -98,14 +99,14 @@ internal fun formatPhoneMapMeasuredDistance(
     if (!meters.isFinite() || meters < 0.0) return "—"
     return if (isMetric) {
         if (meters >= 1_000.0) {
-            String.format(Locale.getDefault(), "%.1f km", meters / 1_000.0)
+            "${formatGroupedDecimal(meters / 1_000.0, 1)} km"
         } else {
             "${meters.roundToInt()} m"
         }
     } else {
         val feet = meters * METERS_TO_FEET
         if (feet >= FEET_PER_MILE) {
-            String.format(Locale.getDefault(), "%.1f mi", feet / FEET_PER_MILE)
+            "${formatGroupedDecimal(feet / FEET_PER_MILE, 1)} mi"
         } else {
             "${feet.roundToInt()} ft"
         }
@@ -119,14 +120,14 @@ internal fun formatPhoneMapDistanceMeters(
     if (!meters.isFinite() || meters < 0.0) return "—"
     return if (isMetric) {
         if (meters.roundToLong() > 9_999L) {
-            String.format(Locale.getDefault(), "%.2f km", meters / 1_000.0)
+            "${formatGroupedDecimal(meters / 1_000.0, 2)} km"
         } else {
             "${formatThousands(meters.roundToLong())} m"
         }
     } else {
         val feet = meters * METERS_TO_FEET
         if (feet.roundToLong() > 9_999L) {
-            String.format(Locale.getDefault(), "%.2f mi", feet / FEET_PER_MILE)
+            "${formatGroupedDecimal(feet / FEET_PER_MILE, 2)} mi"
         } else {
             "${formatThousands(feet.roundToLong())} ft"
         }
@@ -143,6 +144,22 @@ internal fun formatPhoneMapElevation(
     } else {
         "${formatThousands((meters * METERS_TO_FEET).roundToLong())} ft"
     }
+}
+
+/**
+ * A non-negative value with [decimals] places, its whole part grouped by thousands like the metre
+ * values ("2 424.50"), and the device locale's decimal separator.
+ */
+private fun formatGroupedDecimal(
+    value: Double,
+    decimals: Int,
+): String {
+    val scale = 10.0.pow(decimals)
+    val scaled = (value * scale).roundToLong()
+    val whole = scaled / scale.toLong()
+    val fraction = (scaled % scale.toLong()).toString().padStart(decimals, '0')
+    val separator = DecimalFormatSymbols.getInstance(Locale.getDefault()).decimalSeparator
+    return "${formatThousands(whole)}$separator$fraction"
 }
 
 private fun formatThousands(value: Long): String {
