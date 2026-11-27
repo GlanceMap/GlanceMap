@@ -8,6 +8,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -44,8 +46,8 @@ internal fun BoxScope.phoneMapPointerOverlay(
 }
 
 /**
- * A hollow ring with a centre dot, in the family of the measurement A/B rings. The map stays visible
- * inside the ring; a white casing keeps it legible on light and dark maps. The dot marks the exact point.
+ * A fine cross with an open centre: four thin arms in dark slate over a white casing, and a small green
+ * ring at the middle that leaves the exact point visible. The casing keeps it legible on light and dark maps.
  */
 @Composable
 private fun BoxScope.phoneMapCrosshairPointer() {
@@ -58,10 +60,25 @@ private fun BoxScope.phoneMapCrosshairPointer() {
                 .semantics { contentDescription = description },
     ) {
         val center = Offset(size.width / 2f, size.height / 2f)
-        val ringRadius = 11.dp.toPx()
-        drawCircle(Color.White, radius = ringRadius, center = center, style = Stroke(width = 4.5.dp.toPx()))
-        drawCircle(TrailGreen40, radius = ringRadius, center = center, style = Stroke(width = 2.dp.toPx()))
-        drawCircle(Color.White, radius = 2.5.dp.toPx(), center = center)
-        drawCircle(TrailGreen40, radius = 1.5.dp.toPx(), center = center)
+        val outer = 13.dp.toPx()
+        val inner = 5.5.dp.toPx()
+        val arms =
+            Path().apply {
+                moveTo(center.x, center.y - outer)
+                lineTo(center.x, center.y - inner)
+                moveTo(center.x + inner, center.y)
+                lineTo(center.x + outer, center.y)
+                moveTo(center.x, center.y + inner)
+                lineTo(center.x, center.y + outer)
+                moveTo(center.x - outer, center.y)
+                lineTo(center.x - inner, center.y)
+            }
+        drawPath(arms, Color.White, style = Stroke(width = 3.5.dp.toPx(), cap = StrokeCap.Round))
+        drawPath(arms, POINTER_ARM_COLOR, style = Stroke(width = 1.5.dp.toPx()))
+        val ringRadius = 2.75.dp.toPx()
+        drawCircle(Color.White, radius = ringRadius, center = center, style = Stroke(width = 3.dp.toPx()))
+        drawCircle(TrailGreen40, radius = ringRadius, center = center, style = Stroke(width = 1.5.dp.toPx()))
     }
 }
+
+private val POINTER_ARM_COLOR = Color(0xFF263238)

@@ -74,9 +74,9 @@ radius and two-finger gesture also apply to the smaller markers.
 
 ## Map pointer
 
-The centre pointer (`PhoneMapPointerOverlay.kt`) is a 32 dp hollow ring with a centre dot, in the app
-green over a white casing, so it reads as one family with the measurement A/B rings and stays legible
-on light and dark maps. The map stays visible inside the ring; the dot marks the exact point.
+The centre pointer (`PhoneMapPointerOverlay.kt`) is a 32 dp fine cross: four thin dark slate arms and a
+small open ring in the app green at the middle, all over a white casing so it stays legible on light and
+dark maps. The open centre leaves the exact point visible.
 
 ## Live metric chips
 
