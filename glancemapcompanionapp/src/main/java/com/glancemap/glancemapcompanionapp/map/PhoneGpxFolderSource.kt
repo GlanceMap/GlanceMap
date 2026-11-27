@@ -32,20 +32,30 @@ internal class PhoneGpxFolderSource(
 ) {
     fun hasSelectedFolder(): Boolean = selectedFolderUri() != null
 
-    fun selectFolder(uri: Uri): PhoneGpxFolderError? =
-        runCatching {
-            val previousUri = selectedFolderUri()
-            takePersistedFolderPermission(uri)
-            preferences().edit().putString(KEY_FOLDER_URI, uri.toString()).apply()
-            if (previousUri != null && previousUri != uri) {
-                runCatching {
-                    releasePersistedFolderPermission(previousUri)
+    fun selectFolder(uri: Uri): PhoneGpxFolderError? {
+        val previousUri = selectedFolderUri()
+        val selection =
+            runCatching {
+                takePersistedFolderPermission(uri)
+                preferences().edit().putString(KEY_FOLDER_URI, uri.toString()).apply()
+                if (previousUri != null && previousUri != uri) {
+                    runCatching {
+                        releasePersistedFolderPermission(previousUri)
+                    }
                 }
             }
-        }.fold(
+        PhoneFolderSourceDiagnostics.folderSelected(
+            context = context,
+            source = DIAGNOSTIC_SOURCE,
+            uri = uri,
+            replacedPrevious = previousUri != null && previousUri != uri,
+            failure = selection.exceptionOrNull(),
+        )
+        return selection.fold(
             onSuccess = { null },
             onFailure = { PhoneGpxFolderError.PERMISSION_LOST },
         )
+    }
 
     fun clearSelectedFolder() {
         selectedFolderUri()?.let { uri ->
@@ -54,39 +64,77 @@ internal class PhoneGpxFolderSource(
             }
         }
         preferences().edit().remove(KEY_FOLDER_URI).apply()
+        PhoneFolderSourceDiagnostics.log(DIAGNOSTIC_SOURCE, "folder_cleared")
     }
 
     fun scanSelectedFolder(): PhoneGpxFolderScanResult {
         val treeUri = selectedFolderUri() ?: return PhoneGpxFolderScanResult()
+        val startedAtMs = System.currentTimeMillis()
+        PhoneFolderSourceDiagnostics.log(
+            DIAGNOSTIC_SOURCE,
+            "scan_started",
+            "storage=${phoneFolderStorageKind(treeUri)}",
+        )
         val folder = runCatching { DocumentFile.fromTreeUri(context, treeUri) }.getOrNull()
         return if (folder == null || !folder.canRead()) {
+            PhoneFolderSourceDiagnostics.log(
+                DIAGNOSTIC_SOURCE,
+                "scan_failed",
+                "error=${PhoneGpxFolderError.PERMISSION_LOST} folderResolved=${folder != null} " +
+                    "durationMs=${elapsedMillisSince(startedAtMs)}",
+            )
             PhoneGpxFolderScanResult(error = PhoneGpxFolderError.PERMISSION_LOST)
         } else {
-            scanFolder(folder)
+            scanFolder(folder, startedAtMs)
         }
     }
 
-    private fun scanFolder(folder: DocumentFile): PhoneGpxFolderScanResult =
+    @Suppress("TooGenericExceptionCaught") // Content providers may throw framework-specific exceptions.
+    private fun scanFolder(
+        folder: DocumentFile,
+        startedAtMs: Long,
+    ): PhoneGpxFolderScanResult =
         try {
+            val documents = folder.listFiles()
+            val files =
+                documents
+                    .mapNotNull { document ->
+                        phoneGpxFolderFile(
+                            name = document.name,
+                            isFile = document.isFile,
+                            documentUri = document.uri.toString(),
+                            isWritable = document.canWrite(),
+                        )
+                    }.normalizedPhoneGpxFolderFiles()
+            PhoneFolderSourceDiagnostics.log(
+                DIAGNOSTIC_SOURCE,
+                "scan_completed",
+                "entries=${documents.size} gpxFiles=${files.size} writableFiles=${files.count { it.isWritable }} " +
+                    "durationMs=${elapsedMillisSince(startedAtMs)}",
+            )
             PhoneGpxFolderScanResult(
-                files =
-                    folder
-                        .listFiles()
-                        .mapNotNull { document ->
-                            phoneGpxFolderFile(
-                                name = document.name,
-                                isFile = document.isFile,
-                                documentUri = document.uri.toString(),
-                                isWritable = document.canWrite(),
-                            )
-                        }.normalizedPhoneGpxFolderFiles(),
+                files = files,
                 folderName = folder.name?.takeIf(String::isNotBlank),
             )
-        } catch (_: SecurityException) {
+        } catch (failure: SecurityException) {
+            logScanFailure(PhoneGpxFolderError.PERMISSION_LOST, failure, startedAtMs)
             PhoneGpxFolderScanResult(error = PhoneGpxFolderError.PERMISSION_LOST)
-        } catch (_: Exception) {
+        } catch (failure: Exception) {
+            logScanFailure(PhoneGpxFolderError.SCAN_FAILED, failure, startedAtMs)
             PhoneGpxFolderScanResult(error = PhoneGpxFolderError.SCAN_FAILED)
         }
+
+    private fun logScanFailure(
+        error: PhoneGpxFolderError,
+        failure: Throwable,
+        startedAtMs: Long,
+    ) {
+        PhoneFolderSourceDiagnostics.log(
+            DIAGNOSTIC_SOURCE,
+            "scan_failed",
+            "error=$error ${failure.diagnosticSummary()} durationMs=${elapsedMillisSince(startedAtMs)}",
+        )
+    }
 
     fun openInputStream(file: PhoneGpxFolderFile): InputStream? {
         val documentUri = Uri.parse(file.documentUri)
@@ -135,6 +183,7 @@ internal class PhoneGpxFolderSource(
 
     private companion object {
         const val PREFERENCES_NAME = PHONE_GPX_FOLDER_PREFERENCES
+        const val DIAGNOSTIC_SOURCE = "gpx_folder"
         const val KEY_FOLDER_URI = PHONE_SOURCE_FOLDER_URI_KEY
     }
 }

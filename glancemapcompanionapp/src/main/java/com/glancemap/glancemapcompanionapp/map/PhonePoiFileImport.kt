@@ -59,37 +59,88 @@ internal fun phonePoiImportFileName(displayName: String): String {
  * file from the phone's storage to the phone's POI files. Re-importing a file replaces it, and its
  * per-category and per-POI switches start again from "shown" because the ids may have changed.
  */
+@Suppress("TooGenericExceptionCaught") // Logs any import failure for diagnostics, then rethrows it unchanged.
 internal suspend fun importPhonePoiFile(
     context: Context,
     uri: Uri,
 ): PhonePoiFileImportResult =
     withContext(Dispatchers.IO) {
-        val displayName = resolveUriDisplayName(context, uri)
-        val head =
-            context.contentResolver.openInputStream(uri)?.use { input ->
-                val buffer = ByteArray(SNIFF_BYTES)
-                buffer.copyOf(input.read(buffer).coerceAtLeast(0))
-            } ?: error("The file could not be read.")
-        val kind = phonePoiFileKind(displayName, head) ?: error("Choose a GPX, GeoJSON or POI file.")
-        val fileName = phonePoiImportFileName(displayName)
-        val result =
-            when (kind) {
-                PhonePoiFileKind.POI -> copyPoiFile(context, uri, fileName)
-                PhonePoiFileKind.GPX -> {
-                    val text = readTextWithLimit(context, uri, MAX_TEXT_IMPORT_BYTES, "GPX")
-                    val imported =
-                        GpxWaypointPoiImporter(context).importGpxAsPoiFile(text, fileName)
-                            ?: error("This GPX has no waypoints to add as places.")
-                    PhonePoiFileImportResult(imported.fileName, imported.pointCount)
-                }
-                PhonePoiFileKind.GEOJSON -> {
-                    val text = readTextWithLimit(context, uri, MAX_TEXT_IMPORT_BYTES, "GeoJSON")
-                    val imported = RefugesGeoJsonPoiImporter(context).importFromGeoJsonText(text, fileName)
-                    PhonePoiFileImportResult(imported.fileName, imported.pointCount)
-                }
+        val startedAtMs = System.currentTimeMillis()
+        var stage = "read_header"
+        PhoneFolderSourceDiagnostics.log(POI_DIAGNOSTIC_SOURCE, "import_started", "storage=${phonePoiUriStorage(uri)}")
+        try {
+            val displayName = resolveUriDisplayName(context, uri)
+            val head =
+                context.contentResolver.openInputStream(uri)?.use { input ->
+                    val buffer = ByteArray(SNIFF_BYTES)
+                    buffer.copyOf(input.read(buffer).coerceAtLeast(0))
+                } ?: error("The file could not be read.")
+            stage = "detect_kind"
+            val kind = phonePoiFileKind(displayName, head) ?: error("Choose a GPX, GeoJSON or POI file.")
+            PhoneFolderSourceDiagnostics.log(
+                POI_DIAGNOSTIC_SOURCE,
+                "kind_detected",
+                "kind=$kind extension=${phonePoiDiagnosticExtension(displayName)} headerBytes=${head.size}",
+            )
+            stage = "import_${kind.name.lowercase(Locale.ROOT)}"
+            phonePoiImportByKind(context, uri, kind, phonePoiImportFileName(displayName)).also { result ->
+                PhoneFolderSourceDiagnostics.log(
+                    POI_DIAGNOSTIC_SOURCE,
+                    "import_completed",
+                    "kind=$kind points=${result.pointCount ?: "unknown"} durationMs=${elapsedMillisSince(startedAtMs)}",
+                )
             }
-        PhoneMapPoiSourceVisibilityPreferences(context).remove(result.fileName)
-        result
+        } catch (failure: CancellationException) {
+            throw failure
+        } catch (failure: Exception) {
+            PhoneFolderSourceDiagnostics.log(
+                POI_DIAGNOSTIC_SOURCE,
+                "import_failed",
+                "stage=$stage ${failure.diagnosticSummary()} durationMs=${elapsedMillisSince(startedAtMs)}",
+            )
+            throw failure
+        }
+    }
+
+private suspend fun phonePoiImportByKind(
+    context: Context,
+    uri: Uri,
+    kind: PhonePoiFileKind,
+    fileName: String,
+): PhonePoiFileImportResult {
+    val result =
+        when (kind) {
+            PhonePoiFileKind.POI -> copyPoiFile(context, uri, fileName)
+            PhonePoiFileKind.GPX -> {
+                val text = readTextWithLimit(context, uri, MAX_TEXT_IMPORT_BYTES, "GPX")
+                val imported =
+                    GpxWaypointPoiImporter(context).importGpxAsPoiFile(text, fileName)
+                        ?: error("This GPX has no waypoints to add as places.")
+                PhonePoiFileImportResult(imported.fileName, imported.pointCount)
+            }
+            PhonePoiFileKind.GEOJSON -> {
+                val text = readTextWithLimit(context, uri, MAX_TEXT_IMPORT_BYTES, "GeoJSON")
+                val imported = RefugesGeoJsonPoiImporter(context).importFromGeoJsonText(text, fileName)
+                PhonePoiFileImportResult(imported.fileName, imported.pointCount)
+            }
+        }
+    PhoneMapPoiSourceVisibilityPreferences(context).remove(result.fileName)
+    return result
+}
+
+/** Extension only (never the file name), for diagnostics. */
+internal fun phonePoiDiagnosticExtension(displayName: String): String =
+    displayName
+        .substringAfterLast('.', missingDelimiterValue = "")
+        .lowercase(Locale.ROOT)
+        .take(MAX_DIAGNOSTIC_EXTENSION_CHARS)
+        .ifBlank { "none" }
+
+private fun phonePoiUriStorage(uri: Uri): String =
+    if (uri.scheme == "content") {
+        "provider:${uri.authority ?: "unknown"}"
+    } else {
+        uri.scheme ?: "unknown"
     }
 
 /** Imports the chosen file, refreshes the POI sources and says what was added or why it failed. */
@@ -139,5 +190,7 @@ private fun copyPoiFile(
 }
 
 private const val SQLITE_HEADER = "SQLite format 3"
+private const val POI_DIAGNOSTIC_SOURCE = "poi_file"
+private const val MAX_DIAGNOSTIC_EXTENSION_CHARS = 8
 private const val SNIFF_BYTES = 512
 private const val MAX_TEXT_IMPORT_BYTES = 25L * 1024L * 1024L

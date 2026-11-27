@@ -8,6 +8,7 @@ import java.io.File
 import java.io.InputStream
 
 private const val ELEVATION_FOLDER_TARGET_SCAN_MAX_DEPTH = 3
+private const val INVALID_DEM_REASON = "invalid_dem"
 
 internal enum class PhoneElevationFolderError {
     PERMISSION_LOST,
@@ -33,6 +34,8 @@ internal data class PhoneElevationFolderInput(
 /** Imports selected SAF elevation content into the canonical private elevation tree. */
 internal class PhoneElevationFolderImporter(
     private val elevationDirectory: File,
+    /** Receives the tile file name and why it was not installed; diagnostics only. */
+    private val onFileNotInstalled: (fileName: String, reason: String) -> Unit = { _, _ -> },
     private val isUsableDemFile: (File) -> Boolean = ::isUsablePhoneDemFile,
 ) {
     // Promotion keeps a valid canonical DEM intact until its replacement validates.
@@ -54,23 +57,12 @@ internal class PhoneElevationFolderImporter(
                 return@forEach
             }
             val temporary = File(elevationDirectory, "$fileName.import.part")
-            val installed =
-                runCatching {
-                    if (!elevationDirectory.exists() && !elevationDirectory.mkdirs()) return@runCatching false
-                    temporary.delete()
-                    input.openInputStream()?.use { source ->
-                        temporary.outputStream().use { destination -> source.copyTo(destination) }
-                    } ?: return@runCatching false
-                    if (!isUsableDemFile(temporary)) {
-                        invalid += 1
-                        return@runCatching false
-                    }
-                    if (target.exists() && !target.delete()) return@runCatching false
-                    temporary.renameTo(target)
-                }.getOrElse { false }
-            if (installed) {
+            val notInstalledReason = installTile(input, temporary, target)
+            if (notInstalledReason?.startsWith(INVALID_DEM_REASON) == true) invalid += 1
+            if (notInstalledReason == null) {
                 imported += 1
             } else {
+                onFileNotInstalled(fileName, notInstalledReason)
                 temporary.delete()
                 if (firstError == null && invalid == 0) {
                     firstError = PhoneElevationFolderError.COPY_FAILED
@@ -87,6 +79,23 @@ internal class PhoneElevationFolderImporter(
         )
     }
 
+    /** Copies one tile through [temporary]; null when installed, otherwise why it was not. */
+    private fun installTile(
+        input: PhoneElevationFolderInput,
+        temporary: File,
+        target: File,
+    ): String? =
+        runCatching {
+            if (!elevationDirectory.exists() && !elevationDirectory.mkdirs()) return@runCatching "directory_unavailable"
+            temporary.delete()
+            input.openInputStream()?.use { source ->
+                temporary.outputStream().use { destination -> source.copyTo(destination) }
+            } ?: return@runCatching "stream_unavailable"
+            if (!isUsableDemFile(temporary)) return@runCatching "$INVALID_DEM_REASON bytes=${temporary.length()}"
+            if (target.exists() && !target.delete()) return@runCatching "replace_failed"
+            if (temporary.renameTo(target)) null else "rename_failed"
+        }.getOrElse { failure -> "copy_failed ${failure.diagnosticSummary()}" }
+
     private fun existingElevationFile(fileName: String): File? =
         elevationDirectory
             .takeIf(File::isDirectory)
@@ -102,34 +111,71 @@ internal class PhoneElevationFolderSource(
 ) {
     fun hasSelectedFolder(): Boolean = selectedFolderUri() != null
 
-    fun selectFolder(uri: Uri): PhoneElevationFolderError? =
-        runCatching {
-            val previousUri = selectedFolderUri()
-            context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            preferences().edit().putString(KEY_FOLDER_URI, uri.toString()).apply()
-            if (previousUri != null && previousUri != uri) releasePermission(previousUri)
-        }.fold(
+    fun selectFolder(uri: Uri): PhoneElevationFolderError? {
+        val previousUri = selectedFolderUri()
+        val selection =
+            runCatching {
+                context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                preferences().edit().putString(KEY_FOLDER_URI, uri.toString()).apply()
+                if (previousUri != null && previousUri != uri) releasePermission(previousUri)
+            }
+        PhoneFolderSourceDiagnostics.folderSelected(
+            context = context,
+            source = DIAGNOSTIC_SOURCE,
+            uri = uri,
+            replacedPrevious = previousUri != null && previousUri != uri,
+            failure = selection.exceptionOrNull(),
+        )
+        return selection.fold(
             onSuccess = { null },
             onFailure = { PhoneElevationFolderError.PERMISSION_LOST },
         )
+    }
 
     fun clearSelectedFolder() {
         selectedFolderUri()?.let(::releasePermission)
         preferences().edit().remove(KEY_FOLDER_URI).apply()
+        PhoneFolderSourceDiagnostics.log(DIAGNOSTIC_SOURCE, "folder_cleared")
     }
 
-    @Suppress("ReturnCount") // Permission loss is a distinct recoverable state for persisted SAF access.
+    // Permission loss is a distinct recoverable state for persisted SAF access; content providers may
+    // throw framework-specific exceptions.
+    @Suppress("ReturnCount", "TooGenericExceptionCaught")
     fun syncSelectedFolder(): PhoneElevationFolderSyncResult {
         val treeUri = selectedFolderUri() ?: return PhoneElevationFolderSyncResult()
+        val startedAtMs = System.currentTimeMillis()
+        PhoneFolderSourceDiagnostics.log(
+            DIAGNOSTIC_SOURCE,
+            "scan_started",
+            "storage=${phoneFolderStorageKind(treeUri)}",
+        )
         val folder = runCatching { DocumentFile.fromTreeUri(context, treeUri) }.getOrNull()
         if (folder == null || !folder.canRead()) {
+            PhoneFolderSourceDiagnostics.log(
+                DIAGNOSTIC_SOURCE,
+                "scan_failed",
+                "error=${PhoneElevationFolderError.PERMISSION_LOST} folderResolved=${folder != null} " +
+                    "durationMs=${elapsedMillisSince(startedAtMs)}",
+            )
             return PhoneElevationFolderSyncResult(error = PhoneElevationFolderError.PERMISSION_LOST)
         }
         return try {
-            PhoneElevationFolderImporter(elevationStore.directory)
+            val documents = folder.listFiles()
+            val importer =
+                PhoneElevationFolderImporter(
+                    elevationDirectory = elevationStore.directory,
+                    onFileNotInstalled = { fileName, reason ->
+                        PhoneFolderSourceDiagnostics.log(
+                            DIAGNOSTIC_SOURCE,
+                            "file_not_installed",
+                            "tile=$fileName reason=$reason",
+                        )
+                    },
+                )
+            importer
                 .synchronize(
                     inputs =
-                        folder.listFiles().map { document ->
+                        documents.map { document ->
                             PhoneElevationFolderInput(
                                 name = document.name,
                                 isFile = document.isFile,
@@ -137,12 +183,34 @@ internal class PhoneElevationFolderSource(
                             )
                         },
                     folderName = folder.name?.takeIf(String::isNotBlank),
-                )
-        } catch (_: SecurityException) {
+                ).also { result ->
+                    PhoneFolderSourceDiagnostics.log(
+                        DIAGNOSTIC_SOURCE,
+                        "scan_completed",
+                        "entries=${documents.size} valid=${result.validCount} imported=${result.importedCount} " +
+                            "reused=${result.reusedCount} invalid=${result.invalidCount} " +
+                            "error=${result.error ?: "none"} durationMs=${elapsedMillisSince(startedAtMs)}",
+                    )
+                }
+        } catch (failure: SecurityException) {
+            logScanFailure(PhoneElevationFolderError.PERMISSION_LOST, failure, startedAtMs)
             PhoneElevationFolderSyncResult(error = PhoneElevationFolderError.PERMISSION_LOST)
-        } catch (_: Exception) {
+        } catch (failure: Exception) {
+            logScanFailure(PhoneElevationFolderError.SCAN_FAILED, failure, startedAtMs)
             PhoneElevationFolderSyncResult(error = PhoneElevationFolderError.SCAN_FAILED)
         }
+    }
+
+    private fun logScanFailure(
+        error: PhoneElevationFolderError,
+        failure: Throwable,
+        startedAtMs: Long,
+    ) {
+        PhoneFolderSourceDiagnostics.log(
+            DIAGNOSTIC_SOURCE,
+            "scan_failed",
+            "error=$error ${failure.diagnosticSummary()} durationMs=${elapsedMillisSince(startedAtMs)}",
+        )
     }
 
     private fun selectedFolderUri(): Uri? = preferences().getString(KEY_FOLDER_URI, null)?.let(Uri::parse)
@@ -157,6 +225,7 @@ internal class PhoneElevationFolderSource(
 
     private companion object {
         const val PREFERENCES_NAME = PHONE_ELEVATION_FOLDER_PREFERENCES
+        const val DIAGNOSTIC_SOURCE = "elevation_folder"
         const val KEY_FOLDER_URI = PHONE_SOURCE_FOLDER_URI_KEY
     }
 }
