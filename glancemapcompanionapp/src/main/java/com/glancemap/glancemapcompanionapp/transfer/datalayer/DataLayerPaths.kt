@@ -27,4 +27,7 @@ internal object DataLayerPaths {
     const val PATH_DELETE_FILE_RESULT = TransferDataLayerContract.PATH_DELETE_FILE_RESULT
     const val PATH_LIST_MAPS = TransferDataLayerContract.PATH_LIST_MAPS
     const val PATH_LIST_MAPS_RESULT = TransferDataLayerContract.PATH_LIST_MAPS_RESULT
+    const val PATH_LIST_WATCH_ACTIVITIES = TransferDataLayerContract.PATH_LIST_WATCH_ACTIVITIES
+    const val PATH_LIST_WATCH_ACTIVITIES_RESULT = TransferDataLayerContract.PATH_LIST_WATCH_ACTIVITIES_RESULT
+    const val PATH_SEND_WATCH_ACTIVITIES = TransferDataLayerContract.PATH_SEND_WATCH_ACTIVITIES
 }

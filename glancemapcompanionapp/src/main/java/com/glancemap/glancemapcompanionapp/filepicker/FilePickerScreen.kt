@@ -82,10 +82,13 @@ import com.glancemap.glancemapcompanionapp.hike.tabSection
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryActions
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryFilter
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryHeaderActions
+import com.glancemap.glancemapcompanionapp.library.PhoneLibraryHeaderMenuSlot
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryItem
 import com.glancemap.glancemapcompanionapp.library.phoneLibraryGpxPicker
 import com.glancemap.glancemapcompanionapp.library.phoneLibraryHeader
 import com.glancemap.glancemapcompanionapp.library.phoneLibraryScreen
+import com.glancemap.glancemapcompanionapp.library.phoneWatchActivitySyncHost
+import com.glancemap.glancemapcompanionapp.library.rememberPhoneLibraryWatchSync
 import com.glancemap.glancemapcompanionapp.livetracking.LiveTrackingScreen
 import com.glancemap.glancemapcompanionapp.map.CompanionMapScreen
 import com.glancemap.glancemapcompanionapp.map.MapLibraryAction
@@ -378,6 +381,8 @@ internal fun FilePickerScreen(
     }
     var libraryFilter by rememberSaveable { mutableStateOf(PhoneLibraryFilter.GPX) }
     var librarySearchOpen by rememberSaveable { mutableStateOf(false) }
+    val libraryHeaderMenu = remember { PhoneLibraryHeaderMenuSlot() }
+    val libraryWatchSync = rememberPhoneLibraryWatchSync(watchEnabled, routeLibraryUiState)
     val librarySaveableState = rememberSaveableStateHolder()
     val mapSaveableState = rememberSaveableStateHolder()
     var mapLegendViews by rememberSaveable(stateSaver = phoneMapLegendViewsSaver) {
@@ -1054,6 +1059,7 @@ internal fun FilePickerScreen(
                                         PhoneLibraryHeaderActions(
                                             searchOpen = librarySearchOpen,
                                             onToggleSearch = { librarySearchOpen = !librarySearchOpen },
+                                            menu = libraryHeaderMenu,
                                             onSettings = { tool ->
                                                 contentSettingsTool = tool
                                                 settingsReturnArea = CompanionHomeArea.LIBRARY
@@ -1076,6 +1082,8 @@ internal fun FilePickerScreen(
                                         searchOpen = librarySearchOpen,
                                         actions =
                                             PhoneLibraryActions(
+                                                headerMenu = libraryHeaderMenu,
+                                                watchSync = libraryWatchSync,
                                                 onPoiCategoriesVisible = phoneMapPoiViewModel::setCategoriesVisible,
                                                 loadCategoryPois = phoneMapPoiViewModel::categoryPois,
                                                 onPoiVisible = phoneMapPoiViewModel::setSinglePoiVisible,
@@ -1239,6 +1247,7 @@ internal fun FilePickerScreen(
                                             ),
                                     )
                                 }
+                                libraryWatchSync?.let { phoneWatchActivitySyncHost(it) }
                             },
                             hikeHeaderAction = {
                                 PhoneHikeTabRow(

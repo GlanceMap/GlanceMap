@@ -67,6 +67,7 @@ internal fun phoneLibraryHeader(
                 Icon(Icons.Filled.Settings, stringResource(tool.titleResource(MapToolContentMode.FEATURE_SETTINGS)))
             }
         }
+        actions.menu?.content?.invoke()
     }
 }
 

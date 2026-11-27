@@ -1,6 +1,8 @@
 package com.glancemap.glancemapcompanionapp.library
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Watch
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -15,9 +17,11 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.MapToolsPanelActions
 import com.glancemap.glancemapcompanionapp.map.MapToolsPanelState
 import com.glancemap.glancemapcompanionapp.map.PhoneGuidanceSessionStore
+import com.glancemap.glancemapcompanionapp.routes.isFromWatch
 
 private val LIBRARY_ROW_BUTTON_SIZE = 48.dp
 private val LIBRARY_ROW_HEIGHT = 64.dp
@@ -101,6 +105,15 @@ private fun libraryCompactDetails(
             color = if (status != null) MaterialTheme.colorScheme.error else Color.Unspecified,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f, fill = false),
         )
+        if (status == null && item is PhoneLibraryItem.Gpx && item.route.isFromWatch) {
+            Icon(
+                Icons.Filled.Watch,
+                contentDescription = stringResource(R.string.watch_activity_sync_from_watch),
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(14.dp).testTag("library-from-watch-${item.key}"),
+            )
+        }
     }
 }

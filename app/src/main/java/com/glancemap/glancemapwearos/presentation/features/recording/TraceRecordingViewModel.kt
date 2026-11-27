@@ -2225,6 +2225,7 @@ class TraceRecordingViewModel(
                 sharedSessionLifecycle.saveSucceeded(saveGeneration)
                 val saveInfo = saveResult.getOrNull()
                 syncManager.requestGpxSync()
+                saveInfo?.let { runtimeDependencies.onRecordingSaved(it.fileName) }
                 _uiState.value = TraceRecordingUiState(message = resources.getString(R.string.recording_rec_saved))
                 syncRecordingProgressVibrationTimer()
                 draftPersistMutex.withLock { draftStore.clear() }

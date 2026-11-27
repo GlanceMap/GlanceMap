@@ -171,6 +171,10 @@ type. Diagnostics receipt no longer launches a share/email chooser automatically
 preserves the support address, subject and truncation note. Both file types reuse the existing
 generated-file Save copy activity entry point.
 
+Recordings can also leave the watch on the phone's request, or right after they are saved when the
+phone turned automatic import on. `DataLayerWatchActivityRequestHandler` answers the list and send
+requests; see `watch-route-sync.md` for the protocol.
+
 ## Screen-off extraction diagnostics
 
 The connected OnePlus Watch 3 system log confirms Balance Mode forcibly removes GlanceMap's

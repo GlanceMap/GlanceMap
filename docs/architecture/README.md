@@ -54,7 +54,7 @@ This folder documents the watch-side architecture and major runtime flows.
   - Layers panel shortcuts, quick map switching, two-map comparison and the on-map blend slider.
 
 - `watch-route-sync.md`
-  - Phone side of watch GPX transfers: checksum-based import into Routes.
+  - Watch GPX transfers into Routes, and watch activity sync: listing, choosing and automatic import.
 
 - `phone-poi-library.md`
   - POI sections, category drill-down and per-category visibility on the phone.

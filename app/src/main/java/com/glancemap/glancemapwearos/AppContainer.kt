@@ -69,6 +69,10 @@ class AppContainer(
         GpxExportRepositoryImpl(applicationContext)
     }
 
+    val watchActivityPhoneSync: WatchActivityPhoneSync by lazy {
+        WatchActivityPhoneSync(applicationContext, gpxRepository, gpxExportRepository, coroutineScope)
+    }
+
     val mapRepository: MapRepositoryImpl by lazy {
         MapRepositoryImpl(applicationContext)
     }
@@ -191,6 +195,7 @@ class AppContainer(
                             requestImmediateLocation = { source ->
                                 locationViewModel.requestImmediateLocation(source = source)
                             },
+                            onRecordingSaved = { fileName -> watchActivityPhoneSync.onRecordingSaved(fileName) },
                         ),
                 )
             startRecordingLocationBridge(viewModel)

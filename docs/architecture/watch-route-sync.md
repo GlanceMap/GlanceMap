@@ -22,8 +22,52 @@ One notification covers every route added while it stays open, counting them in
 its extras. `RouteLibraryUpdates` tells open screens to reload when a background
 receive changes the library.
 
-Sending from the watch is still started by the user. The automatic watch-side
-queue and `mycreation` POI sync are not part of this flow yet.
+## Watch activity sync
+
+The phone can list the watch's recordings and ask for the ones it is missing.
+The wire format is `WatchActivitySyncCodec` in `:transfercontract`, a
+line-based format shared by both apps:
+
+- `PATH_LIST_WATCH_ACTIVITIES` (phone to watch) carries a request id and the
+  phone's automatic import setting. `WatchActivityPhoneSync` on the watch saves
+  the setting and replies on `PATH_LIST_WATCH_ACTIVITIES_RESULT` with up to 300
+  recordings: file name, title, save time, distance, duration, size and SHA-256.
+  Checksums and stats are cached per file until its modification time or size
+  changes, so only new files are parsed. Planned routes are left out.
+- `PATH_SEND_WATCH_ACTIVITIES` (phone to watch) names the files to send. The
+  watch sends them one after another through the existing watch GPX export
+  channel, so the import above verifies, imports and deduplicates them as
+  before. Names not in the watch's GPX folder are ignored.
+
+On the phone, `WatchActivitySyncClient` finds every reachable watch by its
+`glancemap_wear_app` capability, asks them all at once with one request id per
+watch, and listens for the replies only while a request is open, outside
+`FileTransferService`. Watches that do not answer within 20 seconds are left out
+of that list. Only watches paired with this phone are reachable, so other
+people's watches nearby never appear. A recording counts as on the phone when
+a route has the export id `watch:<sha256>`. `PhoneWatchActivitySyncViewModel`
+lists the watch each time the Library opens; the Routes tab then shows a banner
+while recordings are missing, and **Sync with watch** in its ⋮ menu opens a
+sheet to tick which ones to import. This week's recordings start ticked and
+older ones do not. A row stays "Copying…" until its route appears, and is marked
+as not arrived after two minutes. With two or more paired watches, the sheet
+shows one chip per watch with what it still holds for this phone, and imports
+are asked from the watch they were listed on. The banner counts every watch,
+and a recording held by two watches counts once. Routes that came from the watch carry a
+watch icon in their stats line.
+
+**Import new activities automatically** (on by default) has two halves. The
+watch sends each recording right after it is saved, through
+`RecordingRuntimeDependencies.onRecordingSaved`, when the phone last told it
+the setting is on. Every listed watch learns the setting. When the phone imports
+missing recordings automatically, each one is asked from the first watch that
+holds it. That send is a single attempt; a recording missed while the
+phone was away is imported when the phone next lists the watch. Automatic
+import only takes recordings saved after the setting was turned on, so older
+ones wait in the sheet instead of all arriving at once. The watch keeps its
+copies; nothing is deleted on either side.
+
+`mycreation` POI sync is not part of this flow yet.
 
 ## Using the phone without a watch
 
