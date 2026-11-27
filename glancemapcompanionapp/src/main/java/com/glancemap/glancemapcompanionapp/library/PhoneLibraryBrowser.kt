@@ -191,13 +191,12 @@ private fun LazyListScope.libraryBrowserHeaderEntries(
             libraryOfflineControls(browse, state.isImporting, actions, mapState.maps, mapActions.maps)
         }
     }
+    actions.watchSync
+        ?.takeIf { state.filter == PhoneLibraryFilter.GPX && it.state.showsBanner }
+        ?.let { sync -> item(key = "watch-banner") { libraryWatchActivityBanner(sync) } }
     if (state.filter == PhoneLibraryFilter.GPX) {
         item(key = "grouping") {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                val onMap = phoneLibraryOnMapState(browser.allItems, mapState)
-                Box(Modifier.weight(1f)) { libraryGpxGrouping(browse, navigation.onBrowse, onMap) }
-                libraryRouteListMenu(state, mapState, mapActions, browser)
-            }
+            libraryGpxGrouping(browse, navigation.onBrowse, phoneLibraryOnMapState(browser.allItems, mapState))
         }
     }
     if (state.filter == PhoneLibraryFilter.POIS) {

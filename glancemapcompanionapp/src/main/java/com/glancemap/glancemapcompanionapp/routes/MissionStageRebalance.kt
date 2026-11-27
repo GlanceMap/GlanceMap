@@ -93,11 +93,9 @@ private fun List<MissionPlanDay>.runsBetweenFixedNights(): List<List<MissionPlan
     return runs.filter { it.isNotEmpty() }
 }
 
-private fun TrailRouteProfile.secondsAt(distanceMeters: Double): Double =
-    interpolate(cumulativeDistanceMeters, cumulativeEstimatedDurationSeconds, distanceMeters)
+private fun TrailRouteProfile.secondsAt(distanceMeters: Double): Double = interpolate(cumulativeDistanceMeters, cumulativeEstimatedDurationSeconds, distanceMeters)
 
-private fun TrailRouteProfile.metersAt(seconds: Double): Double =
-    interpolate(cumulativeEstimatedDurationSeconds, cumulativeDistanceMeters, seconds)
+private fun TrailRouteProfile.metersAt(seconds: Double): Double = interpolate(cumulativeEstimatedDurationSeconds, cumulativeDistanceMeters, seconds)
 
 /** Linear interpolation of [values] at [target] on the non-decreasing [axis]. */
 private fun interpolate(

@@ -46,7 +46,7 @@ internal fun phoneMapPlaceShortcuts(
         },
     )
 
-/** Details for a named feature tapped on the offline map: what it is and, when known, its elevation. */
+/** Details for a feature tapped on the offline map: what it is and, when known, its elevation and numbers. */
 @Composable
 internal fun BoxScope.phoneOfflineMapFeatureCard(
     feature: PhoneOfflineMapFeature,
@@ -68,6 +68,12 @@ internal fun BoxScope.phoneOfflineMapFeatureCard(
                         stringResource(R.string.map_popup_stat_elevation),
                         phoneMapPopupElevation(elevation, isMetric),
                     )
+                },
+                feature.roadNumber?.let { number ->
+                    PhoneMapPopupStat(stringResource(R.string.map_popup_stat_road_number), number)
+                },
+                feature.houseNumber?.let { number ->
+                    PhoneMapPopupStat(stringResource(R.string.map_popup_stat_house_number), number)
                 },
             ),
         actions = phoneMapPlaceShortcuts(onNavigate = actions.onNavigate, onSave = actions.onSavePoi),
@@ -105,5 +111,6 @@ private val FEATURE_TYPE_LABELS: Map<PhoneOfflineMapFeatureType, Int> =
         PhoneOfflineMapFeatureType.TRAIL to R.string.map_feature_type_trail,
         PhoneOfflineMapFeatureType.TRACK to R.string.map_feature_type_track,
         PhoneOfflineMapFeatureType.ROAD to R.string.map_feature_type_road,
+        PhoneOfflineMapFeatureType.HOUSE to R.string.map_feature_type_house,
         PhoneOfflineMapFeatureType.OTHER to R.string.map_feature_type_other,
     )

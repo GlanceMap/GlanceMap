@@ -9,6 +9,7 @@ import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -87,6 +88,7 @@ internal class PhoneMapGpxViewModel(
 ) : AndroidViewModel(application) {
     private val repository = RouteLibraryRepository(application)
     private val folderSource = PhoneGpxFolderSource(application)
+    private val contentCache = PhoneGpxContentCache()
     private val enabledPreferences = PhoneMapGpxEnabledPreferences(application)
     private var enabledState = enabledPreferences.load()
     private val _uiState = MutableStateFlow(PhoneMapGpxUiState(savedEnabledIds = enabledState.enabledIds))
@@ -210,6 +212,8 @@ internal class PhoneMapGpxViewModel(
             val items =
                 buildList {
                     routeSources.forEach { source ->
+                        // Stop a superseded load between files so it does not compete with its replacement.
+                        ensureActive()
                         val item = routeLibraryGpxItem(source)
                         if (item == null) {
                             skippedCount += 1
@@ -219,6 +223,7 @@ internal class PhoneMapGpxViewModel(
                         }
                     }
                     folderSources.forEach { source ->
+                        ensureActive()
                         val item = folderGpxItem(source)
                         if (item == null) {
                             skippedCount += 1
@@ -294,8 +299,23 @@ internal class PhoneMapGpxViewModel(
         _uiState.value = _uiState.value.copy(items = items, savedEnabledIds = enabledState.enabledIds)
     }
 
+    /** Also works for a route just saved: its choice is kept until the list loads it. */
+    fun setVisible(
+        ids: Set<String>,
+        visible: Boolean,
+    ) {
+        if (ids.isEmpty()) return
+        enabledState = enabledState.withVisibility(ids, visible).also(enabledPreferences::save)
+        _uiState.value =
+            _uiState.value.copy(
+                items = _uiState.value.items.map { if (it.id in ids) it.copy(enabled = visible) else it },
+                savedEnabledIds = enabledState.enabledIds,
+            )
+    }
+
     private suspend fun routeLibraryGpxItem(source: PhoneMapGpxSource): PhoneMapGpxItem? =
-        repository.routeMapPoints(source.id)?.let { points ->
+        repository.routeMapBytes(source.id)?.let { bytes ->
+            val points = contentCache.parse(bytes).points
             PhoneMapGpxItem(
                 id = source.id,
                 displayName = phoneGpxDisplayNameFromFileName(source.displayName),
@@ -308,7 +328,7 @@ internal class PhoneMapGpxViewModel(
 
     private fun folderGpxItem(source: PhoneGpxFolderFile): PhoneMapGpxItem? {
         val inputStream = folderSource::openInputStream
-        return phoneGpxFolderTrackItem(source, inputStream)
+        return phoneGpxFolderTrackItem(source, contentCache, inputStream)
     }
 
     private companion object {
@@ -320,11 +340,19 @@ internal class PhoneMapGpxViewModel(
 /** A malformed or unavailable folder document is omitted without interrupting other GPX sources. */
 internal fun phoneGpxFolderTrackItem(
     source: PhoneGpxFolderFile,
+    cache: PhoneGpxContentCache? = null,
     openInputStream: (PhoneGpxFolderFile) -> java.io.InputStream?,
 ): PhoneMapGpxItem? =
     runCatching {
         val input = openInputStream(source) ?: return null
-        val parsed = input.use(CompanionGpxRouteParser::parse)
+        val parsed =
+            input.use { stream ->
+                if (cache == null) {
+                    CompanionGpxRouteParser.parse(stream)
+                } else {
+                    cache.parse(CompanionGpxRouteParser.readBoundedGpx(stream))
+                }
+            }
         PhoneMapGpxItem(
             id = source.id,
             displayName = phoneGpxDisplayNameFromFileName(source.displayName),

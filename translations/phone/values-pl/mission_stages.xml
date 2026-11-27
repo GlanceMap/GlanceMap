@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stage_change_arrival">Przenieś tę noc na mapę</string>
+
+    <string name="stage_day_date">Dzień %1$d · %2$s</string>
+
+    <string name="stage_linked_hint">Połączone etapy · zmiana typu dnia, zastąpienie GPX lub usunięcie dnia odłącza ten zestaw. Przeporządkowanie tylko odłącza przerywane etapy. GPX sekcje są przechowywane.</string>
+
+    <string name="stage_plan_across_days">Plan w ciągu dnia</string>
+
+    <string name="stage_review_stay">Przyjazd zmienił · przegląd miejsca i rezerwacji na tę noc.</string>
+
+    <string name="stage_reviewed_stay">Przejrzałem to miejsce i rezerwację.</string>
+
+</resources>

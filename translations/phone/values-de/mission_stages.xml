@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stage_change_arrival">Bewegen Sie sich diese Nacht auf der Karte</string>
+
+
+
+    <string name="stage_day_date">Tag %1$d · %2$s</string>
+
+
+
+    <string name="stage_linked_hint">Verknüpfte Etappen · Wenn du den Tagestyp änderst, das GPX ersetzt oder einen Tag entfernst, wird diese Gruppe getrennt. Beim Umsortieren werden nur betroffene Etappen getrennt. GPX-Abschnitte bleiben erhalten.</string>
+
+
+
+    <string name="stage_plan_across_days">Planen Sie über Tage</string>
+
+
+
+    <string name="stage_review_stay">Ankunft geändert · überprüfen Sie den Ort und die Buchung für diese Nacht.</string>
+
+
+
+    <string name="stage_reviewed_stay">Ich habe diesen Ort und die Buchung überprüft</string>
+
+
+
+</resources>

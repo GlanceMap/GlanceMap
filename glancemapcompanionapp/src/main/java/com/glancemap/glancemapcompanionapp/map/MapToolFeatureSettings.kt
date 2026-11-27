@@ -25,7 +25,6 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
@@ -791,32 +790,6 @@ private fun mapToolsZoomButtonSettings(
             },
         onSelect = { mode -> onSettingsChanged(settings.copy(zoomButtonsMode = mode)) },
     )
-    if (settings.zoomButtonsMode == PhoneMapZoomButtonsMode.HIDE_BOTH) return
-    mapToolsMapsToggle(
-        label = stringResource(R.string.map_tools_maps_zoom_buttons_fade),
-        checked = settings.zoomButtonsFadeEnabled,
-        onCheckedChange = { enabled -> onSettingsChanged(settings.copy(zoomButtonsFadeEnabled = enabled)) },
-    )
-    if (!settings.zoomButtonsFadeEnabled) return
-    mapToolsMapSettingPicker(
-        label = stringResource(R.string.map_tools_maps_zoom_buttons_fade_mode),
-        selectedLabel = stringResource(settings.zoomButtonsFadeMode.labelResource()),
-        options =
-            PhoneMapZoomButtonsFadeMode.entries.map { mode ->
-                mode to stringResource(mode.labelResource())
-            },
-        onSelect = { mode -> onSettingsChanged(settings.copy(zoomButtonsFadeMode = mode)) },
-    )
-    Text(
-        stringResource(
-            when (settings.zoomButtonsFadeMode) {
-                PhoneMapZoomButtonsFadeMode.PROGRESSIVE -> R.string.map_tools_maps_zoom_buttons_fade_progressive_summary
-                PhoneMapZoomButtonsFadeMode.ALWAYS -> R.string.map_tools_maps_zoom_buttons_fade_always_summary
-            },
-        ),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
 }
 
 @Composable
@@ -1365,12 +1338,6 @@ private fun PhoneMapMarkerStyle.labelResource(): Int =
     when (this) {
         PhoneMapMarkerStyle.DOT -> R.string.map_tools_maps_marker_style_dot
         PhoneMapMarkerStyle.TRIANGLE -> R.string.map_tools_maps_marker_style_triangle
-    }
-
-private fun PhoneMapZoomButtonsFadeMode.labelResource(): Int =
-    when (this) {
-        PhoneMapZoomButtonsFadeMode.PROGRESSIVE -> R.string.map_tools_maps_zoom_buttons_fade_progressive
-        PhoneMapZoomButtonsFadeMode.ALWAYS -> R.string.map_tools_maps_zoom_buttons_fade_always
     }
 
 private fun PhoneMapZoomButtonsMode.labelResource(): Int =

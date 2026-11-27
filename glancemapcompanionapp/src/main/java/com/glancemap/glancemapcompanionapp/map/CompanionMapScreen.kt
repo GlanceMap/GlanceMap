@@ -21,9 +21,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -35,12 +32,8 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.Card
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -64,7 +57,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
@@ -100,13 +92,15 @@ import com.glancemap.glancemapcompanionapp.discovery.TrailDiscoverySearchActions
 import com.glancemap.glancemapcompanionapp.discovery.TrailDiscoveryViewModel
 import com.glancemap.glancemapcompanionapp.discovery.discoveryCurrentLocationQuery
 import com.glancemap.glancemapcompanionapp.ensureMapLibreConfigured
+import com.glancemap.glancemapcompanionapp.gpxopen.PhoneGpxOpenFile
+import com.glancemap.glancemapcompanionapp.gpxopen.PhoneGpxOpenFocusEffect
+import com.glancemap.glancemapcompanionapp.gpxopen.PhoneGpxOpenPreviewCard
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeMapEffects
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeUiState
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeViewModel
 import com.glancemap.glancemapcompanionapp.hike.checkpointCallout
 import com.glancemap.glancemapcompanionapp.hike.phoneHikeInspectionEndsOnPanelChange
 import com.glancemap.glancemapcompanionapp.hike.phoneHikeMapMarkers
-import com.glancemap.glancemapcompanionapp.routes.MissionTripMapLayer
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryOrganization
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryOrganizationStore
 import com.glancemap.glancemapcompanionapp.map.maplibre.MapLibreBasemapOpacity
@@ -120,6 +114,7 @@ import com.glancemap.glancemapcompanionapp.map.maplibre.renderGpxOverlays
 import com.glancemap.glancemapcompanionapp.map.maplibre.renderPointSelectionMarkers
 import com.glancemap.glancemapcompanionapp.map.maplibre.renderRouteAnalysisMarkers
 import com.glancemap.glancemapcompanionapp.map.maplibre.setOnlineHillshade
+import com.glancemap.glancemapcompanionapp.routes.MissionTripMapLayer
 import com.glancemap.glancemapcompanionapp.weather.weatherMapSelectionCard
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.guidance.TrailGuidanceMode
@@ -157,7 +152,6 @@ private const val PHONE_STORAGE_OPERATION_POLL_DELAY_MS = 50L
 private const val PHONE_STORAGE_RENDER_STOP_DELAY_MS = 100L
 private const val PHONE_MAP_FEATURE_DIAGNOSTICS_TAG = "PhoneMapFeature"
 private const val PHONE_MAP_NANOS_PER_MILLISECOND = 1_000_000L
-private const val PHONE_ROUTE_TOOLS_PREVIEW_OVERLAY_ID = "route-tools-preview"
 
 private fun PhoneOfflineStorageMigrationPhase.isPhoneStorageMigrationActive(): Boolean =
     this in
@@ -388,6 +382,25 @@ private data class GpxOverlayState(
     val settings: PhoneMapGpxSettings,
 )
 
+@Composable
+private fun rememberGpxOverlayState(
+    gpxOverlays: List<PhoneMapGpxOverlay>,
+    routePreview: PhoneMapGpxOverlay?,
+    showTracks: Boolean,
+    settings: PhoneMapGpxSettings,
+): GpxOverlayState =
+    remember(gpxOverlays, routePreview, showTracks, settings) {
+        val overlays =
+            gpxOverlays.filterNot { it.id == PHONE_ROUTE_TOOLS_PREVIEW_OVERLAY_ID } +
+                listOfNotNull(routePreview)
+        GpxOverlayState(
+            overlays = overlays,
+            segments = overlays.flatMap(PhoneMapGpxOverlay::segments),
+            isVisible = showTracks || routePreview != null,
+            settings = settings,
+        )
+    }
+
 private data class GpxFitCallbacks(
     val onFitted: () -> Unit,
     val onCameraInput: () -> Unit,
@@ -425,6 +438,7 @@ private data class PhoneMapLibreRenderFailure(
 private data class PhoneMapViewCallbacks(
     val onTwoFingerTap: (PhoneMapCoordinate, PhoneMapCoordinate) -> Unit,
     val onMeasurementPointMoved: (Int, PhoneMapCoordinate) -> Unit = { _, _ -> },
+    val onMeasurementDragChanged: (Int?) -> Unit = {},
     val onMapTap: (PhoneMapCoordinate) -> Unit,
     val onMapLongPress: (PhoneMapCoordinate) -> Unit,
     val onCreated: (MapView) -> Long,
@@ -455,6 +469,7 @@ private data class PhoneMapViewRendererCallbacks(
 private data class PhoneMapViewGestures(
     val onTwoFingerTap: (PhoneMapCoordinate, PhoneMapCoordinate) -> Unit,
     val onMeasurementPointMoved: (Int, PhoneMapCoordinate) -> Unit,
+    val onMeasurementDragChanged: (Int?) -> Unit,
     val onMapTap: (PhoneMapCoordinate) -> Unit,
     val onMapLongPress: (PhoneMapCoordinate) -> Unit,
 )
@@ -491,6 +506,8 @@ private class PhoneMapLibreViewSession(
     private var currentInitialCamera = initialCamera
     private var styleRequestId = 0L
     private var disposed = false
+
+    fun resetMeasurementGesture() = cleanup.resetMeasurementGesture()
 
     fun updateStyle(
         style: PhoneMapLibreStyleKey,
@@ -823,6 +840,7 @@ internal fun CompanionMapScreen(
     onRouteSaved: () -> Unit,
     onPlannedRouteFinished: ((String?) -> Unit)? = null,
     onPlanAcrossDays: ((String?) -> Unit)? = null,
+    openedGpxFiles: List<PhoneGpxOpenFile> = emptyList(),
     onOpenMenu: () -> Unit,
     mapGpsOff: Boolean = false,
     isVisible: Boolean = true,
@@ -946,6 +964,15 @@ internal fun CompanionMapScreen(
         val initialState = PhoneMapUiState(toolPanel = mapSettingsPreferences.loadToolPanelSizing())
         mutableStateOf(initialTool?.let { initialState.openToolPage(it, initialToolSettings) } ?: initialState)
     }
+    var mapSettings by remember(mapSettingsPreferences) {
+        mutableStateOf(mapSettingsPreferences.load())
+    }
+    var terrainPreview by remember { mutableStateOf<PhoneWorldWindPreview?>(null) }
+    val preferredLocationProfile =
+        preferredPhoneMapLocationRequestProfile(
+            followMode = mapUiState.mapMode.follow,
+            liveRoutingEnabled = mapSettings.liveRoutingEnabled && terrainPreview == null,
+        )
     val rawMapLocation =
         (recordingState.latestLocation.takeIf { recordingState.locationUpdatesActive } ?: mapSourceLocation)
             .takeUnless { mapUiState.mapMode.isOffline }
@@ -958,12 +985,7 @@ internal fun CompanionMapScreen(
                 hasAcceptedLocation = hasAcceptedMapLocation,
                 nowElapsedRealtimeMillis = SystemClock.elapsedRealtime(),
                 expectedIntervalMillis =
-                    recordingState.locationIntervalMillis
-                        ?: if (mapUiState.mapMode.follow == PhoneMapFollowMode.FOLLOW_LOCATION) {
-                            PhoneMapLocationRequestProfile.FOLLOW.expectedIntervalMillis
-                        } else {
-                            PhoneMapLocationRequestProfile.BROWSE.expectedIntervalMillis
-                        },
+                    recordingState.locationIntervalMillis ?: preferredLocationProfile.expectedIntervalMillis,
             )
         }
     LaunchedEffect(mapLocation != null, mapUiState.mapMode.isOffline) {
@@ -1041,7 +1063,6 @@ internal fun CompanionMapScreen(
     val selectedOnlineProvider =
         PhoneMapRendererCatalog.providerForOnlineSource(selectedOnlineSource)
             ?: PhoneMapRendererCatalog.mainOnlineRasterProvider
-    var pendingOfflineMap by remember { mutableStateOf<PhoneOfflineMap?>(null) }
     var onlineGestureState by remember { mutableStateOf(PhoneOnlineGestureState()) }
     var generalSettings by remember(generalSettingsPreferences) {
         mutableStateOf(generalSettingsPreferences.load())
@@ -1087,9 +1108,6 @@ internal fun CompanionMapScreen(
     var offlineThemeConfig by remember(offlineThemePreferences) {
         mutableStateOf(offlineThemePreferences.load())
     }
-    var mapSettings by remember(mapSettingsPreferences) {
-        mutableStateOf(mapSettingsPreferences.load())
-    }
     var mapToolbarHidden by rememberSaveable(mapSettings.fullscreenEnabled) { mutableStateOf(false) }
     val mapToolbarVisible = !mapSettings.fullscreenEnabled || !mapToolbarHidden
     var comparisonThemeConfig by remember(offlineThemePreferences) {
@@ -1119,10 +1137,10 @@ internal fun CompanionMapScreen(
         mutableStateOf(PhoneMapCameraState(defaultPhoneMapCamera))
     }
     val mapCamera = cameraState.camera
-    var terrainPreview by remember { mutableStateOf<PhoneWorldWindPreview?>(null) }
     var terrainPreviewRequested by rememberSaveable { mutableStateOf(false) }
     val terrainCenter = remember { arrayOfNulls<GeoPoint>(1) }
     val terrainTilt = rememberSaveable { doubleArrayOf(PHONE_WORLDWIND_DEFAULT_TILT_DEGREES) }
+    val terrainTiltControl = remember { PhoneWorldWindTiltControl() }
     val storageMigration = remember(context) { PhoneOfflineStorageMigration(context.applicationContext) }
     var storageMigrationState by remember(storageMigration) {
         mutableStateOf(
@@ -1187,8 +1205,6 @@ internal fun CompanionMapScreen(
     var contentNameInput by remember { mutableStateOf("") }
     var contentActionError by remember { mutableStateOf<String?>(null) }
     var contentActionBusy by remember { mutableStateOf(false) }
-    var selectedGpxAnalysisId by rememberSaveable { mutableStateOf<String?>(null) }
-    val selectedGpxAnalysis = gpxUiState.items.firstOrNull { it.id == selectedGpxAnalysisId }
     var savedRouteAnalysisSelection by rememberSaveable(stateSaver = phoneMapRouteAnalysisSelectionSaver) {
         mutableStateOf<PhoneMapRouteAnalysisSavedSelection?>(null)
     }
@@ -1214,9 +1230,14 @@ internal fun CompanionMapScreen(
         routeAnalysisTrackRevision = null
         routeAnalysisSelectingPointB = false
     }
+    var draggedMeasurementEndpoint by remember { mutableStateOf<Int?>(null) }
+    LaunchedEffect(distanceMeasurement == null) {
+        if (distanceMeasurement == null) draggedMeasurementEndpoint = null
+    }
+    val onMeasurementDragChanged: (Int?) -> Unit = { draggedMeasurementEndpoint = it }
     val pointSelectionMarkers =
         phoneMapPointSelectionMarkers(poiCreationPoint, routeToolsState) +
-            phoneMapDistanceMeasurementMarkers(distanceMeasurement) +
+            phoneMapDistanceMeasurementMarkers(distanceMeasurement, draggedMeasurementEndpoint) +
             listOfNotNull(
                 (
                     searchSelection?.point ?: discoverySearchPoint?.takeIf {
@@ -1237,149 +1258,57 @@ internal fun CompanionMapScreen(
                 } else {
                     emptyList()
                 }
-            } + missionLayer?.markers.orEmpty().takeIf { mapUiState.contentVisibility.gpxTracks }.orEmpty()
+            } +
+            missionLayer
+                ?.markers
+                .orEmpty()
+                .takeIf { mapUiState.contentVisibility.gpxTracks }
+                .orEmpty()
     val routePointSelectionPhase = routeToolsState.pointSelectionPhase()
     val currentLocationAvailable = mapLocation != null && hasLocationPermission
-    val routeCreationControlsVisible = routeToolsState.usesMapRouteCreationControls()
-    val routeCreationPreviewPoints =
-        routeToolsState.mapRouteCreationPoints(
+    // Another map prompt only hides the builder; its points stay and it returns afterwards.
+    val routeBuilderVisible =
+        routeToolsState.isMapBuilder() &&
+            !weatherPointSelection &&
+            !hikeUi.pickingCheckpoint &&
+            !discoveryPickingPoint &&
+            !poiCreationActive &&
+            !poiCreationDialogVisible &&
+            poiCreationPoint == null
+    val routeBuilder = remember(routeToolsViewModel) { PhoneRouteBuilderController(routeToolsViewModel) }
+    val routeBuilderScreen =
+        PhoneRouteBuilderScreen(
+            state = routeToolsState,
+            gpxItems = gpxUiState.items,
+            gpxSettings = gpxSettings,
+            generalSettings = generalSettings,
             currentLocation =
-                mapLocation?.let { location ->
-                    GeoPoint(latitude = location.latitude, longitude = location.longitude)
-                },
+                mapLocation?.takeIf { currentLocationAvailable }?.let { GeoPoint(it.latitude, it.longitude) },
+            panelOpen = mapUiState.toolPanel.activeTool == MapTool.GPX_TOOLS,
         )
-    var routeCreationPreview by remember { mutableStateOf<PhoneRouteSelectionPreview?>(null) }
-    LaunchedEffect(routeToolsState.mode, routeToolsState.chainPoints, gpxSettings, generalSettings) {
-        routeToolsViewModel.previewMultiPointRoute(gpxSettings, generalSettings)
-    }
-    LaunchedEffect(
-        routeCreationPreviewPoints,
-        routeToolsState.mode,
-        gpxSettings,
-        generalSettings,
-        terrainDataVersion,
-    ) {
-        routeCreationPreview =
-            if (
-                routeToolsState.mode == PhoneRouteCreationMode.MULTI_POINT_CHAIN ||
-                routeCreationPreviewPoints.size < 2
-            ) {
-                null
-            } else {
-                withContext(Dispatchers.IO) {
-                    buildPhoneRouteSelectionPreview(
-                        points = routeCreationPreviewPoints,
-                        elevationsMeters =
-                            routeCreationPreviewPoints.map { point ->
-                                elevationRepository.elevationAt(point.latitude, point.longitude)
-                            },
-                        settings = gpxSettings,
-                        generalSettings = generalSettings,
-                    )
-                }
-            }
-    }
-    val recordingDisplayName = stringResource(R.string.phone_rec_activity_name)
-    val savedGpxGeometry =
-        remember(
-            gpxUiState.items,
-            mapUiState.contentVisibility.gpxTracks,
-            recordingSettings.showSavedActivities,
-        ) {
-            gpxUiState.items.enabledOverlays(
-                globalVisible = mapUiState.contentVisibility.gpxTracks,
+    val trackOverlays =
+        rememberPhoneMapTrackOverlays(
+            PhoneMapTrackOverlayInputs(
+                items = gpxUiState.items,
+                showTracks = mapUiState.contentVisibility.gpxTracks,
                 showSavedActivities = recordingSettings.showSavedActivities,
-            )
-        }
-    val savedGpxOverlays =
-        remember(savedGpxGeometry, gpxCustomization, gpxSettings, libraryOrganization) {
-            savedGpxGeometry.withAppearance(gpxUiState.items, gpxCustomization, gpxSettings, libraryOrganization)
-        }
-    val discoveryOverlay =
-        remember(discoveredPreview, discoveryOpen, mapUiState.toolPanel.activeTool) {
-            val visible = discoveryOpen && mapUiState.toolPanel.activeTool == MapTool.GPX
-            discoveredPreview?.takeIf { visible }?.let { trail ->
-                PhoneMapGpxOverlay(
-                    "discovery/${trail.id}",
-                    trail.title,
-                    PhoneMapGpxTrack(trail.id, trail.geometry).toRouteSegments(),
-                )
-            }
-        }
-    val discoveryOverlays =
-        remember(discoveryMapSelection, discoveryOverlay) {
-            discoveryMapOverlays(discoveryMapSelection.visibleTrails, discoveryOverlay)
-        }
-    val savedGpxFitSegments =
-        remember(savedGpxGeometry, discoveryOverlay) {
-            discoveryOverlay?.segments ?: savedGpxGeometry.flatMap { it.segments }
-        }
-    val recordingOverlay =
-        remember(recordingState.pointsRevision, recordingState.session.isActive, recordingDisplayName) {
-            phoneRecordingOverlay(recordingState, recordingDisplayName)
-        }
-    val hikeOverlay =
-        remember(hikeUi.model, hikeTrackEnabled) {
-            hikeUi.model?.takeIf { hikeTrackEnabled }?.let { model ->
-                PhoneMapGpxOverlay("hike/${model.route.id}", model.route.title, model.mapSegments)
-            }
-        }
-    val gpxOverlays =
-        remember(
-            savedGpxOverlays,
-            recordingOverlay,
-            hikeOverlay,
-            discoveryOverlays,
-            mapUiState.contentVisibility.gpxTracks,
-            missionLayer?.overlays,
-        ) {
-            if (!mapUiState.contentVisibility.gpxTracks && discoveryOverlays.isNotEmpty()) {
-                discoveryOverlays
-            } else {
-                savedGpxOverlays.filterNot { hikeOverlay != null && it.id == hikeTrackId } +
-                    listOfNotNull(recordingOverlay, hikeOverlay) + discoveryOverlays +
-                    missionLayer?.overlays.orEmpty()
-            }
-        }
-    val visibleMultiPointRoutePreview = routeToolsState.visibleMultiPointRoutePreview()
-    val multiPointDraftConnectorPoints = routeToolsState.multiPointDraftConnectorPoints()
-    val routePreviewName = stringResource(R.string.map_route_tools_route_preview)
-    val routePreviewOverlay =
-        remember(
-            visibleMultiPointRoutePreview,
-            multiPointDraftConnectorPoints,
-            routePreviewName,
-            gpxSettings,
-        ) {
-            val routeSegments =
-                visibleMultiPointRoutePreview
-                    ?.let { preview ->
-                        PhoneMapGpxTrack(
-                            id = PHONE_ROUTE_TOOLS_PREVIEW_OVERLAY_ID,
-                            points = preview.points,
-                        ).toRouteSegments()
-                    }.orEmpty()
-            val connectorSegment =
-                multiPointDraftConnectorPoints
-                    .takeIf { it.size >= 2 }
-                    ?.let { points -> PhoneMapRouteSegment(points) }
-            val segments = routeSegments + listOfNotNull(connectorSegment)
-            if (segments.isNotEmpty()) {
-                PhoneMapGpxOverlay(
-                    id = PHONE_ROUTE_TOOLS_PREVIEW_OVERLAY_ID,
-                    displayName = routePreviewName,
-                    segments = segments,
-                    settings = gpxSettings,
-                )
-            } else {
-                null
-            }
-        }
-    val mapGpxOverlays =
-        remember(gpxOverlays, routePreviewOverlay) {
-            gpxOverlays.filterNot { overlay -> overlay.id == PHONE_ROUTE_TOOLS_PREVIEW_OVERLAY_ID } +
-                listOfNotNull(routePreviewOverlay)
-        }
+                customization = gpxCustomization,
+                settings = gpxSettings,
+                organization = libraryOrganization,
+                discoverySelection = discoveryMapSelection,
+                discoveredPreview =
+                    discoveredPreview.takeIf {
+                        discoveryOpen && mapUiState.toolPanel.activeTool == MapTool.GPX
+                    },
+                recording = recordingState,
+                hike = hikeUi.model.takeIf { hikeTrackEnabled },
+                missionOverlays = missionLayer?.overlays,
+                openedFiles = openedGpxFiles,
+            ),
+        )
+    val savedGpxGeometry = trackOverlays.savedGeometry
+    val savedGpxFitSegments = trackOverlays.fitSegments
+    val gpxOverlays = trackOverlays.overlays
     val switchToOfflineMap: (PhoneOfflineMap) -> Unit = { selectedMap ->
         mapUiState = mapUiState.nextComparisonSelectionRequest()
         mapSourcePreference = mapSourcePreferences.saveOffline(selectedMap)
@@ -1391,7 +1320,10 @@ internal fun CompanionMapScreen(
         }
         liveMapPosition = null
         mapRuntime = mapRuntime.invalidate()
-        pendingOfflineMap = selectedMap
+        mapUiState =
+            mapUiState
+                .changeBaseSource(PhoneMapSource.Offline(selectedMap))
+                .clearUnavailableComparison(offlineMaps)
         offlineMapError = null
         mapLocationMessage = null
     }
@@ -1405,7 +1337,6 @@ internal fun CompanionMapScreen(
             }
             missingStartupOfflineMap = false
             liveMapPosition = null
-            pendingOfflineMap = null
             mapUiState =
                 mapUiState
                     .nextComparisonSelectionRequest()
@@ -1439,11 +1370,11 @@ internal fun CompanionMapScreen(
     val mapLocationProfile =
         selectPhoneMapLocationRequestProfile(
             mapActive = mapActive,
-            onlineMap = !mapUiState.mapMode.isOffline,
+            gpsEnabled = !mapUiState.mapMode.isOffline,
             hasLocationPermission = hasLocationPermission,
             recordingServiceOwnsLocation =
                 recordingState.session.acceptsFixes || recordingState.locationUpdatesActive || guidanceNeedsLocation,
-            followMode = mapUiState.mapMode.follow,
+            preferredProfile = preferredLocationProfile,
         )
     phoneMapLocationLifecycle(
         source = mapLocationSource,
@@ -1483,16 +1414,6 @@ internal fun CompanionMapScreen(
                     nowElapsedRealtimeMillis = markerTrustNowElapsedRealtimeMillis,
                 ),
         )
-    LaunchedEffect(pendingOfflineMap) {
-        val selectedMap = pendingOfflineMap ?: return@LaunchedEffect
-        withFrameNanos { }
-        if (pendingOfflineMap != selectedMap) return@LaunchedEffect
-        mapUiState =
-            mapUiState
-                .changeBaseSource(PhoneMapSource.Offline(selectedMap))
-                .clearUnavailableComparison(offlineMaps)
-        pendingOfflineMap = null
-    }
     LaunchedEffect(compassSettings) {
         compassSensorSource.configure(compassSettings)
     }
@@ -1551,11 +1472,6 @@ internal fun CompanionMapScreen(
             gpxFolderScanLoaded &&
             !gpxUiState.isLoading &&
             gpxViewModel.loadedSources == (gpxSources to gpxFolderScan.files)
-    LaunchedEffect(selectedGpxAnalysisId, gpxUiState.items, gpxSourcesReady) {
-        if (gpxSourcesReady && selectedGpxAnalysisId != null && selectedGpxAnalysis == null) {
-            selectedGpxAnalysisId = null
-        }
-    }
     LaunchedEffect(
         savedRouteAnalysisSelection,
         gpxUiState.items,
@@ -1702,12 +1618,48 @@ internal fun CompanionMapScreen(
                 ),
             onRouteSaved = onRouteSaved,
         )
+    // Read here, not inside the condition below: a composable call that only runs sometimes makes
+    // Compose rebuild what follows, including the map views, so the map blinked.
+    val layerPreferences = rememberPhoneLayerPreferences()
+    val liveRoute =
+        rememberPhoneLiveRoute(
+            PhoneLiveRouteInputs(
+                enabled = mapSettings.liveRoutingEnabled,
+                visible =
+                    mapActive &&
+                        mapUiState.toolPanel.mode == MapToolPanelMode.CLOSED &&
+                        !mapUiState.mapMode.isOffline &&
+                        !storageMigrationState.phase.isPhoneStorageMigrationActive() &&
+                        terrainPreview == null &&
+                        !routeToolsState.isOpen &&
+                        !weatherPointSelection &&
+                        !hikeUi.pickingCheckpoint &&
+                        !discoveryPickingPoint &&
+                        !poiCreationActive &&
+                        !poiCreationDialogVisible &&
+                        !searchOpen &&
+                        searchSelection == null &&
+                        selectedPoi == null &&
+                        identifiedMapFeature == null &&
+                        distanceMeasurement == null &&
+                        routeAnalysis == null &&
+                        (
+                            !mapSettings.distanceMeasurementEnabled ||
+                                layerPreferences.state.measureHintSeen
+                        ),
+                location = mapLocation.takeIf { locationState.hasPermission && locationMarkerFresh },
+                target = liveMapPosition?.target.takeIf { mapUiState.mapMode.isDetachedFromLocation },
+                routingDataVersion = routingDataVersion,
+                gpx = gpxSettings,
+                general = generalSettings,
+            ),
+        )
     val gpxOverlayState =
-        GpxOverlayState(
-            overlays = mapGpxOverlays,
-            segments = mapGpxOverlays.flatMap(PhoneMapGpxOverlay::segments),
-            isVisible =
-                mapUiState.contentVisibility.gpxTracks || discoveryOverlays.isNotEmpty() || routePreviewOverlay != null,
+        rememberGpxOverlayState(
+            gpxOverlays = gpxOverlays,
+            routePreview =
+                rememberPhoneRouteToolsPreviewOverlay(routeToolsState, gpxSettings) ?: liveRoute?.preview?.overlay,
+            showTracks = mapUiState.contentVisibility.gpxTracks || trackOverlays.hasTemporaryOverlays,
             settings = gpxSettings,
         )
     val selectLocalMapLauncher =
@@ -1926,8 +1878,7 @@ internal fun CompanionMapScreen(
         var startupSelectionRequested = false
         val startupSelectionIsCurrent = {
             mapSourcePreference == startupPreference &&
-                mapUiState.source == startupSource &&
-                pendingOfflineMap == null
+                mapUiState.source == startupSource
         }
         try {
             loadPhoneOfflineMapsOnStartup(
@@ -1990,7 +1941,6 @@ internal fun CompanionMapScreen(
     }
     LaunchedEffect(offlineMaps, offlineMapsLoaded) {
         mapUiState = mapUiState.refreshOfflineMapSelections(offlineMaps.takeIf { offlineMapsLoaded })
-        pendingOfflineMap = pendingOfflineMap?.refreshedFrom(offlineMaps)
     }
     LaunchedEffect(gpxFolderSource) {
         gpxFolderScan = withContext(Dispatchers.IO) { gpxFolderSource.scanSelectedFolder() }
@@ -2091,14 +2041,12 @@ internal fun CompanionMapScreen(
             if (mapUiState.toolPanel.activeTool == MapTool.GPX_TOOLS) mapUiState = mapUiState.closeTool()
         }
     }
-    LaunchedEffect(mapUiState.toolPanel.activeTool) {
-        if (mapUiState.toolPanel.activeTool == MapTool.GPX_TOOLS) {
-            if (!routeToolsViewModel.uiState.value.isOpen) routeToolsViewModel.open(gpxUiState.items)
-        } else if (routeToolsViewModel.uiState.value.isOpen) {
-            routeToolsViewModel.cancel()
-            onPlannedRouteFinished?.invoke(null)
-        }
-    }
+    PhoneRouteBuilderEffects(
+        viewModel = routeToolsViewModel,
+        screen = routeBuilderScreen,
+        onClosePanel = { mapUiState = mapUiState.closeTool() },
+        onLeft = { onPlannedRouteFinished?.invoke(null) },
+    )
     LaunchedEffect(routePointSelectionPhase) {
         if (routePointSelectionPhase != null && mapUiState.toolPanel.activeTool == MapTool.GPX_TOOLS) {
             mapUiState = mapUiState.collapseTool()
@@ -2185,6 +2133,7 @@ internal fun CompanionMapScreen(
                                     pendingMigration.phase == PhoneOfflineStorageMigrationPhase.VERIFYING,
                             message = migrationTextResources.getString(R.string.map_tools_settings_storage_checking),
                         )
+                    liveMapPosition = null
                     bundleViewModel.cancel()
                     fileTransferViewModel.cancelTransfer()
                     fileTransferViewModel.cancelPoiImport(context)
@@ -2592,27 +2541,17 @@ internal fun CompanionMapScreen(
                 latitude = mapCamera.latitude,
                 longitude = mapCamera.longitude,
             )
-    val onSelectRoutePointAtCenter = {
+    val onSelectRoutePoint: (PhoneMapCoordinate) -> Unit = { point ->
         routeToolsViewModel.selectMapPoint(
-            GeoPoint(
-                latitude = mapPointerCoordinate.latitude,
-                longitude = mapPointerCoordinate.longitude,
-            ),
+            point = GeoPoint(latitude = point.latitude, longitude = point.longitude),
+            currentLocation = routeBuilderScreen.currentLocation,
         )
     }
-    val onOpenRouteToolsSettings = {
-        routeToolsViewModel.cancel()
-        mapUiState =
-            mapUiState
-                .closeTool()
-                .copy(toolLauncherExpanded = false)
-                .selectTool(MapTool.GPX)
-                .showFeatureSettings()
-    }
+    val onOpenRouteToolsSettings = { mapUiState = mapUiState.openFeatureSettings(MapTool.GPX) }
     val routeToolsActions =
         PhoneRouteToolsActions(
             onChooseToolKind = routeToolsViewModel::chooseToolKind,
-            onChooseMode = routeToolsViewModel::chooseMode,
+            onOnlineRouting = routeToolsViewModel::setOnlineRouting,
             onSelectModificationMode = routeToolsViewModel::chooseModificationMode,
             onSelectRoute = routeToolsViewModel::selectRoute,
             onCoordinatesChanged = routeToolsViewModel::updateCoordinates,
@@ -2638,12 +2577,25 @@ internal fun CompanionMapScreen(
         poiCreationActive = false
         poiCreationPoint = null
         poiCreationDialogVisible = false
-        routeToolsViewModel.open(gpxUiState.items)
-        mapUiState = mapUiState.openToolPage(MapTool.GPX_TOOLS, featureSettings = false)
+        selectedPoi = null
+        identifiedMapFeature = null
+        tappedFeaturePin = null
+        selectedCheckpointId = null
+        distanceMeasurement = null
+        routeToolsViewModel.openBuilder(gpxUiState.items)
+        mapUiState = mapUiState.closeTool().copy(toolLauncherExpanded = false)
     }
+    val routeBuilderActions =
+        PhoneRouteBuilderScreenActions(
+            onAddPoint = { onSelectRoutePoint(mapPointerCoordinate) },
+            onOpenPanel = { mapUiState = mapUiState.openToolPage(MapTool.GPX_TOOLS, featureSettings = false) },
+            onOpenSettings = routeToolsActions.onOpenSettings,
+            onDismiss = routeToolsActions.onDismiss,
+            onCreate = routeToolsActions.onCreate,
+            onPlanAcrossDays = routeToolsActions.onPlanAcrossDays,
+        )
     val onAddPoi = {
         clearRouteAnalysis()
-        routeToolsViewModel.cancel()
         selectedPoi = null
         searchOpen = false
         searchViewModel.controller.cancel()
@@ -2748,9 +2700,7 @@ internal fun CompanionMapScreen(
         } else if (poiCreationActive) {
             onSelectPoiPoint(point)
         } else if (routeToolsState.isOpen) {
-            routeToolsViewModel.selectMapPoint(
-                GeoPoint(latitude = point.latitude, longitude = point.longitude),
-            )
+            onSelectRoutePoint(point)
         } else if (checkpointHit != null) {
             selectedPoi = null
             selectedCheckpointId = checkpointHit
@@ -3026,7 +2976,6 @@ internal fun CompanionMapScreen(
                 searchViewModel.controller.cancel()
             }
             searchSelection != null -> searchSelection = null
-            selectedGpxAnalysisId != null -> selectedGpxAnalysisId = null
             routeAnalysis != null ||
                 savedRouteAnalysisSelection != null ||
                 routeAnalysisJob != null ||
@@ -3044,6 +2993,9 @@ internal fun CompanionMapScreen(
                 poiCreationError = false
             }
             poiCreationActive -> poiCreationActive = false
+            routeBuilderVisible &&
+                mapUiState.toolPanel.mode == MapToolPanelMode.CLOSED &&
+                !mapUiState.toolLauncherExpanded -> routeBuilder.close(routeToolsActions.onDismiss)
             else -> onToolPanelBack()
         }
     }
@@ -3059,7 +3011,7 @@ internal fun CompanionMapScreen(
                 poiCreationActive ||
                 poiCreationDialogVisible ||
                 poiCreationPoint != null ||
-                selectedGpxAnalysisId != null ||
+                (isVisible && routeBuilderVisible) ||
                 routeAnalysis != null ||
                 savedRouteAnalysisSelection != null ||
                 routeAnalysisJob != null ||
@@ -3089,6 +3041,12 @@ internal fun CompanionMapScreen(
     val onlineComparisonRendererProvider =
         onlineComparisonProvider ?: PhoneMapRendererCatalog.mainOnlineRasterProvider
     val onlineComparisonActive = onlineComparisonProvider != null && comparisonOverlayAlpha > 0f
+    val handover =
+        rememberPhoneMapComparisonHandover(
+            comparisonOwns = offlineComparisonActive || onlineComparisonActive,
+            comparisonCoversBase =
+                mapUiState.source is PhoneMapSource.Offline && terrainPreview == null && comparisonOverlayAlpha >= 1f,
+        )
     val activeOnlineBaseSource = selectedOnlineSource.takeIf { mapUiState.source == PhoneMapSource.Online }
     val activeOnlineBaseProviderId = selectedOnlineProvider.id.takeIf { activeOnlineBaseSource != null }
     val activeOnlineComparisonSource = onlineComparison?.source
@@ -3097,7 +3055,7 @@ internal fun CompanionMapScreen(
     // The 3D view drapes the base map only, so an offline overlay is credited in 2D alone.
     val visibleOfflineMaps =
         listOfNotNull(
-            (mapUiState.source as? PhoneMapSource.Offline)?.map,
+            (mapUiState.source as? PhoneMapSource.Offline)?.map?.takeIf { handover.baseVisible },
             offlineComparison?.map?.takeIf { terrainPreview == null && offlineComparisonActive },
         )
     val offlineMapCreditKey = visibleOfflineMaps.map(PhoneOfflineMap::rendererIdentity)
@@ -3149,6 +3107,7 @@ internal fun CompanionMapScreen(
         mapUiState.comparison.layer != null && mapUiState.comparison.overlayAlpha() > 0f
     }
     val onBaseCameraInput = { cameraState = cameraState.beginInput(PhoneMapCameraRenderer.BASE) }
+    val zoomHold = remember { PhoneMapZoomHold() }
     val onComparisonCameraInput = {
         if (currentComparisonActive()) cameraState = cameraState.beginInput(PhoneMapCameraRenderer.COMPARISON)
     }
@@ -3203,6 +3162,32 @@ internal fun CompanionMapScreen(
         hasFittedGpxOverlay = true
         if (comparisonOwnsFollowAndCommands) onComparisonCameraInput() else onBaseCameraInput()
         mapUiState = mapUiState.requestSearchTarget(focus, mapCamera.bearingDegrees)
+    }
+    PhoneOfflineBundleBackgroundEffects(
+        viewModel = bundleViewModel,
+        mapVisible = isVisible,
+        popupOpen = showOfflineBundleDownload,
+    ) { showOfflineBundleDownload = true }
+    PhoneGpxOpenFocusEffect(mapActive = mapActive, viewport = hikeMapViewport) { focus, camera ->
+        if (camera != null) {
+            hasFittedGpxOverlay = true
+            if (comparisonOwnsFollowAndCommands) onComparisonCameraInput() else onBaseCameraInput()
+        }
+        val shown = mapUiState.contentVisibility
+        mapUiState =
+            mapUiState
+                .closeTool()
+                .copy(
+                    contentVisibility =
+                        shown.copy(
+                            gpxTracks = shown.gpxTracks || focus.showTracks,
+                            pois = shown.pois || focus.showPois,
+                        ),
+                ).let { shownState ->
+                    camera?.let { (target, zoom) ->
+                        shownState.requestTrackTarget(target, zoom, mapCamera.bearingDegrees)
+                    } ?: shownState
+                }
     }
     PhoneHikeMapEffects(
         controller = hikeController,
@@ -3473,7 +3458,9 @@ internal fun CompanionMapScreen(
     val mapSearchActions =
         PhoneMapSearchActions(
             onFocus = { searchOpen = true },
-            onQueryChanged = searchViewModel.controller::edit,
+            onQueryChanged = { query ->
+                searchViewModel.controller.edit(query, PhoneMapCoordinate(mapCamera.latitude, mapCamera.longitude))
+            },
             onOnlineChanged = { enabled ->
                 generalSettingsPreferences.setOnlineSearchEnabled(enabled)
                 onlinePlaceSearchEnabled = enabled
@@ -3632,6 +3619,45 @@ internal fun CompanionMapScreen(
                 onDragClose = { beforeDrag -> mapUiState = mapUiState.closeToolAfterDrag(beforeDrag) },
             ),
         mapContent = map@{
+            // One place runs a swap of A and B, requested from the Layers panel or the blend bar.
+            LaunchedEffect(mapUiState.comparison.swapRequested) {
+                if (!mapUiState.comparison.swapRequested) return@LaunchedEffect
+                mapUiState = mapUiState.copy(comparison = mapUiState.comparison.copy(swapRequested = false))
+                val upper = mapUiState.comparison.layer
+                if (upper != null) {
+                    val request = mapUiState.nextComparisonSelectionRequest()
+                    mapUiState = request
+                    coroutineScope.launch {
+                        val error =
+                            if (upper is PhoneMapComparisonLayer.Offline) {
+                                withContext(Dispatchers.IO) { offlineMapStore.validate(upper.map) }
+                            } else {
+                                null
+                            }
+                        val selectionIsCurrent =
+                            mapUiState.comparison.validationRequestGeneration ==
+                                request.comparison.validationRequestGeneration &&
+                                mapUiState.comparison.layer == upper &&
+                                mapUiState.source == request.source
+                        if (selectionIsCurrent) {
+                            if (error != null) {
+                                offlineMapError = error
+                            } else {
+                                val oldBaseTheme = currentBaseThemeConfig()
+                                val oldComparisonTheme = comparisonThemeConfig
+                                val swapped = mapUiState.swapComparison(selectedOnlineSource)
+                                when (upper) {
+                                    is PhoneMapComparisonLayer.Online -> selectOnlineMap(upper.source)
+                                    is PhoneMapComparisonLayer.Offline -> switchToOfflineMap(upper.map)
+                                }
+                                mapUiState = swapped
+                                changeBaseTheme(oldComparisonTheme)
+                                comparisonThemeConfig = offlineThemePreferences.saveComparison(oldBaseTheme)
+                            }
+                        }
+                    }
+                }
+            }
             val preview = terrainPreview?.takeIf { isVisible }
             if (preview != null) {
                 Box(Modifier.fillMaxSize()) {
@@ -3649,6 +3675,7 @@ internal fun CompanionMapScreen(
                     phoneWorldWindSurface(
                         preview = preview,
                         onlineElevation = onlineElevationRepository,
+                        tiltControl = terrainTiltControl,
                         live =
                             PhoneWorldWindLiveState(
                                 tracks = gpxOverlayState.segments.takeIf { gpxOverlayState.isVisible }.orEmpty(),
@@ -3715,6 +3742,7 @@ internal fun CompanionMapScreen(
                         showModeControl = true,
                         toolbarVisible = mapToolbarVisible,
                         onModeButtonBounds = mapTapGuard::updateGuardedBounds,
+                        tiltControl = terrainTiltControl,
                     )
                     // The credit sits against the top edge, above the menu, search and compass row.
                     phoneMapAttribution(
@@ -3747,9 +3775,22 @@ internal fun CompanionMapScreen(
                         if (isVisible &&
                             searchOpen
                         ) {
-                            PhoneMapSearchPanel(state = searchState, actions = mapSearchActions)
+                            PhoneMapSearchPanel(
+                                state = searchState,
+                                actions = mapSearchActions,
+                                center = PhoneMapCoordinate(mapCamera.latitude, mapCamera.longitude),
+                                isMetric = generalSettings.isMetric,
+                            )
                         }
                     }
+                    PhoneOfflineBundleBackgroundButton(
+                        download = bundleUiState.download,
+                        visible = !searchOpen,
+                    ) { showOfflineBundleDownload = true }
+                    PhoneGpxOpenPreviewCard(
+                        visible = !searchOpen && searchSelection == null,
+                        isMetric = generalSettings.isMetric,
+                    )
                     searchSelection?.takeUnless { searchOpen }?.let { result ->
                         PhoneMapPlaceCard(
                             title = result.label,
@@ -3794,7 +3835,6 @@ internal fun CompanionMapScreen(
             ) {
                 if (
                     storageMigrationState.phase.isPhoneStorageMigrationActive() ||
-                    pendingOfflineMap != null ||
                     waitingForOfflineMaps
                 ) {
                     Box(modifier = Modifier.fillMaxSize())
@@ -3818,14 +3858,14 @@ internal fun CompanionMapScreen(
                                 compassPresentation = compassPresentation,
                                 locationMarkerFresh = locationMarkerFresh,
                                 compassConeTrustworthy = compassConeTrustworthy,
-                                showLocationMarker = !comparisonOwnsSemanticOverlays,
+                                showLocationMarker = handover.baseOverlays,
                                 ownsLocationFollow = !comparisonOwnsFollowAndCommands,
                                 onCameraInput = onBaseCameraInput,
                             )
                             synchronizeGpxOverlay(
                                 runtime = activeMapRuntime,
                                 overlayState =
-                                    if (comparisonOwnsSemanticOverlays) {
+                                    if (!handover.baseOverlays) {
                                         gpxOverlayState.copy(
                                             segments =
                                                 phoneMapComparisonBaseGpxSegments(
@@ -3852,26 +3892,26 @@ internal fun CompanionMapScreen(
                             )
                             synchronizeRouteAnalysisOverlay(
                                 runtime = activeMapRuntime,
-                                analysis = routeAnalysis.takeUnless { comparisonOwnsSemanticOverlays },
+                                analysis = routeAnalysis.takeIf { handover.baseOverlays },
                             )
                             synchronizePoiOverlay(
                                 runtime = activeMapRuntime,
                                 pois = pois,
                                 isVisible =
-                                    mapUiState.contentVisibility.pois && !comparisonOwnsSemanticOverlays,
+                                    mapUiState.contentVisibility.pois && handover.baseOverlays,
                                 settings = poiSettings,
                             )
                             synchronizePointSelectionOverlay(
                                 runtime = activeMapRuntime,
                                 markers =
                                     pointSelectionMarkers
-                                        .takeUnless { comparisonOwnsSemanticOverlays }
+                                        .takeIf { handover.baseOverlays }
                                         .orEmpty(),
                             )
                             synchronizeDistanceMeasurementOverlay(
                                 runtime = activeMapRuntime,
                                 measurement =
-                                    distanceMeasurement.takeUnless { comparisonOwnsSemanticOverlays },
+                                    distanceMeasurement.takeIf { handover.baseOverlays },
                             )
                             if (!comparisonOwnsSemanticOverlays) {
                                 observePoiViewport(
@@ -3897,8 +3937,7 @@ internal fun CompanionMapScreen(
                                 enabled =
                                     !comparisonOwnsSemanticOverlays &&
                                         (
-                                            mapSettings.liveElevationEnabled ||
-                                                mapSettings.liveDistanceEnabled ||
+                                            mapSettings.livePointerEnabled ||
                                                 routePointSelectionPhase != null ||
                                                 poiCreationActive
                                         ),
@@ -3955,6 +3994,7 @@ internal fun CompanionMapScreen(
                                 },
                                 onCameraInput = onBaseCameraInput,
                             )
+                            driveOnlineZoomHold(activeMapRuntime, zoomHold, onBaseCameraInput)
                             synchronizeComparisonOnlineCamera(
                                 runtime = activeMapRuntime,
                                 camera = cameraState.cameraForSynchronization(PhoneMapCameraRenderer.BASE),
@@ -3970,6 +4010,7 @@ internal fun CompanionMapScreen(
                                 onMapLongPress = onMapLongPress,
                                 onTwoFingerTap = onDistanceMeasurementGesture,
                                 onMeasurementPointMoved = onDistanceMeasurementPointMoved,
+                                onMeasurementDragChanged = onMeasurementDragChanged,
                                 isMeasurementEnabled = {
                                     mapSettings.distanceMeasurementEnabled && !comparisonOwnsSemanticOverlays
                                 },
@@ -4075,7 +4116,7 @@ internal fun CompanionMapScreen(
                                     compassPresentation = compassPresentation,
                                     locationMarkerFresh = locationMarkerFresh,
                                     compassConeTrustworthy = compassConeTrustworthy,
-                                    showLocationMarker = onlineComparisonActive,
+                                    showLocationMarker = handover.comparisonOverlays,
                                     terrainOpacity = if (onlineComparisonActive) comparisonOverlayAlpha else 0f,
                                     ownsLocationFollow = comparisonOwnsFollowAndCommands,
                                     rendererRole = PhoneMapCameraRenderer.COMPARISON,
@@ -4085,7 +4126,7 @@ internal fun CompanionMapScreen(
                                     runtime = activeComparisonMapRuntime,
                                     overlayState =
                                         gpxOverlayState.copy(
-                                            isVisible = gpxOverlayState.isVisible && onlineComparisonActive,
+                                            isVisible = gpxOverlayState.isVisible && handover.comparisonOverlays,
                                         ),
                                     hasFittedGpxOverlay = hasFittedGpxOverlay,
                                     fitRequest =
@@ -4106,21 +4147,21 @@ internal fun CompanionMapScreen(
                                 )
                                 synchronizeRouteAnalysisOverlay(
                                     runtime = activeComparisonMapRuntime,
-                                    analysis = routeAnalysis.takeIf { onlineComparisonActive },
+                                    analysis = routeAnalysis.takeIf { handover.comparisonOverlays },
                                 )
                                 synchronizePoiOverlay(
                                     runtime = activeComparisonMapRuntime,
                                     pois = pois,
-                                    isVisible = mapUiState.contentVisibility.pois && onlineComparisonActive,
+                                    isVisible = mapUiState.contentVisibility.pois && handover.comparisonOverlays,
                                     settings = poiSettings,
                                 )
                                 synchronizePointSelectionOverlay(
                                     runtime = activeComparisonMapRuntime,
-                                    markers = pointSelectionMarkers.takeIf { onlineComparisonActive }.orEmpty(),
+                                    markers = pointSelectionMarkers.takeIf { handover.comparisonOverlays }.orEmpty(),
                                 )
                                 synchronizeDistanceMeasurementOverlay(
                                     runtime = activeComparisonMapRuntime,
-                                    measurement = distanceMeasurement.takeIf { onlineComparisonActive },
+                                    measurement = distanceMeasurement.takeIf { handover.comparisonOverlays },
                                 )
                                 if (onlineComparisonActive) {
                                     observeOnlineCamera(
@@ -4131,8 +4172,7 @@ internal fun CompanionMapScreen(
                                     observeOnlineLiveMapPosition(
                                         runtime = activeComparisonMapRuntime,
                                         enabled =
-                                            mapSettings.liveElevationEnabled ||
-                                                mapSettings.liveDistanceEnabled ||
+                                            mapSettings.livePointerEnabled ||
                                                 routePointSelectionPhase != null ||
                                                 poiCreationActive,
                                         location = mapLocation,
@@ -4201,6 +4241,7 @@ internal fun CompanionMapScreen(
                                     onMapLongPress = onMapLongPress,
                                     onTwoFingerTap = onDistanceMeasurementGesture,
                                     onMeasurementPointMoved = onDistanceMeasurementPointMoved,
+                                    onMeasurementDragChanged = onMeasurementDragChanged,
                                     isMeasurementEnabled = {
                                         mapSettings.distanceMeasurementEnabled && onlineComparisonActive
                                     },
@@ -4288,14 +4329,14 @@ internal fun CompanionMapScreen(
                                             )?.let { nextErrors -> mapLibreRenderErrors = nextErrors }
                                     },
                                     modifier = Modifier.fillMaxSize(),
-                                    isVisible = isVisible && onlineComparisonActive,
+                                    isVisible = isVisible && handover.comparisonVisible,
                                 )
                             }
                         }
 
                         is PhoneMapSource.Offline -> {
                             offlineMapSurface(
-                                isVisible = isVisible,
+                                isVisible = isVisible && handover.baseVisible,
                                 state =
                                     PhoneOfflineMapSurfaceState(
                                         map = source.map,
@@ -4311,20 +4352,20 @@ internal fun CompanionMapScreen(
                                         cameraOverride =
                                             cameraState.cameraForSynchronization(PhoneMapCameraRenderer.BASE),
                                         gpxOverlays =
-                                            if (comparisonOwnsSemanticOverlays) emptyList() else gpxOverlayState.overlays,
+                                            if (handover.baseOverlays) gpxOverlayState.overlays else emptyList(),
                                         gpxSettings = gpxOverlayState.settings,
-                                        routeAnalysis = routeAnalysis.takeUnless { comparisonOwnsSemanticOverlays },
+                                        routeAnalysis = routeAnalysis.takeIf { handover.baseOverlays },
                                         pointSelectionMarkers =
                                             pointSelectionMarkers
-                                                .takeUnless { comparisonOwnsSemanticOverlays }
+                                                .takeIf { handover.baseOverlays }
                                                 .orEmpty(),
                                         distanceMeasurement =
-                                            distanceMeasurement.takeUnless { comparisonOwnsSemanticOverlays },
+                                            distanceMeasurement.takeIf { handover.baseOverlays },
                                         pois =
-                                            if (comparisonOwnsSemanticOverlays) {
-                                                emptyList()
-                                            } else {
+                                            if (handover.baseOverlays) {
                                                 pois.takeIf { mapUiState.contentVisibility.pois }.orEmpty()
+                                            } else {
+                                                emptyList()
                                             },
                                         poiSettings = poiSettings,
                                         mapMode =
@@ -4344,28 +4385,32 @@ internal fun CompanionMapScreen(
                                                             follow = PhoneMapFollowMode.FREE,
                                                             manualBearingDegrees = mapCamera.bearingDegrees,
                                                         ),
-                                                    headingDegrees = null,
+                                                    headingDegrees =
+                                                        compassState.headingDegrees.takeIf {
+                                                            handover.baseOverlays && compassState.isRenderable
+                                                        },
                                                 )
                                             } else {
                                                 compassPresentation
                                             },
                                         location =
                                             displayLocationState.location.takeIf {
-                                                locationState.hasPermission && !comparisonOwnsFollowAndCommands
+                                                locationState.hasPermission && handover.baseOverlays
                                             },
                                         locationMarkerFresh =
                                             locationMarkerFresh &&
                                                 locationState.hasPermission &&
-                                                !comparisonOwnsFollowAndCommands,
+                                                handover.baseOverlays,
                                         compassConeTrustworthy =
                                             compassConeTrustworthy &&
                                                 locationState.hasPermission &&
-                                                !comparisonOwnsFollowAndCommands,
+                                                handover.baseOverlays,
                                         hasLocationPermission =
-                                            locationState.hasPermission && !comparisonOwnsFollowAndCommands,
+                                            locationState.hasPermission && handover.baseOverlays,
                                         cameraCommand =
                                             mapUiState.cameraCommand.takeUnless { comparisonOwnsFollowAndCommands },
                                     ),
+                                zoomHold = zoomHold.takeUnless { comparisonOwnsFollowAndCommands },
                                 callbacks =
                                     PhoneOfflineMapsforgeCallbacks(
                                         onCameraChanged = { camera ->
@@ -4426,8 +4471,12 @@ internal fun CompanionMapScreen(
                                                 onDistanceMeasurementPointMoved(index, point)
                                             }
                                         },
+                                        onMeasurementDragChanged = { index ->
+                                            if (index == null || !comparisonOwnsSemanticOverlays) {
+                                                onMeasurementDragChanged(index)
+                                            }
+                                        },
                                         onMapError = { error ->
-                                            pendingOfflineMap = null
                                             switchToOnlineMap()
                                             offlineMapError = error
                                         },
@@ -4466,7 +4515,7 @@ internal fun CompanionMapScreen(
                                     compassPresentation = compassPresentation,
                                     locationMarkerFresh = locationMarkerFresh,
                                     compassConeTrustworthy = compassConeTrustworthy,
-                                    showLocationMarker = onlineComparisonActive,
+                                    showLocationMarker = handover.comparisonOverlays,
                                     terrainOpacity = if (onlineComparisonActive) comparisonOverlayAlpha else 0f,
                                     ownsLocationFollow = comparisonOwnsFollowAndCommands,
                                     rendererRole = PhoneMapCameraRenderer.COMPARISON,
@@ -4476,7 +4525,7 @@ internal fun CompanionMapScreen(
                                     runtime = activeComparisonMapRuntime,
                                     overlayState =
                                         gpxOverlayState.copy(
-                                            isVisible = gpxOverlayState.isVisible && onlineComparisonActive,
+                                            isVisible = gpxOverlayState.isVisible && handover.comparisonOverlays,
                                         ),
                                     hasFittedGpxOverlay = hasFittedGpxOverlay,
                                     fitRequest =
@@ -4497,21 +4546,21 @@ internal fun CompanionMapScreen(
                                 )
                                 synchronizeRouteAnalysisOverlay(
                                     runtime = activeComparisonMapRuntime,
-                                    analysis = routeAnalysis.takeIf { onlineComparisonActive },
+                                    analysis = routeAnalysis.takeIf { handover.comparisonOverlays },
                                 )
                                 synchronizePoiOverlay(
                                     runtime = activeComparisonMapRuntime,
                                     pois = pois,
-                                    isVisible = mapUiState.contentVisibility.pois && onlineComparisonActive,
+                                    isVisible = mapUiState.contentVisibility.pois && handover.comparisonOverlays,
                                     settings = poiSettings,
                                 )
                                 synchronizePointSelectionOverlay(
                                     runtime = activeComparisonMapRuntime,
-                                    markers = pointSelectionMarkers.takeIf { onlineComparisonActive }.orEmpty(),
+                                    markers = pointSelectionMarkers.takeIf { handover.comparisonOverlays }.orEmpty(),
                                 )
                                 synchronizeDistanceMeasurementOverlay(
                                     runtime = activeComparisonMapRuntime,
-                                    measurement = distanceMeasurement.takeIf { onlineComparisonActive },
+                                    measurement = distanceMeasurement.takeIf { handover.comparisonOverlays },
                                 )
                                 if (onlineComparisonActive) {
                                     observePoiViewport(
@@ -4533,8 +4582,7 @@ internal fun CompanionMapScreen(
                                     observeOnlineLiveMapPosition(
                                         runtime = activeComparisonMapRuntime,
                                         enabled =
-                                            mapSettings.liveElevationEnabled ||
-                                                mapSettings.liveDistanceEnabled ||
+                                            mapSettings.livePointerEnabled ||
                                                 routePointSelectionPhase != null ||
                                                 poiCreationActive,
                                         location = mapLocation,
@@ -4588,6 +4636,7 @@ internal fun CompanionMapScreen(
                                         },
                                         onCameraInput = onComparisonCameraInput,
                                     )
+                                    driveOnlineZoomHold(activeComparisonMapRuntime, zoomHold, onComparisonCameraInput)
                                 }
                                 mapSurface(
                                     mapMode = mapUiState.mapMode,
@@ -4600,6 +4649,7 @@ internal fun CompanionMapScreen(
                                     onMapLongPress = onMapLongPress,
                                     onTwoFingerTap = onDistanceMeasurementGesture,
                                     onMeasurementPointMoved = onDistanceMeasurementPointMoved,
+                                    onMeasurementDragChanged = onMeasurementDragChanged,
                                     isMeasurementEnabled = {
                                         mapSettings.distanceMeasurementEnabled && onlineComparisonActive
                                     },
@@ -4687,7 +4737,7 @@ internal fun CompanionMapScreen(
                                             )?.let { nextErrors -> mapLibreRenderErrors = nextErrors }
                                     },
                                     modifier = Modifier.fillMaxSize(),
-                                    isVisible = isVisible && onlineComparisonActive,
+                                    isVisible = isVisible && handover.comparisonVisible,
                                 )
                             }
                         }
@@ -4711,19 +4761,19 @@ internal fun CompanionMapScreen(
                                     terrainDataVersion = 0L,
                                     hasTerrainData = false,
                                     gpxOverlays =
-                                        if (offlineComparisonActive) {
+                                        if (handover.comparisonOverlays) {
                                             gpxOverlayState.overlays
                                         } else {
                                             emptyList()
                                         },
                                     gpxSettings = gpxOverlayState.settings,
-                                    routeAnalysis = routeAnalysis.takeIf { offlineComparisonActive },
+                                    routeAnalysis = routeAnalysis.takeIf { handover.comparisonOverlays },
                                     pointSelectionMarkers =
-                                        pointSelectionMarkers.takeIf { offlineComparisonActive }.orEmpty(),
+                                        pointSelectionMarkers.takeIf { handover.comparisonOverlays }.orEmpty(),
                                     distanceMeasurement =
-                                        distanceMeasurement.takeIf { offlineComparisonActive },
+                                        distanceMeasurement.takeIf { handover.comparisonOverlays },
                                     pois =
-                                        if (offlineComparisonActive) {
+                                        if (handover.comparisonOverlays) {
                                             pois.takeIf { mapUiState.contentVisibility.pois }.orEmpty()
                                         } else {
                                             emptyList()
@@ -4741,16 +4791,17 @@ internal fun CompanionMapScreen(
                                     compassPresentation = compassPresentation,
                                     location =
                                         displayLocationState.location.takeIf {
-                                            locationState.hasPermission && offlineComparisonActive
+                                            locationState.hasPermission && handover.comparisonOverlays
                                         },
                                     locationMarkerFresh =
-                                        locationMarkerFresh && locationState.hasPermission && offlineComparisonActive,
+                                        locationMarkerFresh && locationState.hasPermission && handover.comparisonOverlays,
                                     compassConeTrustworthy =
-                                        compassConeTrustworthy && locationState.hasPermission && offlineComparisonActive,
+                                        compassConeTrustworthy && locationState.hasPermission && handover.comparisonOverlays,
                                     hasLocationPermission =
-                                        locationState.hasPermission && offlineComparisonActive,
+                                        locationState.hasPermission && handover.comparisonOverlays,
                                     cameraCommand = mapUiState.cameraCommand.takeIf { comparisonOwnsFollowAndCommands },
                                 ),
+                            zoomHold = zoomHold.takeIf { comparisonOwnsFollowAndCommands },
                             callbacks =
                                 PhoneOfflineMapsforgeCallbacks(
                                     onCameraChanged = { camera ->
@@ -4775,6 +4826,7 @@ internal fun CompanionMapScreen(
                                     onMapLongPress = onMapLongPress,
                                     onTwoFingerTap = onDistanceMeasurementGesture,
                                     onMeasurementPointMoved = onDistanceMeasurementPointMoved,
+                                    onMeasurementDragChanged = onMeasurementDragChanged,
                                     onUserPan = { bearing ->
                                         discoveryViewModel.controller.onUserMapPan()
                                         mapUiState =
@@ -4815,12 +4867,8 @@ internal fun CompanionMapScreen(
                                     },
                                 ),
                             modifier = Modifier.fillMaxSize(),
-                            isVisible = isVisible && offlineComparisonActive,
-                            rendererOwner =
-                                PhoneOfflineMapsforgeRendererOwner(
-                                    role = PhoneOfflineMapRendererRole.COMPARISON,
-                                    generation = offlineComparisonSelectionGeneration,
-                                ),
+                            isVisible = isVisible && handover.comparisonVisible,
+                            rendererRole = PhoneOfflineMapRendererRole.COMPARISON,
                         )
                     }
                 }
@@ -4842,6 +4890,7 @@ internal fun CompanionMapScreen(
                     onOpenMenu = onOpenMenu,
                     onZoomIn = { mapUiState = mapUiState.requestZoom(1) },
                     onZoomOut = { mapUiState = mapUiState.requestZoom(-1) },
+                    zoomHold = zoomHold,
                     camera = mapCamera,
                     compassHeadingDegrees =
                         compassState.headingDegrees.takeIf {
@@ -4853,13 +4902,13 @@ internal fun CompanionMapScreen(
                     onCycleMapMode = onMapModePressed,
                     onToggleAutoRecenter = onToggleAutoRecenter,
                     northIndicatorVisible = northIndicatorVisible,
-                    showModeControl = !routeCreationControlsVisible,
+                    showModeControl = true,
                     toolbarVisible = mapToolbarVisible,
                     onModeButtonBounds = mapTapGuard::updateGuardedBounds,
                 )
                 val comparisonBase = mapUiState.source.asComparisonLayer(selectedOnlineSource)
                 PhoneLayerRecentMapsEffect(comparisonBase, mapUiState.comparison.layer)
-                if (!routeCreationControlsVisible) {
+                if (!routeBuilderVisible) {
                     phoneMapComparisonBlendOverlay(
                         PhoneMapComparisonBlendInput(
                             base = comparisonBase,
@@ -4868,7 +4917,9 @@ internal fun CompanionMapScreen(
                             comparisonTheme = comparisonThemeConfig,
                         ),
                         toolbarVisible = mapToolbarVisible,
-                        onTransparencyChanged = { mapUiState = mapUiState.setComparisonTransparency(it) },
+                        onComparisonChange = { change ->
+                            mapUiState = mapUiState.copy(comparison = mapUiState.comparison.change())
+                        },
                     )
                 }
 
@@ -4901,10 +4952,25 @@ internal fun CompanionMapScreen(
                         modifier = Modifier.fillMaxWidth().padding(start = 48.dp, end = 56.dp),
                     )
                     if (isVisible && searchOpen) {
-                        PhoneMapSearchPanel(state = searchState, actions = mapSearchActions)
+                        PhoneMapSearchPanel(
+                            state = searchState,
+                            actions = mapSearchActions,
+                            center = PhoneMapCoordinate(mapCamera.latitude, mapCamera.longitude),
+                            isMetric = generalSettings.isMetric,
+                        )
                     }
                 }
 
+                PhoneOfflineBundleBackgroundButton(
+                    download = bundleUiState.download,
+                    visible = !searchOpen,
+                ) { showOfflineBundleDownload = true }
+                PhoneGpxOpenPreviewCard(
+                    visible =
+                        !searchOpen &&
+                            listOf(searchSelection, selectedPoi, identifiedMapFeature).all { it == null },
+                    isMetric = generalSettings.isMetric,
+                )
                 searchSelection?.takeUnless { searchOpen }?.let { result ->
                     PhoneMapPlaceCard(
                         title = result.label,
@@ -5049,6 +5115,14 @@ internal fun CompanionMapScreen(
                         mapSettings = mapSettingsPreferences.save(mapSettings.copy(distanceMeasurementEnabled = false))
                     },
                 )
+                PhoneLiveRouteCard(
+                    state = liveRoute,
+                    isMetric = generalSettings.isMetric,
+                    onClose = {
+                        mapSettings = mapSettingsPreferences.save(mapSettings.copy(liveRoutingEnabled = false))
+                    },
+                    saveScope = coroutineScope,
+                )
                 phoneMapLiveMetrics(
                     location = mapLocation,
                     elevationMeters = liveMapElevation,
@@ -5092,14 +5166,21 @@ internal fun CompanionMapScreen(
                             onDismiss = { mapLocationMessage = null },
                         )
                     }
-                routeToolsState.message
-                    ?.takeIf { !routeToolsState.isOpen && offlineMapError == null && mapLocationMessage == null }
-                    ?.let { message ->
-                        PhoneMapNotice(
-                            message = message,
-                            onDismiss = routeToolsViewModel::dismissMessage,
-                        )
-                    }
+                if (offlineMapError == null && mapLocationMessage == null) {
+                    PhoneRouteSavedMessage(
+                        viewModel = routeToolsViewModel,
+                        state = routeToolsState,
+                        gpxItems = gpxUiState.items,
+                        onRename = { item -> openContentRename(PhoneMapManagedContent.Gpx(item)) },
+                        onOpenHike =
+                            hikeController?.let { controller ->
+                                { item ->
+                                    controller.preview(item)
+                                    mapUiState = mapUiState.openToolPage(MapTool.HIKE, featureSettings = false)
+                                }
+                            },
+                    )
+                }
                 routeAnalysis?.let { analysis ->
                     PhoneMapRouteAnalysisPopup(
                         analysis = analysis,
@@ -5166,13 +5247,18 @@ internal fun CompanionMapScreen(
                             ),
                     )
                 }
-                if (routeCreationControlsVisible) {
-                    phoneMapRouteSelectionControls(
-                        state = routeToolsState,
-                        onUndo = routeToolsViewModel::undoLastMapPoint,
-                        onClear = routeToolsViewModel::resetMapPoints,
-                        onSelectCenter = onSelectRoutePointAtCenter,
-                        toolbarVisible = mapToolbarVisible,
+                if (isVisible && routeBuilderVisible) {
+                    PhoneRouteBuilderOverlay(
+                        controller = routeBuilder,
+                        screen = routeBuilderScreen,
+                        screenActions = routeBuilderActions,
+                        showCard =
+                            !searchOpen &&
+                                searchSelection == null &&
+                                selectedPoi == null &&
+                                identifiedMapFeature == null &&
+                                distanceMeasurement == null,
+                        toolbarHeight = if (mapToolbarVisible) LocalMapToolbarHeight.current else 0.dp,
                     )
                 }
             }
@@ -5190,15 +5276,6 @@ internal fun CompanionMapScreen(
                         state = routeToolsState,
                         currentLocationAvailable = currentLocationAvailable,
                         actions = routeToolsActions,
-                        mapSelectionContent = {
-                            phoneMapRouteCreationSummary(
-                                state = routeToolsState,
-                                preview = routeCreationPreview,
-                                isMetric = generalSettings.isMetric,
-                                currentLocationAvailable = currentLocationAvailable,
-                                actions = routeToolsActions,
-                            )
-                        },
                     )
                 },
                 libraryContent = libraryContent,
@@ -5225,7 +5302,10 @@ internal fun CompanionMapScreen(
                                 hasFittedGpxOverlay = true
                             }
                         },
-                        onLibrary = { discoveryOpen = false },
+                        onLibrary = {
+                            discoveryOpen = false
+                            mapUiState = mapUiState.openToolPage(MapTool.LIBRARY, featureSettings = false)
+                        },
                         mapActions =
                             TrailDiscoverySearchActions(
                                 onNearMe = {
@@ -5278,18 +5358,9 @@ internal fun CompanionMapScreen(
                             }
                             gpxViewModel.toggle(id)
                         },
-                        onOpenGpxAnalysis = { item ->
-                            if (hikeController != null) {
-                                hikeController.preview(item)
-                                mapUiState = mapUiState.openToolPage(MapTool.HIKE, featureSettings = false)
-                            } else {
-                                selectedGpxAnalysisId = item.id
-                            }
-                        },
                         onRenameGpxItem = { item -> openContentRename(PhoneMapManagedContent.Gpx(item)) },
                         onDeleteGpxItem = { item -> openContentDelete(PhoneMapManagedContent.Gpx(item)) },
                         onDeleteGpxItemNow = { item -> deleteContent(PhoneMapManagedContent.Gpx(item)) },
-                        onOpenRouteTools = onOpenRouteTools,
                         onGpxSettingsChanged = { settings ->
                             if (!settings.inspectionEnabled) clearRouteAnalysis() else invalidateRouteAnalysisRequest()
                             gpxSettings = gpxSettingsPreferences.save(settings)
@@ -5341,40 +5412,7 @@ internal fun CompanionMapScreen(
                             comparisonThemeConfig = offlineThemePreferences.saveComparison(config)
                         },
                         onSwapComparison = {
-                            val upper = mapUiState.comparison.layer
-                            if (upper != null) {
-                                val request = mapUiState.nextComparisonSelectionRequest()
-                                mapUiState = request
-                                coroutineScope.launch {
-                                    val error =
-                                        if (upper is PhoneMapComparisonLayer.Offline) {
-                                            withContext(Dispatchers.IO) { offlineMapStore.validate(upper.map) }
-                                        } else {
-                                            null
-                                        }
-                                    val selectionIsCurrent =
-                                        mapUiState.comparison.validationRequestGeneration ==
-                                            request.comparison.validationRequestGeneration &&
-                                            mapUiState.comparison.layer == upper &&
-                                            mapUiState.source == request.source
-                                    if (selectionIsCurrent) {
-                                        if (error != null) {
-                                            offlineMapError = error
-                                        } else {
-                                            val oldBaseTheme = currentBaseThemeConfig()
-                                            val oldComparisonTheme = comparisonThemeConfig
-                                            val swapped = mapUiState.swapComparison(selectedOnlineSource)
-                                            when (upper) {
-                                                is PhoneMapComparisonLayer.Online -> selectOnlineMap(upper.source)
-                                                is PhoneMapComparisonLayer.Offline -> switchToOfflineMap(upper.map)
-                                            }
-                                            mapUiState = swapped
-                                            changeBaseTheme(oldComparisonTheme)
-                                            comparisonThemeConfig = offlineThemePreferences.saveComparison(oldBaseTheme)
-                                        }
-                                    }
-                                }
-                            }
+                            mapUiState = mapUiState.copy(comparison = mapUiState.comparison.copy(swapRequested = true))
                         },
                         onComparisonLayerChanged = { layer ->
                             val offlineLayer = layer as? PhoneMapComparisonLayer.Offline
@@ -5472,15 +5510,6 @@ internal fun CompanionMapScreen(
             )
         },
     )
-
-    selectedGpxAnalysis?.takeIf { isVisible }?.let { item ->
-        PhoneMapGpxAnalysisDialog(
-            item = item,
-            settings = gpxCustomization.settingsForFile(item.libraryKey, gpxSettings, libraryOrganization),
-            generalSettings = generalSettings,
-            onDismiss = { selectedGpxAnalysisId = null },
-        )
-    }
 
     val renameFailedMessage = stringResource(R.string.map_content_rename_failed)
     val deleteFailedMessage = stringResource(R.string.map_content_delete_failed)
@@ -6063,6 +6092,23 @@ private fun synchronizeOnlineMapControls(
     }
 }
 
+/** While a zoom button is held, zooms this MapLibre map by a fraction every frame, like a pinch. */
+@Composable
+private fun driveOnlineZoomHold(
+    runtime: MapRuntime,
+    zoomHold: PhoneMapZoomHold?,
+    onCameraInput: () -> Unit,
+) {
+    val currentOnCameraInput by rememberUpdatedState(onCameraInput)
+    LaunchedEffect(runtime.map, zoomHold) {
+        val activeMap = runtime.map ?: return@LaunchedEffect
+        zoomHold?.drive(onStart = { currentOnCameraInput() }) { levels ->
+            val zoom = (activeMap.cameraPosition.zoom + levels).coerceIn(activeMap.minZoomLevel, activeMap.maxZoomLevel)
+            activeMap.moveCamera(CameraUpdateFactory.zoomTo(zoom))
+        }
+    }
+}
+
 @Composable
 private fun synchronizeComparisonOnlineCamera(
     runtime: MapRuntime,
@@ -6394,8 +6440,8 @@ private fun synchronizePointSelectionOverlay(
 ) {
     val currentRuntime by rememberUpdatedState(runtime)
     LaunchedEffect(runtime.map, runtime.generation.styleReplayKey, markers) {
-        runtime.withCurrentLoadedStyle(latestRuntime = { currentRuntime }) { _, _, style ->
-            style.renderPointSelectionMarkers(markers)
+        runtime.withCurrentLoadedStyle(latestRuntime = { currentRuntime }) { _, view, style ->
+            style.renderPointSelectionMarkers(markers, view.resources.phoneMapMeasurementPalette())
             currentRuntime.recordStyleReplayPartApplied(PhoneMapLibreStyleReplayPart.SELECTION)
         }
     }
@@ -6408,8 +6454,8 @@ private fun synchronizeDistanceMeasurementOverlay(
 ) {
     val currentRuntime by rememberUpdatedState(runtime)
     LaunchedEffect(runtime.map, runtime.generation.styleReplayKey, measurement) {
-        runtime.withCurrentLoadedStyle(latestRuntime = { currentRuntime }) { _, _, style ->
-            style.renderDistanceMeasurement(measurement)
+        runtime.withCurrentLoadedStyle(latestRuntime = { currentRuntime }) { _, view, style ->
+            style.renderDistanceMeasurement(measurement, view.resources.phoneMapMeasurementPalette())
             currentRuntime.recordStyleReplayPartApplied(PhoneMapLibreStyleReplayPart.DISTANCE)
         }
     }
@@ -6431,6 +6477,7 @@ private fun mapSurface(
     onMapLongPress: (PhoneMapCoordinate) -> Unit,
     onTwoFingerTap: (PhoneMapCoordinate, PhoneMapCoordinate) -> Unit,
     onMeasurementPointMoved: (Int, PhoneMapCoordinate) -> Unit = { _, _ -> },
+    onMeasurementDragChanged: (Int?) -> Unit = {},
     distanceMeasurement: PhoneMapDistanceMeasurement? = null,
     onMapViewCreated: (MapView) -> Long,
     currentGeneration: () -> Long,
@@ -6452,7 +6499,13 @@ private fun mapSurface(
                 mapMode,
                 distanceMeasurement,
                 isMeasurementEnabled,
-                PhoneMapViewGestures(onTwoFingerTap, onMeasurementPointMoved, onMapTap, onMapLongPress),
+                PhoneMapViewGestures(
+                    onTwoFingerTap,
+                    onMeasurementPointMoved,
+                    onMeasurementDragChanged,
+                    onMapTap,
+                    onMapLongPress,
+                ),
                 PhoneMapViewRendererCallbacks(
                     isRendererCurrent,
                     onStyleReplacementRequested,
@@ -6465,6 +6518,7 @@ private fun mapSurface(
         PhoneMapViewCallbacks(
             onTwoFingerTap = { first, second -> latest.value.gestures.onTwoFingerTap(first, second) },
             onMeasurementPointMoved = { i, p -> latest.value.gestures.onMeasurementPointMoved(i, p) },
+            onMeasurementDragChanged = { latest.value.gestures.onMeasurementDragChanged(it) },
             onMapTap = { point -> latest.value.gestures.onMapTap(point) },
             onMapLongPress = { point -> latest.value.gestures.onMapLongPress(point) },
             onCreated = onMapViewCreated,
@@ -6525,7 +6579,7 @@ private fun mapSurfaceAndroidView(
                     mapMode = { latest.value.mapMode },
                     callbacks = callbacks,
                 ).apply {
-                    visibility = if (isVisible) View.VISIBLE else View.INVISIBLE
+                    setPhoneMapSurfaceVisible(isVisible) { phoneMapLibreSurfaceDiagnosticDetail() }
                     isEnabled = isInteractive
                     isClickable = isInteractive
                     isLongClickable = isInteractive
@@ -6545,17 +6599,28 @@ private fun mapSurfaceAndroidView(
     }
 }
 
+private fun MapView.phoneMapLibreSurfaceDiagnosticDetail(): String {
+    val identity = (tag as? PhoneMapLibreViewSession)?.renderer?.identity ?: return "surface=online renderer=pending"
+    return "surface=online role=${identity.role.name.lowercase()} renderer=${identity.rendererId} " +
+        "generation=${identity.generation} provider=${identity.providerId}"
+}
+
 private fun MapView.updateMapSurface(
     isVisible: Boolean,
     isInteractive: Boolean,
     style: PhoneMapLibreStyleKey,
     initialCamera: PhoneMapCameraSnapshot,
 ) {
-    visibility = if (isVisible) View.VISIBLE else View.INVISIBLE
+    val session = tag as? PhoneMapLibreViewSession
+    val wasInteractive = isEnabled && visibility == View.VISIBLE
+    if (wasInteractive && (!isInteractive || !isVisible)) {
+        session?.resetMeasurementGesture()
+    }
+    setPhoneMapSurfaceVisible(isVisible) { phoneMapLibreSurfaceDiagnosticDetail() }
     isEnabled = isInteractive
     isClickable = isInteractive
     isLongClickable = isInteractive
-    (tag as? PhoneMapLibreViewSession)?.updateStyle(style, initialCamera)
+    session?.updateStyle(style, initialCamera)
 }
 
 @Composable
@@ -6574,6 +6639,8 @@ private fun mapControls(
     showModeControl: Boolean,
     toolbarVisible: Boolean,
     onModeButtonBounds: (Rect?) -> Unit = {},
+    tiltControl: PhoneWorldWindTiltControl? = null,
+    zoomHold: PhoneMapZoomHold? = null,
 ) {
     val toolbarHeight = if (toolbarVisible) LocalMapToolbarHeight.current else 0.dp
     Box(modifier = Modifier.fillMaxSize()) {
@@ -6622,7 +6689,15 @@ private fun mapControls(
                 // Lowers the zoom pair so + sits just below where − used to be (80dp further down).
                 Spacer(Modifier.height(120.dp))
             }
-            if (showZoom) phoneMapZoomButtons(settings = mapSettings, onZoomIn = onZoomIn, onZoomOut = onZoomOut)
+            if (showZoom) {
+                phoneMapZoomButtons(
+                    settings = mapSettings,
+                    onZoomIn = onZoomIn,
+                    onZoomOut = onZoomOut,
+                    tilt = tiltControl,
+                    zoomHold = zoomHold,
+                )
+            }
         }
 
         if (showModeControl && mapSettings.showsInFullscreen(PhoneFullscreenControl.MODE, !toolbarVisible)) {
@@ -6637,144 +6712,6 @@ private fun mapControls(
                         .align(Alignment.BottomCenter)
                         .padding(bottom = toolbarHeight + 8.dp)
                         .onGloballyPositioned { coordinates -> onModeButtonBounds(coordinates.boundsInRoot()) },
-            )
-        }
-    }
-}
-
-@Composable
-private fun ColumnScope.phoneMapRouteCreationSummary(
-    state: PhoneRouteToolsUiState,
-    preview: PhoneRouteSelectionPreview?,
-    isMetric: Boolean,
-    currentLocationAvailable: Boolean,
-    actions: PhoneRouteToolsActions,
-) {
-    val routedPreview = state.visibleMultiPointRoutePreview()
-    state.pointSelectionProgress()?.let { progress ->
-        Text(
-            text =
-                progress.total?.let { total ->
-                    stringResource(
-                        R.string.map_route_tools_step_progress,
-                        progress.currentStep,
-                        total,
-                    )
-                } ?: stringResource(
-                    R.string.map_route_tools_points_progress,
-                    progress.completed,
-                ),
-        )
-    }
-    state.pointSelectionPhase()?.let { selectionPhase ->
-        Text(text = stringResource(state.pointSelectionHintResource(selectionPhase)))
-    }
-    if (state.mode == PhoneRouteCreationMode.CURRENT_TO_DESTINATION && !currentLocationAvailable) {
-        Text(stringResource(R.string.map_route_tools_current_location_missing))
-    }
-    val estimate =
-        if (state.mode == PhoneRouteCreationMode.MULTI_POINT_CHAIN) {
-            routedPreview?.summary
-        } else {
-            preview
-        }
-    if (state.mode == PhoneRouteCreationMode.MULTI_POINT_CHAIN) {
-        when {
-            state.isMultiPointPreviewLoading -> Text(stringResource(R.string.map_route_tools_preview_updating))
-            estimate != null -> Text(stringResource(R.string.map_route_tools_routed_preview))
-            state.multiPointPreviewMessage != null -> Text(state.multiPointPreviewMessage)
-        }
-    } else if (estimate != null) {
-        Text(stringResource(R.string.map_route_tools_direct_estimate))
-    }
-    estimate?.let {
-        Row(modifier = Modifier.fillMaxWidth()) {
-            phoneMapRouteCreationMetric(
-                label = stringResource(R.string.map_gpx_analysis_distance),
-                value = formatPhoneMapMeasuredDistance(it.distanceMeters, isMetric),
-            )
-            phoneMapRouteCreationMetric(
-                label = stringResource(R.string.map_route_tools_elevation_gain_loss),
-                value = formatPhoneMapElevationGainLoss(it, isMetric),
-            )
-            phoneMapRouteCreationMetric(
-                label = stringResource(R.string.map_gpx_analysis_time),
-                value = formatPhoneMapDuration(it.estimatedDurationSeconds),
-            )
-        }
-    }
-    if (state.canCreateFromMapControls(currentLocationAvailable)) {
-        TextButton(onClick = actions.onCreate, modifier = Modifier.align(Alignment.End)) {
-            Text(stringResource(R.string.map_route_tools_create))
-        }
-    }
-}
-
-private fun formatPhoneMapElevationGainLoss(
-    preview: PhoneRouteSelectionPreview,
-    isMetric: Boolean,
-): String {
-    val ascent = preview.elevationGainMeters ?: return "—"
-    val descent = preview.elevationLossMeters ?: return "—"
-    return "↑${formatPhoneMapElevation(ascent, isMetric)} / ↓${formatPhoneMapElevation(descent, isMetric)}"
-}
-
-@Composable
-private fun RowScope.phoneMapRouteCreationMetric(
-    label: String,
-    value: String,
-) {
-    Column(modifier = Modifier.weight(1f)) {
-        Text(text = label)
-        Text(text = value)
-    }
-}
-
-@Composable
-private fun BoxScope.phoneMapRouteSelectionControls(
-    state: PhoneRouteToolsUiState,
-    onUndo: () -> Unit,
-    onClear: () -> Unit,
-    onSelectCenter: () -> Unit,
-    toolbarVisible: Boolean,
-) {
-    val toolbarHeight = if (toolbarVisible) LocalMapToolbarHeight.current else 0.dp
-    Row(
-        modifier =
-            Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = toolbarHeight + 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        FilledTonalIconButton(
-            onClick = onSelectCenter,
-            enabled = state.pointSelectionPhase() != null,
-            modifier = Modifier.size(48.dp),
-        ) {
-            Icon(
-                imageVector = Icons.Filled.Add,
-                contentDescription = stringResource(R.string.map_route_tools_select_center_content_description),
-            )
-        }
-        FilledTonalIconButton(
-            onClick = onUndo,
-            enabled = state.canUndoLastMapPoint(),
-            modifier = Modifier.size(48.dp),
-        ) {
-            Icon(
-                imageVector = Icons.Filled.Remove,
-                contentDescription = stringResource(R.string.map_route_tools_undo_point_content_description),
-            )
-        }
-        FilledTonalIconButton(
-            onClick = onClear,
-            enabled = state.canUndoLastMapPoint(),
-            modifier = Modifier.size(48.dp),
-        ) {
-            Icon(
-                imageVector = Icons.Filled.Delete,
-                contentDescription = stringResource(R.string.map_route_tools_clear_points_content_description),
             )
         }
     }
@@ -7037,7 +6974,9 @@ private fun createMapView(
                     mapView.cancelPhoneMapNativeGesture()
                     longPressDetector.cancelPhoneMapLongPress()
                 },
+                onMeasurementPointDragStart = { callbacks.onMeasurementDragChanged(it) },
                 onMeasurementPointDragEnd = { cancelled ->
+                    callbacks.onMeasurementDragChanged(null)
                     if (!cancelled) suppressNextMapTap = true
                 },
             )

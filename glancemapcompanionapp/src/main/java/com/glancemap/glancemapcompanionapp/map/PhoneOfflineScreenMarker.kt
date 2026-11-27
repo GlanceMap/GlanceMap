@@ -13,15 +13,15 @@ import org.mapsforge.map.layer.Layer
 import org.mapsforge.map.model.MapViewPosition
 
 /**
- * A marker that keeps a constant on-screen size and stays sharp: the tapped-feature pin and the
- * hike checkpoint and profile-cursor markers. A plain Mapsforge marker is drawn into the frame
- * buffer, which is stretched up to 2x at fractional zoom, so it grew and blurred. Like the
+ * A marker that keeps a constant on-screen size and stays sharp: every point-selection marker, such
+ * as the tapped-feature pin, route points and hike checkpoints. A plain Mapsforge marker is drawn
+ * into the frame buffer, which is stretched up to 2x at fractional zoom, so it grew and blurred. Like the
  * location marker, this one is counter-scaled and, where the map view supports it, drawn on the
  * displayed frame. It stays upright when the map rotates. The bitmap's centre is the anchor.
  */
 internal class PhoneOfflineScreenMarker(
     private val position: LatLong,
-    private val bitmap: Bitmap,
+    internal val bitmap: Bitmap,
     private val mapViewPosition: MapViewPosition,
     private val displayFrameOwner: PhoneOfflineMapsforgeMapView?,
 ) : Layer() {

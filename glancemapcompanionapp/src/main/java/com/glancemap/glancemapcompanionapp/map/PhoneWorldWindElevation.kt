@@ -7,7 +7,10 @@ import earth.worldwind.geom.TileMatrixSet
 import earth.worldwind.globe.elevation.ElevationSource
 import earth.worldwind.globe.elevation.ElevationSourceFactory
 import earth.worldwind.globe.elevation.coverage.TiledElevationCoverage
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
@@ -29,6 +32,9 @@ internal class PhoneWorldWindElevation(
     private val activity: PhoneWorldWindActivity,
 ) : AutoCloseable {
     private val closed = AtomicBoolean(false)
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val redraw = PhoneWorldWindElevationRedraw(scope)
+    val onlineStatus = PhoneWorldWindOnlineElevationStatus()
     private val demDispatcher = Dispatchers.IO.limitedParallelism(1)
     private val unpackDispatcher = Dispatchers.IO.limitedParallelism(1)
     private val sector =
@@ -76,6 +82,8 @@ internal class PhoneWorldWindElevation(
                                     val localCoversGrid =
                                         prepareLocalTiles(bounds, tileMatrix.tileWidth to tileMatrix.tileHeight)
                                     if (!localCoversGrid) preloadOnlineTiles(bounds, zoom)
+                                    val onlineRead =
+                                        online?.let { PhoneWorldWindOnlineRead(it, zoom, preloaded = !localCoversGrid) }
                                     withContext(demDispatcher) {
                                         if (closed.get()) return@withContext null
                                         val started = android.os.SystemClock.elapsedRealtime()
@@ -84,10 +92,11 @@ internal class PhoneWorldWindElevation(
                                                 bounds,
                                                 tileMatrix.tileWidth to tileMatrix.tileHeight,
                                                 repository,
-                                                online,
-                                                zoom,
+                                                onlineRead,
                                             )
                                         if (closed.get()) return@withContext null
+                                        onlineRead?.let { onlineStatus.record(it) }
+                                        if (onlineRead?.failed == true) redraw.schedule()
                                         if (heights == null) {
                                             diagnostics?.elevationIncomplete()
                                             return@withContext null
@@ -149,6 +158,7 @@ internal class PhoneWorldWindElevation(
 
     override fun close() {
         closed.set(true)
+        scope.cancel()
         coverage.clear()
         repository?.invalidate()
     }
@@ -274,8 +284,7 @@ internal suspend fun phoneWorldWindElevationGrid(
     bounds: PhoneWorldWindBounds,
     dimensions: Pair<Int, Int>,
     local: PhoneElevationRepository?,
-    online: PhoneOnlineElevationRepository?,
-    zoom: Int,
+    online: PhoneWorldWindOnlineRead?,
 ): ShortArray? {
     val (width, height) = dimensions
     val heights = ShortArray(width * height) { Short.MIN_VALUE }
@@ -289,7 +298,7 @@ internal suspend fun phoneWorldWindElevationGrid(
         }
     }
     val tileLocal = local.takeIf { phoneWorldWindGridUsesLocalDem(bounds, width, groups.size, online != null) }
-    val sampler = PhoneWorldWindGridSampler(latitudes, longitudes, heights, tileLocal, online, zoom)
+    val sampler = PhoneWorldWindGridSampler(latitudes, longitudes, heights, tileLocal, online)
     val complete = groups.all { (tileId, indices) -> sampler.fill(tileId, indices) }
     return heights.takeIf { complete }
 }
@@ -299,8 +308,7 @@ private class PhoneWorldWindGridSampler(
     private val longitudes: DoubleArray,
     private val heights: ShortArray,
     private val local: PhoneElevationRepository?,
-    private val online: PhoneOnlineElevationRepository?,
-    private val zoom: Int,
+    private val online: PhoneWorldWindOnlineRead?,
 ) {
     /** False when a source failed, as opposed to having no data for these samples. */
     suspend fun fill(
@@ -317,8 +325,8 @@ private class PhoneWorldWindGridSampler(
             val point = PhoneMapCoordinate(latitude, longitude)
             val elevation =
                 tile?.let { local.elevationAtUsingTile(it, tileId.first, tileId.second, latitude, longitude) }
-                    ?: online?.elevationAt(point, zoom)
-            if (elevation == null && online?.isTileUnavailable(point, zoom) == true) return false
+                    ?: online?.elevationAt(point)
+            if (elevation == null && online?.failed == true) return false
             if (elevation != null &&
                 elevation.isFinite() &&
                 elevation > Short.MIN_VALUE &&

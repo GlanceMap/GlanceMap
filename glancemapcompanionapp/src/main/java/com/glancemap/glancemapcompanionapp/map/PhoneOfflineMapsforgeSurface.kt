@@ -61,43 +61,18 @@ import org.mapsforge.map.layer.overlay.Polyline
 import org.mapsforge.map.layer.renderer.TileRendererLayer
 import org.mapsforge.map.model.common.Observer
 import org.mapsforge.map.util.MapPositionUtil
+import org.mapsforge.map.view.FrameBuffer
 import org.mapsforge.map.view.InputListener
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.hypot
+import kotlin.math.ln
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
 private const val PHONE_OFFLINE_MAP_RENDER_APPLY_DELAY_MS = 16L
 private const val PHONE_OFFLINE_RUNTIME_DIAGNOSTICS_INTERVAL_MS = 250L
-
-/** Keeps Mapsforge's process-global framebuffer format enabled only while alpha-capable views exist. */
-private object PhoneMapsforgeFramebufferFormat {
-    private var alphaViewCount = 0
-    private var previous32BitColor = false
-
-    @Synchronized
-    fun acquire() {
-        if (alphaViewCount == 0) previous32BitColor = Parameters.ANDROID_32BIT_COLOR
-        alphaViewCount += 1
-        Parameters.ANDROID_32BIT_COLOR = true
-    }
-
-    @Synchronized
-    fun release() {
-        if (alphaViewCount == 0) return
-        alphaViewCount -= 1
-        if (alphaViewCount == 0) Parameters.ANDROID_32BIT_COLOR = previous32BitColor
-    }
-}
-
-/** Mapsforge allocates its framebuffer from the global format before the MapView constructor returns. */
-private fun preparePhoneMapsforgeFramebuffer(transparentBackground: Boolean): Boolean {
-    Parameters.FRACTIONAL_ZOOM = true
-    if (transparentBackground) PhoneMapsforgeFramebufferFormat.acquire()
-    return transparentBackground
-}
 
 internal data class PhoneOfflineMapsforgeCallbacks(
     val onCameraChanged: (PhoneMapCameraSnapshot) -> Unit,
@@ -111,6 +86,7 @@ internal data class PhoneOfflineMapsforgeCallbacks(
     val onMapLongPress: (PhoneMapCoordinate) -> Unit,
     val onTwoFingerTap: (PhoneMapCoordinate, PhoneMapCoordinate) -> Unit,
     val onMeasurementPointMoved: (Int, PhoneMapCoordinate) -> Unit = { _, _ -> },
+    val onMeasurementDragChanged: (Int?) -> Unit = {},
     val onUserPan: (Float) -> Unit,
     val onUserRotation: (Float) -> Unit,
     val onCameraCommandHandled: (Long) -> Unit,
@@ -152,6 +128,11 @@ internal fun PhoneOfflineMapSurfaceState.isOpacityOnlyChangeFrom(previous: Phone
         baseLayerOpacity != previous.baseLayerOpacity &&
         copy(baseLayerOpacity = previous.baseLayerOpacity) == previous
 
+private fun PhoneOfflineMapSurfaceState.hasSameBaseRequestAs(other: PhoneOfflineMapSurfaceState?): Boolean =
+    other != null &&
+        map.rendererIdentity == other.map.rendererIdentity &&
+        themeConfig == other.themeConfig
+
 /** Bearing echoes are camera observations, not changes to tiles, overlays, or location. */
 internal fun PhoneOfflineMapSurfaceState.hasOnlyCompassChangesFrom(previous: PhoneOfflineMapSurfaceState?): Boolean =
     previous != null &&
@@ -172,11 +153,6 @@ internal fun PhoneOfflineMapSurfaceState.needsLocationUpdateFrom(previous: Phone
         locationMarkerFresh != previous.locationMarkerFresh ||
         compassConeTrustworthy != previous.compassConeTrustworthy
 
-internal data class PhoneOfflineMapsforgeRendererOwner(
-    val role: PhoneOfflineMapRendererRole = PhoneOfflineMapRendererRole.BASE,
-    val generation: Long = 0L,
-)
-
 internal fun phoneOfflineBaseLayerOpacityUpdate(
     currentAlpha: Float,
     requestedOpacity: Float,
@@ -191,28 +167,36 @@ internal fun Modifier.phoneOfflineMapCompositing(transparentBackground: Boolean)
     return graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
 }
 
+private fun offlineSurfaceDetail(
+    role: PhoneOfflineMapRendererRole,
+    renderActive: Boolean,
+): String = "surface=offline role=${role.name.lowercase()} render_active=$renderActive"
+
 @Composable
 internal fun offlineMapSurface(
     state: PhoneOfflineMapSurfaceState,
     callbacks: PhoneOfflineMapsforgeCallbacks,
     modifier: Modifier = Modifier.fillMaxSize(),
     isVisible: Boolean = true,
-    rendererOwner: PhoneOfflineMapsforgeRendererOwner = PhoneOfflineMapsforgeRendererOwner(),
+    rendererRole: PhoneOfflineMapRendererRole = PhoneOfflineMapRendererRole.BASE,
+    zoomHold: PhoneMapZoomHold? = null,
 ) {
     val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
     val renderActive = isVisible && lifecycleState.isAtLeast(Lifecycle.State.RESUMED)
-    key(rendererOwner.generation, rendererOwner.role) {
+    // A new map or theme reuses this view, so the old layer stays visible until the new one is ready.
+    key(rendererRole) {
         val currentCallbacks by rememberUpdatedState(callbacks)
         var holder by remember { mutableStateOf<PhoneOfflineMapsforgeView?>(null) }
         phoneMapOrientationTelemetry(holder) { holder?.orientationDiagnosticSample() }
         val viewport = rememberPhoneOfflineMapVisibleArea(holder)
+        driveOfflineZoomHold(holder, zoomHold)
 
         AndroidView(
             factory = { context ->
                 PhoneOfflineMapsforgeView(
                     context = context,
                     transparentBackground = state.transparentBackground,
-                    rendererRole = rendererOwner.role,
+                    rendererRole = rendererRole,
                     callbacks =
                         PhoneOfflineMapsforgeCallbacks(
                             onCameraChanged = { currentCallbacks.onCameraChanged(it) },
@@ -227,6 +211,7 @@ internal fun offlineMapSurface(
                             onMeasurementPointMoved = { index, point ->
                                 currentCallbacks.onMeasurementPointMoved(index, point)
                             },
+                            onMeasurementDragChanged = { currentCallbacks.onMeasurementDragChanged(it) },
                             onUserPan = { currentCallbacks.onUserPan(it) },
                             onUserRotation = { currentCallbacks.onUserRotation(it) },
                             onCameraCommandHandled = { currentCallbacks.onCameraCommandHandled(it) },
@@ -235,13 +220,13 @@ internal fun offlineMapSurface(
                         ),
                 ).also { created ->
                     holder = created
-                    created.visibility = if (isVisible) View.VISIBLE else View.INVISIBLE
+                    created.setPhoneMapSurfaceVisible(isVisible) { offlineSurfaceDetail(rendererRole, renderActive) }
                     created.setRenderActive(renderActive)
                     created.render(state)
                 }
             },
             update = { activeHolder ->
-                activeHolder.visibility = if (isVisible) View.VISIBLE else View.INVISIBLE
+                activeHolder.setPhoneMapSurfaceVisible(isVisible) { offlineSurfaceDetail(rendererRole, renderActive) }
                 activeHolder.setRenderActive(renderActive)
                 activeHolder.render(state)
             },
@@ -254,6 +239,18 @@ internal fun offlineMapSurface(
         DisposableEffect(Unit) {
             onDispose { holder?.dispose() }
         }
+    }
+}
+
+/** While a zoom button is held, zooms this map by a fraction every frame, like a pinch. */
+@Composable
+private fun driveOfflineZoomHold(
+    holder: PhoneOfflineMapsforgeView?,
+    zoomHold: PhoneMapZoomHold?,
+) {
+    LaunchedEffect(holder, zoomHold) {
+        val activeHolder = holder ?: return@LaunchedEffect
+        zoomHold?.drive(onStart = {}, zoomBy = activeHolder::zoomBy)
     }
 }
 
@@ -276,11 +273,10 @@ internal class PhoneOfflineMapsforgeView(
     private val rendererRole: PhoneOfflineMapRendererRole,
     private val callbacks: PhoneOfflineMapsforgeCallbacks,
 ) : FrameLayout(context) {
-    private val usesTransparentFramebuffer = transparentBackground
     private val mapView =
         PhoneOfflineMapsforgeMapView(
             context = context,
-            transparentBackground = preparePhoneMapsforgeFramebuffer(transparentBackground),
+            transparentBackground = transparentBackground,
             onAndroidDrawObserved = ::publishRuntimeDiagnostics,
         ).apply {
             isClickable = true
@@ -319,7 +315,9 @@ internal class PhoneOfflineMapsforgeView(
                     PhoneMapLayerMutationCoordinator.setGestureActive(mapView, false)
                 }
             },
+            onMeasurementPointDragStart = { callbacks.onMeasurementDragChanged(it) },
             onMeasurementPointDragEnd = { cancelled ->
+                callbacks.onMeasurementDragChanged(null)
                 if (!cancelled) suppressNextMapTap = true
             },
             onCandidateCancelled = { reason -> recordMeasureGesture("measure_gesture_cancelled", "reason=$reason") },
@@ -350,14 +348,22 @@ internal class PhoneOfflineMapsforgeView(
             context = context.applicationContext,
             mapView = mapView,
             role = rendererRole,
+            canApplyBaseLayer = { currentReadiness().isReady },
+            baseLayerOpacity = { latestState?.baseLayerOpacity ?: 1f },
             onMapBoundsChanged = { bounds ->
                 mapBounds = bounds
                 post { if (!disposed && renderActive) applyLocationFromLatestState() }
             },
-            onRendererFailure = { error -> post { if (!disposed) callbacks.onMapError(error) } },
+            onRendererFailure = { error ->
+                val failedState = latestState
+                post {
+                    if (!disposed && failedState?.hasSameBaseRequestAs(latestState) == true) callbacks.onMapError(error)
+                }
+            },
             onRuntimeChanged = {
                 mapView.post {
                     if (!disposed && renderActive) {
+                        resumeRendererStateAfterPreparation()
                         latestState?.baseLayerOpacity?.let(::applyBaseLayerOpacity)
                         publishRuntimeDiagnostics()
                     }
@@ -381,6 +387,7 @@ internal class PhoneOfflineMapsforgeView(
     private val cameraObserver =
         Observer {
             viewportTelemetry.onCameraMoved()
+            cancelMeasurementIfMapZoomed()
             publishUserRotationIfNeeded()
             publishCamera()
         }
@@ -399,7 +406,9 @@ internal class PhoneOfflineMapsforgeView(
             }
 
             override fun onZoomEvent() {
-                twoFingerTapDetector.cancelPendingMeasurement("zoom")
+                // Mapsforge reports this from onScaleBegin, as soon as two fingers are down and before the map
+                // zooms, so only an actual scale change may cancel a two-finger measure press.
+                cancelMeasurementIfMapZoomed()
                 publishUserCameraInput()
             }
         }
@@ -444,6 +453,9 @@ internal class PhoneOfflineMapsforgeView(
     private var hasLocationPermission = false
     private var locationFollowUnavailableReported = false
     private var suppressNextMapTap = false
+
+    /** Map scale when the second finger went down, to tell a pinch from a two-finger measure press. */
+    private var scaleAtTwoFingerDown: Double? = null
     private var renderReadyReported = false
     private var applyingProgrammaticRotation = false
     private var disposed = false
@@ -470,6 +482,9 @@ internal class PhoneOfflineMapsforgeView(
             if (event.actionMasked == MotionEvent.ACTION_DOWN) suppressNextMapTap = false
             if (event.actionMasked == MotionEvent.ACTION_POINTER_DOWN && event.pointerCount == 2) {
                 recordMeasureGesture("measure_two_finger_down", "")
+                scaleAtTwoFingerDown = mapView.model.mapViewPosition.scaleFactor
+            } else if (event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL) {
+                scaleAtTwoFingerDown = null
             }
             val measurementOwnsGesture = twoFingerTapDetector.onTouchEvent(event)
             if (measurementOwnsGesture) {
@@ -539,6 +554,14 @@ internal class PhoneOfflineMapsforgeView(
         if (hasWindowFocus) onMapViewLifecycleChanged()
     }
 
+    /** Zooms by [levels], which may be a fraction, within the map's zoom limits. */
+    fun zoomBy(levels: Double) {
+        if (disposed || !renderActive) return
+        val position = mapView.model.mapViewPosition
+        val zoom = (position.zoom + levels).coerceIn(position.zoomLevelMin.toDouble(), position.zoomLevelMax.toDouble())
+        if (zoom != position.zoom) position.setZoom(zoom, false)
+    }
+
     fun setRenderActive(active: Boolean) {
         if (renderActive == active) return
         renderActive = active
@@ -546,6 +569,7 @@ internal class PhoneOfflineMapsforgeView(
     }
 
     private fun cancelActiveGestures() {
+        twoFingerTapDetector.reset()
         mapView.cancelPhoneMapNativeGesture()
         rotationDetector.cancelPhoneMapRotation()
         rotationGestureTracker.reset()
@@ -555,14 +579,12 @@ internal class PhoneOfflineMapsforgeView(
 
     fun render(state: PhoneOfflineMapSurfaceState) {
         if (disposed) return
-        if (!state.isInteractive && latestState?.isInteractive == true) {
-            cancelActiveGestures()
+        if (renderer.isPreparingBaseLayer && !state.hasSameBaseRequestAs(latestState)) {
+            renderer.cancelPendingBaseLayer()
         }
-        mapView.isEnabled = renderActive && state.isInteractive
-        mapView.isClickable = renderActive && state.isInteractive
-        mapView.isLongClickable = renderActive && state.isInteractive
-        mapView.isFocusable = renderActive && state.isInteractive
         latestState = state
+        updateMapInteraction(state)
+        if (state == lastAppliedState && !workGate.hasPendingWork()) return
         // Heading samples must not wait for tile/layer work or take Mapsforge's Layers monitor.
         val canUpdateCompass = renderer.isBaseLayerReady && !workGate.hasPendingWork() && currentReadiness().isReady
         if (canUpdateCompass && state.hasOnlyCompassChangesFrom(lastAppliedState)) {
@@ -606,7 +628,6 @@ internal class PhoneOfflineMapsforgeView(
         disposeLocationMarkers()
         renderer.destroy()
         runCatching { mapView.destroyAll() }
-        if (usesTransparentFramebuffer) PhoneMapsforgeFramebufferFormat.release()
         removeAllViews()
     }
 
@@ -640,6 +661,20 @@ internal class PhoneOfflineMapsforgeView(
         )
     }
 
+    private fun resumeRendererStateAfterPreparation() {
+        if (!renderer.isPreparingBaseLayer) schedulePendingRendererWorkIfReady()
+    }
+
+    private fun updateMapInteraction(state: PhoneOfflineMapSurfaceState) {
+        val hasPresentedBase = lastAppliedState?.hasSameBaseRequestAs(state) != false
+        val enabled = renderActive && state.isInteractive && hasPresentedBase && !renderer.isPreparingBaseLayer
+        if (!enabled && mapView.isEnabled) cancelActiveGestures()
+        mapView.isEnabled = enabled
+        mapView.isClickable = enabled
+        mapView.isLongClickable = enabled
+        mapView.isFocusable = enabled
+    }
+
     private fun applyRendererState(state: PhoneOfflineMapSurfaceState) {
         if (state.isOpacityOnlyChangeFrom(lastAppliedState) && renderer.isBaseLayerReady) {
             applyBaseLayerOpacity(state.baseLayerOpacity)
@@ -648,6 +683,12 @@ internal class PhoneOfflineMapsforgeView(
         }
         val labelScale = state.mapSettings.mapLabelSize.scale
         renderer.updateBaseLayer(state.map, state.themeConfig.copy(labelScale = labelScale), state.initialCamera)
+        updateMapInteraction(state)
+        if (renderer.isPreparingBaseLayer) {
+            // Apply camera commands and overlays when the matching base layer owns the viewport.
+            workGate.requestWork()
+            return
+        }
         applyBaseLayerOpacity(state.baseLayerOpacity)
         renderer.updateTerrain(state.mapSettings, state.terrainDataVersion, state.hasTerrainData)
         applyMapSettings(state.mapSettings, state.initialCamera)
@@ -669,6 +710,7 @@ internal class PhoneOfflineMapsforgeView(
         publishCamera()
         publishRuntimeDiagnostics()
         lastAppliedState = state
+        updateMapInteraction(state)
     }
 
     private fun applyBaseLayerOpacity(opacity: Float) {
@@ -796,14 +838,18 @@ internal class PhoneOfflineMapsforgeView(
                     mapLibrePixelRatio = mapLibrePixelRatio,
                 )
         if (current != null && !phoneMapComparisonCameraNeedsSync(current, target)) return
-        mapViewPosition.setMapPosition(
-            target.toRendererMapPosition(
-                mapsforgeTileSizePx = mapsforgeTileSizePx,
-                mapLibrePixelRatio = mapLibrePixelRatio,
-            ),
-            false,
-        )
-        applyMapBearing(target.bearingDegrees)
+        // Position and bearing change together: Mapsforge can draw a frame between two separate updates,
+        // and that frame's labels and symbols would be turned to the wrong bearing.
+        withProgrammaticRotation {
+            mapViewPosition.setMapPosition(
+                target.toRendererMapPosition(
+                    mapsforgeTileSizePx = mapsforgeTileSizePx,
+                    mapLibrePixelRatio = mapLibrePixelRatio,
+                    rotation = mapRotationFor(target.bearingDegrees),
+                ),
+                false,
+            )
+        }
         requestMapRedraw()
     }
 
@@ -817,17 +863,20 @@ internal class PhoneOfflineMapsforgeView(
     }
 
     private fun applyMapBearing(mapBearingDegrees: Float) {
+        withProgrammaticRotation { mapView.rotate(mapRotationFor(mapBearingDegrees)) }
+    }
+
+    private fun mapRotationFor(mapBearingDegrees: Float): Rotation {
         val degrees = mapsforgeRotationDegreesFor(mapBearingDegrees)
-        val rotation =
-            if (degrees == 0f) {
-                Rotation.NULL_ROTATION
-            } else {
-                val pivot = mapView.phoneMapRotationPivot()
-                Rotation(degrees, pivot.x.toFloat(), pivot.y.toFloat())
-            }
+        if (degrees == 0f) return Rotation.NULL_ROTATION
+        val pivot = mapView.phoneMapRotationPivot()
+        return Rotation(degrees, pivot.x.toFloat(), pivot.y.toFloat())
+    }
+
+    private inline fun withProgrammaticRotation(change: () -> Unit) {
         applyingProgrammaticRotation = true
         try {
-            mapView.rotate(rotation)
+            change()
         } finally {
             applyingProgrammaticRotation = false
         }
@@ -1241,7 +1290,17 @@ internal class PhoneOfflineMapsforgeView(
         }
     }
 
+    /** A two-finger press becomes a pinch only once the map's scale actually moved since the second finger. */
+    private fun cancelMeasurementIfMapZoomed() {
+        val start = scaleAtTwoFingerDown ?: return
+        if (phoneMapsforgeScaleChangedForMeasure(start, mapView.model.mapViewPosition.scaleFactor)) {
+            scaleAtTwoFingerDown = null
+            twoFingerTapDetector.cancelPendingMeasurement("zoom")
+        }
+    }
+
     /** Diagnostics for the two-finger measure gesture, with the state that decides whether it may start. */
+
     private fun recordMeasureGesture(
         event: String,
         detail: String,
@@ -1349,6 +1408,13 @@ internal class PhoneOfflineMapsforgeMapView(
     private val displayFrameObserver = Observer { updateDisplayFrameTransform() }
     private val markerMatrix = Matrix()
 
+    /** Read by Mapsforge's layer thread, which MapView starts before this class is built. */
+    @Volatile
+    private var alphaFrameBuffer: PhoneMapsforgeAlphaFrameBuffer? =
+        if (transparentBackground) PhoneMapsforgeAlphaFrameBuffer(this) else null
+
+    override fun getFrameBuffer(): FrameBuffer = alphaFrameBuffer?.frameBuffer ?: super.getFrameBuffer()
+
     @Volatile private var displayFrame: PhoneMapsforgeMarkerFrame? = null
 
     var locationMarker: PhoneOfflineLocationMarker? = null
@@ -1374,6 +1440,7 @@ internal class PhoneOfflineMapsforgeMapView(
     }
 
     init {
+        Parameters.FRACTIONAL_ZOOM = true
         // Set before the first layout and before observers, so the first frame buffer uses it.
         model.frameBufferModel.overdrawFactor = PHONE_MAPSFORGE_OVERDRAW_FACTOR
         if (transparentBackground) {
@@ -1440,8 +1507,14 @@ internal class PhoneOfflineMapsforgeMapView(
 
     override fun onDraw(canvas: Canvas) {
         if (androidDrawObserved.compareAndSet(false, true)) post(onAndroidDrawObserved)
-        super.onDraw(canvas)
-        // Match the image actually displayed, including a buffer swap inside super.onDraw.
+        val alphaBuffer = alphaFrameBuffer
+        if (alphaBuffer == null) {
+            super.onDraw(canvas)
+        } else {
+            // super.onDraw would allocate and draw Mapsforge's own buffer, which has no alpha channel.
+            alphaBuffer.draw(canvas, mapRotation)
+        }
+        // Match the image actually displayed, including a buffer swap while drawing it.
         val frame = displayFrame.takeIf { Parameters.ROTATION_MATRIX } ?: return
         val marker = locationMarker
         val markers = screenMarkers.toList()
@@ -1475,6 +1548,7 @@ internal class PhoneOfflineMapsforgeMapView(
         model.mapViewDimension.removeObserver(displayFrameObserver)
         model.displayModel.removeObserver(displayFrameObserver)
         super.destroy()
+        alphaFrameBuffer?.destroy()
     }
 }
 
@@ -1498,7 +1572,8 @@ internal class PhoneOfflineMapsforgeOverlayLayers(
     private val routeAnalysisMarkers = mutableMapOf<String, Marker>()
     private val pointSelectionMarkerBitmaps = mutableMapOf<PointSelectionMarkerKey, AndroidBitmap>()
     private val pointSelectionMarkers = mutableListOf<Layer>()
-    private var distanceMeasurementLine: Polyline? = null
+    private val distanceMeasurementLines = mutableListOf<Polyline>()
+    private val measurementPalette = mapView.resources.phoneMapMeasurementPalette()
     private var locationAccuracyCircle: Circle? = null
     private var appliedGpxOverlays: List<PhoneMapGpxOverlay> = emptyList()
     private var appliedGpxSettings = PhoneMapGpxSettings()
@@ -1510,12 +1585,15 @@ internal class PhoneOfflineMapsforgeOverlayLayers(
     private var appliedMapSettings = PhoneMapSettings()
     private var appliedLocation: PhoneMapLocation? = null
     private var updatePending = false
+    private var disposed = false
 
     fun update(state: PhoneOfflineMapSurfaceState) {
-        if (!updatePending && matchesAppliedState(state)) return
+        // Marker bitmaps are released on dispose, so a late update must not add markers again.
+        if (disposed || (!updatePending && matchesAppliedState(state))) return
         // Even a return to the applied state must replace an older gesture-deferred update.
         updatePending = true
         PhoneMapLayerMutationCoordinator.mutateLayers(mapView, OVERLAY_MUTATION_KEY) { layers ->
+            if (disposed) return@mutateLayers
             if (appliedGpxOverlays != state.gpxOverlays || appliedGpxSettings != state.gpxSettings) {
                 syncGpxLayers(layers, state.gpxOverlays, state.gpxSettings)
             }
@@ -1559,6 +1637,8 @@ internal class PhoneOfflineMapsforgeOverlayLayers(
             appliedLocation == state.location
 
     fun dispose() {
+        if (disposed) return
+        disposed = true
         PhoneMapLayerMutationCoordinator.mutateLayersImmediately(mapView) { layers ->
             gpxLayersById.values.flatten().forEach { layer ->
                 layers.remove(layer)
@@ -1567,15 +1647,17 @@ internal class PhoneOfflineMapsforgeOverlayLayers(
             gpxLayersById.clear()
             routeAnalysisMarkers.values.forEach(layers::remove)
             routeAnalysisMarkers.clear()
-            distanceMeasurementLine?.let { line ->
-                layers.remove(line)
-                line.latLongs.clear()
-            }
-            distanceMeasurementLine = null
+            // These markers are removed without onDestroy, so the cached bitmaps hold the only reference.
+            routeAnalysisMarkerBitmaps.values.forEach(AndroidBitmap::decrementRefCount)
+            clearDistanceMeasurementLines(layers)
             pointSelectionMarkers.forEach(layers::remove)
             pointSelectionMarkers.clear()
+            pointSelectionMarkerBitmaps.values.forEach(AndroidBitmap::decrementRefCount)
+            pointSelectionMarkerBitmaps.clear()
             poiMarkersById.values.forEach { marker -> removePoiMarker(layers, marker) }
             poiMarkersById.clear()
+            poiMarkerBitmapCache.values.forEach { bitmaps -> bitmaps.values.forEach { it.decrementRefCount() } }
+            poiMarkerBitmapCache.clear()
             locationAccuracyCircle?.let { circle -> layers.remove(circle) }
             locationAccuracyCircle = null
         }
@@ -1618,7 +1700,7 @@ internal class PhoneOfflineMapsforgeOverlayLayers(
             current.forEachIndexed { index, layer ->
                 if (!layers.contains(layer)) layers.add(gpxLayerInsertionIndex(layers), layer)
                 val segment = segments[index]
-                layer.setPaintStroke(createTrackPaint(settings, segment.colorArgb))
+                layer.setPaintStroke(createTrackPaint(settings, segment.colorArgb, segment.widthScale))
                 val originalStartIndex =
                     overlay.segments.getOrNull(index)?.recordingStartIndex ?: pointsBeforeSegment
                 val firstChangedInSegment =
@@ -1685,23 +1767,44 @@ internal class PhoneOfflineMapsforgeOverlayLayers(
         layers: Layers,
         measurement: PhoneMapDistanceMeasurement?,
     ) {
-        distanceMeasurementLine?.let { line ->
-            layers.remove(line)
-            line.latLongs.clear()
+        if (measurement == null) {
+            clearDistanceMeasurementLines(layers)
+            return
         }
-        distanceMeasurementLine = null
-        measurement ?: return
-
-        distanceMeasurementLine =
-            Polyline(createDistanceMeasurementPaint(), AndroidGraphicFactory.INSTANCE).also { line ->
-                line.latLongs.addAll(
-                    listOf(
-                        LatLong(measurement.first.latitude, measurement.first.longitude),
-                        LatLong(measurement.second.latitude, measurement.second.longitude),
+        if (distanceMeasurementLines.isEmpty()) {
+            val density = mapView.resources.displayMetrics.density
+            distanceMeasurementLines +=
+                Polyline(
+                    createDistanceMeasurementPaint(
+                        measurementPalette.casing,
+                        PHONE_MAP_MEASUREMENT_CASING_WIDTH * density,
                     ),
+                    AndroidGraphicFactory.INSTANCE,
                 )
-                layers.add(line)
-            }
+            distanceMeasurementLines +=
+                Polyline(
+                    createDistanceMeasurementPaint(
+                        measurementPalette.accent,
+                        PHONE_MAP_MEASUREMENT_LINE_WIDTH * density,
+                    ),
+                    AndroidGraphicFactory.INSTANCE,
+                )
+            distanceMeasurementLines.forEach(layers::add)
+        }
+        val points =
+            listOf(
+                LatLong(measurement.first.latitude, measurement.first.longitude),
+                LatLong(measurement.second.latitude, measurement.second.longitude),
+            )
+        distanceMeasurementLines.forEach { it.setPoints(points) }
+    }
+
+    private fun clearDistanceMeasurementLines(layers: Layers) {
+        distanceMeasurementLines.forEach { line ->
+            layers.remove(line)
+            line.clear()
+        }
+        distanceMeasurementLines.clear()
     }
 
     private fun syncPointSelectionMarkers(
@@ -1712,21 +1815,33 @@ internal class PhoneOfflineMapsforgeOverlayLayers(
         pointSelectionMarkers.clear()
         markers.forEach { marker ->
             val latLong = LatLong(marker.point.latitude, marker.point.longitude)
+            val bitmapKey =
+                PointSelectionMarkerKey(
+                    marker.kind,
+                    marker.label,
+                    marker.isDraggedMeasurementEndpoint,
+                    marker.colorArgb,
+                )
             val bitmap =
-                pointSelectionMarkerBitmaps.getOrPut(marker.kind to marker.label) {
-                    AndroidBitmap(createPhoneMapPointSelectionMarkerBitmap(marker.kind, marker.label))
-                }
-            pointSelectionMarkers +=
-                if (marker.kind in PHONE_OFFLINE_SCREEN_MARKER_KINDS) {
-                    PhoneOfflineScreenMarker(
-                        position = latLong,
-                        bitmap = bitmap,
-                        mapViewPosition = mapView.model.mapViewPosition,
-                        displayFrameOwner = mapView as? PhoneOfflineMapsforgeMapView,
+                pointSelectionMarkerBitmaps.getOrPut(bitmapKey) {
+                    AndroidBitmap(
+                        createPhoneMapPointSelectionMarkerBitmap(
+                            marker.kind,
+                            marker.label,
+                            measurementPalette,
+                            marker.isDraggedMeasurementEndpoint,
+                            marker.colorArgb ?: marker.kind.colorArgb,
+                        ),
                     )
-                } else {
-                    Marker(latLong, bitmap, 0, 0)
-                }.also(layers::add)
+                }
+            // A plain Mapsforge marker would grow and blur between zoom levels.
+            pointSelectionMarkers +=
+                PhoneOfflineScreenMarker(
+                    position = latLong,
+                    bitmap = bitmap,
+                    mapViewPosition = mapView.model.mapViewPosition,
+                    displayFrameOwner = mapView as? PhoneOfflineMapsforgeMapView,
+                ).also(layers::add)
         }
     }
 
@@ -1758,6 +1873,10 @@ internal class PhoneOfflineMapsforgeOverlayLayers(
                     bitmap = requireNotNull(markerBitmapByIcon[poi.icon]),
                     onPoiSelected = onPoiSelected,
                 ).also(layers::add)
+        }
+        // Every remaining marker now uses the current appearance; markers own their own references.
+        (poiMarkerBitmapCache.keys - appearanceKey).forEach { staleKey ->
+            poiMarkerBitmapCache.remove(staleKey)?.values?.forEach(AndroidBitmap::decrementRefCount)
         }
     }
 
@@ -1844,6 +1963,11 @@ private class PhoneOfflinePoiMarker(
         0,
         0,
     ) {
+    init {
+        // The cache and each marker own separate references to this shared bitmap.
+        bitmap.incrementRefCount()
+    }
+
     override fun onTap(
         tapLatLong: LatLong,
         tapXY: Point,
@@ -1938,17 +2062,22 @@ private fun MapView.phoneMapViewportOrNull(): PhoneMapViewport? =
 private fun createTrackPaint(
     settings: PhoneMapGpxSettings,
     colorArgb: Int = settings.trackColorArgb,
+    widthScale: Float = 1f,
 ): org.mapsforge.core.graphics.Paint =
     AndroidGraphicFactory.INSTANCE.createPaint().apply {
         setColor(colorArgb.withAlphaPercent(settings.trackOpacityPercent))
-        setStrokeWidth(settings.trackWidth)
+        setStrokeWidth(settings.trackWidth * widthScale)
         setStyle(org.mapsforge.core.graphics.Style.STROKE)
     }
 
-private fun createDistanceMeasurementPaint(): org.mapsforge.core.graphics.Paint =
+private fun createDistanceMeasurementPaint(
+    color: Int,
+    width: Float,
+): org.mapsforge.core.graphics.Paint =
     AndroidGraphicFactory.INSTANCE.createPaint().apply {
-        setColor(0xFF0284C7.toInt())
-        setStrokeWidth(5f)
+        setColor(color)
+        setStrokeWidth(width)
+        setStrokeCap(org.mapsforge.core.graphics.Cap.ROUND)
         setStyle(org.mapsforge.core.graphics.Style.STROKE)
     }
 
@@ -2068,13 +2197,22 @@ private class PhoneOfflineMapFeatureTapLayer(
     }
 }
 
-/** Point-selection kinds drawn at a constant, sharp size instead of as plain Mapsforge markers. */
-private val PHONE_OFFLINE_SCREEN_MARKER_KINDS =
-    setOf(
-        PhoneMapPointSelectionMarkerKind.SELECTED_PLACE,
-        PhoneMapPointSelectionMarkerKind.CHECKPOINT,
-        PhoneMapPointSelectionMarkerKind.HIKE_INSPECTION,
-    )
+/** A point-selection bitmap is cached per kind, label and measurement drag state. */
+private data class PointSelectionMarkerKey(
+    val kind: PhoneMapPointSelectionMarkerKind,
+    val label: String?,
+    val isDraggedMeasurementEndpoint: Boolean,
+    val colorArgb: Int?,
+)
 
-/** A point-selection marker bitmap is cached per marker kind and label. */
-private typealias PointSelectionMarkerKey = Pair<PhoneMapPointSelectionMarkerKind, String?>
+/** True once the map scale moved by more than [PHONE_MAPSFORGE_MEASURE_ZOOM_TOLERANCE] zoom levels. */
+internal fun phoneMapsforgeScaleChangedForMeasure(
+    startScaleFactor: Double,
+    currentScaleFactor: Double,
+): Boolean {
+    val valid = startScaleFactor > 0.0 && currentScaleFactor > 0.0
+    return valid && abs(ln(currentScaleFactor / startScaleFactor) / ln(2.0)) > PHONE_MAPSFORGE_MEASURE_ZOOM_TOLERANCE
+}
+
+/** Zoom levels a two-finger press may drift before it counts as a pinch. */
+private const val PHONE_MAPSFORGE_MEASURE_ZOOM_TOLERANCE = 0.02

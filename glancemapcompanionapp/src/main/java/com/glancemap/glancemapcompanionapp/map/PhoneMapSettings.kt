@@ -99,23 +99,6 @@ internal enum class PhoneMapZoomButtonsMode(
     }
 }
 
-/** How faded zoom buttons behave: back to full after a map touch, or always nearly invisible. */
-internal enum class PhoneMapZoomButtonsFadeMode(
-    val storageValue: String,
-) {
-    PROGRESSIVE("PROGRESSIVE"),
-    ALWAYS("ALWAYS"),
-    ;
-
-    companion object {
-        fun fromStorageValue(value: String?): PhoneMapZoomButtonsFadeMode =
-            when (value) {
-                ALWAYS.storageValue -> ALWAYS
-                else -> PROGRESSIVE
-            }
-    }
-}
-
 /** Label sizes and scales match the watch. */
 internal enum class PhoneMapLabelSize(
     val storageValue: String,
@@ -150,8 +133,6 @@ internal data class PhoneMapSettings(
     val northIndicatorMode: PhoneMapNorthIndicatorMode = PhoneMapNorthIndicatorMode.ALWAYS,
     val markerStyle: PhoneMapMarkerStyle = PhoneMapMarkerStyle.DOT,
     val zoomButtonsMode: PhoneMapZoomButtonsMode = PhoneMapZoomButtonsMode.BOTH,
-    val zoomButtonsFadeEnabled: Boolean = true,
-    val zoomButtonsFadeMode: PhoneMapZoomButtonsFadeMode = PhoneMapZoomButtonsFadeMode.PROGRESSIVE,
     val tapToToggleToolbarEnabled: Boolean = false,
     val fullscreenVisibleControls: Set<PhoneFullscreenControl> = PhoneFullscreenControl.entries.toSet(),
     val mapLabelSize: PhoneMapLabelSize = PhoneMapLabelSize.DEFAULT,
@@ -163,6 +144,7 @@ internal data class PhoneMapSettings(
     val zoomMaxScaleMeters: Int = DEFAULT_PHONE_MAP_ZOOM_MAX_SCALE_METERS,
     val liveElevationEnabled: Boolean = false,
     val liveDistanceEnabled: Boolean = false,
+    val liveRoutingEnabled: Boolean = false,
     val distanceMeasurementEnabled: Boolean = false,
     val hillShadingEnabled: Boolean = false,
     val tiltedViewEnabled: Boolean = false,
@@ -188,6 +170,9 @@ internal data class PhoneMapSettings(
         control: PhoneFullscreenControl,
         fullscreenActive: Boolean,
     ): Boolean = !fullscreenActive || control in fullscreenVisibleControls
+
+    val livePointerEnabled: Boolean
+        get() = liveElevationEnabled || liveDistanceEnabled || liveRoutingEnabled
 
     fun normalized(): PhoneMapSettings {
         val farthestOut = nearestPhoneMapScaleStep(zoomMinScaleMeters)
@@ -293,11 +278,6 @@ internal class PhoneMapSettingsPreferences(
                     PhoneMapZoomButtonsMode.fromStorageValue(
                         preferences.getString(KEY_ZOOM_BUTTONS_MODE, PhoneMapZoomButtonsMode.BOTH.storageValue),
                     ),
-                zoomButtonsFadeEnabled = preferences.getBoolean(KEY_ZOOM_BUTTONS_FADE_ENABLED, true),
-                zoomButtonsFadeMode =
-                    PhoneMapZoomButtonsFadeMode.fromStorageValue(
-                        preferences.getString(KEY_ZOOM_BUTTONS_FADE_MODE, null),
-                    ),
                 tapToToggleToolbarEnabled = preferences.getBoolean(KEY_TAP_TO_TOGGLE_TOOLBAR_ENABLED, false),
                 fullscreenVisibleControls =
                     preferences.getStringSet(KEY_FULLSCREEN_CONTROLS, null)?.let { saved ->
@@ -324,6 +304,7 @@ internal class PhoneMapSettingsPreferences(
                     ),
                 liveElevationEnabled = preferences.getBoolean(KEY_LIVE_ELEVATION_ENABLED, false),
                 liveDistanceEnabled = preferences.getBoolean(KEY_LIVE_DISTANCE_ENABLED, false),
+                liveRoutingEnabled = preferences.getBoolean(KEY_LIVE_ROUTING_ENABLED, false),
                 distanceMeasurementEnabled = preferences.getBoolean(KEY_DISTANCE_MEASUREMENT_ENABLED, false),
                 hillShadingEnabled = preferences.getBoolean(KEY_HILL_SHADING_ENABLED, false),
                 tiltedViewEnabled = preferences.getBoolean(KEY_TILTED_VIEW_ENABLED, false),
@@ -376,8 +357,6 @@ internal class PhoneMapSettingsPreferences(
             .putString(KEY_NORTH_INDICATOR_MODE, normalized.northIndicatorMode.storageValue)
             .putString(KEY_MARKER_STYLE, normalized.markerStyle.storageValue)
             .putString(KEY_ZOOM_BUTTONS_MODE, normalized.zoomButtonsMode.storageValue)
-            .putBoolean(KEY_ZOOM_BUTTONS_FADE_ENABLED, normalized.zoomButtonsFadeEnabled)
-            .putString(KEY_ZOOM_BUTTONS_FADE_MODE, normalized.zoomButtonsFadeMode.storageValue)
             .putBoolean(KEY_TAP_TO_TOGGLE_TOOLBAR_ENABLED, normalized.tapToToggleToolbarEnabled)
             .putStringSet(KEY_FULLSCREEN_CONTROLS, normalized.fullscreenVisibleControls.map { it.name }.toSet())
             .putString(KEY_MAP_LABEL_SIZE, normalized.mapLabelSize.storageValue)
@@ -389,6 +368,7 @@ internal class PhoneMapSettingsPreferences(
             .putInt(KEY_ZOOM_MAX_SCALE_METERS, normalized.zoomMaxScaleMeters)
             .putBoolean(KEY_LIVE_ELEVATION_ENABLED, normalized.liveElevationEnabled)
             .putBoolean(KEY_LIVE_DISTANCE_ENABLED, normalized.liveDistanceEnabled)
+            .putBoolean(KEY_LIVE_ROUTING_ENABLED, normalized.liveRoutingEnabled)
             .putBoolean(KEY_DISTANCE_MEASUREMENT_ENABLED, normalized.distanceMeasurementEnabled)
             .putBoolean(KEY_HILL_SHADING_ENABLED, normalized.hillShadingEnabled)
             .putBoolean(KEY_TILTED_VIEW_ENABLED, normalized.tiltedViewEnabled)
@@ -434,8 +414,6 @@ internal class PhoneMapSettingsPreferences(
         const val KEY_NORTH_INDICATOR_MODE = "north_indicator_mode"
         const val KEY_MARKER_STYLE = "marker_style"
         const val KEY_ZOOM_BUTTONS_MODE = "zoom_buttons_mode"
-        const val KEY_ZOOM_BUTTONS_FADE_ENABLED = "zoom_buttons_fade_enabled"
-        const val KEY_ZOOM_BUTTONS_FADE_MODE = "zoom_buttons_fade_mode"
         const val KEY_TAP_TO_TOGGLE_TOOLBAR_ENABLED = "tap_to_toggle_toolbar_enabled"
         const val KEY_FULLSCREEN_CONTROLS = "fullscreen_visible_controls"
         const val KEY_MAP_LABEL_SIZE = "map_label_size"
@@ -447,6 +425,7 @@ internal class PhoneMapSettingsPreferences(
         const val KEY_ZOOM_MAX_SCALE_METERS = "zoom_max_scale_meters"
         const val KEY_LIVE_ELEVATION_ENABLED = "live_elevation_enabled"
         const val KEY_LIVE_DISTANCE_ENABLED = "live_distance_enabled"
+        const val KEY_LIVE_ROUTING_ENABLED = "live_routing_enabled"
         const val KEY_DISTANCE_MEASUREMENT_ENABLED = "distance_measurement_enabled"
         const val KEY_HILL_SHADING_ENABLED = "hill_shading_enabled"
         const val KEY_TILTED_VIEW_ENABLED = "tilted_view_enabled"

@@ -166,6 +166,25 @@ internal fun libraryPanelContent(
             onMoveItem = { item -> moveKeys = listOf(item.key) },
             onSelectItem = { item -> selectedKeys = listOf(item.key) },
         )
+    val browser =
+        PhoneLibraryBrowserPresentation(
+            browse,
+            PhoneLibraryBrowserActions({ browse = it }, { checkpointsOpen = true }) { item ->
+                // A POI file opens like a folder, onto its categories.
+                if (item is PhoneLibraryItem.Pois) {
+                    browse = browse.copy(poiFile = item.source.fileName, poiCategoryId = null, query = "")
+                } else {
+                    selectedKey = item.key
+                }
+            },
+            state.items,
+            selection = selection,
+            sort = sort.sort,
+            onSort = sort.onSort,
+        )
+    val listState = state.copy(items = visible)
+    val menuState = listState.takeIf { libraryListMenuShown(it.filter) }
+    publishLibraryListMenu(menuState, mapState, mapActions, actions, browser)
     Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
         if (checkpointsOpen && state.filter == PhoneLibraryFilter.POIS) {
             libraryPoiGrouping(
@@ -176,27 +195,7 @@ internal fun libraryPanelContent(
             ) { checkpointsOpen = false }
             Box(Modifier.weight(1f)) { checkpointsContent() }
         } else {
-            libraryBrowserWithAdd(
-                state.copy(items = visible),
-                mapState,
-                mapActions,
-                rowActions,
-                PhoneLibraryBrowserPresentation(
-                    browse,
-                    PhoneLibraryBrowserActions({ browse = it }, { checkpointsOpen = true }) { item ->
-                        // A POI file opens like a folder, onto its categories.
-                        if (item is PhoneLibraryItem.Pois) {
-                            browse = browse.copy(poiFile = item.source.fileName, poiCategoryId = null, query = "")
-                        } else {
-                            selectedKey = item.key
-                        }
-                    },
-                    state.items,
-                    selection = selection,
-                    sort = sort.sort,
-                    onSort = sort.onSort,
-                ),
-            )
+            libraryBrowserWithAdd(listState, mapState, mapActions, rowActions, browser)
         }
     }
     state.items.firstOrNull { it.key == selectedKey }?.let { item ->

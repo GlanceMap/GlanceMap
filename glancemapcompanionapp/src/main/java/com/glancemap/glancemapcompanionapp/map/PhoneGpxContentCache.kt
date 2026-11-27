@@ -1,0 +1,54 @@
+package com.glancemap.glancemapcompanionapp.map
+
+import com.glancemap.glancemapcompanionapp.routes.CompanionGpxRouteParser
+import com.glancemap.glancemapcompanionapp.routes.ParsedCompanionRoute
+import java.security.MessageDigest
+import java.util.LinkedHashMap
+
+/** Reuses parsed data only for identical file contents; failed parses are never cached. */
+internal class PhoneGpxContentCache(
+    private val maxEntries: Int = MAX_ENTRIES,
+    private val maxPoints: Int = MAX_POINTS,
+    private val maxBytes: Int = MAX_BYTES,
+) {
+    private data class Entry(
+        val parsed: ParsedCompanionRoute,
+        val bytes: Int,
+    ) {
+        val points: Int get() = parsed.points.size + parsed.waypoints.size
+    }
+
+    private val entries = LinkedHashMap<List<Byte>, Entry>(16, 0.75f, true)
+    private var retainedPoints = 0
+    private var retainedBytes = 0
+
+    @Synchronized
+    fun parse(bytes: ByteArray): ParsedCompanionRoute {
+        val key = MessageDigest.getInstance("SHA-256").digest(bytes).toList()
+        entries[key]?.let { return it.parsed }
+        val entry = Entry(CompanionGpxRouteParser.parse(bytes.inputStream()), bytes.size)
+        // Admission uses the same combined point budget as eviction, so an oversized file cannot flush the cache.
+        if (entry.points <= maxPoints && entry.bytes <= maxBytes) retain(key, entry)
+        return entry.parsed
+    }
+
+    private fun retain(
+        key: List<Byte>,
+        entry: Entry,
+    ) {
+        entries[key] = entry
+        retainedPoints += entry.points
+        retainedBytes += entry.bytes
+        while (entries.size > maxEntries || retainedPoints > maxPoints || retainedBytes > maxBytes) {
+            val evicted = entries.remove(entries.keys.first()) ?: break
+            retainedPoints -= evicted.points
+            retainedBytes -= evicted.bytes
+        }
+    }
+
+    private companion object {
+        const val MAX_ENTRIES = 16
+        const val MAX_POINTS = 100_000
+        const val MAX_BYTES = 8 * 1024 * 1024
+    }
+}

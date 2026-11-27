@@ -29,8 +29,20 @@ This folder documents the watch-side architecture and major runtime flows.
 - `phone-offline-map-feature-identify.md`
   - Tapping named features drawn on the phone's offline map.
 
+- `gpx-open-sheet.md`
+  - Opening or sharing a GPX to the phone: overview, Library, watch, and Just look.
+
+- `phone-clock-format.md`
+  - The profile's 12/24-hour time format and where displayed times use it.
+
 - `phone-hike-checkpoint-callout.md`
   - Tapping a hike checkpoint flag on the phone map: live distance, climb, time and ETA.
+
+- `phone-map-new-button.md`
+  - The toolbar's New button: record, add a POI, or create a route.
+
+- `phone-route-builder.md`
+  - Building a route on the phone map: the card, the buttons, section-by-section routing and saving.
 
 - `phone-map-popups.md`
   - The four phone map popup standards: place, prompt, result and notice cards.
@@ -42,7 +54,7 @@ This folder documents the watch-side architecture and major runtime flows.
   - Layers panel shortcuts, quick map switching, two-map comparison and the on-map blend slider.
 
 - `watch-route-sync.md`
-  - Phone side of watch GPX transfers: checksum-based import into Routes.
+  - Watch GPX transfers into Routes, and watch activity sync: listing, choosing and automatic import.
 
 - `phone-poi-library.md`
   - POI sections, category drill-down and per-category visibility on the phone.

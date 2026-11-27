@@ -33,19 +33,44 @@ import java.util.Collections
 import java.util.WeakHashMap
 
 private val renderedPoints = Collections.synchronizedMap(WeakHashMap<GeoPoint, Point>())
+private val featureCaches = Collections.synchronizedMap(WeakHashMap<Style, MapLibreGpxFeatureCache>())
+
+internal class MapLibreGpxFeatureCache {
+    private data class Entry(
+        val overlay: PhoneMapGpxOverlay,
+        val settings: PhoneMapGpxSettings,
+        val features: List<Feature>,
+    )
+
+    private var entries = emptyList<Entry>()
+
+    fun features(
+        overlays: List<PhoneMapGpxOverlay>,
+        settings: PhoneMapGpxSettings,
+    ): List<Feature> {
+        val previous = entries
+        entries =
+            overlays.map { overlay ->
+                val effective = overlay.settings ?: settings
+                previous.firstOrNull { it.overlay == overlay && it.settings == effective }
+                    ?: Entry(
+                        overlay,
+                        effective,
+                        overlay.segments.toPhoneMapGpxRenderSegments(effective).map { segment ->
+                            segment.toGeoJsonFeature(effective, overlay.renderRevision != null)
+                        },
+                    )
+            }
+        return entries.flatMap { it.features }
+    }
+}
 
 internal fun Style.renderGpxOverlays(
     overlays: List<PhoneMapGpxOverlay>,
     isVisible: Boolean,
     settings: PhoneMapGpxSettings,
 ) {
-    val features =
-        overlays.flatMap { overlay ->
-            val effective = overlay.settings ?: settings
-            overlay.segments.toPhoneMapGpxRenderSegments(effective).map { segment ->
-                segment.toGeoJsonFeature(effective, overlay.renderRevision != null)
-            }
-        }
+    val features = featureCaches.getOrPut(this) { MapLibreGpxFeatureCache() }.features(overlays, settings)
     val featureCollection =
         FeatureCollection.fromFeatures(features)
     val source = getSourceAs<GeoJsonSource>(GPX_TRACK_SOURCE_ID)
@@ -110,7 +135,7 @@ private fun PhoneMapGpxRenderSegment.toGeoJsonFeature(
             ),
         ).also { feature ->
             feature.addStringProperty(GPX_TRACK_COLOR_PROPERTY, colorToMapLibre(colorArgb))
-            feature.addNumberProperty(GPX_TRACK_WIDTH_PROPERTY, settings.trackWidth)
+            feature.addNumberProperty(GPX_TRACK_WIDTH_PROPERTY, settings.trackWidth * widthScale)
             feature.addNumberProperty(GPX_TRACK_OPACITY_PROPERTY, settings.trackOpacityPercent / 100f)
         }
 
@@ -179,7 +204,7 @@ private const val ROUTE_FIT_PADDING_DP = 48
 
 private fun colorToMapLibre(colorArgb: Int): String =
     "#%02X%02X%02X".format(
-        android.graphics.Color.red(colorArgb),
-        android.graphics.Color.green(colorArgb),
-        android.graphics.Color.blue(colorArgb),
+        colorArgb shr 16 and 0xff,
+        colorArgb shr 8 and 0xff,
+        colorArgb and 0xff,
     )

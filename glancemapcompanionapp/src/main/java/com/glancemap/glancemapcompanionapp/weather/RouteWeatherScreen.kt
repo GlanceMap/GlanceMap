@@ -29,24 +29,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
+import com.glancemap.glancemapcompanionapp.map.PhoneClockFormat
 
 @Composable
 internal fun routeWeatherScreen(
     state: RouteWeatherScreenState,
     onBack: () -> Unit,
-    onChooseRoute: () -> Unit,
+    onChooseSource: (WeatherSource) -> Unit,
     onLoadWeather: (Boolean) -> Unit,
-    onCurrentLocation: () -> Unit = {},
-    onChooseLocation: () -> Unit = {},
+    historyActions: WeatherHistoryActions = WeatherHistoryActions(),
 ) {
     Column(modifier = Modifier.fillMaxSize()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -61,6 +58,9 @@ internal fun routeWeatherScreen(
                 modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.titleLarge,
             )
+            if (state.savedForecasts.isNotEmpty()) {
+                weatherHistoryButton(state.savedForecasts, historyActions)
+            }
             IconButton(
                 onClick = { onLoadWeather(true) },
                 enabled = state.routeName != null && !state.isPreparingRoute && !state.weather.isLoading,
@@ -68,29 +68,27 @@ internal fun routeWeatherScreen(
                 Icon(Icons.Default.Refresh, stringResource(R.string.briefing_refresh_weather))
             }
         }
-        weatherSourceRow(
-            selected = weatherSource(state),
-            onHere = onCurrentLocation,
-            onMap = onChooseLocation,
-            onRoute = onChooseRoute,
-        )
+        weatherSourceRow(weatherSource(state), onChooseSource)
         weatherPlaceAndStatus(state)
         Column(
             modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             weatherLoadStatus(state, onLoadWeather)
-            state.weather.forecast?.let { forecast -> routeWeatherForecastContent(forecast) }
+            state.weather.forecast?.let { forecast ->
+                routeWeatherForecastContent(forecast, state.isSavedSnapshot)
+            }
             weatherAttribution()
         }
     }
 }
 
-private enum class WeatherSource { HERE, MAP, ROUTE }
+internal enum class WeatherSource { HERE, MAP, ROUTE }
 
 @Composable
 private fun weatherSource(state: RouteWeatherScreenState): WeatherSource? =
     when {
+        state.isSavedSnapshot -> null
         state.isRoute -> WeatherSource.ROUTE.takeIf { state.routeName != null }
         state.routeName == null -> null
         state.routeName == stringResource(R.string.weather_current_location) -> WeatherSource.HERE
@@ -100,9 +98,7 @@ private fun weatherSource(state: RouteWeatherScreenState): WeatherSource? =
 @Composable
 private fun weatherSourceRow(
     selected: WeatherSource?,
-    onHere: () -> Unit,
-    onMap: () -> Unit,
-    onRoute: () -> Unit,
+    onChooseSource: (WeatherSource) -> Unit,
 ) {
     Row(
         modifier = Modifier.padding(horizontal = 4.dp),
@@ -112,19 +108,19 @@ private fun weatherSourceRow(
             selected == WeatherSource.HERE,
             R.string.weather_source_here,
             Icons.Default.MyLocation,
-            onHere,
+            { onChooseSource(WeatherSource.HERE) },
         )
         weatherSourceChip(
             selected == WeatherSource.MAP,
             R.string.weather_source_map,
             Icons.Default.Place,
-            onMap,
+            { onChooseSource(WeatherSource.MAP) },
         )
         weatherSourceChip(
             selected == WeatherSource.ROUTE,
             R.string.weather_source_route,
             Icons.Default.Route,
-            onRoute,
+            { onChooseSource(WeatherSource.ROUTE) },
         )
     }
 }
@@ -144,7 +140,7 @@ private fun weatherSourceChip(
     )
 }
 
-/** Where the forecast is for, then one muted line with update time, sunset and cache state. */
+/** Where the forecast is for and at what height, then one muted line with the update date and time and cache state. */
 @Composable
 private fun weatherPlaceAndStatus(state: RouteWeatherScreenState) {
     val forecast = state.weather.forecast
@@ -156,7 +152,7 @@ private fun weatherPlaceAndStatus(state: RouteWeatherScreenState) {
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
-        if (forecast != null) weatherStatusLine(forecast, state.weather.isCached)
+        if (forecast != null) weatherStatusLine(forecast, state.weather.isCached, state.isSavedSnapshot)
         if (state.weather.isStale) {
             Text(
                 stringResource(R.string.briefing_showing_a_cached_forecast_unable_to_update),
@@ -172,25 +168,30 @@ private fun weatherPlace(
     state: RouteWeatherScreenState,
     forecast: WeatherForecast?,
 ): String {
-    val locale = LocalConfiguration.current.locales[0]
-    val generic =
-        setOf(
-            stringResource(R.string.weather_current_location),
-            stringResource(R.string.weather_selected_location),
-        )
-    val pointLabel =
-        when (forecast?.location?.label) {
-            "Route start" -> stringResource(R.string.weather_location_route_start)
-            "Planned day start" -> stringResource(R.string.weather_location_planned_day_start)
-            "Current route position" -> stringResource(R.string.weather_location_current_route_position)
-            else -> forecast?.location?.label
-        }
+    if (forecast == null) return state.routeName.orEmpty()
+    val place = weatherPlaceName(state, forecast)
+    return forecast.placeElevationMeters()?.let {
+        stringResource(R.string.route_weather_location, place, weatherNumber(it, " m"))
+    } ?: place
+}
+
+@Composable
+private fun weatherPlaceName(
+    state: RouteWeatherScreenState,
+    forecast: WeatherForecast,
+): String {
+    val pointLabel = weatherPointLabel(forecast.location)
     return when {
-        forecast == null -> state.routeName.orEmpty()
         state.isRoute && state.routeName != null ->
-            stringResource(R.string.route_weather_location, state.routeName, pointLabel.orEmpty())
-        pointLabel == null || pointLabel in generic ->
-            String.format(locale, "%.4f, %.4f", forecast.location.latitude, forecast.location.longitude)
+            stringResource(R.string.route_weather_location, state.routeName, pointLabel)
+        state.isSavedSnapshot -> {
+            val coordinates = weatherCoordinates(forecast.location)
+            if (pointLabel == coordinates) {
+                pointLabel
+            } else {
+                stringResource(R.string.route_weather_location, pointLabel, coordinates)
+            }
+        }
         else -> pointLabel
     }
 }
@@ -199,27 +200,18 @@ private fun weatherPlace(
 private fun weatherStatusLine(
     forecast: WeatherForecast,
     isCached: Boolean,
+    isSavedSnapshot: Boolean,
 ) {
     val updated = forecast.localWeatherTime(forecast.fetchedAtEpochMillis)
-    val now = forecast.localWeatherTime(System.currentTimeMillis())
-    val updatedText =
-        updated.format(
-            if (updated.toLocalDate() == now.toLocalDate()) {
-                DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
-            } else {
-                DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT)
-            },
-        )
-    val sunset =
-        forecast.daily
-            .firstOrNull { weatherDate(it.date) == now.toLocalDate() }
-            ?.sunsetIso8601
-            ?.takeIf { weatherTime(it) != null }
+    val updatedText = updated.format(PhoneClockFormat.withDate(UPDATED_DATE_PREFIX))
     val parts =
         listOfNotNull(
             stringResource(R.string.mission_plan_updated_value, updatedText),
-            sunset?.let { stringResource(R.string.route_weather_sunset_at, weatherClock(it)) },
-            stringResource(R.string.route_weather_cached).takeIf { isCached },
+            when {
+                isSavedSnapshot -> stringResource(R.string.adventure_saved_forecast)
+                isCached -> stringResource(R.string.route_weather_cached)
+                else -> null
+            },
         )
     Text(
         parts.joinToString(" · "),
@@ -292,3 +284,6 @@ private fun weatherAttribution() {
         Text(stringResource(R.string.briefing_weather_data_by_open_meteo_com))
     }
 }
+
+/** "Fri 27 Nov, " before the clock time, so the update always says which day it was. */
+private const val UPDATED_DATE_PREFIX = "EEE d MMM, "

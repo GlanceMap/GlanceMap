@@ -1,17 +1,28 @@
 package com.glancemap.glancemapcompanionapp.hike
 
 import android.text.format.DateFormat
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.Public
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.AssistChip
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -19,6 +30,11 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.ProvideTextStyle
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimeInput
@@ -33,12 +49,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.PhoneClockFormat
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -47,9 +66,8 @@ import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 
-private val DEFAULT_START: LocalTime = LocalTime.of(8, 0)
 private val BREAK_CHOICES = listOf(10, 15, 30, 45, 60)
-private val dateTimeLabel: DateTimeFormatter = DateTimeFormatter.ofPattern("MMM d, HH:mm")
+private val dateTimeLabel: DateTimeFormatter get() = PhoneClockFormat.withDate("MMM d, ")
 
 @Suppress("FunctionNaming")
 @Composable
@@ -73,16 +91,20 @@ internal fun PhoneHikeScheduleDialog(
     val durationSeconds = context.durationSeconds
     val arriveFirst = context.arriveFirst
     val today = LocalDate.now()
+    val savedStart = plan.startTime?.let { runCatching { LocalTime.parse(it) }.getOrNull() }
+    // With no time set yet, the dialog opens as if "Now" were tapped: a start now, in Start at mode.
     val plannedStart =
-        LocalDateTime.of(
-            plan.date?.takeIf { isDate(it) }?.let(LocalDate::parse) ?: today,
-            plan.startTime?.let { runCatching { LocalTime.parse(it) }.getOrNull() } ?: DEFAULT_START,
-        )
-    var arrive by rememberSaveable { mutableStateOf(arriveFirst) }
-    val firstShown = if (arriveFirst) phoneHikeArrivalForStart(plannedStart, durationSeconds) else plannedStart
+        if (savedStart == null) {
+            LocalDateTime.now()
+        } else {
+            LocalDateTime.of(plan.date?.takeIf { isDate(it) }?.let(LocalDate::parse) ?: today, savedStart)
+        }
+    val openArrive = arriveFirst && savedStart != null
+    var arrive by rememberSaveable { mutableStateOf(openArrive) }
+    val firstShown = if (openArrive) phoneHikeArrivalForStart(plannedStart, durationSeconds) else plannedStart
     var date by rememberSaveable { mutableStateOf(firstShown.toLocalDate().toString()) }
     var shown by rememberSaveable { mutableStateOf(firstShown.toLocalTime().format(HIKE_TIME_FORMAT)) }
-    val is24Hour = DateFormat.is24HourFormat(LocalContext.current)
+    val is24Hour = PhoneClockFormat.is24Hour
     // Bumped by "Now" so the time fields are rebuilt from the new `shown` value.
     var timeReset by rememberSaveable { mutableStateOf(0) }
     val time =
@@ -111,16 +133,29 @@ internal fun PhoneHikeScheduleDialog(
         timeReset++
         arrive = false
     }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { DepartureTitle(LocalDate.parse(date), today) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    // No title, since the dialog sets the start or the arrival; the picked day shows in the summary line.
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Surface(
+            modifier = Modifier.padding(horizontal = 24.dp).widthIn(max = 340.dp),
+            shape = RoundedCornerShape(20.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            tonalElevation = 6.dp,
+        ) {
+            Column(
+                Modifier.verticalScroll(rememberScrollState()).padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
                 ModeChips(arrive, switchTo)
                 DateChips(date, today, onDate = { date = it }, onNow = startNow, onPickDate = { pickingDate = true })
-                TimeInput(time, Modifier.testTag("hike-departure-time"))
-                OtherTime(arrive, picked, if (arrive) start else phoneHikeArrivalForStart(start, durationSeconds))
-                TextButton(onClick = { zoneOpen = !zoneOpen }) { Text(stringResource(R.string.hike_time_zone)) }
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    TimeInput(time, Modifier.testTag("hike-departure-time"))
+                }
+                ScheduleSummary(
+                    arrive,
+                    picked,
+                    if (arrive) start else phoneHikeArrivalForStart(start, durationSeconds),
+                    today,
+                )
                 if (zoneOpen) {
                     OutlinedTextField(
                         zone,
@@ -129,20 +164,33 @@ internal fun PhoneHikeScheduleDialog(
                         placeholder = { Text(routeZone ?: stringResource(R.string.hike_zone_auto)) },
                         isError = !validZone,
                         singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
                     )
                     Text(stringResource(R.string.hike_zone_help), style = MaterialTheme.typography.bodySmall)
                 }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    TextButton(
+                        onClick = { zoneOpen = !zoneOpen },
+                        contentPadding = PaddingValues(horizontal = 8.dp),
+                        colors =
+                            ButtonDefaults.textButtonColors(
+                                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            ),
+                    ) {
+                        Icon(Icons.Filled.Public, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Text(stringResource(R.string.hike_time_zone_short), Modifier.padding(start = 4.dp))
+                    }
+                    Spacer(Modifier.weight(1f))
+                    TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_action_cancel)) }
+                    TextButton(onClick = {
+                        val clock = start.toLocalTime().format(HIKE_TIME_FORMAT)
+                        onSave(start.toLocalDate().toString(), clock, zone.takeIf { it.isNotBlank() })
+                        onDismiss()
+                    }, enabled = validZone) { Text(stringResource(R.string.common_action_save)) }
+                }
             }
-        },
-        confirmButton = {
-            TextButton(onClick = {
-                val clock = start.toLocalTime().format(HIKE_TIME_FORMAT)
-                onSave(start.toLocalDate().toString(), clock, zone.takeIf { it.isNotBlank() })
-                onDismiss()
-            }, enabled = validZone) { Text(stringResource(R.string.common_action_save)) }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_action_cancel)) } },
-    )
+        }
+    }
     if (pickingDate) {
         HikeDatePicker(date, onPick = { date = it }) { pickingDate = false }
     }
@@ -155,27 +203,7 @@ internal data class PhoneHikeScheduleContext(
     val arriveFirst: Boolean,
 )
 
-/** "Departure" with the picked day beside it, so the date chips can stay short enough for one row. */
-@Suppress("FunctionNaming")
-@Composable
-private fun DepartureTitle(
-    date: LocalDate,
-    today: LocalDate,
-) {
-    val skeleton = if (date.year == today.year) "EEEdMMM" else "EEEdMMMy"
-    val pattern = DateFormat.getBestDateTimePattern(LocalLocale.current.platformLocale, skeleton)
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(stringResource(R.string.hike_departure), Modifier.weight(1f))
-        Text(
-            date.format(DateTimeFormatter.ofPattern(pattern)),
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.testTag("hike-departure-day"),
-        )
-    }
-}
-
-/** Now, Today, Tomorrow and a calendar chip for any other day, sized to fit one row. */
+/** Now, Today, Tomorrow and a calendar button for any other day, sharing one row. */
 @Suppress("FunctionNaming")
 @Composable
 private fun DateChips(
@@ -186,75 +214,104 @@ private fun DateChips(
     onPickDate: () -> Unit,
 ) {
     val tomorrow = today.plusDays(1).toString()
-    ChipRow {
-        AssistChip(
-            onClick = onNow,
-            label = { Text(stringResource(R.string.hike_now)) },
-            modifier = Modifier.testTag("hike-departure-now"),
-        )
-        FilterChip(
-            selected = date == today.toString(),
-            onClick = { onDate(today.toString()) },
-            label = { Text(stringResource(R.string.hike_today)) },
-        )
-        FilterChip(
-            selected = date == tomorrow,
-            onClick = { onDate(tomorrow) },
-            label = { Text(stringResource(R.string.hike_tomorrow)) },
-        )
-        FilterChip(
-            selected = date != today.toString() && date != tomorrow,
-            onClick = onPickDate,
-            label = {
-                Icon(
-                    Icons.Default.CalendarMonth,
-                    stringResource(R.string.hike_pick_date),
-                    Modifier.size(18.dp),
-                )
-            },
-            modifier = Modifier.testTag("hike-departure-date"),
-        )
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        DayChip(false, onNow, Modifier.weight(1f).testTag("hike-departure-now")) {
+            Text(stringResource(R.string.hike_now), maxLines = 1)
+        }
+        DayChip(date == today.toString(), { onDate(today.toString()) }, Modifier.weight(1f)) {
+            Text(stringResource(R.string.hike_today), maxLines = 1)
+        }
+        DayChip(date == tomorrow, { onDate(tomorrow) }, Modifier.weight(1.4f)) {
+            Text(stringResource(R.string.hike_tomorrow), maxLines = 1)
+        }
+        DayChip(
+            date != today.toString() && date != tomorrow,
+            onPickDate,
+            Modifier.width(40.dp).testTag("hike-departure-date"),
+        ) {
+            Icon(Icons.Default.CalendarMonth, stringResource(R.string.hike_pick_date), Modifier.size(18.dp))
+        }
     }
 }
 
+/** A compact selectable chip whose label stays centred however wide its slot is. */
+@Suppress("FunctionNaming")
+@Composable
+private fun DayChip(
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier,
+    content: @Composable () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        selected = selected,
+        onClick = onClick,
+        modifier = modifier.height(36.dp),
+        shape = RoundedCornerShape(8.dp),
+        color = if (selected) colors.secondaryContainer else Color.Transparent,
+        contentColor = if (selected) colors.onSecondaryContainer else colors.onSurfaceVariant,
+        border = if (selected) null else BorderStroke(1.dp, colors.outline),
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            ProvideTextStyle(MaterialTheme.typography.labelLarge) { content() }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
 @Suppress("FunctionNaming")
 @Composable
 private fun ModeChips(
     arrive: Boolean,
     onArrive: (Boolean) -> Unit,
 ) {
-    ChipRow {
-        FilterChip(
+    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+        SegmentedButton(
             selected = !arrive,
             onClick = { onArrive(false) },
-            label = { Text(stringResource(R.string.hike_mode_start)) },
+            shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
             modifier = Modifier.testTag("hike-mode-start"),
-        )
-        FilterChip(
+        ) { Text(stringResource(R.string.hike_mode_start), maxLines = 1) }
+        SegmentedButton(
             selected = arrive,
             onClick = { onArrive(true) },
-            label = { Text(stringResource(R.string.hike_mode_arrive)) },
+            shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
             modifier = Modifier.testTag("hike-mode-arrive"),
-        )
+        ) { Text(stringResource(R.string.hike_mode_arrive), maxLines = 1) }
     }
 }
 
-/** The time that follows from the picked one: the start for "Arrive by", the arrival for "Start at". */
+/** The picked day, then the time that follows: the start for "Arrive by", the arrival for "Start at". */
 @Suppress("FunctionNaming")
 @Composable
-private fun OtherTime(
+private fun ScheduleSummary(
     arrive: Boolean,
     picked: LocalDateTime,
     other: LocalDateTime,
+    today: LocalDate,
 ) {
-    Text(
-        stringResource(
-            if (arrive) R.string.hike_start_computed else R.string.hike_arrive_computed,
-            other.format(if (other.toLocalDate() == picked.toLocalDate()) HIKE_TIME_FORMAT else dateTimeLabel),
-        ),
-        style = MaterialTheme.typography.bodyMedium,
-        modifier = Modifier.testTag("hike-schedule-other-time"),
-    )
+    val skeleton = if (picked.year == today.year) "EEEdMMM" else "EEEdMMMy"
+    val pattern = DateFormat.getBestDateTimePattern(LocalLocale.current.platformLocale, skeleton)
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+        Text(
+            picked.toLocalDate().format(DateTimeFormatter.ofPattern(pattern)),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.testTag("hike-departure-day"),
+        )
+        Text(
+            " · " +
+                stringResource(
+                    if (arrive) R.string.hike_start_computed else R.string.hike_arrive_computed,
+                    other.format(
+                        if (other.toLocalDate() == picked.toLocalDate()) PhoneClockFormat.time else dateTimeLabel,
+                    ),
+                ),
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.testTag("hike-schedule-other-time"),
+        )
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

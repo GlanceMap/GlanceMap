@@ -142,6 +142,8 @@ internal data class PhoneLibraryHeaderActions(
     val searchOpen: Boolean = false,
     val onToggleSearch: () -> Unit = {},
     val onSettings: (MapTool) -> Unit = {},
+    /** The open tab's list menu, drawn after settings. */
+    val menu: PhoneLibraryHeaderMenuSlot? = null,
 )
 
 internal data class PhoneLibraryActions(
@@ -153,6 +155,10 @@ internal data class PhoneLibraryActions(
     val onMapAction: (MapLibraryAction) -> Unit,
     val onSendGpx: (String) -> Unit,
     val onFilterChanged: (PhoneLibraryFilter) -> Unit,
+    /** Where the open tab's list menu is drawn: the header row beside search and settings. */
+    val headerMenu: PhoneLibraryHeaderMenuSlot? = null,
+    /** Watch activity sync; null while the menu's Watch switch is off. */
+    val watchSync: PhoneLibraryWatchSync? = null,
     val organization: PhoneLibraryOrganizationActions = PhoneLibraryOrganizationActions(),
     val onMoveItem: (PhoneLibraryItem) -> Unit = {},
     val onSelectItem: (PhoneLibraryItem) -> Unit = {},

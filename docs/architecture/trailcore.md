@@ -16,7 +16,7 @@ The first extraction is `com.glancemap.trailcore.geo`:
 
 - `TrailPoint` and `TrailRouteProfile`, which preserve GPX track-segment boundaries.
 - distance, ascent, descent, and a transparent initial hiking-time estimate.
-- a distance-anchored time window for planning the “Next 30 minutes” briefing.
+- a distance-anchored time window, used for the first 30 minutes of a Library route summary.
 
 `com.glancemap.trailcore.recording.estimatePlannedCalories` replays an untimed section of a
 `TrailRouteProfile` through the validated recording calorie model, using the profile's pacing
@@ -36,6 +36,16 @@ than building the full planning profile and waypoint projection. Recording metad
 time where available, while planned files use a pacing estimate.
 When a managed route is on a removable volume outside Android FileProvider’s configured roots,
 the phone stages a private cache copy for its content URI; the original route stays on the SD card.
+
+The phone map reuses parsed GPX data in memory across library reloads only after hashing the full
+bounded file contents. A changed file is parsed again even when its name and metadata are unchanged.
+The cache retains at most 16 entries, 100,000 points and waypoints, and 8 MiB of source data as a
+retention budget; files over either budget are parsed but not retained. The source-byte budget is
+not a measurement of heap use. Files are still read on every reload, and process restart clears the
+cache.
+
+MapLibre retains prepared features for unchanged overlays for the life of a style; the full source
+is still submitted on each overlay update.
 
 ## Ownership Rules
 

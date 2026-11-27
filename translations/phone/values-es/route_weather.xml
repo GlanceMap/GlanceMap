@@ -1,5 +1,68 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="route_weather_speed">"Velocidad"</string>
     <string name="weather_current_location">"Ubicación actual"</string>
+    <string name="route_weather_afternoon">Buenas tardes</string>
+
+    <string name="route_weather_cached">Caché</string>
+
+    <string name="route_weather_collapsed">Colapso</string>
+
+    <string name="route_weather_evening">Buenas noches.</string>
+
+    <string name="route_weather_expanded">Ampliación</string>
+
+
+    <string name="route_weather_location">%1$s · %2$s</string>
+
+    <string name="route_weather_morning">Buenos días.</string>
+
+    <string name="route_weather_night">Buenas noches.</string>
+
+    <string name="route_weather_no_hours">No hay datos por hora para este día. Prueba refrescando el pronóstico.</string>
+
+    <string name="route_weather_now">Ahora</string>
+
+    <string name="route_weather_rain">Lluvia</string>
+
+
+    <string name="route_weather_range">%1$s – %2$s</string>
+
+    <string name="route_weather_ready_to_load">Cargue el pronóstico en esta ubicación GPX.</string>
+
+
+    <string name="route_weather_today">Hoy</string>
+
+    <string name="route_weather_tomorrow">Mañana</string>
+
+
+    <string name="route_weather_visibility">Visibilidad</string>
+
+    <string name="route_weather_wind">Viento</string>
+
+    <string name="weather_choose_location">Elija en el mapa</string>
+
+    <string name="weather_choose_location_hint">Toca un punto o busca un lugar para cargar su tiempo.</string>
+
+    <string name="weather_choose_source">Elige una ruta, usa tu ubicación actual o selecciona un punto en el mapa.</string>
+
+    <string name="weather_finding_location">Encontrar su ubicación actual…</string>
+
+    <string name="weather_load">Tiempo de carga</string>
+
+    <string name="weather_loading">Previsión de carga…</string>
+
+    <string name="weather_location_unavailable">Ubicación no disponible. Permitir acceso a la ubicación e intentar de nuevo, o elegir en el mapa.</string>
+
+    <string name="weather_ready_to_load">Cargue el pronóstico para esta ubicación.</string>
+
+    <string name="weather_selected_location">Ubicación seleccionada</string>
+
+    <string name="weather_source_here">Aquí.</string>
+
+    <string name="weather_source_map">Mapa</string>
+
+    <string name="weather_source_route">Ruta</string>
+
+    <string name="route_weather_history">Historial</string>
+    <string name="route_weather_forecast_days">Días de pronóstico</string>
 </resources>

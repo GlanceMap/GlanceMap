@@ -8,12 +8,12 @@ review). New map popups should pick one of these rather than build their own car
 |---|---|---|---|
 | Place | `PhoneMapPlaceCard` | Compact card between the top map controls and the zoom buttons, 6 dp from the screen edges | Your POIs, offline map features, search results |
 | Prompt | `PhoneMapPromptCard` | Add POI sits below the top controls; other prompts sit above the toolbar | Add POI, weather point, route analysis point B |
-| Result | `PhoneMapResultCard` | Compact card just below the menu, search and compass row | Distance measurement, route analysis |
-| Notice | `PhoneMapNotice` | Short card at the top, under the status bar | Offline map errors, online render errors, location messages, route tool messages |
+| Result | `PhoneMapResultCard` | Compact card just below the menu, search and compass row | Distance measurement, route analysis, live routing |
+| Notice | `PhoneMapNotice` | Short card just below the menu, search and compass row, like place and result cards | Offline map errors, online render errors, location messages |
 
 All four share one shell: a rounded surface with a soft shadow, at most 560 dp wide.
 Prompt, result and notice cards use 20 dp corners and sit 12 dp from the screen edges.
-Result cards start 72 dp below the status bar, like place cards, so a measurement never hides the top controls.
+Result and notice cards start 72 dp below the status bar, like place cards, so they never hide the top controls.
 Place cards use 14 dp corners, sit 6 dp from the screen edges and start 72 dp below the
 status bar, so they clear the menu, search and compass row and end above the zoom buttons. Bottom prompt cards keep 120 dp clear
 of the bottom edge (plus the navigation bar) so they never cover the toolbar or the mode button.
@@ -39,7 +39,7 @@ Place, result and notice cards share the top, so a notice covers a place card un
   (`PhoneMapNavigationTarget`), Save opens POI creation there with its name filled in.
 - **Prompt:** an icon tile, a bold title and a hint, then a tonal primary action (Use
   pointer, Use map centre) and Cancel.
-- **Result:** up to three label-over-value columns, or a bold title when there are no
+- **Result:** label-over-value columns, or a bold title when there are no
   values, a round close button labelled for screen readers ("Clear" for a measurement),
   optional custom content (the route analysis table) and an optional primary action.
 - **Notice:** an amber warning tile, the message, an optional action and a round dismiss
@@ -51,9 +51,9 @@ and tests can match both (`hasText("Elevation A") and hasText("0 m")`).
 ## Stacking
 
 Only one notice shows at a time. The order is: offline map error, then online render
-errors, then the location message, then the route tool message, which waits until the
-others are dismissed. A notice sits at the top, under the status bar, while a result card starts below the top
-controls, so a one-line notice no longer covers a measurement.
+errors, then the location message. The saved-route card, in the result position, waits until
+the offline map error and the location message are dismissed. A notice shares the result position, below the top
+controls, so it covers a measurement until dismissed.
 
 ## Add POI
 
@@ -69,6 +69,21 @@ hands over to the prompt card.
 The checkpoint callout is the one popup anchored to a map point instead of a screen edge. It
 reuses the card style and is described in `phone-hike-checkpoint-callout.md`.
 
+## Distance measurement
+
+Measure uses the shared result card and two hollow A/B rings. The map stays visible
+inside each ring, including during a drag. A contrasting outline and a center dot
+mark the coordinate, with the label above it. The selected endpoint shows a halo
+around the ring during a drag. MapLibre and Mapsforge use the same light and dark theme colors,
+and draw the thin connector over a contrasting casing. The existing 36 dp grab
+radius and two-finger gesture also apply to the smaller markers.
+
+## Map pointer
+
+The centre pointer (`PhoneMapPointerOverlay.kt`) is a 32 dp fine cross: four thin dark slate arms and a
+small open ring in the app green at the middle, all over a white casing so it stays legible on light and
+dark maps. The open centre leaves the exact point visible.
+
 ## Live metric chips
 
 With live elevation or live distance on and the map moved away from your location, the
@@ -77,3 +92,31 @@ an icon, a small label and a bold value each, in the card style. They rest just 
 menu, search and compass row. Every top-aligned card reports its bottom edge to
 `PhoneMapTopOverlays`, and the chips slide just below the lowest open one (8 dp gap), then back
 when it closes. A short card that ends above the chips' resting place does not move them.
+
+## Live routing
+
+The Layers shortcut enables an offline-first BRouter preview on either 2D map renderer after the
+tool panel is closed. The card immediately asks the user to pan the map or reports that it is
+waiting for GPS. It uses the current trusted GPS fix and the detached map pointer. Offline routing
+starts after 150 ms of pointer stillness. The card reports that it is finding a route as soon as
+a destination is available, with a small spinner. While the next route is found, the card stays in
+place with the last route's figures and its Lock and Save buttons turned off; the old line leaves the
+map. An error clears the kept figures. When the foreground 2D map owns location updates, enabling Live
+Routing selects the high-accuracy profile. It requests a fix every 2 seconds without a
+minimum movement distance and treats fixes as fresh for 10 seconds. The camera keeps its
+current follow mode. Active recording or guidance supplies fixes at its own cadence, with
+the existing interval-based freshness window. GPS movements under 15 m reuse the current
+origin for that target. Leaving the map, turning GPS off, opening a competing map
+tool, starting a storage move, or changing the target cancels the old request. The preview
+tries installed routing packs for every target. When packs are missing and Online routing is
+enabled in Route Tools, the card offers online fallback for the current preview session.
+After the user opts in, a missing pack extends the settle time to 2 seconds before
+the app sends the current GPS fix and pointer coordinates to BRouter. Closing the preview
+clears that consent. Other local routing errors stay local.
+
+The active route is drawn through the map's GPX overlay. The result card shows distance,
+ascent, descent, and estimated time in one row. Estimated time uses the phone pacing settings.
+The next row has Lock route and Save route. Locking holds the exact preview and pauses new
+calculations while the user pans, zooms or recenters. Unlocking resumes routing to the pointer.
+Turning Live Routing off clears the lock. The card flags a gap of 100 m or more between the
+route's endpoint and the original target. Save route stores the preview's GPX in the Route Library.

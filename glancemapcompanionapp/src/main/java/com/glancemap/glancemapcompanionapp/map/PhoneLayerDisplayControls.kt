@@ -14,16 +14,17 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddCircle
 import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.Directions
 import androidx.compose.material.icons.filled.Landscape
 import androidx.compose.material.icons.filled.LocationCity
 import androidx.compose.material.icons.filled.RemoveCircle
 import androidx.compose.material.icons.filled.Route
 import androidx.compose.material.icons.filled.Straighten
 import androidx.compose.material.icons.filled.Terrain
-import androidx.compose.material.icons.filled.ViewInAr
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -59,6 +60,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import com.glancemap.glancemapcompanionapp.R
 
@@ -103,6 +105,15 @@ private fun layerShortcutSpecs(
             enabled = true,
             shown = true,
         ) { onSettings(settings.copy(liveDistanceEnabled = !settings.liveDistanceEnabled)) },
+        LayerShortcutSpec(
+            PhoneLayerShortcut.LIVE_ROUTING,
+            R.string.map_layer_live_routing,
+            R.string.map_layer_live_routing,
+            Icons.Filled.Directions,
+            checked = settings.liveRoutingEnabled,
+            enabled = true,
+            shown = true,
+        ) { onSettings(settings.copy(liveRoutingEnabled = !settings.liveRoutingEnabled)) },
         LayerShortcutSpec(
             PhoneLayerShortcut.MEASURE,
             R.string.map_layer_quick_measure,
@@ -162,7 +173,7 @@ private fun layerMapFeatureSpecs(
             PhoneLayerShortcut.TERRAIN_3D,
             R.string.map_layer_quick_terrain,
             R.string.terrain_preview_open,
-            Icons.Filled.ViewInAr,
+            phoneTerrain3dIcon,
             checked = state.terrain3dEnabled,
             enabled = onTerrainPreview != null,
             shown = true,
@@ -267,6 +278,8 @@ private fun layerShortcutTile(
                 Text(
                     stringResource(spec.label),
                     style = MaterialTheme.typography.labelSmall,
+                    // Keeps the longest labels whole in the four-column grid.
+                    autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = 11.sp, stepSize = 0.5.sp),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     textAlign = TextAlign.Center,
@@ -420,10 +433,10 @@ internal fun PhoneMapSource.asComparisonLayer(onlineSource: PhoneOnlineMapSource
 
 internal fun PhoneOfflineThemeConfig.summary(text: (Int) -> String): String {
     val theme = PhoneOfflineThemeCatalog.themeFor(themeId)
-    val style =
-        theme.styles
-            .firstOrNull { it.id == styleId }
-            ?.localizedLabel(text)
-            .orEmpty()
-    return "${theme.label} · $style"
+    return "${theme.label} · ${theme.styleLabel(styleId, text).orEmpty()}"
 }
+
+internal fun PhoneOfflineTheme.styleLabel(
+    styleId: String,
+    text: (Int) -> String,
+): String? = styles.firstOrNull { it.id == styleId }?.localizedLabel(text)

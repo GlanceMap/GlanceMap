@@ -60,8 +60,8 @@ internal fun companionDrawerRow(
     action: DrawerRowAction,
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
-    compact: Boolean = false,
-    trailing: @Composable RowScope.() -> Unit = {},
+    iconTint: Color? = null,
+    supportingText: String? = null,
 ) {
     val selected = action is DrawerRowAction.Navigate && action.selected
     val colors = MaterialTheme.colorScheme
@@ -73,9 +73,8 @@ internal fun companionDrawerRow(
             is DrawerRowAction.Toggle ->
                 Modifier.toggleable(action.checked, role = Role.Switch, onValueChange = action.onCheckedChange)
         }
-    val horizontalPadding = if (compact) 4.dp else rowHorizontalPadding
     // Rows without an icon are sub-items and line up with the labels above them.
-    val startPadding = horizontalPadding + if (icon == null) drawerSubItemIndent else 0.dp
+    val startPadding = rowHorizontalPadding + if (icon == null) drawerSubItemIndent else 0.dp
     Row(
         modifier =
             modifier
@@ -85,37 +84,62 @@ internal fun companionDrawerRow(
                 .clip(CircleShape)
                 .background(if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
                 .then(interaction)
-                .padding(start = startPadding, end = horizontalPadding),
+                .padding(start = startPadding, end = rowHorizontalPadding),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         if (icon != null) {
-            Icon(icon, contentDescription = null, tint = contentColor, modifier = Modifier.size(rowIconSize))
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = iconTint ?: contentColor,
+                modifier = Modifier.size(rowIconSize),
+            )
         }
-        Text(
-            text = label,
-            style = if (compact) MaterialTheme.typography.labelMedium else MaterialTheme.typography.labelLarge,
-            color = if (selected) contentColor else MaterialTheme.colorScheme.onSurface,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+        drawerRowLabel(
+            label = label,
+            supportingText = supportingText,
+            selectedColor = contentColor.takeIf { selected },
             modifier = Modifier.weight(1f),
         )
         if (action is DrawerRowAction.Toggle) {
             // The whole row toggles; the switch only shows the state.
-            compactDrawerSwitch(checked = action.checked, onCheckedChange = null)
+            compactDrawerSwitch(action.checked)
         }
-        trailing()
     }
 }
 
 @Composable
-internal fun compactDrawerSwitch(
-    checked: Boolean,
-    onCheckedChange: ((Boolean) -> Unit)?,
-    modifier: Modifier = Modifier,
+private fun drawerRowLabel(
+    label: String,
+    supportingText: String?,
+    selectedColor: Color?,
+    modifier: Modifier,
 ) {
-    Box(modifier = modifier.size(width = compactSwitchWidth, height = 32.dp), contentAlignment = Alignment.Center) {
-        Switch(checked = checked, onCheckedChange = onCheckedChange, modifier = Modifier.scale(COMPACT_SWITCH_SCALE))
+    Column(modifier = modifier) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelLarge,
+            color = selectedColor ?: MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        if (supportingText != null) {
+            Text(
+                text = supportingText,
+                style = MaterialTheme.typography.labelSmall,
+                color = selectedColor ?: MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+@Composable
+private fun compactDrawerSwitch(checked: Boolean) {
+    Box(modifier = Modifier.size(width = compactSwitchWidth, height = 32.dp), contentAlignment = Alignment.Center) {
+        Switch(checked = checked, onCheckedChange = null, modifier = Modifier.scale(COMPACT_SWITCH_SCALE))
     }
 }
 

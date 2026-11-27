@@ -65,6 +65,8 @@ internal data class MapToolPanelState(
     val splitFraction: Float = DEFAULT_MAP_TOOL_PANEL_FRACTION,
     /** Content settings (Routes, POI or Maps) shown inside the Library panel, like Layers' settings. */
     val librarySettingsTool: MapTool? = null,
+    /** Opened straight on its settings, so Back returns to the map instead of a panel that was never shown. */
+    val openedOnSettings: Boolean = false,
 ) {
     val hasFeatureSettingsBack: Boolean
         get() = contentMode == MapToolContentMode.FEATURE_SETTINGS
@@ -86,7 +88,7 @@ internal data class MapToolPanelState(
                 )
             mode == MapToolPanelMode.CLOSED -> copy(activeTool = tool, mode = MapToolPanelMode.SPLIT)
             else -> copy(activeTool = tool, contentMode = MapToolContentMode.MAIN, librarySettingsTool = null)
-        }
+        }.copy(openedOnSettings = false)
 
     fun showFeatureSettings(): MapToolPanelState =
         takeIf { activeTool in featureSettingsTools }
@@ -139,23 +141,28 @@ internal data class MapToolPanelState(
             ?: this
 
     fun back(): MapToolPanelState =
+        if (contentMode == MapToolContentMode.FEATURE_SETTINGS) {
+            featureSettingsBack()
+        } else {
+            when (mode) {
+                MapToolPanelMode.EXPANDED -> collapse()
+                MapToolPanelMode.SPLIT -> close()
+                MapToolPanelMode.CLOSED -> this
+            }
+        }
+
+    /** Back from a feature-settings page: parent folder, settings root, then the panel or map. */
+    private fun featureSettingsBack(): MapToolPanelState =
         when {
-            contentMode == MapToolContentMode.FEATURE_SETTINGS && activeTool == MapTool.LAYER -> showMainContent()
-            contentMode == MapToolContentMode.FEATURE_SETTINGS && parentSettingsSection() != null ->
-                copy(featureSettingsSection = checkNotNull(parentSettingsSection()))
+            activeTool == MapTool.LAYER -> showMainContent()
+            parentSettingsSection() != null -> copy(featureSettingsSection = checkNotNull(parentSettingsSection()))
             // The general settings root is the SETTINGS main page; returning there (not to a
             // feature-settings copy of it) restores that page's saved scroll position.
-            contentMode == MapToolContentMode.FEATURE_SETTINGS && activeTool == MapTool.SETTINGS -> showMainContent()
-            contentMode == MapToolContentMode.FEATURE_SETTINGS &&
-                featureSettingsSection != MapToolFeatureSettingsSection.ROOT ->
+            activeTool == MapTool.SETTINGS -> showMainContent()
+            featureSettingsSection != MapToolFeatureSettingsSection.ROOT ->
                 copy(featureSettingsSection = MapToolFeatureSettingsSection.ROOT)
-            contentMode == MapToolContentMode.FEATURE_SETTINGS -> showMainContent()
-            else ->
-                when (mode) {
-                    MapToolPanelMode.EXPANDED -> collapse()
-                    MapToolPanelMode.SPLIT -> close()
-                    MapToolPanelMode.CLOSED -> this
-                }
+            openedOnSettings -> close()
+            else -> showMainContent()
         }
 
     fun close(): MapToolPanelState =
@@ -262,6 +269,8 @@ internal data class PhoneMapComparisonState(
     val transparencyPercent: Float = DEFAULT_PHONE_MAP_COMPARISON_TRANSPARENCY_PERCENT,
     val selectionGeneration: Long = 0L,
     val validationRequestGeneration: Long = 0L,
+    /** Set by the panel or the blend bar; the map screen runs the swap and clears it. Not saved. */
+    val swapRequested: Boolean = false,
 ) {
     @Suppress("MaxLineLength") // Keep this compact immutable state helper readable at its call sites.
     fun withTransparency(percent: Float): PhoneMapComparisonState = copy(transparencyPercent = percent.coerceIn(0f, 100f))
@@ -320,6 +329,15 @@ internal data class PhoneMapUiState(
     /** Drag-to-close passes through tiny sizes; keep the sizing the panel had before the drag. */
     fun closeToolAfterDrag(beforeDrag: MapToolPanelState): PhoneMapUiState = copy(toolPanel = beforeDrag.close())
 
+    /** Settings opened from outside their panel, such as from the route builder. */
+    fun openFeatureSettings(tool: MapTool): PhoneMapUiState {
+        val settings = closeTool().selectTool(tool).showFeatureSettings()
+        return settings.copy(
+            toolPanel = settings.toolPanel.copy(openedOnSettings = true),
+            toolLauncherExpanded = false,
+        )
+    }
+
     fun showFeatureSettings(): PhoneMapUiState = copy(toolPanel = toolPanel.showFeatureSettings())
 
     /** Content settings open inside the Library when it is the open panel, else in their own tool. */
@@ -327,7 +345,7 @@ internal data class PhoneMapUiState(
         if (toolPanel.activeTool == MapTool.LIBRARY) {
             copy(toolPanel = toolPanel.showLibrarySettings(tool))
         } else {
-            closeTool().selectTool(tool).showFeatureSettings()
+            openFeatureSettings(tool)
         }
 
     fun nextComparisonSelectionRequest(): PhoneMapUiState =
@@ -407,6 +425,18 @@ internal data class PhoneMapUiState(
         copy(
             mapMode = mapMode.detachFromLocation(currentBearingDegrees),
             cameraCommand = PhoneMapCameraCommand(id = nextCameraCommandId, target = target),
+            nextCameraCommandId = nextCameraCommandId + 1L,
+        )
+
+    /** Frames an opened GPX: the map leaves the location and takes a zoom that fits the track. */
+    fun requestTrackTarget(
+        target: PhoneMapCoordinate,
+        zoom: Double,
+        currentBearingDegrees: Float? = null,
+    ): PhoneMapUiState =
+        copy(
+            mapMode = mapMode.detachFromLocation(currentBearingDegrees),
+            cameraCommand = PhoneMapCameraCommand(id = nextCameraCommandId, target = target, restoredZoom = zoom),
             nextCameraCommandId = nextCameraCommandId + 1L,
         )
 

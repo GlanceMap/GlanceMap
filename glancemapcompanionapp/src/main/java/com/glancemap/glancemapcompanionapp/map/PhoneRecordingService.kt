@@ -269,7 +269,9 @@ internal class PhoneRecordingService :
     private val vibrator by lazy { getSystemService(Vibrator::class.java) }
     private val guidanceTuning: TrailGuidanceTuning
         get() =
-            TrailGuidanceTuning(offRouteDistanceMeters = guidanceFeedbackPreferences.load().offRouteThresholdMeters.toDouble())
+            TrailGuidanceTuning(
+                offRouteDistanceMeters = guidanceFeedbackPreferences.load().offRouteThresholdMeters.toDouble(),
+            )
     private var locationCallback: LocationCallback? = null
     private var guidanceRoute: PhoneGuidanceRouteDraft? = null
     private var guidanceSession: com.glancemap.trailcore.guidance.TrailGuidanceSession? = null

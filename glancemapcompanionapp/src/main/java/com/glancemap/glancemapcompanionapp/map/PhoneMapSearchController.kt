@@ -4,6 +4,7 @@ import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -17,7 +18,10 @@ internal data class PhoneMapSearchUiState(
     val reply: PhoneMapSearchReply = PhoneMapSearchReply(),
 )
 
-/** Editing, closing or changing source invalidates pending work before it can publish stale results. */
+/**
+ * Editing, closing or changing source invalidates pending work before it can publish stale results.
+ * An edit with a live bias searches on its own once typing pauses; the last results stay visible meanwhile.
+ */
 internal class PhoneMapSearchController(
     private val scope: CoroutineScope,
     private val search: suspend (PhoneMapSearchRequest, (PhoneMapSearchReply) -> Unit) -> PhoneMapSearchReply,
@@ -38,10 +42,33 @@ internal class PhoneMapSearchController(
         mutableState.value = PhoneMapSearchUiState(query = state.value.query, online = online)
     }
 
-    fun edit(query: String) {
+    fun edit(
+        query: String,
+        liveBias: PhoneMapCoordinate? = null,
+    ) {
         cancel()
+        val current = state.value
+        val text = query.take(PHONE_MAP_SEARCH_QUERY_LIMIT)
+        val live =
+            liveBias != null &&
+                text.trim().length >= PHONE_MAP_LIVE_SEARCH_MIN_LENGTH &&
+                liveBias.isValidSearchPoint()
         mutableState.value =
-            PhoneMapSearchUiState(query = query.take(PHONE_MAP_SEARCH_QUERY_LIMIT), online = state.value.online)
+            if (live) {
+                current.copy(query = text)
+            } else {
+                PhoneMapSearchUiState(query = text, online = current.online)
+            }
+        if (!live || liveBias == null) return
+        val pendingGeneration = generation
+        job =
+            scope.launch {
+                delay(PHONE_MAP_LIVE_SEARCH_PAUSE_MS)
+                if (generation == pendingGeneration) {
+                    job = null
+                    submit(liveBias)
+                }
+            }
     }
 
     fun submit(bias: PhoneMapCoordinate) {
@@ -53,13 +80,16 @@ internal class PhoneMapSearchController(
         val request = PhoneMapSearchRequest(query, current.online, bias, sourceFiles)
         val started = System.nanoTime()
         PhoneDebugCapture.log("PhoneMapSearch", "event=search_started online=${request.online}")
-        mutableState.value = current.copy(loading = true, searched = true, reply = PhoneMapSearchReply())
+        // The previous results stay until this search has some, so typing does not blank the list.
+        mutableState.value = current.copy(loading = true, searched = true)
         job =
             scope.launch {
                 val reply =
                     try {
                         search(request) { partial ->
-                            if (generation == requestGeneration) mutableState.value = state.value.copy(reply = partial)
+                            if (generation == requestGeneration && partial.results.isNotEmpty()) {
+                                mutableState.value = state.value.copy(reply = partial)
+                            }
                         }
                     } catch (failure: CancellationException) {
                         throw failure
@@ -86,3 +116,7 @@ internal class PhoneMapSearchController(
         mutableState.value = state.value.copy(loading = false)
     }
 }
+
+/** Typing searches by itself after this pause, from this many characters; Search still submits at once. */
+internal const val PHONE_MAP_LIVE_SEARCH_PAUSE_MS = 350L
+internal const val PHONE_MAP_LIVE_SEARCH_MIN_LENGTH = 3

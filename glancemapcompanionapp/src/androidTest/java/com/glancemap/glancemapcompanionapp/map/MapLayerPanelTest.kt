@@ -7,12 +7,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -22,6 +24,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -57,13 +60,11 @@ class MapLayerPanelTest {
     private val progress = SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo)
 
     @Test
-    fun shortcutsOmitGpxAndPoiAndAddSlopeAndNightForOfflineBase() {
+    fun shortcutsOmitPoiAndAddSlopeAndNightForOfflineBase() {
         setContent()
-        listOf(R.string.map_tools_gpx_global_visibility, R.string.map_tools_poi_global_visibility).forEach { label ->
-            composeRule
-                .onNodeWithContentDescription(composeRule.activity.getString(label))
-                .assertDoesNotExist()
-        }
+        composeRule
+            .onNodeWithContentDescription(composeRule.activity.getString(R.string.map_tools_poi_global_visibility))
+            .assertDoesNotExist()
         val night = composeRule.activity.getString(R.string.map_tools_maps_night_mode)
         composeRule.onNodeWithContentDescription(night).assertDoesNotExist()
         val slopeRelief = composeRule.activity.getString(R.string.map_layer_slope_title)
@@ -167,6 +168,35 @@ class MapLayerPanelTest {
     }
 
     @Test
+    fun searchLooksInOfflineAndOnlineMapsAndCanBeCleared() {
+        setContent()
+        composeRule.onNodeWithTag("layer-base-slot").performClick()
+        // The picker opens on the Online tab, yet the search also finds offline maps.
+        composeRule.onNodeWithTag("layer-picker-search").performTextInput("map")
+        composeRule.onNodeWithTag("layer-picker-tab-online").assertDoesNotExist()
+        composeRule.onNodeWithTag("layer-picker-group-offline").assertExists()
+        composeRule.onNodeWithTag("layer-picker-group-online").assertExists()
+        composeRule.onNodeWithTag("layer-picker-${offlineLayer.recentMapKey()}").assertExists()
+        composeRule.onNodeWithTag("layer-picker-${onlineLayer.recentMapKey()}").assertExists()
+
+        composeRule.onNodeWithTag("layer-picker-search-clear").performClick()
+        composeRule.onNodeWithTag("layer-picker-tab-online").assertExists()
+        composeRule.onNodeWithTag("layer-picker-${offlineLayer.recentMapKey()}").assertDoesNotExist()
+    }
+
+    @Test
+    fun offlineTabSearchFiltersTheList() {
+        setContent()
+        composeRule.onNodeWithTag("layer-base-slot").performClick()
+        composeRule.onNodeWithTag("layer-picker-tab-offline").performClick()
+        composeRule.onNodeWithTag("layer-picker-search").performTextInput("long offline")
+        composeRule.onNodeWithTag("layer-picker-${offlineLayer.recentMapKey()}").assertExists()
+        composeRule.onNodeWithTag("layer-picker-search").performTextReplacement("no such map")
+        composeRule.onNodeWithTag("layer-picker-${offlineLayer.recentMapKey()}").assertDoesNotExist()
+        composeRule.onNodeWithTag("layer-picker-empty").assertExists()
+    }
+
+    @Test
     fun compareOnOfflineBaseStartsOnTheSameMapWithAnotherTheme() {
         state.value = state.value.copy(base = PhoneMapSource.Offline(offlineMap))
         setContent()
@@ -214,8 +244,10 @@ class MapLayerPanelTest {
     }
 
     @Test
-    fun blendBarOnTheMapSetsTheMixAndJumpsToEitherMap() {
+    fun blendBarOnTheMapReachesEitherMapAndSwapsOrCloses() {
         var transparency = 50f
+        var swaps = 0
+        var closes = 0
         composeRule.setContent {
             MaterialTheme {
                 Box(Modifier.size(360.dp, 400.dp)) {
@@ -227,7 +259,12 @@ class MapLayerPanelTest {
                             comparisonTheme = PhoneOfflineThemeCatalog.defaultConfig,
                         ),
                         toolbarVisible = false,
-                        onTransparencyChanged = { transparency = it },
+                        onComparisonChange = { change ->
+                            val updated = PhoneMapComparisonState(onlineLayer).withTransparency(transparency).change()
+                            transparency = updated.transparencyPercent
+                            if (updated.layer == null) closes += 1
+                            if (updated.swapRequested) swaps += 1
+                        },
                     )
                 }
             }
@@ -235,10 +272,81 @@ class MapLayerPanelTest {
         composeRule.onNodeWithTag("layer-comparison-mix").assertIsDisplayed()
         composeRule.onNode(progress).performSemanticsAction(SemanticsActions.SetProgress) { it(25f) }
         composeRule.runOnIdle { assertEquals(75f, transparency, 0f) }
-        composeRule.onNodeWithTag("layer-show-base").performClick()
+        composeRule.onNode(progress).performSemanticsAction(SemanticsActions.SetProgress) { it(0f) }
         composeRule.runOnIdle { assertEquals(100f, transparency, 0f) }
-        composeRule.onNodeWithTag("layer-show-comparison").performClick()
+        composeRule.onNode(progress).performSemanticsAction(SemanticsActions.SetProgress) { it(100f) }
         composeRule.runOnIdle { assertEquals(0f, transparency, 0f) }
+        composeRule.onNodeWithTag("layer-mix-swap").performTouchInput { click() }
+        composeRule.onNodeWithTag("layer-mix-close").performTouchInput { click() }
+        composeRule.runOnIdle {
+            assertEquals(1, swaps)
+            assertEquals(1, closes)
+        }
+    }
+
+    @Test
+    fun blendBarIsSymmetricWithStylesBelowTheSliderAndFloatingActions() {
+        composeRule.setContent {
+            MaterialTheme {
+                Box(Modifier.size(320.dp, 400.dp).testTag("blend-bar-root")) {
+                    phoneMapComparisonBlendOverlay(
+                        PhoneMapComparisonBlendInput(
+                            base = offlineLayer,
+                            comparison = PhoneMapComparisonState(offlineLayer),
+                            baseTheme = PhoneOfflineThemeCatalog.defaultConfig,
+                            comparisonTheme = PhoneOfflineThemeConfig(PhoneOfflineThemeCatalog.OPENHIKING_THEME_ID, "topo"),
+                        ),
+                        toolbarVisible = false,
+                        onComparisonChange = {},
+                    )
+                }
+            }
+        }
+
+        val card = composeRule.onNodeWithTag("layer-comparison-mix").fetchSemanticsNode().boundsInRoot
+        val swap = composeRule.onNodeWithTag("layer-mix-swap").fetchSemanticsNode().boundsInRoot
+        val close = composeRule.onNodeWithTag("layer-mix-close").fetchSemanticsNode().boundsInRoot
+        val slider = composeRule.onNode(progress).fetchSemanticsNode().boundsInRoot
+        val root = composeRule.onNodeWithTag("blend-bar-root").fetchSemanticsNode().boundsInRoot
+        assertEquals(root.center.x, card.center.x, 1f)
+        assertEquals(card.center.x, slider.center.x, 1f)
+        assertEquals(card.center.y, slider.center.y, 1f)
+        assertEquals(card.center.y, swap.center.y, 1f)
+        assertEquals(card.center.y, close.center.y, 1f)
+        assertTrue(swap.right <= card.left)
+        assertTrue(close.left >= card.right)
+        assertEquals(card.left - swap.left, close.right - card.right, 1f)
+        assertTrue(card.height < with(composeRule.density) { 72.dp.toPx() })
+        val hiking = composeRule.activity.getString(R.string.map_theme_style_hiking)
+        val theme = composeRule.onNodeWithText("Elevate").fetchSemanticsNode().boundsInRoot
+        val style = composeRule.onNodeWithText(hiking).fetchSemanticsNode().boundsInRoot
+        assertTrue(theme.bottom <= slider.top)
+        assertTrue(style.top >= slider.bottom)
+        assertEquals(theme.left, style.left, 1f)
+        composeRule.onNodeWithText("OpenHiking layers").assertIsDisplayed()
+    }
+
+    @Test
+    fun blendBarShowsTheThemeOrOnlineUnderTwoDifferentMaps() {
+        composeRule.setContent {
+            MaterialTheme {
+                Box(Modifier.size(360.dp, 400.dp)) {
+                    phoneMapComparisonBlendOverlay(
+                        PhoneMapComparisonBlendInput(
+                            base = offlineLayer,
+                            comparison = PhoneMapComparisonState(onlineLayer),
+                            baseTheme = PhoneOfflineThemeCatalog.defaultConfig,
+                            comparisonTheme = PhoneOfflineThemeCatalog.defaultConfig,
+                        ),
+                        toolbarVisible = false,
+                        onComparisonChange = {},
+                    )
+                }
+            }
+        }
+
+        composeRule.onNodeWithText("Elevate").assertIsDisplayed()
+        composeRule.onNodeWithText(composeRule.activity.getString(R.string.map_layer_online)).assertIsDisplayed()
     }
 
     @Test
@@ -254,7 +362,7 @@ class MapLayerPanelTest {
                             comparisonTheme = PhoneOfflineThemeCatalog.defaultConfig,
                         ),
                         toolbarVisible = false,
-                        onTransparencyChanged = {},
+                        onComparisonChange = {},
                     )
                 }
             }

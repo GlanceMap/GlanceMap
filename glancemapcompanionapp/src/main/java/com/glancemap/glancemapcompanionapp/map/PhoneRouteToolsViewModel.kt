@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.routes.CompanionGpxRouteParser
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRepository
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryUiState
 import com.glancemap.glancemapcompanionapp.routing.PhoneBRouterRoutePlanner
@@ -14,12 +15,13 @@ import com.glancemap.trailcore.routing.BRouterRouteOutput
 import com.glancemap.trailcore.routing.BRouterRouteRequest
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.text.DateFormat
+import java.util.Date
 
 internal enum class PhoneRouteCreationMode {
     CURRENT_TO_DESTINATION,
@@ -52,84 +54,103 @@ internal data class PhoneRouteToolsUiState(
     val pointA: GeoPoint? = null,
     val pointB: GeoPoint? = null,
     val destination: GeoPoint? = null,
+    /** Where a route to a destination starts: the location when the destination was placed. */
+    val origin: GeoPoint? = null,
     val chainPoints: List<GeoPoint> = emptyList(),
     val coordinateLatitude: String = "",
     val coordinateLongitude: String = "",
     val editableRoutes: List<PhoneMapGpxItem> = emptyList(),
     val selectedRouteId: String? = null,
     val isRouting: Boolean = false,
-    val multiPointRoutePreview: PhoneMultiPointRoutePreview? = null,
-    val isMultiPointPreviewLoading: Boolean = false,
-    val multiPointPreviewMessage: String? = null,
+    val draft: PhoneRouteDraft? = null,
+    val options: PhoneRouteOptions = PhoneRouteOptions(),
+    val onlineRouting: Boolean = true,
     val message: String? = null,
     val savedRouteId: String? = null,
 )
 
-/** Owns the first phone route flow while keeping BRouter work off the Compose/map thread. */
-@Suppress("TooManyFunctions") // Creation, modification, and dialog state transitions share one view-model boundary.
+/** Owns the phone route flow while keeping BRouter work off the Compose/map thread. */
+@Suppress("TooManyFunctions") // Creation, modification, and draft state transitions share one view-model boundary.
 internal class PhoneRouteToolsViewModel(
     application: Application,
 ) : AndroidViewModel(application) {
     private val planner = PhoneBRouterRoutePlanner(application)
     private val repository = RouteLibraryRepository(application)
     private val generalSettings = PhoneGeneralSettingsPreferences(application)
+    private val preferences = PhoneRouteToolsPreferences(application)
     private val gpxToolPreferences = PhoneGpxToolPreferences(application)
     private val _uiState = MutableStateFlow(PhoneRouteToolsUiState())
     val uiState: StateFlow<PhoneRouteToolsUiState> = _uiState.asStateFlow()
-    private var multiPointPreviewJob: Job? = null
-    private var multiPointPreviewGeneration = 0L
+    private var gpxSettings = PhoneMapGpxSettings()
+    private var pacingSettings = PhoneGeneralSettings()
+    private val draftRouter =
+        PhoneRouteDraftRouter(
+            scope = viewModelScope,
+            route = ::routeLeg,
+            summarize = { points ->
+                withContext(Dispatchers.Default) {
+                    buildPhoneRoutedRouteSelectionPreview(points, gpxSettings, pacingSettings)
+                }
+            },
+            errorMessage = { error ->
+                error.message?.takeIf(String::isNotBlank) ?: text(R.string.map_route_tools_preview_failed)
+            },
+            onChanged = { draft -> _uiState.value = _uiState.value.copy(draft = draft) },
+        )
 
-    fun open(editableRoutes: List<PhoneMapGpxItem> = emptyList()) {
-        invalidateMultiPointPreview()
-        _uiState.value = PhoneRouteToolsUiState(isOpen = true, editableRoutes = editableRoutes)
+    /** Starts the last used map mode, or returns to the unfinished route that is still on the map. */
+    fun openBuilder(editableRoutes: List<PhoneMapGpxItem>) {
+        if (_uiState.value.isMapBuilder()) {
+            updateEditableRoutes(editableRoutes)
+        } else {
+            startMode(preferences.loadMode(), editableRoutes)
+        }
+    }
+
+    fun updateEditableRoutes(editableRoutes: List<PhoneMapGpxItem>) {
+        val state = _uiState.value
+        if (state.isOpen && state.editableRoutes != editableRoutes) {
+            _uiState.value = state.copy(editableRoutes = editableRoutes)
+            refreshDraft()
+        }
     }
 
     fun chooseMode(mode: PhoneRouteCreationMode) {
-        invalidateMultiPointPreview()
-        val toolKind =
-            if (mode == PhoneRouteCreationMode.MODIFY_ROUTE) {
-                PhoneRouteToolKind.MODIFY
-            } else {
-                PhoneRouteToolKind.CREATE
-            }
+        if (_uiState.value.isRouting) return
+        preferences.saveMode(mode)
+        startMode(mode, _uiState.value.editableRoutes)
+    }
+
+    private fun startMode(
+        mode: PhoneRouteCreationMode,
+        editableRoutes: List<PhoneMapGpxItem>,
+    ) {
+        draftRouter.clear()
         _uiState.value =
             PhoneRouteToolsUiState(
                 isOpen = true,
-                toolKind = toolKind,
+                toolKind =
+                    if (mode == PhoneRouteCreationMode.MODIFY_ROUTE) {
+                        PhoneRouteToolKind.MODIFY
+                    } else {
+                        PhoneRouteToolKind.CREATE
+                    },
                 mode = mode,
-                editableRoutes = _uiState.value.editableRoutes,
+                editableRoutes = editableRoutes,
+                options = preferences.loadOptions(generalSettings.load().activityProfile),
+                onlineRouting = generalSettings.isOnlineRoutingEnabled(),
             )
     }
 
     fun chooseToolKind(kind: PhoneRouteToolKind) {
-        invalidateMultiPointPreview()
         val state = _uiState.value
         if (!state.isOpen || state.isRouting) return
-        _uiState.value =
-            state.copy(
-                toolKind = kind,
-                mode =
-                    if (kind == PhoneRouteToolKind.MODIFY) {
-                        PhoneRouteCreationMode.MODIFY_ROUTE
-                    } else {
-                        null
-                    },
-                pointA = null,
-                pointB = null,
-                destination = null,
-                chainPoints = emptyList(),
-                coordinateLatitude = "",
-                coordinateLongitude = "",
-                selectedRouteId = null,
-                multiPointRoutePreview = null,
-                isMultiPointPreviewLoading = false,
-                multiPointPreviewMessage = null,
-                message = null,
-            )
+        val mode =
+            if (kind == PhoneRouteToolKind.MODIFY) PhoneRouteCreationMode.MODIFY_ROUTE else preferences.loadMode()
+        startMode(mode, state.editableRoutes)
     }
 
     fun chooseModificationMode(mode: PhoneRouteModificationMode) {
-        invalidateMultiPointPreview()
         val state = _uiState.value
         if (!state.isOpen || state.mode != PhoneRouteCreationMode.MODIFY_ROUTE || state.isRouting) return
         _uiState.value =
@@ -141,6 +162,82 @@ internal class PhoneRouteToolsViewModel(
                 message = null,
             )
     }
+
+    fun updateOptions(options: PhoneRouteOptions) {
+        if (_uiState.value.isRouting) return
+        preferences.saveOptions(generalSettings.load().activityProfile, options)
+        _uiState.value = _uiState.value.copy(options = options, message = null)
+        refreshDraft()
+    }
+
+    fun setOnlineRouting(enabled: Boolean) {
+        if (_uiState.value.isRouting) return
+        generalSettings.setOnlineRoutingEnabled(enabled)
+        _uiState.value = _uiState.value.copy(onlineRouting = enabled, message = null)
+        refreshDraft()
+    }
+
+    /** Pace settings change the estimated time, and the activity profile changes the routing styles. */
+    fun updatePacing(
+        settings: PhoneMapGpxSettings,
+        general: PhoneGeneralSettings,
+    ) {
+        val profileChanged = general.activityProfile != pacingSettings.activityProfile
+        gpxSettings = settings
+        pacingSettings = general
+        val state = _uiState.value
+        if (!state.isOpen || state.isRouting) return
+        if (profileChanged) {
+            _uiState.value = state.copy(options = preferences.loadOptions(general.activityProfile))
+        }
+        refreshDraft()
+    }
+
+    fun retryDraft() = refreshDraft()
+
+    /** Adds the first point again at the end, so the route returns to where it starts. */
+    fun returnToStart() = updateChain { it.returningToStart() }
+
+    fun reverseDraft() = updateChain { it.asReversed().toList() }
+
+    private fun updateChain(change: (List<GeoPoint>) -> List<GeoPoint>) {
+        val state = _uiState.value
+        if (!state.isMapBuilder() || state.isRouting || state.mode != PhoneRouteCreationMode.MULTI_POINT_CHAIN) return
+        _uiState.value = state.copy(chainPoints = change(state.chainPoints), message = null)
+        refreshDraft()
+    }
+
+    private fun refreshDraft() {
+        val state = _uiState.value
+        if (state.isRouting) return
+        if (!state.isMapBuilder()) {
+            if (state.draft != null) draftRouter.clear()
+            return
+        }
+        draftRouter.update(
+            PhoneRouteDraftRequest(
+                waypoints = state.mapRouteCreationPoints(),
+                options = state.options,
+                online = state.onlineRouting,
+                existingPoints = state.extendedRoutePoints(),
+            ),
+        )
+    }
+
+    /** Reads the section back from its GPX, which can carry turn hints that the plain points do not. */
+    private suspend fun routeLeg(leg: PhoneRouteLeg): List<TrailPoint> =
+        withContext(Dispatchers.IO) {
+            val output = planner.createRoute(routeRequest(leg.origin, leg.destination, options = leg.options))
+            runCatching {
+                output.gpxBytes
+                    .inputStream()
+                    .use(CompanionGpxRouteParser::parse)
+                    .points
+            }.getOrDefault(output.points)
+                .also { points -> require(points.size >= 2) { text(R.string.map_route_tools_preview_empty) } }
+        }
+
+    private fun text(resource: Int): String = getApplication<Application>().getString(resource)
 
     fun updateCoordinates(
         latitude: String,
@@ -157,8 +254,8 @@ internal class PhoneRouteToolsViewModel(
     }
 
     fun selectRoute(routeId: String) {
-        invalidateMultiPointPreview()
         val state = _uiState.value
+        if (state.isRouting) return
         if (state.editableRoutes.any { route -> route.id == routeId && route.isEditable }) {
             _uiState.value =
                 if (state.selectedRouteId == routeId) {
@@ -169,12 +266,10 @@ internal class PhoneRouteToolsViewModel(
                         pointA = null,
                         pointB = null,
                         destination = null,
-                        multiPointRoutePreview = null,
-                        isMultiPointPreviewLoading = false,
-                        multiPointPreviewMessage = null,
                         message = null,
                     )
                 }
+            refreshDraft()
         }
     }
 
@@ -183,13 +278,17 @@ internal class PhoneRouteToolsViewModel(
         "LongMethod",
         "NestedBlockDepth",
     ) // Point selection is a finite mode/state transition and is kept atomic.
-    fun selectMapPoint(point: GeoPoint) {
+    fun selectMapPoint(
+        point: GeoPoint,
+        currentLocation: GeoPoint? = null,
+    ) {
         val state = _uiState.value
-        if (!state.isOpen || state.isRouting || state.isMultiPointPreviewLoading) return
-        invalidateMultiPointPreview()
+        if (!state.isOpen || state.isRouting) return
         _uiState.value =
             when (state.mode) {
-                PhoneRouteCreationMode.CURRENT_TO_DESTINATION -> state.copy(destination = point, message = null)
+                PhoneRouteCreationMode.CURRENT_TO_DESTINATION ->
+                    state.copy(origin = currentLocation, destination = point, message = null)
+
                 PhoneRouteCreationMode.POINT_A_TO_B ->
                     when {
                         state.pointA == null -> state.copy(pointA = point, message = null)
@@ -198,10 +297,11 @@ internal class PhoneRouteToolsViewModel(
                     }
 
                 PhoneRouteCreationMode.MULTI_POINT_CHAIN ->
-                    if (state.chainPoints.size < PHONE_ROUTE_TOOLS_MAX_CHAIN_POINTS) {
-                        state.copy(chainPoints = state.chainPoints + point, message = null)
-                    } else {
-                        state
+                    when {
+                        state.chainPoints.size >= PHONE_ROUTE_TOOLS_MAX_CHAIN_POINTS -> state
+                        // A second press at the same place adds nothing.
+                        state.chainPoints.lastOrNull() == point -> state
+                        else -> state.copy(chainPoints = state.chainPoints + point, message = null)
                     }
 
                 PhoneRouteCreationMode.EXTEND_ROUTE_TO_DESTINATION ->
@@ -253,141 +353,69 @@ internal class PhoneRouteToolsViewModel(
                 PhoneRouteCreationMode.COORDINATES -> state
                 null -> state
             }
+        refreshDraft()
+    }
+
+    /** A destination placed before the first GPS fix starts from that fix once it arrives. */
+    fun updateCurrentLocation(location: GeoPoint) {
+        val state = _uiState.value
+        val waitsForLocation =
+            state.mode == PhoneRouteCreationMode.CURRENT_TO_DESTINATION &&
+                state.destination != null &&
+                state.origin == null
+        if (!state.isOpen || state.isRouting || !waitsForLocation) return
+        _uiState.value = state.copy(origin = location)
+        refreshDraft()
     }
 
     fun resetMapPoints() {
         val state = _uiState.value
-        if (!state.isOpen || state.isRouting || state.isMultiPointPreviewLoading) return
-        invalidateMultiPointPreview()
+        if (!state.isOpen || state.isRouting) return
         _uiState.value =
             state.copy(
                 pointA = null,
                 pointB = null,
                 destination = null,
+                origin = null,
                 chainPoints = emptyList(),
                 coordinateLatitude = "",
                 coordinateLongitude = "",
                 message = null,
             )
+        refreshDraft()
     }
 
     fun undoLastMapPoint() {
         val state = _uiState.value
-        if (!state.isOpen || state.isRouting || state.isMultiPointPreviewLoading) return
-        invalidateMultiPointPreview()
+        if (!state.isOpen || state.isRouting) return
         _uiState.value = state.undoLastMapPoint()
-    }
-
-    fun previewMultiPointRoute(
-        settings: PhoneMapGpxSettings,
-        pacingSettings: PhoneGeneralSettings,
-    ) {
-        invalidateMultiPointPreview()
-        val state = _uiState.value
-        if (
-            !state.isOpen ||
-            state.isRouting ||
-            state.mode != PhoneRouteCreationMode.MULTI_POINT_CHAIN ||
-            state.chainPoints.size < MIN_CHAIN_POINTS
-        ) {
-            _uiState.value =
-                state.copy(
-                    multiPointRoutePreview = null,
-                    isMultiPointPreviewLoading = false,
-                    multiPointPreviewMessage = null,
-                )
-            return
-        }
-
-        val generation = multiPointPreviewGeneration
-        val requestState = state
-        val previousPreview =
-            state.multiPointRoutePreview?.takeIf {
-                it.chainPointCount == state.chainPoints.size - 1
-            }
-        _uiState.value =
-            state.copy(
-                multiPointRoutePreview = previousPreview,
-                isMultiPointPreviewLoading = true,
-                multiPointPreviewMessage = null,
-            )
-
-        multiPointPreviewJob =
-            viewModelScope.launch {
-                try {
-                    val output =
-                        withContext(Dispatchers.IO) {
-                            planner.createRoute(buildRequest(requestState, null))
-                        }
-                    val summary =
-                        withContext(Dispatchers.Default) {
-                            buildPhoneRoutedRouteSelectionPreview(
-                                points = output.points,
-                                settings = settings,
-                                generalSettings = pacingSettings,
-                            )
-                        } ?: error(
-                            getApplication<Application>().getString(R.string.map_route_tools_preview_empty),
-                        )
-                    if (generation != multiPointPreviewGeneration) return@launch
-                    val current = _uiState.value
-                    if (
-                        current.mode != PhoneRouteCreationMode.MULTI_POINT_CHAIN ||
-                        current.chainPoints != requestState.chainPoints ||
-                        current.isRouting
-                    ) {
-                        return@launch
-                    }
-                    _uiState.value =
-                        current.copy(
-                            multiPointRoutePreview =
-                                PhoneMultiPointRoutePreview(
-                                    chainPointCount = requestState.chainPoints.size,
-                                    points = output.points,
-                                    summary = summary,
-                                ),
-                            isMultiPointPreviewLoading = false,
-                            multiPointPreviewMessage = null,
-                        )
-                } catch (cancelled: CancellationException) {
-                    throw cancelled
-                } catch (error: Exception) {
-                    if (generation != multiPointPreviewGeneration) return@launch
-                    _uiState.value =
-                        _uiState.value.copy(
-                            isMultiPointPreviewLoading = false,
-                            multiPointPreviewMessage =
-                                error.message?.takeIf(String::isNotBlank)
-                                    ?: getApplication<Application>().getString(
-                                        R.string.map_route_tools_preview_failed,
-                                    ),
-                        )
-                }
-            }
+        refreshDraft()
     }
 
     fun create(currentLocation: PhoneMapLocation?) {
         val state = _uiState.value
-        if (!state.isOpen || state.isRouting || state.isMultiPointPreviewLoading) return
+        val isIncompleteDraft = state.isMapBuilder() && state.draft?.isReady != true
+        if (!state.isOpen || state.isRouting || isIncompleteDraft) return
         val validationError = validate(state, currentLocation)
         if (validationError != null) {
             _uiState.value = state.copy(message = validationError)
             return
         }
 
-        invalidateMultiPointPreview()
+        // Exactly the route shown on the map is saved; routing it again could give another one.
+        val draftPoints = draftRouter.routePoints().takeIf { state.isMapBuilder() }
         _uiState.value =
             state.copy(
                 isRouting = true,
-                isMultiPointPreviewLoading = false,
-                multiPointPreviewMessage = null,
                 message = null,
                 savedRouteId = null,
             )
         viewModelScope.launch {
-            val result = runCatching { withContext(Dispatchers.IO) { createAndSave(state, currentLocation) } }
+            val result =
+                runCatching { withContext(Dispatchers.IO) { createAndSave(state, currentLocation, draftPoints) } }
             result
                 .onSuccess { saved ->
+                    draftRouter.clear()
                     _uiState.value =
                         PhoneRouteToolsUiState(
                             message =
@@ -421,7 +449,7 @@ internal class PhoneRouteToolsViewModel(
             val text: (Int) -> String = getApplication<Application>()::getString
             when (state.mode) {
                 PhoneRouteCreationMode.CURRENT_TO_DESTINATION -> {
-                    requireNotNull(currentLocation) {
+                    requireNotNull(state.origin) {
                         text(R.string.map_route_tools_current_location_missing)
                     }
                     requireNotNull(state.destination) {
@@ -527,33 +555,29 @@ internal class PhoneRouteToolsViewModel(
     private suspend fun createAndSave(
         state: PhoneRouteToolsUiState,
         currentLocation: PhoneMapLocation?,
+        draftPoints: List<TrailPoint>?,
     ): RouteLibraryUiState {
         val generated =
             when (state.mode) {
                 PhoneRouteCreationMode.CURRENT_TO_DESTINATION,
                 PhoneRouteCreationMode.POINT_A_TO_B,
                 PhoneRouteCreationMode.MULTI_POINT_CHAIN,
-                PhoneRouteCreationMode.COORDINATES,
-                -> planner.createRoute(buildRequest(state, currentLocation))
+                -> newRouteOutput(checkNotNull(draftPoints))
 
-                PhoneRouteCreationMode.EXTEND_ROUTE_TO_DESTINATION -> {
-                    val route = selectedEditableRoute(state)
-                    val output =
-                        planner.createRoute(
-                            routeRequest(
-                                origin =
-                                    route.track.points
-                                        .last()
-                                        .location,
-                                destination = checkNotNull(state.destination),
-                            ),
-                        )
+                PhoneRouteCreationMode.COORDINATES ->
+                    planner.createRoute(
+                        routeRequest(
+                            origin = requireNotNull(currentLocation).toGeoPoint(),
+                            destination = state.coordinatesDestination(),
+                        ),
+                    )
+
+                PhoneRouteCreationMode.EXTEND_ROUTE_TO_DESTINATION ->
                     editedOutput(
-                        route = route,
-                        points = mergePhoneRoutePoints(route.track.points, output.points),
+                        route = selectedEditableRoute(state),
+                        points = checkNotNull(draftPoints),
                         suffix = "extended",
                     )
-                }
 
                 PhoneRouteCreationMode.MODIFY_ROUTE -> createModifiedRoute(state)
                 null ->
@@ -564,41 +588,17 @@ internal class PhoneRouteToolsViewModel(
         return repository.saveGeneratedRoute(generated)
     }
 
-    private fun buildRequest(
-        state: PhoneRouteToolsUiState,
-        currentLocation: PhoneMapLocation?,
-    ): BRouterRouteRequest =
-        when (state.mode) {
-            PhoneRouteCreationMode.CURRENT_TO_DESTINATION ->
-                routeRequest(
-                    origin = requireNotNull(currentLocation).toGeoPoint(),
-                    destination = requireNotNull(state.destination),
-                )
-
-            PhoneRouteCreationMode.POINT_A_TO_B ->
-                routeRequest(
-                    origin = requireNotNull(state.pointA),
-                    destination = requireNotNull(state.pointB),
-                )
-
-            PhoneRouteCreationMode.MULTI_POINT_CHAIN ->
-                routeRequest(
-                    origin = state.chainPoints.first(),
-                    destination = state.chainPoints.last(),
-                    viaPoints = state.chainPoints.drop(1).dropLast(1),
-                )
-
-            PhoneRouteCreationMode.COORDINATES ->
-                routeRequest(
-                    origin = requireNotNull(currentLocation).toGeoPoint(),
-                    destination = state.coordinatesDestination(),
-                )
-
-            else ->
-                error(
-                    getApplication<Application>().getString(R.string.route_tools_this_route_action_does_not_use_a),
-                )
-        }
+    private fun newRouteOutput(points: List<TrailPoint>): BRouterRouteOutput {
+        val now = Date()
+        val date = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(now)
+        val title = getApplication<Application>().getString(R.string.route_builder_new_route_name, date)
+        return BRouterRouteOutput(
+            fileName = "route-${now.time}.gpx",
+            title = title,
+            gpxBytes = encodePhoneRouteGpx(title, points, includeGuidanceHints = true),
+            points = points,
+        )
+    }
 
     private suspend fun createModifiedRoute(state: PhoneRouteToolsUiState): BRouterRouteOutput {
         val route = selectedEditableRoute(state)
@@ -737,19 +737,17 @@ internal class PhoneRouteToolsViewModel(
     private fun routeRequest(
         origin: GeoPoint,
         destination: GeoPoint,
-        viaPoints: List<GeoPoint> = emptyList(),
-    ): BRouterRouteRequest {
-        val options = gpxToolPreferences.load(generalSettings.load().activityProfile)
-        return BRouterRouteRequest(
+        options: PhoneRouteOptions = _uiState.value.options,
+    ): BRouterRouteRequest =
+        BRouterRouteRequest(
             origin = origin,
             destination = destination,
-            viaPoints = viaPoints,
             preset = options.preset,
             useElevation = options.useElevation,
             allowFerries = options.allowFerries,
-            customHikeParams = options.hike,
+            // Hike tuning from Settings > GPX creation; the builder sheet owns the other options.
+            customHikeParams = gpxToolPreferences.load(generalSettings.load().activityProfile).hike,
         )
-    }
 
     private fun selectedEditableRoute(state: PhoneRouteToolsUiState): PhoneMapGpxItem =
         state.editableRoutes
@@ -803,14 +801,8 @@ internal class PhoneRouteToolsViewModel(
     }
 
     fun cancel() {
-        invalidateMultiPointPreview()
+        draftRouter.clear()
         _uiState.value = PhoneRouteToolsUiState()
-    }
-
-    private fun invalidateMultiPointPreview() {
-        multiPointPreviewGeneration += 1
-        multiPointPreviewJob?.cancel()
-        multiPointPreviewJob = null
     }
 
     fun dismissMessage() {

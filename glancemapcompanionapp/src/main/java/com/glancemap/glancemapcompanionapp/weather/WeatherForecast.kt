@@ -22,15 +22,25 @@ data class WeatherForecastLocation(
     }
 }
 
+// Keep field names stable across release builds and read snapshots from earlier minified versions.
 data class WeatherForecast(
+    @field:SerializedName(value = "location", alternate = ["a"])
     val location: WeatherForecastLocation,
+    @field:SerializedName(value = "fetchedAtEpochMillis", alternate = ["b"])
     val fetchedAtEpochMillis: Long,
+    @field:SerializedName(value = "current", alternate = ["c"])
     val current: WeatherCurrentConditions,
+    @field:SerializedName(value = "nextHour", alternate = ["d"])
     val nextHour: WeatherHourlyOutlook?,
+    @field:SerializedName(value = "hourly", alternate = ["e"])
     val hourly: List<WeatherHourlyOutlook> = emptyList(),
+    @field:SerializedName(value = "daily", alternate = ["f"])
     val daily: List<WeatherDailyOutlook> = emptyList(),
-    @field:com.google.gson.annotations.SerializedName("timeZoneId")
+    @field:SerializedName(value = "timeZoneId", alternate = ["g"])
     val timeZoneId: String? = null,
+    /** Height of the terrain Open-Meteo used for this point; absent in older saved forecasts. */
+    @field:SerializedName("modelElevationMeters")
+    val modelElevationMeters: Double? = null,
 ) {
     init {
         require(fetchedAtEpochMillis >= 0L)
@@ -38,37 +48,95 @@ data class WeatherForecast(
 }
 
 data class WeatherCurrentConditions(
+    @field:SerializedName(value = "temperatureCelsius", alternate = ["a"])
     val temperatureCelsius: Double?,
+    @field:SerializedName(value = "apparentTemperatureCelsius", alternate = ["b"])
     val apparentTemperatureCelsius: Double?,
+    @field:SerializedName(value = "weatherCode", alternate = ["c"])
     val weatherCode: Int?,
+    @field:SerializedName(value = "windSpeedKilometersPerHour", alternate = ["d"])
     val windSpeedKilometersPerHour: Double?,
+    @field:SerializedName(value = "windGustKilometersPerHour", alternate = ["e"])
     val windGustKilometersPerHour: Double?,
+    /** Direction the wind blows from, in degrees. */
+    @field:SerializedName("windDirectionDegrees")
+    val windDirectionDegrees: Double? = null,
 )
 
 data class WeatherHourlyOutlook(
+    @field:SerializedName(value = "precipitationProbabilityPercent", alternate = ["a"])
     val precipitationProbabilityPercent: Double?,
+    @field:SerializedName(value = "precipitationMillimeters", alternate = ["b"])
     val precipitationMillimeters: Double?,
+    @field:SerializedName(value = "weatherCode", alternate = ["c"])
     val weatherCode: Int?,
+    @field:SerializedName(value = "windSpeedKilometersPerHour", alternate = ["d"])
     val windSpeedKilometersPerHour: Double?,
+    @field:SerializedName(value = "windGustKilometersPerHour", alternate = ["e"])
     val windGustKilometersPerHour: Double?,
+    @field:SerializedName(value = "visibilityMeters", alternate = ["f"])
     val visibilityMeters: Double?,
+    @field:SerializedName(value = "freezingLevelHeightMeters", alternate = ["g"])
     val freezingLevelHeightMeters: Double?,
     /** Local ISO-8601 time returned for this location by Open-Meteo. */
+    @field:SerializedName(value = "timeIso8601", alternate = ["h"])
     val timeIso8601: String? = null,
+    @field:SerializedName(value = "temperatureCelsius", alternate = ["i"])
     val temperatureCelsius: Double? = null,
+    @field:SerializedName(value = "apparentTemperatureCelsius", alternate = ["j"])
     val apparentTemperatureCelsius: Double? = null,
+    /** Direction the wind blows from, in degrees. */
+    @field:SerializedName("windDirectionDegrees")
+    val windDirectionDegrees: Double? = null,
+    @field:SerializedName("uvIndex")
+    val uvIndex: Double? = null,
+    /** Convective available potential energy, in J/kg: the fuel for thunderstorms. */
+    @field:SerializedName("capeJoulesPerKilogram")
+    val capeJoulesPerKilogram: Double? = null,
+    @field:SerializedName("lowCloudCoverPercent")
+    val lowCloudCoverPercent: Double? = null,
+    @field:SerializedName("snowDepthMeters")
+    val snowDepthMeters: Double? = null,
+    @field:SerializedName("snowfallCentimeters")
+    val snowfallCentimeters: Double? = null,
+    /** Conditions on the 700 hPa pressure level, about 3000 m above sea level. */
+    @field:SerializedName("upper")
+    val upper: WeatherUpperAirOutlook? = null,
+)
+
+/** Free-air conditions on one pressure level, above the terrain-following surface values. */
+data class WeatherUpperAirOutlook(
+    @field:SerializedName("heightMeters")
+    val heightMeters: Double?,
+    @field:SerializedName("temperatureCelsius")
+    val temperatureCelsius: Double?,
+    @field:SerializedName("windSpeedKilometersPerHour")
+    val windSpeedKilometersPerHour: Double?,
+    @field:SerializedName("windDirectionDegrees")
+    val windDirectionDegrees: Double?,
 )
 
 data class WeatherDailyOutlook(
+    @field:SerializedName(value = "date", alternate = ["a"])
     val date: String,
+    @field:SerializedName(value = "weatherCode", alternate = ["b"])
     val weatherCode: Int?,
+    @field:SerializedName(value = "minimumTemperatureCelsius", alternate = ["c"])
     val minimumTemperatureCelsius: Double?,
+    @field:SerializedName(value = "maximumTemperatureCelsius", alternate = ["d"])
     val maximumTemperatureCelsius: Double?,
+    @field:SerializedName(value = "precipitationProbabilityPercent", alternate = ["e"])
     val precipitationProbabilityPercent: Double?,
+    @field:SerializedName(value = "precipitationMillimeters", alternate = ["f"])
     val precipitationMillimeters: Double?,
+    @field:SerializedName(value = "windGustKilometersPerHour", alternate = ["g"])
     val windGustKilometersPerHour: Double?,
+    @field:SerializedName(value = "sunriseIso8601", alternate = ["h"])
     val sunriseIso8601: String?,
+    @field:SerializedName(value = "sunsetIso8601", alternate = ["i"])
     val sunsetIso8601: String?,
+    @field:SerializedName("snowfallCentimeters")
+    val snowfallCentimeters: Double? = null,
 )
 
 interface WeatherForecastProvider {
@@ -123,6 +191,14 @@ internal class WeatherForecastRepository(
     /** Cache history is supplementary; a broken local cache must never hide live weather. */
     @Suppress("MaxLineLength")
     suspend fun history(location: WeatherForecastLocation): List<WeatherForecast> = runStoreOperation { history(location) }.orEmpty()
+
+    suspend fun history(): List<WeatherForecast> = runStoreOperation { history() }.orEmpty()
+
+    /** Forgets saved and in-memory forecasts; returns false when the saved history could not be deleted. */
+    suspend fun clearHistory(): Boolean {
+        synchronized(cache) { cache.clear() }
+        return runStoreOperation { clear() } != null
+    }
 
     private suspend fun requestForecast(
         location: WeatherForecastLocation,

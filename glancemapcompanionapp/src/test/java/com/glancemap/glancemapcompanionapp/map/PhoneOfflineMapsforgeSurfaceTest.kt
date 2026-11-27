@@ -9,6 +9,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.mapsforge.core.model.BoundingBox
 import org.mapsforge.core.model.Point
+import org.mapsforge.core.model.Rotation
 import org.mapsforge.core.model.Tile
 import java.io.File
 
@@ -116,6 +117,15 @@ class PhoneOfflineMapsforgeSurfaceTest {
         val converted = camera.toRendererMapPosition().toPhoneMapCameraSnapshotOrNull()
 
         assertEquals(12.75, requireNotNull(converted).zoom, 1e-9)
+    }
+
+    @Test
+    fun rendererPositionCarriesItsRotationSoBearingAndCentreChangeTogether() {
+        val camera = PhoneMapCameraSnapshot(47.5, 11.5, 12.75, 90f)
+        val rotation = Rotation(-90f, 360f, 740f)
+
+        assertEquals(rotation, camera.toRendererMapPosition(rotation = rotation).rotation)
+        assertEquals(Rotation.NULL_ROTATION, camera.toRendererMapPosition().rotation)
     }
 
     @Test

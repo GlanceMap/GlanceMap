@@ -1,0 +1,18 @@
+<resources>
+    <string name="map_layer_live_routing">Live routing</string>
+    <string name="map_live_route_close">Turn off live routing</string>
+    <string name="map_live_route_title">Live route %1$s</string>
+    <string name="map_live_route_aim">Pan the map to choose a destination.</string>
+    <string name="map_live_route_waiting_for_gps">Waiting for your GPS location…</string>
+    <string name="map_live_route_calculating">Finding a route to the pointer…</string>
+    <string name="map_live_route_download_packs">Download routing data for this area in the Library.</string>
+    <string name="map_live_route_enable_online_fallback">Enable online fallback</string>
+    <string name="map_live_route_online_fallback_description">Routing packs are missing here. Online fallback sends your location and pointer to BRouter while this preview is open.</string>
+    <string name="map_live_route_target_gap">The route ends %1$s from the pointer.</string>
+    <string name="map_live_route_save">Save route</string>
+    <string name="map_live_route_lock">Lock route</string>
+    <string name="map_live_route_unlock">Unlock route</string>
+    <string name="map_live_route_saving">Saving…</string>
+    <string name="map_live_route_saved">Route saved</string>
+    <string name="map_live_route_retry_save">Save failed · Retry</string>
+</resources>

@@ -65,13 +65,15 @@ internal class OpenMeteoWeatherForecastProvider(
         const val FORECAST_ENDPOINT = "https://api.open-meteo.com/v1/forecast"
         const val FORECAST_DAYS = 10
         const val CURRENT_VARIABLES =
-            "temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_gusts_10m"
+            "temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m"
         const val HOURLY_VARIABLES =
             "temperature_2m,apparent_temperature,precipitation_probability,precipitation,weather_code,wind_speed_10m," +
-                "wind_gusts_10m,visibility,freezing_level_height"
+                "wind_gusts_10m,visibility,freezing_level_height,wind_direction_10m,uv_index,cape,cloud_cover_low," +
+                "snow_depth,snowfall,geopotential_height_700hPa,temperature_700hPa,wind_speed_700hPa," +
+                "wind_direction_700hPa"
         const val DAILY_VARIABLES =
             "weather_code,temperature_2m_min,temperature_2m_max,precipitation_probability_max," +
-                "precipitation_sum,wind_gusts_10m_max,sunrise,sunset"
+                "precipitation_sum,wind_gusts_10m_max,sunrise,sunset,snowfall_sum"
 
         val defaultHttpClient: OkHttpClient =
             OkHttpClient
@@ -98,6 +100,7 @@ internal object OpenMeteoWeatherForecastParser {
             hourly = root.childObjectOrNull("hourly").toHourlyOutlooks(),
             daily = root.childObjectOrNull("daily").toDailyOutlook(),
             timeZoneId = root.get("timezone")?.takeIf { it.isJsonPrimitive }?.asString,
+            modelElevationMeters = root.finiteDoubleOrNull("elevation"),
         )
     }
 
@@ -108,6 +111,7 @@ internal object OpenMeteoWeatherForecastParser {
             weatherCode = this?.weatherCodeOrNull("weather_code"),
             windSpeedKilometersPerHour = this.finiteDoubleOrNull("wind_speed_10m"),
             windGustKilometersPerHour = this.finiteDoubleOrNull("wind_gusts_10m"),
+            windDirectionDegrees = this.finiteDoubleOrNull("wind_direction_10m"),
         )
 
     private fun JsonObject?.toHourlyOutlook(): WeatherHourlyOutlook? {
@@ -137,6 +141,13 @@ internal object OpenMeteoWeatherForecastParser {
                 timeIso8601 = time,
                 temperatureCelsius = hourly.finiteDoubleAt("temperature_2m", index),
                 apparentTemperatureCelsius = hourly.finiteDoubleAt("apparent_temperature", index),
+                windDirectionDegrees = hourly.finiteDoubleAt("wind_direction_10m", index),
+                uvIndex = hourly.finiteDoubleAt("uv_index", index),
+                capeJoulesPerKilogram = hourly.finiteDoubleAt("cape", index),
+                lowCloudCoverPercent = hourly.finiteDoubleAt("cloud_cover_low", index),
+                snowDepthMeters = hourly.finiteDoubleAt("snow_depth", index),
+                snowfallCentimeters = hourly.finiteDoubleAt("snowfall", index),
+                upper = hourly.upperAirAt(index),
             )
         }
     }
@@ -155,8 +166,20 @@ internal object OpenMeteoWeatherForecastParser {
                 windGustKilometersPerHour = daily.finiteDoubleAt("wind_gusts_10m_max", index),
                 sunriseIso8601 = daily.stringAt("sunrise", index),
                 sunsetIso8601 = daily.stringAt("sunset", index),
+                snowfallCentimeters = daily.finiteDoubleAt("snowfall_sum", index),
             )
         }
+    }
+
+    /** The 700 hPa level, or null when the response has no height for it (older models, older caches). */
+    private fun JsonObject.upperAirAt(index: Int): WeatherUpperAirOutlook? {
+        val height = finiteDoubleAt("geopotential_height_700hPa", index) ?: return null
+        return WeatherUpperAirOutlook(
+            heightMeters = height,
+            temperatureCelsius = finiteDoubleAt("temperature_700hPa", index),
+            windSpeedKilometersPerHour = finiteDoubleAt("wind_speed_700hPa", index),
+            windDirectionDegrees = finiteDoubleAt("wind_direction_700hPa", index),
+        )
     }
 
     private fun JsonObject.childObjectOrNull(key: String): JsonObject? =

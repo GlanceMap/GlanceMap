@@ -1,8 +1,19 @@
 # Companion place and address search
 
-Search is submitted explicitly using the keyboard Search action. The Online switch controls
-all online geocoding; offline search remains limited to downloaded POI files. Search text,
-addresses and result coordinates are not written to diagnostic logs.
+Search runs while you type: once the text has at least three characters and typing pauses for
+350 ms, `PhoneMapSearchController` submits it, biased to the map centre. Each edit cancels the
+pending pause and any running search, so a burst of typing sends only the last text. The
+keyboard Search action still submits at once from two characters, or just closes the keyboard
+when a search for the same text is already running. While a new search runs, the previous
+results stay visible; an empty partial reply does not blank them, and the final reply replaces
+them. The Online chip controls all online geocoding; offline search remains limited to
+downloaded POI files. Search text, addresses and result coordinates are not written to
+diagnostic logs.
+
+The search panel uses the map popup card shell (white, 20 dp corners, soft shadow). Its header
+holds the Online chip (a switch for screen readers, labelled "Search online"), the search status
+and a round close button. Each result has an icon tile, a star for your downloaded POIs and a
+pin for online places, its details and its distance from the map centre.
 
 `PhoneMapSearchRepository` retains its local POI search and delegates online lookup to
 `PhoneOnlinePlaceSearch`. Worldwide place/address search still uses Photon. French postal

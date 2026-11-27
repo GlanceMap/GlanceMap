@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="map_route_tools_preview_empty">BRouter non ha restituito nessuna geometria del percorso.</string>
+
+    <string name="map_route_tools_preview_failed">Non potrebbe aggiornare l'anteprima del percorso.</string>
+
+    <string name="map_route_tools_preview_updating">Aggiornamento dell'anteprima del percorso…</string>
+
+    <string name="map_route_tools_route_preview">Anteprima del percorso</string>
+
+
+</resources>

@@ -1,5 +1,134 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="route_weather_speed">"Geschwindigkeit"</string>
     <string name="weather_current_location">"Aktuelle Position"</string>
+    <string name="route_weather_afternoon">Nachmittag</string>
+
+
+
+    <string name="route_weather_cached">Zwischenspeicher</string>
+
+
+
+    <string name="route_weather_collapsed">kollabiert</string>
+
+
+
+    <string name="route_weather_evening">Abends</string>
+
+
+
+    <string name="route_weather_expanded">expandiert</string>
+
+
+
+
+
+
+    <string name="route_weather_location">%1$s · %2$s</string>
+
+
+
+    <string name="route_weather_morning">Morgens</string>
+
+
+
+    <string name="route_weather_night">Nacht</string>
+
+
+
+    <string name="route_weather_no_hours">Keine anstehenden stündlichen Daten für diesen Tag. Versuchen Sie, die Prognose zu aktualisieren.</string>
+
+
+
+    <string name="route_weather_now">Jetzt</string>
+
+
+
+    <string name="route_weather_rain">Regen</string>
+
+
+
+
+
+
+    <string name="route_weather_range">%1$s–%2$s</string>
+
+
+
+    <string name="route_weather_ready_to_load">Laden Sie die Prognose an diesem GPX Standort.</string>
+
+
+
+
+
+
+    <string name="route_weather_today">Heute</string>
+
+
+
+    <string name="route_weather_tomorrow">Morgen</string>
+
+
+
+
+
+
+    <string name="route_weather_visibility">Sichtbarkeit</string>
+
+
+
+    <string name="route_weather_wind">Wind</string>
+
+
+
+    <string name="weather_choose_location">Wählen Sie auf der Karte</string>
+
+
+
+    <string name="weather_choose_location_hint">Tippe auf einen Punkt oder suche nach einem Ort, um sein Wetter zu laden.</string>
+
+
+
+    <string name="weather_choose_source">Wähle eine Route, verwende deinen aktuellen Standort oder wähle einen Punkt auf der Karte.</string>
+
+
+
+    <string name="weather_finding_location">Finden Sie Ihren aktuellen Standort…</string>
+
+
+
+    <string name="weather_load">Beladungswetter</string>
+
+
+
+    <string name="weather_loading">Ladeprognose…</string>
+
+
+
+    <string name="weather_location_unavailable">Position nicht verfügbar. Zugang zum Standort erlauben und es erneut versuchen, oder auf der Karte auswählen.</string>
+
+
+
+    <string name="weather_ready_to_load">Laden Sie die Prognose für diesen Standort.</string>
+
+
+
+    <string name="weather_selected_location">Ausgewählter Standort</string>
+
+
+
+    <string name="weather_source_here">Hier</string>
+
+
+
+    <string name="weather_source_map">Karte</string>
+
+
+
+    <string name="weather_source_route">Route</string>
+
+
+
+    <string name="route_weather_history">Verlauf</string>
+    <string name="route_weather_forecast_days">Vorhersagetage</string>
 </resources>

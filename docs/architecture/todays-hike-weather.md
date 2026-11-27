@@ -14,7 +14,11 @@ start or one on a day already over; a start later today or on a future day is ke
 its planned date and start (`phoneHikePlanStartingNow`). The start moves from one
 control, the handle under the graph (slide, or the arrows for 15-minute steps; saved on release). The pace
 follows a per-plan Hike/Bike choice, kept with the plan. "Arrive by" works the start back from the planned
-duration and saves it as the start. A start on an earlier day, or a hike ending after the last loaded
+duration and saves it as the start. Tapping the departure or arrival time opens one untitled time dialog
+(`PhoneHikeScheduleDialog`): a Start at / Arrive by segmented control, Now, Today, Tomorrow and a calendar
+button in one row, the hour and minute fields, a line with the picked day and the computed other time, and a
+Time zone link beside Cancel and Save that opens the optional zone field. With no start saved yet, it opens
+as if Now were tapped: a start now, in Start at mode. A start on an earlier day, or a hike ending after the last loaded
 forecast hour, is reported with the reason (`PhoneHikeScheduleIssue.kt`) instead of a generic message.
 Inspection stores the canonical route position for the
 map marker and an in-memory planned time, so a pause can be inspected without moving the marker.
@@ -29,7 +33,8 @@ missing condition, or uncovered forecast time produces an uncolored region. Colo
 condition-change markers are approximate and do not imply a precise boundary. The textual weather
 and freshness state remain available. The warnings card flags the first wet stretch, gusts of at least 50 km/h, feels-like
 temperatures at or below 0 °C, a finish after sunset, and a finish with under 60 minutes of daylight
-left (`PhoneHikeWeatherAlerts.kt`). "Find best start" scores a start every 30 minutes between 05:00 and
+left (`PhoneHikeWeatherAlerts.kt`). The header's daylight left is counted to sunset from the finish, or from
+sunrise when the hike finishes before it, and is hidden after sunset (`phoneHikeDaylightMinutes`). "Find best start" scores a start every 30 minutes between 05:00 and
 15:00 for three days from the already loaded forecasts and lists the best of each day
 (`PhoneHikeBestStart.kt`); it makes no request. The Stops list shows start, checkpoints, breaks and finish
 with the forecast on arrival, and "Share plan" sends that as text through the system share sheet.
@@ -41,6 +46,28 @@ the route Today's activity and the previous one stays open as a tab; "+" chooses
 Every tab can close, Today's included (confirmed only while phone guidance follows it). Closing never
 deletes a plan. At most six tabs stay open. The old single "Route preview" slot is folded into the tab
 list when a saved workspace loads (`PhoneHikeTabs.kt`).
+
+**Send to Watch** is an icon at the end of the route numbers line of every activity tab that shows a Library GPX,
+while the watch is enabled; it shows a spinner while a mission day is cut for the watch. It sends
+what the tab shows: the whole GPX, or the planned mission day cut from it (`PhoneHikeWatchSend.kt`). A day
+is recognised by its route, start and length; tabs from other sources, or from a day outside the selected
+adventure, have no button. The old briefing card that held this button is gone: live progress is in the
+guidance card, and watch progress is on its own screen.
+
+**Start phone navigation** is a navigation icon just before Send to Watch on the route numbers line, so the
+header holds both actions and no full-width button rows are left. It hides while this route is guided, and while
+another route is guided or being prepared, whose guidance card then shows its own Pause and Stop
+(`PhoneHikePlanHeader.kt`, `phoneHikeStartState`).
+
+**Plan as a mission** is a small chip at the bottom of a tab showing a whole Library GPX (not a mission day). Its
+dialog asks for the name (the route title), the hiking days (about seven planned hours each to start, 1 to 30) and
+the start date (the activity's date). Create adds a one-hiker adventure with those dated days and the activity's start
+time to Mission Plan, splits the GPX across them by walking time exactly like loading one GPX for a whole adventure
+(`MissionPlanViewModel.createAdventureFromRoute`), then opens its Mission tab. A failure is shown under the chip.
+
+The weather icon shows when the loaded forecasts were fetched (the oldest of them) as a clock time under the cloud,
+with the weekday added when it is not today, and in the error colour when an older saved forecast is shown; the
+footer keeps the full date and time with the Open-Meteo credit.
 
 Weather-colored GPX is deferred. A future implementation can derive contiguous route-distance
 intervals from this same planned forecast, intersect them with the original GPX segment geometry,

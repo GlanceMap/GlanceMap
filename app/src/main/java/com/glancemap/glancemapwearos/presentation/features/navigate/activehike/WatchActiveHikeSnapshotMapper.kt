@@ -23,6 +23,7 @@ internal fun TurnByTurnGuidanceState.toActiveHikeSnapshot(
         estimatedRemainingSeconds = estimatedRemainingSeconds,
         remainingAscentMeters = remainingAscentMeters,
         remainingDescentMeters = remainingDescentMeters,
+        currentAltitudeMeters = currentAltitudeMeters?.takeIf(Double::isFinite),
         offRoute = offRoute,
         recordedAtEpochMillis = recordedAtEpochMillis,
     )

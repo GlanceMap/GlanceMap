@@ -14,6 +14,7 @@ internal data class LocationWeatherState(
     val location: WeatherForecastLocation? = null,
     val isLocating: Boolean = false,
     val weather: RouteWeatherUiState = RouteWeatherUiState(),
+    val isSavedSnapshot: Boolean = false,
 )
 
 /** Explicit location forecasts have independent state from route, mission and live-hike weather. */
@@ -35,6 +36,16 @@ internal class LocationWeatherController(
         location: WeatherForecastLocation,
         forceRefresh: Boolean = false,
     ) = request(location, forceRefresh)
+
+    fun showSaved(forecast: WeatherForecast) {
+        cancel()
+        mutableState.value =
+            LocationWeatherState(
+                location = forecast.location,
+                weather = RouteWeatherUiState(forecast = forecast, isCached = true),
+                isSavedSnapshot = true,
+            )
+    }
 
     fun cancel() {
         generation++
@@ -58,12 +69,13 @@ internal class LocationWeatherController(
     ) {
         cancel()
         val requestGeneration = generation
-        val previous = state.value.weather.takeIf { location != null && state.value.location == location }
+        val previous = state.value.takeIf { location != null && it.location == location }
         mutableState.value =
             LocationWeatherState(
                 location = location,
                 isLocating = location == null,
-                weather = (previous ?: RouteWeatherUiState()).copy(isLoading = true, message = null),
+                weather = (previous?.weather ?: RouteWeatherUiState()).copy(isLoading = true, message = null),
+                isSavedSnapshot = previous?.isSavedSnapshot == true,
             )
         job =
             scope.launch {

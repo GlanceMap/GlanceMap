@@ -2,11 +2,15 @@ package com.glancemap.glancemapcompanionapp.weather
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowUpward
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -17,6 +21,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -27,56 +32,60 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.PhoneClockFormat
 import java.time.LocalDateTime
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 import java.time.temporal.ChronoUnit
 
 /**
- * Hourly row led by current conditions, one detail line for the selected hour, then the coming
- * days (today is covered by the hourly row), each opening into four parts of the day.
+ * Today at a glance, warnings for the next hours, the hourly row led by current conditions, detail
+ * tiles for the selected hour, then the days from today, each opening into four parts of the day.
  */
 @Composable
-internal fun routeWeatherForecastContent(forecast: WeatherForecast) {
+internal fun routeWeatherForecastContent(
+    forecast: WeatherForecast,
+    isSavedSnapshot: Boolean = false,
+) {
     var hour by rememberSaveable(forecast.location, forecast.fetchedAtEpochMillis) { mutableStateOf<String?>(null) }
     var openDay by rememberSaveable(forecast.location, forecast.fetchedAtEpochMillis) { mutableStateOf<String?>(null) }
-    val now = forecast.localWeatherTime(System.currentTimeMillis())
     val updated = forecast.localWeatherTime(forecast.fetchedAtEpochMillis)
+    val now = if (isSavedSnapshot) updated else forecast.localWeatherTime(System.currentTimeMillis())
     val hours = forecast.weatherHoursAhead(now)
+    val nowLabel = if (isSavedSnapshot) updated.format(PhoneClockFormat.time) else weatherNowLabel(updated, now)
+    weatherTodaySummary(forecast, now, showDaylightLeft = !isSavedSnapshot)
+    weatherWarningsCard(forecast.weatherWarnings(now))
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(stringResource(R.string.route_weather_next_hours), style = MaterialTheme.typography.titleSmall)
         val nowTile =
             WeatherHourTileData(
-                label = weatherNowLabel(updated, now),
+                label = nowLabel,
                 code = forecast.current.weatherCode,
                 temperature = forecast.current.temperatureCelsius,
                 rainChance = forecast.currentWeatherHour(updated)?.precipitationProbabilityPercent,
+                wind = forecast.current.windSpeedKilometersPerHour,
+                windDirection = forecast.current.windDirectionDegrees,
                 isNow = true,
             )
         weatherHoursStrip(nowTile, hours, hour) { hour = it }
-        weatherSelectedDetails(forecast.weatherSelection(hour, updated))
-        rainIncreaseHour(listOfNotNull(forecast.currentWeatherHour(now)) + hours)?.let { increase ->
-            Text(
-                stringResource(
-                    R.string.route_weather_rain_increase,
-                    weatherNumber(increase.precipitationProbabilityPercent, "%"),
-                    weatherClock(increase.timeIso8601),
-                ),
-                color = MaterialTheme.colorScheme.primary,
-                style = MaterialTheme.typography.bodySmall,
-            )
-        }
     }
+    weatherDetailsGrid(
+        forecast,
+        forecast.weatherSelection(hour, updated),
+        hour?.let { stringResource(R.string.route_weather_details_at, weatherClock(it)) }
+            ?: stringResource(R.string.route_weather_details_now).takeUnless { isSavedSnapshot }
+            ?: stringResource(R.string.route_weather_details_at, nowLabel),
+    )
     val today = now.toLocalDate()
-    val days = forecast.daily.filter { day -> weatherDate(day.date)?.isAfter(today) == true }
+    val days = forecast.daily.filter { day -> weatherDate(day.date)?.isBefore(today) == false }
     if (days.isNotEmpty()) {
         Column(Modifier.testTag("weather-days")) {
+            val title = if (isSavedSnapshot) R.string.route_weather_forecast_days else R.string.route_weather_days
             Text(
-                stringResource(R.string.route_weather_upcoming),
+                stringResource(title),
                 Modifier.padding(bottom = 2.dp),
                 style = MaterialTheme.typography.titleSmall,
             )
             days.forEach { day ->
-                weatherDayRow(forecast, day, today, openDay == day.date) {
+                weatherDayRow(forecast, day, today.takeUnless { isSavedSnapshot }, openDay == day.date) {
                     openDay = day.date.takeUnless { it == openDay }
                 }
             }
@@ -89,6 +98,8 @@ private data class WeatherHourTileData(
     val code: Int?,
     val temperature: Double?,
     val rainChance: Double?,
+    val wind: Double?,
+    val windDirection: Double?,
     val isNow: Boolean = false,
 )
 
@@ -101,7 +112,7 @@ private fun weatherNowLabel(
     if (updated.truncatedTo(ChronoUnit.HOURS) == now.truncatedTo(ChronoUnit.HOURS)) {
         stringResource(R.string.route_weather_now)
     } else {
-        updated.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT))
+        updated.format(PhoneClockFormat.time)
     }
 
 @Composable
@@ -122,6 +133,8 @@ private fun weatherHoursStrip(
                     code = outlook.weatherCode,
                     temperature = outlook.temperatureCelsius,
                     rainChance = outlook.precipitationProbabilityPercent,
+                    wind = outlook.windSpeedKilometersPerHour,
+                    windDirection = outlook.windDirectionDegrees,
                 ),
                 outlook.timeIso8601 == selectedHour,
                 "weather-hour-${outlook.timeIso8601}",
@@ -160,7 +173,34 @@ private fun weatherHourTile(
             )
             weatherConditionIcon(tile.code, Modifier.size(22.dp))
             Text(weatherNumber(tile.temperature, "°"), style = MaterialTheme.typography.titleSmall)
+            weatherHourWind(tile.wind, tile.windDirection)
             weatherNotableRain(tile.rainChance)
         }
+    }
+}
+
+/** Wind speed with an arrow pointing where the wind blows to, so it reads like a map. */
+@Composable
+private fun weatherHourWind(
+    speed: Double?,
+    directionDegrees: Double?,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.semantics(mergeDescendants = true) {},
+    ) {
+        directionDegrees?.takeIf(Double::isFinite)?.let { from ->
+            Icon(
+                Icons.Default.ArrowUpward,
+                weatherCompassLabel(from)?.let { stringResource(R.string.route_weather_wind_from_direction, it) },
+                Modifier.size(12.dp).rotate((from + 180.0).toFloat()),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Text(
+            weatherNumber(speed, ""),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }

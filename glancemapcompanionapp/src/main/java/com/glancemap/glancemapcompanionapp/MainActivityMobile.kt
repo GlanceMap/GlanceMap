@@ -21,25 +21,36 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
 import com.glancemap.glancemapcompanionapp.filepicker.FilePickerScreen
+import com.glancemap.glancemapcompanionapp.gpxopen.PhoneGpxOpenViewModel
 import com.glancemap.glancemapcompanionapp.layout.companionLayoutProvider
 import com.glancemap.glancemapcompanionapp.livetracking.LiveTrackingOpenIntentContract
 import com.glancemap.glancemapcompanionapp.livetracking.LiveTrackingStopReconciliationWork
 import com.glancemap.glancemapcompanionapp.localization.PhoneAppLanguageSettings
+import com.glancemap.glancemapcompanionapp.map.PhoneGeneralSettingsPreferences
 import com.glancemap.glancemapcompanionapp.map.PhoneMapPoiViewModel
+import com.glancemap.glancemapcompanionapp.map.PhoneOfflineBundlePopupRequests
 import com.glancemap.glancemapcompanionapp.map.hasPhoneMapLocationPermission
 import com.glancemap.glancemapcompanionapp.map.phoneMapLocationPermissions
 import com.glancemap.glancemapcompanionapp.routes.MissionPlanViewModel
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryViewModel
 import com.glancemap.glancemapcompanionapp.transfer.WatchGpxSaveIntentContract
 import com.glancemap.glancemapcompanionapp.ui.theme.GlanceMapTheme
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.mapsforge.map.android.graphics.AndroidGraphicFactory
 
 class MainActivityMobile : ComponentActivity() {
     private var incomingUris by mutableStateOf<List<Uri>>(emptyList())
     private var incomingIntentToken by mutableStateOf(0L)
+    private var openSendToWatchToken by mutableStateOf(0L)
+
+    // Rotation and Recents deliver the same intent again; its files were already offered once.
+    private var incomingIsRepeated = false
     private var pendingWatchGpxSaveFiles by mutableStateOf<List<GeneratedPhoneFile>>(emptyList())
     private var pendingWatchGpxSaveToken by mutableStateOf(0L)
     private var openLiveTrackingToken by mutableStateOf(0L)
@@ -49,9 +60,10 @@ class MainActivityMobile : ComponentActivity() {
         super.onCreate(savedInstanceState)
         AndroidGraphicFactory.createInstance(application)
         PhoneDebugCapture.initialize(applicationContext)
+        keepPhoneClockFormatCurrent()
         runCatching { LiveTrackingStopReconciliationWork.enqueuePending(applicationContext) }
 
-        handleLaunchIntent(intent)
+        handleLaunchIntent(intent, isRecreated = savedInstanceState != null)
 
         setContent {
             requestPhoneMapLocationPermission()
@@ -64,32 +76,22 @@ class MainActivityMobile : ComponentActivity() {
                     val routeLibraryViewModel: RouteLibraryViewModel = viewModel()
                     val missionPlanViewModel: MissionPlanViewModel = viewModel()
                     val phoneMapPoiViewModel: PhoneMapPoiViewModel = viewModel()
+                    val gpxOpenViewModel: PhoneGpxOpenViewModel = viewModel()
 
                     LaunchedEffect(incomingIntentToken) {
                         val uris = incomingUris
                         if (uris.isEmpty()) return@LaunchedEffect
 
-                        uris.forEach { uri ->
-                            try {
-                                val takeFlags = (
-                                    intent.flags and
-                                        (
-                                            Intent.FLAG_GRANT_READ_URI_PERMISSION or
-                                                Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION
-                                        )
-                                )
-                                if (takeFlags and Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION != 0) {
-                                    contentResolver.takePersistableUriPermission(
-                                        uri,
-                                        Intent.FLAG_GRANT_READ_URI_PERMISSION,
-                                    )
-                                }
-                            } catch (_: Exception) {
-                                // Ignore providers that do not expose persistable permissions.
-                            }
+                        persistIncomingPermissions(uris)
+                        val repeated = incomingIsRepeated
+                        val onlyGpx =
+                            withContext(Dispatchers.IO) { uris.all { isGpxUri(this@MainActivityMobile, it) } }
+                        if (!onlyGpx) {
+                            vm.loadFilesFromUris(this@MainActivityMobile, uris)
+                            if (!repeated) openSendToWatchToken = incomingIntentToken
+                        } else if (!repeated) {
+                            gpxOpenViewModel.open(uris)
                         }
-
-                        vm.loadFilesFromUris(this@MainActivityMobile, uris)
                     }
 
                     companionLayoutProvider(activity = this@MainActivityMobile) {
@@ -98,7 +100,7 @@ class MainActivityMobile : ComponentActivity() {
                             routeLibraryViewModel = routeLibraryViewModel,
                             missionPlanViewModel = missionPlanViewModel,
                             phoneMapPoiViewModel = phoneMapPoiViewModel,
-                            openSendToWatchToken = incomingIntentToken,
+                            openSendToWatchToken = openSendToWatchToken,
                             openLiveTrackingToken = openLiveTrackingToken,
                             watchGpxSaveToken = pendingWatchGpxSaveToken,
                             watchGpxSaveFiles = pendingWatchGpxSaveFiles,
@@ -122,13 +124,21 @@ class MainActivityMobile : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        handleLaunchIntent(intent)
+        handleLaunchIntent(intent, isRecreated = false)
     }
 
-    private fun handleLaunchIntent(intent: Intent?) {
+    private fun handleLaunchIntent(
+        intent: Intent?,
+        isRecreated: Boolean,
+    ) {
+        val flags = intent?.flags ?: 0
+        incomingIsRepeated = isRecreated || flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
         when (intent?.action) {
             WatchGpxSaveIntentContract.ACTION_SAVE_WATCH_GPX -> updateWatchGpxSaveRequest(intent)
             LiveTrackingOpenIntentContract.ACTION_OPEN_LIVE_TRACKING -> openLiveTracking()
+            // After rotation the popup keeps its own open state, so the request is not repeated.
+            PhoneOfflineBundlePopupRequests.ACTION_OPEN ->
+                if (!incomingIsRepeated) PhoneOfflineBundlePopupRequests.request()
             else -> updateIncomingSelection(intent)
         }
     }
@@ -208,6 +218,17 @@ class MainActivityMobile : ComponentActivity() {
     }
 }
 
+private fun ComponentActivity.persistIncomingPermissions(uris: List<Uri>) {
+    if (intent.flags and Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION == 0) return
+    uris.forEach { uri ->
+        try {
+            contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        } catch (_: Exception) {
+            // Ignore providers that do not expose persistable permissions.
+        }
+    }
+}
+
 @Composable
 private fun requestPhoneMapLocationPermission() {
     val context = LocalContext.current
@@ -221,4 +242,18 @@ private fun requestPhoneMapLocationPermission() {
             locationPermissionLauncher.launch(phoneMapLocationPermissions)
         }
     }
+}
+
+/**
+ * Resolves the profile's 12/24-hour choice before the first screen formats a time, and again on
+ * every resume, because "System" follows the phone's setting, which may change while the app is away.
+ */
+private fun ComponentActivity.keepPhoneClockFormatCurrent() {
+    val preferences = PhoneGeneralSettingsPreferences(applicationContext)
+    preferences.load()
+    lifecycle.addObserver(
+        LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) preferences.load()
+        },
+    )
 }

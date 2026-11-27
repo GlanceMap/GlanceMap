@@ -4,128 +4,526 @@ package com.glancemap.glancemapcompanionapp.activehike
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Button
+import androidx.compose.material.icons.filled.Bluetooth
+import androidx.compose.material.icons.filled.FiberManualRecord
+import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.PhoneActivityProfile
+import com.glancemap.glancemapcompanionapp.map.PhoneClockFormat
+import com.glancemap.glancemapcompanionapp.map.PhoneGeneralSettingsPreferences
+import com.glancemap.glancemapcompanionapp.map.phoneActivityMetricTiles
+import com.glancemap.glancemapcompanionapp.map.phoneRecordingActiveColor
+import com.glancemap.glancemapcompanionapp.map.phoneRecordingPausedColor
+import com.glancemap.glancemapcompanionapp.map.phoneRecordingPausedContentColor
 import com.glancemap.glancemapcompanionapp.routes.LiveHikeWeatherContext
 import com.glancemap.glancemapcompanionapp.routes.MissionDayWeatherSampleUi
 import com.glancemap.glancemapcompanionapp.routes.labelResource
 import com.glancemap.glancemapcompanionapp.weather.weatherConditionText
 import com.glancemap.shared.transfer.ActiveHikePhase
 import com.glancemap.shared.transfer.ActiveHikeSnapshot
-import java.text.DateFormat
-import java.util.Date
+import kotlinx.coroutines.delay
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import kotlin.math.abs
 import kotlin.math.roundToInt
+
+private val headerButtonSize = 48.dp
+private const val CLOCK_TICK_MILLIS = 1_000L
+private const val SLOW_CONNECTION_AFTER_MILLIS = 15_000L
+private const val JUST_NOW_SECONDS = 10L
+private const val SECONDS_PER_MINUTE = 60L
+private const val SECONDS_PER_HOUR = 3_600L
+
+/** A recording the watch stopped, kept on Live Watch until [onClear]. */
+class LiveWatchEndedRecording(
+    val ended: PhoneEndedRecording,
+    val onClear: () -> Unit,
+)
 
 @Composable
 fun LiveHikeDashboardScreen(
     update: PhoneActiveHikeSnapshot,
+    endedRecording: LiveWatchEndedRecording?,
     weather: LiveHikeWeatherContext?,
     onLoadWeather: ((Boolean) -> Unit)?,
+    onSyncEnabledChanged: (Boolean) -> Unit,
     onBack: () -> Unit,
 ) {
-    val textResources = LocalResources.current
+    val context = LocalContext.current
+    val isMetric = remember(context) { PhoneGeneralSettingsPreferences(context).load().isMetric }
+    val now by rememberNowMillis()
+    val ended = endedRecording?.ended
+    val onClearEnded = endedRecording?.onClear ?: {}
+    WatchRecScreen(onBack) {
+        if (ended != null && update == ended.last) {
+            // Nothing runs on the watch any more: only the recording it stopped is left to show.
+            EndedRecordingSection(ended, isMetric, collapsible = false, onClear = onClearEnded)
+        } else {
+            LiveWatchSession(update, now, isMetric, weather, onLoadWeather)
+            ended?.let { EndedRecordingSection(it, isMetric, collapsible = true, onClear = onClearEnded) }
+        }
+        WatchRecSyncRow(enabled = true, onEnabledChanged = onSyncEnabledChanged)
+    }
+}
+
+@Composable
+private fun ColumnScope.LiveWatchSession(
+    update: PhoneActiveHikeSnapshot,
+    now: Long,
+    isMetric: Boolean,
+    weather: LiveHikeWeatherContext?,
+    onLoadWeather: ((Boolean) -> Unit)?,
+) {
+    val context = LocalContext.current
     val snapshot = update.snapshot
     val recording = snapshot.phase.isRecording()
-    Column(
-        modifier = Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            FilledTonalIconButton(onClick = onBack) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = textResources.getString(R.string.common_back_to_home_content_description),
-                )
-            }
-            Spacer(modifier = Modifier.width(12.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text =
-                        if (recording) {
-                            textResources.getString(
-                                R.string.live_hike_live_recording,
-                            )
-                        } else {
-                            textResources.getString(R.string.menu_live_hike)
-                        },
-                    style = MaterialTheme.typography.headlineSmall,
-                )
-                Text(
-                    text = snapshot.routeTitle ?: textResources.getString(R.string.live_hike_watch_session),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            }
-        }
-
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors =
-                CardDefaults.cardColors(
-                    containerColor =
-                        if (snapshot.offRoute) {
-                            MaterialTheme.colorScheme.errorContainer
-                        } else {
-                            MaterialTheme.colorScheme.secondaryContainer
-                        },
-                ),
-        ) {
-            Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                Text(
-                    text = snapshot.liveStatusText(),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Text(
-                    text =
-                        textResources.getString(
-                            R.string.live_hike_watch_update_value,
-                            snapshot.recordedAtEpochMillis.toLiveTimeText(),
-                        ),
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            }
-        }
-
-        if (recording) {
-            RecordingDashboard(snapshot)
+    val dashboard = snapshot.dashboard
+    // Navigation can run with a recording; older watch apps send no dashboard and no such recording.
+    val navigating = !recording && snapshot.phase != ActiveHikePhase.IDLE
+    val recordingShown = recording || dashboard?.recording != null
+    WatchRecStatusBanner(snapshot, now)
+    WatchConnectionIndicator(update, now)
+    if (navigating) {
+        if (recordingShown) WatchSectionTitle(context.getString(R.string.live_watch_navigation))
+        RouteProgress(snapshot)
+        if (dashboard == null) {
+            phoneActivityMetricTiles(watchRouteMetrics(context, snapshot, isMetric))
         } else {
-            RoutedHikeDashboard(snapshot)
+            WatchDashboardPages(watchGuidancePages(context, dashboard.guidancePages, snapshot, isMetric))
         }
+    }
+    if (recordingShown) {
+        if (navigating) WatchSectionTitle(context.getString(R.string.live_hike_recording))
+        if (dashboard == null) {
+            phoneActivityMetricTiles(watchRecordingMetrics(context, snapshot, isMetric))
+        } else {
+            val values =
+                tickedRecordingValues(
+                    dashboard.recordingValues,
+                    dashboard.recording,
+                    elapsedSinceUpdateSeconds(update.receivedAtEpochMillis, now),
+                )
+            WatchDashboardPages(
+                pages =
+                    watchRecordingPages(
+                        context,
+                        dashboard.recordingPages,
+                        values,
+                        dashboard.activityProfile,
+                        isMetric,
+                    ),
+                // Below navigation only the first page shows until asked, to keep the screen short.
+                collapsible = navigating,
+            )
+        }
+    }
+    // A recording follows no route, so weather is shown only when a planned day matches it.
+    if (!recording || weather != null) {
         LiveHikeWeatherCard(
             weather = weather,
             snapshot = snapshot,
             onLoadWeather = onLoadWeather,
         )
+    }
+}
+
+/** The recording the watch stopped, as last reported, until the user clears it. */
+@Composable
+private fun ColumnScope.EndedRecordingSection(
+    ended: PhoneEndedRecording,
+    isMetric: Boolean,
+    collapsible: Boolean,
+    onClear: () -> Unit,
+) {
+    val context = LocalContext.current
+    val snapshot = ended.last.snapshot
+    val dashboard = snapshot.dashboard
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+    ) {
+        Row(
+            modifier = Modifier.padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(Icons.Filled.Stop, contentDescription = null, modifier = Modifier.size(16.dp))
+            Text(
+                text = context.getString(R.string.live_watch_recording_ended_at, ended.endedAtEpochMillis.toLiveTimeText()),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.weight(1f),
+            )
+            TextButton(onClick = onClear) { Text(context.getString(R.string.live_watch_clear)) }
+        }
+    }
+    if (dashboard == null) {
+        phoneActivityMetricTiles(watchRecordingMetrics(context, snapshot, isMetric))
+    } else {
+        WatchDashboardPages(
+            pages =
+                watchRecordingPages(
+                    context,
+                    dashboard.recordingPages,
+                    dashboard.recordingValues,
+                    dashboard.activityProfile,
+                    isMetric,
+                ),
+            collapsible = collapsible,
+        )
+    }
+}
+
+/**
+ * Shown once the watch has not answered for a while, while it should be reporting: the phone keeps
+ * asking, so this says it is waiting and when the last update arrived.
+ */
+@Composable
+private fun WatchConnectionIndicator(
+    update: PhoneActiveHikeSnapshot,
+    now: Long,
+) {
+    val phase = update.snapshot.phase
+    if (phase == ActiveHikePhase.IDLE || phase == ActiveHikePhase.FINISHED) return
+    if (now - update.receivedAtEpochMillis < SLOW_CONNECTION_AFTER_MILLIS) return
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.padding(horizontal = 4.dp),
+    ) {
+        CircularProgressIndicator(modifier = Modifier.size(14.dp), strokeWidth = 2.dp)
+        Text(
+            text =
+                LocalContext.current.getString(
+                    R.string.live_watch_waiting_last_sync,
+                    update.receivedAtEpochMillis.toLiveTimeWithSecondsText(),
+                ),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodySmall,
+        )
+    }
+}
+
+/** The phone's clock, ticking every second while the screen shows. */
+@Composable
+private fun rememberNowMillis() =
+    produceState(System.currentTimeMillis()) {
+        while (true) {
+            delay(CLOCK_TICK_MILLIS)
+            value = System.currentTimeMillis()
+        }
+    }
+
+/** Same header as the app's other full-page screens, above content that scrolls when it does not fit. */
+@Composable
+private fun WatchRecScreen(
+    onBack: () -> Unit,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val textResources = LocalResources.current
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            FilledTonalIconButton(
+                onClick = onBack,
+                modifier = Modifier.size(headerButtonSize),
+                colors =
+                    IconButtonDefaults.filledTonalIconButtonColors(
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    ),
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = textResources.getString(R.string.common_back_to_home_content_description),
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+            Text(
+                text = textResources.getString(R.string.menu_live_hike),
+                style = MaterialTheme.typography.headlineSmall,
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            // Keeps the title centred opposite the back button.
+            Spacer(modifier = Modifier.size(headerButtonSize))
+        }
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            content = content,
+        )
+    }
+}
+
+/** Uses the phone recorder's red and yellow while the watch is reporting; older updates turn neutral. */
+@Composable
+private fun WatchRecStatusBanner(
+    snapshot: ActiveHikeSnapshot,
+    now: Long,
+) {
+    val textResources = LocalResources.current
+    val colors = MaterialTheme.colorScheme
+    val status = rememberWatchRecStatus(snapshot)
+    val paused = snapshot.phase == ActiveHikePhase.RECORDING_PAUSED || snapshot.phase == ActiveHikePhase.PAUSED
+    val (containerColor, contentColor) =
+        when {
+            status == WatchRecStatus.STALE -> colors.surfaceContainerHighest to colors.onSurfaceVariant
+            snapshot.offRoute -> colors.errorContainer to colors.onErrorContainer
+            status == WatchRecStatus.RECORDING -> phoneRecordingActiveColor to Color.White
+            paused -> phoneRecordingPausedColor to phoneRecordingPausedContentColor
+            else -> colors.primaryContainer to colors.onPrimaryContainer
+        }
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(12.dp),
+        color = containerColor,
+        contentColor = contentColor,
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (snapshot.phase.isRecording() || snapshot.dashboard?.recording != null) {
+                Icon(
+                    Icons.Filled.FiberManualRecord,
+                    contentDescription = null,
+                    // Red marks a recording that runs during navigation, when the banner is not red itself.
+                    tint = if (snapshot.phase.isRecording()) contentColor else phoneRecordingActiveColor,
+                    modifier = Modifier.size(12.dp),
+                )
+            }
+            Column(modifier = Modifier.weight(1f)) {
+                Text(snapshot.bannerStatusText(), style = MaterialTheme.typography.titleMedium)
+                val routeTitle = snapshot.routeTitle.takeUnless { snapshot.phase.isRecording() }
+                if (routeTitle != null) {
+                    Text(
+                        text = routeTitle,
+                        style = MaterialTheme.typography.bodySmall,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+            Text(
+                text = watchUpdateText(snapshot.recordedAtEpochMillis, now),
+                style = MaterialTheme.typography.labelMedium,
+            )
+        }
+    }
+}
+
+/** A recording also names its activity, as the watch's Hike and Bike dashboards differ. */
+@Composable
+private fun ActiveHikeSnapshot.bannerStatusText(): String {
+    val status = liveStatusText()
+    if (!phase.isRecording()) return status
+    val profile =
+        when (dashboard?.activityProfile) {
+            PhoneActivityProfile.HIKE.storageValue -> R.string.hike_activity_hike
+            PhoneActivityProfile.BIKE.storageValue -> R.string.hike_activity_bike
+            else -> return status
+        }
+    return LocalResources.current.getString(
+        R.string.live_watch_status_with_profile,
+        status,
+        LocalResources.current.getString(profile),
+    )
+}
+
+/** How long ago the watch reported; after an hour, the clock time of that update. */
+@Composable
+private fun watchUpdateText(
+    recordedAtEpochMillis: Long,
+    now: Long,
+): String {
+    val resources = LocalResources.current
+    val ageSeconds = ((now - recordedAtEpochMillis) / 1_000L).coerceAtLeast(0L)
+    return when {
+        ageSeconds < JUST_NOW_SECONDS -> resources.getString(R.string.live_watch_updated_now)
+        ageSeconds < SECONDS_PER_MINUTE ->
+            resources.getString(R.string.live_watch_updated_seconds, ageSeconds.toInt())
+        ageSeconds < SECONDS_PER_HOUR ->
+            resources.getString(R.string.live_watch_updated_minutes, (ageSeconds / SECONDS_PER_MINUTE).toInt())
+        else -> resources.getString(R.string.live_hike_watch_update_value, recordedAtEpochMillis.toLiveTimeText())
+    }
+}
+
+@Composable
+private fun WatchSectionTitle(label: String) {
+    Text(
+        text = label,
+        style = MaterialTheme.typography.titleSmall,
+        modifier = Modifier.padding(top = 4.dp),
+    )
+}
+
+/** The watch's dashboard pages, two tiles per row as on the watch; page labels only when there are several. */
+@Composable
+private fun ColumnScope.WatchDashboardPages(
+    pages: List<List<WatchDashboardTile>>,
+    collapsible: Boolean = false,
+) {
+    if (pages.isEmpty()) return
+    val resources = LocalResources.current
+    var showAll by rememberSaveable { mutableStateOf(false) }
+    val shown = if (collapsible && !showAll) pages.take(1) else pages
+    shown.forEachIndexed { index, page ->
+        if (pages.size > 1) {
+            Text(
+                text = resources.getString(R.string.live_watch_page, index + 1),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.labelMedium,
+            )
+        }
+        page.chunked(2).forEach { row ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                row.forEach { tile -> WatchDashboardTileView(tile, Modifier.weight(1f)) }
+                if (row.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
+    }
+    if (collapsible && pages.size > 1) {
+        TextButton(onClick = { showAll = !showAll }, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+            Text(
+                resources.getString(
+                    if (showAll) R.string.live_watch_show_fewer_pages else R.string.live_watch_show_all_pages,
+                ),
+            )
+        }
+    }
+}
+
+@Composable
+private fun WatchDashboardTileView(
+    tile: WatchDashboardTile,
+    modifier: Modifier,
+) {
+    val resources = LocalResources.current
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+    ) {
+        Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    text = resources.getString(tile.label),
+                    style = MaterialTheme.typography.labelMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+                if (tile.bluetooth) {
+                    Icon(
+                        Icons.Filled.Bluetooth,
+                        contentDescription = resources.getString(R.string.live_watch_bluetooth),
+                        modifier = Modifier.size(14.dp),
+                    )
+                }
+            }
+            Text(tile.value, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
+@Composable
+private fun RouteProgress(snapshot: ActiveHikeSnapshot) {
+    val progress = snapshot.progressFraction ?: return
+    val textResources = LocalResources.current
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        LinearProgressIndicator(progress = { progress.toFloat() }, modifier = Modifier.fillMaxWidth())
+        Text(
+            text = textResources.getString(R.string.live_hike_value_of_route_complete, (progress * 100).roundToInt()),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodySmall,
+        )
+    }
+}
+
+/** Controls whether the watch sends its progress; kept off the menu so the menu row only opens the screen. */
+@Composable
+private fun WatchRecSyncRow(
+    enabled: Boolean,
+    onEnabledChanged: (Boolean) -> Unit,
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+    ) {
+        Row(
+            modifier =
+                Modifier
+                    .toggleable(value = enabled, role = Role.Switch, onValueChange = onEnabledChanged)
+                    .heightIn(min = 48.dp)
+                    .padding(horizontal = 12.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = LocalResources.current.getString(R.string.menu_live_hike_sync),
+                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.weight(1f),
+            )
+            Switch(checked = enabled, onCheckedChange = null)
+        }
     }
 }
 
@@ -138,7 +536,7 @@ private fun LiveHikeWeatherCard(
     val textResources = LocalResources.current
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest),
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -350,31 +748,12 @@ private fun nearestWeatherSample(
 @Composable
 fun LiveHikeDashboardWaitingScreen(
     syncEnabled: Boolean,
-    onEnableSync: () -> Unit,
+    watchIdle: Boolean,
+    onSyncEnabledChanged: (Boolean) -> Unit,
     onBack: () -> Unit,
 ) {
     val textResources = LocalResources.current
-    Column(
-        modifier = Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            FilledTonalIconButton(onClick = onBack) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = textResources.getString(R.string.common_back_to_home_content_description),
-                )
-            }
-            Spacer(modifier = Modifier.width(12.dp))
-            Text(
-                text = textResources.getString(R.string.menu_live_hike),
-                style = MaterialTheme.typography.headlineSmall,
-            )
-        }
-
+    WatchRecScreen(onBack) {
         Card(
             modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
@@ -385,13 +764,13 @@ fun LiveHikeDashboardWaitingScreen(
             ) {
                 Text(
                     text =
-                        if (syncEnabled) {
-                            textResources.getString(
-                                R.string.live_hike_waiting_for_a_watch_update,
-                            )
-                        } else {
-                            textResources.getString(R.string.live_hike_live_hike_sync_is_off)
-                        },
+                        textResources.getString(
+                            when {
+                                !syncEnabled -> R.string.live_hike_live_hike_sync_is_off
+                                watchIdle -> R.string.live_hike_no_active_hike
+                                else -> R.string.live_hike_waiting_for_a_watch_update
+                            },
+                        ),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                 )
@@ -404,14 +783,10 @@ fun LiveHikeDashboardWaitingScreen(
                         },
                     style = MaterialTheme.typography.bodyMedium,
                 )
-                if (!syncEnabled) {
-                    Button(onClick = onEnableSync) {
-                        Text(textResources.getString(R.string.live_hike_turn_on_live_hike_sync))
-                    }
-                }
             }
         }
 
+        WatchRecSyncRow(enabled = syncEnabled, onEnabledChanged = onSyncEnabledChanged)
         if (syncEnabled) {
             Text(
                 text = textResources.getString(R.string.live_hike_start_turn_by_turn_navigation_or_recording),
@@ -419,121 +794,20 @@ fun LiveHikeDashboardWaitingScreen(
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
-        Text(
-            text = textResources.getString(R.string.live_hike_if_this_stays_empty_install_a_watch),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodySmall,
-        )
-    }
-}
-
-@Composable
-private fun RoutedHikeDashboard(snapshot: ActiveHikeSnapshot) {
-    val textResources = LocalResources.current
-    val completed = snapshot.distanceFromStartMeters
-    val remaining = snapshot.distanceRemainingMeters
-    val eta = snapshot.estimatedRemainingSeconds?.let { duration -> snapshot.recordedAtEpochMillis + duration * 1_000L }
-    DashboardMetricRow(
-        DashboardMetric(textResources.getString(R.string.live_hike_done), completed?.toLiveDistanceText() ?: "—"),
-        DashboardMetric(textResources.getString(R.string.live_hike_left), remaining?.toLiveDistanceText() ?: "—"),
-    )
-    DashboardMetricRow(
-        DashboardMetric(
-            textResources.getString(R.string.live_hike_time_left),
-            snapshot.estimatedRemainingSeconds?.toLiveDurationText() ?: "—",
-        ),
-        DashboardMetric(textResources.getString(R.string.map_route_analyzer_eta_header), eta?.toLiveTimeText() ?: "—"),
-    )
-    DashboardMetricRow(
-        DashboardMetric(
-            textResources.getString(R.string.live_hike_climb_left),
-            snapshot.remainingAscentMeters?.toLiveElevationText() ?: "—",
-        ),
-        DashboardMetric(
-            textResources.getString(R.string.live_hike_descent_left),
-            snapshot.remainingDescentMeters?.toLiveElevationText() ?: "—",
-        ),
-    )
-    snapshot.progressFraction?.let { progress ->
-        Text(
-            text = textResources.getString(R.string.live_hike_value_of_route_complete, (progress * 100).roundToInt()),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodyMedium,
-        )
-    }
-}
-
-@Composable
-private fun RecordingDashboard(snapshot: ActiveHikeSnapshot) {
-    val textResources = LocalResources.current
-    DashboardMetricRow(
-        DashboardMetric(
-            textResources.getString(R.string.live_hike_distance),
-            snapshot.distanceFromStartMeters?.toLiveDistanceText() ?: "—",
-        ),
-        DashboardMetric(
-            textResources.getString(R.string.live_hike_active_time),
-            snapshot.activeDurationSeconds?.toLiveDurationText() ?: "—",
-        ),
-    )
-    DashboardMetricRow(
-        DashboardMetric(
-            textResources.getString(R.string.live_hike_speed),
-            snapshot.currentSpeedMetersPerSecond?.toLiveSpeedText() ?: "—",
-        ),
-        DashboardMetric(
-            textResources.getString(R.string.live_hike_altitude),
-            snapshot.currentAltitudeMeters?.toLiveElevationText() ?: "—",
-        ),
-    )
-    Text(
-        text = textResources.getString(R.string.live_hike_no_planned_finish_is_set_for_this),
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        style = MaterialTheme.typography.bodyMedium,
-    )
-}
-
-@Composable
-private fun DashboardMetricRow(
-    first: DashboardMetric,
-    second: DashboardMetric,
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        DashboardMetricCard(first, Modifier.weight(1f))
-        DashboardMetricCard(second, Modifier.weight(1f))
-    }
-}
-
-@Composable
-private fun DashboardMetricCard(
-    metric: DashboardMetric,
-    modifier: Modifier,
-) {
-    Card(modifier = modifier) {
-        Column(modifier = Modifier.padding(14.dp)) {
+        if (!watchIdle) {
             Text(
-                text = metric.label,
-                color = MaterialTheme.colorScheme.primary,
-                style = MaterialTheme.typography.labelMedium,
+                text = textResources.getString(R.string.live_hike_if_this_stays_empty_install_a_watch),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall,
             )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(text = metric.value, style = MaterialTheme.typography.titleLarge)
         }
     }
 }
 
-private data class DashboardMetric(
-    val label: String,
-    val value: String,
-)
-
 private fun ActiveHikePhase.isRecording(): Boolean = this == ActiveHikePhase.RECORDING || this == ActiveHikePhase.RECORDING_PAUSED
 
 @Composable
-private fun ActiveHikeSnapshot.liveStatusText(): String {
+internal fun ActiveHikeSnapshot.liveStatusText(): String {
     val textResources = LocalResources.current
     return when {
         offRoute -> textResources.getString(R.string.live_hike_off_route_check_the_watch)
@@ -549,21 +823,16 @@ private fun ActiveHikeSnapshot.liveStatusText(): String {
     }
 }
 
-private fun Double.toLiveDistanceText(): String = if (this < 1_000.0) "${roundToInt()} m" else "%.1f km".format(this / 1_000.0)
+internal fun Long.toLiveTimeText(): String = PhoneClockFormat.time.format(toLocalDateTime())
 
-private fun Double.toLiveElevationText(): String = "${roundToInt()} m"
+/** The clock time with seconds, for the last sync, when a few seconds matter. */
+private fun Long.toLiveTimeWithSecondsText(): String =
+    DateTimeFormatter
+        .ofPattern(if (PhoneClockFormat.is24Hour) "HH:mm:ss" else "h:mm:ss a")
+        .format(toLocalDateTime())
 
-private fun Double.toLiveSpeedText(): String = "%.1f km/h".format(this * 3.6)
+private fun Long.toLiveDateTimeText(): String = PhoneClockFormat.shortDateTime(toLocalDateTime())
 
-private fun Long.toLiveDurationText(): String {
-    val totalMinutes = (this / 60L).coerceAtLeast(1L)
-    val hours = totalMinutes / 60L
-    val minutes = totalMinutes % 60L
-    return if (hours == 0L) "$minutes min" else "$hours h ${minutes.toString().padStart(2, '0')} min"
-}
-
-private fun Long.toLiveTimeText(): String = DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(this))
-
-private fun Long.toLiveDateTimeText(): String = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(this))
+private fun Long.toLocalDateTime() = Instant.ofEpochMilli(this).atZone(ZoneId.systemDefault())
 
 private fun String.toLivePlannedTimeText(): String = substringAfter('T', missingDelimiterValue = this).take(5)

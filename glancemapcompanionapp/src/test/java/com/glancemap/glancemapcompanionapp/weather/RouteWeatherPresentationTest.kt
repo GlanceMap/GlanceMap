@@ -146,28 +146,11 @@ class RouteWeatherPresentationTest {
     }
 
     @Test
-    fun `only notable rain and low visibility are called out`() {
+    fun `only notable rain chances are called out`() {
         assertFalse(isNotableRainChance(null))
         assertFalse(isNotableRainChance(9.0))
         assertTrue(isNotableRainChance(10.0))
         assertFalse(isNotableRainChance(Double.NaN))
-        assertFalse(isLowWeatherVisibility(null))
-        assertFalse(isLowWeatherVisibility(5000.0))
-        assertTrue(isLowWeatherVisibility(4999.0))
-    }
-
-    @Test
-    fun `highlight requires known probabilities with a material increase`() {
-        val hours =
-            listOf(
-                hour("2026-10-17T13:00", rain = 10.0),
-                hour("2026-10-17T14:00", rain = 15.0),
-                hour("2026-10-17T15:00", rain = 60.0),
-            )
-        assertSame(hours.last(), rainIncreaseHour(hours))
-        assertNull(rainIncreaseHour(hours.take(2)))
-        assertNull(rainIncreaseHour(listOf(hours.last())))
-        assertNull(rainIncreaseHour(hours.map { it.copy(precipitationProbabilityPercent = null) }))
     }
 
     private fun forecast(hours: List<WeatherHourlyOutlook>) =

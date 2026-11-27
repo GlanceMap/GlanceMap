@@ -1,0 +1,4 @@
+<resources>
+    <string name="map_tap_to_toggle_toolbar">"Toucher la carte pour masquer la barre d’outils"</string>
+    <string name="map_tap_to_toggle_toolbar_summary">"Touchez la carte pour masquer Bibliothèque, Calques, Activité et Outils. Touchez-la à nouveau pour les afficher."</string>
+</resources>

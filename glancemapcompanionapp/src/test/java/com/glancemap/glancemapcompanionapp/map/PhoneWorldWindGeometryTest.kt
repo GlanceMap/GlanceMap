@@ -44,7 +44,8 @@ class PhoneWorldWindGeometryTest {
         assertEquals(55.0, PHONE_WORLDWIND_DEFAULT_TILT_DEGREES, 0.0)
         assertEquals(0.0, phoneWorldWindClampedTilt(-10.0), 0.0)
         assertEquals(30.0, phoneWorldWindClampedTilt(30.0), 0.0)
-        assertEquals(60.0, phoneWorldWindClampedTilt(80.0), 0.0)
+        assertEquals(80.0, phoneWorldWindClampedTilt(80.0), 0.0)
+        assertEquals(90.0, phoneWorldWindClampedTilt(95.0), 0.0)
     }
 
     @Test

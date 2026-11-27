@@ -44,6 +44,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.PhoneClockFormat
 import java.time.Instant
 import java.time.ZoneId
 import kotlin.math.abs
@@ -211,7 +212,7 @@ private fun StopRow(
             )
             Text(
                 listOfNotNull(
-                    state.arrival(stop)?.atZone(state.zone)?.format(HIKE_TIME_FORMAT),
+                    state.arrival(stop)?.atZone(state.zone)?.format(PhoneClockFormat.time),
                     hikeDistance(stop.meters, state.metric),
                     stop.checkpoint?.stopMinutes?.takeIf { it > 0 }?.let {
                         stringResource(R.string.hike_stop_minutes, it)

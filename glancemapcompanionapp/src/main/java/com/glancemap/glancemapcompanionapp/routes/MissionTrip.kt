@@ -7,6 +7,7 @@ import com.glancemap.glancemapcompanionapp.map.PhoneMapPointSelectionMarker
 import com.glancemap.glancemapcompanionapp.map.PhoneMapPointSelectionMarkerKind
 import com.glancemap.glancemapcompanionapp.map.PhoneMapRouteSegment
 import com.glancemap.trailcore.geo.GeoPoint
+import com.glancemap.trailcore.geo.haversineDistanceMeters
 import kotlin.math.roundToInt
 
 /** One day of the adventure as the Mission tab draws it: a hiking stage has a colour and a map section. */
@@ -19,10 +20,32 @@ internal data class MissionTripStage(
 /** Everything the map draws for the Mission tab: one coloured overlay per hiking day and its night stops. */
 internal data class MissionTripMapLayer(
     val overlays: List<PhoneMapGpxOverlay> = emptyList(),
-    val markers: List<PhoneMapPointSelectionMarker> = emptyList(),
+    /** Each hiking day's finish marker (a night, or the trip's finish), keyed by that day's id. */
+    val dayMarkers: List<Pair<String, PhoneMapPointSelectionMarker>> = emptyList(),
     /** Where to move the camera, and a token that changes when the user picks another day. */
     val focus: PhoneMapCoordinate? = null,
     val focusKey: String? = null,
+) {
+    val markers: List<PhoneMapPointSelectionMarker> get() = dayMarkers.map { it.second }
+
+    /** The same layer with one night drawn where it is being dragged to; the GPX overlays stay as they are. */
+    fun withNightAt(preview: MissionNightPreview?): MissionTripMapLayer =
+        if (preview == null) {
+            this
+        } else {
+            copy(
+                dayMarkers =
+                    dayMarkers.map { (dayId, marker) ->
+                        dayId to if (dayId == preview.dayId) marker.copy(point = preview.point) else marker
+                    },
+            )
+        }
+}
+
+/** A night being dragged on the trip profile: the day whose finish moves, and where it would land on the map. */
+internal data class MissionNightPreview(
+    val dayId: String,
+    val point: PhoneMapCoordinate,
 )
 
 /** One hiking day placed on the trip's shared distance axis. */
@@ -40,15 +63,17 @@ internal data class MissionTripProfileStage(
 /** What the Mission tab can do; the host owns navigation, the stage planner and the hike tabs. */
 internal data class MissionTripActions(
     val onSelectDay: (String) -> Unit,
-    val onShowNights: (Boolean) -> Unit,
     val onOpenDay: (MissionPlanDayUi) -> Unit,
     /** Saves a day's new GPX finish; the next linked day's start follows it. */
     val onMoveNight: (dayId: String, gpxEndMeters: Double) -> Unit,
+    /** Where a night being dragged would land, so the map can move its moon live; null when the drag ends. */
+    val onPreviewNight: (MissionNightPreview?) -> Unit = {},
     /** Starts ticking a day as done; the host asks where the hiker really stopped. */
     val onMarkDone: (dayId: String) -> Unit,
     val onReopenDay: (dayId: String) -> Unit,
     val onRebalance: () -> Unit,
-    val onOpenRecap: () -> Unit,
+    /** Back to the Mission Plan tab, where the whole adventure is edited. */
+    val onOpenPlan: () -> Unit,
     val onUseAdventure: () -> Unit,
 )
 
@@ -67,10 +92,7 @@ internal fun MissionPlanUiState.tripStages(): List<MissionTripStage> {
     }
 }
 
-internal fun List<MissionTripStage>.tripMapLayer(
-    selectedDayId: String?,
-    showNights: Boolean,
-): MissionTripMapLayer {
+internal fun List<MissionTripStage>.tripMapLayer(selectedDayId: String?): MissionTripMapLayer {
     val hikes = filter { it.ui != null && it.ui.mapPoints.size >= 2 }
     val overlays =
         hikes.map { stage ->
@@ -89,25 +111,81 @@ internal fun List<MissionTripStage>.tripMapLayer(
                     ).normalized(),
             )
         }
+    // Every hiking day but the last ends at a night, drawn as the profile's moon; the trip's finish is a
+    // numbered disc. Both take the day's stage colour.
     val markers =
-        if (showNights) {
-            hikes.map { stage ->
-                PhoneMapPointSelectionMarker(
-                    PhoneMapPointSelectionMarkerKind.CHECKPOINT,
-                    requireNotNull(stage.ui).mapPoints.last().toCoordinate(),
-                    label = stage.day.dayNumber.toString(),
-                )
-            }
-        } else {
-            emptyList()
+        hikes.mapIndexed { index, stage ->
+            val finish = requireNotNull(stage.ui).mapPoints.last().toCoordinate()
+            stage.day.id to
+                if (index == hikes.lastIndex) {
+                    PhoneMapPointSelectionMarker(
+                        PhoneMapPointSelectionMarkerKind.ROUTE_END,
+                        finish,
+                        label = stage.day.dayNumber.toString(),
+                        colorArgb = stage.colorArgb,
+                    )
+                } else {
+                    PhoneMapPointSelectionMarker(
+                        PhoneMapPointSelectionMarkerKind.NIGHT,
+                        finish,
+                        colorArgb = stage.colorArgb,
+                    )
+                }
         }
     val focusStage = hikes.firstOrNull { it.day.id == selectedDayId } ?: hikes.firstOrNull()
     return MissionTripMapLayer(
         overlays = overlays,
-        markers = markers,
-        focus = focusStage?.ui?.mapPoints?.let { it[it.size / 2] }?.toCoordinate(),
+        dayMarkers = markers,
+        focus =
+            focusStage
+                ?.ui
+                ?.mapPoints
+                ?.let { it[it.size / 2] }
+                ?.toCoordinate(),
         focusKey = focusStage?.day?.id,
     )
+}
+
+/**
+ * Where a night dragged to [MissionNightDrag.targetTripMeters] sits on the map: walked along the map sections
+ * of the two linked days it separates. Null when either day has no map section.
+ */
+internal fun List<MissionTripStage>.nightPreviewPoint(drag: MissionNightDrag): PhoneMapCoordinate? {
+    val handle = drag.handle
+    val index = indexOfFirst { it.day.id == handle.dayId }
+    val day = getOrNull(index)?.ui?.mapPoints.orEmpty()
+    // The next day on the trip profile, the one the handle links to.
+    val next =
+        drop(index + 1)
+            .firstOrNull { (it.ui?.profile?.totalDistanceMeters ?: 0.0) > 0.0 }
+            ?.ui
+            ?.mapPoints
+            .orEmpty()
+    val span = handle.nextDayEndTripMeters - handle.dayStartTripMeters
+    return if (day.size < 2 || next.size < 2 || span <= 0.0) {
+        null
+    } else {
+        val fraction = ((drag.targetTripMeters - handle.dayStartTripMeters) / span).coerceIn(0.0, 1.0)
+        (day + next.drop(1)).pointAtFraction(fraction).toCoordinate()
+    }
+}
+
+private fun List<GeoPoint>.pointAtFraction(fraction: Double): GeoPoint {
+    val legs = zipWithNext { from, to -> haversineDistanceMeters(from, to) }
+    var remaining = legs.sum() * fraction
+    legs.forEachIndexed { index, leg ->
+        if (remaining <= leg && leg > 0.0) {
+            val from = this[index]
+            val to = this[index + 1]
+            val t = remaining / leg
+            return GeoPoint(
+                latitude = from.latitude + t * (to.latitude - from.latitude),
+                longitude = from.longitude + t * (to.longitude - from.longitude),
+            )
+        }
+        remaining -= leg
+    }
+    return last()
 }
 
 /** The day's part of its GPX for the map, with exact start and end points and a bounded point count. */

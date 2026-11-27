@@ -20,7 +20,7 @@ internal class PhoneTwoFingerTapDetector(
     private val onMeasurementPointMove: (index: Int, x: Float, y: Float) -> Unit =
         { _, _, _ -> },
     private val onMeasurementGestureStart: () -> Unit = {},
-    private val onMeasurementPointDragStart: () -> Unit = {},
+    private val onMeasurementPointDragStart: (Int) -> Unit = {},
     private val onMeasurementPointDragEnd: (cancelled: Boolean) -> Unit = { _ -> },
     private val isMeasurementEnabled: () -> Boolean = { true },
     /** Diagnostics only: why a pending two-finger press was dropped before it became a measurement. */
@@ -73,7 +73,7 @@ internal class PhoneTwoFingerTapDetector(
             draggedPointerId = pointerId
             draggedHandleIndex = handleIndex
             onMeasurementGestureStart()
-            onMeasurementPointDragStart()
+            onMeasurementPointDragStart(handleIndex)
         }
     }
 
@@ -186,11 +186,22 @@ internal class PhoneTwoFingerTapDetector(
         } else if (!candidate || active) {
             return
         } else {
+            orderPointersLeftToRight()
             val points = currentTwoFingerPoints() ?: return
             active = true
             measurementGestureOwned = true
             onMeasurementGestureStart()
             onTwoFingerTap(points.first.x, points.first.y, points.second.x, points.second.y)
+        }
+    }
+
+    /** The left finger is A and the right one B, whichever touched first; kept while they move. */
+    private fun orderPointersLeftToRight() {
+        val points = currentTwoFingerPoints() ?: return
+        if (points.first.x > points.second.x) {
+            val first = firstPointerId
+            firstPointerId = secondPointerId
+            secondPointerId = first
         }
     }
 

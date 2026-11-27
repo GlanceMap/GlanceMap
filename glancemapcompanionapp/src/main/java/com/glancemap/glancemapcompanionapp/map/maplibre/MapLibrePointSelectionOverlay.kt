@@ -1,5 +1,6 @@
 package com.glancemap.glancemapcompanionapp.map.maplibre
 
+import com.glancemap.glancemapcompanionapp.map.PhoneMapMeasurementPalette
 import com.glancemap.glancemapcompanionapp.map.PhoneMapPointSelectionMarker
 import com.glancemap.glancemapcompanionapp.map.createPhoneMapPointSelectionMarkerBitmap
 import org.maplibre.android.maps.Style
@@ -18,17 +19,27 @@ import org.maplibre.geojson.Point
 /** Renders temporary point-selection markers above persistent POIs and GPX overlays. */
 internal fun Style.renderPointSelectionMarkers(
     markers: List<PhoneMapPointSelectionMarker>,
+    measurementPalette: PhoneMapMeasurementPalette,
 ) {
-    markers.distinctBy { marker -> marker.kind to marker.label }.forEach { marker ->
-        val imageId = imageIdFor(marker)
+    val markersWithImages = markers.map { marker -> marker to imageIdFor(marker, measurementPalette) }
+    markersWithImages.distinctBy { (_, id) -> id }.forEach { (marker, imageId) ->
         if (getImage(imageId) == null) {
-            addImage(imageId, createPhoneMapPointSelectionMarkerBitmap(marker.kind, marker.label))
+            addImage(
+                imageId,
+                createPhoneMapPointSelectionMarkerBitmap(
+                    marker.kind,
+                    marker.label,
+                    measurementPalette,
+                    marker.isDraggedMeasurementEndpoint,
+                    marker.colorArgb ?: marker.kind.colorArgb,
+                ),
+            )
         }
     }
     val features =
-        markers.map { marker ->
+        markersWithImages.map { (marker, imageId) ->
             Feature.fromGeometry(Point.fromLngLat(marker.point.longitude, marker.point.latitude)).also { feature ->
-                feature.addStringProperty(IMAGE_PROPERTY, imageIdFor(marker))
+                feature.addStringProperty(IMAGE_PROPERTY, imageId)
             }
         }
     val source = getSourceAs<GeoJsonSource>(SOURCE_ID)
@@ -63,10 +74,15 @@ internal fun Style.renderPointSelectionMarkers(
     }
 }
 
-/** One image per kind and label, so each checkpoint number gets its own badge. */
-private fun imageIdFor(marker: PhoneMapPointSelectionMarker): String {
+/** One image per kind, label and colour, so each checkpoint number and night colour gets its own image. */
+private fun imageIdFor(
+    marker: PhoneMapPointSelectionMarker,
+    measurementPalette: PhoneMapMeasurementPalette,
+): String {
     val suffix = marker.label?.let { "-$it" }.orEmpty()
-    return "companion-point-selection-${marker.kind.name}$suffix"
+    val dragSuffix = if (marker.isDraggedMeasurementEndpoint) "-dragged" else ""
+    val colorSuffix = marker.colorArgb?.let { "-${Integer.toHexString(it)}" }.orEmpty()
+    return "companion-point-selection-${marker.kind.name}-${measurementPalette.name}$suffix$dragSuffix$colorSuffix"
 }
 
 private const val IMAGE_PROPERTY = "point_selection_image"

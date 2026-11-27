@@ -41,24 +41,48 @@ class MissionTripTest {
     }
 
     @Test
-    fun mapLayerDrawsOneColouredOverlayPerHikingDayAndANumberedNightAtEachFinish() {
-        val layer = state.tripStages().tripMapLayer(selectedDayId = "d3", showNights = true)
+    fun mapLayerDrawsOneColouredOverlayPerHikingDayAMoonAtEachNightAndANumberedFinish() {
+        val layer = state.tripStages().tripMapLayer(selectedDayId = "d3")
 
         assertEquals(listOf("mission/d1", "mission/d3"), layer.overlays.map { it.id })
         assertEquals(MISSION_STAGE_COLORS_ARGB[1], layer.overlays[1].settings?.trackColorArgb)
         val widths = layer.overlays.map { requireNotNull(it.settings).trackWidth }
         assertTrue(widths[1] > widths[0])
-        assertEquals(listOf("1", "3"), layer.markers.map { it.label })
-        assertTrue(layer.markers.all { it.kind == PhoneMapPointSelectionMarkerKind.CHECKPOINT })
+        assertEquals(listOf("d1", "d3"), layer.dayMarkers.map { it.first })
+        assertEquals(
+            listOf(PhoneMapPointSelectionMarkerKind.NIGHT, PhoneMapPointSelectionMarkerKind.ROUTE_END),
+            layer.markers.map { it.kind },
+        )
+        assertEquals(MISSION_STAGE_COLORS_ARGB.take(2), layer.markers.map { it.colorArgb })
+        assertNull(layer.markers[0].label)
+        assertEquals("3", layer.markers[1].label)
         assertEquals(6.12, layer.markers[1].point.longitude, 1e-9)
         assertEquals("d3", layer.focusKey)
     }
 
     @Test
-    fun nightsCanBeHiddenAndFocusFallsBackToTheFirstHikingDay() {
-        val layer = state.tripStages().tripMapLayer(selectedDayId = "off", showNights = false)
+    fun aDraggedNightMovesItsMoonAlongBothLinkedDaysWithoutTouchingTheOverlays() {
+        val stages = state.tripStages()
+        val layer = stages.tripMapLayer(selectedDayId = "d1")
+        // Day 1 covers trip 0–10 km and day 3 10–40 km; their map sections run 6.00–6.02 and 6.10–6.12.
+        val handle = MissionNightHandle("d1", 1, 3, 10_000.0, 10_000.0, 0.0, 40_000.0)
 
-        assertTrue(layer.markers.isEmpty())
+        val atNight = requireNotNull(stages.nightPreviewPoint(MissionNightDrag(handle, 10_000.0)))
+        val laterInDayThree = requireNotNull(stages.nightPreviewPoint(MissionNightDrag(handle, 39_000.0)))
+        val moved = layer.withNightAt(MissionNightPreview("d1", laterInDayThree))
+
+        assertTrue(laterInDayThree.longitude > atNight.longitude)
+        assertEquals(laterInDayThree, moved.markers[0].point)
+        assertEquals(layer.markers[1], moved.markers[1])
+        assertTrue(moved.overlays === layer.overlays)
+        assertTrue(layer.withNightAt(null) === layer)
+    }
+
+    @Test
+    fun nightsAlwaysShowAndFocusFallsBackToTheFirstHikingDay() {
+        val layer = state.tripStages().tripMapLayer(selectedDayId = "off")
+
+        assertEquals(2, layer.markers.size)
         assertEquals(2, layer.overlays.size)
         assertEquals("d1", layer.focusKey)
     }

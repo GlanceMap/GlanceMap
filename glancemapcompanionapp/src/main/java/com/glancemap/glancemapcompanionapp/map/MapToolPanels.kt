@@ -6,6 +6,7 @@
 
 package com.glancemap.glancemapcompanionapp.map
 
+import android.text.format.DateFormat
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -35,6 +36,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -42,6 +44,7 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -210,10 +213,8 @@ internal data class MapToolsPanelActions(
     val maps: MapToolsMapsActions,
     val onGpxVisibilityChanged: (Boolean) -> Unit,
     val onGpxItemToggled: (String) -> Unit,
-    val onOpenGpxAnalysis: (PhoneMapGpxItem) -> Unit,
     val onRenameGpxItem: (PhoneMapGpxItem) -> Unit,
     val onDeleteGpxItem: (PhoneMapGpxItem) -> Unit,
-    val onOpenRouteTools: () -> Unit,
     val onGpxSettingsChanged: (PhoneMapGpxSettings) -> Unit,
     val onSelectGpxFolder: () -> Unit,
     val onRescanGpxFolder: () -> Unit,
@@ -284,15 +285,8 @@ internal fun MapToolPanelContent(
                     if (discoveryOpen) {
                         discoveryContent()
                     } else {
-                        mapToolsGpxPanel(
-                            state = state.gpx,
-                            onGlobalVisibilityChanged = actions.onGpxVisibilityChanged,
-                            onItemToggled = actions.onGpxItemToggled,
-                            onOpenAnalysis = actions.onOpenGpxAnalysis,
-                            onRenameItem = actions.onRenameGpxItem,
-                            onDeleteItem = actions.onDeleteGpxItem,
-                            onOpenRouteTools = actions.onOpenRouteTools,
-                        )
+                        // Routes live in the Library; nothing else is left to show here.
+                        LaunchedEffect(Unit) { actions.onOpenTool(MapTool.LIBRARY) }
                     }
                 MapTool.POI ->
                     mapToolsPoiPanel(
@@ -531,82 +525,6 @@ private fun mapToolsOfflineMapDetails(
             onRename = onRename,
             onDelete = onDelete,
         )
-    }
-}
-
-@Composable
-private fun mapToolsGpxPanel(
-    state: MapToolsGpxState,
-    onGlobalVisibilityChanged: (Boolean) -> Unit,
-    onItemToggled: (String) -> Unit,
-    onOpenAnalysis: (PhoneMapGpxItem) -> Unit,
-    onRenameItem: (PhoneMapGpxItem) -> Unit,
-    onDeleteItem: (PhoneMapGpxItem) -> Unit,
-    onOpenRouteTools: () -> Unit,
-) {
-    mapToolPanelColumn {
-        ListItem(
-            headlineContent = { Text(stringResource(R.string.map_tools_gpx_global_visibility)) },
-            supportingContent = {
-                Text(
-                    stringResource(
-                        R.string.map_tools_gpx_visibility_count,
-                        state.items.count(PhoneMapGpxItem::enabled),
-                        state.items.size,
-                    ),
-                )
-            },
-            trailingContent = {
-                Switch(
-                    checked = state.globalVisible,
-                    onCheckedChange = onGlobalVisibilityChanged,
-                )
-            },
-        )
-        when {
-            state.isLoading -> Text(stringResource(R.string.map_tools_gpx_loading))
-            state.items.isEmpty() -> Text(stringResource(R.string.map_tools_gpx_empty))
-            else ->
-                Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
-                    state.items.forEach { item ->
-                        Row(
-                            modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    .clickable { onItemToggled(item.id) },
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                text = item.displayName,
-                                modifier = Modifier.weight(1f),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Switch(
-                                    checked = item.enabled,
-                                    onCheckedChange = { onItemToggled(item.id) },
-                                )
-                                IconButton(onClick = { onOpenAnalysis(item) }) {
-                                    Icon(
-                                        imageVector = Icons.Filled.Timeline,
-                                        contentDescription =
-                                            stringResource(R.string.map_tools_gpx_open_analysis),
-                                    )
-                                }
-                                mapToolEditDeleteActions(
-                                    onRename = { onRenameItem(item) },
-                                    onDelete = { onDeleteItem(item) },
-                                    enabled = item.isEditable,
-                                )
-                            }
-                        }
-                    }
-                }
-        }
-        OutlinedButton(onClick = onOpenRouteTools, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.map_route_tools_title))
-        }
     }
 }
 
@@ -980,6 +898,7 @@ private fun mapToolsActivitySettings(
             ),
         onSelect = { isMetric -> onSettingsChanged(settings.copy(isMetric = isMetric)) },
     )
+    phoneTimeFormatSetting(settings, onSettingsChanged)
     phoneLanguagePicker()
 }
 
@@ -1000,4 +919,29 @@ internal fun mapToolPanelColumn(
         content()
         Spacer(modifier = Modifier.height(8.dp))
     }
+}
+
+/** System, 24-hour or 12-hour; System names the clock style the phone currently uses. */
+@Composable
+private fun phoneTimeFormatSetting(
+    settings: PhoneGeneralSettings,
+    onSettingsChanged: (PhoneGeneralSettings) -> Unit,
+) {
+    val context = LocalContext.current
+    val systemIs24Hour = DateFormat.is24HourFormat(context)
+    val h24 = stringResource(R.string.map_tools_settings_time_format_24)
+    val h12 = stringResource(R.string.map_tools_settings_time_format_12)
+    val options =
+        listOf(
+            PhoneTimeFormat.SYSTEM to
+                stringResource(R.string.map_tools_settings_time_format_system, if (systemIs24Hour) h24 else h12),
+            PhoneTimeFormat.H24 to h24,
+            PhoneTimeFormat.H12 to h12,
+        )
+    mapToolsMapSettingPicker(
+        label = stringResource(R.string.map_tools_settings_time_format),
+        selectedLabel = options.first { it.first == settings.timeFormat }.second,
+        options = options,
+        onSelect = { format -> onSettingsChanged(settings.copy(timeFormat = format)) },
+    )
 }

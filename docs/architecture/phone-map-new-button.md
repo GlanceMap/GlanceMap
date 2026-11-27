@@ -1,0 +1,23 @@
+# Phone map New button
+
+The last item of the phone map toolbar is **New**. Library, Layers and Hike open a panel; New opens a
+strip of actions, so it is drawn as a button (filled, with a plus that turns into a cross) and never as
+a selected tab. The code is in `MapNewActions.kt`; `MapToolScaffold` places the strip and its dismiss area.
+
+- **Record** starts a recording at once. During one, the tile shows its state (recording, paused,
+  auto-paused, saving) in the recording colours and opens the recording panel instead. It never closes
+  a recording panel that is already open.
+- **POI** opens the POI creation form.
+- **Route** starts the route builder on the map (see `phone-route-builder.md`). It returns to an unfinished
+  route if there is one.
+
+The strip is a column of equal tiles at the right edge. It sits above the bar, or below it while a full
+portrait panel docks the bar at the top or a tall split panel leaves too little map above the bar
+(`mapNewStripHeight`). Where it still does not fit, such as a short landscape screen, it scrolls. Choosing
+a tile, Back, the New button or any touch on the map or a panel closes it. A dismiss area above the map
+and panels takes that touch, so it does nothing else: it places no point, hides no toolbar, moves no map.
+
+The recording start action is remembered in `mapToolLauncher`, outside the strip. Its first use asks for
+permissions, and the result must still arrive after the strip has closed.
+
+Measure and the other display toggles stay in Layers.

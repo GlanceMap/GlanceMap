@@ -49,6 +49,8 @@ internal sealed interface PhoneHikeWeatherAlert {
 
 internal data class PhoneHikeWeatherSummary(
     val alerts: List<PhoneHikeWeatherAlert>,
+    /** Sunrise on the finish day at the route end, when the forecast provides it. */
+    val sunrise: Instant?,
     /** Sunset on the finish day at the route end, when the forecast provides it. */
     val sunset: Instant?,
 )
@@ -67,7 +69,7 @@ internal fun phoneHikeWeatherSummary(
     if (departure == null || steps.isEmpty()) return null
     val at = { step: PhoneHikeWeatherStep -> departure.plusSeconds(step.seconds.toLong()) }
     val finish = departure.plusSeconds(timeline.totalSeconds.toLong())
-    val sunset = routeEndSunset(timeline, lookup, finish, zone)
+    val (sunrise, sunset) = routeEndSunTimes(timeline, lookup, finish, zone)
     val alerts =
         listOfNotNull(
             wetAlert(steps, at),
@@ -87,7 +89,7 @@ internal fun phoneHikeWeatherSummary(
                 ?.takeIf { it in 0 until PHONE_HIKE_DAYLIGHT_MARGIN_MINUTES }
                 ?.let { PhoneHikeWeatherAlert.LowDaylight(sunset, it) },
         )
-    return PhoneHikeWeatherSummary(alerts, sunset)
+    return PhoneHikeWeatherSummary(alerts, sunrise, sunset)
 }
 
 private fun wetAlert(
@@ -104,19 +106,21 @@ private fun wetAlert(
     return PhoneHikeWeatherAlert.Wet(worst, at(run.first()), at(run.last()), run.first().meters, run.last().meters)
 }
 
-private fun routeEndSunset(
+/** Sunrise and sunset on the finish day at the route end. */
+private fun routeEndSunTimes(
     timeline: PhoneHikeTimeline,
     lookup: PhoneHikeForecastLookup,
     finish: Instant,
     zone: ZoneId,
-): Instant? {
-    val sample = lookup.at(timeline.atSeconds(timeline.totalSeconds), finish, zone)?.sample ?: return null
+): Pair<Instant?, Instant?> {
+    val sample = lookup.at(timeline.atSeconds(timeline.totalSeconds), finish, zone)?.sample ?: return null to null
     val sampleZone = sample.forecast.timeZoneId?.let { runCatching { ZoneId.of(it) }.getOrNull() } ?: zone
     val finishDate = finish.atZone(sampleZone).toLocalDate().toString()
-    return sample.forecast.daily
-        .firstOrNull { it.date == finishDate }
-        ?.sunsetIso8601
-        ?.let { runCatching { LocalDateTime.parse(it).atZone(sampleZone).toInstant() }.getOrNull() }
+    val day = sample.forecast.daily.firstOrNull { it.date == finishDate }
+    val instant = { text: String? ->
+        text?.let { runCatching { LocalDateTime.parse(it).atZone(sampleZone).toInstant() }.getOrNull() }
+    }
+    return instant(day?.sunriseIso8601) to instant(day?.sunsetIso8601)
 }
 
 private val wetConditions = setOf(PhoneHikeCondition.RAIN, PhoneHikeCondition.SNOW, PhoneHikeCondition.STORM)

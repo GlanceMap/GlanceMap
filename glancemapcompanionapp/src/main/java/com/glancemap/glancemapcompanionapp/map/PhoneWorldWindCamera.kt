@@ -7,6 +7,7 @@ import earth.worldwind.geom.LookAt
 import kotlin.math.abs
 import kotlin.math.atan
 import kotlin.math.ln
+import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
 import kotlin.math.tan
@@ -15,6 +16,9 @@ private const val PHONE_WORLDWIND_GROUND_ANCHOR_TOLERANCE_METERS = 5.0
 
 private const val PHONE_WORLDWIND_FULL_TILT_RANGE_METERS = 50_000.0
 private const val PHONE_WORLDWIND_FLAT_RANGE_METERS = 2_000_000.0
+
+/** Tilts up to this share one distance limit; steeper ones flatten from their own angle, without a jump. */
+private const val PHONE_WORLDWIND_FLATTEN_FROM_TILT_DEGREES = 60.0
 private const val PHONE_WORLDWIND_GLOBE_FIT_MARGIN = 1.08
 
 /**
@@ -28,7 +32,8 @@ internal fun phoneWorldWindTiltForRange(
     val distance = ln(range / PHONE_WORLDWIND_FULL_TILT_RANGE_METERS)
     val span = ln(PHONE_WORLDWIND_FLAT_RANGE_METERS / PHONE_WORLDWIND_FULL_TILT_RANGE_METERS)
     val progress = (distance / span).coerceIn(0.0, 1.0)
-    return min(phoneWorldWindClampedTilt(preferredTilt), PHONE_WORLDWIND_MAX_TILT_DEGREES * (1.0 - progress))
+    val tilt = phoneWorldWindClampedTilt(preferredTilt)
+    return min(tilt, max(tilt, PHONE_WORLDWIND_FLATTEN_FROM_TILT_DEGREES) * (1.0 - progress))
 }
 
 /**

@@ -1,0 +1,8 @@
+<resources>
+    <string name="stage_plan_across_days">"Planifier sur plusieurs jours"</string>
+    <string name="stage_day_date">"Jour %1$d · %2$s"</string>
+    <string name="stage_review_stay">"Arrivée modifiée · vérifiez le lieu et la réservation pour cette nuit."</string>
+    <string name="stage_reviewed_stay">"J’ai vérifié ce lieu et cette réservation"</string>
+    <string name="stage_change_arrival">"Déplacer cette nuit sur la carte"</string>
+    <string name="stage_linked_hint">"Étapes liées · changer le type de journée, remplacer le GPX ou supprimer une journée dissocie cet ensemble. Réorganiser les journées ne dissocie que les étapes affectées. Les sections GPX sont conservées."</string>
+</resources>

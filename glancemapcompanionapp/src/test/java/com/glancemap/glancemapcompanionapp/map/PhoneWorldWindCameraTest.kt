@@ -12,6 +12,33 @@ import org.junit.Test
 
 class PhoneWorldWindCameraTest {
     @Test
+    fun loadingRingNeverMovesBackAndStaysGoneAfterTheFirstLoad() {
+        val control = PhoneWorldWindTiltControl()
+        assertTrue(control.loading)
+        control.updateLoading(0.6f)
+        control.updateLoading(0.2f)
+        assertEquals(0.6f, control.loadedFraction, 0f)
+        control.finishLoading()
+        control.updateLoading(0.1f)
+        assertFalse(control.loading)
+        control.startLoading()
+        assertTrue(control.loading)
+        assertEquals(0f, control.loadedFraction, 0f)
+    }
+
+    @Test
+    fun tiltPresetsCycleAndSkipOnesTooCloseToNotice() {
+        assertEquals(60.0, phoneWorldWindNextTiltPreset(0.0), 0.0)
+        assertEquals(80.0, phoneWorldWindNextTiltPreset(60.0), 0.0)
+        assertEquals(0.0, phoneWorldWindNextTiltPreset(80.0), 0.0)
+        assertEquals(0.0, phoneWorldWindNextTiltPreset(PHONE_WORLDWIND_MAX_TILT_DEGREES), 0.0)
+        // 60 degrees is too close to the 55 degree default to notice, so its first tap goes to 80.
+        assertEquals(80.0, phoneWorldWindNextTiltPreset(PHONE_WORLDWIND_DEFAULT_TILT_DEGREES), 0.0)
+        assertEquals(60.0, phoneWorldWindNextTiltPreset(20.0), 0.0)
+        assertEquals(80.0, phoneWorldWindNextTiltPreset(65.0), 0.0)
+    }
+
+    @Test
     fun cameraReanchorsWhenTerrainArrivesButIgnoresSmallRefinements() {
         assertTrue(phoneWorldWindGroundMoved(0.0, 2_400.0))
         assertTrue(phoneWorldWindGroundMoved(2_400.0, 2_380.0))
@@ -40,7 +67,13 @@ class PhoneWorldWindCameraTest {
         assertEquals(0.0, phoneWorldWindTiltForRange(55.0, 2_000_000.0), 0.0)
         assertEquals(0.0, phoneWorldWindTiltForRange(55.0, 20_000_000.0), 0.0)
         assertEquals(20.0, phoneWorldWindTiltForRange(20.0, 316_228.0), 0.0)
-        assertEquals(60.0, phoneWorldWindTiltForRange(80.0, 1_000.0), 0.0)
+        assertEquals(80.0, phoneWorldWindTiltForRange(80.0, 1_000.0), 0.0)
+        assertEquals(90.0, phoneWorldWindTiltForRange(100.0, 1_000.0), 0.0)
+        // Steep tilts flatten from their own angle, so zooming past 50 km does not jump.
+        assertEquals(80.0, phoneWorldWindTiltForRange(80.0, 50_000.0), 0.0)
+        assertEquals(80.0, phoneWorldWindTiltForRange(80.0, 50_100.0), 0.1)
+        assertEquals(40.0, phoneWorldWindTiltForRange(80.0, 316_228.0), 0.01)
+        assertEquals(0.0, phoneWorldWindTiltForRange(90.0, 2_000_000.0), 0.0)
     }
 
     @Test
@@ -48,7 +81,8 @@ class PhoneWorldWindCameraTest {
         // Zoomed out, the shown tilt is 0°; a small accidental drag must not make 0° the chosen tilt.
         assertEquals(57.0, phoneWorldWindTiltAfterGesture(55.0, 0.0, 2.0), 0.0)
         assertEquals(45.0, phoneWorldWindTiltAfterGesture(55.0, 0.0, -10.0), 0.0)
-        assertEquals(60.0, phoneWorldWindTiltAfterGesture(55.0, 20.0, 40.0), 0.0)
+        assertEquals(75.0, phoneWorldWindTiltAfterGesture(55.0, 20.0, 40.0), 0.0)
+        assertEquals(90.0, phoneWorldWindTiltAfterGesture(80.0, 20.0, 40.0), 0.0)
         assertEquals(0.0, phoneWorldWindTiltAfterGesture(10.0, 30.0, 0.0), 0.0)
         assertEquals(40.0, phoneWorldWindTiltAfterGesture(30.0, 30.0, 40.0), 0.0)
     }

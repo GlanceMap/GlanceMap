@@ -22,6 +22,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.PhoneActivityProfile
+import com.glancemap.glancemapcompanionapp.map.PhoneClockFormat
 import com.glancemap.glancemapcompanionapp.map.PhoneGeneralSettingsPreferences
 import com.glancemap.glancemapcompanionapp.map.PhoneGuidancePanel
 import com.glancemap.glancemapcompanionapp.map.PhoneGuidanceSessionStore
@@ -40,7 +41,8 @@ import kotlin.math.roundToInt
 internal fun PhoneHikeWorkspace(
     controller: PhoneHikeViewModel,
     start: PhoneHikeStartAction? = null,
-    watchContent: @Composable () -> Unit = {},
+    routeActions: PhoneHikeRouteActions = PhoneHikeRouteActions(),
+    footer: @Composable () -> Unit = {},
 ) {
     val ui by controller.state.collectAsState()
     val guidance by PhoneGuidanceSessionStore.state.collectAsState()
@@ -101,7 +103,7 @@ internal fun PhoneHikeWorkspace(
             val departure =
                 savedDeparture?.let { base -> shiftSeconds?.let { phoneHikeShiftedDeparture(base, it) } ?: base }
             val finish = departure?.plusSeconds(timeline.totalSeconds.toLong())
-            val timeFormat = DateTimeFormatter.ofPattern("HH:mm")
+            val timeFormat = PhoneClockFormat.time
             val selectedSeconds =
                 ui.cursorPlannedSeconds?.takeIf { seconds ->
                     plan.inspecting &&
@@ -160,13 +162,21 @@ internal fun PhoneHikeWorkspace(
                     departureLabel = departure?.let { hikeClockLabel(it, zone, LocalDate.now(zone)) },
                     finishLabel = finish?.let { hikeClockLabel(it, zone, departure.atZone(zone).toLocalDate()) } ?: "—",
                     durationLabel = hikeDuration(timeline.totalSeconds),
-                    stats = phoneHikeHeaderStats(model, metric, phoneHikeDaylightMinutes(finish, sunset)),
+                    stats =
+                        phoneHikeHeaderStats(
+                            model,
+                            metric,
+                            phoneHikeDaylightMinutes(finish, summary?.sunrise, sunset),
+                        ),
                     activity = PhoneActivityProfile.fromStorageValue(model.route.etaConfig.activityProfile),
                     pace = hikePace(model.route.etaConfig.flatSpeedMps, metric),
                     weatherLoaded = ui.weather.isNotEmpty(),
                     weatherLoading = ui.weatherLoading,
+                    weatherUpdatedLabel = phoneHikeWeatherUpdatedLabel(ui.weather, zone),
+                    weatherStale = ui.weather.any { it.stale },
                     routeTitle = model.route.title,
                     start = phoneHikeStartState(start, model.route, guidanceMatches, guidance),
+                    sendToWatch = routeActions.sendToWatch,
                 ),
                 PhoneHikeHeaderActions(
                     onDeparture = {
@@ -180,6 +190,7 @@ internal fun PhoneHikeWorkspace(
                     onWeather = controller::loadWeather,
                     onActivity = controller::setActivity,
                     onStart = { start?.onStart?.invoke(model.route) },
+                    onSendToWatch = routeActions.onSendToWatch,
                 ),
             )
             if (issue != null && shiftSeconds == null) {
@@ -330,10 +341,12 @@ internal fun PhoneHikeWorkspace(
                 zone = zone,
                 onAttribution = { runCatching { uriHandler.openUri("https://open-meteo.com/") } },
             )
-            if (!ui.data.previewSelected) {
-                PhoneGuidancePanel()
-                watchContent()
-            }
+            if (!ui.data.previewSelected) PhoneGuidancePanel()
+            PhoneHikePlanMissionChip(
+                phoneHikeMissionRoute(model, timeline, departure, zone, metric),
+                routeActions.onPlanMission,
+            )
+            footer()
             if (bestStartOpen) {
                 PhoneHikeBestStartDialog(
                     timeline,
@@ -344,10 +357,8 @@ internal fun PhoneHikeWorkspace(
             }
         } else if (!ui.loading) {
             Text(stringResource(R.string.hike_choose_route), style = MaterialTheme.typography.bodyMedium)
-            if (!ui.data.previewSelected) {
-                PhoneGuidancePanel()
-                watchContent()
-            }
+            if (!ui.data.previewSelected) PhoneGuidancePanel()
+            footer()
         }
     }
     if (scheduleOpen && plan != null && model != null) {
@@ -465,11 +476,12 @@ internal fun hikeClockLabel(
 ): String {
     val time = instant.atZone(zone)
     val days = ChronoUnit.DAYS.between(referenceDate, time.toLocalDate())
+    val clock = PhoneClockFormat.timePattern
     val pattern =
         when {
-            days == 0L -> "HH:mm"
-            days in -6L..6L -> "EEE HH:mm"
-            else -> "MMM d, HH:mm"
+            days == 0L -> clock
+            days in -6L..6L -> "EEE $clock"
+            else -> "MMM d, $clock"
         }
     return time.format(DateTimeFormatter.ofPattern(pattern))
 }

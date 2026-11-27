@@ -5,20 +5,13 @@ import android.os.SystemClock
 import android.util.Log
 import android.view.MotionEvent
 import android.view.View
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.background
+import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Landscape
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -30,12 +23,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.ProgressBarRangeInfo
-import androidx.compose.ui.semantics.progressBarRangeInfo
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
@@ -65,6 +53,11 @@ import java.io.Closeable
 import java.util.Locale
 import java.util.concurrent.atomic.AtomicLong
 import javax.microedition.khronos.opengles.GL10
+
+private const val PHONE_WORLDWIND_TILT_MS = 350
+
+/** Loading has pauses between its first batches, so it counts as finished only after a quiet second. */
+private const val PHONE_WORLDWIND_LOAD_SETTLE_MS = 1_000L
 
 private class PhoneWorldWindWindow(
     context: Context,
@@ -272,6 +265,12 @@ private fun PhoneWorldWindWindow.placeView(lookAt: LookAt) {
  */
 private fun WorldWind.cameraFromLookAtBeyondLimit(lookAt: LookAt) {
     val wanted = lookAt.range
+    // WorldWind lifts a camera out of the terrain, then aims it using this altitude even when clamped to
+    // the ground. Left at sea level, a steep view in the mountains would look far too low.
+    if (lookAt.altitudeMode == AltitudeMode.CLAMP_TO_GROUND) {
+        lookAt.position.altitude =
+            globe.getElevation(lookAt.position.latitude, lookAt.position.longitude)
+    }
     cameraFromLookAt(lookAt)
     val remainder = wanted - lookAt.range
     if (remainder > 0.0) {
@@ -315,8 +314,8 @@ private class PhoneWorldWindResources(
     val imageryOwner: Closeable?,
     val elevation: PhoneWorldWindElevation?,
     val elevationStatus: Int?,
-    val online: PhoneOnlineElevationRepository?,
-    val centerHasLocalElevation: Boolean,
+    /** Null when online elevation is off or local elevation already covers the center. */
+    val onlineStatus: PhoneWorldWindOnlineElevationStatus?,
     val diagnostics: PhoneWorldWindDiagnostics,
 ) : AutoCloseable {
     override fun close() {
@@ -330,6 +329,7 @@ private class PhoneWorldWindResources(
 internal fun phoneWorldWindSurface(
     preview: PhoneWorldWindPreview,
     onlineElevation: PhoneOnlineElevationRepository,
+    tiltControl: PhoneWorldWindTiltControl,
     live: PhoneWorldWindLiveState,
     callbacks: PhoneWorldWindCallbacks,
 ) {
@@ -340,7 +340,6 @@ internal fun phoneWorldWindSurface(
     val progress by activity.progress.collectAsState()
     var gestureActive by remember(preview) { mutableStateOf(false) }
     var viewportReady by remember(preview) { mutableStateOf(false) }
-    var onlineUnavailable by remember(preview) { mutableStateOf(false) }
     var resources by remember(preview) { mutableStateOf<PhoneWorldWindResources?>(null) }
     var failure by remember(preview) { mutableStateOf(false) }
     var window by remember(preview) { mutableStateOf<PhoneWorldWindWindow?>(null) }
@@ -427,8 +426,7 @@ internal fun phoneWorldWindSurface(
                                 imageryOwner,
                                 elevation,
                                 status,
-                                online,
-                                centerHasData,
+                                elevation?.onlineStatus?.takeIf { online != null && !centerHasData },
                                 diagnostics,
                             )
                         } catch (error: Exception) {
@@ -460,18 +458,21 @@ internal fun phoneWorldWindSurface(
         }
     }
 
-    val resumed = lifecycle.isAtLeast(Lifecycle.State.RESUMED)
-    LaunchedEffect(resources, resumed) {
-        val prepared = resources ?: return@LaunchedEffect
-        val online = prepared.online ?: return@LaunchedEffect
-        if (resumed && !prepared.centerHasLocalElevation) {
-            val center = PhoneMapCoordinate(preview.camera.latitude, preview.camera.longitude)
-            do {
-                onlineUnavailable = online.elevationAt(center) == null
-                // A loaded tile with no data here will not improve, so only failed loads are retried.
-                val retry = onlineUnavailable && online.isTileUnavailable(center)
-                if (retry) delay(PHONE_ONLINE_DEM_FAILURE_RETRY_MS)
-            } while (retry)
+    DisposableEffect(tiltControl, failure) {
+        tiltControl.visible = !failure
+        onDispose { tiltControl.visible = false }
+    }
+    phoneWorldWindTiltEffects(window.takeUnless { failure }, viewportReady, gestureActive, tiltControl)
+    LaunchedEffect(resources, firstFrame, progress) {
+        // The ring starts empty and follows loading only once something is drawn.
+        if (resources == null || !firstFrame) {
+            tiltControl.startLoading()
+            return@LaunchedEffect
+        }
+        tiltControl.updateLoading(progress.fraction)
+        if (progress.complete) {
+            delay(PHONE_WORLDWIND_LOAD_SETTLE_MS)
+            tiltControl.finishLoading()
         }
     }
     phoneWorldWindOverlayEffects(window, live)
@@ -527,13 +528,10 @@ internal fun phoneWorldWindSurface(
                 }
             })
         }
-        if (!failure) {
-            phoneWorldWindProgressIndicator(
-                fraction = if (prepared == null || !firstFrame) 0f else progress.fraction,
-                modifier = Modifier.align(Alignment.CenterStart).padding(start = 16.dp),
-            )
-        }
-        Column(Modifier.align(Alignment.TopCenter).padding(top = 120.dp)) {
+        Column(
+            Modifier.align(Alignment.TopCenter).padding(start = 16.dp, top = 120.dp, end = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             if (failure) {
                 val message =
                     if (preview.onlineProvider?.styleUrl != null) {
@@ -541,53 +539,11 @@ internal fun phoneWorldWindSurface(
                     } else {
                         R.string.phone_worldwind_unavailable
                     }
-                Text(stringResource(message), color = MaterialTheme.colorScheme.error)
+                phoneWorldWindNotice(message)
             }
-            prepared?.elevationStatus?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
-            if (onlineUnavailable) {
-                Text(
-                    stringResource(R.string.phone_worldwind_online_dem_unavailable),
-                    color = MaterialTheme.colorScheme.error,
-                )
-            }
+            prepared?.elevationStatus?.let { phoneWorldWindNotice(it) }
+            prepared?.onlineStatus?.let { phoneWorldWindOnlineElevationNotice(it) }
         }
-    }
-}
-
-/** Fills as requested imagery and elevation arrive and stays full once nothing is left to load. */
-@Composable
-private fun phoneWorldWindProgressIndicator(
-    fraction: Float,
-    modifier: Modifier = Modifier,
-) {
-    val shown by animateFloatAsState(fraction, label = "terrainProgress")
-    val description =
-        if (fraction >= 1f) {
-            stringResource(R.string.phone_worldwind_loaded)
-        } else {
-            stringResource(R.string.phone_worldwind_loading_percent, (fraction * 100).toInt())
-        }
-    Box(
-        modifier =
-            modifier
-                .size(36.dp)
-                .background(Color.Black.copy(alpha = 0.7f), CircleShape)
-                .semantics { progressBarRangeInfo = ProgressBarRangeInfo(fraction, 0f..1f) },
-        contentAlignment = Alignment.Center,
-    ) {
-        CircularProgressIndicator(
-            progress = { shown },
-            modifier = Modifier.size(32.dp),
-            color = Color(0xFFFFB300),
-            strokeWidth = 2.dp,
-            trackColor = Color.White.copy(alpha = 0.25f),
-        )
-        Icon(
-            Icons.Filled.Landscape,
-            contentDescription = description,
-            modifier = Modifier.size(18.dp),
-            tint = Color(0xFFFFB300),
-        )
     }
 }
 
@@ -632,6 +588,39 @@ private fun phoneWorldWindOverlayEffects(
             phoneWorldWindGpxLayer(emptyList(), live.trackColor, live.location, live.locationFresh),
         )
         WorldWind.requestRedraw()
+    }
+}
+
+/** Tilts to the next preset on request; a map gesture takes over from an unfinished animation. */
+@Composable
+private fun phoneWorldWindTiltEffects(
+    window: PhoneWorldWindWindow?,
+    viewportReady: Boolean,
+    gestureActive: Boolean,
+    control: PhoneWorldWindTiltControl,
+) {
+    var target by remember(window) { mutableStateOf<Double?>(null) }
+    DisposableEffect(window, viewportReady, control) {
+        control.onCycle =
+            window?.takeIf { viewportReady }?.let { view ->
+                { target = phoneWorldWindNextTiltPreset(target ?: view.preferredTilt) }
+            }
+        onDispose { control.onCycle = null }
+    }
+    LaunchedEffect(window, target, gestureActive) {
+        val view = window ?: return@LaunchedEffect
+        val tilt = target ?: return@LaunchedEffect
+        if (!gestureActive) {
+            val spec = tween<Float>(PHONE_WORLDWIND_TILT_MS)
+            animate(view.preferredTilt.toFloat(), tilt.toFloat(), animationSpec = spec) { value, _ ->
+                view.preferredTilt = value.toDouble()
+                view.applyCamera(LookAt(view.currentLookAt))
+                WorldWind.requestRedraw()
+            }
+        }
+        // Reports the tilt reached, so it survives leaving the map.
+        view.publishCamera()
+        target = null
     }
 }
 

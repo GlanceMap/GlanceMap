@@ -139,26 +139,6 @@ class MapToolPanelResizeTest {
             assertEquals(0.55f, ui.value.toolPanel.splitFraction, 0f)
         }
         composeRule.onNodeWithTag("map-tool-toolbar").assertExists()
-        composeRule.onNodeWithTag("map-tool-reopen-handle").assertDoesNotExist()
-    }
-
-    @Test
-    fun holdingTheClosedGripAndPullingUpOpensTheLastPanelUnderTheFinger() {
-        setContent()
-        composeRule.runOnIdle { ui.value = ui.value.closeTool() }
-        val pull = with(composeRule.density) { 300.dp.toPx() }
-        composeRule.onNodeWithTag("map-tool-resize-handle").performTouchInput {
-            down(center)
-            advanceEventTime(longPressMillis + 50)
-            moveBy(Offset(0f, -pull))
-            up()
-        }
-        composeRule.runOnIdle {
-            assertEquals(MapTool.LIBRARY, ui.value.toolPanel.activeTool)
-            assertEquals(MapToolPanelMode.SPLIT, ui.value.toolPanel.mode)
-            assertTrue(ui.value.toolPanel.splitFraction > 0.1f)
-            assertEquals(1, resizeCompletions)
-        }
     }
 
     @Test
@@ -184,21 +164,6 @@ class MapToolPanelResizeTest {
             up()
         }
         composeRule.runOnIdle { assertEquals(MapToolPanelMode.CLOSED, ui.value.toolPanel.mode) }
-        composeRule.onNodeWithTag("map-tool-toolbar").assertExists()
-    }
-
-    @Test
-    fun draggingTheClosedBarsEndGripDownHidesTheToolbar() {
-        setContent()
-        composeRule.runOnIdle { ui.value = ui.value.closeTool() }
-        val dragDistance = with(composeRule.density) { 20.dp.toPx() }
-        composeRule.onNodeWithTag("map-tool-grip-end").performTouchInput {
-            down(center)
-            moveBy(Offset(0f, dragDistance))
-            up()
-        }
-        composeRule.onNodeWithTag("map-tool-toolbar").assertDoesNotExist()
-        composeRule.onNodeWithTag("map-tool-reopen-handle").performClick()
         composeRule.onNodeWithTag("map-tool-toolbar").assertExists()
     }
 

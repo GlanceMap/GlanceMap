@@ -32,7 +32,15 @@ data class RouteWaypoint(
 /** Reads only the route data required for the companion's planning library. */
 @Suppress("TooManyFunctions")
 object CompanionGpxRouteParser {
-    fun parse(input: InputStream): ParsedCompanionRoute {
+    fun parse(input: InputStream): ParsedCompanionRoute =
+        parseContents(input).also { parsed ->
+            require(parsed.points.size >= MINIMUM_ROUTE_POINT_COUNT) {
+                "The GPX does not contain a track or route with at least two points."
+            }
+        }
+
+    /** Like [parse], but also accepts a GPX of waypoints; [ParsedCompanionRoute.points] is then empty. */
+    internal fun parseContents(input: InputStream): ParsedCompanionRoute {
         val gpxBytes = readBoundedGpx(input)
         rejectDocumentType(gpxBytes)
         val root =
@@ -45,10 +53,8 @@ object CompanionGpxRouteParser {
             }
         val trackPoints = root.trackPoints()
         val routePoints = root.routePoints()
-        val points = trackPoints.takeIf { it.size >= MINIMUM_ROUTE_POINT_COUNT } ?: routePoints
-        require(points.size >= MINIMUM_ROUTE_POINT_COUNT) {
-            "The GPX does not contain a track or route with at least two points."
-        }
+        val points =
+            listOf(trackPoints, routePoints).firstOrNull { it.size >= MINIMUM_ROUTE_POINT_COUNT }.orEmpty()
         return ParsedCompanionRoute(
             title = root.routeTitle(),
             points = points,
@@ -84,7 +90,7 @@ object CompanionGpxRouteParser {
         }
     }
 
-    private fun readBoundedGpx(input: InputStream): ByteArray {
+    internal fun readBoundedGpx(input: InputStream): ByteArray {
         val output = ByteArrayOutputStream()
         val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
         while (true) {

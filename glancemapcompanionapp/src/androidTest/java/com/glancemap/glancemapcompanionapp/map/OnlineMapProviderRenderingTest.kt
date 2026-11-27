@@ -12,6 +12,8 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.glancemap.glancemapcompanionapp.ensureMapLibreConfigured
 import com.glancemap.glancemapcompanionapp.map.maplibre.MapLibreBasemapOpacity
 import com.glancemap.glancemapcompanionapp.map.maplibre.prepareOnlineAttribution
+import com.glancemap.glancemapcompanionapp.map.maplibre.renderDistanceMeasurement
+import com.glancemap.glancemapcompanionapp.map.maplibre.renderPointSelectionMarkers
 import com.glancemap.glancemapcompanionapp.map.maplibre.setOnlineHillshade
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -25,6 +27,7 @@ import org.maplibre.android.style.expressions.Expression
 import org.maplibre.android.style.layers.ColorReliefLayer
 import org.maplibre.android.style.layers.HillshadeLayer
 import org.maplibre.android.style.layers.LineLayer
+import org.maplibre.android.style.layers.Property
 import org.maplibre.android.style.layers.PropertyFactory.lineOpacity
 import org.maplibre.android.style.layers.PropertyValue
 import java.util.concurrent.atomic.AtomicReference
@@ -115,6 +118,7 @@ class OnlineMapProviderRenderingTest {
                 val ids = style.layers.map { it.id }
                 assertTrue(ids.indexOf("online-terrain-hillshade") < ids.indexOf("labels"))
                 assertTrue(ids.indexOf("online-terrain-hillshade") < ids.indexOf("app-overlay"))
+                assertMeasurementOverlay(style)
             }
         } finally {
             composeRule.runOnIdle {
@@ -125,6 +129,23 @@ class OnlineMapProviderRenderingTest {
                 }
             }
         }
+    }
+
+    private fun assertMeasurementOverlay(style: Style) {
+        val measurement = PhoneMapDistanceMeasurement(PhoneMapCoordinate(51.0, 0.0), PhoneMapCoordinate(51.2, 0.2))
+        val palette = PhoneMapMeasurementPalette.LIGHT
+        style.renderPointSelectionMarkers(phoneMapDistanceMeasurementMarkers(measurement), palette)
+        style.renderDistanceMeasurement(measurement, palette)
+        val casing = requireNotNull(style.getLayerAs<LineLayer>("companion-distance-measurement-casing"))
+        val stroke = requireNotNull(style.getLayerAs<LineLayer>("companion-distance-measurement-line"))
+        val layerIds = style.layers.map { it.id }
+        assertTrue(layerIds.indexOf(casing.id) < layerIds.indexOf(stroke.id))
+        assertTrue(layerIds.indexOf(stroke.id) < layerIds.indexOf("companion-point-selection"))
+        assertEquals(4f, requireNotNull(casing.lineWidth.value), 0f)
+        assertEquals(2f, requireNotNull(stroke.lineWidth.value), 0f)
+        style.renderDistanceMeasurement(null, palette)
+        assertEquals(Property.NONE, casing.visibility.value)
+        assertEquals(Property.NONE, stroke.visibility.value)
     }
 
     private fun assertTerrainOpacity(

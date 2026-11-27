@@ -18,9 +18,9 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.PhoneClockFormat
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 import java.util.Locale
 
 @Composable
@@ -57,17 +57,35 @@ internal fun weatherNumber(
 
 internal fun weatherClock(value: String?): String {
     val time = weatherTime(value)?.toLocalTime() ?: return "—"
-    return time.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT))
+    return time.format(PhoneClockFormat.time)
 }
 
 @Composable
 internal fun weatherDayLabel(
     date: LocalDate?,
-    today: LocalDate,
+    today: LocalDate?,
 ): String =
-    when (date) {
-        today -> stringResource(R.string.route_weather_today)
-        today.plusDays(1) -> stringResource(R.string.route_weather_tomorrow)
-        null -> "—"
+    when {
+        date == null -> "—"
+        date == today -> stringResource(R.string.route_weather_today)
+        date == today?.plusDays(1) -> stringResource(R.string.route_weather_tomorrow)
         else -> date.format(DateTimeFormatter.ofPattern("EEE d MMM", LocalConfiguration.current.locales[0]))
     }
+
+@Composable
+internal fun weatherPointLabel(location: WeatherForecastLocation): String =
+    when (location.label) {
+        "Route start" -> stringResource(R.string.weather_location_route_start)
+        "Planned day start" -> stringResource(R.string.weather_location_planned_day_start)
+        "Current route position" -> stringResource(R.string.weather_location_current_route_position)
+        stringResource(R.string.weather_current_location),
+        stringResource(R.string.weather_selected_location),
+        -> weatherCoordinates(location)
+        else -> location.label
+    }
+
+@Composable
+internal fun weatherCoordinates(location: WeatherForecastLocation): String {
+    val locale = LocalConfiguration.current.locales[0]
+    return String.format(locale, "%.4f, %.4f", location.latitude, location.longitude)
+}

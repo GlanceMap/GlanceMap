@@ -23,6 +23,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.PhoneClockFormat
 import com.glancemap.glancemapcompanionapp.weather.weatherConditionText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -32,7 +33,7 @@ import java.time.format.DateTimeFormatter
 import kotlin.math.roundToInt
 
 private val optionDay: DateTimeFormatter = DateTimeFormatter.ofPattern("EEE d MMM")
-private val shareDay: DateTimeFormatter = DateTimeFormatter.ofPattern("EEE d MMM, HH:mm")
+private val shareDay: DateTimeFormatter get() = PhoneClockFormat.withDate("EEE d MMM, ")
 
 /** Lists the best start of each coming day from the loaded forecasts; picking one moves the plan's start. */
 @Suppress("FunctionNaming")
@@ -98,8 +99,8 @@ private fun OptionRow(
         )
     Column(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 6.dp)) {
         Text(
-            "${start.format(optionDay)} · ${start.format(HIKE_TIME_FORMAT)}–" +
-                option.finish.atZone(zone).format(HIKE_TIME_FORMAT),
+            "${start.format(optionDay)} · ${start.format(PhoneClockFormat.time)}–" +
+                option.finish.atZone(zone).format(PhoneClockFormat.time),
             style = MaterialTheme.typography.bodyLarge,
         )
         Text(
@@ -128,7 +129,7 @@ internal fun phoneHikeShareText(
     resources: Resources,
     plan: PhoneHikeSharePlan,
 ): String {
-    val time = { instant: Instant -> instant.atZone(plan.zone).format(HIKE_TIME_FORMAT) }
+    val time = { instant: Instant -> instant.atZone(plan.zone).format(PhoneClockFormat.time) }
     val stops =
         plan.stops.filter { it.kind == PhoneHikeStopKind.CHECKPOINT }.map { stop ->
             val name =

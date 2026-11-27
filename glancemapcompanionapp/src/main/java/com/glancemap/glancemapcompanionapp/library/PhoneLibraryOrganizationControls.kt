@@ -97,20 +97,26 @@ internal fun libraryPoiGrouping(
             onClick = onToggle,
             label = { Text(stringResource(R.string.hike_checkpoints)) },
         )
-        FilterChip(
-            selected = !checkpoints && section == PhoneLibraryPoiSection.GPX_WAYPOINTS,
-            modifier = Modifier.testTag("library-poi-waypoints"),
-            onClick = {
-                // From Checkpoints, the chip leaves them and lists the waypoints.
-                if (checkpoints) onToggle()
-                onSection(
-                    PhoneLibraryPoiSection.GPX_WAYPOINTS.takeIf { checkpoints || section != it },
-                )
-            },
-            label = { Text(stringResource(R.string.library_poi_section_waypoints)) },
-        )
+        libraryPoiSectionChips.forEach { (chip, tag) ->
+            FilterChip(
+                selected = !checkpoints && section == chip,
+                modifier = Modifier.testTag(tag),
+                onClick = {
+                    // From Checkpoints, a section chip leaves them and lists that section.
+                    if (checkpoints) onToggle()
+                    onSection(chip.takeIf { checkpoints || section != it })
+                },
+                label = { Text(stringResource(chip.label)) },
+            )
+        }
     }
 }
+
+private val libraryPoiSectionChips =
+    listOf(
+        PhoneLibraryPoiSection.GPX_WAYPOINTS to "library-poi-waypoints",
+        PhoneLibraryPoiSection.FILES to "library-poi-files",
+    )
 
 @Composable
 internal fun libraryActivitySetting(

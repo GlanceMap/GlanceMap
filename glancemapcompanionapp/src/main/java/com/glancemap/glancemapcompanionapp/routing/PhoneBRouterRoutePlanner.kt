@@ -13,8 +13,11 @@ import com.glancemap.trailcore.routing.buildBRouterProfileParams
 import com.glancemap.trailcore.routing.normalizeBRouterErrorMessage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import okhttp3.Call
 import okhttp3.Callback
@@ -67,57 +70,88 @@ internal class PhoneBRouterRoutePlanner(
             }
         }
 
-    private fun createOfflineRoute(request: BRouterRouteRequest): BRouterRouteOutput {
-        ensureBundledProfilesInstalled()
-        val stamp = System.currentTimeMillis()
-        val engine = createEngine()
-        val attempt = engine.route(request)
-        return engine.output(
-            attempt = attempt,
-            title = "BRouter route $stamp",
-            fileName = "route-$stamp.gpx",
-        )
-    }
+    suspend fun createOfflinePreview(
+        request: BRouterRouteRequest,
+        title: String,
+    ): BRouterRouteOutput =
+        offlinePreviewMutex.withLock {
+            withContext(Dispatchers.IO) { createOfflineRoute(request, title) }
+        }
 
-    private suspend fun createOnlineRoute(request: BRouterRouteRequest): BRouterRouteOutput {
-        val stamp = System.currentTimeMillis()
-        val title = "GlanceMap route $stamp"
-        val gpxBytes =
-            onlineClient
-                .newCall(
-                    Request
-                        .Builder()
-                        .url(onlineRouteUrl(request, title))
-                        .header("User-Agent", "GlanceMapCompanion/1")
-                        .header("Accept", "application/gpx+xml")
-                        .get()
-                        .build(),
-                ).awaitRouteBytes()
-        val parsed =
-            try {
-                ByteArrayInputStream(gpxBytes).use { source -> CompanionGpxRouteParser.parse(source) }
-            } catch (error: Exception) {
-                val responseText =
-                    gpxBytes
-                        .toString(Charsets.UTF_8)
-                        .trim()
-                        .replace('\n', ' ')
-                        .take(MAX_ERROR_MESSAGE_CHARS)
-                val message =
-                    if (responseText.isBlank() || responseText.startsWith("<?xml", ignoreCase = true)) {
-                        "BRouter returned an invalid GPX response."
-                    } else {
-                        responseText
-                    }
-                throw IOException(message, error)
-            }
-        return BRouterRouteOutput(
-            fileName = "route-$stamp.gpx",
-            title = parsed.title ?: title,
-            gpxBytes = gpxBytes,
-            points = parsed.points,
-        )
-    }
+    private suspend fun createOfflineRoute(
+        request: BRouterRouteRequest,
+        title: String? = null,
+    ): BRouterRouteOutput =
+        suspendCancellableCoroutine { continuation ->
+            continuation.resumeWith(
+                runCatching {
+                    ensureBundledProfilesInstalled()
+                    continuation.context.ensureActive()
+                    val stamp = System.currentTimeMillis()
+                    val engine =
+                        BRouterEngine(
+                            BRouterFileLayout(
+                                segmentsDirectory = storage.routingDirectory(),
+                                profilesDirectory = storage.profilesDirectory(),
+                            ),
+                        )
+                    val attempt =
+                        engine.route(request, onCancelAvailable = { cancel ->
+                            continuation.invokeOnCancellation { cancel() }
+                        })
+                    continuation.context.ensureActive()
+                    engine.output(
+                        attempt = attempt,
+                        title = title ?: "BRouter route $stamp",
+                        fileName = "route-$stamp.gpx",
+                    )
+                },
+            )
+        }
+
+    suspend fun createOnlineRoute(
+        request: BRouterRouteRequest,
+        title: String? = null,
+    ): BRouterRouteOutput =
+        withContext(Dispatchers.IO) {
+            val stamp = System.currentTimeMillis()
+            val routeTitle = title ?: "GlanceMap route $stamp"
+            val gpxBytes =
+                onlineClient
+                    .newCall(
+                        Request
+                            .Builder()
+                            .url(onlineRouteUrl(request, routeTitle))
+                            .header("User-Agent", "GlanceMapCompanion/1")
+                            .header("Accept", "application/gpx+xml")
+                            .get()
+                            .build(),
+                    ).awaitRouteBytes()
+            val parsed =
+                try {
+                    ByteArrayInputStream(gpxBytes).use { source -> CompanionGpxRouteParser.parse(source) }
+                } catch (error: Exception) {
+                    val responseText =
+                        gpxBytes
+                            .toString(Charsets.UTF_8)
+                            .trim()
+                            .replace('\n', ' ')
+                            .take(MAX_ERROR_MESSAGE_CHARS)
+                    val message =
+                        if (responseText.isBlank() || responseText.startsWith("<?xml", ignoreCase = true)) {
+                            "BRouter returned an invalid GPX response."
+                        } else {
+                            responseText
+                        }
+                    throw IOException(message, error)
+                }
+            BRouterRouteOutput(
+                fileName = "route-$stamp.gpx",
+                title = parsed.title ?: routeTitle,
+                gpxBytes = gpxBytes,
+                points = parsed.points,
+            )
+        }
 
     private fun onlineRouteUrl(
         request: BRouterRouteRequest,
@@ -160,27 +194,20 @@ internal class PhoneBRouterRoutePlanner(
             BRouterRoutePreset.BIKE_MTB -> "mtb"
         }
 
-    private fun ensureBundledProfilesInstalled() {
-        val profilesDirectory = storage.profilesDirectory()
-        PROFILE_FILE_NAMES.forEach { fileName ->
+    private fun ensureBundledProfilesInstalled() =
+        synchronized(profileInstallLock) {
+            val profilesDirectory = storage.profilesDirectory()
+            PROFILE_FILE_NAMES.forEach { fileName ->
+                copyAssetIfNeeded(
+                    assetPath = "profiles2/$fileName",
+                    targetFile = File(profilesDirectory, fileName),
+                )
+            }
             copyAssetIfNeeded(
-                assetPath = "profiles2/$fileName",
-                targetFile = File(profilesDirectory, fileName),
+                assetPath = "profiles2/hiking-mountain.brf",
+                targetFile = File(profilesDirectory, "dummy.brf"),
             )
         }
-        copyAssetIfNeeded(
-            assetPath = "profiles2/hiking-mountain.brf",
-            targetFile = File(profilesDirectory, "dummy.brf"),
-        )
-    }
-
-    private fun createEngine(): BRouterEngine =
-        BRouterEngine(
-            BRouterFileLayout(
-                segmentsDirectory = storage.routingDirectory(),
-                profilesDirectory = storage.profilesDirectory(),
-            ),
-        )
 
     private fun copyAssetIfNeeded(
         assetPath: String,
@@ -257,6 +284,8 @@ internal class PhoneBRouterRoutePlanner(
     }
 
     private companion object {
+        val offlinePreviewMutex = Mutex()
+        val profileInstallLock = Any()
         const val ONLINE_BROUTER_HOST = "brouter.de"
         const val ONLINE_BROUTER_PATH = "brouter"
         const val BUFFER_BYTES = 8 * 1024

@@ -8,32 +8,10 @@ import com.glancemap.trailcore.profile.TrailPoint
 import com.glancemap.trailcore.profile.buildTrailRouteProfile
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class TrailIntelligenceTest {
-    @Test
-    fun `uses the live route distance to forecast the upcoming window`() {
-        val details = routeDetails()
-
-        val intelligence =
-            details.trailIntelligenceFor(
-                activeSnapshot(
-                    routeId = "/watch/routes/dolomites.gpx",
-                    routeTitle = "Different title",
-                    distanceFromStartMeters = 1_100.0,
-                ),
-            )
-
-        requireNotNull(intelligence)
-        assertEquals(1_100.0, intelligence.window.startDistanceMeters, 0.1)
-        assertTrue(intelligence.window.endDistanceMeters in 2_500.0..2_900.0)
-        assertTrue(intelligence.window.ascentMeters in 190.0..200.0)
-        assertEquals(listOf("Water source", "Viewpoint"), intelligence.upcomingWaypoints.map { it.title })
-        assertTrue(intelligence.upcomingWaypoints.first().distanceAheadMeters in 90.0..120.0)
-    }
-
+class RouteWeatherLocationTest {
     @Test
     fun `matches an active route by title when the transferred filename changes`() {
         val details = routeDetails()
@@ -45,27 +23,6 @@ class TrailIntelligenceTest {
             )
 
         assertTrue(details.matchesActiveHike(snapshot))
-    }
-
-    @Test
-    fun `uses the selected day start and does not continue into the next day`() {
-        val details = routeDetails()
-        val day =
-            MissionPlanDay(
-                id = "day-2",
-                dayNumber = 2,
-                routeId = details.route.id,
-                startDistanceMeters = 1_100.0,
-                endDistanceMeters = 2_000.0,
-            )
-
-        val intelligence = details.trailIntelligenceFor(day)
-
-        requireNotNull(intelligence)
-        assertEquals(TrailIntelligenceContext.PLANNED_DAY, intelligence.context)
-        assertEquals(1_100.0, intelligence.window.startDistanceMeters, 0.1)
-        assertEquals(2_000.0, intelligence.window.endDistanceMeters, 0.1)
-        assertEquals(listOf("Water source", "Viewpoint"), intelligence.upcomingWaypoints.map { it.title })
     }
 
     @Test
@@ -81,61 +38,29 @@ class TrailIntelligenceTest {
     }
 
     @Test
-    fun `phone progress drives reverse mission forecast and weather location`() {
-        val details = routeDetails()
-        val day =
-            MissionPlanDay(
-                id = "day-2",
-                dayNumber = 2,
-                routeId = details.route.id,
-                startDistanceMeters = 1_100.0,
-                endDistanceMeters = 2_000.0,
-            )
-        val reverseDetails = details.reversedForGuidance()
-        val intelligence =
-            details.trailIntelligenceForProgress(
-                originalDistanceFromStartMeters = 1_700.0,
-                reversed = true,
-                missionDay = day,
-                reversedDetails = reverseDetails,
-            )
-        val weatherLocation =
-            details.weatherLocationFor(
-                activeHikeSnapshot = null,
-                plannedStartDistanceMeters = day.startDistanceMeters,
-                phoneGuidanceDistanceMeters = 1_700.0,
-                phoneGuidancePositionLabel = "Phone guidance position",
-            )
-
-        requireNotNull(intelligence)
-        requireNotNull(weatherLocation)
-        assertEquals(details.profile.totalDistanceMeters - 1_700.0, intelligence.window.startDistanceMeters, 0.1)
-        val remainingDayMeters = details.profile.totalDistanceMeters - day.startDistanceMeters
-        assertTrue(intelligence.window.endDistanceMeters <= remainingDayMeters + 0.1)
-        assertEquals("Water source", intelligence.upcomingWaypoints.first().title)
-        assertEquals("Phone guidance position", weatherLocation.label)
-    }
-
-    @Test
-    fun `does not forecast a different or completed route`() {
-        val details = routeDetails()
+    fun `does not match a different route`() {
         val otherRoute =
             activeSnapshot(
                 routeId = "/watch/routes/other.gpx",
                 routeTitle = "Other route",
                 distanceFromStartMeters = 1_100.0,
             )
-        val finished =
-            activeSnapshot(
-                routeId = "/watch/routes/dolomites.gpx",
-                routeTitle = "Dolomites Loop",
-                distanceFromStartMeters = 4_000.0,
-                phase = ActiveHikePhase.FINISHED,
+
+        assertFalse(routeDetails().matchesActiveHike(otherRoute))
+    }
+
+    @Test
+    fun `phone guidance position is preferred for weather`() {
+        val location =
+            routeDetails().weatherLocationFor(
+                activeHikeSnapshot = null,
+                plannedStartDistanceMeters = 1_100.0,
+                phoneGuidanceDistanceMeters = 1_700.0,
+                phoneGuidancePositionLabel = "Phone guidance position",
             )
 
-        assertFalse(details.matchesActiveHike(otherRoute))
-        assertNull(details.trailIntelligenceFor(otherRoute))
-        assertNull(details.trailIntelligenceFor(finished))
+        requireNotNull(location)
+        assertEquals("Phone guidance position", location.label)
     }
 
     private fun routeDetails(): RouteLibraryRouteDetails =

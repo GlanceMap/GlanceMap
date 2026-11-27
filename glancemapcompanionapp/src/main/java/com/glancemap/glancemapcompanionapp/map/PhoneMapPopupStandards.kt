@@ -149,9 +149,16 @@ internal fun BoxScope.PhoneMapResultCard(
     stats: List<PhoneMapPopupStat> = emptyList(),
     closeLabel: String = stringResource(R.string.common_action_close),
     primaryAction: PhoneMapPopupAction? = null,
+    modifier: Modifier = Modifier,
+    compact: Boolean = false,
     content: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
-    PhoneMapFloatingCard(Alignment.TopCenter, Modifier.phoneMapResultCardPlacement().testTag("map-result-card")) {
+    val style = if (compact) PhoneMapCardStyle(verticalSpacing = 6, contentPadding = 10) else PhoneMapCardStyle()
+    PhoneMapFloatingCard(
+        alignment = Alignment.TopCenter,
+        modifier = modifier.phoneMapResultCardPlacement().testTag("map-result-card"),
+        style = style,
+    ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (stats.isEmpty()) {
                 Text(
@@ -163,7 +170,10 @@ internal fun BoxScope.PhoneMapResultCard(
                     modifier = Modifier.weight(1f),
                 )
             } else {
-                Row(modifier = Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    modifier = Modifier.weight(1f),
+                    horizontalArrangement = Arrangement.spacedBy(if (compact) 6.dp else 8.dp),
+                ) {
                     stats.forEach { stat -> PhoneMapPopupStatColumn(stat, Modifier.weight(1f)) }
                 }
             }
@@ -174,7 +184,7 @@ internal fun BoxScope.PhoneMapResultCard(
     }
 }
 
-/** A status or error at the top of the map, with an optional action and a dismiss button. */
+/** A status or error below the top map controls, with an optional action and a dismiss button. */
 @Composable
 internal fun BoxScope.PhoneMapNotice(
     message: String,
@@ -185,7 +195,7 @@ internal fun BoxScope.PhoneMapNotice(
         alignment = Alignment.TopCenter,
         modifier =
             Modifier
-                .phoneMapTopCardPlacement()
+                .phoneMapResultCardPlacement()
                 .semantics { liveRegion = LiveRegionMode.Polite }
                 .testTag("map-notice"),
         style = PhoneMapCardStyle(verticalSpacing = 0),
@@ -222,12 +232,12 @@ private fun Modifier.phoneMapTopCardPlacement(): Modifier =
         .padding(start = 12.dp, end = 12.dp, top = 12.dp)
 
 /** Below the menu, search and compass row, so a measurement never hides the top map controls. */
-private fun Modifier.phoneMapResultCardPlacement(): Modifier =
+internal fun Modifier.phoneMapResultCardPlacement(): Modifier =
     statusBarsPadding()
         .padding(start = 12.dp, end = 12.dp, top = PHONE_MAP_TOP_CONTROLS_CLEARANCE)
 
 @Composable
-private fun BoxScope.PhoneMapFloatingCard(
+internal fun BoxScope.PhoneMapFloatingCard(
     alignment: Alignment,
     modifier: Modifier,
     style: PhoneMapCardStyle = PhoneMapCardStyle(),
@@ -261,7 +271,7 @@ private fun BoxScope.PhoneMapFloatingCard(
 }
 
 /** Spacing and corner size of a floating card, in dp. */
-private data class PhoneMapCardStyle(
+internal data class PhoneMapCardStyle(
     val verticalSpacing: Int = 14,
     val contentPadding: Int = 16,
     val cornerRadius: Int = 20,

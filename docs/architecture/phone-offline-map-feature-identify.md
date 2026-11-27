@@ -33,6 +33,20 @@ the new route has been created successfully. Online (MapLibre raster) maps are n
    `boundary`/`admin_level` outlines. Closed highways, barriers, waterways and similar
    loops count as lines, not filled areas.
 
+### Road and house numbers
+
+`PhoneOfflineMapHouseNumber.kt` adds two values to the card. **Road no.** is a named road's or
+track's own `ref`. **House no.** comes from `addr:housenumber`: the building under the tap, else the
+nearest number within the finger tolerance and at most 15 m. Buildings whose outline was clipped open
+still count. A named point shows only its own number, because a neighbour's would look like its
+address. With nothing named nearby, the number itself is the feature (`HOUSE`).
+
+Map files do not link a number to a street, so the card never combines the two into an address.
+OpenAndroMaps reuses `addr:housenumber` for motorway exits, emergency points and hiking nodes; items
+with `highway`, `hike_node` or `peak_dist` are therefore not houses. Coverage depends on the map and on
+the zoom: around one point of the Andorra OpenAndroMaps file, 163 nodes and 91 ways had a number at
+zoom 17.
+
 A green pin (`PhoneMapPointSelectionMarkerKind.SELECTED_PLACE`) marks the identified spot:
 the point itself, the nearest point on a line, or the tap inside an area. By default the pin
 stays after its card closes, by hand or by the POI popup timeout, until the next map tap, a

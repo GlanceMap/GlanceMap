@@ -10,12 +10,15 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.glancemap.glancemapcompanionapp.R
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -69,5 +72,31 @@ class PhoneMapZoomButtonTest {
 
         composeRule.onNodeWithTag("zoom-out").performClick()
         composeRule.runOnIdle { assertEquals(1, zoomOutCount.intValue) }
+    }
+
+    @Test
+    fun tiltButtonTapsEvenWhenTheZoomPairIsHiddenAndLeavesWithThe3dSurface() {
+        var taps = 0
+        val tilt = PhoneWorldWindTiltControl()
+        val settings = PhoneMapSettings(zoomButtonsMode = PhoneMapZoomButtonsMode.HIDE_BOTH)
+        composeRule.setContent {
+            MaterialTheme {
+                Column { phoneMapZoomButtons(settings, onZoomIn = {}, onZoomOut = {}, tilt = tilt) }
+            }
+        }
+        val label = composeRule.activity.getString(R.string.phone_worldwind_viewing_angle)
+        val button = composeRule.onNodeWithContentDescription(label)
+        button.assertDoesNotExist()
+
+        composeRule.runOnIdle { tilt.visible = true }
+        button.assertIsNotEnabled()
+
+        composeRule.runOnIdle { tilt.onCycle = { taps++ } }
+        button.performClick()
+        composeRule.runOnIdle {
+            assertEquals(1, taps)
+            tilt.visible = false
+        }
+        button.assertDoesNotExist()
     }
 }

@@ -1,23 +1,15 @@
 package com.glancemap.glancemapcompanionapp.map
 
-import androidx.annotation.StringRes
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Build
-import androidx.compose.material.icons.filled.FiberManualRecord
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Layers
-import androidx.compose.material.icons.filled.Place
-import androidx.compose.material.icons.filled.Route
 import androidx.compose.material.icons.filled.Today
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -30,7 +22,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
@@ -47,89 +38,54 @@ internal fun mapToolLauncher(
 ) {
     val atTop = dock.atTop
     val expanded = presentation.launcherExpanded
+    // Remembered outside the strip: its permission request must outlive the strip closing.
     val startRecording = rememberPhoneRecordingStartAction()
     val selectTool: (MapTool) -> Unit = { tool ->
         if (expanded) actions.onToggleLauncher()
         actions.onToolSelected(tool)
     }
-    val openScreen: (() -> Unit) -> Unit = { open ->
-        if (expanded) actions.onToggleLauncher()
-        open()
-    }
-    // Shortcuts open towards the map: above a bottom bar, below a bar docked at the top of a full panel.
-    val shortcuts: @Composable () -> Unit = {
+    // Weighted so the bar keeps its height and a strip with too little room scrolls.
+    val newActions: @Composable ColumnScope.() -> Unit = {
         if (expanded) {
-            Column(
-                modifier =
-                    Modifier
-                        .padding(end = 12.dp, top = if (atTop) 8.dp else 0.dp, bottom = if (atTop) 0.dp else 8.dp)
-                        .heightIn(max = 360.dp)
-                        .width(IntrinsicSize.Max)
-                        .verticalScroll(rememberScrollState()),
-                horizontalAlignment = Alignment.End,
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                mapShortcut(R.string.map_tool_shortcut_poi, Icons.Filled.Place) { openScreen(actions.onAddPoi) }
-                mapShortcut(R.string.map_tool_shortcut_rec, Icons.Filled.FiberManualRecord) {
-                    openScreen(startRecording)
-                }
-                mapShortcut(R.string.map_tool_shortcut_gpx, Icons.Filled.Route) { openScreen(actions.onOpenGpxTools) }
-            }
+            mapNewActionStrip(
+                presentation.panel,
+                actions,
+                startRecording,
+                Modifier.align(Alignment.End).weight(1f, fill = false),
+            )
         }
     }
-    Column(modifier, horizontalAlignment = Alignment.End) {
-        if (!atTop) shortcuts()
+    Column(modifier) {
+        if (!dock.stripBelow) newActions()
         mapToolBar(
             Modifier.height(mapToolLauncherHeight).testTag("map-tool-toolbar"),
             ends =
                 MapToolBarEnds(
                     start = dock.resizeGrip,
-                    end = dock.closeButton ?: dock.onHideToolbar?.let { hide -> { mapToolBarHideGrip(hide) } },
+                    end = dock.closeButton,
                 ),
             rounded = dock.closeButton != null && !atTop,
         ) {
-            mapToolBarItems(presentation, expanded, selectTool, actions.onToggleLauncher)
+            mapToolBarItems(presentation, selectTool)
+            mapNewBarItem(expanded, actions.onToggleLauncher)
         }
-        if (atTop) shortcuts()
-    }
-}
-
-@Composable
-internal fun mapToolReopenHandle(onOpen: () -> Unit) {
-    val description = stringResource(R.string.menu_open_content_description)
-    Box(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .height(24.dp)
-                .semantics { contentDescription = description }
-                .testTag("map-tool-reopen-handle")
-                .clickable(onClick = onOpen),
-        contentAlignment = Alignment.Center,
-    ) {
-        Box(
-            Modifier
-                .size(width = 48.dp, height = 6.dp)
-                .background(MaterialTheme.colorScheme.onSurfaceVariant, RoundedCornerShape(50)),
-        )
+        if (dock.stripBelow) newActions()
     }
 }
 
 @Composable
 private fun RowScope.mapToolBarItems(
     presentation: MapToolScaffoldState,
-    expanded: Boolean,
     selectTool: (MapTool) -> Unit,
-    onToggleLauncher: () -> Unit,
 ) {
     mapToolBarItem(
-        selected = !expanded && presentation.panel.activeTool == MapTool.LIBRARY,
+        selected = presentation.panel.activeTool == MapTool.LIBRARY,
         item = MapToolBarItem(Icons.Filled.FolderOpen, stringResource(R.string.library_title)),
         onClick = { selectTool(MapTool.LIBRARY) },
     )
     val activeLayersDescription = stringResource(R.string.map_layers_active)
     mapToolBarItem(
-        selected = !expanded && presentation.panel.activeTool == MapTool.LAYER,
+        selected = presentation.panel.activeTool == MapTool.LAYER,
         item =
             MapToolBarItem(
                 Icons.Filled.Layers,
@@ -143,27 +99,22 @@ private fun RowScope.mapToolBarItems(
         onClick = { selectTool(MapTool.LAYER) },
     )
     mapToolBarItem(
-        selected = !expanded && presentation.panel.activeTool == MapTool.HIKE,
+        selected = presentation.panel.activeTool == MapTool.HIKE,
         item = MapToolBarItem(Icons.Filled.Today, stringResource(R.string.map_navigation_hike)),
         onClick = { selectTool(MapTool.HIKE) },
-    )
-    mapToolBarItem(
-        selected = expanded || presentation.panel.activeTool == MapTool.GPX_TOOLS,
-        item = MapToolBarItem(Icons.Filled.Build, stringResource(R.string.map_tool_launcher_label)),
-        onClick = onToggleLauncher,
     )
 }
 
 /**
- * Where the bar sits relative to a docked portrait panel. [resizeGrip] is the start end, docked or not (it
- * reopens the last panel when none is open); [closeButton] is the end while docked, otherwise the end hides
- * the bar with [onHideToolbar].
+ * Where the bar sits relative to a docked portrait panel: [resizeGrip] at the start and [closeButton] at the
+ * end. Without a docked panel both ends show plain grip dots and do nothing. [stripBelow] opens the New strip
+ * under the bar, when the map above it is too short.
  */
 internal data class MapToolBarDock(
     val resizeGrip: (@Composable () -> Unit)? = null,
     val closeButton: (@Composable () -> Unit)? = null,
     val atTop: Boolean = false,
-    val onHideToolbar: (() -> Unit)? = null,
+    val stripBelow: Boolean = atTop,
 )
 
 /** What sits at each end of the bar; a missing end shows a plain grip mark. */
@@ -284,35 +235,5 @@ private fun RowScope.mapToolBarItem(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-    }
-}
-
-@Composable
-private fun mapShortcut(
-    @StringRes label: Int,
-    icon: ImageVector,
-    onClick: () -> Unit,
-) {
-    Surface(
-        modifier = Modifier.fillMaxWidth().testTag("map-shortcut-$label"),
-        onClick = onClick,
-        shape = RoundedCornerShape(10.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        shadowElevation = 3.dp,
-    ) {
-        Row(
-            // Compact chip look; the clickable Surface still keeps the 48dp minimum touch target.
-            modifier = Modifier.heightIn(min = 36.dp).padding(horizontal = 10.dp, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
-            Text(
-                stringResource(label),
-                style = MaterialTheme.typography.labelMedium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
     }
 }

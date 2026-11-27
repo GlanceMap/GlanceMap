@@ -34,15 +34,8 @@ internal fun discoverPhoneLibraryOfflineData(
         root
             .walkTopDown()
             .maxDepth(3)
-            .filter { file ->
-                file.isFile &&
-                    !file.isHidden &&
-                    if (section == PhoneLibraryOfflineSection.ELEVATION) {
-                        file.name.isPhoneDemFileName()
-                    } else {
-                        file.extension.equals("rd5", ignoreCase = true)
-                    }
-            }.map { file ->
+            .filter { file -> isPhoneLibraryOfflineDataFile(file, section) }
+            .map { file ->
                 val usable = isUsable(file, section)
                 PhoneLibraryItem.OfflineData(
                     file = file,
@@ -58,6 +51,36 @@ internal fun discoverPhoneLibraryOfflineData(
                 )
             }.toList()
     }.sortedBy { it.title.lowercase(Locale.ROOT) }
+
+/** Elevation and routing files the Library lists, with their section, before any integrity check. */
+internal fun phoneLibraryOfflineDataFiles(
+    elevationDirectory: File,
+    routingDirectory: File,
+): List<Pair<File, PhoneLibraryOfflineSection>> =
+    listOf(
+        PhoneLibraryOfflineSection.ELEVATION to elevationDirectory,
+        PhoneLibraryOfflineSection.ROUTING to routingDirectory,
+    ).flatMap { (section, root) ->
+        if (!root.isDirectory) return@flatMap emptyList()
+        root
+            .walkTopDown()
+            .maxDepth(3)
+            .filter { file -> isPhoneLibraryOfflineDataFile(file, section) }
+            .map { file -> file to section }
+            .toList()
+    }
+
+private fun isPhoneLibraryOfflineDataFile(
+    file: File,
+    section: PhoneLibraryOfflineSection,
+): Boolean =
+    file.isFile &&
+        !file.isHidden &&
+        if (section == PhoneLibraryOfflineSection.ELEVATION) {
+            file.name.isPhoneDemFileName()
+        } else {
+            file.extension.equals("rd5", ignoreCase = true)
+        }
 
 /** The full integrity check: elevation tiles are decompressed, routing files have their index read. */
 internal fun checkPhoneLibraryOfflineFile(

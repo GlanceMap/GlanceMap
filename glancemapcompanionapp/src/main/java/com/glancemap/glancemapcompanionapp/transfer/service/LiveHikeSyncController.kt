@@ -1,9 +1,11 @@
 package com.glancemap.glancemapcompanionapp.transfer.service
 
 import android.content.Context
+import android.os.SystemClock
 import android.util.Log
 import com.glancemap.glancemapcompanionapp.WatchNode
 import com.glancemap.glancemapcompanionapp.activehike.CompanionLiveHikeSyncPreferences
+import com.glancemap.glancemapcompanionapp.activehike.PhoneActiveHikeSnapshot
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneTransferDiagnostics
 import com.glancemap.glancemapcompanionapp.transfer.datalayer.DataLayerPaths
 import com.glancemap.glancemapcompanionapp.transfer.datalayer.PhoneDataLayerRepository
@@ -22,6 +24,8 @@ internal class LiveHikeSyncController(
 ) {
     private val appContext = context.applicationContext
     private var syncJob: Job? = null
+    private var requestJob: Job? = null
+    private var lastRequestElapsedMillis: Long? = null
 
     @Volatile
     var enabled = CompanionLiveHikeSyncPreferences.isEnabled(appContext)
@@ -66,7 +70,46 @@ internal class LiveHikeSyncController(
             }
     }
 
+    /** Asks reachable watches for their current state; skipped while an earlier request is still sending. */
+    @Suppress("TooGenericExceptionCaught")
+    fun requestSnapshot() {
+        val watches = dataLayerRepository.watches.value
+        if (!enabled || watches.isEmpty() || requestJob?.isActive == true) return
+
+        lastRequestElapsedMillis = SystemClock.elapsedRealtime()
+        requestJob =
+            scope.launch(Dispatchers.IO) {
+                watches.forEach { watch ->
+                    try {
+                        dataLayerRepository.sendMessage(
+                            nodeId = watch.id,
+                            path = DataLayerPaths.PATH_ACTIVE_HIKE_SNAPSHOT_REQUEST,
+                            payload = ByteArray(0),
+                        )
+                    } catch (cancellation: CancellationException) {
+                        throw cancellation
+                    } catch (error: Exception) {
+                        Log.d(TAG, "Unable to request Watch REC state: ${error.message}")
+                    }
+                }
+            }
+    }
+
+    /**
+     * Debug log for checking the connection on a device: how long after the last request an update
+     * arrived, and how old its values were (on the watch's clock).
+     */
+    fun logReplyDelay(update: PhoneActiveHikeSnapshot) {
+        val requestedAt = lastRequestElapsedMillis ?: return
+        Log.d(
+            TAG,
+            "Watch update ${SystemClock.elapsedRealtime() - requestedAt} ms after the last request, " +
+                "values ${update.receivedAtEpochMillis - update.snapshot.recordedAtEpochMillis} ms old",
+        )
+    }
+
     fun cancel() {
+        requestJob?.cancel()
         syncJob?.cancel()
     }
 

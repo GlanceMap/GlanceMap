@@ -89,6 +89,41 @@ internal fun createPhoneMapProfileCursorBitmap(
     }
 }
 
+/**
+ * A mission night stop, matching the moon on the trip profile: a white disc ringed in the day's colour
+ * with a crescent moon inside. Centred on the stage's finish.
+ */
+internal fun createPhoneMapNightMoonBitmap(
+    colorArgb: Int,
+    density: Float = Resources.getSystem().displayMetrics.density,
+): Bitmap {
+    val size = (NIGHT_SIZE_DP * density).toInt()
+    val center = size / 2f
+    val stroke = NIGHT_STROKE_DP * density
+    val radius = center - stroke / 2f - density
+    return Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888).also { bitmap ->
+        Canvas(bitmap).apply {
+            val white = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
+            val day = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = colorArgb }
+            drawCircle(center, center, radius, white)
+            drawCircle(
+                center,
+                center,
+                radius,
+                Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    color = colorArgb
+                    style = Paint.Style.STROKE
+                    strokeWidth = stroke
+                },
+            )
+            val moon = radius * NIGHT_MOON_SIZE
+            val shift = moon * NIGHT_MOON_SHADOW_SHIFT
+            drawCircle(center, center, moon, day)
+            drawCircle(center + shift, center - shift, moon * NIGHT_MOON_SHADOW_SIZE, white)
+        }
+    }
+}
+
 private fun Canvas.drawCheckpointFlag(
     left: Float,
     centerY: Float,
@@ -138,3 +173,10 @@ private const val FLAG_NOTCH_FRACTION = 0.3f
 private const val CURSOR_SIZE_DP = 22f
 private const val CURSOR_STROKE_DP = 3f
 private const val CURSOR_DOT_DP = 3.5f
+
+// Night geometry in dp: a 26 dp ring; crescent proportions match the trip profile's moon.
+private const val NIGHT_SIZE_DP = 26f
+private const val NIGHT_STROKE_DP = 2.5f
+private const val NIGHT_MOON_SIZE = 0.62f
+private const val NIGHT_MOON_SHADOW_SIZE = 0.85f
+private const val NIGHT_MOON_SHADOW_SHIFT = 0.45f

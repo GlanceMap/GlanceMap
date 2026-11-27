@@ -9,30 +9,37 @@ import org.junit.Test
 class PhoneMapLocationPolicyTest {
     @Test
     fun resumedVisibleMapFollowingUserUsesHighAccuracyProfile() {
-        assertEquals(
-            PhoneMapLocationRequestProfile.FOLLOW,
-            selectPhoneMapLocationRequestProfile(
-                mapActive = true,
-                onlineMap = true,
-                hasLocationPermission = true,
-                recordingServiceOwnsLocation = false,
-                followMode = PhoneMapFollowMode.FOLLOW_LOCATION,
-            ),
-        )
+        val preferred =
+            preferredPhoneMapLocationRequestProfile(PhoneMapFollowMode.FOLLOW_LOCATION, liveRoutingEnabled = false)
+        assertEquals(PhoneMapLocationRequestProfile.FOLLOW, profile(preferredProfile = preferred))
     }
 
     @Test
     fun visibleMapBrowsingUsesLowerPowerProfile() {
-        assertEquals(
-            PhoneMapLocationRequestProfile.BROWSE,
-            selectPhoneMapLocationRequestProfile(
-                mapActive = true,
-                onlineMap = true,
-                hasLocationPermission = true,
-                recordingServiceOwnsLocation = false,
-                followMode = PhoneMapFollowMode.FREE,
-            ),
-        )
+        val preferred = preferredPhoneMapLocationRequestProfile(PhoneMapFollowMode.FREE, liveRoutingEnabled = false)
+        assertEquals(PhoneMapLocationRequestProfile.BROWSE, profile(preferredProfile = preferred))
+    }
+
+    @Test
+    fun detachedLiveRoutingUsesHighAccuracyWithTenSecondFreshness() {
+        val preferred = preferredPhoneMapLocationRequestProfile(PhoneMapFollowMode.FREE, liveRoutingEnabled = true)
+        val profile = requireNotNull(profile(preferredProfile = preferred))
+        val fix = PhoneMapLocation(46.0, 7.0, 5f, fixElapsedRealtimeMillis = 90_000L)
+
+        assertEquals(PhoneMapLocationRequestProfile.FOLLOW, profile)
+        assertEquals(2_000L, profile.expectedIntervalMillis)
+        assertTrue(isPhoneMapLocationFreshForMarker(fix, 100_000L, profile.expectedIntervalMillis))
+        assertFalse(isPhoneMapLocationFreshForMarker(fix, 100_001L, profile.expectedIntervalMillis))
+    }
+
+    @Test
+    fun liveRoutingCannotOverrideLocationOwnershipOrAvailability() {
+        val preferred = preferredPhoneMapLocationRequestProfile(PhoneMapFollowMode.FREE, liveRoutingEnabled = true)
+
+        assertNull(profile(mapActive = false, preferredProfile = preferred))
+        assertNull(profile(gpsEnabled = false, preferredProfile = preferred))
+        assertNull(profile(hasLocationPermission = false, preferredProfile = preferred))
+        assertNull(profile(recordingServiceOwnsLocation = true, preferredProfile = preferred))
     }
 
     @Test
@@ -55,8 +62,8 @@ class PhoneMapLocationPolicyTest {
     }
 
     @Test
-    fun offlineMapDoesNotStartForegroundMapLocation() {
-        assertNull(profile(onlineMap = false))
+    fun gpsOffDoesNotStartForegroundMapLocation() {
+        assertNull(profile(gpsEnabled = false))
     }
 
     @Test
@@ -75,15 +82,16 @@ class PhoneMapLocationPolicyTest {
 
     private fun profile(
         mapActive: Boolean = true,
-        onlineMap: Boolean = true,
+        gpsEnabled: Boolean = true,
         hasLocationPermission: Boolean = true,
         recordingServiceOwnsLocation: Boolean = false,
+        preferredProfile: PhoneMapLocationRequestProfile = PhoneMapLocationRequestProfile.FOLLOW,
     ): PhoneMapLocationRequestProfile? =
         selectPhoneMapLocationRequestProfile(
             mapActive = mapActive,
-            onlineMap = onlineMap,
+            gpsEnabled = gpsEnabled,
             hasLocationPermission = hasLocationPermission,
             recordingServiceOwnsLocation = recordingServiceOwnsLocation,
-            followMode = PhoneMapFollowMode.FOLLOW_LOCATION,
+            preferredProfile = preferredProfile,
         )
 }

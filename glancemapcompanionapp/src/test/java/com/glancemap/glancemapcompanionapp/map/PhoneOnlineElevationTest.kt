@@ -6,6 +6,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.yield
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -145,7 +146,7 @@ class PhoneOnlineElevationTest {
         }
 
     @Test
-    fun failuresAreBrieflyCachedAndRetried() =
+    fun earlyFailuresRetryWithinWorldWindsAttemptsThenSlowDown() =
         runBlocking {
             var now = 0L
             var loads = 0
@@ -153,17 +154,74 @@ class PhoneOnlineElevationTest {
                 PhoneOnlineElevationRepository(
                     fetchTile = {
                         loads += 1
-                        if (loads == 1) null else constantTile(20)
+                        if (loads <= 4) null else constantTile(20)
                     },
                     clockMillis = { now },
                 )
             val point = PhoneMapCoordinate(0.0, 0.0)
             assertNull(repository.elevationAt(point))
-            now = 29_999L
+            now = 3_999L
             assertNull(repository.elevationAt(point))
             assertEquals(1, loads)
-            now = 30_000L
+            // WorldWind makes its attempts at least five seconds apart; each reaches the network.
+            for (attempt in 1..3) {
+                now = attempt * 5_000L
+                assertNull(repository.elevationAt(point))
+                assertEquals(attempt + 1, loads)
+            }
+            now = 15_000L + 29_999L
+            assertNull(repository.elevationAt(point))
+            assertEquals(4, loads)
+            now = 15_000L + 30_000L
             assertEquals(20.0, repository.elevationAt(point)!!, 0.0)
+            assertEquals(5, loads)
+        }
+
+    @Test
+    fun waitersForAFailingTileShareItsFailure() =
+        runBlocking {
+            var loads = 0
+            val started = CompletableDeferred<Unit>()
+            val release = CompletableDeferred<Unit>()
+            val repository =
+                PhoneOnlineElevationRepository(
+                    fetchTile = {
+                        loads += 1
+                        started.complete(Unit)
+                        release.await()
+                        null
+                    },
+                    clockMillis = { 0L },
+                )
+            val first = async { repository.elevationAt(PhoneMapCoordinate(0.0, 0.0)) }
+            started.await()
+            val second = async { repository.elevationAt(PhoneMapCoordinate(0.0, 0.001)) }
+            yield()
+            release.complete(Unit)
+            assertNull(first.await())
+            assertNull(second.await())
+            assertEquals(1, loads)
+        }
+
+    @Test
+    fun samplingAfterAPreloadReusesItsFailureHoweverOld() =
+        runBlocking {
+            var now = 0L
+            var loads = 0
+            val repository =
+                PhoneOnlineElevationRepository(
+                    fetchTile = {
+                        loads += 1
+                        null
+                    },
+                    clockMillis = { now },
+                )
+            val point = PhoneMapCoordinate(0.0, 0.0)
+            repository.preload(listOf(phoneOnlineDemPoint(point)!!.tile))
+            now = 600_000L
+            assertNull(repository.elevationAt(point, retryFailed = false))
+            assertEquals(1, loads)
+            assertNull(repository.elevationAt(point))
             assertEquals(2, loads)
         }
 

@@ -74,7 +74,7 @@ private fun libraryDetailActions(
             Text(stringResource(R.string.library_folder_gpx_description))
             OutlinedButton(onClick = {
                 onDismiss()
-                actions.onOpenMapTools(MapTool.GPX)
+                actions.onOpenMapTools(MapTool.GPX_TOOLS)
             }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.library_open_gpx_tools)) }
         }
         is PhoneLibraryItem.ReceivedGpx -> {
@@ -129,6 +129,6 @@ private fun libraryGpxActions(
     }
     OutlinedButton(onClick = {
         onDismiss()
-        actions.onOpenMapTools(MapTool.GPX)
+        actions.onOpenMapTools(MapTool.GPX_TOOLS)
     }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.library_open_gpx_tools)) }
 }

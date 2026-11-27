@@ -1,33 +1,42 @@
 package com.glancemap.glancemapcompanionapp.map
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.Card
+import androidx.compose.material.icons.filled.CloudOff
+import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.filled.Public
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
@@ -38,24 +47,24 @@ internal fun PhoneMapSearchPanel(
     state: PhoneMapSearchUiState,
     actions: PhoneMapSearchActions,
     modifier: Modifier = Modifier,
+    center: PhoneMapCoordinate? = null,
+    isMetric: Boolean = true,
 ) {
     val keyboard = LocalSoftwareKeyboardController.current
     val uriHandler = LocalUriHandler.current
-    Card(modifier = modifier) {
-        Column(modifier = Modifier.fillMaxWidth()) {
-            phoneMapOnlineSearchToggle(state.online, actions.onOnlineChanged) {
+    // The map popup card shell: white, 20 dp corners and a soft shadow.
+    Surface(
+        modifier = modifier.padding(top = 8.dp).widthIn(max = 560.dp).fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.surface,
+        shadowElevation = 6.dp,
+    ) {
+        Column(modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp)) {
+            phoneMapSearchHeader(state, actions.onOnlineChanged) {
                 keyboard?.hide()
                 actions.onDismiss()
             }
-            if (!state.online) {
-                Text(
-                    stringResource(R.string.map_search_offline_scope),
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            }
-            phoneMapSearchStatus(state)
-            phoneMapSearchResults(state.reply.results) { result ->
+            phoneMapSearchResults(state.reply.results, center, isMetric) { result ->
                 keyboard?.hide()
                 actions.onResultSelected(result)
             }
@@ -68,60 +77,136 @@ internal fun PhoneMapSearchPanel(
                         "https://www.openstreetmap.org/copyright"
                     }
                 val credit = if (frenchAddress) R.string.map_search_ban_attribution else R.string.map_search_attribution
-                TextButton(onClick = { uriHandler.openUri(sourceUrl) }) {
-                    Text(stringResource(credit), style = MaterialTheme.typography.labelSmall)
-                }
+                Text(
+                    stringResource(credit),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .clickable(role = Role.Button) { uriHandler.openUri(sourceUrl) }
+                            .padding(horizontal = 16.dp, vertical = 6.dp),
+                )
             }
         }
     }
 }
 
+/** The Online chip, the search status beside it and the round close button. */
 @Composable
-private fun phoneMapOnlineSearchToggle(
-    online: Boolean,
+private fun phoneMapSearchHeader(
+    state: PhoneMapSearchUiState,
     onOnlineChanged: (Boolean) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val onlineLabel = stringResource(R.string.map_search_online_enabled)
     Row(
-        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp),
+        modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text(onlineLabel, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-        Switch(
-            checked = online,
-            onCheckedChange = onOnlineChanged,
-            modifier = Modifier.semantics { contentDescription = onlineLabel },
+        phoneMapOnlineSearchChip(state.online, onOnlineChanged)
+        Box(modifier = Modifier.weight(1f)) { phoneMapSearchStatus(state) }
+        PhoneMapPopupCloseButton(onDismiss, stringResource(R.string.common_action_close), size = 32)
+    }
+}
+
+@Composable
+private fun phoneMapOnlineSearchChip(
+    online: Boolean,
+    onOnlineChanged: (Boolean) -> Unit,
+) {
+    val onlineLabel = stringResource(R.string.map_search_online_enabled)
+    val colors = MaterialTheme.colorScheme
+    val container = if (online) colors.primaryContainer else colors.surfaceVariant
+    val content = if (online) colors.onPrimaryContainer else colors.onSurfaceVariant
+    Row(
+        modifier =
+            Modifier
+                .clip(RoundedCornerShape(16.dp))
+                .background(container)
+                .toggleable(value = online, role = Role.Switch, onValueChange = onOnlineChanged)
+                .semantics { contentDescription = onlineLabel }
+                .heightIn(min = 32.dp)
+                .padding(horizontal = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Icon(
+            if (online) Icons.Filled.Public else Icons.Filled.CloudOff,
+            contentDescription = null,
+            tint = content,
+            modifier = Modifier.size(16.dp),
         )
-        IconButton(onClick = onDismiss) {
-            Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.common_action_close))
-        }
+        Text(
+            stringResource(if (online) R.string.map_search_online_chip else R.string.map_search_offline_chip),
+            style = MaterialTheme.typography.labelLarge,
+            color = content,
+        )
     }
 }
 
 @Composable
 private fun phoneMapSearchResults(
     results: List<PhoneMapSearchResult>,
+    center: PhoneMapCoordinate?,
+    isMetric: Boolean,
     onSelected: (PhoneMapSearchResult) -> Unit,
 ) {
-    LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 200.dp)) {
-        items(results, key = PhoneMapSearchResult::id) { result ->
-            Column(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .clickable { onSelected(result) }
-                        .padding(horizontal = 16.dp, vertical = 10.dp),
-            ) {
-                Text(result.label, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (result.detail.isNotBlank()) {
-                    Text(
-                        result.detail,
-                        style = MaterialTheme.typography.bodySmall,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
+    if (results.isEmpty()) return
+    LazyColumn(modifier = Modifier.fillMaxWidth().padding(top = 6.dp).heightIn(max = 280.dp)) {
+        itemsIndexed(results, key = { _, result -> result.id }) { index, result ->
+            if (index > 0) HorizontalDivider(modifier = Modifier.padding(start = 60.dp, end = 16.dp))
+            phoneMapSearchResultRow(result, center, isMetric) { onSelected(result) }
+        }
+    }
+}
+
+@Composable
+private fun phoneMapSearchResultRow(
+    result: PhoneMapSearchResult,
+    center: PhoneMapCoordinate?,
+    isMetric: Boolean,
+    onClick: () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    // Your downloaded POIs and online places get different tiles, so the source shows at a glance.
+    val local = result.id.startsWith("local:")
+    val distance =
+        center
+            ?.takeIf { it.isValidSearchPoint() }
+            ?.let { formatPhoneMapMeasuredDistance(phoneMapDistanceMeters(it, result.point), isMetric) }
+    val detail = listOfNotNull(result.detail.takeIf(String::isNotBlank), distance).joinToString(" · ")
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onClick)
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        PhoneMapIconTile(
+            icon = if (local) Icons.Filled.Star else Icons.Filled.Place,
+            container = if (local) colors.tertiaryContainer else colors.secondaryContainer,
+            content = if (local) colors.onTertiaryContainer else colors.onSecondaryContainer,
+            size = 36,
+        )
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                result.label,
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (detail.isNotEmpty()) {
+                Text(
+                    detail,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
         }
     }
@@ -135,16 +220,22 @@ private fun phoneMapSearchStatus(state: PhoneMapSearchUiState) {
             state.reply.onlineFailed -> R.string.map_search_online_failed
             state.reply.localFailed -> R.string.map_search_local_failed
             state.searched && state.reply.results.isEmpty() -> R.string.map_search_empty
+            !state.online -> R.string.map_search_offline_scope
             else -> null
         }
     message?.let {
         Row(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            if (state.loading) CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
-            Text(stringResource(it), style = MaterialTheme.typography.bodySmall)
+            if (state.loading) CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+            Text(
+                stringResource(it),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }

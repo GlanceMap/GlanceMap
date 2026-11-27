@@ -174,7 +174,7 @@ private fun libraryPoiShowAllRow(
     val toggle = source.visibilityState(categoryId)
     val count = source.visibilityCount(categoryId)
     val label = stringResource(R.string.library_folder_show_all)
-    Card(Modifier.fillMaxWidth()) {
+    Card(Modifier.fillMaxWidth(), colors = libraryRowColors(), border = libraryRowBorder()) {
         Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             TriStateCheckbox(
                 state = toggle,
@@ -203,7 +203,12 @@ private fun libraryPoiCategoryRow(
     val count = source.visibilityCount(category.id)
     val hasChildren = source.childCategories(category.id).isNotEmpty()
     val description = stringResource(R.string.library_show_on_map, category.name)
-    Card(onClick = onOpen, modifier = Modifier.fillMaxWidth().testTag("library-poi-category-${category.id}")) {
+    Card(
+        onClick = onOpen,
+        colors = libraryRowColors(),
+        border = libraryRowBorder(),
+        modifier = Modifier.fillMaxWidth().testTag("library-poi-category-${category.id}"),
+    ) {
         Row(Modifier.padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
             // A leaf's switch is the category's own on/off: POIs hidden one by one inside it only lower
             // its count, so hiding one does not show the category as off nor undo it on the next tap.
@@ -271,6 +276,8 @@ private fun libraryPoiPointRow(
     val tapModifier =
         if (row.tapToCenterEnabled) Modifier.clickable(role = Role.Button, onClick = onShow) else Modifier
     Card(
+        colors = libraryRowColors(),
+        border = libraryRowBorder(),
         modifier =
             Modifier
                 .fillMaxWidth()

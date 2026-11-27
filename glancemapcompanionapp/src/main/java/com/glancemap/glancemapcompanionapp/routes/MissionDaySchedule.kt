@@ -2,7 +2,6 @@
 
 package com.glancemap.glancemapcompanionapp.routes
 
-import android.text.format.DateFormat
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -24,13 +23,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.PhoneClockFormat
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
@@ -51,7 +50,7 @@ internal fun MissionDaySchedule(
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         MissionScheduleTile(
             stringResource(R.string.day_schedule_start),
-            day.plannedStartTime ?: stringResource(R.string.day_schedule_set),
+            day.plannedStartTime?.let(PhoneClockFormat::displayLocalTime) ?: stringResource(R.string.day_schedule_set),
             Modifier.testTag("day-schedule-start"),
         ) { pickStart = true }
         MissionScheduleTile(
@@ -59,7 +58,10 @@ internal fun MissionDaySchedule(
             breaks.toBreakText(),
             Modifier.testTag("day-schedule-breaks"),
         ) { pickBreaks = true }
-        MissionStatTile(stringResource(R.string.day_schedule_arrive), arrival?.let { "≈ $it" } ?: "—")
+        MissionStatTile(
+            stringResource(R.string.day_schedule_arrive),
+            arrival?.let { "≈ ${PhoneClockFormat.displayLocalTime(it)}" } ?: "—",
+        )
     }
     if (pickStart) {
         MissionTimeDialog(
@@ -119,7 +121,7 @@ internal fun MissionTimeDialog(
         rememberTimePickerState(
             initial.hour,
             initial.minute,
-            is24Hour = DateFormat.is24HourFormat(LocalContext.current),
+            is24Hour = PhoneClockFormat.is24Hour,
         )
     AlertDialog(
         onDismissRequest = onDismiss,

@@ -56,6 +56,17 @@ class PhoneLayerPreferencesTest {
     }
 
     @Test
+    fun pickerOnlineMapsFollowSettingsRatherThanRecentOrder() {
+        val choices =
+            listOf(
+                LayerMapChoice(PhoneMapComparisonLayer.Online(osm), "OSM"),
+                LayerMapChoice(PhoneMapComparisonLayer.Online(topo), "Topo"),
+            )
+
+        assertEquals(choices.reversed(), choices.inOnlineSourceOrder(listOf(topo, osm)))
+    }
+
+    @Test
     fun shortcutMoveReordersOnlyValidIndices() {
         val order = listOf(PhoneLayerShortcut.ELEVATION, PhoneLayerShortcut.MEASURE, PhoneLayerShortcut.NIGHT)
 
@@ -111,6 +122,21 @@ class PhoneLayerPreferencesTest {
         assertEquals("my alps 2024", phoneOfflineMapFriendlyName("my_alps_2024.MAP"))
         assertEquals("alps", phoneOfflineMapFriendlyName("alps"))
         assertEquals(".map", phoneOfflineMapFriendlyName(".map"))
+    }
+
+    @Test
+    fun defaultOrderPutsLiveToolsFirstThenMapViews() {
+        val liveRow = PhoneLayerShortcut.entries.take(4)
+        val mapRow = PhoneLayerShortcut.entries.drop(4)
+
+        assertEquals(listOf("ELEVATION", "DISTANCE", "LIVE_ROUTING", "MEASURE"), liveRow.map { it.name })
+        assertEquals(listOf("TERRAIN_3D", "SLOPE", "NIGHT", "TILT"), mapRow.map { it.name })
+        val saved = listOf(PhoneLayerShortcut.NIGHT, PhoneLayerShortcut.TERRAIN_3D, PhoneLayerShortcut.ELEVATION)
+        // A hidden shortcut stays hidden when the default order is applied to a saved one.
+        assertEquals(
+            listOf(PhoneLayerShortcut.ELEVATION, PhoneLayerShortcut.TERRAIN_3D, PhoneLayerShortcut.NIGHT),
+            saved.inDefaultOrder(),
+        )
     }
 
     @Test

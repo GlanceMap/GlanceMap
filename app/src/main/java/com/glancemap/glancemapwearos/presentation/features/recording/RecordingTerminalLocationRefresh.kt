@@ -10,6 +10,8 @@ import com.glancemap.trailcore.recording.shouldRequestTerminalRecordingLocationR
 data class RecordingRuntimeDependencies(
     val applicationContext: Context? = null,
     val requestImmediateLocation: (String) -> Unit = {},
+    /** Told the file name once a recording is saved, after the save itself has succeeded. */
+    val onRecordingSaved: (String) -> Unit = {},
 )
 
 internal typealias RecordingTerminalAction = SharedRecordingTerminalAction

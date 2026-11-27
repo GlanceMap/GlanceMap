@@ -4,6 +4,11 @@ import com.google.gson.Gson
 import com.google.gson.JsonParseException
 import com.google.gson.annotations.SerializedName
 import com.google.gson.reflect.TypeToken
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.ensureActive
 import java.io.File
 import java.io.IOException
 
@@ -39,6 +44,48 @@ internal class PhoneOfflineDataCheckCache(
         loaded[dataFile.absolutePath] = Entry(size, modified, usable)
         dirty = true
         return usable
+    }
+
+    /**
+     * Runs [check] for every file without a valid cached result, at most [parallelism] at a time, and
+     * records the results. The checks only read their own file, so running them together gives the
+     * same results as one by one; it only shortens the first scan after a reinstall or new downloads.
+     */
+    suspend fun <T> checkUncached(
+        candidates: List<Pair<File, T>>,
+        parallelism: Int,
+        check: (File, T) -> Boolean,
+    ) {
+        val pending = synchronized(this) { candidates.filterNot { (dataFile, _) -> isKnown(dataFile) } }
+        if (pending.isEmpty()) return
+        val workers = Dispatchers.IO.limitedParallelism(parallelism.coerceAtLeast(1))
+        coroutineScope {
+            pending
+                .map { (dataFile, kind) ->
+                    async(workers) {
+                        ensureActive()
+                        val size = dataFile.length()
+                        val modified = dataFile.lastModified()
+                        val usable = check(dataFile, kind)
+                        record(dataFile, Entry(size, modified, usable))
+                    }
+                }.awaitAll()
+        }
+    }
+
+    @Synchronized
+    private fun isKnown(dataFile: File): Boolean {
+        val known = loaded()[dataFile.absolutePath]
+        return known != null && known.sizeBytes == dataFile.length() && known.modifiedMillis == dataFile.lastModified()
+    }
+
+    @Synchronized
+    private fun record(
+        dataFile: File,
+        entry: Entry,
+    ) {
+        loaded()[dataFile.absolutePath] = entry
+        dirty = true
     }
 
     /** Drops files that are no longer installed, then writes the cache if anything changed. */

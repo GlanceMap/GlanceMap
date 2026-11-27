@@ -60,6 +60,10 @@ data class BRouterRouteOutput(
     val points: List<TrailPoint>,
 )
 
+class BRouterMissingRoutingDataException(
+    message: String,
+) : IllegalArgumentException(message)
+
 /**
  * Platform-neutral wrapper around the BRouter engine.
  *
@@ -72,13 +76,14 @@ class BRouterEngine(
     fun route(
         request: BRouterRouteRequest,
         timeoutMs: Long = DEFAULT_ROUTE_TIMEOUT_MS,
+        onCancelAvailable: ((() -> Unit) -> Unit)? = null,
     ): BRouterRoutingAttempt {
         val points = listOf(request.origin) + request.viaPoints + request.destination
         val missingSegments =
             requiredRoutingSegmentFileNames(points)
                 .filterNot { fileName -> File(files.segmentsDirectory, fileName).isFile }
-        require(missingSegments.isEmpty()) {
-            missingSegmentsMessage(missingSegments)
+        if (missingSegments.isNotEmpty()) {
+            throw BRouterMissingRoutingDataException(missingSegmentsMessage(missingSegments))
         }
 
         files.segmentsDirectory.mkdirs()
@@ -105,6 +110,7 @@ class BRouterEngine(
                 quite = true
             }
 
+        onCancelAvailable?.invoke(engine::terminate)
         engine.doRun(timeoutMs)
         require(engine.errorMessage.isNullOrBlank()) {
             engine.errorMessage ?: "Could not create route."

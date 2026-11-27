@@ -1,5 +1,6 @@
 package com.glancemap.glancemapcompanionapp.map
 
+import android.view.View
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
 
 internal enum class PhoneMapDiagnosticRendererStatus { ACTIVE, DISPOSED, PENDING }
@@ -160,3 +161,24 @@ internal object PhoneMapStateDiagnostics {
 }
 
 internal const val MAP_STATE_SECTION_KEY = "map_state"
+
+internal const val PHONE_MAP_SURFACE_DIAGNOSTICS_TAG = "PhoneMapSurface"
+
+/**
+ * Shows or hides a map view. A change is written to an active debug capture, so a map hidden
+ * for a moment by app state can be told apart from a renderer rebuild or a style reload.
+ */
+internal fun View.setPhoneMapSurfaceVisible(
+    visible: Boolean,
+    describeSurface: () -> String,
+) {
+    val target = if (visible) View.VISIBLE else View.INVISIBLE
+    if (visibility == target) return
+    visibility = target
+    if (PhoneDebugCapture.isActive()) {
+        PhoneDebugCapture.log(
+            PHONE_MAP_SURFACE_DIAGNOSTICS_TAG,
+            "event=map_surface_visibility visible=$visible ${describeSurface()}",
+        )
+    }
+}

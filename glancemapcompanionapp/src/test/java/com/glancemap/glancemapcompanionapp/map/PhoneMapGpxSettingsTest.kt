@@ -80,6 +80,10 @@ class PhoneMapGpxSettingsTest {
         assertTrue(rendered.any { segment -> segment.colorArgb == 0xFFD9E3EA.toInt() })
         assertTrue(rendered.any { segment -> segment.colorArgb == 0xFFFF8A3C.toInt() })
         assertTrue(rendered.any { segment -> segment.colorArgb == 0xFF000000.toInt() })
+        // Arrows are drawn thinner than the track so they stay readable on a thick line.
+        val (arrows, track) = rendered.partition { segment -> segment.colorArgb == 0xFF000000.toInt() }
+        assertTrue(arrows.all { it.widthScale == DIRECTION_ARROW_WIDTH_SCALE })
+        assertTrue(track.all { it.widthScale == 1f })
     }
 
     @Test

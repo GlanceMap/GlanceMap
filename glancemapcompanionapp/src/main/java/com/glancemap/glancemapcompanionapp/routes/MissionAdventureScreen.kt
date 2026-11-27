@@ -21,12 +21,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CloudDownload
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Route
-import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Timeline
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -92,7 +91,11 @@ fun MissionPlanScreen(
     onDeleteAdventures: (Set<String>) -> Unit = {},
     /** Prepares the plan text and day GPX files of these adventures for the share sheet. */
     onShareAdventures: (Set<String>, (MissionAdventureShare?) -> Unit) -> Unit = { _, _ -> },
-    onSetAdventureStartTime: (String, String) -> Unit = { _, _ -> },
+    /** Opens the map's route builder for a new GPX that the open adventure then uses for every hiking day. */
+    onCreateAdventureRoute: (() -> Unit)? = null,
+    /** Whether the adventure list was on screen when the user last left; null before the first visit. */
+    showAdventureList: Boolean? = null,
+    onShowAdventureListChange: (Boolean) -> Unit = {},
     /** Opens the adventure as the map's Mission tab, on a given day when one is named. */
     onOpenOnMap: ((MissionAdventure, String?) -> Unit)? = null,
     /** Opens one day in the map's Hike panel. */
@@ -100,7 +103,11 @@ fun MissionPlanScreen(
     /** Ticks a day as done on the map, where the hiker can point at their real stop. */
     onMarkDayDone: ((String) -> Unit)? = null,
 ) {
-    var showAdventures by rememberSaveable { mutableStateOf(uiState.selectedAdventureId == null) }
+    var showAdventures by rememberSaveable {
+        mutableStateOf(showAdventureList ?: (uiState.selectedAdventureId == null))
+    }
+    // The host keeps it, so coming back to Mission Plan reopens the list or the adventure the user left.
+    LaunchedEffect(showAdventures) { onShowAdventureListChange(showAdventures) }
     var sheetDayId by rememberSaveable(uiState.selectedAdventureId) { mutableStateOf<String?>(null) }
     val dragState = rememberMissionDayDragState()
     val rowSpacingPx = with(LocalDensity.current) { RECAP_ROW_SPACING.roundToPx() }
@@ -127,16 +134,6 @@ fun MissionPlanScreen(
     var removeDayId by rememberSaveable { mutableStateOf<String?>(null) }
     var pickAdventureRoute by rememberSaveable { mutableStateOf(false) }
     var confirmReplaceRoutes by rememberSaveable { mutableStateOf(false) }
-    var pickAdventureStart by remember { mutableStateOf(false) }
-    // The adventures that existed when "New adventure" was saved; the new one then asks for its GPX.
-    var adventuresBeforeNew by remember { mutableStateOf<List<String>?>(null) }
-    LaunchedEffect(uiState.selectedAdventureId, adventuresBeforeNew) {
-        val known = adventuresBeforeNew ?: return@LaunchedEffect
-        if (uiState.selectedAdventureId != null && uiState.selectedAdventureId !in known) {
-            adventuresBeforeNew = null
-            pickAdventureRoute = pendingRouteId == null
-        }
-    }
     val adventureImportLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             if (uri != null) onImportAdventureRoute(uri)
@@ -242,30 +239,21 @@ fun MissionPlanScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         adventure.notes?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-                        AssistChip(
-                            onClick = { pickAdventureStart = true },
-                            label = {
-                                Text(
-                                    stringResource(
-                                        R.string.adventure_daily_start_value,
-                                        adventure.defaultStartTime ?: stringResource(R.string.day_schedule_set),
-                                    ),
-                                )
-                            },
-                            leadingIcon = { Icon(Icons.Default.Schedule, contentDescription = null) },
-                            modifier = Modifier.testTag("adventure-daily-start"),
-                        )
-                        val totals = uiState.adventureTotals()
-                        if (totals.hikingDays > 0 && uiState.planDays.none { it.routeId != null }) {
-                            MissionLoadRouteCard(totals.hikingDays) { pickAdventureRoute = true }
-                        }
-                        MissionAdventureSummary(totals)
-                        MissionTripProgressLine(uiState)
                         MissionRecapActions(
                             uiState = uiState,
                             onUpdateWeather = onLoadAllWeather,
                             onPlanOnMap = onOpenOnMap?.let { open -> { open(adventure, null) } },
                         )
+                        val totals = uiState.adventureTotals()
+                        if (totals.hikingDays > 0 && uiState.planDays.none { it.routeId != null }) {
+                            MissionLoadRouteCard(
+                                totals.hikingDays,
+                                onCreate = onCreateAdventureRoute,
+                                onLoad = { pickAdventureRoute = true },
+                            )
+                        }
+                        MissionAdventureSummary(totals)
+                        MissionTripProgressLine(uiState)
                     }
                 }
                 if (uiState.planDays.any(MissionPlanDay::canBeDragged)) {
@@ -406,17 +394,6 @@ fun MissionPlanScreen(
             onDismiss = { pickAdventureRoute = false },
         )
     }
-    if (pickAdventureStart && adventure != null) {
-        MissionTimeDialog(
-            title = stringResource(R.string.adventure_daily_start),
-            time = adventure.defaultStartTime ?: MISSION_DEFAULT_START_TIME,
-            onDismiss = { pickAdventureStart = false },
-            onPick = { time ->
-                onSetAdventureStartTime(adventure.id, time)
-                pickAdventureStart = false
-            },
-        )
-    }
     uiState.planDays.firstOrNull { it.id == doneDayId }?.let { doneDay ->
         MissionDayDoneDialog(
             day = doneDay,
@@ -472,7 +449,6 @@ fun MissionPlanScreen(
             existingDays = if (adventureToEdit == null) 0 else uiState.planDays.size,
             onDismiss = { editAdventure = false },
             onSave = { update ->
-                if (adventureToEdit == null) adventuresBeforeNew = uiState.adventures.map(MissionAdventure::id)
                 onSaveAdventure(adventureToEdit?.id, update)
                 showAdventures = false
                 editAdventure = false
@@ -580,10 +556,11 @@ private fun MissionRoutePicker(
     )
 }
 
-/** The first thing a new adventure needs: its GPX, split across the hiking days. */
+/** The first thing a new adventure needs: its GPX, drawn on the map or loaded, split across the hiking days. */
 @Composable
 private fun MissionLoadRouteCard(
     hikingDays: Int,
+    onCreate: (() -> Unit)?,
     onLoad: () -> Unit,
 ) {
     Card(
@@ -596,9 +573,17 @@ private fun MissionLoadRouteCard(
                 pluralStringResource(R.plurals.adventure_load_route_message, hikingDays, hikingDays),
                 style = MaterialTheme.typography.bodySmall,
             )
-            Button(onClick = onLoad, modifier = Modifier.fillMaxWidth().testTag("adventure-load-gpx")) {
-                Icon(Icons.Default.Route, contentDescription = null)
-                Text(stringResource(R.string.adventure_load_route), Modifier.padding(start = 8.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                onCreate?.let { create ->
+                    OutlinedButton(onClick = create, modifier = Modifier.weight(1f).testTag("adventure-create-gpx")) {
+                        Icon(Icons.Default.Edit, contentDescription = null)
+                        Text(stringResource(R.string.adventure_create_gpx), Modifier.padding(start = 8.dp))
+                    }
+                }
+                Button(onClick = onLoad, modifier = Modifier.weight(1f).testTag("adventure-load-gpx")) {
+                    Icon(Icons.Default.Route, contentDescription = null)
+                    Text(stringResource(R.string.adventure_load_route), Modifier.padding(start = 8.dp))
+                }
             }
         }
     }

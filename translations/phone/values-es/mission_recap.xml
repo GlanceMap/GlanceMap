@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="adventure_delete">Eliminar la aventura</string>
+
+    <string name="adventure_delete_message">Se eliminan sus días, comidas, noches y notas. Los archivos GPX permanecen en tu biblioteca. Esta acción no se puede deshacer.</string>
+
+    <string name="adventure_delete_title">¿Suprímase %1$s?</string>
+
+    <string name="adventure_duplicate">Duplicar como escenario</string>
+
+    <string name="adventure_duplicate_confirm">Duplicar</string>
+
+    <string name="adventure_duplicate_default_name">%1$s · Plan B</string>
+
+    <string name="adventure_duplicate_gpx_shared">Usa los mismos archivos GPX de tu biblioteca. El tiempo se recarga para la copia.</string>
+
+    <string name="adventure_duplicate_keep_logistics">Mantener comidas, noches y reservas</string>
+
+    <string name="adventure_duplicate_keep_notes">Mantenga notas</string>
+
+    <string name="adventure_duplicate_message">Haga una copia de %1$s para probar otras etapas o días libres. El original permanece intacto.</string>
+
+    <string name="adventure_duplicate_name">Nombre del escenario</string>
+
+    <string name="adventure_duplicate_title">Duplicar como escenario</string>
+
+    <string name="adventure_menu">Acciones de aventura</string>
+
+    <string name="day_done_badge">Hecho</string>
+
+    <string name="day_done_confirm">Mark hecho</string>
+
+    <string name="day_done_day_length">Día %1$d: %2$s</string>
+
+    <string name="day_done_location_unavailable">Tu ubicación no está disponible. Permite el acceso a la ubicación o elige el punto en el mapa.</string>
+
+    <string name="day_done_map_hint">Toque el mapa donde el día %1$d realmente terminó.</string>
+
+    <string name="day_done_mark">Día de Marcos %1$d hecho</string>
+
+    <string name="day_done_message">Si te detuviste antes o después de la parada prevista, muestra dónde realmente te detuviste.</string>
+
+    <string name="day_done_my_location">Mi ubicación</string>
+
+    <string name="day_done_next_day">El día %1$d comienza allí y se convierte en %2$s.</string>
+
+    <string name="day_done_not_on_route">No se pudo colocar ese punto en el GPX de este día. Inténtalo de nuevo más cerca de la ruta.</string>
+
+    <string name="day_done_off_route">Este punto está a %1$s del GPX; se usa el lugar más cercano de la ruta.</string>
+
+    <string name="day_done_own_gpx">Al día siguiente tiene su propio GPX, por lo que no cambia.</string>
+
+    <string name="day_done_pick_on_map">Elija en el mapa</string>
+
+    <string name="day_done_planned_length">Día %1$d en su parada prevista: %2$s</string>
+
+    <string name="day_done_planned_only">Este día está marcado en su final planeado.</string>
+
+    <string name="day_done_reopen">Mark no hizo</string>
+
+    <string name="day_done_reset">Volver a la parada prevista</string>
+
+    <string name="day_done_title">¿El día %1$d?</string>
+
+    <string name="day_schedule_arrive">Llegada</string>
+
+    <string name="day_schedule_breaks">Breaks</string>
+
+    <string name="day_schedule_breaks_message">Tiempo total para detenerse durante el día. Se añade al tiempo de caminata para la llegada estimada.</string>
+
+    <string name="day_schedule_breaks_title">Romperes previstos</string>
+
+    <string name="day_schedule_hours">%1$d h</string>
+
+    <string name="day_schedule_hours_minutes">%1$d h %2$02d</string>
+
+    <string name="day_schedule_minutes">%1$d min</string>
+
+    <string name="day_schedule_no_breaks">Ninguno</string>
+
+    <string name="day_schedule_set">Set</string>
+
+    <string name="day_schedule_start">Comienzo</string>
+
+    <string name="day_schedule_start_title">Día %1$d hora de inicio</string>
+
+    <string name="day_sheet_burn">Quema</string>
+
+    <string name="day_sheet_day_need">Día de necesidad ♥ %1$s kcal / persona</string>
+
+    <string name="day_sheet_meal_provided">Suministrado</string>
+
+    <plurals name="day_sheet_meals"><item quantity="one">Comidas · %1$d excursionista</item><item quantity="other">Comidas · %1$d excursionistas</item><item quantity="many">Comidas · %1$d excursionistas</item></plurals>
+    <string name="day_sheet_more">Más acciones de día</string>
+
+    <string name="day_sheet_move_earlier">Muévete antes.</string>
+
+    <string name="day_sheet_move_later">Muévete más tarde.</string>
+
+    <string name="day_sheet_next_day">Día siguiente</string>
+
+    <string name="day_sheet_notes">Notas</string>
+
+    <string name="day_sheet_previous_day">Día previo</string>
+
+    <string name="day_sheet_refresh_weather">Refrescan el tiempo de este día</string>
+
+    <string name="day_sheet_remove_day">Día de retiro</string>
+
+    <string name="day_sheet_up_down">Arriba / abajo</string>
+
+    <string name="day_sheet_weather">El tiempo durante el día</string>
+
+    <string name="mission_tab_badge">Aventura</string>
+
+    <string name="mission_tab_day_done_short">D%1$d ✓</string>
+
+    <string name="mission_tab_day_off_short">¡Fuera!</string>
+
+    <string name="mission_tab_day_short">D%1$d</string>
+
+    <string name="mission_tab_drag_hint">Arrastre el punto de una noche para moverlo.</string>
+
+    <string name="mission_tab_drag_preview">Día %1$d: %2$s · Día %3$d: %4$s</string>
+
+    <string name="mission_tab_missing">Esta aventura ya no existe. Cierre esta ficha y abra otra del Plan de Misión.</string>
+
+    <string name="mission_tab_night">Noche: %1$s</string>
+
+    <string name="mission_tab_nights_on_map">Noches en el mapa</string>
+
+    <string name="mission_tab_open_day">Día abierto %1$d</string>
+
+    <string name="mission_tab_other_adventure">%1$s está abierta aquí, pero otra aventura se selecciona en el Plan de Misión.</string>
+
+    <string name="mission_tab_profile_description">Perfil de Elevación de toda la aventura, coloreado por día. Pulse un día para seleccionarla. Arrastre el punto de una noche para cambiar donde termina un día.</string>
+
+    <string name="mission_tab_recap">Recap.</string>
+
+    <string name="mission_tab_show_adventure">Mostrar esta aventura</string>
+
+    <string name="mission_tab_undo_night">Muévete de noche de deshacer</string>
+
+    <string name="recap_ascent">Ascenso</string>
+
+    <string name="recap_breakfast_short">B</string>
+
+    <string name="recap_burn_per_person">Quema / persona</string>
+
+    <string name="recap_day_number">Día %1$d</string>
+
+    <string name="recap_dinner_short">D</string>
+
+    <string name="recap_distance">Distancia</string>
+
+    <string name="recap_energy_hint">Las estimaciones de quemados usan su peso de perfil, el paquete y el ritmo previsto.</string>
+
+    <string name="recap_kcal">Entendido %1$s kcal</string>
+
+    <string name="recap_lunch_short">L</string>
+
+    <string name="recap_meal_breakdown">Para empaquetar · Desayuno %1$d · Almuerzo %2$d · Cena %3$d · Proveido %4$d</string>
+
+    <string name="recap_meal_state">%1$s: %2$s</string>
+
+    <string name="recap_meals_to_pack">Comidas para empacar</string>
+
+    <string name="recap_move_rest_hint">Larga presión un día libre para moverlo entre días de senderismo.</string>
+
+    <string name="recap_night_to_book">%1$s · para reservar</string>
+
+    <string name="recap_nights_to_book">Noches para reservar</string>
+
+    <string name="recap_plan_on_map">Plan en el mapa</string>
+
+    <string name="recap_update_weather">Tiempo de actualización</string>
+
+    <string name="recap_walking">Caminando</string>
+
+    <string name="recap_weather_not_loaded">Pulsa el tiempo de actualización cuando tenga una conexión.</string>
+
+    <string name="recap_weather_saved">El tiempo salvó %1$s</string>
+
+    <string name="trip_gap_warning">El día siguiente GPX comienza %1$s desde donde termina este día.</string>
+
+    <string name="trip_progress">Hecho %1$d de %2$d días de caminata · %3$s izquierda</string>
+
+    <string name="trip_rebalance">Días restantes</string>
+
+    <string name="trip_rebalance_confirm">Rebalance</string>
+
+    <string name="trip_rebalance_message">Se extienden los días que no se hacen todavía uniformemente de nuevo. Se hacen días y noches reservadas se quedan donde están. Otras noches se pueden mover y se marcarán para su revisión.</string>
+
+</resources>

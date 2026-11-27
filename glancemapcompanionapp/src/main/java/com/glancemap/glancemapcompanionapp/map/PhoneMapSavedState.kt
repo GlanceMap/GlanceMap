@@ -78,6 +78,7 @@ private fun savePhoneMapUiState(state: PhoneMapUiState): Map<String, Any?> {
         "contentMode" to state.toolPanel.contentMode.name,
         "settingsSection" to state.toolPanel.featureSettingsSection.name,
         "librarySettingsTool" to state.toolPanel.librarySettingsTool?.name,
+        "openedOnSettings" to state.toolPanel.openedOnSettings,
         "launcherExpanded" to state.toolLauncherExpanded,
         "orientation" to state.mapMode.orientation.name,
         "follow" to state.mapMode.follow.name,
@@ -115,6 +116,7 @@ private fun restorePhoneMapUiState(values: Map<String, Any?>): PhoneMapUiState? 
                     contentMode = MapToolContentMode.valueOf(values["contentMode"] as String),
                     featureSettingsSection = MapToolFeatureSettingsSection.valueOf(values["settingsSection"] as String),
                     librarySettingsTool = (values["librarySettingsTool"] as String?)?.let(MapTool::valueOf),
+                    openedOnSettings = values["openedOnSettings"] == true,
                 ).normalizedSizing(),
             toolLauncherExpanded = values["launcherExpanded"] as Boolean,
             mapMode =

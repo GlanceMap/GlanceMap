@@ -2,9 +2,6 @@
 
 package com.glancemap.glancemapcompanionapp.routes
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -23,6 +20,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 
@@ -43,52 +42,50 @@ internal fun MissionTripProgressLine(uiState: MissionPlanUiState) {
     )
 }
 
-/**
- * Ticking the selected day as done or un-ticking it, and the optional rebalance of the days that are left. The
- * host asks where the hiker really stopped.
- */
+/** Ticks a hiking day as done, or un-ticks it; the host asks where the hiker really stopped. */
+@Composable
+internal fun MissionDayDoneButton(
+    day: MissionPlanDay,
+    onMarkDone: (dayId: String) -> Unit,
+    onReopenDay: (dayId: String) -> Unit,
+) {
+    val description = stringResource(R.string.day_done_mark, day.dayNumber)
+    OutlinedButton(
+        onClick = { if (day.completed) onReopenDay(day.id) else onMarkDone(day.id) },
+        modifier =
+            Modifier.testTag("mission-day-done").semantics {
+                if (!day.completed) contentDescription = description
+            },
+    ) {
+        if (!day.completed) Icon(Icons.Default.Check, contentDescription = null, Modifier.size(18.dp))
+        Text(
+            stringResource(if (day.completed) R.string.day_done_reopen else R.string.mission_tab_done),
+            Modifier.padding(start = if (day.completed) 0.dp else 6.dp),
+        )
+    }
+}
+
+/** A gap before the next day, and the optional rebalance of the days that are left. */
 @Composable
 internal fun MissionTripDoneControls(
     selected: MissionTripStage?,
     uiState: MissionPlanUiState,
-    onMarkDone: (dayId: String) -> Unit,
-    onReopenDay: (dayId: String) -> Unit,
     onRebalance: () -> Unit,
 ) {
     var confirmRebalance by remember { mutableStateOf(false) }
     val day = selected?.day?.takeIf { !it.isRestDay && selected.ui != null }
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        day?.let { uiState.gapToNextDayMeters(it.id) }?.let { gap ->
-            Text(
-                stringResource(R.string.trip_gap_warning, gap.toMissionPlanDistance()),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error,
-            )
-        }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (day != null) {
-                OutlinedButton(
-                    onClick = { if (day.completed) onReopenDay(day.id) else onMarkDone(day.id) },
-                    modifier = Modifier.testTag("mission-day-done"),
-                ) {
-                    if (!day.completed) Icon(Icons.Default.Check, contentDescription = null, Modifier.size(18.dp))
-                    Text(
-                        if (day.completed) {
-                            stringResource(R.string.day_done_reopen)
-                        } else {
-                            stringResource(R.string.day_done_mark, day.dayNumber)
-                        },
-                        Modifier.padding(start = if (day.completed) 0.dp else 6.dp),
-                    )
-                }
-            }
-            if (uiState.planDays.canRebalanceRemainingStages()) {
-                OutlinedButton(
-                    onClick = { confirmRebalance = true },
-                    modifier = Modifier.testTag("mission-rebalance"),
-                ) { Text(stringResource(R.string.trip_rebalance)) }
-            }
-        }
+    day?.let { uiState.gapToNextDayMeters(it.id) }?.let { gap ->
+        Text(
+            stringResource(R.string.trip_gap_warning, gap.toMissionPlanDistance()),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.error,
+        )
+    }
+    if (uiState.planDays.canRebalanceRemainingStages()) {
+        OutlinedButton(
+            onClick = { confirmRebalance = true },
+            modifier = Modifier.testTag("mission-rebalance"),
+        ) { Text(stringResource(R.string.trip_rebalance)) }
     }
     if (confirmRebalance) {
         MissionRebalanceDialog(

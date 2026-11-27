@@ -22,7 +22,9 @@ import kotlin.coroutines.resume
 
 private const val ONLINE_DEM_DISK_CACHE_BYTES = 64L * 1024L * 1024L
 private const val ONLINE_DEM_MAX_RESPONSE_BYTES = 1024 * 1024
-private const val ONLINE_DEM_REQUEST_TIMEOUT_SECONDS = 8L
+
+/** Four parallel tiles of about 110 KB need more than eight seconds on a weak mobile connection. */
+private const val ONLINE_DEM_REQUEST_TIMEOUT_SECONDS = 20L
 
 /** Shared HTTP cache survives map recreation; cancellation also cancels the underlying request. */
 internal object PhoneOnlineDemHttp {

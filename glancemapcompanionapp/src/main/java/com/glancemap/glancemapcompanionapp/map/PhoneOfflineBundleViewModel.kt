@@ -54,6 +54,8 @@ internal data class PhoneOfflineBundleUiState(
     val isCheckingUpdates: Boolean = false,
     val updateChecks: List<PhoneOfflineBundleUpdateCheck> = emptyList(),
     val selectedRefreshAreaIds: Set<String> = emptySet(),
+    /** A bundle this screen saw downloading and then finish, until the screen has said so. */
+    val finishedInBackground: PhoneInstalledBundle? = null,
 )
 
 /** Keeps the temporary bundle dialog independent of the companion map renderer and storage UI. */
@@ -213,10 +215,16 @@ internal class PhoneOfflineBundleViewModel(
         PhoneOfflineBundleDownloadRuntime.state.value is
             PhoneOfflineBundleDownloadState.Downloading
 
+    fun consumeFinishedInBackground() {
+        _uiState.update { it.copy(finishedInBackground = null) }
+    }
+
     private fun handleDownloadState(state: PhoneOfflineBundleDownloadState) {
         _uiState.update { current ->
             current.copy(
                 download = state,
+                finishedInBackground =
+                    phoneOfflineBundleFinished(current.download, state) ?: current.finishedInBackground,
                 pausedSelection =
                     if (state is PhoneOfflineBundleDownloadState.Paused) {
                         downloadClient.pausedSelection()

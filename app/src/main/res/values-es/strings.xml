@@ -2051,6 +2051,8 @@
     <string name="navigation_missing_map_not_now">"Ahora no"</string>
     <string name="navigation_missing_map_never_again">"No mostrar más"</string>
     <string name="settings_fullscreen_mode">"Pantalla completa"</string>
+    <string name="settings_fullscreen_auto_mode">Modo automático</string>
+    <string name="settings_fullscreen_auto_delay">Retardo: %1$ss</string>
     <string name="settings_choose_visible_controls">"Elegir controles visibles"</string>
     <string name="settings_fullscreen_controls_help">"Elige los controles que seguirán visibles. Se mantienen los ajustes normales del mapa. Siempre puedes salir."</string>
     <string name="settings_fullscreen_show_menu">"Mostrar botón de menú"</string>

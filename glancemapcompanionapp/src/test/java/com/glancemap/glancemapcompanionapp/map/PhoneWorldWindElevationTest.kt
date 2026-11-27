@@ -13,6 +13,17 @@ import java.io.DataOutputStream
 class PhoneWorldWindElevationTest {
     @get:Rule val folder = TemporaryFolder()
 
+    private suspend fun elevationGrid(
+        bounds: PhoneWorldWindBounds,
+        dimensions: Pair<Int, Int>,
+        local: PhoneElevationRepository?,
+        online: PhoneOnlineElevationRepository?,
+        zoom: Int,
+    ): ShortArray? {
+        val read = online?.let { PhoneWorldWindOnlineRead(it, zoom) }
+        return phoneWorldWindElevationGrid(bounds, dimensions, local, read)
+    }
+
     @Test
     fun adaptiveZoomKeepsOnlineTileCountBoundedAtTheEquatorAndHighLatitudes() {
         for ((south, west, north, east) in listOf(
@@ -61,7 +72,7 @@ class PhoneWorldWindElevationTest {
             var accesses = 0
             local.onTileAccess = { _, _ -> accesses++ }
             val result =
-                phoneWorldWindElevationGrid(
+                elevationGrid(
                     PhoneWorldWindBounds(0.1, 0.1, 0.9, 1.9),
                     8 to 8,
                     local,
@@ -81,16 +92,16 @@ class PhoneWorldWindElevationTest {
             var accesses = 0
             local.onTileAccess = { _, _ -> accesses++ }
             val wide = PhoneWorldWindBounds(0.1, 0.1, 2.9, 2.9)
-            val offline = phoneWorldWindElevationGrid(wide, 8 to 8, local, null, 0)
+            val offline = elevationGrid(wide, 8 to 8, local, null, 0)
             assertEquals(0, accesses)
             assertTrue(offline!!.all { it == Short.MIN_VALUE })
             val online =
                 PhoneOnlineElevationRepository(
                     fetchTile = { PhoneTerrariumTile(IntArray(4) { 0xff801400.toInt() }, 2) },
                 )
-            assertTrue(phoneWorldWindElevationGrid(wide, 8 to 8, local, online, 5)!!.all { it == 20.toShort() })
+            assertTrue(elevationGrid(wide, 8 to 8, local, online, 5)!!.all { it == 20.toShort() })
             assertEquals(0, accesses)
-            phoneWorldWindElevationGrid(PhoneWorldWindBounds(0.1, 0.1, 1.9, 1.9), 8 to 8, local, null, 0)
+            elevationGrid(PhoneWorldWindBounds(0.1, 0.1, 1.9, 1.9), 8 to 8, local, null, 0)
             assertEquals(PHONE_WORLDWIND_MAX_LOCAL_DEM_TILES, accesses)
         }
 
@@ -129,10 +140,10 @@ class PhoneWorldWindElevationTest {
             val twentyMeters = PhoneTerrariumTile(IntArray(4) { 0xff801400.toInt() }, 2)
             val online = PhoneOnlineElevationRepository(fetchTile = { twentyMeters })
             val coarseBounds = PhoneWorldWindBounds(0.1, 0.1, 0.9, 0.9)
-            val coarse = phoneWorldWindElevationGrid(coarseBounds, 8 to 8, local, online, 5)
+            val coarse = elevationGrid(coarseBounds, 8 to 8, local, online, 5)
             assertTrue(coarse!!.all { it == 20.toShort() })
             val fineBounds = PhoneWorldWindBounds(0.1, 0.1, 0.11, 0.11)
-            val fine = phoneWorldWindElevationGrid(fineBounds, 8 to 8, local, online, 5)
+            val fine = elevationGrid(fineBounds, 8 to 8, local, online, 5)
             assertTrue(fine!!.all { it == 123.toShort() })
         }
 
@@ -162,14 +173,14 @@ class PhoneWorldWindElevationTest {
     fun failedOnlineTileRejectsTheGridSoWorldWindRetriesIt() =
         runBlocking {
             val online = PhoneOnlineElevationRepository(fetchTile = { null })
-            assertNull(phoneWorldWindElevationGrid(gridBounds, 4 to 4, null, online, 5))
+            assertNull(elevationGrid(gridBounds, 4 to 4, null, online, 5))
         }
 
     @Test
     fun loadedOnlineTileWithoutDataKeepsItsGrid() =
         runBlocking {
             val online = PhoneOnlineElevationRepository(fetchTile = { PhoneTerrariumTile(IntArray(4), 2) })
-            val heights = phoneWorldWindElevationGrid(gridBounds, 4 to 4, null, online, 5)
+            val heights = elevationGrid(gridBounds, 4 to 4, null, online, 5)
             assertTrue(heights!!.all { it == Short.MIN_VALUE })
         }
 
@@ -178,7 +189,7 @@ class PhoneWorldWindElevationTest {
         runBlocking {
             val root = folder.newFolder()
             val absent = PhoneElevationRepository(listOf(root))
-            assertTrue(phoneWorldWindElevationGrid(gridBounds, 4 to 4, absent, null, 0) != null)
+            assertTrue(elevationGrid(gridBounds, 4 to 4, absent, null, 0) != null)
 
             var fail = true
             val local =
@@ -189,10 +200,10 @@ class PhoneWorldWindElevationTest {
                     },
                     false,
                 )
-            assertNull(phoneWorldWindElevationGrid(gridBounds, 4 to 4, local, null, 0))
+            assertNull(elevationGrid(gridBounds, 4 to 4, local, null, 0))
             assertTrue(local.tileExceededMemory(0, 0))
             fail = false
-            assertTrue(phoneWorldWindElevationGrid(gridBounds, 4 to 4, local, null, 0) != null)
+            assertTrue(elevationGrid(gridBounds, 4 to 4, local, null, 0) != null)
             assertFalse(local.tileExceededMemory(0, 0))
         }
 

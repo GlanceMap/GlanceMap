@@ -2,8 +2,10 @@ package com.glancemap.glancemapcompanionapp.weather
 
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.IOException
 
@@ -66,6 +68,51 @@ class OpenMeteoWeatherForecastProviderTest {
     }
 
     @Test
+    fun `parser maps wind direction, storm, snow, uv and the 700 hPa level`() {
+        val forecast =
+            OpenMeteoWeatherForecastParser.parse(
+                body =
+                    """
+                    {
+                      "elevation": 2390.0,
+                      "current": {"wind_direction_10m": 135},
+                      "hourly": {
+                        "time": ["2026-08-05T08:00", "2026-08-05T09:00"],
+                        "wind_direction_10m": [120, 315],
+                        "uv_index": [1.2, 3.4],
+                        "cape": [40, 850],
+                        "cloud_cover_low": [10, 65],
+                        "snow_depth": [0.93, 0.95],
+                        "snowfall": [0.0, 0.28],
+                        "geopotential_height_700hPa": [3004, null],
+                        "temperature_700hPa": [-6.4, -7.0],
+                        "wind_speed_700hPa": [35, 40],
+                        "wind_direction_700hPa": [300, 310]
+                      },
+                      "daily": {"time": ["2026-08-05"], "snowfall_sum": [4.06]}
+                    }
+                    """.trimIndent(),
+                location = testLocation(),
+                fetchedAtEpochMillis = 5L,
+            )
+
+        assertEquals(2_390.0, forecast.modelElevationMeters ?: 0.0, 0.001)
+        assertEquals(135.0, forecast.current.windDirectionDegrees ?: 0.0, 0.001)
+        val first = forecast.hourly.first()
+        assertEquals(120.0, first.windDirectionDegrees ?: 0.0, 0.001)
+        assertEquals(1.2, first.uvIndex ?: 0.0, 0.001)
+        assertEquals(40.0, first.capeJoulesPerKilogram ?: 0.0, 0.001)
+        assertEquals(10.0, first.lowCloudCoverPercent ?: 0.0, 0.001)
+        assertEquals(0.93, first.snowDepthMeters ?: 0.0, 0.001)
+        assertEquals(3_004.0, first.upper?.heightMeters ?: 0.0, 0.001)
+        assertEquals(-6.4, first.upper?.temperatureCelsius ?: 0.0, 0.001)
+        assertEquals(300.0, first.upper?.windDirectionDegrees ?: 0.0, 0.001)
+        assertEquals(0.28, forecast.hourly[1].snowfallCentimeters ?: 0.0, 0.001)
+        assertNull(forecast.hourly[1].upper)
+        assertEquals(4.06, forecast.daily.single().snowfallCentimeters ?: 0.0, 0.001)
+    }
+
+    @Test
     fun `parser treats unavailable optional fields as absent`() {
         val forecast =
             OpenMeteoWeatherForecastParser.parse(
@@ -76,6 +123,8 @@ class OpenMeteoWeatherForecastProviderTest {
 
         assertNull(forecast.current.temperatureCelsius)
         assertNull(forecast.current.weatherCode)
+        assertNull(forecast.modelElevationMeters)
+        assertNull(forecast.hourly.firstOrNull()?.upper)
         assertNull(forecast.nextHour?.visibilityMeters)
     }
 
@@ -131,6 +180,34 @@ class OpenMeteoWeatherForecastProviderTest {
             assertSame(persisted, result.forecast)
             assertEquals(WeatherForecastSource.PERSISTED_CACHE, result.source)
             assertEquals(listOf(persisted), repository.history(testLocation()))
+        }
+
+    @Test
+    fun `clearing history forgets saved and in-memory forecasts`() =
+        runBlocking {
+            val persisted = forecast(fetchedAtEpochMillis = 1_000L)
+            val live = forecast(fetchedAtEpochMillis = 1_500L)
+            var requestCount = 0
+            val repository =
+                WeatherForecastRepository(
+                    provider =
+                        object : WeatherForecastProvider {
+                            override suspend fun forecast(location: WeatherForecastLocation): WeatherForecast {
+                                requestCount += 1
+                                return live
+                            }
+                        },
+                    store = InMemoryWeatherForecastStore(persisted),
+                    nowEpochMillis = { 2_000L },
+                )
+            repository.forecast(testLocation(), forceRefresh = true)
+
+            assertTrue(repository.clearHistory())
+
+            assertEquals(emptyList<WeatherForecast>(), repository.history())
+            val reloaded = repository.forecast(testLocation(), forceRefresh = false)
+            assertEquals(WeatherForecastSource.NETWORK, reloaded.source)
+            assertEquals(2, requestCount)
         }
 
     @Test
@@ -191,7 +268,13 @@ class OpenMeteoWeatherForecastProviderTest {
                             @Suppress("MaxLineLength")
                             override suspend fun history(location: WeatherForecastLocation): List<WeatherForecast> = error("Unreadable cache")
 
+                            override suspend fun history(): List<WeatherForecast> = error("Unreadable cache")
+
                             override suspend fun record(forecast: WeatherForecast) {
+                                error("Unwritable cache")
+                            }
+
+                            override suspend fun clear() {
                                 error("Unwritable cache")
                             }
                         },
@@ -203,6 +286,7 @@ class OpenMeteoWeatherForecastProviderTest {
             assertSame(liveForecast, result.forecast)
             assertEquals(WeatherForecastSource.NETWORK, result.source)
             assertEquals(emptyList<WeatherForecast>(), repository.history(testLocation()))
+            assertFalse(repository.clearHistory())
         }
 
     private fun testLocation(): WeatherForecastLocation =
@@ -241,6 +325,10 @@ class OpenMeteoWeatherForecastProviderTest {
             snapshots.removeAll { snapshot -> snapshot.fetchedAtEpochMillis == forecast.fetchedAtEpochMillis }
             snapshots.add(0, forecast)
         }
+
+        override suspend fun history() = snapshots.toList()
+
+        override suspend fun clear() = snapshots.clear()
 
         private fun matching(location: WeatherForecastLocation) = snapshots.filter { it.location == location }
     }

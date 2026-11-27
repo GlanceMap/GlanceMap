@@ -3,34 +3,41 @@ package com.glancemap.glancemapcompanionapp.map
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Cloud
-import androidx.compose.material.icons.filled.DownloadForOffline
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Map
-import androidx.compose.material.icons.filled.Public
+import androidx.compose.material.icons.filled.OfflinePin
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -39,31 +46,41 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 
-/** Every map that can fill one side, split into Offline and Online tabs so the two never mix. */
+/**
+ * Every map that can fill one side, split into Offline and Online tabs so the two never mix. The search
+ * sits above the tabs and looks in both: while it holds text, the tabs give way to an Offline and an
+ * Online group of matches. [searchHint] names the side, since the sheet has no title.
+ */
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
 internal fun layerMapPickerSheet(
     choices: List<LayerMapChoice>,
     selected: PhoneMapComparisonLayer?,
-    title: String,
+    searchHint: String,
     onSelect: (PhoneMapComparisonLayer) -> Unit,
     onDismiss: () -> Unit,
 ) {
     val (offline, online) = choices.partition { it.layer is PhoneMapComparisonLayer.Offline }
     var tab by rememberSaveable { mutableStateOf(layerPickerInitialTab(selected, offline.size)) }
     var query by rememberSaveable { mutableStateOf("") }
-    val tabChoices = if (tab == LayerPickerTab.OFFLINE) offline else online
+    // Opens half height; the user drags the handle up to see the whole list.
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false),
     ) {
         Column(
             Modifier
@@ -71,31 +88,135 @@ internal fun layerMapPickerSheet(
                 .verticalScroll(rememberScrollState())
                 .padding(bottom = 24.dp)
                 .testTag("layer-map-picker"),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(horizontal = 16.dp))
-            layerPickerTabs(tab, offline.size, online.size) { picked ->
-                tab = picked
-                query = ""
-            }
-            if (tabChoices.size >= LAYER_PICKER_SEARCH_MIN_MAPS) {
-                OutlinedTextField(
-                    value = query,
-                    onValueChange = { query = it },
-                    singleLine = true,
-                    leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
-                    placeholder = { Text(stringResource(R.string.map_layer_picker_search)) },
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).testTag("layer-picker-search"),
-                )
-            }
-            val emptyMessage =
-                if (tabChoices.isEmpty() && tab == LayerPickerTab.OFFLINE) {
-                    R.string.map_layer_picker_no_offline
-                } else {
-                    R.string.map_layer_picker_no_match
+            if (choices.isNotEmpty()) layerPickerSearch(query, searchHint) { query = it }
+            if (query.isBlank()) {
+                layerPickerTabs(tab, offline.size, online.size) { tab = it }
+                val tabChoices = if (tab == LayerPickerTab.OFFLINE) offline else online
+                val emptyMessage =
+                    if (tabChoices.isEmpty() && tab == LayerPickerTab.OFFLINE) {
+                        R.string.map_layer_picker_no_offline
+                    } else {
+                        R.string.map_layer_picker_no_match
+                    }
+                layerPickerList(tabChoices, selected, emptyMessage, onSelect)
+            } else {
+                layerPickerSearchResults(offline.matchingLayerSearch(query), online.matchingLayerSearch(query)) {
+                    layerPickerList(it, selected, R.string.map_layer_picker_no_match, onSelect)
                 }
-            layerPickerList(tabChoices.matchingLayerSearch(query), selected, emptyMessage, onSelect)
+            }
         }
+    }
+}
+
+/** A compact search pill, the height of the map search bar, with a clear button once it holds text. */
+@Composable
+private fun layerPickerSearch(
+    query: String,
+    hint: String,
+    onQuery: (String) -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        shape = RoundedCornerShape(20.dp),
+        color = colors.surfaceContainerHighest,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).heightIn(min = 40.dp),
+    ) {
+        Row(
+            modifier = Modifier.padding(start = 14.dp, end = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Icon(Icons.Filled.Search, contentDescription = null, Modifier.size(18.dp), tint = colors.onSurfaceVariant)
+            BasicTextField(
+                value = query,
+                onValueChange = onQuery,
+                singleLine = true,
+                textStyle = MaterialTheme.typography.bodyMedium.copy(color = colors.onSurface),
+                cursorBrush = SolidColor(colors.primary),
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .heightIn(min = 40.dp)
+                        .testTag("layer-picker-search")
+                        .semantics { contentDescription = hint },
+                decorationBox = { input ->
+                    Box(contentAlignment = Alignment.CenterStart) {
+                        if (query.isEmpty()) {
+                            Text(
+                                hint,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = colors.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                        input()
+                    }
+                },
+            )
+            if (query.isNotEmpty()) {
+                IconButton(
+                    onClick = { onQuery("") },
+                    modifier = Modifier.size(36.dp).testTag("layer-picker-search-clear"),
+                ) {
+                    Icon(Icons.Filled.Close, stringResource(R.string.common_action_clear), Modifier.size(18.dp))
+                }
+            }
+        }
+    }
+}
+
+/** Search matches from both tabs, offline first, each under a small group header. */
+@Composable
+private fun layerPickerSearchResults(
+    offline: List<LayerMapChoice>,
+    online: List<LayerMapChoice>,
+    list: @Composable (List<LayerMapChoice>) -> Unit,
+) {
+    if (offline.isEmpty() && online.isEmpty()) {
+        list(emptyList())
+        return
+    }
+    Column {
+        if (offline.isNotEmpty()) {
+            layerPickerGroupHeader(LayerPickerTab.OFFLINE)
+            list(offline)
+        }
+        if (online.isNotEmpty()) {
+            layerPickerGroupHeader(LayerPickerTab.ONLINE)
+            list(online)
+        }
+    }
+}
+
+@Composable
+private fun layerPickerGroupHeader(group: LayerPickerTab) {
+    val offline = group == LayerPickerTab.OFFLINE
+    Row(
+        modifier =
+            Modifier
+                .padding(horizontal = 16.dp, vertical = 6.dp)
+                .semantics { heading() }
+                .testTag("layer-picker-group-${group.name.lowercase()}"),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Icon(
+            if (offline) Icons.Filled.OfflinePin else Icons.Filled.Cloud,
+            contentDescription = null,
+            modifier = Modifier.size(16.dp),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            stringResource(
+                if (offline) R.string.map_layer_picker_group_offline else R.string.map_layer_picker_group_online,
+            ),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
@@ -116,7 +237,7 @@ private fun layerPickerTabs(
                 shape = SegmentedButtonDefaults.itemShape(index, LayerPickerTab.entries.size),
                 icon = {
                     Icon(
-                        if (offline) Icons.Filled.DownloadForOffline else Icons.Filled.Cloud,
+                        if (offline) Icons.Filled.OfflinePin else Icons.Filled.Cloud,
                         contentDescription = null,
                         modifier = Modifier.size(18.dp),
                     )
@@ -158,10 +279,10 @@ private fun layerPickerList(
                 supportingContent =
                     choice.detail.takeIf(String::isNotEmpty)?.let { detail -> { Text(detail, maxLines = 1) } },
                 leadingContent = {
-                    Icon(
-                        if (choice.layer is PhoneMapComparisonLayer.Offline) Icons.Filled.Map else Icons.Filled.Public,
-                        contentDescription = null,
-                    )
+                    when (val layer = choice.layer) {
+                        is PhoneMapComparisonLayer.Offline -> Icon(Icons.Filled.Map, contentDescription = null)
+                        is PhoneMapComparisonLayer.Online -> phoneOnlineMapPreview(layer.source, size = 40.dp)
+                    }
                 },
                 trailingContent = {
                     if (isSelected) {
@@ -196,9 +317,10 @@ internal fun layerThemeSheet(
     val text = LocalResources.current
     val theme = PhoneOfflineThemeCatalog.themeFor(config.themeId)
     var overlaysExpanded by rememberSaveable { mutableStateOf(false) }
+    // Opens half height, like the map picker; the user drags the handle up for the rest.
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false),
     ) {
         Column(
             Modifier
