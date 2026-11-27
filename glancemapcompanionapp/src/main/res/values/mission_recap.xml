@@ -41,11 +41,12 @@
     <string name="mission_tab_day_off_short">Off</string>
     <string name="mission_tab_night">Night: %1$s</string>
     <string name="mission_tab_open_day">Open Day %1$d</string>
-    <string name="mission_tab_nights_on_map">Nights on map</string>
-    <string name="mission_tab_recap">Recap</string>
+    <string name="mission_tab_edit_plan">Edit full plan</string>
     <string name="mission_tab_drag_hint">Drag a night’s dot sideways to move it.</string>
     <string name="mission_tab_drag_preview">Day %1$d: %2$s · Day %3$d: %4$s</string>
-    <string name="mission_tab_undo_night">Undo night move</string>
+    <string name="mission_tab_night_moved">Night %1$d moved · Day %1$d now %2$s</string>
+    <string name="mission_tab_undo">Undo</string>
+    <string name="mission_tab_done">Done</string>
     <string name="mission_tab_profile_description">Elevation profile of the whole adventure, coloured per day. Tap a day to select it. Drag a night’s dot to change where a day ends.</string>
     <string name="mission_tab_day_done_short">D%1$d ✓</string>
     <string name="day_done_badge">Done</string>

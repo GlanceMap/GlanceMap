@@ -31,6 +31,7 @@ internal fun Style.renderPointSelectionMarkers(
                     marker.label,
                     measurementPalette,
                     marker.isDraggedMeasurementEndpoint,
+                    marker.colorArgb ?: marker.kind.colorArgb,
                 ),
             )
         }
@@ -73,14 +74,15 @@ internal fun Style.renderPointSelectionMarkers(
     }
 }
 
-/** One image per kind and label, so each checkpoint number gets its own badge. */
+/** One image per kind, label and colour, so each checkpoint number and night colour gets its own image. */
 private fun imageIdFor(
     marker: PhoneMapPointSelectionMarker,
     measurementPalette: PhoneMapMeasurementPalette,
 ): String {
     val suffix = marker.label?.let { "-$it" }.orEmpty()
     val dragSuffix = if (marker.isDraggedMeasurementEndpoint) "-dragged" else ""
-    return "companion-point-selection-${marker.kind.name}-${measurementPalette.name}$suffix$dragSuffix"
+    val colorSuffix = marker.colorArgb?.let { "-${Integer.toHexString(it)}" }.orEmpty()
+    return "companion-point-selection-${marker.kind.name}-${measurementPalette.name}$suffix$dragSuffix$colorSuffix"
 }
 
 private const val IMAGE_PROPERTY = "point_selection_image"

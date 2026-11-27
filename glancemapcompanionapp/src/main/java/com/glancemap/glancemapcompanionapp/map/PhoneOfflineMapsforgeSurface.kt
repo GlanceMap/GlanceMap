@@ -1699,7 +1699,7 @@ internal class PhoneOfflineMapsforgeOverlayLayers(
             current.forEachIndexed { index, layer ->
                 if (!layers.contains(layer)) layers.add(gpxLayerInsertionIndex(layers), layer)
                 val segment = segments[index]
-                layer.setPaintStroke(createTrackPaint(settings, segment.colorArgb))
+                layer.setPaintStroke(createTrackPaint(settings, segment.colorArgb, segment.widthScale))
                 val originalStartIndex =
                     overlay.segments.getOrNull(index)?.recordingStartIndex ?: pointsBeforeSegment
                 val firstChangedInSegment =
@@ -1814,7 +1814,13 @@ internal class PhoneOfflineMapsforgeOverlayLayers(
         pointSelectionMarkers.clear()
         markers.forEach { marker ->
             val latLong = LatLong(marker.point.latitude, marker.point.longitude)
-            val bitmapKey = Triple(marker.kind, marker.label, marker.isDraggedMeasurementEndpoint)
+            val bitmapKey =
+                PointSelectionMarkerKey(
+                    marker.kind,
+                    marker.label,
+                    marker.isDraggedMeasurementEndpoint,
+                    marker.colorArgb,
+                )
             val bitmap =
                 pointSelectionMarkerBitmaps.getOrPut(bitmapKey) {
                     AndroidBitmap(
@@ -1823,6 +1829,7 @@ internal class PhoneOfflineMapsforgeOverlayLayers(
                             marker.label,
                             measurementPalette,
                             marker.isDraggedMeasurementEndpoint,
+                            marker.colorArgb ?: marker.kind.colorArgb,
                         ),
                     )
                 }
@@ -2054,10 +2061,11 @@ private fun MapView.phoneMapViewportOrNull(): PhoneMapViewport? =
 private fun createTrackPaint(
     settings: PhoneMapGpxSettings,
     colorArgb: Int = settings.trackColorArgb,
+    widthScale: Float = 1f,
 ): org.mapsforge.core.graphics.Paint =
     AndroidGraphicFactory.INSTANCE.createPaint().apply {
         setColor(colorArgb.withAlphaPercent(settings.trackOpacityPercent))
-        setStrokeWidth(settings.trackWidth)
+        setStrokeWidth(settings.trackWidth * widthScale)
         setStyle(org.mapsforge.core.graphics.Style.STROKE)
     }
 
@@ -2189,7 +2197,12 @@ private class PhoneOfflineMapFeatureTapLayer(
 }
 
 /** A point-selection bitmap is cached per kind, label and measurement drag state. */
-private typealias PointSelectionMarkerKey = Triple<PhoneMapPointSelectionMarkerKind, String?, Boolean>
+private data class PointSelectionMarkerKey(
+    val kind: PhoneMapPointSelectionMarkerKind,
+    val label: String?,
+    val isDraggedMeasurementEndpoint: Boolean,
+    val colorArgb: Int?,
+)
 
 /** True once the map scale moved by more than [PHONE_MAPSFORGE_MEASURE_ZOOM_TOLERANCE] zoom levels. */
 internal fun phoneMapsforgeScaleChangedForMeasure(

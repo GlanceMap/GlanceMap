@@ -16,6 +16,8 @@ internal data class PhoneMapPointSelectionMarker(
     /** Text drawn on the marker where its kind shows one, such as a checkpoint's route number. */
     val label: String? = null,
     val isDraggedMeasurementEndpoint: Boolean = false,
+    /** Replaces the kind's colour, such as a mission night drawn in its day's stage colour. */
+    val colorArgb: Int? = null,
 )
 
 internal enum class PhoneMapPointSelectionMarkerKind(
@@ -26,6 +28,9 @@ internal enum class PhoneMapPointSelectionMarkerKind(
     SEARCH(label = "•", colorArgb = 0xFF7C3AED.toInt()),
     HIKE_INSPECTION(label = "◆", colorArgb = 0xFF7C3AED.toInt()),
     CHECKPOINT(label = "⚑", colorArgb = 0xFF15803D.toInt()),
+
+    /** A mission night stop: a crescent moon in a ring, as on the trip profile. */
+    NIGHT(label = "", colorArgb = 0xFF15803D.toInt()),
     POINT_A(label = "A", colorArgb = TrailGreen40.toArgb()),
     POINT_B(label = "B", colorArgb = TrailGreen40.toArgb()),
     DESTINATION(label = "D", colorArgb = TrailGreen40.toArgb()),
@@ -409,20 +414,22 @@ internal fun createPhoneMapPointSelectionMarkerBitmap(
     label: String? = null,
     measurementPalette: PhoneMapMeasurementPalette = PhoneMapMeasurementPalette.LIGHT,
     isDraggedMeasurementEndpoint: Boolean = false,
+    colorArgb: Int = kind.colorArgb,
 ): Bitmap =
     when (kind) {
-        PhoneMapPointSelectionMarkerKind.SELECTED_PLACE -> createPhoneMapPinBitmap(kind.colorArgb)
+        PhoneMapPointSelectionMarkerKind.SELECTED_PLACE -> createPhoneMapPinBitmap(colorArgb)
         PhoneMapPointSelectionMarkerKind.CHECKPOINT ->
-            createPhoneMapCheckpointBadgeBitmap(label.orEmpty(), kind.colorArgb)
-        PhoneMapPointSelectionMarkerKind.HIKE_INSPECTION -> createPhoneMapProfileCursorBitmap(kind.colorArgb)
+            createPhoneMapCheckpointBadgeBitmap(label.orEmpty(), colorArgb)
+        PhoneMapPointSelectionMarkerKind.NIGHT -> createPhoneMapNightMoonBitmap(colorArgb)
+        PhoneMapPointSelectionMarkerKind.HIKE_INSPECTION -> createPhoneMapProfileCursorBitmap(colorArgb)
         PhoneMapPointSelectionMarkerKind.MEASUREMENT_FIRST,
         PhoneMapPointSelectionMarkerKind.MEASUREMENT_SECOND,
         -> createPhoneMapMeasurementMarkerBitmap(kind.label, measurementPalette, isDraggedMeasurementEndpoint)
         PhoneMapPointSelectionMarkerKind.ROUTE_START ->
-            createPhoneMapDotBitmap(fillArgb = kind.colorArgb, strokeArgb = Color.WHITE)
+            createPhoneMapDotBitmap(fillArgb = colorArgb, strokeArgb = Color.WHITE)
         PhoneMapPointSelectionMarkerKind.WAYPOINT ->
-            createPhoneMapDotBitmap(fillArgb = Color.WHITE, strokeArgb = kind.colorArgb)
-        else -> createPhoneMapCircleMarkerBitmap(kind.colorArgb, label ?: kind.label)
+            createPhoneMapDotBitmap(fillArgb = Color.WHITE, strokeArgb = colorArgb)
+        else -> createPhoneMapCircleMarkerBitmap(colorArgb, label ?: kind.label)
     }
 
 /**

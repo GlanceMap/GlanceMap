@@ -12,6 +12,8 @@ import kotlin.math.sin
 internal data class PhoneMapGpxRenderSegment(
     val points: List<GeoPoint>,
     val colorArgb: Int,
+    /** The line width as a share of the track width; direction arrows are drawn thinner than the track. */
+    val widthScale: Float = 1f,
 )
 
 internal fun List<PhoneMapRouteSegment>.toPhoneMapGpxRenderSegments(
@@ -111,7 +113,12 @@ private fun buildDirectionArrowSegments(
                 heading + 180.0 + DIRECTION_ARROW_ARM_ANGLE_DEGREES,
                 DIRECTION_ARROW_ARM_LENGTH_METERS,
             )
-        arrows += PhoneMapGpxRenderSegment(listOf(leftBase, tip, rightBase), DIRECTION_ARROW_COLOR_ARGB)
+        arrows +=
+            PhoneMapGpxRenderSegment(
+                listOf(leftBase, tip, rightBase),
+                DIRECTION_ARROW_COLOR_ARGB,
+                widthScale = DIRECTION_ARROW_WIDTH_SCALE,
+            )
         distance += DIRECTION_ARROW_SPACING_METERS
     }
     return arrows
@@ -200,8 +207,11 @@ private fun rgbColor(
 private const val DIRECTION_ARROW_SPACING_METERS = 180.0
 private const val DIRECTION_ARROW_FIRST_DISTANCE_METERS = 90.0
 private const val DIRECTION_ARROW_HEADING_SAMPLE_METERS = 12.0
-private const val DIRECTION_ARROW_ARM_LENGTH_METERS = 18.0
-private const val DIRECTION_ARROW_TIP_LENGTH_METERS = 22.0
+private const val DIRECTION_ARROW_ARM_LENGTH_METERS = 10.0
+private const val DIRECTION_ARROW_TIP_LENGTH_METERS = 12.0
+
+/** Arrows at the full track width merge into blobs on a thick selected stage. */
+internal const val DIRECTION_ARROW_WIDTH_SCALE = 0.4f
 private const val DIRECTION_ARROW_ARM_ANGLE_DEGREES = 35.0
 private const val MAX_DIRECTION_ARROWS_PER_SEGMENT = 36
 private const val DIRECTION_ARROW_COLOR_ARGB = 0xFF000000.toInt()

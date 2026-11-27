@@ -112,6 +112,7 @@ import com.glancemap.glancemapcompanionapp.routes.CompanionGpxRouteParser
 import com.glancemap.glancemapcompanionapp.routes.MissionAdventure
 import com.glancemap.glancemapcompanionapp.routes.MissionAdventureShareExporter
 import com.glancemap.glancemapcompanionapp.routes.MissionArrivalPickHost
+import com.glancemap.glancemapcompanionapp.routes.MissionNightPreview
 import com.glancemap.glancemapcompanionapp.routes.MissionPlanDayUi
 import com.glancemap.glancemapcompanionapp.routes.MissionPlanScreen
 import com.glancemap.glancemapcompanionapp.routes.MissionPlanUiState
@@ -186,20 +187,28 @@ internal fun FilePickerScreen(
             .distinctUntilChanged()
     }.collectAsState(initial = null)
     var missionTabDayId by rememberSaveable { mutableStateOf<String?>(null) }
-    var missionTabShowNights by rememberSaveable { mutableStateOf(true) }
     val missionArrivalPick = rememberMissionArrivalPickState()
-    val missionLayer =
+    val missionBaseLayer =
         remember(
             missionTabId,
             missionPlanUiState.days,
             missionPlanUiState.planDays,
             missionTabDayId,
-            missionTabShowNights,
         ) {
             missionTabId?.takeIf { it == missionPlanUiState.selectedAdventureId }?.let {
-                missionPlanUiState.tripStages().tripMapLayer(missionTabDayId, missionTabShowNights)
+                missionPlanUiState.tripStages().tripMapLayer(missionTabDayId)
             }
         }
+    // A night dragged on the trip profile moves its moon on the map live. After a drop the preview stays until
+    // the saved plan redraws the days, so the moon does not jump back to its old place in between.
+    var missionNightPreview by remember { mutableStateOf<MissionNightPreview?>(null) }
+    var missionNightMoveSaving by remember { mutableStateOf(false) }
+    LaunchedEffect(missionPlanUiState.days, missionPlanUiState.message) {
+        missionNightMoveSaving = false
+        missionNightPreview = null
+    }
+    val missionLayer =
+        remember(missionBaseLayer, missionNightPreview) { missionBaseLayer?.withNightAt(missionNightPreview) }
     val phoneGuidanceState by PhoneGuidanceSessionStore.state.collectAsState()
     LaunchedEffect(hikeSeed, routeLibraryUiState.selectedRouteId, missionPlanUiState.selectedDay?.day?.id) {
         routeLibraryUiState.selectedRouteId?.takeIf { hikeSeed.first && hikeSeed.second == null }?.let { id ->
@@ -265,6 +274,10 @@ internal fun FilePickerScreen(
     var weatherRouteId by remember { mutableStateOf<String?>(null) }
     var pendingMissionRouteDayId by rememberSaveable { mutableStateOf<String?>(null) }
     var missionPendingRouteId by rememberSaveable { mutableStateOf<String?>(null) }
+    // "Create GPX" on a new adventure: the route drawn on the map is then used for its hiking days.
+    var pendingMissionAdventureRoute by rememberSaveable { mutableStateOf(false) }
+    // Mission Plan reopens on the adventure list or the adventure the user last left it on.
+    var missionPlanShowList by rememberSaveable { mutableStateOf<Boolean?>(null) }
     var showRefugesDialog by remember { mutableStateOf(false) }
     var showRoutingMenu by remember { mutableStateOf(false) }
     var showThemeLegendMenu by remember { mutableStateOf(false) }
@@ -985,22 +998,35 @@ internal fun FilePickerScreen(
                             onRouteSaved = routeLibraryViewModel::refresh,
                             onPlanAcrossDays = { routeId ->
                                 pendingMissionRouteDayId = null
+                                pendingMissionAdventureRoute = false
                                 missionPendingRouteId = routeId ?: routeLibraryUiState.selectedRouteId
                                 libraryMapTool = null
                                 activeHomeArea = CompanionHomeArea.MISSION_PLAN
                             },
                             onPlannedRouteFinished =
-                                pendingMissionRouteDayId?.let { dayId ->
-                                    { routeId ->
-                                        if (routeId != null) missionPlanViewModel.assignRoute(dayId, routeId)
+                                when {
+                                    pendingMissionRouteDayId != null -> { routeId ->
+                                        val dayId = pendingMissionRouteDayId
+                                        if (routeId != null && dayId != null) {
+                                            missionPlanViewModel.assignRoute(dayId, routeId)
+                                        }
                                         pendingMissionRouteDayId = null
                                         libraryMapTool = null
                                         activeHomeArea = CompanionHomeArea.MISSION_PLAN
                                     }
+                                    pendingMissionAdventureRoute -> { routeId ->
+                                        if (routeId != null) missionPlanViewModel.planAdventureRoute(routeId) {}
+                                        pendingMissionAdventureRoute = false
+                                        missionPlanShowList = false
+                                        libraryMapTool = null
+                                        activeHomeArea = CompanionHomeArea.MISSION_PLAN
+                                    }
+                                    else -> null
                                 },
                             onOpenMenu = {
                                 weatherPointSelection = false
                                 pendingMissionRouteDayId = null
+                                pendingMissionAdventureRoute = false
                                 if (activeHomeArea == CompanionHomeArea.SETTINGS) {
                                     returnFromSettings()
                                 } else {
@@ -1239,15 +1265,19 @@ internal fun FilePickerScreen(
                                         uiState = missionPlanUiState,
                                         missionAdventureId = adventureId,
                                         selectedDayId = missionTabDayId,
-                                        showNights = missionTabShowNights,
                                         actions =
                                             MissionTripActions(
                                                 onSelectDay = { missionTabDayId = it },
-                                                onShowNights = { missionTabShowNights = it },
                                                 onOpenDay = hikeController::openMissionDay,
                                                 onMoveNight = { dayId, gpxEndMeters ->
+                                                    missionNightMoveSaving = true
                                                     missionPlanViewModel.changeDay(dayId) { day ->
                                                         day.toUpdate().copy(endDistanceMeters = gpxEndMeters)
+                                                    }
+                                                },
+                                                onPreviewNight = { preview ->
+                                                    if (preview != null || !missionNightMoveSaving) {
+                                                        missionNightPreview = preview
                                                     }
                                                 },
                                                 onMarkDone = missionArrivalPick::begin,
@@ -1257,7 +1287,10 @@ internal fun FilePickerScreen(
                                                     }
                                                 },
                                                 onRebalance = missionPlanViewModel::rebalanceRemainingDays,
-                                                onOpenRecap = { activeHomeArea = CompanionHomeArea.MISSION_PLAN },
+                                                onOpenPlan = {
+                                                    missionPlanShowList = false
+                                                    activeHomeArea = CompanionHomeArea.MISSION_PLAN
+                                                },
                                                 onUseAdventure = { missionPlanViewModel.selectAdventure(adventureId) },
                                             ),
                                         arrivalPick = missionArrivalPick,
@@ -1477,6 +1510,7 @@ internal fun FilePickerScreen(
                                 missionPlanViewModel.importDayRoute(dayId, uri, routeLibraryViewModel::refresh)
                             },
                             onCreateRoute = { dayId ->
+                                pendingMissionAdventureRoute = false
                                 pendingMissionRouteDayId = dayId
                                 libraryMapTool = MapTool.GPX_TOOLS
                                 activeHomeArea = CompanionHomeArea.MAP
@@ -1493,17 +1527,19 @@ internal fun FilePickerScreen(
                             onRemoveDay = missionPlanViewModel::removeDay,
                             onLoadDayWeather = missionPlanViewModel::loadDayWeather,
                             onRetry = missionPlanViewModel::refresh,
-                            onPlanAdventureRoute = { routeId ->
-                                missionPlanViewModel.planAdventureRoute(routeId) {
-                                    missionPlanUiState.selectedAdventure?.let { openMissionOnMap(it, null) }
-                                }
-                            },
+                            // The adventure stays on screen; "Plan on map" opens it on the map when wanted.
+                            onPlanAdventureRoute = { routeId -> missionPlanViewModel.planAdventureRoute(routeId) {} },
                             onImportAdventureRoute = { uri ->
-                                missionPlanViewModel.importAdventureRoute(uri) {
-                                    routeLibraryViewModel.refresh()
-                                    missionPlanUiState.selectedAdventure?.let { openMissionOnMap(it, null) }
-                                }
+                                missionPlanViewModel.importAdventureRoute(uri, routeLibraryViewModel::refresh)
                             },
+                            onCreateAdventureRoute = {
+                                pendingMissionRouteDayId = null
+                                pendingMissionAdventureRoute = true
+                                libraryMapTool = MapTool.GPX_TOOLS
+                                activeHomeArea = CompanionHomeArea.MAP
+                            },
+                            showAdventureList = missionPlanShowList,
+                            onShowAdventureListChange = { missionPlanShowList = it },
                             pendingRouteId = missionPendingRouteId,
                             onPendingRouteConsumed = { missionPendingRouteId = null },
                             onLoadAllWeather = missionPlanViewModel::loadAllWeather,
@@ -1522,7 +1558,6 @@ internal fun FilePickerScreen(
                                     onReady(share)
                                 }
                             },
-                            onSetAdventureStartTime = missionPlanViewModel::setAdventureStartTime,
                             onOpenOnMap = openMissionOnMap,
                             onOpenDayHike = { dayUi ->
                                 hikeController.openMissionDay(dayUi)

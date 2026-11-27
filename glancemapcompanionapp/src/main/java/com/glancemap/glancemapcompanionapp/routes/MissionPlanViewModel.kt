@@ -178,17 +178,6 @@ class MissionPlanViewModel(
         }
     }
 
-    fun setAdventureStartTime(
-        adventureId: String,
-        startTime: String,
-    ) {
-        viewModelScope.launch {
-            mutate(MissionPlanMutationOperation.UPDATE_ADVENTURE) {
-                missionPlanRepository.setAdventureStartTime(adventureId, startTime)
-            }
-        }
-    }
-
     /** Where [point] falls on the day's GPX, within the arrivals the day can be ticked at; null when unknown. */
     @Suppress("TooGenericExceptionCaught", "SwallowedException") // An unreadable GPX reads as "no position".
     internal suspend fun arrivalNear(

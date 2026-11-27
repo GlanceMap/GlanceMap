@@ -135,7 +135,7 @@ private fun PhoneMapGpxRenderSegment.toGeoJsonFeature(
             ),
         ).also { feature ->
             feature.addStringProperty(GPX_TRACK_COLOR_PROPERTY, colorToMapLibre(colorArgb))
-            feature.addNumberProperty(GPX_TRACK_WIDTH_PROPERTY, settings.trackWidth)
+            feature.addNumberProperty(GPX_TRACK_WIDTH_PROPERTY, settings.trackWidth * widthScale)
             feature.addNumberProperty(GPX_TRACK_OPACITY_PROPERTY, settings.trackOpacityPercent / 100f)
         }
 

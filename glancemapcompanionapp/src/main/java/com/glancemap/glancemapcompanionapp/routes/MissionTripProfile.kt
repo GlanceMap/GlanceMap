@@ -85,6 +85,7 @@ internal fun MissionTripProfile(
     selectedDayId: String?,
     onSelectDay: (String) -> Unit,
     onMoveNight: (MissionNightDrag) -> Unit,
+    onDragNight: (MissionNightDrag?) -> Unit = {},
 ) {
     val profile = remember(stages) { stages.tripProfile() }
     if (profile.isEmpty()) return
@@ -94,6 +95,13 @@ internal fun MissionTripProfile(
     val latestHandles by rememberUpdatedState(handles)
     val latestOnSelect by rememberUpdatedState(onSelectDay)
     val latestOnMove by rememberUpdatedState(onMoveNight)
+    val latestOnDrag by rememberUpdatedState(onDragNight)
+
+    // The map follows the 50 m snapped target, not every pixel of the finger, and hears when the drag ends.
+    fun show(next: MissionNightDrag?) {
+        if (next?.targetTripMeters != drag?.targetTripMeters) latestOnDrag(next)
+        drag = next
+    }
     val haptics = LocalHapticFeedback.current
     val description = stringResource(R.string.mission_tab_profile_description)
     val colors = TripProfileColors(MaterialTheme.colorScheme.outlineVariant, MaterialTheme.colorScheme.surface)
@@ -112,23 +120,24 @@ internal fun MissionTripProfile(
                     detectHorizontalDragGestures(
                         onDragStart = { start ->
                             val metersPerPx = latestProfile.last().endMeters / size.width
-                            drag =
-                                latestHandles
-                                    .grabbedAt(start.x * metersPerPx, HANDLE_REACH.toPx() * metersPerPx)
-                                    ?.let { MissionNightDrag(it, it.tripMeters) }
-                            if (drag != null) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                            latestHandles
+                                .grabbedAt(start.x * metersPerPx, HANDLE_REACH.toPx() * metersPerPx)
+                                ?.let { handle ->
+                                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    show(MissionNightDrag(handle, handle.tripMeters))
+                                }
                         },
                         onDragEnd = {
                             drag?.takeIf(MissionNightDrag::moved)?.let(latestOnMove)
-                            drag = null
+                            show(null)
                         },
-                        onDragCancel = { drag = null },
+                        onDragCancel = { show(null) },
                         onHorizontalDrag = { change, amountPx ->
                             drag?.let { current ->
                                 change.consume()
                                 val metersPerPx = latestProfile.last().endMeters / size.width
                                 val dragged = current.draggedTripMeters + amountPx * metersPerPx
-                                drag = current.copy(draggedTripMeters = dragged)
+                                show(current.copy(draggedTripMeters = dragged))
                             }
                         },
                     )

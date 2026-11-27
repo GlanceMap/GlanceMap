@@ -23,6 +23,7 @@
     <string name="adventure_choose_route">Choose GPX</string>
     <string name="adventure_import_gpx">Import GPX</string>
     <string name="adventure_create_route">Create route</string>
+    <string name="adventure_create_gpx">Create GPX</string>
     <string name="adventure_library_routes">From your library</string>
     <string name="adventure_load_route">Load GPX</string>
     <string name="adventure_load_route_all_days">Load GPX for all days</string>
@@ -36,7 +37,6 @@
     <string name="adventure_use_route_replace">Use %1$s for %2$s? It replaces the GPX of every hiking day and is split across them.</string>
     <string name="adventure_route_waiting">Open or create the adventure that should use this GPX.</string>
     <string name="adventure_daily_start">Usual start time</string>
-    <string name="adventure_daily_start_value">Usual start %1$s</string>
     <string name="adventure_daily_start_hint">Used for every hiking day. You can change it for a single day.</string>
     <string name="adventure_route_to_choose">Plan this stage</string>
     <string name="adventure_route_missing">Route to choose or replace</string>
