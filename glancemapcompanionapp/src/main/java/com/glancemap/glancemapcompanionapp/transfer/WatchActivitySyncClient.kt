@@ -1,6 +1,7 @@
 package com.glancemap.glancemapcompanionapp.transfer
 
 import android.content.Context
+import com.glancemap.glancemapcompanionapp.diagnostics.PhoneTransferDiagnostics
 import com.glancemap.glancemapcompanionapp.transfer.datalayer.DataLayerPaths
 import com.glancemap.shared.transfer.WatchActivityEntry
 import com.glancemap.shared.transfer.WatchActivityListRequest
@@ -55,6 +56,7 @@ internal class WatchActivitySyncClient(
      */
     suspend fun list(autoImport: Boolean): ListResult {
         val nodes = reachableWatches()
+        PhoneTransferDiagnostics.log(LOG, "list asked watches=${nodes.size} auto=$autoImport")
         if (nodes.isEmpty()) return ListResult.NoWatch
         val replies = nodes.associate { UUID.randomUUID().toString() to CompletableDeferred<WatchActivityListResult>() }
         val listener =
@@ -94,11 +96,17 @@ internal class WatchActivitySyncClient(
                     DataLayerPaths.PATH_LIST_WATCH_ACTIVITIES,
                     WatchActivitySyncCodec.encodeListRequest(WatchActivityListRequest(requestId, autoImport)),
                 ).await()
-            withTimeoutOrNull(LIST_TIMEOUT_MS) { reply.await() }
-                ?.let { WatchActivityWatch(node.id, node.displayName, it.activities) }
+            val result = withTimeoutOrNull(LIST_TIMEOUT_MS) { reply.await() }
+            PhoneTransferDiagnostics.log(
+                LOG,
+                "list reply watch=${node.id.take(ID_CHARS)} activities=${result?.activities?.size ?: "timeout"}",
+            )
+            result?.let { WatchActivityWatch(node.id, node.displayName, it.activities) }
         } catch (cancelled: CancellationException) {
             throw cancelled
-        } catch (_: Exception) {
+        } catch (error: Exception) {
+            val watch = node.id.take(ID_CHARS)
+            PhoneTransferDiagnostics.warn(LOG, "list failed watch=$watch ${error.javaClass.simpleName}")
             null
         }
 
@@ -116,10 +124,13 @@ internal class WatchActivitySyncClient(
                         DataLayerPaths.PATH_SEND_WATCH_ACTIVITIES,
                         WatchActivitySyncCodec.encodeSendRequest(fileNames),
                     ).await()
+                PhoneTransferDiagnostics.log(LOG, "send asked watch=${watchId.take(ID_CHARS)} files=${fileNames.size}")
                 true
             } catch (cancelled: CancellationException) {
                 throw cancelled
-            } catch (_: Exception) {
+            } catch (error: Exception) {
+                val watch = watchId.take(ID_CHARS)
+                PhoneTransferDiagnostics.warn(LOG, "send failed watch=$watch ${error.javaClass.simpleName}")
                 false
             }
 
@@ -139,6 +150,9 @@ internal class WatchActivitySyncClient(
         }
 
     private companion object {
+        const val LOG = "WatchActivitySync"
+        const val ID_CHARS = 8
+
         // The first list reads and checksums every recording on the watch.
         const val LIST_TIMEOUT_MS = 20_000L
     }

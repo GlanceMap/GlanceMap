@@ -85,13 +85,20 @@ internal fun watchActivitySheetContent(sync: PhoneLibraryWatchSync) {
         HorizontalDivider(Modifier.padding(top = 8.dp))
         watchActivityAutoRow(state.autoImport, everyWatch = state.watches.size > 1, sync.onAutoImport)
         if (watch != null && chosen.isNotEmpty()) {
-            Button(
-                onClick = {
-                    sync.onImport(watch.id, chosen)
-                    selected = selected - chosen.map(WatchActivityEntry::sha256).toSet()
-                },
-                modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).testTag("watch-activity-import"),
-            ) { Text(pluralStringResource(R.plurals.watch_activity_sync_import, chosen.size, chosen.size)) }
+            // Cancel closes the sheet without importing anything.
+            Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(
+                    onClick = sync.onClose,
+                    modifier = Modifier.weight(1f).testTag("watch-activity-cancel"),
+                ) { Text(stringResource(R.string.common_action_cancel)) }
+                Button(
+                    onClick = {
+                        sync.onImport(watch.id, chosen)
+                        selected = selected - chosen.map(WatchActivityEntry::sha256).toSet()
+                    },
+                    modifier = Modifier.weight(1f).testTag("watch-activity-import"),
+                ) { Text(pluralStringResource(R.plurals.watch_activity_sync_import, chosen.size, chosen.size)) }
+            }
         } else {
             OutlinedButton(onClick = sync.onClose, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
                 Text(stringResource(R.string.common_action_close))

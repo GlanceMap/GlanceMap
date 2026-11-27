@@ -13,6 +13,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.content.FileProvider
 import com.glancemap.glancemapcompanionapp.MainActivityMobile
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.diagnostics.PhoneTransferDiagnostics
 import com.glancemap.glancemapcompanionapp.map.PhoneOfflineStorage
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRepository
 import com.glancemap.glancemapcompanionapp.routes.WatchRouteImport
@@ -82,6 +83,7 @@ class WatchGpxExportListenerService : WearableListenerService() {
             return
         }
 
+        PhoneTransferDiagnostics.log(LOG, "export channel opened")
         serviceScope.launch {
             try {
                 receiveGpx(channel)
@@ -89,6 +91,7 @@ class WatchGpxExportListenerService : WearableListenerService() {
                 throw cancellation
             } catch (error: Throwable) {
                 Log.e(TAG, "Watch GPX export failed", error)
+                PhoneTransferDiagnostics.warn(LOG, "export failed ${error.javaClass.simpleName}")
                 showError(
                     error.localizedMessage?.takeIf { it.isNotBlank() }
                         ?: getString(R.string.gpx_notification_could_not_receive_gpx),
@@ -148,10 +151,12 @@ class WatchGpxExportListenerService : WearableListenerService() {
                 throw cancellation
             } catch (error: Exception) {
                 Log.w(TAG, "Watch GPX kept for manual import", error)
+                PhoneTransferDiagnostics.warn(LOG, "export kept for manual import ${error.javaClass.simpleName}")
                 showCompletion(file.name, file.shareUri(this), addedRoutes = 0)
                 return
             }
         file.delete()
+        PhoneTransferDiagnostics.log(LOG, "export imported result=${imported.javaClass.simpleName}")
         val routeUri = repository.contentUriFor(imported.route.id)
         if (imported is WatchRouteImport.Added && routeUri != null) {
             val added = notificationManager.watchRoutesAdded(ROUTES_NOTIFICATION_ID, EXTRA_ADDED_ROUTES) + 1
@@ -299,6 +304,7 @@ class WatchGpxExportListenerService : WearableListenerService() {
 
     private companion object {
         const val TAG = "WatchGpxExport"
+        const val LOG = "WatchGpxExport"
         const val CHANNEL_ID = "watch_gpx_exports"
         const val ERROR_NOTIFICATION_ID = 57_230
         const val SHARE_REQUEST_OFFSET = 10_000
