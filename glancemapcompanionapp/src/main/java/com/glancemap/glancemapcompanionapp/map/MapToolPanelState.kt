@@ -151,20 +151,6 @@ internal data class MapToolPanelState(
             }
         }
 
-    /** Back from a feature-settings page: parent folder, settings root, then the panel or map. */
-    private fun featureSettingsBack(): MapToolPanelState =
-        when {
-            activeTool == MapTool.LAYER -> showMainContent()
-            parentSettingsSection() != null -> copy(featureSettingsSection = checkNotNull(parentSettingsSection()))
-            // The general settings root is the SETTINGS main page; returning there (not to a
-            // feature-settings copy of it) restores that page's saved scroll position.
-            activeTool == MapTool.SETTINGS -> showMainContent()
-            featureSettingsSection != MapToolFeatureSettingsSection.ROOT ->
-                copy(featureSettingsSection = MapToolFeatureSettingsSection.ROOT)
-            openedOnSettings -> close()
-            else -> showMainContent()
-        }
-
     fun close(): MapToolPanelState =
         MapToolPanelState(
             splitFraction = splitFraction,
@@ -237,6 +223,20 @@ internal data class MapToolPanelState(
             )
     }
 }
+
+/** Back from a feature-settings page: parent folder, settings root, then the panel or map. */
+private fun MapToolPanelState.featureSettingsBack(): MapToolPanelState =
+    when {
+        activeTool == MapTool.LAYER -> showMainContent()
+        parentSettingsSection() != null -> copy(featureSettingsSection = checkNotNull(parentSettingsSection()))
+        // The general settings root is the SETTINGS main page; returning there (not to a
+        // feature-settings copy of it) restores that page's saved scroll position.
+        activeTool == MapTool.SETTINGS -> showMainContent()
+        featureSettingsSection != MapToolFeatureSettingsSection.ROOT ->
+            copy(featureSettingsSection = MapToolFeatureSettingsSection.ROOT)
+        openedOnSettings -> close()
+        else -> showMainContent()
+    }
 
 /** Folder opened from another settings page (not the root); Back returns to that page. */
 private fun MapToolPanelState.parentSettingsSection(): MapToolFeatureSettingsSection? =
