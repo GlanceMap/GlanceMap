@@ -10,7 +10,7 @@ import kotlinx.coroutines.delay
 private const val WATCH_REC_STALE_AFTER_MILLIS = 60_000L
 private const val STATUS_REFRESH_MILLIS = 15_000L
 
-/** How the Watch REC menu row and screen present the latest watch update. */
+/** How the Live Watch menu row and screen present the latest watch update. */
 internal enum class WatchRecStatus {
     /** Nothing running on the watch, or no update received. */
     NONE,

@@ -894,6 +894,7 @@ fun NavigateScreen(
                         pausedRouteTitle = null,
                     )
                 },
+                recording = traceRecordingState,
             )
         }
 

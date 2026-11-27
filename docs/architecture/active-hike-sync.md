@@ -22,6 +22,21 @@ recording-only active duration, speed, and altitude. Optional metrics are explic
 empty fields. Version 1 remains decodable so an updated companion can show routed TBT progress
 from an older watch app; unknown versions or malformed fields are discarded.
 
+A watch build with dashboard support adds optional `dash_*` lines without changing the version, so
+older phones, which ignore unknown keys, keep working (`ActiveHikeDashboard.kt`):
+
+- `dash_rec_pages` and `dash_tbt_pages` are the watch's recording and turn-by-turn dashboard
+  pages: metric ids in slot order, four per page, for the watch's current Hike or Bike profile.
+- `dash_recording` is `RUNNING` or `PAUSED` while a recording runs, also during navigation, and
+  `dash_profile` is that recording's activity profile.
+- `dash_values` holds the raw value behind each recording tile (metres, seconds, m/s with pace
+  tiles carrying their speed, bpm, steps, cadence, watts, hPa, kcal) and its Bluetooth mark. It
+  comes from the watch's own dashboard calculation (`recordingMetricPhoneValue`), and a value is
+  empty whenever the watch tile shows "--". Turn-by-turn tiles use the snapshot's route fields.
+
+A malformed dashboard is dropped on its own and the rest of the snapshot is kept. The phone skips
+ids it does not know, so a newer watch can add metrics.
+
 ## Delivery semantics
 
 The message is a latest-state hint, not a reliable event log:
@@ -35,10 +50,14 @@ The message is a latest-state hint, not a reliable event log:
 The watch pushes these updates only while its map screen is composed, so they stop in ambient
 mode, on other watch screens, or when the app is in the background. Two things cover that gap:
 
-- **The phone asks.** While Watch REC or the phone menu is visible, the companion sends an empty
-  `/glancemap/active_hike_snapshot_request`. It asks every 10 seconds, every 30 seconds when the
-  watch is idle, paused or finished, and not at all within 8 seconds of an update. Nothing is sent
-  while the phone app is hidden, the screen is off, or the switch is off.
+- **The phone asks.** While Live Watch or the phone menu is visible, the companion sends an empty
+  `/glancemap/active_hike_snapshot_request`. With the menu open it asks every 10 seconds and not
+  within 8 seconds of an update; with Live Watch open, every 5 seconds and not within 6 seconds of
+  one, so a watch that stopped pushing is asked about every 6 seconds. Either way it asks every 30
+  seconds when the watch is idle, paused or finished. "Of an update" is when the phone received it,
+  on the phone's clock, since turn-by-turn values keep the time they were calculated and the two
+  clocks can differ. Nothing is sent while the phone app is hidden, the screen is off, or the switch
+  is off.
 - **The watch listener answers** from process-wide state with one normal snapshot, sent once. It
   never creates the recording or GPX view model: a request that woke the process answers idle
   instead of restoring a recording. Older watch apps ignore the request path.
@@ -50,17 +69,33 @@ progress is over 60 seconds old and a recording is running, the watch answers wi
 The listener does not run guidance. An idle answer from one watch does not replace a session that
 another watch reported in the last 60 seconds.
 
-The menu calls this feature **Watch REC** (code and protocol names keep `LiveHike`/`ActiveHike`).
+The menu calls this feature **Live Watch** (formerly Watch REC; code and protocol names keep
+`LiveHike`/`ActiveHike`).
 Its row only opens the screen: it shows the last reported status, with a red icon while a recording
 update is at most 60 seconds old and the last update time after that. The switch that stops the
 watch from sending lives on the screen. An idle watch shows the waiting screen, not an empty dashboard.
 
-The companion's **Live Hike Dashboard** is a presentation of this state. Routed TBT sessions show
-completed and remaining distance, time left, ETA, remaining climb/descent, progress, and off-route
-status. REC sessions show only measured distance, active duration, speed, altitude, and the
-average speed and pace derived from that distance and duration, because a recording has no planned destination or defensible ETA. The watch prioritizes
-an active or paused TBT session over a simultaneous recording; standalone recording metrics need
-a version-2 watch build.
+Between updates the phone keeps active and total time counting from the time it received the last
+update (active time only while the recording runs), for at most a minute, so they do not jump. When
+no update has arrived for 15 seconds while the watch should be reporting, Live Watch shows a small
+"Waiting for the watch · last sync" line with the clock time of the last update received. A debug
+log line gives how long after the last request each update arrived, for checking on a device.
+
+When the same watch reports idle, or a dashboard with no recording, after a recording, the phone
+keeps that recording's last update on Live Watch as "Recording ended at", with a Clear button. An
+older watch app's navigation update has no dashboard, so it never ends a recording. A new recording
+replaces an ended one, and turning the switch off clears it. It is kept in memory only.
+
+The Live Watch screen is a presentation of this state and shows what the watch dashboards show.
+Navigation comes first: route progress, then the watch's turn-by-turn pages. A recording follows
+with the watch's recording pages; under navigation only its first page shows until "Show all
+pages". Each tile is formatted in the phone's units and language, with the watch's Bluetooth mark,
+and bike cadence in rpm. The status bar says how long ago the watch reported (the clock time after
+an hour) and names the recording's Hike or Bike profile. A watch app without dashboard support gets
+the earlier fixed tiles: completed and remaining distance, time left, ETA and remaining climb and
+descent for a route, or distance, active time, speed, altitude and average speed and pace for a
+recording. The watch prioritizes an active or paused TBT session over a simultaneous recording for
+the snapshot's own fields; the dashboard still carries the recording.
 
 ## Companion Trail Intelligence
 

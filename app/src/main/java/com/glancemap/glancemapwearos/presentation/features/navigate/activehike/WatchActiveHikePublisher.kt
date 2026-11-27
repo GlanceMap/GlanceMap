@@ -4,13 +4,17 @@ import android.content.Context
 import android.os.SystemClock
 import android.util.Log
 import com.glancemap.glancemapwearos.GlanceMapWearApp
+import com.glancemap.glancemapwearos.presentation.features.recording.TraceRecordingUiState
+import com.glancemap.glancemapwearos.presentation.features.recording.dashboard.RecordingDashboardStatisticsCache
 import com.glancemap.shared.transfer.ActiveHikePhase
 import com.glancemap.shared.transfer.ActiveHikeSnapshot
 import com.glancemap.shared.transfer.ActiveHikeSnapshotCodec
 import com.glancemap.shared.transfer.TransferDataLayerContract
 import com.google.android.gms.wearable.Wearable
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.withContext
 
 /** Sends the companion a throttled latest snapshot; snapshots are safe to lose or replace. */
 internal class WatchActiveHikePublisher(
@@ -23,7 +27,14 @@ internal class WatchActiveHikePublisher(
     private var lastSentElapsedMillis = Long.MIN_VALUE
     private var lastSentStateKey: String? = null
 
-    fun publish(snapshot: ActiveHikeSnapshot) {
+    // Locked while used: a state change can start a send before the previous one has finished.
+    private val statisticsCache = RecordingDashboardStatisticsCache()
+
+    /** [recording] fills the phone's copy of the recording dashboard, also during navigation. */
+    fun publish(
+        snapshot: ActiveHikeSnapshot,
+        recording: TraceRecordingUiState?,
+    ) {
         rememberGuidance(snapshot)
         if (!WatchLiveHikeSyncPreferences.isEnabled(appContext)) return
 
@@ -35,8 +46,16 @@ internal class WatchActiveHikePublisher(
 
         lastSentElapsedMillis = elapsedMillis
         lastSentStateKey = stateKey
-        val payload = ActiveHikeSnapshotCodec.encode(snapshot)
         app.applicationScope.launch {
+            val payload =
+                withContext(Dispatchers.Default) {
+                    val settings = app.container.settingsRepository.watchDashboardSettings()
+                    val withDashboard =
+                        synchronized(statisticsCache) {
+                            snapshot.withWatchDashboard(settings, recording, statisticsCache)
+                        }
+                    ActiveHikeSnapshotCodec.encode(withDashboard)
+                }
             val nodes =
                 runCatching { nodeClient.connectedNodes.await() }.getOrElse { error ->
                     Log.d(TAG, "Unable to find phone for active-hike snapshot: ${error.message}")

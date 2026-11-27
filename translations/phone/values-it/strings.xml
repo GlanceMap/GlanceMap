@@ -792,7 +792,7 @@
 
     <string name="live_hike_left">Rimanente</string>
 
-    <string name="live_hike_live_hike_sync_is_off">REC orologio disattivato</string>
+    <string name="live_hike_live_hike_sync_is_off">Orologio in diretta disattivato</string>
 
     <string name="live_hike_load_daily_forecast">"Caricare le previsioni giornaliere"</string>
 
@@ -2166,7 +2166,7 @@
 
     <string name="menu_footer_debug">Debug</string>
 
-    <string name="menu_live_hike">REC orologio</string>
+    <string name="menu_live_hike">Orologio in diretta</string>
 
     <string name="menu_live_hike_sync">Ricevi dall’orologio</string>
 
@@ -2178,7 +2178,7 @@
 
     <string name="menu_watch_enabled">Utilizzare un orologio</string>
 
-    <string name="menu_watch_off_hint">Attiva per inviare file e seguire il REC dell’orologio.</string>
+    <string name="menu_watch_off_hint">Attiva per inviare file e seguire l’orologio in diretta.</string>
 
     <string name="mission_plan_add_a_date_in_edit_day_to">"Aggiungi una data in Modifica giorno per caricare una previsione per questa escursione prevista."</string>
 

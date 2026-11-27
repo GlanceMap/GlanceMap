@@ -57,6 +57,7 @@ import com.glancemap.glancemapcompanionapp.RefugesImportDialog
 import com.glancemap.glancemapcompanionapp.RoutingDownloadDialog
 import com.glancemap.glancemapcompanionapp.activehike.LiveHikeDashboardScreen
 import com.glancemap.glancemapcompanionapp.activehike.LiveHikeDashboardWaitingScreen
+import com.glancemap.glancemapcompanionapp.activehike.LiveWatchEndedRecording
 import com.glancemap.glancemapcompanionapp.activehike.watchRecRequestEffect
 import com.glancemap.glancemapcompanionapp.companionAdaptiveSpec
 import com.glancemap.glancemapcompanionapp.diagnostics.CompanionJourneyDiagnostics
@@ -169,6 +170,7 @@ internal fun FilePickerScreen(
 
     val uiState by viewModel.uiState.collectAsState()
     val activeHikeSnapshot by viewModel.activeHikeSnapshot.collectAsState()
+    val endedRecording by viewModel.endedRecording.collectAsState()
     val liveHikeSyncEnabled by viewModel.liveHikeSyncEnabled.collectAsState()
     val routeLibraryUiState by routeLibraryViewModel.uiState.collectAsState()
     val selectedRouteDetails by routeLibraryViewModel.selectedRouteDetails.collectAsState()
@@ -329,7 +331,8 @@ internal fun FilePickerScreen(
                 liveHikeSyncEnabled &&
                 (activeHomeArea == CompanionHomeArea.LIVE_HIKE || drawerState.isOpen)
         },
-        snapshot = activeHikeSnapshot?.snapshot,
+        screenOpen = activeHomeArea == CompanionHomeArea.LIVE_HIKE,
+        update = activeHikeSnapshot,
         onRequest = viewModel::requestActiveHikeSnapshot,
     )
     var libraryMapTool by rememberSaveable { mutableStateOf<MapTool?>(null) }
@@ -1539,6 +1542,7 @@ internal fun FilePickerScreen(
                         }
                         val runningUpdate =
                             activeHikeSnapshot?.takeIf { it.snapshot.phase != ActiveHikePhase.IDLE }
+                                ?: endedRecording?.last
                         runningUpdate?.let { update ->
                             val activeMissionDay =
                                 missionPlanUiState.selectedDay?.takeIf { dayUi ->
@@ -1554,6 +1558,8 @@ internal fun FilePickerScreen(
                                 }
                             LiveHikeDashboardScreen(
                                 update = update,
+                                endedRecording =
+                                    endedRecording?.let { LiveWatchEndedRecording(it, viewModel::clearEndedRecording) },
                                 weather = activeMissionDay?.liveHikeWeatherContext(weather),
                                 onLoadWeather =
                                     activeMissionDay?.let { dayUi ->

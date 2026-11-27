@@ -850,7 +850,7 @@
 
     <string name="live_hike_left">Pozostałe</string>
 
-    <string name="live_hike_live_hike_sync_is_off">REC zegarka jest wyłączony</string>
+    <string name="live_hike_live_hike_sync_is_off">Zegarek na żywo jest wyłączony</string>
 
     <string name="live_hike_load_daily_forecast">"Prognoza dzienna obciążenia"</string>
 
@@ -2228,7 +2228,7 @@
 
     <string name="menu_footer_legal">Prawne</string>
 
-    <string name="menu_live_hike">REC zegarka</string>
+    <string name="menu_live_hike">Zegarek na żywo</string>
 
     <string name="menu_live_hike_sync">Odbieraj z zegarka</string>
 
@@ -2252,7 +2252,7 @@
 
     <string name="menu_watch_enabled">Użyj zegarka</string>
 
-    <string name="menu_watch_off_hint">Włącz, aby wysyłać pliki i śledzić REC zegarka.</string>
+    <string name="menu_watch_off_hint">Włącz, aby wysyłać pliki i śledzić zegarek na żywo.</string>
 
     <string name="mission_plan_add_a_date_in_edit_day_to">"Dodaj datę w Edytuj dzień, aby załadować prognozę dla tej planowanej wędrówki."</string>
 

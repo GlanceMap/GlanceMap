@@ -2,6 +2,7 @@ package com.glancemap.glancemapwearos.presentation.features.navigate.activehike
 
 import com.glancemap.glancemapwearos.AppContainer
 import com.glancemap.glancemapwearos.presentation.features.recording.TraceRecordingUiState
+import com.glancemap.glancemapwearos.presentation.features.recording.dashboard.RecordingDashboardStatisticsCache
 import com.glancemap.shared.transfer.ActiveHikePhase
 import com.glancemap.shared.transfer.ActiveHikeSnapshot
 
@@ -25,6 +26,18 @@ internal fun AppContainer.currentActiveHikeSnapshot(
         recording = startedRecordingState(),
         nowEpochMillis = nowEpochMillis,
     )
+
+/** Requests can overlap with each other, so this cache is locked while used. */
+private val requestStatisticsCache = RecordingDashboardStatisticsCache()
+
+/** Adds the dashboard to a reply; like the snapshot, it reads a recording only if one was started. */
+internal fun AppContainer.withRequestDashboard(
+    snapshot: ActiveHikeSnapshot,
+    settings: WatchDashboardSettings,
+): ActiveHikeSnapshot =
+    synchronized(requestStatisticsCache) {
+        snapshot.withWatchDashboard(settings, startedRecordingState(), requestStatisticsCache)
+    }
 
 /**
  * Answers a phone request without the map screen.

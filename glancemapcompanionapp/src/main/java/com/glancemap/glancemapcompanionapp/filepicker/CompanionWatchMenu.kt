@@ -70,7 +70,7 @@ internal fun companionWatchMenu(
     }
 }
 
-/** Opens the Watch REC screen and shows what the watch last reported. */
+/** Opens the Live Watch screen and shows what the watch last reported. */
 @Composable
 private fun watchRecRow(
     state: CompanionMenuState,

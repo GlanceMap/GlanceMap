@@ -34,6 +34,6 @@ Live Hike snapshot traffic. `WatchGpxExportListenerService` and
 `DiagnosticsEmailListenerService` are disabled as components, so Play services
 does not wake the app for watch exports or diagnostics requests. The Library
 skips the paired-watch query and hides watch actions, and the Send to watch and
-Watch REC screens leave the menu. Turning the switch on restores the components
+Live Watch screens leave the menu. Turning the switch on restores the components
 and binds the service again. Routes a watch sends while the switch is off are
 not received; they arrive when the watch sends them again.

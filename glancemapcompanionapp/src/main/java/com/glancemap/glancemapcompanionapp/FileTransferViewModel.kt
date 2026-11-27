@@ -14,6 +14,7 @@ import androidx.lifecycle.viewModelScope
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.activehike.CompanionLiveHikeSyncPreferences
 import com.glancemap.glancemapcompanionapp.activehike.PhoneActiveHikeSnapshot
+import com.glancemap.glancemapcompanionapp.activehike.PhoneEndedRecording
 import com.glancemap.glancemapcompanionapp.diagnostics.CompanionDiagnosticsEmailComposer
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCaptureSlot
@@ -118,6 +119,8 @@ class FileTransferViewModel : ViewModel() {
 
     private val _activeHikeSnapshot = MutableStateFlow<PhoneActiveHikeSnapshot?>(null)
     val activeHikeSnapshot: StateFlow<PhoneActiveHikeSnapshot?> = _activeHikeSnapshot.asStateFlow()
+    private val _endedRecording = MutableStateFlow<PhoneEndedRecording?>(null)
+    val endedRecording: StateFlow<PhoneEndedRecording?> = _endedRecording.asStateFlow()
 
     private val _liveHikeSyncEnabled = MutableStateFlow(LiveHikeSyncSettingsCodec.DEFAULT_ENABLED)
     val liveHikeSyncEnabled: StateFlow<Boolean> = _liveHikeSyncEnabled.asStateFlow()
@@ -244,6 +247,7 @@ class FileTransferViewModel : ViewModel() {
                 activeHikeSnapshotCollectJob?.cancel()
                 activeHikeSnapshotCollectJob =
                     viewModelScope.launch {
+                        launch { boundService.endedRecording.collect { _endedRecording.value = it } }
                         boundService.activeHikeSnapshot.collect { snapshot ->
                             _activeHikeSnapshot.value = snapshot
                         }
@@ -345,6 +349,11 @@ class FileTransferViewModel : ViewModel() {
         _liveHikeSyncEnabled.value = enabled
         CompanionLiveHikeSyncPreferences.setEnabled(appContext, enabled)
         serviceRef?.get()?.updateLiveHikeSync(enabled)
+    }
+
+    fun clearEndedRecording() {
+        _endedRecording.value = null
+        serviceRef?.get()?.clearEndedRecording()
     }
 
     fun requestActiveHikeSnapshot() {

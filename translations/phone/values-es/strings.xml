@@ -850,7 +850,7 @@
 
     <string name="live_hike_left">Restante</string>
 
-    <string name="live_hike_live_hike_sync_is_off">REC del reloj desactivado</string>
+    <string name="live_hike_live_hike_sync_is_off">Reloj en directo desactivado</string>
 
     <string name="live_hike_load_daily_forecast">"Pronóstico diario de carga"</string>
 
@@ -2228,7 +2228,7 @@
 
     <string name="menu_footer_legal">Legal</string>
 
-    <string name="menu_live_hike">REC del reloj</string>
+    <string name="menu_live_hike">Reloj en directo</string>
 
     <string name="menu_live_hike_sync">Recibir del reloj</string>
 
@@ -2252,7 +2252,7 @@
 
     <string name="menu_watch_enabled">Usa un reloj</string>
 
-    <string name="menu_watch_off_hint">Actívalo para enviar archivos y seguir el REC del reloj.</string>
+    <string name="menu_watch_off_hint">Actívalo para enviar archivos y seguir el reloj en directo.</string>
 
     <string name="mission_plan_add_a_date_in_edit_day_to">"Añada una fecha en Editar día para cargar un pronóstico para esta caminata planeada."</string>
 

@@ -23,6 +23,8 @@ data class ActiveHikeSnapshot(
     val currentAltitudeMeters: Double? = null,
     val offRoute: Boolean,
     val recordedAtEpochMillis: Long,
+    /** The watch's dashboard pages and recording values; null from older watch apps. */
+    val dashboard: ActiveHikeDashboard? = null,
 ) {
     init {
         require(routeId == null || routeId.isNotBlank())
@@ -72,6 +74,9 @@ object ActiveHikeSnapshotCodec {
             appendLine("current_altitude=${encodeDouble(snapshot.currentAltitudeMeters)}")
             appendLine("off_route=${if (snapshot.offRoute) 1 else 0}")
             append("recorded_at=${snapshot.recordedAtEpochMillis}")
+            snapshot.dashboard?.let { dashboard ->
+                ActiveHikeDashboardCodec.encode(dashboard).forEach { line -> append('\n').append(line) }
+            }
         }.toByteArray(Charsets.UTF_8)
 
     fun decode(payload: ByteArray): ActiveHikeSnapshot? =
@@ -100,6 +105,7 @@ object ActiveHikeSnapshotCodec {
                 currentAltitudeMeters = values.double("current_altitude"),
                 offRoute = values.requiredBoolean("off_route"),
                 recordedAtEpochMillis = values["recorded_at"]?.toLongOrNull() ?: error("Missing timestamp."),
+                dashboard = ActiveHikeDashboardCodec.decode(values),
             )
         }.getOrNull()
 

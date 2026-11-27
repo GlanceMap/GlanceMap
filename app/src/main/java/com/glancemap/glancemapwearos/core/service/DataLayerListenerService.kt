@@ -30,6 +30,8 @@ import com.glancemap.glancemapwearos.core.service.transfer.storage.WatchFileOps
 import com.glancemap.glancemapwearos.data.repository.WatchDataLayerRepository
 import com.glancemap.glancemapwearos.presentation.features.navigate.activehike.WatchLiveHikeSyncPreferences
 import com.glancemap.glancemapwearos.presentation.features.navigate.activehike.currentActiveHikeSnapshot
+import com.glancemap.glancemapwearos.presentation.features.navigate.activehike.watchDashboardSettings
+import com.glancemap.glancemapwearos.presentation.features.navigate.activehike.withRequestDashboard
 import com.glancemap.shared.transfer.ActiveHikeSnapshotCodec
 import com.glancemap.shared.transfer.LiveHikeSyncSettingsCodec
 import com.glancemap.shared.transfer.TransferDataLayerContract
@@ -115,16 +117,18 @@ class DataLayerListenerService : WearableListenerService() {
     /** Single attempt: the phone asks again while it shows the state, so a lost reply needs no retry. */
     private fun replyWithActiveHikeSnapshot(nodeId: String) {
         if (!WatchLiveHikeSyncPreferences.isEnabled(applicationContext)) return
-        val snapshot = app.container.currentActiveHikeSnapshot() ?: return
-        Wearable
-            .getMessageClient(applicationContext)
-            .sendMessage(
-                nodeId,
-                TransferDataLayerContract.PATH_ACTIVE_HIKE_SNAPSHOT,
-                ActiveHikeSnapshotCodec.encode(snapshot),
-            ).addOnFailureListener { error ->
-                Log.d(TAG, "Active-hike snapshot reply failed: ${error.message}")
-            }
+        val container = app.container
+        val snapshot = container.currentActiveHikeSnapshot() ?: return
+        val messageClient = Wearable.getMessageClient(applicationContext)
+        app.applicationScope.launch(Dispatchers.Default) {
+            val settings = container.settingsRepository.watchDashboardSettings()
+            val payload = ActiveHikeSnapshotCodec.encode(container.withRequestDashboard(snapshot, settings))
+            messageClient
+                .sendMessage(nodeId, TransferDataLayerContract.PATH_ACTIVE_HIKE_SNAPSHOT, payload)
+                .addOnFailureListener { error ->
+                    Log.d(TAG, "Active-hike snapshot reply failed: ${error.message}")
+                }
+        }
     }
 
     override fun onStartCommand(

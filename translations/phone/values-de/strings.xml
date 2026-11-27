@@ -1210,7 +1210,7 @@
 
 
 
-    <string name="live_hike_live_hike_sync_is_off">Uhr-REC ist aus</string>
+    <string name="live_hike_live_hike_sync_is_off">Uhr live ist aus</string>
 
 
 
@@ -4004,7 +4004,7 @@
 
 
 
-    <string name="menu_live_hike">Uhr-REC</string>
+    <string name="menu_live_hike">Uhr live</string>
 
 
 
@@ -4028,7 +4028,7 @@
 
 
 
-    <string name="menu_watch_off_hint">Einschalten, um Dateien zu senden und Uhr-REC zu verfolgen.</string>
+    <string name="menu_watch_off_hint">Einschalten, um Dateien zu senden und die Uhr live zu verfolgen.</string>
 
 
 

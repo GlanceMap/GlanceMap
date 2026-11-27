@@ -792,10 +792,10 @@ Pourquoi cela serait utile :
     <string name="library_import_from_storage">Importer un GPX depuis le stockage</string>
     <string name="menu_live_hike_sync">Recevoir de la montre</string>
     <string name="menu_watch_enabled">Utiliser une montre</string>
-    <string name="menu_live_hike">REC montre</string>
+    <string name="menu_live_hike">Montre en direct</string>
     <string name="menu_mission_plan">Plan de mission</string>
     <string name="menu_footer_debug">Débogage</string>
-    <string name="menu_watch_off_hint">Activez pour envoyer des fichiers et suivre le REC de la montre.</string>
+    <string name="menu_watch_off_hint">Activez pour envoyer des fichiers et suivre la montre en direct.</string>
 
     <string name="home_debug_capture_start_content_description">Diagnostics du téléphone</string>
     <string name="home_debug_capture_stop_content_description">Diagnostics du téléphone</string>
@@ -1750,7 +1750,7 @@ Pourquoi cela serait utile :
     <string name="live_hike_nearest_planned_point_value">Point prévu le plus proche : %1$s</string>
     <string name="live_hike_refresh_planned_weather">Actualiser la météo prévue</string>
     <string name="live_hike_waiting_for_a_watch_update">En attente d’une mise à jour de la montre</string>
-    <string name="live_hike_live_hike_sync_is_off">REC montre désactivé</string>
+    <string name="live_hike_live_hike_sync_is_off">Montre en direct désactivée</string>
     <string name="live_hike_progress_will_appear_here_as_soon_as">La progression s’affichera ici dès que la montre l’enverra.</string>
     <string name="live_hike_turn_it_on_to_receive_watch_progress">Activez pour voir ici l’enregistrement ou la navigation de la montre.</string>
     <string name="live_hike_start_turn_by_turn_navigation_or_recording">Démarrez le guidage virage par virage ou l’enregistrement sur la montre, puis gardez l’application compagnon ouverte pendant la connexion.</string>
