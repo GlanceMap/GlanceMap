@@ -30,7 +30,8 @@ From top to bottom (`PhoneLayerPanel.kt`):
    only once the map scale actually moved by more than 0.02 zoom levels since the second
    finger (`phoneMapsforgeScaleChangedForMeasure`). Before this, every offline two-finger
    press was dropped about 20 ms in, so a measurement could only be started on the online map.
-   The 3D terrain view has no measuring, because two fingers tilt it there.
+   The 3D terrain view has no measuring, because two fingers tilt it there. Its Measure shortcut is hidden while 3D
+   terrain is on, as night and slope are without an offline base.
 2. **Map**: one row for the current map (`layerMapSlot`): its name, an **Offline** or
    **Online** pill and, for an offline map, its theme. The row has two separate tap
    targets: the map part opens the map picker sheet (`layerMapPickerSheet`), and an

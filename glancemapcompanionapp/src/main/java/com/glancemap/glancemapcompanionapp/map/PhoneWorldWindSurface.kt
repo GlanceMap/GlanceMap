@@ -3,6 +3,7 @@ package com.glancemap.glancemapcompanionapp.map
 import android.content.Context
 import android.os.SystemClock
 import android.util.Log
+import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.View
 import androidx.compose.animation.core.animate
@@ -19,6 +20,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -47,6 +49,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.mapsforge.core.model.BoundingBox
 import java.io.Closeable
@@ -115,6 +118,20 @@ private class PhoneWorldWindWindow(
 
     val currentLookAt = LookAt()
     val tracksLayer = RenderableLayer("Tracks")
+    val poiLayer = PhoneWorldWindPoiLayer(context)
+
+    /** A single tap, with its view coordinates; panning, pinching and double taps are not taps. */
+    var onTap: ((Float, Float) -> Unit)? = null
+    private val tapDetector =
+        GestureDetector(
+            context,
+            object : GestureDetector.SimpleOnGestureListener() {
+                override fun onSingleTapConfirmed(event: MotionEvent): Boolean {
+                    onTap?.invoke(event.x, event.y)
+                    return onTap != null
+                }
+            },
+        )
     val positionLayer = RenderableLayer("Position")
     var reliefLayer: PhoneWorldWindReliefLayer? = null
     val elevationColorsLayer = phoneWorldWindElevationColorsLayer()
@@ -201,6 +218,7 @@ private class PhoneWorldWindWindow(
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
+        tapDetector.onTouchEvent(event)
         if (event.actionMasked == MotionEvent.ACTION_DOWN) {
             touching = true
             onGestureActive(true)
@@ -300,6 +318,11 @@ internal data class PhoneWorldWindLiveState(
     val compassBearingDegrees: Float,
     val cameraCommand: PhoneMapCameraCommand?,
     val mapSettings: PhoneMapSettings,
+    /** Empty while POIs are hidden. */
+    val pois: List<PhoneMapPoi> = emptyList(),
+    val poiSettings: PhoneMapPoiSettings = PhoneMapPoiSettings(),
+    /** The point chosen for a new POI, marked until it is saved or dismissed. */
+    val selectedPoint: PhoneMapCoordinate? = null,
 )
 
 internal data class PhoneWorldWindCallbacks(
@@ -307,6 +330,8 @@ internal data class PhoneWorldWindCallbacks(
     val onUserPan: () -> Unit,
     val onUserRotation: (Float) -> Unit,
     val onCommandHandled: (Long) -> Unit,
+    /** The terrain point under a single tap. */
+    val onTerrainTap: (PhoneMapCoordinate) -> Unit = {},
 )
 
 private class PhoneWorldWindResources(
@@ -336,6 +361,7 @@ internal fun phoneWorldWindSurface(
     val context = LocalContext.current
     val lifecycle by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
     val latestCallbacks by rememberUpdatedState(callbacks)
+    val tapScope = rememberCoroutineScope()
     val activity = remember(preview) { PhoneWorldWindActivity() }
     val progress by activity.progress.collectAsState()
     var gestureActive by remember(preview) { mutableStateOf(false) }
@@ -476,6 +502,11 @@ internal fun phoneWorldWindSurface(
         }
     }
     phoneWorldWindOverlayEffects(window, live)
+    LaunchedEffect(window, live.pois, live.poiSettings, live.selectedPoint) {
+        val view = window ?: return@LaunchedEffect
+        view.poiLayer.update(live.pois, live.poiSettings, live.selectedPoint)
+        WorldWind.requestRedraw()
+    }
     phoneWorldWind3dSettingsEffects(window, live.mapSettings, offline = preview.map != null)
     phoneWorldWindCameraEffects(window, viewportReady, gestureActive, live) { commandId ->
         latestCallbacks.onCommandHandled(commandId)
@@ -512,6 +543,19 @@ internal fun phoneWorldWindSurface(
                                 .addCoverage(it.coverage)
                         }
                         view.engine.layers.addLayer(view.tracksLayer)
+                        view.engine.layers.addLayer(view.poiLayer.layer)
+                        view.onTap = { x, y ->
+                            tapScope.launch {
+                                // WorldWind picks against the terrain it last drew, so the point follows the relief.
+                                val picked = view.pickAsync(x, y).await()
+                                val ground = picked.terrainPickedObject?.terrainPosition
+                                ground?.let {
+                                    latestCallbacks.onTerrainTap(
+                                        PhoneMapCoordinate(it.latitude.inDegrees, it.longitude.inDegrees),
+                                    )
+                                }
+                            }
+                        }
                         view.engine.layers.addLayer(view.positionLayer)
                         phoneWorldWindSetCamera(view, preview.camera, preview.tiltDegrees)
                         prepared.diagnostics.event(

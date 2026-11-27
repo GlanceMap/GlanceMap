@@ -121,7 +121,8 @@ private fun layerShortcutSpecs(
             Icons.Filled.Straighten,
             checked = settings.distanceMeasurementEnabled,
             enabled = true,
-            shown = true,
+            // Two fingers tilt the 3D view, so it has no measuring.
+            shown = !state.terrain3dEnabled,
         ) { onSettings(settings.copy(distanceMeasurementEnabled = !settings.distanceMeasurementEnabled)) },
     ).plus(layerMapFeatureSpecs(state, onTerrainPreview, onSettings))
         .associateBy { it.shortcut }

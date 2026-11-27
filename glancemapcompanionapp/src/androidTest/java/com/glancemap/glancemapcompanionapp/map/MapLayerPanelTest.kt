@@ -76,6 +76,18 @@ class MapLayerPanelTest {
     }
 
     @Test
+    fun measureShortcutHidesWhile3dTerrainIsOn() {
+        setContent()
+        shortcut(PhoneLayerShortcut.MEASURE).assertIsDisplayed()
+
+        composeRule.runOnIdle { state.value = state.value.copy(terrain3dEnabled = true) }
+        shortcut(PhoneLayerShortcut.MEASURE).assertDoesNotExist()
+
+        composeRule.runOnIdle { state.value = state.value.copy(terrain3dEnabled = false) }
+        shortcut(PhoneLayerShortcut.MEASURE).assertIsDisplayed()
+    }
+
+    @Test
     fun buildingsShortcutOnlyAppearsWithOpenFreeMapOnEitherSide() {
         val freeMap = PhoneMapComparisonLayer.Online(PhoneOnlineMapSource.OPEN_FREE_MAP)
         setContent()

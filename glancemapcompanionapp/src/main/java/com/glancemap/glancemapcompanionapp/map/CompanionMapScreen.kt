@@ -147,6 +147,9 @@ internal val defaultPhoneMapCamera =
     PhoneMapCameraSnapshot(latitude = 20.0, longitude = 0.0, zoom = PHONE_MAP_DEFAULT_ZOOM)
 private const val PHONE_MAP_LIVE_METRICS_REFRESH_MS = 320L
 private const val PHONE_POI_SELECTION_PREVIEW_DELAY_MS = 700L
+
+/** Lets a moving 3D camera settle before POIs load around it. */
+private const val PHONE_WORLDWIND_POI_VIEWPORT_DELAY_MS = 300L
 private const val PHONE_STORAGE_OPERATION_STOP_TIMEOUT_MS = 5_000L
 private const val PHONE_STORAGE_OPERATION_POLL_DELAY_MS = 50L
 private const val PHONE_STORAGE_RENDER_STOP_DELAY_MS = 100L
@@ -2573,6 +2576,9 @@ internal fun CompanionMapScreen(
             },
         )
     val onOpenRouteTools = {
+        // The route builder draws on the 2D map only.
+        terrainPreviewRequested = false
+        terrainPreview = null
         clearRouteAnalysis()
         poiCreationActive = false
         poiCreationPoint = null
@@ -3509,6 +3515,60 @@ internal fun CompanionMapScreen(
             },
         )
 
+    // Shared by the 2D map and the 3D terrain view.
+    val poiCreationSheet: @Composable () -> Unit = {
+        phonePoiCreationSheet(
+            state =
+                PhonePoiCreationState(
+                    point = poiCreationPoint,
+                    name = poiNameInput,
+                    saving = poiCreationBusy,
+                    saveFailed = poiCreationError,
+                ),
+            coordinateSeed = mapPointerCoordinate,
+            actions =
+                PhonePoiCreationActions(
+                    onPickMap = {
+                        if (!poiCreationBusy) {
+                            poiCreationPoint = null
+                            poiCreationDialogVisible = false
+                            poiCreationActive = true
+                            poiCreationError = false
+                        }
+                    },
+                    onCoordinatesSelected = { point ->
+                        poiCreationActive = false
+                        poiCreationPoint = point
+                        poiCreationDialogVisible = true
+                        poiCreationError = false
+                        hasFittedGpxOverlay = true
+                        if (comparisonOwnsFollowAndCommands) {
+                            onComparisonCameraInput()
+                        } else {
+                            onBaseCameraInput()
+                        }
+                        mapUiState = mapUiState.requestSearchTarget(point, mapCamera.bearingDegrees)
+                    },
+                    onNameChanged = { name ->
+                        poiNameInput = name
+                        poiCreationError = false
+                    },
+                    onSave = savePoi,
+                    onDismiss = {
+                        if (!poiCreationBusy) {
+                            poiCreationPoint = null
+                            poiCreationDialogVisible = false
+                            poiCreationError = false
+                        }
+                    },
+                    onImportFile = { uri ->
+                        poiCreationDialogVisible = false
+                        coroutineScope.launchPhonePoiFileImport(context, uri, onPoiDataChanged)
+                    },
+                ),
+        )
+    }
+
     MapToolScaffold(
         headerContent = header@{ tool ->
             if (!isVisible) return@header
@@ -3687,6 +3747,9 @@ internal fun CompanionMapScreen(
                                 compassBearingDegrees = compassPresentation.mapBearingDegrees,
                                 cameraCommand = mapUiState.cameraCommand,
                                 mapSettings = mapSettings,
+                                pois = pois.takeIf { mapUiState.contentVisibility.pois }.orEmpty(),
+                                poiSettings = poiSettings,
+                                selectedPoint = poiCreationPoint,
                             ),
                         callbacks =
                             PhoneWorldWindCallbacks(
@@ -3719,8 +3782,17 @@ internal fun CompanionMapScreen(
                                         mapUiState.copy(mapMode = mapUiState.mapMode.detachAfterManualRotation(bearing))
                                 },
                                 onCommandHandled = { commandId -> mapUiState = mapUiState.consumeCommand(commandId) },
+                                // Only choosing a POI location uses taps in 3D; other map tools are 2D only.
+                                onTerrainTap = { point -> if (poiCreationActive) onSelectPoiPoint(point) },
                             ),
                     )
+                    // 3D has no flat viewport, so POIs load around its centre once the camera settles.
+                    LaunchedEffect(cameraState.camera, mapUiState.contentVisibility.pois) {
+                        if (mapUiState.contentVisibility.pois) {
+                            delay(PHONE_WORLDWIND_POI_VIEWPORT_DELAY_MS)
+                            onPoiViewportChanged(phoneWorldWindPoiViewport(cameraState.camera))
+                        }
+                    }
                     mapControls(
                         onOpenMenu = onOpenMenu,
                         onZoomIn = { mapUiState = mapUiState.requestZoom(1) },
@@ -3823,6 +3895,14 @@ internal fun CompanionMapScreen(
                             onDismiss = { mapLocationMessage = null },
                         )
                     }
+                    phoneMapPointerOverlay(
+                        showPointer = false,
+                        poiCreationActive = poiCreationActive,
+                        pointerCoordinate = mapPointerCoordinate,
+                        onSelectPoiAtPointer = onSelectPoiPoint,
+                        onCancelPoi = { poiCreationActive = false },
+                    )
+                    if (poiCreationDialogVisible) poiCreationSheet()
                 }
                 return@map
             }
@@ -5196,58 +5276,7 @@ internal fun CompanionMapScreen(
                         },
                     )
                 }
-                if (isVisible && poiCreationDialogVisible) {
-                    phonePoiCreationSheet(
-                        state =
-                            PhonePoiCreationState(
-                                point = poiCreationPoint,
-                                name = poiNameInput,
-                                saving = poiCreationBusy,
-                                saveFailed = poiCreationError,
-                            ),
-                        coordinateSeed = mapPointerCoordinate,
-                        actions =
-                            PhonePoiCreationActions(
-                                onPickMap = {
-                                    if (!poiCreationBusy) {
-                                        poiCreationPoint = null
-                                        poiCreationDialogVisible = false
-                                        poiCreationActive = true
-                                        poiCreationError = false
-                                    }
-                                },
-                                onCoordinatesSelected = { point ->
-                                    poiCreationActive = false
-                                    poiCreationPoint = point
-                                    poiCreationDialogVisible = true
-                                    poiCreationError = false
-                                    hasFittedGpxOverlay = true
-                                    if (comparisonOwnsFollowAndCommands) {
-                                        onComparisonCameraInput()
-                                    } else {
-                                        onBaseCameraInput()
-                                    }
-                                    mapUiState = mapUiState.requestSearchTarget(point, mapCamera.bearingDegrees)
-                                },
-                                onNameChanged = { name ->
-                                    poiNameInput = name
-                                    poiCreationError = false
-                                },
-                                onSave = savePoi,
-                                onDismiss = {
-                                    if (!poiCreationBusy) {
-                                        poiCreationPoint = null
-                                        poiCreationDialogVisible = false
-                                        poiCreationError = false
-                                    }
-                                },
-                                onImportFile = { uri ->
-                                    poiCreationDialogVisible = false
-                                    coroutineScope.launchPhonePoiFileImport(context, uri, onPoiDataChanged)
-                                },
-                            ),
-                    )
-                }
+                if (isVisible && poiCreationDialogVisible) poiCreationSheet()
                 if (isVisible && routeBuilderVisible) {
                     PhoneRouteBuilderOverlay(
                         controller = routeBuilder,
