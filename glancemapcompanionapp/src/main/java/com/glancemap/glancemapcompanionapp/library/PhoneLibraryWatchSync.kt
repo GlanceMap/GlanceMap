@@ -1,17 +1,21 @@
 package com.glancemap.glancemapcompanionapp.library
 
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Watch
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -119,6 +123,31 @@ internal fun libraryWatchActivityBanner(sync: PhoneLibraryWatchSync) {
             IconButton(onClick = sync.onDismissBanner) {
                 Icon(Icons.Filled.Close, stringResource(R.string.watch_activity_sync_dismiss))
             }
+        }
+    }
+}
+
+/** One chip per paired watch, with what it still holds for this phone; shown only with two or more. */
+@Composable
+internal fun watchActivityWatchChips(
+    state: WatchActivitySyncUiState,
+    onSelect: (String) -> Unit,
+) {
+    val current = state.selectedWatch?.id
+    Row(
+        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        state.watches.forEach { watch ->
+            FilterChip(
+                selected = watch.id == current,
+                onClick = { onSelect(watch.id) },
+                label = {
+                    Text(stringResource(R.string.watch_activity_sync_watch_chip, watch.name, state.missingCount(watch)))
+                },
+                leadingIcon = { Icon(Icons.Filled.Watch, contentDescription = null, modifier = Modifier.size(18.dp)) },
+                modifier = Modifier.testTag("watch-activity-watch-${watch.id}"),
+            )
         }
     }
 }
