@@ -34,7 +34,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.Card
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -102,7 +101,6 @@ import com.glancemap.glancemapcompanionapp.hike.PhoneHikeViewModel
 import com.glancemap.glancemapcompanionapp.hike.checkpointCallout
 import com.glancemap.glancemapcompanionapp.hike.phoneHikeInspectionEndsOnPanelChange
 import com.glancemap.glancemapcompanionapp.hike.phoneHikeMapMarkers
-import com.glancemap.glancemapcompanionapp.routes.MissionTripMapLayer
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryOrganization
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryOrganizationStore
 import com.glancemap.glancemapcompanionapp.map.maplibre.MapLibreBasemapOpacity
@@ -116,6 +114,7 @@ import com.glancemap.glancemapcompanionapp.map.maplibre.renderGpxOverlays
 import com.glancemap.glancemapcompanionapp.map.maplibre.renderPointSelectionMarkers
 import com.glancemap.glancemapcompanionapp.map.maplibre.renderRouteAnalysisMarkers
 import com.glancemap.glancemapcompanionapp.map.maplibre.setOnlineHillshade
+import com.glancemap.glancemapcompanionapp.routes.MissionTripMapLayer
 import com.glancemap.glancemapcompanionapp.weather.weatherMapSelectionCard
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.guidance.TrailGuidanceMode
@@ -1259,7 +1258,12 @@ internal fun CompanionMapScreen(
                 } else {
                     emptyList()
                 }
-            } + missionLayer?.markers.orEmpty().takeIf { mapUiState.contentVisibility.gpxTracks }.orEmpty()
+            } +
+            missionLayer
+                ?.markers
+                .orEmpty()
+                .takeIf { mapUiState.contentVisibility.gpxTracks }
+                .orEmpty()
     val routePointSelectionPhase = routeToolsState.pointSelectionPhase()
     val currentLocationAvailable = mapLocation != null && hasLocationPermission
     // Another map prompt only hides the builder; its points stay and it returns afterwards.
@@ -6575,7 +6579,7 @@ private fun mapSurfaceAndroidView(
                     mapMode = { latest.value.mapMode },
                     callbacks = callbacks,
                 ).apply {
-                    visibility = if (isVisible) View.VISIBLE else View.INVISIBLE
+                    setPhoneMapSurfaceVisible(isVisible) { phoneMapLibreSurfaceDiagnosticDetail() }
                     isEnabled = isInteractive
                     isClickable = isInteractive
                     isLongClickable = isInteractive
@@ -6595,6 +6599,12 @@ private fun mapSurfaceAndroidView(
     }
 }
 
+private fun MapView.phoneMapLibreSurfaceDiagnosticDetail(): String {
+    val identity = (tag as? PhoneMapLibreViewSession)?.renderer?.identity ?: return "surface=online renderer=pending"
+    return "surface=online role=${identity.role.name.lowercase()} renderer=${identity.rendererId} " +
+        "generation=${identity.generation} provider=${identity.providerId}"
+}
+
 private fun MapView.updateMapSurface(
     isVisible: Boolean,
     isInteractive: Boolean,
@@ -6606,7 +6616,7 @@ private fun MapView.updateMapSurface(
     if (wasInteractive && (!isInteractive || !isVisible)) {
         session?.resetMeasurementGesture()
     }
-    visibility = if (isVisible) View.VISIBLE else View.INVISIBLE
+    setPhoneMapSurfaceVisible(isVisible) { phoneMapLibreSurfaceDiagnosticDetail() }
     isEnabled = isInteractive
     isClickable = isInteractive
     isLongClickable = isInteractive
