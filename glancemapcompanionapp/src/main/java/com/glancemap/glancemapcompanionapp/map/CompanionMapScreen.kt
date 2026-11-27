@@ -1614,6 +1614,9 @@ internal fun CompanionMapScreen(
                 ),
             onRouteSaved = onRouteSaved,
         )
+    // Read here, not inside the condition below: a composable call that only runs sometimes makes
+    // Compose rebuild what follows, including the map views, so the map blinked.
+    val layerPreferences = rememberPhoneLayerPreferences()
     val liveRoute =
         rememberPhoneLiveRoute(
             PhoneLiveRouteInputs(
@@ -1638,7 +1641,7 @@ internal fun CompanionMapScreen(
                         routeAnalysis == null &&
                         (
                             !mapSettings.distanceMeasurementEnabled ||
-                                rememberPhoneLayerPreferences().state.measureHintSeen
+                                layerPreferences.state.measureHintSeen
                         ),
                 location = mapLocation.takeIf { locationState.hasPermission && locationMarkerFresh },
                 target = liveMapPosition?.target.takeIf { mapUiState.mapMode.isDetachedFromLocation },
