@@ -61,12 +61,19 @@ internal data class WatchActivitySyncUiState(
 
     /** Recordings the user can still choose to import, across every watch; one recording on two watches counts once. */
     val missingCount: Int
-        get() = watches.flatMap { watch -> rowsOf(watch).filter(WatchActivityRow::importable) }.distinctBy { it.sha }.size
+        get() =
+            watches
+                .flatMap { watch -> rowsOf(watch).filter(WatchActivityRow::importable) }
+                .distinctBy { it.sha }
+                .size
 
     /** The same count for one watch, shown on its chip and in the sheet. */
     fun missingCount(watch: WatchActivityWatch?): Int = rowsOf(watch).count(WatchActivityRow::importable)
 
-    private fun rowsOf(watch: WatchActivityWatch?): List<WatchActivityRow> = watchActivityRows(watch?.activities.orEmpty(), phoneShas, requested, failed)
+    private fun rowsOf(watch: WatchActivityWatch?): List<WatchActivityRow> {
+        val activities = watch?.activities.orEmpty()
+        return watchActivityRows(activities, phoneShas, requested, failed)
+    }
 }
 
 private val WatchActivityRow.sha: String get() = entry.sha256.lowercase()

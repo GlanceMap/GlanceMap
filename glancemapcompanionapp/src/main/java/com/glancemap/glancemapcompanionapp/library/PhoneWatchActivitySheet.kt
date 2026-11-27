@@ -1,7 +1,6 @@
 package com.glancemap.glancemapcompanionapp.library
 
 import android.text.format.DateUtils
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,7 +14,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Refresh
@@ -26,7 +24,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -165,31 +162,6 @@ private fun watchActivityStatusLine(state: WatchActivitySyncUiState) {
     }
 }
 
-/** One chip per paired watch, with what it still holds for this phone; shown only with two or more. */
-@Composable
-private fun watchActivityWatchChips(
-    state: WatchActivitySyncUiState,
-    onSelect: (String) -> Unit,
-) {
-    val current = state.selectedWatch?.id
-    Row(
-        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        state.watches.forEach { watch ->
-            FilterChip(
-                selected = watch.id == current,
-                onClick = { onSelect(watch.id) },
-                label = {
-                    Text(stringResource(R.string.watch_activity_sync_watch_chip, watch.name, state.missingCount(watch)))
-                },
-                leadingIcon = { Icon(Icons.Filled.Watch, contentDescription = null, modifier = Modifier.size(18.dp)) },
-                modifier = Modifier.testTag("watch-activity-watch-${watch.id}"),
-            )
-        }
-    }
-}
-
 private fun LazyListScope.watchActivityRows(
     rows: List<WatchActivityRow>,
     listedAtMillis: Long?,
@@ -313,9 +285,7 @@ private fun watchActivityAutoRow(
         Column(Modifier.weight(1f)) {
             Text(stringResource(R.string.watch_activity_sync_auto), style = MaterialTheme.typography.bodyLarge)
             Text(
-                stringResource(
-                    if (everyWatch) R.string.watch_activity_sync_auto_detail_watches else R.string.watch_activity_sync_auto_detail,
-                ),
+                stringResource(if (everyWatch) R.string.watch_activity_sync_auto_detail_watches else AUTO_DETAIL),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -330,5 +300,6 @@ private fun WatchActivityEntry.isRecent(listedAtMillis: Long?): Boolean {
     return recordedAtEpochMillis >= since
 }
 
+private val AUTO_DETAIL = R.string.watch_activity_sync_auto_detail
 private const val METERS_PER_KM = 1000.0
 private const val RECENT_WINDOW_MS = 7L * 24 * 60 * 60 * 1000
