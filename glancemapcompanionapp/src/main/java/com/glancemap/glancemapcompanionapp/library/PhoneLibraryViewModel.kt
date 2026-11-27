@@ -23,6 +23,12 @@ import kotlinx.coroutines.withContext
 import java.io.IOException
 import java.util.UUID
 
+/**
+ * Elevation archives are decompressed on the CPU during the integrity check; four workers shorten
+ * the first scan on current phones without taking every core from the UI.
+ */
+private const val OFFLINE_DATA_CHECK_PARALLELISM = 4
+
 internal data class PhoneLibraryLocalState(
     val items: List<PhoneLibraryItem> = emptyList(),
     val isLoading: Boolean = false,
@@ -149,8 +155,16 @@ internal class PhoneLibraryViewModel(
         }
     }
 
-    private fun loadItems(scan: Job?): List<PhoneLibraryItem> {
+    private suspend fun loadItems(scan: Job?): List<PhoneLibraryItem> {
         val installed = bundles.list()
+        // Check new or changed files together first; the listing below then reads cached results.
+        offlineChecks.checkUncached(
+            phoneLibraryOfflineDataFiles(storage.elevationDirectory(), storage.routingDirectory()),
+            parallelism = OFFLINE_DATA_CHECK_PARALLELISM,
+        ) { file, section ->
+            scan?.ensureActive()
+            checkPhoneLibraryOfflineFile(file, section)
+        }
         val root = storage.activeRoot().absolutePath
         val internalRoot = getApplication<Application>().filesDir.absolutePath
         val location =

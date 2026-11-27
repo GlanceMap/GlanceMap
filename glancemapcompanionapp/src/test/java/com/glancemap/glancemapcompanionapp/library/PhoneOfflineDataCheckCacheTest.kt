@@ -31,6 +31,36 @@ class PhoneOfflineDataCheckCacheTest {
     }
 
     @Test
+    fun parallelChecksRecordTheSameResultsAndSkipCachedFiles() =
+        kotlinx.coroutines.runBlocking {
+            val cache = PhoneOfflineDataCheckCache(folder.root.resolve("checks.json"))
+            val cached = folder.newFile("N44E006.hgt.zip").apply { writeText("cached") }
+            assertTrue(cache.isUsable(cached) { true })
+            val tiles = (0 until 12).map { index -> folder.newFile("N45E0${10 + index}.hgt.gz").apply { writeText("t$index") } }
+            val checked = java.util.Collections.synchronizedList(mutableListOf<String>())
+
+            cache.checkUncached((tiles + cached).map { it to "elevation" }, parallelism = 4) { file, _ ->
+                checked += file.name
+                file.name
+                    .removePrefix("N45E0")
+                    .substringBefore('.')
+                    .toInt() % 2 == 0
+            }
+
+            assertEquals(tiles.map { it.name }.toSet(), checked.toSet())
+            assertEquals(tiles.size, checked.size)
+            tiles.forEach { tile ->
+                val expected =
+                    tile.name
+                        .removePrefix("N45E0")
+                        .substringBefore('.')
+                        .toInt() % 2 == 0
+                assertEquals(expected, cache.isUsable(tile) { error("${tile.name} should be cached") })
+            }
+            assertTrue(cache.isUsable(cached) { error("cached file should not be re-checked") })
+        }
+
+    @Test
     fun changedFileIsCheckedAgain() {
         val cache = PhoneOfflineDataCheckCache(folder.root.resolve("checks.json"))
         val tile = folder.newFile("E5_N45.rd5").apply { writeText("old") }

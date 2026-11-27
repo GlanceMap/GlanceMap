@@ -19,8 +19,12 @@ Badges count only elevation and routing files that pass the integrity check
 `noBackupFilesDir/phone-offline-data-checks.json`, keyed by path and reused only
 while size and modification time are unchanged, so later app starts re-check only
 new or changed files; removed files are dropped and an unreadable cache is simply
-rebuilt. Library scans run one at a time: a refresh that supersedes a running scan
-stops it at the next file, and the next scan reuses the checks already made.
+rebuilt. Files without a valid cached result are checked first, four at a time (each check
+reads only its own file, so the results are the same as checking one by one); the listing
+then reads the cached results. This mostly shortens the first scan after a reinstall, when
+the cache is empty and every `.hgt.gz` tile is decompressed again. Library scans run one at
+a time: a refresh that supersedes a running scan stops it at the next file, and the next
+scan reuses the checks already made.
 
 The storage icon beside the "Offline maps" header opens the Offline data screen
 (areas, elevation and routing files), where shared files are imported and deleted.
