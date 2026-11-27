@@ -50,17 +50,49 @@ says so and the history is unchanged.
 
 ## Page layout
 
-The page is kept to what matters on a hike. One row of Here / Map / Route chips picks the
-source (Route opens the GPX picker); below it a single place line (route and forecast point,
-a map-picked name, or coordinates for generic points) and one muted line with update time,
-today's sunset and the cached state. The hourly row starts with current conditions (labelled
-Now, or the update time once the forecast is older than the current hour) and then looks 24
-hours ahead across midnight. One detail line follows the selected tile: rain chance, wind with
-gusts and freezing level, plus visibility only below 5 km. Rain chance is shown in the hourly
-tiles, day rows and day parts only from 10%. The day list starts tomorrow; tapping a day opens
-morning, afternoon, evening and night (06–12, 12–18, 18–24, 00–06 of the next day), each with
-its most severe WMO code, temperature range and highest rain chance. Parts without hourly data
-are omitted. The rain-increase hint is kept and now spans the next 24 hours.
+The page is kept to what matters outdoors, in this order:
+
+1. One row of Here / Map / Route chips picks the source (Route opens the GPX picker). Below it
+   the place (route and forecast point, a map-picked name, or coordinates) with its height: the
+   GPX elevation when the point has one, otherwise the terrain height Open-Meteo used
+   (`placeElevationMeters`). One muted line gives the update date and time ("Updated Fri 27 Nov,
+   09:48") and the cached state.
+2. Today at a glance (`WeatherTodaySummary.kt`): temperature now, feels-like and condition;
+   today's low and high, sunrise and sunset, and daylight left while the sun is up (not for a
+   saved snapshot).
+3. Warnings for the next 12 hours, the current hour included, only when there is one
+   (`WeatherWarnings.kt`): the first wet stretch (an hour with a rain, snow or storm code, or
+   at least 50% rain chance) with its highest chance, total mm and end; the strongest gust from
+   50 km/h; the lowest feels-like at or below 0 °C; and the first hour with medium or high storm
+   risk. Gust and cold thresholds match the Hike warnings. This replaces the old
+   "Rain chance rises…" hint.
+4. Next hours: current conditions (labelled Now, or the update time once the forecast is older
+   than the current hour) and then 24 hours ahead across midnight. Each tile adds the wind
+   speed with an arrow pointing where the wind blows to.
+5. Details for the selected hour ("Details now" or "Details at 10:00"), as two-column tiles
+   (`WeatherDetailsGrid.kt`). Rain (chance, mm, feels-like) and wind (speed, direction, gusts)
+   are always shown. The others appear only when the forecast has their data:
+   - 0° level, and whether it is above or below the point;
+   - Higher up: the 700 hPa level (about 3000 m) with temperature and free-air wind, only when
+     it is at least 300 m above the point, so it disappears in high mountains and is kept for
+     valleys and towns below it;
+   - Storm risk from CAPE: low below 300 J/kg, medium from 300, high from 1000, and always high
+     with a thunderstorm code;
+   - Visibility: poor below 1 km, moderate below 5 km, otherwise good, with low cloud cover;
+   - Snow, only with snow on the ground or falling that hour;
+   - UV with its WHO band, and that day's peak when it is higher.
+   Saved forecasts from before these fields existed simply show fewer tiles.
+6. Days from today (`dayNote`): rain chance from 10%, icon, one note and the low/high. The note
+   is storm risk, else snowfall from 1 cm, else rain from 1 mm, else "Dry", then gusts from
+   40 km/h. Tapping a day opens morning, afternoon, evening and night (06–12, 12–18, 18–24,
+   00–06 of the next day), each with its most severe WMO code, temperature range and highest
+   rain chance. Parts without hourly data are omitted.
+
+The request adds wind direction, UV, CAPE, low cloud, snow depth, snowfall and the 700 hPa
+height, temperature and wind to the hourly data, wind direction to current conditions, and
+the daily snowfall sum. Open-Meteo counts a request with more than 10 variables as several
+calls (34 variables now instead of 22), so each forecast location counts as about three and a
+half calls instead of about two; the free non-commercial limits stay far above one person's use.
 
 Fixture tests cover fresh-fix validation, missing permission/fix, selected location and refresh,
 cache display, source changes, cancellation and late replies. Compose tests cover no-GPX

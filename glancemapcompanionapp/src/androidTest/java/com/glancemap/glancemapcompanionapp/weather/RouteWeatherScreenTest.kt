@@ -28,7 +28,7 @@ class RouteWeatherScreenTest {
     val compose = createAndroidComposeRule<ComponentActivity>()
 
     @Test
-    fun selectingAnHourUpdatesTheDetailLineAndTomorrowOpensIntoDayParts() {
+    fun selectingAnHourUpdatesTheDetailTilesAndTomorrowOpensIntoDayParts() {
         val forecast = testForecast()
         val day = forecast.daily.single().date
         val hour = forecast.hourly.single().timeIso8601
@@ -48,7 +48,9 @@ class RouteWeatherScreenTest {
             .assertIsSelected()
         compose.onNodeWithTag("weather-current").assertIsNotSelected()
         compose.onNodeWithTag("weather-selected-details").assertTextContains("60%", substring = true)
-        compose.onNodeWithTag("weather-selected-details").assertTextContains("14–35 km/h", substring = true)
+        compose.onNodeWithText("Details at", substring = true).assertExists()
+        compose.onNodeWithTag("weather-selected-details").assertTextContains("14 km/h", substring = true)
+        compose.onNodeWithTag("weather-selected-details").assertTextContains("Gusts 35 km/h", substring = true)
         compose.onNodeWithTag("weather-selected-details").assertTextContains("2500 m", substring = true)
         compose.onNodeWithTag("weather-selected-details").assertTextContains("4.0 km", substring = true)
         compose.onNodeWithTag("weather-day-part-morning").assertDoesNotExist()
@@ -83,7 +85,8 @@ class RouteWeatherScreenTest {
                 )
             }
         }
-        compose.onNodeWithText("Forest loop · Route start").assertExists()
+        compose.onNodeWithText("Forest loop · Route start · 1500 m").assertExists()
+        compose.onNodeWithText("Updated", substring = true).assertExists()
         compose.onNodeWithText("Cached", substring = true).assertExists()
         compose.onNodeWithText("Showing a cached forecast — unable to update.").assertExists()
         compose.onNodeWithContentDescription("Refresh weather").performClick()

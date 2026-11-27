@@ -140,7 +140,7 @@ private fun weatherSourceChip(
     )
 }
 
-/** Where the forecast is for, then one muted line with update time, sunset and cache state. */
+/** Where the forecast is for and at what height, then one muted line with the update date and time and cache state. */
 @Composable
 private fun weatherPlaceAndStatus(state: RouteWeatherScreenState) {
     val forecast = state.weather.forecast
@@ -169,6 +169,17 @@ private fun weatherPlace(
     forecast: WeatherForecast?,
 ): String {
     if (forecast == null) return state.routeName.orEmpty()
+    val place = weatherPlaceName(state, forecast)
+    return forecast.placeElevationMeters()?.let {
+        stringResource(R.string.route_weather_location, place, weatherNumber(it, " m"))
+    } ?: place
+}
+
+@Composable
+private fun weatherPlaceName(
+    state: RouteWeatherScreenState,
+    forecast: WeatherForecast,
+): String {
     val pointLabel = weatherPointLabel(forecast.location)
     return when {
         state.isRoute && state.routeName != null ->
@@ -192,22 +203,10 @@ private fun weatherStatusLine(
     isSavedSnapshot: Boolean,
 ) {
     val updated = forecast.localWeatherTime(forecast.fetchedAtEpochMillis)
-    val today = if (isSavedSnapshot) updated else forecast.localWeatherTime(System.currentTimeMillis())
-    val updatedText =
-        if (!isSavedSnapshot && updated.toLocalDate() == today.toLocalDate()) {
-            updated.format(PhoneClockFormat.time)
-        } else {
-            PhoneClockFormat.shortDateTime(updated)
-        }
-    val sunset =
-        forecast.daily
-            .firstOrNull { weatherDate(it.date) == today.toLocalDate() }
-            ?.sunsetIso8601
-            ?.takeIf { weatherTime(it) != null }
+    val updatedText = updated.format(PhoneClockFormat.withDate(UPDATED_DATE_PREFIX))
     val parts =
         listOfNotNull(
             stringResource(R.string.mission_plan_updated_value, updatedText),
-            sunset?.let { stringResource(R.string.route_weather_sunset_at, weatherClock(it)) },
             when {
                 isSavedSnapshot -> stringResource(R.string.adventure_saved_forecast)
                 isCached -> stringResource(R.string.route_weather_cached)
@@ -285,3 +284,6 @@ private fun weatherAttribution() {
         Text(stringResource(R.string.briefing_weather_data_by_open_meteo_com))
     }
 }
+
+/** "Fri 27 Nov, " before the clock time, so the update always says which day it was. */
+private const val UPDATED_DATE_PREFIX = "EEE d MMM, "

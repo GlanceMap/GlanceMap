@@ -11,7 +11,6 @@
 
     <string name="route_weather_expanded">Rozszerzone</string>
 
-    <string name="route_weather_freezing">Poziom zamrożenia</string>
 
     <string name="route_weather_location">%1$s · %2$s</string>
 
@@ -25,19 +24,16 @@
 
     <string name="route_weather_rain">Deszcz</string>
 
-    <string name="route_weather_rain_increase">Szanse na deszcz wzrosną do %1$s przy %2$s.</string>
 
     <string name="route_weather_range">%1$s-%2$s</string>
 
     <string name="route_weather_ready_to_load">Załaduj prognozę w tym GPX miejscu.</string>
 
-    <string name="route_weather_sunset_at">Zachód słońca %1$s</string>
 
     <string name="route_weather_today">Dzisiaj</string>
 
     <string name="route_weather_tomorrow">Jutro</string>
 
-    <string name="route_weather_upcoming">Nadchodzące dni</string>
 
     <string name="route_weather_visibility">Widoczność</string>
 

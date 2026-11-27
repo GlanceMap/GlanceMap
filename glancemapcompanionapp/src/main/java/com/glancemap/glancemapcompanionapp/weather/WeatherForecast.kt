@@ -38,6 +38,9 @@ data class WeatherForecast(
     val daily: List<WeatherDailyOutlook> = emptyList(),
     @field:SerializedName(value = "timeZoneId", alternate = ["g"])
     val timeZoneId: String? = null,
+    /** Height of the terrain Open-Meteo used for this point; absent in older saved forecasts. */
+    @field:SerializedName("modelElevationMeters")
+    val modelElevationMeters: Double? = null,
 ) {
     init {
         require(fetchedAtEpochMillis >= 0L)
@@ -55,6 +58,9 @@ data class WeatherCurrentConditions(
     val windSpeedKilometersPerHour: Double?,
     @field:SerializedName(value = "windGustKilometersPerHour", alternate = ["e"])
     val windGustKilometersPerHour: Double?,
+    /** Direction the wind blows from, in degrees. */
+    @field:SerializedName("windDirectionDegrees")
+    val windDirectionDegrees: Double? = null,
 )
 
 data class WeatherHourlyOutlook(
@@ -79,6 +85,35 @@ data class WeatherHourlyOutlook(
     val temperatureCelsius: Double? = null,
     @field:SerializedName(value = "apparentTemperatureCelsius", alternate = ["j"])
     val apparentTemperatureCelsius: Double? = null,
+    /** Direction the wind blows from, in degrees. */
+    @field:SerializedName("windDirectionDegrees")
+    val windDirectionDegrees: Double? = null,
+    @field:SerializedName("uvIndex")
+    val uvIndex: Double? = null,
+    /** Convective available potential energy, in J/kg: the fuel for thunderstorms. */
+    @field:SerializedName("capeJoulesPerKilogram")
+    val capeJoulesPerKilogram: Double? = null,
+    @field:SerializedName("lowCloudCoverPercent")
+    val lowCloudCoverPercent: Double? = null,
+    @field:SerializedName("snowDepthMeters")
+    val snowDepthMeters: Double? = null,
+    @field:SerializedName("snowfallCentimeters")
+    val snowfallCentimeters: Double? = null,
+    /** Conditions on the 700 hPa pressure level, about 3000 m above sea level. */
+    @field:SerializedName("upper")
+    val upper: WeatherUpperAirOutlook? = null,
+)
+
+/** Free-air conditions on one pressure level, above the terrain-following surface values. */
+data class WeatherUpperAirOutlook(
+    @field:SerializedName("heightMeters")
+    val heightMeters: Double?,
+    @field:SerializedName("temperatureCelsius")
+    val temperatureCelsius: Double?,
+    @field:SerializedName("windSpeedKilometersPerHour")
+    val windSpeedKilometersPerHour: Double?,
+    @field:SerializedName("windDirectionDegrees")
+    val windDirectionDegrees: Double?,
 )
 
 data class WeatherDailyOutlook(
@@ -100,6 +135,8 @@ data class WeatherDailyOutlook(
     val sunriseIso8601: String?,
     @field:SerializedName(value = "sunsetIso8601", alternate = ["i"])
     val sunsetIso8601: String?,
+    @field:SerializedName("snowfallCentimeters")
+    val snowfallCentimeters: Double? = null,
 )
 
 interface WeatherForecastProvider {

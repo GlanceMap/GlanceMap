@@ -21,7 +21,6 @@
 
 
 
-    <string name="route_weather_freezing">Gefriergrad</string>
 
 
 
@@ -49,7 +48,6 @@
 
 
 
-    <string name="route_weather_rain_increase">Die Regenwahrscheinlichkeit steigt auf %1$s bei %2$s.</string>
 
 
 
@@ -61,7 +59,6 @@
 
 
 
-    <string name="route_weather_sunset_at">Sonnenuntergang %1$s</string>
 
 
 
@@ -73,7 +70,6 @@
 
 
 
-    <string name="route_weather_upcoming">Kommende Tage</string>
 
 
 

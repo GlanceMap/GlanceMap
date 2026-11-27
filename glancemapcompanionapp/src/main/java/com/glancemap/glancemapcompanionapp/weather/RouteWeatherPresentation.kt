@@ -8,7 +8,6 @@ import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 
 private const val WEATHER_HOURS_AHEAD = 24
-private const val LOW_VISIBILITY_METERS = 5_000.0
 private const val NOTABLE_RAIN_CHANCE_PERCENT = 10.0
 
 /** What the History dialog can do: open one saved forecast, or delete them all. */
@@ -70,6 +69,8 @@ internal data class RouteWeatherSelection(
     val rainChance get() = hour?.precipitationProbabilityPercent
     val wind get() = if (current != null) current.windSpeedKilometersPerHour else hour?.windSpeedKilometersPerHour
     val gusts get() = if (current != null) current.windGustKilometersPerHour else hour?.windGustKilometersPerHour
+    val windDirection get() = if (current != null) current.windDirectionDegrees else hour?.windDirectionDegrees
+    val feelsLike get() = if (current != null) current.apparentTemperatureCelsius else hour?.apparentTemperatureCelsius
     val freezingLevel get() = hour?.freezingLevelHeightMeters
     val visibility get() = hour?.visibilityMeters
 }
@@ -87,12 +88,6 @@ internal fun WeatherForecast.weatherSelection(
     }
 }
 
-/** Visibility is only called out when it is low enough to matter on the trail. */
-internal fun isLowWeatherVisibility(visibilityMeters: Double?): Boolean {
-    val meters = visibilityMeters ?: return false
-    return meters.isFinite() && meters < LOW_VISIBILITY_METERS
-}
-
 /** Rain chance is only shown when it is worth noticing. */
 internal fun isNotableRainChance(percent: Double?): Boolean {
     val chance = percent ?: return false
@@ -102,11 +97,4 @@ internal fun isNotableRainChance(percent: Double?): Boolean {
 internal fun WeatherForecast.timedHours(): List<Pair<LocalDateTime, WeatherHourlyOutlook>> {
     val timed = hourly.mapNotNull { hour -> weatherTime(hour.timeIso8601)?.let { time -> time to hour } }
     return timed
-}
-
-/** Report a material increase only when both probabilities are present in this day's data. */
-internal fun rainIncreaseHour(hours: List<WeatherHourlyOutlook>): WeatherHourlyOutlook? {
-    val known = hours.filter { it.precipitationProbabilityPercent != null && weatherTime(it.timeIso8601) != null }
-    val baseline = known.firstOrNull()?.precipitationProbabilityPercent ?: return null
-    return known.drop(1).firstOrNull { (it.precipitationProbabilityPercent ?: 0.0) >= baseline + 20.0 }
 }
