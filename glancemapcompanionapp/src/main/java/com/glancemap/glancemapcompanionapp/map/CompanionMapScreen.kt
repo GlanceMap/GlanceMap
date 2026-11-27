@@ -3103,6 +3103,7 @@ internal fun CompanionMapScreen(
         mapUiState.comparison.layer != null && mapUiState.comparison.overlayAlpha() > 0f
     }
     val onBaseCameraInput = { cameraState = cameraState.beginInput(PhoneMapCameraRenderer.BASE) }
+    val zoomHold = remember { PhoneMapZoomHold() }
     val onComparisonCameraInput = {
         if (currentComparisonActive()) cameraState = cameraState.beginInput(PhoneMapCameraRenderer.COMPARISON)
     }
@@ -3989,6 +3990,7 @@ internal fun CompanionMapScreen(
                                 },
                                 onCameraInput = onBaseCameraInput,
                             )
+                            driveOnlineZoomHold(activeMapRuntime, zoomHold, onBaseCameraInput)
                             synchronizeComparisonOnlineCamera(
                                 runtime = activeMapRuntime,
                                 camera = cameraState.cameraForSynchronization(PhoneMapCameraRenderer.BASE),
@@ -4404,6 +4406,7 @@ internal fun CompanionMapScreen(
                                         cameraCommand =
                                             mapUiState.cameraCommand.takeUnless { comparisonOwnsFollowAndCommands },
                                     ),
+                                zoomHold = zoomHold.takeUnless { comparisonOwnsFollowAndCommands },
                                 callbacks =
                                     PhoneOfflineMapsforgeCallbacks(
                                         onCameraChanged = { camera ->
@@ -4629,6 +4632,7 @@ internal fun CompanionMapScreen(
                                         },
                                         onCameraInput = onComparisonCameraInput,
                                     )
+                                    driveOnlineZoomHold(activeComparisonMapRuntime, zoomHold, onComparisonCameraInput)
                                 }
                                 mapSurface(
                                     mapMode = mapUiState.mapMode,
@@ -4793,6 +4797,7 @@ internal fun CompanionMapScreen(
                                         locationState.hasPermission && handover.comparisonOverlays,
                                     cameraCommand = mapUiState.cameraCommand.takeIf { comparisonOwnsFollowAndCommands },
                                 ),
+                            zoomHold = zoomHold.takeIf { comparisonOwnsFollowAndCommands },
                             callbacks =
                                 PhoneOfflineMapsforgeCallbacks(
                                     onCameraChanged = { camera ->
@@ -4881,6 +4886,7 @@ internal fun CompanionMapScreen(
                     onOpenMenu = onOpenMenu,
                     onZoomIn = { mapUiState = mapUiState.requestZoom(1) },
                     onZoomOut = { mapUiState = mapUiState.requestZoom(-1) },
+                    zoomHold = zoomHold,
                     camera = mapCamera,
                     compassHeadingDegrees =
                         compassState.headingDegrees.takeIf {
@@ -6082,6 +6088,23 @@ private fun synchronizeOnlineMapControls(
     }
 }
 
+/** While a zoom button is held, zooms this MapLibre map by a fraction every frame, like a pinch. */
+@Composable
+private fun driveOnlineZoomHold(
+    runtime: MapRuntime,
+    zoomHold: PhoneMapZoomHold?,
+    onCameraInput: () -> Unit,
+) {
+    val currentOnCameraInput by rememberUpdatedState(onCameraInput)
+    LaunchedEffect(runtime.map, zoomHold) {
+        val activeMap = runtime.map ?: return@LaunchedEffect
+        zoomHold?.drive(onStart = { currentOnCameraInput() }) { levels ->
+            val zoom = (activeMap.cameraPosition.zoom + levels).coerceIn(activeMap.minZoomLevel, activeMap.maxZoomLevel)
+            activeMap.moveCamera(CameraUpdateFactory.zoomTo(zoom))
+        }
+    }
+}
+
 @Composable
 private fun synchronizeComparisonOnlineCamera(
     runtime: MapRuntime,
@@ -6607,6 +6630,7 @@ private fun mapControls(
     toolbarVisible: Boolean,
     onModeButtonBounds: (Rect?) -> Unit = {},
     tiltControl: PhoneWorldWindTiltControl? = null,
+    zoomHold: PhoneMapZoomHold? = null,
 ) {
     val toolbarHeight = if (toolbarVisible) LocalMapToolbarHeight.current else 0.dp
     Box(modifier = Modifier.fillMaxSize()) {
@@ -6651,6 +6675,7 @@ private fun mapControls(
                 onZoomIn = onZoomIn,
                 onZoomOut = onZoomOut,
                 tilt = tiltControl,
+                zoomHold = zoomHold,
             )
         }
 

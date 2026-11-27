@@ -24,7 +24,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.res.stringResource
@@ -42,7 +44,8 @@ private const val PHONE_MAP_GLASS_ALPHA = 0.7f
 
 /**
  * The + / − pair, with the 3D button below it when [tilt] is given. They never change by themselves, only
- * while pressed. Hiding the zoom pair keeps the 3D button.
+ * while pressed. Hiding the zoom pair keeps the 3D button. Holding a button zooms smoothly through
+ * [zoomHold] when a map applies it, and repeats whole steps otherwise.
  */
 @Composable
 internal fun phoneMapZoomButtons(
@@ -50,9 +53,10 @@ internal fun phoneMapZoomButtons(
     onZoomIn: () -> Unit,
     onZoomOut: () -> Unit,
     tilt: PhoneWorldWindTiltControl? = null,
+    zoomHold: PhoneMapZoomHold? = null,
 ) {
     val zoomVisible = settings.zoomButtonsMode != PhoneMapZoomButtonsMode.HIDE_BOTH
-    if (zoomVisible) phoneMapZoomPair(settings, onZoomIn, onZoomOut)
+    if (zoomVisible) phoneMapZoomPair(settings, onZoomIn, onZoomOut, zoomHold)
     if (tilt?.visible == true) {
         if (zoomVisible) Spacer(Modifier.height(8.dp))
         PhoneWorldWindTiltButton(tilt)
@@ -64,12 +68,14 @@ private fun phoneMapZoomPair(
     settings: PhoneMapSettings,
     onZoomIn: () -> Unit,
     onZoomOut: () -> Unit,
+    zoomHold: PhoneMapZoomHold?,
 ) {
     if (settings.zoomButtonsMode != PhoneMapZoomButtonsMode.HIDE_PLUS) {
         PhoneMapZoomButton(
             onZoom = onZoomIn,
             imageVector = Icons.Filled.Add,
             contentDescription = stringResource(R.string.map_zoom_in_content_description),
+            hold = zoomHold?.let { PhoneMapZoomButtonHold(it, direction = 1) },
         )
         // Extra room between + and − so the pair is harder to mis-tap.
         Spacer(Modifier.height(8.dp))
@@ -78,8 +84,15 @@ private fun phoneMapZoomPair(
         onZoom = onZoomOut,
         imageVector = Icons.Filled.Remove,
         contentDescription = stringResource(R.string.map_zoom_out_content_description),
+        hold = zoomHold?.let { PhoneMapZoomButtonHold(it, direction = -1) },
     )
 }
+
+/** The hold a zoom button drives, and which way it zooms. */
+internal data class PhoneMapZoomButtonHold(
+    val zoomHold: PhoneMapZoomHold,
+    val direction: Int,
+)
 
 @Composable
 @Suppress("FunctionNaming") // Compose UI functions use uppercase names.
@@ -88,11 +101,12 @@ internal fun PhoneMapZoomButton(
     imageVector: ImageVector,
     contentDescription: String,
     modifier: Modifier = Modifier,
+    hold: PhoneMapZoomButtonHold? = null,
 ) {
     Box(
         modifier =
             modifier
-                .repeatZoomOnLongPress(onZoom)
+                .repeatZoomOnLongPress(onZoom, hold)
                 .phoneMapGlassButton()
                 .clickable(onClick = onZoom, role = Role.Button)
                 .semantics { this.contentDescription = contentDescription },
@@ -138,8 +152,12 @@ private fun Modifier.reportPressed(onPressedChange: (Boolean) -> Unit): Modifier
 }
 
 @Composable
-private fun Modifier.repeatZoomOnLongPress(onZoom: () -> Unit): Modifier {
+private fun Modifier.repeatZoomOnLongPress(
+    onZoom: () -> Unit,
+    hold: PhoneMapZoomButtonHold?,
+): Modifier {
     val currentOnZoom by rememberUpdatedState(onZoom)
+    val currentHold by rememberUpdatedState(hold)
     val longPressTimeoutMillis = LocalViewConfiguration.current.longPressTimeoutMillis
     return pointerInput(longPressTimeoutMillis) {
         awaitEachGesture {
@@ -164,7 +182,10 @@ private fun Modifier.repeatZoomOnLongPress(onZoom: () -> Unit): Modifier {
                     }
                 }
             }
-            if (repeatStarted) {
+            val smoothHold = currentHold?.takeIf { it.zoomHold.hasRenderer }
+            if (repeatStarted && smoothHold != null) {
+                holdZoomUntilRelease(down.id, smoothHold)
+            } else if (repeatStarted) {
                 currentOnZoom()
                 var nextRepeatUptimeMillis = repeatStartUptimeMillis + PHONE_MAP_ZOOM_REPEAT_INTERVAL_MS
                 var lastObservedUptimeMillis = repeatStartUptimeMillis
@@ -189,5 +210,22 @@ private fun Modifier.repeatZoomOnLongPress(onZoom: () -> Unit): Modifier {
                 }
             }
         }
+    }
+}
+
+/** Zooms every frame through [hold] until the finger lifts or the gesture is cancelled. */
+private suspend fun AwaitPointerEventScope.holdZoomUntilRelease(
+    pointerId: PointerId,
+    hold: PhoneMapZoomButtonHold,
+) {
+    hold.zoomHold.start(hold.direction)
+    try {
+        do {
+            val change = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == pointerId }
+            // Consumed so the release is not also a tap.
+            change?.consume()
+        } while (change?.pressed == true)
+    } finally {
+        hold.zoomHold.stop()
     }
 }

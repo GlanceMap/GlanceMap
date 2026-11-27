@@ -179,6 +179,7 @@ internal fun offlineMapSurface(
     modifier: Modifier = Modifier.fillMaxSize(),
     isVisible: Boolean = true,
     rendererRole: PhoneOfflineMapRendererRole = PhoneOfflineMapRendererRole.BASE,
+    zoomHold: PhoneMapZoomHold? = null,
 ) {
     val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
     val renderActive = isVisible && lifecycleState.isAtLeast(Lifecycle.State.RESUMED)
@@ -188,6 +189,7 @@ internal fun offlineMapSurface(
         var holder by remember { mutableStateOf<PhoneOfflineMapsforgeView?>(null) }
         phoneMapOrientationTelemetry(holder) { holder?.orientationDiagnosticSample() }
         val viewport = rememberPhoneOfflineMapVisibleArea(holder)
+        driveOfflineZoomHold(holder, zoomHold)
 
         AndroidView(
             factory = { context ->
@@ -237,6 +239,18 @@ internal fun offlineMapSurface(
         DisposableEffect(Unit) {
             onDispose { holder?.dispose() }
         }
+    }
+}
+
+/** While a zoom button is held, zooms this map by a fraction every frame, like a pinch. */
+@Composable
+private fun driveOfflineZoomHold(
+    holder: PhoneOfflineMapsforgeView?,
+    zoomHold: PhoneMapZoomHold?,
+) {
+    LaunchedEffect(holder, zoomHold) {
+        val activeHolder = holder ?: return@LaunchedEffect
+        zoomHold?.drive(onStart = {}, zoomBy = activeHolder::zoomBy)
     }
 }
 
@@ -538,6 +552,14 @@ internal class PhoneOfflineMapsforgeView(
     override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
         super.onWindowFocusChanged(hasWindowFocus)
         if (hasWindowFocus) onMapViewLifecycleChanged()
+    }
+
+    /** Zooms by [levels], which may be a fraction, within the map's zoom limits. */
+    fun zoomBy(levels: Double) {
+        if (disposed || !renderActive) return
+        val position = mapView.model.mapViewPosition
+        val zoom = (position.zoom + levels).coerceIn(position.zoomLevelMin.toDouble(), position.zoomLevelMax.toDouble())
+        if (zoom != position.zoom) position.setZoom(zoom, false)
     }
 
     fun setRenderActive(active: Boolean) {
