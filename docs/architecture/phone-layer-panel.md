@@ -47,12 +47,15 @@ While comparing, the Map row becomes a **Compare** card with an **A · Base map*
 
 ## Map picker
 
-Tapping a map row opens a sheet with two tabs, **Offline (n)** and **Online (n)**, so offline
-and online maps never share a list. It opens on the tab of the map already in that slot,
-or on the only tab that has maps. Each tab lists its maps vertically, recently used first,
-with the selected one highlighted and checked. The sheet opens at half height and only goes
-full screen when the user drags its handle up. Both tabs have a search field whenever they hold
-at least one map. For B on an offline base, the Offline tab starts with "Same map, different theme".
+Tapping a map row opens a sheet with no title: a compact search pill on top, then two tabs,
+**Offline n** and **Online n**, so offline and online maps never share a list. The search hint
+names the side ("Search all maps" for A, "Search comparison maps" for B). The sheet opens on
+the tab of the map already in that slot, or on the only tab that has maps. Each tab lists its
+maps vertically, recently used first, with the selected one highlighted and checked. The sheet
+opens at half height and only goes full screen when the user drags its handle up. The search
+shows whenever there is at least one map and looks in both tabs: while it holds text, the tabs
+hide and the matches show in an Offline group, then an Online group, with a clear button in the
+pill. For B on an offline base, the Offline tab starts with "Same map, different theme".
 With no offline maps the Offline tab points to the Library, which stays the place to add maps.
 
 Online maps show a small preview instead of a globe, in the picker list and on their map

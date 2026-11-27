@@ -123,9 +123,13 @@ private fun layerPickerSheetFor(
     layerMapPickerSheet(
         choices = layerMapChoices(state, role, limit = Int.MAX_VALUE).inOnlineSourceOrder(state.onlineSources),
         selected = layerSelected(state, role),
-        title =
+        searchHint =
             stringResource(
-                if (role == LayerMapRole.BASE) R.string.map_layer_base_source else R.string.map_layer_comparison,
+                if (role == LayerMapRole.BASE) {
+                    R.string.map_layer_picker_search
+                } else {
+                    R.string.map_layer_picker_search_compare
+                },
             ),
         onSelect = { layer ->
             onClose()

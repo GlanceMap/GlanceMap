@@ -168,6 +168,23 @@ class MapLayerPanelTest {
     }
 
     @Test
+    fun searchLooksInOfflineAndOnlineMapsAndCanBeCleared() {
+        setContent()
+        composeRule.onNodeWithTag("layer-base-slot").performClick()
+        // The picker opens on the Online tab, yet the search also finds offline maps.
+        composeRule.onNodeWithTag("layer-picker-search").performTextInput("map")
+        composeRule.onNodeWithTag("layer-picker-tab-online").assertDoesNotExist()
+        composeRule.onNodeWithTag("layer-picker-group-offline").assertExists()
+        composeRule.onNodeWithTag("layer-picker-group-online").assertExists()
+        composeRule.onNodeWithTag("layer-picker-${offlineLayer.recentMapKey()}").assertExists()
+        composeRule.onNodeWithTag("layer-picker-${onlineLayer.recentMapKey()}").assertExists()
+
+        composeRule.onNodeWithTag("layer-picker-search-clear").performClick()
+        composeRule.onNodeWithTag("layer-picker-tab-online").assertExists()
+        composeRule.onNodeWithTag("layer-picker-${offlineLayer.recentMapKey()}").assertDoesNotExist()
+    }
+
+    @Test
     fun offlineTabSearchFiltersTheList() {
         setContent()
         composeRule.onNodeWithTag("layer-base-slot").performClick()
