@@ -67,6 +67,10 @@ internal data class PhoneLiveRouteUi(
     val enableOnlineFallback: (() -> Unit)? = null,
     val isLocked: Boolean = false,
     val toggleLock: (() -> Unit)? = null,
+    /** True while a route to the current pointer is being found. */
+    val isCalculating: Boolean = false,
+    /** The last route, kept on the card while the next one is found so the card keeps its place and size. */
+    val previousPreview: PhoneLiveRoutePreview? = null,
 )
 
 internal data class PhoneLiveRouteLock(
@@ -92,13 +96,19 @@ internal fun rememberPhoneLiveRoute(inputs: PhoneLiveRouteInputs): PhoneLiveRout
     var calculation by remember(planner, inputs.routingDataVersion, inputs.gpx, inputs.general, onlineFallbackEnabled) {
         mutableStateOf<PhoneLiveRouteCalculation?>(null)
     }
+    var lastRoute by remember(planner, inputs.routingDataVersion, inputs.gpx, inputs.general, onlineFallbackEnabled) {
+        mutableStateOf<PhoneLiveRoutePreview?>(null)
+    }
     LaunchedEffect(planner, inputs.routingDataVersion, inputs.gpx, inputs.general, onlineFallbackEnabled) {
         collectPhoneLiveRoutePreviews(
             snapshotFlow { currentRequest },
             route = { routeRequest ->
                 calculatePhoneLiveRoutePreview(context, planner, routeRequest, inputs, onlineFallbackEnabled)
             },
-            onCalculation = { calculation = it },
+            onCalculation = { result ->
+                calculation = result
+                lastRoute = lastRoute.keptFor(result)
+            },
         )
     }
     val current = calculation?.currentFor(request)
@@ -117,13 +127,24 @@ internal fun rememberPhoneLiveRoute(inputs: PhoneLiveRouteInputs): PhoneLiveRout
             request == null -> R.string.map_live_route_aim
             else -> R.string.map_live_route_calculating
         }
+    val isCalculating = status == R.string.map_live_route_calculating
     return PhoneLiveRouteUi(
         preview = preview,
         status = status,
         enableOnlineFallback = if (offerFallback) ({ onlineFallbackEnabled = true }) else null,
         isLocked = lock.preview != null,
         toggleLock = preview?.let { route -> { lock = lock.toggle(route) } },
+        isCalculating = isCalculating,
+        previousPreview = lastRoute.takeIf { isCalculating },
     )
+}
+
+/**
+ * The route to keep on the card: a new calculation starting (null) keeps the last route, a finished
+ * one replaces it, and an error clears it so the card never shows figures of a route that failed.
+ */
+internal fun PhoneLiveRoutePreview?.keptFor(calculation: PhoneLiveRouteCalculation?): PhoneLiveRoutePreview? {
+    return if (calculation == null) this else calculation.preview
 }
 
 private suspend fun calculatePhoneLiveRoutePreview(

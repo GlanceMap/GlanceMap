@@ -1,6 +1,10 @@
 package com.glancemap.glancemapcompanionapp.map
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -8,6 +12,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -15,6 +20,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.library.libraryCompactDuration
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRepository
@@ -35,7 +41,8 @@ internal fun BoxScope.PhoneLiveRouteCard(
 ) {
     val saveAction = rememberLiveRouteSaveAction(state?.preview, saveScope)
     if (state == null) return
-    val preview = state.preview
+    // While the next route is found, the last one stays with its buttons off, so the card keeps its place.
+    val preview = state.preview ?: state.previousPreview
     val title = stringResource(R.string.map_layer_live_routing)
     PhoneMapResultCard(
         title = title,
@@ -53,7 +60,13 @@ internal fun BoxScope.PhoneLiveRouteCard(
                 liveRegion = LiveRegionMode.Polite
             },
         content = {
-            if (preview != null) {
+            if (preview != null && state.preview == null) {
+                LiveRouteCalculating()
+                PhoneMapPlaceActionRow(
+                    actions = listOf(PhoneMapPopupAction(stringResource(R.string.map_live_route_lock), {}, false)),
+                    primary = PhoneMapPopupAction(stringResource(R.string.map_live_route_save), {}, false),
+                )
+            } else if (preview != null) {
                 LiveRouteEndpointWarning(preview.targetGapMeters, isMetric)
                 val lockLabel = if (state.isLocked) R.string.map_live_route_unlock else R.string.map_live_route_lock
                 val lockAction =
@@ -61,6 +74,8 @@ internal fun BoxScope.PhoneLiveRouteCard(
                         PhoneMapPopupAction(label = stringResource(lockLabel), onClick = it)
                     }
                 PhoneMapPlaceActionRow(actions = listOfNotNull(lockAction), primary = saveAction)
+            } else if (state.isCalculating) {
+                LiveRouteCalculating()
             } else {
                 state.status?.let { Text(stringResource(it), style = MaterialTheme.typography.bodyMedium) }
             }
@@ -142,6 +157,15 @@ internal fun phoneRouteStats(
             summary.estimatedDurationSeconds.takeIf(Double::isFinite)?.let(::libraryCompactDuration) ?: "—",
         ),
     )
+
+@Composable
+@Suppress("FunctionNaming") // Follow the Compose naming convention for UI content.
+private fun LiveRouteCalculating() {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+        Text(stringResource(R.string.map_live_route_calculating), style = MaterialTheme.typography.bodyMedium)
+    }
+}
 
 @Composable
 @Suppress("FunctionNaming") // Follow the Compose naming convention for UI content.

@@ -1,5 +1,6 @@
 package com.glancemap.glancemapcompanionapp.map
 
+import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.profile.TrailPoint
 import com.glancemap.trailcore.routing.BRouterMissingRoutingDataException
@@ -178,6 +179,18 @@ class PhoneLiveRouteTest {
         assertTrue(preview.output === output)
         assertEquals(1_112.0, preview.targetGapMeters, 2.0)
         assertTrue(preview.summary.distanceMeters < 4_500)
+    }
+
+    @Test
+    fun `card keeps the last route while the next one is found and drops it after an error`() {
+        val first = preview(request(48.01))
+        val next = request(48.02)
+        val nextPreview = preview(next)
+
+        assertNull((null as PhoneLiveRoutePreview?).keptFor(null))
+        assertSame(first, first.keptFor(null))
+        assertSame(nextPreview, first.keptFor(PhoneLiveRouteCalculation(next, preview = nextPreview)))
+        assertNull(first.keptFor(PhoneLiveRouteCalculation(next, error = R.string.map_route_tools_preview_failed)))
     }
 
     private fun request(destinationLatitude: Double) =
