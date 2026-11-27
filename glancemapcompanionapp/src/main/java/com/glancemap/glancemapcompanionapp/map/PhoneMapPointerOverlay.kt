@@ -8,13 +8,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.ui.theme.TrailGreen40
 
 @Composable
 internal fun BoxScope.phoneMapPointerOverlay(
@@ -43,6 +43,10 @@ internal fun BoxScope.phoneMapPointerOverlay(
     }
 }
 
+/**
+ * A hollow ring with a centre dot, in the family of the measurement A/B rings. The map stays visible
+ * inside the ring; a white casing keeps it legible on light and dark maps. The dot marks the exact point.
+ */
 @Composable
 private fun BoxScope.phoneMapCrosshairPointer() {
     val description = stringResource(R.string.map_pointer_content_description)
@@ -50,26 +54,14 @@ private fun BoxScope.phoneMapCrosshairPointer() {
         modifier =
             Modifier
                 .align(Alignment.Center)
-                .size(24.dp)
+                .size(32.dp)
                 .semantics { contentDescription = description },
     ) {
         val center = Offset(size.width / 2f, size.height / 2f)
-        val outer = 10.dp.toPx()
-        val inner = 4.dp.toPx()
-        val crosshair =
-            Path().apply {
-                moveTo(center.x, center.y - outer)
-                lineTo(center.x, center.y - inner)
-                moveTo(center.x + inner, center.y)
-                lineTo(center.x + outer, center.y)
-                moveTo(center.x, center.y + inner)
-                lineTo(center.x, center.y + outer)
-                moveTo(center.x - outer, center.y)
-                lineTo(center.x - inner, center.y)
-            }
-        drawPath(crosshair, color = Color.White, style = Stroke(width = 4.dp.toPx()))
-        drawPath(crosshair, color = Color(0xFF263238), style = Stroke(width = 2.dp.toPx()))
-        drawCircle(color = Color.White, radius = 2.5.dp.toPx(), center = center)
-        drawCircle(color = Color(0xFFF7C948), radius = 1.5.dp.toPx(), center = center)
+        val ringRadius = 11.dp.toPx()
+        drawCircle(Color.White, radius = ringRadius, center = center, style = Stroke(width = 4.5.dp.toPx()))
+        drawCircle(TrailGreen40, radius = ringRadius, center = center, style = Stroke(width = 2.dp.toPx()))
+        drawCircle(Color.White, radius = 2.5.dp.toPx(), center = center)
+        drawCircle(TrailGreen40, radius = 1.5.dp.toPx(), center = center)
     }
 }

@@ -72,6 +72,12 @@ around the ring during a drag. MapLibre and Mapsforge use the same light and dar
 and draw the thin connector over a contrasting casing. The existing 36 dp grab
 radius and two-finger gesture also apply to the smaller markers.
 
+## Map pointer
+
+The centre pointer (`PhoneMapPointerOverlay.kt`) is a 32 dp hollow ring with a centre dot, in the app
+green over a white casing, so it reads as one family with the measurement A/B rings and stays legible
+on light and dark maps. The map stays visible inside the ring; the dot marks the exact point.
+
 ## Live metric chips
 
 With live elevation or live distance on and the map moved away from your location, the
