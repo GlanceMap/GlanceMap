@@ -58,6 +58,7 @@
     <string name="library_list_options">List options</string>
     <string name="library_hide_all_from_map">Hide all from map</string>
     <string name="library_sort_by">Sort by</string>
+    <string name="library_sort_offline_maps_by">Sort offline maps by</string>
     <string name="library_sort_newest">Newest first</string>
     <string name="library_sort_name">Name</string>
     <string name="library_sort_distance">Longest first</string>

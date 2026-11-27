@@ -117,7 +117,7 @@ internal fun libraryFolderShowAllRow(
     val toggle = phoneLibraryFolderToggleState(targets.map { it.second }) ?: return
     val count = phoneLibraryFolderVisibilityCount(targets.map { it.second })
     val label = stringResource(R.string.library_folder_show_all)
-    Card(Modifier.fillMaxWidth()) {
+    Card(Modifier.fillMaxWidth(), colors = libraryRowColors(), border = libraryRowBorder()) {
         Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             TriStateCheckbox(
                 state = toggle,

@@ -1,6 +1,7 @@
 package com.glancemap.glancemapcompanionapp.library
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
@@ -30,12 +31,8 @@ internal fun libraryItemRow(
     val item = row.item
     val visibility = phoneLibraryVisibility(item, state.gpx.items, state.gpx.globalVisible, state.poi.globalVisible)
     Card(
-        colors =
-            if (row.selected == true) {
-                CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
-            } else {
-                CardDefaults.cardColors()
-            },
+        colors = libraryRowColors(row.selected == true),
+        border = libraryRowBorder(row.selected == true),
         modifier =
             Modifier
                 .fillMaxWidth()
@@ -77,6 +74,24 @@ internal fun libraryItemRow(
             }
         }
     }
+}
+
+/**
+ * Library rows are light outlined rows on the page colour instead of filled grey cards, so a long list reads
+ * as a list rather than a stack of blocks. A selected row keeps its tint and drops the outline.
+ */
+@Composable
+internal fun libraryRowColors(selected: Boolean = false): CardColors =
+    if (selected) {
+        CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
+    } else {
+        CardDefaults.outlinedCardColors()
+    }
+
+@Composable
+internal fun libraryRowBorder(selected: Boolean = false): BorderStroke? {
+    val outline = MaterialTheme.colorScheme.outlineVariant
+    return if (selected) null else BorderStroke(1.dp, outline)
 }
 
 @Composable

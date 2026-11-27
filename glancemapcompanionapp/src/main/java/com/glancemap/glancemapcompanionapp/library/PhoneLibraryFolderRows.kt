@@ -68,7 +68,12 @@ internal fun libraryFolderRow(
     val folder = row.folder
     var renaming by rememberSaveable(folder.id) { mutableStateOf(false) }
     var deleting by rememberSaveable(folder.id) { mutableStateOf(false) }
-    Card(onClick = onOpen, modifier = Modifier.fillMaxWidth().testTag("library-folder-${folder.id}")) {
+    Card(
+        onClick = onOpen,
+        colors = libraryRowColors(),
+        border = libraryRowBorder(),
+        modifier = Modifier.fillMaxWidth().testTag("library-folder-${folder.id}"),
+    ) {
         Row(
             Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
