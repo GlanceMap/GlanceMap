@@ -427,7 +427,8 @@ class PhoneOfflineStorageMigrationTest {
                 )
                 assertFalse(File(source, "maps").exists())
                 assertEquals(0, progress.first().copiedFiles)
-                assertEquals(5, progress.first().totalFiles)
+                // Only the new source map and the preserved conflict copy are copied; target files stay in place.
+                assertEquals(2, progress.first().totalFiles)
                 assertEquals(100, progress.last().copiedFiles * 100 / progress.last().totalFiles)
                 assertFalse(journal.exists())
             } finally {
