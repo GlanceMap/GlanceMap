@@ -33,6 +33,37 @@ class LiveTrackingAcquisitionPolicyTest {
     }
 
     @Test
+    fun skipsRefinementWhenTheFixHasNoUsableGnss() {
+        assertTrue(eligible(intervalMillis = 60_000L, accuracyMeters = 299f))
+        assertFalse(eligible(intervalMillis = 60_000L, accuracyMeters = 300f))
+        assertFalse(eligible(intervalMillis = 60_000L, accuracyMeters = 900f))
+    }
+
+    @Test
+    fun backsOffOnlyAfterConsecutiveHopelessDeliveriesAndRestoresOnTheFirstUsableFix() {
+        val backoff = LiveTrackingPoorSignalBackoff()
+
+        assertFalse(backoff.record(900f))
+        assertFalse(backoff.record(2_000f))
+        assertFalse(backoff.record(40f))
+        assertFalse(backoff.record(900f))
+        assertFalse(backoff.record(900f))
+        assertTrue(backoff.record(300f))
+        assertTrue(backoff.active)
+        assertFalse(backoff.record(1_500f))
+        assertTrue(backoff.record(80f))
+        assertFalse(backoff.active)
+        assertFalse(backoff.record(null))
+    }
+
+    @Test
+    fun backoffSlowsOnlyFasterFallbackIntervals() {
+        assertEquals(60_000L, liveTrackingFallbackIntervalMillis(60_000L, backoffActive = false))
+        assertEquals(POOR_SIGNAL_BACKOFF_INTERVAL_MS, liveTrackingFallbackIntervalMillis(60_000L, backoffActive = true))
+        assertEquals(600_000L, liveTrackingFallbackIntervalMillis(600_000L, backoffActive = true))
+    }
+
+    @Test
     fun keepsTheUserSelectedNormalCadence() {
         assertEquals(30_000L, normalLiveTrackingIntervalMs(30))
         assertEquals(60_000L, normalLiveTrackingIntervalMs(60))

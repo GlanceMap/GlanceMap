@@ -119,6 +119,43 @@ class LiveTrackingLocationQualityGateTest {
     }
 
     @Test
+    fun fixesWhoseErrorCoversTheJumpCannotConfirmIt() {
+        val gate = gate()
+
+        evaluate(gate, fix(0.0, 0, accuracy = 10f))
+        assertEquals(
+            LiveTrackingLocationQualityResult.SUSPECT,
+            evaluate(gate, fix(500.0, 60, accuracy = 2_500f)).result,
+        )
+        val follow = evaluate(gate, fix(550.0, 120, accuracy = 2_000f))
+        val repeated = evaluate(gate, fix(530.0, 180, accuracy = 3_000f))
+        val later = evaluate(gate, fix(560.0, 240, accuracy = 2_000f))
+        val recovery = evaluate(gate, fix(20.0, 300, accuracy = 10f))
+
+        assertEquals(LiveTrackingLocationQualityResult.SUSPECT, follow.result)
+        assertEquals("uninformative_suspect_confirmation", follow.reason)
+        assertEquals(LiveTrackingLocationQualityResult.SUSPECT, repeated.result)
+        assertEquals(LiveTrackingLocationQualityResult.SUSPECT, later.result)
+        assertEquals(LiveTrackingLocationQualityResult.ACCEPT, recovery.result)
+        assertEquals("returned_to_previous_area", recovery.reason)
+    }
+
+    @Test
+    fun aPreciseFollowUpStillConfirmsAJumpFirstSeenWithPoorAccuracy() {
+        val gate = gate()
+
+        evaluate(gate, fix(0.0, 0, accuracy = 10f))
+        assertEquals(
+            LiveTrackingLocationQualityResult.SUSPECT,
+            evaluate(gate, fix(1_000.0, 60, accuracy = 800f)).result,
+        )
+        val confirmed = evaluate(gate, fix(1_100.0, 120, accuracy = 15f))
+
+        assertEquals(LiveTrackingLocationQualityResult.ACCEPT, confirmed.result)
+        assertEquals("confirmed_suspect_movement", confirmed.reason)
+    }
+
+    @Test
     fun doesNotTrustADeceptivelySmallAccuracyForAnInconsistentSpike() {
         val gate = gate()
 

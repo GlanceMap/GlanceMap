@@ -49,6 +49,11 @@ Source: `glancemapcompanionapp/src/main/java/com/glancemap/glancemapcompanionapp
 - Refinement remains limited to two additional fixes within eight seconds; the selected normal cadence is unchanged.
 - Context: Jérôme reported many 95–99 m fixes during a build 2035 walk at a one-minute interval. The former 100 m trigger skipped refinement for these fixes.
 - Expected effect: more opportunities to improve uncertain positions, with more frequent temporary GPS acquisition. Accuracy gains and battery cost at the 50 m trigger still need device measurements.
+- `HOPELESS_ACCURACY_METERS = 300 m`: fixes at or beyond this are treated as cell/Wi-Fi estimates without usable GNSS. They do not start refinement, since an eight-second burst cannot reach 25 m.
+- `POOR_SIGNAL_BACKOFF_STREAK = 3` / `POOR_SIGNAL_BACKOFF_INTERVAL_MS = 5 min`: after three consecutive hopeless deliveries to the live-tracking fallback request, that request is re-registered at five minutes (never faster than the selected interval). The first delivery with a better or unknown accuracy restores the selected interval. Requests owned by recording or guidance are not changed.
+- Suspect confirmation: a fix whose reported accuracy is at least the distance from the last accepted fix cannot confirm a suspect jump or count towards area confirmation (`uninformative_suspect_confirmation`). The 400 m jump floor is unchanged.
+- Context: Arkluz's developer reported (1 min interval) 2–3 km accuracy fixes with about 500 m real error along a cliff, alternating between the cliff top and bottom, and 10 % battery lost in 8 minutes inside a cave with fixes up to 900 m.
+- Expected effect: no back-and-forth from coarse fixes, fewer useless high-accuracy attempts without sky view. A real relocation seen only through coarse fixes stays at the last good position until a precise fix arrives. Battery savings are not measured.
 
 ## Change Template
 

@@ -95,6 +95,7 @@ class LiveTrackingService : Service() {
     private var lastLocation: Location? = null
 
     private var locationCallback: LocationCallback? = null
+    private var poorSignalBackoff = LiveTrackingPoorSignalBackoff()
     private var sentStart = false
     private var dateId: String? = null
 
@@ -1790,6 +1791,7 @@ class LiveTrackingService : Service() {
             startDeliveryWatch(generation, deliveryWatch, intervalMillis)
         }
         sharedRejectedUntilElapsedMillis = 0L
+        orchestration.withGeneration(generation) { poorSignalBackoff = LiveTrackingPoorSignalBackoff() }
         sharedLocationJob =
             serviceScope.launch {
                 var lastSharedFixNanos = 0L
@@ -1824,6 +1826,7 @@ class LiveTrackingService : Service() {
                             handlePeriodicLocations(
                                 generation,
                                 deliveryWatch,
+                                intervalMillis,
                                 listOf(location),
                                 fromSharedSource = true,
                             )
@@ -1838,6 +1841,7 @@ class LiveTrackingService : Service() {
     private fun handlePeriodicLocations(
         generation: LiveTrackingGeneration,
         deliveryWatch: LiveTrackingDeliveryWatch,
+        intervalMillis: Long,
         locations: List<Location>,
         fromSharedSource: Boolean,
     ) {
@@ -1861,8 +1865,35 @@ class LiveTrackingService : Service() {
                 )
                 generation.admission.observe(SystemClock.elapsedRealtime())
             } ?: return
+        updatePoorSignalBackoff(generation, deliveryWatch, intervalMillis, locations)
         serviceScope.launch {
             sendLocations(locations, LiveTrackingFixSource.CALLBACK, generation, ticket, fromSharedSource)
+        }
+    }
+
+    /** Slows the own fallback request while only no-GNSS fixes arrive; the first usable fix restores it. */
+    private fun updatePoorSignalBackoff(
+        generation: LiveTrackingGeneration,
+        deliveryWatch: LiveTrackingDeliveryWatch,
+        intervalMillis: Long,
+        locations: List<Location>,
+    ) {
+        val bestAccuracy =
+            locations
+                .mapNotNull { location -> location.accuracy.takeIf { location.hasAccuracy() && it.isFinite() } }
+                .minOrNull()
+        val reregister =
+            orchestration.withGeneration(generation) {
+                if (!poorSignalBackoff.record(bestAccuracy)) return@withGeneration false
+                recordLiveTrackingEvent(
+                    trackingContext(generation),
+                    if (poorSignalBackoff.active) "poor_signal_backoff_started" else "poor_signal_backoff_ended",
+                )
+                locationCallback != null
+            } ?: false
+        if (reregister) {
+            disablePeriodicFallback(generation)
+            enablePeriodicFallback(generation, deliveryWatch, intervalMillis)
         }
     }
 
@@ -1879,18 +1910,25 @@ class LiveTrackingService : Service() {
             ) {
                 return@withGeneration
             }
+            val requestIntervalMillis = liveTrackingFallbackIntervalMillis(intervalMillis, poorSignalBackoff.active)
             val request =
                 LocationRequest
-                    .Builder(Priority.PRIORITY_HIGH_ACCURACY, intervalMillis)
-                    .setMinUpdateIntervalMillis(intervalMillis)
-                    .setMaxUpdateDelayMillis(intervalMillis)
+                    .Builder(Priority.PRIORITY_HIGH_ACCURACY, requestIntervalMillis)
+                    .setMinUpdateIntervalMillis(requestIntervalMillis)
+                    .setMaxUpdateDelayMillis(requestIntervalMillis)
                     .build()
             val callback =
                 object : LocationCallback() {
                     override fun onLocationResult(result: LocationResult) {
                         val current = orchestration.withGeneration(generation) { locationCallback === this } ?: false
                         if (current) {
-                            handlePeriodicLocations(generation, deliveryWatch, result.locations.toList(), false)
+                            handlePeriodicLocations(
+                                generation,
+                                deliveryWatch,
+                                intervalMillis,
+                                result.locations.toList(),
+                                fromSharedSource = false,
+                            )
                         }
                     }
                 }
