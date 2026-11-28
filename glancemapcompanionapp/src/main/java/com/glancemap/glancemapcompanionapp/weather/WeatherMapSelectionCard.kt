@@ -7,7 +7,7 @@ import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.PhoneMapPopupAction
 import com.glancemap.glancemapcompanionapp.map.PhoneMapPromptCard
 
-/** Asks for the weather point while the map is in weather-point selection. */
+/** Asks for the weather point in the compact top card, keeping the map and the pointer clear. */
 @Composable
 internal fun BoxScope.weatherMapSelectionCard(
     onUseCenter: () -> Unit,
@@ -18,5 +18,6 @@ internal fun BoxScope.weatherMapSelectionCard(
         hint = stringResource(R.string.weather_choose_location_hint),
         onCancel = onCancel,
         primaryAction = PhoneMapPopupAction(stringResource(R.string.discovery_use_center), onUseCenter),
+        compactTop = true,
     )
 }

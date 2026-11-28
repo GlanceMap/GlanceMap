@@ -158,6 +158,32 @@ class RouteWeatherScreenTest {
     }
 
     @Test
+    fun aNamedGenericPointShowsItsTownNextToTheCoordinates() {
+        compose.setContent {
+            MaterialTheme {
+                routeWeatherScreen(
+                    RouteWeatherScreenState(
+                        "Current location",
+                        false,
+                        RouteWeatherUiState(
+                            forecast =
+                                testForecast().copy(
+                                    location =
+                                        WeatherForecastLocation(45.0, 6.0, null, "Current location", "Annecy"),
+                                ),
+                        ),
+                        isRoute = false,
+                    ),
+                    {},
+                    {},
+                    {},
+                )
+            }
+        }
+        compose.onNodeWithText("Annecy · 45.0000, 6.0000", substring = true).assertExists()
+    }
+
+    @Test
     fun tappingAHistoryEntryShowsItsOriginalForecastDates() {
         val fixture = testForecast()
         val snapshot =

@@ -84,6 +84,13 @@ internal fun weatherPointLabel(location: WeatherForecastLocation): String =
         else -> location.label
     }
 
+/** The point's own name, else the town or area around a generic point, else its coordinates. */
+@Composable
+internal fun weatherPlaceTitle(location: WeatherForecastLocation): String {
+    val pointLabel = weatherPointLabel(location)
+    return if (pointLabel == weatherCoordinates(location)) location.placeName ?: pointLabel else pointLabel
+}
+
 @Composable
 internal fun weatherCoordinates(location: WeatherForecastLocation): String {
     val locale = LocalConfiguration.current.locales[0]

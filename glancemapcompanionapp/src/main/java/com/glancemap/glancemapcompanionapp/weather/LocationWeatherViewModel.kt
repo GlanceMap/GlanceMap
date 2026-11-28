@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.PhoneGeneralSettingsPreferences
 import com.glancemap.glancemapcompanionapp.routes.RouteWeatherUiState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -17,6 +18,9 @@ internal class LocationWeatherViewModel(
             FileWeatherForecastStore(application),
         )
 
+    private val generalSettings = PhoneGeneralSettingsPreferences(application)
+    private val placeNames = WeatherPlaceNameLookup()
+
     suspend fun savedForecasts(): List<WeatherForecast> = withContext(Dispatchers.IO) { repository.history() }
 
     suspend fun clearSavedForecasts(): Boolean = withContext(Dispatchers.IO) { repository.clearHistory() }
@@ -26,7 +30,14 @@ internal class LocationWeatherViewModel(
             scope = viewModelScope,
             forecast = { location, forceRefresh ->
                 withContext(Dispatchers.IO) {
-                    val result = repository.forecast(location, forceRefresh, requireHourlyForecast = true)
+                    val result =
+                        repository.forecastWithPlaceName(location, forceRefresh) {
+                            if (generalSettings.isOnlineSearchEnabled()) {
+                                placeNames.placeName(location.latitude, location.longitude)
+                            } else {
+                                null
+                            }
+                        }
                     val forecast = result.forecast
                     RouteWeatherUiState(
                         forecast = forecast.copy(location = forecast.location.copy(label = location.label)),

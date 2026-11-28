@@ -29,6 +29,20 @@ visible. The current and map-selected coordinates are disclosed in the companion
 privacy policies; there is no new weather service, dependency, credential or automatic
 background polling.
 
+## Place names
+
+For Here and map-picked points, Weather names the town or area with Photon's reverse lookup
+(`WeatherPlaceNameLookup`), only while online search is enabled. The point is rounded to three
+decimals (about 100 m), the lookup runs alongside the forecast request, and failures leave the
+point unnamed. The name is stored as `placeName` on the forecast location and saved with the
+snapshot, so cached and history forecasts keep it offline, and a refreshed forecast of the same
+point reuses the previous snapshot's name instead of looking it up again. The header
+shows the name before the coordinates (or after a picked place's own name); History uses it as
+the entry title. Route weather keeps the route name.
+
+The Details tiles are laid out in rows of two with equal heights, and an odd last tile spans the
+row. Choose on map uses the compact top prompt, clear of the pointer and the bottom panel.
+
 ## Saved forecasts
 
 Weather reads the existing app-private forecast cache when the page opens. History lists

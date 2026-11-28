@@ -38,7 +38,7 @@ internal fun weatherHistoryButton(
             text = {
                 LazyColumn(Modifier.heightIn(max = 360.dp)) {
                     items(forecasts) { forecast ->
-                        val label = weatherPointLabel(forecast.location)
+                        val label = weatherPlaceTitle(forecast.location)
                         val coordinates = weatherCoordinates(forecast.location)
                         val localFetchTime = forecast.localWeatherTime(forecast.fetchedAtEpochMillis)
                         val fetched = PhoneClockFormat.shortDateTime(localFetchTime)

@@ -180,20 +180,18 @@ private fun weatherPlaceName(
     state: RouteWeatherScreenState,
     forecast: WeatherForecast,
 ): String {
-    val pointLabel = weatherPointLabel(forecast.location)
-    return when {
-        state.isRoute && state.routeName != null ->
-            stringResource(R.string.route_weather_location, state.routeName, pointLabel)
-        state.isSavedSnapshot -> {
-            val coordinates = weatherCoordinates(forecast.location)
-            if (pointLabel == coordinates) {
-                pointLabel
-            } else {
-                stringResource(R.string.route_weather_location, pointLabel, coordinates)
-            }
-        }
-        else -> pointLabel
+    val location = forecast.location
+    val pointLabel = weatherPointLabel(location)
+    if (state.isRoute && state.routeName != null) {
+        return stringResource(R.string.route_weather_location, state.routeName, pointLabel)
     }
+    // Town or area first for generic points ("Here", a bare map point), next to the coordinates.
+    val coordinates = weatherCoordinates(location)
+    val title = weatherPlaceTitle(location)
+    val area = location.placeName?.takeIf { it != title }
+    val showCoordinates = title != coordinates && (state.isSavedSnapshot || title == location.placeName)
+    return listOfNotNull(title, area, coordinates.takeIf { showCoordinates })
+        .reduce { joined, part -> stringResource(R.string.route_weather_location, joined, part) }
 }
 
 @Composable

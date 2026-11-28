@@ -3,6 +3,8 @@ package com.glancemap.glancemapcompanionapp.weather
 import com.glancemap.glancemapcompanionapp.R
 import com.google.gson.annotations.SerializedName
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 
 data class WeatherForecastLocation(
     @field:SerializedName(value = "latitude", alternate = ["a"])
@@ -13,6 +15,9 @@ data class WeatherForecastLocation(
     val elevationMeters: Double?,
     @field:SerializedName(value = "label", alternate = ["d"])
     val label: String,
+    /** Town or area around the point when online search could name it; kept with saved snapshots. */
+    @field:SerializedName("placeName")
+    val placeName: String? = null,
 ) {
     init {
         require(latitude.isFinite() && latitude in -90.0..90.0)
@@ -193,6 +198,35 @@ internal class WeatherForecastRepository(
     suspend fun history(location: WeatherForecastLocation): List<WeatherForecast> = runStoreOperation { history(location) }.orEmpty()
 
     suspend fun history(): List<WeatherForecast> = runStoreOperation { history() }.orEmpty()
+
+    /**
+     * Loads a forecast and names its place. A name saved with this or the previous snapshot of the
+     * point wins, so a refreshed forecast keeps it; otherwise [lookupName] runs alongside the forecast
+     * request and a found name is saved with the snapshot.
+     */
+    suspend fun forecastWithPlaceName(
+        location: WeatherForecastLocation,
+        forceRefresh: Boolean,
+        lookupName: suspend () -> String?,
+    ): WeatherForecastLoad =
+        coroutineScope {
+            val cacheKey = WeatherForecastCacheKey.from(location)
+            val previous = synchronized(cache) { cache[cacheKey] } ?: persistedLatest(location)
+            val previousName = previous?.location?.placeName
+            val lookup = if (previousName == null) async { lookupName() } else null
+            val load = forecast(location, forceRefresh, requireHourlyForecast = true)
+            val loadedName = load.forecast.location.placeName
+            if (loadedName != null) lookup?.cancel()
+            val placeName = loadedName ?: previousName ?: lookup?.await()
+            if (placeName == null || placeName == loadedName) {
+                load
+            } else {
+                val named = load.forecast.copy(location = load.forecast.location.copy(placeName = placeName))
+                synchronized(cache) { cache[cacheKey] = named }
+                runStoreOperation { record(named) }
+                load.copy(forecast = named)
+            }
+        }
 
     /** Forgets saved and in-memory forecasts; returns false when the saved history could not be deleted. */
     suspend fun clearHistory(): Boolean {

@@ -211,6 +211,62 @@ class OpenMeteoWeatherForecastProviderTest {
         }
 
     @Test
+    fun `a looked-up place name is saved with the snapshot and kept when it is refreshed`() =
+        runBlocking {
+            val store = InMemoryWeatherForecastStore(forecast(fetchedAtEpochMillis = 100L))
+            var lookups = 0
+            var requests = 0
+            val repository =
+                WeatherForecastRepository(
+                    provider =
+                        object : WeatherForecastProvider {
+                            override suspend fun forecast(location: WeatherForecastLocation): WeatherForecast {
+                                requests += 1
+                                return forecast(fetchedAtEpochMillis = 1_500L)
+                            }
+                        },
+                    store = store,
+                    nowEpochMillis = { 2_000L },
+                )
+
+            val first =
+                repository.forecastWithPlaceName(testLocation(), forceRefresh = true) {
+                    lookups += 1
+                    "Cortina"
+                }
+            val again =
+                repository.forecastWithPlaceName(testLocation(), forceRefresh = false) {
+                    lookups += 1
+                    "Elsewhere"
+                }
+
+            assertEquals("Cortina", first.forecast.location.placeName)
+            assertEquals("Cortina", store.latestPlaceName())
+            assertEquals("Cortina", again.forecast.location.placeName)
+            assertEquals("a forecast without hours is fetched again", 2, requests)
+            assertEquals(1, lookups)
+        }
+
+    @Test
+    fun `a forecast without a found place name is returned unchanged`() =
+        runBlocking {
+            val live = forecast(fetchedAtEpochMillis = 1_500L)
+            val repository =
+                WeatherForecastRepository(
+                    provider =
+                        object : WeatherForecastProvider {
+                            override suspend fun forecast(location: WeatherForecastLocation) = live
+                        },
+                    nowEpochMillis = { 2_000L },
+                )
+
+            val load = repository.forecastWithPlaceName(testLocation(), forceRefresh = true) { null }
+
+            assertSame(live, load.forecast)
+            assertNull(load.forecast.location.placeName)
+        }
+
+    @Test
     fun `repository refreshes a legacy snapshot when planned weather needs hourly data`() =
         runBlocking {
             val legacySnapshot = forecast(fetchedAtEpochMillis = 1_000L)
@@ -334,4 +390,9 @@ class OpenMeteoWeatherForecastProviderTest {
     }
 
     private fun unexpectedNetworkCall(): Nothing = error("Network should not be used.")
+
+    private suspend fun InMemoryWeatherForecastStore.latestPlaceName(): String? {
+        val latest = history().first()
+        return latest.location.placeName
+    }
 }

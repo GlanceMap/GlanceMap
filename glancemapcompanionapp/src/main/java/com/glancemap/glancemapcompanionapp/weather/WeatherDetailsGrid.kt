@@ -2,9 +2,11 @@ package com.glancemap.glancemapcompanionapp.weather
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -65,10 +67,10 @@ internal fun weatherDetailsGrid(
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Text(title, style = MaterialTheme.typography.titleSmall)
+        // Tiles in a row share the taller one's height; an odd last tile spans the row.
         tiles.chunked(2).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                row.forEach { tile -> weatherDetailTile(tile, Modifier.weight(1f)) }
-                if (row.size == 1) Spacer(Modifier.weight(1f))
+            Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                row.forEach { tile -> weatherDetailTile(tile, Modifier.weight(1f).fillMaxHeight()) }
             }
         }
     }
