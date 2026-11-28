@@ -31,35 +31,26 @@ internal fun phoneLibraryGpxPickerItems(
     return items.filter { it.filter == PhoneLibraryFilter.GPX }
 }
 
-/** Picks a GPX from the Library; [routesOnly] keeps it to saved routes for callers that need a route id. */
+/** Picks a GPX from the Library: saved routes, folder GPX and files received from the watch. */
 @Composable
 internal fun phoneLibraryGpxPicker(
     state: RouteLibraryUiState,
     gpxItems: List<PhoneMapGpxItem>,
-    routesOnly: Boolean,
     onPick: (PhoneLibraryItem) -> Unit,
     onDismiss: () -> Unit,
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     val context = LocalContext.current
-    val received by produceState(emptyList<PhoneLibraryItem.ReceivedGpx>(), routesOnly) {
-        if (!routesOnly) {
-            value =
-                withContext(Dispatchers.IO) {
-                    runCatching {
-                        receivedPhoneLibraryFiles(PhoneOfflineStorage(context).watchGpxExportsDirectory())
-                    }.getOrDefault(emptyList())
-                }
-        }
+    val received by produceState(emptyList<PhoneLibraryItem.ReceivedGpx>()) {
+        value =
+            withContext(Dispatchers.IO) {
+                runCatching {
+                    receivedPhoneLibraryFiles(PhoneOfflineStorage(context).watchGpxExportsDirectory())
+                }.getOrDefault(emptyList())
+            }
     }
     val all =
-        remember(state.routes, gpxItems, received, routesOnly) {
-            if (routesOnly) {
-                phoneLibraryGpxPickerItems(state.routes, emptyList(), emptyList())
-            } else {
-                phoneLibraryGpxPickerItems(state.routes, gpxItems, received)
-            }
-        }
+        remember(state.routes, gpxItems, received) { phoneLibraryGpxPickerItems(state.routes, gpxItems, received) }
     val items = filterPhoneLibraryItems(all, PhoneLibraryFilter.GPX, query)
     AlertDialog(
         onDismissRequest = onDismiss,

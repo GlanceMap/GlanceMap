@@ -5,12 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.diagnostics.CompanionJourneyDiagnostics
-import com.glancemap.glancemapcompanionapp.weather.FileWeatherForecastStore
-import com.glancemap.glancemapcompanionapp.weather.OpenMeteoWeatherForecastProvider
 import com.glancemap.glancemapcompanionapp.weather.WeatherForecast
-import com.glancemap.glancemapcompanionapp.weather.WeatherForecastRepository
-import com.glancemap.glancemapcompanionapp.weather.WeatherForecastSource
-import com.glancemap.shared.transfer.ActiveHikeSnapshot
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,6 +14,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+/** A forecast on the Weather page (Here, a searched place or a map point) and its load state. */
 data class RouteWeatherUiState(
     val isLoading: Boolean = false,
     val forecast: WeatherForecast? = null,
@@ -36,13 +32,6 @@ class RouteLibraryViewModel(
     val uiState: StateFlow<RouteLibraryUiState> = _uiState.asStateFlow()
     private val _selectedRouteDetails = MutableStateFlow<RouteLibraryRouteDetails?>(null)
     val selectedRouteDetails: StateFlow<RouteLibraryRouteDetails?> = _selectedRouteDetails.asStateFlow()
-    private val weatherForecastRepository =
-        WeatherForecastRepository(
-            provider = OpenMeteoWeatherForecastProvider(),
-            store = FileWeatherForecastStore(application),
-        )
-    private val _routeWeatherUiState = MutableStateFlow(RouteWeatherUiState())
-    val routeWeatherUiState: StateFlow<RouteWeatherUiState> = _routeWeatherUiState.asStateFlow()
 
     init {
         refresh()
@@ -141,75 +130,9 @@ class RouteLibraryViewModel(
             repository.contentUriFor(day)
         }
 
-    fun loadRouteWeather(
-        activeHikeSnapshot: ActiveHikeSnapshot?,
-        forceRefresh: Boolean,
-        plannedStartDistanceMeters: Double = 0.0,
-        phoneGuidanceDistanceMeters: Double? = null,
-        phoneGuidancePositionLabel: String = "Current phone route position",
-    ) {
-        val routeDetails =
-            _selectedRouteDetails.value
-                ?: run {
-                    CompanionJourneyDiagnostics.routeWeatherUnavailable()
-                    return
-                }
-        val weatherLocation =
-            routeDetails.weatherLocationFor(
-                activeHikeSnapshot = activeHikeSnapshot,
-                plannedStartDistanceMeters = plannedStartDistanceMeters,
-                phoneGuidanceDistanceMeters = phoneGuidanceDistanceMeters,
-                phoneGuidancePositionLabel = phoneGuidancePositionLabel,
-            )
-                ?: run {
-                    CompanionJourneyDiagnostics.routeWeatherUnavailable()
-                    return
-                }
-        CompanionJourneyDiagnostics.routeWeatherRequested(forceRefresh)
-        viewModelScope.launch {
-            _routeWeatherUiState.value =
-                _routeWeatherUiState.value.copy(
-                    isLoading = true,
-                    message = null,
-                )
-            runCatching {
-                withContext(Dispatchers.IO) {
-                    val result =
-                        weatherForecastRepository.forecast(
-                            location = weatherLocation,
-                            forceRefresh = forceRefresh,
-                            requireHourlyForecast = true,
-                        )
-                    result to weatherForecastRepository.history(weatherLocation)
-                }
-            }.onSuccess { result ->
-                CompanionJourneyDiagnostics.routeWeatherSucceeded(result.first.source)
-                _routeWeatherUiState.value =
-                    RouteWeatherUiState(
-                        forecast = result.first.forecast,
-                        isCached = result.first.source != WeatherForecastSource.NETWORK,
-                        isStale = result.first.source == WeatherForecastSource.STALE_CACHE,
-                        savedSnapshotCount = result.second.size,
-                    )
-            }.onFailure { error ->
-                if (error is CancellationException) throw error
-                CompanionJourneyDiagnostics.routeWeatherFailed(error)
-                _routeWeatherUiState.value =
-                    _routeWeatherUiState.value.copy(
-                        isLoading = false,
-                        message =
-                            getApplication<android.app.Application>().getString(
-                                R.string.route_library_weather_forecast_is_unavailable_check_your_connection,
-                            ),
-                    )
-            }
-        }
-    }
-
     private fun publishRouteState(state: RouteLibraryUiState) {
         _uiState.value = state
         loadSelectedRouteDetails(state.selectedRoute?.id)
-        _routeWeatherUiState.value = RouteWeatherUiState()
     }
 
     private fun loadSelectedRouteDetails(routeId: String?) {

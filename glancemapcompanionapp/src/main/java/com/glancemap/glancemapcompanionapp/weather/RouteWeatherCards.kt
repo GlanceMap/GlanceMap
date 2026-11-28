@@ -61,12 +61,12 @@ internal fun weatherDayRow(
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                weatherNumber(day.minimumTemperatureCelsius, "°"),
+                weatherTemperature(day.minimumTemperatureCelsius),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
-                weatherNumber(day.maximumTemperatureCelsius, "°"),
+                weatherTemperature(day.maximumTemperatureCelsius),
                 Modifier.padding(start = 6.dp),
                 style = MaterialTheme.typography.bodyMedium,
             )
@@ -91,13 +91,13 @@ private fun weatherDayNoteText(note: WeatherDayNote): String {
         when {
             note.storm -> stringResource(R.string.route_weather_day_storm)
             note.snowCentimeters != null ->
-                stringResource(R.string.route_weather_day_snow, weatherNumber(note.snowCentimeters, " cm"))
-            note.rainMillimeters != null -> weatherNumber(note.rainMillimeters, " mm")
+                stringResource(R.string.route_weather_day_snow, weatherSnow(note.snowCentimeters))
+            note.rainMillimeters != null -> weatherRain(note.rainMillimeters)
             else -> stringResource(R.string.route_weather_day_dry)
         }
     val gusts =
         note.gustKilometersPerHour?.let {
-            stringResource(R.string.route_weather_day_gusts, weatherNumber(it, ""))
+            stringResource(R.string.route_weather_day_gusts, weatherWind(it, withUnit = false))
         }
     return listOfNotNull(wet, gusts).joinToString(" · ")
 }
@@ -161,8 +161,8 @@ private fun weatherRange(
 
 @Composable
 private fun weatherTemperatureRange(part: WeatherDayPart): String {
-    val low = weatherNumber(part.minimumTemperatureCelsius, "")
-    val high = weatherNumber(part.maximumTemperatureCelsius, "")
+    val low = weatherTemperatureNumber(part.minimumTemperatureCelsius)
+    val high = weatherTemperatureNumber(part.maximumTemperatureCelsius)
     return if (low == high) "$high°" else weatherRange(low, "$high°")
 }
 

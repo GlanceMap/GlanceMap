@@ -45,13 +45,13 @@ internal fun weatherTodaySummary(
         weatherConditionIcon(forecast.current.weatherCode, Modifier.size(32.dp))
         Column(Modifier.weight(1f)) {
             Text(
-                weatherNumber(forecast.current.temperatureCelsius, "°"),
+                weatherTemperature(forecast.current.temperatureCelsius),
                 style = MaterialTheme.typography.headlineMedium,
             )
             Text(
                 stringResource(
                     R.string.route_weather_feels_like_condition,
-                    weatherNumber(forecast.current.apparentTemperatureCelsius, "°"),
+                    weatherTemperature(forecast.current.apparentTemperatureCelsius),
                     weatherConditionLabel(forecast.current.weatherCode),
                 ),
                 style = MaterialTheme.typography.bodySmall,
@@ -63,8 +63,8 @@ internal fun weatherTodaySummary(
                 Text(
                     stringResource(
                         R.string.route_weather_today_range,
-                        weatherNumber(it.minimumTemperatureCelsius, "°"),
-                        weatherNumber(it.maximumTemperatureCelsius, "°"),
+                        weatherTemperature(it.minimumTemperatureCelsius),
+                        weatherTemperature(it.maximumTemperatureCelsius),
                     ),
                     style = MaterialTheme.typography.bodyMedium,
                 )
@@ -134,21 +134,21 @@ private fun weatherWarningLine(warning: WeatherWarning): Pair<ImageVector, Strin
                     if (warning.snow) R.string.route_weather_warning_snow else R.string.route_weather_warning_rain,
                     weatherClock(warning.from),
                     weatherNumber(warning.maxChancePercent, "%"),
-                    weatherNumber(warning.millimeters, " mm", if (warning.millimeters < 10.0) 1 else 0),
+                    weatherRain(warning.millimeters, if (warning.millimeters < 10.0) 1 else 0),
                     warning.until.format(PhoneClockFormat.time),
                 )
         is WeatherWarning.Gusts ->
             Icons.Default.Air to
                 stringResource(
                     R.string.route_weather_warning_gusts,
-                    weatherNumber(warning.kilometersPerHour, " km/h"),
+                    weatherWind(warning.kilometersPerHour),
                     weatherClock(warning.at),
                 )
         is WeatherWarning.Cold ->
             Icons.Default.AcUnit to
                 stringResource(
                     R.string.route_weather_warning_cold,
-                    weatherNumber(warning.feelsLikeCelsius, "°"),
+                    weatherTemperature(warning.feelsLikeCelsius),
                     weatherClock(warning.at),
                 )
         is WeatherWarning.Storm ->

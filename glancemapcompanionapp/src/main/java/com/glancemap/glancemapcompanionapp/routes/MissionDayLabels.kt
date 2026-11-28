@@ -3,6 +3,7 @@ package com.glancemap.glancemapcompanionapp.routes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.weather.weatherTemperatureRange
 import kotlin.math.roundToInt
 
 @Composable
@@ -22,7 +23,7 @@ private fun MissionDayWeatherUiState?.forecastMetrics(): String {
     val rain = daily.mapNotNull { it.precipitationProbabilityPercent }.maxOrNull()
     val metrics =
         listOfNotNull(
-            if (low != null && high != null) "${low.roundToInt()}–${high.roundToInt()}°C" else null,
+            if (low != null && high != null) weatherTemperatureRange(low, high) else null,
             rain?.let { stringResource(R.string.mission_plan_rain_value, it.roundToInt()) },
             if (this?.samples?.any { it.isCached } == true) stringResource(R.string.adventure_saved_forecast) else null,
         )

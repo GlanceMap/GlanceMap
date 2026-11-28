@@ -33,13 +33,24 @@ internal fun weatherCompassLabel(degrees: Double?): String? =
         )
     }
 
-/** "13 km/h SE", or just the speed when the direction is unknown. */
+/** "Weather data by Open-Meteo.com", naming the chosen model when it is not Automatic. */
+@Composable
+internal fun weatherDataCredit(model: String?): String {
+    val chosen = WeatherForecastModel.fromApiModel(model)
+    return if (chosen == WeatherForecastModel.AUTOMATIC) {
+        stringResource(R.string.briefing_weather_data_by_open_meteo_com)
+    } else {
+        stringResource(R.string.weather_data_by_open_meteo_model, stringResource(chosen.nameRes))
+    }
+}
+
+/** "13 km/h SE" (or mph), or just the speed when the direction is unknown. */
 @Composable
 internal fun weatherWindLabel(
     speed: Double?,
     directionDegrees: Double?,
 ): String {
-    val value = weatherNumber(speed, " km/h")
+    val value = weatherWind(speed)
     return weatherCompassLabel(directionDegrees)?.let { stringResource(R.string.route_weather_wind_from, value, it) }
         ?: value
 }
@@ -63,8 +74,7 @@ internal fun weatherUvLabel(index: Double): String? {
 
 @Composable
 internal fun weatherVisibilityLabel(meters: Double): String? {
-    val kilometers = meters / METERS_PER_KILOMETER
-    val value = weatherNumber(kilometers, " km", if (kilometers < 10.0) 1 else 0)
+    val value = weatherDistance(meters)
     return weatherVisibilityLevel(meters)?.let { level ->
         stringResource(
             when (level) {
@@ -76,11 +86,3 @@ internal fun weatherVisibilityLabel(meters: Double): String? {
         )
     }
 }
-
-/** Snow depth in centimetres below one metre, then in metres. */
-internal fun weatherSnowDepth(meters: Double): String {
-    if (meters < 1.0) return weatherNumber(meters * 100.0, " cm")
-    return weatherNumber(meters, " m", 1)
-}
-
-internal const val METERS_PER_KILOMETER = 1000.0

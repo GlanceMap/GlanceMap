@@ -25,12 +25,14 @@ import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.PhoneClockFormat
 import com.glancemap.glancemapcompanionapp.weather.weatherConditionText
+import com.glancemap.glancemapcompanionapp.weather.weatherRain
+import com.glancemap.glancemapcompanionapp.weather.weatherTemperature
+import com.glancemap.glancemapcompanionapp.weather.weatherWind
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import kotlin.math.roundToInt
 
 private val optionDay: DateTimeFormatter = DateTimeFormatter.ofPattern("EEE d MMM")
 private val shareDay: DateTimeFormatter get() = PhoneClockFormat.withDate("EEE d MMM, ")
@@ -89,9 +91,9 @@ private fun OptionRow(
             if (option.rainMillimeters < DRY_MILLIMETERS) {
                 stringResource(R.string.hike_best_start_dry)
             } else {
-                stringResource(R.string.hike_best_start_rain, option.rainMillimeters)
+                stringResource(R.string.hike_best_start_rain, weatherRain(option.rainMillimeters, 1))
             },
-            option.maxGustKilometersPerHour?.let { stringResource(R.string.hike_best_start_gusts, it.roundToInt()) },
+            option.maxGustKilometersPerHour?.let { stringResource(R.string.hike_best_start_gusts, weatherWind(it)) },
             warnings.takeIf { it > 0 }?.let { stringResource(R.string.hike_best_start_warnings, it) },
             stringResource(R.string.hike_best_start_dark).takeIf {
                 option.alerts.any { it is PhoneHikeWeatherAlert.AfterSunset }
@@ -141,7 +143,7 @@ internal fun phoneHikeShareText(
                     stop.outlook?.let { outlook ->
                         listOfNotNull(
                             weatherConditionText(resources, outlook.weatherCode),
-                            outlook.temperatureCelsius?.let { "${it.roundToInt()}°C" },
+                            outlook.temperatureCelsius?.let { weatherTemperature(it, withUnit = true) },
                         ).joinToString(" ")
                     },
                 ).joinToString(" · ")

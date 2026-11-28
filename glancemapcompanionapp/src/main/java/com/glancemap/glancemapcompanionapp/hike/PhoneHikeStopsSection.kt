@@ -45,10 +45,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.PhoneClockFormat
+import com.glancemap.glancemapcompanionapp.weather.weatherTemperature
 import java.time.Instant
 import java.time.ZoneId
 import kotlin.math.abs
-import kotlin.math.roundToInt
 
 internal class PhoneHikeStopsState(
     val stops: List<PhoneHikeRouteWeatherStop>,
@@ -229,7 +229,11 @@ private fun StopRow(
                 Icon(phoneHikeConditionIcon(it), null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
             }
             outlook.temperatureCelsius?.let {
-                Text("${it.roundToInt()}°", Modifier.padding(start = 3.dp), style = MaterialTheme.typography.labelLarge)
+                Text(
+                    weatherTemperature(it),
+                    Modifier.padding(start = 3.dp),
+                    style = MaterialTheme.typography.labelLarge,
+                )
             }
         }
         stop.checkpoint?.let { checkpoint ->

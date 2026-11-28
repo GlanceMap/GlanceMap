@@ -35,10 +35,10 @@ import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.PhoneClockFormat
+import com.glancemap.glancemapcompanionapp.weather.weatherTemperature
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import kotlin.math.roundToInt
 
 private val graphClock: DateTimeFormatter get() = PhoneClockFormat.time
 private val LivePositionColor = Color(0xFF0284C7)
@@ -274,7 +274,7 @@ private fun DrawScope.drawHourRow(
         mark.symbol?.let { drawPhoneHikeSymbol(it, mark.night, Offset(x, 15.dp.toPx()), iconSize) }
         mark.temperatureCelsius?.let { celsius ->
             paints.temperature.color = (if (celsius > 0.0) PhoneHikeWarmColor else PhoneHikeRainColor).toArgb()
-            nativeText("${celsius.roundToInt()}°", x, 38.dp.toPx(), paints.temperature)
+            nativeText(weatherTemperature(celsius), x, 38.dp.toPx(), paints.temperature)
         }
     }
 }
@@ -286,7 +286,7 @@ private fun DrawScope.drawFreezingLabel(
     paints: GraphPaints,
 ) {
     val (start, level) = drawPhoneHikeFreezingLevel(chart, frame) ?: return
-    val text = "0 °C · ${phoneHikeElevationText(level, metric)}"
+    val text = "${weatherTemperature(0.0, withUnit = true)} · ${phoneHikeElevationText(level, metric)}"
     val previous = paints.label.color
     paints.label.color = PhoneHikeFreezingColor.toArgb()
     val x = (start.x + 3.dp.toPx()).coerceAtMost(frame.right - paints.label.measureText(text))

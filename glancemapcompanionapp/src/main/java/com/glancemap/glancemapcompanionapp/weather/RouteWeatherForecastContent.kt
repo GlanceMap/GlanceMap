@@ -172,7 +172,7 @@ private fun weatherHourTile(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             weatherConditionIcon(tile.code, Modifier.size(22.dp))
-            Text(weatherNumber(tile.temperature, "°"), style = MaterialTheme.typography.titleSmall)
+            Text(weatherTemperature(tile.temperature), style = MaterialTheme.typography.titleSmall)
             weatherHourWind(tile.wind, tile.windDirection)
             weatherNotableRain(tile.rainChance)
         }
@@ -198,7 +198,7 @@ private fun weatherHourWind(
             )
         }
         Text(
-            weatherNumber(speed, ""),
+            weatherWind(speed, withUnit = false),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

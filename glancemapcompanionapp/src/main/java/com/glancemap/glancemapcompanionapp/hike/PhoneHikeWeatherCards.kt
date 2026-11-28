@@ -38,6 +38,11 @@ import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.PhoneClockFormat
 import com.glancemap.glancemapcompanionapp.weather.WeatherHourlyOutlook
+import com.glancemap.glancemapcompanionapp.weather.weatherDataCredit
+import com.glancemap.glancemapcompanionapp.weather.weatherDistance
+import com.glancemap.glancemapcompanionapp.weather.weatherRain
+import com.glancemap.glancemapcompanionapp.weather.weatherTemperature
+import com.glancemap.glancemapcompanionapp.weather.weatherWind
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -112,7 +117,7 @@ private fun AlertLine(
                 Icons.Default.Air to
                     stringResource(
                         R.string.hike_alert_gusts,
-                        alert.kilometersPerHour.roundToInt(),
+                        weatherWind(alert.kilometersPerHour),
                         time(alert.at),
                         distance(alert.meters),
                     )
@@ -120,7 +125,7 @@ private fun AlertLine(
                 Icons.Default.AcUnit to
                     stringResource(
                         R.string.hike_alert_cold,
-                        alert.feelsLikeCelsius.roundToInt(),
+                        weatherTemperature(alert.feelsLikeCelsius, withUnit = true),
                         time(alert.at),
                         distance(alert.meters),
                     )
@@ -180,16 +185,16 @@ internal fun PhoneHikeCursorWeatherCard(
 @Composable
 private fun forecastLine(forecast: WeatherHourlyOutlook): String =
     listOfNotNull(
-        forecast.temperatureCelsius?.let { "${it.roundToInt()}°C" },
-        forecast.apparentTemperatureCelsius?.let { stringResource(R.string.hike_feels_like, it.roundToInt()) },
+        forecast.temperatureCelsius?.let { weatherTemperature(it, withUnit = true) },
+        forecast.apparentTemperatureCelsius?.let { stringResource(R.string.hike_feels_like, weatherTemperature(it)) },
         forecast.precipitationProbabilityPercent?.let { probability ->
             forecast.precipitationMillimeters?.takeIf { it > 0.0 }?.let {
-                stringResource(R.string.hike_bubble_rain_amount, probability.roundToInt(), it)
+                stringResource(R.string.hike_bubble_rain_amount, probability.roundToInt(), weatherRain(it, 1))
             } ?: stringResource(R.string.hike_bubble_rain, probability.roundToInt())
         },
-        forecast.windGustKilometersPerHour?.let { stringResource(R.string.hike_weather_gust_only, it.roundToInt()) },
+        forecast.windGustKilometersPerHour?.let { stringResource(R.string.hike_weather_gust_only, weatherWind(it)) },
         forecast.visibilityMeters?.takeIf { it < LOW_VISIBILITY_METERS }?.let {
-            stringResource(R.string.hike_weather_visibility, it / 1_000.0)
+            stringResource(R.string.hike_weather_visibility, weatherDistance(it))
         },
     ).joinToString(" · ")
 
@@ -215,7 +220,7 @@ internal fun PhoneHikeWeatherFooter(
             fetched,
         )
     Text(
-        "$freshness · ${stringResource(R.string.briefing_weather_data_by_open_meteo_com)}",
+        "$freshness · ${weatherDataCredit(samples.firstNotNullOfOrNull { it.forecast.model })}",
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         maxLines = 1,

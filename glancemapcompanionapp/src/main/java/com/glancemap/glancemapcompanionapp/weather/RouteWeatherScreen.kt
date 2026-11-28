@@ -15,7 +15,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Route
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
@@ -63,7 +62,7 @@ internal fun routeWeatherScreen(
             }
             IconButton(
                 onClick = { onLoadWeather(true) },
-                enabled = state.routeName != null && !state.isPreparingRoute && !state.weather.isLoading,
+                enabled = state.placeLabel != null && !state.weather.isLoading,
             ) {
                 Icon(Icons.Default.Refresh, stringResource(R.string.briefing_refresh_weather))
             }
@@ -78,20 +77,20 @@ internal fun routeWeatherScreen(
             state.weather.forecast?.let { forecast ->
                 routeWeatherForecastContent(forecast, state.isSavedSnapshot)
             }
-            weatherAttribution()
+            weatherAttribution(state.weather.forecast?.model)
         }
     }
 }
 
-internal enum class WeatherSource { HERE, MAP, ROUTE }
+/** Route weather lives in the Activity, which times each point to the planned arrival. */
+internal enum class WeatherSource { HERE, MAP }
 
 @Composable
 private fun weatherSource(state: RouteWeatherScreenState): WeatherSource? =
     when {
         state.isSavedSnapshot -> null
-        state.isRoute -> WeatherSource.ROUTE.takeIf { state.routeName != null }
-        state.routeName == null -> null
-        state.routeName == stringResource(R.string.weather_current_location) -> WeatherSource.HERE
+        state.placeLabel == null -> null
+        state.placeLabel == stringResource(R.string.weather_current_location) -> WeatherSource.HERE
         else -> WeatherSource.MAP
     }
 
@@ -116,12 +115,6 @@ private fun weatherSourceRow(
             Icons.Default.Place,
             { onChooseSource(WeatherSource.MAP) },
         )
-        weatherSourceChip(
-            selected == WeatherSource.ROUTE,
-            R.string.weather_source_route,
-            Icons.Default.Route,
-            { onChooseSource(WeatherSource.ROUTE) },
-        )
     }
 }
 
@@ -144,7 +137,7 @@ private fun weatherSourceChip(
 @Composable
 private fun weatherPlaceAndStatus(state: RouteWeatherScreenState) {
     val forecast = state.weather.forecast
-    if (forecast == null && state.routeName == null) return
+    if (forecast == null && state.placeLabel == null) return
     Column(Modifier.padding(horizontal = 4.dp).padding(bottom = 12.dp)) {
         Text(
             weatherPlace(state, forecast),
@@ -168,28 +161,24 @@ private fun weatherPlace(
     state: RouteWeatherScreenState,
     forecast: WeatherForecast?,
 ): String {
-    if (forecast == null) return state.routeName.orEmpty()
-    val place = weatherPlaceName(state, forecast)
+    if (forecast == null) return state.placeLabel.orEmpty()
+    val place = weatherPlaceName(state.isSavedSnapshot, forecast)
     return forecast.placeElevationMeters()?.let {
-        stringResource(R.string.route_weather_location, place, weatherNumber(it, " m"))
+        stringResource(R.string.route_weather_location, place, weatherHeight(it))
     } ?: place
 }
 
 @Composable
 private fun weatherPlaceName(
-    state: RouteWeatherScreenState,
+    isSavedSnapshot: Boolean,
     forecast: WeatherForecast,
 ): String {
     val location = forecast.location
-    val pointLabel = weatherPointLabel(location)
-    if (state.isRoute && state.routeName != null) {
-        return stringResource(R.string.route_weather_location, state.routeName, pointLabel)
-    }
     // Town or area first for generic points ("Here", a bare map point), next to the coordinates.
     val coordinates = weatherCoordinates(location)
     val title = weatherPlaceTitle(location)
     val area = location.placeName?.takeIf { it != title }
-    val showCoordinates = title != coordinates && (state.isSavedSnapshot || title == location.placeName)
+    val showCoordinates = title != coordinates && (isSavedSnapshot || title == location.placeName)
     return listOfNotNull(title, area, coordinates.takeIf { showCoordinates })
         .reduce { joined, part -> stringResource(R.string.route_weather_location, joined, part) }
 }
@@ -224,7 +213,7 @@ private fun weatherLoadStatus(
     onLoad: (Boolean) -> Unit,
 ) {
     when {
-        state.isPreparingRoute || state.isLocating || state.weather.isLoading -> {
+        state.isLocating || state.weather.isLoading -> {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -232,13 +221,7 @@ private fun weatherLoadStatus(
                 CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
                 Text(
                     stringResource(
-                        if (state.isLocating) {
-                            R.string.weather_finding_location
-                        } else if (state.isPreparingRoute) {
-                            R.string.briefing_preparing_gpx_forecast_location
-                        } else {
-                            if (state.isRoute) R.string.briefing_loading_route_forecast else R.string.weather_loading
-                        },
+                        if (state.isLocating) R.string.weather_finding_location else R.string.weather_loading,
                     ),
                     style = MaterialTheme.typography.bodySmall,
                 )
@@ -247,20 +230,12 @@ private fun weatherLoadStatus(
         state.weather.forecast == null -> {
             Text(
                 stringResource(
-                    if (state.routeName == null) {
-                        R.string.weather_choose_source
-                    } else {
-                        if (state.isRoute) R.string.route_weather_ready_to_load else R.string.weather_ready_to_load
-                    },
+                    if (state.placeLabel == null) R.string.weather_choose_source else R.string.weather_ready_to_load,
                 ),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            if (state.routeName != null) {
-                Button(onClick = { onLoad(false) }) {
-                    val label =
-                        if (state.isRoute) R.string.briefing_load_route_weather else R.string.weather_load
-                    Text(stringResource(label))
-                }
+            if (state.placeLabel != null) {
+                Button(onClick = { onLoad(false) }) { Text(stringResource(R.string.weather_load)) }
             }
         }
     }
@@ -268,7 +243,7 @@ private fun weatherLoadStatus(
 }
 
 @Composable
-private fun weatherAttribution() {
+private fun weatherAttribution(model: String?) {
     val uriHandler = LocalUriHandler.current
     val context = LocalContext.current
     TextButton(
@@ -279,7 +254,7 @@ private fun weatherAttribution() {
         },
         modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
     ) {
-        Text(stringResource(R.string.briefing_weather_data_by_open_meteo_com))
+        Text(weatherDataCredit(model))
     }
 }
 

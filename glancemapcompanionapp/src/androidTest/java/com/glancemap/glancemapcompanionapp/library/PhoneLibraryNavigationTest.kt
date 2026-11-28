@@ -75,7 +75,8 @@ class PhoneLibraryNavigationTest {
                         routes = listOf(route("one", "Forest loop"), route("two", "Alpine ridge")),
                         isLoading = false,
                     ),
-                    onPick = { selected = it },
+                    gpxItems = emptyList(),
+                    onPick = { selected = (it as? PhoneLibraryItem.Gpx)?.route?.id },
                     onDismiss = {},
                 )
             }

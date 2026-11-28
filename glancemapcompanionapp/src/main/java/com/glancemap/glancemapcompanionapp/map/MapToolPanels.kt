@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.localization.phoneLanguagePicker
+import com.glancemap.glancemapcompanionapp.weather.WeatherForecastModel
 import java.io.File
 import java.util.Locale
 
@@ -898,7 +899,27 @@ private fun mapToolsActivitySettings(
         onSelect = { isMetric -> onSettingsChanged(settings.copy(isMetric = isMetric)) },
     )
     phoneTimeFormatSetting(settings, onSettingsChanged)
+    phoneWeatherModelSetting(settings, onSettingsChanged)
     phoneLanguagePicker()
+}
+
+/** The Open-Meteo forecast model, each named with what it is best at. */
+@Composable
+private fun phoneWeatherModelSetting(
+    settings: PhoneGeneralSettings,
+    onSettingsChanged: (PhoneGeneralSettings) -> Unit,
+) {
+    val options =
+        WeatherForecastModel.entries.map { model ->
+            val name = stringResource(model.nameRes)
+            model to stringResource(R.string.weather_model_option, name, stringResource(model.hintRes))
+        }
+    mapToolsMapSettingPicker(
+        label = stringResource(R.string.weather_model_setting),
+        selectedLabel = options.first { it.first == settings.weatherModel }.second,
+        options = options,
+        onSelect = { model -> onSettingsChanged(settings.copy(weatherModel = model)) },
+    )
 }
 
 @Composable

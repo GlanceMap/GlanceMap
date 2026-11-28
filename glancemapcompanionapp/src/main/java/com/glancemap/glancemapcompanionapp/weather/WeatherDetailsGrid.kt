@@ -32,7 +32,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 import java.time.LocalDate
-import kotlin.math.roundToInt
 
 private data class WeatherDetailTile(
     val icon: ImageVector,
@@ -110,9 +109,9 @@ private fun rainTile(selection: RouteWeatherSelection): WeatherDetailTile {
     return WeatherDetailTile(
         Icons.Default.WaterDrop,
         stringResource(R.string.route_weather_rain),
-        amount?.let { stringResource(R.string.route_weather_value_pair, chance, weatherNumber(it, " mm", 1)) }
+        amount?.let { stringResource(R.string.route_weather_value_pair, chance, weatherRain(it, 1)) }
             ?: chance,
-        selection.feelsLike?.let { stringResource(R.string.route_weather_feels_like, weatherNumber(it, "°")) },
+        selection.feelsLike?.let { stringResource(R.string.route_weather_feels_like, weatherTemperature(it)) },
     )
 }
 
@@ -122,7 +121,7 @@ private fun windTile(selection: RouteWeatherSelection) =
         Icons.Default.Air,
         stringResource(R.string.route_weather_wind),
         weatherWindLabel(selection.wind, selection.windDirection),
-        selection.gusts?.let { stringResource(R.string.route_weather_gusts, weatherNumber(it, " km/h")) },
+        selection.gusts?.let { stringResource(R.string.route_weather_gusts, weatherWind(it)) },
     )
 
 @Composable
@@ -139,8 +138,8 @@ private fun zeroLevelTile(
         }
     return WeatherDetailTile(
         Icons.Default.Thermostat,
-        stringResource(R.string.route_weather_zero_level),
-        weatherNumber(level, " m"),
+        stringResource(R.string.route_weather_zero_level, weatherTemperature(0.0)),
+        weatherHeight(level),
         relation,
     )
 }
@@ -148,14 +147,14 @@ private fun zeroLevelTile(
 @Composable
 private fun higherUpTile(upper: WeatherUpperAirOutlook?): WeatherDetailTile? {
     val level = upper ?: return null
-    val height = weatherNumber(level.heightMeters?.let { (it / 100.0).roundToInt() * 100.0 }, " m")
+    val height = weatherHeight(level.heightMeters, roundTo = 100.0)
     return WeatherDetailTile(
         Icons.Default.Landscape,
         stringResource(R.string.route_weather_higher_up, height),
         stringResource(
             R.string.route_weather_value_pair,
-            weatherNumber(level.temperatureCelsius, "°"),
-            weatherNumber(level.windSpeedKilometersPerHour, " km/h"),
+            weatherTemperature(level.temperatureCelsius),
+            weatherWind(level.windSpeedKilometersPerHour),
         ),
         weatherCompassLabel(level.windDirectionDegrees)?.let {
             stringResource(R.string.route_weather_wind_from_direction, it)
@@ -193,7 +192,7 @@ private fun snowTile(hour: WeatherHourlyOutlook?): WeatherDetailTile? {
     val depth = hour?.snowDepthMeters?.takeIf { it.isFinite() && it > 0.0 }
     val falling = hour?.snowfallCentimeters?.takeIf { it.isFinite() && it >= SNOWFALL_SHOWN_CENTIMETERS }
     if (depth == null && falling == null) return null
-    val fallingText = falling?.let { stringResource(R.string.route_weather_snowfall_hour, weatherNumber(it, " cm", 1)) }
+    val fallingText = falling?.let { stringResource(R.string.route_weather_snowfall_hour, weatherSnow(it, 1)) }
     return WeatherDetailTile(
         Icons.Default.AcUnit,
         stringResource(R.string.route_weather_snow),

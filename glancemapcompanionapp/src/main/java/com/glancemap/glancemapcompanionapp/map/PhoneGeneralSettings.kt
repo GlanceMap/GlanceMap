@@ -2,6 +2,9 @@ package com.glancemap.glancemapcompanionapp.map
 
 import android.content.Context
 import android.text.format.DateFormat
+import com.glancemap.glancemapcompanionapp.weather.WeatherForecastModel
+import com.glancemap.glancemapcompanionapp.weather.WeatherForecastModelSelection
+import com.glancemap.glancemapcompanionapp.weather.WeatherUnits
 
 internal enum class PhoneActivityProfile(
     val storageValue: String,
@@ -24,6 +27,7 @@ internal data class PhoneGeneralSettings(
     val backpackWeightKg: Float = DEFAULT_PHONE_BACKPACK_WEIGHT_KG,
     val bikeWeightKg: Float = DEFAULT_PHONE_BIKE_WEIGHT_KG,
     val timeFormat: PhoneTimeFormat = PhoneTimeFormat.SYSTEM,
+    val weatherModel: WeatherForecastModel = WeatherForecastModel.AUTOMATIC,
 ) {
     fun normalized(): PhoneGeneralSettings =
         copy(
@@ -39,11 +43,16 @@ internal class PhoneGeneralSettingsPreferences(
     private val appContext = context.applicationContext
     private val preferences = appContext.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
 
-    /** Loading also refreshes [PhoneClockFormat], which picks up a change to the phone's own setting. */
-    fun load(): PhoneGeneralSettings = readSettings().also(::applyClockFormat)
+    /**
+     * Loading also refreshes [PhoneClockFormat], which picks up a change to the phone's own setting, and
+     * publishes the weather units and forecast model.
+     */
+    fun load(): PhoneGeneralSettings = readSettings().also(::applyFormats)
 
-    private fun applyClockFormat(settings: PhoneGeneralSettings) {
+    private fun applyFormats(settings: PhoneGeneralSettings) {
         PhoneClockFormat.apply(settings.timeFormat, DateFormat.is24HourFormat(appContext))
+        WeatherUnits.apply(settings.isMetric)
+        WeatherForecastModelSelection.apply(settings.weatherModel)
     }
 
     private fun readSettings(): PhoneGeneralSettings =
@@ -57,6 +66,7 @@ internal class PhoneGeneralSettingsPreferences(
             backpackWeightKg = preferences.getFloat(KEY_BACKPACK_WEIGHT_KG, DEFAULT_PHONE_BACKPACK_WEIGHT_KG),
             bikeWeightKg = preferences.getFloat(KEY_BIKE_WEIGHT_KG, DEFAULT_PHONE_BIKE_WEIGHT_KG),
             timeFormat = PhoneTimeFormat.fromStorageValue(preferences.getString(KEY_TIME_FORMAT, null)),
+            weatherModel = WeatherForecastModel.fromStorageValue(preferences.getString(KEY_WEATHER_MODEL, null)),
         ).normalized()
 
     fun isOnlineSearchEnabled(): Boolean = preferences.getBoolean(KEY_ONLINE_SEARCH_ENABLED, true)
@@ -81,8 +91,9 @@ internal class PhoneGeneralSettingsPreferences(
             .putFloat(KEY_BACKPACK_WEIGHT_KG, normalized.backpackWeightKg)
             .putFloat(KEY_BIKE_WEIGHT_KG, normalized.bikeWeightKg)
             .putString(KEY_TIME_FORMAT, normalized.timeFormat.storageValue)
+            .putString(KEY_WEATHER_MODEL, normalized.weatherModel.storageValue)
             .apply()
-        applyClockFormat(normalized)
+        applyFormats(normalized)
         return normalized
     }
 
@@ -94,6 +105,7 @@ internal class PhoneGeneralSettingsPreferences(
         const val KEY_BACKPACK_WEIGHT_KG = "backpack_weight_kg"
         const val KEY_BIKE_WEIGHT_KG = "bike_weight_kg"
         const val KEY_TIME_FORMAT = "time_format"
+        const val KEY_WEATHER_MODEL = "weather_model"
         const val KEY_ONLINE_SEARCH_ENABLED = "online_search_enabled"
         const val KEY_ONLINE_ROUTING_ENABLED = "online_routing_enabled"
     }

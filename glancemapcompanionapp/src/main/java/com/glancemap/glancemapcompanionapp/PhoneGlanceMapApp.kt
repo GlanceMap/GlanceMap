@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.res.Configuration
 import com.glancemap.glancemapcompanionapp.localization.PhoneAppLanguageSettings
 import com.glancemap.glancemapcompanionapp.map.PhoneCustomThemes
+import com.glancemap.glancemapcompanionapp.map.PhoneGeneralSettingsPreferences
 import com.glancemap.glancemapcompanionapp.map.PhoneMapGpxSettingsPreferences
 
 class PhoneGlanceMapApp : Application() {
@@ -13,6 +14,8 @@ class PhoneGlanceMapApp : Application() {
         PhoneCustomThemes.initialize(this)
         // Publishes the stored elevation filter before guidance or a hike plan builds its first session.
         PhoneMapGpxSettingsPreferences(this).load()
+        // Publishes the clock format, weather units and forecast model before any screen or forecast request.
+        PhoneGeneralSettingsPreferences(this).load()
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {

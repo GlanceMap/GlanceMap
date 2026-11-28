@@ -15,12 +15,12 @@
     <string name="hike_depart_chip">Depart %1$s</string>
     <string name="hike_arrive_chip">Arrive %1$s</string>
     <string name="hike_alert_wet">%1$s likely %2$s–%3$s · %4$s–%5$s</string>
-    <string name="hike_alert_gusts">Gusts up to %1$d km/h · %2$s · %3$s</string>
-    <string name="hike_alert_cold">Feels like %1$d°C · %2$s · %3$s</string>
+    <string name="hike_alert_gusts">Gusts up to %1$s · %2$s · %3$s</string>
+    <string name="hike_alert_cold">Feels like %1$s · %2$s · %3$s</string>
     <string name="hike_alert_after_sunset">Finishes after sunset (%1$s)</string>
-    <string name="hike_feels_like">feels %1$d°</string>
-    <string name="hike_weather_gust_only">Gusts %1$d km/h</string>
-    <string name="hike_weather_visibility">%1$.0f km</string>
+    <string name="hike_feels_like">feels %1$s</string>
+    <string name="hike_weather_gust_only">Gusts %1$s</string>
+    <string name="hike_weather_visibility">%1$s</string>
     <string name="hike_bubble_rain">Rain %1$d%%</string>
     <string name="hike_stop_start">Start</string>
     <string name="hike_stop_finish">Finish</string>
@@ -48,7 +48,7 @@
     <string name="hike_close_today_title">Close Today’s activity?</string>
     <string name="hike_close_today_message">Phone guidance follows Today’s activity and will stop. Its plan is kept if you open the route again. REC and watch guidance continue separately.</string>
     <string name="hike_close_all_message">Phone guidance follows Today’s activity and will stop. All plans are kept if you open the routes again. REC and watch guidance continue separately.</string>
-    <string name="hike_bubble_rain_amount">Rain %1$d%% · %2$.1f mm</string>
+    <string name="hike_bubble_rain_amount">Rain %1$d%% · %2$s</string>
     <string name="hike_alert_low_daylight">Only %1$d min of daylight left at the finish (sunset %2$s)</string>
     <string name="hike_start_handle">Start %1$s</string>
     <string name="hike_start_handle_description">Slide to move the start earlier or later</string>
@@ -81,8 +81,8 @@
     <string name="hike_best_start_intro">Best start of each day from the loaded forecast, driest and calmest first. Tap one to use it.</string>
     <string name="hike_best_start_none">The loaded forecast does not cover the next days. Refresh the weather and try again.</string>
     <string name="hike_best_start_dry">Dry</string>
-    <string name="hike_best_start_rain">%1$.1f mm rain</string>
-    <string name="hike_best_start_gusts">gusts %1$d km/h</string>
+    <string name="hike_best_start_rain">%1$s rain</string>
+    <string name="hike_best_start_gusts">gusts %1$s</string>
     <string name="hike_best_start_warnings">%1$d warnings</string>
     <string name="hike_best_start_dark">ends after sunset</string>
     <string name="hike_today_badge">Today’s activity</string>

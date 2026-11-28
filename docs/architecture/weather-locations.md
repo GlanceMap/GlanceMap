@@ -1,13 +1,16 @@
 # Weather locations
 
-The companion Weather page supports the existing GPX route forecast plus explicitly
-requested current-location and map-selected forecasts. Choose on map opens the retained
+The companion Weather page has two sources: the explicitly requested current location (Here)
+and a map-selected point (Map). Route weather lives in the Activity (`todays-hike-weather.md`),
+which forecasts several route points for the planned arrival at each; the Weather page's former
+Route source, which forecast one route point from now, was removed. Choose on map opens the retained
 main map: tap/long-press a point, choose a POI or search result, or use the map centre.
 Selection returns to Weather and loads that point. Cancel returns without replacing the
-previous weather target. The forecast page needs no imported route for either new mode.
+previous weather target. The forecast page needs no imported route.
 
-`LocationWeatherController` owns only the standalone location forecast. It does not write
-`RouteLibraryViewModel.routeWeatherUiState`, Mission Plan or Live Hike weather. Changing
+`LocationWeatherController` owns the Weather page forecast. It does not write Mission Plan,
+Activity or Live Hike weather. Debug capture logs `event=weather` requests and outcomes
+(source or failure reason only). Changing
 locations clears the old forecast immediately; refreshing the same location keeps its
 forecast visible. Requests cancel when superseded or when the weather page stops, with
 generation checks against non-cooperative late replies. A cancelled late location fix
@@ -38,10 +41,32 @@ point unnamed. The name is stored as `placeName` on the forecast location and sa
 snapshot, so cached and history forecasts keep it offline, and a refreshed forecast of the same
 point reuses the previous snapshot's name instead of looking it up again. The header
 shows the name before the coordinates (or after a picked place's own name); History uses it as
-the entry title. Route weather keeps the route name.
+the entry title. Older saved route forecasts keep their point label ("Route start").
 
 The Details tiles are laid out in rows of two with equal heights, and an odd last tile spans the
 row. Choose on map uses the compact top prompt, clear of the pointer and the bottom panel.
+
+## Units and forecast model
+
+Weather text follows General settings > Units. Forecasts are always requested and saved in metric
+(°C, km/h, mm, cm, m); only the shown text is converted (`WeatherUnits.kt`) on the Weather page,
+in the Hike planner and in Mission Plan. Warnings and thresholds keep comparing the metric values,
+so a gust warning means the same in both unit systems. `PhoneGeneralSettingsPreferences` publishes
+the units at app start and on every save, like the clock format.
+
+The same settings page has a Weather forecast choice (`WeatherForecastModel`): Automatic, ECMWF
+(`ecmwf_ifs`), Météo-France (`meteofrance_seamless`), DWD ICON (`dwd_icon_seamless`) and
+MeteoSwiss (`meteoswiss_icon_seamless`), all from Open-Meteo, so nothing new is sent and the
+privacy policy is unchanged. Automatic sends no `models` parameter. Any other choice asks for
+`<model>,best_match` in one request; Open-Meteo then suffixes each hourly and daily series with its
+model, and `mergeOpenMeteoModels` keeps the chosen model's value wherever it has one and Automatic's
+otherwise. Measured for the Alps on 2026-11-28: Météo-France covers 4 days with no rain chance,
+freezing level or snow depth, MeteoSwiss 5 days, ICON 8, and ECMWF has no freezing level or
+700 hPa data, so those come from Automatic and every model still shows ten days. Current
+conditions come from the chosen model. The forecast saves its model, the credit line names it
+("Weather data by Open-Meteo.com · Météo-France"), and a cached or saved forecast from another
+model is fetched again instead of reused; the stale fallback after a failed request may still show
+the previous model's forecast, credited to it.
 
 ## Saved forecasts
 
@@ -52,12 +77,12 @@ entry displays that exact snapshot offline, with hours and dates anchored to the
 time. Refresh is explicit and uses the saved coordinates and elevation. The existing
 limits of 12 snapshots per location and 96 overall apply.
 
-Leaving and reopening Weather keeps the last forecast shown (route, place or saved snapshot);
+Leaving and reopening Weather keeps the last forecast shown (place or saved snapshot);
 opening the menu entry no longer resets it. When there is nothing to show, such as on the first
 visit after the app restarts, Weather opens the newest saved forecast as a saved snapshot.
 
 History's Clear history button asks for confirmation, then deletes the whole shared snapshot
-file and the location repository's in-memory cache. Because route, Mission Plan and Hike
+file and the location repository's in-memory cache. Because Mission Plan and Activity
 weather share that file, they need a fresh load before they work offline again. A displayed
 saved snapshot is cleared with it; a live forecast on screen stays. If deletion fails, a toast
 says so and the history is unchanged.
@@ -66,9 +91,9 @@ says so and the history is unchanged.
 
 The page is kept to what matters outdoors, in this order:
 
-1. One row of Here / Map / Route chips picks the source (Route opens the GPX picker). Below it
-   the place (route and forecast point, a map-picked name, or coordinates) with its height: the
-   GPX elevation when the point has one, otherwise the terrain height Open-Meteo used
+1. One row of Here / Map chips picks the source; neither is selected before a place is chosen.
+   Below it the place (a map-picked name, the town or area, or coordinates) with its height: the
+   saved point's elevation when it has one, otherwise the terrain height Open-Meteo used
    (`placeElevationMeters`). One muted line gives the update date and time ("Updated Fri 27 Nov,
    09:48") and the cached state.
 2. Today at a glance (`WeatherTodaySummary.kt`): temperature now, feels-like and condition;

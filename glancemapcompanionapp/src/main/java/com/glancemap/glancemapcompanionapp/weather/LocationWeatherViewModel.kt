@@ -4,8 +4,10 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.diagnostics.CompanionJourneyDiagnostics
 import com.glancemap.glancemapcompanionapp.map.PhoneGeneralSettingsPreferences
 import com.glancemap.glancemapcompanionapp.routes.RouteWeatherUiState
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -30,14 +32,20 @@ internal class LocationWeatherViewModel(
             scope = viewModelScope,
             forecast = { location, forceRefresh ->
                 withContext(Dispatchers.IO) {
+                    CompanionJourneyDiagnostics.weatherRequested(forceRefresh)
                     val result =
-                        repository.forecastWithPlaceName(location, forceRefresh) {
-                            if (generalSettings.isOnlineSearchEnabled()) {
-                                placeNames.placeName(location.latitude, location.longitude)
-                            } else {
-                                null
+                        runCatching {
+                            repository.forecastWithPlaceName(location, forceRefresh) {
+                                if (generalSettings.isOnlineSearchEnabled()) {
+                                    placeNames.placeName(location.latitude, location.longitude)
+                                } else {
+                                    null
+                                }
                             }
-                        }
+                        }.onFailure { error ->
+                            if (error !is CancellationException) CompanionJourneyDiagnostics.weatherFailed(error)
+                        }.getOrThrow()
+                    CompanionJourneyDiagnostics.weatherSucceeded(result.source)
                     val forecast = result.forecast
                     RouteWeatherUiState(
                         forecast = forecast.copy(location = forecast.location.copy(label = location.label)),

@@ -110,13 +110,13 @@ water, or hazard conditions.
 
 ## Companion Weather Context
 
-The companion can load a short weather context for the selected route through a provider-neutral
-`WeatherForecastProvider` boundary. The first provider is Open-Meteo.
+The companion loads route weather through a provider-neutral `WeatherForecastProvider` boundary;
+the first provider is Open-Meteo. Route weather is shown in the Activity and Mission Plan (see
+`todays-hike-weather.md`); the Weather page itself covers Here and map-selected points only.
 
 - A forecast request is always explicit: the companion makes no background weather requests.
-- It sends a coordinate from the locally stored GPX route, not the phone's live location. For a
-  matching active hike, the coordinate is the GPX point nearest the watch-reported route progress;
-  otherwise it is the route start. GPX elevation is sent when available.
+- Route forecasts send coordinates from the locally stored GPX route, not the phone's live
+  location. GPX elevation is sent when available.
 - The response contains current conditions, a near-term hourly outlook, and a 10-day daily
   outlook. It is fresh for 30 minutes in memory, then falls back to the latest locally saved
   snapshot when appropriate. A failed refresh may show that saved snapshot as stale.

@@ -77,12 +77,12 @@ class CompanionJourneyDiagnosticsTest {
     fun recordsWeatherSourceWithoutForecastContents() {
         PhoneDebugCapture.start()
 
-        CompanionJourneyDiagnostics.routeWeatherRequested(forceRefresh = true)
-        CompanionJourneyDiagnostics.routeWeatherSucceeded(WeatherForecastSource.STALE_CACHE)
+        CompanionJourneyDiagnostics.weatherRequested(forceRefresh = true)
+        CompanionJourneyDiagnostics.weatherSucceeded(WeatherForecastSource.STALE_CACHE)
 
         val lines = PhoneDebugCapture.snapshot()
         assertEquals(2, lines.size)
-        assertTrue(lines[0].contains("event=route_weather outcome=requested refresh=true"))
-        assertTrue(lines[1].contains("event=route_weather outcome=success source=stale_cache"))
+        assertTrue(lines[0].contains("event=weather outcome=requested refresh=true"))
+        assertTrue(lines[1].contains("event=weather outcome=success source=stale_cache"))
     }
 }

@@ -63,20 +63,16 @@ internal object CompanionJourneyDiagnostics {
         log("event=route_import outcome=failed")
     }
 
-    fun routeWeatherRequested(forceRefresh: Boolean) {
-        log("event=route_weather outcome=requested refresh=$forceRefresh")
+    fun weatherRequested(forceRefresh: Boolean) {
+        log("event=weather outcome=requested refresh=$forceRefresh")
     }
 
-    fun routeWeatherUnavailable() {
-        log("event=route_weather outcome=unavailable")
+    fun weatherSucceeded(source: WeatherForecastSource) {
+        log("event=weather outcome=success source=${source.diagnosticLabel}")
     }
 
-    fun routeWeatherSucceeded(source: WeatherForecastSource) {
-        log("event=route_weather outcome=success source=${source.diagnosticLabel}")
-    }
-
-    fun routeWeatherFailed(error: Throwable) {
-        log("event=route_weather outcome=failed reason=${error.weatherDiagnosticReason()}")
+    fun weatherFailed(error: Throwable) {
+        log("event=weather outcome=failed reason=${error.weatherDiagnosticReason()}")
     }
 
     fun missionPlanMutationStarted(operation: MissionPlanMutationOperation) {

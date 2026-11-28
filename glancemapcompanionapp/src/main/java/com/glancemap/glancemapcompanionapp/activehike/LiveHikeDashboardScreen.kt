@@ -62,6 +62,7 @@ import com.glancemap.glancemapcompanionapp.routes.LiveHikeWeatherContext
 import com.glancemap.glancemapcompanionapp.routes.MissionDayWeatherSampleUi
 import com.glancemap.glancemapcompanionapp.routes.labelResource
 import com.glancemap.glancemapcompanionapp.weather.weatherConditionText
+import com.glancemap.glancemapcompanionapp.weather.weatherWind
 import com.glancemap.shared.transfer.ActiveHikePhase
 import com.glancemap.shared.transfer.ActiveHikeSnapshot
 import kotlinx.coroutines.delay
@@ -698,7 +699,7 @@ private fun LiveHikeWeatherSampleRow(sample: MissionDayWeatherSampleUi) {
                             textResources.getString(R.string.mission_plan_rain_value, value.roundToInt())
                         },
                         scheduled.windGustKilometersPerHour?.let { value ->
-                            textResources.getString(R.string.mission_plan_gusts_value_km_h, value.roundToInt())
+                            textResources.getString(R.string.mission_plan_gusts_value, weatherWind(value))
                         },
                     )
                 if (metrics.isNotEmpty()) {

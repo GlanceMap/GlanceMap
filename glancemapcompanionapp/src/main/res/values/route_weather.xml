@@ -16,7 +16,6 @@
     <string name="route_weather_no_hours">No upcoming hourly data for this day. Try refreshing the forecast.</string>
     <string name="route_weather_expanded">Expanded</string>
     <string name="route_weather_collapsed">Collapsed</string>
-    <string name="route_weather_ready_to_load">Load the forecast at this GPX location.</string>
     <string name="weather_current_location">Current location</string>
     <string name="weather_choose_location">Choose on map</string>
     <string name="weather_selected_location">Selected location</string>
@@ -35,7 +34,6 @@
     <string name="route_weather_night">Night</string>
     <string name="weather_source_here">Here</string>
     <string name="weather_source_map">Map</string>
-    <string name="weather_source_route">Route</string>
     <string name="route_weather_days">Days</string>
     <string name="route_weather_next_hours">Next hours</string>
     <string name="route_weather_details_now">Details now</string>
@@ -47,7 +45,7 @@
     <string name="route_weather_value_pair">%1$s · %2$s</string>
     <string name="route_weather_wind_from">%1$s %2$s</string>
     <string name="route_weather_gusts">Gusts %1$s</string>
-    <string name="route_weather_zero_level">0° level</string>
+    <string name="route_weather_zero_level">%1$s level</string>
     <string name="route_weather_zero_level_above">Above this point</string>
     <string name="route_weather_zero_level_below">Below this point</string>
     <string name="route_weather_higher_up">Higher up · %1$s</string>
@@ -87,4 +85,17 @@
     <string name="route_weather_compass_sw">SW</string>
     <string name="route_weather_compass_w">W</string>
     <string name="route_weather_compass_nw">NW</string>
+    <string name="weather_model_setting">Weather forecast</string>
+    <string name="weather_model_option">%1$s · %2$s</string>
+    <string name="weather_model_automatic">Automatic</string>
+    <string name="weather_model_automatic_hint">best model for each place</string>
+    <string name="weather_model_ecmwf">ECMWF</string>
+    <string name="weather_model_ecmwf_hint">best for the days ahead</string>
+    <string name="weather_model_meteo_france">Météo-France</string>
+    <string name="weather_model_meteo_france_hint">detailed in France</string>
+    <string name="weather_model_dwd_icon">DWD ICON</string>
+    <string name="weather_model_dwd_icon_hint">detailed in Central Europe</string>
+    <string name="weather_model_meteoswiss">MeteoSwiss</string>
+    <string name="weather_model_meteoswiss_hint">detailed in Switzerland</string>
+    <string name="weather_data_by_open_meteo_model">Weather data by Open-Meteo.com · %1$s</string>
 </resources>

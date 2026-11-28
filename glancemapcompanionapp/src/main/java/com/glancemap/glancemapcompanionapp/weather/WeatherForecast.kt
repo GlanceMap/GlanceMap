@@ -46,6 +46,9 @@ data class WeatherForecast(
     /** Height of the terrain Open-Meteo used for this point; absent in older saved forecasts. */
     @field:SerializedName("modelElevationMeters")
     val modelElevationMeters: Double? = null,
+    /** Open-Meteo model chosen for this forecast ([WeatherForecastModel.apiModel]); null for Automatic. */
+    @field:SerializedName("model")
+    val model: String? = null,
 ) {
     init {
         require(fetchedAtEpochMillis >= 0L)
@@ -146,6 +149,10 @@ data class WeatherDailyOutlook(
 
 interface WeatherForecastProvider {
     suspend fun forecast(location: WeatherForecastLocation): WeatherForecast
+
+    /** The model new forecasts are made with; a cached forecast from another model is fetched again. */
+    val requestedModel: String?
+        get() = null
 }
 
 internal data class WeatherForecastLoad(
@@ -176,7 +183,10 @@ internal class WeatherForecastRepository(
         val cacheKey = WeatherForecastCacheKey.from(location)
         val memoryCached = synchronized(cache) { cache[cacheKey] }
         val persistedCached = memoryCached ?: persistedLatest(location)
-        val freshCached = persistedCached?.takeIf { forecast -> forecast.isFresh(nowEpochMillis()) }
+        val freshCached =
+            persistedCached?.takeIf { forecast ->
+                forecast.isFresh(nowEpochMillis()) && forecast.model == provider.requestedModel
+            }
         val cachedForecastHasRequiredCoverage =
             freshCached?.let { forecast -> !requireHourlyForecast || forecast.hourly.isNotEmpty() } == true
         if (!forceRefresh && cachedForecastHasRequiredCoverage) {

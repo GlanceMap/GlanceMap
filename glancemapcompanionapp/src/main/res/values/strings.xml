@@ -1429,7 +1429,7 @@
     <string name="mission_plan_planned_time">"planned time"</string>
     <string name="mission_plan_around_value">"Around %1$s"</string>
     <string name="mission_plan_rain_value">"rain %1$d%%"</string>
-    <string name="mission_plan_gusts_value_km_h">"gusts %1$d km/h"</string>
+    <string name="mission_plan_gusts_value">"gusts %1$s"</string>
     <string name="mission_plan_visibility_value">"visibility %1$s"</string>
     <string name="mission_plan_daily_outlook">"Daily outlook"</string>
     <string name="mission_plan_day_range">"Day range"</string>
@@ -1520,12 +1520,9 @@
     <string name="briefing_choose_a_route">"Choose a route"</string>
     <string name="briefing_forecasts_are_available_without_a_mission_plan">"Forecasts are available without a mission plan."</string>
     <string name="briefing_choose_an_imported_gpx_route_to_load">"Choose an imported GPX route to load its forecast."</string>
-    <string name="briefing_preparing_gpx_forecast_location">"Preparing GPX forecast location…"</string>
     <string name="briefing_choose_another_route">"Choose another route"</string>
-    <string name="briefing_loading_route_forecast">"Loading route forecast…"</string>
     <string name="briefing_route_weather">"ROUTE WEATHER"</string>
     <string name="briefing_load_a_forecast_for_this_route_weather">"Load a forecast for this route. Weather is context, not a safety decision."</string>
-    <string name="briefing_load_route_weather">"Load route weather"</string>
     <string name="briefing_feels_value">"feels %1$s"</string>
     <string name="briefing_wind_value_km_h">"wind %1$d km/h"</string>
     <string name="briefing_freezing_value_m">"freezing %1$d m"</string>

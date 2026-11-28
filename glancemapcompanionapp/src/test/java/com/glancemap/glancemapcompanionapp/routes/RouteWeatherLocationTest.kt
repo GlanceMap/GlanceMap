@@ -1,66 +1,21 @@
 package com.glancemap.glancemapcompanionapp.routes
 
-import com.glancemap.shared.transfer.ActiveHikePhase
-import com.glancemap.shared.transfer.ActiveHikeSnapshot
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.profile.TrailPacingConfig
 import com.glancemap.trailcore.profile.TrailPoint
 import com.glancemap.trailcore.profile.buildTrailRouteProfile
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class RouteWeatherLocationTest {
     @Test
-    fun `matches an active route by title when the transferred filename changes`() {
-        val details = routeDetails()
-        val snapshot =
-            activeSnapshot(
-                routeId = "/watch/routes/renamed.gpx",
-                routeTitle = "DOLOMITES LOOP",
-                distanceFromStartMeters = 1_100.0,
-            )
-
-        assertTrue(details.matchesActiveHike(snapshot))
-    }
-
-    @Test
-    fun `labels weather loaded from a later mission day as the planned day start`() {
-        val location =
-            routeDetails().weatherLocationFor(
-                activeHikeSnapshot = null,
-                plannedStartDistanceMeters = 1_100.0,
-            )
+    fun `a GPX distance resolves to the nearest route point with its elevation and label`() {
+        val location = routeDetails().weatherLocationAt(2_300.0, "Planned day start")
 
         requireNotNull(location)
+        assertEquals(0.02, location.longitude, 0.0)
+        assertEquals(300.0, requireNotNull(location.elevationMeters), 0.0)
         assertEquals("Planned day start", location.label)
-    }
-
-    @Test
-    fun `does not match a different route`() {
-        val otherRoute =
-            activeSnapshot(
-                routeId = "/watch/routes/other.gpx",
-                routeTitle = "Other route",
-                distanceFromStartMeters = 1_100.0,
-            )
-
-        assertFalse(routeDetails().matchesActiveHike(otherRoute))
-    }
-
-    @Test
-    fun `phone guidance position is preferred for weather`() {
-        val location =
-            routeDetails().weatherLocationFor(
-                activeHikeSnapshot = null,
-                plannedStartDistanceMeters = 1_100.0,
-                phoneGuidanceDistanceMeters = 1_700.0,
-                phoneGuidancePositionLabel = "Phone guidance position",
-            )
-
-        requireNotNull(location)
-        assertEquals("Phone guidance position", location.label)
     }
 
     private fun routeDetails(): RouteLibraryRouteDetails =
@@ -105,26 +60,6 @@ class RouteWeatherLocationTest {
                     RouteLibraryWaypoint("Viewpoint", null, 2_000.0),
                     RouteLibraryWaypoint("Alpine hut", null, 2_900.0),
                 ),
-        )
-
-    private fun activeSnapshot(
-        routeId: String,
-        routeTitle: String,
-        distanceFromStartMeters: Double,
-        phase: ActiveHikePhase = ActiveHikePhase.FOLLOWING_ROUTE,
-    ): ActiveHikeSnapshot =
-        ActiveHikeSnapshot(
-            phase = phase,
-            routeId = routeId,
-            routeTitle = routeTitle,
-            distanceFromStartMeters = distanceFromStartMeters,
-            distanceRemainingMeters = null,
-            progressFraction = null,
-            estimatedRemainingSeconds = null,
-            remainingAscentMeters = null,
-            remainingDescentMeters = null,
-            offRoute = false,
-            recordedAtEpochMillis = 1L,
         )
 
     private fun point(

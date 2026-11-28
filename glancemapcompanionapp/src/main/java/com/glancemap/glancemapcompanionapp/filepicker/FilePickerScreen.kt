@@ -130,7 +130,6 @@ import com.glancemap.glancemapcompanionapp.routes.MissionTripActions
 import com.glancemap.glancemapcompanionapp.routes.MissionTripPanel
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryUiState
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryViewModel
-import com.glancemap.glancemapcompanionapp.routes.RouteWeatherUiState
 import com.glancemap.glancemapcompanionapp.routes.completedAt
 import com.glancemap.glancemapcompanionapp.routes.liveHikeWeatherContext
 import com.glancemap.glancemapcompanionapp.routes.matchesActiveHike
@@ -183,11 +182,9 @@ internal fun FilePickerScreen(
     val endedRecording by viewModel.endedRecording.collectAsState()
     val liveHikeSyncEnabled by viewModel.liveHikeSyncEnabled.collectAsState()
     val routeLibraryUiState by routeLibraryViewModel.uiState.collectAsState()
-    val selectedRouteDetails by routeLibraryViewModel.selectedRouteDetails.collectAsState()
     val phoneMapPoiUiState by phoneMapPoiViewModel.uiState.collectAsState()
     val locationWeatherViewModel: LocationWeatherViewModel = composeViewModel()
     val locationWeatherState by locationWeatherViewModel.controller.state.collectAsState()
-    val routeWeatherUiState by routeLibraryViewModel.routeWeatherUiState.collectAsState()
     val missionPlanUiState by missionPlanViewModel.uiState.collectAsState()
     // The adventure open as the Hike panel's Mission tab, while that tab is selected.
     val missionTabId by remember(hikeController) {
@@ -280,7 +277,6 @@ internal fun FilePickerScreen(
         withContext(Dispatchers.IO) { PhoneWatchUsage.applyWatchListeners(context, PhoneWatchUsage.isEnabled(context)) }
     }
     var discoveryMenuRequest by rememberSaveable { mutableStateOf(0L) }
-    var weatherRouteId by remember { mutableStateOf<String?>(null) }
     var pendingMissionRouteDayId by rememberSaveable { mutableStateOf<String?>(null) }
     var missionPendingRouteId by rememberSaveable { mutableStateOf<String?>(null) }
     // "Create GPX" on a new adventure: the route drawn on the map is then used for its hiking days.
@@ -421,10 +417,8 @@ internal fun FilePickerScreen(
     var contentSettingsTool by rememberSaveable { mutableStateOf(MapTool.SETTINGS) }
     var settingsReturnToGeneral by rememberSaveable { mutableStateOf(false) }
     var showGpxPicker by rememberSaveable { mutableStateOf(false) }
-    var pickGpxForWeather by rememberSaveable { mutableStateOf(false) }
     var pickGpxForHikeTab by rememberSaveable { mutableStateOf(false) }
     var weatherPointSelection by rememberSaveable { mutableStateOf(false) }
-    var useRouteWeather by rememberSaveable { mutableStateOf(true) }
     val returnToMapMenu: () -> Unit = {
         libraryMapTool = null
         activeHomeArea = CompanionHomeArea.MAP
@@ -457,24 +451,14 @@ internal fun FilePickerScreen(
         phoneLibraryGpxPicker(
             state = routeLibraryUiState,
             gpxItems = gpxState.items,
-            // Route weather needs a saved route; an activity opens any GPX the Library lists.
-            routesOnly = pickGpxForWeather,
             onPick = { item ->
-                val routeId = (item as? PhoneLibraryItem.Gpx)?.route?.id
-                routeId?.let(routeLibraryViewModel::selectRoute)
-                if (pickGpxForWeather) {
-                    if (routeId != null) {
-                        weatherRouteId = routeId
-                        useRouteWeather = true
-                        locationWeatherViewModel.controller.clear()
-                    }
-                } else if (pickGpxForHikeTab) {
+                (item as? PhoneLibraryItem.Gpx)?.route?.id?.let(routeLibraryViewModel::selectRoute)
+                if (pickGpxForHikeTab) {
                     hikeController.openNewTab(item)
                 } else {
                     hikeController.openFromLibrary(item)
                 }
                 showGpxPicker = false
-                pickGpxForWeather = false
                 pickGpxForHikeTab = false
             },
             onDismiss = { showGpxPicker = false },
@@ -992,7 +976,6 @@ internal fun FilePickerScreen(
                             onWeatherPointSelected = { point, label ->
                                 if (weatherPointSelection) {
                                     weatherPointSelection = false
-                                    useRouteWeather = false
                                     locationWeatherViewModel.controller.load(
                                         WeatherForecastLocation(
                                             point.latitude,
@@ -1289,12 +1272,10 @@ internal fun FilePickerScreen(
                                     hikeController,
                                     PhoneHikeTabActions(
                                         onOpenAsToday = {
-                                            pickGpxForWeather = false
                                             pickGpxForHikeTab = false
                                             showGpxPicker = true
                                         },
                                         onOpenNewTab = {
-                                            pickGpxForWeather = false
                                             pickGpxForHikeTab = true
                                             showGpxPicker = true
                                         },
@@ -1416,7 +1397,6 @@ internal fun FilePickerScreen(
                         var weatherHistoryVersion by remember { mutableIntStateOf(0) }
                         val savedForecasts by produceState(
                             emptyList<WeatherForecast>(),
-                            routeWeatherUiState.forecast,
                             locationWeatherState.weather.forecast,
                             weatherHistoryVersion,
                         ) {
@@ -1425,20 +1405,18 @@ internal fun FilePickerScreen(
                         // Reopening Weather keeps what it last showed; with nothing to show (first visit,
                         // or after the app restarted) it opens the newest saved forecast.
                         val showsNothing =
-                            useRouteWeather &&
-                                weatherRouteId == null &&
+                            !locationWeatherState.isLocating &&
                                 locationWeatherState.location == null &&
-                                locationWeatherState.weather.forecast == null
+                                locationWeatherState.weather.forecast == null &&
+                                locationWeatherState.weather.message == null
                         LaunchedEffect(savedForecasts, showsNothing) {
                             val newest = savedForecasts.firstOrNull()
                             if (showsNothing && newest != null) {
-                                useRouteWeather = false
                                 locationWeatherViewModel.controller.showSaved(newest)
                             }
                         }
                         val currentWeatherRequest =
                             rememberCurrentWeatherRequest { granted ->
-                                useRouteWeather = false
                                 if (granted) {
                                     locationWeatherViewModel.controller.current()
                                 } else {
@@ -1448,33 +1426,21 @@ internal fun FilePickerScreen(
                         LifecycleStartEffect(locationWeatherViewModel) {
                             onStopOrDispose { locationWeatherViewModel.controller.cancel() }
                         }
-                        val weatherRoute =
-                            routeLibraryUiState.routes.firstOrNull { route -> route.id == weatherRouteId }
-                        val isPreparingWeatherRoute =
-                            weatherRoute != null && selectedRouteDetails?.route?.id != weatherRoute.id
+                        // Before a place is chosen nothing is selected; asking for Here names it while locating.
+                        val askedForHere =
+                            locationWeatherState.isLocating || locationWeatherState.weather.message != null
                         routeWeatherScreen(
                             state =
                                 RouteWeatherScreenState(
-                                    routeName =
-                                        if (useRouteWeather) {
-                                            weatherRoute?.displayName
-                                        } else {
-                                            locationWeatherState.location?.label
-                                                ?: fileSaveTextResources.getString(R.string.weather_current_location)
-                                        },
-                                    isPreparingRoute = useRouteWeather && isPreparingWeatherRoute,
-                                    isRoute = useRouteWeather,
-                                    isLocating = !useRouteWeather && locationWeatherState.isLocating,
-                                    isSavedSnapshot = !useRouteWeather && locationWeatherState.isSavedSnapshot,
+                                    placeLabel =
+                                        locationWeatherState.location?.label
+                                            ?: fileSaveTextResources
+                                                .getString(R.string.weather_current_location)
+                                                .takeIf { askedForHere },
+                                    isLocating = locationWeatherState.isLocating,
+                                    isSavedSnapshot = locationWeatherState.isSavedSnapshot,
                                     savedForecasts = savedForecasts,
-                                    weather =
-                                        if (useRouteWeather) {
-                                            routeWeatherUiState.takeIf {
-                                                weatherRoute != null && weatherRoute.id == routeLibraryUiState.selectedRoute?.id
-                                            } ?: RouteWeatherUiState()
-                                        } else {
-                                            locationWeatherState.weather
-                                        },
+                                    weather = locationWeatherState.weather,
                                 ),
                             onBack = returnToMapMenu,
                             onChooseSource = { source ->
@@ -1485,22 +1451,17 @@ internal fun FilePickerScreen(
                                         libraryMapTool = null
                                         activeHomeArea = CompanionHomeArea.MAP
                                     }
-                                    WeatherSource.ROUTE -> {
-                                        pickGpxForWeather = true
-                                        showGpxPicker = true
-                                    }
                                 }
                             },
                             historyActions =
                                 WeatherHistoryActions(
                                     onOpen = { forecast ->
-                                        useRouteWeather = false
                                         locationWeatherViewModel.controller.showSaved(forecast)
                                     },
                                     onClear = {
                                         coroutineScope.launch {
                                             val cleared = locationWeatherViewModel.clearSavedForecasts()
-                                            if (cleared && !useRouteWeather && locationWeatherState.isSavedSnapshot) {
+                                            if (cleared && locationWeatherState.isSavedSnapshot) {
                                                 locationWeatherViewModel.controller.clear()
                                             }
                                             if (!cleared) {
@@ -1516,18 +1477,11 @@ internal fun FilePickerScreen(
                                     },
                                 ),
                             onLoadWeather = { forceRefresh ->
-                                if (useRouteWeather) {
-                                    routeLibraryViewModel.loadRouteWeather(
-                                        activeHikeSnapshot = null,
-                                        forceRefresh = forceRefresh,
-                                    )
+                                val location = locationWeatherState.location
+                                if (location == null) {
+                                    currentWeatherRequest()
                                 } else {
-                                    val location = locationWeatherState.location
-                                    if (location == null) {
-                                        currentWeatherRequest()
-                                    } else {
-                                        locationWeatherViewModel.controller.load(location, forceRefresh)
-                                    }
+                                    locationWeatherViewModel.controller.load(location, forceRefresh)
                                 }
                             },
                         )

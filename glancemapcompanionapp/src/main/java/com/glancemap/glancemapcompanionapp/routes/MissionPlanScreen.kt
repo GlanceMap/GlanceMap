@@ -19,6 +19,9 @@ import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.PhoneClockFormat
 import com.glancemap.glancemapcompanionapp.weather.weatherConditionText
+import com.glancemap.glancemapcompanionapp.weather.weatherDistance
+import com.glancemap.glancemapcompanionapp.weather.weatherTemperature
+import com.glancemap.glancemapcompanionapp.weather.weatherWind
 import java.text.DateFormat
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -91,12 +94,12 @@ internal fun MissionDayWeatherSampleRow(
                                 textResources.getString(R.string.mission_plan_rain_value, value.roundToInt())
                             },
                             scheduled.windGustKilometersPerHour?.let { value ->
-                                textResources.getString(R.string.mission_plan_gusts_value_km_h, value.roundToInt())
+                                textResources.getString(R.string.mission_plan_gusts_value, weatherWind(value))
                             },
                             scheduled.visibilityMeters?.let { value ->
                                 textResources.getString(
                                     R.string.mission_plan_visibility_value,
-                                    value.toMissionPlanDistance(),
+                                    weatherDistance(value),
                                 )
                             },
                         )
@@ -145,7 +148,7 @@ internal fun MissionDayWeatherSampleRow(
                                 textResources.getString(R.string.mission_plan_rain_value, value.roundToInt())
                             },
                             daily.windGustKilometersPerHour?.let { value ->
-                                textResources.getString(R.string.mission_plan_gusts_value_km_h, value.roundToInt())
+                                textResources.getString(R.string.mission_plan_gusts_value, weatherWind(value))
                             },
                         )
                     if (dailyMetrics.isNotEmpty()) {
@@ -211,7 +214,7 @@ private fun String.toMissionPlanDate(): LocalDate? = runCatching { LocalDate.par
 
 internal fun String.missionPlanDateLabel(): String? = toMissionPlanDate()?.format(DateTimeFormatter.ofPattern("EEE, d MMM", Locale.getDefault()))
 
-internal fun Double.toMissionWeatherTemperature(): String = "${roundToInt()}°C"
+internal fun Double.toMissionWeatherTemperature(): String = weatherTemperature(this, withUnit = true)
 
 internal fun Long.toMissionWeatherUpdatedText(): String =
     DateFormat

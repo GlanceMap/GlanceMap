@@ -17,10 +17,9 @@ internal data class WeatherHistoryActions(
 )
 
 internal data class RouteWeatherScreenState(
-    val routeName: String?,
-    val isPreparingRoute: Boolean,
+    /** The chosen point's label ("Here", a searched place, a map point), or null before one is chosen. */
+    val placeLabel: String?,
     val weather: RouteWeatherUiState,
-    val isRoute: Boolean = true,
     val isLocating: Boolean = false,
     val isSavedSnapshot: Boolean = false,
     val savedForecasts: List<WeatherForecast> = emptyList(),

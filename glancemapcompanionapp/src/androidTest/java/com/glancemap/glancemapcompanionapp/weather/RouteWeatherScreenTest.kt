@@ -28,6 +28,30 @@ class RouteWeatherScreenTest {
     val compose = createAndroidComposeRule<ComponentActivity>()
 
     @Test
+    fun imperialUnitsConvertTheDetailTiles() {
+        val forecast = testForecast()
+        val hour = forecast.hourly.single().timeIso8601
+        WeatherUnits.apply(false)
+        try {
+            compose.setContent {
+                MaterialTheme {
+                    Column(Modifier.width(320.dp).verticalScroll(rememberScrollState())) {
+                        routeWeatherForecastContent(forecast)
+                    }
+                }
+            }
+            compose.onNodeWithTag("weather-hour-$hour").performScrollTo().performClick()
+            val details = compose.onNodeWithTag("weather-selected-details")
+            details.assertTextContains("9 mph", substring = true)
+            details.assertTextContains("Gusts 22 mph", substring = true)
+            details.assertTextContains("8202 ft", substring = true)
+            details.assertTextContains("2.5 mi", substring = true)
+        } finally {
+            WeatherUnits.apply(true)
+        }
+    }
+
+    @Test
     fun selectingAnHourUpdatesTheDetailTilesAndTomorrowOpensIntoDayParts() {
         val forecast = testForecast()
         val day = forecast.daily.single().date
@@ -64,20 +88,17 @@ class RouteWeatherScreenTest {
     @Test
     fun cachedForecastStaysVisibleDuringRefreshAndHeaderActionsUseExistingCallbacks() {
         var refresh = false
-        val weather = mutableStateOf(RouteWeatherUiState(forecast = testForecast(), isCached = true, isStale = true))
+        val fixture = testForecast()
+        val lakeside = fixture.copy(location = fixture.location.copy(label = "Lakeside"))
+        val weather = mutableStateOf(RouteWeatherUiState(forecast = lakeside, isCached = true, isStale = true))
         var choose = 0
         var back = 0
         compose.setContent {
             MaterialTheme {
                 routeWeatherScreen(
-                    state =
-                        RouteWeatherScreenState(
-                            "Forest loop",
-                            false,
-                            weather.value,
-                        ),
+                    state = RouteWeatherScreenState("Lakeside", weather.value),
                     onBack = { back++ },
-                    onChooseSource = { if (it == WeatherSource.ROUTE) choose++ },
+                    onChooseSource = { if (it == WeatherSource.MAP) choose++ },
                     onLoadWeather = {
                         refresh = it
                         weather.value = weather.value.copy(isLoading = true)
@@ -85,15 +106,16 @@ class RouteWeatherScreenTest {
                 )
             }
         }
-        compose.onNodeWithText("Forest loop · Route start · 1500 m").assertExists()
+        compose.onNodeWithText("Lakeside · 1500 m").assertExists()
         compose.onNodeWithText("Updated", substring = true).assertExists()
         compose.onNodeWithText("Cached", substring = true).assertExists()
         compose.onNodeWithText("Showing a cached forecast — unable to update.").assertExists()
         compose.onNodeWithContentDescription("Refresh weather").performClick()
-        compose.onNodeWithText("Loading route forecast…").assertExists()
+        compose.onNodeWithText("Loading forecast…").assertExists()
         compose.onNodeWithTag("weather-current").assertExists()
         compose.onNodeWithContentDescription("Refresh weather").assertIsNotEnabled()
-        compose.onNodeWithText("Route").performClick()
+        compose.onNodeWithText("Route").assertDoesNotExist()
+        compose.onNodeWithText("Map").performClick()
         compose.runOnIdle {
             assertEquals(true, refresh)
             assertEquals(1, choose)
@@ -102,25 +124,25 @@ class RouteWeatherScreenTest {
     }
 
     @Test
-    fun weatherCanBeRequestedWithoutAGpxRoute() {
+    fun weatherOffersHereAndMapOnly() {
         var current = 0
         var selected = 0
         compose.setContent {
             MaterialTheme {
                 routeWeatherScreen(
-                    RouteWeatherScreenState(null, false, RouteWeatherUiState()),
+                    RouteWeatherScreenState(null, RouteWeatherUiState()),
                     onBack = {},
                     onChooseSource = { source ->
                         when (source) {
                             WeatherSource.HERE -> current++
                             WeatherSource.MAP -> selected++
-                            WeatherSource.ROUTE -> error("Route was not chosen")
                         }
                     },
                     onLoadWeather = {},
                 )
             }
         }
+        compose.onNodeWithText("Route").assertDoesNotExist()
         compose.onNodeWithText("Here").performClick()
         compose.onNodeWithText("Map").performClick()
         compose.runOnIdle {
@@ -137,14 +159,12 @@ class RouteWeatherScreenTest {
                 routeWeatherScreen(
                     RouteWeatherScreenState(
                         "Selected location",
-                        false,
                         RouteWeatherUiState(
                             forecast =
                                 testForecast().copy(
                                     location = WeatherForecastLocation(45.0, 6.0, null, "Selected location"),
                                 ),
                         ),
-                        isRoute = false,
                     ),
                     {},
                     {},
@@ -164,7 +184,6 @@ class RouteWeatherScreenTest {
                 routeWeatherScreen(
                     RouteWeatherScreenState(
                         "Current location",
-                        false,
                         RouteWeatherUiState(
                             forecast =
                                 testForecast().copy(
@@ -172,7 +191,6 @@ class RouteWeatherScreenTest {
                                         WeatherForecastLocation(45.0, 6.0, null, "Current location", "Annecy"),
                                 ),
                         ),
-                        isRoute = false,
                     ),
                     {},
                     {},
@@ -199,10 +217,8 @@ class RouteWeatherScreenTest {
                 routeWeatherScreen(
                     state =
                         RouteWeatherScreenState(
-                            routeName = selected.value?.location?.label,
-                            isPreparingRoute = false,
+                            placeLabel = selected.value?.location?.label,
                             weather = RouteWeatherUiState(forecast = selected.value, isCached = true),
-                            isRoute = false,
                             isSavedSnapshot = selected.value != null,
                             savedForecasts = listOf(snapshot),
                         ),
@@ -230,8 +246,7 @@ class RouteWeatherScreenTest {
                 routeWeatherScreen(
                     state =
                         RouteWeatherScreenState(
-                            routeName = null,
-                            isPreparingRoute = false,
+                            placeLabel = null,
                             weather = RouteWeatherUiState(),
                             savedForecasts = listOf(testForecast()),
                         ),

@@ -21,29 +21,36 @@ import kotlin.math.roundToInt
 internal class OpenMeteoWeatherForecastProvider(
     private val httpClient: OkHttpClient = defaultHttpClient,
     private val nowEpochMillis: () -> Long = System::currentTimeMillis,
+    private val model: () -> WeatherForecastModel = { WeatherForecastModelSelection.current },
 ) : WeatherForecastProvider {
+    override val requestedModel: String?
+        get() = model().apiModel
+
     override suspend fun forecast(location: WeatherForecastLocation): WeatherForecast =
         withContext(Dispatchers.IO) {
+            val chosenModel = model().apiModel
             val request =
                 Request
                     .Builder()
-                    .url(forecastUrl(location))
+                    .url(forecastUrl(location, chosenModel))
                     .get()
                     .build()
             httpClient.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) {
                     throw IOException("Open-Meteo forecast request failed (${response.code}).")
                 }
-                val body = response.body.string()
-                OpenMeteoWeatherForecastParser.parse(
-                    body = body,
-                    location = location,
-                    fetchedAtEpochMillis = nowEpochMillis(),
-                )
+                val root = JsonParser.parseString(response.body.string()).asJsonObject
+                chosenModel?.let { mergeOpenMeteoModels(root, it) }
+                OpenMeteoWeatherForecastParser
+                    .parse(root = root, location = location, fetchedAtEpochMillis = nowEpochMillis())
+                    .copy(model = chosenModel)
             }
         }
 
-    private fun forecastUrl(location: WeatherForecastLocation) =
+    private fun forecastUrl(
+        location: WeatherForecastLocation,
+        chosenModel: String?,
+    ) =
         FORECAST_ENDPOINT
             .toHttpUrl()
             .newBuilder()
@@ -56,6 +63,7 @@ internal class OpenMeteoWeatherForecastProvider(
             .addQueryParameter("wind_speed_unit", "kmh")
             .addQueryParameter("timezone", "auto")
             .apply {
+                chosenModel?.let { addQueryParameter("models", "$it,$OPEN_METEO_FALLBACK_MODEL") }
                 location.elevationMeters?.let { elevation ->
                     addQueryParameter("elevation", elevation.toString())
                 }
@@ -90,8 +98,13 @@ internal object OpenMeteoWeatherForecastParser {
         body: String,
         location: WeatherForecastLocation,
         fetchedAtEpochMillis: Long,
+    ): WeatherForecast = parse(JsonParser.parseString(body).asJsonObject, location, fetchedAtEpochMillis)
+
+    fun parse(
+        root: JsonObject,
+        location: WeatherForecastLocation,
+        fetchedAtEpochMillis: Long,
     ): WeatherForecast {
-        val root = JsonParser.parseString(body).asJsonObject
         return WeatherForecast(
             location = location,
             fetchedAtEpochMillis = fetchedAtEpochMillis,
