@@ -7,6 +7,9 @@ import android.location.Location
 import android.net.Uri
 import android.os.BatteryManager
 import com.glancemap.glancemapcompanionapp.BuildConfig
+import com.google.gson.Gson
+import com.google.gson.JsonArray
+import com.google.gson.JsonObject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl
@@ -16,6 +19,7 @@ import okhttp3.MultipartBody
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.asRequestBody
+import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.File
 import java.io.IOException
 import java.net.SocketTimeoutException
@@ -412,16 +416,34 @@ internal class ArkluzLiveTrackingClient(
     suspend fun sendLocationUpdate(
         update: ArkluzLocationUpdate,
         canSend: () -> Boolean = { true },
+    ): ArkluzServerResult = sendLocationBatch(listOf(update), canSend)
+
+    /** Sends [updates] in one call; only the JSON API accepts more than one point. */
+    suspend fun sendLocationBatch(
+        updates: List<ArkluzLocationUpdate>,
+        canSend: () -> Boolean = { true },
     ): ArkluzServerResult =
         withContext(Dispatchers.IO) {
             if (!canSend()) throw LiveTrackingSendDeferredException()
+            val last = updates.last()
+            val request =
+                if (usesArkluzJsonBatch(last.trackingUrl)) {
+                    Request
+                        .Builder()
+                        .url(last.trackingUrl.trim())
+                        .post(buildArkluzLocationBatchJson(updates).toRequestBody(JSON_MEDIA_TYPE))
+                        .build()
+                } else {
+                    require(updates.size == 1) { "The legacy Arkluz API accepts one point per request" }
+                    Request
+                        .Builder()
+                        .url(buildArkluzLocationUrl(last))
+                        .get()
+                        .build()
+                }
             execute(
-                Request
-                    .Builder()
-                    .url(buildArkluzLocationUrl(update))
-                    .get()
-                    .build(),
-                diagnosticRequest = update.toDiagnosticRequest(),
+                request,
+                diagnosticRequest = last.toDiagnosticRequest(),
                 responseParser = String::toArkluzTrackingResult,
             )
         }
@@ -737,6 +759,65 @@ internal fun buildArkluzLocationUrl(update: ArkluzLocationUpdate): HttpUrl {
     if (update.resume) urlBuilder.addEncodedQueryParameter("resume", null)
     update.dateId?.takeIf(String::isNotBlank)?.let { urlBuilder.addQueryParameter("date_id", it) }
     return urlBuilder.build()
+}
+
+// The JSON batch API is new on Arkluz's side; keep it on the development server until it is validated there.
+internal fun usesArkluzJsonBatch(trackingUrl: String): Boolean {
+    val normalizedUrl = trackingUrl.trim().trimEnd('/')
+    return normalizedUrl == ArkluzTrackingEndpoint.DEVELOPMENT.url
+}
+
+private val JSON_MEDIA_TYPE = "application/json".toMediaType()
+
+private fun ArkluzLocationUpdate.arkluzAction(): String? =
+    when {
+        start -> "start"
+        stop -> "stop"
+        pause -> "pause"
+        resume -> "resume"
+        else -> null
+    }
+
+/**
+ * Builds the Arkluz JSON body. Session fields come from the last update; `points` is never empty.
+ * Unconfirmed with Arkluz: `time` uses epoch seconds as documented, and `date_id` is sent as a top-level field.
+ */
+internal fun buildArkluzLocationBatchJson(updates: List<ArkluzLocationUpdate>): String {
+    require(updates.isNotEmpty()) { "Arkluz requires at least one point" }
+    val actions = updates.mapNotNull { it.arkluzAction() }
+    require(actions.size <= 1 && (actions.isEmpty() || updates.size == 1)) {
+        "A session action is sent with exactly one point"
+    }
+    val session = updates.last()
+    val root = JsonObject()
+    root.addProperty("group", session.group)
+    root.addProperty("user", session.userName)
+    root.addProperty("pass", session.participantPassword)
+    session.notificationEmails.takeIf(String::isNotBlank)?.let { root.addProperty("email", it) }
+    session.alertEmails.takeIf(String::isNotBlank)?.let { root.addProperty("alert", it) }
+    session.stuckAlarmMinutes
+        .trim()
+        .toIntOrNull()
+        ?.let { root.addProperty("alarm", it) }
+    actions.firstOrNull()?.let { root.addProperty("action", it) }
+    session.dateId?.takeIf(String::isNotBlank)?.let { root.addProperty("date_id", it) }
+    val points = JsonArray()
+    updates.forEach { update ->
+        points.add(
+            JsonObject().apply {
+                addProperty("lat", update.latitude)
+                addProperty("lon", update.longitude)
+                update.altitudeMeters?.let { addProperty("alt", Math.round(it * 10.0) / 10.0) }
+                update.speedMetersPerSecond?.let { addProperty("speed", it) }
+                addProperty("acc", update.accuracyMeters)
+                addProperty("time", update.epochMilliseconds / 1000L)
+                addProperty("battery", update.batteryPercent)
+                addProperty("gsm_signal", update.gsmSignalPercent)
+            },
+        )
+    }
+    root.add("points", points)
+    return Gson().toJson(root)
 }
 
 internal fun formatArkluzAltitudeMeters(

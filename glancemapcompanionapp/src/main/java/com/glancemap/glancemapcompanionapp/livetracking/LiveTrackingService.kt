@@ -1540,6 +1540,7 @@ class LiveTrackingService : Service() {
         context: LiveTrackingDiagnosticContext? = null,
         fixAgeMillis: Long? = diagnosticFixAgeMillis(update.epochMilliseconds),
         canSend: () -> Boolean = { true },
+        batch: List<ArkluzLocationUpdate> = listOf(update),
     ): ArkluzServerResult {
         val queueSize = diagnosticPositionQueueSize()
         if (!networkMonitor.state.value.canAttemptUpload()) {
@@ -1577,7 +1578,7 @@ class LiveTrackingService : Service() {
             )
         }
         return try {
-            arkluzClient.sendLocationUpdate(update, canSend)
+            arkluzClient.sendLocationBatch(batch, canSend)
         } catch (error: ArkluzHttpException) {
             error.retryAfterMillis?.let { delayMillis ->
                 val now = SystemClock.elapsedRealtime()
@@ -1718,12 +1719,57 @@ class LiveTrackingService : Service() {
         }
     }
 
+    // One JSON call per batch; points are acknowledged only after the whole batch succeeded.
+    @Suppress("TooGenericExceptionCaught")
+    private suspend fun replayStoredGpsBatchLocked(
+        started: Long,
+        queueSize: Int,
+    ): Int {
+        val stored = selectArkluzReplayBatch(LiveTrackingPositionQueue.load(this), retainedCycles::canReplay)
+        if (stored.isEmpty()) return 0
+        val batch = stored.map { it.asCatchUpPoint().withCurrentAlertSettings() }
+        try {
+            sendTrackingUpdate(batch.last(), canSend = { !isStopping }, batch = batch)
+        } catch (error: Exception) {
+            recordLiveTrackingDelivery(
+                LiveTrackingDeliveryDiagnostic(
+                    "replay_batch_failed_retained",
+                    stored.first().pointId,
+                    stored.first().epochMilliseconds,
+                    count = stored.size,
+                    failure = error.toLiveTrackingFailureCode(),
+                ),
+            )
+            throw error
+        }
+        stored.forEach { LiveTrackingPositionQueue.acknowledge(this, it) }
+        LiveTrackingDiagnostics.recordLiveTrackingTransmission(
+            true,
+            batch.last().epochMilliseconds,
+            diagnosticFixAgeMillis(batch.last().epochMilliseconds),
+            batch.last().gsmSignalPercent,
+            queueSize,
+            queueSize - stored.size,
+            "success",
+        )
+        recordLiveTrackingDelivery(
+            LiveTrackingDeliveryDiagnostic(
+                "replay_pass",
+                count = stored.size,
+                durationMillis = SystemClock.elapsedRealtime() - started,
+            ),
+        )
+        LiveTrackingDiagnostics.recordLiveTrackingCatchUpReplay(diagnosticPositionQueueSize() ?: 0)
+        return stored.size
+    }
+
     // A failed acknowledgement or request always leaves the historical point recoverable.
     @Suppress("TooGenericExceptionCaught")
     private suspend fun replayStoredGpsPointsLocked(): Int {
         val started = SystemClock.elapsedRealtime()
         val queueSize = LiveTrackingPositionQueue.count(this)
         val next = LiveTrackingPositionQueue.firstMatching(this, retainedCycles::canReplay)
+        if (next != null && usesArkluzJsonBatch(next.trackingUrl)) return replayStoredGpsBatchLocked(started, queueSize)
         val replayed =
             replayOneLiveTrackingPosition(
                 listOfNotNull(next),

@@ -64,6 +64,25 @@ internal suspend fun replayOneLiveTrackingPosition(
     return true
 }
 
+/** Oldest replayable points of one Arkluz session, for a single JSON batch call. */
+internal fun selectArkluzReplayBatch(
+    positions: List<ArkluzLocationUpdate>,
+    canReplay: (ArkluzLocationUpdate) -> Boolean,
+    maxSize: Int = LIVE_TRACKING_POSITION_REPLAY_BATCH_SIZE,
+): List<ArkluzLocationUpdate> {
+    val first = positions.firstOrNull(canReplay) ?: return emptyList()
+    return positions
+        .asSequence()
+        .filter(canReplay)
+        .takeWhile {
+            it.trackingUrl == first.trackingUrl &&
+                it.group == first.group &&
+                it.participantPassword == first.participantPassword &&
+                it.userName == first.userName
+        }.take(maxSize)
+        .toList()
+}
+
 internal enum class LiveTrackingRecoveryMode {
     ACTIVE,
     PAUSED,
