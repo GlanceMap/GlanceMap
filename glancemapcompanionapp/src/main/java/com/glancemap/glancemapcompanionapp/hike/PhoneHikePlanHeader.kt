@@ -148,8 +148,9 @@ private fun WeatherButton(
     onWeather: (Boolean) -> Unit,
 ) {
     when {
+        // Every state keeps the same 48 dp plain slot, so the row looks the same before and after loading.
         info.weatherLoading ->
-            Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
             }
         info.weatherLoaded ->
@@ -171,11 +172,8 @@ private fun WeatherButton(
                 }
             }
         else ->
-            FilledTonalIconButton(
-                onClick = { onWeather(false) },
-                modifier = Modifier.size(40.dp).testTag("hike-load-weather"),
-            ) {
-                Icon(Icons.Default.Cloud, stringResource(R.string.hike_load_weather))
+            IconButton(onClick = { onWeather(false) }, modifier = Modifier.size(48.dp).testTag("hike-load-weather")) {
+                Icon(Icons.Default.Cloud, stringResource(R.string.hike_load_weather), Modifier.size(22.dp))
             }
     }
 }
