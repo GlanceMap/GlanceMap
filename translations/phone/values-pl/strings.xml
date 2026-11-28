@@ -1894,9 +1894,15 @@
 
     <string name="map_tool_gpx_tools_title">GPX narzędzia</string>
 
-    <string name="map_tool_grip_hint">Dotknij i przytrzymaj uchwyt, a następnie przeciągnij do zmiany rozmiaru. Stuknij go, aby przełączyć między pełnym i twoim rozmiarze.</string>
+    <string name="map_tool_grip_hint_title">Uchwyty panelu</string>
+    <string name="map_tool_grip_hint_tap_left">Stuknij po lewej</string>
+    <string name="map_tool_grip_hint_tap_left_detail">pełny lub twój rozmiar</string>
+    <string name="map_tool_grip_hint_tap_right">Stuknij po prawej</string>
+    <string name="map_tool_grip_hint_tap_right_detail">zamknij</string>
+    <string name="map_tool_grip_hint_drag">Przytrzymaj i przeciągnij</string>
+    <string name="map_tool_grip_hint_drag_detail">zmień rozmiar</string>
 
-    <string name="map_tool_grip_hint_dismiss">Mam.</string>
+    <string name="map_tool_grip_hint_dismiss">Rozumiem</string>
 
     <string name="map_tool_launcher_label">Nowe</string>
 

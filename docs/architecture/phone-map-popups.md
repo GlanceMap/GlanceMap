@@ -64,6 +64,15 @@ tonal choice rows with the icon tile, and the filled primary plus outlined secon
 row. A tap outside or Back closes it unless a save is running. Picking on the map then
 hands over to the prompt card.
 
+## Panel grip hint
+
+The first time a panel is docked to the toolbar, a card in the same shell (20 dp corners,
+surface colour, soft shadow) sits just above the bar (`mapToolGripHintCard`). Its icon tile
+shows the start grip, with the title "Panel grips" and **Got it** on one row. Below it, one
+row each, with the grip drawn as on the bar: tap left switches between full and your size,
+tap right closes, and hold and drag resizes. **Got it** hides it for good
+(`tool_panel_grip_hint_seen`).
+
 ## Anchored callouts
 
 The checkpoint callout is the one popup anchored to a map point instead of a screen edge. It

@@ -1834,9 +1834,15 @@
 
     <string name="map_tool_gpx_tools_title">GPX strumenti</string>
 
-    <string name="map_tool_grip_hint">Toccare e tenere questa presa, quindi trascinarla per ridimensionare. Toccala per passare tra il pieno e la dimensione.</string>
+    <string name="map_tool_grip_hint_title">Maniglie del pannello</string>
+    <string name="map_tool_grip_hint_tap_left">Tocca a sinistra</string>
+    <string name="map_tool_grip_hint_tap_left_detail">intero o la tua misura</string>
+    <string name="map_tool_grip_hint_tap_right">Tocca a destra</string>
+    <string name="map_tool_grip_hint_tap_right_detail">chiudi</string>
+    <string name="map_tool_grip_hint_drag">Tieni premuto e trascina</string>
+    <string name="map_tool_grip_hint_drag_detail">ridimensiona</string>
 
-    <string name="map_tool_grip_hint_dismiss">Capito.</string>
+    <string name="map_tool_grip_hint_dismiss">Capito</string>
 
     <string name="map_tool_launcher_label">Nuovo</string>
 

@@ -482,7 +482,13 @@
     <string name="map_tool_action_expand_content_description">Expand map tool panel</string>
     <string name="map_tool_action_collapse_content_description">Collapse map tool panel</string>
     <string name="map_tool_action_split_size">Restore panel size (%1$d%%)</string>
-    <string name="map_tool_grip_hint">Touch and hold this grip, then drag to resize. Tap it to switch between full and your size.</string>
+    <string name="map_tool_grip_hint_title">Panel grips</string>
+    <string name="map_tool_grip_hint_tap_left">Tap left</string>
+    <string name="map_tool_grip_hint_tap_left_detail">full or your size</string>
+    <string name="map_tool_grip_hint_tap_right">Tap right</string>
+    <string name="map_tool_grip_hint_tap_right_detail">close</string>
+    <string name="map_tool_grip_hint_drag">Hold and drag</string>
+    <string name="map_tool_grip_hint_drag_detail">resize</string>
     <string name="map_tool_grip_hint_dismiss">Got it</string>
     <string name="map_tool_resize_hint">Touch and hold, then drag to resize</string>
     <string name="map_tool_resize_increase">Increase panel size</string>

@@ -1236,7 +1236,13 @@ Pourquoi cela serait utile :
     <string name="map_tool_action_expand_content_description">Développer le panneau des outils de la carte</string>
     <string name="map_tool_action_collapse_content_description">Réduire le panneau des outils de la carte</string>
     <string name="map_tool_action_split_size">Restaurer la taille du panneau (%1$d%%)</string>
-    <string name="map_tool_grip_hint">Maintenez cette poignée appuyée et faites-la glisser pour redimensionner. Touchez-la pour alterner entre plein écran et votre taille.</string>
+    <string name="map_tool_grip_hint_title">Poignées du panneau</string>
+    <string name="map_tool_grip_hint_tap_left">Touchez à gauche</string>
+    <string name="map_tool_grip_hint_tap_left_detail">plein écran ou votre taille</string>
+    <string name="map_tool_grip_hint_tap_right">Touchez à droite</string>
+    <string name="map_tool_grip_hint_tap_right_detail">fermer</string>
+    <string name="map_tool_grip_hint_drag">Maintenez et glissez</string>
+    <string name="map_tool_grip_hint_drag_detail">redimensionner</string>
     <string name="map_tool_grip_hint_dismiss">Compris</string>
     <string name="map_tool_resize_hint">Maintenez appuyé, puis faites glisser pour redimensionner</string>
     <string name="map_tool_resize_increase">Agrandir le panneau</string>

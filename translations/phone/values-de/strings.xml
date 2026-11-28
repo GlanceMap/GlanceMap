@@ -3336,11 +3336,17 @@
 
 
 
-    <string name="map_tool_grip_hint">Berühren und halten Sie diesen Griff, dann ziehen Sie ihn, um die Größe zu ändern. Tippen Sie darauf, um zwischen voller und Ihrer Größe zu wechseln.</string>
+    <string name="map_tool_grip_hint_title">Panelgriffe</string>
+    <string name="map_tool_grip_hint_tap_left">Links tippen</string>
+    <string name="map_tool_grip_hint_tap_left_detail">voll oder Ihre Größe</string>
+    <string name="map_tool_grip_hint_tap_right">Rechts tippen</string>
+    <string name="map_tool_grip_hint_tap_right_detail">schließen</string>
+    <string name="map_tool_grip_hint_drag">Halten und ziehen</string>
+    <string name="map_tool_grip_hint_drag_detail">Größe ändern</string>
 
 
 
-    <string name="map_tool_grip_hint_dismiss">Got it</string>
+    <string name="map_tool_grip_hint_dismiss">Verstanden</string>
 
 
 

@@ -1894,9 +1894,15 @@
 
     <string name="map_tool_gpx_tools_title">GPX herramientas</string>
 
-    <string name="map_tool_grip_hint">Toque y mantenga este agarre, luego arrastre para cambiar el tamaño. Toque para cambiar entre el tamaño y el tamaño.</string>
+    <string name="map_tool_grip_hint_title">Agarres del panel</string>
+    <string name="map_tool_grip_hint_tap_left">Toque a la izquierda</string>
+    <string name="map_tool_grip_hint_tap_left_detail">completo o su tamaño</string>
+    <string name="map_tool_grip_hint_tap_right">Toque a la derecha</string>
+    <string name="map_tool_grip_hint_tap_right_detail">cerrar</string>
+    <string name="map_tool_grip_hint_drag">Mantenga y arrastre</string>
+    <string name="map_tool_grip_hint_drag_detail">cambiar tamaño</string>
 
-    <string name="map_tool_grip_hint_dismiss">Lo tengo</string>
+    <string name="map_tool_grip_hint_dismiss">Entendido</string>
 
     <string name="map_tool_launcher_label">Nuevo</string>
 
