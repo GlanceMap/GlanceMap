@@ -81,8 +81,8 @@ internal data class PhoneHikeUiState(
     val cursorPlannedSeconds: Double? = null,
     val currentFixElapsedMillis: Long? = null,
     val currentDeliveryIntervalMillis: Long = 3_000L,
-    val cameraRequest: Long = 0L,
-    val cameraReturnToLive: Boolean = false,
+    /** A one-shot camera move asked for by a user action; the map consumes it by token. */
+    val cameraRequest: PhoneHikeCameraRequest? = null,
     val revealOnMap: Boolean = false,
 ) {
     val routeTitles: Map<String, String> get() = data.routeTitles
@@ -114,6 +114,10 @@ internal class PhoneHikeViewModel(
     private var latestLocation: PhoneMapLocation? = null
     private var lastGuidanceKey: String? = null
     private var guidanceRouteId: String? = null
+    private var cameraToken = 0L
+
+    /** Survives a selection superseded by a refresh, so a user's pick still frames its route once loaded. */
+    private var framePending = false
 
     init {
         reload()
@@ -305,7 +309,7 @@ internal class PhoneHikeViewModel(
                         phoneHikePlanStartingNow(plan, Instant.now(), ZoneId.systemDefault())
                     }
                 if (openedPlan != plan) updatePlan(openedPlan)
-                showSelected()
+                showSelected(frameCamera = true)
                 if (today && token == generation) requestUseForToday()
                 PhoneDebugCapture.log("PhoneHike", "event=route_preview_loaded")
             }
@@ -378,7 +382,7 @@ internal class PhoneHikeViewModel(
         ++generation
         updateData(data)
         mutableState.value = state.value.copy(revealOnMap = true)
-        viewModelScope.launch { guarded { showSelected() } }
+        viewModelScope.launch { guarded { showSelected(frameCamera = true) } }
     }
 
     fun selectPreviewTab(routeId: String) {
@@ -387,7 +391,7 @@ internal class PhoneHikeViewModel(
         ++generation
         updateData(data)
         mutableState.value = state.value.copy(revealOnMap = true)
-        viewModelScope.launch { guarded { showSelected() } }
+        viewModelScope.launch { guarded { showSelected(frameCamera = true) } }
     }
 
     /** Opens an adventure as the Mission tab; its content comes from the Mission Plan state, not a route model. */
@@ -456,10 +460,11 @@ internal class PhoneHikeViewModel(
         if (data === current) return
         ++generation
         updateData(data)
-        if (data.selectedId != current.selectedId) {
+        val selectionChanged = data.selectedId != current.selectedId
+        if (selectionChanged) {
             mutableState.value = state.value.copy(revealOnMap = true)
         }
-        viewModelScope.launch { guarded { showSelected() } }
+        viewModelScope.launch { guarded { showSelected(frameCamera = selectionChanged) } }
     }
 
     /**
@@ -499,7 +504,12 @@ internal class PhoneHikeViewModel(
         viewModelScope.launch { guarded { showSelected() } }
     }
 
-    private suspend fun showSelected() {
+    /**
+     * Loads the selected tab's route. Only a user's selection frames it on the map ([frameCamera]); refreshes from
+     * startup, guidance-session changes and tab bookkeeping update the data without moving the camera.
+     */
+    private suspend fun showSelected(frameCamera: Boolean = false) {
+        if (frameCamera) framePending = true
         val token = ++selectionGeneration
         ++weatherGeneration
         weatherJob?.cancel()
@@ -542,9 +552,13 @@ internal class PhoneHikeViewModel(
                 currentPosition = null,
                 cursorPlannedSeconds = null,
                 cameraRequest =
-                    state.value.cameraRequest + 1L,
-                cameraReturnToLive = false,
+                    if (framePending) {
+                        PhoneHikeCameraRequest(++cameraToken, PhoneHikeCameraTarget.ROUTE)
+                    } else {
+                        state.value.cameraRequest
+                    },
             )
+        framePending = false
         updateLocation(latestLocation)
     }
 
@@ -578,7 +592,13 @@ internal class PhoneHikeViewModel(
     fun returnToLive() {
         val plan = state.value.plan ?: return
         updatePlan(plan.copy(inspecting = false))
-        mutableState.value = state.value.copy(cameraRequest = state.value.cameraRequest + 1L, cameraReturnToLive = true)
+        val request = PhoneHikeCameraRequest(++cameraToken, PhoneHikeCameraTarget.RETURN_TO_LIVE)
+        mutableState.value = state.value.copy(cameraRequest = request)
+    }
+
+    /** The map calls this before acting, so a request moves the camera at most once, even if the map recomposes. */
+    fun consumeCameraRequest(token: Long) {
+        if (state.value.cameraRequest?.token == token) mutableState.value = state.value.copy(cameraRequest = null)
     }
 
     /** Clears the profile cursor and its map marker without moving the camera. */
@@ -772,7 +792,7 @@ internal class PhoneHikeViewModel(
                 ),
             ),
         )
-        viewModelScope.launch { guarded { showSelected() } }
+        viewModelScope.launch { guarded { showSelected(frameCamera = true) } }
     }
 
     fun saveSchedule(

@@ -3203,6 +3203,7 @@ internal fun CompanionMapScreen(
         camera = mapCamera,
         viewport = hikeMapViewport,
         visible = mapUiState.contentVisibility.gpxTracks && hikeTrackEnabled && !settingsPage,
+        followingLocation = !mapUiState.mapMode.isDetachedFromLocation,
         onPan = { point ->
             hasFittedGpxOverlay = true
             if (comparisonOwnsFollowAndCommands) onComparisonCameraInput() else onBaseCameraInput()

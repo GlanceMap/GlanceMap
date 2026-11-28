@@ -61,4 +61,67 @@ class PhoneHikeMapTest {
         assertFalse(phoneHikeInspectionEndsOnPanelChange(wasOpen = false, isOpen = true))
         assertFalse(phoneHikeInspectionEndsOnPanelChange(wasOpen = true, isOpen = true))
     }
+
+    @Test
+    fun routeRequestFramesTheRouteStartWhenTheHikerIsNotOnIt() {
+        val ui = todayUi()
+        val action = phoneHikeCameraAction(routeRequest, ui, followingLocation = true, guidanceFollowsModel = false)
+        assertEquals(PhoneHikeCameraAction.Pan(requireNotNull(ui.model?.atDistance(0.0)).coordinate), action)
+    }
+
+    @Test
+    fun routeRequestKeepsFollowingWhenTheHikerIsAlreadyOnTheRoute() {
+        val ui = todayUi().let { it.copy(currentPosition = it.model?.position(0, .5)) }
+        assertEquals(
+            PhoneHikeCameraAction.None,
+            phoneHikeCameraAction(routeRequest, ui, followingLocation = true, guidanceFollowsModel = false),
+        )
+        // A detached map still frames the hiker's place on the route.
+        assertEquals(
+            PhoneHikeCameraAction.Pan(requireNotNull(ui.currentPosition).coordinate),
+            phoneHikeCameraAction(routeRequest, ui, followingLocation = false, guidanceFollowsModel = false),
+        )
+    }
+
+    @Test
+    fun routeRequestIsSkippedWhileGuidanceFollowsThisRoute() {
+        assertEquals(
+            PhoneHikeCameraAction.None,
+            phoneHikeCameraAction(routeRequest, todayUi(), followingLocation = false, guidanceFollowsModel = true),
+        )
+    }
+
+    @Test
+    fun checkpointInspectionFramesTheCursorEvenWhileFollowing() {
+        val ui = todayUi(inspecting = true).let { it.copy(currentPosition = it.model?.position(0, .1)) }
+        val action = phoneHikeCameraAction(routeRequest, ui, followingLocation = true, guidanceFollowsModel = true)
+        assertEquals(PhoneHikeCameraAction.Pan(requireNotNull(ui.cursor).coordinate), action)
+    }
+
+    @Test
+    fun returnToLiveAndMissingRouteResolveWithoutPanning() {
+        val back = PhoneHikeCameraRequest(2L, PhoneHikeCameraTarget.RETURN_TO_LIVE)
+        assertEquals(
+            PhoneHikeCameraAction.ReturnToLive,
+            phoneHikeCameraAction(back, todayUi(), followingLocation = false, guidanceFollowsModel = false),
+        )
+        assertEquals(
+            PhoneHikeCameraAction.None,
+            phoneHikeCameraAction(
+                routeRequest,
+                PhoneHikeUiState(),
+                followingLocation = false,
+                guidanceFollowsModel = false,
+            ),
+        )
+    }
+
+    private val routeRequest = PhoneHikeCameraRequest(1L, PhoneHikeCameraTarget.ROUTE)
+
+    private fun todayUi(inspecting: Boolean = false): PhoneHikeUiState {
+        val model = PhoneHikeRouteModel(hikeRoute())
+        val plan = PhoneHikePlan(model.route.id, cursorFraction = .75, inspecting = inspecting)
+        val data = PhoneHikeWorkspaceData(todayId = model.route.id, todayPlan = plan)
+        return PhoneHikeUiState(data = data, model = model)
+    }
 }
