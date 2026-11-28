@@ -2134,7 +2134,7 @@ internal fun CompanionMapScreen(
                                 pendingMigration == null ||
                                     pendingMigration.phase == PhoneOfflineStorageMigrationPhase.COPYING ||
                                     pendingMigration.phase == PhoneOfflineStorageMigrationPhase.VERIFYING,
-                            message = migrationTextResources.getString(R.string.map_tools_settings_storage_checking),
+                            checking = true,
                         )
                     liveMapPosition = null
                     bundleViewModel.cancel()

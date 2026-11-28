@@ -59,6 +59,8 @@ internal data class PhoneOfflineStorageMigrationState(
     val totalBytes: Long = 0L,
     val canCancel: Boolean = false,
     val message: String? = null,
+    /** True while existing files are compared, before the copy plan and any progress exist. */
+    val checking: Boolean = false,
 ) {
     val percent: Int?
         get() = phoneOfflineStorageMigrationPercent(copiedFiles, totalFiles, copiedBytes, totalBytes)

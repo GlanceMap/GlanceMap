@@ -411,10 +411,7 @@ internal fun mapToolsStorageSetting(
 private fun mapToolsStorageMigrationStatus(migration: PhoneOfflineStorageMigrationState) {
     if (migration.phase == PhoneOfflineStorageMigrationPhase.IDLE) return
     val context = LocalContext.current
-    Text(stringResource(migration.phase.statusResource()))
-    if (migration.phase == PhoneOfflineStorageMigrationPhase.COPYING) {
-        Text(stringResource(R.string.map_tools_settings_storage_merging))
-    }
+    mapToolsStorageMigrationHeadline(migration)
     if (migration.totalFiles > 0 && migration.phase.showsProgress()) {
         Text(
             stringResource(
@@ -456,6 +453,20 @@ private fun mapToolsStorageMigrationStatus(migration: PhoneOfflineStorageMigrati
                 migration.replacedFiles,
             ),
         )
+    }
+}
+
+/** Comparing existing files can take a while, so it is not labelled as moving or copying. */
+@Composable
+private fun mapToolsStorageMigrationHeadline(migration: PhoneOfflineStorageMigrationState) {
+    if (migration.checking) {
+        Text(stringResource(R.string.map_tools_settings_storage_checking))
+        Text(stringResource(R.string.map_tools_settings_storage_checking_detail))
+        return
+    }
+    Text(stringResource(migration.phase.statusResource()))
+    if (migration.phase == PhoneOfflineStorageMigrationPhase.COPYING) {
+        Text(stringResource(R.string.map_tools_settings_storage_merging))
     }
 }
 
