@@ -1,6 +1,9 @@
 package com.glancemap.glancemapcompanionapp.hike
 
+import android.net.Uri
+import com.glancemap.glancemapcompanionapp.library.PhoneLibraryItem
 import com.glancemap.glancemapcompanionapp.routes.MissionPlanDay
+import com.glancemap.glancemapcompanionapp.routes.MissionRouteSource
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRoute
 import kotlin.math.abs
 
@@ -47,16 +50,58 @@ internal fun phoneHikeWatchTarget(
     return candidates.minByOrNull { (_, length) -> abs(length - section.distanceMeters) }?.first
 }
 
+/**
+ * An activity tab showing a GPX that is not a saved Library route: one from the GPX folder picked in storage, or one
+ * received from the watch. Its tab key is the Library row key, so the file is known without asking the Library.
+ */
+internal sealed interface PhoneHikeGpxFile {
+    data class Folder(
+        val documentUri: String,
+    ) : PhoneHikeGpxFile
+
+    data class Received(
+        val path: String,
+    ) : PhoneHikeGpxFile
+}
+
+internal fun phoneHikeGpxFile(trackId: String): PhoneHikeGpxFile? =
+    when {
+        trackId.startsWith(FOLDER_TRACK_PREFIX) ->
+            PhoneHikeGpxFile.Folder(trackId.removePrefix(FOLDER_TRACK_PREFIX)).takeIf { it.documentUri.isNotBlank() }
+        trackId.startsWith(RECEIVED_TRACK_PREFIX) ->
+            PhoneHikeGpxFile.Received(trackId.removePrefix(RECEIVED_TRACK_PREFIX)).takeIf { it.path.isNotBlank() }
+        else -> null
+    }
+
+internal fun PhoneHikeGpxFile.uri(): Uri =
+    when (this) {
+        is PhoneHikeGpxFile.Folder -> Uri.parse(documentUri)
+        is PhoneHikeGpxFile.Received -> Uri.fromFile(java.io.File(path))
+    }
+
+/** Saved to the Library first; a received copy keeps its export id, so the Library lists it once, as after Save. */
+internal fun PhoneHikeGpxFile.missionSource(): MissionRouteSource.File =
+    when (this) {
+        is PhoneHikeGpxFile.Folder -> MissionRouteSource.File(uri())
+        is PhoneHikeGpxFile.Received -> {
+            val file = java.io.File(path)
+            val received = PhoneLibraryItem.ReceivedGpx(file, file.length(), file.lastModified())
+            MissionRouteSource.File(uri(), received.exportId)
+        }
+    }
+
 /** The header's Send to Watch icon; with the watch turned off, the Send to Watch screen is not reachable either. */
 internal fun phoneHikeSendToWatchState(
     watchEnabled: Boolean,
-    target: PhoneHikeWatchTarget?,
+    hasGpx: Boolean,
     preparing: Boolean,
 ): PhoneHikeSendToWatchState =
     when {
-        !watchEnabled || target == null -> PhoneHikeSendToWatchState.HIDDEN
+        !watchEnabled || !hasGpx -> PhoneHikeSendToWatchState.HIDDEN
         preparing -> PhoneHikeSendToWatchState.PREPARING
         else -> PhoneHikeSendToWatchState.READY
     }
 
 private const val SAME_START_METERS = 1.0
+private const val FOLDER_TRACK_PREFIX = "gpx/folder:"
+private const val RECEIVED_TRACK_PREFIX = "received/"

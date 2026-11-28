@@ -47,11 +47,14 @@ Every tab can close, Today's included (confirmed only while phone guidance follo
 deletes a plan. At most six tabs stay open. The old single "Route preview" slot is folded into the tab
 list when a saved workspace loads (`PhoneHikeTabs.kt`).
 
-**Send to Watch** is an icon at the end of the route numbers line of every activity tab that shows a Library GPX,
-while the watch is enabled; it shows a spinner while a mission day is cut for the watch. It sends
-what the tab shows: the whole GPX, or the planned mission day cut from it (`PhoneHikeWatchSend.kt`). A day
-is recognised by its route, start and length; tabs from other sources, or from a day outside the selected
-adventure, have no button. The old briefing card that held this button is gone: live progress is in the
+Every GPX tab gets the same header and chip, whatever the GPX's source: a Library route, a GPX from the folder picked
+in storage, or one received from the watch. The tab key tells them apart (`phoneHikeGpxFile` reads `gpx/folder:` and
+`received/` keys), so the Activity does not need the Library list.
+
+**Send to Watch** is an icon at the end of the route numbers line of every GPX activity tab, while the watch is
+enabled; it shows a spinner while a mission day is cut for the watch. It sends
+what the tab shows: the whole GPX, the planned mission day cut from it, or the folder or received file itself
+(`PhoneHikeWatchSend.kt`). A day is recognised by its route, start and length. The old briefing card that held this button is gone: live progress is in the
 guidance card, and watch progress is on its own screen.
 
 **Start phone navigation** is a navigation icon just before Send to Watch on the route numbers line, so the
@@ -59,7 +62,10 @@ header holds both actions and no full-width button rows are left. It hides while
 another route is guided or being prepared, whose guidance card then shows its own Pause and Stop
 (`PhoneHikePlanHeader.kt`, `phoneHikeStartState`).
 
-**Plan as a mission** is a small chip at the bottom of a tab showing a whole Library GPX (not a mission day). Its
+**Plan as a mission** is a small chip at the bottom of a tab showing a whole GPX. A folder or received GPX is
+saved to the Library first, as Save does there, because a mission's days point at Library routes; a received copy
+keeps its export id, so the Library lists it once. On a mission day the chip is **Mission overview** instead, which
+opens that adventure's Mission tab with all its days. The Plan as a mission
 dialog asks for the name (the route title), the hiking days (about seven planned hours each to start, 1 to 30) and
 the start date (the activity's date). Create adds a one-hiker adventure with those dated days and the activity's start
 time to Mission Plan, splits the GPX across them by walking time exactly like loading one GPX for a whole adventure

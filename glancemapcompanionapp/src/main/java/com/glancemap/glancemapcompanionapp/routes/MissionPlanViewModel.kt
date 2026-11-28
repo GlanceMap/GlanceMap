@@ -142,15 +142,16 @@ class MissionPlanViewModel(
         onPlanned: () -> Unit,
     ) = planAdventureRoute({ requireNotNull(routeLibraryRepository.importRoute(uri).selectedRouteId) }, onPlanned)
 
-    /** Creates the adventure in [update] and splits one library GPX across its days, as for a whole trip. */
-    fun createAdventureFromRoute(
-        routeId: String,
+    /** Creates the adventure in [update] and splits one GPX across its days, as for a whole trip. */
+    internal fun createAdventureFromRoute(
+        source: MissionRouteSource,
         update: MissionAdventureUpdate,
         onCreated: (MissionAdventure) -> Unit,
     ) {
         viewModelScope.launch {
             var created: MissionAdventure? = null
             mutate(MissionPlanMutationOperation.UPDATE_ADVENTURE) {
+                val routeId = routeLibraryRepository.routeIdFor(source)
                 val details = requireNotNull(routeLibraryRepository.routeDetails(routeId)) { MISSING_GPX }
                 val adventureId = missionPlanRepository.saveAdventure(null, update).selectedAdventureId
                 missionPlanRepository.planSelectedAdventureRoute(routeId, details).also { index ->

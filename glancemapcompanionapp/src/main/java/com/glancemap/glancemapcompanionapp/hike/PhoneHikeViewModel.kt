@@ -200,14 +200,6 @@ internal class PhoneHikeViewModel(
 
     fun openNewTab(item: PhoneLibraryItem) = prepare(item, null, today = false)
 
-    fun openLibraryRouteInNewTab(routeId: String) =
-        viewModelScope.launch {
-            guarded {
-                val route = withContext(Dispatchers.IO) { routes.load().routes.firstOrNull { it.id == routeId } }
-                if (route != null) prepare(PhoneLibraryItem.Gpx(route), null, today = false)
-            }
-        }
-
     fun setMissionDay(day: MissionPlanDayUi) = prepare(PhoneLibraryItem.Gpx(day.route), day, today = true)
 
     /** Opens one day of the Mission tab in its own tab, cut to its GPX section, without changing Today's hike. */

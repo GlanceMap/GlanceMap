@@ -14,11 +14,22 @@ class PhoneHikeWatchSendTest {
 
     @Test
     fun sendToWatchIconHidesWithoutWatchOrTargetAndSpinsWhilePreparing() {
-        val target = PhoneHikeWatchTarget("r1")
-        assertEquals(PhoneHikeSendToWatchState.HIDDEN, phoneHikeSendToWatchState(false, target, false))
-        assertEquals(PhoneHikeSendToWatchState.HIDDEN, phoneHikeSendToWatchState(true, null, true))
-        assertEquals(PhoneHikeSendToWatchState.PREPARING, phoneHikeSendToWatchState(true, target, true))
-        assertEquals(PhoneHikeSendToWatchState.READY, phoneHikeSendToWatchState(true, target, false))
+        assertEquals(PhoneHikeSendToWatchState.HIDDEN, phoneHikeSendToWatchState(false, true, false))
+        assertEquals(PhoneHikeSendToWatchState.HIDDEN, phoneHikeSendToWatchState(true, false, true))
+        assertEquals(PhoneHikeSendToWatchState.PREPARING, phoneHikeSendToWatchState(true, true, true))
+        assertEquals(PhoneHikeSendToWatchState.READY, phoneHikeSendToWatchState(true, true, false))
+    }
+
+    @Test
+    fun folderAndReceivedGpxTabsAreKnownFromTheirTabKey() {
+        val folderUri = "content://com.android.externalstorage.documents/tree/1234/document/1234%3AGPX%2Froche.gpx"
+        assertEquals(PhoneHikeGpxFile.Folder(folderUri), phoneHikeGpxFile("gpx/folder:$folderUri"))
+        assertEquals(
+            PhoneHikeGpxFile.Received("/data/files/watch-gpx-exports/hike.gpx"),
+            phoneHikeGpxFile("received//data/files/watch-gpx-exports/hike.gpx"),
+        )
+        assertNull(phoneHikeGpxFile("gpx/route-id"))
+        assertNull(phoneHikeGpxFile("gpx/folder:"))
     }
 
     @Test

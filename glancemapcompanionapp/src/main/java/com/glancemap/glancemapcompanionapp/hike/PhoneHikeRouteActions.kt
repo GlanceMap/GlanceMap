@@ -1,5 +1,6 @@
 package com.glancemap.glancemapcompanionapp.hike
 
+import com.glancemap.glancemapcompanionapp.routes.MissionRouteSource
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -8,8 +9,18 @@ import java.time.ZoneId
 internal class PhoneHikeRouteActions(
     val sendToWatch: PhoneHikeSendToWatchState = PhoneHikeSendToWatchState.HIDDEN,
     val onSendToWatch: () -> Unit = {},
-    /** Turns this Library GPX into a new mission; null where it cannot be split into days. */
+    /** Turns this GPX into a new mission; null on a mission day, which already belongs to one. */
     val onPlanMission: ((PhoneHikeMissionRequest) -> Unit)? = null,
+    /** On a mission day: back to the Mission tab with all its days, in place of Plan as a mission. */
+    val onMissionOverview: (() -> Unit)? = null,
+)
+
+/** What the Activity tab's watch, mission and overview actions do, set by the screen that owns those flows. */
+internal class PhoneHikeTabCallbacks(
+    val onSendRoute: (PhoneHikeWatchTarget) -> Unit,
+    val onSendFile: (PhoneHikeGpxFile) -> Unit,
+    val onPlanMission: (MissionRouteSource, PhoneHikeMissionRequest, startTime: String?) -> Unit,
+    val onMissionOverview: (adventureId: String) -> Unit,
 )
 
 /** When the oldest loaded forecast was fetched, as a clock time with the weekday when it is not today. */

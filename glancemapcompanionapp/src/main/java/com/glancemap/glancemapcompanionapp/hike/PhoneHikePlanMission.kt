@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.EditCalendar
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.AlertDialog
@@ -70,13 +71,26 @@ internal fun phoneHikeMissionSuggestedDays(walkingSeconds: Double): Int {
     return days.coerceIn(1, PHONE_HIKE_MISSION_MAX_DAYS)
 }
 
-/** A small chip at the bottom of a Library GPX activity that opens the Plan as a mission dialog. */
+/**
+ * A small chip at the bottom of a GPX activity that opens the Plan as a mission dialog, or on a mission day
+ * ([onOverview]) goes back to the Mission tab with all its days.
+ */
 @Suppress("FunctionNaming")
 @Composable
 internal fun PhoneHikePlanMissionChip(
     route: PhoneHikeMissionRoute,
     onCreate: ((PhoneHikeMissionRequest) -> Unit)?,
+    onOverview: (() -> Unit)? = null,
 ) {
+    if (onOverview != null) {
+        AssistChip(
+            onClick = onOverview,
+            label = { Text(stringResource(R.string.hike_mission_overview)) },
+            leadingIcon = { Icon(Icons.Default.CalendarMonth, null, Modifier.size(18.dp)) },
+            modifier = Modifier.testTag("hike-mission-overview"),
+        )
+        return
+    }
     if (onCreate == null) return
     var open by rememberSaveable { mutableStateOf(false) }
     AssistChip(

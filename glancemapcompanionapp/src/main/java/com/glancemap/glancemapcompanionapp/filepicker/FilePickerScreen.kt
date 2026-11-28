@@ -67,18 +67,21 @@ import com.glancemap.glancemapcompanionapp.gpxopen.PhoneGpxOpenViewModel
 import com.glancemap.glancemapcompanionapp.gpxopen.PhoneGpxOpenWatch
 import com.glancemap.glancemapcompanionapp.gpxopen.phoneGpxOpenPois
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeCheckpointLibrary
-import com.glancemap.glancemapcompanionapp.hike.PhoneHikeMissionRequest
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeRouteActions
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeStartAction
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeTabActions
+import com.glancemap.glancemapcompanionapp.hike.PhoneHikeTabCallbacks
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeTabRow
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeViewModel
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeWatchTarget
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeWorkspace
+import com.glancemap.glancemapcompanionapp.hike.missionSource
+import com.glancemap.glancemapcompanionapp.hike.phoneHikeGpxFile
 import com.glancemap.glancemapcompanionapp.hike.phoneHikeGuidanceDraft
 import com.glancemap.glancemapcompanionapp.hike.phoneHikeSendToWatchState
 import com.glancemap.glancemapcompanionapp.hike.phoneHikeWatchTarget
 import com.glancemap.glancemapcompanionapp.hike.tabSection
+import com.glancemap.glancemapcompanionapp.hike.uri
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryActions
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryFilter
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryHeaderActions
@@ -103,6 +106,7 @@ import com.glancemap.glancemapcompanionapp.map.PhoneGuidanceStartGate
 import com.glancemap.glancemapcompanionapp.map.PhoneGuidanceUiState
 import com.glancemap.glancemapcompanionapp.map.PhoneMapGpxSettingsPreferences
 import com.glancemap.glancemapcompanionapp.map.PhoneMapGpxSource
+import com.glancemap.glancemapcompanionapp.map.PhoneMapGpxViewModel
 import com.glancemap.glancemapcompanionapp.map.PhoneMapLegendView
 import com.glancemap.glancemapcompanionapp.map.PhoneMapLocationContext
 import com.glancemap.glancemapcompanionapp.map.PhoneMapPoiViewModel
@@ -121,6 +125,7 @@ import com.glancemap.glancemapcompanionapp.routes.MissionPlanDayUi
 import com.glancemap.glancemapcompanionapp.routes.MissionPlanScreen
 import com.glancemap.glancemapcompanionapp.routes.MissionPlanUiState
 import com.glancemap.glancemapcompanionapp.routes.MissionPlanViewModel
+import com.glancemap.glancemapcompanionapp.routes.MissionRouteSource
 import com.glancemap.glancemapcompanionapp.routes.MissionTripActions
 import com.glancemap.glancemapcompanionapp.routes.MissionTripPanel
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryUiState
@@ -365,6 +370,27 @@ internal fun FilePickerScreen(
         libraryMapTool = MapTool.HIKE
         activeHomeArea = CompanionHomeArea.MAP
     }
+    val sendHikeRouteToWatch: (PhoneHikeWatchTarget) -> Unit = { target ->
+        val send = { uri: Uri? ->
+            if (uri == null) {
+                Toast.makeText(context, R.string.library_gpx_unavailable, Toast.LENGTH_SHORT).show()
+            } else {
+                viewModel.selectFilesForTransfer(context, listOf(uri))
+                activeHomeArea = CompanionHomeArea.SEND_TO_WATCH
+            }
+        }
+        if (target.day != null) {
+            missionPlanViewModel.prepareDayForTransfer(target.day, send)
+        } else {
+            coroutineScope.launch {
+                send(
+                    withContext(Dispatchers.IO) {
+                        runCatching { routeLibraryViewModel.contentUriFor(target.routeId) }.getOrNull()
+                    },
+                )
+            }
+        }
+    }
     // Picking the real stop needs the Mission tab's map; leaving it returns to the "day done" dialog.
     LaunchedEffect(missionTabId, activeHomeArea) {
         if (missionTabId == null || activeHomeArea != CompanionHomeArea.MAP) missionArrivalPick.pickingOnMap = false
@@ -426,18 +452,26 @@ internal fun FilePickerScreen(
         }
     }
     if (showGpxPicker) {
+        val gpxModel: PhoneMapGpxViewModel = composeViewModel()
+        val gpxState by gpxModel.uiState.collectAsState()
         phoneLibraryGpxPicker(
             state = routeLibraryUiState,
-            onPick = { id ->
-                routeLibraryViewModel.selectRoute(id)
+            gpxItems = gpxState.items,
+            // Route weather needs a saved route; an activity opens any GPX the Library lists.
+            routesOnly = pickGpxForWeather,
+            onPick = { item ->
+                val routeId = (item as? PhoneLibraryItem.Gpx)?.route?.id
+                routeId?.let(routeLibraryViewModel::selectRoute)
                 if (pickGpxForWeather) {
-                    weatherRouteId = id
-                    useRouteWeather = true
-                    locationWeatherViewModel.controller.clear()
+                    if (routeId != null) {
+                        weatherRouteId = routeId
+                        useRouteWeather = true
+                        locationWeatherViewModel.controller.clear()
+                    }
                 } else if (pickGpxForHikeTab) {
-                    hikeController.openLibraryRouteInNewTab(id)
+                    hikeController.openNewTab(item)
                 } else {
-                    hikeController.useLibraryRoute(id)
+                    hikeController.openFromLibrary(item)
                 }
                 showGpxPicker = false
                 pickGpxForWeather = false
@@ -1316,38 +1350,30 @@ internal fun FilePickerScreen(
                                     libraryState = routeLibraryUiState,
                                     missionPlanUiState = missionPlanUiState,
                                     watchEnabled = watchEnabled,
-                                    onPlanMission = { routeId, request, startTime ->
-                                        missionPlanViewModel.createAdventureFromRoute(
-                                            routeId,
-                                            missionAdventureUpdateForRoute(
-                                                request.name,
-                                                request.startDate,
-                                                request.days,
-                                                startTime,
-                                            ),
-                                        ) { adventure -> openMissionOnMap(adventure, null) }
-                                    },
-                                    onSendToWatch = { target ->
-                                        val send = { uri: Uri? ->
-                                            if (uri == null) {
-                                                Toast.makeText(context, R.string.library_gpx_unavailable, Toast.LENGTH_SHORT).show()
-                                            } else {
-                                                viewModel.selectFilesForTransfer(context, listOf(uri))
+                                    callbacks =
+                                        PhoneHikeTabCallbacks(
+                                            onSendRoute = sendHikeRouteToWatch,
+                                            onSendFile = { file ->
+                                                viewModel.selectFilesForTransfer(context, listOf(file.uri()))
                                                 activeHomeArea = CompanionHomeArea.SEND_TO_WATCH
-                                            }
-                                        }
-                                        if (target.day != null) {
-                                            missionPlanViewModel.prepareDayForTransfer(target.day, send)
-                                        } else {
-                                            coroutineScope.launch {
-                                                send(
-                                                    withContext(Dispatchers.IO) {
-                                                        runCatching { routeLibraryViewModel.contentUriFor(target.routeId) }.getOrNull()
-                                                    },
-                                                )
-                                            }
-                                        }
-                                    },
+                                            },
+                                            onPlanMission = { source, request, startTime ->
+                                                missionPlanViewModel.createAdventureFromRoute(
+                                                    source,
+                                                    missionAdventureUpdateForRoute(
+                                                        request.name,
+                                                        request.startDate,
+                                                        request.days,
+                                                        startTime,
+                                                    ),
+                                                ) { adventure -> openMissionOnMap(adventure, null) }
+                                            },
+                                            onMissionOverview = { adventureId ->
+                                                missionPlanUiState.adventures
+                                                    .firstOrNull { it.id == adventureId }
+                                                    ?.let { openMissionOnMap(it, null) }
+                                            },
+                                        ),
                                 )
                             },
                             navigation =
@@ -2168,8 +2194,7 @@ private fun CompanionTodayHikeContent(
     libraryState: RouteLibraryUiState,
     missionPlanUiState: MissionPlanUiState,
     watchEnabled: Boolean,
-    onSendToWatch: (PhoneHikeWatchTarget) -> Unit,
-    onPlanMission: (routeId: String, PhoneHikeMissionRequest, startTime: String?) -> Unit,
+    callbacks: PhoneHikeTabCallbacks,
 ) {
     val hike by hikeController.state.collectAsState()
     var planningMission by remember { mutableStateOf(false) }
@@ -2183,20 +2208,51 @@ private fun CompanionTodayHikeContent(
                 )
             }
         }
+    // A GPX from the folder picked in storage, or one received from the watch, gets the same actions.
+    val gpxFile =
+        remember(hike.model) {
+            hike.model
+                ?.route
+                ?.trackId
+                ?.let(::phoneHikeGpxFile)
+        }
+    val missionDay = watchTarget?.day
+    // Read when Create is tapped, so a received copy's export id matches the file at that moment.
+    val missionSource: (() -> MissionRouteSource)? =
+        when {
+            missionDay != null -> null
+            watchTarget != null -> {
+                { MissionRouteSource.Library(watchTarget.routeId) }
+            }
+            gpxFile != null -> {
+                { gpxFile.missionSource() }
+            }
+            else -> null
+        }
     PhoneHikeWorkspace(
         hikeController,
         start,
         PhoneHikeRouteActions(
-            sendToWatch = phoneHikeSendToWatchState(watchEnabled, watchTarget, missionPlanUiState.isPreparingTransfer),
-            onSendToWatch = { watchTarget?.let(onSendToWatch) },
-            // Only a whole Library GPX can be split into the days of a new mission.
+            sendToWatch =
+                phoneHikeSendToWatchState(
+                    watchEnabled,
+                    hasGpx = watchTarget != null || gpxFile != null,
+                    preparing = missionPlanUiState.isPreparingTransfer,
+                ),
+            onSendToWatch = {
+                when {
+                    watchTarget != null -> callbacks.onSendRoute(watchTarget)
+                    gpxFile != null -> callbacks.onSendFile(gpxFile)
+                }
+            },
             onPlanMission =
-                watchTarget?.takeIf { it.day == null }?.let { target ->
+                missionSource?.let { source ->
                     { request ->
                         planningMission = true
-                        onPlanMission(target.routeId, request, hike.plan?.startTime)
+                        callbacks.onPlanMission(source(), request, hike.plan?.startTime)
                     }
                 },
+            onMissionOverview = missionDay?.adventureId?.let { id -> { callbacks.onMissionOverview(id) } },
         ),
     ) {
         if (libraryState.isImporting) LinearProgressIndicator(Modifier.fillMaxWidth())

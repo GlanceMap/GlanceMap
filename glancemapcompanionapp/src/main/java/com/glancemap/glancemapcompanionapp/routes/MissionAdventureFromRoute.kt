@@ -1,5 +1,6 @@
 package com.glancemap.glancemapcompanionapp.routes
 
+import android.net.Uri
 import java.time.LocalDate
 
 internal const val MISSING_GPX = "This GPX is no longer in your library. Import it again or choose another route."
@@ -19,6 +20,27 @@ internal fun missionAdventureUpdateForRoute(
         notes = null,
         defaultStartTime = startTime,
     )
+
+/** The GPX a new adventure is built from: a saved Library route, or a GPX file that is saved to the Library first. */
+internal sealed interface MissionRouteSource {
+    data class Library(
+        val routeId: String,
+    ) : MissionRouteSource
+
+    /** A map-folder GPX or one received from the watch; [sourceExportId] ties a received copy to its saved route. */
+    data class File(
+        val uri: Uri,
+        val sourceExportId: String? = null,
+    ) : MissionRouteSource
+}
+
+/** The Library route for [source], saving a GPX file into the Library first, as Save does in the Library. */
+internal suspend fun RouteLibraryRepository.routeIdFor(source: MissionRouteSource): String =
+    when (source) {
+        is MissionRouteSource.Library -> source.routeId
+        is MissionRouteSource.File ->
+            requireNotNull(importRoute(source.uri, sourceExportId = source.sourceExportId).selectedRouteId)
+    }
 
 /** One GPX for the whole selected adventure, split evenly in walking time across its hiking days. */
 internal suspend fun MissionPlanRepository.planSelectedAdventureRoute(

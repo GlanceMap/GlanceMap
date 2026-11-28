@@ -95,4 +95,5 @@
     <string name="hike_plan_mission_start">Date de début</string>
     <string name="hike_plan_mission_per_day">Environ %1$s et %2$s par jour</string>
     <string name="hike_plan_mission_create">Créer</string>
+    <string name="hike_mission_overview">Vue de la mission</string>
 </resources>

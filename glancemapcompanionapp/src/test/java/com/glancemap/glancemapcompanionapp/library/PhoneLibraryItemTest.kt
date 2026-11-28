@@ -1,6 +1,8 @@
 package com.glancemap.glancemapcompanionapp.library
 
 import com.glancemap.glancemapcompanionapp.map.PhoneInstalledBundle
+import com.glancemap.glancemapcompanionapp.map.PhoneMapGpxItem
+import com.glancemap.glancemapcompanionapp.map.PhoneMapGpxTrack
 import com.glancemap.glancemapcompanionapp.map.PhoneMapPoiSource
 import com.glancemap.glancemapcompanionapp.map.PhoneOfflineBundleHealth
 import com.glancemap.glancemapcompanionapp.map.PhoneOfflineBundleStatus
@@ -52,6 +54,16 @@ class PhoneLibraryItemTest {
         val imported = route("recording", "Old hike", recorded = true).copy(sourceExportId = oldCopy.exportId)
         val result = phoneLibraryItems(listOf(imported), listOf(newCopy), emptyList())
         assertTrue(result.contains(newCopy))
+    }
+
+    @Test
+    fun gpxPickerListsEveryLibraryGpxNotOnlySavedRoutes() {
+        val saved = route("saved", "Alan to Posedarje")
+        val sameAsSaved = PhoneMapGpxItem("saved", "Alan to Posedarje", PhoneMapGpxTrack("saved", emptyList()), true)
+        val folder = PhoneMapGpxItem("folder", "La Roche", PhoneMapGpxTrack("folder", emptyList()), true)
+        val received = PhoneLibraryItem.ReceivedGpx(File("watch.gpx"), 100L, 1L)
+        val items = phoneLibraryGpxPickerItems(listOf(saved), listOf(sameAsSaved, folder), listOf(received))
+        assertEquals(listOf("gpx/saved", "gpx/folder", received.key), items.map { it.key })
     }
 
     @Test

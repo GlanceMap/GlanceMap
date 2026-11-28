@@ -345,6 +345,7 @@ internal fun PhoneHikeWorkspace(
             PhoneHikePlanMissionChip(
                 phoneHikeMissionRoute(model, timeline, departure, zone, metric),
                 routeActions.onPlanMission,
+                routeActions.onMissionOverview,
             )
             footer()
             if (bestStartOpen) {
