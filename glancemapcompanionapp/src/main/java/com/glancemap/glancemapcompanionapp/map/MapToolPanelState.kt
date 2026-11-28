@@ -428,6 +428,28 @@ internal data class PhoneMapUiState(
             nextCameraCommandId = nextCameraCommandId + 1L,
         )
 
+    /**
+     * Shows [target] in the middle of the visible map, above [bottomInsetPx] of covering bar, whatever the
+     * location-marker anchor. [keepZoom] lets a following cursor keep the user's zoom.
+     */
+    fun requestVisibleCenterTarget(
+        target: PhoneMapCoordinate,
+        bottomInsetPx: Int,
+        keepZoom: Boolean,
+        currentBearingDegrees: Float? = null,
+    ): PhoneMapUiState =
+        copy(
+            mapMode = mapMode.detachFromLocation(currentBearingDegrees),
+            cameraCommand =
+                PhoneMapCameraCommand(
+                    id = nextCameraCommandId,
+                    target = target,
+                    keepZoom = keepZoom,
+                    visibleCenterBottomInsetPx = bottomInsetPx.coerceAtLeast(0),
+                ),
+            nextCameraCommandId = nextCameraCommandId + 1L,
+        )
+
     /** Frames an opened GPX: the map leaves the location and takes a zoom that fits the track. */
     fun requestTrackTarget(
         target: PhoneMapCoordinate,

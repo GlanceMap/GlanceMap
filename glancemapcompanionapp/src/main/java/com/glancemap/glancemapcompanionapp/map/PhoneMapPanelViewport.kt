@@ -25,15 +25,54 @@ internal fun phoneMapCenterKeepingVisibleMap(
     val upPx = -(newHeightPx - oldHeightPx) / 2.0
     val moved = rightPx != 0.0 || upPx != 0.0
     return metersPerPixel?.takeIf { sizesKnown && moved }?.let { scale ->
-        // The map bearing is the azimuth of screen-up.
-        val bearing = camera.bearingDegrees * PI / 180.0
-        val northMeters = (upPx * cos(bearing) - rightPx * sin(bearing)) * scale
-        val eastMeters = (upPx * sin(bearing) + rightPx * cos(bearing)) * scale
-        val latitude = camera.latitude + northMeters / EARTH_RADIUS_METERS * 180.0 / PI
-        val longitude =
-            camera.longitude + eastMeters / (EARTH_RADIUS_METERS * cos(camera.latitude * PI / 180.0)) * 180.0 / PI
-        PhoneMapCoordinate(latitude, longitude).takeIf(PhoneMapCoordinate::isValidSearchPoint)
+        phoneMapCoordinateMovedOnScreen(
+            PhoneMapCoordinate(camera.latitude, camera.longitude),
+            camera.bearingDegrees,
+            scale,
+            rightPx,
+            upPx,
+        )
     }
+}
+
+/**
+ * Camera centre that shows [target] at [targetYPx] when the renderer keeps its camera centre at [centerYPx]
+ * (a lower location-marker anchor or a docked panel moves that centre). Same zoom and bearing; y grows downward.
+ */
+internal fun phoneMapCenterShowingTargetAt(
+    target: PhoneMapCoordinate,
+    bearingDegrees: Float,
+    metersPerPixel: Double,
+    centerYPx: Double,
+    targetYPx: Double,
+): PhoneMapCoordinate {
+    val offsetPx = centerYPx - targetYPx
+    if (offsetPx == 0.0 || !metersPerPixel.isFinite() || metersPerPixel <= 0.0) return target
+    // The target sits offsetPx above the centre, so the centre is that far below the target.
+    return phoneMapCoordinateMovedOnScreen(
+        target,
+        bearingDegrees,
+        metersPerPixel,
+        rightPx = 0.0,
+        upPx = -offsetPx,
+    ) ?: target
+}
+
+/** The coordinate [rightPx]/[upPx] screen pixels away; the map bearing is the azimuth of screen-up. */
+private fun phoneMapCoordinateMovedOnScreen(
+    origin: PhoneMapCoordinate,
+    bearingDegrees: Float,
+    metersPerPixel: Double,
+    rightPx: Double,
+    upPx: Double,
+): PhoneMapCoordinate? {
+    val bearing = bearingDegrees * PI / 180.0
+    val northMeters = (upPx * cos(bearing) - rightPx * sin(bearing)) * metersPerPixel
+    val eastMeters = (upPx * sin(bearing) + rightPx * cos(bearing)) * metersPerPixel
+    val latitude = origin.latitude + northMeters / EARTH_RADIUS_METERS * 180.0 / PI
+    val longitude =
+        origin.longitude + eastMeters / (EARTH_RADIUS_METERS * cos(origin.latitude * PI / 180.0)) * 180.0 / PI
+    return PhoneMapCoordinate(latitude, longitude).takeIf(PhoneMapCoordinate::isValidSearchPoint)
 }
 
 /** The parts of the tool panel that change the map size; a resize without a panel change is a rotation. */

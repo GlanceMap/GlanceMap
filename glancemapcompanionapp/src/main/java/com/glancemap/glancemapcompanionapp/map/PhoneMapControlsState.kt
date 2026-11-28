@@ -113,9 +113,15 @@ internal data class PhoneMapCameraCommand(
     val restoredZoom: Double? = null,
     /** Applied without animation, so a panel resize never shows the map sliding. */
     val instant: Boolean = false,
+    /**
+     * When set, the target lands in the middle of the visible map with this many more pixels covered at its
+     * bottom (the tool bar), instead of at the location-marker anchor the renderer keeps its camera centre on.
+     */
+    val visibleCenterBottomInsetPx: Int? = null,
 ) {
     init {
         require(id > 0L)
+        require(visibleCenterBottomInsetPx == null || (target != null && visibleCenterBottomInsetPx >= 0))
         require(if (target == null) zoomDelta in setOf(-1, 1) else zoomDelta == 0 && target.isValidSearchPoint())
     }
 }

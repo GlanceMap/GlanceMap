@@ -39,6 +39,19 @@ map looks exactly as if it had been resized to the visible area:
   derives from that padding. The live-metrics centre and GPX fitting use the visible area.
 - Base and comparison renderers share the same visible area.
 
+## Visible-centre camera commands
+
+A camera command normally puts its target at the camera centre, which is the lower marker anchor
+when that setting is on. A command with `visibleCenterBottomInsetPx` (from
+`PhoneMapUiState.requestVisibleCenterTarget`) puts its target in the middle of the visible area
+instead, above that many more pixels of covering bar (the map toolbar). Each renderer moves the
+camera centre below the target by the gap between its own anchored centre and that point
+(`phoneMapCenterShowingTargetAt`): Mapsforge from `mapViewCenterY`, MapLibre from its camera padding.
+The Hike profile cursor uses it: while inspecting, every cursor move re-centres the cursor (at most
+every 120 ms) and keeps the user's zoom; a Hike camera request that frames the cursor also centres it.
+Other targets (search, GPX framing, routes) keep the anchor placement. The 3D terrain renderer
+ignores the field and centres on the target.
+
 The 3D terrain renderer is not extended and still resizes with the visible area. Wide layouts,
 where the panel sits beside the map, still resize the renderer horizontally.
 

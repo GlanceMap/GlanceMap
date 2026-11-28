@@ -96,6 +96,7 @@ import com.glancemap.glancemapcompanionapp.gpxopen.PhoneGpxOpenFile
 import com.glancemap.glancemapcompanionapp.gpxopen.PhoneGpxOpenFocusEffect
 import com.glancemap.glancemapcompanionapp.gpxopen.PhoneGpxOpenPreviewCard
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeMapEffects
+import com.glancemap.glancemapcompanionapp.hike.PhoneHikePanKind
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeUiState
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeViewModel
 import com.glancemap.glancemapcompanionapp.hike.checkpointCallout
@@ -142,6 +143,7 @@ import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
 import java.time.ZoneId
 import kotlin.math.log2
+import kotlin.math.pow
 
 internal val defaultPhoneMapCamera =
     PhoneMapCameraSnapshot(latitude = 20.0, longitude = 0.0, zoom = PHONE_MAP_DEFAULT_ZOOM)
@@ -3196,18 +3198,29 @@ internal fun CompanionMapScreen(
                     } ?: shownState
                 }
     }
+    // The tool bar sits over the bottom of the visible map, so a centred Hike cursor stays above it.
+    val hikeToolbarInsetPx =
+        with(LocalDensity.current) { (if (mapToolbarVisible) LocalMapToolbarHeight.current else 0.dp).roundToPx() }
     PhoneHikeMapEffects(
         controller = hikeController,
         ui = hikeUi,
         location = mapLocation,
-        camera = mapCamera,
-        viewport = hikeMapViewport,
         visible = mapUiState.contentVisibility.gpxTracks && hikeTrackEnabled && !settingsPage,
         followingLocation = !mapUiState.mapMode.isDetachedFromLocation,
-        onPan = { point ->
+        onPan = { point, kind ->
             hasFittedGpxOverlay = true
             if (comparisonOwnsFollowAndCommands) onComparisonCameraInput() else onBaseCameraInput()
-            mapUiState = mapUiState.requestSearchTarget(point, mapCamera.bearingDegrees)
+            mapUiState =
+                when (kind) {
+                    PhoneHikePanKind.ROUTE -> mapUiState.requestSearchTarget(point, mapCamera.bearingDegrees)
+                    PhoneHikePanKind.CURSOR, PhoneHikePanKind.FOLLOW ->
+                        mapUiState.requestVisibleCenterTarget(
+                            target = point,
+                            bottomInsetPx = hikeToolbarInsetPx,
+                            keepZoom = kind == PhoneHikePanKind.FOLLOW,
+                            currentBearingDegrees = mapCamera.bearingDegrees,
+                        )
+                }
         },
         onReturnToLive = {
             mapUiState = mapUiState.copy(mapMode = mapUiState.mapMode.recenterOnLocation())
@@ -6114,7 +6127,7 @@ private fun synchronizeOnlineMapControls(
             CameraUpdateFactory.newCameraPosition(
                 CameraPosition
                     .Builder(activeMap.cameraPosition)
-                    .target(target)
+                    .target(activeMap.commandTarget(pendingCommand, target, requestedZoom, runtime.mapView))
                     .zoom(requestedZoom)
                     .build(),
             )
@@ -7386,6 +7399,39 @@ private fun rememberPhoneMapMarkerTrustNow(
         }
     }
     return nowElapsedRealtimeMillis
+}
+
+/**
+ * Camera target for [command]: [target] itself, or for a visible-centre command the target that puts it mid-way
+ * up the visible map, above the command's bar inset, while the marker-anchor padding keeps the camera centre lower.
+ */
+@Suppress("DEPRECATION") // Reads the same immediate padding applyPhoneMapMarkerAnchor sets.
+private fun MapLibreMap.commandTarget(
+    command: PhoneMapCameraCommand,
+    target: LatLng,
+    zoom: Double,
+    mapView: MapView?,
+): LatLng {
+    val extraBottomInsetPx = command.visibleCenterBottomInsetPx
+    val rendererHeightPx = height.toInt()
+    if (extraBottomInsetPx == null || rendererHeightPx <= 0) return target
+    val cameraPadding = padding
+    val centerYPx = (cameraPadding[1] + rendererHeightPx - cameraPadding[3]) / 2.0
+    // Ground scale at the current zoom, per screen pixel, then at the zoom the command applies.
+    val metersPerPixel =
+        projection.getMetersPerPixelAtLatitude(target.latitude) / (mapView?.pixelRatio?.toDouble() ?: 1.0) *
+            2.0.pow(cameraPosition.zoom - zoom)
+    val center =
+        phoneMapCenterShowingTargetAt(
+            target = PhoneMapCoordinate(target.latitude, target.longitude),
+            bearingDegrees = cameraPosition.bearing.toFloat(),
+            metersPerPixel = metersPerPixel,
+            centerYPx = centerYPx,
+            targetYPx =
+                phoneMapVisibleCenterYPx(rendererHeightPx, phoneMapVisibleBottomInsetPx + extraBottomInsetPx)
+                    .toDouble(),
+        )
+    return LatLng(center.latitude, center.longitude)
 }
 
 // MapLibre's replacement moves padding into camera updates; this keeps the validated immediate inset.

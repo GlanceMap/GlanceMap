@@ -2,10 +2,8 @@ package com.glancemap.glancemapcompanionapp.hike
 
 import android.os.SystemClock
 import androidx.compose.runtime.*
-import androidx.compose.ui.unit.IntSize
 import com.glancemap.glancemapcompanionapp.map.*
 import com.glancemap.trailcore.geo.GeoPoint
-import com.glancemap.trailcore.geo.haversineDistanceMeters
 import kotlinx.coroutines.delay
 
 internal fun phoneHikeMapMarkers(ui: PhoneHikeUiState): List<PhoneMapPointSelectionMarker> {
@@ -29,17 +27,7 @@ internal fun phoneHikeMapMarkers(ui: PhoneHikeUiState): List<PhoneMapPointSelect
     return checkpoints + listOfNotNull(inspection)
 }
 
-/** Keep inspection in view without sending a native camera command for every profile pixel. */
-internal fun phoneHikeShouldPan(
-    camera: PhoneMapCameraSnapshot,
-    viewport: IntSize,
-    point: GeoPoint,
-): Boolean {
-    val resolution = camera.groundResolutionMetersPerPixel ?: return false
-    val radiusMeters = minOf(viewport.width, viewport.height) * .30 * resolution
-    return radiusMeters > 0.0 &&
-        haversineDistanceMeters(GeoPoint(camera.latitude, camera.longitude), point) > radiusMeters
-}
+private const val PHONE_HIKE_FOLLOW_INTERVAL_MS = 120L
 
 internal enum class PhoneHikeCameraTarget { ROUTE, RETURN_TO_LIVE }
 
@@ -48,6 +36,13 @@ internal data class PhoneHikeCameraRequest(
     val target: PhoneHikeCameraTarget,
 )
 
+/**
+ * How a Hike pan places its point. [ROUTE] keeps the map's usual target placement; [CURSOR] and [FOLLOW] put the
+ * inspection cursor in the middle of the visible map, and [FOLLOW] (the cursor moving on the profile) also keeps
+ * the user's zoom.
+ */
+internal enum class PhoneHikePanKind { ROUTE, CURSOR, FOLLOW }
+
 internal sealed interface PhoneHikeCameraAction {
     data object None : PhoneHikeCameraAction
 
@@ -55,6 +50,7 @@ internal sealed interface PhoneHikeCameraAction {
 
     data class Pan(
         val point: GeoPoint,
+        val kind: PhoneHikePanKind = PhoneHikePanKind.ROUTE,
     ) : PhoneHikeCameraAction
 }
 
@@ -79,7 +75,11 @@ internal fun phoneHikeCameraAction(
     return when {
         request.target == PhoneHikeCameraTarget.RETURN_TO_LIVE -> PhoneHikeCameraAction.ReturnToLive
         point == null -> PhoneHikeCameraAction.None
-        else -> PhoneHikeCameraAction.Pan(point.coordinate)
+        else ->
+            PhoneHikeCameraAction.Pan(
+                point.coordinate,
+                if (inspecting) PhoneHikePanKind.CURSOR else PhoneHikePanKind.ROUTE,
+            )
     }
 }
 
@@ -89,16 +89,12 @@ internal fun PhoneHikeMapEffects(
     controller: PhoneHikeViewModel?,
     ui: PhoneHikeUiState,
     location: PhoneMapLocation?,
-    camera: PhoneMapCameraSnapshot,
-    viewport: IntSize,
     visible: Boolean,
     followingLocation: Boolean,
-    onPan: (PhoneMapCoordinate) -> Unit,
+    onPan: (PhoneMapCoordinate, PhoneHikePanKind) -> Unit,
     onReturnToLive: () -> Unit,
 ) {
     val latestUi by rememberUpdatedState(ui)
-    val latestCamera by rememberUpdatedState(camera)
-    val latestViewport by rememberUpdatedState(viewport)
     val latestFollowing by rememberUpdatedState(followingLocation)
     val latestPan by rememberUpdatedState(onPan)
     val latestReturn by rememberUpdatedState(onReturnToLive)
@@ -122,22 +118,21 @@ internal fun PhoneHikeMapEffects(
             PhoneHikeCameraAction.None -> Unit
             PhoneHikeCameraAction.ReturnToLive -> latestReturn()
             is PhoneHikeCameraAction.Pan -> {
-                latestPan(PhoneMapCoordinate(action.point.latitude, action.point.longitude))
+                latestPan(PhoneMapCoordinate(action.point.latitude, action.point.longitude), action.kind)
                 lastPanAt = SystemClock.elapsedRealtime()
             }
         }
     }
-    // Inspection keeps the cursor in view only when the cursor moves, not on route refreshes or panel resizes.
+    // Inspection follows the cursor only when it moves, not on route refreshes or panel resizes. Each move
+    // re-centres it, at most every 120 ms, so the native camera never gets a command per profile pixel.
     val inspecting = ui.plan?.inspecting == true
     val cursor = ui.cursor.takeIf { inspecting }
     LaunchedEffect(inspecting, cursor?.segmentIndex, cursor?.fraction, visible) {
         val point = cursor?.coordinate ?: return@LaunchedEffect
         if (!visible) return@LaunchedEffect
-        delay((lastPanAt + 120L - SystemClock.elapsedRealtime()).coerceAtLeast(0L))
-        if (phoneHikeShouldPan(latestCamera, latestViewport, point)) {
-            latestPan(PhoneMapCoordinate(point.latitude, point.longitude))
-            lastPanAt = SystemClock.elapsedRealtime()
-        }
+        delay((lastPanAt + PHONE_HIKE_FOLLOW_INTERVAL_MS - SystemClock.elapsedRealtime()).coerceAtLeast(0L))
+        latestPan(PhoneMapCoordinate(point.latitude, point.longitude), PhoneHikePanKind.FOLLOW)
+        lastPanAt = SystemClock.elapsedRealtime()
     }
 }
 

@@ -56,6 +56,33 @@ class PhoneMapPanelViewportTest {
         assertEquals(closed, MapToolPanelState().layoutKey())
     }
 
+    @Test
+    fun aLowerMarkerAnchorPutsTheCameraCentreBelowTheTargetSoTheTargetSitsMidMap() {
+        // The renderer keeps its centre at 820 px; the target must show at 500 px, 320 px above it.
+        val center =
+            phoneMapCenterShowingTargetAt(TARGET, 0f, metersPerPixel = 2.0, centerYPx = 820.0, targetYPx = 500.0)
+
+        assertEquals(LATITUDE - metersToLatitude(320.0), center.latitude, 1e-9)
+        assertEquals(LONGITUDE, center.longitude, 1e-9)
+    }
+
+    @Test
+    fun aRotatedMapMovesTheCentreAgainstScreenUp() {
+        // Facing east, screen-down is west: the centre moves west of the target.
+        val center =
+            phoneMapCenterShowingTargetAt(TARGET, 90f, metersPerPixel = 2.0, centerYPx = 820.0, targetYPx = 500.0)
+
+        assertEquals(LATITUDE, center.latitude, 1e-9)
+        assertEquals(true, center.longitude < LONGITUDE)
+    }
+
+    @Test
+    fun aCentredAnchorOrMissingScaleKeepsTheTarget() {
+        assertEquals(TARGET, phoneMapCenterShowingTargetAt(TARGET, 0f, 2.0, 500.0, 500.0))
+        assertEquals(TARGET, phoneMapCenterShowingTargetAt(TARGET, 0f, Double.NaN, 820.0, 500.0))
+        assertEquals(TARGET, phoneMapCenterShowingTargetAt(TARGET, 0f, 0.0, 820.0, 500.0))
+    }
+
     private fun camera(
         bearing: Float,
         resolution: Double? = 2.0,
@@ -66,5 +93,6 @@ class PhoneMapPanelViewportTest {
     private companion object {
         const val LATITUDE = 49.8
         const val LONGITUDE = 9.93
+        val TARGET = PhoneMapCoordinate(LATITUDE, LONGITUDE)
     }
 }

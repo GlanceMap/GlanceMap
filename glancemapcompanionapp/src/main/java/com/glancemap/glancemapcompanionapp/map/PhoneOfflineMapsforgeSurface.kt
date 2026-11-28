@@ -1060,7 +1060,6 @@ internal class PhoneOfflineMapsforgeView(
         if (command == null || command.id == lastHandledCameraCommandId) return
         val position = mapView.model.mapViewPosition
         val target = command.target
-        if (target != null) mapView.setCenter(LatLong(target.latitude, target.longitude))
         val requestedZoom =
             command.requestedZoom(
                 currentZoom = position.zoom,
@@ -1080,11 +1079,45 @@ internal class PhoneOfflineMapsforgeView(
                 )
             } ?: requestedZoom
         val targetZoom = rendererZoom.coerceIn(position.zoomLevelMin.toDouble(), position.zoomLevelMax.toDouble())
+        if (target != null) {
+            val center =
+                command.visibleCenterBottomInsetPx
+                    ?.let { extraInset -> visibleCenterFor(target, targetZoom, extraInset) }
+                    ?: target
+            mapView.setCenter(LatLong(center.latitude, center.longitude))
+        }
         if (targetZoom != position.zoom) {
             position.setZoom(targetZoom, false)
         }
         lastHandledCameraCommandId = command.id
         post { if (!disposed) callbacks.onCameraCommandHandled(command.id) }
+    }
+
+    /** Camera centre that puts [target] mid-way up the visible map, above [extraBottomInsetPx] of bar. */
+    private fun visibleCenterFor(
+        target: PhoneMapCoordinate,
+        zoom: Double,
+        extraBottomInsetPx: Int,
+    ): PhoneMapCoordinate {
+        val rendererHeightPx = mapView.height
+        if (rendererHeightPx <= 0) return target
+        val metersPerPixel =
+            phoneGroundResolutionMetersPerPixel(
+                latitudeDegrees = target.latitude,
+                zoom = zoom,
+                tileSizePx =
+                    mapView.model.displayModel.tileSize
+                        .toDouble(),
+            )
+        return phoneMapCenterShowingTargetAt(
+            target = target,
+            bearingDegrees = mapsforgeMapBearingDegrees(mapView.model.mapViewPosition.mapPosition.rotation.degrees),
+            metersPerPixel = metersPerPixel,
+            centerYPx = mapView.mapViewCenterY.toDouble() * rendererHeightPx,
+            targetYPx =
+                phoneMapVisibleCenterYPx(rendererHeightPx, mapView.visibleBottomInsetPx + extraBottomInsetPx)
+                    .toDouble(),
+        )
     }
 
     private fun publishCamera(): Boolean {

@@ -1,9 +1,6 @@
 package com.glancemap.glancemapcompanionapp.hike
 
-import androidx.compose.ui.unit.IntSize
-import com.glancemap.glancemapcompanionapp.map.PhoneMapCameraSnapshot
 import com.glancemap.glancemapcompanionapp.map.PhoneMapPointSelectionMarkerKind
-import com.glancemap.trailcore.geo.GeoPoint
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -40,18 +37,6 @@ class PhoneHikeMapTest {
 
         assertEquals(listOf("1", "2"), markers.map { it.label })
         assertEquals(requireNotNull(model.position(0, .5)).coordinate.longitude, markers.first().point.longitude, 1e-9)
-    }
-
-    @Test
-    fun edgePanUsesRealGroundResolutionAndWorksWithEitherScreenOrientation() {
-        val camera =
-            PhoneMapCameraSnapshot(46.0, 11.0, 12.0, bearingDegrees = 90f, groundResolutionMetersPerPixel = 2.0)
-        val nearby = GeoPoint(46.0, 11.001)
-        val outside = GeoPoint(46.0, 11.02)
-        assertFalse(phoneHikeShouldPan(camera, IntSize(720, 1000), nearby))
-        assertTrue(phoneHikeShouldPan(camera, IntSize(720, 1000), outside))
-        assertTrue(phoneHikeShouldPan(camera, IntSize(1000, 720), outside))
-        assertFalse(phoneHikeShouldPan(camera.copy(groundResolutionMetersPerPixel = null), IntSize(720, 1000), outside))
     }
 
     @Test
@@ -95,7 +80,8 @@ class PhoneHikeMapTest {
     fun checkpointInspectionFramesTheCursorEvenWhileFollowing() {
         val ui = todayUi(inspecting = true).let { it.copy(currentPosition = it.model?.position(0, .1)) }
         val action = phoneHikeCameraAction(routeRequest, ui, followingLocation = true, guidanceFollowsModel = true)
-        assertEquals(PhoneHikeCameraAction.Pan(requireNotNull(ui.cursor).coordinate), action)
+        // The cursor is centred in the visible map, whatever the location-marker anchor.
+        assertEquals(PhoneHikeCameraAction.Pan(requireNotNull(ui.cursor).coordinate, PhoneHikePanKind.CURSOR), action)
     }
 
     @Test

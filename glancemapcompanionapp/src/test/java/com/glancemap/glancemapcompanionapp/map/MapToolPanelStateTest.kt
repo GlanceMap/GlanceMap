@@ -430,6 +430,23 @@ class MapToolPanelStateTest {
         assertEquals(1, requireNotNull(searched.requestZoom(1).cameraCommand).zoomDelta)
     }
 
+    @Test
+    fun visibleCenterTargetsCarryTheBarInsetAndCanKeepTheZoom() {
+        val target = PhoneMapCoordinate(48.85, 2.35)
+        val following = PhoneMapUiState().requestVisibleCenterTarget(target, bottomInsetPx = 96, keepZoom = true)
+        val command = requireNotNull(following.cameraCommand)
+
+        assertEquals(target, command.target)
+        assertEquals(96, command.visibleCenterBottomInsetPx)
+        assertTrue(command.keepZoom)
+        assertTrue(following.mapMode.isDetachedFromLocation)
+        val negativeInset = requireNotNull(following.requestVisibleCenterTarget(target, -4, false).cameraCommand)
+        assertEquals(0, negativeInset.visibleCenterBottomInsetPx)
+        // Plain search targets keep the anchor placement.
+        val search = requireNotNull(PhoneMapUiState().requestSearchTarget(target).cameraCommand)
+        assertNull(search.visibleCenterBottomInsetPx)
+    }
+
     @Test(expected = IllegalArgumentException::class)
     fun invalidSearchCoordinatesCannotReachARenderer() {
         PhoneMapUiState().requestSearchTarget(PhoneMapCoordinate(Double.NaN, 2.35))
