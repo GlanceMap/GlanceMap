@@ -109,10 +109,14 @@ when it closes. A short card that ends above the chips' resting place does not m
 
 ## Live routing
 
-The Layers shortcut enables an offline-first BRouter preview on either 2D map renderer after the
-tool panel is closed. The card immediately asks the user to pan the map or reports that it is
-waiting for GPS. It uses the current trusted GPS fix and the detached map pointer. Offline routing
-starts after 150 ms of pointer stillness. The card reports that it is finding a route as soon as
+The Layers shortcut enables an offline-first BRouter preview on either 2D map renderer. The card
+appears as soon as the shortcut is on: on the bare map and beside the split Layers panel that holds
+the toggle (`showsLiveRoute`), but not beside another tool or over a full-screen panel. It
+immediately asks the user to pan the map or reports that it is waiting for GPS. Showing the card
+also installs the bundled routing profiles and parses the active preset's profile into BRouter's
+shared profile cache in the background (`warmUpOfflinePreview`), so the first route does not pay for
+that parse; routing packs are still read per route. It uses the current trusted GPS fix and the
+detached map pointer. Offline routing starts after 150 ms of pointer stillness. The card reports that it is finding a route as soon as
 a destination is available, with a small spinner. While the next route is found, the card stays in
 place with the last route's figures and its Lock and Save buttons turned off; the old line leaves the
 map. An error clears the kept figures. When the foreground 2D map owns location updates, enabling Live

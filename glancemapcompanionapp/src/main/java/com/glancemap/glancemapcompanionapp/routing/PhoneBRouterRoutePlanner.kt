@@ -1,6 +1,7 @@
 package com.glancemap.glancemapcompanionapp.routing
 
 import android.content.Context
+import android.content.res.AssetManager
 import com.glancemap.glancemapcompanionapp.map.PhoneGeneralSettingsPreferences
 import com.glancemap.glancemapcompanionapp.map.PhoneOfflineStorage
 import com.glancemap.glancemapcompanionapp.routes.CompanionGpxRouteParser
@@ -77,6 +78,24 @@ internal class PhoneBRouterRoutePlanner(
         offlinePreviewMutex.withLock {
             withContext(Dispatchers.IO) { createOfflineRoute(request, title) }
         }
+
+    /**
+     * Installs the bundled profiles and parses [request]'s profile, so the first offline preview
+     * after Live Routing is turned on does not pay for them.
+     */
+    suspend fun warmUpOfflinePreview(request: BRouterRouteRequest) {
+        offlinePreviewMutex.withLock {
+            withContext(Dispatchers.IO) {
+                ensureBundledProfilesInstalled()
+                BRouterEngine(
+                    BRouterFileLayout(
+                        segmentsDirectory = storage.routingDirectory(),
+                        profilesDirectory = storage.profilesDirectory(),
+                    ),
+                ).warmUpProfile(request)
+            }
+        }
+    }
 
     private suspend fun createOfflineRoute(
         request: BRouterRouteRequest,
@@ -198,27 +217,16 @@ internal class PhoneBRouterRoutePlanner(
         synchronized(profileInstallLock) {
             val profilesDirectory = storage.profilesDirectory()
             PROFILE_FILE_NAMES.forEach { fileName ->
-                copyAssetIfNeeded(
+                appContext.assets.copyAssetIfNeeded(
                     assetPath = "profiles2/$fileName",
                     targetFile = File(profilesDirectory, fileName),
                 )
             }
-            copyAssetIfNeeded(
+            appContext.assets.copyAssetIfNeeded(
                 assetPath = "profiles2/hiking-mountain.brf",
                 targetFile = File(profilesDirectory, "dummy.brf"),
             )
         }
-
-    private fun copyAssetIfNeeded(
-        assetPath: String,
-        targetFile: File,
-    ) {
-        if (targetFile.isFile && targetFile.length() > 0L) return
-        targetFile.parentFile?.mkdirs()
-        appContext.assets.open(assetPath).use { input ->
-            targetFile.outputStream().use { output -> input.copyTo(output) }
-        }
-    }
 
     private suspend fun Call.awaitRouteBytes(): ByteArray =
         suspendCancellableCoroutine { continuation ->
@@ -302,5 +310,16 @@ internal class PhoneBRouterRoutePlanner(
                 "gravel.brf",
                 "mtb.brf",
             )
+    }
+}
+
+private fun AssetManager.copyAssetIfNeeded(
+    assetPath: String,
+    targetFile: File,
+) {
+    if (targetFile.isFile && targetFile.length() > 0L) return
+    targetFile.parentFile?.mkdirs()
+    open(assetPath).use { input ->
+        targetFile.outputStream().use { output -> input.copyTo(output) }
     }
 }

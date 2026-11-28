@@ -83,6 +83,15 @@ internal fun BoxScope.PhoneLiveRouteCard(
     )
 }
 
+/**
+ * The live route card shows on the bare map and beside the split Layers panel, where its toggle is,
+ * so turning it on answers at once. Other open tools and a full-screen panel still hide it.
+ */
+internal fun MapToolPanelState.showsLiveRoute(): Boolean {
+    val besideLayers = activeTool == MapTool.LAYER && mode == MapToolPanelMode.SPLIT
+    return mode == MapToolPanelMode.CLOSED || besideLayers
+}
+
 @Composable
 private fun rememberLiveRouteSaveAction(
     preview: PhoneLiveRoutePreview?,

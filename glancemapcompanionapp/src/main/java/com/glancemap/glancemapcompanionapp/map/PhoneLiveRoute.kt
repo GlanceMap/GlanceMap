@@ -86,9 +86,11 @@ internal data class PhoneLiveRouteLock(
 @Composable
 internal fun rememberPhoneLiveRoute(inputs: PhoneLiveRouteInputs): PhoneLiveRouteUi? {
     var lock by remember(inputs.enabled) { mutableStateOf(PhoneLiveRouteLock()) }
-    if (!inputs.enabled || !inputs.visible) return null
     val context = LocalContext.current.applicationContext
     val planner = remember(context) { PhoneBRouterRoutePlanner(context) }
+    val active = inputs.enabled && inputs.visible
+    WarmUpPhoneLiveRoute(planner, active, inputs.general.liveRoutePreset())
+    if (!active) return null
     val onlineAllowed = remember(context) { PhoneGeneralSettingsPreferences(context).isOnlineRoutingEnabled() }
     var onlineFallbackEnabled by remember { mutableStateOf(false) }
     val request = inputs.routeRequest()
@@ -233,13 +235,39 @@ private fun PhoneLiveRouteInputs.routeRequest(): BRouterRouteRequest? {
     return BRouterRouteRequest(
         origin = origin,
         destination = destination,
-        preset =
-            if (general.activityProfile == PhoneActivityProfile.BIKE) {
-                BRouterRoutePreset.BIKE_TOURING
-            } else {
-                BRouterRoutePreset.BALANCED_HIKE
-            },
+        preset = general.liveRoutePreset(),
     ).takeIf { haversineDistanceMeters(origin, destination) >= LIVE_ROUTE_ORIGIN_CHANGE_METERS }
+}
+
+private fun PhoneGeneralSettings.liveRoutePreset(): BRouterRoutePreset =
+    if (activityProfile == PhoneActivityProfile.BIKE) {
+        BRouterRoutePreset.BIKE_TOURING
+    } else {
+        BRouterRoutePreset.BALANCED_HIKE
+    }
+
+/**
+ * Prepares the routing profile as soon as the card shows, while the user still waits for GPS or picks
+ * a destination, so the first route is not slowed by it. A storage move hides the card, so this never
+ * writes profiles into storage being moved.
+ */
+@Composable
+@Suppress("FunctionNaming") // Follow the Compose naming convention for effect-only composables.
+private fun WarmUpPhoneLiveRoute(
+    planner: PhoneBRouterRoutePlanner,
+    active: Boolean,
+    preset: BRouterRoutePreset,
+) {
+    LaunchedEffect(planner, active, preset) {
+        if (!active) return@LaunchedEffect
+        // Only the preset and profile options matter; the points are never routed.
+        val nowhere = GeoPoint(0.0, 0.0)
+        val request = BRouterRouteRequest(origin = nowhere, destination = nowhere, preset = preset)
+        // Best effort: the first route repeats this work and reports its own error.
+        runCatching { planner.warmUpOfflinePreview(request) }.onFailure { failure ->
+            if (failure is CancellationException || failure !is Exception) throw failure
+        }
+    }
 }
 
 private fun sameLiveRouteRequest(

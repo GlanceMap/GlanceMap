@@ -14,6 +14,7 @@ import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
@@ -21,6 +22,14 @@ import org.junit.Test
 
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class PhoneLiveRouteTest {
+    @Test
+    fun `card shows on the bare map and beside the split Layers panel only`() {
+        assertTrue(MapToolPanelState().showsLiveRoute())
+        assertTrue(MapToolPanelState(MapTool.LAYER, MapToolPanelMode.SPLIT).showsLiveRoute())
+        assertFalse(MapToolPanelState(MapTool.LAYER, MapToolPanelMode.EXPANDED).showsLiveRoute())
+        assertFalse(MapToolPanelState(MapTool.HIKE, MapToolPanelMode.SPLIT).showsLiveRoute())
+    }
+
     @Test
     fun `available offline route takes priority over enabled online fallback`() =
         runTest {

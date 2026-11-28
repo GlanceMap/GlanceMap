@@ -1632,7 +1632,8 @@ internal fun CompanionMapScreen(
                 enabled = mapSettings.liveRoutingEnabled,
                 visible =
                     mapActive &&
-                        mapUiState.toolPanel.mode == MapToolPanelMode.CLOSED &&
+                        // The Layers panel holds the toggle, so the card shows the moment it is turned on.
+                        mapUiState.toolPanel.showsLiveRoute() &&
                         !mapUiState.mapMode.isOffline &&
                         !storageMigrationState.phase.isPhoneStorageMigrationActive() &&
                         terrainPreview == null &&

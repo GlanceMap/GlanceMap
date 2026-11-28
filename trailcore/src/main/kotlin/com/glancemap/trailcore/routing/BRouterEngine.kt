@@ -2,6 +2,7 @@ package com.glancemap.trailcore.routing
 
 import btools.router.FormatGpx
 import btools.router.OsmNodeNamed
+import btools.router.ProfileCache
 import btools.router.RoutingContext
 import btools.router.RoutingEngine
 import com.glancemap.trailcore.geo.GeoPoint
@@ -92,12 +93,7 @@ class BRouterEngine(
             "Routing profiles missing."
         }
 
-        val routingContext =
-            RoutingContext().apply {
-                localFunction = profileFile.absolutePath
-                outputFormat = "gpx"
-                keyValues = buildBRouterProfileParams(request)
-            }
+        val routingContext = routingContext(profileFile, request)
         val engine =
             RoutingEngine(
                 null,
@@ -117,6 +113,29 @@ class BRouterEngine(
         }
         return BRouterRoutingAttempt(routingContext = routingContext, engine = engine)
     }
+
+    /**
+     * Parses [request]'s profile into BRouter's shared profile cache without routing, so the next
+     * [route] with the same preset and options skips the parse. Returns whether it was already cached.
+     */
+    fun warmUpProfile(request: BRouterRouteRequest): Boolean {
+        val profileFile = File(files.profilesDirectory, request.preset.profileFileName())
+        require(profileFile.isFile) { "Routing profiles missing." }
+        val routingContext = routingContext(profileFile, request)
+        val cached = ProfileCache.parseProfile(routingContext)
+        ProfileCache.releaseProfile(routingContext)
+        return cached
+    }
+
+    private fun routingContext(
+        profileFile: File,
+        request: BRouterRouteRequest,
+    ): RoutingContext =
+        RoutingContext().apply {
+            localFunction = profileFile.absolutePath
+            outputFormat = "gpx"
+            keyValues = buildBRouterProfileParams(request)
+        }
 
     fun output(
         attempt: BRouterRoutingAttempt,
