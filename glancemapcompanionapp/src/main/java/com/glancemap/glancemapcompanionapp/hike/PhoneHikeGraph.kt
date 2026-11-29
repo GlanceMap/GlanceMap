@@ -206,13 +206,30 @@ private fun DrawScope.drawGraph(
         nativeText(phoneHikeElevationText(minimum, inputs.metric), labelX, plotBottom - 4.dp.toPx(), paints.label)
     }
     drawCheckpoints(shape, frame, timeline, colors, paints)
-    inputs.current?.let {
-        val x = frame.x(timeline.secondsAt(it))
-        drawLine(LivePositionColor, Offset(x, plotTop), Offset(x, plotBottom), 2.dp.toPx())
-    }
     drawHourRow(inputs, frame, paints)
     drawTimeAxis(inputs, frame, paints, colors.label)
     drawCursor(inputs, frame, colors, paints)
+    inputs.current?.let { drawLivePosition(timeline.secondsAt(it), timeline, frame, colors) }
+}
+
+/** Live position as a map-style location dot sitting on the profile, not a full-height bar like the cursor. */
+private fun DrawScope.drawLivePosition(
+    seconds: Double,
+    timeline: PhoneHikeTimeline,
+    frame: PhoneHikeChartFrame,
+    colors: GraphColors,
+) {
+    val x = frame.x(seconds)
+    val y =
+        timeline
+            .atSeconds(seconds)
+            .elevationMeters
+            ?.takeIf { frame.elevationRange != null }
+            ?.let(frame.elevationY) ?: frame.bottom
+    val center = Offset(x, y)
+    drawCircle(LivePositionColor.copy(alpha = .22f), 11.dp.toPx(), center)
+    drawCircle(colors.surface, 7.dp.toPx(), center)
+    drawCircle(LivePositionColor, 5.dp.toPx(), center)
 }
 
 private fun DrawScope.drawProfile(
