@@ -1,8 +1,15 @@
 # GlanceMap
 
-GlanceMap is a Wear OS navigation app with an Android companion app for file transfer and sync.
+GlanceMap is an outdoor navigation and activity recording app for Wear OS, with standalone offline maps and an Android companion app for file transfer and synchronization.
+
+**Open source · No ads · No account required**
 
 ![GlanceMap feature banner](docs/images/GlanceMap_feature_1024x500_final.png)
+
+## Downloads
+
+- [Google Play](https://play.google.com/store/apps/details?id=com.glancemap.glancemapwearos)
+- [GitHub Releases — APK downloads](https://github.com/GlanceMap/GlanceMap/releases/latest)
 
 ## Screenshots
 
@@ -17,57 +24,62 @@ GlanceMap is a Wear OS navigation app with an Android companion app for file tra
 
 ## Highlights
 
-- Offline maps on your Wear OS watch
-- GPX import, management, and route following
-- Offline routing with A -> B, multi-point, coordinates, and loop workflows
-- POI import, organization, and lookup on the watch
-- Multiple map themes with overlays, hill shading, and slope overlay support
-- Android companion app for transfer, sync, and download workflows
-- Open source, no ads, and no account required
+- Standalone offline topographic maps on your Wear OS watch.
+- GPX import, management, and route following.
+- Offline routing with point-to-point, multi-point, coordinates, and loop planning.
+- Activity recording with GPS, elevation, and heart-rate data.
+- POI import, organization, and lookup.
+- Custom Mapsforge themes, hill shading, and slope overlays.
+- Experimental 3D terrain rendering.
+- Fullscreen map mode and customizable map display.
+- Android companion app for file transfer, live tracking, synchronization, and downloads.
+- Available in English, French, German, Spanish, Italian, and Polish on Wear OS.
 
 ## Why GlanceMap?
 
-GlanceMap exists to bring offline topographic navigation to Android watches,
-where the current Play Store offering is still limited despite modern Wear OS
-hardware being capable of running proven open-source building blocks such as
-[Mapsforge](https://github.com/mapsforge/mapsforge) and
-[BRouter](https://github.com/abrensch/brouter), together with free topographic
-map sources like [OpenAndroMaps](https://www.openandromaps.org/) and
-[OpenHiking](https://www.openhiking.eu/en/downloads/mapsforge-maps), plus
-multiple map themes.
+GlanceMap was created to bring standalone offline topographic navigation to Wear OS watches, allowing users to explore and navigate without relying on their phones.
 
-The app is not designed to be an activity recorder. Instead, it is meant to
-work alongside the recording features of your watch or another sports app while
-staying focused on maps, routing, GPX use, and POI workflows. That separation
-also helps battery life: screen usage and GPS are among the biggest drains on a
-watch, so GlanceMap is built around using those features when you actively look
-at the watch rather than trying to behave like a full-time tracking recorder.
+Designed specifically for Wear OS from the ground up, GlanceMap is optimized for performance and battery efficiency. It is ready to use out of the box while offering extensive customization options for advanced users.
+
+Developed by an experienced hiker, the app is built with real-world outdoor needs in mind, prioritizing practicality, readability, and ease of use.
+
+Built on proven open-source technologies such as [Mapsforge](https://github.com/mapsforge/mapsforge) and [BRouter](https://github.com/abrensch/brouter), GlanceMap is free to use and actively developed, with community feedback helping shape new features and improvements.
+
+The focus is on **offline functionality, customization, battery efficiency, and independence from proprietary services.**
+
+## Device Compatibility
+
+The watch APK supports Android 9 (API 28) and above, including compatibility paths for GPS and activity recording on older Wear OS devices.
+
+This support adapts changes from [VicioNovicio's Suunto 7 fork](https://github.com/VicioNovicio/GlanceMap-Suunto7/tree/suunto7-api28). GPS, recording, map rendering, and phone transfers on the Suunto 7 still require device validation.
+
+## 🌍 Help Translate GlanceMap
+
+Help make GlanceMap available to more users around the world.
+
+- [Contribute translations on Weblate](https://hosted.weblate.org/projects/glancemap/)
+- [Report a translation correction](https://github.com/GlanceMap/GlanceMap/issues/new?template=translation_correction.yml)
+- [Translation guide](TRANSLATING.md)
+
+## Contributing
+
+Feedback, bug reports, feature suggestions, and contributions are welcome.
+
+- [Report an issue](https://github.com/GlanceMap/GlanceMap/issues)
+- [Join the discussions](https://github.com/GlanceMap/GlanceMap/discussions)
+- [Contribution guide](CONTRIBUTING.md)
+- [Custom Mapsforge themes](docs/custom-mapsforge-themes.md)
 
 ## Components
 
-- `:app` - Wear OS navigation app
-- `:glancemapcompanionapp` - Android companion app
-- `:transfercontract` - Shared phone/watch transfer protocol module
-
-## Older Wear OS Watches
-
-The watch APK's minimum Android version is Android 9 (API 28), with compatibility
-paths for GPS requests and tracing on older devices. This support adapts the changes from
-[VicioNovicio's Suunto 7 fork](https://github.com/VicioNovicio/GlanceMap-Suunto7/tree/suunto7-api28).
-Suunto 7 GPS, recording, map rendering, and phone transfers still require
-validation on the watch.
-
-## License And Third-Party Assets
-
-The root `LICENSE` covers GlanceMap project code unless another file says
-otherwise. Bundled map themes, icons, vendored code, and service/API notes are
-tracked under `licenses/` and `third_party/`. Review
-[Compliance Status](licenses/COMPLIANCE_STATUS.md) before any public repository
-or app release.
-
-## Roadmap / Planned Features
+- `:app` — Wear OS navigation and recording app
+- `:glancemapcompanionapp` — Android companion app
+- `:transfercontract` — Shared phone/watch transfer protocol module
 
 ## Documentation
+
+<details>
+<summary>Technical documentation</summary>
 
 - [Architecture index](docs/architecture/README.md)
 - [Wear navigation](docs/architecture/wear-navigation.md)
@@ -82,20 +94,13 @@ or app release.
 - [Public repository checklist](docs/PUBLIC_REPO_CHECKLIST.md)
 - [Google Play privacy checklist](docs/GOOGLE_PLAY_RELEASE_PRIVACY_CHECKLIST.md)
 - [Privacy policy page source](docs/privacy-policy.md)
+- [Compliance status](licenses/COMPLIANCE_STATUS.md)
+
+</details>
+
+## License and Privacy
+
+The root [LICENSE](LICENSE) covers GlanceMap project code unless otherwise specified. Bundled map themes, icons, vendored code, and third-party services are documented under `licenses/` and `third_party/`.
+
 - [License and attribution notes](licenses/README.md)
-
-## Privacy Policy
-
-- [Public privacy policy](https://glancemap.github.io/GlanceMap/privacy-policy/)
-
-## 🌍 Help translate GlanceMap
-
-Use [Weblate (project link pending setup)](TRANSLATING.md#translate-with-weblate--preferred),
-[report a wording correction](https://github.com/GlanceMap/GlanceMap/issues/new?template=translation_correction.yml),
-or read the [translation guide](TRANSLATING.md).
-
-## Contributing
-
-See [Contributing](CONTRIBUTING.md) for setup, workflow, and PR expectations.
-
-For specialist offline maps that require a provider theme, see [Custom Mapsforge themes](docs/custom-mapsforge-themes.md).
+- [Privacy policy](https://glancemap.github.io/GlanceMap/privacy-policy/)
