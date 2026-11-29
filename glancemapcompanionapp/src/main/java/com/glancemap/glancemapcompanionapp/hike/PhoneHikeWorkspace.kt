@@ -156,6 +156,7 @@ internal fun PhoneHikeWorkspace(
                     Text(stringResource(R.string.hike_use_today))
                 }
             }
+            routeActions.onMissionOverview?.let { PhoneHikeMissionBackLink(it) }
             val sunset = summary?.sunset
             val issue =
                 phoneHikeScheduleIssue(savedDeparture, finish, Instant.ofEpochMilli(nowMillis), zone, ui.weather)
@@ -342,11 +343,15 @@ internal fun PhoneHikeWorkspace(
                 onAttribution = { runCatching { uriHandler.openUri("https://open-meteo.com/") } },
             )
             if (!ui.data.previewSelected) PhoneGuidancePanel()
-            PhoneHikePlanMissionChip(
-                phoneHikeMissionRoute(model, timeline, departure, zone, metric),
-                routeActions.onPlanMission,
-                routeActions.onMissionOverview,
-            )
+            val overview = routeActions.onMissionOverview
+            if (overview != null) {
+                PhoneHikeMissionDayBar(overview, routeActions.missionDayDone)
+            } else {
+                PhoneHikePlanMissionChip(
+                    phoneHikeMissionRoute(model, timeline, departure, zone, metric),
+                    routeActions.onPlanMission,
+                )
+            }
             footer()
             if (bestStartOpen) {
                 PhoneHikeBestStartDialog(

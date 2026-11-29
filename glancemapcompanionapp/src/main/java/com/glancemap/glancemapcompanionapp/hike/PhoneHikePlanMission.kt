@@ -10,18 +10,22 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.EditCalendar
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.Button
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -77,25 +81,55 @@ internal fun phoneHikeMissionSuggestedDays(walkingSeconds: Double): Int {
 }
 
 /**
- * A small chip at the bottom of a GPX activity that opens the Plan as a mission dialog, or on a mission day
- * ([onOverview]) goes back to the Mission tab with all its days.
+ * At the top of a mission day's activity: back to the Mission tab with all its days, which reopens it even after
+ * the hiker closed it.
  */
+@Suppress("FunctionNaming")
+@Composable
+internal fun PhoneHikeMissionBackLink(onOverview: () -> Unit) {
+    TextButton(onClick = onOverview, modifier = Modifier.testTag("hike-mission-back")) {
+        Icon(Icons.AutoMirrored.Filled.ArrowBack, null, Modifier.size(18.dp))
+        Spacer(Modifier.width(6.dp))
+        Text(stringResource(R.string.hike_mission_all_days))
+    }
+}
+
+/** At the bottom of a mission day's activity: all days, and Done (or back to not done). */
+@Suppress("FunctionNaming")
+@Composable
+internal fun PhoneHikeMissionDayBar(
+    onOverview: () -> Unit,
+    done: PhoneHikeMissionDayDone?,
+) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedButton(onClick = onOverview, modifier = Modifier.weight(1f).testTag("hike-mission-overview")) {
+            Icon(Icons.Default.CalendarMonth, null, Modifier.size(18.dp))
+            Spacer(Modifier.width(6.dp))
+            Text(stringResource(R.string.hike_mission_all_days), maxLines = 1)
+        }
+        done?.let {
+            val label = if (it.completed) R.string.day_done_reopen else R.string.mission_tab_done
+            val modifier = Modifier.weight(1f).testTag("hike-mission-day-done")
+            if (it.completed) {
+                OutlinedButton(onClick = it.onToggle, modifier = modifier) { Text(stringResource(label), maxLines = 1) }
+            } else {
+                Button(onClick = it.onToggle, modifier = modifier) {
+                    Icon(Icons.Default.Check, null, Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(label), maxLines = 1)
+                }
+            }
+        }
+    }
+}
+
+/** A small chip at the bottom of a GPX activity that opens the Plan as a mission dialog. */
 @Suppress("FunctionNaming")
 @Composable
 internal fun PhoneHikePlanMissionChip(
     route: PhoneHikeMissionRoute,
     onCreate: ((PhoneHikeMissionRequest) -> Unit)?,
-    onOverview: (() -> Unit)? = null,
 ) {
-    if (onOverview != null) {
-        AssistChip(
-            onClick = onOverview,
-            label = { Text(stringResource(R.string.hike_mission_overview)) },
-            leadingIcon = { Icon(Icons.Default.CalendarMonth, null, Modifier.size(18.dp)) },
-            modifier = Modifier.testTag("hike-mission-overview"),
-        )
-        return
-    }
     if (onCreate == null) return
     var open by rememberSaveable { mutableStateOf(false) }
     AssistChip(

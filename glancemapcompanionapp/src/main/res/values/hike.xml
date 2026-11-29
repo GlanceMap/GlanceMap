@@ -97,5 +97,5 @@
     <string name="hike_plan_mission_start">Start date</string>
     <string name="hike_plan_mission_per_day">Daily average of %1$s and %2$s</string>
     <string name="hike_plan_mission_create">Create</string>
-    <string name="hike_mission_overview">Mission overview</string>
+    <string name="hike_mission_all_days">All days</string>
 </resources>

@@ -67,6 +67,7 @@ import com.glancemap.glancemapcompanionapp.gpxopen.PhoneGpxOpenViewModel
 import com.glancemap.glancemapcompanionapp.gpxopen.PhoneGpxOpenWatch
 import com.glancemap.glancemapcompanionapp.gpxopen.phoneGpxOpenPois
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeCheckpointLibrary
+import com.glancemap.glancemapcompanionapp.hike.PhoneHikeMissionDayDone
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeRouteActions
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeStartAction
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeTabActions
@@ -1440,6 +1441,21 @@ internal fun FilePickerScreen(
                                                     .firstOrNull { it.id == adventureId }
                                                     ?.let { openMissionOnMap(it, null) }
                                             },
+                                            // Done opens the Mission tab on that day, where the "day done" dialog
+                                            // can also pick the real stop on the map.
+                                            onMissionDayDone = { adventureId, dayId ->
+                                                missionPlanUiState.adventures
+                                                    .firstOrNull { it.id == adventureId }
+                                                    ?.let { adventure ->
+                                                        openMissionOnMap(adventure, dayId)
+                                                        missionArrivalPick.begin(dayId)
+                                                    }
+                                            },
+                                            onReopenMissionDay = { dayId ->
+                                                missionPlanViewModel.changeDay(dayId) { day ->
+                                                    day.toUpdate().copy(completed = false)
+                                                }
+                                            },
                                         ),
                                 )
                             },
@@ -2299,6 +2315,16 @@ private fun CompanionTodayHikeContent(
                     }
                 },
             onMissionOverview = missionDay?.adventureId?.let { id -> { callbacks.onMissionOverview(id) } },
+            missionDayDone =
+                missionDay?.takeUnless { it.isRestDay }?.let { day ->
+                    val adventureId = day.adventureId
+                    PhoneHikeMissionDayDone(day.completed) {
+                        when {
+                            day.completed -> callbacks.onReopenMissionDay(day.id)
+                            adventureId != null -> callbacks.onMissionDayDone(adventureId, day.id)
+                        }
+                    }
+                },
         ),
     ) {
         if (libraryState.isImporting) LinearProgressIndicator(Modifier.fillMaxWidth())
