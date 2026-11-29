@@ -6900,7 +6900,7 @@
 
 
 
-    <string name="whats_new_open_content_description">Open What's New ist neu</string>
+    <string name="whats_new_open_content_description">Neuigkeiten öffnen</string>
 
 
 
@@ -6928,4 +6928,34 @@
 
 
 
+    <string name="library_sort_offline_maps_by">Offline-Karten sortieren nach</string>
+    <string name="map_tools_settings_storage_checking_detail">Dateien, die bereits am Ziel liegen, werden einmal gelesen, um zu bestätigen, dass sie übereinstimmen. So müssen sie nicht erneut kopiert werden. Bei großen Karten kann das eine Minute dauern.</string>
+    <string name="home_debug_capture_compass_trace_label">Kompass-Trace</string>
+    <string name="home_debug_capture_compass_trace_off">Aus. Einschalten, um detaillierte Kompassmesswerte hinzuzufügen, während die Karte geöffnet ist.</string>
+    <string name="home_debug_capture_compass_trace_armed">Ein. Beginnt mit der nächsten Aufzeichnung.</string>
+    <string name="home_debug_capture_compass_trace_active">Ein. Kompassmesswerte werden alle 5 Sekunden hinzugefügt, während die Karte geöffnet ist.</string>
+    <string name="phone_welcome_title">Willkommen bei GlanceMap</string>
+    <string name="phone_welcome_intro">Planen, navigieren und aufzeichnen auf Ihrem Smartphone.</string>
+    <string name="phone_welcome_library">GPX importieren oder Offline-Karten herunterladen.</string>
+    <string name="phone_welcome_layers">Overlays schnell umschalten und Karten vergleichen.</string>
+    <string name="phone_welcome_activity">Eine geplante Route öffnen und ihr folgen.</string>
+    <string name="phone_welcome_new">Aufzeichnen, eine Route zeichnen oder einen Ort speichern.</string>
+    <string name="phone_welcome_side_menu">Seitenmenü</string>
+    <string name="phone_welcome_menu">Tippen Sie auf das Menü oben links für Uhr-Werkzeuge, Planung, Live-Tracking und Einstellungen.</string>
+    <string name="phone_welcome_open_map">Karte öffnen</string>
+    <string name="mission_plan_gusts_value">Böen %1$s</string>
+    <string name="hike_time_zone_short">Zeitzone</string>
+    <string name="hike_next_stop">Nächster Stopp</string>
+    <string name="hike_next_stop_gps_weak">Nächster Stopp · GPS schwach, letzte Position vor %1$s</string>
+    <string name="hike_next_stop_waiting">Warten auf eine Position auf der Route</string>
+    <string name="hike_next_stop_finished">Ziel erreicht</string>
+    <string name="hike_approximate">~%1$s</string>
+    <string name="hike_stops_climb">↑ %1$s ↓ %2$s</string>
+    <string name="hike_arrive_at">um %1$s</string>
+    <string name="hike_stops_you">Sie</string>
+    <string name="hike_stops_you_last_fix">Sie (letzte Position)</string>
+    <string name="hike_stops_now">jetzt</string>
+    <string name="hike_stops_column_arrive">Ankunft</string>
+    <string name="hike_stops_column_distance">Entfernung</string>
+    <string name="hike_stops_column_climb">Aufstieg</string>
 </resources>

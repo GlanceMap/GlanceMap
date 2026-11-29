@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="adventure_create_route">"Créer un itinéraire"</string>
     <string name="adventure_latitude">"Latitude"</string>
     <string name="adventure_longitude">"Longitude"</string>
@@ -30,7 +30,7 @@
     <string name="adventure_load_route_all_days">Charger un GPX pour tous les jours</string>
     <string name="adventure_load_route_title">Commencer avec votre itinéraire</string>
     <plurals name="adventure_load_route_message">
-        <item quantity="one">Chargez le GPX de votre randonnée. Vous pourrez ensuite l’afficher sur la carte.</item>
+        <item quantity="one" tools:ignore="ImpliedQuantity">Chargez le GPX de votre randonnée. Vous pourrez ensuite l’afficher sur la carte.</item>
         <item quantity="many">Chargez un GPX pour tout le séjour. Il sera réparti sur vos %1$d jours de randonnée ; vous pourrez ensuite déplacer chaque nuit sur la carte.</item>
         <item quantity="other">Chargez un GPX pour tout le séjour. Il sera réparti sur vos %1$d jours de randonnée ; vous pourrez ensuite déplacer chaque nuit sur la carte.</item>
     </plurals>
@@ -114,4 +114,16 @@
     <string name="adventure_share_night">Nuit : %1$s</string>
     <string name="adventure_share_files_attached">Un fichier GPX pour chaque jour de randonnée est joint.</string>
     <string name="adventure_share_failed">Impossible de préparer le partage de ce programme.</string>
+    <string name="adventure_create_gpx">Créer le GPX</string>
+    <string name="adventure_stage_split">Découper le GPX par</string>
+    <string name="adventure_stage_split_walking_time">Temps de marche estimé</string>
+    <string name="adventure_stage_split_distance">Distance</string>
+    <string name="adventure_stage_split_elevation_gain">Dénivelé positif</string>
+    <string name="adventure_stage_split_walking_time_description">Heures de marche similaires par jour de randonnée</string>
+    <string name="adventure_stage_split_distance_description">Distance similaire par jour de randonnée</string>
+    <string name="adventure_stage_split_elevation_gain_description">Dénivelé positif similaire par jour de randonnée</string>
+    <string name="adventure_stage_split_selected">Découper le GPX par %1$s</string>
+    <string name="adventure_stage_split_hint">Utilisez Rééquilibrer les jours restants sur la carte de la mission pour appliquer ce choix aux arrêts déplaçables.</string>
+    <plurals name="adventure_day_count"><item quantity="one">%1$d jour</item><item quantity="many">%1$d jours</item><item quantity="other">%1$d jours</item></plurals>
+    <plurals name="adventure_hiker_count"><item quantity="one">%1$d randonneur</item><item quantity="many">%1$d randonneurs</item><item quantity="other">%1$d randonneurs</item></plurals>
 </resources>

@@ -16,4 +16,7 @@
 
     <string name="map_layer_picker_tab_online">Online (%1$d)</string>
 
+    <string name="map_layer_picker_search_compare">Cerca mappe da confrontare</string>
+    <string name="map_layer_picker_group_offline">Offline</string>
+    <string name="map_layer_picker_group_online">Online</string>
 </resources>

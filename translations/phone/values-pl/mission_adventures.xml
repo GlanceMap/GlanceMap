@@ -157,4 +157,16 @@
     <string name="adventure_use_route_replace">Użyć %1$s dla %2$s? Zastąpi plik GPX każdego dnia wędrówki i zostanie podzielona na dni.</string>
     <string name="adventure_weather_date_needed">Dodaj daty, aby sprawdzić pogodę</string>
     <string name="adventure_weather_stay">Miejsce noclegu</string>
+    <string name="adventure_create_gpx">Utwórz GPX</string>
+    <string name="adventure_stage_split">Podziel GPX według</string>
+    <string name="adventure_stage_split_walking_time">Szacowany czas marszu</string>
+    <string name="adventure_stage_split_distance">Dystans</string>
+    <string name="adventure_stage_split_elevation_gain">Suma podejść</string>
+    <string name="adventure_stage_split_walking_time_description">Podobny czas marszu każdego dnia</string>
+    <string name="adventure_stage_split_distance_description">Podobny dystans każdego dnia</string>
+    <string name="adventure_stage_split_elevation_gain_description">Podobna suma podejść każdego dnia</string>
+    <string name="adventure_stage_split_selected">Podziel GPX według: %1$s</string>
+    <string name="adventure_stage_split_hint">Użyj opcji Wyrównaj pozostałe dni na mapie misji, aby zastosować ten wybór do przesuwalnych postojów.</string>
+    <plurals name="adventure_day_count"><item quantity="one">%1$d dzień</item><item quantity="few">%1$d dni</item><item quantity="many">%1$d dni</item><item quantity="other">%1$d dnia</item></plurals>
+    <plurals name="adventure_hiker_count"><item quantity="one">%1$d turysta</item><item quantity="few">%1$d turystów</item><item quantity="many">%1$d turystów</item><item quantity="other">%1$d turysty</item></plurals>
 </resources>

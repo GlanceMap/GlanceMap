@@ -93,4 +93,10 @@
     <string name="day_sheet_move_earlier">Déplacer plus tôt</string>
     <string name="day_sheet_move_later">Déplacer plus tard</string>
     <string name="day_sheet_remove_day">Supprimer le jour</string>
+    <string name="mission_tab_edit_plan">Modifier tout le plan</string>
+    <string name="mission_tab_zoom_in">Zoomer sur le profil</string>
+    <string name="mission_tab_zoom_out">Dézoomer le profil</string>
+    <string name="mission_tab_night_moved">Nuit %1$d déplacée · Jour %1$d désormais %2$s</string>
+    <string name="mission_tab_undo">Annuler</string>
+    <string name="mission_tab_done">Terminé</string>
 </resources>

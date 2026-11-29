@@ -7,4 +7,7 @@
     <string name="map_layer_picker_search">"Rechercher des cartes"</string>
     <string name="map_layer_picker_no_match">"Aucune carte ne correspond à votre recherche."</string>
     <string name="map_layer_picker_no_offline">"Aucune carte hors ligne pour le moment. Ajoutez-en depuis la bibliothèque."</string>
+    <string name="map_layer_picker_search_compare">Rechercher des cartes à comparer</string>
+    <string name="map_layer_picker_group_offline">Hors ligne</string>
+    <string name="map_layer_picker_group_online">En ligne</string>
 </resources>

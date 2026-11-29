@@ -283,4 +283,16 @@
     <string name="adventure_use_route_replace">%1$s für %2$s verwenden? Die GPX-Datei aller Wandertage wird ersetzt und die Route aufgeteilt.</string>
     <string name="adventure_weather_date_needed">Daten für die Wettervorhersage hinzufügen</string>
     <string name="adventure_weather_stay">Übernachtungsort</string>
+    <string name="adventure_create_gpx">GPX erstellen</string>
+    <string name="adventure_stage_split">GPX aufteilen nach</string>
+    <string name="adventure_stage_split_walking_time">Geschätzte Gehzeit</string>
+    <string name="adventure_stage_split_distance">Entfernung</string>
+    <string name="adventure_stage_split_elevation_gain">Aufstieg</string>
+    <string name="adventure_stage_split_walking_time_description">Ähnliche Gehzeit pro Wandertag</string>
+    <string name="adventure_stage_split_distance_description">Ähnliche Entfernung pro Wandertag</string>
+    <string name="adventure_stage_split_elevation_gain_description">Ähnlicher Aufstieg pro Wandertag</string>
+    <string name="adventure_stage_split_selected">GPX aufteilen nach %1$s</string>
+    <string name="adventure_stage_split_hint">Verwenden Sie auf der Missionskarte „Restliche Tage ausgleichen“, um diese Auswahl auf verschiebbare Stopps anzuwenden.</string>
+    <plurals name="adventure_day_count"><item quantity="one">%1$d Tag</item><item quantity="other">%1$d Tage</item></plurals>
+    <plurals name="adventure_hiker_count"><item quantity="one">%1$d Wanderer</item><item quantity="other">%1$d Wanderer</item></plurals>
 </resources>

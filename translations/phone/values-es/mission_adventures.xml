@@ -157,4 +157,16 @@
     <string name="adventure_use_route_replace">¿Usar %1$s para %2$s? Sustituirá el GPX de todos los días de senderismo y se dividirá entre ellos.</string>
     <string name="adventure_weather_date_needed">Añade fechas para consultar el tiempo</string>
     <string name="adventure_weather_stay">Ubicación de la estancia</string>
+    <string name="adventure_create_gpx">Crear GPX</string>
+    <string name="adventure_stage_split">Dividir GPX por</string>
+    <string name="adventure_stage_split_walking_time">Tiempo de marcha estimado</string>
+    <string name="adventure_stage_split_distance">Distancia</string>
+    <string name="adventure_stage_split_elevation_gain">Desnivel positivo</string>
+    <string name="adventure_stage_split_walking_time_description">Horas de marcha similares por día</string>
+    <string name="adventure_stage_split_distance_description">Distancia similar por día</string>
+    <string name="adventure_stage_split_elevation_gain_description">Desnivel positivo similar por día</string>
+    <string name="adventure_stage_split_selected">Dividir GPX por %1$s</string>
+    <string name="adventure_stage_split_hint">Usa Reequilibrar los días restantes en el mapa de la misión para aplicar esta opción a las paradas que se pueden mover.</string>
+    <plurals name="adventure_day_count"><item quantity="one">%1$d día</item><item quantity="many">%1$d días</item><item quantity="other">%1$d días</item></plurals>
+    <plurals name="adventure_hiker_count"><item quantity="one">%1$d excursionista</item><item quantity="many">%1$d excursionistas</item><item quantity="other">%1$d excursionistas</item></plurals>
 </resources>

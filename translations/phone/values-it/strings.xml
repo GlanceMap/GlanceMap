@@ -477,7 +477,7 @@
 
     <string name="gpx_appearance_inheritance_hint">Ogni proprietà segue il file, la cartella più vicina, le cartelle superiori e poi le impostazioni generali. Modificando una proprietà la personalizzi qui.</string>
 
-    <string name="gpx_appearance_opacity">Tracciare l'opacità</string>
+    <string name="gpx_appearance_opacity">Tracciare l\'opacità</string>
 
     <string name="gpx_appearance_width">Larghezza traccia</string>
 
@@ -487,7 +487,7 @@
 
     <string name="gpx_inherit_mode">Utilizzare la modalità colore ereditata</string>
 
-    <string name="gpx_inherit_opacity">Utilizzare l'opacità ereditata</string>
+    <string name="gpx_inherit_opacity">Utilizzare l\'opacità ereditata</string>
 
     <string name="gpx_inherit_width">Utilizzare la larghezza ereditata</string>
 
@@ -559,7 +559,7 @@
     <string name="hike_forecast_updated">Previsioni aggiornate · %1$s</string>
 
 
-    <string name="hike_load_failed">L'attività salvata non poteva essere caricata o salvata. I file esistenti sono stati conservati.</string>
+    <string name="hike_load_failed">L\'attività salvata non poteva essere caricata o salvata. I file esistenti sono stati conservati.</string>
 
     <string name="hike_load_weather">Tempo di percorrenza</string>
 
@@ -572,7 +572,7 @@
 
     <string name="hike_profile_scroll_hint">Profilo di scorrimento per esplorare</string>
 
-    <string name="hike_replace_today">Fare l'attività di oggi</string>
+    <string name="hike_replace_today">Fare l\'attività di oggi</string>
 
     <string name="hike_replace_today_message">La guida telefonica segue l’attività attuale e si fermerà. Questa attività rimane aperta in una scheda. REC e guardare la guida continuano separatamente.</string>
 
@@ -584,7 +584,7 @@
 
     <string name="hike_route_details">Azioni e dettagli del percorso</string>
 
-    <string name="hike_set_departure_weather">Impostare una data di partenza e l'ora per vedere il tempo all'arrivo stimato.</string>
+    <string name="hike_set_departure_weather">Impostare una data di partenza e l\'ora per vedere il tempo all\'arrivo stimato.</string>
 
     <string name="hike_start_time">Tempo di inizio locale (HH:mm)</string>
 
@@ -607,7 +607,7 @@
     <string name="hike_zone_help">Lasciare vuoto per utilizzare il fuso orario di percorso, o inserire un ID come Europa / Paris. Il tempo del dispositivo viene utilizzato fino a quando il tempo di percorso viene caricato.</string>
 
     <plurals name="home_debug_capture_active_message"><item quantity="one">Acquisizione diagnostica in corso. Chiudi questa finestra per continuare, oppure interrompi e salva quando hai finito.\n\nRiga acquisita: %1$d</item><item quantity="other">Acquisizione diagnostica in corso. Chiudi questa finestra per continuare, oppure interrompi e salva quando hai finito.\n\nRighe acquisite: %1$d</item><item quantity="many">Acquisizione diagnostica in corso. Chiudi questa finestra per continuare, oppure interrompi e salva quando hai finito.\n\nRighe acquisite: %1$d</item></plurals>
-    <string name="home_debug_capture_share_latest_action">Condividi l'ultima cattura…</string>
+    <string name="home_debug_capture_share_latest_action">Condividi l\'ultima cattura…</string>
 
     <string name="home_debug_capture_share_previous_action">Condividi la precedente cattura…</string>
 
@@ -657,11 +657,11 @@
 
     <string name="library_folder_gpx_summary">GPX dalla cartella selezionata · %1$d punti</string>
 
-    <string name="library_folder_invalid">Utilizzare un nome di cartella unico (fino a 80 caratteri) all'interno di questa cartella.</string>
+    <string name="library_folder_invalid">Utilizzare un nome di cartella unico (fino a 80 caratteri) all\'interno di questa cartella.</string>
 
     <string name="library_gpx_unavailable">Questo GPX non è più disponibile al telefono.</string>
 
-    <string name="library_hidden_by_layers">Nascosto dall'impostazione di visualizzazione dei livelli</string>
+    <string name="library_hidden_by_layers">Nascosto dall\'impostazione di visualizzazione dei livelli</string>
 
     <string name="library_import_from_storage">Importa GPX da stoccaggio</string>
 
@@ -698,7 +698,7 @@
     <plurals name="library_move_items"><item quantity="one">Spostare %1$d percorso</item><item quantity="other">Spostare %1$d percorsi</item><item quantity="many">Spostare %1$d percorsi</item></plurals>
     <string name="library_offline_area_usage">Area di copertura: %1$s</string>
 
-    <string name="library_offline_areas_description">Scarica mappe, POIs, routing e elevazione per una zona. Scegliere cosa includere per l'uso offline.</string>
+    <string name="library_offline_areas_description">Scarica mappe, POIs, routing e elevazione per una zona. Scegliere cosa includere per l\'uso offline.</string>
 
     <string name="library_offline_automatic">Disponibile automaticamente dove questo file fornisce copertura. Le cartelle della biblioteca organizzano i file senza cambiare la loro disponibilità.</string>
 
@@ -858,7 +858,7 @@
 
     <string name="live_tracking_action_saving">Salvare</string>
 
-    <string name="live_tracking_action_send_update">Invia l'aggiornamento</string>
+    <string name="live_tracking_action_send_update">Invia l\'aggiornamento</string>
 
     <string name="live_tracking_action_sending">Inviare</string>
 
@@ -880,7 +880,7 @@
 
     <string name="live_tracking_arkluz_website_action">Arkluz Sito web</string>
 
-    <string name="live_tracking_background_location_message">GlanceMap raccoglie e trasmette la tua posizione durante una sessione attiva di live-tracking, anche quando l'app è chiusa o non in uso. Questo mantiene la tua posizione live condivisa aggiornata sul server di monitoraggio selezionato. Non è utilizzato per la pubblicità. Su Android 11 e più recente, selezionare Location quindi Consentire tutto il tempo nelle impostazioni del sistema.</string>
+    <string name="live_tracking_background_location_message">GlanceMap raccoglie e trasmette la tua posizione durante una sessione attiva di live-tracking, anche quando l\'app è chiusa o non in uso. Questo mantiene la tua posizione live condivisa aggiornata sul server di monitoraggio selezionato. Non è utilizzato per la pubblicità. Su Android 11 e più recente, selezionare Location quindi Consentire tutto il tempo nelle impostazioni del sistema.</string>
 
     <string name="live_tracking_background_location_title">Tenere GPS tracciamento in background</string>
 
@@ -1133,7 +1133,7 @@
 
     <string name="live_tracking_unable_to_create_group_value">"Incapace di creare gruppo: %1$s"</string>
 
-    <string name="live_tracking_update_planned_route_hint">Scegli un altro GPX in qualsiasi momento, quindi tocca Invia l'aggiornamento per aggiornare la rotta prevista.</string>
+    <string name="live_tracking_update_planned_route_hint">Scegli un altro GPX in qualsiasi momento, quindi tocca Invia l\'aggiornamento per aggiornare la rotta prevista.</string>
 
     <string name="live_tracking_use_selected_gpx_title">Usare GPX selezionato?</string>
 
@@ -1177,7 +1177,7 @@
 
     <string name="map_bundle_content_title">Contenuto di Bundle</string>
 
-    <string name="map_bundle_error_archive">L'archivio scaricato non era una mappa valida o POI bundle.</string>
+    <string name="map_bundle_error_archive">L\'archivio scaricato non era una mappa valida o POI bundle.</string>
 
     <string name="map_bundle_error_http">Il server di download non ha fornito il file richiesto.</string>
 
@@ -1191,7 +1191,7 @@
 
     <string name="map_bundle_error_storage">I file scaricati non potrebbero essere memorizzati.</string>
 
-    <string name="map_bundle_failure_dem">Scarica l'estrazione non riuscita</string>
+    <string name="map_bundle_failure_dem">Scarica l\'estrazione non riuscita</string>
 
     <string name="map_bundle_failure_map">Download della mappa non riuscito</string>
 
@@ -1211,7 +1211,7 @@
 
     <string name="map_bundle_other_websites_hint">Questi siti ti danno un file di mappa. Aggiungilo nella Libreria con Importa mappa.</string>
 
-    <string name="map_bundle_phase_downloading_dem">Scarica l'elevazione</string>
+    <string name="map_bundle_phase_downloading_dem">Scarica l\'elevazione</string>
 
     <string name="map_bundle_phase_downloading_map">Scarica la mappa</string>
 
@@ -1265,7 +1265,7 @@
 
     <string name="map_checkpoint_planned_arrival">Arrivo previsto %1$s</string>
 
-    <string name="map_checkpoint_planned_from_start">Pianificato %1$s dall'inizio</string>
+    <string name="map_checkpoint_planned_from_start">Pianificato %1$s dall\'inizio</string>
 
     <string name="map_checkpoint_stops_included">Include %1$s delle fermate previste</string>
 
@@ -1435,7 +1435,7 @@
 
     <string name="map_layer_theme_open">Tema del cambiamento</string>
 
-    <string name="map_layer_tracestrack_unavailable">Tracestrack Topo non è disponibile perché l'accesso Tracestrack non è configurato in questa configurazione.</string>
+    <string name="map_layer_tracestrack_unavailable">Tracestrack Topo non è disponibile perché l\'accesso Tracestrack non è configurato in questa configurazione.</string>
 
     <string name="map_layer_transparency">Trasparenza: %1$d%%</string>
 
@@ -1503,7 +1503,7 @@
 
     <string name="map_offline_map_missing">La mappa offline selezionata non è più disponibile.</string>
 
-    <string name="map_offline_preferred_map_missing">La mappa offline preferita non è più disponibile. Mostrando la mappa online invece. Importa la mappa di nuovo o scegli un'altra mappa.</string>
+    <string name="map_offline_preferred_map_missing">La mappa offline preferita non è più disponibile. Mostrando la mappa online invece. Importa la mappa di nuovo o scegli un\'altra mappa.</string>
 
     <string name="map_online_base_render_failed">La mappa di base online non potrebbe essere visualizzata.</string>
 
@@ -1511,7 +1511,7 @@
 
     <string name="map_online_source_satellite_unavailable">Non disponibile: MapTiler access non è configurato in questa configurazione.</string>
 
-    <string name="map_online_source_tracestrack_unavailable">Non disponibile: l'accesso a Tracestrack non è configurato in questa configurazione.</string>
+    <string name="map_online_source_tracestrack_unavailable">Non disponibile: l\'accesso a Tracestrack non è configurato in questa configurazione.</string>
 
     <string name="map_online_source_unavailable">Non disponibile in questa costruzione.</string>
 
@@ -1708,7 +1708,7 @@
 
     <string name="map_routing_folder_none">Nessuna cartella di instradamento aggiuntiva selezionata</string>
 
-    <string name="map_routing_folder_permission_lost">L'accesso alla cartella di routine non è disponibile. Scegliere la cartella di nuovo.</string>
+    <string name="map_routing_folder_permission_lost">L\'accesso alla cartella di routine non è disponibile. Scegliere la cartella di nuovo.</string>
 
     <string name="map_routing_folder_rescan">cartella di routing Rescan</string>
 
@@ -1752,7 +1752,7 @@
 
     <string name="map_source_clear_map_folder">Cancella cartella della mappa</string>
 
-    <string name="map_source_download_offline_bundle">Scarica l'area OpenAndroMaps</string>
+    <string name="map_source_download_offline_bundle">Scarica l\'area OpenAndroMaps</string>
 
     <string name="map_source_import_local_map">Scegli il file locale .map</string>
 
@@ -1936,7 +1936,7 @@
 
     <string name="map_tools_maps_elevation_available">I dati relativi alla elevazione sono disponibili per i sovrapposizioni del terreno.</string>
 
-    <string name="map_tools_maps_elevation_missing">Importare i file .hgt/.hgt.gz/.hgt.zip dell'orologio per attivare i sovrapposizioni del terreno.</string>
+    <string name="map_tools_maps_elevation_missing">Importare i file .hgt/.hgt.gz/.hgt.zip dell\'orologio per attivare i sovrapposizioni del terreno.</string>
 
     <string name="map_tools_maps_import_elevation">Importare i file di elevazione</string>
 
@@ -2014,7 +2014,7 @@
 
     <string name="map_tools_poi_settings_appearance_summary">Icone, marcatori e comportamento popup</string>
 
-    <string name="map_tools_poi_settings_limit">Scegli le POI collezioni visibili dalla Biblioteca. I controlli a livello di categoria rimangono disponibili sull'orologio.</string>
+    <string name="map_tools_poi_settings_limit">Scegli le POI collezioni visibili dalla Biblioteca. I controlli a livello di categoria rimangono disponibili sull\'orologio.</string>
 
     <string name="map_tools_poi_settings_sources_heading">POI fonti</string>
 
@@ -2116,7 +2116,7 @@
 
     <string name="map_tools_settings_storage_heading">Principali dati</string>
 
-    <string name="map_tools_settings_storage_legacy">I dati esistenti sono nella posizione precedente dell'app.</string>
+    <string name="map_tools_settings_storage_legacy">I dati esistenti sono nella posizione precedente dell\'app.</string>
 
     <string name="map_tools_settings_storage_location_summary">Stoccaggio: %1$s</string>
 
@@ -2404,7 +2404,7 @@
 
     <string name="offline_feature_replace_action">Sostituire la rotta</string>
 
-    <string name="offline_feature_replace_message">L'attuale via di svolta si fermerà quando il nuovo percorso è pronto.</string>
+    <string name="offline_feature_replace_message">L\'attuale via di svolta si fermerà quando il nuovo percorso è pronto.</string>
 
     <string name="offline_feature_replace_title">Sostituire la navigazione corrente?</string>
 
@@ -2417,7 +2417,7 @@
 
     <string name="offline_feature_stop_failed">Impossibile interrompere la navigazione in corso. Riprova.</string>
 
-    <string name="phone_arkluz_authentication">GlanceMap non poteva autenticarsi con Arkluz. Aggiornare l'app, o il supporto di contatto se è già aggiornato.</string>
+    <string name="phone_arkluz_authentication">GlanceMap non poteva autenticarsi con Arkluz. Aggiornare l\'app, o il supporto di contatto se è già aggiornato.</string>
 
     <string name="phone_arkluz_network_interrupted">La connessione di rete ad Arkluz è stata interrotta. Riprova.</string>
 
@@ -2592,7 +2592,7 @@
 
     <string name="phone_guidance_loading">Preparazione del percorso…</string>
 
-    <string name="phone_guidance_location_permission_required">Permette l'accesso alla posizione per iniziare la navigazione del telefono.</string>
+    <string name="phone_guidance_location_permission_required">Permette l\'accesso alla posizione per iniziare la navigazione del telefono.</string>
 
     <string name="phone_guidance_miles">%1$.1f mi</string>
 
@@ -2730,11 +2730,11 @@
 
     <string name="phone_rec_interval_seconds">%1$d s</string>
 
-    <string name="phone_rec_location_permission_request">Permette l'accesso alla posizione durante l'utilizzo dell'app per registrare.</string>
+    <string name="phone_rec_location_permission_request">Permette l\'accesso alla posizione durante l\'utilizzo dell\'app per registrare.</string>
 
     <string name="phone_rec_metric_units">Unità metriche</string>
 
-    <string name="phone_rec_no_elevation_sensor">Nessun barometro; l'elevazione utilizza DEM locale o GPS fallback.</string>
+    <string name="phone_rec_no_elevation_sensor">Nessun barometro; l\'elevazione utilizza DEM locale o GPS fallback.</string>
 
     <string name="phone_rec_notification_channel">Registrazione delle attività</string>
 
@@ -2750,7 +2750,7 @@
 
     <string name="phone_rec_progress_vibration">Vibrazione di progresso: %1$s</string>
 
-    <string name="phone_rec_save">Salvare l'attività</string>
+    <string name="phone_rec_save">Salvare l\'attività</string>
 
     <string name="phone_rec_screen_off_interval">GPS fix, schermo spento</string>
 
@@ -2780,7 +2780,7 @@
 
     <string name="phone_rec_show_saved_activities">Mostra attività salvate sulla mappa</string>
 
-    <string name="phone_rec_smoothing">Tracciare l'ammortizzatore per %1$s: %2$s</string>
+    <string name="phone_rec_smoothing">Tracciare l\'ammortizzatore per %1$s: %2$s</string>
 
     <string name="phone_rec_status_auto_paused">Auto-pausa</string>
 
@@ -2798,7 +2798,7 @@
 
     <string name="phone_rec_stop">Fermati.</string>
 
-    <string name="phone_rec_stop_and_save">Fermare e salvare l'attività</string>
+    <string name="phone_rec_stop_and_save">Fermare e salvare l\'attività</string>
 
     <string name="phone_rec_time_format">%1$02d:%2$02d:%3$02d</string>
 
@@ -2881,9 +2881,9 @@
     <string name="phone_worldwind_no_dem_here">Nessuna altitudine valida in questa posizione. Il terreno potrebbe apparire piatto.</string>
 
 
-    <string name="phone_worldwind_online_dem_disabled">Nessun dato locale di elevazione. Abilitare l'elevazione online per mostrare terreno.</string>
+    <string name="phone_worldwind_online_dem_disabled">Nessun dato locale di elevazione. Abilitare l\'elevazione online per mostrare terreno.</string>
 
-    <string name="phone_worldwind_online_dem_unavailable">L'elevazione online non è disponibile qui. Il terreno può essere piatto.</string>
+    <string name="phone_worldwind_online_dem_unavailable">L\'elevazione online non è disponibile qui. Il terreno può essere piatto.</string>
 
     <string name="phone_worldwind_unavailable">Il terreno 3D non poteva iniziare. Spegnere lo strato di terreno 3D e riprovare.</string>
 
@@ -2937,7 +2937,7 @@
 
     <string name="quick_guide_map_legend_reference">Aprire la pagina di riferimento o PDF leggenda per comprendere simboli, colori e percorsi.</string>
 
-    <string name="quick_guide_map_legend_select">Selezionare il tema che si utilizza sull'orologio.</string>
+    <string name="quick_guide_map_legend_select">Selezionare il tema che si utilizza sull\'orologio.</string>
 
     <string name="quick_guide_map_legend_title">Mappa Legenda</string>
 
@@ -2951,13 +2951,13 @@
 
     <string name="quick_guide_transfer_areas_choose">Per i download di POI e routing, scegli prima l\'area che ti serve.</string>
 
-    <string name="quick_guide_transfer_areas_map">Puoi scegliere un'area sulla mappa, scegliere una regione.</string>
+    <string name="quick_guide_transfer_areas_map">Puoi scegliere un\'area sulla mappa, scegliere una regione.</string>
 
     <string name="quick_guide_transfer_areas_poi">POI scarica i punti di interesse di OSM.</string>
 
-    <string name="quick_guide_transfer_areas_refresh">L'ultima importazione rinfrescante ripete l'area precedente.</string>
+    <string name="quick_guide_transfer_areas_refresh">L\'ultima importazione rinfrescante ripete l\'area precedente.</string>
 
-    <string name="quick_guide_transfer_areas_routing">Routing scarica i dati per la creazione di GPX percorsi offline sull'orologio.</string>
+    <string name="quick_guide_transfer_areas_routing">Routing scarica i dati per la creazione di GPX percorsi offline sull\'orologio.</string>
 
     <string name="quick_guide_transfer_areas_title">POI &amp; aree di routing</string>
 
@@ -2981,21 +2981,21 @@
 
     <string name="quick_guide_transfer_send_history">La storia mostra ogni stato di trasferimento.</string>
 
-    <string name="quick_guide_transfer_send_resume">Se si ferma, inviare nuovamente lo stesso file; di solito riprende dal file parziale già sull'orologio.</string>
+    <string name="quick_guide_transfer_send_resume">Se si ferma, inviare nuovamente lo stesso file; di solito riprende dal file parziale già sull\'orologio.</string>
 
     <string name="quick_guide_transfer_send_title">Invia</string>
 
     <string name="quick_guide_transfer_watch_bluetooth">Senza Wi-Fi, Bluetooth può inviare file fino a 50 MB.</string>
 
-    <string name="quick_guide_transfer_watch_large_files">Per grandi trasferimenti, carica l'orologio e utilizzare lo stesso Wi-Fi o hotspot telefono.</string>
+    <string name="quick_guide_transfer_watch_large_files">Per grandi trasferimenti, carica l\'orologio e utilizzare lo stesso Wi-Fi o hotspot telefono.</string>
 
-    <string name="quick_guide_transfer_watch_open">Aprire GlanceMap sull'orologio e tenerlo vicino al telefono.</string>
+    <string name="quick_guide_transfer_watch_open">Aprire GlanceMap sull\'orologio e tenerlo vicino al telefono.</string>
 
-    <string name="quick_guide_transfer_watch_title">Preparare l'orologio</string>
+    <string name="quick_guide_transfer_watch_title">Preparare l\'orologio</string>
 
-    <string name="quick_guide_welcome_book_icon">Aprire il menu della mappa e toccare l'icona del libro %1$s in basso per aprire la guida rapida. Altre aree hanno anche un'icona del libro nell'angolo in alto a destra.</string>
+    <string name="quick_guide_welcome_book_icon">Aprire il menu della mappa e toccare l\'icona del libro %1$s in basso per aprire la guida rapida. Altre aree hanno anche un\'icona del libro nell\'angolo in alto a destra.</string>
 
-    <string name="quick_guide_welcome_download_intro">Iniziare sull'orologio e utilizzare %1$s per scaricare mappe offline.</string>
+    <string name="quick_guide_welcome_download_intro">Iniziare sull\'orologio e utilizzare %1$s per scaricare mappe offline.</string>
 
     <string name="quick_guide_welcome_live_tracking">%1$s Inizia Live Tracking dal telefono per condividere la tua posizione GPS ad amici e familiari.</string>
 
@@ -3023,11 +3023,11 @@
 
     <string name="refuges_area_method_region">Scegli la regione di rifugi.info</string>
 
-    <string name="refuges_area_method_region_description">Scegli una regione di rifugi.info preimpostato per riempire automaticamente l'area.</string>
+    <string name="refuges_area_method_region_description">Scegli una regione di rifugi.info preimpostato per riempire automaticamente l\'area.</string>
 
     <string name="refuges_area_method_watch_map">Auto da visualizzare la mappa</string>
 
-    <string name="refuges_area_method_watch_map_description">Utilizzare un file .map sull'orologio per rilevare automaticamente l'area (BBox).</string>
+    <string name="refuges_area_method_watch_map_description">Utilizzare un file .map sull\'orologio per rilevare automaticamente l\'area (BBox).</string>
 
     <string name="refuges_bbox_label">Bistecca</string>
 
@@ -3045,7 +3045,7 @@
 
     <string name="refuges_file_name_label">Nome file (.poi)</string>
 
-    <string name="refuges_import_complete_hint">Importa completa. Puoi salvarlo al telefono o inviarlo all'orologio.</string>
+    <string name="refuges_import_complete_hint">Importa completa. Puoi salvarlo al telefono o inviarlo all\'orologio.</string>
 
     <string name="refuges_import_finished_status">Importazione finita.</string>
 
@@ -3059,11 +3059,11 @@
 
     <string name="refuges_no_area_selected">Non è ancora stata selezionata nessuna area.</string>
 
-    <string name="refuges_no_map_area_selected">Non è ancora selezionata l'area della mappa.</string>
+    <string name="refuges_no_map_area_selected">Non è ancora selezionata l\'area della mappa.</string>
 
-    <string name="refuges_no_watch_maps_hint">No .map file trovati sull'orologio. Trasferire una mappa prima, o cambiare il metodo dell'area.</string>
+    <string name="refuges_no_watch_maps_hint">No .map file trovati sull\'orologio. Trasferire una mappa prima, o cambiare il metodo dell\'area.</string>
 
-    <string name="refuges_no_watches_hint">Non sono presenti orologi. Mantenere l'applicazione orologio aperto e toccare rinfrescare.</string>
+    <string name="refuges_no_watches_hint">Non sono presenti orologi. Mantenere l\'applicazione orologio aperto e toccare rinfrescare.</string>
 
     <string name="refuges_osm_categories_hint">Tutte le OSM categorie sono indicate di seguito. Essentials = capanne, acqua, picchi.</string>
 
@@ -3085,31 +3085,31 @@
 
     <string name="refuges_preset_huts_water">Huts+Water</string>
 
-    <string name="refuges_reconnect_watch_first">Ricollegare l'orologio prima</string>
+    <string name="refuges_reconnect_watch_first">Ricollegare l\'orologio prima</string>
 
     <string name="refuges_refresh_watch_maps_content_description">Refresh Guarda le mappe</string>
 
     <string name="refuges_region_preset_label">Prefazione della regione</string>
 
-    <string name="refuges_select_area_source_label">Seleziona la sorgente dell'area</string>
+    <string name="refuges_select_area_source_label">Seleziona la sorgente dell\'area</string>
 
     <string name="refuges_select_map_hint">Toccare per selezionare la mappa</string>
 
-    <string name="refuges_select_map_on_watch_label">Seleziona la mappa sull'orologio</string>
+    <string name="refuges_select_map_on_watch_label">Seleziona la mappa sull\'orologio</string>
 
-    <string name="refuges_select_preset_hint">Selezionare una preimpostazione per definire l'area.</string>
+    <string name="refuges_select_preset_hint">Selezionare una preimpostazione per definire l\'area.</string>
 
     <string name="refuges_select_region_hint">Toccare per selezionare la regione</string>
 
     <string name="refuges_select_type_error">Seleziona almeno un tipo.</string>
 
-    <string name="refuges_select_watch_first">Selezionare prima l'orologio</string>
+    <string name="refuges_select_watch_first">Selezionare prima l\'orologio</string>
 
-    <string name="refuges_select_watch_hint">Tocca per selezionare l'orologio</string>
+    <string name="refuges_select_watch_hint">Tocca per selezionare l\'orologio</string>
 
-    <string name="refuges_select_watch_hint_for_map">Selezionare un orologio prima se si desidera utilizzare Auto dalla mappa dell'orologio.</string>
+    <string name="refuges_select_watch_hint_for_map">Selezionare un orologio prima se si desidera utilizzare Auto dalla mappa dell\'orologio.</string>
 
-    <string name="refuges_select_watch_label">Selezionare l'orologio</string>
+    <string name="refuges_select_watch_label">Selezionare l\'orologio</string>
 
     <string name="refuges_source_description">rifugi.info POIs per la Francia, le Alpi e i Pirenei.</string>
 
@@ -3119,7 +3119,7 @@
 
     <string name="refuges_watch_disconnected_hint">%1$s Puoi anche passare alla BBox manuale o a una regione di rifugi.info.</string>
 
-    <string name="refuges_watch_map_disconnected_hint">%1$s Utilizzare il manuale BBox o una regione di rifugi.info mentre l'orologio è scollegato.</string>
+    <string name="refuges_watch_map_disconnected_hint">%1$s Utilizzare il manuale BBox o una regione di rifugi.info mentre l\'orologio è scollegato.</string>
 
     <string name="route_first_thirty_minutes_summary">"Primo 30 min • %1$s • +%2$d m salita"</string>
 
@@ -3213,13 +3213,13 @@
 
     <string name="routing_area_method_watch_map">Auto da visualizzare la mappa</string>
 
-    <string name="routing_area_method_watch_map_description">Utilizzare la bbox di una .map già presente sull'orologio.</string>
+    <string name="routing_area_method_watch_map_description">Utilizzare la bbox di una .map già presente sull\'orologio.</string>
 
     <string name="routing_bbox_label">Bistecca</string>
 
     <string name="routing_download_complete_hint">Download completato. Puoi salvare i file di routing sul telefono o inviarli all\'orologio.</string>
 
-    <string name="routing_download_files_hint">I file vengono scaricati al telefono. Nella sezione 2, selezionare quelli che si desidera inviare all'orologio.</string>
+    <string name="routing_download_files_hint">I file vengono scaricati al telefono. Nella sezione 2, selezionare quelli che si desidera inviare all\'orologio.</string>
 
     <string name="routing_download_finished_status">Ritardo di routing finito.</string>
 
@@ -3237,9 +3237,9 @@
 
     <string name="routing_no_watch_found">Nessun orologio trovato</string>
 
-    <string name="routing_no_watch_maps_hint">No .map file trovati sull'orologio. Trasferire una mappa prima, o cambiare il metodo dell'area.</string>
+    <string name="routing_no_watch_maps_hint">No .map file trovati sull\'orologio. Trasferire una mappa prima, o cambiare il metodo dell\'area.</string>
 
-    <string name="routing_no_watches_hint">Non sono presenti orologi. Mantenere l'applicazione orologio aperto e toccare rinfrescare.</string>
+    <string name="routing_no_watches_hint">Non sono presenti orologi. Mantenere l\'applicazione orologio aperto e toccare rinfrescare.</string>
 
     <plurals name="routing_packs_title"><item quantity="one">Confezione di rotativa (%1$d)</item><item quantity="other">Imballaggi di routing (%1$d)</item><item quantity="many">Imballaggi di routing (%1$d)</item></plurals>
     <string name="routing_picker_darker_square_routing_already_on_watch">"Piazza più scura: routing già su orologio"</string>
@@ -3254,21 +3254,21 @@
 
     <string name="routing_picker_use_tiles">"Utilizzare piastrelle"</string>
 
-    <string name="routing_reconnect_watch_first">Ricollegare l'orologio prima</string>
+    <string name="routing_reconnect_watch_first">Ricollegare l\'orologio prima</string>
 
-    <string name="routing_select_area_source_label">Seleziona la sorgente dell'area</string>
+    <string name="routing_select_area_source_label">Seleziona la sorgente dell\'area</string>
 
-    <string name="routing_select_map_on_watch_label">Seleziona la mappa sull'orologio</string>
+    <string name="routing_select_map_on_watch_label">Seleziona la mappa sull\'orologio</string>
 
-    <string name="routing_select_watch">Selezionare l'orologio</string>
+    <string name="routing_select_watch">Selezionare l\'orologio</string>
 
-    <string name="routing_select_watch_first">Selezionare prima l'orologio</string>
+    <string name="routing_select_watch_first">Selezionare prima l\'orologio</string>
 
-    <string name="routing_select_watch_hint">Tocca per selezionare l'orologio</string>
+    <string name="routing_select_watch_hint">Tocca per selezionare l\'orologio</string>
 
-    <string name="routing_select_watch_hint_for_map">Selezionare un orologio prima se si desidera utilizzare Auto dalla mappa dell'orologio.</string>
+    <string name="routing_select_watch_hint_for_map">Selezionare un orologio prima se si desidera utilizzare Auto dalla mappa dell\'orologio.</string>
 
-    <string name="routing_select_watch_label">Selezionare l'orologio</string>
+    <string name="routing_select_watch_label">Selezionare l\'orologio</string>
 
     <string name="routing_tile_bbox">Piastrelle bbox: %1$s</string>
 
@@ -3278,7 +3278,7 @@
 
     <string name="routing_watch_disconnected">%1$s (Disconnesso)</string>
 
-    <string name="routing_watch_disconnected_hint">%1$s Utilizzare il raccoglitore di piastrelle o BBox manuale mentre l'orologio è scollegato.</string>
+    <string name="routing_watch_disconnected_hint">%1$s Utilizzare il raccoglitore di piastrelle o BBox manuale mentre l\'orologio è scollegato.</string>
 
     <string name="settings_contact_contributions_title">Contatti e contributi</string>
 
@@ -3449,7 +3449,7 @@
     <string name="transfer_action_stopping">Stoccaggio…</string>
 
     <plurals name="transfer_additional_files"><item quantity="one">+%1$d di più</item><item quantity="other">+%1$d di più</item><item quantity="many">+%1$d di più</item></plurals>
-    <string name="transfer_cancel_transfer_message">Sei sicuro di voler interrompere l'invio di file?</string>
+    <string name="transfer_cancel_transfer_message">Sei sicuro di voler interrompere l\'invio di file?</string>
 
     <string name="transfer_channel_progress">"Canale: %1$s"</string>
 
@@ -3471,11 +3471,11 @@
 
     <string name="transfer_gpx_intro">GlanceMap può leggere e visualizzare tracce .gpx.</string>
 
-    <string name="transfer_gpx_route_planning_hint">Invia i dati di pianificazione del percorso all'orologio per creare GPX percorsi direttamente nell'app dell'orologio.</string>
+    <string name="transfer_gpx_route_planning_hint">Invia i dati di pianificazione del percorso all\'orologio per creare GPX percorsi direttamente nell\'app dell\'orologio.</string>
 
     <string name="transfer_gpx_sources_intro">Scarica GPX dal tuo sito preferito, o crea il tuo percorso:</string>
 
-    <string name="transfer_history_empty">Non c'e' ancora nessun trasferimento.</string>
+    <string name="transfer_history_empty">Non c\'e\' ancora nessun trasferimento.</string>
 
     <string name="transfer_history_failure">Fail</string>
 
@@ -3489,7 +3489,7 @@
 
     <string name="transfer_manage_clearing_phone_files">Cancellare i file di telefono…</string>
 
-    <string name="transfer_manage_downloads_message">Generato POI e file di routing rimangono nell'app compagno fino a quando non li chiarisci.</string>
+    <string name="transfer_manage_downloads_message">Generato POI e file di routing rimangono nell\'app compagno fino a quando non li chiarisci.</string>
 
     <string name="transfer_manage_imported_poi_label">Importato POI</string>
 
@@ -3515,7 +3515,7 @@
 
     <string name="transfer_notification_transferring">"Trasferimenti…"</string>
 
-    <string name="transfer_quick_guide_offline_hint">Una volta che i file sono sull'orologio, GlanceMap può lavorare offline senza il telefono.</string>
+    <string name="transfer_quick_guide_offline_hint">Una volta che i file sono sull\'orologio, GlanceMap può lavorare offline senza il telefono.</string>
 
     <string name="transfer_refresh_last_download_action">Aggiorna l\'ultimo download</string>
 
@@ -3529,7 +3529,7 @@
 
     <string name="transfer_section_select_files_title">2. Selezionare i file (.gpx / .map / .poi / .rd5 / .hgt / .hgt.gz / tema .zip)</string>
 
-    <string name="transfer_section_select_watch_title">3. Selezionare l'orologio</string>
+    <string name="transfer_section_select_watch_title">3. Selezionare l\'orologio</string>
 
     <string name="transfer_section_transfer_title">4. Trasferimento</string>
 
@@ -3616,8 +3616,38 @@
 
     <string name="whats_new_review_message">Godendo GlanceMap? Lascia una recensione rapida sul Play Store — aiuta davvero.</string>
 
-    <string name="whats_new_title">Cosa c'è di nuovo</string>
+    <string name="whats_new_title">Cosa c\'è di nuovo</string>
 
-    <string name="whats_new_watch_section_title">Guarda l'app</string>
+    <string name="whats_new_watch_section_title">Guarda l\'app</string>
 
+    <string name="library_sort_offline_maps_by">Ordina mappe offline per</string>
+    <string name="map_tools_settings_storage_checking_detail">I file già presenti nella destinazione vengono letti una volta per verificare che corrispondano, così non serve copiarli di nuovo. Con mappe grandi può richiedere un minuto.</string>
+    <string name="home_debug_capture_compass_trace_label">Traccia della bussola</string>
+    <string name="home_debug_capture_compass_trace_off">Disattivato. Attivalo per aggiungere campioni dettagliati della bussola mentre la mappa è aperta.</string>
+    <string name="home_debug_capture_compass_trace_armed">Attivato. Inizia con la prossima acquisizione.</string>
+    <string name="home_debug_capture_compass_trace_active">Attivato. I campioni della bussola vengono aggiunti ogni 5 secondi mentre la mappa è aperta.</string>
+    <string name="phone_welcome_title">Benvenuto in GlanceMap</string>
+    <string name="phone_welcome_intro">Pianifica, naviga e registra dal tuo telefono.</string>
+    <string name="phone_welcome_library">Importa GPX o scarica mappe offline.</string>
+    <string name="phone_welcome_layers">Attiva rapidamente i livelli e confronta le mappe.</string>
+    <string name="phone_welcome_activity">Apri un percorso pianificato e seguilo.</string>
+    <string name="phone_welcome_new">Registra, disegna un percorso o salva un luogo.</string>
+    <string name="phone_welcome_side_menu">Menu laterale</string>
+    <string name="phone_welcome_menu">Tocca il menu in alto a sinistra per gli strumenti dell’orologio, la pianificazione, il Tracciamento dal vivo e le impostazioni.</string>
+    <string name="phone_welcome_open_map">Apri mappa</string>
+    <string name="mission_plan_gusts_value">raffiche %1$s</string>
+    <string name="hike_time_zone_short">Fuso orario</string>
+    <string name="hike_next_stop">Prossima sosta</string>
+    <string name="hike_next_stop_gps_weak">Prossima sosta · GPS debole, ultima posizione %1$s fa</string>
+    <string name="hike_next_stop_waiting">In attesa di una posizione sul percorso</string>
+    <string name="hike_next_stop_finished">Arrivo raggiunto</string>
+    <string name="hike_approximate">~%1$s</string>
+    <string name="hike_stops_climb">↑ %1$s ↓ %2$s</string>
+    <string name="hike_arrive_at">alle %1$s</string>
+    <string name="hike_stops_you">Tu</string>
+    <string name="hike_stops_you_last_fix">Tu (ultima posizione)</string>
+    <string name="hike_stops_now">ora</string>
+    <string name="hike_stops_column_arrive">Arrivo</string>
+    <string name="hike_stops_column_distance">Distanza</string>
+    <string name="hike_stops_column_climb">Dislivello</string>
 </resources>

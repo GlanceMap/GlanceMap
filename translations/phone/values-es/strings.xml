@@ -3694,4 +3694,34 @@
 
     <string name="whats_new_watch_section_title">Ver app</string>
 
+    <string name="library_sort_offline_maps_by">Ordenar mapas sin conexión por</string>
+    <string name="map_tools_settings_storage_checking_detail">Los archivos que ya están en el destino se leen una vez para confirmar que coinciden, así no hay que volver a copiarlos. Con mapas grandes puede tardar un minuto.</string>
+    <string name="home_debug_capture_compass_trace_label">Traza de la brújula</string>
+    <string name="home_debug_capture_compass_trace_off">Desactivado. Actívalo para añadir muestras detalladas de la brújula mientras el mapa está abierto.</string>
+    <string name="home_debug_capture_compass_trace_armed">Activado. Empieza con la próxima captura.</string>
+    <string name="home_debug_capture_compass_trace_active">Activado. Se añaden muestras de la brújula cada 5 segundos mientras el mapa está abierto.</string>
+    <string name="phone_welcome_title">Te damos la bienvenida a GlanceMap</string>
+    <string name="phone_welcome_intro">Planifica, navega y graba desde tu teléfono.</string>
+    <string name="phone_welcome_library">Importa GPX o descarga mapas sin conexión.</string>
+    <string name="phone_welcome_layers">Activa capas rápidamente y compara mapas.</string>
+    <string name="phone_welcome_activity">Abre una ruta planificada y síguela.</string>
+    <string name="phone_welcome_new">Graba, dibuja una ruta o guarda un lugar.</string>
+    <string name="phone_welcome_side_menu">Menú lateral</string>
+    <string name="phone_welcome_menu">Toca el menú de arriba a la izquierda para ver las herramientas del reloj, la planificación, el Seguimiento en vivo y los ajustes.</string>
+    <string name="phone_welcome_open_map">Abrir mapa</string>
+    <string name="mission_plan_gusts_value">ráfagas %1$s</string>
+    <string name="hike_time_zone_short">Zona horaria</string>
+    <string name="hike_next_stop">Próxima parada</string>
+    <string name="hike_next_stop_gps_weak">Próxima parada · GPS débil, última posición hace %1$s</string>
+    <string name="hike_next_stop_waiting">Esperando una posición en la ruta</string>
+    <string name="hike_next_stop_finished">Llegada alcanzada</string>
+    <string name="hike_approximate">~%1$s</string>
+    <string name="hike_stops_climb">↑ %1$s ↓ %2$s</string>
+    <string name="hike_arrive_at">a las %1$s</string>
+    <string name="hike_stops_you">Tú</string>
+    <string name="hike_stops_you_last_fix">Tú (última posición)</string>
+    <string name="hike_stops_now">ahora</string>
+    <string name="hike_stops_column_arrive">Llegada</string>
+    <string name="hike_stops_column_distance">Distancia</string>
+    <string name="hike_stops_column_climb">Desnivel</string>
 </resources>

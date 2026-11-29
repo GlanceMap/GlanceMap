@@ -27,14 +27,14 @@
 
     <string name="adventure_coordinates_invalid">Immettere una latitudine valida (−90 a 90) e longitudine (−180 a 180).</string>
 
-    <string name="adventure_custom_weather_location">Utilizzare un'altra posizione meteo</string>
+    <string name="adventure_custom_weather_location">Utilizzare un\'altra posizione meteo</string>
 
     <string name="adventure_daily_start">Tempo di inizio solitario</string>
 
     <string name="adventure_daily_start_hint">Usato per ogni giorno di escursione. Puoi cambiarlo per un singolo giorno.</string>
 
 
-    <string name="adventure_dates_invalid">Scegli una data di fine su o dopo l'inizio, entro un anno.</string>
+    <string name="adventure_dates_invalid">Scegli una data di fine su o dopo l\'inizio, entro un anno.</string>
 
     <string name="adventure_dates_preserve_days">Questa gamma è più breve del tuo piano. Rimuovere giorni extra prima per mantenere la vostra pianificazione al sicuro.</string>
 
@@ -54,7 +54,7 @@
 
     <string name="adventure_empty">Pianifica le tue date, i giorni di escursioni e i giorni liberi. Aggiungi i percorsi ogni volta che sei pronto.</string>
 
-    <string name="adventure_empty_title">Pianifica un'escursione di più giorni</string>
+    <string name="adventure_empty_title">Pianifica un\'escursione di più giorni</string>
 
     <string name="adventure_end_date">Data di fine</string>
 
@@ -86,7 +86,7 @@
 
     <string name="adventure_load_route_all_days">Carica GPX per tutti i giorni</string>
 
-    <plurals name="adventure_load_route_message"><item quantity="one">Caricate il GPX della vostra escursione, poi potete vederlo sulla mappa.</item><item quantity="other">Caricare un GPX per l'intero viaggio. Si divide attraverso i %1$d giorni di escursioni, e si può poi spostare ogni notte sulla mappa.</item><item quantity="many">Caricare un GPX per l'intero viaggio. Si divide attraverso i %1$d giorni di escursioni, e si può poi spostare ogni notte sulla mappa.</item></plurals>
+    <plurals name="adventure_load_route_message"><item quantity="one">Caricate il GPX della vostra escursione, poi potete vederlo sulla mappa.</item><item quantity="other">Caricare un GPX per l\'intero viaggio. Si divide attraverso i %1$d giorni di escursioni, e si può poi spostare ogni notte sulla mappa.</item><item quantity="many">Caricare un GPX per l\'intero viaggio. Si divide attraverso i %1$d giorni di escursioni, e si può poi spostare ogni notte sulla mappa.</item></plurals>
     <string name="adventure_load_route_replace">Questo sostituisce il GPX di ogni giorno di escursionismo e divide il nuovo attraverso di loro. Pasti, notti e note rimangono con i loro giorni.</string>
 
     <string name="adventure_load_route_title">Inizia con il tuo percorso</string>
@@ -157,4 +157,16 @@
     <string name="adventure_use_route_replace">Usare %1$s per %2$s? Sostituirà il GPX di ogni giorno escursionistico e sarà suddiviso tra i giorni.</string>
     <string name="adventure_weather_date_needed">Aggiungi le date per il meteo</string>
     <string name="adventure_weather_stay">Località di pernottamento</string>
+    <string name="adventure_create_gpx">Crea GPX</string>
+    <string name="adventure_stage_split">Dividi GPX per</string>
+    <string name="adventure_stage_split_walking_time">Tempo di cammino stimato</string>
+    <string name="adventure_stage_split_distance">Distanza</string>
+    <string name="adventure_stage_split_elevation_gain">Dislivello positivo</string>
+    <string name="adventure_stage_split_walking_time_description">Ore di cammino simili per giorno di escursione</string>
+    <string name="adventure_stage_split_distance_description">Distanza simile per giorno di escursione</string>
+    <string name="adventure_stage_split_elevation_gain_description">Dislivello positivo simile per giorno di escursione</string>
+    <string name="adventure_stage_split_selected">Dividi GPX per %1$s</string>
+    <string name="adventure_stage_split_hint">Usa Riequilibra i giorni rimanenti sulla mappa della missione per applicare questa scelta alle soste spostabili.</string>
+    <plurals name="adventure_day_count"><item quantity="one">%1$d giorno</item><item quantity="many">%1$d giorni</item><item quantity="other">%1$d giorni</item></plurals>
+    <plurals name="adventure_hiker_count"><item quantity="one">%1$d escursionista</item><item quantity="many">%1$d escursionisti</item><item quantity="other">%1$d escursionisti</item></plurals>
 </resources>

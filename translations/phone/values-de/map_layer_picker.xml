@@ -32,4 +32,7 @@
 
 
 
+    <string name="map_layer_picker_search_compare">Vergleichskarten suchen</string>
+    <string name="map_layer_picker_group_offline">Offline</string>
+    <string name="map_layer_picker_group_online">Online</string>
 </resources>

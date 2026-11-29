@@ -2043,4 +2043,34 @@ Pourquoi cela serait utile :
         <item quantity="other">%1$d secondes</item>
     </plurals>
     <string name="live_tracking_duration_minutes_seconds">%1$d min %2$d s</string>
+    <string name="library_sort_offline_maps_by">Trier les cartes hors ligne par</string>
+    <string name="map_tools_settings_storage_checking_detail">Les fichiers déjà présents dans la destination sont lus une fois pour vérifier qu’ils correspondent, afin de ne pas les recopier. Cela peut prendre une minute pour les grandes cartes.</string>
+    <string name="home_debug_capture_compass_trace_label">Trace de la boussole</string>
+    <string name="home_debug_capture_compass_trace_off">Désactivé. Activez pour ajouter des mesures détaillées de la boussole pendant que la carte est ouverte.</string>
+    <string name="home_debug_capture_compass_trace_armed">Activé. Commence à la prochaine capture.</string>
+    <string name="home_debug_capture_compass_trace_active">Activé. Des mesures de la boussole sont ajoutées toutes les 5 secondes pendant que la carte est ouverte.</string>
+    <string name="phone_welcome_title">Bienvenue dans GlanceMap</string>
+    <string name="phone_welcome_intro">Planifiez, naviguez et enregistrez depuis votre téléphone.</string>
+    <string name="phone_welcome_library">Importez des GPX ou téléchargez des cartes hors ligne.</string>
+    <string name="phone_welcome_layers">Activez rapidement des calques et comparez des cartes.</string>
+    <string name="phone_welcome_activity">Ouvrez un itinéraire planifié et suivez-le.</string>
+    <string name="phone_welcome_new">Enregistrez, tracez un itinéraire ou enregistrez un lieu.</string>
+    <string name="phone_welcome_side_menu">Menu latéral</string>
+    <string name="phone_welcome_menu">Touchez le menu en haut à gauche pour les outils de la montre, la planification, le Suivi en direct et les paramètres.</string>
+    <string name="phone_welcome_open_map">Ouvrir la carte</string>
+    <string name="mission_plan_gusts_value">rafales %1$s</string>
+    <string name="hike_time_zone_short">Fuseau horaire</string>
+    <string name="hike_next_stop">Prochain arrêt</string>
+    <string name="hike_next_stop_gps_weak">Prochain arrêt · GPS faible, dernière position il y a %1$s</string>
+    <string name="hike_next_stop_waiting">En attente d’une position sur l’itinéraire</string>
+    <string name="hike_next_stop_finished">Arrivée atteinte</string>
+    <string name="hike_approximate">~%1$s</string>
+    <string name="hike_stops_climb">↑ %1$s ↓ %2$s</string>
+    <string name="hike_arrive_at">à %1$s</string>
+    <string name="hike_stops_you">Vous</string>
+    <string name="hike_stops_you_last_fix">Vous (dernière position)</string>
+    <string name="hike_stops_now">maintenant</string>
+    <string name="hike_stops_column_arrive">Arrivée</string>
+    <string name="hike_stops_column_distance">Distance</string>
+    <string name="hike_stops_column_climb">Dénivelé</string>
 </resources>

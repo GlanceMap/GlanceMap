@@ -182,4 +182,7 @@
     <string name="hike_plan_mission_start">Data rozpoczęcia</string>
     <string name="hike_plan_mission_per_day">Około %1$s i %2$s dziennie</string>
     <string name="hike_plan_mission_create">Utwórz</string>
+    <string name="hike_tabs_options">Opcje kart</string>
+    <string name="hike_add_cursor_hint">Kursor na %1$s · przesuń profil, aby go przenieść</string>
+    <string name="hike_mission_all_days">Wszystkie dni</string>
 </resources>
