@@ -1410,6 +1410,16 @@ internal fun CompanionMapScreen(
             nowElapsedRealtimeMillis = markerTrustNowElapsedRealtimeMillis,
             expectedIntervalMillis = markerTrustExpectedIntervalMillis,
         )
+    val gpsRingState =
+        rememberPhoneGpsRingState(
+            PhoneGpsRingInput(
+                locationOff = mapUiState.mapMode.isOffline,
+                hasLocationPermission = hasLocationPermission,
+                fixElapsedRealtimeMillis = mapLocation?.fixElapsedRealtimeMillis,
+                accuracyMeters = mapLocation?.accuracyMeters,
+                expectedIntervalMillis = markerTrustExpectedIntervalMillis,
+            ),
+        )
     val compassConeTrustworthy =
         rememberPhoneCompassConeVisibility(
             locationFresh = locationMarkerFresh,
@@ -3831,6 +3841,7 @@ internal fun CompanionMapScreen(
                         toolbarVisible = mapToolbarVisible,
                         onModeButtonBounds = mapTapGuard::updateGuardedBounds,
                         tiltControl = terrainTiltControl,
+                        gpsRingState = gpsRingState,
                     )
                     // The credit sits against the top edge, above the menu, search and compass row.
                     phoneMapAttribution(
@@ -5001,6 +5012,7 @@ internal fun CompanionMapScreen(
                     showModeControl = true,
                     toolbarVisible = mapToolbarVisible,
                     onModeButtonBounds = mapTapGuard::updateGuardedBounds,
+                    gpsRingState = gpsRingState,
                 )
                 val comparisonBase = mapUiState.source.asComparisonLayer(selectedOnlineSource)
                 PhoneLayerRecentMapsEffect(comparisonBase, mapUiState.comparison.layer)
@@ -6695,6 +6707,7 @@ private fun mapControls(
     onModeButtonBounds: (Rect?) -> Unit = {},
     tiltControl: PhoneWorldWindTiltControl? = null,
     zoomHold: PhoneMapZoomHold? = null,
+    gpsRingState: PhoneGpsRingState = PhoneGpsRingState.GOOD,
 ) {
     val toolbarHeight = if (toolbarVisible) LocalMapToolbarHeight.current else 0.dp
     Box(modifier = Modifier.fillMaxSize()) {
@@ -6761,6 +6774,7 @@ private fun mapControls(
                 onClick = onCycleMapMode,
                 autoRecenterEnabled = mapSettings.autoRecenterEnabled,
                 onToggleAutoRecenter = onToggleAutoRecenter,
+                gpsRingState = gpsRingState,
                 modifier =
                     Modifier
                         .align(Alignment.BottomCenter)

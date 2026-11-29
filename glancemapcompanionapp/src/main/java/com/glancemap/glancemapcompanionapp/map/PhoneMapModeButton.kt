@@ -1,5 +1,6 @@
 package com.glancemap.glancemapcompanionapp.map
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
@@ -18,10 +19,16 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
@@ -32,25 +39,57 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import com.glancemap.glancemapcompanionapp.R
+import kotlinx.coroutines.delay
 
 @Composable
-@Suppress("FunctionNaming") // Compose UI functions use uppercase names.
+// Compose UI functions use uppercase names; the modifier slot is the sixth, conventional parameter.
+@Suppress("FunctionNaming", "LongParameterList")
 internal fun PhoneMapModeButton(
     mode: PhoneMapMode,
     onClick: () -> Unit,
     autoRecenterEnabled: Boolean,
     onToggleAutoRecenter: () -> Unit,
     modifier: Modifier = Modifier,
+    gpsRingState: PhoneGpsRingState = PhoneGpsRingState.GOOD,
 ) {
     val autoCenterStatus =
         stringResource(
             if (autoRecenterEnabled) R.string.map_auto_center_enabled else R.string.map_auto_center_disabled,
         )
     Box(modifier = modifier, contentAlignment = Alignment.Center) {
+        phoneGpsRing(gpsRingState)
         phoneMapModeButtonSurface(mode, onClick, autoRecenterEnabled, onToggleAutoRecenter, autoCenterStatus)
         // Outside the button's circular clip, on its rim, like the watch's recenter badge.
         if (autoRecenterEnabled) phoneAutoCenterBadge(Modifier.align(Alignment.TopEnd))
+    }
+}
+
+/** The watch's auto-recenter badge: a small "A" disc; the button's state description already says it. */
+@Composable
+private fun phoneAutoCenterBadge(modifier: Modifier) {
+    Box(
+        modifier =
+            modifier
+                .size(16.dp)
+                .border(1.5.dp, MaterialTheme.colorScheme.surface, CircleShape)
+                .padding(1.5.dp)
+                .background(MaterialTheme.colorScheme.primary, CircleShape)
+                .clearAndSetSemantics {},
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = stringResource(R.string.map_auto_center_badge),
+            color = MaterialTheme.colorScheme.onPrimary,
+            // Fixed size so a large font scale cannot overflow the disc.
+            fontSize = with(LocalDensity.current) { 9.dp.toSp() },
+            lineHeight = with(LocalDensity.current) { 9.dp.toSp() },
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+        )
     }
 }
 
@@ -74,7 +113,11 @@ private fun phoneMapModeButtonSurface(
                     onLongClick = onToggleAutoRecenter,
                     onLongClickLabel =
                         stringResource(
-                            if (autoRecenterEnabled) R.string.map_auto_center_turn_off else R.string.map_auto_center_turn_on,
+                            if (autoRecenterEnabled) {
+                                R.string.map_auto_center_turn_off
+                            } else {
+                                R.string.map_auto_center_turn_on
+                            },
                         ),
                 ).semantics { stateDescription = autoCenterStatus },
         shape = CircleShape,
@@ -104,27 +147,58 @@ private fun phoneMapModeButtonSurface(
     }
 }
 
-/** The watch's auto-recenter badge: a small "A" disc; the button's state description already says it. */
+/** The watch's recenter ring: a blue pulse while searching, orange for caution, red when lost or unavailable. */
 @Composable
-private fun phoneAutoCenterBadge(modifier: Modifier) {
-    Box(
-        modifier =
-            modifier
-                .size(16.dp)
-                .border(1.5.dp, MaterialTheme.colorScheme.surface, CircleShape)
-                .padding(1.5.dp)
-                .background(MaterialTheme.colorScheme.primary, CircleShape)
-                .clearAndSetSemantics {},
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = stringResource(R.string.map_auto_center_badge),
-            color = MaterialTheme.colorScheme.onPrimary,
-            // Fixed size so a large font scale cannot overflow the disc.
-            fontSize = with(LocalDensity.current) { 9.dp.toSp() },
-            lineHeight = with(LocalDensity.current) { 9.dp.toSp() },
-            fontWeight = FontWeight.Bold,
-            maxLines = 1,
-        )
+private fun phoneGpsRing(state: PhoneGpsRingState) {
+    if (state == PhoneGpsRingState.GOOD) return
+    var pulseOn by remember(state) { mutableStateOf(true) }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    LaunchedEffect(state, lifecycleOwner) {
+        pulseOn = true
+        if (state != PhoneGpsRingState.SEARCHING) return@LaunchedEffect
+        // Pulses only while the map is on screen, like the watch's interactive-screen rule.
+        lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            try {
+                while (true) {
+                    delay(PHONE_GPS_RING_PULSE_MS)
+                    pulseOn = !pulseOn
+                }
+            } finally {
+                pulseOn = true
+            }
+        }
+    }
+    val colors = phoneGpsRingColors(state, pulseOn)
+    Canvas(modifier = Modifier.size(46.dp)) {
+        val strokePx = 2.dp.toPx()
+        val radius = size.minDimension / 2f
+        drawCircle(color = colors.glow, radius = radius)
+        drawCircle(color = colors.ring, radius = radius - strokePx / 2f, style = Stroke(width = strokePx))
     }
 }
+
+private data class PhoneGpsRingColors(
+    val ring: Color,
+    val glow: Color,
+)
+
+/** The same colours as the watch's recenter button ring. */
+private fun phoneGpsRingColors(
+    state: PhoneGpsRingState,
+    pulseOn: Boolean,
+): PhoneGpsRingColors =
+    when (state) {
+        PhoneGpsRingState.SEARCHING ->
+            PhoneGpsRingColors(
+                ring = if (pulseOn) Color(0xFF81D4FA) else Color(0xFF81D4FA).copy(alpha = 0.32f),
+                glow = Color(0xFF29B6F6).copy(alpha = if (pulseOn) 0.26f else 0.08f),
+            )
+        PhoneGpsRingState.CAUTION ->
+            PhoneGpsRingColors(Color(0xFFFFB74D).copy(alpha = 0.92f), Color(0xFFFFA726).copy(alpha = 0.16f))
+        PhoneGpsRingState.LOST,
+        PhoneGpsRingState.UNAVAILABLE,
+        -> PhoneGpsRingColors(Color(0xFFEF5350).copy(alpha = 0.95f), Color(0xFFE53935).copy(alpha = 0.18f))
+        PhoneGpsRingState.GOOD -> PhoneGpsRingColors(Color.Transparent, Color.Transparent)
+    }
+
+private const val PHONE_GPS_RING_PULSE_MS = 420L

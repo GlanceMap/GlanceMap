@@ -2,10 +2,33 @@
 
 The phone's 2D Mapsforge and MapLibre maps use the watch's shared visual trajectory and cadence model for display only. A fresh, sufficiently accurate fix with reliable speed and bearing can move the marker between updates; the trajectory eases to a stop after the expected fix interval and has a 12-second maximum horizon. Successive nearby fixes blend into the displayed trajectory. Missing, old or uncertain motion data does not produce predicted motion. The trajectory resets when the map becomes inactive, GPS is disabled or location ownership changes.
 
-The map camera and marker consume the same displayed position. Recording, turn-by-turn guidance and live tracking retain their original location data and request cadence. The 3D terrain renderer continues to use the actual fix. Motion frames run only while prediction or correction is active; follow mode updates at 100 ms and free mode at 250 ms.
+The map camera and marker consume the same displayed position. Recording, turn-by-turn guidance and live tracking retain their original location data and request cadence. The 3D terrain renderer continues to use the actual fix. Motion frames run only while prediction or correction is active; follow mode updates at 100 ms (33 ms at 5 m/s or more) and free mode at 250 ms.
 
 Device testing is required to assess visual smoothness, GPS behavior in motion and power use; no battery saving is assumed.
+
+### Differences from the watch, and the capture line
+
+The phone shares the watch's trajectory and cadence classes but not its marker motion controller, which decides what the trajectory receives. The phone moves the marker ahead only when the fix itself reports a speed between 0.35 and 85 m/s with a speed accuracy better than that speed, plus a bearing no worse than 45°. On top of the shared trajectory, the watch keeps a GPS speed unless its accuracy is worse than max(1.5 m/s, 75% of the speed). When the GPS gives no usable speed or bearing, it derives a walking speed and bearing from the previous fix, and it can carry the last bearing forward. It also detects confirmed stops, rejects outlier jumps, holds stationary jitter and spreads corrections over most of the GPS interval. Whether these differences explain the phone's stop-and-go movement has not been measured.
+
+### Vehicle speeds
+
+To keep the marker, and the map following it, moving smoothly on a bike, in a car or on a train, the phone adapts its display-only motion to speed and to how often fixes actually arrive. Walking keeps its earlier behaviour unless fixes arrive more slowly than requested.
+
+- **Speed limit:** prediction runs up to 85 m/s (about 300 km/h) instead of 25 m/s.
+- **Prediction horizon:** it covers the average of the last four fix intervals of up to 15 s each when that is longer than the requested interval, up to 8 s. Fixes every 5 s on a 2 s request keep the marker moving for 7.5 s instead of stopping after 3 s and then jumping.
+- **Blend limit:** the marker glides to a new fix within 50 m as before, or within 1.5 times the distance covered over the prediction horizon at the current speed, up to 600 m. That speed is the reported speed or, when that is not used, the speed between the two fixes, capped at 85 m/s.
+- **Catch-up:** the shared trajectory's catch-up limit is now a parameter. The watch keeps 4 m/s; the phone uses the current speed when that is higher.
+- **Corrections:** from 5 m/s (18 km/h) they are spread like the watch over 75% of the interval, 1.2 to 2.4 s, instead of a fixed 1.2 s.
+- **Frame rate:** while following at 5 m/s or more, the marker and camera update about every 33 ms instead of every 100 ms.
+
+The 33 ms rate redraws the map about 30 times a second at speed, so rendering cost and battery use on the Galaxy S8 must be checked. The motion summary also reports `horizon_expired` (fixes that arrived after the marker had stopped moving ahead) and `effective_interval_avg_ms`. None of this has been tried in a vehicle yet.
+
+While a phone debug capture runs, `PhoneMapMotion event=marker_motion_summary` reports every 10 seconds, and when the capture stops: the fixes received, how many let the marker move ahead and why the others did not (`blocked_*`), and how many the watch's rules would have moved ahead (`watch_would_predict`). It also reports how many fixes were blended or jumped to, with the largest distances, the fix interval, and average speed, speed accuracy, bearing accuracy and position accuracy. `watch_would_predict` is an approximation that leaves out the watch's stop detection, outlier rejection and bearing carry-over. The line contains no coordinates.
 
 ## Zoom buttons
 
 A tap on + or − zooms one level. Holding a button past the system long-press delay zooms continuously instead of repeating whole levels: the map that owns camera commands (the online base map, or the comparison map while it owns commands over an offline base) changes zoom by a fraction every frame, like a pinch. The speed starts at 40% of 3 levels per second and reaches full speed after 400 ms; a late frame advances at most 50 ms. Before this, a hold sent a one-level command every 120 ms through the map screen state, which the offline map applied as instant jumps and the online map as animations that restarted before they ended. The 3D view does not apply holds, so its buttons still repeat whole levels. The feel on a device, especially the Galaxy S8, still needs checking.
+
+## GPS ring on the map mode button
+
+The map mode (recenter) button shows the watch's GPS ring, with the same rules and colours as the watch's recenter button. A fix is late once it is older than the expected interval plus half of it, at least 3 seconds (3 s while following, 15 s while browsing). With a fresh fix no worse than 12 m there is no ring; a fresh fix worse than 12 m shows an orange caution ring at once. Without a fresh fix the ring pulses light blue every 420 ms while the map is resumed, turns orange after 12 seconds and red (lost) after 30. A missing location permission shows red at once, as the watch does for unsatisfied location settings, and turning location off removes the ring. The ring is separate from the marker colour, which keeps its own freshness rule of three expected intervals, between 10 and 30 seconds. How the ring looks and how often it shows on a real phone still needs checking on the Galaxy S8.
