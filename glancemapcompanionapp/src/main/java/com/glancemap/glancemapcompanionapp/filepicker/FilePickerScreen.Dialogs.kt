@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.foundation.verticalScroll
@@ -53,10 +54,12 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -71,6 +74,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.buildAnnotatedString
@@ -85,6 +89,7 @@ import com.glancemap.glancemapcompanionapp.FileTransferViewModel
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.diagnostics.CompanionDiagnosticsEmailComposer
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCaptureState
+import com.glancemap.glancemapcompanionapp.map.PhoneCompassTrace
 import com.glancemap.shared.transfer.TransferDataLayerContract
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -130,17 +135,20 @@ internal fun DebugCaptureDialog(
             }
         },
         text = {
-            Text(
-                if (debugCaptureState.active) {
-                    pluralStringResource(
-                        R.plurals.home_debug_capture_active_message,
-                        debugCaptureState.bufferedLines,
-                        debugCaptureState.bufferedLines,
-                    )
-                } else {
-                    stringResource(R.string.home_debug_capture_start_message)
-                },
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(
+                    if (debugCaptureState.active) {
+                        pluralStringResource(
+                            R.plurals.home_debug_capture_active_message,
+                            debugCaptureState.bufferedLines,
+                            debugCaptureState.bufferedLines,
+                        )
+                    } else {
+                        stringResource(R.string.home_debug_capture_start_message)
+                    },
+                )
+                PhoneCompassTraceToggle(captureActive = debugCaptureState.active)
+            }
         },
         confirmButton = {
             if (debugCaptureState.active) {
@@ -198,6 +206,40 @@ internal fun DebugCaptureDialog(
         },
         dismissButton = null,
     )
+}
+
+/** Opt-in compass detail on top of a capture, matching the watch's separate Compass Deep Trace. */
+@Composable
+private fun PhoneCompassTraceToggle(captureActive: Boolean) {
+    val requested by PhoneCompassTrace.requested.collectAsState()
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .toggleable(
+                    value = requested,
+                    role = Role.Switch,
+                    onValueChange = PhoneCompassTrace::setRequested,
+                ),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(stringResource(R.string.home_debug_capture_compass_trace_label))
+            Text(
+                stringResource(
+                    when {
+                        requested && captureActive -> R.string.home_debug_capture_compass_trace_active
+                        requested -> R.string.home_debug_capture_compass_trace_armed
+                        else -> R.string.home_debug_capture_compass_trace_off
+                    },
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Switch(checked = requested, onCheckedChange = null)
+    }
 }
 
 @Composable

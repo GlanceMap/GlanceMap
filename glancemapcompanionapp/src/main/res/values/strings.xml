@@ -1309,6 +1309,10 @@
         <item quantity="one">Diagnostics capture is running. Close this dialog to continue, or stop and save when you are done.\n\nCaptured line: %1$d</item>
         <item quantity="other">Diagnostics capture is running. Close this dialog to continue, or stop and save when you are done.\n\nCaptured lines: %1$d</item>
     </plurals>
+    <string name="home_debug_capture_compass_trace_label">Compass trace</string>
+    <string name="home_debug_capture_compass_trace_off">Off. Turn on to add detailed compass samples while the map is open.</string>
+    <string name="home_debug_capture_compass_trace_armed">On. Starts with the next capture.</string>
+    <string name="home_debug_capture_compass_trace_active">On. Compass samples are added every 5 seconds while the map is open.</string>
     <string name="home_debug_capture_start_message">Collect app diagnostics while reproducing a problem. Logs are saved on this phone. You choose when to share them.</string>
     <string name="quick_guide_dialog_title_general">Quick guide</string>
     <string name="quick_guide_dialog_title_transfer">Send to Watch Guide</string>

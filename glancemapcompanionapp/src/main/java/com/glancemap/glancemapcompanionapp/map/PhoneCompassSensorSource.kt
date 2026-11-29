@@ -190,6 +190,8 @@ internal class PhoneCompassSensorSource(
     private var lastSampleElapsedMs: Long? = null
     private var northReferenceMode = PhoneMapNorthReferenceMode.TRUE
     private var declinationDegrees: Float? = null
+    private var traceFusedHeadingErrorDegrees: Float? = null
+    private var traceMagneticFieldMicroTesla: Float? = null
 
     fun configure(settings: PhoneCompassSettings) {
         val normalized = settings.normalized()
@@ -298,6 +300,8 @@ internal class PhoneCompassSensorSource(
         hasSample = false
         calibrationRecommended = false
         magneticInterference = false
+        traceFusedHeadingErrorDegrees = null
+        traceMagneticFieldMicroTesla = null
         publish(headingDegrees = null)
         PhoneDebugCapture.log(PHONE_COMPASS_DIAGNOSTICS_TAG, "event=phone_compass_stopped")
     }
@@ -350,6 +354,7 @@ internal class PhoneCompassSensorSource(
                                     ).toDouble(),
                                 ).toFloat()
                             magneticInterference = fieldStrength !in 15f..85f
+                            traceMagneticFieldMicroTesla = fieldStrength
                         }
                     }
                     if (
@@ -436,6 +441,7 @@ internal class PhoneCompassSensorSource(
             )
         recordFallbackSample(next, sensorElapsedMs)
         recordOrientation(next, normalized)
+        recordTrace(next, normalized, sensorElapsedMs)
         if (next == _state.value) {
             recordDiagnostics(next)
             return
@@ -574,6 +580,7 @@ internal class PhoneCompassSensorSource(
         if (!heading.isFinite()) return
         fusedSampleReceived = true
         val error = orientation.headingErrorDegrees
+        traceFusedHeadingErrorDegrees = error
         accuracy = phoneCompassAccuracyFromError(error)
         calibrationRecommended = accuracy <= SensorManager.SENSOR_STATUS_ACCURACY_LOW
         if (!fusedFirstSampleReceived && phoneCompassFusedSampleIsUsable(heading, accuracy)) {
@@ -686,6 +693,33 @@ internal class PhoneCompassSensorSource(
                                 .takeIf(Float::isFinite),
                     ),
                 northReference = northReferenceMode,
+            ),
+        )
+    }
+
+    private fun recordTrace(
+        state: PhoneCompassState,
+        northAdjustedHeading: Float?,
+        sensorElapsedMs: Long?,
+    ) {
+        if (!PhoneCompassTrace.isActive()) return
+        val fused = activePipeline == PhoneCompassPipeline.GOOGLE_FUSED
+        PhoneCompassTrace.record(
+            PhoneCompassTraceSample(
+                atElapsedMs = SystemClock.elapsedRealtime(),
+                sensorElapsedMs = sensorElapsedMs,
+                pipeline = activePipeline,
+                inputHeadingDegrees = northAdjustedHeading,
+                outputHeadingDegrees = state.headingDegrees,
+                accuracy = state.accuracy,
+                renderable = state.isRenderable,
+                calibrationRecommended = state.calibrationRecommended,
+                magneticInterference = state.magneticInterference,
+                pitchDegrees = Math.toDegrees(orientationAngles[1].toDouble()).toFloat().takeIf(Float::isFinite),
+                rollDegrees = Math.toDegrees(orientationAngles[2].toDouble()).toFloat().takeIf(Float::isFinite),
+                fusedHeadingErrorDegrees = traceFusedHeadingErrorDegrees?.takeIf { fused },
+                magneticFieldMicroTesla =
+                    traceMagneticFieldMicroTesla?.takeIf { activePipeline == PhoneCompassPipeline.MAG_ACCEL_FALLBACK },
             ),
         )
     }
