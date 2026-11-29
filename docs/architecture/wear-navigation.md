@@ -39,6 +39,11 @@ Key files:
 4. `MapOverlays.kt` renders GPX + inspection UI on top of `MapView`.
 5. `NavigateContent.kt` handles user gestures (pan/zoom/recenter/menu/toggles) and sends intent callbacks to viewmodels.
 
+After route tools save a newly created GPX, the result screen offers its default
+name for editing and confirmation. A changed name uses the existing GPX rename
+operation before the normal result actions become available. Dismissing the
+screen leaves the already saved GPX in place.
+
 When foreground location permission is missing, continuing first-run setup or choosing Later on the navigation screen enables the existing GPS-off mode. The user can turn GPS back on from the home menu. If location permission is missing, the home menu explains the permission and requests it before enabling GPS.
 
 Map focus mode is retained by the Navigate destination's `NavigateViewModel`, so returning from the menu restores the focused map. Full-screen recording and guidance dashboards temporarily take visual precedence without clearing map focus; the mode ends only when the user explicitly exits it.
