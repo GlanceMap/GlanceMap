@@ -37,7 +37,17 @@ left (`PhoneHikeWeatherAlerts.kt`). The header's daylight left is counted to sun
 sunrise when the hike finishes before it, and is hidden after sunset (`phoneHikeDaylightMinutes`). "Find best start" scores a start every 30 minutes between 05:00 and
 15:00 for three days from the already loaded forecasts and lists the best of each day
 (`PhoneHikeBestStart.kt`); it makes no request. The Stops list shows start, checkpoints, breaks and finish
-with the forecast on arrival, and "Share plan" sends that as text through the system share sheet.
+with the forecast on arrival, and "Share plan" sends that as text through the system share sheet. Each row
+puts arrival, distance and the gain and loss from the row above in fixed columns under the stop name
+(`PhoneHikeStopsProgress.kt`, from the timeline's cumulative ascent and descent).
+
+With a position on the route, or while live guidance follows it, a next-stop card sits above the list: the
+next stop (the finish included) in large type with distance, walking time, gain and loss and arrival. A "You"
+row sits before that stop with the distance so far, and passed stops are muted. The card always has three
+lines, so the layout does not move as the fix comes and goes. When the fix is too old for guidance
+(`isPhoneGuidanceFixFresh`), the card and the row turn grey and keep the last fix's values, marked "~", with the
+fix's age and time. With no position at all, the card says it is waiting for one. This replaces the "Next: …"
+line and the long "estimate needs a fresh position" note.
 
 ## Tabs
 

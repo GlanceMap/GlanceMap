@@ -56,11 +56,13 @@ internal class PhoneHikeStopsState(
     val metric: Boolean,
     /** Planned time under the graph cursor while inspecting, else null. */
     val inspectedSeconds: Double?,
-    /** "Next: …" line while a fresh position is on the route, or a note that it is unavailable. */
-    val liveLine: String?,
+    /** Set while a position is on the route or live guidance follows it: the next-stop card and "You" row. */
+    val live: PhoneHikeStopsLive?,
     /** Arrival shown for a stop; live guidance replaces the planned time. */
     val arrival: (PhoneHikeRouteWeatherStop) -> Instant?,
-)
+) {
+    val progress: PhoneHikeStopsProgress? get() = live?.progress
+}
 
 internal enum class PhoneHikeStopAdd { CHECKPOINT, BREAK, CHECKPOINT_ON_MAP }
 
@@ -75,8 +77,10 @@ internal class PhoneHikeStopsActions(
 
 /**
  * The plan as one list: start, checkpoints and breaks in route order, finish. Each row shows the arrival, the
- * distance, a planned stop and the forecast on arrival; tapping it moves the graph cursor there. The header adds
- * a checkpoint or break at the cursor (or on the map), shares the plan, and measures between two stops.
+ * distance, the gain and loss from the row above, a planned stop and the forecast on arrival; tapping it moves the
+ * graph cursor there. With a position on the route, a fixed-height card names the next stop and a "You" row sits
+ * before it; an old fix greys both instead of changing the layout. The header adds a checkpoint or break at the
+ * cursor (or on the map), shares the plan, and measures between two stops.
  */
 @Suppress("FunctionNaming")
 @Composable
@@ -108,7 +112,7 @@ internal fun PhoneHikeStopsSection(
             HeaderIcon(Icons.Default.Share, R.string.hike_share_plan, false, actions.onShare)
             AddMenu(cursorDistance, actions)
         }
-        state.liveLine?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+        if (state.live != null) NextStopCard(state)
         if (comparing && compared.size < 2) {
             Text(
                 stringResource(R.string.hike_compare_hint),
@@ -118,27 +122,45 @@ internal fun PhoneHikeStopsSection(
             )
         }
         if (comparing) LegLine(state.stops.filter { it.meters in compared }.sortedBy { it.meters }, state.metric)
-        var number = 0
-        state.stops.forEach { stop ->
-            if (stop.kind == PhoneHikeStopKind.CHECKPOINT) number++
-            HorizontalDivider()
-            StopRow(
-                stop = stop,
-                number = number,
-                state = state,
-                highlighted = stop === nearest,
-                compare =
-                    if (comparing) {
-                        (stop.meters in compared) to { checked: Boolean ->
-                            compared = if (checked) (compared + stop.meters).takeLast(2) else compared - stop.meters
-                        }
-                    } else {
-                        null
-                    },
-                actions = actions,
-            )
-        }
+        ColumnHeader()
+        StopList(state, actions, nearest, compared.takeIf { comparing }) { compared = it }
     }
+}
+
+/** The stop rows, with the "You" row before the next stop; [compared] is non-null while measuring. */
+@Suppress("FunctionNaming")
+@Composable
+private fun StopList(
+    state: PhoneHikeStopsState,
+    actions: PhoneHikeStopsActions,
+    nearest: PhoneHikeRouteWeatherStop?,
+    compared: List<Double>?,
+    onCompared: (List<Double>) -> Unit,
+) {
+    val you = state.progress?.position?.takeUnless { compared != null }
+    val youIndex = you?.let { state.stops.indexAhead(it.distanceMeters) }
+    val climbs = phoneHikeStopClimbs(state.stops, you)
+    var number = 0
+    state.stops.forEachIndexed { index, stop ->
+        if (stop.kind == PhoneHikeStopKind.CHECKPOINT) number++
+        if (index == youIndex) YouRow(state, phoneHikeClimb(state.stops.getOrNull(index - 1)?.position, you))
+        HorizontalDivider()
+        StopRow(
+            stop = stop,
+            number = number,
+            state = state,
+            look = StopLook(highlighted = stop === nearest, passed = youIndex != null && index < youIndex),
+            climb = climbs[index],
+            compare =
+                compared?.let { ticked ->
+                    (stop.meters in ticked) to { checked: Boolean ->
+                        onCompared(if (checked) (ticked + stop.meters).takeLast(2) else ticked - stop.meters)
+                    }
+                },
+            actions = actions,
+        )
+    }
+    if (youIndex == state.stops.size) YouRow(state, phoneHikeClimb(state.stops.lastOrNull()?.position, you))
 }
 
 /** Distance and walking time between the two stops ticked for measuring. */
@@ -188,16 +210,23 @@ private fun StopBadge(
     }
 }
 
+private class StopLook(
+    val highlighted: Boolean,
+    val passed: Boolean,
+)
+
 @Suppress("FunctionNaming", "LongParameterList")
 @Composable
 private fun StopRow(
     stop: PhoneHikeRouteWeatherStop,
     number: Int,
     state: PhoneHikeStopsState,
-    highlighted: Boolean,
+    look: StopLook,
+    climb: PhoneHikeClimb?,
     compare: Pair<Boolean, (Boolean) -> Unit>?,
     actions: PhoneHikeStopsActions,
 ) {
+    val muted = if (look.passed) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.onSurfaceVariant
     Row(
         Modifier.fillMaxWidth().clickable { actions.onInspect(stop.seconds) }.padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -205,52 +234,66 @@ private fun StopRow(
         StopBadge(stop, number, compare)
         Spacer(Modifier.width(6.dp))
         Column(Modifier.weight(1f)) {
-            Text(
-                stopName(stop),
-                style = MaterialTheme.typography.bodyMedium,
-                color = if (highlighted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                listOfNotNull(
-                    state.arrival(stop)?.atZone(state.zone)?.format(PhoneClockFormat.time),
-                    hikeDistance(stop.meters, state.metric),
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    stopName(stop),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color =
+                        when {
+                            look.highlighted -> MaterialTheme.colorScheme.primary
+                            look.passed -> muted
+                            else -> MaterialTheme.colorScheme.onSurface
+                        },
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                StopOutlook(stop)
+                StopEditButtons(stop, actions)
+            }
+            StopColumns(
+                arrival = state.arrival(stop)?.atZone(state.zone)?.format(PhoneClockFormat.time),
+                distance = hikeDistance(stop.meters, state.metric),
+                climb = climb?.let { hikeClimb(it, state.metric) },
+                extra =
                     stop.checkpoint?.stopMinutes?.takeIf { it > 0 }?.let {
                         stringResource(R.string.hike_stop_minutes, it)
                     },
-                ).joinToString(" · "),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                color = muted,
             )
-        }
-        stop.outlook?.let { outlook ->
-            phoneHikeCondition(outlook.weatherCode)?.let {
-                Icon(phoneHikeConditionIcon(it), null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
-            }
-            outlook.temperatureCelsius?.let {
-                Text(
-                    weatherTemperature(it),
-                    Modifier.padding(start = 3.dp),
-                    style = MaterialTheme.typography.labelLarge,
-                )
-            }
-        }
-        stop.checkpoint?.let { checkpoint ->
-            IconButton(onClick = { actions.onEdit(checkpoint) }, modifier = Modifier.size(34.dp)) {
-                Icon(Icons.Default.Edit, stringResource(R.string.hike_edit_checkpoint), Modifier.size(18.dp))
-            }
-            IconButton(onClick = { actions.onDelete(checkpoint.id) }, modifier = Modifier.size(34.dp)) {
-                Icon(Icons.Default.Delete, stringResource(R.string.hike_delete_checkpoint), Modifier.size(18.dp))
-            }
         }
     }
 }
 
+@Suppress("FunctionNaming")
 @Composable
-private fun stopName(stop: PhoneHikeRouteWeatherStop): String =
+private fun StopOutlook(stop: PhoneHikeRouteWeatherStop) {
+    val outlook = stop.outlook ?: return
+    phoneHikeCondition(outlook.weatherCode)?.let {
+        Icon(phoneHikeConditionIcon(it), null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
+    }
+    outlook.temperatureCelsius?.let {
+        Text(weatherTemperature(it), Modifier.padding(start = 3.dp), style = MaterialTheme.typography.labelLarge)
+    }
+}
+
+@Suppress("FunctionNaming")
+@Composable
+private fun StopEditButtons(
+    stop: PhoneHikeRouteWeatherStop,
+    actions: PhoneHikeStopsActions,
+) {
+    val checkpoint = stop.checkpoint ?: return
+    IconButton(onClick = { actions.onEdit(checkpoint) }, modifier = Modifier.size(34.dp)) {
+        Icon(Icons.Default.Edit, stringResource(R.string.hike_edit_checkpoint), Modifier.size(18.dp))
+    }
+    IconButton(onClick = { actions.onDelete(checkpoint.id) }, modifier = Modifier.size(34.dp)) {
+        Icon(Icons.Default.Delete, stringResource(R.string.hike_delete_checkpoint), Modifier.size(18.dp))
+    }
+}
+
+@Composable
+internal fun stopName(stop: PhoneHikeRouteWeatherStop): String =
     stop.name ?: stringResource(
         if (stop.kind == PhoneHikeStopKind.START) R.string.hike_stop_start else R.string.hike_stop_finish,
     )

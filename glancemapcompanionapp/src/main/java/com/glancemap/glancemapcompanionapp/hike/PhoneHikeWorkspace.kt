@@ -274,23 +274,17 @@ internal fun PhoneHikeWorkspace(
                     onClick = controller::cancelCheckpoint,
                 ) { Text(stringResource(R.string.common_action_cancel)) }
             }
-            val checkpoints = model.orderedCheckpoints(plan)
-            val next =
-                current?.let { position ->
-                    checkpoints.firstOrNull { it.second.distanceMeters > position.distanceMeters + 1.0 }
-                }
-            val liveLine =
-                when {
-                    next != null ->
-                        stringResource(
-                            R.string.hike_next_checkpoint,
-                            next.first.name,
-                            hikeDistance(next.second.distanceMeters - current.distanceMeters, metric),
-                            hikeDuration(next.second.elapsedSeconds - current.elapsedSeconds),
+            val lastFixAgeMillis = ui.currentFixElapsedMillis?.let { nowElapsedMillis - it }
+            val progress =
+                current?.let { PhoneHikeStopsProgress(it, fresh = true) }
+                    ?: ui.currentPosition?.takeIf { live }?.let {
+                        PhoneHikeStopsProgress(
+                            it,
+                            fresh = false,
+                            fixAgeSeconds = lastFixAgeMillis?.let { age -> age / 1_000.0 },
+                            fixTime = lastFixAgeMillis?.let { age -> Instant.ofEpochMilli(nowMillis - age) },
                         )
-                    live && checkpoints.isNotEmpty() -> stringResource(R.string.hike_live_estimate_unavailable)
-                    else -> null
-                }
+                    }
             val shareStats =
                 listOf(hikeDistance(model.totalDistanceMeters, metric), hikeDuration(timeline.totalSeconds))
                     .joinToString(" · ")
@@ -300,7 +294,7 @@ internal fun PhoneHikeWorkspace(
                     zone = zone,
                     metric = metric,
                     inspectedSeconds = selectedSeconds.takeIf { plan.inspecting },
-                    liveLine = liveLine,
+                    live = PhoneHikeStopsLive(progress).takeIf { progress != null || live },
                     arrival = { stop ->
                         stop.position?.takeIf { live }?.let {
                             val now = Instant.ofEpochMilli(nowMillis)
