@@ -67,6 +67,40 @@ class FileWeatherForecastStoreTest {
             assertEquals("Europe/Paris", snapshot.timeZoneId)
         }
 
+    @Test
+    fun aFileRewrittenOutsideTheStoreIsReadAgain() =
+        runBlocking {
+            val directory = folder.newFolder()
+            val store = FileWeatherForecastStore { directory }
+            store.record(forecast("First place", 48.0, 1_000L))
+            assertEquals(listOf("First place"), store.history().map { it.location.label })
+
+            // Another copy of the file replaces it, for example after a storage move.
+            File(directory, "snapshots-v2.json").writeText(
+                """{"a":[{"a":{"latitude":46.0,"longitude":2.0,"label":"Moved in"},"b":5000,"c":{"a":3.0},""" +
+                    """"e":[],"f":[]}]}""",
+            )
+
+            assertEquals(listOf("Moved in"), store.history().map { it.location.label })
+        }
+
+    @Test
+    fun aMovedWeatherDirectoryIsFollowed() =
+        runBlocking {
+            val first = folder.newFolder()
+            val second = folder.newFolder()
+            var directory = first
+            val store = FileWeatherForecastStore { directory }
+            store.record(forecast("First place", 48.0, 1_000L))
+
+            directory = second
+            assertEquals(emptyList<WeatherForecast>(), store.history())
+            store.record(forecast("Second place", 49.0, 2_000L))
+
+            assertEquals(listOf("Second place"), store.history().map { it.location.label })
+            assertEquals(listOf("First place"), FileWeatherForecastStore { first }.history().map { it.location.label })
+        }
+
     private fun forecast(
         label: String,
         latitude: Double,

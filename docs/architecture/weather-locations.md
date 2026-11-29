@@ -77,6 +77,14 @@ entry displays that exact snapshot offline, with hours and dates anchored to the
 time. Refresh is explicit and uses the saved coordinates and elevation. The existing
 limits of 12 snapshots per location and 96 overall apply.
 
+All snapshots live in one JSON file (`FileWeatherForecastStore`), which can reach several MB.
+Its reads and writes run on the IO dispatcher, never the caller's thread, and every store
+instance shares one lock and one parsed copy of the file, held softly while the file's path,
+modification time and size are unchanged. So the Hike's up to 8 points and Mission Plan's 3
+points per day each do a cache lookup and save without re-parsing the whole file; a file
+moved by the storage move or rewritten elsewhere is parsed again. Mission Plan loads a
+day's points in parallel, at most 6 weather requests at once across the plan.
+
 Leaving and reopening Weather keeps the last forecast shown (place or saved snapshot);
 opening the menu entry no longer resets it. When there is nothing to show, such as on the first
 visit after the app restarts, Weather opens the newest saved forecast as a saved snapshot.

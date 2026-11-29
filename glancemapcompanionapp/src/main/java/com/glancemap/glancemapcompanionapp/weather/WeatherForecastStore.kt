@@ -4,9 +4,12 @@ import android.content.Context
 import com.glancemap.glancemapcompanionapp.map.PhoneOfflineStorage
 import com.google.gson.Gson
 import com.google.gson.annotations.SerializedName
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import java.io.File
+import java.lang.ref.SoftReference
 
 /** Local forecast snapshots let the companion label and use prepared weather while offline. */
 internal interface WeatherForecastStore {
@@ -22,6 +25,11 @@ internal interface WeatherForecastStore {
     suspend fun clear()
 }
 
+/**
+ * Every snapshot lives in one JSON file. Reads and writes run on the IO dispatcher, and the parsed snapshots stay
+ * in memory (softly, so they can be dropped under memory pressure) while the file is unchanged, so a route's many
+ * weather points do not each re-parse the whole file. All instances share the lock and the parsed copy.
+ */
 internal class FileWeatherForecastStore(
     private val directory: () -> File,
 ) : WeatherForecastStore {
@@ -32,18 +40,18 @@ internal class FileWeatherForecastStore(
     override suspend fun latest(location: WeatherForecastLocation): WeatherForecast? = history(location).firstOrNull()
 
     override suspend fun history(location: WeatherForecastLocation): List<WeatherForecast> =
-        sharedMutex.withLock {
+        locked {
             val key = WeatherForecastStoreKey.from(location)
             readSnapshots().filter { snapshot -> WeatherForecastStoreKey.from(snapshot.location) == key }
         }
 
     override suspend fun history(): List<WeatherForecast> =
-        sharedMutex.withLock {
+        locked {
             readSnapshots().sortedByDescending(WeatherForecast::fetchedAtEpochMillis)
         }
 
     override suspend fun record(forecast: WeatherForecast) {
-        sharedMutex.withLock {
+        locked {
             val key = WeatherForecastStoreKey.from(forecast.location)
             val remaining =
                 readSnapshots()
@@ -62,7 +70,8 @@ internal class FileWeatherForecastStore(
     }
 
     override suspend fun clear() {
-        sharedMutex.withLock {
+        locked {
+            parsedSnapshots = null
             val directory = directory()
             File(directory, "$STORE_FILE_NAME.tmp").delete()
             val storeFile = File(directory, STORE_FILE_NAME)
@@ -73,7 +82,16 @@ internal class FileWeatherForecastStore(
     private fun readSnapshots(): List<WeatherForecast> {
         val storeFile = File(directory(), STORE_FILE_NAME)
         if (!storeFile.isFile) return emptyList()
-        return runCatching {
+        val stamp = ParsedSnapshotsStamp.of(storeFile)
+        val parsed = parsedSnapshots?.get()?.takeIf { cached -> cached.stamp == stamp }
+        return parsed?.snapshots ?: parseSnapshots(storeFile, stamp)
+    }
+
+    private fun parseSnapshots(
+        storeFile: File,
+        stamp: ParsedSnapshotsStamp,
+    ): List<WeatherForecast> =
+        runCatching {
             storeFile.reader().use { reader ->
                 gson
                     .fromJson(reader, WeatherForecastSnapshotIndex::class.java)
@@ -82,8 +100,8 @@ internal class FileWeatherForecastStore(
                     .filterNotNull()
                     .filter(::hasDisplayData)
             }
-        }.getOrDefault(emptyList())
-    }
+        }.onSuccess { snapshots -> remember(stamp, snapshots) }
+            .getOrDefault(emptyList())
 
     private fun hasDisplayData(snapshot: WeatherForecast?): Boolean {
         val location = snapshot?.location
@@ -103,7 +121,24 @@ internal class FileWeatherForecastStore(
             temporaryFile.copyTo(storeFile, overwrite = true)
             temporaryFile.delete()
         }
+        remember(ParsedSnapshotsStamp.of(storeFile), snapshots.filter(::hasDisplayData))
     }
+
+    /** The file a parsed copy came from; a moved, replaced or rewritten file is parsed again. */
+    private data class ParsedSnapshotsStamp(
+        val path: String,
+        val lastModified: Long,
+        val length: Long,
+    ) {
+        companion object {
+            fun of(file: File) = ParsedSnapshotsStamp(file.absolutePath, file.lastModified(), file.length())
+        }
+    }
+
+    private class ParsedSnapshots(
+        val stamp: ParsedSnapshotsStamp,
+        val snapshots: List<WeatherForecast>,
+    )
 
     private data class WeatherForecastSnapshotIndex(
         @field:SerializedName(value = "snapshots", alternate = ["a"])
@@ -127,6 +162,19 @@ internal class FileWeatherForecastStore(
 
     private companion object {
         val sharedMutex = Mutex()
+
+        /** Guarded by [sharedMutex]. */
+        var parsedSnapshots: SoftReference<ParsedSnapshots>? = null
+
+        /** File work runs on the IO dispatcher, never the caller's (often main) thread. */
+        suspend fun <T> locked(op: () -> T): T = withContext(Dispatchers.IO) { sharedMutex.withLock { op() } }
+
+        fun remember(
+            stamp: ParsedSnapshotsStamp,
+            snapshots: List<WeatherForecast>,
+        ) {
+            parsedSnapshots = SoftReference(ParsedSnapshots(stamp, snapshots))
+        }
 
         // v1 was written by a release that did not preserve Gson's generic type metadata.
         // Starting a new local cache avoids repeatedly reading an incompatible historical snapshot.

@@ -18,12 +18,16 @@ import com.glancemap.glancemapcompanionapp.weather.WeatherForecastSource
 import com.glancemap.trailcore.geo.GeoPoint
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 
 @Suppress("LongMethod", "TooManyFunctions")
@@ -38,6 +42,7 @@ class MissionPlanViewModel(
             store = FileWeatherForecastStore(application),
         )
     private val mutationMutex = Mutex()
+    private val weatherRequests = Semaphore(MAX_PARALLEL_WEATHER_REQUESTS)
     private val routeDetailsCache = mutableMapOf<RouteLibraryRoute, RouteLibraryRouteDetails>()
     private val _uiState = MutableStateFlow(MissionPlanUiState())
     val uiState: StateFlow<MissionPlanUiState> = _uiState.asStateFlow()
@@ -363,7 +368,11 @@ class MissionPlanViewModel(
                                 ),
                             )
                         }
-                        targets.map { target -> loadDayWeatherSample(target, day, forceRefresh) }
+                        // A day's points load together; the plan-wide limit keeps "load all" polite to the API.
+                        targets
+                            .map { target ->
+                                async { weatherRequests.withPermit { loadDayWeatherSample(target, day, forceRefresh) } }
+                            }.awaitAll()
                     }
                 }.getOrElse { error ->
                     if (error is CancellationException) throw error
@@ -672,3 +681,6 @@ class MissionPlanViewModel(
             )
     }
 }
+
+/** Weather requests one mission plan runs at once, across all its days. */
+private const val MAX_PARALLEL_WEATHER_REQUESTS = 6
