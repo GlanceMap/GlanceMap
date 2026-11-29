@@ -794,6 +794,7 @@
     <string name="map_auto_center_disabled">Auto-center off</string>
     <string name="map_auto_center_turn_on">Turn auto-center on</string>
     <string name="map_auto_center_turn_off">Turn auto-center off</string>
+    <string name="map_auto_center_badge" translatable="false">A</string>
     <string name="map_mode_heading_up">Heading up</string>
     <string name="map_mode_follow">Follow / recenter</string>
     <string name="map_mode_recenter">Recenter</string>

@@ -1,8 +1,10 @@
 package com.glancemap.glancemapcompanionapp.map
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -13,6 +15,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -20,11 +23,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 
@@ -41,9 +47,24 @@ internal fun PhoneMapModeButton(
         stringResource(
             if (autoRecenterEnabled) R.string.map_auto_center_enabled else R.string.map_auto_center_disabled,
         )
+    Box(modifier = modifier, contentAlignment = Alignment.Center) {
+        phoneMapModeButtonSurface(mode, onClick, autoRecenterEnabled, onToggleAutoRecenter, autoCenterStatus)
+        // Outside the button's circular clip, on its rim, like the watch's recenter badge.
+        if (autoRecenterEnabled) phoneAutoCenterBadge(Modifier.align(Alignment.TopEnd))
+    }
+}
+
+@Composable
+private fun phoneMapModeButtonSurface(
+    mode: PhoneMapMode,
+    onClick: () -> Unit,
+    autoRecenterEnabled: Boolean,
+    onToggleAutoRecenter: () -> Unit,
+    autoCenterStatus: String,
+) {
     Surface(
         modifier =
-            modifier
+            Modifier
                 .minimumInteractiveComponentSize()
                 .size(40.dp)
                 .clip(CircleShape)
@@ -79,15 +100,31 @@ internal fun PhoneMapModeButton(
                     ),
                 tint = if (mode.isOffline) Color(0xFFE53935) else LocalContentColor.current,
             )
-            if (autoRecenterEnabled) {
-                Box(
-                    Modifier
-                        .align(Alignment.TopEnd)
-                        .size(8.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.primary),
-                )
-            }
         }
+    }
+}
+
+/** The watch's auto-recenter badge: a small "A" disc; the button's state description already says it. */
+@Composable
+private fun phoneAutoCenterBadge(modifier: Modifier) {
+    Box(
+        modifier =
+            modifier
+                .size(16.dp)
+                .border(1.5.dp, MaterialTheme.colorScheme.surface, CircleShape)
+                .padding(1.5.dp)
+                .background(MaterialTheme.colorScheme.primary, CircleShape)
+                .clearAndSetSemantics {},
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = stringResource(R.string.map_auto_center_badge),
+            color = MaterialTheme.colorScheme.onPrimary,
+            // Fixed size so a large font scale cannot overflow the disc.
+            fontSize = with(LocalDensity.current) { 9.dp.toSp() },
+            lineHeight = with(LocalDensity.current) { 9.dp.toSp() },
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+        )
     }
 }
