@@ -66,6 +66,42 @@ class PhoneOfflineStorageAdoptionTest {
         }
 
     @Test
+    fun finalCheckOfAMoveChecksTheLayoutHashedBeforeTheSwitch() =
+        withRoots { source, target, journal ->
+            write(source, "maps/source.map", "valid source")
+            write(target, "maps/adopted.map", "valid adopted")
+
+            val result =
+                migration(source, target, journal).move(PhoneOfflineStorageLocation.EXTERNAL) { progress ->
+                    if (progress.phase == PhoneOfflineStorageMigrationPhase.CLEANUP) {
+                        // Same size, new bytes: only a second full hash of the switched tree would notice.
+                        File(target, "maps/adopted.map").writeText("VALID ADOPTED")
+                    }
+                }
+
+            assertTrue(result is PhoneOfflineStorageMigrationResult.Success)
+            assertFalse(journal.exists())
+        }
+
+    @Test
+    fun finalCheckOfAMoveRejectsAFileOutsideTheManifest() =
+        withRoots { source, target, journal ->
+            write(source, "maps/source.map", "valid source")
+            write(target, "maps/adopted.map", "valid adopted")
+
+            val result =
+                migration(source, target, journal).move(PhoneOfflineStorageLocation.EXTERNAL) { progress ->
+                    if (progress.phase == PhoneOfflineStorageMigrationPhase.CLEANUP) {
+                        write(target, "maps/unexpected.map", "unexpected")
+                    }
+                }
+
+            assertTrue(result is PhoneOfflineStorageMigrationResult.Failure)
+            assertEquals("valid source", File(source, "maps/source.map").readText())
+            assertEquals(PhoneOfflineStorageMigrationPhase.CLEANUP.name, journalPhase(journal))
+        }
+
+    @Test
     fun switchInterruptedBeforeRenamingTargetPromotesCopyOnlyStaging() =
         withRoots { source, target, journal ->
             val root = journal.parentFile!!

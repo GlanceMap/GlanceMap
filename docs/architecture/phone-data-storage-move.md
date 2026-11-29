@@ -24,7 +24,11 @@ journaled transaction (`GlanceMap-storage-migration.properties` in `filesDir`).
    renamed to `.GlanceMap-backup-<id>`, staging is renamed into place, and each adopted file
    is moved (renamed, same volume) from the backup into the new tree.
 5. **Cleanup** — the new tree must match the manifest exactly. Only then is the location
-   switched, and the source data, backup and manifest deleted.
+   switched, and the source data, backup and manifest deleted. In an uninterrupted move every
+   file was already hashed in this run (copied files in staging, adopted files while checking)
+   and has since only been renamed on the same volume, so cleanup checks the tree's layout
+   (exactly the manifest's paths, each with its recorded size) instead of hashing it again. A
+   move resumed from a journal still hashes the whole tree before cleanup.
 
 ## Map during a move
 

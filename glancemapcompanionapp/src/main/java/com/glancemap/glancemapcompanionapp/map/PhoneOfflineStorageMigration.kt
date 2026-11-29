@@ -610,6 +610,8 @@ internal class PhoneOfflineStorageMigration(
                 journal = switchingJournal,
                 expectedFiles = expectedFiles,
                 onProgress = onProgress,
+                // Copied files were hashed in staging and adopted ones while checking, then only renamed.
+                contentVerified = true,
                 reusedFiles =
                     reconciledFiles.count { file ->
                         file.decision in
@@ -848,6 +850,7 @@ internal class PhoneOfflineStorageMigration(
         journal: PhoneOfflineStorageMigrationJournal,
         expectedFiles: List<FileEntry>,
         onProgress: suspend (PhoneOfflineStorageMigrationProgress) -> Unit,
+        contentVerified: Boolean = false,
         reusedFiles: Int = 0,
         copiedFiles: Int = expectedFiles.size,
         replacedFiles: Int = 0,
@@ -905,6 +908,7 @@ internal class PhoneOfflineStorageMigration(
             copiedFiles = copiedFiles,
             replacedFiles = replacedFiles,
             expectedFiles = expectedFiles,
+            contentVerified = contentVerified,
         )
     }
 
@@ -946,9 +950,17 @@ internal class PhoneOfflineStorageMigration(
         copiedFiles: Int = movedFiles,
         replacedFiles: Int = 0,
         expectedFiles: List<FileEntry>? = null,
+        contentVerified: Boolean = false,
     ): PhoneOfflineStorageMigrationResult {
         val finalTargetRoot = File(journal.targetRootPath)
-        if (expectedFiles != null && !matchesRoot(finalTargetRoot, expectedFiles)) {
+        val finalTreeValid =
+            when {
+                expectedFiles == null -> true
+                // Same-volume renames keep content, so a tree hashed earlier in this run needs only its layout checked.
+                contentVerified -> matchesRootLayout(finalTargetRoot, expectedFiles)
+                else -> matchesRoot(finalTargetRoot, expectedFiles)
+            }
+        if (!finalTreeValid) {
             return failure(
                 journal,
                 PhoneOfflineStorageMigrationError.VERIFY_FAILED,
@@ -1076,6 +1088,20 @@ internal class PhoneOfflineStorageMigration(
             checkActive: () -> Unit = {},
         ): Boolean = root.isDirectory && allFiles(root, checkActive = checkActive) == expected
 
+        /** The tree holds exactly the manifest's paths, each with its recorded size. */
+        fun matchesRootLayout(
+            root: File,
+            expected: List<FileEntry>,
+        ): Boolean =
+            root.isDirectory &&
+                root
+                    .walkTopDown()
+                    .filter(File::isFile)
+                    .map { file -> file.relativeTo(root).invariantSeparatorsPath to file.length() }
+                    .sortedBy { (path, _) -> path }
+                    .toList() ==
+                expected.map { entry -> entry.relativePath to entry.sizeBytes }.sortedBy { (path, _) -> path }
+
         fun pruneStaging(
             root: File,
             expected: List<FileEntry>,
@@ -1119,7 +1145,7 @@ internal class PhoneOfflineStorageMigration(
 
         /**
          * Moves manifest files missing from the promoted tree out of the old target's backup. Both
-         * trees are on the same volume, so each move is a rename; content is verified by cleanup.
+         * trees are on the same volume, so each move is a rename and keeps the content hashed earlier.
          */
         fun adoptFromBackup(
             finalTargetRoot: File,
