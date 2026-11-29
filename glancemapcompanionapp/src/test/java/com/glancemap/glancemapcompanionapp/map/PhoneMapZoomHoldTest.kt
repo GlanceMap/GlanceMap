@@ -15,7 +15,11 @@ class PhoneMapZoomHoldTest {
         val start = phoneMapZoomHoldStep(heldMs = 0.0, frameMs = frameMs)
         val full = phoneMapZoomHoldStep(heldMs = PHONE_MAP_ZOOM_HOLD_RAMP_MS, frameMs = frameMs)
 
-        assertEquals(PHONE_MAP_ZOOM_HOLD_LEVELS_PER_SECOND * PHONE_MAP_ZOOM_HOLD_START_SPEED_FRACTION * 0.016, start, 1e-9)
+        assertEquals(
+            PHONE_MAP_ZOOM_HOLD_LEVELS_PER_SECOND * PHONE_MAP_ZOOM_HOLD_START_SPEED_FRACTION * 0.016,
+            start,
+            1e-9,
+        )
         assertEquals(PHONE_MAP_ZOOM_HOLD_LEVELS_PER_SECOND * 0.016, full, 1e-9)
         assertEquals(full, phoneMapZoomHoldStep(heldMs = 5_000.0, frameMs = frameMs), 1e-9)
     }

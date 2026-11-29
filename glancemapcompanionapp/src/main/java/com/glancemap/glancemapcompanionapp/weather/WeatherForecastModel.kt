@@ -34,8 +34,9 @@ internal enum class WeatherForecastModel(
     ;
 
     companion object {
-        fun fromStorageValue(value: String?): WeatherForecastModel =
-            entries.firstOrNull { it.storageValue == value } ?: AUTOMATIC
+        fun fromStorageValue(
+            value: String?,
+        ): WeatherForecastModel = entries.firstOrNull { it.storageValue == value } ?: AUTOMATIC
 
         /** The model a saved forecast was made with; null and unknown values read as Automatic. */
         fun fromApiModel(value: String?): WeatherForecastModel {

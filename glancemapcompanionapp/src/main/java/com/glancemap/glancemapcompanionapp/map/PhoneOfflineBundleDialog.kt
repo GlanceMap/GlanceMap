@@ -1,3 +1,5 @@
+@file:Suppress("TooManyFunctions") // Splitting or renaming this file is a separate refactor.
+
 package com.glancemap.glancemapcompanionapp.map
 
 import android.text.format.Formatter
@@ -47,6 +49,7 @@ import com.glancemap.trailcore.oam.OamDownloadCatalog
 /** Phone offline bundle selector for map, POI, routing, and elevation data. */
 @Composable
 @Suppress(
+    "CyclomaticComplexMethod",
     "FunctionNaming",
     "LongMethod",
     "LongParameterList",
@@ -428,6 +431,7 @@ private fun PhoneOfflineBundleUpdateStatus.refreshLabel(): String {
 
 @Composable
 @Suppress(
+    "LongMethod",
     "LongParameterList",
     "CyclomaticComplexMethod",
 ) // Dialog content renders the existing download state machine without changing its transitions.
@@ -504,6 +508,11 @@ private fun phoneOfflineBundleDialogContent(
     }
 }
 
+@Suppress(
+    "CyclomaticComplexMethod",
+    "LongMethod",
+    "LongParameterList",
+) // Keeps the existing branch order, explicit inputs unchanged.
 @Composable
 private fun phoneOfflineBundleAreaSelector(
     selectorState: PhoneOfflineBundleSelectorState,
@@ -673,7 +682,7 @@ private data class PhoneOfflineBundleSelectorState(
 )
 
 @Composable
-@Suppress("LongParameterList") // Each option remains directly bound to its control.
+@Suppress("LongParameterList", "ComplexCondition") // Each option remains directly bound to its control.
 private fun bundleOptions(
     allowMapAndPoi: Boolean,
     includeMap: Boolean,

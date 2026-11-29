@@ -311,6 +311,7 @@ private class PhoneWorldWindGridSampler(
     private val online: PhoneWorldWindOnlineRead?,
 ) {
     /** False when a source failed, as opposed to having no data for these samples. */
+    @Suppress("ComplexCondition", "ReturnCount") // Keeps the existing branch order, early exits unchanged.
     suspend fun fill(
         tileId: Pair<Int, Int>,
         indices: List<Int>,

@@ -409,6 +409,7 @@ class PhoneMapLibreRenderDiagnosticsTest {
         assertEquals(emptyList<PhoneMapLibreRenderError>(), state.errorsForSources(noSource, noSource))
     }
 
+    @Suppress("LongMethod") // Keeps the existing branch order unchanged.
     @Test
     fun lifecycleEventsAreSuppressedUntilTheRendererChangesState() {
         val tracker = PhoneMapLibreRendererHealthTracker()

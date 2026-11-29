@@ -181,8 +181,9 @@ private fun recordingLastLegDistance(
         recordingHaversineMeters(previous.location, current.location)
     }
 
-fun recordingCanonicalPathDistance(points: List<RecordingPoint>): Double =
-    points.zipWithNext().sumOf { (before, after) -> recordingStepDistanceMeters(before, after) }
+fun recordingCanonicalPathDistance(
+    points: List<RecordingPoint>,
+): Double = points.zipWithNext().sumOf { (before, after) -> recordingStepDistanceMeters(before, after) }
 
 /**
  * Live length of the canonical (saved) track. Points before a revision's first changed index

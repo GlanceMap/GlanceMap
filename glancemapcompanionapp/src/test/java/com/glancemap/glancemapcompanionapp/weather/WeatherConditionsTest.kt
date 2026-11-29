@@ -149,6 +149,7 @@ class WeatherConditionsTest {
             timeZoneId = "UTC",
         )
 
+    @Suppress("LongParameterList") // Keeps the existing explicit inputs unchanged.
     private fun daily(
         date: String,
         rain: Double = 0.0,

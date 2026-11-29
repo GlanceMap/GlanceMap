@@ -22,9 +22,18 @@ class TrailGuidanceGpsCadenceTest {
                 offRoute = false,
             )
 
-        assertEquals(FOREGROUND_HIKE_GUIDANCE_GPS_INTERVAL_MS, resolveTrailGuidanceGpsIntervalMs(true, state, null, "HIKE"))
-        assertEquals(FOREGROUND_BIKE_GUIDANCE_GPS_INTERVAL_MS, resolveTrailGuidanceGpsIntervalMs(true, state, null, "BIKE"))
+        assertEquals(
+            FOREGROUND_HIKE_GUIDANCE_GPS_INTERVAL_MS,
+            resolveTrailGuidanceGpsIntervalMs(true, state, null, "HIKE"),
+        )
+        assertEquals(
+            FOREGROUND_BIKE_GUIDANCE_GPS_INTERVAL_MS,
+            resolveTrailGuidanceGpsIntervalMs(true, state, null, "BIKE"),
+        )
         assertEquals(ADAPTIVE_TBT_CRUISE_INTERVAL_MS, resolveTrailGuidanceGpsIntervalMs(false, state, null, "HIKE"))
-        assertEquals(BIKE_ADAPTIVE_TBT_CRUISE_INTERVAL_MS, resolveTrailGuidanceGpsIntervalMs(false, state, null, "BIKE"))
+        assertEquals(
+            BIKE_ADAPTIVE_TBT_CRUISE_INTERVAL_MS,
+            resolveTrailGuidanceGpsIntervalMs(false, state, null, "BIKE"),
+        )
     }
 }

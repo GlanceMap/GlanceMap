@@ -104,6 +104,7 @@ class PhoneGuidanceTest {
         assertEquals("ALL", PhoneGuidanceFeedbackSettings().turnAlertsMode)
     }
 
+    @Suppress("LongMethod") // Keeps the existing branch order unchanged.
     @Test
     fun locationFailureKeepsGuidanceProgressButDisablesTheStaleManeuver() {
         val instruction =

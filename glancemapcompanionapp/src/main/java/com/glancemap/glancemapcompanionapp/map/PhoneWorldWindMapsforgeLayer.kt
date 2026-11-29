@@ -94,6 +94,7 @@ internal class PhoneWorldWindMapsforgeLayer(
         }
     }
 
+    @Suppress("TooGenericExceptionCaught") // Keeps the existing failure handling unchanged.
     private fun createStyle(resolution: Int): Style {
         val display =
             DisplayModel().apply {
@@ -124,6 +125,7 @@ internal class PhoneWorldWindMapsforgeLayer(
                 object : MercatorTileFactory {
                     override val contentType = "Offline Mapsforge"
 
+                    @Suppress("ReturnCount") // Keeps the existing early exits unchanged.
                     override fun getImageSource(
                         x: Int,
                         y: Int,
@@ -167,6 +169,7 @@ internal class PhoneWorldWindMapsforgeLayer(
             ),
         )
 
+    @Suppress("ReturnCount") // Keeps the existing early exits unchanged.
     private suspend fun bitmap(key: PhoneWorldWindTileKey): Bitmap? {
         val cached = cache.get(key)
         val decoded = cached?.let { BitmapFactory.decodeByteArray(it, 0, it.size) }
@@ -191,6 +194,7 @@ internal class PhoneWorldWindMapsforgeLayer(
         return BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
     }
 
+    @Suppress("TooGenericExceptionCaught") // Keeps the existing failure handling unchanged.
     private fun render(key: PhoneWorldWindTileKey): ByteArray? =
         synchronized(renderLock) {
             if (closed) return null

@@ -24,6 +24,7 @@ import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRoute
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryUiState
 import kotlin.math.roundToInt
 
+@Suppress("LongParameterList") // Keeps the existing explicit inputs unchanged.
 @Composable
 internal fun phoneLibraryScreen(
     routes: RouteLibraryUiState,
@@ -93,6 +94,7 @@ internal fun phoneLibraryScreen(
     )
 }
 
+@Suppress("CyclomaticComplexMethod", "LongMethod") // Keeps the existing branch order unchanged.
 @Composable
 internal fun libraryPanelContent(
     state: PhoneLibraryListState,

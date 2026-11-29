@@ -59,6 +59,7 @@ internal data class PhoneOfflineBundleUiState(
 )
 
 /** Keeps the temporary bundle dialog independent of the companion map renderer and storage UI. */
+@Suppress("TooManyFunctions") // Splitting this type is a separate refactor; lint cleanup keeps it intact.
 internal class PhoneOfflineBundleViewModel(
     application: Application,
 ) : AndroidViewModel(application) {

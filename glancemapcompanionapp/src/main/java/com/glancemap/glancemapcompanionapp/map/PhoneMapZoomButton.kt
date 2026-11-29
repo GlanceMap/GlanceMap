@@ -151,6 +151,7 @@ private fun Modifier.reportPressed(onPressedChange: (Boolean) -> Unit): Modifier
     }
 }
 
+@Suppress("CyclomaticComplexMethod", "LoopWithTooManyJumpStatements") // Keeps the existing branch order unchanged.
 @Composable
 private fun Modifier.repeatZoomOnLongPress(
     onZoom: () -> Unit,

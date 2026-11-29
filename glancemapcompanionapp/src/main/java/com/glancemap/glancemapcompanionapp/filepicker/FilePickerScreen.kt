@@ -165,6 +165,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import androidx.lifecycle.viewmodel.compose.viewModel as composeViewModel
 
+@Suppress("TooGenericExceptionCaught") // Keeps the existing failure handling unchanged.
 @Composable
 internal fun FilePickerScreen(
     viewModel: FileTransferViewModel,

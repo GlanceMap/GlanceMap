@@ -1,3 +1,5 @@
+@file:Suppress("MatchingDeclarationName") // Splitting or renaming this file is a separate refactor.
+
 package com.glancemap.glancemapcompanionapp.map
 
 /** Profiles for the foreground map's location puck; recording and guidance use the service stream. */
@@ -46,6 +48,7 @@ internal fun isPhoneMapLocationFreshForMarker(
 }
 
 /** Returns null when the visible map should leave location acquisition to another owner or stop. */
+@Suppress("ComplexCondition") // Keeps the existing branch order unchanged.
 internal fun selectPhoneMapLocationRequestProfile(
     mapActive: Boolean,
     gpsEnabled: Boolean,

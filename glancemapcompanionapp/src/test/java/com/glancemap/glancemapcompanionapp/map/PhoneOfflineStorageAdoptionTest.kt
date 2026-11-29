@@ -35,7 +35,12 @@ class PhoneOfflineStorageAdoptionTest {
             write(target, "routing-segments/E5_N45.rd5", "valid target routing")
             val progress = mutableListOf<PhoneOfflineStorageMigrationProgress>()
 
-            val result = migration(source, target, journal).move(PhoneOfflineStorageLocation.EXTERNAL) { progress += it }
+            val result =
+                migration(
+                    source,
+                    target,
+                    journal,
+                ).move(PhoneOfflineStorageLocation.EXTERNAL) { progress += it }
 
             assertTrue(result is PhoneOfflineStorageMigrationResult.Success)
             val copying = progress.filter { it.phase == PhoneOfflineStorageMigrationPhase.COPYING }
@@ -57,10 +62,19 @@ class PhoneOfflineStorageAdoptionTest {
             write(target, "maps/alps.map", "valid target map")
             val progress = mutableListOf<PhoneOfflineStorageMigrationProgress>()
 
-            val result = migration(source, target, journal).move(PhoneOfflineStorageLocation.EXTERNAL) { progress += it }
+            val result =
+                migration(
+                    source,
+                    target,
+                    journal,
+                ).move(PhoneOfflineStorageLocation.EXTERNAL) { progress += it }
 
             assertTrue(result is PhoneOfflineStorageMigrationResult.Success)
-            assertTrue(progress.filter { it.phase == PhoneOfflineStorageMigrationPhase.COPYING }.all { it.totalBytes == 0L })
+            assertTrue(
+                progress
+                    .filter { it.phase == PhoneOfflineStorageMigrationPhase.COPYING }
+                    .all { it.totalBytes == 0L },
+            )
             assertEquals("valid target elevation", File(target, "elevation/N47E008.hgt").readText())
             assertEquals("valid target map", File(target, "maps/alps.map").readText())
         }
@@ -210,7 +224,9 @@ class PhoneOfflineStorageAdoptionTest {
     private fun manifest(
         source: File,
         target: File,
-    ): List<PhoneOfflineStorageMigrationFileEntry> = (entries(source) + entries(target)).sortedBy(PhoneOfflineStorageMigrationFileEntry::relativePath)
+    ): List<PhoneOfflineStorageMigrationFileEntry> =
+        (entries(source) + entries(target))
+            .sortedBy(PhoneOfflineStorageMigrationFileEntry::relativePath)
 
     private fun entries(root: File): List<PhoneOfflineStorageMigrationFileEntry> =
         root

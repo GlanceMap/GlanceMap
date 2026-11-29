@@ -30,6 +30,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+@Suppress("LongMethod") // Keeps the existing branch order unchanged.
 @Composable
 internal fun phoneCustomThemeControls(
     onImported: (String) -> Unit,

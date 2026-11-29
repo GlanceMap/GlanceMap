@@ -3,6 +3,7 @@ package com.glancemap.glancemapcompanionapp.map
 import com.glancemap.glancemapcompanionapp.R
 
 /** Third-party or custom names remain untouched when they have no app-owned label. */
+@Suppress("CyclomaticComplexMethod") // Keeps the existing branch order unchanged.
 internal fun phoneThemeStyleResource(label: String): Int? =
     when (label) {
         "Hiking" -> R.string.map_theme_style_hiking

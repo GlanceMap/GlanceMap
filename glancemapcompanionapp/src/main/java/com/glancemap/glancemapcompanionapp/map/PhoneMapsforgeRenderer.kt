@@ -449,6 +449,7 @@ private fun phoneFirstVisibleTileCallbacks(
 
 /** Owns only the current Mapsforge base layer and its map-file/cache resources. */
 @Suppress(
+    "LargeClass",
     "TooManyFunctions", // Lifecycle ownership is intentionally explicit for Mapsforge resources.
     "LongParameterList", // The host passes each callback by name.
 )

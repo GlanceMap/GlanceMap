@@ -24,6 +24,7 @@ data class RouteWeatherUiState(
     val message: String? = null,
 )
 
+@Suppress("TooManyFunctions") // Splitting this type is a separate refactor; lint cleanup keeps it intact.
 class RouteLibraryViewModel(
     application: Application,
 ) : AndroidViewModel(application) {

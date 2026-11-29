@@ -399,7 +399,9 @@ internal class PhoneOfflineStorageMigration(
         PhoneDownloadDiagnostics.log(
             "StorageMigration",
             "plan files=${expectedFiles.size} adopted=${adoptedPaths.size} " +
-                "adoptedBytes=${expectedFiles.filter { it.relativePath in adoptedPaths }.sumOf(FileEntry::sizeBytes)} " +
+                "adoptedBytes=${
+                    expectedFiles.filter { it.relativePath in adoptedPaths }.sumOf(FileEntry::sizeBytes)
+                } " +
                 "copy=${copyEntries.size} copyBytes=${copyEntries.sumOf(FileEntry::sizeBytes)}",
         )
         val targetParent = finalTargetRoot.parentFile
@@ -1128,6 +1130,7 @@ internal class PhoneOfflineStorageMigration(
         }
 
         /** Every manifest file is either staged or still present, unchanged, in [adoptionRoot]. */
+        @Suppress("ReturnCount") // Keeps the existing early exits unchanged.
         fun stagingCanBePromoted(
             stagingRoot: File,
             adoptionRoot: File,

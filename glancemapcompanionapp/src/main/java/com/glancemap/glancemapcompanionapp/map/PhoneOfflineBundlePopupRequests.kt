@@ -23,6 +23,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -85,6 +86,7 @@ internal fun PhoneOfflineBundleBackgroundEffects(
     onOpenPopup: () -> Unit,
 ) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val openRequested by PhoneOfflineBundlePopupRequests.isRequested.collectAsStateWithLifecycle()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val currentOnOpen by rememberUpdatedState(onOpenPopup)
@@ -102,7 +104,7 @@ internal fun PhoneOfflineBundleBackgroundEffects(
             Toast
                 .makeText(
                     context,
-                    context.getString(R.string.map_bundle_status_complete, finished.areaLabel),
+                    resources.getString(R.string.map_bundle_status_complete, finished.areaLabel),
                     Toast.LENGTH_LONG,
                 ).show()
         }

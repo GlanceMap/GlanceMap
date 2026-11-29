@@ -215,7 +215,8 @@ internal class PhoneCompassTraceAggregator(
                 append(" accuracy=${phoneCompassAccuracyLabel(minAccuracy)}..${phoneCompassAccuracyLabel(maxAccuracy)}")
                 append(" unrenderable=$unrenderable")
                 append(" input=${input.describe()} output=${output.describe()}")
-                append(" lagAvg=${traceAngle(if (lagCount > 0) lagSum / lagCount else null)} lagMax=${traceAngle(maxLag)}")
+                append(" lagAvg=${traceAngle(if (lagCount > 0) lagSum / lagCount else null)}")
+                append(" lagMax=${traceAngle(maxLag)}")
                 append(" pitch=${pitch.describe()} roll=${roll.describe()}")
                 append(" fusedErrorDeg=${fusedError.describe()} fieldUt=${field.describe()}")
                 append(" calibration=$calibration interference=$interference")
@@ -313,6 +314,7 @@ internal object PhoneCompassTrace {
         }
     }
 
+    @Suppress("ReturnCount") // Keeps the existing early exits unchanged.
     fun record(sample: PhoneCompassTraceSample) {
         if (!requestedFlow.value) return
         val activeSession = PhoneDebugCapture.activeSessionId() ?: return

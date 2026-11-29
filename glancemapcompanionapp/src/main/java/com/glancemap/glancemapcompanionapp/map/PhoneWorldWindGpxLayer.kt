@@ -10,6 +10,7 @@ import earth.worldwind.shape.Placemark
 import earth.worldwind.shape.PlacemarkAttributes
 import earth.worldwind.shape.ShapeAttributes
 
+@Suppress("NestedBlockDepth") // Keeps the existing branch order unchanged.
 internal fun phoneWorldWindGpxLayer(
     segments: List<PhoneMapRouteSegment>,
     color: Int,

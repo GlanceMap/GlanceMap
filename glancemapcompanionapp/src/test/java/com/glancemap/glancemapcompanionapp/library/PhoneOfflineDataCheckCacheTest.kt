@@ -36,7 +36,10 @@ class PhoneOfflineDataCheckCacheTest {
             val cache = PhoneOfflineDataCheckCache(folder.root.resolve("checks.json"))
             val cached = folder.newFile("N44E006.hgt.zip").apply { writeText("cached") }
             assertTrue(cache.isUsable(cached) { true })
-            val tiles = (0 until 12).map { index -> folder.newFile("N45E0${10 + index}.hgt.gz").apply { writeText("t$index") } }
+            val tiles =
+                (0 until 12).map { index ->
+                    folder.newFile("N45E0${10 + index}.hgt.gz").apply { writeText("t$index") }
+                }
             val checked = java.util.Collections.synchronizedList(mutableListOf<String>())
 
             cache.checkUncached((tiles + cached).map { it to "elevation" }, parallelism = 4) { file, _ ->

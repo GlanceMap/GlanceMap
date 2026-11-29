@@ -31,7 +31,11 @@ import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import java.util.UUID
 
-@Suppress("LongMethod", "TooManyFunctions")
+@Suppress(
+    "LongMethod",
+    "TooManyFunctions",
+    "LargeClass",
+) // Splitting this type is a separate refactor; lint cleanup keeps it intact.
 class MissionPlanViewModel(
     application: Application,
 ) : AndroidViewModel(application) {

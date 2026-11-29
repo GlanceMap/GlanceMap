@@ -3,6 +3,10 @@ package com.glancemap.glancemapcompanionapp.routes
 import java.io.File
 
 /** FileProvider only recognizes the primary external-files volume, so stage other volumes in cache. */
+@Suppress(
+    "NestedBlockDepth",
+    "TooGenericExceptionCaught",
+) // Keeps the existing failure handling, branch order unchanged.
 internal fun <T> phoneRouteShareUri(
     source: File,
     cacheDirectory: File,

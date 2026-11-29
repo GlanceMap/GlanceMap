@@ -70,7 +70,10 @@ internal data class PhoneRouteToolsUiState(
 )
 
 /** Owns the phone route flow while keeping BRouter work off the Compose/map thread. */
-@Suppress("TooManyFunctions") // Creation, modification, and draft state transitions share one view-model boundary.
+@Suppress(
+    "TooManyFunctions",
+    "LargeClass",
+) // Creation, modification, and draft state transitions share one view-model boundary.
 internal class PhoneRouteToolsViewModel(
     application: Application,
 ) : AndroidViewModel(application) {

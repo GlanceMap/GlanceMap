@@ -62,6 +62,7 @@ private const val PHONE_WORLDWIND_TILT_MS = 350
 /** Loading has pauses between its first batches, so it counts as finished only after a quiet second. */
 private const val PHONE_WORLDWIND_LOAD_SETTLE_MS = 1_000L
 
+@Suppress("LongParameterList") // Keeps the existing explicit inputs unchanged.
 private class PhoneWorldWindWindow(
     context: Context,
     val diagnostics: PhoneWorldWindDiagnostics,
@@ -350,6 +351,11 @@ private class PhoneWorldWindResources(
     }
 }
 
+@Suppress(
+    "CyclomaticComplexMethod",
+    "LongMethod",
+    "TooGenericExceptionCaught",
+) // Keeps the existing failure handling, branch order unchanged.
 @Composable
 internal fun phoneWorldWindSurface(
     preview: PhoneWorldWindPreview,

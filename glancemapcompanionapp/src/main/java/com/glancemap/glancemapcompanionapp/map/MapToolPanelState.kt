@@ -331,8 +331,9 @@ internal data class PhoneMapUiState(
      * Routes, POI) returns there, so General opens in the same frame. Closing the panel first left
      * a frame with no page while the host switched back, seen as a dark blink.
      */
-    fun leaveSettingsPage(returnsToGeneral: Boolean): PhoneMapUiState =
-        if (returnsToGeneral) openToolPage(MapTool.SETTINGS, featureSettings = false) else closeTool()
+    fun leaveSettingsPage(
+        returnsToGeneral: Boolean,
+    ): PhoneMapUiState = if (returnsToGeneral) openToolPage(MapTool.SETTINGS, featureSettings = false) else closeTool()
 
     /** Drag-to-close passes through tiny sizes; keep the sizing the panel had before the drag. */
     fun closeToolAfterDrag(beforeDrag: MapToolPanelState): PhoneMapUiState = copy(toolPanel = beforeDrag.close())

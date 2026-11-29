@@ -101,6 +101,7 @@ internal fun BoxScope.PhoneMapPlaceCard(
     }
 }
 
+@Suppress("LongParameterList") // Keeps the existing explicit inputs unchanged.
 @Composable
 internal fun BoxScope.PhoneMapPromptCard(
     title: String,

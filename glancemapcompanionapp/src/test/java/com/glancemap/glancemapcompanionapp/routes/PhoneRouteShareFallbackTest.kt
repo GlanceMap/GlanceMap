@@ -9,7 +9,9 @@ import java.io.File
 class PhoneRouteShareFallbackTest {
     @get:Rule val temporary = TemporaryFolder()
 
-    @Test fun sdCardRouteCanBeOpenedWhenProviderRejectsItsOriginalLocation() {
+    @Suppress("UseRequire") // Kept as written; this lint cleanup does not restructure it.
+    @Test
+    fun sdCardRouteCanBeOpenedWhenProviderRejectsItsOriginalLocation() {
         val source = temporary.newFile("sd-route.gpx").apply { writeText("<gpx>route</gpx>") }
         val cache = temporary.newFolder("cache")
         val result =

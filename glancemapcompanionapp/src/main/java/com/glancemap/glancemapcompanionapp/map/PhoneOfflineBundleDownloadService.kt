@@ -106,6 +106,7 @@ internal class PhoneOfflineBundleDownloadClient(
                     PhoneOfflineBundleOperationStatus.PAUSED
             }?.currentSelection()
 
+    @Suppress("ReturnCount") // Keeps the existing early exits unchanged.
     fun updatePausedSelection(selection: PhoneOfflineBundleSelection): PhoneOfflineBundleSelection? {
         val operation = operationStore.load() ?: return null
         val updated = operation.withUpdatedCurrentSelection(selection)
@@ -138,6 +139,7 @@ internal class PhoneOfflineBundleDownloadClient(
     }
 }
 
+@Suppress("TooManyFunctions") // Splitting this type is a separate refactor; lint cleanup keeps it intact.
 internal class PhoneOfflineBundleDownloadService : Service() {
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private lateinit var operationStore: PhoneOfflineBundleOperationStore
@@ -163,6 +165,7 @@ internal class PhoneOfflineBundleDownloadService : Service() {
         ensureNotificationChannel()
     }
 
+    @Suppress("NestedBlockDepth") // Keeps the existing branch order unchanged.
     override fun onStartCommand(
         intent: Intent?,
         flags: Int,
@@ -228,6 +231,7 @@ internal class PhoneOfflineBundleDownloadService : Service() {
         super.onDestroy()
     }
 
+    @Suppress("ReturnCount") // Keeps the existing early exits unchanged.
     private fun startOperation() {
         if (operationJob?.isActive == true) return
         val operation =
@@ -262,6 +266,7 @@ internal class PhoneOfflineBundleDownloadService : Service() {
         operationJob = serviceScope.launch { runOperation(operation) }
     }
 
+    @Suppress("SwallowedException", "TooGenericExceptionCaught") // Keeps the existing failure handling unchanged.
     private suspend fun runOperation(initialOperation: PhoneOfflineBundleOperation) {
         var operation = initialOperation
         var completedBundle: PhoneInstalledBundle? = null
@@ -474,6 +479,7 @@ internal class PhoneOfflineBundleDownloadService : Service() {
         return started
     }
 
+    @Suppress("ComplexCondition") // Keeps the existing branch order unchanged.
     @Synchronized
     private fun updateNotification(
         areaLabel: String,

@@ -164,6 +164,11 @@ internal class BRouterTileDownloader(
         activeConnection?.disconnect()
     }
 
+    @Suppress(
+        "CyclomaticComplexMethod",
+        "LongMethod",
+        "LongParameterList",
+    ) // Keeps the existing branch order, explicit inputs unchanged.
     suspend fun downloadForBbox(
         bboxInput: String,
         reportProgress: (percent: Int, status: String, detail: String) -> Unit,
@@ -462,6 +467,12 @@ internal class BRouterTileDownloader(
         throw lastFailure ?: IllegalStateException("Routing download failed for $tileName.")
     }
 
+    @Suppress(
+        "NestedBlockDepth",
+        "CyclomaticComplexMethod",
+        "LongMethod",
+        "ThrowsCount",
+    ) // Keeps the existing branch order unchanged.
     private fun downloadTileOnce(
         tileName: String,
         target: File,

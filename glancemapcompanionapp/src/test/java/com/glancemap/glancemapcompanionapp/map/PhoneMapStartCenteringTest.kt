@@ -97,7 +97,12 @@ class PhoneMapStartCenteringTest {
 
     @Test
     fun selectedMapChangesTheViewportContext() {
-        assertFalse(phoneMapStartCenterContextKey(listOf("a"), "map-a") == phoneMapStartCenterContextKey(listOf("a"), "map-b"))
+        assertFalse(
+            phoneMapStartCenterContextKey(
+                listOf("a"),
+                "map-a",
+            ) == phoneMapStartCenterContextKey(listOf("a"), "map-b"),
+        )
     }
 
     @Test

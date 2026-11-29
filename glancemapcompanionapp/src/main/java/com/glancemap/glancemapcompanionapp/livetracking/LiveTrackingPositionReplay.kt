@@ -19,6 +19,10 @@ internal data class LiveTrackingPositionReplayProgress(
 )
 
 /** Replays one bounded batch and checkpoints acknowledged progress once. */
+@Suppress(
+    "NestedBlockDepth",
+    "TooGenericExceptionCaught",
+) // Keeps the existing failure handling, branch order unchanged.
 internal suspend fun replayLiveTrackingPositionBatch(
     updates: List<ArkluzLocationUpdate>,
     send: suspend (ArkluzLocationUpdate) -> Unit,

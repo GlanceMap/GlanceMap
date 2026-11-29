@@ -88,6 +88,7 @@ internal class PhoneOfflineBundleDownloader(
     @Volatile
     private var activeFailureContext: PhoneOfflineBundleFailureContext? = null
 
+    @Suppress("TooGenericExceptionCaught") // Keeps the existing failure handling unchanged.
     suspend fun download(
         selection: PhoneOfflineBundleSelection,
         forces: PhoneOfflineBundleRefreshForces = PhoneOfflineBundleRefreshForces(),
@@ -756,6 +757,7 @@ internal class PhoneOfflineBundleDownloader(
         }
 
     @Suppress(
+        "ThrowsCount",
         "LongParameterList",
     ) // Streaming installation needs its source, archive validation, and progress callbacks together.
     private suspend fun downloadAndInstallMap(
@@ -1050,6 +1052,10 @@ internal class PhoneOfflineBundleDownloader(
         val unavailableTileIds: List<String>,
     )
 
+    @Suppress(
+        "CyclomaticComplexMethod",
+        "LongParameterList",
+    ) // Keeps the existing branch order, explicit inputs unchanged.
     private suspend fun downloadDem(
         bounds: BoundingBox,
         source: PhoneOfflineDemSource,
@@ -1138,6 +1144,7 @@ internal class PhoneOfflineBundleDownloader(
         installPhoneDemFile(temporary, target)
     }
 
+    @Suppress("LongParameterList") // Keeps the existing explicit inputs unchanged.
     private suspend fun downloadToTemporary(
         url: String,
         temporary: File,
@@ -1170,7 +1177,13 @@ internal class PhoneOfflineBundleDownloader(
         }
     }
 
-    @Suppress("CyclomaticComplexMethod") // Handles the small HTTP response matrix needed for safe resume.
+    @Suppress(
+        "CyclomaticComplexMethod",
+        "LongMethod",
+        "LoopWithTooManyJumpStatements",
+        "NestedBlockDepth",
+        "ThrowsCount",
+    ) // Handles the small HTTP response matrix needed for safe resume.
     private suspend fun downloadToTemporaryAttempt(
         url: String,
         temporary: File,

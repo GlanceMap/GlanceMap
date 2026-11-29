@@ -19,6 +19,11 @@ data class TrailGuidanceStartDecisionResult(
 )
 
 /** Applies the watch's confirmed nearest-start and reverse-route policy to a usable location fix. */
+@Suppress(
+    "CyclomaticComplexMethod",
+    "LongParameterList",
+    "ReturnCount",
+) // Keeps the existing branch order, early exits, explicit inputs unchanged.
 fun evaluateTrailGuidanceStartDecision(
     session: TrailGuidanceSession,
     location: GeoPoint?,
@@ -54,14 +59,19 @@ fun evaluateTrailGuidanceStartDecision(
         } else {
             0
         }
-    val stableMidRouteCandidate = midRouteCandidate && hasFreshLocationFix && nextStableCount >= START_HERE_STABLE_SAMPLE_COUNT
+    val stableMidRouteCandidate =
+        midRouteCandidate && hasFreshLocationFix && nextStableCount >= START_HERE_STABLE_SAMPLE_COUNT
     val reverseCandidate =
         !session.reversed &&
             reverseSuggestionMode == TRAIL_GUIDANCE_REVERSE_SUGGESTION_ASK &&
             distanceToEnd + REVERSE_SUGGESTION_DISTANCE_MARGIN_METERS < distanceToStart &&
             distanceToEnd <= REVERSE_SUGGESTION_MAX_DISTANCE_METERS
     return when {
-        reverseCandidate -> TrailGuidanceStartDecisionResult(nextStableCount, decision = TrailGuidanceStartDecision.REVERSE_ROUTE)
+        reverseCandidate ->
+            TrailGuidanceStartDecisionResult(
+                nextStableCount,
+                decision = TrailGuidanceStartDecision.REVERSE_ROUTE,
+            )
         stableMidRouteCandidate && routeStartBehavior == TRAIL_GUIDANCE_ROUTE_START_NEAREST_POINT ->
             TrailGuidanceStartDecisionResult(nextStableCount, markNearestPointStartReached = true)
         stableMidRouteCandidate && routeStartBehavior == TRAIL_GUIDANCE_ROUTE_START_ASK ->

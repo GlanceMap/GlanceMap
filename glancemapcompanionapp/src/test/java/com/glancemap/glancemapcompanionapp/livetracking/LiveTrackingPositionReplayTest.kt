@@ -141,6 +141,7 @@ class LiveTrackingPositionReplayTest {
             assertEquals(2, storage.writeCount)
         }
 
+    @Suppress("UseRequire") // Kept as written; this lint cleanup does not restructure it.
     @Test
     fun nonRetryableFailureAlsoRemainsQueued() =
         runTest {

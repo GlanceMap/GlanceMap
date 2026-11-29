@@ -284,7 +284,9 @@ internal data class PhoneOfflineBundleOperation(
     val nextSelectionIndex: Int = 0,
     val status: PhoneOfflineBundleOperationStatus = PhoneOfflineBundleOperationStatus.RUNNING,
 ) {
-    fun forcesFor(index: Int): PhoneOfflineBundleRefreshForces = refreshForces.getOrNull(index) ?: PhoneOfflineBundleRefreshForces()
+    fun forcesFor(
+        index: Int,
+    ): PhoneOfflineBundleRefreshForces = refreshForces.getOrNull(index) ?: PhoneOfflineBundleRefreshForces()
 
     fun withUpdatedCurrentSelection(selection: PhoneOfflineBundleSelection): PhoneOfflineBundleOperation {
         if (status != PhoneOfflineBundleOperationStatus.PAUSED ||
@@ -366,6 +368,7 @@ internal class PhoneOfflineBundleOperationStore(
         preferences.edit().remove(KEY_OPERATION).commit()
     }
 
+    @Suppress("ReturnCount") // Keeps the existing early exits unchanged.
     private fun selectionFromJson(value: JSONObject?): PhoneOfflineBundleSelection? {
         value ?: return null
         val areaId = value.optString("area_id").takeIf(String::isNotBlank) ?: return null

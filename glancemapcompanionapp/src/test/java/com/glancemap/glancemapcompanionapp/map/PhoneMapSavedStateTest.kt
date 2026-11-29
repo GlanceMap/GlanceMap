@@ -15,7 +15,9 @@ class PhoneMapSavedStateTest {
     private val otherOffline = PhoneOfflineMap(File("/map-rotation-test/other.map"))
     private val scope =
         object : SaverScope {
-            override fun canBeSaved(value: Any): Boolean = value is String || value is Boolean || value is Double || value is Float
+            override fun canBeSaved(
+                value: Any,
+            ): Boolean = value is String || value is Boolean || value is Double || value is Float
         }
 
     @Test

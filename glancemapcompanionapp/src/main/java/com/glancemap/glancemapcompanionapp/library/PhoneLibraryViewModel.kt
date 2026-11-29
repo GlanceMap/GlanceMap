@@ -155,6 +155,7 @@ internal class PhoneLibraryViewModel(
         }
     }
 
+    @Suppress("LongMethod") // Keeps the existing branch order unchanged.
     private suspend fun loadItems(scan: Job?): List<PhoneLibraryItem> {
         val installed = bundles.list()
         // Check new or changed files together first; the listing below then reads cached results.

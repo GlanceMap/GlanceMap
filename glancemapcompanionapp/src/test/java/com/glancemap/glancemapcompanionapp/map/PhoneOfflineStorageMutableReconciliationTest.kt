@@ -348,9 +348,13 @@ class PhoneOfflineStorageMutableReconciliationTest {
         return Gson().fromJson(json, RouteLibraryTestIndex::class.java)
     }
 
-    private fun parseMissionPlan(text: String): MissionPlanTestIndex = Gson().fromJson(text, MissionPlanTestIndex::class.java)
+    private fun parseMissionPlan(
+        text: String,
+    ): MissionPlanTestIndex = Gson().fromJson(text, MissionPlanTestIndex::class.java)
 
-    private fun readRouteIndex(file: File): RouteLibraryTestIndex = Gson().fromJson(file.readText(), RouteLibraryTestIndex::class.java)
+    private fun readRouteIndex(
+        file: File,
+    ): RouteLibraryTestIndex = Gson().fromJson(file.readText(), RouteLibraryTestIndex::class.java)
 
     private fun storageFiles(root: File): List<PhoneOfflineStorageFile> =
         if (!root.exists()) {

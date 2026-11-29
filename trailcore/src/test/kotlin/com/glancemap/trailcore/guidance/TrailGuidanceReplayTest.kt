@@ -52,7 +52,12 @@ class TrailGuidanceReplayTest {
         val session = buildTrailGuidanceSession("loop", "Loop", points, startReached = true)
 
         assertEquals(TrailGuidanceMode.WAITING_FOR_LOCATION, computeTrailGuidanceState(session, null).mode)
-        val lateFix = computeTrailGuidanceState(session, GeoPoint(0.0, 0.0), previousDistanceFromStartMeters = session.totalDistanceMeters - 3.0)
+        val lateFix =
+            computeTrailGuidanceState(
+                session,
+                GeoPoint(0.0, 0.0),
+                previousDistanceFromStartMeters = session.totalDistanceMeters - 3.0,
+            )
 
         assertEquals(TrailGuidanceMode.FINISHED, lateFix.mode)
         assertEquals(session.totalDistanceMeters, lateFix.distanceFromStartMeters ?: -1.0, 0.01)
@@ -130,7 +135,12 @@ class TrailGuidanceReplayTest {
                 .copy(cumulativeAscentMeters = listOf(0.0, 20.0), cumulativeDescentMeters = listOf(0.0, 0.0))
         val flatPoints = listOf(point(0.0, 0.0, elevation = 100.0), point(0.0, 0.001, elevation = 100.0))
         val etaDistances = listOf(0.0, 100.0)
-        val projection = buildTrailGuidanceEtaProjection(flatPoints, etaDistances, TrailGuidanceEtaConfig(flatSpeedMps = 2.0))
+        val projection =
+            buildTrailGuidanceEtaProjection(
+                flatPoints,
+                etaDistances,
+                TrailGuidanceEtaConfig(flatSpeedMps = 2.0),
+            )
 
         assertEquals(50.0, projection?.totalSeconds ?: -1.0, 0.001)
         assertEquals(25L, projection?.remainingSecondsAtDistance(etaDistances, 50.0))
@@ -150,7 +160,13 @@ class TrailGuidanceReplayTest {
                 distanceFromStartMeters = 100.0,
                 turnAngleDegrees = 90f,
             )
-        val finish = maneuver.copy(command = TrailGuidanceCommand.FINISH, message = "Finish", trackPointIndex = 2, distanceFromStartMeters = 200.0)
+        val finish =
+            maneuver.copy(
+                command = TrailGuidanceCommand.FINISH,
+                message = "Finish",
+                trackPointIndex = 2,
+                distanceFromStartMeters = 200.0,
+            )
         val tracker = TrailGuidanceAlertTracker()
         val before = alertSample(maneuver, distance = 20.0, progress = 80.0, timestamp = 1_000L)
         val after = alertSample(finish, distance = 100.0, progress = 110.0, timestamp = 6_000L)
@@ -191,8 +207,14 @@ class TrailGuidanceReplayTest {
             )
 
         assertEquals(ADAPTIVE_TBT_CRUISE_INTERVAL_MS, resolveAdaptiveTrailGuidanceGpsIntervalMs(far, 2.0f, "HIKE"))
-        assertEquals(BIKE_ADAPTIVE_TBT_CRUISE_INTERVAL_MS, resolveAdaptiveTrailGuidanceGpsIntervalMs(far, 10.0f, "BIKE"))
-        assertEquals(ADAPTIVE_TBT_NEAR_INTERVAL_MS, resolveAdaptiveTrailGuidanceGpsIntervalMs(far.copy(offRoute = true), 2.0f, "HIKE"))
+        assertEquals(
+            BIKE_ADAPTIVE_TBT_CRUISE_INTERVAL_MS,
+            resolveAdaptiveTrailGuidanceGpsIntervalMs(far, 10.0f, "BIKE"),
+        )
+        assertEquals(
+            ADAPTIVE_TBT_NEAR_INTERVAL_MS,
+            resolveAdaptiveTrailGuidanceGpsIntervalMs(far.copy(offRoute = true), 2.0f, "HIKE"),
+        )
     }
 
     private fun startDecision(

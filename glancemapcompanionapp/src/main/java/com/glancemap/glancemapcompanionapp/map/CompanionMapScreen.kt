@@ -2785,6 +2785,8 @@ internal fun CompanionMapScreen(
             selectedPoi = poi
         }
     }
+
+    @Suppress("ReturnCount") // Keeps the existing early exits unchanged.
     val handleMapLongPress: (PhoneMapCoordinate) -> Unit = fun(point) {
         if (weatherPointSelection) {
             onWeatherPointSelected(point, null)
@@ -4918,9 +4920,13 @@ internal fun CompanionMapScreen(
                                             locationState.hasPermission && handover.comparisonOverlays
                                         },
                                     locationMarkerFresh =
-                                        locationMarkerFresh && locationState.hasPermission && handover.comparisonOverlays,
+                                        locationMarkerFresh &&
+                                            locationState.hasPermission &&
+                                            handover.comparisonOverlays,
                                     compassConeTrustworthy =
-                                        compassConeTrustworthy && locationState.hasPermission && handover.comparisonOverlays,
+                                        compassConeTrustworthy &&
+                                            locationState.hasPermission &&
+                                            handover.comparisonOverlays,
                                     hasLocationPermission =
                                         locationState.hasPermission && handover.comparisonOverlays,
                                     cameraCommand = mapUiState.cameraCommand.takeIf { comparisonOwnsFollowAndCommands },
@@ -5175,11 +5181,16 @@ internal fun CompanionMapScreen(
                                                 controller.checkpointAt(
                                                     feature.location,
                                                     feature.name,
-                                                    "map-feature/${feature.location.latitude},${feature.location.longitude}",
+                                                    "map-feature/" +
+                                                        "${feature.location.latitude},${feature.location.longitude}",
                                                     requireOnRoute = false,
                                                 )
                                                 identifiedMapFeature = null
-                                                mapUiState = mapUiState.openToolPage(MapTool.HIKE, featureSettings = false)
+                                                mapUiState =
+                                                    mapUiState.openToolPage(
+                                                        MapTool.HIKE,
+                                                        featureSettings = false,
+                                                    )
                                             }
                                         },
                             ),
@@ -6108,6 +6119,7 @@ private fun observeOnlineUserRotation(
     }
 }
 
+@Suppress("CyclomaticComplexMethod") // Keeps the existing branch order unchanged.
 @Composable
 private fun synchronizeOnlineMapControls(
     runtime: MapRuntime,
@@ -6278,7 +6290,9 @@ private fun synchronizeOnlineMapPresentation(
     }
     phoneMapOrientationTelemetry(runtime.map) {
         runtime.map?.orientationDiagnosticSample(
-            renderer = "maplibre_${rendererRole.name.lowercase()}_${runtime.generation.renderer}_style${runtime.generation.styleRevision}",
+            renderer =
+                "maplibre_${rendererRole.name.lowercase()}_${runtime.generation.renderer}" +
+                    "_style${runtime.generation.styleRevision}",
             mapMode = mapMode,
             requestedMapDegrees = compassPresentation.mapBearingDegrees,
             markerExpected = showLocationMarker && locationState.hasPermission,
@@ -7369,6 +7383,7 @@ internal fun mapViewLifecycle(
     }
 }
 
+@Suppress("LongParameterList") // Keeps the existing explicit inputs unchanged.
 @SuppressLint("MissingPermission")
 private fun MapLibreMap.enableLocationPuck(
     style: Style,

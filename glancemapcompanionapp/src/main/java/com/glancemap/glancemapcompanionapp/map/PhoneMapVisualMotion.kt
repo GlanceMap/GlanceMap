@@ -48,6 +48,7 @@ internal class PhoneMapVisualMotion {
         while (recentIntervals.size > PHONE_MOTION_RECENT_INTERVALS) recentIntervals.removeFirst()
     }
 
+    @Suppress("ReturnCount") // Keeps the existing early exits unchanged.
     fun update(
         fix: PhoneMapLocation,
         now: Long,
@@ -136,6 +137,7 @@ internal class PhoneMapVisualMotion {
         )
     }
 
+    @Suppress("ReturnCount") // Keeps the existing early exits unchanged.
     fun sample(now: Long): PhoneMapLocation? {
         val fix = current ?: return null
         val currentWindow = window ?: return fix
@@ -143,6 +145,7 @@ internal class PhoneMapVisualMotion {
         return fix.copy(latitude = point.latitude, longitude = point.longitude)
     }
 
+    @Suppress("ReturnCount") // Keeps the existing early exits unchanged.
     fun needsFrames(now: Long): Boolean {
         val fix = current ?: return false
         val currentWindow = window ?: return false

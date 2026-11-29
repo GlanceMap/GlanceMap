@@ -1,3 +1,5 @@
+@file:Suppress("TooManyFunctions") // Splitting or renaming this file is a separate refactor.
+
 package com.glancemap.trailcore.routing
 
 import btools.router.FormatGpx

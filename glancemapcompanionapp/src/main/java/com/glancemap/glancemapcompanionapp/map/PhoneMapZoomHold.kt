@@ -47,7 +47,8 @@ internal fun phoneMapZoomHoldStep(
     frameMs: Double,
 ): Double {
     val ramp = (heldMs / PHONE_MAP_ZOOM_HOLD_RAMP_MS).coerceIn(0.0, 1.0)
-    val speedFraction = PHONE_MAP_ZOOM_HOLD_START_SPEED_FRACTION + (1.0 - PHONE_MAP_ZOOM_HOLD_START_SPEED_FRACTION) * ramp
+    val speedFraction =
+        PHONE_MAP_ZOOM_HOLD_START_SPEED_FRACTION + (1.0 - PHONE_MAP_ZOOM_HOLD_START_SPEED_FRACTION) * ramp
     val frame = frameMs.coerceIn(0.0, PHONE_MAP_ZOOM_HOLD_MAX_FRAME_MS)
     return PHONE_MAP_ZOOM_HOLD_LEVELS_PER_SECOND * speedFraction * frame / 1_000.0
 }

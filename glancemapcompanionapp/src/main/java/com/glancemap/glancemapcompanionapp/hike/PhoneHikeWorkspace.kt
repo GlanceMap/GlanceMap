@@ -1,3 +1,5 @@
+@file:Suppress("TooManyFunctions") // Splitting or renaming this file is a separate refactor.
+
 package com.glancemap.glancemapcompanionapp.hike
 
 import android.os.SystemClock
@@ -39,7 +41,7 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 @Composable
-@Suppress("FunctionNaming") // Compose UI functions use uppercase names.
+@Suppress("FunctionNaming", "CyclomaticComplexMethod", "LongMethod") // Compose UI functions use uppercase names.
 internal fun PhoneHikeWorkspace(
     controller: PhoneHikeViewModel,
     start: PhoneHikeStartAction? = null,

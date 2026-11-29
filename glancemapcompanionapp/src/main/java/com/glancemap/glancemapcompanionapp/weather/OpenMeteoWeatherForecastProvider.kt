@@ -50,24 +50,23 @@ internal class OpenMeteoWeatherForecastProvider(
     private fun forecastUrl(
         location: WeatherForecastLocation,
         chosenModel: String?,
-    ) =
-        FORECAST_ENDPOINT
-            .toHttpUrl()
-            .newBuilder()
-            .addQueryParameter("latitude", location.latitude.toString())
-            .addQueryParameter("longitude", location.longitude.toString())
-            .addQueryParameter("current", CURRENT_VARIABLES)
-            .addQueryParameter("hourly", HOURLY_VARIABLES)
-            .addQueryParameter("daily", DAILY_VARIABLES)
-            .addQueryParameter("forecast_days", FORECAST_DAYS.toString())
-            .addQueryParameter("wind_speed_unit", "kmh")
-            .addQueryParameter("timezone", "auto")
-            .apply {
-                chosenModel?.let { addQueryParameter("models", "$it,$OPEN_METEO_FALLBACK_MODEL") }
-                location.elevationMeters?.let { elevation ->
-                    addQueryParameter("elevation", elevation.toString())
-                }
-            }.build()
+    ) = FORECAST_ENDPOINT
+        .toHttpUrl()
+        .newBuilder()
+        .addQueryParameter("latitude", location.latitude.toString())
+        .addQueryParameter("longitude", location.longitude.toString())
+        .addQueryParameter("current", CURRENT_VARIABLES)
+        .addQueryParameter("hourly", HOURLY_VARIABLES)
+        .addQueryParameter("daily", DAILY_VARIABLES)
+        .addQueryParameter("forecast_days", FORECAST_DAYS.toString())
+        .addQueryParameter("wind_speed_unit", "kmh")
+        .addQueryParameter("timezone", "auto")
+        .apply {
+            chosenModel?.let { addQueryParameter("models", "$it,$OPEN_METEO_FALLBACK_MODEL") }
+            location.elevationMeters?.let { elevation ->
+                addQueryParameter("elevation", elevation.toString())
+            }
+        }.build()
 
     internal companion object {
         const val FORECAST_ENDPOINT = "https://api.open-meteo.com/v1/forecast"
@@ -104,8 +103,8 @@ internal object OpenMeteoWeatherForecastParser {
         root: JsonObject,
         location: WeatherForecastLocation,
         fetchedAtEpochMillis: Long,
-    ): WeatherForecast {
-        return WeatherForecast(
+    ): WeatherForecast =
+        WeatherForecast(
             location = location,
             fetchedAtEpochMillis = fetchedAtEpochMillis,
             current = root.childObjectOrNull("current").toCurrentConditions(),
@@ -115,7 +114,6 @@ internal object OpenMeteoWeatherForecastParser {
             timeZoneId = root.get("timezone")?.takeIf { it.isJsonPrimitive }?.asString,
             modelElevationMeters = root.finiteDoubleOrNull("elevation"),
         )
-    }
 
     private fun JsonObject?.toCurrentConditions(): WeatherCurrentConditions =
         WeatherCurrentConditions(

@@ -243,6 +243,7 @@ internal object PhoneOfflineThemeOverlayCatalog {
     }
 }
 
+@Suppress("NestedBlockDepth") // Keeps the existing branch order unchanged.
 internal fun parsePhoneOfflineThemeStyleMenu(reader: Reader): PhoneOfflineThemeStyleMenu {
     val parser = XmlPullParserFactory.newInstance().newPullParser()
     parser.setInput(reader)

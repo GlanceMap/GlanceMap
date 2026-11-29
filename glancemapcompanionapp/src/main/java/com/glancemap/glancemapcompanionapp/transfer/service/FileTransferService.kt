@@ -46,6 +46,7 @@ import kotlinx.coroutines.launch
 import org.json.JSONObject
 import java.util.Locale
 
+@Suppress("LargeClass") // Splitting this type is a separate refactor; lint cleanup keeps it intact.
 class FileTransferService : LifecycleService() {
     private val binder = LocalBinder()
     private var transferJob: Job? = null

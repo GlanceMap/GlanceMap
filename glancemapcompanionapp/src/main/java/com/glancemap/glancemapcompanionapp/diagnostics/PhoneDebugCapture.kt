@@ -203,6 +203,7 @@ object PhoneDebugCapture {
         }
     }
 
+    @Suppress("LongMethod") // Keeps the existing branch order unchanged.
     fun buildReport(
         context: Context,
         additionalSections: List<String> = emptyList(),

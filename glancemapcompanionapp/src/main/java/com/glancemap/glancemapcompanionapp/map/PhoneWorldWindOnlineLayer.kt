@@ -21,6 +21,7 @@ import java.io.Closeable
 import java.io.File
 import java.io.IOException
 
+@Suppress("ReturnCount") // Keeps the existing early exits unchanged.
 internal fun phoneWorldWindOnlineTileUrl(
     provider: OnlineMapProvider,
     tile: PhoneWorldWindTile,
@@ -151,6 +152,7 @@ private fun phoneWorldWindDownloadTile(
         if (error is IOException) onTransientFailure()
     }.getOrNull()
 
+@Suppress("ComplexCondition") // Keeps the existing branch order unchanged.
 internal fun phoneWorldWindCacheFallback(response: Response): Response =
     if (
         response.request.url.host == "tile.openstreetmap.org" &&

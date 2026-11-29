@@ -379,7 +379,11 @@ internal class PhoneRecordingService :
         guidanceRecovered: Boolean,
     ): Boolean = (!recordingRecovered || !sessionLifecycle.state.isActive) && !guidanceRecovered
 
-    @Suppress("ReturnCount") // Permission failures must stop before starting a foreground service.
+    @Suppress(
+        "ReturnCount",
+        "CyclomaticComplexMethod",
+        "LongMethod",
+    ) // Permission failures must stop before starting a foreground service.
     override fun onStartCommand(
         intent: Intent?,
         flags: Int,
@@ -928,7 +932,11 @@ internal class PhoneRecordingService :
     }
 
     @SuppressLint("MissingPermission")
-    @Suppress("LongMethod") // Keep subscription generation and its guarded failure handling together.
+    @Suppress(
+        "LongMethod",
+        "CyclomaticComplexMethod",
+        "ReturnCount",
+    ) // Keep subscription generation and its guarded failure handling together.
     private fun configureLocationUpdates() {
         val lifecycle = sessionLifecycle.state
         val canMonitorAutoPause = canMonitorAutoResume(lifecycle)
@@ -954,7 +962,12 @@ internal class PhoneRecordingService :
             if (!recordingNeedsLocation) {
                 Long.MAX_VALUE
             } else {
-                val configuredSeconds = if (screenIsOn) settings.screenOnIntervalSeconds else settings.screenOffIntervalSeconds
+                val configuredSeconds =
+                    if (screenIsOn) {
+                        settings.screenOnIntervalSeconds
+                    } else {
+                        settings.screenOffIntervalSeconds
+                    }
                 val seconds =
                     if (!screenIsOn && configuredSeconds == RecordingSettings.GPS_INTERVAL_SAME_AS_SCREEN_ON_SECONDS) {
                         settings.screenOnIntervalSeconds
@@ -1060,6 +1073,12 @@ internal class PhoneRecordingService :
         gnssMonitor.onLocationUpdatesChanged(active = true)
     }
 
+    @Suppress(
+        "InstanceOfCheckForException",
+        "LongMethod",
+        "ReturnCount",
+        "TooGenericExceptionCaught",
+    ) // Keeps the existing failure handling, branch order, early exits unchanged.
     private suspend fun startGuidanceLocked() {
         if (guidanceRoute != null || PhoneGuidanceSessionStore.state.value.session != null) return
         val preparedRoute =
@@ -1130,6 +1149,11 @@ internal class PhoneRecordingService :
         }
     }
 
+    @Suppress(
+        "InstanceOfCheckForException",
+        "ReturnCount",
+        "TooGenericExceptionCaught",
+    ) // Keeps the existing failure handling, early exits unchanged.
     private suspend fun restoreGuidanceLocked(startForegroundIfActive: Boolean): Boolean {
         if (guidanceRoute != null) return true
         val route =
@@ -1206,6 +1230,10 @@ internal class PhoneRecordingService :
         logEvent("event=guidance_resumed")
     }
 
+    @Suppress(
+        "InstanceOfCheckForException",
+        "TooGenericExceptionCaught",
+    ) // Keeps the existing failure handling unchanged.
     private suspend fun stopGuidanceLocked() {
         val wasActive = guidanceRoute != null || PhoneGuidanceSessionStore.state.value.session != null
         guidanceCadenceJob?.cancel()
@@ -1236,6 +1264,7 @@ internal class PhoneRecordingService :
         if (wasActive) logEvent("event=guidance_stopped")
     }
 
+    @Suppress("ReturnCount") // Keeps the existing early exits unchanged.
     private fun acceptGuidanceDecision(decision: TrailGuidanceStartDecision) {
         val current = PhoneGuidanceSessionStore.state.value
         val route = guidanceRoute ?: return
@@ -1297,6 +1326,11 @@ internal class PhoneRecordingService :
         }
     }
 
+    @Suppress(
+        "CyclomaticComplexMethod",
+        "LongMethod",
+        "ReturnCount",
+    ) // Keeps the existing branch order, early exits unchanged.
     private fun processGuidanceLocation(
         location: Location,
         generation: Long,
@@ -1780,6 +1814,7 @@ internal class PhoneRecordingService :
         }
     }
 
+    @Suppress("ReturnCount") // Keeps the existing early exits unchanged.
     private fun speakGuidanceTurn(command: TrailGuidanceCommand): Int? {
         if (!guidanceSpeechReady) return null
         val speech = guidanceSpeech ?: return null
@@ -2774,6 +2809,7 @@ internal class PhoneRecordingService :
         if (state.session.isActive) updateNotification()
     }
 
+    @Suppress("CyclomaticComplexMethod", "LongMethod") // Keeps the existing branch order unchanged.
     private fun buildNotification(): NotificationCompat.Builder {
         val state = PhoneRecordingSessionStore.state.value
         val isPaused = state.session.phase == RecordingSessionPhase.PAUSED
@@ -2828,7 +2864,11 @@ internal class PhoneRecordingService :
                     .addAction(
                         0,
                         getString(
-                            if (guidancePaused) R.string.phone_guidance_notification_resume else R.string.phone_guidance_notification_pause,
+                            if (guidancePaused) {
+                                R.string.phone_guidance_notification_resume
+                            } else {
+                                R.string.phone_guidance_notification_pause
+                            },
                         ),
                         servicePendingIntent(
                             if (guidancePaused) ACTION_GUIDANCE_RESUME else ACTION_GUIDANCE_PAUSE,

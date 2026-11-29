@@ -128,6 +128,7 @@ internal class PhoneBRouterRoutePlanner(
             )
         }
 
+    @Suppress("TooGenericExceptionCaught") // Keeps the existing failure handling unchanged.
     suspend fun createOnlineRoute(
         request: BRouterRouteRequest,
         title: String? = null,

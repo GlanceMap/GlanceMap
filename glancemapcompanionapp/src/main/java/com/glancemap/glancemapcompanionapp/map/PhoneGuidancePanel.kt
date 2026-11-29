@@ -54,7 +54,7 @@ import com.glancemap.trailcore.guidance.TrailGuidanceState
 import com.glancemap.trailcore.guidance.message
 
 @Composable
-@Suppress("FunctionNaming") // Compose UI functions use uppercase names.
+@Suppress("FunctionNaming", "CyclomaticComplexMethod", "LongMethod") // Compose UI functions use uppercase names.
 internal fun PhoneGuidancePanel() {
     val context = LocalContext.current
     val ui by PhoneGuidanceSessionStore.state.collectAsState()
@@ -123,7 +123,11 @@ internal fun PhoneGuidancePanel() {
                         onClick = {
                             PhoneRecordingService.request(
                                 context,
-                                if (ui.paused) PhoneRecordingService.ACTION_GUIDANCE_RESUME else PhoneRecordingService.ACTION_GUIDANCE_PAUSE,
+                                if (ui.paused) {
+                                    PhoneRecordingService.ACTION_GUIDANCE_RESUME
+                                } else {
+                                    PhoneRecordingService.ACTION_GUIDANCE_PAUSE
+                                },
                             )
                         },
                     ) {
@@ -283,7 +287,7 @@ internal fun PhoneOffRouteOptions(
 }
 
 @Composable
-@Suppress("FunctionNaming") // Compose UI functions use uppercase names.
+@Suppress("FunctionNaming", "CyclomaticComplexMethod", "LongMethod") // Compose UI functions use uppercase names.
 internal fun PhoneGuidanceQuickControl(
     expanded: Boolean,
     onExpandedChange: (Boolean) -> Unit,
@@ -306,8 +310,18 @@ internal fun PhoneGuidanceQuickControl(
     }
 
     val paused = ui.paused
-    val background = if (paused) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.primaryContainer
-    val foreground = if (paused) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onPrimaryContainer
+    val background =
+        if (paused) {
+            MaterialTheme.colorScheme.surfaceVariant
+        } else {
+            MaterialTheme.colorScheme.primaryContainer
+        }
+    val foreground =
+        if (paused) {
+            MaterialTheme.colorScheme.onSurfaceVariant
+        } else {
+            MaterialTheme.colorScheme.onPrimaryContainer
+        }
     val instruction = guidance?.nextInstruction
     val command = instruction?.command
     val instructionLabel =

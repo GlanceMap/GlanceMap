@@ -1,3 +1,5 @@
+@file:Suppress("TooManyFunctions") // Splitting or renaming this file is a separate refactor.
+
 package com.glancemap.trailcore.guidance
 
 import com.glancemap.trailcore.geo.GeoPoint
@@ -170,6 +172,11 @@ fun buildTrailGuidanceSession(
     )
 }
 
+@Suppress(
+    "CyclomaticComplexMethod",
+    "LongMethod",
+    "ReturnCount",
+) // Keeps the existing branch order, early exits unchanged.
 fun computeTrailGuidanceState(
     session: TrailGuidanceSession?,
     currentLocation: GeoPoint?,
@@ -361,6 +368,7 @@ private fun originalRouteDistance(
             distanceFromStartMeters.coerceIn(0.0, session.totalDistanceMeters)
         }
 
+@Suppress("ReturnCount") // Keeps the existing early exits unchanged.
 private fun recentManeuverTerrain(
     session: TrailGuidanceSession,
     distanceFromStartMeters: Double,
@@ -378,6 +386,7 @@ private fun recentManeuverTerrain(
     return TrailGuidanceTerrainConfirmation(maneuver = completedInstruction.command, terrain = terrain)
 }
 
+@Suppress("ReturnCount") // Keeps the existing early exits unchanged.
 private fun nextSegmentTerrain(
     session: TrailGuidanceSession,
     nextInstruction: TrailGuidanceInstruction,
@@ -416,6 +425,7 @@ private fun nextSegmentTerrain(
     )
 }
 
+@Suppress("LoopWithTooManyJumpStatements", "ReturnCount") // Keeps the existing branch order, early exits unchanged.
 private fun routeElevationAtDistance(
     session: TrailGuidanceSession,
     distanceMeters: Double,
@@ -556,6 +566,7 @@ private const val NEXT_SEGMENT_TERRAIN_MIN_GRADE = 0.03
 private const val TERRAIN_CONFIRMATION_DISTANCE_METERS = 75.0
 private const val ELEVATION_DISTANCE_MATCH_TOLERANCE_METERS = 0.5
 
+@Suppress("ReturnCount") // Keeps the existing early exits unchanged.
 private fun projectedRoutePoint(
     points: List<GeoPoint>,
     projection: TrailGuidanceProjection,
@@ -579,6 +590,7 @@ private fun routeProgressFraction(
         .toFloat()
 }
 
+@Suppress("ReturnCount") // Keeps the existing early exits unchanged.
 fun isGuidanceStartReached(
     session: TrailGuidanceSession?,
     currentLocation: GeoPoint?,
@@ -589,6 +601,7 @@ fun isGuidanceStartReached(
     return haversineMeters(currentLocation, start) <= tuning.startReachedDistanceMeters
 }
 
+@Suppress("CyclomaticComplexMethod", "LoopWithTooManyJumpStatements") // Keeps the existing branch order unchanged.
 fun deriveGpxTrailGuidanceInstructions(
     trackPoints: List<TrailPoint>,
     cumulativeDistancesMeters: List<Double> = buildCumulativeTrailDistances(trackPoints),
@@ -649,6 +662,7 @@ fun deriveGpxTrailGuidanceInstructions(
     return instructions
 }
 
+@Suppress("ReturnCount") // Keeps the existing early exits unchanged.
 fun deriveHintedTrailGuidanceInstructions(
     trackPoints: List<TrailPoint>,
     cumulativeDistancesMeters: List<Double> = buildCumulativeTrailDistances(trackPoints),
@@ -712,6 +726,7 @@ fun deriveHintedTrailGuidanceInstructions(
     return instructions
 }
 
+@Suppress("CyclomaticComplexMethod") // Keeps the existing branch order unchanged.
 private fun routeInstructionCommandForHint(commandCode: String?): TrailGuidanceCommand? {
     val normalized =
         commandCode
@@ -776,6 +791,7 @@ fun projectLocationToRoute(
     }
 
 /** Projects onto continuous GPX segments independently, without inventing a line across gaps. */
+@Suppress("CyclomaticComplexMethod", "ReturnCount") // Keeps the existing branch order, early exits unchanged.
 fun projectTrailLocationToRoute(
     trackPoints: List<TrailPoint>,
     cumulativeDistancesMeters: List<Double> = buildCumulativeTrailDistances(trackPoints),
@@ -837,6 +853,7 @@ fun projectTrailLocationToRoute(
     }
 }
 
+@Suppress("ReturnCount") // Keeps the existing early exits unchanged.
 fun updateGuidanceOffRouteConfirmation(
     previous: TrailGuidanceOffRouteConfirmationState,
     distanceToRouteMeters: Double?,

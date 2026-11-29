@@ -214,6 +214,7 @@ internal class PhoneHikeRouteModel(
     val graphPoints: List<PhoneHikeGraphPoint> = buildGraphPoints()
     val mapSegments = PhoneMapGpxTrack(route.trackId, session.trackPoints).toRouteSegments()
 
+    @Suppress("CyclomaticComplexMethod") // Keeps the existing branch order unchanged.
     fun position(
         segmentIndex: Int,
         fraction: Double,
@@ -290,6 +291,7 @@ internal class PhoneHikeRouteModel(
         return position(if (reversed) route.points.lastIndex - 1 - index else index, if (reversed) 1.0 - t else t)
     }
 
+    @Suppress("CyclomaticComplexMethod", "NestedBlockDepth") // Keeps the existing branch order unchanged.
     fun nearest(
         point: GeoPoint,
         previousDistanceMeters: Double? = null,

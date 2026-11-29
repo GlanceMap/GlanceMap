@@ -178,6 +178,7 @@ internal fun PhoneRouteToolsUiState.pointSelectionProgress(): PhoneMapPointSelec
     }
 }
 
+@Suppress("CyclomaticComplexMethod") // Keeps the existing branch order unchanged.
 internal fun PhoneRouteToolsUiState.canUndoLastMapPoint(): Boolean =
     when (mode) {
         PhoneRouteCreationMode.CURRENT_TO_DESTINATION,
@@ -202,6 +203,7 @@ internal fun PhoneRouteToolsUiState.canUndoLastMapPoint(): Boolean =
         null -> false
     }
 
+@Suppress("CyclomaticComplexMethod") // Keeps the existing branch order unchanged.
 internal fun PhoneRouteToolsUiState.undoLastMapPoint(): PhoneRouteToolsUiState {
     if (!canUndoLastMapPoint()) return this
     return when (mode) {

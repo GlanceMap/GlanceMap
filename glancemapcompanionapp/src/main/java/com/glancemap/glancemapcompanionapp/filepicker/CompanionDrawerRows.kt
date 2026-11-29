@@ -54,6 +54,7 @@ internal sealed interface DrawerRowAction {
     ) : DrawerRowAction
 }
 
+@Suppress("LongParameterList") // Keeps the existing explicit inputs unchanged.
 @Composable
 internal fun companionDrawerRow(
     label: String,

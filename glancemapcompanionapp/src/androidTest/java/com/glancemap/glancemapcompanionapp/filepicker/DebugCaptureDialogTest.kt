@@ -23,11 +23,12 @@ class DebugCaptureDialogTest {
     @Test
     fun latestCaptureAndStartActionsAreOnOneRowAndPreviousCaptureIsRemoved() {
         var dismissed = false
+        val viewModel = FileTransferViewModel()
         composeRule.setContent {
             MaterialTheme {
                 DebugCaptureDialog(
                     context = composeRule.activity,
-                    viewModel = FileTransferViewModel(),
+                    viewModel = viewModel,
                     debugCaptureState = PhoneDebugCaptureState(sessionId = 1L, hasPreviousCapture = true),
                     onDismiss = { dismissed = true },
                 )

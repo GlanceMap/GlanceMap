@@ -6,6 +6,7 @@ import com.glancemap.glancemapcompanionapp.map.*
 import com.glancemap.trailcore.geo.GeoPoint
 import kotlinx.coroutines.delay
 
+@Suppress("ReturnCount") // Keeps the existing early exits unchanged.
 internal fun phoneHikeMapMarkers(ui: PhoneHikeUiState): List<PhoneMapPointSelectionMarker> {
     val model = ui.model ?: return emptyList()
     val plan = ui.plan ?: return emptyList()
@@ -84,7 +85,7 @@ internal fun phoneHikeCameraAction(
 }
 
 @Composable
-@Suppress("FunctionNaming") // Compose UI functions use uppercase names.
+@Suppress("FunctionNaming", "LongParameterList") // Compose UI functions use uppercase names.
 internal fun PhoneHikeMapEffects(
     controller: PhoneHikeViewModel?,
     ui: PhoneHikeUiState,

@@ -237,7 +237,7 @@ private fun PhoneRecordingSettingsSection(
 
 /** Compact control stays beside recenter while the recording panel is closed. */
 @Composable
-@Suppress("FunctionNaming") // Compose UI functions use uppercase names.
+@Suppress("FunctionNaming", "LongMethod") // Compose UI functions use uppercase names.
 internal fun PhoneRecordingQuickControl(
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,

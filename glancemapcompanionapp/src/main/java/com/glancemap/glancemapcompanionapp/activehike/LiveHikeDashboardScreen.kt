@@ -45,6 +45,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -85,6 +86,7 @@ class LiveWatchEndedRecording(
     val onClear: () -> Unit,
 )
 
+@Suppress("LongParameterList") // Keeps the existing explicit inputs unchanged.
 @Composable
 fun LiveHikeDashboardScreen(
     update: PhoneActiveHikeSnapshot,
@@ -129,7 +131,7 @@ private fun ColumnScope.LiveWatchSession(
     WatchRecStatusBanner(snapshot, now)
     WatchConnectionIndicator(update, now)
     if (navigating) {
-        if (recordingShown) WatchSectionTitle(context.getString(R.string.live_watch_navigation))
+        if (recordingShown) WatchSectionTitle(stringResource(R.string.live_watch_navigation))
         RouteProgress(snapshot)
         if (dashboard == null) {
             phoneActivityMetricTiles(watchRouteMetrics(context, snapshot, isMetric))
@@ -138,7 +140,7 @@ private fun ColumnScope.LiveWatchSession(
         }
     }
     if (recordingShown) {
-        if (navigating) WatchSectionTitle(context.getString(R.string.live_hike_recording))
+        if (navigating) WatchSectionTitle(stringResource(R.string.live_hike_recording))
         if (dashboard == null) {
             phoneActivityMetricTiles(watchRecordingMetrics(context, snapshot, isMetric))
         } else {
@@ -195,11 +197,11 @@ private fun ColumnScope.EndedRecordingSection(
         ) {
             Icon(Icons.Filled.Stop, contentDescription = null, modifier = Modifier.size(16.dp))
             Text(
-                text = context.getString(R.string.live_watch_recording_ended_at, ended.endedAtEpochMillis.toLiveTimeText()),
+                text = stringResource(R.string.live_watch_recording_ended_at, ended.endedAtEpochMillis.toLiveTimeText()),
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.weight(1f),
             )
-            TextButton(onClick = onClear) { Text(context.getString(R.string.live_watch_clear)) }
+            TextButton(onClick = onClear) { Text(stringResource(R.string.live_watch_clear)) }
         }
     }
     if (dashboard == null) {
@@ -239,7 +241,7 @@ private fun WatchConnectionIndicator(
         CircularProgressIndicator(modifier = Modifier.size(14.dp), strokeWidth = 2.dp)
         Text(
             text =
-                LocalContext.current.getString(
+                stringResource(
                     R.string.live_watch_waiting_last_sync,
                     update.receivedAtEpochMillis.toLiveTimeWithSecondsText(),
                 ),

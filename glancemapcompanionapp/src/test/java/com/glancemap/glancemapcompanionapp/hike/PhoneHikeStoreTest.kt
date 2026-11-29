@@ -57,7 +57,8 @@ class PhoneHikeStoreTest {
     fun oldWorkspaceWithoutPreviewTabsLoadsWithNoExtraTabs() {
         val folder = temporary.newFolder()
         File(folder, "workspace.json").writeText(
-            """{"todayId":null,"previewId":null,"previewSelected":false,"plans":[],"todayPlan":null,"routeTitles":{}}""",
+            "{\"todayId\":null,\"previewId\":null,\"previewSelected\":false," +
+                "\"plans\":[],\"todayPlan\":null,\"routeTitles\":{}}",
         )
 
         assertTrue(PhoneHikeStore(folder).load().previewTabs.isEmpty())

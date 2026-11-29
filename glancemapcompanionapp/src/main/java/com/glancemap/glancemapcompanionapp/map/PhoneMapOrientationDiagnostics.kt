@@ -41,6 +41,7 @@ internal class PhoneMapOrientationDiagnostics {
     private var lastLoggedAtMs: Long? = null
     private var lastSignature: String? = null
 
+    @Suppress("ReturnCount") // Keeps the existing early exits unchanged.
     fun record(
         captureSessionId: Long,
         nowMs: Long,

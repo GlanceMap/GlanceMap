@@ -24,6 +24,9 @@ class PhoneWorldWindElevationTest {
         return phoneWorldWindElevationGrid(bounds, dimensions, local, read)
     }
 
+    @Suppress(
+        "DestructuringDeclarationWithTooManyEntries",
+    ) // Kept as written; this lint cleanup does not restructure it.
     @Test
     fun adaptiveZoomKeepsOnlineTileCountBoundedAtTheEquatorAndHighLatitudes() {
         for ((south, west, north, east) in listOf(

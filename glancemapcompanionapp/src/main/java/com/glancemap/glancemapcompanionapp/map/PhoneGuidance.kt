@@ -221,6 +221,11 @@ internal object PhoneGuidanceFeedbackChanges {
     }
 }
 
+@Suppress(
+    "ComplexCondition",
+    "LongParameterList",
+    "ReturnCount",
+) // Keeps the existing branch order, early exits, explicit inputs unchanged.
 internal fun phoneGuidanceVoiceInstructionKey(
     guidance: TrailGuidanceState,
     paused: Boolean,
@@ -342,6 +347,7 @@ internal val PHONE_OFF_ROUTE_REPEATS = listOf(30, 60, 120)
 
 internal enum class PhoneGuidanceFeedbackEvent { OFF_ROUTE, BACK_ON_ROUTE, ARRIVAL }
 
+@Suppress("ReturnCount") // Keeps the existing early exits unchanged.
 internal fun phoneGuidanceFeedbackEvent(
     previous: TrailGuidanceState?,
     current: TrailGuidanceState,
@@ -416,7 +422,11 @@ internal class PhoneGuidanceDraftStore(
 
     fun saveProgress(progress: PhoneGuidanceProgressDraft) = write(progressFile, progress)
 
-    fun loadProgress(): PhoneGuidanceProgressDraft = read<PhoneGuidanceProgressDraft>(progressFile, progressType) ?: PhoneGuidanceProgressDraft()
+    fun loadProgress(): PhoneGuidanceProgressDraft =
+        read<PhoneGuidanceProgressDraft>(
+            progressFile,
+            progressType,
+        ) ?: PhoneGuidanceProgressDraft()
 
     fun clear() {
         routeFile.delete()
@@ -450,4 +460,6 @@ internal class PhoneGuidanceDraftStore(
 
 internal fun PhoneGuidanceUiState.isNavigating(): Boolean = session != null && message != PhoneGuidanceMessage.FAILED
 
-internal fun TrailGuidanceState.isFollowingRoute(): Boolean = mode == TrailGuidanceMode.FOLLOW_ROUTE || mode == TrailGuidanceMode.FINISHED
+internal fun TrailGuidanceState.isFollowingRoute(): Boolean =
+    mode == TrailGuidanceMode.FOLLOW_ROUTE ||
+        mode == TrailGuidanceMode.FINISHED

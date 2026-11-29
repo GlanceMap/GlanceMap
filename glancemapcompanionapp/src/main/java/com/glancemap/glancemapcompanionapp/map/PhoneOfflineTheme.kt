@@ -260,6 +260,7 @@ internal object PhoneOfflineThemeCatalog {
         }.getOrElse { PhoneOfflineRenderTheme(MapsforgeThemes.DEFAULT, fallbackUsed = true) }
     }
 
+    @Suppress("LongMethod") // Keeps the existing branch order unchanged.
     private fun buildTheme(
         config: PhoneOfflineThemeConfig,
         context: Context,

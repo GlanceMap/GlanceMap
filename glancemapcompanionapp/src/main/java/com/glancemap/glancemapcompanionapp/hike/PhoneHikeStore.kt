@@ -9,6 +9,7 @@ internal class PhoneHikeStore(
 ) {
     private val gson = Gson()
 
+    @Suppress("CyclomaticComplexMethod") // Keeps the existing branch order unchanged.
     fun load(): PhoneHikeWorkspaceData {
         val file = File(directory, "workspace.json")
         if (!file.exists()) return PhoneHikeWorkspaceData()
@@ -50,17 +51,25 @@ internal class PhoneHikeStore(
     fun saveRoute(route: PhoneHikeRoute) = write(routeFile(route.id), route)
 
     fun loadRoute(id: String): PhoneHikeRoute? =
-        routeFile(id).takeIf(File::isFile)?.reader()?.use { gson.fromJson(it, PhoneHikeRoute::class.java) }?.also { route ->
-            require(route.id == id && route.trackId.isNotBlank() && route.title.isNotBlank())
-            require(route.points.size >= 2 && route.routeOffsetMeters.isFinite() && route.routeOffsetMeters >= 0.0)
-            require(route.etaConfig.flatSpeedMps.isFinite() && route.etaConfig.flatSpeedMps > 0.0)
-            route.points.forEach { point ->
-                require(point.location.latitude.isFinite() && point.location.latitude in -90.0..90.0)
-                require(point.location.longitude.isFinite() && point.location.longitude in -180.0..180.0)
-                require(point.elevationMeters?.isFinite() != false)
+        routeFile(id)
+            .takeIf(File::isFile)
+            ?.reader()
+            ?.use {
+                gson.fromJson(
+                    it,
+                    PhoneHikeRoute::class.java,
+                )
+            }?.also { route ->
+                require(route.id == id && route.trackId.isNotBlank() && route.title.isNotBlank())
+                require(route.points.size >= 2 && route.routeOffsetMeters.isFinite() && route.routeOffsetMeters >= 0.0)
+                require(route.etaConfig.flatSpeedMps.isFinite() && route.etaConfig.flatSpeedMps > 0.0)
+                route.points.forEach { point ->
+                    require(point.location.latitude.isFinite() && point.location.latitude in -90.0..90.0)
+                    require(point.location.longitude.isFinite() && point.location.longitude in -180.0..180.0)
+                    require(point.elevationMeters?.isFinite() != false)
+                }
+                require(phoneHikeRouteId(route.trackId, route.points, route.routeOffsetMeters) == id)
             }
-            require(phoneHikeRouteId(route.trackId, route.points, route.routeOffsetMeters) == id)
-        }
 
     private fun routeFile(id: String): File {
         require(id.matches(Regex("[0-9a-f]{64}")))

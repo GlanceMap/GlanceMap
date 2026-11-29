@@ -35,6 +35,7 @@ internal data class PhoneMapTrackOverlays(
 )
 
 /** Builds route overlays outside the map screen's JVM method. */
+@Suppress("LongMethod") // Keeps the existing branch order unchanged.
 @Composable
 internal fun rememberPhoneMapTrackOverlays(inputs: PhoneMapTrackOverlayInputs): PhoneMapTrackOverlays {
     val recordingDisplayName = stringResource(R.string.phone_rec_activity_name)

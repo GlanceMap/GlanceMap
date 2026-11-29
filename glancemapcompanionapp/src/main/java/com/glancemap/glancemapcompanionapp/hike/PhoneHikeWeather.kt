@@ -33,6 +33,7 @@ internal fun PhoneHikeUiState.routeZone(): ZoneId =
         .mapNotNull { id -> id?.let { runCatching { ZoneId.of(it) }.getOrNull() } }
         .firstOrNull() ?: ZoneId.systemDefault()
 
+@Suppress("LongParameterList") // Keeps the existing explicit inputs unchanged.
 internal fun phoneHikeArrivalInstant(
     model: PhoneHikeRouteModel,
     plan: PhoneHikePlan,

@@ -1,3 +1,5 @@
+@file:Suppress("TooManyFunctions") // Splitting or renaming this file is a separate refactor.
+
 package com.glancemap.trailcore.guidance
 
 private const val GUIDANCE_ACTIVITY_PROFILE_BIKE = "BIKE"
@@ -373,7 +375,10 @@ class TrailGuidanceAlertTracker {
         val signature = "${event.outcome}:${event.trigger}:${event.reason}"
         if (lastOutcomeSignatures[event.instructionKey] == signature) return null
         lastOutcomeSignatures[event.instructionKey] = signature
-        if (event.outcome == TrailGuidanceAlertOutcome.FIRED || event.outcome == TrailGuidanceAlertOutcome.MISSED_WINDOW) {
+        if (
+            event.outcome == TrailGuidanceAlertOutcome.FIRED ||
+            event.outcome == TrailGuidanceAlertOutcome.MISSED_WINDOW
+        ) {
             terminalInstructionKeys += event.instructionKey
         }
         return event.copy(

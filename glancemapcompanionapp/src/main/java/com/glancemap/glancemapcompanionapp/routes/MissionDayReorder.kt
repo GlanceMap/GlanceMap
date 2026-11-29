@@ -44,7 +44,9 @@ internal fun missionDragShift(
 internal fun MissionPlanDay.canBeDragged(): Boolean = isRestDay
 
 /** How the dragged day would read in its target slot, so the row previews its new date while moving. */
-internal fun MissionPlanDay.previewIn(slot: MissionPlanDay): MissionPlanDay = copy(dayNumber = slot.dayNumber, plannedDate = slot.plannedDate)
+internal fun MissionPlanDay.previewIn(
+    slot: MissionPlanDay,
+): MissionPlanDay = copy(dayNumber = slot.dayNumber, plannedDate = slot.plannedDate)
 
 /** Long-press drag state for the recap list; only one day off moves at a time. */
 @Stable
@@ -73,7 +75,9 @@ internal class MissionDayDragState {
 
     fun fromIndex(days: List<MissionPlanDay>): Int = days.indexOfFirst { it.id == draggedDayId }
 
-    fun targetIndex(days: List<MissionPlanDay>): Int = missionDragTargetIndex(fromIndex(days), offsetPx, days.map { pitchesPx[it.id] ?: 0 })
+    fun targetIndex(
+        days: List<MissionPlanDay>,
+    ): Int = missionDragTargetIndex(fromIndex(days), offsetPx, days.map { pitchesPx[it.id] ?: 0 })
 
     fun draggedPitch(days: List<MissionPlanDay>): Int = days.getOrNull(fromIndex(days))?.let { pitchesPx[it.id] } ?: 0
 

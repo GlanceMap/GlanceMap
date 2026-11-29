@@ -65,7 +65,12 @@ internal fun BoxScope.PhoneRouteBuilderCard(
             if (state.draft?.isUpdating == true) {
                 CircularProgressIndicator(Modifier.padding(horizontal = 8.dp).size(16.dp), strokeWidth = 2.dp)
             }
-            RouteBuilderIcon(Icons.Filled.Settings, R.string.route_builder_options, actions.onOpenOptions, !state.isRouting)
+            RouteBuilderIcon(
+                Icons.Filled.Settings,
+                R.string.route_builder_options,
+                actions.onOpenOptions,
+                !state.isRouting,
+            )
             if (state.canUndoLastMapPoint()) {
                 RouteBuilderIcon(
                     Icons.Filled.Delete,

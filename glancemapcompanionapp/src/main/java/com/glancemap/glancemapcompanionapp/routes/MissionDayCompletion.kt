@@ -19,7 +19,9 @@ internal data class MissionArrivalRange(
     /** The linked next stage's finish; null when the next day has its own GPX or there is none. */
     val nextDayEndMeters: Double? = null,
 ) {
-    fun snapped(meters: Double): Double = ((meters / ARRIVAL_SNAP_METERS).roundToLong() * ARRIVAL_SNAP_METERS).coerceIn(minMeters, maxMeters)
+    fun snapped(
+        meters: Double,
+    ): Double = ((meters / ARRIVAL_SNAP_METERS).roundToLong() * ARRIVAL_SNAP_METERS).coerceIn(minMeters, maxMeters)
 
     fun dayMeters(arrivalMeters: Double): Double = arrivalMeters - dayStartMeters
 
@@ -95,7 +97,9 @@ internal fun TrailRouteProfile.arrivalNear(
 }
 
 /** Ticks a day as done, optionally at the position where the hiker really stopped. */
-internal fun MissionPlanDay.completedAt(arrivalMeters: Double?): MissionPlanDayUpdate = toUpdate().copy(endDistanceMeters = arrivalMeters ?: endDistanceMeters, completed = true)
+internal fun MissionPlanDay.completedAt(
+    arrivalMeters: Double?,
+): MissionPlanDayUpdate = toUpdate().copy(endDistanceMeters = arrivalMeters ?: endDistanceMeters, completed = true)
 
 internal fun MissionPlanUiState.tripProgress(): MissionTripProgress {
     val hikes = planDays.filterNot(MissionPlanDay::isRestDay)
@@ -122,7 +126,12 @@ internal fun MissionPlanUiState.gapToNextDayMeters(dayId: String): Double? {
     }
 }
 
-private fun MissionPlanUiState.nextHikingDay(day: MissionPlanDay): MissionPlanDay? = planDays.filter { !it.isRestDay && it.dayNumber > day.dayNumber }.minByOrNull(MissionPlanDay::dayNumber)
+private fun MissionPlanUiState.nextHikingDay(
+    day: MissionPlanDay,
+): MissionPlanDay? =
+    planDays
+        .filter { !it.isRestDay && it.dayNumber > day.dayNumber }
+        .minByOrNull(MissionPlanDay::dayNumber)
 
 private fun MissionPlanDay.isLinkedAfter(previous: MissionPlanDay): Boolean =
     stageGroupId != null &&

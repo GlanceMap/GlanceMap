@@ -37,6 +37,7 @@ internal object PhoneCustomThemes {
     @Synchronized
     fun installed(): List<RenderThemeSource.External> = checkNotNull(store).themes()
 
+    @Suppress("NestedBlockDepth") // Keeps the existing branch order unchanged.
     @Synchronized
     fun import(
         context: Context,
@@ -111,6 +112,7 @@ internal fun phoneExternalRenderTheme(
         }
     }
 
+@Suppress("TooGenericExceptionCaught") // Keeps the existing failure handling unchanged.
 private fun validatePhoneTheme(
     context: Context,
     source: RenderThemeSource.External,

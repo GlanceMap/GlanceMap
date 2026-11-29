@@ -149,6 +149,7 @@ object CompanionGpxRouteParser {
             )
         }
 
+    @Suppress("ReturnCount") // Keeps the existing early exits unchanged.
     private fun Element.guidanceHint(): TrailGuidanceHint? {
         val voiceHint =
             descendantsNamed(VOICE_HINT_TAG)

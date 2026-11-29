@@ -172,6 +172,7 @@ private fun offlineSurfaceDetail(
     renderActive: Boolean,
 ): String = "surface=offline role=${role.name.lowercase()} render_active=$renderActive"
 
+@Suppress("LongParameterList") // Keeps the existing explicit inputs unchanged.
 @Composable
 internal fun offlineMapSurface(
     state: PhoneOfflineMapSurfaceState,
@@ -266,7 +267,7 @@ private fun rememberPhoneOfflineMapVisibleArea(holder: PhoneOfflineMapsforgeView
 }
 
 /** Persistent Android host for one Mapsforge MapView and its delayed renderer lifecycle. */
-@Suppress("TooManyFunctions") // Explicit callbacks make Mapsforge ownership easy to audit.
+@Suppress("TooManyFunctions", "LargeClass") // Explicit callbacks make Mapsforge ownership easy to audit.
 internal class PhoneOfflineMapsforgeView(
     context: Context,
     transparentBackground: Boolean,
@@ -577,6 +578,7 @@ internal class PhoneOfflineMapsforgeView(
         PhoneMapLayerMutationCoordinator.setGestureActive(mapView, false)
     }
 
+    @Suppress("ReturnCount") // Keeps the existing early exits unchanged.
     fun render(state: PhoneOfflineMapSurfaceState) {
         if (disposed) return
         if (renderer.isPreparingBaseLayer && !state.hasSameBaseRequestAs(latestState)) {
@@ -596,6 +598,7 @@ internal class PhoneOfflineMapsforgeView(
         schedulePendingRendererWorkIfReady()
     }
 
+    @Suppress("ReturnCount") // Keeps the existing early exits unchanged.
     fun orientationDiagnosticSample(): PhoneMapOrientationRenderSample? {
         if (disposed || !isShown) return null
         val state = latestState ?: return null
@@ -824,6 +827,7 @@ internal class PhoneOfflineMapsforgeView(
         appliedCompassPresentation = presentation
     }
 
+    @Suppress("ReturnCount") // Keeps the existing early exits unchanged.
     private fun applyCameraOverride(camera: PhoneMapCameraSnapshot?) {
         val target = camera?.forMapMode(latestState?.gestureMapMode ?: currentMapMode) ?: return
         if (centeredTouch.isLocked || rotationDetector.rotateGestureDetector.isInProgress) return
@@ -882,6 +886,11 @@ internal class PhoneOfflineMapsforgeView(
         }
     }
 
+    @Suppress(
+        "CyclomaticComplexMethod",
+        "LongMethod",
+        "LongParameterList",
+    ) // Keeps the existing branch order, explicit inputs unchanged.
     private fun updateLocation(
         location: PhoneMapLocation?,
         mapMode: PhoneMapMode,

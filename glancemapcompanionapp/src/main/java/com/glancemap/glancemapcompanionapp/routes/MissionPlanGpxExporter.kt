@@ -6,6 +6,7 @@ import java.lang.StringBuilder
 
 /** Creates a transferable GPX for a mission-day segment without saving another library route. */
 internal object MissionPlanGpxExporter {
+    @Suppress("CyclomaticComplexMethod", "LongMethod") // Keeps the existing branch order unchanged.
     fun export(
         day: MissionPlanDay,
         routeTitle: String,

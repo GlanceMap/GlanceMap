@@ -9,6 +9,7 @@ private const val GUIDANCE_ACTIVITY_PROFILE_BIKE = "BIKE"
  * profile fallback) turns that distance into time until the haptic alert window, allowing the
  * GPS request to stay slow while cruising and become responsive before a manoeuvre.
  */
+@Suppress("ReturnCount") // Keeps the existing early exits unchanged.
 fun resolveAdaptiveTrailGuidanceGpsIntervalMs(
     state: TrailGuidanceState,
     currentSpeedMps: Float?,

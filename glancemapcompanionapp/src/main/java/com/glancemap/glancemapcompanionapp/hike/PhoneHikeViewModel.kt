@@ -95,6 +95,10 @@ internal data class PhoneHikeUiState(
 }
 
 /** The saved hike and disposable preview have independent identities and planning metadata. */
+@Suppress(
+    "LargeClass",
+    "TooManyFunctions",
+) // Splitting this type is a separate refactor; lint cleanup keeps it intact.
 internal class PhoneHikeViewModel(
     application: Application,
 ) : AndroidViewModel(application) {
@@ -222,6 +226,7 @@ internal class PhoneHikeViewModel(
             }
         }
 
+    @Suppress("CyclomaticComplexMethod", "LongMethod") // Keeps the existing branch order unchanged.
     private fun prepare(
         item: PhoneLibraryItem,
         day: MissionPlanDay?,
@@ -563,6 +568,7 @@ internal class PhoneHikeViewModel(
         updateLocation(latestLocation)
     }
 
+    @Suppress("ReturnCount") // Keeps the existing early exits unchanged.
     fun inspect(distanceMeters: Double) {
         val model = state.value.model ?: return
         val point = model.atDistance(distanceMeters) ?: return
@@ -732,6 +738,7 @@ internal class PhoneHikeViewModel(
             )
     }
 
+    @Suppress("ComplexCondition", "ReturnCount") // Keeps the existing branch order, early exits unchanged.
     fun saveCheckpoint(
         name: String,
         stopMinutes: Int,
@@ -875,6 +882,12 @@ internal class PhoneHikeViewModel(
         return model != null && model.route.id == guidanceRouteId && session.reversed == model.reversed
     }
 
+    @Suppress(
+        "InstanceOfCheckForException",
+        "LongMethod",
+        "ReturnCount",
+        "TooGenericExceptionCaught",
+    ) // Keeps the existing failure handling, branch order, early exits unchanged.
     fun loadWeather(forceRefresh: Boolean = false) {
         val model = state.value.model ?: return
         val plan = state.value.plan ?: return
@@ -974,6 +987,10 @@ internal class PhoneHikeViewModel(
             }
     }
 
+    @Suppress(
+        "InstanceOfCheckForException",
+        "TooGenericExceptionCaught",
+    ) // Keeps the existing failure handling unchanged.
     private suspend fun guarded(action: suspend () -> Unit) {
         try {
             action()

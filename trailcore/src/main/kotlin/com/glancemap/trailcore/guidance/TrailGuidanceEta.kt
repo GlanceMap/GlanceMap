@@ -46,7 +46,14 @@ data class TrailGuidanceEtaProjection(
 ) {
     val totalSeconds: Double? get() = cumulativeSeconds.lastOrNull()
 
-    fun secondsAtPointIndex(index: Int): Double? = if (cumulativeSeconds.isEmpty()) null else cumulativeSeconds[index.coerceIn(0, cumulativeSeconds.lastIndex)]
+    fun secondsAtPointIndex(
+        index: Int,
+    ): Double? =
+        if (cumulativeSeconds.isEmpty()) {
+            null
+        } else {
+            cumulativeSeconds[index.coerceIn(0, cumulativeSeconds.lastIndex)]
+        }
 
     fun secondsAtRoutePosition(
         segmentIndex: Int,
@@ -58,6 +65,7 @@ data class TrailGuidanceEtaProjection(
         return cumulativeSeconds[index] + t * (cumulativeSeconds[index + 1] - cumulativeSeconds[index])
     }
 
+    @Suppress("ReturnCount") // Keeps the existing early exits unchanged.
     fun remainingSecondsAtDistance(
         cumulativeDistancesMeters: List<Double>,
         distanceFromStartMeters: Double?,
@@ -81,6 +89,7 @@ data class TrailGuidanceEtaProjection(
     }
 }
 
+@Suppress("CyclomaticComplexMethod", "ReturnCount") // Keeps the existing branch order, early exits unchanged.
 fun buildTrailGuidanceEtaProjection(
     points: List<TrailPoint>,
     cumulativeDistancesMeters: List<Double>,
@@ -143,6 +152,7 @@ fun buildTrailGuidanceEtaProjection(
     return TrailGuidanceEtaProjection(cumulative)
 }
 
+@Suppress("ReturnCount") // Keeps the existing early exits unchanged.
 fun applyStaminaFlatSpeedAdjustment(
     flatSpeedMps: Double,
     totalDistanceMeters: Double,
@@ -196,6 +206,7 @@ private fun interpolateStaminaMultiplier(
     return startMultiplier + (endMultiplier - startMultiplier) * fraction
 }
 
+@Suppress("ReturnCount") // Keeps the existing early exits unchanged.
 fun applyBikePhysicsSpeedAdjustment(
     flatSpeedMps: Double,
     grade: Double,
@@ -251,6 +262,7 @@ fun applyBikePhysicsSpeedAdjustment(
     }
 }
 
+@Suppress("ReturnCount") // Keeps the existing early exits unchanged.
 private fun solveCyclingSpeedForWheelPower(
     targetWheelPower: Double,
     grade: Double,
@@ -291,6 +303,7 @@ private fun cyclingWheelPowerForSpeed(
     return (gravityForce + rollingForce + aerodynamicForce) * speedMps
 }
 
+@Suppress("ReturnCount") // Keeps the existing early exits unchanged.
 private fun applyAdvancedVerticalRateAdjustment(
     candidateSpeedMps: Double,
     elevationDeltaMeters: Double?,
