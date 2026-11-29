@@ -33,3 +33,12 @@ internal fun shouldWaitForPhoneOfflineMapStartup(
         installedMaps.none { installed -> installed.selectionIdentity == selected.selectionIdentity }
     }
 }
+
+/**
+ * Hides the map while a data storage move renames and deletes the offline files under it.
+ * The online base reads nothing from that storage, so it stays visible (view-only).
+ */
+internal fun phoneMapHiddenDuringStorageMove(
+    storageMoveActive: Boolean,
+    source: PhoneMapSource,
+): Boolean = storageMoveActive && source != PhoneMapSource.Online

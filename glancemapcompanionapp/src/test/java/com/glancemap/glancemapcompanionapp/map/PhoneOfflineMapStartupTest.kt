@@ -172,4 +172,15 @@ class PhoneOfflineMapStartupTest {
             ),
         )
     }
+
+    @Test
+    fun storageMoveKeepsOnlyTheOnlineBaseVisible() {
+        assertFalse(phoneMapHiddenDuringStorageMove(storageMoveActive = true, source = PhoneMapSource.Online))
+        assertTrue(
+            phoneMapHiddenDuringStorageMove(storageMoveActive = true, source = PhoneMapSource.Offline(installed)),
+        )
+        assertFalse(
+            phoneMapHiddenDuringStorageMove(storageMoveActive = false, source = PhoneMapSource.Offline(installed)),
+        )
+    }
 }

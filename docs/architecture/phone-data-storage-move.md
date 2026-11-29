@@ -26,6 +26,14 @@ journaled transaction (`GlanceMap-storage-migration.properties` in `filesDir`).
 5. **Cleanup** — the new tree must match the manifest exactly. Only then is the location
    switched, and the source data, backup and manifest deleted.
 
+## Map during a move
+
+While a move runs, the map stays visible only on the online base map, and only for viewing:
+camera gestures, location and the overlays already loaded keep working, but map taps and long
+presses do nothing and no POIs are queried, because map tools read or write the data being
+moved. An offline base map is swapped for the online one when the move starts and restored
+after it; an offline comparison layer is hidden and comes back once the move ends.
+
 ## Safety
 
 Until cleanup has verified the new tree, every original target file exists either in the

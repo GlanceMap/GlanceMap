@@ -2697,6 +2697,8 @@ internal fun CompanionMapScreen(
     val onMapTap: (PhoneMapCoordinate) -> Unit = mapTap@{ point ->
         // A tap that just missed the mode button is neither a map tap nor a feature tap.
         if (mapTapGuard.isLastTouchGuarded()) return@mapTap
+        // Map tools read or write the data being moved, so the map stays view-only during a move.
+        if (storageMigrationState.phase.isPhoneStorageMigrationActive()) return@mapTap
         idleMapTap = null
         mapFeatureJob?.cancel()
         identifiedMapFeature = null
@@ -2783,7 +2785,7 @@ internal fun CompanionMapScreen(
             selectedPoi = poi
         }
     }
-    val onMapLongPress: (PhoneMapCoordinate) -> Unit = fun(point) {
+    val handleMapLongPress: (PhoneMapCoordinate) -> Unit = fun(point) {
         if (weatherPointSelection) {
             onWeatherPointSelected(point, null)
             return
@@ -2956,6 +2958,10 @@ internal fun CompanionMapScreen(
             routeAnalysisJob = job
         }
     }
+    // Map tools read or write the data being moved, so the map stays view-only during a move.
+    val onMapLongPress: (PhoneMapCoordinate) -> Unit = { point ->
+        if (!storageMigrationState.phase.isPhoneStorageMigrationActive()) handleMapLongPress(point)
+    }
     val savePoi = {
         val point = poiCreationPoint
         if (point != null && !poiCreationBusy) {
@@ -3058,8 +3064,10 @@ internal fun CompanionMapScreen(
             installedMaps = offlineMaps,
         )
     val comparisonOverlayAlpha = mapUiState.comparison.overlayAlpha()
+    val storageMoveActive = storageMigrationState.phase.isPhoneStorageMigrationActive()
     val selectedOfflineComparison = mapUiState.comparison.layer as? PhoneMapComparisonLayer.Offline
-    val offlineComparison = selectedOfflineComparison
+    // Offline map files are renamed and deleted during a move; the selection returns once it ends.
+    val offlineComparison = selectedOfflineComparison.takeUnless { storageMoveActive }
     val offlineComparisonSelectionGeneration = mapUiState.comparison.selectionGeneration
     val offlineComparisonActive = offlineComparison != null && comparisonOverlayAlpha > 0f
     val onlineComparison =
@@ -3951,10 +3959,7 @@ internal fun CompanionMapScreen(
                         .onSizeChanged { hikeMapViewport = it }
                         .observePhoneMapTouchDowns(mapTapGuard),
             ) {
-                if (
-                    storageMigrationState.phase.isPhoneStorageMigrationActive() ||
-                    waitingForOfflineMaps
-                ) {
+                if (phoneMapHiddenDuringStorageMove(storageMoveActive, mapUiState.source) || waitingForOfflineMaps) {
                     Box(modifier = Modifier.fillMaxSize())
                 } else {
                     when (val source = mapUiState.source) {
@@ -4032,15 +4037,16 @@ internal fun CompanionMapScreen(
                                     distanceMeasurement.takeIf { handover.baseOverlays },
                             )
                             if (!comparisonOwnsSemanticOverlays) {
+                                // POI files are part of the move, so loaded POIs stay but none are queried.
                                 observePoiViewport(
                                     runtime = activeMapRuntime,
-                                    isVisible = mapUiState.contentVisibility.pois,
+                                    isVisible = mapUiState.contentVisibility.pois && !storageMoveActive,
                                     onViewportChanged = onPoiViewportChanged,
                                 )
                                 observePoiSelection(
                                     runtime = activeMapRuntime,
                                     pois = pois,
-                                    isVisible = mapUiState.contentVisibility.pois,
+                                    isVisible = mapUiState.contentVisibility.pois && !storageMoveActive,
                                     onPoiSelected = onHikeAwarePoiSelected,
                                 )
                             }
@@ -4299,13 +4305,13 @@ internal fun CompanionMapScreen(
                                     )
                                     observePoiViewport(
                                         runtime = activeComparisonMapRuntime,
-                                        isVisible = mapUiState.contentVisibility.pois,
+                                        isVisible = mapUiState.contentVisibility.pois && !storageMoveActive,
                                         onViewportChanged = onPoiViewportChanged,
                                     )
                                     observePoiSelection(
                                         runtime = activeComparisonMapRuntime,
                                         pois = pois,
-                                        isVisible = mapUiState.contentVisibility.pois,
+                                        isVisible = mapUiState.contentVisibility.pois && !storageMoveActive,
                                         onPoiSelected = onHikeAwarePoiSelected,
                                     )
                                     observeOnlineUserPan(
@@ -4683,13 +4689,13 @@ internal fun CompanionMapScreen(
                                 if (onlineComparisonActive) {
                                     observePoiViewport(
                                         runtime = activeComparisonMapRuntime,
-                                        isVisible = mapUiState.contentVisibility.pois,
+                                        isVisible = mapUiState.contentVisibility.pois && !storageMoveActive,
                                         onViewportChanged = onPoiViewportChanged,
                                     )
                                     observePoiSelection(
                                         runtime = activeComparisonMapRuntime,
                                         pois = pois,
-                                        isVisible = mapUiState.contentVisibility.pois,
+                                        isVisible = mapUiState.contentVisibility.pois && !storageMoveActive,
                                         onPoiSelected = onHikeAwarePoiSelected,
                                     )
                                     observeOnlineCamera(
