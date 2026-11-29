@@ -1397,6 +1397,7 @@ internal fun FilePickerScreen(
                                                         request.startDate,
                                                         request.days,
                                                         startTime,
+                                                        request.stageSplit,
                                                     ),
                                                 ) { adventure ->
                                                     if (source is MissionRouteSource.File) routeLibraryViewModel.refresh()

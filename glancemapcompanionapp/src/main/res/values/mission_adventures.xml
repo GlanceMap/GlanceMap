@@ -38,6 +38,15 @@
     <string name="adventure_route_waiting">Open or create the adventure that should use this GPX.</string>
     <string name="adventure_daily_start">Usual start time</string>
     <string name="adventure_daily_start_hint">Used for every hiking day. You can change it for a single day.</string>
+    <string name="adventure_stage_split">Split GPX by</string>
+    <string name="adventure_stage_split_walking_time">Estimated walking time</string>
+    <string name="adventure_stage_split_distance">Distance</string>
+    <string name="adventure_stage_split_elevation_gain">Elevation gain</string>
+    <string name="adventure_stage_split_walking_time_description">Similar walking hours per hiking day</string>
+    <string name="adventure_stage_split_distance_description">Similar distance per hiking day</string>
+    <string name="adventure_stage_split_elevation_gain_description">Similar uphill climb per hiking day</string>
+    <string name="adventure_stage_split_selected">Split GPX by %1$s</string>
+    <string name="adventure_stage_split_hint">Use Rebalance remaining days on the mission map to apply this choice to movable stops.</string>
     <string name="adventure_route_to_choose">Plan this stage</string>
     <string name="adventure_route_missing">Route to choose or replace</string>
     <string name="adventure_meals_per_person">Meals · per person</string>

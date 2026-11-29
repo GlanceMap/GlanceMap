@@ -51,6 +51,7 @@ internal class MissionPlanRepository private constructor(
                     update.people,
                     update.notes.normalizedMissionPlanText(),
                     update.defaultStartTime,
+                    savedStageSplit = update.stageSplit.takeUnless { it == MissionStageSplit.WALKING_TIME },
                 )
             val days = current.days.filter { it.adventureId == adventureId }.scheduleAdventure(adventureId, update)
             writeIndex(
@@ -178,16 +179,18 @@ internal class MissionPlanRepository private constructor(
             writeIndex(current.copy(days = days, selectedAdventureId = adventureId))
         }
 
-    /** Spreads the stages that are not done yet evenly again; done days and booked nights stay fixed. */
+    /** Reapplies the adventure's split preference, keeping done days and booked nights fixed. */
     suspend fun rebalanceRemaining(
         adventureId: String,
         profiles: Map<String, TrailRouteProfile>,
     ): MissionPlanIndex =
         mutex.withLock {
             val current = readIndex()
+            val split =
+                current.adventures.firstOrNull { it.id == adventureId }?.stageSplit ?: MissionStageSplit.WALKING_TIME
             val days =
                 current.days
-                    .rebalancedRemainingStages(adventureId, profiles::get)
+                    .rebalancedRemainingStages(adventureId, split, profiles::get)
                     .reviewMovedRestStays(current.days)
             days.validateStageLinks()
             writeIndex(current.copy(days = days))

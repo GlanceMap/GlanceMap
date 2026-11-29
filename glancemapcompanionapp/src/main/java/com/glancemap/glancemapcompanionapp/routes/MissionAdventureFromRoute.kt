@@ -11,6 +11,7 @@ internal fun missionAdventureUpdateForRoute(
     startDate: LocalDate,
     days: Int,
     startTime: String?,
+    stageSplit: MissionStageSplit = MissionStageSplit.WALKING_TIME,
 ): MissionAdventureUpdate =
     MissionAdventureUpdate(
         name = name,
@@ -19,6 +20,7 @@ internal fun missionAdventureUpdateForRoute(
         people = 1,
         notes = null,
         defaultStartTime = startTime,
+        stageSplit = stageSplit,
     )
 
 /** The GPX a new adventure is built from: a saved Library route, or a GPX file that is saved to the Library first. */
@@ -42,14 +44,15 @@ internal suspend fun RouteLibraryRepository.routeIdFor(source: MissionRouteSourc
             requireNotNull(importRoute(source.uri, sourceExportId = source.sourceExportId).selectedRouteId)
     }
 
-/** One GPX for the whole selected adventure, split evenly in walking time across its hiking days. */
+/** One GPX for the whole selected adventure, split across its hiking days by the saved preference. */
 internal suspend fun MissionPlanRepository.planSelectedAdventureRoute(
     routeId: String,
     details: RouteLibraryRouteDetails,
 ): MissionPlanRepository.MissionPlanIndex {
     val current = load()
-    val adventureId =
-        requireNotNull(current.selectedAdventureId) { "Choose an adventure before loading its GPX." }
+    val adventure =
+        requireNotNull(current.selectedAdventure) { "Choose an adventure before loading its GPX." }
+    val adventureId = adventure.id
     val hikes =
         current.days
             .filter { it.adventureId == adventureId && !it.isRestDay }
@@ -62,7 +65,7 @@ internal suspend fun MissionPlanRepository.planSelectedAdventureRoute(
             adventureId,
             routeId,
             hikes.map { it.id },
-            details.profile.suggestStageStops(hikes.size),
+            details.profile.suggestStageStops(hikes.size, adventure.stageSplit),
             details.profile.totalDistanceMeters,
         )
     }

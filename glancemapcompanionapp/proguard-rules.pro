@@ -66,4 +66,5 @@
 -keep enum com.glancemap.glancemapcompanionapp.routes.MissionMeal { *; }
 -keep enum com.glancemap.glancemapcompanionapp.routes.MissionOvernight { *; }
 -keep enum com.glancemap.glancemapcompanionapp.routes.MissionBooking { *; }
+-keep enum com.glancemap.glancemapcompanionapp.routes.MissionStageSplit { *; }
 -keep class com.glancemap.glancemapcompanionapp.weather.WeatherForecastLocation { *; }

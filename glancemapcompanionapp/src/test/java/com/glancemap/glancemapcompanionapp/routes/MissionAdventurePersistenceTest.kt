@@ -20,6 +20,7 @@ class MissionAdventurePersistenceTest {
         val restored = decodeMissionPlanIndex(previousReleasePlan, "Legacy")
         assertEquals("trip", restored.selectedAdventureId)
         assertEquals("day", restored.selectedDayId)
+        assertEquals(MissionStageSplit.WALKING_TIME, restored.selectedAdventure?.stageSplit)
         assertEquals(
             MissionAdventure("trip", "Alpine trip", "2026-10-18", "2026-10-19", 2, "Trip notes"),
             restored.selectedAdventure,

@@ -3,34 +3,48 @@ package com.glancemap.glancemapcompanionapp.routes
 import com.glancemap.trailcore.profile.TrailRouteProfile
 import kotlin.math.roundToLong
 
+internal fun TrailRouteProfile.stageSplitProgress(split: MissionStageSplit): List<Double> =
+    when (split) {
+        MissionStageSplit.WALKING_TIME -> cumulativeEstimatedDurationSeconds
+        MissionStageSplit.DISTANCE -> cumulativeDistanceMeters
+        MissionStageSplit.ELEVATION_GAIN -> cumulativeAscentMeters
+    }
+
 /**
- * Stops that split the GPX between [startMeters] and [endMeters] into [count] days of equal estimated walking
- * time, snapped to 50 m. Falls back to equal distance when the profile has no time estimate.
+ * Stops that split this section of GPX by [split], snapped to 50 m. Uses distance when the selected
+ * metric does not increase within the section.
  */
-internal fun TrailRouteProfile.evenTimeStops(
+internal fun TrailRouteProfile.evenStageStops(
     startMeters: Double,
     endMeters: Double,
     count: Int,
+    split: MissionStageSplit = MissionStageSplit.WALKING_TIME,
 ): List<Double> {
     require(count >= 1 && endMeters > startMeters) { "A rebalanced section needs some GPX distance." }
-    val startSeconds = secondsAt(startMeters)
-    val endSeconds = secondsAt(endMeters)
-    val stops =
+    val progress = stageSplitProgress(split)
+    val distances = cumulativeDistanceMeters
+    val startProgress = interpolate(distances, progress, startMeters)
+    val endProgress = interpolate(distances, progress, endMeters)
+    val rawStops =
         (1 until count).map { stage ->
-            val raw =
-                if (endSeconds > startSeconds) {
-                    metersAt(startSeconds + (endSeconds - startSeconds) * stage / count)
-                } else {
-                    startMeters + (endMeters - startMeters) * stage / count
-                }
-            (raw / REBALANCE_SNAP_METERS).roundToLong() * REBALANCE_SNAP_METERS
+            if (endProgress > startProgress) {
+                val target = startProgress + (endProgress - startProgress) * stage / count
+                interpolate(progress, distances, target)
+            } else {
+                startMeters + (endMeters - startMeters) * stage / count
+            }
         }
-    val boundaries = listOf(startMeters) + stops + endMeters
-    // Snapping must never empty a day; a very short section keeps its exact, unsnapped split.
-    return if (boundaries.zipWithNext().all { (from, to) -> to > from }) {
-        stops
-    } else {
-        (1 until count).map { stage -> startMeters + (endMeters - startMeters) * stage / count }
+    val snapped = rawStops.map { (it / REBALANCE_SNAP_METERS).roundToLong() * REBALANCE_SNAP_METERS }
+
+    fun List<Double>.leavesNonemptyStages(): Boolean {
+        val boundaries = listOf(startMeters) + this + endMeters
+        return boundaries.zipWithNext().all { (from, to) -> to > from }
+    }
+
+    return when {
+        snapped.leavesNonemptyStages() -> snapped
+        split == MissionStageSplit.ELEVATION_GAIN && rawStops.leavesNonemptyStages() -> rawStops
+        else -> (1 until count).map { stage -> startMeters + (endMeters - startMeters) * stage / count }
     }
 }
 
@@ -41,19 +55,23 @@ internal fun TrailRouteProfile.evenTimeStops(
  */
 internal fun List<MissionPlanDay>.rebalancedRemainingStages(
     adventureId: String,
+    split: MissionStageSplit = MissionStageSplit.WALKING_TIME,
     profileFor: (routeId: String) -> TrailRouteProfile?,
 ): List<MissionPlanDay> {
     val moved = mutableMapOf<String, MissionPlanDay>()
-    filter { it.adventureId == adventureId && it.stageGroupId != null && !it.isRestDay }
+    val adventureDays = filter { it.adventureId == adventureId }
+    val bookedRestStops = adventureDays.bookedRestStops()
+    adventureDays
+        .filter { it.stageGroupId != null && !it.isRestDay }
         .groupBy { it.stageGroupId }
         .values
         .forEach { group ->
             val remaining = group.sortedBy { it.dayNumber }.filterNot(MissionPlanDay::completed)
             val profile = remaining.firstOrNull()?.routeId?.let(profileFor) ?: return@forEach
-            remaining.runsBetweenFixedNights().filter { it.size >= 2 }.forEach { run ->
+            remaining.runsBetweenFixedNights(bookedRestStops).filter { it.size >= 2 }.forEach { run ->
                 val start = run.first().startDistanceMeters
                 val end = requireNotNull(run.last().endDistanceMeters)
-                val boundaries = listOf(start) + profile.evenTimeStops(start, end, run.size) + end
+                val boundaries = listOf(start) + profile.evenStageStops(start, end, run.size, split) + end
                 run.forEachIndexed { index, day ->
                     val newEnd = boundaries[index + 1]
                     moved[day.id] =
@@ -69,33 +87,42 @@ internal fun List<MissionPlanDay>.rebalancedRemainingStages(
     return map { moved[it.id] ?: it }
 }
 
-/** True when rebalancing would have something to spread: a done day, then at least two free linked stages. */
-internal fun List<MissionPlanDay>.canRebalanceRemainingStages(): Boolean =
-    any { it.completed && !it.isRestDay } &&
-        filter { it.stageGroupId != null && !it.completed }
-            .groupBy { it.stageGroupId }
-            .values
-            .any { group -> group.sortedBy { it.dayNumber }.runsBetweenFixedNights().any { it.size >= 2 } }
+/** True when at least two linked stages can be spread between the same fixed stops. */
+internal fun List<MissionPlanDay>.canRebalanceRemainingStages(): Boolean {
+    val bookedRestStops = bookedRestStops()
+    return filter { it.stageGroupId != null && !it.completed && !it.isRestDay }
+        .groupBy { it.stageGroupId }
+        .values
+        .any { group -> group.sortedBy { it.dayNumber }.runsBetweenFixedNights(bookedRestStops).any { it.size >= 2 } }
+}
+
+private fun List<MissionPlanDay>.bookedRestStops(): Set<String> =
+    buildSet {
+        val previousHikeIds = mutableMapOf<String?, String>()
+        for (day in sortedBy(MissionPlanDay::dayNumber)) {
+            if (!day.isRestDay) {
+                previousHikeIds[day.adventureId] = day.id
+            } else if (day.booking == MissionBooking.BOOKED) {
+                previousHikeIds[day.adventureId]?.let { add(it) }
+            }
+        }
+    }
 
 /**
  * Splits ordered stages after each booked night, whose position is a fixed point, and wherever the stages stop
  * being contiguous (a done day ticked out of order sits between them).
  */
-private fun List<MissionPlanDay>.runsBetweenFixedNights(): List<List<MissionPlanDay>> {
+private fun List<MissionPlanDay>.runsBetweenFixedNights(bookedRestStops: Set<String>): List<List<MissionPlanDay>> {
     val runs = mutableListOf<MutableList<MissionPlanDay>>(mutableListOf())
     forEach { day ->
         val previous = runs.last().lastOrNull()
         val contiguous = previous == null || previous.endDistanceMeters == day.startDistanceMeters
         if (!contiguous) runs += mutableListOf<MissionPlanDay>()
         runs.last() += day
-        if (day.booking == MissionBooking.BOOKED) runs += mutableListOf<MissionPlanDay>()
+        if (day.booking == MissionBooking.BOOKED || day.id in bookedRestStops) runs += mutableListOf<MissionPlanDay>()
     }
     return runs.filter { it.isNotEmpty() }
 }
-
-private fun TrailRouteProfile.secondsAt(distanceMeters: Double): Double = interpolate(cumulativeDistanceMeters, cumulativeEstimatedDurationSeconds, distanceMeters)
-
-private fun TrailRouteProfile.metersAt(seconds: Double): Double = interpolate(cumulativeEstimatedDurationSeconds, cumulativeDistanceMeters, seconds)
 
 /** Linear interpolation of [values] at [target] on the non-decreasing [axis]. */
 private fun interpolate(

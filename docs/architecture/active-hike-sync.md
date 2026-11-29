@@ -140,6 +140,11 @@ route files.
   day as Today's activity, so its Send to Watch button sends that day.
 - Day distance, ascent, descent, and estimated duration are calculated from the shared trail
   profile over the saved distance range.
+- The adventure's **Split GPX by** preference is used when loading one GPX for the whole trip.
+  It aims for equal estimated walking time (the default for new and older adventures), distance,
+  or elevation gain across hiking days and skips days off. Initial boundaries use GPX points.
+  Elevation gain falls back to distance when there is no ascent. Editing the preference
+  preserves the current stops until the hiker chooses to rebalance.
 - A full-route day sends the original GPX. A bounded day is exported as a disposable GPX in the
   companion cache immediately before transfer; it is not added to the route library.
 - The watch receives a normal GPX through the existing transfer flow. No watch navigation logic or
@@ -177,9 +182,13 @@ route files.
   anywhere on that file, and the tab warns when the next day's GPX starts more than 300 m away.
 - A done day's night can no longer be dragged, and it is drawn faded on the map and profile. The
   recap and the tab show done versus remaining hiking days and distance.
-- **Rebalance remaining days** is optional and asks first: per set of linked stages it spreads the
-  days that are not done yet by equal estimated walking time. Done days and booked nights are fixed
-  points; other moved nights with a planned stay are flagged for review.
+- **Rebalance remaining days** is available when at least two linked, unfinished stages can
+  move between fixed stops, including before the hike starts. After confirmation it uses the
+  adventure's saved split preference within each adjustable section. Completed days and booked
+  nights stay fixed, including a day off booked at the previous day's stop. Other moved
+  nights with a planned stay are flagged for review. A section with no increase in the chosen
+  metric is split by distance. Rebalance normally snaps stops to 50 m. An elevation split can
+  keep its exact stop if snapping would empty a stage.
 - Planned burn per hiker runs the shared recording calorie model (`estimateRecordingCalories`)
   over the day's GPX section, timed by the same pacing estimate as the day's walking time and
   using the phone profile's body, pack and bike weight. The day need adds a 24-hour resting

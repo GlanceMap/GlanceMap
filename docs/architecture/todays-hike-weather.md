@@ -66,9 +66,10 @@ another route is guided or being prepared, whose guidance card then shows its ow
 saved to the Library first, as Save does there, because a mission's days point at Library routes; a received copy
 keeps its export id, so the Library lists it once. On a mission day the chip is **Mission overview** instead, which
 opens that adventure's Mission tab with all its days. The Plan as a mission
-dialog asks for the name (the route title), the hiking days (about seven planned hours each to start, 1 to 30) and
-the start date (the activity's date). Create adds a one-hiker adventure with those dated days and the activity's start
-time to Mission Plan, splits the GPX across them by walking time exactly like loading one GPX for a whole adventure
+dialog asks for the name (the route title), the hiking days (about seven planned hours each to start, 1 to 30),
+the start date (the activity's date), and how to split the GPX (estimated walking time by default, distance,
+or elevation gain). Create adds a one-hiker adventure with those dated days and the activity's start time to
+Mission Plan, then splits the GPX using the saved preference, just as when loading one GPX for a whole adventure
 (`MissionPlanViewModel.createAdventureFromRoute`), then opens its Mission tab. A failure is shown under the chip.
 
 The weather icon shows when the loaded forecasts were fetched (the oldest of them) as a clock time under the cloud,

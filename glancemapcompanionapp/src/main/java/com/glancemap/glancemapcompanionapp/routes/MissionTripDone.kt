@@ -2,6 +2,8 @@
 
 package com.glancemap.glancemapcompanionapp.routes
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -89,6 +91,7 @@ internal fun MissionTripDoneControls(
     }
     if (confirmRebalance) {
         MissionRebalanceDialog(
+            split = uiState.selectedAdventure?.stageSplit ?: MissionStageSplit.WALKING_TIME,
             onDismiss = { confirmRebalance = false },
             onConfirm = {
                 onRebalance()
@@ -100,13 +103,19 @@ internal fun MissionTripDoneControls(
 
 @Composable
 private fun MissionRebalanceDialog(
+    split: MissionStageSplit,
     onDismiss: () -> Unit,
     onConfirm: () -> Unit,
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.trip_rebalance)) },
-        text = { Text(stringResource(R.string.trip_rebalance_message)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.adventure_stage_split_selected, stringResource(split.labelRes())))
+                Text(stringResource(R.string.trip_rebalance_message))
+            }
+        },
         confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(R.string.trip_rebalance_confirm)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_action_cancel)) } },
     )

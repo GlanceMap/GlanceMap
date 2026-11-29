@@ -117,10 +117,10 @@ class MissionDayCompletionTest {
     }
 
     @Test
-    fun evenTimeStopsSplitAFlatSectionEquallyAndSnapTo50Metres() {
+    fun walkingTimeStopsSplitAFlatSectionEquallyAndSnapTo50Metres() {
         val profile = flatProfile(40_000.0)
 
-        val stops = profile.evenTimeStops(17_000.0, 40_000.0, 3)
+        val stops = profile.evenStageStops(17_000.0, 40_000.0, 3)
 
         assertEquals(2, stops.size)
         // A third and two thirds of the way from km 17 to km 40; the fixture's distances are approximate.
@@ -128,7 +128,7 @@ class MissionDayCompletionTest {
         assertEquals(32_333.0, stops[1], 200.0)
         assertEquals(stops[0] - 17_000.0, stops[1] - stops[0], 100.0)
         assertTrue(stops.all { it % 50.0 == 0.0 })
-        assertTrue(profile.evenTimeStops(0.0, 40_000.0, 1).isEmpty())
+        assertTrue(profile.evenStageStops(0.0, 40_000.0, 1).isEmpty())
     }
 
     @Test
@@ -155,8 +155,8 @@ class MissionDayCompletionTest {
     }
 
     @Test
-    fun nothingToRebalanceBeforeAnyDayIsDone() {
-        assertFalse(planDays.canRebalanceRemainingStages())
+    fun linkedStagesCanBeRebalancedBeforeAnyDayIsDone() {
+        assertTrue(planDays.canRebalanceRemainingStages())
     }
 
     private fun flatProfile(meters: Double) =

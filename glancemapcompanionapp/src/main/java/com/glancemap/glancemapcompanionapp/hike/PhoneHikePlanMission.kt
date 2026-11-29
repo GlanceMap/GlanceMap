@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CalendarMonth
@@ -36,6 +38,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.routes.MissionStageSplit
+import com.glancemap.glancemapcompanionapp.routes.MissionStageSplitPicker
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -48,6 +52,7 @@ internal data class PhoneHikeMissionRequest(
     val name: String,
     val days: Int,
     val startDate: LocalDate,
+    val stageSplit: MissionStageSplit = MissionStageSplit.WALKING_TIME,
 )
 
 /** The route numbers the dialog uses for its first day count and its per-day estimate. */
@@ -118,12 +123,13 @@ private fun PhoneHikePlanMissionDialog(
     var days by rememberSaveable { mutableIntStateOf(phoneHikeMissionSuggestedDays(route.walkingSeconds)) }
     var startEpochDay by rememberSaveable { mutableStateOf(route.startDate.toEpochDay()) }
     var pickingDate by rememberSaveable { mutableStateOf(false) }
+    var stageSplit by rememberSaveable { mutableStateOf(MissionStageSplit.WALKING_TIME) }
     val startDate = LocalDate.ofEpochDay(startEpochDay)
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.hike_plan_mission)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
@@ -139,6 +145,7 @@ private fun PhoneHikePlanMissionDialog(
                         modifier = Modifier.testTag("hike-plan-mission-date"),
                     ) { Text(startDate.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))) }
                 }
+                MissionStageSplitPicker(split = stageSplit, onSelect = { stageSplit = it })
                 Text(
                     stringResource(
                         R.string.hike_plan_mission_per_day,
@@ -152,7 +159,7 @@ private fun PhoneHikePlanMissionDialog(
         },
         confirmButton = {
             TextButton(
-                onClick = { onCreate(PhoneHikeMissionRequest(name.trim(), days, startDate)) },
+                onClick = { onCreate(PhoneHikeMissionRequest(name.trim(), days, startDate, stageSplit)) },
                 enabled = name.isNotBlank(),
                 modifier = Modifier.testTag("hike-plan-mission-create"),
             ) { Text(stringResource(R.string.hike_plan_mission_create)) }

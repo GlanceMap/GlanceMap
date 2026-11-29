@@ -136,7 +136,7 @@ class MissionPlanViewModel(
         }
     }
 
-    /** Uses one library GPX for the whole adventure, split evenly in walking time across its hiking days. */
+    /** Uses one library GPX for the whole adventure, split across its hiking days by the saved preference. */
     fun planAdventureRoute(
         routeId: String,
         onPlanned: () -> Unit,

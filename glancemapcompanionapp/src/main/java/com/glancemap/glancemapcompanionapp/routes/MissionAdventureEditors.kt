@@ -24,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -59,6 +60,7 @@ internal fun MissionAdventureEditor(
     var people by remember { mutableStateOf((adventure?.people ?: 1).toString()) }
     var notes by remember { mutableStateOf(adventure?.notes.orEmpty()) }
     var startTime by remember { mutableStateOf(adventure?.defaultStartTime ?: MISSION_DEFAULT_START_TIME) }
+    var stageSplit by rememberSaveable { mutableStateOf(adventure?.stageSplit ?: MissionStageSplit.WALKING_TIME) }
     var pickStartTime by remember { mutableStateOf(false) }
     var dateField by remember { mutableStateOf<Int?>(null) }
     var error by remember { mutableStateOf<Int?>(null) }
@@ -93,6 +95,11 @@ internal fun MissionAdventureEditor(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+                MissionStageSplitPicker(
+                    split = stageSplit,
+                    onSelect = { stageSplit = it },
+                    showRebalanceHint = adventure != null,
+                )
                 OutlinedTextField(
                     people,
                     { people = it },
@@ -130,7 +137,17 @@ internal fun MissionAdventureEditor(
                         else -> null
                     }
                 if (error == null) {
-                    onSave(MissionAdventureUpdate(name.trim(), start, end, requireNotNull(party), notes, startTime))
+                    onSave(
+                        MissionAdventureUpdate(
+                            name = name.trim(),
+                            startDate = start,
+                            endDate = end,
+                            people = requireNotNull(party),
+                            notes = notes,
+                            defaultStartTime = startTime,
+                            stageSplit = stageSplit,
+                        ),
+                    )
                 }
             }) { Text(stringResource(R.string.common_action_save)) }
         },

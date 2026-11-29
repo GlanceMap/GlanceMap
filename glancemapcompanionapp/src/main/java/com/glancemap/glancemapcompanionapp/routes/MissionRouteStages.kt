@@ -4,23 +4,22 @@ import com.glancemap.trailcore.profile.TrailRouteProfile
 import java.util.UUID
 import kotlin.math.abs
 
-internal fun TrailRouteProfile.suggestStageStops(stageCount: Int): List<Double> {
+internal fun TrailRouteProfile.suggestStageStops(
+    stageCount: Int,
+    split: MissionStageSplit = MissionStageSplit.WALKING_TIME,
+): List<Double> {
     val points = cumulativeDistanceMeters.withIndex().distinctBy { it.value }
     require(
         stageCount > 0 && points.size > stageCount && totalDistanceMeters > 0.0,
     ) { "Choose hiking days that each contain some GPX distance." }
+    val progress = stageSplitProgress(split).takeIf { it.last() > 0.0 } ?: cumulativeDistanceMeters
     var previous = 0
     return (1 until stageCount).map { stage ->
-        val targetTime = estimatedDurationSeconds * stage / stageCount
-        val targetDistance = totalDistanceMeters * stage / stageCount
+        val target = progress.last() * stage / stageCount
         val last = points.lastIndex - (stageCount - stage)
         val chosen =
             (previous + 1..last).minBy { index ->
-                if (estimatedDurationSeconds > 0.0) {
-                    abs(cumulativeEstimatedDurationSeconds[points[index].index] - targetTime)
-                } else {
-                    abs(points[index].value - targetDistance)
-                }
+                abs(progress[points[index].index] - target)
             }
         previous = chosen
         points[chosen].value

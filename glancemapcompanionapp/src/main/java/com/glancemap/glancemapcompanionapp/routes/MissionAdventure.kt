@@ -12,6 +12,17 @@ enum class MissionOvernight { UNPLANNED, BIVOUAC, REFUGE, CAMPSITE, OTHER, NONE 
 
 enum class MissionBooking { NOT_REQUIRED, TO_BOOK, BOOKED }
 
+enum class MissionStageSplit {
+    @SerializedName("walking_time")
+    WALKING_TIME,
+
+    @SerializedName("distance")
+    DISTANCE,
+
+    @SerializedName("elevation_gain")
+    ELEVATION_GAIN,
+}
+
 data class MissionAdventure(
     @field:SerializedName(value = "id", alternate = ["a"])
     val id: String,
@@ -28,7 +39,12 @@ data class MissionAdventure(
     /** Usual local start (`HH:mm`) of a hiking day; a day can override it. Missing in older plans. */
     @field:SerializedName(value = "defaultStartTime", alternate = ["g"])
     val defaultStartTime: String? = null,
+    @field:SerializedName("stageSplit")
+    private val savedStageSplit: MissionStageSplit? = null,
 ) {
+    val stageSplit: MissionStageSplit
+        get() = savedStageSplit ?: MissionStageSplit.WALKING_TIME
+
     init {
         require(id.isNotBlank() && name.isNotBlank()) { "An adventure is missing its ID or name." }
         require(
@@ -55,6 +71,7 @@ data class MissionAdventureUpdate(
     val notes: String?,
     /** Usual local start (`HH:mm`) of a hiking day, or null to leave days without one. */
     val defaultStartTime: String? = null,
+    val stageSplit: MissionStageSplit = MissionStageSplit.WALKING_TIME,
 ) {
     val dayCount: Int
         get() = (ChronoUnit.DAYS.between(LocalDate.parse(startDate), LocalDate.parse(endDate)) + 1).toInt()
