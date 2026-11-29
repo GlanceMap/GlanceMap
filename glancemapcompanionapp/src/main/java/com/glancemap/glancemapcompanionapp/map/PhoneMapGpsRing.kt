@@ -59,7 +59,7 @@ internal fun resolvePhoneGpsRawState(
         input.locationOff -> PhoneGpsRawState.GOOD
         !input.hasLocationPermission -> PhoneGpsRawState.UNAVAILABLE
         late -> PhoneGpsRawState.SEARCHING
-        accuracy != null && accuracy <= PHONE_GPS_GOOD_ACCURACY_M -> PhoneGpsRawState.GOOD
+        accuracy <= PHONE_GPS_GOOD_ACCURACY_M -> PhoneGpsRawState.GOOD
         else -> PhoneGpsRawState.POOR
     }
 }
