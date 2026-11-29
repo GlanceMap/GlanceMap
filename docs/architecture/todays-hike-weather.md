@@ -42,7 +42,9 @@ with the forecast on arrival, and "Share plan" sends that as text through the sy
 ## Tabs
 
 Open activities are tabs in the panel's first row; Today's activity is starred and first. A Library tap makes
-the route Today's activity and the previous one stays open as a tab; "+" chooses Today's activity or a new tab.
+the route Today's activity and the previous one stays open as a tab; "+" chooses Today's activity or a new tab,
+or imports a GPX. The three-dot menu after it, placed like the Library's list menu, holds Close all tabs and
+shows only while route tabs are open.
 Every tab can close, Today's included (confirmed only while phone guidance follows it). Closing never
 deletes a plan. At most six tabs stay open. The old single "Route preview" slot is folded into the tab
 list when a saved workspace loads (`PhoneHikeTabs.kt`).

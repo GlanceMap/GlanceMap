@@ -17,6 +17,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ClearAll
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Tab
 import androidx.compose.material.icons.filled.UploadFile
@@ -43,8 +44,9 @@ import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 
 /**
- * The Hike panel's first row: one tab per open hike (Today's hike first, starred), each closable, and a "+" menu
- * that decides whether a route opens as Today's hike or in a new tab.
+ * The Hike panel's first row: one tab per open hike (Today's hike first, starred), each closable, a "+" menu
+ * that decides whether a route opens as Today's hike or in a new tab, and a three-dot menu for the open tabs,
+ * in the same place as the Library's list menu.
  */
 @Suppress("FunctionNaming")
 @Composable
@@ -104,7 +106,8 @@ internal fun PhoneHikeTabRow(
                 }
             }
         }
-        AddMenu(actions, canCloseAll = ids.isNotEmpty(), onCloseAll = controller::requestCloseAllTabs)
+        AddMenu(actions)
+        if (ids.isNotEmpty()) TabOptionsMenu(onCloseAll = controller::requestCloseAllTabs)
     }
 }
 
@@ -165,11 +168,7 @@ private fun HikeTab(
 
 @Suppress("FunctionNaming")
 @Composable
-private fun AddMenu(
-    actions: PhoneHikeTabActions,
-    canCloseAll: Boolean,
-    onCloseAll: () -> Unit,
-) {
+private fun AddMenu(actions: PhoneHikeTabActions) {
     val launcher =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             if (uri != null) actions.onImport(uri)
@@ -200,15 +199,29 @@ private fun AddMenu(
                 enabled = !actions.importing,
                 onClick = { choose { launcher.launch(arrayOf("*/*")) } },
             )
-            if (canCloseAll) {
-                DropdownMenuItem(
-                    text = {
-                        Text(stringResource(R.string.hike_close_all_tabs), color = MaterialTheme.colorScheme.error)
-                    },
-                    leadingIcon = { Icon(Icons.Default.ClearAll, null, tint = MaterialTheme.colorScheme.error) },
-                    onClick = { choose(onCloseAll) },
-                )
-            }
+        }
+    }
+}
+
+/** Actions on the open tabs; sized and placed like the Library's three-dot list menu. */
+@Suppress("FunctionNaming")
+@Composable
+private fun TabOptionsMenu(onCloseAll: () -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { expanded = true }, modifier = Modifier.size(40.dp).testTag("hike-tabs-options")) {
+            Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.hike_tabs_options))
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.hike_close_all_tabs), color = MaterialTheme.colorScheme.error) },
+                leadingIcon = { Icon(Icons.Default.ClearAll, null, tint = MaterialTheme.colorScheme.error) },
+                onClick = {
+                    expanded = false
+                    onCloseAll()
+                },
+                modifier = Modifier.testTag("hike-tabs-close-all"),
+            )
         }
     }
 }
