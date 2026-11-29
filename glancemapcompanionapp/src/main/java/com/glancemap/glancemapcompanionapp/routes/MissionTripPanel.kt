@@ -2,7 +2,9 @@
 
 package com.glancemap.glancemapcompanionapp.routes
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,7 +39,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -51,6 +56,7 @@ import kotlin.math.roundToInt
  * The whole adventure inside the map's Hike panel: one chip per day, the trip's elevation profile coloured per
  * stage, and the selected day's numbers. A day opens in the normal single-day hike view.
  */
+@Suppress("LongParameterList") // The host owns both map picks (day done, night move); the tab only shows them.
 @Composable
 internal fun MissionTripPanel(
     uiState: MissionPlanUiState,
@@ -58,6 +64,7 @@ internal fun MissionTripPanel(
     selectedDayId: String?,
     actions: MissionTripActions,
     arrivalPick: MissionArrivalPickState? = null,
+    nightPick: MissionNightMapPickState? = null,
 ) {
     val adventure = uiState.adventures.firstOrNull { it.id == missionAdventureId }
     // The last dragged night, offered for undo for a few seconds after the drop.
@@ -95,6 +102,7 @@ internal fun MissionTripPanel(
                         selectedDayId,
                         actions,
                         arrivalPick,
+                        nightPick,
                         onNightMoved = { undo = it },
                         onRebalance = {
                             undo = null
@@ -127,14 +135,31 @@ private fun MissionTripContent(
     selectedDayId: String?,
     actions: MissionTripActions,
     arrivalPick: MissionArrivalPickState?,
+    nightPick: MissionNightMapPickState?,
     onNightMoved: (MissionNightUndo) -> Unit,
     onRebalance: () -> Unit,
 ) {
     val stages = uiState.tripStages()
     val selected = stages.firstOrNull { it.day.id == selectedDayId } ?: stages.firstOrNull()
+    var removeDayId by remember { mutableStateOf<String?>(null) }
     arrivalPick?.let { MissionArrivalPickBanner(it, uiState) }
+    nightPick?.let { MissionNightMapPickBanner(it, uiState) }
     MissionTripProgressLine(uiState)
-    MissionTripDayChips(stages, selected?.day?.id, actions.onSelectDay)
+    MissionTripDayChips(stages, selected?.day?.id, actions.onSelectDay) { removeDayId = it }
+    stages.firstOrNull { it.day.id == removeDayId }?.let { stage ->
+        MissionRemoveDayDialog(
+            stage = stage,
+            stages = stages,
+            options = uiState.planDays.removalOptions(stage.day.id),
+            onRemove = { mode ->
+                removeDayId = null
+                // Keep a neighbour selected so the map and profile do not jump back to Day 1.
+                stages.neighbourOf(stage)?.let { actions.onSelectDay(it.day.id) }
+                actions.onRemoveDay(stage.day.id, mode)
+            },
+            onDismiss = { removeDayId = null },
+        )
+    }
     selected?.let { MissionTripSelectedDay(it, uiState.weatherFor(it.day)) }
     MissionTripActionProfile(stages, selected?.day?.id, actions) { drag ->
         onNightMoved(
@@ -195,12 +220,15 @@ private fun MissionTripActionProfile(
     )
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun MissionTripDayChips(
     stages: List<MissionTripStage>,
     selectedDayId: String?,
     onSelectDay: (String) -> Unit,
+    onLongPressDay: (String) -> Unit,
 ) {
+    val haptics = LocalHapticFeedback.current
     val list = rememberLazyListState()
     val selectedIndex = stages.indexOfFirst { it.day.id == selectedDayId }
     LaunchedEffect(selectedIndex) { if (selectedIndex >= 0) list.animateScrollToItem(selectedIndex) }
@@ -208,8 +236,17 @@ private fun MissionTripDayChips(
         items(stages, key = { it.day.id }) { stage ->
             val selected = stage.day.id == selectedDayId
             Card(
-                onClick = { onSelectDay(stage.day.id) },
-                modifier = Modifier.width(DAY_CHIP_WIDTH).testTag("mission-day-chip-${stage.day.dayNumber}"),
+                modifier =
+                    Modifier
+                        .width(DAY_CHIP_WIDTH)
+                        .clip(CardDefaults.shape)
+                        .combinedClickable(
+                            onClick = { onSelectDay(stage.day.id) },
+                            onLongClick = {
+                                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                onLongPressDay(stage.day.id)
+                            },
+                        ).testTag("mission-day-chip-${stage.day.dayNumber}"),
                 colors =
                     CardDefaults.cardColors(
                         containerColor =

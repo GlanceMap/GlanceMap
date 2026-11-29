@@ -122,6 +122,7 @@ import com.glancemap.glancemapcompanionapp.routes.MissionAdventure
 import com.glancemap.glancemapcompanionapp.routes.MissionAdventureShareExporter
 import com.glancemap.glancemapcompanionapp.routes.MissionArrivalPickHost
 import com.glancemap.glancemapcompanionapp.routes.MissionLibraryCheckpoint
+import com.glancemap.glancemapcompanionapp.routes.MissionNightMapPickEffect
 import com.glancemap.glancemapcompanionapp.routes.MissionNightPreview
 import com.glancemap.glancemapcompanionapp.routes.MissionPlanDayUi
 import com.glancemap.glancemapcompanionapp.routes.MissionPlanScreen
@@ -136,10 +137,13 @@ import com.glancemap.glancemapcompanionapp.routes.completedAt
 import com.glancemap.glancemapcompanionapp.routes.liveHikeWeatherContext
 import com.glancemap.glancemapcompanionapp.routes.matchesActiveHike
 import com.glancemap.glancemapcompanionapp.routes.missionAdventureUpdateForRoute
+import com.glancemap.glancemapcompanionapp.routes.movableNightAt
 import com.glancemap.glancemapcompanionapp.routes.rememberMissionArrivalPickState
+import com.glancemap.glancemapcompanionapp.routes.rememberMissionNightMapPickState
 import com.glancemap.glancemapcompanionapp.routes.toUpdate
 import com.glancemap.glancemapcompanionapp.routes.tripMapLayer
 import com.glancemap.glancemapcompanionapp.routes.tripStages
+import com.glancemap.glancemapcompanionapp.routes.withSelectedNight
 import com.glancemap.glancemapcompanionapp.transfer.PhoneWatchUsage
 import com.glancemap.glancemapcompanionapp.transfer.rememberPhoneWatchKnown
 import com.glancemap.glancemapcompanionapp.weather.LocationWeatherViewModel
@@ -197,6 +201,7 @@ internal fun FilePickerScreen(
     var missionTabDayId by rememberSaveable { mutableStateOf<String?>(null) }
     var missionLibraryNightFocus by remember { mutableStateOf<Pair<String, String>?>(null) }
     val missionArrivalPick = rememberMissionArrivalPickState()
+    val missionNightPick = rememberMissionNightMapPickState()
     val missionBaseLayer =
         remember(
             missionTabId,
@@ -225,7 +230,9 @@ internal fun FilePickerScreen(
         missionNightPreview = null
     }
     val missionLayer =
-        remember(missionBaseLayer, missionNightPreview) { missionBaseLayer?.withNightAt(missionNightPreview) }
+        remember(missionBaseLayer, missionNightPreview, missionNightPick.dayId) {
+            missionBaseLayer?.withNightAt(missionNightPreview)?.withSelectedNight(missionNightPick.dayId)
+        }
     val phoneGuidanceState by PhoneGuidanceSessionStore.state.collectAsState()
     LaunchedEffect(hikeSeed, routeLibraryUiState.selectedRouteId, missionPlanUiState.selectedDay?.day?.id) {
         routeLibraryUiState.selectedRouteId?.takeIf { hikeSeed.first && hikeSeed.second == null }?.let { id ->
@@ -404,8 +411,22 @@ internal fun FilePickerScreen(
     }
     // Picking the real stop needs the Mission tab's map; leaving it returns to the "day done" dialog.
     LaunchedEffect(missionTabId, activeHomeArea) {
-        if (missionTabId == null || activeHomeArea != CompanionHomeArea.MAP) missionArrivalPick.pickingOnMap = false
+        if (missionTabId == null || activeHomeArea != CompanionHomeArea.MAP) {
+            missionArrivalPick.pickingOnMap = false
+            missionNightPick.cancel()
+        }
     }
+    MissionNightMapPickEffect(
+        state = missionNightPick,
+        hikeController = hikeController,
+        locate = missionPlanViewModel::arrivalNear,
+        onMove = { dayId, gpxEndMeters ->
+            missionPlanViewModel.changeDay(dayId) { day -> day.toUpdate().copy(endDistanceMeters = gpxEndMeters) }
+        },
+        onOffTrack = {
+            Toast.makeText(context, R.string.mission_night_pick_off_track, Toast.LENGTH_SHORT).show()
+        },
+    )
     // The map already knows how to hand one tapped point to the Hike panel; the Mission tab borrows that.
     LaunchedEffect(missionArrivalPick.pickingOnMap) {
         if (missionArrivalPick.pickingOnMap) {
@@ -985,6 +1006,14 @@ internal fun FilePickerScreen(
                     mapSaveableState.SaveableStateProvider("phone-map") {
                         CompanionMapScreen(
                             missionLayer = missionLayer,
+                            onMissionLongPress = { point, reachMeters ->
+                                val stages = missionPlanUiState.tripStages()
+                                val dayId = missionLayer?.movableNightAt(stages, point, reachMeters)
+                                if (dayId != null && !missionArrivalPick.pickingOnMap) {
+                                    missionNightPick.select(dayId, reachMeters)
+                                }
+                                dayId != null
+                            },
                             mapGpsOff = mapGpsOff,
                             isVisible = mapVisible,
                             weatherPointSelection = weatherPointSelection && mapVisible,
@@ -1363,6 +1392,7 @@ internal fun FilePickerScreen(
                                                     }
                                                 },
                                                 onRebalance = missionPlanViewModel::rebalanceRemainingDays,
+                                                onRemoveDay = missionPlanViewModel::removeDay,
                                                 onOpenPlan = {
                                                     missionPlanShowList = false
                                                     activeHomeArea = CompanionHomeArea.MISSION_PLAN
@@ -1370,6 +1400,7 @@ internal fun FilePickerScreen(
                                                 onUseAdventure = { missionPlanViewModel.selectAdventure(adventureId) },
                                             ),
                                         arrivalPick = missionArrivalPick,
+                                        nightPick = missionNightPick,
                                     )
                                     return@hikeContent
                                 }

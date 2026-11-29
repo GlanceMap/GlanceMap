@@ -310,6 +310,16 @@ class MissionPlanViewModel(
         }
     }
 
+    fun removeDay(
+        dayId: String,
+        mode: MissionDayRemoval,
+    ) {
+        CompanionJourneyDiagnostics.missionPlanMutationStarted(MissionPlanMutationOperation.REMOVE_DAY)
+        viewModelScope.launch {
+            mutate(MissionPlanMutationOperation.REMOVE_DAY) { missionPlanRepository.removeDay(dayId, mode) }
+        }
+    }
+
     fun removeDay(dayId: String) {
         CompanionJourneyDiagnostics.missionPlanMutationStarted(MissionPlanMutationOperation.REMOVE_DAY)
         viewModelScope.launch {

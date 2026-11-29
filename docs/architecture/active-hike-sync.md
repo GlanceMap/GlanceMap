@@ -174,6 +174,18 @@ route files.
   normal day-edit path, so the next day's start follows and a planned stay is flagged for review.
   The two days' lengths preview while dragging; climb, time and burn update after the save.
   **Undo night move** restores the previous finish. Days with their own GPX have no handle.
+- A long trip's profile can be zoomed with a pinch or the zoom buttons (down to a 2 km window); one
+  finger pans when it does not grab a night, and a day picked elsewhere slides into view.
+- The same night can be moved from the map: a long-press on its moon (within the checkpoint
+  tap reach) selects it and draws it in the selection colour, then a tap on the track drops it
+  there. The tap is placed on the GPX between the same limits as the arrival slider (both days at
+  least 500 m long) and saved through the normal day-edit path; a tap more than 150 m (or the
+  long-press reach, if larger) off that stretch asks again. Back or Cancel ends the move.
+- A long-press on a Mission tab day chip removes that day. For a linked stage the dialog asks where
+  its stretch goes: to the day before, to the day after, or split at the middle between both;
+  the first or last stage can also be removed so the trip covers less of the GPX. A done neighbour
+  never takes the stretch. Linked stages stay linked, a neighbour whose night moved is flagged
+  for review, and dates close up so the trip is one day shorter. Other days are simply removed.
 - On a hiking day with its GPX section, **Day off** in the day sheet inserts a new day off in that
   slot and moves that stage and every later day back one day, so no trail is lost and the trip is
   one day longer; a dialog says so. A hiking day without a GPX just changes type.

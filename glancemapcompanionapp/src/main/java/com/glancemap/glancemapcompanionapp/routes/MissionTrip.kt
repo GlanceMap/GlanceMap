@@ -72,6 +72,8 @@ internal data class MissionTripActions(
     val onMarkDone: (dayId: String) -> Unit,
     val onReopenDay: (dayId: String) -> Unit,
     val onRebalance: () -> Unit,
+    /** Removes a day; a linked stage's stretch goes to its neighbours or off the trip. */
+    val onRemoveDay: (dayId: String, mode: MissionDayRemoval) -> Unit = { _, _ -> },
     /** Back to the Mission Plan tab, where the whole adventure is edited. */
     val onOpenPlan: () -> Unit,
     val onUseAdventure: () -> Unit,

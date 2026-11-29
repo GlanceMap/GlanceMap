@@ -279,6 +279,23 @@ internal class MissionPlanRepository private constructor(
             writeIndex(current.withAdventureDays(adventure, days))
         }
 
+    /** Removes a day; a linked stage's stretch goes to its neighbours, or off the trip, as [mode] says. */
+    suspend fun removeDay(
+        dayId: String,
+        mode: MissionDayRemoval,
+    ): MissionPlanIndex =
+        mutex.withLock {
+            val current = readIndex()
+            val adventure =
+                requireNotNull(
+                    current.selectedAdventure,
+                ) { "Choose an adventure before changing its days." }
+            val days = current.days.filter { it.adventureId == adventure.id }.withoutDay(dayId, mode)
+            require(days.isNotEmpty()) { "Keep at least one day in this adventure." }
+            days.validateStageLinks()
+            writeIndex(current.withAdventureDays(adventure, days))
+        }
+
     private suspend fun changeDay(
         dayId: String,
         change: (MissionPlanDay) -> MissionPlanDay,

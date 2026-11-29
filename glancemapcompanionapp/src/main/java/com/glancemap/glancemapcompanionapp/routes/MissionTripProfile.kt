@@ -3,21 +3,21 @@
 package com.glancemap.glancemapcompanionapp.routes
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -25,7 +25,6 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -77,7 +76,8 @@ internal fun List<MissionTripProfileStage>.elevationAt(tripMeters: Double): Doub
 
 /**
  * The whole trip's elevation, coloured per day. Tapping selects a day; dragging a night's dot sideways moves
- * that night along the GPX shared by its two linked stages and reports the new finish on release.
+ * that night along the GPX shared by its two linked stages and reports the new finish on release. Long trips
+ * zoom with a pinch or the zoom buttons, and one finger pans when it does not grab a night.
  */
 @Composable
 internal fun MissionTripProfile(
@@ -90,61 +90,50 @@ internal fun MissionTripProfile(
     val profile = remember(stages) { stages.tripProfile() }
     if (profile.isEmpty()) return
     val handles = remember(stages, profile) { stages.nightHandles(profile) }
-    var drag by remember { mutableStateOf<MissionNightDrag?>(null) }
-    val latestProfile by rememberUpdatedState(profile)
-    val latestHandles by rememberUpdatedState(handles)
-    val latestOnSelect by rememberUpdatedState(onSelectDay)
-    val latestOnMove by rememberUpdatedState(onMoveNight)
-    val latestOnDrag by rememberUpdatedState(onDragNight)
-
-    // The map follows the 50 m snapped target, not every pixel of the finger, and hears when the drag ends.
-    fun show(next: MissionNightDrag?) {
-        if (next?.targetTripMeters != drag?.targetTripMeters) latestOnDrag(next)
-        drag = next
-    }
+    val total = profile.last().endMeters
+    val interaction = remember(total) { TripProfileInteraction(total) }
     val haptics = LocalHapticFeedback.current
+    SideEffect {
+        interaction.profile = profile
+        interaction.handles = handles
+        interaction.selectedDayId = selectedDayId
+        interaction.onSelectDay = onSelectDay
+        interaction.onMoveNight = onMoveNight
+        interaction.onDragNight = onDragNight
+        interaction.onGrab = { haptics.performHapticFeedback(HapticFeedbackType.LongPress) }
+    }
+    // A day picked from the chips or the map slides into view at the current zoom.
+    LaunchedEffect(selectedDayId, profile) { interaction.reveal(profile, selectedDayId) }
     val description = stringResource(R.string.mission_tab_profile_description)
     val colors = TripProfileColors(MaterialTheme.colorScheme.outlineVariant, MaterialTheme.colorScheme.surface)
     val dragLine = MaterialTheme.colorScheme.onSurface
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        if (handles.isNotEmpty()) MissionNightDragLabel(drag)
+        val zoomable = total > MIN_ZOOMABLE_METERS
+        if (handles.isNotEmpty() || zoomable) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f)) { if (handles.isNotEmpty()) MissionNightDragLabel(interaction.drag) }
+                if (zoomable) {
+                    MissionProfileZoomButtons(
+                        canZoomOut = interaction.window.isZoomed(total),
+                        onZoomOut = { interaction.zoomBy(1.0 / ZOOM_STEP) },
+                        onZoomIn = { interaction.zoomBy(ZOOM_STEP) },
+                    )
+                }
+            }
+        }
         Canvas(
             Modifier
                 .fillMaxWidth()
                 .height(PROFILE_HEIGHT)
+                .clipToBounds()
                 .testTag("mission-trip-profile")
                 .semantics { contentDescription = description }
-                .pointerInput(Unit) {
-                    detectTapGestures { tap -> latestProfile.dayAtFraction(tap.x / size.width)?.let(latestOnSelect) }
-                }.pointerInput(Unit) {
-                    detectHorizontalDragGestures(
-                        onDragStart = { start ->
-                            val metersPerPx = latestProfile.last().endMeters / size.width
-                            latestHandles
-                                .grabbedAt(start.x * metersPerPx, HANDLE_REACH.toPx() * metersPerPx)
-                                ?.let { handle ->
-                                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                    show(MissionNightDrag(handle, handle.tripMeters))
-                                }
-                        },
-                        onDragEnd = {
-                            drag?.takeIf(MissionNightDrag::moved)?.let(latestOnMove)
-                            show(null)
-                        },
-                        onDragCancel = { show(null) },
-                        onHorizontalDrag = { change, amountPx ->
-                            drag?.let { current ->
-                                change.consume()
-                                val metersPerPx = latestProfile.last().endMeters / size.width
-                                val dragged = current.draggedTripMeters + amountPx * metersPerPx
-                                show(current.copy(draggedTripMeters = dragged))
-                            }
-                        },
-                    )
-                },
+                .tripProfileGestures(interaction, HANDLE_REACH),
         ) {
-            drawTripProfile(profile, selectedDayId, colors, drag?.handle?.dayId)
-            drawNightHandles(profile, drag, colors, dragLine)
+            val window = interaction.window
+            val drag = interaction.drag
+            drawTripProfile(profile, window, selectedDayId, colors, drag?.handle?.dayId)
+            drawNightHandles(profile, window, drag, colors, dragLine)
         }
     }
 }
@@ -179,8 +168,8 @@ private class TripProfileColors(
 private class TripProfileScale(
     scope: DrawScope,
     profile: List<MissionTripProfileStage>,
+    private val window: MissionProfileWindow,
 ) {
-    private val total = profile.last().endMeters
     private val elevations = profile.flatMap { stage -> stage.points.mapNotNull { it.second } }
     private val low = elevations.minOrNull() ?: 0.0
     private val span = ((elevations.maxOrNull() ?: 0.0) - low).takeIf { it > 0.0 } ?: 1.0
@@ -188,18 +177,19 @@ private class TripProfileScale(
     private val top = with(scope) { SELECTED_MARKER_RADIUS.toPx() } + 2f
     private val chartHeight = scope.size.height - top - 2f
 
-    fun x(tripMeters: Double) = (tripMeters / total * width).toFloat()
+    fun x(tripMeters: Double) = (window.fractionOf(tripMeters) * width).toFloat()
 
     fun y(elevation: Double?) = top + chartHeight * (1f - (((elevation ?: low) - low) / span).toFloat())
 }
 
 private fun DrawScope.drawTripProfile(
     profile: List<MissionTripProfileStage>,
+    window: MissionProfileWindow,
     selectedDayId: String?,
     colors: TripProfileColors,
     draggedDayId: String?,
 ) {
-    val scale = TripProfileScale(this, profile)
+    val scale = TripProfileScale(this, profile, window)
     drawLine(colors.baseline, Offset(0f, size.height - 1f), Offset(size.width, size.height - 1f))
     profile.forEach { stage ->
         val color = Color(stage.colorArgb).copy(alpha = if (stage.completed) DONE_STAGE_ALPHA else 1f)
@@ -253,12 +243,13 @@ private fun DrawScope.drawNightMoon(
 /** While a night is dragged, its moon follows the finger along the profile, with a guide line under it. */
 private fun DrawScope.drawNightHandles(
     profile: List<MissionTripProfileStage>,
+    window: MissionProfileWindow,
     drag: MissionNightDrag?,
     colors: TripProfileColors,
     dragLine: Color,
 ) {
     drag ?: return
-    val scale = TripProfileScale(this, profile)
+    val scale = TripProfileScale(this, profile, window)
     val stage = profile.firstOrNull { it.dayId == drag.handle.dayId }
     val target = drag.targetTripMeters
     val x = scale.x(target)
@@ -283,4 +274,8 @@ private const val DRAG_LINE_ALPHA = 0.5f
 /** How far from a night's dot a drag may start and still grab it. */
 private val HANDLE_REACH = 28.dp
 private const val SELECTED_SHADE_ALPHA = 0.14f
+
+/** Trips shorter than this fit the profile well enough and get no zoom buttons. */
+private const val MIN_ZOOMABLE_METERS = 6_000.0
+private const val ZOOM_STEP = 2.0
 private const val DONE_STAGE_ALPHA = 0.4f

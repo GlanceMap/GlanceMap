@@ -862,6 +862,8 @@ internal fun CompanionMapScreen(
     libraryContent: @Composable (MapToolsPanelState, MapToolsPanelActions) -> Unit = { _, _ -> },
     libraryHeaderContent: @Composable () -> Unit = {},
     missionLayer: MissionTripMapLayer? = null,
+    /** A long-press that may land on a mission night's moon; true when the Mission tab took it. */
+    onMissionLongPress: (point: PhoneMapCoordinate, reachMeters: Double) -> Boolean = { _, _ -> false },
 ) {
     val context = LocalContext.current
     val migrationTextResources = LocalResources.current
@@ -2786,10 +2788,19 @@ internal fun CompanionMapScreen(
             onWeatherPointSelected(point, null)
             return
         }
-        if (hikeUi.pickingCheckpoint || discoveryPickingPoint) {
+        // A moon is grabbed within the same finger reach as a checkpoint callout.
+        val missionTakesLongPress = {
+            val reachMeters =
+                mapCamera.groundResolutionMetersPerPixel
+                    ?.takeIf { it > 0.0 && it.isFinite() }
+                    ?.let { it * checkpointTapTolerancePx }
+            missionLayer != null && reachMeters != null && onMissionLongPress(point, reachMeters)
+        }
+        // A point pick in progress comes first; the mission check only runs when nothing is picking.
+        if (hikeUi.pickingCheckpoint || discoveryPickingPoint || missionTakesLongPress()) {
             if (hikeUi.pickingCheckpoint) {
                 hikeController?.checkpointAt(GeoPoint(point.latitude, point.longitude))
-            } else {
+            } else if (discoveryPickingPoint) {
                 onSelectDiscoveryPoint(point)
             }
             return
