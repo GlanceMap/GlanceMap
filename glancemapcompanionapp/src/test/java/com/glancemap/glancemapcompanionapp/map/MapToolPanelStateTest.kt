@@ -63,6 +63,32 @@ class MapToolPanelStateTest {
     }
 
     @Test
+    fun backFromContentSettingsReopensGeneralSettingsWithoutAClosedPanel() {
+        val general = PhoneMapUiState().openToolPage(MapTool.SETTINGS, featureSettings = false)
+        listOf(MapTool.POI, MapTool.GPX, MapTool.MAPS).forEach { tool ->
+            val content = general.openToolPage(tool, featureSettings = true)
+
+            val back = content.leaveSettingsPage(returnsToGeneral = true)
+
+            assertEquals(MapTool.SETTINGS, back.toolPanel.activeTool)
+            assertEquals(MapToolPanelMode.EXPANDED, back.toolPanel.mode)
+            assertEquals(MapToolContentMode.MAIN, back.toolPanel.contentMode)
+            // The host's later sync to General settings must not change anything again.
+            assertEquals(back, back.openToolPage(MapTool.SETTINGS, featureSettings = false))
+        }
+    }
+
+    @Test
+    fun backFromGeneralSettingsStillClosesThePanel() {
+        val general = PhoneMapUiState().openToolPage(MapTool.SETTINGS, featureSettings = false)
+
+        val back = general.leaveSettingsPage(returnsToGeneral = false)
+
+        assertNull(back.toolPanel.activeTool)
+        assertEquals(MapToolPanelMode.CLOSED, back.toolPanel.mode)
+    }
+
+    @Test
     fun gpxToolsOpenAsASharedPanelWithRememberedSizeAndNormalBackBehavior() {
         val before =
             PhoneMapUiState(

@@ -2966,7 +2966,7 @@ internal fun CompanionMapScreen(
     }
     val onToolPanelBack = {
         if (settingsPage && mapUiState.toolPanel.featureSettingsSection == MapToolFeatureSettingsSection.ROOT) {
-            mapUiState = mapUiState.closeTool()
+            mapUiState = mapUiState.leaveSettingsPage(returnsToGeneral = initialToolSettings)
             onOpenMenu()
         } else {
             mapUiState = mapUiState.onMapBack()

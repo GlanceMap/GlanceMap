@@ -54,7 +54,6 @@ internal class MarkerVisualTrajectory {
                     durationMs = correctionPlan.durationMs,
                     reason = correctionPlan.reason,
                     bypassRemovalRateLimit = correctionPlan.bypassRemovalRateLimit,
-                    maxCorrectionVelocityMps = correctionPlan.maxCorrectionVelocityMps,
                     remainingDistanceM = correctionDistanceM,
                     lastSampleAtElapsedMs = nowElapsedMs,
                 )
@@ -208,8 +207,6 @@ internal data class MarkerVisualCorrectionPlan(
     val durationMs: Long,
     val reason: String = "gps_correction",
     val bypassRemovalRateLimit: Boolean = false,
-    /** Fastest a forward correction may be removed; the watch keeps the default, the phone raises it at speed. */
-    val maxCorrectionVelocityMps: Float = MAX_CORRECTION_VELOCITY_MPS,
 )
 
 internal data class MarkerVisualCorrectionEnd(
@@ -235,7 +232,6 @@ private data class MarkerVisualCorrection(
     val durationMs: Long,
     val reason: String,
     val bypassRemovalRateLimit: Boolean,
-    val maxCorrectionVelocityMps: Float,
     var remainingDistanceM: Float,
     var lastSampleAtElapsedMs: Long,
 )
@@ -285,7 +281,7 @@ private fun maximumCorrectionRemovalMeters(
     return if (motionBearingDeg == null || nominalSpeedMps < MIN_FORWARD_PRESERVATION_SPEED_MPS) {
         MIN_STATIONARY_CORRECTION_VELOCITY_MPS * sampleIntervalMs / 1_000f
     } else {
-        val maximumVelocityRemovalM = correction.maxCorrectionVelocityMps * sampleIntervalMs / 1_000f
+        val maximumVelocityRemovalM = MAX_CORRECTION_VELOCITY_MPS * sampleIntervalMs / 1_000f
         val generalRemovalM =
             (projectedBaseAdvanceM * GENERAL_CORRECTION_SPEED_FRACTION)
                 .coerceIn(0f, maximumVelocityRemovalM)
@@ -400,4 +396,4 @@ private const val MIN_FORWARD_PRESERVATION_SPEED_MPS = 0.35f
 private const val GENERAL_CORRECTION_SPEED_FRACTION = 0.75f
 private const val FORWARD_CORRECTION_SPEED_FRACTION = 0.7f
 private const val MIN_STATIONARY_CORRECTION_VELOCITY_MPS = 0.75f
-internal const val MAX_CORRECTION_VELOCITY_MPS = 4f
+private const val MAX_CORRECTION_VELOCITY_MPS = 4f
