@@ -83,6 +83,8 @@ internal class PhoneHikeStopsActions(
 internal fun PhoneHikeStopsSection(
     state: PhoneHikeStopsState,
     actions: PhoneHikeStopsActions,
+    /** Distance where "at the cursor" adds a stop, so the menu can say where that is and how to move it. */
+    cursorDistance: String? = null,
 ) {
     var comparing by rememberSaveable { mutableStateOf(false) }
     var compared by rememberSaveable { mutableStateOf(emptyList<Double>()) }
@@ -104,7 +106,7 @@ internal fun PhoneHikeStopsSection(
                 }
             }
             HeaderIcon(Icons.Default.Share, R.string.hike_share_plan, false, actions.onShare)
-            AddMenu(actions)
+            AddMenu(cursorDistance, actions)
         }
         state.liveLine?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
         if (comparing && compared.size < 2) {
@@ -273,7 +275,10 @@ private fun HeaderIcon(
 
 @Suppress("FunctionNaming")
 @Composable
-private fun AddMenu(actions: PhoneHikeStopsActions) {
+private fun AddMenu(
+    cursorDistance: String?,
+    actions: PhoneHikeStopsActions,
+) {
     var open by remember { mutableStateOf(false) }
     val choose = { action: () -> Unit ->
         open = false
@@ -286,6 +291,16 @@ private fun AddMenu(actions: PhoneHikeStopsActions) {
             Text(stringResource(R.string.hike_stops_add))
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            // The cursor lives on the profile graph, so the menu says once where it is and how to move it.
+            cursorDistance?.let {
+                Text(
+                    stringResource(R.string.hike_add_cursor_hint, it),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp).testTag("hike-add-cursor-hint"),
+                )
+                HorizontalDivider()
+            }
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.hike_add_checkpoint_here)) },
                 leadingIcon = { Icon(Icons.Default.Place, null) },

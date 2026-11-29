@@ -79,6 +79,8 @@ internal data class PhoneHikeUiState(
     val pendingClose: PhoneHikePendingClose? = null,
     val checkpointDraft: PhoneHikeCheckpointDraft? = null,
     val pickingCheckpoint: Boolean = false,
+    /** A short notice the map shows on top while picking, such as a tap too far from the GPX. */
+    val mapNotice: Int? = null,
     val currentPosition: PhoneHikePosition? = null,
     val cursorPlannedSeconds: Double? = null,
     val currentFixElapsedMillis: Long? = null,
@@ -643,6 +645,7 @@ internal class PhoneHikeViewModel(
             state.value.copy(
                 checkpointDraft = PhoneHikeCheckpointDraft(position, name, placeId, point),
                 pickingCheckpoint = false,
+                mapNotice = null,
             )
     }
 
@@ -669,7 +672,11 @@ internal class PhoneHikeViewModel(
     fun cancelCheckpoint() {
         mapPointRequest = null
         checkpointJob?.cancel()
-        mutableState.value = state.value.copy(checkpointDraft = null, pickingCheckpoint = false)
+        mutableState.value = state.value.copy(checkpointDraft = null, pickingCheckpoint = false, mapNotice = null)
+    }
+
+    fun dismissMapNotice() {
+        mutableState.value = state.value.copy(mapNotice = null)
     }
 
     fun checkpointAt(
@@ -684,6 +691,7 @@ internal class PhoneHikeViewModel(
             return
         }
         val model = state.value.model ?: return
+        if (state.value.mapNotice != null) dismissMapNotice()
         val previous =
             (
                 if (state.value.plan?.inspecting ==
@@ -700,7 +708,8 @@ internal class PhoneHikeViewModel(
                 val hit = withContext(Dispatchers.Default) { model.nearest(point, previous) } ?: return@launch
                 if (state.value.model !== model) return@launch
                 if (requireOnRoute && hit.second > 75.0) {
-                    mutableState.value = state.value.copy(message = R.string.hike_checkpoint_near_route)
+                    // Shown on the map, where the user is tapping; picking stays on so the next tap can retry.
+                    mutableState.value = state.value.copy(mapNotice = R.string.hike_checkpoint_near_route)
                 } else {
                     beginCheckpoint(hit.first, name, placeId, point)
                 }

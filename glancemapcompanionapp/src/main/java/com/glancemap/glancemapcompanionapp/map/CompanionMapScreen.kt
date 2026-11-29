@@ -5262,6 +5262,15 @@ internal fun CompanionMapScreen(
                             onDismiss = { mapLocationMessage = null },
                         )
                     }
+                hikeUi.mapNotice
+                    ?.takeIf {
+                        offlineMapError == null && activeMapLibreRenderErrors.isEmpty() && mapLocationMessage == null
+                    }?.let { messageResource ->
+                        PhoneMapNotice(
+                            message = stringResource(messageResource),
+                            onDismiss = { hikeController?.dismissMapNotice() },
+                        )
+                    }
                 if (offlineMapError == null && mapLocationMessage == null) {
                     PhoneRouteSavedMessage(
                         viewModel = routeToolsViewModel,

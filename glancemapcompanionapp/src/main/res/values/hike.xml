@@ -2,7 +2,7 @@
 <resources>
     <string name="hike_profile_description">Planned route elevation and time profile. Adjust to explore the route.</string>
     <string name="hike_back_pois">Back to POIs</string>
-    <string name="hike_checkpoint_near_route">Choose a point closer to the GPX. Slide the profile first where the route overlaps.</string>
+    <string name="hike_checkpoint_near_route">Choose a point on the GPX.</string>
     <string name="hike_weather_partial">Some route forecasts are unavailable. Loaded forecasts remain available.</string>
     <string name="hike_weather_not_loaded">Load route weather to see conditions along the profile.</string>
     <string name="hike_time_unavailable">Set departure</string>
@@ -70,6 +70,7 @@
     <string name="hike_stops_add">Add</string>
     <string name="hike_add_checkpoint_here">Checkpoint at the cursor</string>
     <string name="hike_add_break_here">Break at the cursor</string>
+    <string name="hike_add_cursor_hint">Cursor at %1$s · slide the profile graph to move it</string>
     <string name="hike_compare_stops">Measure between two stops</string>
     <string name="hike_compare_hint">Tick two stops to see the distance and walking time between them.</string>
     <string name="hike_share_plan">Share plan</string>

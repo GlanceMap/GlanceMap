@@ -337,6 +337,10 @@ internal fun PhoneHikeWorkspace(
                         )
                     },
                 ),
+                // Same position the add actions use: the profile cursor, else the live fix, else the start.
+                cursorDistance =
+                    ((if (plan.inspecting) ui.cursor else ui.currentPosition) ?: model.atDistance(0.0))
+                        ?.let { hikeDistance(it.distanceMeters, metric) },
             )
             PhoneHikeWeatherFooter(
                 samples = ui.weather,
