@@ -1,0 +1,118 @@
+# Phone Layers panel
+
+The Layers tool is the phone map's quick-access surface for how the map looks and for
+comparing two maps. Library stays the place to manage maps; Layers only switches between
+them. Rendering, comparison validation and theme storage are unchanged by this panel.
+
+## Layout
+
+From top to bottom (`PhoneLayerPanel.kt`):
+
+1. **Shortcuts** (`PhoneLayerDisplayControls.kt`): a 4-column grid of map display toggles
+   (live elevation, live distance, live routing and measure, then 3D terrain, slope, night and 3D buildings).
+   Labels shrink to stay whole. Night and slope
+   only appear on an offline base, and slope is disabled without elevation data, as before.
+   **3D buildings** (the 45° tilted view) only appears when OpenFreeMap is map A or B,
+   because its vector style is the only one that extrudes buildings. It is disabled while
+   an offline map is on either side. On any other selection the map stays flat, and the
+   saved preference is kept for the next time OpenFreeMap is shown (`PhoneMapPerspective.kt`).
+   Tiles keep the former chips' semantics (checkbox role with a selected state).
+   **Measure** keeps its two-finger gesture. Turning it on shows a prompt card
+   (`phoneMapMeasureHint`) at the top of the map explaining it. The card goes away once
+   a measurement is placed or "Got it" is tapped. It shows only the first time: placing a
+   measurement, "Got it" or Cancel saves `measure_hint_seen` in the Layers panel preferences.
+   Its Cancel button also turns Measure off.
+   The finger further left on the screen when the measurement starts becomes A and the other B,
+   whichever touched first; each point then stays with its finger while they move
+   (`PhoneTwoFingerTapDetector`). Before this, the first finger down was A.
+   On the offline map, Mapsforge reports a zoom event from `onScaleBegin`, as soon as two
+   fingers are down and before anything zooms, so a two-finger press is cancelled as a pinch
+   only once the map scale actually moved by more than 0.02 zoom levels since the second
+   finger (`phoneMapsforgeScaleChangedForMeasure`). Before this, every offline two-finger
+   press was dropped about 20 ms in, so a measurement could only be started on the online map.
+   The 3D terrain view has no measuring, because two fingers tilt it there. Its Measure shortcut is hidden while 3D
+   terrain is on, as night and slope are without an offline base.
+2. **Map**: one row for the current map (`layerMapSlot`): its name, an **Offline** or
+   **Online** pill and, for an offline map, its theme. The row has two separate tap
+   targets: the map part opens the map picker sheet (`layerMapPickerSheet`), and an
+   offline map's **Theme** button, set apart by a divider at the row's end, opens the
+   theme sheet. There is no chevron, so neither action looks like the row's only one. Offline file names are shown readable
+   (`phoneOfflineMapFriendlyName`: "CapeVerde_oam.osm.map" becomes "Cape Verde").
+
+The Layers header keeps the title on the left and the legend and settings buttons on the right.
+3. **Compare two maps**: starts comparison. On an offline base it starts on the same map
+   with another theme; otherwise on the most recent other map.
+
+While comparing, the Map row becomes a **Compare** card with an **A · Base map** row, a
+**B · Compare with** row, swap and clear. Clearing keeps the last blend value.
+
+## Map picker
+
+Tapping a map row opens a sheet with no title: a compact search pill on top, then two tabs,
+**Offline n** and **Online n**, so offline and online maps never share a list. The search hint
+names the side ("Search all maps" for A, "Search comparison maps" for B). The sheet opens on
+the tab of the map already in that slot, or on the only tab that has maps. Each tab lists its
+maps vertically, recently used first, with the selected one highlighted and checked. The sheet
+opens at half height and only goes full screen when the user drags its handle up. The search
+shows whenever there is at least one map and looks in both tabs: while it holds text, the tabs
+hide and the matches show in an Offline group, then an Online group, with a clear button in the
+pill. For B on an offline base, the Offline tab starts with "Same map, different theme".
+With no offline maps the Offline tab points to the Library, which stays the place to add maps.
+
+Online maps show a small preview instead of a globe, in the picker list and on their map
+row (`PhoneOnlineMapPreview.kt`). Each preview is one zoom-12 tile from the provider's own
+tile address, at a fixed spot: Chamonix, the centre of the provider's bounds, or a listed
+spot inside a regional provider's area (Zermatt, Yosemite, the Wetterstein). It never uses
+the user's location. The tile is downloaded the first time that preview is shown, saved
+under `files/online-map-previews/` and never refreshed unless the provider's tile address
+changes. A failed download shows the globe and is retried the next time the app starts.
+OpenFreeMap is a vector style without tiles, so it keeps the globe.
+
+## Blend on the map
+
+The A↔B blend slider is not in the panel. `phoneMapComparisonBlendOverlay` floats it over
+the bottom of the map, above the mode button and quick controls, whenever a comparison
+layer is active (and route point selection is not). Its card mirrors left to right and top to bottom, with one text row above the
+slider and one below it. For two themes of one offline map, the top row names the themes and
+the bottom row their styles. Otherwise the top row names the maps, and the bottom row gives an
+offline map's theme or "Online map". Round, opaque swap and close buttons float to the left
+and right of the card and use the panel's swap and clear actions. The panel and the bar only set `swapRequested` on the comparison state; one effect at
+the top of the map content runs the swap and clears it, which keeps `CompanionMapScreen`'s
+own method from growing. Close keeps the last blend value.
+
+## Handover between A and B
+
+At 100 % A the base map owns the camera, gestures, taps, marker and overlays, as if it were the
+only map. At any other blend B owns them when the base is offline; above an online base, B takes
+gestures and overlays while the base keeps following the location. `PhoneMapComparisonHandover`
+overlaps the marker and overlays of both maps for 300 ms around 100 % A, so they never disappear
+between the old owner removing them and the new one drawing them. After a second at 100 % A,
+B stops rendering. After a second at 100 % B, an offline base stops rendering and is no longer
+credited; an online base keeps running because it follows the location.
+
+## Themes
+
+Theme settings are hidden by default. An offline map's row shows a one-line theme summary
+and a **Theme** button that opens a bottom sheet with theme and style chips. Like the map
+picker, the sheet opens at half height and goes full screen only when its handle is dragged up. Overlay groups and presets sit under **Advanced overlays** in that
+sheet. Base and comparison themes stay independent.
+
+## Saved preferences
+
+`PhoneLayerPreferences` (`phone_layer_panel` shared preferences) stores:
+
+- the visible shortcuts in order (everything else is hidden). Long-press a shortcut to
+  edit: drag to reorder, tap to hide, tap a hidden tile to add it back.
+  A changed default order is applied once to the saved order (`SHORTCUT_ORDER_VERSION`); hidden ones stay hidden;
+- up to eight recent map keys (`online:<source>` or `offline:<absolute path>`, ignoring
+  the file's content revision), which order each picker tab. `PhoneLayerRecentMapsEffect` records the base and
+  comparison maps whenever they change, wherever they were chosen.
+
+One app-wide `PhoneLayerPreferencesHolder` backs both the panel and the map overlay.
+
+## Constraint: `CompanionMapScreen` size
+
+The `CompanionMapScreen` composable has reached the JVM's 65,535-byte method limit in
+past builds. Layers panel logic lives in its own files and reaches shared state through
+`rememberPhoneLayerPreferences()`. `PhoneMapTrackOverlays.kt` prepares GPX overlays outside
+the screen method.

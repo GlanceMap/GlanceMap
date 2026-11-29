@@ -1,0 +1,175 @@
+# Phone offline map data downloads
+
+The phone library shows small elevation and BRouter status badges on each installed
+Mapsforge map row. Either badge, or "Download elevation and routing" in the row's menu,
+opens the same download choices. The choice starts the existing offline-bundle foreground service with the local
+map filename and only the requested data components. Map bounds determine tile
+coverage; the map and POI files are never fetched by this action. Existing valid
+tiles are reused and remain shared across maps.
+
+If the map belongs to a known OpenAndroMaps bundle, its existing bundle metadata is
+updated. For an independently imported map, a stable local operation identity lets
+the service persist, pause and resume without inventing a downloadable map URL or
+adding a synthetic catalog bundle. The completed files live in the normal elevation
+and routing stores and the library refreshes coverage on completion. A saved or
+active offline download must be finished or cancelled before another is started.
+
+Badges count only elevation and routing files that pass the integrity check
+(elevation archives are decompressed, routing indexes read). Results are kept in
+`noBackupFilesDir/phone-offline-data-checks.json`, keyed by path and reused only
+while size and modification time are unchanged, so later app starts re-check only
+new or changed files; removed files are dropped and an unreadable cache is simply
+rebuilt. Files without a valid cached result are checked first, four at a time (each check
+reads only its own file, so the results are the same as checking one by one); the listing
+then reads the cached results. This mostly shortens the first scan after a reinstall, when
+the cache is empty and every `.hgt.gz` tile is decompressed again. Library scans run one at
+a time: a refresh that supersedes a running scan stops it at the next file, and the next
+scan reuses the checks already made.
+
+The storage icon beside the "Offline maps" header opens the Offline data screen
+(areas, elevation and routing files), where shared files are imported and deleted.
+
+Selections store only the managed map filename. On restore, the file must be a
+local `.map` name and a local-operation identity must have the expected format; the
+downloader validates the actual map before reading its bounds. Standard bundle
+selections without this field remain compatible with saved operations from older
+versions. Paused map-data operations expose only data settings: they cannot turn
+on map or POI downloading.
+
+## Region download entry
+
+The Library Maps tab's Download map button opens the region download dialog directly.
+The dialog names its catalog under the title ("Maps from OpenAndroMaps", linking to the
+OpenAndroMaps download page). Below the area list, a collapsed "Other map websites"
+section lists the remaining recommended Mapsforge sites, the same list as Send to watch
+(`rememberMapDownloadSources`). Those sites give the user a map file, which they then add
+with Import map. While the section is open, the area list shrinks from 360 dp to 180 dp
+so the dialog keeps fitting on screen.
+
+## Rendered tile cache
+
+Offline map and theme changes open the replacement map file and tile cache and prepare
+the theme on an I/O dispatcher. The existing offline layer stays visible during that
+preparation. Layer attachment and camera updates run on the UI thread after preparation.
+A superseded request or disposed map view releases the unused resources. An uncached
+viewport can still fill tile by tile after the replacement layer attaches.
+
+The phone Mapsforge base and comparison layers keep rendered tiles in a persistent
+disk bucket named `phone-offline-<map hash>-<theme hash>`. The map part is the
+installed file revision. The theme part covers the theme, style, enabled overlays and
+external theme revision, plus the tile pixel size and app version code, so a density
+change or an update to a bundled theme never reuses differently styled pixels. A
+recreated map surface, a returning screen or a restarted process for the same
+map and theme reads the existing tiles instead of re-rendering the viewport.
+Mapsforge still re-renders a cached tile when the map file data is newer than that tile.
+
+Before this, buckets were non-persistent: Mapsforge deleted them on every layer
+destroy, so every surface creation was a cold render. Phone captures from November 2026
+showed 36 of 36 first-visible-tile events as `cold_render` and none as `warm_cache`,
+including reopenings of the same cache id seconds apart. The time from first draw to
+first visible tile ranged from 0.25 s to 4.4 s, with the long end at zoom 8.
+
+Mapsforge rebuilds the index of a reopened bucket on a background thread, and its
+render workers never check the cache before rendering. Tiles requested before that
+index catches up would be rendered again. For the first
+`PHONE_MAP_DISK_INDEX_FALLBACK_MS` (10 s) after opening, the drawable cache checks the
+tile file directly (`<bucket>/<zoom>/<x>/<y>.tile`). A tile found on disk is decoded
+into the memory cache, so it is drawn instead of queued. An unreadable file is
+skipped for that tile, which is then rendered normally. During this window each
+missing visible tile and its parents costs one file check per frame.
+
+Debug captures record, per renderer:
+
+- `tile_cache_created ... persistent=true diskFallbackMs=10000`.
+- `first_visible_tile_warm_cache` or `first_visible_tile_cold_render`, with `zoom`,
+  `firstDrawToTileMs` and `drawableAtFirstDraw`.
+- `viewport_tiles_complete` each time the visible tiles become fully drawable. It
+  carries `first` (the first viewport after opening), `fillMs` (from first draw, or from
+  the first sample with a missing tile), `visible`, `drawableAtStart`, and the cache
+  counters `renderedTiles`, `diskReads` and `diskReadFailures`. Coverage is sampled on
+  every draw while a fill is timed.
+- `tile_cache_retention` with bucket count and bytes before cleanup, deleted buckets,
+  and bytes after.
+
+The runtime report adds "Tile cache persistent", "Tiles rendered into cache", "Tiles
+reused from disk during index", "Disk tile read failures" and "Disk index fallback
+active".
+
+### Tiles per screen and render order
+
+Mapsforge's frame buffer is the view times an overdraw factor, squared to its
+diagonal so the map can rotate. With the default 1.2, a 720x1336 phone view needs
+16–25 tiles of 512 px per screen, against 4–9 on a 466x466 watch. At about 9 tiles per
+second, a new phone area took roughly 2.5 s to fill. The phone now uses an overdraw
+of 1.0 (`PHONE_MAPSFORGE_OVERDRAW_FACTOR`). The square still covers the view diagonal,
+so rotation keeps full coverage, and the same view needs 9–16 tiles. Less of the map
+beyond the screen edge is rendered ahead of a pan. The `mapview_render_ready` event
+logs the `overdraw` in use.
+
+Re-adding a tile job that Mapsforge already holds does not make it reschedule its
+queue. After a zoom, tiles of the previous level could keep their priority over the
+tiles on screen. As on the watch, the phone tile layer requeues one waiting job when
+the drawn zoom changes, which forces a reschedule, and logs
+`tile_queue_reprioritized fromZoom toZoom pendingJobs`. `viewport_tiles_complete`
+also reports `renderedDuringFill` and `tilesPerSec` for device comparisons.
+
+### Comparison rendering
+
+Tiles of both maps stay in Mapsforge's 16-bit format while two maps are compared. Only the
+comparison view needs transparency, so it draws into its own 32-bit frame buffer
+(`PhoneMapsforgeAlphaFrameBuffer`). Mapsforge's process-wide 32-bit switch is not used: it
+halves how many tiles of both maps fit in memory, and Mapsforge cannot reuse a 16-bit bitmap
+to decode a 32-bit tile, so it drops that stored tile and renders it again.
+
+Changing the comparison's map or theme reuses its view, so the previous layer stays visible
+until the replacement is prepared. A new layer gets the current blend before it is attached.
+The map that follows the other one takes position and bearing in a single update; as two
+updates, Mapsforge could draw a frame with labels and symbols turned to the wrong bearing.
+
+### Memory tile cache
+
+Each phone renderer keeps decoded tiles in a first-level memory cache ahead of the disk
+bucket. Mapsforge pins the visible tiles and evicts every other tile beyond the first-level
+capacity. The heap budget is 1/16 of the maximum heap, capped at 32 MiB (1/20 and 8 MiB on
+constrained devices). Phone tiles scale with density, to about 672 px on a 1080x2400 phone and
+768–896 px on denser screens. That budget held about one screen of tiles or less. Panning back
+or zooming out and in then read the tiles from disk or rendered them again.
+
+On devices that are not memory-constrained, the capacity is at least two screens of tiles
+(`PHONE_MAP_SCREENS_RETAINED`). The floor is limited to 64 MiB of tile pixels
+(`PHONE_MAP_SCREEN_FLOOR_CAP_BYTES`) and never lowers a larger heap-based capacity. One screen is
+the worst-case tile count over the display diagonal times the overdraw, plus one tile per
+axis (`phoneMapsforgeTilesPerScreen`): 25 tiles for 1080x2400 at 672 px. The display size is
+used because the base layer can be prepared before the view is laid out. Constrained devices
+keep the heap budget only. `tile_cache_created` logs `tiles` and `tilesPerScreen`. "Configured
+cache memory budget bytes" in the runtime report includes the floor.
+
+`PhoneMapsforgeTileCacheRetention` registers live buckets and runs one low-priority
+cleanup per process, using the same limits as the watch renderer. It deletes buckets
+unused for 14 days. Above 150 MiB in total, it deletes the oldest buckets first, keeping
+the 5 most recently used where possible, until the total is at most 100 MiB. Open
+buckets are never deleted. Hillshade buckets (`phone-hillshade-*`) are outside this
+policy.
+
+## Elevation cache
+
+Phone local elevation, 3D terrain, relief and Mapsforge hill shading reuse unpacked
+compressed HGT files in the app cache. Copies are keyed by source path, size and
+modification time, published via temporary files, and trimmed to the existing
+512 MiB budget. Cache writes and trimming are serialized within the process.
+Hill shading falls back to reading the original archive if a copy cannot be opened;
+its existing downsampling and source selection remain unchanged. Plain HGT files
+continue to be read directly.
+
+## Downloading in the background
+
+The bundle popup can be hidden while a download runs, with **Hide** or Back. The
+download itself always ran in `PhoneOfflineBundleDownloadService`, so hiding the popup
+changes nothing about pausing, resuming or the saved partial files.
+
+While a bundle is downloading, paused, stopped or failed, a round button under the map's
+menu button shows its progress ring and reopens the popup. Tapping the download
+notification opens the app on the map with the popup open
+(`PhoneOfflineBundlePopupRequests`). When a download the screen saw running finishes
+with the popup hidden, a short message names the installed bundle. A state restored after
+the app was closed does not repeat that message; the notification already said it.

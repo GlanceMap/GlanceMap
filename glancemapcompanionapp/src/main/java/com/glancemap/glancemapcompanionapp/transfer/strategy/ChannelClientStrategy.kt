@@ -53,6 +53,7 @@ class ChannelClientStrategy :
     @Volatile
     private var activeOutputStream: OutputStream? = null
 
+    @Suppress("CyclomaticComplexMethod", "LongMethod", "TooGenericExceptionCaught")
     override suspend fun transfer(
         context: Context,
         fileUri: Uri,
@@ -83,8 +84,8 @@ class ChannelClientStrategy :
                 return@withContext TransferResult(false, validationFailure)
             }
 
-            val channelClient = Wearable.getChannelClient(context)
-            val messageClient = Wearable.getMessageClient(context)
+            val channelClient = Wearable.getChannelClient(context.applicationContext)
+            val messageClient = Wearable.getMessageClient(context.applicationContext)
             activeChannelClient = channelClient
 
             var input: InputStream? = null
@@ -131,15 +132,14 @@ class ChannelClientStrategy :
 
                 var prewarmSuccess = false
                 for (attempt in 1..PREWARM_MAX_ATTEMPTS) {
-                    val result =
-                        runCatching {
-                            messageClient.sendMessage(targetNodeId, PATH_PREPARE_CHANNEL, payload).await()
-                        }
-                    if (result.isSuccess) {
+                    try {
+                        messageClient.sendMessage(targetNodeId, PATH_PREPARE_CHANNEL, payload).await()
                         prewarmSuccess = true
                         break
-                    } else {
-                        val reason = result.exceptionOrNull()?.let(::safeFailureReason) ?: "unknown"
+                    } catch (cancellation: CancellationException) {
+                        throw cancellation
+                    } catch (error: Throwable) {
+                        val reason = safeFailureReason(error)
                         Log.d(TAG, "Pre-warm attempt $attempt failed (non-fatal): reason=$reason")
                         PhoneTransferDiagnostics.warn(
                             "Channel",
@@ -293,7 +293,7 @@ class ChannelClientStrategy :
             } finally {
                 runCatching { input?.close() }
                 activeOutputStream = null
-                channel?.let { runCatching { channelClient.close(it).await() } }
+                channel?.let { runCatching { channelClient.close(it) } }
                 activeChannel = null
                 activeChannelClient = null
             }

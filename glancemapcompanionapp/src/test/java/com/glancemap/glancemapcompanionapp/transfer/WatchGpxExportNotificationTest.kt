@@ -1,38 +1,49 @@
 package com.glancemap.glancemapcompanionapp.transfer
 
+import com.glancemap.glancemapcompanionapp.testsupport.englishCompanionText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class WatchGpxExportNotificationTest {
     @Test
-    fun `saved success notification describes storage and keeps explicit actions`() {
+    fun `one imported route says where it went and keeps explicit actions`() {
         val description =
-            buildWatchFileSuccessNotificationDescription(
-                fileName = "tour.gpx",
-                downloadsUriAvailable = true,
+            buildWatchGpxSuccessNotificationDescription(
+                fileName = "Tour",
+                addedRoutes = 1,
+                text = ::englishCompanionText,
             )
 
-        assertEquals("Saved to Downloads/GlanceMap. tour.gpx", description.contentText)
-        assertEquals("Saved to Downloads/GlanceMap\ntour.gpx", description.expandedText)
+        assertEquals("Added to Routes. Tour", description.contentText)
+        assertEquals("Added to Routes\nTour", description.expandedText)
         assertEquals("Save copy", description.saveCopyActionLabel)
         assertEquals("Open", description.openActionLabel)
         assertEquals("Share", description.shareActionLabel)
-        assertFalse(description.contentText.contains("Tap to save a copy"))
-        assertTrue(description.contentText.contains("Downloads/GlanceMap"))
+        assertFalse(description.contentText.contains("Downloads"))
     }
 
     @Test
-    fun `fallback success notification stays truthful when downloads copy is unavailable`() {
+    fun `several routes share one notification that counts them`() {
         val description =
-            buildWatchFileSuccessNotificationDescription(
+            buildWatchGpxSuccessNotificationDescription(
+                fileName = "Morning hike",
+                addedRoutes = 3,
+                text = ::englishCompanionText,
+            )
+
+        assertEquals("Routes added from your watch: 3. Morning hike", description.contentText)
+    }
+
+    @Test
+    fun `failed import stays truthful about a received file`() {
+        val description =
+            buildWatchGpxSuccessNotificationDescription(
                 fileName = "tour.gpx",
-                downloadsUriAvailable = false,
+                addedRoutes = 0,
+                text = ::englishCompanionText,
             )
 
         assertEquals("Received from watch. tour.gpx", description.contentText)
-        assertFalse(description.contentText.contains("Downloads/GlanceMap"))
-        assertFalse(description.contentText.contains("Tap to save a copy"))
     }
 }

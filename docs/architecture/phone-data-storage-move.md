@@ -1,0 +1,61 @@
+# Phone data storage move
+
+Settings › Advanced › Data storage moves the phone's managed data (maps, POI, elevation,
+routing, BRouter profiles, route library, mission plan, weather, watch GPX exports) between
+"Internal storage / GlanceMap" (`filesDir/GlanceMap`) and "SD card / GlanceMap" (the app's
+folder on the removable volume). `PhoneOfflineStorageMigration` runs the move as one
+journaled transaction (`GlanceMap-storage-migration.properties` in `filesDir`).
+
+## Phases
+
+1. **Checking** — every managed file on both sides is fingerprinted (size and SHA-256).
+   Immutable data is reconciled file by file (keep target, copy source, replace an invalid
+   target, preserve a conflict); the route library and mission plan are merged
+   semantically, with recovery copies under `migration-conflicts/`.
+2. **Copying** — only files whose final content is not already at the same path on the
+   target are written to a staging folder (`.GlanceMap-migration-<id>` next to the target
+   root). Files the target already holds unchanged are *adopted*: they stay where they are
+   and are neither copied nor counted in the space check or the progress totals. Moving onto
+   a target that already has the data (for example after a reinstall) therefore copies only
+   what the source adds. Valid staged files are reused if the move is resumed.
+3. **Verifying** — the staging folder must hold the whole copy plan and nothing outside the
+   manifest.
+4. **Switching** — the manifest of the final tree is written, the old target root is
+   renamed to `.GlanceMap-backup-<id>`, staging is renamed into place, and each adopted file
+   is moved (renamed, same volume) from the backup into the new tree.
+5. **Cleanup** — the new tree must match the manifest exactly. Only then is the location
+   switched, and the source data, backup and manifest deleted. In an uninterrupted move every
+   file was already hashed in this run (copied files in staging, adopted files while checking)
+   and has since only been renamed on the same volume, so cleanup checks the tree's layout
+   (exactly the manifest's paths, each with its recorded size) instead of hashing it again. A
+   move resumed from a journal still hashes the whole tree before cleanup.
+
+## Map during a move
+
+While a move runs, the map stays visible only on the online base map, and only for viewing:
+camera gestures, location and the overlays already loaded keep working, but map taps and long
+presses do nothing and no POIs are queried, because map tools read or write the data being
+moved. An offline base map is swapped for the online one when the move starts and restored
+after it; an offline comparison layer is hidden and comes back once the move ends.
+
+## Safety
+
+Until cleanup has verified the new tree, every original target file exists either in the
+backup or in the new tree, and the source is untouched. The target root itself is not
+modified before the switch, so cancelling or crashing during checking, copying or verifying
+leaves both storage trees as they were.
+
+A journal in the switching phase is recovered from the manifest:
+
+- staging that holds the copy plan, with the rest still present in the old target or its
+  backup, is promoted and the adoption completed;
+- a promoted tree with a backup and no staging finishes the adoption from the backup. If a
+  backup file no longer matches the manifest, the move fails and stays in the switching
+  phase, so the backup is never re-scanned as source data or deleted;
+- a missing target with a backup is restored from the backup for a retry.
+
+## Diagnostics
+
+Debug capture lines are tagged `[PhoneDownload] [StorageMigration]`: the reconciliation
+decisions, `plan files=… adopted=… adoptedBytes=… copy=… copyBytes=…`, phase progress
+(`files`/`bytes` count the copy plan only) and the recovery action taken.

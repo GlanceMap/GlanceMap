@@ -1,0 +1,58 @@
+package com.glancemap.glancemapcompanionapp.hike
+
+import com.glancemap.glancemapcompanionapp.routes.MissionRouteSource
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+
+/** The Send to Watch icon and the Plan as a mission chip, set by the screen that knows the Library. */
+internal class PhoneHikeRouteActions(
+    val sendToWatch: PhoneHikeSendToWatchState = PhoneHikeSendToWatchState.HIDDEN,
+    val onSendToWatch: () -> Unit = {},
+    /** Turns this GPX into a new mission; null on a mission day, which already belongs to one. */
+    val onPlanMission: ((PhoneHikeMissionRequest) -> Unit)? = null,
+    /** On a mission day: back to the Mission tab with all its days, in place of Plan as a mission. */
+    val onMissionOverview: (() -> Unit)? = null,
+    /** On a mission day: ticks it done, or back to not done; null elsewhere. */
+    val missionDayDone: PhoneHikeMissionDayDone? = null,
+)
+
+/** The Done button at the bottom of a mission day's activity. */
+internal class PhoneHikeMissionDayDone(
+    val completed: Boolean,
+    val onToggle: () -> Unit,
+)
+
+/** What the Activity tab's watch, mission and overview actions do, set by the screen that owns those flows. */
+internal class PhoneHikeTabCallbacks(
+    val onSendRoute: (PhoneHikeWatchTarget) -> Unit,
+    val onSendFile: (PhoneHikeGpxFile) -> Unit,
+    val onPlanMission: (MissionRouteSource, PhoneHikeMissionRequest, startTime: String?) -> Unit,
+    val onMissionOverview: (adventureId: String) -> Unit,
+    /** Starts ticking a mission day as done; the host asks where the hiker really stopped. */
+    val onMissionDayDone: (adventureId: String, dayId: String) -> Unit = { _, _ -> },
+    val onReopenMissionDay: (dayId: String) -> Unit = {},
+)
+
+/** When the oldest loaded forecast was fetched, as a clock time with the weekday when it is not today. */
+internal fun phoneHikeWeatherUpdatedLabel(
+    samples: List<PhoneHikeWeatherSample>,
+    zone: ZoneId,
+): String? =
+    samples.minOfOrNull { it.forecast.fetchedAtEpochMillis }?.let {
+        hikeClockLabel(Instant.ofEpochMilli(it), zone, LocalDate.now(zone))
+    }
+
+internal fun phoneHikeMissionRoute(
+    model: PhoneHikeRouteModel,
+    timeline: PhoneHikeTimeline,
+    departure: Instant?,
+    zone: ZoneId,
+    metric: Boolean,
+) = PhoneHikeMissionRoute(
+    title = model.route.title,
+    distanceMeters = model.totalDistanceMeters,
+    walkingSeconds = timeline.totalSeconds,
+    startDate = departure?.atZone(zone)?.toLocalDate() ?: LocalDate.now(zone),
+    metric = metric,
+)

@@ -43,6 +43,8 @@ import com.glancemap.glancemapwearos.presentation.features.maps.MapRenderer
 import com.glancemap.glancemapwearos.presentation.features.maps.MapViewModel
 import com.glancemap.glancemapwearos.presentation.features.maps.MapZoomChangeAttribution
 import com.glancemap.glancemapwearos.presentation.features.maps.terrain3d.WatchWorldWindRuntime
+import com.glancemap.glancemapwearos.presentation.features.navigate.activehike.WatchActiveHikePublisher
+import com.glancemap.glancemapwearos.presentation.features.navigate.activehike.toActiveHikeSnapshot
 import com.glancemap.glancemapwearos.presentation.features.navigate.effects.NavigateCalibrationEffects
 import com.glancemap.glancemapwearos.presentation.features.navigate.effects.NavigateCompassEffects
 import com.glancemap.glancemapwearos.presentation.features.navigate.effects.NavigateCompassWakeTelemetry
@@ -102,6 +104,10 @@ fun NavigateScreen(
 ) {
     val resources = LocalResources.current
     val context = LocalContext.current
+    val activeHikePublisher =
+        remember(context.applicationContext) {
+            WatchActiveHikePublisher(context.applicationContext)
+        }
     val configuration = LocalConfiguration.current
     val adaptive = rememberWearAdaptiveSpec()
     val screenSize = rememberWearScreenSize()
@@ -856,6 +862,40 @@ fun NavigateScreen(
             onDispose {
                 locationViewModel.setTurnByTurnScreenOffIntervalOverride(intervalMs = null)
             }
+        }
+
+        LaunchedEffect(
+            guidanceRuntime.state,
+            turnByTurnGuidancePaused,
+            turnByTurnGuidanceSession?.trackId,
+            turnByTurnGuidanceSession?.trackTitle,
+            traceRecordingState.active,
+            traceRecordingState.paused,
+            traceRecordingState.distanceMeters,
+            traceRecordingState.startedAtMillis,
+            traceRecordingState.pausedAtMillis,
+            traceRecordingState.accumulatedPausedMillis,
+            traceRecordingState.externalSpeedMps,
+            traceRecordingState.latestLivePoint,
+        ) {
+            activeHikePublisher.publish(
+                if (guidanceRuntime.state.active || turnByTurnGuidancePaused) {
+                    guidanceRuntime.state.toActiveHikeSnapshot(
+                        routeId = turnByTurnGuidanceSession?.trackId,
+                        paused = turnByTurnGuidancePaused,
+                        pausedRouteTitle = turnByTurnGuidanceSession?.trackTitle,
+                    )
+                } else if (traceRecordingState.active) {
+                    traceRecordingState.toActiveHikeSnapshot()
+                } else {
+                    guidanceRuntime.state.toActiveHikeSnapshot(
+                        routeId = null,
+                        paused = false,
+                        pausedRouteTitle = null,
+                    )
+                },
+                recording = traceRecordingState,
+            )
         }
 
         LaunchedEffect(

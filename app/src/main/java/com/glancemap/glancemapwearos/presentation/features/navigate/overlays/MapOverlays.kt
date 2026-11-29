@@ -36,6 +36,7 @@ import com.glancemap.glancemapwearos.presentation.features.recording.RecordingTr
 import com.glancemap.glancemapwearos.presentation.features.recording.RecordingTraceOverlayEffect
 import com.glancemap.glancemapwearos.presentation.features.recording.TraceRecordingUiState
 import com.glancemap.glancemapwearos.presentation.features.recording.recordingGapConnectors
+import com.glancemap.trailcore.geo.GeoPoint
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.channels.BufferOverflow
@@ -979,7 +980,9 @@ private fun GpxAndInspectionOverlayEffect(
                 activeGpxDetails.associate { details ->
                     details.id to
                         if (details.isActivity) {
-                            recordingGapConnectors(details.trackPoints.allLatLongSegments())
+                            recordingGapConnectors(details.trackPoints.allLatLongSegments()).map { connector ->
+                                connector.map { GeoPoint(it.latitude, it.longitude) }
+                            }
                         } else {
                             emptyList()
                         }

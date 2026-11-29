@@ -5,6 +5,7 @@ import com.glancemap.glancemapcompanionapp.WatchInstalledCoverageArea
 import com.glancemap.glancemapcompanionapp.WatchInstalledCoverageKind
 import com.glancemap.glancemapcompanionapp.WatchInstalledMap
 import com.glancemap.glancemapcompanionapp.transfer.datalayer.DataLayerPaths
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONArray
@@ -54,6 +55,7 @@ class WatchInstalledMapsRequester(
     private val pendingRequests =
         ConcurrentHashMap<String, CompletableDeferred<WatchInstalledSnapshot>>()
 
+    @Suppress("TooGenericExceptionCaught")
     suspend fun list(nodeId: String): Result {
         val requestId = UUID.randomUUID().toString()
         val deferred = CompletableDeferred<WatchInstalledSnapshot>()
@@ -78,6 +80,8 @@ class WatchInstalledMapsRequester(
                     TimeoutException("Watch did not answer in time while reading maps."),
                 )
             }
+        } catch (cancellation: CancellationException) {
+            throw cancellation
         } catch (e: Exception) {
             Log.e(TAG, "Map list request failed", e)
             Result.Error(e)

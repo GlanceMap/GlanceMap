@@ -44,6 +44,7 @@ jobs:
       - name: Run style, static analysis, compile, unit tests, and lint
         run: |
           ./gradlew \
+            -Pkotlin.daemon.jvmargs=-Xmx3g \
             ktlintCheck \
             detekt \
             :app:compileDebugKotlin \

@@ -9,6 +9,8 @@
     <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
 
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
@@ -38,13 +40,16 @@
         android:required="false" />
 
     <application
+        android:name=".PhoneGlanceMapApp"
+        android:localeConfig="@xml/phone_locales_config"
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher_companionapp"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_companionapp_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.GlanceMap"
-        android:usesCleartextTraffic="false">
+        android:usesCleartextTraffic="false"
+        tools:replace="android:usesCleartextTraffic">
 
         <meta-data
             android:name="com.google.android.gms.wearable.CHANNEL_BUFFER_SIZE"
@@ -52,6 +57,7 @@
 
         <activity
             android:name=".MainActivityMobile"
+            android:configChanges="locale|layoutDirection"
             android:exported="true"
             android:launchMode="singleTop"
             android:label="@string/app_name"
@@ -259,6 +265,19 @@
                 <data android:mimeType="application/octet-stream" />
             </intent-filter>
 
+            <!-- Several GPX files shared together open in one sheet. -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/gpx+xml" />
+                <data android:mimeType="application/x-gpx+xml" />
+                <data android:mimeType="application/gpx" />
+                <data android:mimeType="application/x-gpx" />
+                <data android:mimeType="application/xml" />
+                <data android:mimeType="text/xml" />
+                <data android:mimeType="application/octet-stream" />
+            </intent-filter>
+
         </activity>
 
         <activity
@@ -273,7 +292,17 @@
             android:exported="false" />
 
         <service
+            android:name=".map.PhoneOfflineBundleDownloadService"
+            android:foregroundServiceType="dataSync"
+            android:exported="false" />
+
+        <service
             android:name=".livetracking.LiveTrackingService"
+            android:foregroundServiceType="location"
+            android:exported="false" />
+
+        <service
+            android:name=".map.PhoneRecordingService"
             android:foregroundServiceType="location"
             android:exported="false" />
 

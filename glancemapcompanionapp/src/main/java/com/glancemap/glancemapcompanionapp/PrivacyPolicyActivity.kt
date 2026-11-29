@@ -40,6 +40,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.pm.PackageInfoCompat
+import com.glancemap.glancemapcompanionapp.localization.PhoneAppLanguageSettings
 import com.glancemap.glancemapcompanionapp.ui.theme.GlanceMapTheme
 import com.glancemap.shared.transfer.TransferDataLayerContract
 
@@ -69,6 +70,7 @@ class PrivacyPolicyActivity : ComponentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        PhoneAppLanguageSettings.applyLegacy(this)
         super.onCreate(savedInstanceState)
         val document = intent.toLegalDocumentOrNull()
         title = document?.let { getString(it.documentTitleResId) } ?: getString(R.string.settings_credits_legal_title)

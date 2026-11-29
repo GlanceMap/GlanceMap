@@ -2,6 +2,40 @@
 
 This document is the contributor entry point for watch compass behavior.
 
+## Phone map resume
+
+The phone map stops its compass while inactive and clears the last heading. When Google Fused
+cannot become ready, a SensorManager fallback that produces a renderable sample is remembered
+for the lifetime of the map's compass source. On a later resume it tries that sensor first, but
+accepts only samples timestamped after the restart begins. If registration fails or no usable sample
+arrives within the existing 2.5-second readiness window, it retries Google Fused. Changing the
+provider or sensor source, recalibrating, or recreating the source clears the preference.
+The preference does not persist or change location acquisition, and no cached heading is rendered.
+Compare resume captures and verify heading, backgrounding, calibration, and fallback on real phones.
+
+## Phone compass trace
+
+The phone diagnostics dialog has an opt-in **Compass trace** switch, the phone counterpart of the
+watch Compass Deep Trace. It only writes while a phone diagnostics capture is active; switched on
+without a capture, it waits for the next one. It is in memory only and is off again after the app
+process restarts, including a capture resumed after process death. It reads values the compass
+source already computes and registers no extra sensors, so heading, smoothing, fallback and
+sensor rates are unchanged.
+
+While active, `PhoneCompassTrace` (tag `PhoneCompassTrace`) logs:
+
+- `compass_initial` and `compass_change` lines when pipeline, accuracy, renderability, calibration
+  or interference flags change, including state-only updates such as accuracy callbacks;
+- `compass_gap` when two samples arrive 1 s or more apart;
+- one `compass_window` line per 5 s of samples: count, rate, max gap, callback latency, accuracy
+  range, unrenderable count, unsmoothed and output heading range (first->last, net turn, spread,
+  largest step, unwrapped through north), smoothing lag, pitch/roll, Google Fused heading error,
+  and magnetometer field strength on the magnetometer + accelerometer pipeline.
+
+Stopping the capture or the switch flushes the partial window and a `Compass Trace` report
+section with totals and time spent at each accuracy. Window lines share the capture's bounded
+4,000-line buffer, about 720 lines per hour with the map open.
+
 ## Scope
 
 Main source roots:

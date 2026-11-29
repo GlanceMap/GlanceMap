@@ -23,6 +23,25 @@ watch-length guidance, direct XML contributions and the required localization ch
 - Keep feature UI code under `app/.../presentation/features/<feature>`.
 - Prefer small, focused files over large multipurpose files.
 
+## Local Online Map Configuration
+
+The phone companion's Satellite map uses MapTiler and Tracestrack Topo uses
+Tracestrack. Configure either provider locally through
+`~/.gradle/gradle.properties` or its environment variable; never add values to
+the repository's `gradle.properties`:
+
+```properties
+MAPTILER_API_KEY=<your MapTiler key>
+TRACESTRACK_API_KEY=<your Tracestrack key>
+```
+
+Debug builds may omit this setting; Satellite remains visible but disabled.
+Tracestrack Topo is likewise visible but disabled without its key. Release
+artifact tasks currently treat both providers as optional, so they remain
+disabled when no key is configured. These keys are embedded in Android tile
+requests and should therefore be restricted with the providers' quotas and
+application restrictions where available.
+
 ## Branches and PRs
 
 1. Create a focused branch per change.

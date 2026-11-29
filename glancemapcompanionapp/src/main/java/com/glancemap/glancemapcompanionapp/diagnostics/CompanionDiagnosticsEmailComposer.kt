@@ -5,6 +5,10 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import androidx.core.content.FileProvider
+import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.PhoneCompassDiagnostics
+import com.glancemap.glancemapcompanionapp.map.PhoneOfflineMapImportDiagnostics
+import com.glancemap.glancemapcompanionapp.map.PhoneOfflineMapRendererDiagnostics
 import com.glancemap.shared.transfer.TransferDataLayerContract
 import java.io.File
 import java.time.Instant
@@ -19,18 +23,33 @@ object CompanionDiagnosticsEmailComposer {
     private val filenameFormatter: DateTimeFormatter =
         DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss").withZone(ZoneId.systemDefault())
 
-    fun composePhoneDiagnosticsEmail(context: Context) {
+    fun composePhoneDiagnosticsEmail(
+        context: Context,
+        slot: PhoneDebugCaptureSlot = PhoneDebugCaptureSlot.CURRENT,
+    ) {
         val appContext = context.applicationContext
-        val diagnosticsText = PhoneDebugCapture.buildReport(appContext)
+        val diagnosticsText =
+            PhoneDebugCapture.buildReport(
+                context = appContext,
+                additionalSections = phoneDiagnosticsAdditionalSections(PhoneDebugCapture.sessionId(slot)),
+                slot = slot,
+            )
         val file = saveLatestPhoneDiagnosticsFile(appContext, diagnosticsText)
         composeEmailWithFile(context, file)
+    }
+
+    fun composePreviousPhoneDiagnosticsEmail(context: Context) {
+        require(PhoneDebugCapture.hasCapture(PhoneDebugCaptureSlot.PREVIOUS))
+        composePhoneDiagnosticsEmail(context, PhoneDebugCaptureSlot.PREVIOUS)
     }
 
     fun composeLatestPhoneDiagnosticsEmail(context: Context) {
         val appContext = context.applicationContext
         val file =
             latestSavedPhoneDiagnosticsFile(appContext)
-                ?: throw IllegalStateException("No saved phone recording available")
+                ?: throw IllegalStateException(
+                    appContext.getString(R.string.diagnostics_no_saved_phone_recording_available),
+                )
         composeEmailWithFile(context, file)
     }
 
@@ -74,14 +93,14 @@ object CompanionDiagnosticsEmailComposer {
             }
 
         val chooserIntent =
-            Intent.createChooser(emailIntent, "Send diagnostics").apply {
+            Intent.createChooser(emailIntent, context.getString(R.string.diagnostics_send_title)).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
 
         try {
             context.startActivity(chooserIntent)
         } catch (error: ActivityNotFoundException) {
-            throw IllegalStateException("No email app available", error)
+            throw IllegalStateException(context.getString(R.string.diagnostics_no_email_app_available), error)
         }
     }
 
@@ -131,3 +150,11 @@ object CompanionDiagnosticsEmailComposer {
         return normalized.take(40)
     }
 }
+
+internal fun phoneDiagnosticsAdditionalSections(reportSessionId: Long? = null): List<String> =
+    listOfNotNull(
+        PhoneOfflineMapImportDiagnostics.latestReportSection(reportSessionId),
+        PhoneOfflineMapImportDiagnostics.latestFolderScanReportSection(reportSessionId),
+        PhoneOfflineMapRendererDiagnostics.latestReportSection(),
+        PhoneCompassDiagnostics.latestReportSection(),
+    )

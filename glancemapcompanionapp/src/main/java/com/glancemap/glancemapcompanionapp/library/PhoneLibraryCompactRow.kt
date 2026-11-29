@@ -1,0 +1,119 @@
+package com.glancemap.glancemapcompanionapp.library
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Watch
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.MapToolsPanelActions
+import com.glancemap.glancemapcompanionapp.map.MapToolsPanelState
+import com.glancemap.glancemapcompanionapp.map.PhoneGuidanceSessionStore
+import com.glancemap.glancemapcompanionapp.routes.isFromWatch
+
+private val LIBRARY_ROW_BUTTON_SIZE = 48.dp
+private val LIBRARY_ROW_HEIGHT = 64.dp
+
+/**
+ * The map toggle leads, Start and the menu trail. The title stays compact while route stats may wrap.
+ */
+@Composable
+internal fun libraryCompactRow(
+    row: PhoneLibraryRowState,
+    visibility: PhoneLibraryVisibility?,
+    state: MapToolsPanelState,
+    actions: MapToolsPanelActions,
+    onDetails: () -> Unit,
+) {
+    val item = row.item
+    val guidance by PhoneGuidanceSessionStore.state.collectAsState()
+    val guided = item.isNavigableGpx() && guidance.session?.trackId == item.key
+    val selecting = row.selected != null
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = LIBRARY_ROW_HEIGHT).padding(horizontal = 4.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (selecting) {
+            Checkbox(
+                checked = row.selected == true,
+                onCheckedChange = { row.onToggleSelected(item) },
+                modifier = Modifier.testTag("library-select-${item.key}"),
+            )
+        } else if (visibility != null) {
+            libraryVisibilitySwitch(row, visibility, state, actions)
+        } else {
+            Box(Modifier.size(LIBRARY_ROW_BUTTON_SIZE), contentAlignment = Alignment.Center) {
+                Icon(item.icon(row.organization), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            }
+        }
+        Spacer(Modifier.width(8.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                item.title,
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            libraryCompactDetails(row, visibility, !state.gpx.sourcesReady)
+        }
+        if (!selecting) {
+            if (guided) {
+                libraryGuidanceControls(paused = guidance.paused)
+            } else if (item.isNavigableGpx()) {
+                libraryStartButton(row) {
+                    showLibraryItemOnMap(item, visibility, state.gpx.globalVisible, actions)
+                }
+            }
+            libraryRowTrailing(row, visibility, actions, onDetails)
+        }
+    }
+}
+
+/** The activity icon sits in the stats line; a status that stops the item showing replaces the stats. */
+@Composable
+private fun libraryCompactDetails(
+    row: PhoneLibraryRowState,
+    visibility: PhoneLibraryVisibility?,
+    gpxLoading: Boolean,
+) {
+    val item = row.item
+    val status = libraryItemStatus(item, visibility, gpxLoading)
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        if (visibility != null) {
+            Icon(
+                item.icon(row.organization),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(16.dp),
+            )
+        }
+        Text(
+            status?.let { stringResource(it) } ?: libraryItemSummary(item),
+            style = MaterialTheme.typography.bodySmall,
+            color = if (status != null) MaterialTheme.colorScheme.error else Color.Unspecified,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f, fill = false),
+        )
+        if (status == null && item is PhoneLibraryItem.Gpx && item.route.isFromWatch) {
+            Icon(
+                Icons.Filled.Watch,
+                contentDescription = stringResource(R.string.watch_activity_sync_from_watch),
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(14.dp).testTag("library-from-watch-${item.key}"),
+            )
+        }
+    }
+}

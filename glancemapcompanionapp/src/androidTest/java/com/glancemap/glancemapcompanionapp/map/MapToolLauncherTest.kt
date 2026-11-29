@@ -1,0 +1,327 @@
+package com.glancemap.glancemapcompanionapp.map
+
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.unit.dp
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.library.PhoneLibraryFilter
+import com.glancemap.glancemapcompanionapp.library.phoneLibraryHeader
+import com.glancemap.trailcore.recording.RecordingSessionLifecycleState
+import com.glancemap.trailcore.recording.RecordingSessionPhase
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class MapToolLauncherTest {
+    @get:Rule
+    val composeRule = createAndroidComposeRule<ComponentActivity>()
+    private val ui = mutableStateOf(PhoneMapUiState())
+    private val opened = mutableListOf<String>()
+    private var mapTaps = 0
+    private val originalRecording = PhoneRecordingSessionStore.state.value
+    private val toolbarVisible = mutableStateOf(true)
+    private val libraryFilter = mutableStateOf(PhoneLibraryFilter.GPX)
+
+    @After
+    fun restoreRecording() = PhoneRecordingSessionStore.publish(originalRecording)
+
+    @Test
+    fun bothGripsStayVisibleWhenThePanelOpensAndCloses() {
+        setContent()
+        composeRule.onNodeWithTag("map-tool-grip-start").assertIsDisplayed()
+        composeRule.onNodeWithTag("map-tool-grip-end").assertIsDisplayed()
+        click(R.string.library_title)
+        composeRule.onNodeWithTag("map-tool-grip-start").assertIsDisplayed()
+        composeRule.onNodeWithTag("map-tool-grip-end").assertIsDisplayed()
+        composeRule.onNodeWithTag("map-tool-resize-handle").assertExists()
+        click(R.string.library_title)
+        composeRule.onNodeWithTag("map-tool-grip-start").assertIsDisplayed()
+        composeRule.onNodeWithTag("map-tool-grip-end").assertIsDisplayed()
+    }
+
+    @Test
+    fun libraryOpensItsOwnSplitPanelAndNewStaysSeparate() {
+        setContent()
+        click(R.string.library_title)
+        composeRule.onNodeWithText("Library content").assertIsDisplayed()
+        composeRule.runOnIdle {
+            assertEquals(MapTool.LIBRARY, ui.value.toolPanel.activeTool)
+            assertEquals(MapToolPanelMode.SPLIT, ui.value.toolPanel.mode)
+            assertFalse(ui.value.toolLauncherExpanded)
+            assertTrue(opened.isEmpty())
+        }
+        composeRule.onNodeWithTag("map-new-strip").assertDoesNotExist()
+        click(R.string.library_title)
+        composeRule.runOnIdle { assertEquals(MapToolPanelMode.CLOSED, ui.value.toolPanel.mode) }
+        click(R.string.map_tool_launcher_label)
+        composeRule.onNodeWithText(label(R.string.map_tool_settings_title)).assertDoesNotExist()
+        click(R.string.map_tool_shortcut_poi)
+        assertEquals(listOf("add-poi"), opened)
+    }
+
+    @Test
+    fun touchingTheMapOrAPanelOnlyClosesTheNewStrip() {
+        setContent()
+        click(R.string.map_tool_launcher_label)
+        composeRule.onNodeWithTag("map-new-strip").assertIsDisplayed()
+        composeRule.onNodeWithTag("map-new-dismiss").performTouchInput { click(topCenter) }
+        composeRule.onNodeWithTag("map-new-strip").assertDoesNotExist()
+        composeRule.runOnIdle { assertEquals(0, mapTaps) }
+        composeRule.onNodeWithTag("map").performTouchInput { click(topCenter) }
+        composeRule.runOnIdle { assertEquals(1, mapTaps) }
+
+        click(R.string.library_title)
+        click(R.string.map_tool_launcher_label)
+        composeRule.onNodeWithTag("map-new-dismiss").performTouchInput { click(bottomCenter) }
+        composeRule.onNodeWithTag("map-new-strip").assertDoesNotExist()
+        composeRule.onNodeWithText("Library content").assertIsDisplayed()
+        click(R.string.map_tool_launcher_label)
+        pressBack()
+        composeRule.onNodeWithTag("map-new-strip").assertDoesNotExist()
+        composeRule.onNodeWithText("Library content").assertIsDisplayed()
+    }
+
+    @Test
+    fun newStripStacksItsTilesOnTheRightAndOpensBelowTheBarWhenTheMapIsShort() {
+        setContent()
+        click(R.string.map_tool_launcher_label)
+        val bar = composeRule.onNodeWithTag("map-tool-toolbar").fetchSemanticsNode().boundsInRoot
+        val strip = composeRule.onNodeWithTag("map-new-strip").fetchSemanticsNode().boundsInRoot
+        assertTrue(strip.bottom <= bar.top)
+        assertTrue(strip.left > bar.center.x && strip.right <= bar.right)
+        val tiles =
+            listOf(R.string.map_tool_shortcut_rec, R.string.map_tool_shortcut_poi, R.string.map_tool_shortcut_route)
+                .map {
+                    composeRule
+                        .onNodeWithText(label(it))
+                        .assertIsDisplayed()
+                        .fetchSemanticsNode()
+                        .boundsInRoot
+                }
+        assertTrue(tiles[0].bottom <= tiles[1].top && tiles[1].bottom <= tiles[2].top)
+        click(R.string.map_tool_launcher_label)
+
+        composeRule.runOnIdle { ui.value = ui.value.copy(toolPanel = MapToolPanelState(splitFraction = 0.9f)) }
+        click(R.string.library_title)
+        click(R.string.map_tool_launcher_label)
+        val shortBar = composeRule.onNodeWithTag("map-tool-toolbar").fetchSemanticsNode().boundsInRoot
+        val below = composeRule.onNodeWithTag("map-new-strip").fetchSemanticsNode().boundsInRoot
+        assertTrue(below.top >= shortBar.bottom)
+        composeRule.onNodeWithText(label(R.string.map_tool_shortcut_route)).assertIsDisplayed()
+    }
+
+    @Test
+    fun recordTileOpensTheRecordingWhileOneIsActive() {
+        PhoneRecordingSessionStore.publish(
+            PhoneRecordingUiState(session = RecordingSessionLifecycleState(phase = RecordingSessionPhase.PAUSED)),
+        )
+        setContent()
+        click(R.string.map_tool_launcher_label)
+        composeRule.onNodeWithText(label(R.string.map_tool_shortcut_rec)).assertDoesNotExist()
+        click(R.string.phone_rec_status_paused)
+        composeRule.onNodeWithTag("map-new-strip").assertDoesNotExist()
+        assertEquals(listOf("rec"), opened)
+        composeRule.runOnIdle {
+            ui.value = ui.value.copy(toolPanel = MapToolPanelState().select(MapTool.REC))
+        }
+        click(R.string.map_tool_launcher_label)
+        click(R.string.phone_rec_status_paused)
+        composeRule.runOnIdle {
+            assertEquals(listOf("rec"), opened)
+            assertEquals(MapTool.REC, ui.value.toolPanel.activeTool)
+        }
+    }
+
+    @Test
+    fun hikeReplacesWatchOpensSplitAndKeepsTheMapWhenExpandedAndClosed() {
+        setContent()
+        composeRule.onNodeWithText(label(R.string.map_navigation_watch)).assertDoesNotExist()
+        click(R.string.map_navigation_layers)
+        click(R.string.map_navigation_hike)
+        composeRule.onNodeWithText("Hike content").assertIsDisplayed()
+        composeRule.runOnIdle {
+            assertEquals(MapTool.HIKE, ui.value.toolPanel.activeTool)
+            assertEquals(MapToolPanelMode.SPLIT, ui.value.toolPanel.mode)
+            assertEquals(DEFAULT_MAP_TOOL_PANEL_FRACTION, ui.value.toolPanel.splitFraction)
+            assertTrue(opened.isEmpty())
+        }
+        val mapBounds = composeRule.onNodeWithTag("map").fetchSemanticsNode().boundsInRoot
+        val panelBounds = composeRule.onNodeWithTag("panel").fetchSemanticsNode().boundsInRoot
+        assertTrue(panelBounds.top >= mapBounds.bottom)
+        val expandDescription =
+            label(R.string.map_tool_action_expand_content_description) + ". " + label(R.string.map_tool_resize_hint)
+        composeRule.onNodeWithContentDescription(expandDescription).performClick()
+        composeRule.runOnIdle { assertEquals(MapToolPanelMode.EXPANDED, ui.value.toolPanel.mode) }
+        pressBack()
+        composeRule.runOnIdle { assertEquals(MapToolPanelMode.SPLIT, ui.value.toolPanel.mode) }
+        click(R.string.map_tool_launcher_label)
+        click(R.string.map_navigation_hike)
+        composeRule.runOnIdle {
+            assertFalse(ui.value.toolLauncherExpanded)
+            assertEquals(MapToolPanelMode.CLOSED, ui.value.toolPanel.mode)
+        }
+        click(R.string.map_navigation_hike)
+        pressBack()
+        composeRule.onNodeWithText("Hike content").assertDoesNotExist()
+        composeRule.onNodeWithTag("map").assertIsDisplayed()
+    }
+
+    @Test
+    fun newRouteOpensTheResizablePanelAndBackReturnsToTheMap() {
+        setContent()
+        composeRule.runOnIdle {
+            ui.value = ui.value.copy(toolPanel = MapToolPanelState(splitFraction = 0.61f))
+        }
+        click(R.string.map_tool_launcher_label)
+        click(R.string.map_tool_shortcut_route)
+        composeRule.onNodeWithText("GPX tools content").assertIsDisplayed()
+        composeRule.runOnIdle {
+            assertFalse(ui.value.toolLauncherExpanded)
+            assertEquals(MapTool.GPX_TOOLS, ui.value.toolPanel.activeTool)
+            assertEquals(MapToolPanelMode.SPLIT, ui.value.toolPanel.mode)
+            assertEquals(0.61f, ui.value.toolPanel.splitFraction, 0f)
+        }
+        val mapBounds = composeRule.onNodeWithTag("map").fetchSemanticsNode().boundsInRoot
+        val panelBounds = composeRule.onNodeWithTag("panel").fetchSemanticsNode().boundsInRoot
+        assertTrue(panelBounds.top >= mapBounds.bottom)
+        pressBack()
+        composeRule.onNodeWithText("GPX tools content").assertDoesNotExist()
+        composeRule.onNodeWithTag("map").assertIsDisplayed()
+    }
+
+    @Test
+    fun libraryCategoriesReplaceTheTitleAndKeepResizeAndCloseOnTheSameRow() {
+        setContent(Modifier.width(320.dp))
+        click(R.string.library_title)
+        val header = composeRule.onNodeWithTag("map-tool-panel-header").fetchSemanticsNode().boundsInRoot
+        composeRule
+            .onNode(
+                hasText(label(R.string.library_title)) and hasAnyAncestor(hasTestTag("map-tool-panel-header")),
+            ).assertDoesNotExist()
+        PhoneLibraryFilter.entries.filterNot { it == PhoneLibraryFilter.BUNDLES }.forEach { category ->
+            val tab = composeRule.onNodeWithTag("library-tab-${category.name}")
+            tab.assertIsDisplayed().performClick().assertIsSelected()
+            composeRule.runOnIdle { assertEquals(category, libraryFilter.value) }
+            val bounds = tab.fetchSemanticsNode().boundsInRoot
+            assertTrue(bounds.left >= header.left && bounds.right <= header.right)
+            assertEquals(header.center.y, bounds.center.y, 1f)
+        }
+        val expand =
+            label(R.string.map_tool_action_expand_content_description) + ". " + label(R.string.map_tool_resize_hint)
+        composeRule.onNodeWithContentDescription(expand).performClick()
+        composeRule.runOnIdle { assertEquals(MapToolPanelMode.EXPANDED, ui.value.toolPanel.mode) }
+        composeRule.onNodeWithTag("library-tab-MAPS").assertIsSelected()
+        composeRule.onNodeWithContentDescription(label(R.string.common_action_close)).performClick()
+        composeRule.runOnIdle { assertEquals(MapToolPanelMode.CLOSED, ui.value.toolPanel.mode) }
+        click(R.string.library_title)
+        composeRule.onNodeWithTag("library-tab-MAPS").assertIsSelected()
+    }
+
+    @Test
+    fun hidingAndRestoringToolbarPreservesTheMapAndOpenPanel() {
+        setContent()
+        click(R.string.map_navigation_layers)
+        val mapBounds = composeRule.onNodeWithTag("map").fetchSemanticsNode().boundsInRoot
+        val panelBounds = composeRule.onNodeWithTag("panel").fetchSemanticsNode().boundsInRoot
+        composeRule.runOnIdle { toolbarVisible.value = false }
+        composeRule.onNodeWithTag("map-tool-toolbar").assertDoesNotExist()
+        composeRule.onNodeWithTag("map").assertIsDisplayed()
+        assertEquals(mapBounds, composeRule.onNodeWithTag("map").fetchSemanticsNode().boundsInRoot)
+        assertEquals(panelBounds, composeRule.onNodeWithTag("panel").fetchSemanticsNode().boundsInRoot)
+        composeRule.runOnIdle {
+            assertEquals(MapTool.LAYER, ui.value.toolPanel.activeTool)
+            toolbarVisible.value = true
+        }
+        composeRule.onNodeWithTag("map-tool-toolbar").assertIsDisplayed()
+        assertEquals(panelBounds, composeRule.onNodeWithTag("panel").fetchSemanticsNode().boundsInRoot)
+    }
+
+    private fun pressBack() = composeRule.runOnUiThread { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
+
+    private fun label(resource: Int): String = composeRule.activity.getString(resource)
+
+    private fun click(resource: Int) {
+        if (resource == R.string.library_title) {
+            composeRule
+                .onNode(hasText(label(resource)) and hasAnyAncestor(hasTestTag("map-tool-toolbar")))
+                .performClick()
+        } else {
+            composeRule.onNodeWithText(label(resource)).performClick()
+        }
+    }
+
+    private fun setContent(modifier: Modifier = Modifier) {
+        composeRule.setContent {
+            BackHandler(enabled = ui.value.toolLauncherExpanded || ui.value.toolPanel.mode != MapToolPanelMode.CLOSED) {
+                ui.value = ui.value.onMapBack()
+            }
+            MaterialTheme {
+                Box(modifier.fillMaxSize()) {
+                    MapToolScaffold(
+                        headerContent = { tool ->
+                            if (tool == MapTool.LIBRARY) {
+                                phoneLibraryHeader(libraryFilter.value) { libraryFilter.value = it }
+                            }
+                        },
+                        presentation =
+                            MapToolScaffoldState(
+                                panel = ui.value.toolPanel,
+                                launcherExpanded = ui.value.toolLauncherExpanded,
+                                toolbarVisible = toolbarVisible.value,
+                            ),
+                        actions =
+                            MapToolScaffoldActions(
+                                onToolSelected = { ui.value = ui.value.selectTool(it) },
+                                onToggleLauncher = { ui.value = ui.value.toggleToolLauncher() },
+                                onAddPoi = { opened += "add-poi" },
+                                onOpenRecording = { opened += "rec" },
+                                onOpenGpxTools = {
+                                    opened += "gpx"
+                                    ui.value = ui.value.openToolPage(MapTool.GPX_TOOLS, featureSettings = false)
+                                },
+                                onCycleSize = { ui.value = ui.value.copy(toolPanel = ui.value.toolPanel.cycleSize()) },
+                                onResize = {},
+                                onResizeFinished = {},
+                                onBack = { ui.value = ui.value.onMapBack() },
+                                onClose = { ui.value = ui.value.closeTool() },
+                                onFeatureSettings = {},
+                            ),
+                        mapContent = {
+                            Box(
+                                Modifier
+                                    .fillMaxSize()
+                                    .testTag("map")
+                                    .pointerInput(Unit) { detectTapGestures { mapTaps++ } },
+                            )
+                        },
+                        panelContent = { tool, _, _ ->
+                            Box(Modifier.fillMaxSize().testTag("panel")) {
+                                if (tool == MapTool.GPX_TOOLS) Text("GPX tools content")
+                                if (tool == MapTool.HIKE) Text("Hike content")
+                                if (tool == MapTool.LIBRARY) Text("Library content")
+                            }
+                        },
+                    )
+                }
+            }
+        }
+    }
+}

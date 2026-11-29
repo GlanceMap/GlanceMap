@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hike_mission_overview">Vue de la mission</string>
+    <string name="adventure_daily_start_value">Départ habituel : %1$s</string>
+    <string name="adventure_day_counts">Jours de randonnée : %1$d · Jours de repos : %2$d · Nuits : %3$d</string>
+    <string name="adventure_set_location">Définir le lieu</string>
+    <string name="adventure_weather_attribution">Données météo : Open-Meteo.com</string>
+    <string name="recap_ascent">Dénivelé positif</string>
+    <string name="recap_move_rest_hint">Appuyez longuement sur un jour de repos pour le déplacer entre deux jours de randonnée.</string>
+    <string name="mission_tab_nights_on_map">Nuits sur la carte</string>
+    <string name="mission_tab_recap">Récapitulatif</string>
+    <string name="mission_tab_undo_night">Annuler le déplacement de la nuit</string>
+    <string name="day_sheet_weather">Météo sur l’itinéraire du jour</string>
+    <string name="day_sheet_refresh_weather">Actualiser la météo de ce jour</string>
+    <string name="stage_linked_hint">"Étapes liées · changer le type de journée, remplacer le GPX ou supprimer une journée dissocie cet ensemble. Réorganiser les journées ne dissocie que les étapes affectées. Les sections GPX sont conservées."</string>
+    <string name="route_weather_ready_to_load">"Charger les prévisions à cette position du GPX."</string>
+    <string name="weather_source_route">"Itinéraire"</string>
+    <string name="map_tools_maps_settings_theme_heading">"Thème de carte"</string>
+    <string name="map_tools_maps_default_scale">"Échelle par défaut"</string>
+    <string name="map_tools_maps_farthest_out">"Zoom le plus éloigné"</string>
+    <string name="map_tools_maps_closest_in">"Zoom le plus proche"</string>
+    <string name="mission_plan_gusts_value_km_h">rafales %1$d km/h</string>
+    <string name="hike_departure">Départ</string>
+    <string name="hike_next_checkpoint">Suivante : %1$s · %2$s · %3$s</string>
+    <string name="hike_live_estimate_unavailable">Pour estimer la distance jusqu’à l’étape, une position récente sur cet itinéraire est nécessaire.</string>
+    <string name="map_tools_maps_settings_theme_summary">Choisir le thème et le style des cartes hors ligne</string>
+    <string name="map_tools_maps_settings_zoom_summary">Boutons de zoom, échelle par défaut et limites de zoom</string>
+    <string name="map_tools_maps_settings_zoom_heading">Paramètres de zoom</string>
+    <string name="map_tools_maps_zoom_range_heading">Plage de zoom</string>
+    <string name="briefing_preparing_gpx_forecast_location">Préparation de la position météo du GPX…</string>
+    <string name="briefing_loading_route_forecast">Chargement des prévisions sur l’itinéraire…</string>
+    <string name="briefing_load_route_weather">Charger la météo de l’itinéraire</string>
+</resources>

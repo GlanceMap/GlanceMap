@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stage_change_arrival">Spostare questa notte sulla mappa</string>
+
+    <string name="stage_day_date">Giorno %1$d · %2$s</string>
+
+
+    <string name="stage_plan_across_days">Pianifica nei giorni</string>
+
+    <string name="stage_review_stay">Arrivo cambiato · rivedere il posto e prenotare per questa notte.</string>
+
+    <string name="stage_reviewed_stay">Ho recensito questo posto e la prenotazione</string>
+
+</resources>

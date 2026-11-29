@@ -1,0 +1,257 @@
+package com.glancemap.glancemapcompanionapp.map
+
+import android.content.Context
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.trailcore.routing.BRouterHikeProfileParams
+import com.glancemap.trailcore.routing.BRouterRoutePreset
+
+internal val phoneGpxToolHikeStyles =
+    listOf(
+        BRouterRoutePreset.BALANCED_HIKE to R.string.phone_route_balanced_hike,
+        BRouterRoutePreset.PREFER_TRAILS to R.string.phone_route_prefer_trails,
+        BRouterRoutePreset.PREFER_EASIEST to R.string.phone_route_prefer_easiest,
+        BRouterRoutePreset.CUSTOM_HIKE to R.string.phone_route_custom_hike,
+    )
+
+internal val phoneGpxToolBikeStyles =
+    listOf(
+        BRouterRoutePreset.BIKE_TOURING to R.string.phone_route_touring_bike,
+        BRouterRoutePreset.BIKE_ROAD to R.string.phone_route_road_bike,
+        BRouterRoutePreset.BIKE_QUIET_ROAD to R.string.phone_route_quiet_road_bike,
+        BRouterRoutePreset.BIKE_GRAVEL to R.string.phone_route_gravel,
+        BRouterRoutePreset.BIKE_MTB to R.string.phone_route_mtb,
+    )
+
+internal fun phoneGpxToolStyles(profile: PhoneActivityProfile): List<Pair<BRouterRoutePreset, Int>> =
+    when (profile) {
+        PhoneActivityProfile.BIKE -> phoneGpxToolBikeStyles
+        else -> phoneGpxToolHikeStyles
+    }
+
+private val hikingRouteOptions =
+    listOf(
+        0f to R.string.phone_settings_off,
+        0.20f to R.string.phone_route_moderate,
+        0.60f to R.string.phone_route_high,
+        1f to R.string.phone_route_very_high,
+    )
+private val pathOptions =
+    listOf(
+        0f to R.string.phone_route_neutral,
+        10f to R.string.phone_route_prefer_paths,
+        20f to R.string.phone_route_strong,
+    )
+private val difficultyOptions =
+    listOf(
+        1 to R.string.phone_route_t1,
+        2 to R.string.phone_route_t2,
+        3 to R.string.phone_route_t3,
+        4 to R.string.phone_route_t4,
+    )
+
+internal val defaultPhoneHikeRouting =
+    BRouterHikeProfileParams(
+        hikingRoutesPreference = 0.20f,
+        pathPreference = 0f,
+        sacScaleLimit = 3,
+        sacScalePreferred = 1,
+        considerForest = false,
+    )
+
+internal data class PhoneGpxToolOptions(
+    val preset: BRouterRoutePreset,
+    val useElevation: Boolean = true,
+    val allowFerries: Boolean = false,
+    val hike: BRouterHikeProfileParams = defaultPhoneHikeRouting,
+)
+
+/** Values the hike style uses, so editing one value of a built-in style starts from what it already does. */
+internal fun PhoneGpxToolOptions.effectiveHike(): BRouterHikeProfileParams =
+    when (preset) {
+        BRouterRoutePreset.CUSTOM_HIKE -> hike
+        BRouterRoutePreset.PREFER_TRAILS ->
+            hike.copy(
+                hikingRoutesPreference = 0.60f,
+                pathPreference = 20f,
+                sacScaleLimit = 3,
+                sacScalePreferred = 2,
+            )
+        BRouterRoutePreset.PREFER_EASIEST ->
+            hike.copy(hikingRoutesPreference = 0f, pathPreference = 0f, sacScaleLimit = 1, sacScalePreferred = 1)
+        else -> defaultPhoneHikeRouting.copy(considerForest = hike.considerForest)
+    }
+
+/** Route creation defaults. Hike and bike keep separate styles. */
+internal class PhoneGpxToolPreferences(
+    context: Context,
+) {
+    private val preferences =
+        context.applicationContext.getSharedPreferences(PHONE_ROUTE_TOOLS_PREFERENCES_NAME, Context.MODE_PRIVATE)
+
+    fun load(profile: PhoneActivityProfile): PhoneGpxToolOptions {
+        val styles = phoneGpxToolStyles(profile).map { it.first }
+        val saved = preferences.getString(presetKey(profile), null)
+        val limit = preferences.getInt(KEY_SAC_LIMIT, defaultPhoneHikeRouting.sacScaleLimit).coerceIn(1, 4)
+        return PhoneGpxToolOptions(
+            preset = styles.firstOrNull { it.name == saved } ?: styles.first(),
+            useElevation = preferences.getBoolean(KEY_USE_ELEVATION, true),
+            allowFerries = preferences.getBoolean(KEY_ALLOW_FERRIES, false),
+            hike =
+                BRouterHikeProfileParams(
+                    hikingRoutesPreference =
+                        preferences
+                            .getFloat(KEY_HIKING_ROUTES, defaultPhoneHikeRouting.hikingRoutesPreference)
+                            .coerceIn(0f, 1f),
+                    pathPreference =
+                        preferences.getFloat(KEY_PATHS, defaultPhoneHikeRouting.pathPreference).coerceIn(0f, 20f),
+                    sacScaleLimit = limit,
+                    sacScalePreferred =
+                        preferences
+                            .getInt(KEY_SAC_PREFERRED, defaultPhoneHikeRouting.sacScalePreferred)
+                            .coerceIn(1, limit),
+                    considerForest = preferences.getBoolean(KEY_FOREST, false),
+                ),
+        )
+    }
+
+    fun save(
+        profile: PhoneActivityProfile,
+        options: PhoneGpxToolOptions,
+    ) {
+        preferences
+            .edit()
+            .putString(presetKey(profile), options.preset.name)
+            .putBoolean(KEY_USE_ELEVATION, options.useElevation)
+            .putBoolean(KEY_ALLOW_FERRIES, options.allowFerries)
+            .putFloat(KEY_HIKING_ROUTES, options.hike.hikingRoutesPreference)
+            .putFloat(KEY_PATHS, options.hike.pathPreference)
+            .putInt(KEY_SAC_LIMIT, options.hike.sacScaleLimit)
+            .putInt(KEY_SAC_PREFERRED, options.hike.sacScalePreferred)
+            .putBoolean(KEY_FOREST, options.hike.considerForest)
+            .apply()
+    }
+
+    private fun presetKey(profile: PhoneActivityProfile): String =
+        when (profile) {
+            PhoneActivityProfile.BIKE -> KEY_BIKE_PRESET
+            else -> KEY_HIKE_PRESET
+        }
+
+    private companion object {
+        const val KEY_HIKE_PRESET = "hike_preset"
+        const val KEY_BIKE_PRESET = "bike_preset"
+        const val KEY_USE_ELEVATION = "use_elevation"
+        const val KEY_ALLOW_FERRIES = "allow_ferries"
+        const val KEY_HIKING_ROUTES = "hike_routes_preference"
+        const val KEY_PATHS = "hike_path_preference"
+        const val KEY_SAC_LIMIT = "hike_sac_limit"
+        const val KEY_SAC_PREFERRED = "hike_sac_preferred"
+        const val KEY_FOREST = "hike_consider_forest"
+    }
+}
+
+internal const val PHONE_ROUTE_TOOLS_PREFERENCES_NAME = "phone_route_tools"
+
+/** GPX settings > GPX creation, in the watch's order; hike routing details sit in their own folder. */
+@Composable
+internal fun phoneGpxToolsSettings(onOpenAdvanced: () -> Unit) {
+    val context = LocalContext.current
+    val preferences = remember(context) { PhoneGpxToolPreferences(context) }
+    val profile = remember(context) { PhoneGeneralSettingsPreferences(context).load().activityProfile }
+    var options by remember(profile) { mutableStateOf(preferences.load(profile)) }
+    val onChange: (PhoneGpxToolOptions) -> Unit = {
+        options = it
+        preferences.save(profile, it)
+    }
+    val styles = phoneGpxToolStyles(profile).map { (preset, label) -> preset to stringResource(label) }
+    mapToolsMapSettingPicker(
+        label = stringResource(R.string.phone_route_type),
+        selectedLabel = styles.first { it.first == options.preset }.second,
+        options = styles,
+        onSelect = { onChange(options.copy(preset = it)) },
+    )
+    mapToolsMapsToggle(
+        label = stringResource(R.string.phone_route_flatter),
+        checked = options.useElevation,
+        onCheckedChange = { onChange(options.copy(useElevation = it)) },
+    )
+    if (profile != PhoneActivityProfile.BIKE) {
+        mapToolsMapsToggle(
+            label = stringResource(R.string.phone_route_forest),
+            checked = options.hike.considerForest,
+            onCheckedChange = { onChange(options.copy(hike = options.hike.copy(considerForest = it))) },
+        )
+    }
+    mapToolsMapsToggle(
+        label = stringResource(R.string.phone_route_ferries),
+        checked = options.allowFerries,
+        onCheckedChange = { onChange(options.copy(allowFerries = it)) },
+    )
+    if (profile != PhoneActivityProfile.BIKE) {
+        mapToolsSettingsSection(
+            title = stringResource(R.string.phone_route_advanced_hike),
+            summary = stringResource(R.string.phone_route_advanced_hike_summary),
+            onClick = onOpenAdvanced,
+        )
+    }
+}
+
+/** GPX creation > Advanced hike routing. */
+@Composable
+internal fun phoneGpxAdvancedRoutingSettings() {
+    val context = LocalContext.current
+    val preferences = remember(context) { PhoneGpxToolPreferences(context) }
+    val profile = remember(context) { PhoneGeneralSettingsPreferences(context).load().activityProfile }
+    var options by remember(profile) { mutableStateOf(preferences.load(profile)) }
+    phoneGpxAdvancedHikeSettings(options) {
+        options = it
+        preferences.save(profile, it)
+    }
+}
+
+/** Editing any value switches to the custom hike style, as on the watch. */
+@Composable
+private fun phoneGpxAdvancedHikeSettings(
+    options: PhoneGpxToolOptions,
+    onChange: (PhoneGpxToolOptions) -> Unit,
+) {
+    val hike = options.effectiveHike()
+    val onHike: (BRouterHikeProfileParams) -> Unit = {
+        onChange(options.copy(preset = BRouterRoutePreset.CUSTOM_HIKE, hike = it))
+    }
+    phoneRouteOptionPicker(R.string.phone_route_marked, hikingRouteOptions, hike.hikingRoutesPreference) {
+        onHike(hike.copy(hikingRoutesPreference = it))
+    }
+    phoneRouteOptionPicker(R.string.phone_route_paths, pathOptions, hike.pathPreference) {
+        onHike(hike.copy(pathPreference = it))
+    }
+    phoneRouteOptionPicker(R.string.phone_route_max_difficulty, difficultyOptions, hike.sacScaleLimit) {
+        onHike(hike.copy(sacScaleLimit = it, sacScalePreferred = hike.sacScalePreferred.coerceAtMost(it)))
+    }
+    phoneRouteOptionPicker(R.string.phone_route_preferred_difficulty, difficultyOptions, hike.sacScalePreferred) {
+        onHike(hike.copy(sacScalePreferred = it, sacScaleLimit = hike.sacScaleLimit.coerceAtLeast(it)))
+    }
+}
+
+@Composable
+private fun <T> phoneRouteOptionPicker(
+    label: Int,
+    options: List<Pair<T, Int>>,
+    selected: T,
+    onSelect: (T) -> Unit,
+) {
+    val labelled = options.map { (value, text) -> value to stringResource(text) }
+    mapToolsMapSettingPicker(
+        label = stringResource(label),
+        selectedLabel = labelled.firstOrNull { it.first == selected }?.second ?: selected.toString(),
+        options = labelled,
+        onSelect = onSelect,
+    )
+}

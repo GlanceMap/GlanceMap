@@ -2,7 +2,7 @@ package com.glancemap.glancemapcompanionapp.refuges
 
 import android.content.Context
 import android.net.Uri
-import androidx.core.content.FileProvider
+import com.glancemap.glancemapcompanionapp.map.PhoneOfflineStorage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.xmlpull.v1.XmlPullParser
@@ -127,7 +127,7 @@ class GpxWaypointPoiImporter(
                 )
             }
 
-            val outputDir = File(context.filesDir, "refuges-poi").apply { mkdirs() }
+            val outputDir = PhoneOfflineStorage(context).poiDirectory().apply { mkdirs() }
             val outputFile = File(outputDir, normalizeFileName(fileNameInput))
             val categoryCount =
                 PoiSqliteCodec.write(
@@ -145,11 +145,7 @@ class GpxWaypointPoiImporter(
                         ),
                 )
             val uri: Uri =
-                FileProvider.getUriForFile(
-                    context,
-                    "${context.packageName}.fileprovider",
-                    outputFile,
-                )
+                poiShareUri(context, outputFile)
 
             GpxWaypointPoiImportOutcome(
                 poiResult =
@@ -165,9 +161,51 @@ class GpxWaypointPoiImporter(
             )
         }
 
+    /** How many places this GPX would add; turn instructions stored as waypoints are not counted. */
+    internal fun countWaypointPois(gpxText: String): Int = parseGpxWaypoints(gpxText, categoryName = null).points.size
+
+    /**
+     * Imports a waypoint-only GPX, such as a Refuges.info Garmin export, as a POI file of its own.
+     * Each waypoint is filed under its GPX `<type>` (or Garmin `<sym>`), so the Library can switch
+     * huts, springs and summits separately and the file name never decides a POI's icon.
+     */
+    suspend fun importGpxAsPoiFile(
+        gpxText: String,
+        fileNameInput: String,
+    ): RefugesImportResult? =
+        withContext(Dispatchers.IO) {
+            val parsed = parseGpxWaypoints(gpxText, categoryName = null)
+            if (parsed.points.isEmpty()) return@withContext null
+            val outputDir = PhoneOfflineStorage(context).poiDirectory().apply { mkdirs() }
+            val outputFile = File(outputDir, normalizeFileName(fileNameInput))
+            val categoryCount =
+                PoiSqliteCodec.write(
+                    file = outputFile,
+                    points = parsed.points,
+                    options =
+                        PoiSqliteWriteOptions(
+                            comment = "Data source: GPX file",
+                            writer = "glancemap-gpx-waypoint-importer-1",
+                            extraMetadata = linkedMapOf("gpx_poi_file_import" to "true"),
+                        ),
+                )
+            RefugesImportResult(
+                poiUri = poiShareUri(context, outputFile),
+                fileName = outputFile.name,
+                pointCount = parsed.points.size,
+                categoryCount = categoryCount,
+                bbox = "",
+            )
+        }
+
+    /**
+     * A `null` category files each waypoint under its own type, as [importGpxAsPoiFile] does.
+     * The pull-parser loop was baselined before; splitting its tag handling would obscure the GPX field mapping.
+     */
+    @Suppress("CyclomaticComplexMethod", "LongMethod", "NestedBlockDepth")
     private fun parseGpxWaypoints(
         gpxText: String,
-        categoryName: String,
+        categoryName: String?,
     ): ParsedGpxWaypoints {
         val parser = XmlPullParserFactory.newInstance().newPullParser()
         parser.setInput(StringReader(gpxText))
@@ -183,6 +221,8 @@ class GpxWaypointPoiImporter(
         var currentSource: String? = null
         var currentWebsite: String? = null
         var currentElevation: String? = null
+        var currentComment: String? = null
+        var currentSymbol: String? = null
 
         val rawWaypoints = mutableListOf<RawGpxWaypoint>()
 
@@ -201,12 +241,16 @@ class GpxWaypointPoiImporter(
                             currentSource = null
                             currentWebsite = null
                             currentElevation = null
+                            currentComment = null
+                            currentSymbol = null
                         }
                         "name" -> if (inWaypoint) currentName = parser.nextText().trim().ifBlank { null }
                         "desc" -> if (inWaypoint) currentDescription = parser.nextText().trim().ifBlank { null }
                         "type" -> if (inWaypoint) currentType = parser.nextText().trim().ifBlank { null }
                         "src" -> if (inWaypoint) currentSource = parser.nextText().trim().ifBlank { null }
                         "ele" -> if (inWaypoint) currentElevation = parser.nextText().trim().ifBlank { null }
+                        "cmt" -> if (inWaypoint) currentComment = parser.nextText().trim().ifBlank { null }
+                        "sym" -> if (inWaypoint) currentSymbol = parser.nextText().trim().ifBlank { null }
                         "link" ->
                             if (inWaypoint) {
                                 val href =
@@ -234,6 +278,8 @@ class GpxWaypointPoiImporter(
                                     source = currentSource,
                                     website = currentWebsite,
                                     elevation = currentElevation,
+                                    comment = currentComment,
+                                    symbol = currentSymbol,
                                 )
                         }
                     }
@@ -255,15 +301,8 @@ class GpxWaypointPoiImporter(
             }
             val point =
                 buildPoiPoint(
-                    lat = waypoint.lat,
-                    lon = waypoint.lon,
-                    categoryName = categoryName,
-                    name = waypoint.name,
-                    description = waypoint.description,
-                    type = waypoint.type,
-                    source = waypoint.source,
-                    website = waypoint.website,
-                    elevation = waypoint.elevation,
+                    waypoint = waypoint,
+                    categoryName = categoryName ?: categoryOf(waypoint),
                 )
             val key = dedupKey(point)
             dedup.putIfAbsent(key, point)
@@ -275,31 +314,29 @@ class GpxWaypointPoiImporter(
         )
     }
 
+    private fun categoryOf(waypoint: RawGpxWaypoint) = normalizeCategoryName(waypoint.type ?: waypoint.symbol.orEmpty())
+
     private fun buildPoiPoint(
-        lat: Double,
-        lon: Double,
+        waypoint: RawGpxWaypoint,
         categoryName: String,
-        name: String?,
-        description: String?,
-        type: String?,
-        source: String?,
-        website: String?,
-        elevation: String?,
     ): PoiSqlitePoint {
-        val cleanName = name?.trim().takeUnless { it.isNullOrBlank() } ?: "Waypoint"
-        val cleanType = type?.trim().orEmpty()
-        val cleanDescription = sanitizeDescription(description)
-        val cleanSource = source?.trim().takeUnless { it.isNullOrBlank() } ?: "gpx_waypoint"
-        val cleanWebsite = website?.trim().takeUnless { it.isNullOrBlank() }
+        val cleanName = waypoint.name?.trim().takeUnless { it.isNullOrBlank() } ?: "Waypoint"
+        val cleanType = waypoint.type?.trim().orEmpty()
+        val cleanSymbol = waypoint.symbol?.trim().orEmpty()
+        // Garmin exports such as Refuges.info put the text in <cmt>, prefixed with the type.
+        val comment = waypoint.comment?.let { if (cleanType.isEmpty()) it else it.removePrefix(cleanType) }
+        val cleanDescription = sanitizeDescription(waypoint.description ?: comment)
+        val cleanSource = waypoint.source?.trim().takeUnless { it.isNullOrBlank() } ?: "gpx_waypoint"
+        val cleanWebsite = waypoint.website?.trim().takeUnless { it.isNullOrBlank() }
         val cleanElevation =
-            elevation
+            waypoint.elevation
                 ?.trim()
                 ?.toDoubleOrNull()
                 ?.toInt()
                 ?.takeIf { it > 0 }
         val (poiKey, poiValue) =
-            inferPoiTag(
-                type = cleanType,
+            inferGpxWaypointPoiTag(
+                type = "$cleanType $cleanSymbol".trim(),
                 name = cleanName,
                 description = cleanDescription.orEmpty(),
             )
@@ -311,6 +348,10 @@ class GpxWaypointPoiImporter(
         if (cleanType.isNotBlank()) {
             tags["gpx:type"] = cleanType
             tags["refuges_info:type"] = cleanType
+        }
+        if (cleanSymbol.isNotBlank()) {
+            tags["gpx:sym"] = cleanSymbol
+            tags["refuges_info:sym"] = cleanSymbol
         }
         if (!cleanDescription.isNullOrBlank()) {
             tags["description"] = cleanDescription
@@ -324,34 +365,11 @@ class GpxWaypointPoiImporter(
         }
 
         return PoiSqlitePoint(
-            lat = lat,
-            lon = lon,
+            lat = waypoint.lat,
+            lon = waypoint.lon,
             categoryName = categoryName,
             tags = tags,
         )
-    }
-
-    private fun inferPoiTag(
-        type: String,
-        name: String,
-        description: String,
-    ): Pair<String, String> {
-        val haystack = "$type $name $description".lowercase(Locale.ROOT)
-        return when {
-            "peak" in haystack || "summit" in haystack || "sommet" in haystack -> "natural" to "peak"
-            "water" in haystack || "spring" in haystack || "source" in haystack || "point d'eau" in haystack ->
-                "amenity" to "drinking_water"
-            "camp" in haystack || "bivouac" in haystack -> "tourism" to "camp_site"
-            "hut" in haystack || "refuge" in haystack || "cabane" in haystack || "abri" in haystack || "gite" in haystack ->
-                "tourism" to "alpine_hut"
-            "viewpoint" in haystack || "belved" in haystack || "panorama" in haystack ->
-                "tourism" to "viewpoint"
-            "toilet" in haystack || "wc" in haystack -> "amenity" to "toilets"
-            "parking" in haystack -> "amenity" to "parking"
-            "restaurant" in haystack || "food" in haystack || "cafe" in haystack || "bar" in haystack ->
-                "amenity" to "restaurant"
-            else -> "tourism" to "information"
-        }
     }
 
     private fun isLikelyNavigationInstruction(
@@ -451,5 +469,46 @@ class GpxWaypointPoiImporter(
         val source: String?,
         val website: String?,
         val elevation: String?,
+        val comment: String? = null,
+        val symbol: String? = null,
     )
+}
+
+/**
+ * The OSM tag a GPX waypoint is filed with. Its own type and symbol decide first, so a hut whose
+ * description mentions a summit or a spring stays a hut; name and description are the fallback.
+ */
+internal fun inferGpxWaypointPoiTag(
+    type: String,
+    name: String,
+    description: String,
+): Pair<String, String> =
+    gpxWaypointPoiTagOrNull(type)
+        ?: gpxWaypointPoiTagOrNull("$type $name $description")
+        ?: ("tourism" to "information")
+
+// The ordered keyword table moved unchanged from the baselined inferPoiTag; its order is the precedence.
+@Suppress("CyclomaticComplexMethod")
+private fun gpxWaypointPoiTagOrNull(text: String): Pair<String, String>? {
+    val haystack = text.lowercase(Locale.ROOT)
+    return when {
+        "peak" in haystack || "summit" in haystack || "sommet" in haystack -> "natural" to "peak"
+        "water" in haystack || "spring" in haystack || "source" in haystack || "point d'eau" in haystack ->
+            "amenity" to "drinking_water"
+        "camp" in haystack || "bivouac" in haystack -> "tourism" to "camp_site"
+        "hut" in haystack ||
+            "refuge" in haystack ||
+            "cabane" in haystack ||
+            "abri" in haystack ||
+            "gite" in haystack ||
+            "gîte" in haystack ->
+            "tourism" to "alpine_hut"
+        "viewpoint" in haystack || "belved" in haystack || "panorama" in haystack ->
+            "tourism" to "viewpoint"
+        "toilet" in haystack || "wc" in haystack -> "amenity" to "toilets"
+        "parking" in haystack -> "amenity" to "parking"
+        "restaurant" in haystack || "food" in haystack || "cafe" in haystack || "bar" in haystack ->
+            "amenity" to "restaurant"
+        else -> null
+    }
 }

@@ -24,10 +24,14 @@ object PhoneDownloadDiagnostics {
     ) {
         val detail =
             throwable
-                ?.message
-                ?.takeIf { it.isNotBlank() }
-                ?.let { " error=$it" }
-                .orEmpty()
+                ?.let { error ->
+                    buildString {
+                        append(" exception=${error::class.java.simpleName}")
+                        error.message
+                            ?.takeIf { it.isNotBlank() }
+                            ?.let { append(" error=$it") }
+                    }
+                }.orEmpty()
         log(component, "ERROR $message$detail")
     }
 }

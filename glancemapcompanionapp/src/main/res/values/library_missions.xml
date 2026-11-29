@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_missions">Missions</string>
+    <string name="library_no_mission_routes">GPX stages from your missions appear here.</string>
+    <string name="library_mission_day">Day %1$d · %2$s</string>
+    <string name="library_mission_night">Night %1$d</string>
+</resources>

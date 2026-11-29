@@ -1,0 +1,131 @@
+# Trail Core Architecture
+
+`:trailcore` is a Kotlin/JVM module for trail calculations that must behave consistently on the
+phone and watch. It deliberately has no Android, Compose, Mapsforge, or MapLibre dependency.
+
+## Current Scope
+
+The first extraction is `com.glancemap.trailcore.geo`:
+
+- `GeoPoint`: a validated, platform-neutral coordinate.
+- distance and initial-bearing calculations.
+- cumulative route distances.
+- route projection with continuity-aware matching at route crossings.
+
+`com.glancemap.trailcore.profile` now adds:
+
+- `TrailPoint` and `TrailRouteProfile`, which preserve GPX track-segment boundaries.
+- distance, ascent, descent, and a transparent initial hiking-time estimate.
+- a distance-anchored time window, used for the first 30 minutes of a Library route summary.
+
+`com.glancemap.trailcore.recording.estimatePlannedCalories` replays an untimed section of a
+`TrailRouteProfile` through the validated recording calorie model, using the profile's pacing
+estimate as the timeline. Gaps between GPX points longer than 300 s are split so the model's 600 s
+segment cap does not distort sparse routed GPX. `plannedDayEnergyKcal` adds a 24-hour resting
+baseline for food planning. The recording model itself is unchanged.
+
+The watch guidance layer adapts its Mapsforge `LatLong` values at its boundary and delegates
+geometry calculations to `:trailcore`. The companion uses the profile layer while importing its
+private GPX route library. The phone library also calculates profiles for selected-folder and received
+GPX files on a background dispatcher, reusing in-memory results for unchanged sources and pacing settings.
+Folder and received files keep their original storage; unreadable received files retain their file-size
+fallback. Results are cached by file identity (a received file's name, size and time; a folder GPX's
+point count, end points and recording statistics), not by its points. Summaries already shown stay
+while a pass recalculates, and new results publish together when it finishes. Map loading reads managed GPX points directly rather
+than building the full planning profile and waypoint projection. Recording metadata supplies recorded
+time where available, while planned files use a pacing estimate.
+When a managed route is on a removable volume outside Android FileProvider’s configured roots,
+the phone stages a private cache copy for its content URI; the original route stays on the SD card.
+
+The phone map reuses parsed GPX data in memory across library reloads only after hashing the full
+bounded file contents. A changed file is parsed again even when its name and metadata are unchanged.
+The cache retains at most 16 entries, 100,000 points and waypoints, and 8 MiB of source data as a
+retention budget; files over either budget are parsed but not retained. The source-byte budget is
+not a measurement of heap use. Files are still read on every reload, and process restart clears the
+cache.
+
+MapLibre retains prepared features for unchanged overlays for the life of a style; the full source
+is still submitted on each overlay update.
+
+The phone's Routes Library shows a Missions section with a folder for each mission with an
+available hiking GPX. Days link to their existing GPX source and distance range. Opening a day uses
+the existing mission-stage GPX path and opens a Hike tab. The library does not copy the source GPX.
+
+The POI Library's Checkpoints section also shows overnight stops from missions. An overnight
+appears when its hiking day has an accommodation selected or a saved legacy stay name, and the
+planner has no outstanding stop review. Suggested splits, days without hiking GPX, and days
+marked as having no stay are omitted. Checkpoint coordinates come from the planned stage finish
+used by the Mission map. Reviewing an edited stay, moving a stage finish, or deleting a mission
+updates the library without writing POIs. Reusing a night starts a checkpoint draft in the open hike.
+
+## Ownership Rules
+
+- Add reusable geometry, GPX analysis, ETA, guidance, and trail-intelligence calculations here.
+- Keep map rendering, Android services, storage, Data Layer transport, notifications, and UI in
+  their platform feature modules.
+
+The phone's route parser accepts GPX files up to 32 MiB and rejects XML document-type
+declarations before building the document. An unreadable route-library index is reported and
+preserved rather than replaced with an empty library; an absent index starts a new library.
+
+Canonical recording snapshots share immutable 256-point chunks. Appending and revising a
+smoothing tail leaves previously published snapshots unchanged; smoothing and segment rules are
+unchanged. Both phone and watch use this shared representation.
+
+The phone checkpoints recording drafts using an atomic index and individually durable point
+chunks. Unchanged chunks are reused, and the previous index remains readable until its replacement
+is committed. Chunks the committed index no longer references, including ones left by an
+interrupted checkpoint, are deleted after each successful checkpoint, so a long active recording
+keeps only its current chunks. Existing single-file drafts are read and migrate on their next
+checkpoint. The phone
+checkpoints ordinary guidance position progress on accepted fixes at most once every 30 seconds;
+route direction, start, pause, off-route, alert and dismissal changes still save immediately.
+After a process loss, recovery can omit roughly 30 seconds of accepted guidance progress, or more
+if writes fail.
+
+Phone guidance stores route-start, reverse-suggestion, turn and off-route alert choices locally.
+The shared start-decision engine receives those choices on each fresh fix; nearest-point start
+still requires the engine's stable, accurate fix confirmation. The phone applies the selected
+off-route threshold to guidance and its existing confirmation gate. Disabling off-route alerts
+suppresses off-route and recovery feedback while retaining route status and arrival feedback.
+Defaults preserve the previous phone behavior: go to the start, suggest reversal near the end,
+40 m off-route distance, and 60-second alert repetition.
+The optional phone recording-with-guidance setting is off by default. On successful new guidance
+start, the service starts or recovers recording only when there is no active or saving recording;
+stopping guidance does not stop or save the independent recording. Restoring an existing guidance
+session does not start a new recording.
+
+The phone recording panel caches distance and fastest-speed prefixes across sequential point
+revisions and rebuilds them after missed revisions. Elevation and calorie statistics still run
+their full existing calculations because their filters can depend on the complete recording.
+The phone recording dashboard stores hiking and cycling metric pages separately, using stable
+metric names. Its default pages preserve the existing phone statistics order and are displayed
+as rows in the live recording panel, where the user can show all pages or select one. Unsupported readings display a dash; dashboard selection
+does not change recording, sensor-source or GPX calculations.
+Guidance dashboard pages use the phone's current route state and preserve the default remaining
+distance, time, ascent and descent. Turn instructions and off-route warnings stay outside the
+configurable metric pages. Page preferences are phone-local and reset with guidance settings. Hike and
+bike keep separate guidance pages; pages saved before the split apply to both until one is edited.
+Current elevation, speed, pace and barometric pressure are opt-in recording metrics read from the latest
+recorded point. They never change recording calculations.
+
+The phone settings follow the watch's order and names, with phone-only rows after a divider. Guidance GPS
+timing defaults to the shared activity and adaptive policy; fixed choices replace only the guidance
+interval, and the shorter of guidance and recording still wins. The screen-off saver asks for delivery up
+to two intervals late with the screen off, only when no recording needs location, and freshness checks use
+the longer delivery interval. It is off by default and needs real-device validation.
+Hiding the guidance popup applies only while following the route normally; paused, off-route, pending
+decisions, start, finish, missing-location and permission states always show it, and the notification
+keeps its pause and end actions. Elevation progress bars replace the watch's elevation ring.
+The GPX elevation filter applies to guidance sessions and hike plans. Library and GPX analysis totals
+still use the route profile, and recording totals keep their fixed filter.
+GPX tools settings are the route builder's defaults, stored per activity in `phone_route_tools`.
+- Do not expose Mapsforge or MapLibre types from this module.
+- Keep public units explicit in names, for example `distanceMeters` and `initialBearingDegrees`.
+- Preserve existing behavior with focused unit tests whenever extracting watch logic.
+
+## Planned Extensions
+
+The next additions should define platform-neutral GPX enrichment, shared guidance state, and the
+inputs needed for live “Next 30 minutes” and turnaround advice. Phone and watch adapters remain
+responsible for their own file I/O, storage, and platform lifecycles.

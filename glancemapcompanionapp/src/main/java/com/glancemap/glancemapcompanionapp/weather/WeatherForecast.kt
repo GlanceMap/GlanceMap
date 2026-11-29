@@ -1,0 +1,319 @@
+package com.glancemap.glancemapcompanionapp.weather
+
+import com.glancemap.glancemapcompanionapp.R
+import com.google.gson.annotations.SerializedName
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+
+data class WeatherForecastLocation(
+    @field:SerializedName(value = "latitude", alternate = ["a"])
+    val latitude: Double,
+    @field:SerializedName(value = "longitude", alternate = ["b"])
+    val longitude: Double,
+    @field:SerializedName(value = "elevationMeters", alternate = ["c"])
+    val elevationMeters: Double?,
+    @field:SerializedName(value = "label", alternate = ["d"])
+    val label: String,
+    /** Town or area around the point when online search could name it; kept with saved snapshots. */
+    @field:SerializedName("placeName")
+    val placeName: String? = null,
+) {
+    init {
+        require(latitude.isFinite() && latitude in -90.0..90.0)
+        require(longitude.isFinite() && longitude in -180.0..180.0)
+        require(elevationMeters == null || elevationMeters.isFinite())
+        require(label.isNotBlank())
+    }
+}
+
+// Keep field names stable across release builds and read snapshots from earlier minified versions.
+data class WeatherForecast(
+    @field:SerializedName(value = "location", alternate = ["a"])
+    val location: WeatherForecastLocation,
+    @field:SerializedName(value = "fetchedAtEpochMillis", alternate = ["b"])
+    val fetchedAtEpochMillis: Long,
+    @field:SerializedName(value = "current", alternate = ["c"])
+    val current: WeatherCurrentConditions,
+    @field:SerializedName(value = "nextHour", alternate = ["d"])
+    val nextHour: WeatherHourlyOutlook?,
+    @field:SerializedName(value = "hourly", alternate = ["e"])
+    val hourly: List<WeatherHourlyOutlook> = emptyList(),
+    @field:SerializedName(value = "daily", alternate = ["f"])
+    val daily: List<WeatherDailyOutlook> = emptyList(),
+    @field:SerializedName(value = "timeZoneId", alternate = ["g"])
+    val timeZoneId: String? = null,
+    /** Height of the terrain Open-Meteo used for this point; absent in older saved forecasts. */
+    @field:SerializedName("modelElevationMeters")
+    val modelElevationMeters: Double? = null,
+    /** Open-Meteo model chosen for this forecast ([WeatherForecastModel.apiModel]); null for Automatic. */
+    @field:SerializedName("model")
+    val model: String? = null,
+) {
+    init {
+        require(fetchedAtEpochMillis >= 0L)
+    }
+}
+
+data class WeatherCurrentConditions(
+    @field:SerializedName(value = "temperatureCelsius", alternate = ["a"])
+    val temperatureCelsius: Double?,
+    @field:SerializedName(value = "apparentTemperatureCelsius", alternate = ["b"])
+    val apparentTemperatureCelsius: Double?,
+    @field:SerializedName(value = "weatherCode", alternate = ["c"])
+    val weatherCode: Int?,
+    @field:SerializedName(value = "windSpeedKilometersPerHour", alternate = ["d"])
+    val windSpeedKilometersPerHour: Double?,
+    @field:SerializedName(value = "windGustKilometersPerHour", alternate = ["e"])
+    val windGustKilometersPerHour: Double?,
+    /** Direction the wind blows from, in degrees. */
+    @field:SerializedName("windDirectionDegrees")
+    val windDirectionDegrees: Double? = null,
+)
+
+data class WeatherHourlyOutlook(
+    @field:SerializedName(value = "precipitationProbabilityPercent", alternate = ["a"])
+    val precipitationProbabilityPercent: Double?,
+    @field:SerializedName(value = "precipitationMillimeters", alternate = ["b"])
+    val precipitationMillimeters: Double?,
+    @field:SerializedName(value = "weatherCode", alternate = ["c"])
+    val weatherCode: Int?,
+    @field:SerializedName(value = "windSpeedKilometersPerHour", alternate = ["d"])
+    val windSpeedKilometersPerHour: Double?,
+    @field:SerializedName(value = "windGustKilometersPerHour", alternate = ["e"])
+    val windGustKilometersPerHour: Double?,
+    @field:SerializedName(value = "visibilityMeters", alternate = ["f"])
+    val visibilityMeters: Double?,
+    @field:SerializedName(value = "freezingLevelHeightMeters", alternate = ["g"])
+    val freezingLevelHeightMeters: Double?,
+    /** Local ISO-8601 time returned for this location by Open-Meteo. */
+    @field:SerializedName(value = "timeIso8601", alternate = ["h"])
+    val timeIso8601: String? = null,
+    @field:SerializedName(value = "temperatureCelsius", alternate = ["i"])
+    val temperatureCelsius: Double? = null,
+    @field:SerializedName(value = "apparentTemperatureCelsius", alternate = ["j"])
+    val apparentTemperatureCelsius: Double? = null,
+    /** Direction the wind blows from, in degrees. */
+    @field:SerializedName("windDirectionDegrees")
+    val windDirectionDegrees: Double? = null,
+    @field:SerializedName("uvIndex")
+    val uvIndex: Double? = null,
+    /** Convective available potential energy, in J/kg: the fuel for thunderstorms. */
+    @field:SerializedName("capeJoulesPerKilogram")
+    val capeJoulesPerKilogram: Double? = null,
+    @field:SerializedName("lowCloudCoverPercent")
+    val lowCloudCoverPercent: Double? = null,
+    @field:SerializedName("snowDepthMeters")
+    val snowDepthMeters: Double? = null,
+    @field:SerializedName("snowfallCentimeters")
+    val snowfallCentimeters: Double? = null,
+    /** Conditions on the 700 hPa pressure level, about 3000 m above sea level. */
+    @field:SerializedName("upper")
+    val upper: WeatherUpperAirOutlook? = null,
+)
+
+/** Free-air conditions on one pressure level, above the terrain-following surface values. */
+data class WeatherUpperAirOutlook(
+    @field:SerializedName("heightMeters")
+    val heightMeters: Double?,
+    @field:SerializedName("temperatureCelsius")
+    val temperatureCelsius: Double?,
+    @field:SerializedName("windSpeedKilometersPerHour")
+    val windSpeedKilometersPerHour: Double?,
+    @field:SerializedName("windDirectionDegrees")
+    val windDirectionDegrees: Double?,
+)
+
+data class WeatherDailyOutlook(
+    @field:SerializedName(value = "date", alternate = ["a"])
+    val date: String,
+    @field:SerializedName(value = "weatherCode", alternate = ["b"])
+    val weatherCode: Int?,
+    @field:SerializedName(value = "minimumTemperatureCelsius", alternate = ["c"])
+    val minimumTemperatureCelsius: Double?,
+    @field:SerializedName(value = "maximumTemperatureCelsius", alternate = ["d"])
+    val maximumTemperatureCelsius: Double?,
+    @field:SerializedName(value = "precipitationProbabilityPercent", alternate = ["e"])
+    val precipitationProbabilityPercent: Double?,
+    @field:SerializedName(value = "precipitationMillimeters", alternate = ["f"])
+    val precipitationMillimeters: Double?,
+    @field:SerializedName(value = "windGustKilometersPerHour", alternate = ["g"])
+    val windGustKilometersPerHour: Double?,
+    @field:SerializedName(value = "sunriseIso8601", alternate = ["h"])
+    val sunriseIso8601: String?,
+    @field:SerializedName(value = "sunsetIso8601", alternate = ["i"])
+    val sunsetIso8601: String?,
+    @field:SerializedName("snowfallCentimeters")
+    val snowfallCentimeters: Double? = null,
+)
+
+interface WeatherForecastProvider {
+    suspend fun forecast(location: WeatherForecastLocation): WeatherForecast
+
+    /** The model new forecasts are made with; a cached forecast from another model is fetched again. */
+    val requestedModel: String?
+        get() = null
+}
+
+internal data class WeatherForecastLoad(
+    val forecast: WeatherForecast,
+    val source: WeatherForecastSource,
+)
+
+internal enum class WeatherForecastSource {
+    NETWORK,
+    MEMORY_CACHE,
+    PERSISTED_CACHE,
+    STALE_CACHE,
+}
+
+/** Keeps weather available through transient connection loss without continuously re-querying a route. */
+internal class WeatherForecastRepository(
+    private val provider: WeatherForecastProvider,
+    private val store: WeatherForecastStore? = null,
+    private val nowEpochMillis: () -> Long = System::currentTimeMillis,
+) {
+    private val cache = mutableMapOf<WeatherForecastCacheKey, WeatherForecast>()
+
+    suspend fun forecast(
+        location: WeatherForecastLocation,
+        forceRefresh: Boolean,
+        requireHourlyForecast: Boolean = false,
+    ): WeatherForecastLoad {
+        val cacheKey = WeatherForecastCacheKey.from(location)
+        val memoryCached = synchronized(cache) { cache[cacheKey] }
+        val persistedCached = memoryCached ?: persistedLatest(location)
+        val freshCached =
+            persistedCached?.takeIf { forecast ->
+                forecast.isFresh(nowEpochMillis()) && forecast.model == provider.requestedModel
+            }
+        val cachedForecastHasRequiredCoverage =
+            freshCached?.let { forecast -> !requireHourlyForecast || forecast.hourly.isNotEmpty() } == true
+        if (!forceRefresh && cachedForecastHasRequiredCoverage) {
+            val forecast = checkNotNull(freshCached)
+            val source =
+                if (memoryCached != null) {
+                    WeatherForecastSource.MEMORY_CACHE
+                } else {
+                    WeatherForecastSource.PERSISTED_CACHE
+                }
+            return WeatherForecastLoad(forecast, source)
+        } else {
+            return requestForecast(location, cacheKey, persistedCached)
+        }
+    }
+
+    /** Cache history is supplementary; a broken local cache must never hide live weather. */
+    @Suppress("MaxLineLength")
+    suspend fun history(location: WeatherForecastLocation): List<WeatherForecast> = runStoreOperation { history(location) }.orEmpty()
+
+    suspend fun history(): List<WeatherForecast> = runStoreOperation { history() }.orEmpty()
+
+    /**
+     * Loads a forecast and names its place. A name saved with this or the previous snapshot of the
+     * point wins, so a refreshed forecast keeps it; otherwise [lookupName] runs alongside the forecast
+     * request and a found name is saved with the snapshot.
+     */
+    suspend fun forecastWithPlaceName(
+        location: WeatherForecastLocation,
+        forceRefresh: Boolean,
+        lookupName: suspend () -> String?,
+    ): WeatherForecastLoad =
+        coroutineScope {
+            val cacheKey = WeatherForecastCacheKey.from(location)
+            val previous = synchronized(cache) { cache[cacheKey] } ?: persistedLatest(location)
+            val previousName = previous?.location?.placeName
+            val lookup = if (previousName == null) async { lookupName() } else null
+            val load = forecast(location, forceRefresh, requireHourlyForecast = true)
+            val loadedName = load.forecast.location.placeName
+            if (loadedName != null) lookup?.cancel()
+            val placeName = loadedName ?: previousName ?: lookup?.await()
+            if (placeName == null || placeName == loadedName) {
+                load
+            } else {
+                val named = load.forecast.copy(location = load.forecast.location.copy(placeName = placeName))
+                synchronized(cache) { cache[cacheKey] = named }
+                runStoreOperation { record(named) }
+                load.copy(forecast = named)
+            }
+        }
+
+    /** Forgets saved and in-memory forecasts; returns false when the saved history could not be deleted. */
+    suspend fun clearHistory(): Boolean {
+        synchronized(cache) { cache.clear() }
+        return runStoreOperation { clear() } != null
+    }
+
+    private suspend fun requestForecast(
+        location: WeatherForecastLocation,
+        cacheKey: WeatherForecastCacheKey,
+        cached: WeatherForecast?,
+    ): WeatherForecastLoad =
+        runCatching { provider.forecast(location) }
+            .fold(
+                onSuccess = { forecast ->
+                    synchronized(cache) { cache[cacheKey] = forecast }
+                    runStoreOperation { record(forecast) }
+                    WeatherForecastLoad(forecast, WeatherForecastSource.NETWORK)
+                },
+                onFailure = { error ->
+                    if (error is CancellationException) throw error
+                    cached?.let { forecast ->
+                        WeatherForecastLoad(forecast, WeatherForecastSource.STALE_CACHE)
+                    } ?: throw error
+                },
+            )
+
+    @Suppress("MaxLineLength")
+    private suspend fun persistedLatest(location: WeatherForecastLocation): WeatherForecast? = runStoreOperation { latest(location) }
+
+    private suspend fun <T> runStoreOperation(operation: suspend WeatherForecastStore.() -> T): T? =
+        try {
+            store?.operation()
+        } catch (error: CancellationException) {
+            throw error
+        } catch (_: Exception) {
+            null
+        }
+
+    private fun WeatherForecast.isFresh(now: Long): Boolean = now - fetchedAtEpochMillis in 0L..FRESH_CACHE_MILLIS
+
+    private data class WeatherForecastCacheKey(
+        val latitudeBucket: Int,
+        val longitudeBucket: Int,
+        val elevationBucket: Int?,
+    ) {
+        companion object {
+            fun from(location: WeatherForecastLocation): WeatherForecastCacheKey =
+                WeatherForecastCacheKey(
+                    latitudeBucket = (location.latitude * CACHE_COORDINATE_SCALE).toInt(),
+                    longitudeBucket = (location.longitude * CACHE_COORDINATE_SCALE).toInt(),
+                    elevationBucket = location.elevationMeters?.toInt(),
+                )
+        }
+    }
+
+    private companion object {
+        const val CACHE_COORDINATE_SCALE = 1_000.0
+        const val FRESH_CACHE_MILLIS = 30L * 60L * 1_000L
+    }
+}
+
+fun weatherConditionText(
+    resources: android.content.res.Resources,
+    weatherCode: Int?,
+): String =
+    when (weatherCode) {
+        0 -> resources.getString(R.string.weather_condition_clear_sky)
+        1 -> resources.getString(R.string.weather_condition_mainly_clear)
+        2 -> resources.getString(R.string.weather_condition_partly_cloudy)
+        3 -> resources.getString(R.string.weather_condition_overcast)
+        45, 48 -> resources.getString(R.string.weather_condition_fog)
+        51, 53, 55, 56, 57 -> resources.getString(R.string.weather_condition_drizzle)
+        61, 63, 65, 66, 67 -> resources.getString(R.string.weather_condition_rain)
+        71, 73, 75, 77 -> resources.getString(R.string.weather_condition_snow)
+        80, 81, 82 -> resources.getString(R.string.weather_condition_rain_showers)
+        85, 86 -> resources.getString(R.string.weather_condition_snow_showers)
+        95, 96, 99 -> resources.getString(R.string.weather_condition_thunderstorm)
+        else -> resources.getString(R.string.mission_plan_forecast_unavailable)
+    }

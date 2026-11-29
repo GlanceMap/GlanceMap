@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stage_plan_across_days">Plan across days</string>
+    <string name="stage_day_date">Day %1$d · %2$s</string>
+    <string name="stage_review_stay">Arrival changed · review the place and booking for this night.</string>
+    <string name="stage_reviewed_stay">I have reviewed this place and booking</string>
+    <string name="stage_change_arrival">Move this night on the map</string>
+    <string name="adventure_day_off_added_title">Trip is one day longer</string>
+    <string name="adventure_day_off_added_message">This day is now a day off. The stages after it moved back one day, so check the dates of any nights you booked.</string>
+    <string name="mission_remove_day_title">Remove Day %1$d?</string>
+    <string name="mission_remove_day_message">The trip will be one day shorter.</string>
+    <string name="mission_remove_day_give">Add its %1$s to Day %2$d</string>
+    <string name="mission_remove_day_split">Split it between Day %1$d and Day %2$d</string>
+    <string name="mission_remove_day_shorten">Remove it and shorten the trip</string>
+    <string name="mission_night_pick_hint">Night %1$d selected · tap the track where it should go.</string>
+    <string name="mission_night_pick_off_track">Tap on this night\'s track to move it there.</string>
+</resources>

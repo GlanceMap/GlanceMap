@@ -1,0 +1,7 @@
+<resources>
+    <string name="phone_route_routing_mode">"Mode de calcul d’itinéraire"</string>
+    <string name="phone_route_online_title">"Calcul d’itinéraire en ligne"</string>
+    <string name="phone_route_online_description">"Envoie les points sélectionnés de l’itinéraire à brouter.de. Aucun fichier de routage n’est nécessaire sur ce téléphone."</string>
+    <string name="phone_route_offline_title">"Calcul d’itinéraire hors ligne"</string>
+    <string name="phone_route_offline_description">"Utilise les fichiers de routage stockés sur ce téléphone et fonctionne sans connexion Internet."</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_rec_stop_title">Save recording</string>
+    <string name="phone_rec_no_track_stop_message">Fewer than two GPS points have been recorded. Keep recording to collect a track, or discard this recording.</string>
+    <string name="phone_rec_discard_confirm_title">Discard recording?</string>
+    <string name="phone_rec_discard_confirm_message">This recording will be permanently deleted and cannot be recovered.</string>
+</resources>

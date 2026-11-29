@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_layer_quick_tilt">3D-Gebäude</string>
+
+
+
+    <string name="map_tools_maps_tilted_view">3D-Gebäude (OpenFreeMap geneigte Ansicht)</string>
+
+
+
+</resources>

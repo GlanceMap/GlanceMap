@@ -1,0 +1,30 @@
+# Phone live-tracking location sharing
+
+The phone recording and guidance service owns a fused-location request when either feature needs GPS. It publishes copies of the original Android location callbacks, their source interval, and the active subscription generation in process. The location object retains its original wall-clock time, monotonic time, speed, accuracy, and other provider fields. Stopping or replacing the source invalidates the previous generation; callbacks from an old service instance cannot publish to the new one.
+
+Live tracking uses a recent shared fix only while its source is active, its interval is no slower than live tracking's configured interval, and its age and reported accuracy satisfy the shared-source policy. The fix passes through the existing scheduled cadence admission, chronological ordering, quality gate, suspect confirmation, and accuracy-refinement pipeline. Shared callbacks do not increase the transmission frequency. An independent fused-location request is registered if the source stops, becomes stale or too slow, lacks permission, reports poor accuracy, or the live-tracking quality gate rejects or suspects the shared fix. Periodic watchdog checks restore fallback if callbacks stop without a lifecycle notification. The bounded refinement request remains independent and keeps its existing limits. Refinement is skipped for fixes too coarse to come from GNSS, and repeated coarse deliveries slow live tracking's own fallback request until a usable fix arrives; see `docs/location/THRESHOLDS.md`.
+
+This changes request ownership, not a guaranteed hardware GPS fix count. Validate with recording and guidance starting, stopping, and changing cadence, including screen-off, poor GPS, permission loss, process recovery, and network outages. Compare battery use on the same phone and route before claiming savings.
+
+Pending start, pause, and resume controls signal the retry worker when they are queued or restored.
+The worker keeps the existing 30-second retry delay while controls are pending and waits without
+periodic queue reads once they are delivered. Network recovery and stop handling remain unchanged.
+
+The position queue migrates the existing preferences array into an atomic journal snapshot on
+first use. The old preferences remain as a recovery reference; once the journal exists it is
+authoritative and the old copy will not receive later updates. Enqueue, acknowledgement, and
+failed-transmission changes append durable records. A partially written final record is discarded
+on recovery; a malformed completed record blocks replay without replacing the journal. Malformed
+legacy entries remain in snapshots. The journal compacts after at least 256 changes when the
+number of changes exceeds the number of retained records. In-memory indexes preserve chronological replay, matching by point identity or
+the original physical-fix fields, and do not evict unacknowledged points.
+
+## GNSS engine diagnostics
+
+Fused location may answer a sparse request from Wi-Fi or cell positions and stop the GNSS chip between fixes. On a Samsung SM-G892A recording at 20 s (2026-11-20), fixes had 18 m median accuracy against 3 m at 1 s, and 7 of 16 carried no speed. While phone diagnostics capture is active and this service holds its location request, `PhoneRecordingGnssMonitor` registers a `GnssStatus` callback and logs `gnss_engine_started` / `gnss_engine_stopped`, `gnss_first_fix`, and `gnss_status` lines (visible and used satellites, mean used C/N0). Status lines are limited to one per 5 s, except the first report after at least 5 s of silence, which is always logged with `silence_before_ms`; repeated silences show the chip sleeping between fixes. The callback is not registered without capture or without fine location permission, nothing is attached to recorded points (fused fixes do not say which satellites they used), and no recording or guidance decision reads it.
+
+## Arkluz JSON batch API (development endpoint only)
+
+When the session's tracking URL is the Arkluz development endpoint (`https://arkluz.com/dev/trk`), every location send uses one JSON POST (`Content-Type: application/json`) instead of the legacy query-parameter GET. Session fields (`group`, `user`, `pass`, `email`, `alert`, `alarm`, `action`) come from the last point, and `points` always carries at least one point; a start, stop, pause or resume control is sent with exactly its own point. Network catch-up sends up to `LIVE_TRACKING_POSITION_REPLAY_BATCH_SIZE` (25) of the oldest replayable queued points of the same session in one call, and acknowledges them in the journal only after the call succeeds; a failure keeps the whole batch queued for the next attempt. Production and custom URLs keep the legacy one-point GET, which Locus also uses.
+
+Not yet confirmed with Arkluz, and to be checked against the development server before enabling it elsewhere: `time` is sent in epoch seconds as documented (the legacy GET sends milliseconds); `date_id` is sent as a top-level field for pause and resume; the response uses the legacy `OK` format; a batch is stored entirely or not at all; and the server tolerates a batch resent after a timeout.

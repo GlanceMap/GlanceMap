@@ -5,6 +5,9 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
+import java.io.FileNotFoundException
+import java.io.IOException
+import java.net.SocketTimeoutException
 
 class BRouterTileDownloaderTest {
     @Test
@@ -19,6 +22,13 @@ class BRouterTileDownloaderTest {
         assertTrue(isRetriableRoutingStatus(504))
         assertTrue(isRetriableRoutingStatus(429))
         assertFalse(isRetriableRoutingStatus(404))
+    }
+
+    @Test
+    fun `retries only transient routing IO failures`() {
+        assertTrue(isRetriableRoutingIoFailure(SocketTimeoutException("timeout")))
+        assertFalse(isRetriableRoutingIoFailure(FileNotFoundException("missing")))
+        assertFalse(isRetriableRoutingIoFailure(IOException("invalid routing pack")))
     }
 
     @Test
@@ -47,6 +57,21 @@ class BRouterTileDownloaderTest {
     }
 
     @Test
+    fun `requires final routing file to exist with expected size and valid index`() {
+        val file = temporaryRoutingPack(lookupVersion = SUPPORTED_ROUTING_PACK_LOOKUP_VERSION)
+        val missingFile = File(file.parentFile, "missing-routing-pack.rd5")
+
+        try {
+            assertFalse(isFinalPhoneRoutingFileReady(file, file.length() + 1L))
+            assertFalse(isFinalPhoneRoutingFileReady(file, file.length()))
+            assertFalse(isFinalPhoneRoutingFileReady(missingFile, file.length()))
+        } finally {
+            file.delete()
+            missingFile.delete()
+        }
+    }
+
+    @Test
     fun `supported routing pack lookup version matches watch bundled lookup table`() {
         val lookupFile = projectFile("app/src/main/assets/brouter/profiles2/lookups.dat")
         val lookupVersion =
@@ -58,6 +83,35 @@ class BRouterTileDownloaderTest {
                 .toInt()
 
         assertEquals(lookupVersion, SUPPORTED_ROUTING_PACK_LOOKUP_VERSION)
+    }
+
+    @Test
+    fun bboxCoordinatesStayWestSouthEastNorthAndUseTheExpectedTileOrigin() {
+        val bbox = BRouterTileMath.parseBbox("-30,10,-20,20")
+
+        assertEquals("-30.00000,10.00000,-20.00000,20.00000", bbox.asQueryString())
+        assertEquals(
+            listOf(
+                "W30_N10.rd5",
+                "W25_N10.rd5",
+                "W30_N15.rd5",
+                "W25_N15.rd5",
+            ),
+            BRouterTileMath.tileFileNamesForBbox(bbox),
+        )
+    }
+
+    @Test
+    fun remote404KeepsItsHttpStatusDistinctFromLocalFileErrors() {
+        val remote404 =
+            BRouterTileDownloader.RoutingDownloadHttpException(
+                message = "HTTP 404",
+                statusCode = 404,
+            )
+
+        assertEquals(404, remote404.statusCode)
+        assertFalse(isRetriableRoutingStatus(remote404.statusCode))
+        assertFalse(isRetriableRoutingIoFailure(FileNotFoundException("local file missing")))
     }
 
     private fun temporaryRoutingPack(lookupVersion: Int): File =

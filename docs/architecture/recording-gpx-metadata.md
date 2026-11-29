@@ -76,6 +76,11 @@ and active-time backdating are unchanged.
 
 ## GPS-gap segments
 
+The rule and the segment-transition distance live in `:trailcore`
+(`shouldStartRecordingGpsGapSegment`, `recordingGpsGapDistanceMeters`,
+`withSegmentTransitionDistance`), so watch and phone recordings bridge gaps,
+count gap and joined-pause distance and write `gmap:gapDistanceMeters` the same way.
+
 A recovered fix is a GPS-gap candidate when the larger of the delivery gap and the time
 since the last stored point reaches the continuity threshold (two sample intervals,
 15 s, or 2× the median callback interval). Because that clock starts at the last
@@ -123,6 +128,10 @@ saved distance therefore match, including gap and joined-pause distance. When fi
 smoothing later removes a GPS spike or drift, live distance drops back by that amount, and
 it follows the user's track smoothing setting like the saved track. Draft recovery
 recomputes it from the recovered points. External-sensor distance sources are unchanged.
+The tracker lives in `:trailcore`, and companion recordings use it the same way
+(`PhoneRecordingUiState.distanceMeters`: the REC panel, progress vibration and the saved
+summary). The phone no longer runs the separate estimate, which fed only its displayed
+distance. A phone recording is still needed to confirm the REC panel.
 
 The earlier separate estimate (`RecordingWatchGpsDistanceGeometry`: local three-point
 smoothing, one-point lag, continuity cap) still runs for the distance diagnostics
@@ -150,6 +159,56 @@ Valid heart rates (1–255 bpm) are also written as Garmin TrackPointExtension v
 Activity timing, pause bridging, segmentation, filtering, distance and elevation
 algorithms are unchanged.
 
+`fastestSpeedMps` is the fastest adjacent-segment geometric speed inside one
+continuous segment. Since `fastestSpeedMethod=continuous_segment_geometry_v2`, a
+segment whose geometric speed exceeds `max(endpoint Doppler speed) * 1.3 + 0.5 m/s`
+is treated as position error (sparse fixes cutting corners, 1 Hz jitter) and
+cannot become the maximum; Doppler speed only bounds the value and is never
+reported itself. Segments without endpoint Doppler speed are unguarded, so
+imported files without `speedMps` keep the `v1` result. Readers still accept
+persisted `v1` values.
+
+`recordingDistanceSource` is `WATCH_GPS` or `POD` for watch recordings and
+`PHONE_GPS` for companion recordings, which always measure distance from the
+phone's fused location.
+
+Watch recordings are titled with the start date, start time and end time
+(`yyyy-MM-dd HH:mm HH:mm`, local time) unless the user enters a title. Companion
+recordings use the same shared format prefixed with the activity type, for
+example `Hike 2026-11-04 09:12 11:40`; this title is both the GPX `<name>` and
+the library display name.
+
+The phone route index keeps each recording's active time (`gmap:durationSeconds`,
+falling back to `gmap:totalDurationSeconds`) as `recordedDurationSeconds`, so
+Library rows show real time for recordings and an estimate (`~`) for planned
+routes. Recordings indexed before this was stored are backfilled once from the
+GPX header, alongside the activity profile; `0` marks a recording without one.
+
+The phone REC menu displays a live view of the recap metrics. Track summaries are
+calculated from recorded points off the UI thread using the same elevation,
+speed and calorie helpers as the saved recap. The service publishes its existing
+session step counter separately for presentation, tagged with the recording
+generation and restored from the draft; it does not change sensor acquisition,
+recording filters or saved statistics. Unsupported sensor metrics remain unknown.
+
+Stopping a phone recording follows the watch flow: Stop pauses an actively
+recording session and shows the recap with Save, Discard and Cancel. Save writes
+the GPX to the Library (disabled until two points exist), Discard asks for
+confirmation before deleting the session, and Cancel resumes only a session that
+the prompt itself paused. No second recap is shown after saving.
+
+Phone auto-pause confirms a stop from GPS stillness: accurate fixes within the
+stop radius of the last track point and below the stop speed. The regular window
+needs 20 s (bike) of such fixes and restarts after a 15 s gap. Once still, the
+fused provider often slows or stops delivering fixes, and indoors it loses the sky,
+so a bike stop is also confirmed after 30 s of stillness evidence from the first
+still fix: only an accurate fix showing movement clears that evidence, while
+inaccurate fixes and silence neither clear nor extend it. A timer confirms the
+stop when no fix arrives at all. GPS loss while moving never starts the evidence,
+so it does not pause. Both paths backdate the pause to the first still fix. Hike
+auto-pause is unchanged. Diagnostics log `auto_pause_still_started`,
+`auto_pause_still_cleared`, `auto_pause_fix_ignored`, `auto_pause_window_gap_restart`
+and the pause `reason` (`window`, `stillness` or `silence`).
 New recording summaries derive watch walking average cadence from recording steps
 and Time (Active); a known zero is exported as zero. Their HR mean is weighted by
 covered active sensor time, independent of GPS points. `heartRateCoveredSeconds`

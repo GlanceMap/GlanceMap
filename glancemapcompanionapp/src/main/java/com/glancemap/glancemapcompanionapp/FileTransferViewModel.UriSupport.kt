@@ -6,6 +6,7 @@ import android.provider.DocumentsContract
 import android.provider.OpenableColumns
 import android.util.Log
 import androidx.core.content.FileProvider
+import com.glancemap.glancemapcompanionapp.map.PhoneMapPoiSettingsPreferences
 import com.glancemap.glancemapcompanionapp.refuges.GpxWaypointPoiImporter
 import com.glancemap.glancemapcompanionapp.refuges.RefugesGeoJsonPoiImporter
 import java.io.ByteArrayOutputStream
@@ -43,6 +44,7 @@ internal suspend fun prepareSelectedUrisForTransfer(
     var convertedGeoJsonCount = 0
     var extractedPoiFromGpxCount = 0
     var extractedPoiFromMixedGpxCount = 0
+    val linkGpxWaypointPoiFolders = PhoneMapPoiSettingsPreferences(context).load().linkGpxWaypointPoiFolders
 
     uris.forEach { uri ->
         if (isGeoJsonUri(context, uri)) {
@@ -73,27 +75,23 @@ internal suspend fun prepareSelectedUrisForTransfer(
                     Log.w("FileTransferVM", "Failed to read GPX waypoints for $uri", it)
                     null
                 }
-            val gpxTransferFileName =
-                chooseGpxTransferFileName(
-                    displayName = resolveUriDisplayName(context, uri),
-                    uriCandidates = uriNameCandidates(uri),
-                    gpxText = gpxTextForName,
-                    preferFallbackName = uri.authority.orEmpty().contains("whatsapp", ignoreCase = true),
-                )
+            val gpxTransferFileName = resolveGpxFileName(context, uri, gpxTextForName)
             val gpxOutcome =
-                gpxTextForName?.let { gpxText ->
-                    runCatching {
-                        gpxWaypointPoiImporter.importWaypointsFromGpxText(
-                            gpxText = gpxText,
-                            fileNameInput = suggestPoiFileNameForGpxWaypoints(gpxTransferFileName),
-                            categoryNameInput = suggestPoiCategoryNameForGpx(gpxTransferFileName),
-                            linkedGpxFileName = gpxTransferFileName,
-                        )
-                    }.getOrElse {
-                        Log.w("FileTransferVM", "Failed GPX waypoint extraction for $uri", it)
-                        null
+                gpxTextForName
+                    ?.takeIf { shouldImportGpxWaypoints(linkGpxWaypointPoiFolders, it) }
+                    ?.let { gpxText ->
+                        runCatching {
+                            gpxWaypointPoiImporter.importWaypointsFromGpxText(
+                                gpxText = gpxText,
+                                fileNameInput = suggestPoiFileNameForGpxWaypoints(gpxTransferFileName),
+                                categoryNameInput = suggestPoiCategoryNameForGpx(gpxTransferFileName),
+                                linkedGpxFileName = gpxTransferFileName,
+                            )
+                        }.getOrElse {
+                            Log.w("FileTransferVM", "Failed GPX waypoint extraction for $uri", it)
+                            null
+                        }
                     }
-                }
             val gpxTransferUri =
                 prepareGpxUriForTransferName(
                     context = context,
@@ -123,6 +121,11 @@ internal suspend fun prepareSelectedUrisForTransfer(
         extractedPoiFromMixedGpxCount = extractedPoiFromMixedGpxCount,
     )
 }
+
+internal fun shouldImportGpxWaypoints(
+    linkGpxWaypointPoiFolders: Boolean,
+    gpxText: String?,
+): Boolean = linkGpxWaypointPoiFolders && !gpxText.isNullOrBlank()
 
 internal fun buildOsmEnrichTempFileName(basePoiFileName: String): String {
     val base =
@@ -274,6 +277,19 @@ internal fun resolveUriDisplayName(
             ?.trim()
             .orEmpty()
 }
+
+/** The GPX's file name, also for sharing providers that hide it behind a label or an opaque id. */
+internal fun resolveGpxFileName(
+    context: Context,
+    uri: Uri,
+    gpxText: String?,
+): String =
+    chooseGpxTransferFileName(
+        displayName = resolveUriDisplayName(context, uri),
+        uriCandidates = uriNameCandidates(uri),
+        gpxText = gpxText,
+        preferFallbackName = uri.authority.orEmpty().contains("whatsapp", ignoreCase = true),
+    )
 
 internal fun chooseGpxTransferFileName(
     displayName: String,

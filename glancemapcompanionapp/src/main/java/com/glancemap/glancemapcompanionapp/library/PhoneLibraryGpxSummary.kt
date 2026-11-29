@@ -1,0 +1,42 @@
+package com.glancemap.glancemapcompanionapp.library
+
+import com.glancemap.glancemapcompanionapp.map.PhoneGeneralSettings
+import com.glancemap.glancemapcompanionapp.map.PhoneMapGpxSettings
+import com.glancemap.glancemapcompanionapp.map.toTrailPacingConfig
+import com.glancemap.glancemapcompanionapp.routes.ParsedCompanionRoute
+import com.glancemap.trailcore.profile.buildTrailRouteProfile
+
+internal data class PhoneLibraryGpxSummary(
+    val distanceMeters: Double,
+    val ascentMeters: Double?,
+    val descentMeters: Double?,
+    val durationSeconds: Double?,
+    val estimated: Boolean,
+)
+
+internal fun phoneLibraryGpxSummary(
+    parsed: ParsedCompanionRoute,
+    settings: PhoneMapGpxSettings,
+    generalSettings: PhoneGeneralSettings,
+): PhoneLibraryGpxSummary {
+    val points = parsed.points
+    val profile = buildTrailRouteProfile(points, settings.toTrailPacingConfig(points, generalSettings))
+    val hasElevation =
+        points.zipWithNext().any { (from, to) ->
+            !to.startsNewSegment && from.elevationMeters != null && to.elevationMeters != null
+        }
+    val recording = parsed.activityStatistics
+    val duration =
+        if (recording == null) {
+            profile.estimatedDurationSeconds
+        } else {
+            recording.durationSeconds ?: recording.totalDurationSeconds
+        }
+    return PhoneLibraryGpxSummary(
+        distanceMeters = profile.totalDistanceMeters,
+        ascentMeters = profile.totalAscentMeters.takeIf { hasElevation },
+        descentMeters = profile.totalDescentMeters.takeIf { hasElevation },
+        durationSeconds = duration?.takeIf { it > 0.0 },
+        estimated = recording == null,
+    )
+}

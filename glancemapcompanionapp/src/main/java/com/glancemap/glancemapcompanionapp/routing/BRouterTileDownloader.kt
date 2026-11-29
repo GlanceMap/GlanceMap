@@ -5,6 +5,8 @@ import android.net.Uri
 import android.os.SystemClock
 import androidx.core.content.FileProvider
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDownloadDiagnostics
+import com.glancemap.glancemapcompanionapp.map.PhoneOfflineStorage
+import com.glancemap.glancemapcompanionapp.map.isUsablePhoneRoutingFile
 import com.glancemap.glancemapcompanionapp.refuges.sanitizeRemoteHttpDetail
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -13,16 +15,20 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.io.FileNotFoundException
+import java.io.FileOutputStream
 import java.io.IOException
 import java.io.InputStream
+import java.io.InterruptedIOException
 import java.net.HttpURLConnection
+import java.net.SocketException
 import java.net.SocketTimeoutException
 import java.net.URI
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.math.roundToInt
+
+internal const val ROUTING_SEGMENTS_DIRECTORY_NAME = "routing-segments"
 
 internal data class RoutingBBox(
     val minLon: Double,
@@ -36,6 +42,8 @@ internal data class RoutingBBox(
 internal data class RoutingTileDownloadResult(
     val tileUris: List<Uri>,
     val tileNames: List<String>,
+    val availableTileNames: List<String>,
+    val unavailableTileNames: List<String>,
     val bbox: String,
     val downloadedCount: Int,
     val skippedCount: Int,
@@ -139,6 +147,8 @@ internal fun isUsableRoutingPackCache(file: File): Boolean =
 internal class BRouterTileDownloader(
     private val context: Context,
 ) {
+    private val storage = PhoneOfflineStorage(context)
+
     @Volatile
     private var activeConnection: HttpURLConnection? = null
 
@@ -154,10 +164,18 @@ internal class BRouterTileDownloader(
         activeConnection?.disconnect()
     }
 
+    @Suppress(
+        "CyclomaticComplexMethod",
+        "LongMethod",
+        "LongParameterList",
+    ) // Keeps the existing branch order, explicit inputs unchanged.
     suspend fun downloadForBbox(
         bboxInput: String,
         reportProgress: (percent: Int, status: String, detail: String) -> Unit,
         forceRefresh: Boolean = false,
+        includeFileUris: Boolean = true,
+        knownUnavailableTileNames: Set<String> = emptySet(),
+        onTileUnavailable: (String, Int) -> Unit = { _, _ -> },
     ): RoutingTileDownloadResult =
         withContext(Dispatchers.IO) {
             cancelRequested = false
@@ -173,16 +191,29 @@ internal class BRouterTileDownloader(
             val startedAtMs = SystemClock.elapsedRealtime()
             PhoneDownloadDiagnostics.log(
                 "BRouter",
-                "Start bbox=$normalizedBbox tileCount=${tileNames.size} forceRefresh=$forceRefresh",
+                "Start bbox=$normalizedBbox tileCount=${tileNames.size} " +
+                    "forceRefresh=$forceRefresh includeFileUris=$includeFileUris " +
+                    "storage=${storage.location().name}",
             )
-
-            val outputDir = File(context.filesDir, ROUTING_SEGMENTS_DIR_NAME).apply { mkdirs() }
 
             var downloaded = 0
             var skipped = 0
-            val uris = ArrayList<Uri>(tileNames.size)
+            val availableTileNames = linkedSetOf<String>()
+            val unavailableTileNames = linkedSetOf<String>()
+            val uris = ArrayList<Uri>(if (includeFileUris) tileNames.size else 0)
+            var stage = "resolve_output_directory"
+            var targetPath = "<unresolved>"
 
             try {
+                val outputDir = storage.routingDirectory()
+                targetPath = outputDir.absolutePath
+                stage = "prepare_output_directory"
+                ensureRoutingDirectory(outputDir)
+                PhoneDownloadDiagnostics.log(
+                    "BRouter",
+                    "Output directory ready storage=${storage.location().name} " +
+                        "target=${outputDir.absolutePath}",
+                )
                 tileNames.forEachIndexed { index, tileName ->
                     currentCoroutineContext().ensureActive()
                     throwIfCancellationRequested()
@@ -199,8 +230,32 @@ internal class BRouterTileDownloader(
                     )
 
                     val target = File(outputDir, tileName)
-                    if (!forceRefresh && isUsableRoutingPackCache(target)) {
+                    targetPath = target.absolutePath
+                    var downloadedThisTile = false
+                    val knownUnavailable =
+                        !forceRefresh &&
+                            tileName in knownUnavailableTileNames &&
+                            !isUsablePhoneRoutingFile(target)
+                    if (knownUnavailable) {
+                        stage = "skip_known_unavailable_tile"
+                        if (target.exists() && !target.delete()) {
+                            throw IOException("Could not remove unavailable routing pack: " + target.absolutePath)
+                        }
+                        val partial = File(target.parentFile, target.name + ".tmp")
+                        if (partial.exists() && !partial.delete()) {
+                            throw IOException("Could not remove unavailable routing partial: ${partial.absolutePath}")
+                        }
+                        unavailableTileNames += tileName
+                        onTileUnavailable(tileName, HttpURLConnection.HTTP_NOT_FOUND)
+                        reportProgress(
+                            overallRoutingDownloadProgress(index, tileNames.size, 1.0),
+                            "Routing pack " + step + "/" + tileNames.size + " unavailable.",
+                            tileName,
+                        )
+                    } else if (!forceRefresh && isUsablePhoneRoutingFile(target)) {
+                        stage = "reuse_cached_tile"
                         skipped += 1
+                        availableTileNames += tileName
                         PhoneDownloadDiagnostics.log(
                             "BRouter",
                             "Cache hit tile=$tileName step=$step/${tileNames.size} bytes=${target.length()}",
@@ -228,40 +283,79 @@ internal class BRouterTileDownloader(
                                 "",
                             )
                         }
-                        downloadTile(
-                            tileName = tileName,
-                            target = target,
-                            forceRefresh = forceRefresh,
-                            step = step,
-                            totalSteps = tileNames.size,
-                            reportProgress = { tileFraction, status, detail ->
+                        stage = "download_tile"
+                        try {
+                            downloadTile(
+                                tileName = tileName,
+                                target = target,
+                                forceRefresh = forceRefresh,
+                                step = step,
+                                totalSteps = tileNames.size,
+                                reportProgress = { tileFraction, status, detail ->
+                                    reportProgress(
+                                        overallRoutingDownloadProgress(index, tileNames.size, tileFraction),
+                                        status,
+                                        detail,
+                                    )
+                                },
+                            )
+                            downloadedThisTile = true
+                        } catch (error: RoutingDownloadHttpException) {
+                            if (error.statusCode == HttpURLConnection.HTTP_NOT_FOUND) {
+                                stage = "skip_unavailable_tile"
+                                unavailableTileNames += tileName
+                                onTileUnavailable(tileName, error.statusCode)
                                 reportProgress(
-                                    overallRoutingDownloadProgress(index, tileNames.size, tileFraction),
-                                    status,
-                                    detail,
+                                    overallRoutingDownloadProgress(index, tileNames.size, 1.0),
+                                    "Routing pack " + step + "/" + tileNames.size + " unavailable.",
+                                    tileName,
                                 )
-                            },
-                        )
-                        downloaded += 1
+                            } else {
+                                throw BRouterTileDownloadException(
+                                    tileName = tileName,
+                                    userMessage = userSafeRoutingFailureMessage(error),
+                                    statusCode = error.statusCode,
+                                    cause = error,
+                                )
+                            }
+                        } catch (error: Throwable) {
+                            if (error is CancellationException) throw error
+                            throw BRouterTileDownloadException(
+                                tileName = tileName,
+                                userMessage = userSafeRoutingFailureMessage(error),
+                                cause = error,
+                            )
+                        }
+                        if (isUsablePhoneRoutingFile(target)) {
+                            availableTileNames += tileName
+                            if (downloadedThisTile) downloaded += 1
+                        }
                     }
 
-                    uris +=
-                        FileProvider.getUriForFile(
-                            context,
-                            "${context.packageName}.fileprovider",
-                            target,
-                        )
+                    if (tileName in availableTileNames && includeFileUris) {
+                        stage = "create_file_uri"
+                        uris +=
+                            FileProvider.getUriForFile(
+                                context,
+                                "${context.packageName}.fileprovider",
+                                target,
+                            )
+                    }
                 }
             } catch (error: Throwable) {
                 if (error is CancellationException) {
                     PhoneDownloadDiagnostics.warn(
                         "BRouter",
-                        "Cancelled bbox=$normalizedBbox downloaded=$downloaded skipped=$skipped",
+                        "Cancelled stage=$stage bbox=$normalizedBbox " +
+                            "storage=${storage.location().name} target=$targetPath " +
+                            "downloaded=$downloaded skipped=$skipped",
                     )
                 } else {
                     PhoneDownloadDiagnostics.error(
                         "BRouter",
-                        "Failed bbox=$normalizedBbox downloaded=$downloaded skipped=$skipped",
+                        "Failed stage=$stage bbox=$normalizedBbox " +
+                            "storage=${storage.location().name} target=$targetPath " +
+                            "downloaded=$downloaded skipped=$skipped",
                         error,
                     )
                 }
@@ -282,6 +376,8 @@ internal class BRouterTileDownloader(
             RoutingTileDownloadResult(
                 tileUris = uris,
                 tileNames = tileNames,
+                availableTileNames = availableTileNames.toList(),
+                unavailableTileNames = unavailableTileNames.toList(),
                 bbox = normalizedBbox,
                 downloadedCount = downloaded,
                 skippedCount = skipped,
@@ -303,6 +399,16 @@ internal class BRouterTileDownloader(
             .edit()
             .putString(KEY_LAST_BBOX, bbox)
             .apply()
+    }
+
+    private fun ensureRoutingDirectory(directory: File) {
+        if (directory.isDirectory) return
+        if (directory.exists()) {
+            throw IOException("Routing target is not a directory: ${directory.absolutePath}")
+        }
+        if (!directory.mkdirs() && !directory.isDirectory) {
+            throw IOException("Could not create routing directory: ${directory.absolutePath}")
+        }
     }
 
     private suspend fun downloadTile(
@@ -361,6 +467,12 @@ internal class BRouterTileDownloader(
         throw lastFailure ?: IllegalStateException("Routing download failed for $tileName.")
     }
 
+    @Suppress(
+        "NestedBlockDepth",
+        "CyclomaticComplexMethod",
+        "LongMethod",
+        "ThrowsCount",
+    ) // Keeps the existing branch order unchanged.
     private fun downloadTileOnce(
         tileName: String,
         target: File,
@@ -370,86 +482,142 @@ internal class BRouterTileDownloader(
         reportProgress: (fraction: Double, status: String, detail: String) -> Unit,
     ) {
         val temp = File(target.parentFile, "${target.name}.tmp")
-        if (temp.exists()) temp.delete()
         throwIfCancellationRequested()
-        var completedSuccessfully = false
+        if (forceRefresh && temp.exists() && !temp.delete()) {
+            throw IOException("Could not reset the partial routing pack: $tileName")
+        }
 
         val url = "$SEGMENTS_BASE_URL/$tileName"
-        val connection =
-            (URI(url).toURL().openConnection() as HttpURLConnection).apply {
-                connectTimeout = CONNECT_TIMEOUT_MS
-                readTimeout = READ_TIMEOUT_MS
-                requestMethod = "GET"
-                instanceFollowRedirects = true
-                setRequestProperty("User-Agent", USER_AGENT)
-                setRequestProperty("Connection", "Keep-Alive")
-            }
-        activeConnection = connection
-
-        try {
-            val code =
-                try {
-                    connection.responseCode
-                } catch (error: IOException) {
-                    if (cancelRequested) throw CancellationException("Cancelled by user")
-                    throw error
+        var rangeRestartCount = 0
+        while (true) {
+            val resumeOffset = temp.length().takeIf { it > 0L } ?: 0L
+            val connection = openRoutingConnection(url, resumeOffset)
+            activeConnection = connection
+            try {
+                val code =
+                    try {
+                        connection.responseCode
+                    } catch (error: IOException) {
+                        if (cancelRequested) throw CancellationException("Cancelled by user")
+                        throw error
+                    }
+                throwIfCancellationRequested()
+                if (resumeOffset > 0L && (code == HttpURLConnection.HTTP_OK || code == 416)) {
+                    if (!temp.delete()) {
+                        throw IOException("Could not reset the partial routing pack: $tileName")
+                    }
+                    rangeRestartCount += 1
+                    if (rangeRestartCount > MAX_RANGE_RESTARTS) {
+                        throw RoutingDownloadHttpException(
+                            summarizeRoutingFailure(tileName, code, "Unable to resume partial file."),
+                            code,
+                        )
+                    }
+                    continue
                 }
-            throwIfCancellationRequested()
-            if (code == HttpURLConnection.HTTP_NOT_FOUND) {
-                throw FileNotFoundException("Routing pack not found: $tileName")
-            }
-            if (code !in 200..299) {
-                val detail = readResponseText(connection.errorStream, MAX_ERROR_RESPONSE_BYTES)
-                throw RoutingDownloadHttpException(
-                    summarizeRoutingFailure(tileName, code, detail),
-                    code,
-                )
-            }
-            val contentLength = connection.contentLengthLong.takeIf { it > 0L }
-            connection.inputStream.use { input ->
-                temp.outputStream().use { output ->
-                    copyWithProgress(
-                        input = input,
-                        totalBytes = contentLength,
-                        onProgress = { copiedBytes, fraction ->
-                            reportProgress(
-                                fraction,
-                                buildRoutingStatus(
-                                    forceRefresh = forceRefresh,
-                                    step = step,
-                                    totalSteps = totalSteps,
-                                    tileName = tileName,
-                                ),
-                                formatRoutingProgressDetail(
-                                    downloadedBytes = copiedBytes,
-                                    totalBytes = contentLength,
-                                ),
-                            )
-                        },
-                    ) { buffer, length ->
-                        output.write(buffer, 0, length)
+                if (code == HttpURLConnection.HTTP_NOT_FOUND) {
+                    if (!isUsablePhoneRoutingFile(target) && target.exists() && !target.delete()) {
+                        throw IOException("Could not remove unavailable routing pack: " + target.absolutePath)
+                    }
+                    if (temp.exists() && !temp.delete()) {
+                        throw IOException("Could not remove unavailable routing partial: ${temp.absolutePath}")
+                    }
+                    throw RoutingDownloadHttpException(
+                        summarizeRoutingFailure(tileName, code, ""),
+                        code,
+                    )
+                }
+                if (code != HttpURLConnection.HTTP_OK && code != HttpURLConnection.HTTP_PARTIAL) {
+                    val detail = readResponseText(connection.errorStream, MAX_ERROR_RESPONSE_BYTES)
+                    throw RoutingDownloadHttpException(
+                        summarizeRoutingFailure(tileName, code, detail),
+                        code,
+                    )
+                }
+                val append = resumeOffset > 0L && code == HttpURLConnection.HTTP_PARTIAL
+                val initialBytes = if (append) resumeOffset else 0L
+                if (!append && resumeOffset > 0L && !temp.delete()) {
+                    throw IOException("Could not reset the partial routing pack: $tileName")
+                }
+                val responseLength = connection.contentLengthLong.takeIf { it > 0L }
+                val totalBytes = responseLength?.let { it + initialBytes }
+                connection.inputStream.use { input ->
+                    FileOutputStream(temp, append).use { output ->
+                        copyWithProgress(
+                            input = input,
+                            totalBytes = responseLength,
+                            onProgress = { copiedBytes, _ ->
+                                val downloadedBytes = initialBytes + copiedBytes
+                                val fraction =
+                                    if (totalBytes != null && totalBytes > 0L) {
+                                        (downloadedBytes.toDouble() / totalBytes).coerceIn(0.0, 1.0)
+                                    } else {
+                                        0.0
+                                    }
+                                reportProgress(
+                                    fraction,
+                                    buildRoutingStatus(
+                                        forceRefresh = forceRefresh,
+                                        step = step,
+                                        totalSteps = totalSteps,
+                                        tileName = tileName,
+                                    ),
+                                    formatRoutingProgressDetail(
+                                        downloadedBytes = downloadedBytes,
+                                        totalBytes = totalBytes,
+                                    ),
+                                )
+                            },
+                        ) { buffer, length ->
+                            output.write(buffer, 0, length)
+                        }
                     }
                 }
-            }
-            if (temp.length() <= 0L) {
-                throw IllegalStateException("Downloaded routing pack is empty: $tileName")
-            }
-            if (target.exists()) target.delete()
-            if (!temp.renameTo(target)) {
-                temp.copyTo(target, overwrite = true)
-                temp.delete()
-            }
-            completedSuccessfully = true
-        } finally {
-            if (!completedSuccessfully || cancelRequested) {
+                if (totalBytes != null && temp.length() != totalBytes) {
+                    throw IOException("Incomplete routing pack: ${temp.length()}/$totalBytes bytes.")
+                }
+                if (!isUsablePhoneRoutingFile(temp)) {
+                    throw IOException("Downloaded routing pack is invalid: $tileName")
+                }
+                if (temp.length() <= 0L) {
+                    throw IllegalStateException("Downloaded routing pack is empty: $tileName")
+                }
+                val expectedBytes = temp.length()
+                if (target.exists() && !target.delete()) {
+                    throw IOException("Could not replace routing pack: ${target.absolutePath}")
+                }
+                if (!temp.renameTo(target)) {
+                    temp.copyTo(target, overwrite = true)
+                    if (temp.exists() && !temp.delete()) {
+                        throw IOException("Could not remove temporary routing pack: ${temp.absolutePath}")
+                    }
+                }
+                if (!isFinalPhoneRoutingFileReady(target, expectedBytes)) {
+                    throw IOException("Routing pack final file is missing or invalid: ${target.absolutePath}")
+                }
+                return
+            } finally {
                 connection.disconnect()
+                if (activeConnection === connection) {
+                    activeConnection = null
+                }
             }
-            if (activeConnection === connection) {
-                activeConnection = null
-            }
-            if (temp.exists()) temp.delete()
         }
     }
+
+    private fun openRoutingConnection(
+        url: String,
+        resumeOffset: Long,
+    ): HttpURLConnection =
+        (URI(url).toURL().openConnection() as HttpURLConnection).apply {
+            connectTimeout = CONNECT_TIMEOUT_MS
+            readTimeout = READ_TIMEOUT_MS
+            requestMethod = "GET"
+            instanceFollowRedirects = true
+            setRequestProperty("User-Agent", USER_AGENT)
+            setRequestProperty("Connection", "Keep-Alive")
+            if (resumeOffset > 0L) setRequestProperty("Range", "bytes=$resumeOffset-")
+        }
 
     private fun copyWithProgress(
         input: InputStream,
@@ -501,9 +669,18 @@ internal class BRouterTileDownloader(
     private fun shouldRetryDownload(error: Throwable): Boolean =
         when (error) {
             is RoutingDownloadHttpException -> isRetriableRoutingStatus(error.statusCode)
-            is SocketTimeoutException -> true
-            is IOException -> true
+            is IOException -> isRetriableRoutingIoFailure(error)
             else -> false
+        }
+
+    private fun userSafeRoutingFailureMessage(error: Throwable): String =
+        when (error) {
+            is RoutingDownloadHttpException -> error.message.orEmpty().ifBlank { "Routing server request failed." }
+            is SocketTimeoutException -> "Connection timed out."
+            is SocketException,
+            is InterruptedIOException,
+            -> "Connection was interrupted."
+            else -> "Routing pack could not be downloaded."
         }
 
     private fun buildRoutingStatus(
@@ -595,7 +772,6 @@ internal class BRouterTileDownloader(
     private companion object {
         const val PREFS_NAME = "routing_download"
         const val KEY_LAST_BBOX = "last_bbox"
-        const val ROUTING_SEGMENTS_DIR_NAME = "routing-segments"
         const val SEGMENTS_BASE_URL = "https://brouter.de/brouter/segments4"
         const val USER_AGENT = "GlanceMap-Routing/1.0"
         const val CONNECT_TIMEOUT_MS = 30_000
@@ -605,13 +781,21 @@ internal class BRouterTileDownloader(
         const val DOWNLOAD_PROGRESS_STEP_BYTES = 1_048_576L
         const val MAX_DOWNLOAD_ATTEMPTS = 3
         const val RETRY_BACKOFF_BASE_MS = 1_500L
+        const val MAX_RANGE_RESTARTS = 2
     }
 
-    private class RoutingDownloadHttpException(
+    internal class RoutingDownloadHttpException(
         message: String,
         val statusCode: Int,
     ) : IOException(message)
 }
+
+internal class BRouterTileDownloadException(
+    val tileName: String,
+    val userMessage: String,
+    val statusCode: Int? = null,
+    cause: Throwable,
+) : IOException(userMessage, cause)
 
 internal fun overallRoutingDownloadProgress(
     stepIndex: Int,
@@ -626,3 +810,20 @@ internal fun overallRoutingDownloadProgress(
 }
 
 internal fun isRetriableRoutingStatus(code: Int): Boolean = code == 408 || code == 429 || code in 500..599
+
+internal fun isRetriableRoutingIoFailure(error: IOException): Boolean =
+    when (error) {
+        is SocketTimeoutException,
+        is SocketException,
+        is InterruptedIOException,
+        -> true
+        else -> false
+    }
+
+internal fun isFinalPhoneRoutingFileReady(
+    file: File,
+    expectedBytes: Long,
+): Boolean =
+    file.isFile &&
+        file.length() == expectedBytes &&
+        isUsablePhoneRoutingFile(file)

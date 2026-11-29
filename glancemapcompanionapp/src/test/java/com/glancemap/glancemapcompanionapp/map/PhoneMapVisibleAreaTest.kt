@@ -1,0 +1,56 @@
+package com.glancemap.glancemapcompanionapp.map
+
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import kotlin.math.roundToInt
+
+class PhoneMapVisibleAreaTest {
+    @Test
+    fun panelHeightMatchesTheScaffoldSizingItReplaces() {
+        listOf(0f, 0.2f, 0.35f, 0.6f, 1f).forEach { fraction ->
+            val height = 2_000
+            val launcher = 125
+            val legacy = ((height * fraction).roundToInt() - launcher.coerceAtMost(height)).coerceAtLeast(0)
+            assertEquals(legacy, mapToolPortraitPanelHeightPx(height, fraction, launcher))
+        }
+        assertEquals(0, mapToolPortraitPanelHeightPx(heightPx = 100, panelFraction = 0.5f, launcherHeightPx = 200))
+    }
+
+    @Test
+    fun closingDragSlidesThePanelDownUntilItIsGone() {
+        // 2000 * 0.2 - 125 = 275 px of panel under the toolbar.
+        assertEquals(275, mapToolPortraitPanelHeightPx(2_000, 0.2f, 125, closeOverscrollPx = 0f))
+        assertEquals(175, mapToolPortraitPanelHeightPx(2_000, 0.2f, 125, closeOverscrollPx = 100f))
+        assertEquals(0, mapToolPortraitPanelHeightPx(2_000, 0.2f, 125, closeOverscrollPx = 900f))
+        assertEquals(275, mapToolPortraitPanelHeightPx(2_000, 0.2f, 125, closeOverscrollPx = -40f))
+    }
+
+    @Test
+    fun visibleCentreIsTheMiddleOfTheUncoveredPart() {
+        assertEquals(1_000f, phoneMapVisibleCenterYPx(rendererHeightPx = 2_000, bottomInsetPx = 0))
+        assertEquals(700f, phoneMapVisibleCenterYPx(rendererHeightPx = 2_000, bottomInsetPx = 600))
+        assertEquals(1_000f, phoneMapVisibleCenterYPx(rendererHeightPx = 2_000, bottomInsetPx = -50))
+        assertEquals(1, phoneMapVisibleHeightPx(rendererHeightPx = 2_000, bottomInsetPx = 5_000))
+    }
+
+    @Test
+    fun rendererCentreFractionKeepsTheVisiblePosition() {
+        val renderer = 2_000
+        val inset = 600
+        val visible = renderer - inset
+        // Centre anchor: the camera centre stays in the middle of the visible area.
+        assertEquals(
+            visible * 0.5f,
+            phoneMapRendererCenterFraction(0.5f, renderer, inset) * renderer,
+            0.01f,
+        )
+        // Lower anchor: the same share of the visible height as before.
+        assertEquals(
+            visible * 0.82f,
+            phoneMapRendererCenterFraction(0.82f, renderer, inset) * renderer,
+            0.01f,
+        )
+        assertEquals(0.5f, phoneMapRendererCenterFraction(0.5f, renderer, 0), 0f)
+        assertEquals(0.5f, phoneMapRendererCenterFraction(0.5f, rendererHeightPx = 0, bottomInsetPx = 10), 0f)
+    }
+}

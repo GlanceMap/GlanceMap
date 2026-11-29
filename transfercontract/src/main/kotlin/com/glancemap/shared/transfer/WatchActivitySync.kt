@@ -1,0 +1,171 @@
+package com.glancemap.shared.transfer
+
+import java.util.Base64
+
+/**
+ * One recording saved on the watch, as the phone lists it before importing.
+ *
+ * [sha256] is the file's checksum: the phone already keys watch imports on it, so it tells which
+ * recordings are not on the phone yet.
+ */
+data class WatchActivityEntry(
+    val fileName: String,
+    val title: String?,
+    val recordedAtEpochMillis: Long,
+    val distanceMeters: Double?,
+    val durationSeconds: Double?,
+    val sizeBytes: Long,
+    val sha256: String,
+) {
+    init {
+        require(fileName.isNotBlank())
+        require(recordedAtEpochMillis >= 0L)
+        require(distanceMeters == null || (distanceMeters.isFinite() && distanceMeters >= 0.0))
+        require(durationSeconds == null || (durationSeconds.isFinite() && durationSeconds >= 0.0))
+        require(sizeBytes >= 0L)
+        require(sha256.isNotBlank())
+    }
+}
+
+/** Phone asks the watch for its recordings and tells it whether to send new ones by itself. */
+data class WatchActivityListRequest(
+    val requestId: String,
+    val autoImport: Boolean,
+)
+
+data class WatchActivityListResult(
+    val requestId: String,
+    val activities: List<WatchActivityEntry>,
+)
+
+/**
+ * Line-based wire format for watch activity sync, dependency-free so both apps share it.
+ *
+ * Phone -> watch [TransferDataLayerContract.PATH_LIST_WATCH_ACTIVITIES]: request id and auto setting.
+ * Watch -> phone [TransferDataLayerContract.PATH_LIST_WATCH_ACTIVITIES_RESULT]: one line per recording.
+ * Phone -> watch [TransferDataLayerContract.PATH_SEND_WATCH_ACTIVITIES]: the file names to send; the watch
+ * sends each one over the existing watch GPX export channel.
+ */
+object WatchActivitySyncCodec {
+    /** Keeps the reply well inside a Data Layer message. */
+    const val MAX_LISTED_ACTIVITIES = 300
+
+    fun encodeListRequest(request: WatchActivityListRequest): ByteArray =
+        encodeLines(
+            listOf(
+                "id=${encodeText(request.requestId)}",
+                "auto=${if (request.autoImport) 1 else 0}",
+            ),
+        )
+
+    fun decodeListRequest(payload: ByteArray): WatchActivityListRequest? =
+        runCatching {
+            val values = decodeLines(payload)
+            WatchActivityListRequest(
+                requestId = values.requiredText("id"),
+                autoImport =
+                    when (values.singleValue("auto")) {
+                        "1" -> true
+                        "0" -> false
+                        else -> error("Invalid auto.")
+                    },
+            )
+        }.getOrNull()
+
+    fun encodeListResult(result: WatchActivityListResult): ByteArray =
+        encodeLines(
+            listOf("id=${encodeText(result.requestId)}") +
+                result.activities
+                    .take(MAX_LISTED_ACTIVITIES)
+                    .map { "activity=${encodeEntry(it)}" },
+        )
+
+    fun decodeListResult(payload: ByteArray): WatchActivityListResult? =
+        runCatching {
+            val values = decodeLines(payload)
+            WatchActivityListResult(
+                requestId = values.requiredText("id"),
+                activities = values["activity"].orEmpty().mapNotNull(::decodeEntry),
+            )
+        }.getOrNull()
+
+    fun encodeSendRequest(fileNames: List<String>): ByteArray {
+        val lines = fileNames.filter(String::isNotBlank).map { "file=${encodeText(it)}" }
+        return encodeLines(lines)
+    }
+
+    fun decodeSendRequest(payload: ByteArray): List<String>? =
+        runCatching {
+            decodeLines(payload)["file"]
+                .orEmpty()
+                .mapNotNull(::decodeText)
+                .distinct()
+        }.getOrNull()
+}
+
+private const val FIELD_SEPARATOR = "\t"
+private const val ENTRY_FIELDS = 7
+private const val CURRENT_VERSION = 1
+private val SUPPORTED_VERSIONS = setOf(CURRENT_VERSION)
+
+private fun encodeEntry(entry: WatchActivityEntry): String =
+    listOf(
+        encodeText(entry.fileName),
+        encodeText(entry.title),
+        entry.recordedAtEpochMillis.toString(),
+        entry.distanceMeters?.toString().orEmpty(),
+        entry.durationSeconds?.toString().orEmpty(),
+        entry.sizeBytes.toString(),
+        entry.sha256.lowercase(),
+    ).joinToString(FIELD_SEPARATOR)
+
+/** A malformed row is skipped so one bad file does not hide the rest. */
+private fun decodeEntry(encoded: String): WatchActivityEntry? =
+    runCatching {
+        val fields = encoded.split(FIELD_SEPARATOR)
+        require(fields.size >= ENTRY_FIELDS)
+        WatchActivityEntry(
+            fileName = decodeText(fields[0]) ?: error("Missing file name."),
+            title = decodeText(fields[1]),
+            recordedAtEpochMillis = fields[2].toLong(),
+            distanceMeters = fields[3].takeIf(String::isNotBlank)?.toDouble(),
+            durationSeconds = fields[4].takeIf(String::isNotBlank)?.toDouble(),
+            sizeBytes = fields[5].toLong(),
+            sha256 = fields[6].lowercase(),
+        )
+    }.getOrNull()
+
+private fun encodeLines(entries: List<String>): ByteArray =
+    (listOf("version=$CURRENT_VERSION") + entries)
+        .joinToString("\n")
+        .toByteArray(Charsets.UTF_8)
+
+private fun decodeLines(payload: ByteArray): Map<String, List<String>> {
+    val values =
+        String(payload, Charsets.UTF_8)
+            .lineSequence()
+            .filter { '=' in it }
+            .groupBy({ it.substringBefore('=') }, { it.substringAfter('=') })
+    require(values["version"]?.singleOrNull()?.toIntOrNull() in SUPPORTED_VERSIONS)
+    return values
+}
+
+private fun Map<String, List<String>>.singleValue(key: String): String? = get(key)?.singleOrNull()
+
+private fun Map<String, List<String>>.requiredText(key: String): String {
+    val text = singleValue(key)?.let(::decodeText)
+    return text ?: error("Missing $key.")
+}
+
+private fun encodeText(value: String?): String =
+    value
+        ?.takeIf(String::isNotBlank)
+        ?.toByteArray(Charsets.UTF_8)
+        ?.let { bytes -> Base64.getUrlEncoder().withoutPadding().encodeToString(bytes) }
+        .orEmpty()
+
+private fun decodeText(encoded: String): String? =
+    encoded
+        .takeIf(String::isNotBlank)
+        ?.let { String(Base64.getUrlDecoder().decode(it), Charsets.UTF_8) }
+        ?.takeIf(String::isNotBlank)

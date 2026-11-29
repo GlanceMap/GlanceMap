@@ -9,6 +9,7 @@ import android.os.SystemClock
 import android.util.Log
 import com.glancemap.glancemapcompanionapp.FileTransferHistoryItem
 import com.glancemap.glancemapcompanionapp.FileTransferUiState
+import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.WatchNode
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneTransferDiagnostics
 import com.glancemap.glancemapcompanionapp.transfer.FileExistenceChecker
@@ -688,7 +689,13 @@ internal class BatchTransferRunner(
             }
 
             notificationHelper.showCompletion(
-                if (skipped > 0) "$sent sent, $skipped skipped" else "$sent file(s)",
+                if (skipped >
+                    0
+                ) {
+                    context.getString(R.string.transfer_completion_value_sent_value_skipped, sent, skipped)
+                } else {
+                    context.getString(R.string.transfer_completion_value_file_s, sent)
+                },
                 targetNode.displayName,
             )
             Log.d(TAG, "Batch completed in ${SystemClock.elapsedRealtime() - batchStartMs}ms")
@@ -1092,6 +1099,7 @@ internal class BatchTransferRunner(
         freshHttpRetryBestSentBytes.remove(key)
     }
 
+    @Suppress("TooGenericExceptionCaught")
     private suspend fun supersedeWatchTransfer(
         targetNodeId: String,
         transferId: String,
@@ -1102,12 +1110,14 @@ internal class BatchTransferRunner(
             "Batch",
             "Supersede watch transfer file=$fileName oldId=$transferId reason=$reason",
         )
-        runCatching {
+        try {
             cancelTransferOnWatch(targetNodeId, transferId)
-        }.onFailure {
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (error: Throwable) {
             PhoneTransferDiagnostics.warn(
                 "Batch",
-                "Supersede cancel failed file=$fileName oldId=$transferId reason=$reason msg=${it.message}",
+                "Supersede cancel failed file=$fileName oldId=$transferId reason=$reason msg=${error.message}",
             )
         }
         delay(SUPERSEDE_CANCEL_SETTLE_MS)

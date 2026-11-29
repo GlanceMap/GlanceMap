@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_tap_to_toggle_toolbar">Tippen Sie auf die Karte, um die Symbolleiste zu verstecken</string>
+
+
+
+    <string name="map_tap_to_toggle_toolbar_summary">Tippen Sie auf die Karte, um Bibliothek, Schichten, Aktivität und Werkzeuge zu verbergen. Tippen Sie erneut, um sie anzuzeigen.</string>
+
+
+
+</resources>

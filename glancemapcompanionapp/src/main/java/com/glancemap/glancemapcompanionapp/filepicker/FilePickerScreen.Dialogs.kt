@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.foundation.verticalScroll
@@ -37,6 +38,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.automirrored.filled.SendToMobile
 import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContactMail
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Gavel
@@ -52,10 +54,12 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -70,6 +74,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.buildAnnotatedString
@@ -84,6 +89,7 @@ import com.glancemap.glancemapcompanionapp.FileTransferViewModel
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.diagnostics.CompanionDiagnosticsEmailComposer
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCaptureState
+import com.glancemap.glancemapcompanionapp.map.PhoneCompassTrace
 import com.glancemap.shared.transfer.TransferDataLayerContract
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -104,7 +110,7 @@ internal fun DebugCaptureDialog(
     debugCaptureState: PhoneDebugCaptureState,
     onDismiss: () -> Unit,
 ) {
-    val hasSavedPhoneRecording =
+    val hasSavedReport =
         remember(debugCaptureState.active, debugCaptureState.sessionId) {
             if (debugCaptureState.active) {
                 false
@@ -112,62 +118,82 @@ internal fun DebugCaptureDialog(
                 CompanionDiagnosticsEmailComposer.hasSavedPhoneDiagnostics(context)
             }
         }
+    val hasCurrentCapture = !debugCaptureState.active && debugCaptureState.sessionId > 0L
+    val hasLatestCapture = hasCurrentCapture || hasSavedReport
 
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
-            Text(
-                if (debugCaptureState.active) {
-                    stringResource(R.string.home_debug_capture_active_title)
-                } else {
-                    stringResource(R.string.home_debug_capture_start_title)
-                },
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(stringResource(R.string.home_debug_capture_title), modifier = Modifier.weight(1f))
+                IconButton(onClick = onDismiss) {
+                    Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.common_action_close))
+                }
+            }
         },
         text = {
-            Text(
-                if (debugCaptureState.active) {
-                    pluralStringResource(
-                        R.plurals.home_debug_capture_active_message,
-                        debugCaptureState.bufferedLines,
-                        debugCaptureState.bufferedLines,
-                        TransferDataLayerContract.DIAGNOSTICS_SUPPORT_EMAIL,
-                    )
-                } else {
-                    stringResource(
-                        if (hasSavedPhoneRecording) {
-                            R.string.home_debug_capture_start_message_saved
-                        } else {
-                            R.string.home_debug_capture_start_message
-                        },
-                        TransferDataLayerContract.DIAGNOSTICS_SUPPORT_EMAIL,
-                    )
-                },
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(
+                    if (debugCaptureState.active) {
+                        pluralStringResource(
+                            R.plurals.home_debug_capture_active_message,
+                            debugCaptureState.bufferedLines,
+                            debugCaptureState.bufferedLines,
+                        )
+                    } else {
+                        stringResource(R.string.home_debug_capture_start_message)
+                    },
+                )
+                PhoneCompassTraceToggle(captureActive = debugCaptureState.active)
+            }
         },
         confirmButton = {
             if (debugCaptureState.active) {
-                TextButton(
+                Button(
                     onClick = {
                         onDismiss()
-                        viewModel.stopPhoneDebugCaptureAndSend(context)
+                        viewModel.stopAndSharePhoneDebugCapture(context)
                     },
                 ) {
-                    Text(stringResource(R.string.home_debug_capture_stop_email_action))
+                    Text(stringResource(R.string.home_debug_capture_stop_share_action))
                 }
             } else {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (hasSavedPhoneRecording) {
+                if (hasLatestCapture) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
                         TextButton(
                             onClick = {
                                 onDismiss()
-                                viewModel.sendLastPhoneDebugCapture(context)
+                                viewModel.shareLatestPhoneDebugCapture(context)
                             },
+                            modifier = Modifier.weight(1f),
                         ) {
-                            Text(stringResource(R.string.home_debug_capture_send_last_action))
+                            Text(
+                                stringResource(R.string.home_debug_capture_share_latest_action),
+                                textAlign = TextAlign.Center,
+                            )
+                        }
+                        Button(
+                            onClick = {
+                                onDismiss()
+                                viewModel.startPhoneDebugCapture(context)
+                            },
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Text(
+                                stringResource(R.string.home_debug_capture_start_new_action),
+                                textAlign = TextAlign.Center,
+                            )
                         }
                     }
-                    TextButton(
+                } else {
+                    Button(
                         onClick = {
                             onDismiss()
                             viewModel.startPhoneDebugCapture(context)
@@ -178,20 +204,42 @@ internal fun DebugCaptureDialog(
                 }
             }
         },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(
-                    stringResource(
-                        if (debugCaptureState.active) {
-                            R.string.home_debug_capture_keep_recording
-                        } else {
-                            R.string.common_action_cancel
-                        },
-                    ),
-                )
-            }
-        },
+        dismissButton = null,
     )
+}
+
+/** Opt-in compass detail on top of a capture, matching the watch's separate Compass Deep Trace. */
+@Composable
+private fun PhoneCompassTraceToggle(captureActive: Boolean) {
+    val requested by PhoneCompassTrace.requested.collectAsState()
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .toggleable(
+                    value = requested,
+                    role = Role.Switch,
+                    onValueChange = PhoneCompassTrace::setRequested,
+                ),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(stringResource(R.string.home_debug_capture_compass_trace_label))
+            Text(
+                stringResource(
+                    when {
+                        requested && captureActive -> R.string.home_debug_capture_compass_trace_active
+                        requested -> R.string.home_debug_capture_compass_trace_armed
+                        else -> R.string.home_debug_capture_compass_trace_off
+                    },
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Switch(checked = requested, onCheckedChange = null)
+    }
 }
 
 @Composable

@@ -201,7 +201,7 @@ class HttpTransferServer :
                         "file=${metadata.displayFileName} port=$port",
                 )
                 Wearable
-                    .getMessageClient(context)
+                    .getMessageClient(context.applicationContext)
                     .sendMessage(targetNodeId, DataLayerPaths.PATH_START_WIFI_TRANSFER, json.toString().toByteArray())
                     .await()
 
@@ -297,6 +297,8 @@ class HttpTransferServer :
                 )
 
                 return@withContext result
+            } catch (cancellation: CancellationException) {
+                throw cancellation
             } catch (e: Exception) {
                 Log.e(TAG, "Server Error", e)
                 PhoneTransferDiagnostics.error(

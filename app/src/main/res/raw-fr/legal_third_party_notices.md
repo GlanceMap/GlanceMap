@@ -47,7 +47,12 @@ Ce fichier aide à examiner les dépendances transitives au-delà des familles p
 - Pour MapLibre Native (BSD 2-Clause), conserver la mention de droits d’auteur/licence dans la documentation des binaires distribués.
 - Revérifier les licences d’origine lors des mises à jour de dépendances.
 
-## WorldWind Kotlin
+## WorldWind Kotlin (vue de terrain 3D)
+
+- Version : 2.1.1, avec worldwind-assets 1.0.0.
+- Source : https://github.com/WorldWindEarth/WorldWindKotlin
+- Licence : Apache-2.0.
+- Les dépendances transitives à l’exécution figurent dans `RUNTIME_DEPENDENCIES_RESOLVED.txt`.
 
 Copyright 2022 WorldWind Community Edition contributors.
 
