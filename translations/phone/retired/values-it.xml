@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hike_mission_overview">Panoramica della missione</string>
+    <string name="adventure_daily_start_value">Inizio %1$s</string>
+    <string name="adventure_day_counts">Giorni di escursionismo: %1$d · Giorni di riposo: %2$d · Notti: %3$d</string>
+    <string name="adventure_set_location">Imposta località</string>
+    <string name="adventure_weather_attribution">Dati meteo di Open-Meteo.com</string>
+    <string name="day_sheet_refresh_weather">Rifiutare il tempo di questo giorno</string>
+    <string name="day_sheet_weather">Tempo lungo il giorno</string>
+    <string name="mission_tab_nights_on_map">Notti sulla mappa</string>
+    <string name="mission_tab_recap">Riepilogo</string>
+    <string name="mission_tab_undo_night">Muoversi notturni in attesa</string>
+    <string name="recap_ascent">Ascesa</string>
+    <string name="recap_move_rest_hint">Premere a lungo un giorno di riposo per spostarlo tra i giorni di escursionismo.</string>
+    <string name="stage_linked_hint">Tappe collegate · cambiare il tipo di giorno, sostituire il GPX o rimuovere un giorno scollega questo gruppo. Il riordino scollega solo le tappe interessate. Le sezioni GPX vengono mantenute.</string>
+    <string name="route_weather_ready_to_load">Caricare le previsioni in questo GPX posizione.</string>
+    <string name="weather_source_route">Percorso</string>
+    <string name="briefing_load_route_weather">Carica il meteo del percorso</string>
+    <string name="briefing_loading_route_forecast">Caricamento delle previsioni del percorso…</string>
+    <string name="briefing_preparing_gpx_forecast_location">Preparazione della località meteo del GPX…</string>
+    <string name="map_tools_maps_settings_theme_heading">"Tema della mappa"</string>
+    <string name="map_tools_maps_default_scale">"Scala predefinita"</string>
+    <string name="map_tools_maps_farthest_out">"Più lontano"</string>
+    <string name="map_tools_maps_closest_in">"Più vicino"</string>
+    <string name="hike_departure">Partenza</string>
+    <string name="hike_live_estimate_unavailable">La stima dalla posizione attuale al checkpoint richiede una posizione aggiornata su questo percorso.</string>
+    <string name="hike_next_checkpoint">Il prossimo: %1$s · %2$s · %3$s</string>
+    <string name="map_tools_maps_settings_theme_summary">Scegli il tema della mappa offline e lo stile</string>
+    <string name="map_tools_maps_settings_zoom_heading">Impostazioni di zoom</string>
+    <string name="map_tools_maps_settings_zoom_summary">Pulsanti Zoom, scala predefinita e limiti di zoom</string>
+    <string name="map_tools_maps_zoom_range_heading">Gamma di zoom</string>
+    <string name="mission_plan_gusts_value_km_h">"bufe %1$d km/h"</string>
+</resources>

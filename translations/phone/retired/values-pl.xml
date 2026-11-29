@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hike_mission_overview">Przegląd misji</string>
+    <string name="adventure_daily_start_value">Zwykły start %1$s</string>
+    <string name="adventure_day_counts">Dni wędrówki: %1$d · Dni wolne: %2$d · Noce: %3$d</string>
+    <string name="adventure_set_location">Ustaw lokalizację</string>
+    <string name="adventure_weather_attribution">Dane pogodowe: Open-Meteo.com</string>
+    <string name="day_sheet_refresh_weather">Odśwież tę pogodę</string>
+    <string name="day_sheet_weather">Pogoda w dzień</string>
+    <string name="mission_tab_nights_on_map">Noce na mapie</string>
+    <string name="mission_tab_recap">Podsumowanie</string>
+    <string name="mission_tab_undo_night">Cofnij ruch nocny</string>
+    <string name="recap_ascent">Wosk</string>
+    <string name="recap_move_rest_hint">Długi - naciśnij dzień wolny, aby przenieść go między dni piesze.</string>
+    <string name="stage_linked_hint">Połączone etapy · zmiana typu dnia, zastąpienie GPX lub usunięcie dnia odłącza ten zestaw. Przeporządkowanie tylko odłącza przerywane etapy. GPX sekcje są przechowywane.</string>
+    <string name="route_weather_ready_to_load">Załaduj prognozę w tym GPX miejscu.</string>
+    <string name="weather_source_route">Droga</string>
+    <string name="briefing_load_route_weather">Wczytaj pogodę dla trasy</string>
+    <string name="briefing_loading_route_forecast">Wczytywanie prognozy dla trasy…</string>
+    <string name="briefing_preparing_gpx_forecast_location">Przygotowywanie lokalizacji prognozy GPX…</string>
+    <string name="map_tools_maps_settings_theme_heading">"Motyw mapy"</string>
+    <string name="map_tools_maps_default_scale">"Domyślna skala"</string>
+    <string name="map_tools_maps_farthest_out">"Największe oddalenie"</string>
+    <string name="map_tools_maps_closest_in">"Największe zbliżenie"</string>
+    <string name="hike_departure">Wyjazd</string>
+    <string name="hike_live_estimate_unavailable">Szacunek od bieżącej pozycji do punktu kontrolnego wymaga aktualnej pozycji na tej trasie.</string>
+    <string name="hike_next_checkpoint">Następny: %1$s · %2$s · %3$s</string>
+    <string name="map_tools_maps_settings_theme_summary">Wybierz motyw i styl mapy offline</string>
+    <string name="map_tools_maps_settings_zoom_heading">Ustawienia powiększenia</string>
+    <string name="map_tools_maps_settings_zoom_summary">Przyciski powiększenia, domyślna skala i granice powiększenia</string>
+    <string name="map_tools_maps_zoom_range_heading">Zakres powiększenia</string>
+    <string name="mission_plan_gusts_value_km_h">"odstęp %1$d km / h"</string>
+</resources>

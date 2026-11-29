@@ -63,7 +63,6 @@
 
 
 
-    <string name="adventure_daily_start_value">Üblicher Start %1$s</string>
 
 
 
@@ -75,7 +74,6 @@
 
 
 
-    <string name="adventure_day_counts">Wandertage: %1$d · Freie Tage: %2$d · Nächte: %3$d</string>
 
 
 
@@ -270,7 +268,6 @@
     <string name="adventure_select">Auswählen</string>
     <plurals name="adventure_selected_count"><item quantity="one">%1$d ausgewählt</item><item quantity="other">%1$d ausgewählt</item></plurals>
     <string name="adventure_selection_close">Auswahl beenden</string>
-    <string name="adventure_set_location">Ort festlegen</string>
     <string name="adventure_share">Plan teilen</string>
     <string name="adventure_share_day_label">Tag %1$d</string>
     <string name="adventure_share_failed">Dieser Plan konnte nicht zum Teilen vorbereitet werden.</string>
@@ -284,7 +281,6 @@
     <string name="adventure_unplanned_items">Noch zu planende Mahlzeiten oder Übernachtungen: %1$d</string>
     <string name="adventure_use_route">%1$s für %2$s verwenden? Die Route ist auf mehrere Wandertage aufgeteilt.</string>
     <string name="adventure_use_route_replace">%1$s für %2$s verwenden? Die GPX-Datei aller Wandertage wird ersetzt und die Route aufgeteilt.</string>
-    <string name="adventure_weather_attribution">Wetterdaten von Open-Meteo.com</string>
     <string name="adventure_weather_date_needed">Daten für die Wettervorhersage hinzufügen</string>
     <string name="adventure_weather_stay">Übernachtungsort</string>
 </resources>

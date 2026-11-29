@@ -10,11 +10,8 @@
     <string name="briefing_forecasts_are_available_without_a_mission_plan">Puedes consultar el pronóstico sin un plan de ruta.</string>
     <string name="briefing_freezing_value_m">heladas a %1$d m</string>
     <string name="briefing_load_a_forecast_for_this_route_weather">Carga el pronóstico de esta ruta. El tiempo es información de contexto, no una decisión de seguridad.</string>
-    <string name="briefing_load_route_weather">Cargar el tiempo de la ruta</string>
-    <string name="briefing_loading_route_forecast">Cargando el pronóstico de la ruta…</string>
     <string name="briefing_next_hour_value">Próxima hora • %1$s</string>
     <string name="briefing_outlook">PREVISIÓN</string>
-    <string name="briefing_preparing_gpx_forecast_location">Preparando la ubicación del pronóstico GPX…</string>
     <string name="briefing_refresh_weather">Actualizar el tiempo</string>
     <string name="briefing_route_weather">TIEMPO EN LA RUTA</string>
     <string name="briefing_showing_a_cached_forecast_unable_to_update">Se muestra un pronóstico guardado; no se pudo actualizar.</string>
@@ -70,7 +67,6 @@
     <string name="map_poi_save">"Guardar"</string>
     <string name="map_poi_saving">"Guardando…"</string>
     <string name="map_poi_cancel">"Cancelar"</string>
-    <string name="map_tools_maps_settings_theme_heading">"Tema del mapa"</string>
     <string name="map_tools_maps_settings_sections_heading">"Ajustes del mapa"</string>
     <string name="map_tools_maps_elevation_heading">"Datos de altitud"</string>
     <string name="map_tools_maps_north_indicator">"Indicador norte"</string>
@@ -91,9 +87,6 @@
     <string name="map_tools_maps_compass_heading_source">"Fuente de rumbo"</string>
     <string name="map_tools_maps_compass_alert_on">"Activado"</string>
     <string name="map_tools_maps_compass_alert_off">"Desactivado"</string>
-    <string name="map_tools_maps_default_scale">"Escala por defecto"</string>
-    <string name="map_tools_maps_farthest_out">"Más lejos"</string>
-    <string name="map_tools_maps_closest_in">"Más cerca"</string>
     <string name="map_route_tools_create_mode">"Crear"</string>
     <string name="map_route_tools_modify_mode">"Modificar"</string>
     <string name="map_route_tools_coordinates">"Coordenadas"</string>
@@ -480,7 +473,6 @@
 
     <string name="hike_delete_checkpoint">Borrar el chequepoint</string>
 
-    <string name="hike_departure">Salida</string>
 
     <string name="hike_distance_km">%1$.1f km</string>
 
@@ -496,13 +488,11 @@
 
     <string name="hike_forecast_updated">Previsión actualizada · %1$s</string>
 
-    <string name="hike_live_estimate_unavailable">La estimación desde la posición actual hasta el punto de control necesita una posición reciente en esta ruta.</string>
 
     <string name="hike_load_failed">La actividad guardada no se puede cargar ni guardar. Los archivos existentes se han mantenido.</string>
 
     <string name="hike_load_weather">Tiempo de la ruta del carga</string>
 
-    <string name="hike_next_checkpoint">Siguiente: %1$s · %2$s · %3$s</string>
 
     <string name="hike_no_checkpoints">Agregue el checkpoints del perfil de elevación, mapa o un POI.</string>
 
@@ -2056,11 +2046,8 @@
 
     <string name="map_tools_maps_settings_terrain_title">Terreno y elevación</string>
 
-    <string name="map_tools_maps_settings_theme_summary">Elija el tema y estilo del mapa offline</string>
 
-    <string name="map_tools_maps_settings_zoom_heading">Ajustes del zoom</string>
 
-    <string name="map_tools_maps_settings_zoom_summary">Botones de zoom, escala predeterminada y límites de zoom</string>
 
     <string name="map_tools_maps_storage_external_unavailable">Almacenamiento de aplicaciones externas no está disponible</string>
 
@@ -2074,7 +2061,6 @@
 
     <string name="map_tools_maps_theme_value">Tema del mapa: %1$s · %2$s</string>
 
-    <string name="map_tools_maps_zoom_range_heading">Rango de zoom</string>
 
     <string name="map_tools_poi_empty">No hay ningún teléfono POI bases de datos disponibles.</string>
 
@@ -2326,7 +2312,6 @@
 
     <string name="mission_plan_gpx_waypoint">"GPX WAYPOINT"</string>
 
-    <string name="mission_plan_gusts_value_km_h">"2.8 km/h %1$d"</string>
 
     <string name="mission_plan_high_value">"alta %1$s"</string>
 

@@ -4,7 +4,6 @@
 
     <string name="stage_day_date">Día %1$d · %2$s</string>
 
-    <string name="stage_linked_hint">Escenas vinculadas · cambiar el tipo de día, reemplazar el GPX o eliminar un día desvincula este conjunto. Reordenando sólo los desvíos de las etapas interrumpidas. Se mantienen GPX secciones.</string>
 
     <string name="stage_plan_across_days">Plano a través de días</string>
 

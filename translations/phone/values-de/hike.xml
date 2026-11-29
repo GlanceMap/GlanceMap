@@ -28,11 +28,11 @@
 
 
 
-    <string name="hike_alert_cold">Fühlt sich an wie %1$d°C · %2$s · %3$s</string>
+    <string name="hike_alert_cold">Gefühlt %1$s · %2$s · %3$s</string>
 
 
 
-    <string name="hike_alert_gusts">Gusts bis zu %1$d km/h · %2$s · %3$s</string>
+    <string name="hike_alert_gusts">Böen bis zu %1$s · %2$s · %3$s</string>
 
 
 
@@ -68,7 +68,7 @@
 
 
 
-    <string name="hike_best_start_gusts">Böen %1$d km/h</string>
+    <string name="hike_best_start_gusts">Böen %1$s</string>
 
 
 
@@ -80,7 +80,7 @@
 
 
 
-    <string name="hike_best_start_rain">%1$.1f mm Regen</string>
+    <string name="hike_best_start_rain">%1$s Regen</string>
 
 
 
@@ -104,7 +104,7 @@
 
 
 
-    <string name="hike_bubble_rain_amount">Regen %1$d%% · %2$.1f mm</string>
+    <string name="hike_bubble_rain_amount">Regen %1$d%% · %2$s</string>
 
 
 
@@ -176,7 +176,7 @@
 
 
 
-    <string name="hike_feels_like">fühlt sich %1$d°</string>
+    <string name="hike_feels_like">gefühlt %1$s</string>
 
 
 
@@ -332,7 +332,7 @@
 
 
 
-    <string name="hike_weather_gust_only">Gusts %1$d km/h</string>
+    <string name="hike_weather_gust_only">Böen %1$s</string>
 
 
 
@@ -344,7 +344,7 @@
 
 
 
-    <string name="hike_weather_visibility">%1$.0f km</string>
+    <string name="hike_weather_visibility">%1$s</string>
 
 
 
@@ -356,5 +356,4 @@
     <string name="hike_plan_mission_start">Startdatum</string>
     <string name="hike_plan_mission_per_day">Etwa %1$s und %2$s pro Tag</string>
     <string name="hike_plan_mission_create">Erstellen</string>
-    <string name="hike_mission_overview">Missionsübersicht</string>
 </resources>

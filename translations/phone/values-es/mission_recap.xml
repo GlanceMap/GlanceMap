@@ -103,13 +103,11 @@
 
     <string name="day_sheet_previous_day">Día previo</string>
 
-    <string name="day_sheet_refresh_weather">Refrescan el tiempo de este día</string>
 
     <string name="day_sheet_remove_day">Día de retiro</string>
 
     <string name="day_sheet_up_down">Arriba / abajo</string>
 
-    <string name="day_sheet_weather">El tiempo durante el día</string>
 
     <string name="mission_tab_badge">Aventura</string>
 
@@ -127,7 +125,6 @@
 
     <string name="mission_tab_night">Noche: %1$s</string>
 
-    <string name="mission_tab_nights_on_map">Noches en el mapa</string>
 
     <string name="mission_tab_open_day">Día abierto %1$d</string>
 
@@ -135,13 +132,10 @@
 
     <string name="mission_tab_profile_description">Perfil de Elevación de toda la aventura, coloreado por día. Pulse un día para seleccionarla. Arrastre el punto de una noche para cambiar donde termina un día.</string>
 
-    <string name="mission_tab_recap">Recap.</string>
 
     <string name="mission_tab_show_adventure">Mostrar esta aventura</string>
 
-    <string name="mission_tab_undo_night">Muévete de noche de deshacer</string>
 
-    <string name="recap_ascent">Ascenso</string>
 
     <string name="recap_breakfast_short">B</string>
 
@@ -165,7 +159,6 @@
 
     <string name="recap_meals_to_pack">Comidas para empacar</string>
 
-    <string name="recap_move_rest_hint">Larga presión un día libre para moverlo entre días de senderismo.</string>
 
     <string name="recap_night_to_book">%1$s · para reservar</string>
 

@@ -4,7 +4,6 @@
 
     <string name="stage_day_date">Giorno %1$d · %2$s</string>
 
-    <string name="stage_linked_hint">Tappe collegate · cambiare il tipo di giorno, sostituire il GPX o rimuovere un giorno scollega questo gruppo. Il riordino scollega solo le tappe interessate. Le sezioni GPX vengono mantenute.</string>
 
     <string name="stage_plan_across_days">Pianifica nei giorni</string>
 

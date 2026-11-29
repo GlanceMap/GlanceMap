@@ -103,13 +103,11 @@
 
     <string name="day_sheet_previous_day">Giorno precedente</string>
 
-    <string name="day_sheet_refresh_weather">Rifiutare il tempo di questo giorno</string>
 
     <string name="day_sheet_remove_day">Rimuovi il giorno</string>
 
     <string name="day_sheet_up_down">Su / giù</string>
 
-    <string name="day_sheet_weather">Tempo lungo il giorno</string>
 
     <string name="mission_tab_badge">Avventura Avventura</string>
 
@@ -127,7 +125,6 @@
 
     <string name="mission_tab_night">Notte: %1$s</string>
 
-    <string name="mission_tab_nights_on_map">Notti sulla mappa</string>
 
     <string name="mission_tab_open_day">Giorno aperto %1$d</string>
 
@@ -135,13 +132,10 @@
 
     <string name="mission_tab_profile_description">Profilo di elevazione dell’intera avventura, colorato al giorno. Toccare un giorno per selezionarlo. Trascinare il punto di una notte per cambiare dove termina una giornata.</string>
 
-    <string name="mission_tab_recap">Riepilogo</string>
 
     <string name="mission_tab_show_adventure">Mostra questa avventura</string>
 
-    <string name="mission_tab_undo_night">Muoversi notturni in attesa</string>
 
-    <string name="recap_ascent">Ascesa</string>
 
     <string name="recap_breakfast_short">B</string>
 
@@ -165,7 +159,6 @@
 
     <string name="recap_meals_to_pack">Pasti per la confezione</string>
 
-    <string name="recap_move_rest_hint">Premere a lungo un giorno di riposo per spostarlo tra i giorni di escursionismo.</string>
 
     <string name="recap_night_to_book">%1$s · prenotare</string>
 

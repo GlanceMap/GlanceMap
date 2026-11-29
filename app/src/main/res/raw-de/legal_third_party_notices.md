@@ -49,6 +49,11 @@ Diese Datei unterstützt die interne Prüfung transitiver Abhängigkeiten über 
 
 ## WorldWind Kotlin
 
+- Version: 2.1.1, mit worldwind-assets 1.0.0.
+- Quelle: https://github.com/WorldWindEarth/WorldWindKotlin
+- Lizenz: Apache-2.0.
+- Die transitiven Laufzeitabhängigkeiten sind in `RUNTIME_DEPENDENCIES_RESOLVED.txt` aufgeführt.
+
 Copyright 2022 WorldWind Community Edition contributors.
 
 ### Apache License 2.0

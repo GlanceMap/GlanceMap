@@ -15,12 +15,12 @@
     <string name="hike_depart_chip">Départ %1$s</string>
     <string name="hike_arrive_chip">Arrivée %1$s</string>
     <string name="hike_alert_wet">%1$s probable %2$s–%3$s · %4$s–%5$s</string>
-    <string name="hike_alert_gusts">Rafales jusqu’à %1$d km/h · %2$s · %3$s</string>
-    <string name="hike_alert_cold">Ressenti %1$d °C · %2$s · %3$s</string>
+    <string name="hike_alert_gusts">Rafales jusqu’à %1$s · %2$s · %3$s</string>
+    <string name="hike_alert_cold">Ressenti %1$s · %2$s · %3$s</string>
     <string name="hike_alert_after_sunset">Fin après le coucher du soleil (%1$s)</string>
-    <string name="hike_feels_like">ressenti %1$d°</string>
-    <string name="hike_weather_gust_only">Rafales %1$d km/h</string>
-    <string name="hike_weather_visibility">%1$.0f km</string>
+    <string name="hike_feels_like">ressenti %1$s</string>
+    <string name="hike_weather_gust_only">Rafales %1$s</string>
+    <string name="hike_weather_visibility">%1$s</string>
     <string name="hike_bubble_rain">Pluie %1$d%%</string>
     <string name="hike_stop_start">Départ</string>
     <string name="hike_stop_finish">Arrivée</string>
@@ -48,7 +48,7 @@
     <string name="hike_close_today_title">Fermer l’activité du jour ?</string>
     <string name="hike_close_today_message">Le guidage du téléphone suit l’activité du jour et s’arrêtera. Son plan sera conservé si vous rouvrez l’itinéraire. REC et le guidage de la montre continueront séparément.</string>
     <string name="hike_close_all_message">Le guidage du téléphone suit l’activité du jour et s’arrêtera. Tous les plans seront conservés si vous rouvrez les itinéraires. REC et le guidage de la montre continueront séparément.</string>
-    <string name="hike_bubble_rain_amount">Pluie %1$d%% · %2$.1f mm</string>
+    <string name="hike_bubble_rain_amount">Pluie %1$d%% · %2$s</string>
     <string name="hike_alert_low_daylight">Il ne reste que %1$d min de jour à l’arrivée (coucher du soleil à %2$s)</string>
     <string name="hike_start_handle">Départ %1$s</string>
     <string name="hike_start_handle_description">Faites glisser pour avancer ou retarder le départ</string>
@@ -81,8 +81,8 @@
     <string name="hike_best_start_intro">Meilleure heure de départ pour chaque jour selon les prévisions chargées, en privilégiant le temps sec et calme. Touchez une heure pour l’utiliser.</string>
     <string name="hike_best_start_none">Les prévisions chargées ne couvrent pas les prochains jours. Actualisez la météo et réessayez.</string>
     <string name="hike_best_start_dry">Sec</string>
-    <string name="hike_best_start_rain">%1$.1f mm de pluie</string>
-    <string name="hike_best_start_gusts">rafales %1$d km/h</string>
+    <string name="hike_best_start_rain">%1$s de pluie</string>
+    <string name="hike_best_start_gusts">rafales %1$s</string>
     <string name="hike_best_start_warnings">%1$d avertissements</string>
     <string name="hike_best_start_dark">se termine après le coucher du soleil</string>
     <string name="hike_today_badge">Activité du jour</string>
@@ -95,5 +95,4 @@
     <string name="hike_plan_mission_start">Date de début</string>
     <string name="hike_plan_mission_per_day">Environ %1$s et %2$s par jour</string>
     <string name="hike_plan_mission_create">Créer</string>
-    <string name="hike_mission_overview">Vue de la mission</string>
 </resources>

@@ -303,7 +303,6 @@ Pourquoi cela serait utile :
     <string name="map_poi_save">"Enregistrer"</string>
     <string name="map_poi_saving">"Enregistrement…"</string>
     <string name="map_poi_cancel">"Annuler"</string>
-    <string name="map_tools_maps_settings_theme_heading">"Thème de carte"</string>
     <string name="map_tools_maps_settings_sections_heading">"Paramètres de carte"</string>
     <string name="map_tools_maps_elevation_heading">"Données d’altitude"</string>
     <string name="map_tools_maps_north_indicator">"Indicateur du nord"</string>
@@ -324,9 +323,6 @@ Pourquoi cela serait utile :
     <string name="map_tools_maps_compass_heading_source">"Source du cap"</string>
     <string name="map_tools_maps_compass_alert_on">"Activé"</string>
     <string name="map_tools_maps_compass_alert_off">"Désactivé"</string>
-    <string name="map_tools_maps_default_scale">"Échelle par défaut"</string>
-    <string name="map_tools_maps_farthest_out">"Zoom le plus éloigné"</string>
-    <string name="map_tools_maps_closest_in">"Zoom le plus proche"</string>
     <string name="map_route_tools_create_mode">"Créer"</string>
     <string name="map_route_tools_modify_mode">"Modifier"</string>
     <string name="map_route_tools_coordinates">"Coordonnées"</string>
@@ -850,7 +846,6 @@ Pourquoi cela serait utile :
     <string name="mission_plan_planned_time">heure prévue</string>
     <string name="mission_plan_around_value">Vers %1$s</string>
     <string name="mission_plan_rain_value">pluie %1$d%%</string>
-    <string name="mission_plan_gusts_value_km_h">rafales %1$d km/h</string>
     <string name="mission_plan_visibility_value">visibilité %1$s</string>
     <string name="mission_plan_daily_outlook">Aperçu de la journée</string>
     <string name="mission_plan_day_range">Plage de la journée</string>
@@ -1003,7 +998,6 @@ Pourquoi cela serait utile :
     <string name="hike_checkpoint_route_time">Les horaires suivent le GPX et n’incluent pas le détour vers un lieu proche.</string>
     <string name="hike_reuse_checkpoint">Utiliser ici</string>
     <string name="hike_no_checkpoints">Ajoutez des étapes depuis le profil d’altitude, la carte ou un POI.</string>
-    <string name="hike_departure">Départ</string>
     <string name="hike_date">Date (AAAA-MM-JJ)</string>
     <string name="hike_start_time">Heure de départ locale (HH:mm)</string>
     <string name="hike_time_zone">Fuseau horaire (facultatif)</string>
@@ -1018,9 +1012,7 @@ Pourquoi cela serait utile :
     <string name="hike_replace_today">Utiliser comme activité du jour</string>
     <string name="hike_choose_route">Aucune activité ouverte. Touchez un GPX dans la bibliothèque ou utilisez + ci-dessus pour en ouvrir un.</string>
     <string name="hike_route_details">Actions et détails de l’itinéraire</string>
-    <string name="hike_next_checkpoint">Suivante : %1$s · %2$s · %3$s</string>
     <string name="hike_checkpoint_leg">%1$s → %2$s · %3$s · %4$s</string>
-    <string name="hike_live_estimate_unavailable">Pour estimer la distance jusqu’à l’étape, une position récente sur cet itinéraire est nécessaire.</string>
     <string name="hike_times_estimated">Les temps de marche utilisent les paramètres d’allure de votre GPX. Les pauses prévues influent sur l’heure d’arrivée et la météo.</string>
     <string name="hike_load_weather">Charger la météo de l’itinéraire</string>
     <string name="hike_forecast_stale">Prévisions enregistrées plus anciennes · %1$s</string>
@@ -1176,13 +1168,11 @@ Pourquoi cela serait utile :
     <string name="map_tools_settings_storage_space_progress">Restant : %1$s requis · %2$s disponibles</string>
     <string name="map_tools_maps_settings_data_title">Données cartographiques</string>
     <string name="map_tools_maps_settings_data_summary">Importer des cartes et gérer les dossiers de cartes et d’itinéraires</string>
-    <string name="map_tools_maps_settings_theme_summary">Choisir le thème et le style des cartes hors ligne</string>
     <string name="map_tools_maps_settings_display_title">Affichage de la carte</string>
     <string name="map_tools_maps_settings_display_summary">Marqueur, orientation et commandes de la carte</string>
     <string name="map_tools_maps_settings_terrain_title">Relief et altitude</string>
     <string name="map_tools_maps_settings_terrain_summary">Source d’altitude et données de relief</string>
     <string name="map_tools_maps_compass_summary">Source, cap et étalonnage</string>
-    <string name="map_tools_maps_settings_zoom_summary">Boutons de zoom, échelle par défaut et limites de zoom</string>
     <string name="map_tools_maps_settings_download_heading">Paquet hors ligne</string>
     <string name="map_tools_maps_elevation_available">Les données d’altitude sont disponibles pour les couches de relief.</string>
     <string name="map_tools_maps_elevation_missing">Importez les fichiers .hgt/.hgt.gz de la montre pour activer les couches de relief.</string>
@@ -1216,8 +1206,6 @@ Pourquoi cela serait utile :
     <string name="map_tools_maps_compass_calibration_alerts">Alertes d’étalonnage</string>
     <string name="map_tools_maps_compass_accuracy_display">Afficher la précision</string>
     <string name="map_tools_maps_compass_recalibrate">Réinitialiser l’étalonnage de la boussole</string>
-    <string name="map_tools_maps_settings_zoom_heading">Paramètres de zoom</string>
-    <string name="map_tools_maps_zoom_range_heading">Plage de zoom</string>
 
     <string name="map_home_description">Explorer la carte topographique</string>
     <string name="map_tool_gpx_tools_title">Outils GPX</string>
@@ -1858,12 +1846,9 @@ Pourquoi cela serait utile :
     <string name="briefing_choose_a_route">Choisir un itinéraire</string>
     <string name="briefing_forecasts_are_available_without_a_mission_plan">Les prévisions sont disponibles sans plan de mission.</string>
     <string name="briefing_choose_an_imported_gpx_route_to_load">Choisissez un itinéraire GPX importé pour charger ses prévisions.</string>
-    <string name="briefing_preparing_gpx_forecast_location">Préparation de la position météo du GPX…</string>
     <string name="briefing_choose_another_route">Choisir un autre itinéraire</string>
-    <string name="briefing_loading_route_forecast">Chargement des prévisions sur l’itinéraire…</string>
     <string name="briefing_route_weather">MÉTÉO SUR L’ITINÉRAIRE</string>
     <string name="briefing_load_a_forecast_for_this_route_weather">Chargez les prévisions de cet itinéraire. La météo donne un contexte, pas une évaluation de sécurité.</string>
-    <string name="briefing_load_route_weather">Charger la météo de l’itinéraire</string>
     <string name="briefing_feels_value">ressenti %1$s</string>
     <string name="briefing_wind_value_km_h">vent %1$d km/h</string>
     <string name="briefing_freezing_value_m">limite du gel %1$d m</string>

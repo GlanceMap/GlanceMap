@@ -2,7 +2,7 @@
 
 Ostatni przegląd: 2026-03-20
 
-Ten plik wymienia zewnętrzne strony i API, do których odwołuje się aplikacja towarzysząca przy pobieraniu i importowaniu inicjowanym przez użytkownika.
+Ten plik wymienia zewnętrzne strony i API używane przez aplikację towarzyszącą do pobierania, importowania, wyszukiwania i map online.
 
 ## 1) Strony pobierania map (otwierane w przeglądarce)
 
@@ -53,7 +53,29 @@ Ten plik wymienia zewnętrzne strony i API, do których odwołuje się aplikacja
 2. Mapzen Terrain Tiles / AWS skadi
    - https://s3.amazonaws.com/elevation-tiles-prod/skadi
 
-## 6) Informacja o przejrzystości
+## 6) Wyszukiwanie miejsc i adresów (przegląd 2026-10-17)
+
+1. Globalne wyszukiwanie miejsc Photon / OpenStreetMap
+   - https://photon.komoot.io/api/
+   - https://www.openstreetmap.org/copyright
+
+2. Francuskie adresy pocztowe IGN Géoplateforme / Base Adresse Nationale
+   - https://data.geopf.fr/geocodage/search
+   - https://adresse.data.gouv.fr/outils/api-doc/adresse
+   - Dane BAN: Licence Ouverte 2.0; informacja o IGN/BAN jest widoczna przy wynikach.
+   - Obsługiwane francuskie adresy są najpierw wyszukiwane przez IGN; przy braku wyników używany jest Photon.
+   - Przełącznik wyszukiwania online w aplikacji towarzyszącej wyłącza obie usługi.
+
+## 7) Opcjonalny widok terenu 3D (przegląd 2026-11-01)
+
+- Obraz jest renderowany na urządzeniu przez WorldWind Kotlin 2.1.1 (Apache-2.0); zobacz informacje o podmiotach trzecich. Domyślne usługi obrazów i wysokości WorldWind nie są używane.
+- Mapy offline: obraz pochodzi z wybranej lokalnej mapy i motywu, a wysokość z plików lokalnych. Mapy offline nigdy nie używają wysokości online.
+- Mapy rastrowe online: kafelki są pobierane bezpośrednio od wybranego dostawcy, którego informacja o autorstwie pozostaje widoczna. Dostawcy stylów wektorowych nie są obsługiwani w 3D.
+- Wysokość online, gdy jest włączona dla mapy online, używa kafelków Terrarium z `s3.amazonaws.com/elevation-tiles-prod`.
+  Autorstwo: https://github.com/tilezen/joerd/blob/master/docs/attribution.md
+- Widoczne ślady i ostatnia lokalizacja są wyświetlane lokalnie i nie są wysyłane do usługi renderowania ani śledzenia. Tak jak przy innych mapach online, żądania kafelków ujawniają wyświetlany obszar.
+
+## 8) Informacja o przejrzystości
 
 - Te źródła są niezależne od GlanceMap.
 - Dostępność i jakość plików, ciągłość działania usług oraz warunki prawne zależą od poszczególnych dostawców.

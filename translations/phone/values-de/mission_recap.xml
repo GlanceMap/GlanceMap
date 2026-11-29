@@ -205,7 +205,6 @@
 
 
 
-    <string name="day_sheet_refresh_weather">Erfrischen Sie das Wetter dieses Tages</string>
 
 
 
@@ -217,7 +216,6 @@
 
 
 
-    <string name="day_sheet_weather">Wetter am Tag</string>
 
 
 
@@ -253,7 +251,6 @@
 
 
 
-    <string name="mission_tab_nights_on_map">Nächte auf der Karte</string>
 
 
 
@@ -269,7 +266,6 @@
 
 
 
-    <string name="mission_tab_recap">Rückführung</string>
 
 
 
@@ -277,11 +273,9 @@
 
 
 
-    <string name="mission_tab_undo_night">Nachtbewegung undo</string>
 
 
 
-    <string name="recap_ascent">Anstieg</string>
 
 
 
@@ -329,7 +323,6 @@
 
 
 
-    <string name="recap_move_rest_hint">Lange drücken Sie einen freien Tag, um es zwischen Wandertagen zu bewegen.</string>
 
 
 

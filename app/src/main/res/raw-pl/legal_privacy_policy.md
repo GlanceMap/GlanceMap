@@ -1,6 +1,6 @@
 # Polityka prywatności GlanceMap
 
-Ostatnia aktualizacja: 2026-05-31
+Ostatnia aktualizacja: 2026-10-19
 
 Ta polityka prywatności dotyczy GlanceMap, w tym aplikacji na zegarek Wear OS i towarzyszącej aplikacji na Androida, rozpowszechnianych pod nazwą GlanceMap i pakietem `com.glancemap.glancemapwearos`.
 
@@ -54,11 +54,21 @@ Gdy żądasz danych POI online, tras, wysokości, podglądu mapy lub podobnych d
 
 Jak przy zwykłych żądaniach internetowych, dostawcy mogą też otrzymać standardowe metadane, takie jak adres IP, czas żądania, identyfikator user-agent lub podobne informacje o połączeniu.
 
+Gdy w aplikacji towarzyszącej żądasz prognozy pogody, do Open-Meteo wysyłane są wybrane współrzędne prognozy i opcjonalnie wysokość trasy. Możesz wybrać punkt trasy GPX, miejsce na mapie lub w wyszukiwarce albo bieżącą lokalizację telefonu. Bieżąca lokalizacja używa jednego aktualnego odczytu po uzyskaniu uprawnienia na pierwszym planie; nie włącza śledzenia w tle ani nagrywania. Pobieranie lokalizacji zatrzymuje się po opuszczeniu strony pogody lub przejściu aplikacji w tło. Prognozy są przechowywane w ograniczonej ilości w prywatnej pamięci aplikacji do użytku offline.
+
+Po włączeniu wyszukiwania miejsc i adresów online zapytania o miejsca trafiają do Photon. Francuskie adresy pocztowe są najpierw wyszukiwane przez IGN Géoplateforme (Base Adresse Nationale), a w razie braku wyniku przez Photon. Photon otrzymuje tekst i współrzędne środka mapy do dopasowania wyników; IGN otrzymuje adres i kod pocztowy. Po wyłączeniu wyszukiwania online przeszukiwane są tylko pobrane pliki POI. Teksty wyszukiwania i adresy są wyłączone z dzienników diagnostycznych wyszukiwania GlanceMap.
+
+Eksperymentalny widok terenu 3D wyświetla lokalne dane wysokości, widoczne ślady i ostatnią lokalizację na urządzeniu. Mapy offline są renderowane lokalnie; po wybraniu mapy rastrowej online dostawca otrzymuje żądania kafelków obejmujących oglądany obszar. Gdy wysokość online jest włączona i brakuje danych lokalnych, żądania kafelków terenu trafiają także do istniejącej usługi Mapzen w AWS. Ślady i lokalizacja nie są przesyłane do usługi renderowania 3D.
+
 Obecna konfiguracja aplikacji korzysta m.in. z:
 
+- `api.open-meteo.com` (gdy żądasz prognozy)
+- `photon.komoot.io` (wyszukiwanie miejsc online)
+- `data.geopf.fr` (wyszukiwanie francuskich adresów pocztowych)
 - `refuges.info`
 - `overpass-api.de`
 - `tile.openstreetmap.org`
+- `tiles.mapterhorn.com` (cieniowanie online)
 - `brouter.de`
 - `download.mapsforge.org`
 - `arkluz.com`

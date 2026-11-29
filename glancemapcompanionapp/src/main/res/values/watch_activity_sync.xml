@@ -39,4 +39,5 @@
     <string name="watch_activity_sync_from_watch">From watch</string>
     <string name="watch_activity_sync_summary">%1$.1f km · %2$s</string>
     <string name="watch_activity_sync_distance">%1$.1f km</string>
+    <string name="watch_file_export_ready">%1$s ready</string>
 </resources>

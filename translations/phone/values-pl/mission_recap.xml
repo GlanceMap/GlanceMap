@@ -103,13 +103,11 @@
 
     <string name="day_sheet_previous_day">Poprzedni dzień</string>
 
-    <string name="day_sheet_refresh_weather">Odśwież tę pogodę</string>
 
     <string name="day_sheet_remove_day">Usuń dzień</string>
 
     <string name="day_sheet_up_down">Początek / dół</string>
 
-    <string name="day_sheet_weather">Pogoda w dzień</string>
 
     <string name="mission_tab_badge">Przygoda</string>
 
@@ -127,7 +125,6 @@
 
     <string name="mission_tab_night">Noc: %1$s</string>
 
-    <string name="mission_tab_nights_on_map">Noce na mapie</string>
 
     <string name="mission_tab_open_day">Dzień otwarty %1$d</string>
 
@@ -135,13 +132,10 @@
 
     <string name="mission_tab_profile_description">Profil wzrostu całej przygody, kolorowy na dzień. Stuknij jeden dzień, aby ją wybrać. Przeciągnij nocną kropkę, aby zmienić gdzie dzień się kończy.</string>
 
-    <string name="mission_tab_recap">Podsumowanie</string>
 
     <string name="mission_tab_show_adventure">Pokaż tę przygodę</string>
 
-    <string name="mission_tab_undo_night">Cofnij ruch nocny</string>
 
-    <string name="recap_ascent">Wosk</string>
 
     <string name="recap_breakfast_short">B</string>
 
@@ -165,7 +159,6 @@
 
     <string name="recap_meals_to_pack">Posiłki do pakowania</string>
 
-    <string name="recap_move_rest_hint">Długi - naciśnij dzień wolny, aby przenieść go między dni piesze.</string>
 
     <string name="recap_night_to_book">%1$s · do książki</string>
 

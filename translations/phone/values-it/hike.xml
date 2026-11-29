@@ -14,9 +14,9 @@
 
     <string name="hike_alert_after_sunset">Finiture dopo il tramonto (%1$s)</string>
 
-    <string name="hike_alert_cold">Sento come %1$d°C · %2$s · %3$s</string>
+    <string name="hike_alert_cold">Temperatura percepita %1$s · %2$s · %3$s</string>
 
-    <string name="hike_alert_gusts">Gusti fino a %1$d km/h · %2$s · %3$s</string>
+    <string name="hike_alert_gusts">Raffiche fino a %1$s · %2$s · %3$s</string>
 
     <string name="hike_alert_low_daylight">Solo %1$d min di luce del giorno sinistra al traguardo (sunset %2$s)</string>
 
@@ -34,13 +34,13 @@
 
     <string name="hike_best_start_dry">Asciugatura</string>
 
-    <string name="hike_best_start_gusts">bufe %1$d km/h</string>
+    <string name="hike_best_start_gusts">raffiche %1$s</string>
 
     <string name="hike_best_start_intro">Il miglior inizio di ogni giorno dalle previsioni caricate, prima asciugate e più calme. Toccare uno per usarlo.</string>
 
     <string name="hike_best_start_none">Le previsioni caricate non coprono i giorni successivi. Rifiutare il tempo e riprovare.</string>
 
-    <string name="hike_best_start_rain">Pioggia %1$.1f mm</string>
+    <string name="hike_best_start_rain">%1$s di pioggia</string>
 
     <string name="hike_best_start_title">I migliori tempi di inizio</string>
 
@@ -52,7 +52,7 @@
 
     <string name="hike_bubble_rain">Pioggia %1$d%%</string>
 
-    <string name="hike_bubble_rain_amount">Pioggia %1$d%% · %2$.1f mm</string>
+    <string name="hike_bubble_rain_amount">Pioggia %1$d%% · %2$s</string>
 
     <string name="hike_checkpoint_near_route">Scegli un punto più vicino al GPX. Scorri prima il profilo dove il percorso si sovrappone.</string>
 
@@ -88,7 +88,7 @@
 
     <string name="hike_event_storm">Tempesta</string>
 
-    <string name="hike_feels_like">sensazione %1$d°</string>
+    <string name="hike_feels_like">percepita %1$s</string>
 
     <string name="hike_issue_beyond">Le previsioni raggiungono solo %1$s. Scegliere un giorno precedente per vedere il tempo.</string>
 
@@ -166,13 +166,13 @@
 
     <string name="hike_tomorrow">Domani</string>
 
-    <string name="hike_weather_gust_only">Gusts %1$d km/h</string>
+    <string name="hike_weather_gust_only">Raffiche %1$s</string>
 
     <string name="hike_weather_not_loaded">Caricare il tempo di percorso per vedere le condizioni lungo il profilo.</string>
 
     <string name="hike_weather_partial">Alcune previsioni del percorso non sono disponibili. Le previsioni già caricate restano disponibili.</string>
 
-    <string name="hike_weather_visibility">%1$.0f km</string>
+    <string name="hike_weather_visibility">%1$s</string>
 
     <string name="hike_plan_mission">Pianifica come missione</string>
     <string name="hike_plan_mission_name">Nome</string>
@@ -182,5 +182,4 @@
     <string name="hike_plan_mission_start">Data di inizio</string>
     <string name="hike_plan_mission_per_day">Circa %1$s e %2$s al giorno</string>
     <string name="hike_plan_mission_create">Crea</string>
-    <string name="hike_mission_overview">Panoramica della missione</string>
 </resources>

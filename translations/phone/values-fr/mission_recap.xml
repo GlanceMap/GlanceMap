@@ -2,7 +2,6 @@
 <resources>
     <string name="recap_day_number">Jour %1$d</string>
     <string name="recap_distance">Distance</string>
-    <string name="recap_ascent">Dénivelé positif</string>
     <string name="recap_walking">Marche</string>
     <string name="recap_burn_per_person">Dépense / personne</string>
     <string name="recap_meals_to_pack">Repas à emporter</string>
@@ -17,7 +16,6 @@
     <string name="recap_dinner_short">S</string>
     <string name="recap_meal_state">%1$s : %2$s</string>
     <string name="recap_night_to_book">%1$s · à réserver</string>
-    <string name="recap_move_rest_hint">Appuyez longuement sur un jour de repos pour le déplacer entre deux jours de randonnée.</string>
     <string name="recap_energy_hint">Les estimations de dépense utilisent le poids de votre profil, votre sac et l’allure prévue.</string>
     <string name="adventure_menu">Actions de l’aventure</string>
     <string name="adventure_duplicate">Dupliquer comme scénario</string>
@@ -41,11 +39,8 @@
     <string name="mission_tab_day_off_short">Repos</string>
     <string name="mission_tab_night">Nuit : %1$s</string>
     <string name="mission_tab_open_day">Ouvrir le jour %1$d</string>
-    <string name="mission_tab_nights_on_map">Nuits sur la carte</string>
-    <string name="mission_tab_recap">Récapitulatif</string>
     <string name="mission_tab_drag_hint">Faites glisser le point d’une nuit horizontalement pour la déplacer.</string>
     <string name="mission_tab_drag_preview">Jour %1$d : %2$s · Jour %3$d : %4$s</string>
-    <string name="mission_tab_undo_night">Annuler le déplacement de la nuit</string>
     <string name="mission_tab_profile_description">Profil d’altitude de toute l’aventure, avec une couleur par jour. Touchez un jour pour le sélectionner. Faites glisser le point d’une nuit pour modifier la fin d’une journée.</string>
     <string name="mission_tab_day_done_short">J%1$d ✓</string>
     <string name="day_done_badge">Terminé</string>
@@ -87,8 +82,6 @@
     <string name="day_schedule_hours">%1$d h</string>
     <string name="day_schedule_hours_minutes">%1$d h %2$02d</string>
     <string name="day_sheet_burn">Dépense</string>
-    <string name="day_sheet_weather">Météo sur l’itinéraire du jour</string>
-    <string name="day_sheet_refresh_weather">Actualiser la météo de ce jour</string>
     <string name="day_sheet_day_need">Besoin journalier ≈ %1$s kcal / personne</string>
     <plurals name="day_sheet_meals">
         <item quantity="one">Repas · %1$d randonneur</item>

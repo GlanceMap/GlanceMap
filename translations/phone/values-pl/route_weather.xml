@@ -27,7 +27,6 @@
 
     <string name="route_weather_range">%1$s-%2$s</string>
 
-    <string name="route_weather_ready_to_load">Załaduj prognozę w tym GPX miejscu.</string>
 
 
     <string name="route_weather_today">Dzisiaj</string>
@@ -61,7 +60,6 @@
 
     <string name="weather_source_map">Mapa</string>
 
-    <string name="weather_source_route">Droga</string>
 
     <string name="route_weather_history">Historia</string>
     <string name="route_weather_forecast_days">Dni prognozy</string>

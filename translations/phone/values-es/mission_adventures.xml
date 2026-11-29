@@ -33,13 +33,11 @@
 
     <string name="adventure_daily_start_hint">Se utiliza para cada día de senderismo. Puedes cambiarlo por un solo día.</string>
 
-    <string name="adventure_daily_start_value">Inicio habitual %1$s</string>
 
     <string name="adventure_dates_invalid">Elige una fecha de finalización en o después del inicio, dentro de un año.</string>
 
     <string name="adventure_dates_preserve_days">Este rango es más corto que su plan. Retire los días extra primero para mantener su planificación segura.</string>
 
-    <string name="adventure_day_counts">Días de senderismo: %1$d · Días libres: %2$d · Noches: %3$d</string>
 
     <string name="adventure_day_off">Día libre</string>
 
@@ -144,7 +142,6 @@
     <string name="adventure_select">Seleccionar</string>
     <plurals name="adventure_selected_count"><item quantity="one">%1$d seleccionado</item><item quantity="other">%1$d seleccionados</item><item quantity="many">%1$d seleccionados</item></plurals>
     <string name="adventure_selection_close">Dejar de seleccionar</string>
-    <string name="adventure_set_location">Elegir ubicación</string>
     <string name="adventure_share">Compartir plan</string>
     <string name="adventure_share_day_label">Día %1$d</string>
     <string name="adventure_share_failed">No se pudo preparar este plan para compartirlo.</string>
@@ -158,7 +155,6 @@
     <string name="adventure_unplanned_items">Comidas o noches pendientes de planificar: %1$d</string>
     <string name="adventure_use_route">¿Usar %1$s para %2$s? Se divide entre los días de senderismo.</string>
     <string name="adventure_use_route_replace">¿Usar %1$s para %2$s? Sustituirá el GPX de todos los días de senderismo y se dividirá entre ellos.</string>
-    <string name="adventure_weather_attribution">Datos meteorológicos de Open-Meteo.com</string>
     <string name="adventure_weather_date_needed">Añade fechas para consultar el tiempo</string>
     <string name="adventure_weather_stay">Ubicación de la estancia</string>
 </resources>

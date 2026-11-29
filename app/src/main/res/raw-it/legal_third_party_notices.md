@@ -49,6 +49,11 @@ Questo file aiuta la revisione interna delle dipendenze transitive oltre alle fa
 
 ## WorldWind Kotlin
 
+- Versione: 2.1.1, con worldwind-assets 1.0.0.
+- Sorgente: https://github.com/WorldWindEarth/WorldWindKotlin
+- Licenza: Apache-2.0.
+- Le dipendenze transitive a runtime sono elencate in `RUNTIME_DEPENDENCIES_RESOLVED.txt`.
+
 Copyright 2022 WorldWind Community Edition contributors.
 
 ### Apache License 2.0

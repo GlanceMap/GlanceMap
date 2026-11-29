@@ -33,13 +33,11 @@
 
     <string name="adventure_daily_start_hint">Usato per ogni giorno di escursione. Puoi cambiarlo per un singolo giorno.</string>
 
-    <string name="adventure_daily_start_value">Inizio %1$s</string>
 
     <string name="adventure_dates_invalid">Scegli una data di fine su o dopo l'inizio, entro un anno.</string>
 
     <string name="adventure_dates_preserve_days">Questa gamma è più breve del tuo piano. Rimuovere giorni extra prima per mantenere la vostra pianificazione al sicuro.</string>
 
-    <string name="adventure_day_counts">Giorni di escursionismo: %1$d · Giorni di riposo: %2$d · Notti: %3$d</string>
 
     <string name="adventure_day_off">Giorno libero</string>
 
@@ -144,7 +142,6 @@
     <string name="adventure_select">Seleziona</string>
     <plurals name="adventure_selected_count"><item quantity="one">%1$d selezionato</item><item quantity="other">%1$d selezionati</item><item quantity="many">%1$d selezionati</item></plurals>
     <string name="adventure_selection_close">Termina selezione</string>
-    <string name="adventure_set_location">Imposta località</string>
     <string name="adventure_share">Condividi il piano</string>
     <string name="adventure_share_day_label">Giorno %1$d</string>
     <string name="adventure_share_failed">Impossibile preparare il piano per la condivisione.</string>
@@ -158,7 +155,6 @@
     <string name="adventure_unplanned_items">Pasti o pernottamenti ancora da pianificare: %1$d</string>
     <string name="adventure_use_route">Usare %1$s per %2$s? È suddiviso tra i giorni escursionistici.</string>
     <string name="adventure_use_route_replace">Usare %1$s per %2$s? Sostituirà il GPX di ogni giorno escursionistico e sarà suddiviso tra i giorni.</string>
-    <string name="adventure_weather_attribution">Dati meteo di Open-Meteo.com</string>
     <string name="adventure_weather_date_needed">Aggiungi le date per il meteo</string>
     <string name="adventure_weather_stay">Località di pernottamento</string>
 </resources>

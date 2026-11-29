@@ -33,13 +33,11 @@
 
     <string name="adventure_daily_start_hint">Używany na każdy dzień wędrówki. Można go zmienić na jeden dzień.</string>
 
-    <string name="adventure_daily_start_value">Zwykły start %1$s</string>
 
     <string name="adventure_dates_invalid">Wybierz datę końcową w dniu lub po rozpoczęciu, w ciągu jednego roku.</string>
 
     <string name="adventure_dates_preserve_days">Ten zakres jest krótszy niż plan. Usuń dodatkowe dni najpierw, aby zapewnić bezpieczeństwo planowania.</string>
 
-    <string name="adventure_day_counts">Dni wędrówki: %1$d · Dni wolne: %2$d · Noce: %3$d</string>
 
     <string name="adventure_day_off">Dzień wolny</string>
 
@@ -144,7 +142,6 @@
     <string name="adventure_select">Wybierz</string>
     <plurals name="adventure_selected_count"><item quantity="one">Wybrano: %1$d</item><item quantity="other">Wybrano: %1$d</item><item quantity="many">Wybrano: %1$d</item><item quantity="few">Wybrano: %1$d</item></plurals>
     <string name="adventure_selection_close">Zakończ wybieranie</string>
-    <string name="adventure_set_location">Ustaw lokalizację</string>
     <string name="adventure_share">Udostępnij plan</string>
     <string name="adventure_share_day_label">Dzień %1$d</string>
     <string name="adventure_share_failed">Nie udało się przygotować planu do udostępnienia.</string>
@@ -158,7 +155,6 @@
     <string name="adventure_unplanned_items">Posiłki lub noclegi do zaplanowania: %1$d</string>
     <string name="adventure_use_route">Użyć %1$s dla %2$s? Trasa jest podzielona na dni wędrówki.</string>
     <string name="adventure_use_route_replace">Użyć %1$s dla %2$s? Zastąpi plik GPX każdego dnia wędrówki i zostanie podzielona na dni.</string>
-    <string name="adventure_weather_attribution">Dane pogodowe: Open-Meteo.com</string>
     <string name="adventure_weather_date_needed">Dodaj daty, aby sprawdzić pogodę</string>
     <string name="adventure_weather_stay">Miejsce noclegu</string>
 </resources>

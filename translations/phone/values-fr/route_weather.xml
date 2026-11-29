@@ -11,7 +11,6 @@
     <string name="route_weather_no_hours">"Aucune prévision horaire à venir pour ce jour. Essayez d’actualiser les prévisions."</string>
     <string name="route_weather_expanded">"Développé"</string>
     <string name="route_weather_collapsed">"Réduit"</string>
-    <string name="route_weather_ready_to_load">"Charger les prévisions à cette position du GPX."</string>
     <string name="weather_choose_location">"Choisir sur la carte"</string>
     <string name="weather_selected_location">"Position sélectionnée"</string>
     <string name="weather_choose_location_hint">"Touchez un point ou recherchez un lieu pour charger sa météo."</string>
@@ -29,7 +28,6 @@
     <string name="route_weather_night">"Nuit"</string>
     <string name="weather_source_here">"Ici"</string>
     <string name="weather_source_map">"Carte"</string>
-    <string name="weather_source_route">"Itinéraire"</string>
     <string name="route_weather_history">Historique</string>
     <string name="route_weather_forecast_days">Jours de prévision</string>
 </resources>

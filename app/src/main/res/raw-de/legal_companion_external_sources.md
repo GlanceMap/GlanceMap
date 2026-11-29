@@ -2,7 +2,7 @@
 
 Zuletzt geprüft: 2026-03-20
 
-Diese Datei führt Websites und APIs Dritter auf, die die Begleit-App für nutzergesteuerte Downloads und Importe verwendet.
+Diese Datei führt Websites und APIs Dritter auf, die die Begleit-App für Downloads, Importe, Suche und Onlinekarten verwendet.
 
 ## 1) Karten-Downloadseiten (im Browser geöffnet)
 
@@ -53,7 +53,29 @@ Diese Datei führt Websites und APIs Dritter auf, die die Begleit-App für nutze
 2. Mapzen Terrain Tiles / AWS skadi
    - https://s3.amazonaws.com/elevation-tiles-prod/skadi
 
-## 6) Transparenzhinweis
+## 6) Orts- und Adresssuche (geprüft am 2026-10-17)
+
+1. Weltweite Ortssuche mit Photon / OpenStreetMap
+   - https://photon.komoot.io/api/
+   - https://www.openstreetmap.org/copyright
+
+2. Französische Postadressen über IGN Géoplateforme / Base Adresse Nationale
+   - https://data.geopf.fr/geocodage/search
+   - https://adresse.data.gouv.fr/outils/api-doc/adresse
+   - BAN-Daten: Licence Ouverte 2.0; die IGN/BAN-Nennung erscheint bei den Ergebnissen.
+   - Geeignete französische Adressen werden zuerst bei IGN gesucht; ohne Treffer dient Photon als Rückfall.
+   - Der Schalter für die Onlinesuche in der Begleit-App deaktiviert beide Dienste.
+
+## 7) Optionale 3D-Geländeansicht (geprüft am 2026-11-01)
+
+- Die Darstellung erfolgt auf dem Gerät durch WorldWind Kotlin 2.1.1 (Apache-2.0); siehe Hinweise zu Drittanbietern. Die voreingestellten Bild- und Höhendienste von WorldWind werden nicht verwendet.
+- Offlinekarten: Die Kartendarstellung stammt aus der gewählten lokalen Karte und dem Thema, die Höhe aus lokalen Höhendateien. Offlinekarten verwenden niemals Online-Höhendaten.
+- Online-Rasterkarten: Kacheln werden direkt beim gewählten Anbieter angefordert, dessen Nennung sichtbar bleibt. Vektorbasierte Anbieter werden in 3D nicht unterstützt.
+- Online-Höhendaten verwenden, falls bei einer Onlinekarte aktiviert, Terrarium-Kacheln von `s3.amazonaws.com/elevation-tiles-prod`.
+  Quellenangabe: https://github.com/tilezen/joerd/blob/master/docs/attribution.md
+- Sichtbare Tracks und die letzte Position werden lokal dargestellt und nicht an einen Darstellungs- oder Trackingdienst gesendet. Kachelanfragen geben wie bei anderen Onlinekarten den angezeigten Bereich preis.
+
+## 8) Transparenzhinweis
 
 - Diese Quellen gehören nicht zu GlanceMap.
 - Jeder Anbieter bestimmt Dateiverfügbarkeit, Dateiqualität, Dienstverfügbarkeit und rechtliche Bedingungen.

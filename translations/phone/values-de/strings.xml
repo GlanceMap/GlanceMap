@@ -12,11 +12,8 @@
     <string name="briefing_forecasts_are_available_without_a_mission_plan">Vorhersagen sind auch ohne Tourenplan verfügbar.</string>
     <string name="briefing_freezing_value_m">frostig bei %1$d m</string>
     <string name="briefing_load_a_forecast_for_this_route_weather">Lade eine Vorhersage für diese Route. Das Wetter dient als Kontext, nicht als Grundlage für Sicherheitsentscheidungen.</string>
-    <string name="briefing_load_route_weather">Wetter entlang der Route laden</string>
-    <string name="briefing_loading_route_forecast">Routenvorhersage wird geladen…</string>
     <string name="briefing_next_hour_value">Nächste Stunde • %1$s</string>
     <string name="briefing_outlook">AUSBLICK</string>
-    <string name="briefing_preparing_gpx_forecast_location">GPX-Wetterort wird vorbereitet…</string>
     <string name="briefing_refresh_weather">Wetter aktualisieren</string>
     <string name="briefing_route_weather">ROUTENWETTER</string>
     <string name="briefing_showing_a_cached_forecast_unable_to_update">Gespeicherte Vorhersage wird angezeigt — Aktualisierung nicht möglich.</string>
@@ -72,7 +69,6 @@
     <string name="map_poi_save">"Speichern"</string>
     <string name="map_poi_saving">"Speichern…"</string>
     <string name="map_poi_cancel">"Abbrechen"</string>
-    <string name="map_tools_maps_settings_theme_heading">"Kartenthema"</string>
     <string name="map_tools_maps_settings_sections_heading">"Karteneinstellungen"</string>
     <string name="map_tools_maps_elevation_heading">"Höhendaten"</string>
     <string name="map_tools_maps_north_indicator">"Nordindikator"</string>
@@ -93,9 +89,6 @@
     <string name="map_tools_maps_compass_heading_source">"Richtungsquelle"</string>
     <string name="map_tools_maps_compass_alert_on">"Aktiviert"</string>
     <string name="map_tools_maps_compass_alert_off">"Deaktiviert"</string>
-    <string name="map_tools_maps_default_scale">"Standard-Skala"</string>
-    <string name="map_tools_maps_farthest_out">"Am weitesten"</string>
-    <string name="map_tools_maps_closest_in">"Am nächsten"</string>
     <string name="map_route_tools_create_mode">"Erstellen"</string>
     <string name="map_route_tools_modify_mode">"Verändern"</string>
     <string name="map_route_tools_coordinates">"Koordinaten"</string>
@@ -730,7 +723,6 @@
 
 
 
-    <string name="hike_departure">Abfahrt</string>
 
 
 
@@ -762,7 +754,6 @@
 
 
 
-    <string name="hike_live_estimate_unavailable">Für die Schätzung bis zum Checkpoint wird eine aktuelle Position auf dieser Route benötigt.</string>
 
 
 
@@ -774,7 +765,6 @@
 
 
 
-    <string name="hike_next_checkpoint">Nächster Beitrag: %1$s · %2$s · %3$s</string>
 
 
 
@@ -3658,15 +3648,12 @@
 
 
 
-    <string name="map_tools_maps_settings_theme_summary">Wählen Sie das Offline-Kartenthema und -stil</string>
 
 
 
-    <string name="map_tools_maps_settings_zoom_heading">Zoomeinstellungen</string>
 
 
 
-    <string name="map_tools_maps_settings_zoom_summary">Zoom-Tasten, Standard-Skala und Zoom-Limits</string>
 
 
 
@@ -3694,7 +3681,6 @@
 
 
 
-    <string name="map_tools_maps_zoom_range_heading">Zoombereich</string>
 
 
 
@@ -4170,7 +4156,6 @@
 
 
 
-    <string name="mission_plan_gusts_value_km_h">"Böen %1$d km/h"</string>
 
 
 
