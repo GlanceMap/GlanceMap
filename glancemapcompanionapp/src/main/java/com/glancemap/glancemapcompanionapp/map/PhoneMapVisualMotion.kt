@@ -22,12 +22,30 @@ internal class PhoneMapVisualMotion {
     private var current: PhoneMapLocation? = null
     private var window: MarkerPredictionWindow? = null
     private var canPredict = false
+    private var predictedSpeedMps = 0f
+    private val recentIntervals = ArrayDeque<Long>()
+
+    /** The speed the marker is currently moved ahead at, or 0 when it is not predicting. */
+    val currentSpeedMps: Float
+        get() = if (canPredict) predictedSpeedMps else 0f
 
     fun reset() {
         trajectory.reset()
         current = null
         window = null
         canPredict = false
+        predictedSpeedMps = 0f
+        recentIntervals.clear()
+    }
+
+    private fun recordInterval(
+        previous: PhoneMapLocation?,
+        fix: PhoneMapLocation,
+    ) {
+        val interval = previous?.let { fix.fixElapsedRealtimeMillis - it.fixElapsedRealtimeMillis } ?: return
+        if (!isPhoneMotionCadenceInterval(interval)) return
+        recentIntervals.addLast(interval)
+        while (recentIntervals.size > PHONE_MOTION_RECENT_INTERVALS) recentIntervals.removeFirst()
     }
 
     fun update(
@@ -42,45 +60,43 @@ internal class PhoneMapVisualMotion {
             current = fix
             return fix
         }
-        val newWindow = MarkerPredictionCadence(expectedInterval).predictionWindow(12_000L, 12_000L, 50L)
+        recordInterval(previous, fix)
+        val effectiveInterval = phoneMotionEffectiveIntervalMillis(expectedInterval, recentIntervals.toList())
+        val newWindow = MarkerPredictionCadence(effectiveInterval).predictionWindow(12_000L, 12_000L, 50L)
         val accuracy = fix.accuracyMeters
-        val trustworthy =
-            accuracy != null &&
-                accuracy.isFinite() &&
-                accuracy in 0f..35f &&
-                fix.fixElapsedRealtimeMillis > 0 &&
+        val accuracyTrusted = accuracy != null && accuracy.isFinite() && accuracy in 0f..35f
+        val fresh =
+            fix.fixElapsedRealtimeMillis > 0 &&
                 fix.fixElapsedRealtimeMillis <= now + 1_000 &&
                 now - fix.fixElapsedRealtimeMillis <= newWindow.stopAtMs
-        val speed = fix.speedMetersPerSecond
-        val bearing = fix.bearingDegrees
-        val moving =
-            trustworthy &&
-                speed != null &&
-                speed.isFinite() &&
-                speed in 0.35f..25f &&
-                bearing != null &&
-                bearing.isFinite() &&
-                (fix.speedAccuracyMetersPerSecond == null || fix.speedAccuracyMetersPerSecond < speed) &&
-                (fix.bearingAccuracyDegrees == null || fix.bearingAccuracyDegrees <= 45f)
-        val anchor =
-            MarkerVisualAnchor(
-                latLong = LatLong(fix.latitude, fix.longitude),
-                fixElapsedMs = fix.fixElapsedRealtimeMillis,
-                accuracyM = accuracy ?: 0f,
-                speedMps = if (moving) speed else 0f,
-                bearingDeg = if (moving) bearing else null,
-            )
-        val previousPosition = if (previous != null && window != null) sample(now) else null
-        val previousFresh =
-            previous != null && window != null && now - previous.fixElapsedRealtimeMillis <= window!!.stopAtMs
-        val distance = previousPosition?.let { LatLong(it.latitude, it.longitude).sphericalDistance(anchor.latLong) }
-        if (trustworthy && previousFresh && distance != null && distance <= 50.0) {
+        val trustworthy = accuracyTrusted && fresh
+        val block = phoneMarkerMotionBlock(fix, accuracyTrusted, fresh)
+        val moving = block == null
+        val anchor = fix.visualAnchor(moving)
+        val blend = blendDecision(fix, anchor, newWindow, trustworthy, now)
+        PhoneMarkerMotionTelemetry.record(
+            PhoneMarkerMotionSample(
+                fix = fix,
+                previous = previous,
+                block = block,
+                blended = blend.target != null,
+                offsetMeters = blend.distanceMeters,
+                horizonExpired = blend.horizonExpired,
+                effectiveIntervalMillis = effectiveInterval,
+            ),
+            now,
+        )
+        if (blend.target != null) {
             trajectory.rebase(
                 anchor,
-                LatLong(previousPosition.latitude, previousPosition.longitude),
+                blend.target,
                 now,
                 newWindow,
-                MarkerVisualCorrectionPlan(durationMs = 1_200L, bypassRemovalRateLimit = !moving),
+                MarkerVisualCorrectionPlan(
+                    durationMs = phoneMotionCorrectionDurationMillis(anchor.speedMps, effectiveInterval),
+                    bypassRemovalRateLimit = !moving,
+                    maxCorrectionVelocityMps = phoneMotionCatchUpVelocityMps(anchor.speedMps),
+                ),
             )
         } else {
             trajectory.seed(anchor)
@@ -88,7 +104,36 @@ internal class PhoneMapVisualMotion {
         current = fix
         window = newWindow
         canPredict = moving
+        predictedSpeedMps = anchor.speedMps
         return sample(now)
+    }
+
+    /**
+     * Where the drawn marker glides from, or a null target when it is placed on the fix directly. The speed
+     * is the reported one when used, otherwise the speed between the two fixes, so a fast fix whose speed
+     * was not trusted can still glide rather than jump.
+     */
+    private fun blendDecision(
+        fix: PhoneMapLocation,
+        anchor: MarkerVisualAnchor,
+        newWindow: MarkerPredictionWindow,
+        trustworthy: Boolean,
+        now: Long,
+    ): PhoneMotionBlend {
+        val previous = current
+        val previousWindow = window
+        if (previous == null || previousWindow == null) return PhoneMotionBlend()
+        val drawn = sample(now)?.let { LatLong(it.latitude, it.longitude) }
+        val previousFresh = now - previous.fixElapsedRealtimeMillis <= previousWindow.stopAtMs
+        val distance = drawn?.sphericalDistance(anchor.latLong)
+        val derivedSpeed = derivedPhoneMotion(previous, fix)?.speedMps ?: 0f
+        val travelSpeed = maxOf(anchor.speedMps, derivedSpeed).coerceAtMost(PHONE_MOTION_MAX_SPEED_MPS)
+        val withinReach = distance != null && distance <= phoneMotionBlendLimitMeters(travelSpeed, newWindow.stopAtMs)
+        return PhoneMotionBlend(
+            target = drawn.takeIf { trustworthy && previousFresh && withinReach },
+            distanceMeters = distance,
+            horizonExpired = !previousFresh,
+        )
     }
 
     fun sample(now: Long): PhoneMapLocation? {
@@ -132,7 +177,7 @@ internal fun rememberPhoneMapVisualLocation(
         while (isActive) {
             val now = SystemClock.elapsedRealtime()
             if (motion.needsFrames(now)) {
-                withTimeoutOrNull(if (following) 100L else 250L) { wake.receive() }
+                withTimeoutOrNull(phoneMotionFrameIntervalMillis(following, motion.currentSpeedMps)) { wake.receive() }
                 display.value = motion.sample(SystemClock.elapsedRealtime())
             } else {
                 wake.receive()
@@ -141,3 +186,19 @@ internal fun rememberPhoneMapVisualLocation(
     }
     return display
 }
+
+/** Only a fix the motion trusts carries its speed and bearing into the trajectory. */
+private fun PhoneMapLocation.visualAnchor(moving: Boolean): MarkerVisualAnchor =
+    MarkerVisualAnchor(
+        latLong = LatLong(latitude, longitude),
+        fixElapsedMs = fixElapsedRealtimeMillis,
+        accuracyM = accuracyMeters ?: 0f,
+        speedMps = if (moving) speedMetersPerSecond ?: 0f else 0f,
+        bearingDeg = if (moving) bearingDegrees else null,
+    )
+
+private data class PhoneMotionBlend(
+    val target: LatLong? = null,
+    val distanceMeters: Double? = null,
+    val horizonExpired: Boolean = false,
+)
