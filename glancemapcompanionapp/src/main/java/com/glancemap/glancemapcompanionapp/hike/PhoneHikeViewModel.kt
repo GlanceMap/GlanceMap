@@ -8,8 +8,10 @@ import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryItem
 import com.glancemap.glancemapcompanionapp.map.*
 import com.glancemap.glancemapcompanionapp.routes.CompanionGpxRouteParser
+import com.glancemap.glancemapcompanionapp.routes.MissionPlanDay
 import com.glancemap.glancemapcompanionapp.routes.MissionPlanDayUi
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRepository
+import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRoute
 import com.glancemap.glancemapcompanionapp.weather.*
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.guidance.TrailGuidanceEtaConfig
@@ -186,7 +188,7 @@ internal class PhoneHikeViewModel(
                 if (route != null &&
                     state.value.data.todayId == null
                 ) {
-                    prepare(PhoneLibraryItem.Gpx(route), day, today = true)
+                    prepare(PhoneLibraryItem.Gpx(route), day?.day, today = true)
                 }
             }
         }
@@ -200,10 +202,15 @@ internal class PhoneHikeViewModel(
 
     fun openNewTab(item: PhoneLibraryItem) = prepare(item, null, today = false)
 
-    fun setMissionDay(day: MissionPlanDayUi) = prepare(PhoneLibraryItem.Gpx(day.route), day, today = true)
+    fun setMissionDay(day: MissionPlanDayUi) = prepare(PhoneLibraryItem.Gpx(day.route), day.day, today = true)
 
-    /** Opens one day of the Mission tab in its own tab, cut to its GPX section, without changing Today's hike. */
-    fun openMissionDay(day: MissionPlanDayUi) = prepare(PhoneLibraryItem.Gpx(day.route), day, today = false)
+    /** Opens a mission stage in its own tab, cut to its GPX section, without changing Today's hike. */
+    fun openMissionDay(day: MissionPlanDayUi) = openMissionDay(day.day, day.route)
+
+    fun openMissionDay(
+        day: MissionPlanDay,
+        route: RouteLibraryRoute,
+    ) = prepare(PhoneLibraryItem.Gpx(route), day, today = false)
 
     fun useLibraryRoute(routeId: String) =
         viewModelScope.launch {
@@ -215,7 +222,7 @@ internal class PhoneHikeViewModel(
 
     private fun prepare(
         item: PhoneLibraryItem,
-        day: MissionPlanDayUi?,
+        day: MissionPlanDay?,
         today: Boolean,
     ) {
         if (!state.value.ready) return
@@ -232,7 +239,7 @@ internal class PhoneHikeViewModel(
                                         if (day !=
                                             null
                                         ) {
-                                            routes.contentUriFor(day.day)
+                                            routes.contentUriFor(day)
                                         } else {
                                             routes.contentUriFor(item.route.id)
                                         }
@@ -259,10 +266,10 @@ internal class PhoneHikeViewModel(
                             ) {
                                 item.title
                             } else {
-                                day.day.name ?: item.title
+                                day.name ?: item.title
                             },
                             points,
-                            day?.day?.startDistanceMeters ?: 0.0,
+                            day?.startDistanceMeters ?: 0.0,
                         )
                     }
                 if (token != generation) return@guarded
@@ -294,8 +301,8 @@ internal class PhoneHikeViewModel(
                 val openedPlan =
                     if (day != null) {
                         plan.copy(
-                            date = day.day.plannedDate ?: plan.date,
-                            startTime = day.day.plannedStartTime ?: plan.startTime,
+                            date = day.plannedDate ?: plan.date,
+                            startTime = day.plannedStartTime ?: plan.startTime,
                         )
                     } else {
                         phoneHikePlanStartingNow(plan, Instant.now(), ZoneId.systemDefault())

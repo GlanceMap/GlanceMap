@@ -87,6 +87,7 @@ import com.glancemap.glancemapcompanionapp.library.PhoneLibraryFilter
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryHeaderActions
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryHeaderMenuSlot
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryItem
+import com.glancemap.glancemapcompanionapp.library.PhoneLibraryMissions
 import com.glancemap.glancemapcompanionapp.library.phoneLibraryGpxPicker
 import com.glancemap.glancemapcompanionapp.library.phoneLibraryHeader
 import com.glancemap.glancemapcompanionapp.library.phoneLibraryScreen
@@ -120,6 +121,7 @@ import com.glancemap.glancemapcompanionapp.routes.CompanionGpxRouteParser
 import com.glancemap.glancemapcompanionapp.routes.MissionAdventure
 import com.glancemap.glancemapcompanionapp.routes.MissionAdventureShareExporter
 import com.glancemap.glancemapcompanionapp.routes.MissionArrivalPickHost
+import com.glancemap.glancemapcompanionapp.routes.MissionLibraryCheckpoint
 import com.glancemap.glancemapcompanionapp.routes.MissionNightPreview
 import com.glancemap.glancemapcompanionapp.routes.MissionPlanDayUi
 import com.glancemap.glancemapcompanionapp.routes.MissionPlanScreen
@@ -193,6 +195,7 @@ internal fun FilePickerScreen(
             .distinctUntilChanged()
     }.collectAsState(initial = null)
     var missionTabDayId by rememberSaveable { mutableStateOf<String?>(null) }
+    var missionLibraryNightFocus by remember { mutableStateOf<Pair<String, String>?>(null) }
     val missionArrivalPick = rememberMissionArrivalPickState()
     val missionBaseLayer =
         remember(
@@ -200,9 +203,17 @@ internal fun FilePickerScreen(
             missionPlanUiState.days,
             missionPlanUiState.planDays,
             missionTabDayId,
+            missionLibraryNightFocus,
         ) {
             missionTabId?.takeIf { it == missionPlanUiState.selectedAdventureId }?.let {
-                missionPlanUiState.tripStages().tripMapLayer(missionTabDayId)
+                val layer = missionPlanUiState.tripStages().tripMapLayer(missionTabDayId)
+                val nightFocus = missionLibraryNightFocus
+                val marker = layer.dayMarkers.firstOrNull { (dayId, _) -> dayId == nightFocus?.first }?.second
+                if (nightFocus != null && marker != null) {
+                    layer.copy(focus = marker.point, focusKey = nightFocus.second)
+                } else {
+                    layer
+                }
             }
         }
     // A night dragged on the trip profile moves its moon on the map live. After a drop the preview stays until
@@ -363,8 +374,12 @@ internal fun FilePickerScreen(
     val openMissionOnMap: (MissionAdventure, String?) -> Unit = { adventure, dayId ->
         hikeController.openMission(adventure.id, adventure.name)
         missionTabDayId = dayId
+        missionLibraryNightFocus = null
         libraryMapTool = MapTool.HIKE
         activeHomeArea = CompanionHomeArea.MAP
+    }
+    val openFromLibraryMission: (String, () -> Unit) -> Unit = { id, open ->
+        if (missionPlanUiState.selectedAdventureId == id) open() else missionPlanViewModel.selectAdventure(id, open)
     }
     val sendHikeRouteToWatch: (PhoneHikeWatchTarget) -> Unit = { target ->
         val send = { uri: Uri? ->
@@ -1096,7 +1111,29 @@ internal fun FilePickerScreen(
                                 librarySaveableState.SaveableStateProvider("phone-library") {
                                     phoneLibraryScreen(
                                         checkpointsContent = {
-                                            PhoneHikeCheckpointLibrary(hikeController) { mapActions.onOpenTool(MapTool.HIKE) }
+                                            val missions = missionPlanUiState.adventures
+                                            val days = missionPlanUiState.libraryDays
+                                            val routes = routeLibraryUiState.routes
+                                            val checkpoints by produceState<List<MissionLibraryCheckpoint>?>(
+                                                null,
+                                                missions,
+                                                days,
+                                                routes,
+                                            ) {
+                                                value = null
+                                                value = missionPlanViewModel.libraryCheckpoints(missions, days, routes)
+                                            }
+                                            PhoneHikeCheckpointLibrary(
+                                                hikeController,
+                                                checkpoints,
+                                                onInspectNight = { night ->
+                                                    openFromLibraryMission(night.adventure.id) {
+                                                        openMissionOnMap(night.adventure, night.day.id)
+                                                        missionLibraryNightFocus = night.day.id to "library-night/${System.nanoTime()}"
+                                                        mapActions.onOpenTool(MapTool.HIKE)
+                                                    }
+                                                },
+                                            ) { mapActions.onOpenTool(MapTool.HIKE) }
                                         },
                                         routes = routeLibraryUiState,
                                         mapState = mapState,
@@ -1107,6 +1144,17 @@ internal fun FilePickerScreen(
                                             PhoneLibraryActions(
                                                 headerMenu = libraryHeaderMenu,
                                                 watchSync = libraryWatchSync,
+                                                missions =
+                                                    PhoneLibraryMissions(
+                                                        missionPlanUiState.adventures,
+                                                        missionPlanUiState.libraryDays,
+                                                        routeLibraryUiState.routes,
+                                                    ) { day, route ->
+                                                        openFromLibraryMission(requireNotNull(day.adventureId)) {
+                                                            hikeController.openMissionDay(day, route)
+                                                            mapActions.onOpenTool(MapTool.HIKE)
+                                                        }
+                                                    },
                                                 onPoiCategoriesVisible = phoneMapPoiViewModel::setCategoriesVisible,
                                                 loadCategoryPois = phoneMapPoiViewModel::categoryPois,
                                                 onPoiVisible = phoneMapPoiViewModel::setSinglePoiVisible,
@@ -1292,7 +1340,10 @@ internal fun FilePickerScreen(
                                         selectedDayId = missionTabDayId,
                                         actions =
                                             MissionTripActions(
-                                                onSelectDay = { missionTabDayId = it },
+                                                onSelectDay = {
+                                                    missionLibraryNightFocus = null
+                                                    missionTabDayId = it
+                                                },
                                                 onOpenDay = hikeController::openMissionDay,
                                                 onMoveNight = { dayId, gpxEndMeters ->
                                                     missionNightMoveSaving = true
@@ -1347,7 +1398,10 @@ internal fun FilePickerScreen(
                                                         request.days,
                                                         startTime,
                                                     ),
-                                                ) { adventure -> openMissionOnMap(adventure, null) }
+                                                ) { adventure ->
+                                                    if (source is MissionRouteSource.File) routeLibraryViewModel.refresh()
+                                                    openMissionOnMap(adventure, null)
+                                                }
                                             },
                                             onMissionOverview = { adventureId ->
                                                 missionPlanUiState.adventures

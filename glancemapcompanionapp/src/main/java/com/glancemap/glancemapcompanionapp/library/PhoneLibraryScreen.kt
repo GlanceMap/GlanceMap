@@ -103,6 +103,9 @@ internal fun libraryPanelContent(
 ) {
     var browse by rememberSaveable(stateSaver = phoneLibraryBrowseSaver) { mutableStateOf(PhoneLibraryBrowseState()) }
     var checkpointsOpen by rememberSaveable { mutableStateOf(false) }
+    var missionsOpen by rememberSaveable { mutableStateOf(false) }
+    val missions = actions.missions
+    val showMissions = missionsOpen && state.filter == PhoneLibraryFilter.GPX && missions != null
     var selectedKey by rememberSaveable { mutableStateOf<String?>(null) }
     var moveKeys by rememberSaveable { mutableStateOf<List<String>?>(null) }
     var selectedKeys by rememberSaveable { mutableStateOf<List<String>?>(null) }
@@ -148,6 +151,7 @@ internal fun libraryPanelContent(
     }
     BackHandler(enabled = browse.folderId != null) { browse = state.organization.parentBrowse(browse) }
     BackHandler(enabled = checkpointsOpen && state.filter == PhoneLibraryFilter.POIS) { checkpointsOpen = false }
+    BackHandler(enabled = showMissions) { missionsOpen = false }
     BackHandler(enabled = selectedKeys != null) { selectedKeys = null }
     LaunchedEffect(state.filter) { selectedKeys = null }
     val selection =
@@ -169,7 +173,17 @@ internal fun libraryPanelContent(
     val browser =
         PhoneLibraryBrowserPresentation(
             browse,
-            PhoneLibraryBrowserActions({ browse = it }, { checkpointsOpen = true }) { item ->
+            PhoneLibraryBrowserActions(
+                onBrowse = { browse = it },
+                onCheckpoints = { checkpointsOpen = true },
+                onMissions =
+                    missions?.let {
+                        {
+                            selectedKeys = null
+                            missionsOpen = true
+                        }
+                    },
+            ) { item ->
                 // A POI file opens like a folder, onto its categories.
                 if (item is PhoneLibraryItem.Pois) {
                     browse = browse.copy(poiFile = item.source.fileName, poiCategoryId = null, query = "")
@@ -183,7 +197,7 @@ internal fun libraryPanelContent(
             onSort = sort.onSort,
         )
     val listState = state.copy(items = visible)
-    val menuState = listState.takeIf { libraryListMenuShown(it.filter) }
+    val menuState = listState.takeIf { !showMissions && libraryListMenuShown(it.filter) }
     publishLibraryListMenu(menuState, mapState, mapActions, actions, browser)
     Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
         if (checkpointsOpen && state.filter == PhoneLibraryFilter.POIS) {
@@ -194,6 +208,8 @@ internal fun libraryPanelContent(
                 onSection = { browse = browse.copy(poiSection = it) },
             ) { checkpointsOpen = false }
             Box(Modifier.weight(1f)) { checkpointsContent() }
+        } else if (showMissions) {
+            libraryMissionRoutes(missions, state.searchOpen, browse, { browse = it }) { missionsOpen = false }
         } else {
             libraryBrowserWithAdd(listState, mapState, mapActions, rowActions, browser)
         }

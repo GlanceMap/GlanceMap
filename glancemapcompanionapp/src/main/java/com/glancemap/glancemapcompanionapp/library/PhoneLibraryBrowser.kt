@@ -82,6 +82,7 @@ internal data class PhoneLibraryBrowserPresentation(
 internal data class PhoneLibraryBrowserActions(
     val onBrowse: (PhoneLibraryBrowseState) -> Unit,
     val onCheckpoints: () -> Unit,
+    val onMissions: (() -> Unit)?,
     val onDetails: (PhoneLibraryItem) -> Unit,
 )
 
@@ -196,7 +197,12 @@ private fun LazyListScope.libraryBrowserHeaderEntries(
         ?.let { sync -> item(key = "watch-banner") { libraryWatchActivityBanner(sync) } }
     if (state.filter == PhoneLibraryFilter.GPX) {
         item(key = "grouping") {
-            libraryGpxGrouping(browse, navigation.onBrowse, phoneLibraryOnMapState(browser.allItems, mapState))
+            libraryGpxGrouping(
+                browse,
+                navigation.onBrowse,
+                phoneLibraryOnMapState(browser.allItems, mapState),
+                navigation.onMissions,
+            )
         }
     }
     if (state.filter == PhoneLibraryFilter.POIS) {

@@ -27,6 +27,8 @@ import com.glancemap.glancemapcompanionapp.map.PhoneGeneralSettingsPreferences
 import com.glancemap.glancemapcompanionapp.map.PhoneGuidancePanel
 import com.glancemap.glancemapcompanionapp.map.PhoneGuidanceSessionStore
 import com.glancemap.glancemapcompanionapp.map.isPhoneGuidanceFixFresh
+import com.glancemap.glancemapcompanionapp.routes.MissionLibraryCheckpoint
+import com.glancemap.trailcore.geo.GeoPoint
 import kotlinx.coroutines.delay
 import java.time.Instant
 import java.time.LocalDate
@@ -427,7 +429,9 @@ internal fun PhoneHikeWorkspace(
 @Suppress("FunctionNaming") // Compose UI functions use uppercase names.
 internal fun PhoneHikeCheckpointLibrary(
     controller: PhoneHikeViewModel,
-    onOpenHike: () -> Unit = {},
+    missionCheckpoints: List<MissionLibraryCheckpoint>?,
+    onInspectNight: (MissionLibraryCheckpoint) -> Unit,
+    onOpenHike: () -> Unit,
 ) {
     val ui by controller.state.collectAsState()
     val plans = (listOfNotNull(ui.data.todayPlan) + ui.data.plans).groupBy { it.routeId }
@@ -436,7 +440,10 @@ internal fun PhoneHikeCheckpointLibrary(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(stringResource(R.string.hike_checkpoints), style = MaterialTheme.typography.titleMedium)
-        if (plans.values.flatten().all { it.checkpoints.isEmpty() }) Text(stringResource(R.string.hike_no_checkpoints))
+        if (missionCheckpoints?.isEmpty() == true && plans.values.flatten().all { it.checkpoints.isEmpty() }) {
+            Text(stringResource(R.string.hike_no_checkpoints))
+        }
+        missionCheckpointRows(missionCheckpoints.orEmpty(), ui.model != null, controller, onInspectNight, onOpenHike)
         plans.forEach { (routeId, entries) ->
             val checkpoints = entries.flatMap { it.checkpoints }.distinctBy { it.id }
             if (checkpoints.isNotEmpty()) {
@@ -446,26 +453,65 @@ internal fun PhoneHikeCheckpointLibrary(
                 )
             }
             checkpoints.forEach { checkpoint ->
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onClick = {
+                checkpointLibraryRow(
+                    checkpoint.name,
+                    onInspect = {
                         controller.inspectCheckpoint(routeId, checkpoint)
                         onOpenHike()
-                    }, modifier = Modifier.weight(1f)) { Text(checkpoint.name) }
-                    if (ui.model != null) {
-                        TextButton(onClick = {
-                            controller.checkpointAt(
-                                com.glancemap.trailcore.geo
-                                    .GeoPoint(checkpoint.latitude, checkpoint.longitude),
-                                checkpoint.name,
-                                checkpoint.placeId,
-                                requireOnRoute = false,
-                            )
-                            onOpenHike()
-                        }) { Text(stringResource(R.string.hike_reuse_checkpoint)) }
-                    }
-                }
+                    },
+                    canReuse = ui.model != null,
+                    onReuse = {
+                        controller.checkpointAt(
+                            GeoPoint(checkpoint.latitude, checkpoint.longitude),
+                            checkpoint.name,
+                            checkpoint.placeId,
+                            requireOnRoute = false,
+                        )
+                        onOpenHike()
+                    },
+                )
             }
         }
+    }
+}
+
+@Composable
+private fun missionCheckpointRows(
+    checkpoints: List<MissionLibraryCheckpoint>,
+    canReuse: Boolean,
+    controller: PhoneHikeViewModel,
+    onInspectNight: (MissionLibraryCheckpoint) -> Unit,
+    onOpenHike: () -> Unit,
+) {
+    checkpoints.groupBy(MissionLibraryCheckpoint::adventure).forEach { (mission, nights) ->
+        Text(mission.name, style = MaterialTheme.typography.titleSmall)
+        nights.forEach { night ->
+            val name =
+                night.day.overnight?.takeIf(String::isNotBlank)
+                    ?: stringResource(R.string.library_mission_night, night.day.dayNumber)
+            checkpointLibraryRow(
+                name,
+                onInspect = { onInspectNight(night) },
+                canReuse = canReuse,
+                onReuse = {
+                    controller.checkpointAt(night.point, name, "mission-night/${night.day.id}", requireOnRoute = false)
+                    onOpenHike()
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun checkpointLibraryRow(
+    name: String,
+    onInspect: () -> Unit,
+    canReuse: Boolean,
+    onReuse: () -> Unit,
+) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        TextButton(onClick = onInspect, modifier = Modifier.weight(1f)) { Text(name) }
+        if (canReuse) TextButton(onClick = onReuse) { Text(stringResource(R.string.hike_reuse_checkpoint)) }
     }
 }
 

@@ -203,6 +203,13 @@ internal fun RouteLibraryRouteDetails.missionDayMapPoints(day: MissionPlanDay): 
     return (0 until count).map { all[(it * step).roundToInt()] }
 }
 
+internal fun RouteLibraryRouteDetails.missionDayFinish(day: MissionPlanDay): GeoPoint? =
+    if (profile.points.size < 2 || day.startDistanceMeters >= profile.totalDistanceMeters) {
+        null
+    } else {
+        locationAt(day.endDistanceFor(profile.totalDistanceMeters))
+    }
+
 private fun RouteLibraryRouteDetails.locationAt(distanceMeters: Double): GeoPoint {
     val distances = profile.cumulativeDistanceMeters
     val index =

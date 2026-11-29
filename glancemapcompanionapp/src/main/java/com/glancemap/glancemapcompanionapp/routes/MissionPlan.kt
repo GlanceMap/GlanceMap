@@ -157,6 +157,8 @@ data class MissionPlanUiState(
     val restDayKcal: Double = 0.0,
     /** Day counts for every adventure, for the Adventures list. */
     val adventureInfo: Map<String, MissionAdventureListInfo> = emptyMap(),
+    /** Saved stage references for the Library, including missions other than the one open in the planner. */
+    val libraryDays: List<MissionPlanDay> = emptyList(),
 ) {
     val selectedAdventure: MissionAdventure?
         get() = adventures.firstOrNull { it.id == selectedAdventureId }

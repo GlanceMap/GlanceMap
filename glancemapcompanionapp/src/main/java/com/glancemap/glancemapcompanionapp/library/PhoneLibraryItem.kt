@@ -179,6 +179,7 @@ internal data class PhoneLibraryActions(
     val onOpenGpxInNewHikeTab: ((PhoneLibraryItem) -> Unit)? = null,
     val onRenameRoute: suspend (String, String) -> Unit = { _, _ -> },
     val onDeleteRoute: suspend (String) -> Unit = {},
+    val missions: PhoneLibraryMissions? = null,
 )
 
 internal fun phoneLibraryItems(

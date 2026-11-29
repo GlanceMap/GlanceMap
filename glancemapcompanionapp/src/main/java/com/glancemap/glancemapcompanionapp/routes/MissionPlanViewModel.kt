@@ -95,9 +95,15 @@ class MissionPlanViewModel(
         }
     }
 
-    fun selectAdventure(id: String) {
+    fun selectAdventure(id: String) = selectAdventure(id) {}
+
+    internal fun selectAdventure(
+        id: String,
+        onSelected: () -> Unit,
+    ) {
         viewModelScope.launch {
             mutate(MissionPlanMutationOperation.SELECT_ADVENTURE) { missionPlanRepository.selectAdventure(id) }
+            if (_uiState.value.selectedAdventureId == id) onSelected()
         }
     }
 
@@ -562,6 +568,7 @@ class MissionPlanViewModel(
                 selectedDayId = index.selectedDayId?.takeIf { selected -> dayUi.any { it.day.id == selected } },
                 adventures = index.adventures,
                 adventureInfo = missionAdventureListInfo(index.days),
+                libraryDays = index.days,
                 selectedAdventureId = index.selectedAdventureId,
                 planDays = planDays,
                 restLocations = restLocations,
@@ -580,6 +587,22 @@ class MissionPlanViewModel(
                         } == true
                     },
             )
+    }
+
+    internal suspend fun libraryCheckpoints(
+        missions: List<MissionAdventure>,
+        days: List<MissionPlanDay>,
+        routes: List<RouteLibraryRoute>,
+    ): List<MissionLibraryCheckpoint> {
+        val missionsById = missions.associateBy(MissionAdventure::id)
+        val routesById = routes.associateBy(RouteLibraryRoute::id)
+        return missionLibraryNightDays(days).mapNotNull { day ->
+            val mission = missionsById[day.adventureId] ?: return@mapNotNull null
+            val route = routesById[day.routeId] ?: return@mapNotNull null
+            val details = routeDetailsOrNull(route) ?: return@mapNotNull null
+            val finish = withContext(Dispatchers.Default) { details.missionDayFinish(day) } ?: return@mapNotNull null
+            MissionLibraryCheckpoint(mission, day, finish)
+        }
     }
 
     @Suppress(
