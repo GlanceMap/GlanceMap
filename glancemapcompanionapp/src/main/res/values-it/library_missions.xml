@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="library_missions">Missioni</string>
+    <string name="library_no_mission_routes">Qui compaiono le tappe GPX delle tue missioni.</string>
+    <string name="library_mission_day">Giorno %1$d · %2$s</string>
+    <string name="library_mission_night">Notte %1$d</string>
+</resources>

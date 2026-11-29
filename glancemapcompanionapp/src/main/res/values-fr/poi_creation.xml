@@ -1,0 +1,24 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="poi_creation_pick_map">"Choisir sur la carte"</string>
+    <string name="poi_creation_choose_location">"Où souhaitez-vous ajouter votre POI ?"</string>
+    <string name="poi_creation_pick_map_hint">"Touchez un point ou positionnez le pointeur central."</string>
+    <string name="poi_creation_type_coordinates">"Saisir des coordonnées"</string>
+    <string name="poi_creation_coordinates_hint">"Saisissez la latitude et la longitude en degrés décimaux. Les signes moins et les virgules décimales sont acceptés."</string>
+    <string name="poi_creation_from_file">"Depuis un fichier"</string>
+    <string name="poi_creation_from_file_hint">"Ajoutez tous les lieux d’un fichier GPX de points de passage, GeoJSON ou .poi, par exemple un export Refuges.info."</string>
+    <string name="poi_creation_file_imported">"%1$s ajouté à vos fichiers POI."</string>
+    <string name="poi_creation_file_failed">"Impossible d’ajouter ce fichier : %1$s"</string>
+    <string name="library_poi_my_creation_empty">"Aucun lieu pour le moment"</string>
+    <string name="library_poi_my_creation_empty_hint">"Les lieux ajoutés sur la carte ou par coordonnées apparaissent ici."</string>
+    <string name="poi_creation_use_location">"Utiliser cette position"</string>
+    <string name="poi_creation_latitude_range">"Entre −90 et 90"</string>
+    <string name="poi_creation_longitude_range">"Entre −180 et 180"</string>
+    <string name="poi_creation_name_hint">"Facultatif. Laissez vide pour utiliser Point."</string>
+    <string name="poi_creation_saved_in_library">"Enregistré dans votre bibliothèque POI."</string>
+    <plurals name="poi_creation_file_imported_count">
+        <item quantity="one">"%2$d lieu de %1$s ajouté à vos fichiers POI."</item>
+        <item quantity="many">"%2$d lieux de %1$s ajoutés à vos fichiers POI."</item>
+        <item quantity="other">"%2$d lieux de %1$s ajoutés à vos fichiers POI."</item>
+    </plurals>
+</resources>

@@ -1,0 +1,35 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="activity_details_title">"Aktivitätsdetails"</string>
+    <string name="activity_short_recording">"Kurze Aufzeichnung"</string>
+    <string name="activity_distance">"Entfernung"</string>
+    <string name="activity_steps">"Schritte"</string>
+    <string name="activity_max_speed">"Maximale Geschwindigkeit"</string>
+    <string name="activity_active_calories">Aktivkalorien</string>
+    <string name="activity_active_time">Aktivzeit</string>
+    <string name="activity_ascent">Aufstieg</string>
+    <string name="activity_average_cadence">Durchschnittliche Trittfrequenz</string>
+    <string name="activity_average_hr">Durchschnittliche Herzfrequenz</string>
+    <string name="activity_average_pace">Durchschnittstempo</string>
+    <string name="activity_average_power">Durchschnittsleistung</string>
+    <string name="activity_average_speed">Durchschnittsgeschwindigkeit</string>
+    <string name="activity_best_pace">Bestes Tempo</string>
+    <string name="activity_descent">Abstieg</string>
+    <string name="activity_details_failed">Die gespeicherten Aktivitätsdaten konnten nicht gelesen werden. Prüfe, ob die GPX-Datei noch verfügbar ist.</string>
+    <string name="activity_details_loading">Aktivitätsdetails werden geladen…</string>
+    <string name="activity_max_cadence">Maximale Trittfrequenz</string>
+    <string name="activity_max_hr">Maximale Herzfrequenz</string>
+    <string name="activity_max_power">Maximale Leistung</string>
+    <string name="activity_preview_map">Vorschau auf der Karte</string>
+    <string name="activity_resting_calories">Ruhekalorien</string>
+    <string name="activity_total_calories">Gesamtkalorien</string>
+    <string name="activity_total_time">Gesamtzeit</string>
+    <string name="activity_unit_bpm">%1$d bpm</string>
+    <string name="activity_unit_kcal">%1$.0f kcal</string>
+    <string name="activity_unit_kmh">%1$.1f km/h</string>
+    <string name="activity_unit_mph">%1$.1f mph</string>
+    <string name="activity_unit_pace_km">%1$s min/km</string>
+    <string name="activity_unit_pace_mile">%1$s min/mi</string>
+    <string name="activity_unit_spm">%1$d Schritte/min</string>
+    <string name="activity_unit_watts">%1$d W</string>
+</resources>

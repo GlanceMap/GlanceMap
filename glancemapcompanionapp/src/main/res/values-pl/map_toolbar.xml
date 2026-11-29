@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_tap_to_toggle_toolbar">Dotknij mapy, aby ukryć pasek narzędzi</string>
+
+    <string name="map_tap_to_toggle_toolbar_summary">Dotknij mapy, aby ukryć bibliotekę, Warstwy, Aktywność i Narzędzia. Dotknij ponownie, aby je pokazać.</string>
+
+</resources>

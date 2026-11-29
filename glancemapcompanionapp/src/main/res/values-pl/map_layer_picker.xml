@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_layer_picker_change">Zmień mapę</string>
+
+    <string name="map_layer_picker_map">Mapa</string>
+
+    <string name="map_layer_picker_no_match">Brak map pasuje do wyszukiwania.</string>
+
+    <string name="map_layer_picker_no_offline">Nie ma jeszcze map offline. Dodaj je z Biblioteki.</string>
+
+    <string name="map_layer_picker_none">Brak mapy</string>
+
+    <string name="map_layer_picker_search">Mapy wyszukiwania</string>
+
+    <string name="map_layer_picker_tab_offline">Offline (%1$d)</string>
+
+    <string name="map_layer_picker_tab_online">(%1$d)</string>
+
+    <string name="map_layer_picker_search_compare">Szukaj map do porównania</string>
+    <string name="map_layer_picker_group_offline">Offline</string>
+    <string name="map_layer_picker_group_online">Online</string>
+</resources>

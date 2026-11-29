@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_rec_discard_confirm_message">Diese Aufzeichnung wird dauerhaft gelöscht und kann nicht wiederhergestellt werden.</string>
+
+
+
+    <string name="phone_rec_discard_confirm_title">Aufzeichnung von Rückwürfen?</string>
+
+
+
+    <string name="phone_rec_no_track_stop_message">Es wurden weniger als zwei GPS-Punkte aufgezeichnet. Zeichne weiter auf, um einen Track zu erhalten, oder verwirf diese Aufzeichnung.</string>
+
+
+
+    <string name="phone_rec_stop_title">Speichern von Aufzeichnungen</string>
+
+
+
+</resources>

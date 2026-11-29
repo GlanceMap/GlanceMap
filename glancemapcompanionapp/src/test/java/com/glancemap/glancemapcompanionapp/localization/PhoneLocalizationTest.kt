@@ -1,14 +1,23 @@
 package com.glancemap.glancemapcompanionapp.localization
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Test
 
 class PhoneLocalizationTest {
     @Test
     fun currentPickerOnlyAdvertisesLanguagesActuallyAvailableInTheApp() {
-        assertEquals(listOf(PhoneAppLanguage.SYSTEM, PhoneAppLanguage.ENGLISH), PhoneAppLanguage.available())
-        assertFalse(PhoneAppLanguage.FRENCH in PhoneAppLanguage.available())
+        assertEquals(
+            listOf(
+                PhoneAppLanguage.SYSTEM,
+                PhoneAppLanguage.ENGLISH,
+                PhoneAppLanguage.FRENCH,
+                PhoneAppLanguage.GERMAN,
+                PhoneAppLanguage.SPANISH,
+                PhoneAppLanguage.ITALIAN,
+                PhoneAppLanguage.POLISH,
+            ),
+            PhoneAppLanguage.available(),
+        )
     }
 
     @Test

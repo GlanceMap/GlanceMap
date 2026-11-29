@@ -16,7 +16,7 @@ internal enum class PhoneAppLanguage(
 
     companion object {
         // Add a language here only when its phone translation is complete and reviewed.
-        fun available(): List<PhoneAppLanguage> = listOf(SYSTEM, ENGLISH)
+        fun available(): List<PhoneAppLanguage> = entries
 
         fun fromTag(tag: String?): PhoneAppLanguage {
             val language = tag?.let(Locale::forLanguageTag)?.language.orEmpty()

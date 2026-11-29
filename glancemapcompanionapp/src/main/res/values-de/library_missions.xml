@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="library_missions">Missionen</string>
+    <string name="library_no_mission_routes">GPX-Etappen aus Ihren Missionen erscheinen hier.</string>
+    <string name="library_mission_day">Tag %1$d · %2$s</string>
+    <string name="library_mission_night">Nacht %1$d</string>
+</resources>

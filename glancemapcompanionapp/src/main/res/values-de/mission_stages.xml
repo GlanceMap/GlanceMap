@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stage_change_arrival">Bewegen Sie sich diese Nacht auf der Karte</string>
+
+
+
+    <string name="stage_day_date">Tag %1$d · %2$s</string>
+
+
+
+
+
+
+    <string name="stage_plan_across_days">Planen Sie über Tage</string>
+
+
+
+    <string name="stage_review_stay">Ankunft geändert · überprüfen Sie den Ort und die Buchung für diese Nacht.</string>
+
+
+
+    <string name="stage_reviewed_stay">Ich habe diesen Ort und die Buchung überprüft</string>
+
+
+
+    <string name="adventure_day_off_added_title">Die Tour ist einen Tag länger</string>
+    <string name="adventure_day_off_added_message">Dieser Tag ist jetzt ein Ruhetag. Die folgenden Etappen wurden um einen Tag nach hinten verschoben. Prüfen Sie daher die Daten gebuchter Übernachtungen.</string>
+    <string name="mission_remove_day_title">Tag %1$d entfernen?</string>
+    <string name="mission_remove_day_message">Die Tour wird einen Tag kürzer.</string>
+    <string name="mission_remove_day_give">Seine %1$s zu Tag %2$d hinzufügen</string>
+    <string name="mission_remove_day_split">Auf Tag %1$d und Tag %2$d aufteilen</string>
+    <string name="mission_remove_day_shorten">Entfernen und Tour verkürzen</string>
+    <string name="mission_night_pick_hint">Nacht %1$d ausgewählt · tippen Sie auf die Spur, wo sie hin soll.</string>
+    <string name="mission_night_pick_off_track">Tippen Sie auf die Spur dieser Nacht, um sie dorthin zu verschieben.</string>
+</resources>

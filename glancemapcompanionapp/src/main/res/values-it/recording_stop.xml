@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_rec_discard_confirm_message">Questa registrazione sarà definitivamente cancellata e non può essere recuperata.</string>
+
+    <string name="phone_rec_discard_confirm_title">Disattivare la registrazione?</string>
+
+    <string name="phone_rec_no_track_stop_message">Sono stati registrati meno di due punti GPS. Continua a registrare per ottenere una traccia oppure scarta questa registrazione.</string>
+
+    <string name="phone_rec_stop_title">Salva registrazione</string>
+
+</resources>
