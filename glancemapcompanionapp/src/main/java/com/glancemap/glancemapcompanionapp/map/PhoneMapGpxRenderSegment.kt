@@ -207,12 +207,15 @@ private fun rgbColor(
 private const val DIRECTION_ARROW_SPACING_METERS = 180.0
 private const val DIRECTION_ARROW_FIRST_DISTANCE_METERS = 90.0
 private const val DIRECTION_ARROW_HEADING_SAMPLE_METERS = 12.0
-private const val DIRECTION_ARROW_ARM_LENGTH_METERS = 10.0
-private const val DIRECTION_ARROW_TIP_LENGTH_METERS = 12.0
+
+// A small chevron (about 9 m long and 6 m wide) that sits on the line; the earlier 20 m one dwarfed the track
+// when zoomed in.
+private const val DIRECTION_ARROW_ARM_LENGTH_METERS = 5.0
+private const val DIRECTION_ARROW_TIP_LENGTH_METERS = 5.0
 
 /** Arrows at the full track width merge into blobs on a thick selected stage. */
-internal const val DIRECTION_ARROW_WIDTH_SCALE = 0.4f
-private const val DIRECTION_ARROW_ARM_ANGLE_DEGREES = 35.0
+internal const val DIRECTION_ARROW_WIDTH_SCALE = 0.3f
+private const val DIRECTION_ARROW_ARM_ANGLE_DEGREES = 40.0
 private const val MAX_DIRECTION_ARROWS_PER_SEGMENT = 36
 private const val DIRECTION_ARROW_COLOR_ARGB = 0xFF000000.toInt()
 internal const val PHONE_MAP_GPX_GAP_COLOR_ARGB = 0xFF9E9E9E.toInt()

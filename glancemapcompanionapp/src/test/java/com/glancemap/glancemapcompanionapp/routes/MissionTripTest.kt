@@ -1,6 +1,7 @@
 package com.glancemap.glancemapcompanionapp.routes
 
 import com.glancemap.glancemapcompanionapp.map.PhoneMapPointSelectionMarkerKind
+import com.glancemap.glancemapcompanionapp.map.withDirectionArrows
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.profile.TrailWindow
 import org.junit.Assert.assertEquals
@@ -58,6 +59,18 @@ class MissionTripTest {
         assertEquals("3", layer.markers[1].label)
         assertEquals(6.12, layer.markers[1].point.longitude, 1e-9)
         assertEquals("d3", layer.focusKey)
+    }
+
+    @Test
+    fun stageDirectionArrowsFollowTheGpxSettingInsteadOfTheSelection() {
+        val layer = state.tripStages().tripMapLayer(selectedDayId = "d3")
+
+        assertTrue(layer.overlays.none { requireNotNull(it.settings).directionArrowsEnabled })
+        val withArrows = layer.overlays.withDirectionArrows(enabled = true)
+        assertTrue(withArrows.all { requireNotNull(it.settings).directionArrowsEnabled })
+        assertEquals(layer.overlays.map { it.settings?.trackWidth }, withArrows.map { it.settings?.trackWidth })
+        val withoutArrows = layer.overlays.withDirectionArrows(enabled = false)
+        assertTrue(withoutArrows.zip(layer.overlays).all { (unchanged, original) -> unchanged === original })
     }
 
     @Test

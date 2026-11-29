@@ -71,6 +71,11 @@ internal fun rememberPhoneMapTrackOverlays(inputs: PhoneMapTrackOverlayInputs): 
                 PhoneMapGpxOverlay("hike/${model.route.id}", model.route.title, model.mapSegments)
             }
         }
+    // Mission stages bring their own colours and widths, but direction arrows follow the GPX settings.
+    val missionOverlays =
+        remember(inputs.missionOverlays, inputs.settings.directionArrowsEnabled) {
+            inputs.missionOverlays.orEmpty().withDirectionArrows(inputs.settings.directionArrowsEnabled)
+        }
     val overlays =
         remember(
             savedOverlays,
@@ -78,7 +83,7 @@ internal fun rememberPhoneMapTrackOverlays(inputs: PhoneMapTrackOverlayInputs): 
             hikeOverlay,
             temporaryOverlays,
             inputs.showTracks,
-            inputs.missionOverlays,
+            missionOverlays,
         ) {
             if (!inputs.showTracks && temporaryOverlays.isNotEmpty()) {
                 temporaryOverlays
@@ -89,11 +94,21 @@ internal fun rememberPhoneMapTrackOverlays(inputs: PhoneMapTrackOverlayInputs): 
                         ?.trackId
                         ?.removePrefix("gpx/")
                 savedOverlays.filterNot { hikeOverlay != null && it.id == hikeTrackId } +
-                    listOfNotNull(recordingOverlay, hikeOverlay) + temporaryOverlays + inputs.missionOverlays.orEmpty()
+                    listOfNotNull(recordingOverlay, hikeOverlay) + temporaryOverlays + missionOverlays
             }
         }
     return PhoneMapTrackOverlays(savedGeometry, fitSegments, overlays, temporaryOverlays.isNotEmpty())
 }
+
+internal fun List<PhoneMapGpxOverlay>.withDirectionArrows(enabled: Boolean): List<PhoneMapGpxOverlay> =
+    map { overlay ->
+        val settings = overlay.settings
+        if (settings == null || settings.directionArrowsEnabled == enabled) {
+            overlay
+        } else {
+            overlay.copy(settings = settings.copy(directionArrowsEnabled = enabled))
+        }
+    }
 
 @Composable
 private fun rememberDiscoveredPreview(trail: PublishedTrail?): PhoneMapGpxOverlay? =

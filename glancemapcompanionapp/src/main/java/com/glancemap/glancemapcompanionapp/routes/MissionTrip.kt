@@ -107,7 +107,8 @@ internal fun List<MissionTripStage>.tripMapLayer(selectedDayId: String?): Missio
                         trackWidth = if (selected) SELECTED_STAGE_WIDTH else STAGE_WIDTH,
                         trackOpacityPercent =
                             if (stage.day.completed) DONE_STAGE_OPACITY_PERCENT else FULL_OPACITY_PERCENT,
-                        directionArrowsEnabled = selected,
+                        // Direction arrows follow the general GPX setting; the map applies it to every stage.
+                        directionArrowsEnabled = false,
                     ).normalized(),
             )
         }
