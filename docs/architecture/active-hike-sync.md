@@ -174,6 +174,9 @@ route files.
   normal day-edit path, so the next day's start follows and a planned stay is flagged for review.
   The two days' lengths preview while dragging; climb, time and burn update after the save.
   **Undo night move** restores the previous finish. Days with their own GPX have no handle.
+- On a hiking day with its GPX section, **Day off** in the day sheet inserts a new day off in that
+  slot and moves that stage and every later day back one day, so no trail is lost and the trip is
+  one day longer; a dialog says so. A hiking day without a GPX just changes type.
 - A hiking day can be ticked as done (Mission tab, or the day sheet's menu). The tick is a
   `completed` flag on the day; no recording is needed and the day keeps showing its plan. When the
   hiker stopped before or after the planned stop, the dialog's arrival slider corrects the day's

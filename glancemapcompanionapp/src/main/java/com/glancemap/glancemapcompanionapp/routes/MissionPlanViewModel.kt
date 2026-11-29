@@ -29,6 +29,7 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
+import java.util.UUID
 
 @Suppress("LongMethod", "TooManyFunctions")
 class MissionPlanViewModel(
@@ -293,6 +294,22 @@ class MissionPlanViewModel(
         }
     }
 
+    /** Makes a planned hiking day a day off by inserting one before it; [onInserted] gets the new day's id. */
+    fun insertDayOff(
+        dayId: String,
+        onInserted: (String) -> Unit,
+    ) {
+        CompanionJourneyDiagnostics.missionPlanMutationStarted(MissionPlanMutationOperation.ADD_DAY)
+        val restDayId = UUID.randomUUID().toString()
+        viewModelScope.launch {
+            val inserted =
+                mutate(MissionPlanMutationOperation.ADD_DAY) {
+                    missionPlanRepository.insertRestDayBefore(dayId, restDayId)
+                }
+            if (inserted) onInserted(restDayId)
+        }
+    }
+
     fun removeDay(dayId: String) {
         CompanionJourneyDiagnostics.missionPlanMutationStarted(MissionPlanMutationOperation.REMOVE_DAY)
         viewModelScope.launch {
@@ -474,28 +491,30 @@ class MissionPlanViewModel(
     private suspend fun mutate(
         diagnosticOperation: MissionPlanMutationOperation,
         operation: suspend () -> MissionPlanRepository.MissionPlanIndex,
-    ) = mutationMutex.withLock {
-        _uiState.value = _uiState.value.copy(message = null)
-        val index =
-            runCatching {
-                withContext(Dispatchers.IO) { operation() }
-            }.getOrElse { error ->
-                if (error is CancellationException) throw error
-                CompanionJourneyDiagnostics.missionPlanMutationFailed(diagnosticOperation)
-                _uiState.value =
-                    _uiState.value.copy(
-                        isLoading = false,
-                        message =
-                            error.message
-                                ?: getApplication<android.app.Application>().getString(
-                                    R.string.mission_plan_could_not_update_the_mission_plan,
-                                ),
-                    )
-                return@withLock
-            }
-        publish(index)
-        CompanionJourneyDiagnostics.missionPlanMutationSucceeded(diagnosticOperation, index.days.size)
-    }
+    ): Boolean =
+        mutationMutex.withLock {
+            _uiState.value = _uiState.value.copy(message = null)
+            val index =
+                runCatching {
+                    withContext(Dispatchers.IO) { operation() }
+                }.getOrElse { error ->
+                    if (error is CancellationException) throw error
+                    CompanionJourneyDiagnostics.missionPlanMutationFailed(diagnosticOperation)
+                    _uiState.value =
+                        _uiState.value.copy(
+                            isLoading = false,
+                            message =
+                                error.message
+                                    ?: getApplication<android.app.Application>().getString(
+                                        R.string.mission_plan_could_not_update_the_mission_plan,
+                                    ),
+                        )
+                    return@withLock false
+                }
+            publish(index)
+            CompanionJourneyDiagnostics.missionPlanMutationSucceeded(diagnosticOperation, index.days.size)
+            true
+        }
 
     private suspend fun updateFromRepository() {
         val index =

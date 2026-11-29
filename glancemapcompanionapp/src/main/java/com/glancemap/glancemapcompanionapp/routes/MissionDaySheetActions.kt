@@ -22,6 +22,8 @@ data class MissionDaySheetActions(
     /** Shows the day before or after this one; null at either end of the adventure. */
     val onPreviousDay: (() -> Unit)? = null,
     val onNextDay: (() -> Unit)? = null,
+    /** Day off on a hiking day with a GPX: inserts a day off here and moves the stages back one day. */
+    val onMakeDayOff: (() -> Unit)? = null,
 )
 
 /** What one day's sheet shows; swiping swaps the whole page for the day before or after. */

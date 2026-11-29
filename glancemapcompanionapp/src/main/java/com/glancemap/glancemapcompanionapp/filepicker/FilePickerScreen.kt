@@ -1613,6 +1613,12 @@ internal fun FilePickerScreen(
                                 missionPlanUiState.selectedAdventure?.let { openMissionOnMap(it, dayId) }
                                 missionArrivalPick.begin(dayId)
                             },
+                            onInsertDayOff = missionPlanViewModel::insertDayOff,
+                            onClose = {
+                                libraryMapTool = null
+                                activeHomeArea = CompanionHomeArea.MAP
+                                coroutineScope.launch { drawerState.snapTo(DrawerValue.Closed) }
+                            },
                         )
                     }
 

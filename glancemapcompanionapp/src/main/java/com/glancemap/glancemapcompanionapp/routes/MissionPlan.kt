@@ -255,6 +255,20 @@ data class MissionRouteStageSource(
     val days: List<MissionPlanDay>,
 )
 
+/**
+ * Turns a planned hiking day into a day off without losing its trail: [restDay] takes that day's slot and the
+ * hiking day and every later day move back one day, so the trip grows by one day. Linked stages stay linked.
+ */
+internal fun List<MissionPlanDay>.insertMissionRestDayBefore(
+    dayId: String,
+    restDay: MissionPlanDay,
+): List<MissionPlanDay> {
+    val index = indexOfFirst { it.id == dayId }
+    require(index >= 0) { "This day no longer exists. Reopen the adventure and try again." }
+    val inserted = toMutableList().apply { add(index, restDay.copy(isRestDay = true)) }
+    return inserted.mapIndexed { position, day -> day.copy(dayNumber = position + 1) }.unlinkReorderedStageGroups()
+}
+
 /** Reordering a day off keeps links; only a disrupted hiking sequence is unlinked. */
 internal fun List<MissionPlanDay>.unlinkReorderedStageGroups(): List<MissionPlanDay> {
     val hikes = filterNot { it.isRestDay }.sortedBy { it.dayNumber }

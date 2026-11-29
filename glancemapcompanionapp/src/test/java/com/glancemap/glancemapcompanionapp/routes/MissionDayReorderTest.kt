@@ -66,6 +66,32 @@ class MissionDayReorderTest {
         assertTrue(moved.filterNot { it.isRestDay }.all { it.stageGroupId == "g" })
     }
 
+    @Test
+    fun dayOffOnALinkedStageInsertsADayAndMovesTheStagesBack() {
+        val days =
+            listOf(
+                stage("a", 1, 0.0, 10_000.0),
+                stage("b", 2, 10_000.0, 20_000.0),
+                stage("c", 3, 20_000.0, 30_000.0),
+            )
+
+        val result = days.insertMissionRestDayBefore("b", MissionPlanDay("off", 1, "gpx"))
+
+        assertEquals(listOf("a", "off", "b", "c"), result.map { it.id })
+        assertEquals(listOf(1, 2, 3, 4), result.map { it.dayNumber })
+        assertTrue(result.single { it.id == "off" }.isRestDay)
+        // No trail is lost: every stage keeps its GPX section and the set stays linked.
+        val sections = { list: List<MissionPlanDay> -> list.map { it.startDistanceMeters to it.endDistanceMeters } }
+        assertEquals(sections(days), sections(result.filterNot { it.isRestDay }))
+        assertTrue(result.filterNot { it.isRestDay }.all { it.stageGroupId == "g" })
+        result.validateStageLinks()
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun dayOffOnAMissingDayIsRefused() {
+        listOf(stage("a", 1, 0.0, 10_000.0)).insertMissionRestDayBefore("gone", MissionPlanDay("off", 1))
+    }
+
     private fun stage(
         id: String,
         number: Int,

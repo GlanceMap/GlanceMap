@@ -30,7 +30,7 @@
     <string name="adventure_load_route_title">Start with your route</string>
     <plurals name="adventure_load_route_message">
         <item quantity="one">Load the GPX of your hike. You can then see it on the map.</item>
-        <item quantity="other">Load one GPX for the whole trip. It is split across your %1$d hiking days, and you can then move each night on the map.</item>
+        <item quantity="other">One GPX, split over your %1$d hiking days.</item>
     </plurals>
     <string name="adventure_load_route_replace">This replaces the GPX of every hiking day and splits the new one across them. Meals, nights and notes stay with their days.</string>
     <string name="adventure_use_route">Use %1$s for %2$s? It is split across the hiking days.</string>
@@ -74,7 +74,14 @@
     <string name="adventure_segment_invalid">Choose a valid start and end within this GPX.</string>
     <string name="adventure_remove_day_message">Remove this day and its planning? Following days move forward by one date. The GPX stays in your library.</string>
     <string name="adventure_overview">Adventure overview</string>
-    <string name="adventure_day_counts">Hiking days: %1$d · Days off: %2$d · Nights: %3$d</string>
+    <plurals name="adventure_day_count">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <plurals name="adventure_hiker_count">
+        <item quantity="one">%1$d hiker</item>
+        <item quantity="other">%1$d hikers</item>
+    </plurals>
     <string name="adventure_meals_to_carry">Meal portions to carry: %1$d · View breakdown</string>
     <string name="adventure_meal_totals">To pack · Breakfast: %1$d · Lunch: %2$d · Dinner: %3$d\nProvided or bought: %4$d</string>
     <string name="adventure_incomplete_distance">Routes missing: %1$d · distance and elevation totals are incomplete</string>
@@ -86,12 +93,10 @@
     <string name="adventure_saved_forecast">Saved forecast</string>
     <string name="adventure_weather_stay">Stay location</string>
     <string name="adventure_rest_weather_location">Weather uses the previous hiking day’s finish, or a location you choose.</string>
-    <string name="adventure_set_location">Set location</string>
     <string name="adventure_custom_weather_location">Use another weather location</string>
     <string name="adventure_latitude">Latitude</string>
     <string name="adventure_longitude">Longitude</string>
     <string name="adventure_coordinates_invalid">Enter a valid latitude (−90 to 90) and longitude (−180 to 180).</string>
-    <string name="adventure_weather_attribution">Weather data by Open-Meteo.com</string>
     <string name="adventure_empty_title">Plan a multi-day hike</string>
     <string name="adventure_open_on_map">Open on map</string>
     <string name="adventure_edit_details">Edit details</string>

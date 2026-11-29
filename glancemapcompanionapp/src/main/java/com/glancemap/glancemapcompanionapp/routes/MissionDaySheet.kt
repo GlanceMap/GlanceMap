@@ -13,11 +13,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -25,8 +23,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -40,7 +36,6 @@ import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -126,9 +121,6 @@ private fun MissionDaySheetContent(
 ) {
     val day = page.day
     val routeDay = page.routeDay
-    val weatherDay = if (day.isRestDay) day.copy(weatherLocation = page.weatherLocation) else day
-    val canLoadWeather =
-        day.hasForecastDate() && if (day.isRestDay) page.weatherLocation != null else routeDay != null
     Column(
         Modifier
             .fillMaxWidth()
@@ -139,8 +131,9 @@ private fun MissionDaySheetContent(
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         MissionDaySheetHeader(day, routeDay, dayCount, actions)
+        // Right under the title: the day type decides what the rest of the sheet shows.
+        MissionDayTypeToggle(day, actions)
         if (!day.isRestDay && routeDay != null) MissionDaySchedule(day, routeDay, actions.onUpdate)
-        MissionDayTypeToggle(day, actions.onUpdate)
         if (!day.isRestDay) {
             if (routeDay == null) {
                 OutlinedButton(onClick = actions.onChooseRoute, modifier = Modifier.fillMaxWidth()) {
@@ -150,7 +143,6 @@ private fun MissionDaySheetContent(
                 MissionDayStats(routeDay)
             }
         }
-        MissionSheetWeather(weatherDay, page.weather, canLoadWeather, actions)
         val dayKcal = if (day.isRestDay) restDayKcal else routeDay?.energy?.dayKcal
         MissionSheetMeals(day, people, dayKcal, actions.onUpdate)
         MissionSheetNight(day, actions)
@@ -248,25 +240,24 @@ private fun MissionDaySheetMenu(
 @Composable
 private fun MissionDayTypeToggle(
     day: MissionPlanDay,
-    onUpdate: ((MissionPlanDay) -> MissionPlanDayUpdate) -> Unit,
+    actions: MissionDaySheetActions,
 ) {
+    // A hiking day with its GPX section keeps that section: the day off is inserted and the stages move back.
+    val makeDayOff = actions.onMakeDayOff?.takeIf { !day.isRestDay && day.routeId != null }
     val options = listOf(false to R.string.adventure_hiking_day, true to R.string.adventure_day_off)
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            options.forEachIndexed { position, (rest, label) ->
-                SegmentedButton(
-                    selected = day.isRestDay == rest,
-                    onClick = { if (day.isRestDay != rest) onUpdate { it.toUpdate().copy(isRestDay = rest) } },
-                    shape = SegmentedButtonDefaults.itemShape(position, options.size),
-                ) { Text(stringResource(label)) }
-            }
-        }
-        if (day.stageGroupId != null) {
-            Text(
-                stringResource(R.string.stage_linked_hint),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+        options.forEachIndexed { position, (rest, label) ->
+            SegmentedButton(
+                selected = day.isRestDay == rest,
+                onClick = {
+                    when {
+                        day.isRestDay == rest -> Unit
+                        rest && makeDayOff != null -> makeDayOff()
+                        else -> actions.onUpdate { it.toUpdate().copy(isRestDay = rest) }
+                    }
+                },
+                shape = SegmentedButtonDefaults.itemShape(position, options.size),
+            ) { Text(stringResource(label)) }
         }
     }
 }
@@ -290,80 +281,6 @@ private fun MissionDayStats(routeDay: MissionPlanDayUi) {
             highlighted = true,
         )
     }
-}
-
-@Composable
-private fun MissionSheetWeather(
-    day: MissionPlanDay,
-    weather: MissionDayWeatherUiState?,
-    canLoad: Boolean,
-    actions: MissionDaySheetActions,
-) {
-    val samples = weather?.samples.orEmpty()
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                stringResource(R.string.day_sheet_weather),
-                Modifier.weight(1f),
-                style = MaterialTheme.typography.titleSmall,
-            )
-            if (weather?.isLoading == true) {
-                CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-            } else {
-                IconButton(onClick = { actions.onLoadWeather(true) }, enabled = canLoad) {
-                    Icon(Icons.Default.Refresh, stringResource(R.string.day_sheet_refresh_weather))
-                }
-            }
-        }
-        if (day.isRestDay) {
-            Text(
-                day.weatherLocation?.label ?: stringResource(R.string.adventure_rest_weather_location),
-                style = MaterialTheme.typography.bodySmall,
-            )
-            if (day.weatherLocation == null) {
-                TextButton(onClick = actions.onDetails) { Text(stringResource(R.string.adventure_set_location)) }
-            }
-        }
-        if (samples.isEmpty()) {
-            Text(weather.compactForecast(day), style = MaterialTheme.typography.bodySmall)
-        } else {
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                samples.forEach { sample -> MissionWeatherSampleTile(sample) }
-            }
-            Text(stringResource(R.string.adventure_weather_attribution), style = MaterialTheme.typography.labelSmall)
-        }
-        weather?.message?.let {
-            Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-        }
-    }
-}
-
-@Composable
-private fun RowScope.MissionWeatherSampleTile(sample: MissionDayWeatherSampleUi) {
-    val scheduled = sample.scheduledOutlook
-    val daily = sample.dailyOutlook
-    val temperature =
-        scheduled?.temperatureCelsius?.toMissionWeatherTemperature()
-            ?: daily?.let { outlook ->
-                val low = outlook.minimumTemperatureCelsius?.roundToInt()
-                val high = outlook.maximumTemperatureCelsius?.roundToInt()
-                if (low != null && high != null) "$low–$high°C" else null
-            }
-    val rain = (scheduled?.precipitationProbabilityPercent ?: daily?.precipitationProbabilityPercent)?.roundToInt()
-    val label =
-        listOfNotNull(
-            stringResource(sample.target.position.labelResource()),
-            sample.scheduledTimeIso8601?.toMissionWeatherTimeText(),
-        ).joinToString(" ")
-    val value =
-        if (sample.forecast == null) {
-            "—"
-        } else {
-            listOfNotNull(temperature, rain?.let { stringResource(R.string.mission_plan_rain_value, it) })
-                .joinToString(" · ")
-                .ifEmpty { "—" }
-        }
-    MissionStatTile(label, value, highlighted = (rain ?: 0) >= RAIN_HIGHLIGHT_PERCENT)
 }
 
 @Composable
@@ -417,4 +334,3 @@ private fun MissionSheetMeals(
 
 private val MEAL_LABEL_WIDTH = 76.dp
 private val DAY_SWIPE_DISTANCE = 64.dp
-private const val RAIN_HIGHLIGHT_PERCENT = 50

@@ -211,7 +211,8 @@ private fun MissionPlanDay.rowStats(
         weatherLocation?.label ?: stringResource(R.string.adventure_location_needed)
     } else {
         routeDay?.briefing?.let {
-            "${it.distanceMeters.toMissionPlanDistance()} · ↑ ${it.ascentMeters.roundToInt()} m · " +
+            "${it.distanceMeters.toMissionPlanDistance()} · " +
+                "↑${it.ascentMeters.roundToInt()} ↓${it.descentMeters.roundToInt()} m · " +
                 it.estimatedDurationSeconds.toMissionPlanDuration()
         } ?: stringResource(R.string.adventure_route_missing)
     }

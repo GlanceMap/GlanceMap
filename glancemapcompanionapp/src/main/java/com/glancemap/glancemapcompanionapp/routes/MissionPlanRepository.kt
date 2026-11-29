@@ -245,6 +245,24 @@ internal class MissionPlanRepository private constructor(
             writeIndex(current.withAdventureDays(adventure, days))
         }
 
+    /** Day off on a planned hiking day: a new day off takes its place and the stages move back one day. */
+    suspend fun insertRestDayBefore(
+        dayId: String,
+        restDayId: String = UUID.randomUUID().toString(),
+    ): MissionPlanIndex =
+        mutex.withLock {
+            val current = readIndex()
+            val adventure =
+                requireNotNull(
+                    current.selectedAdventure,
+                ) { "Choose an adventure before changing its days." }
+            val adventureDays = current.days.filter { it.adventureId == adventure.id }
+            val restDay = MissionPlanDay(restDayId, 1, adventureId = adventure.id, isRestDay = true)
+            val days = adventureDays.insertMissionRestDayBefore(dayId, restDay)
+            days.validateStageLinks()
+            writeIndex(current.withAdventureDays(adventure, days))
+        }
+
     suspend fun removeDay(dayId: String): MissionPlanIndex =
         mutex.withLock {
             val current = readIndex()

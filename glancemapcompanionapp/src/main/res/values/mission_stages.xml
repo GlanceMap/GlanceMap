@@ -5,5 +5,6 @@
     <string name="stage_review_stay">Arrival changed · review the place and booking for this night.</string>
     <string name="stage_reviewed_stay">I have reviewed this place and booking</string>
     <string name="stage_change_arrival">Move this night on the map</string>
-    <string name="stage_linked_hint">Linked stages · changing the day type, replacing the GPX or removing a day unlinks this set. Reordering only unlinks disrupted stages. GPX sections are kept.</string>
+    <string name="adventure_day_off_added_title">Trip is one day longer</string>
+    <string name="adventure_day_off_added_message">This day is now a day off. The stages after it moved back one day, so check the dates of any nights you booked.</string>
 </resources>
