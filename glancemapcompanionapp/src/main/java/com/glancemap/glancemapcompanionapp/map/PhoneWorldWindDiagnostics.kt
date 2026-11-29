@@ -63,6 +63,7 @@ internal class PhoneWorldWindDiagnostics : Closeable {
     val cancelled = AtomicInteger()
     val evicted = AtomicInteger()
     val renders = AtomicInteger()
+    val renderMillis = AtomicLong()
     val rendered256 = AtomicInteger()
     val rendered512 = AtomicInteger()
     val demCacheHits = AtomicInteger()
@@ -107,32 +108,20 @@ internal class PhoneWorldWindDiagnostics : Closeable {
         summaryProvider = provider
     }
 
-    fun tile(
-        source: String,
-        key: PhoneWorldWindTileKey,
-        ms: Long,
-    ) {
-        if (!PhoneDebugCapture.isActive()) return
-        val tile = key.tile
-        PhoneDebugCapture.log(
-            "PhoneWorldWind",
-            "event=tile source=$source z=${tile.z} x=${tile.x} y=${tile.y} " +
-                "resolution=${key.resolution} ms=$ms ${summaryProvider()}",
-        )
-    }
-
+    /** Counted only: the periodic summary carries hits, misses, renders and render time, not one line per tile. */
     fun rendered(
         key: PhoneWorldWindTileKey,
         ms: Long,
     ) {
         renders.incrementAndGet()
+        renderMillis.addAndGet(ms)
         if (key.resolution == 512) rendered512.incrementAndGet() else rendered256.incrementAndGet()
-        tile("rendered", key, ms)
         if (firstImage.compareAndSet(false, true)) {
             event("first_imagery", "elapsed_ms=${SystemClock.elapsedRealtime() - started}")
         }
     }
 
+    /** Counted in the summary; only a read with no valid height is logged on its own. */
     fun elevation(
         ms: Long,
         samples: Int,
@@ -140,7 +129,7 @@ internal class PhoneWorldWindDiagnostics : Closeable {
     ) {
         elevationRequests.incrementAndGet()
         elevationMillis.addAndGet(ms)
-        event("elevation", "ms=$ms samples=$samples valid=$valid")
+        if (valid == 0) event("elevation", "ms=$ms samples=$samples valid=$valid")
         if (valid > 0 && firstElevation.compareAndSet(false, true)) {
             event("first_elevation", "elapsed_ms=${SystemClock.elapsedRealtime() - started}")
         }
@@ -254,7 +243,7 @@ internal class PhoneWorldWindDiagnostics : Closeable {
             "summary",
             "hits=${hits.get()} misses=${misses.get()} coalesced=${coalesced.get()} " +
                 "cancelled=${cancelled.get()} evictions=${evicted.get()} renders=${renders.get()} " +
-                "tiles256=${rendered256.get()} tiles512=${rendered512.get()} " +
+                "render_ms=${renderMillis.get()} tiles256=${rendered256.get()} tiles512=${rendered512.get()} " +
                 "dem_hits=${demCacheHits.get()} dem_misses=${demCacheMisses.get()} dem_missing=${demMissing.get()} " +
                 "dem_standard=${demStandard.get()} dem_detailed=${demDetailed.get()} " +
                 "elevation_requests=${elevationRequests.get()} elevation_ms=${elevationMillis.get()} " +

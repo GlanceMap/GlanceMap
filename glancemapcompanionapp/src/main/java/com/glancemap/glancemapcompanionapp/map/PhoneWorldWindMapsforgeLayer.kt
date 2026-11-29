@@ -172,13 +172,11 @@ internal class PhoneWorldWindMapsforgeLayer(
         val decoded = cached?.let { BitmapFactory.decodeByteArray(it, 0, it.size) }
         if (decoded != null) {
             diagnostics.hits.incrementAndGet()
-            diagnostics.tile("disk", key, 0)
             return decoded
         }
         // A tile file that no longer decodes is dropped and rendered again rather than failing forever.
         if (cached != null) cache.remove(key)
         diagnostics.misses.incrementAndGet()
-        diagnostics.tile("miss", key, 0)
         val bytes =
             activity.track {
                 coalescer.get(key) {
