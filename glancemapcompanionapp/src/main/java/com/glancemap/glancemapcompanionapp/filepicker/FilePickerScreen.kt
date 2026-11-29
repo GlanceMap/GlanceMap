@@ -269,18 +269,12 @@ internal fun FilePickerScreen(
         if (lastImportedPoiFile != null) phoneMapPoiViewModel.refresh()
     }
 
-    val autoOpenHelpOnFirstLaunch =
-        remember(context) {
-            shouldAutoOpenHelpOnFirstLaunch(context)
-        }
-    val autoOpenWhatsNew =
-        remember(context) {
-            shouldAutoOpenWhatsNew(context)
-        }
+    val launchDialog = remember(context) { companionLaunchDialog(context) }
     var showCancelDialog by remember { mutableStateOf(false) }
     var quickGuideMode by remember { mutableStateOf(QuickGuideMode.GENERAL) }
-    var showHowToDialog by remember(autoOpenHelpOnFirstLaunch) { mutableStateOf(autoOpenHelpOnFirstLaunch) }
-    var showWhatsNewDialog by remember(autoOpenWhatsNew) { mutableStateOf(autoOpenWhatsNew) }
+    var showHowToDialog by remember { mutableStateOf(false) }
+    var showWelcomeSheet by remember(launchDialog) { mutableStateOf(launchDialog == CompanionLaunchDialog.WELCOME) }
+    var showWhatsNewDialog by remember(launchDialog) { mutableStateOf(launchDialog == CompanionLaunchDialog.WHATS_NEW) }
     var showDebugDialog by remember { mutableStateOf(false) }
     var mapGpsOff by rememberSaveable { mutableStateOf(false) }
     var watchEnabled by remember { mutableStateOf(PhoneWatchUsage.isEnabled(context)) }
@@ -506,9 +500,9 @@ internal fun FilePickerScreen(
     // The initial destination is already applied above; recreation must not replay launch intents.
     var handledSendToWatchToken by remember { mutableStateOf(openSendToWatchToken) }
     var handledLiveTrackingToken by remember { mutableStateOf(openLiveTrackingToken) }
-    LaunchedEffect(autoOpenWhatsNew) {
-        if (autoOpenWhatsNew) {
-            markWhatsNewShown(context)
+    LaunchedEffect(launchDialog) {
+        if (launchDialog != null) {
+            markCompanionLaunchVersionHandled(context)
         }
     }
 
@@ -782,7 +776,7 @@ internal fun FilePickerScreen(
 
     LaunchedEffect(Unit) {
         viewModel.loadRefugesDefaults(context)
-        if (!autoOpenHelpOnFirstLaunch) {
+        if (launchDialog != CompanionLaunchDialog.WELCOME) {
             requestMissingPermissions()
         }
     }
@@ -2071,16 +2065,18 @@ internal fun FilePickerScreen(
                     )
                 }
 
-                if (showHowToDialog) {
+                if (showWelcomeSheet) {
+                    CompanionWelcomeSheet(
+                        onDismiss = {
+                            markCompanionWelcomeDismissed(context)
+                            showWelcomeSheet = false
+                        },
+                    )
+                } else if (showHowToDialog) {
                     FilePickerQuickGuideDialog(
                         adaptive = adaptive,
                         mode = quickGuideMode,
-                        onDismiss = {
-                            if (autoOpenHelpOnFirstLaunch && quickGuideMode == QuickGuideMode.GENERAL) {
-                                markHelpShown(context)
-                            }
-                            showHowToDialog = false
-                        },
+                        onDismiss = { showHowToDialog = false },
                     )
                 }
 

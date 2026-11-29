@@ -1316,6 +1316,15 @@
     <string name="home_debug_capture_compass_trace_active">On. Compass samples are added every 5 seconds while the map is open.</string>
     <string name="home_debug_capture_start_message">Collect app diagnostics while reproducing a problem. Logs are saved on this phone. You choose when to share them.</string>
     <string name="quick_guide_dialog_title_general">Quick guide</string>
+    <string name="phone_welcome_title">Welcome to GlanceMap</string>
+    <string name="phone_welcome_intro">Plan, navigate, and record on your phone.</string>
+    <string name="phone_welcome_library">Import GPX or download offline maps.</string>
+    <string name="phone_welcome_layers">Toggle overlays quickly and compare maps.</string>
+    <string name="phone_welcome_activity">Open a planned route and follow it.</string>
+    <string name="phone_welcome_new">Record, draw a route, or save a place.</string>
+    <string name="phone_welcome_side_menu">Side menu</string>
+    <string name="phone_welcome_menu">Tap the top-left menu for watch tools, planning, Live Tracking, and settings.</string>
+    <string name="phone_welcome_open_map">Open map</string>
     <string name="quick_guide_dialog_title_transfer">Send to Watch Guide</string>
     <string name="quick_guide_dialog_title_live_tracking">Live Tracking</string>
     <string name="quick_guide_dialog_title_map_legend">Map Legend Guide</string>

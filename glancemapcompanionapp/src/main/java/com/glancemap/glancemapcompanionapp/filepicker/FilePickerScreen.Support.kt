@@ -126,12 +126,25 @@ internal fun formatSelectedFilesSummary(fileNames: List<String>): String {
     }
 }
 
-internal fun shouldAutoOpenHelpOnFirstLaunch(context: Context): Boolean {
+internal fun companionLaunchDialog(context: Context): CompanionLaunchDialog? {
+    @Suppress("DEPRECATION")
+    val packageInfo =
+        try {
+            context.packageManager.getPackageInfo(context.packageName, 0)
+        } catch (_: PackageManager.NameNotFoundException) {
+            return null
+        }
     val prefs = context.getSharedPreferences(COMPANION_UI_PREFS, Context.MODE_PRIVATE)
-    return prefs.getBoolean(KEY_AUTO_OPEN_HELP_ON_FIRST_LAUNCH, true)
+    return companionLaunchDialog(
+        firstInstallTime = packageInfo.firstInstallTime,
+        lastUpdateTime = packageInfo.lastUpdateTime,
+        welcomePending = prefs.getBoolean(KEY_AUTO_OPEN_HELP_ON_FIRST_LAUNCH, true),
+        lastHandledVersionCode = prefs.getLong(KEY_LAST_WHATS_NEW_VERSION_SHOWN, 0L),
+        currentVersionCode = BuildConfig.VERSION_CODE.toLong(),
+    )
 }
 
-internal fun markHelpShown(context: Context) {
+internal fun markCompanionWelcomeDismissed(context: Context) {
     context
         .getSharedPreferences(COMPANION_UI_PREFS, Context.MODE_PRIVATE)
         .edit()
@@ -139,21 +152,7 @@ internal fun markHelpShown(context: Context) {
         .apply()
 }
 
-internal fun shouldAutoOpenWhatsNew(context: Context): Boolean =
-    shouldAutoShowWhatsNew(
-        lastShownVersionCode =
-            context
-                .getSharedPreferences(COMPANION_UI_PREFS, Context.MODE_PRIVATE)
-                .getLong(KEY_LAST_WHATS_NEW_VERSION_SHOWN, 0L),
-        currentVersionCode = BuildConfig.VERSION_CODE.toLong(),
-    )
-
-internal fun shouldAutoShowWhatsNew(
-    lastShownVersionCode: Long,
-    currentVersionCode: Long,
-): Boolean = lastShownVersionCode < currentVersionCode
-
-internal fun markWhatsNewShown(context: Context) {
+internal fun markCompanionLaunchVersionHandled(context: Context) {
     context
         .getSharedPreferences(COMPANION_UI_PREFS, Context.MODE_PRIVATE)
         .edit()
