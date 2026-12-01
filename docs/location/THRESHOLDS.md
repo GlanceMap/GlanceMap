@@ -6,6 +6,7 @@ Source constants files:
 
 - `app/src/main/java/com/glancemap/glancemapwearos/core/service/location/config/LocationServiceConstants.kt`
 - `app/src/main/java/com/glancemap/glancemapwearos/core/service/location/service/SelfHealFailoverCoordinator.kt`
+- `app/src/main/java/com/glancemap/glancemapwearos/core/service/location/processing/LocationCandidateProcessor.kt`
 
 ## How To Use This File
 
@@ -38,6 +39,7 @@ Source constants files:
 | `AUTO_FUSED_RECOVERY_STREAK` | `4` | Consecutive good watch GPS fixes to recover | Adds hysteresis for stable recovery | Avoids oscillation between sources |
 | `AUTO_FUSED_RECOVERY_MIN_FALLBACK_MS` | `20000 ms` | Minimum fallback dwell before recovery | Prevents immediate back-switch churn | Reduces request re-registration churn |
 | `AUTO_FUSED_RECOVERY_PROBE_MIN_FALLBACK_MS` | `30000 ms` | Minimum fallback time before periodic probe back to auto-fused | Ensures fallback has meaningful runtime before probing | Limits probe overhead |
+| `PENDING_JUMP_CONFIRM_WINDOW_MS` / `_MAX_AGE_MS` | `15000 ms` / `120000 ms` | A fix rejected as a jump is accepted when a later fix lands within the confirm radius. Up to 15 s the radius is accuracy only (`max(30 m, both accuracies + 20 m)`); from 15 s to 120 s it adds `max(speeds, 1.5 m/s) × age`, so screen-off fixes 20 s or more apart can confirm. Older deferred fixes are not confirmed. | Ends long runs of rejected good fixes after one wrong reference fix: a Samsung SM-L350 hike at 20 s screen-off (2026-11-26) lost about 100 s of walking per event with the old fixed 15 s window. Two wrong fixes that agree with each other after a longer gap can now be accepted; not yet field-validated | None |
 | `AUTO_FUSED_RECOVERY_PROBE_COOLDOWN_MS` | `45000 ms` | Cooldown between periodic recovery probes | Avoids rapid repeated source probes | Reduces battery waste from churn |
 
 ## Companion Live Tracking Refinement
