@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -22,20 +22,27 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.PhoneClockFormat
+import com.glancemap.trailcore.profile.TrailWindow
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
+import kotlin.math.roundToInt
 
 /**
- * The day's timing at the top of its sheet: when the hiker leaves, how long they plan to stop, and the arrival
- * that follows from the walking estimate. The start is also what the Hike panel opens the day with.
+ * The day's timing and numbers in one block at the top of its sheet: the start and breaks (each tappable), the
+ * arrival that follows from the walking estimate, then distance, up and down, and walking time. The start is
+ * also what the Hike panel opens the day with.
  */
 @Composable
 internal fun MissionDaySchedule(
@@ -46,22 +53,20 @@ internal fun MissionDaySchedule(
     var pickStart by remember(day.id) { mutableStateOf(false) }
     var pickBreaks by remember(day.id) { mutableStateOf(false) }
     val breaks = day.breakMinutes ?: 0
-    val arrival = day.plannedStartTime?.missionArrivalTime(routeDay.briefing.estimatedDurationSeconds, breaks)
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        MissionScheduleTile(
-            stringResource(R.string.day_schedule_start),
-            day.plannedStartTime?.let(PhoneClockFormat::displayLocalTime) ?: stringResource(R.string.day_schedule_set),
-            Modifier.testTag("day-schedule-start"),
-        ) { pickStart = true }
-        MissionScheduleTile(
-            stringResource(R.string.day_schedule_breaks),
-            breaks.toBreakText(),
-            Modifier.testTag("day-schedule-breaks"),
-        ) { pickBreaks = true }
-        MissionStatTile(
-            stringResource(R.string.day_schedule_arrive),
-            arrival?.let { "≈ ${PhoneClockFormat.displayLocalTime(it)}" } ?: "—",
-        )
+    val briefing = routeDay.briefing
+    val arrival = day.plannedStartTime?.missionArrivalTime(briefing.estimatedDurationSeconds, breaks)
+    Surface(
+        Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    ) {
+        Column(
+            Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            MissionTimingRow(day.plannedStartTime, breaks, arrival, { pickStart = true }, { pickBreaks = true })
+            MissionDayNumbersRow(briefing)
+        }
     }
     if (pickStart) {
         MissionTimeDialog(
@@ -86,24 +91,85 @@ internal fun MissionDaySchedule(
     }
 }
 
-/** A tile that looks like the day's other numbers but opens an editor. */
+/** Start time + breaks → arrival, with the start and the breaks each opening their editor. */
 @Composable
-private fun RowScope.MissionScheduleTile(
-    label: String,
+private fun MissionTimingRow(
+    startTime: String?,
+    breaks: Int,
+    arrival: String?,
+    onPickStart: () -> Unit,
+    onPickBreaks: () -> Unit,
+) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        MissionScheduleChip(
+            startTime?.let(PhoneClockFormat::displayLocalTime) ?: stringResource(R.string.day_schedule_set),
+            stringResource(R.string.day_schedule_start),
+            Modifier.testTag("day-schedule-start"),
+            onPickStart,
+        )
+        Text("+", style = MaterialTheme.typography.labelMedium)
+        MissionScheduleChip(
+            if (breaks <= 0) {
+                stringResource(R.string.day_schedule_no_breaks_chip)
+            } else {
+                stringResource(R.string.day_schedule_breaks_value, breaks.toBreakText())
+            },
+            stringResource(R.string.day_schedule_breaks),
+            Modifier.testTag("day-schedule-breaks"),
+            onPickBreaks,
+        )
+        Text(
+            arrival?.let { "→ ≈ ${PhoneClockFormat.displayLocalTime(it)}" } ?: "→ —",
+            Modifier.weight(1f).testTag("day-schedule-arrive"),
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.End,
+            maxLines = 1,
+        )
+    }
+}
+
+/** Distance, up and down, and walking time on one line under the timing. */
+@Composable
+private fun MissionDayNumbersRow(briefing: TrailWindow) {
+    Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+        Text(briefing.distanceMeters.toMissionPlanDistance(), style = MaterialTheme.typography.bodyMedium)
+        Text(
+            "↑${briefing.ascentMeters.roundToInt()} ↓${briefing.descentMeters.roundToInt()} m",
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        Text(
+            stringResource(
+                R.string.day_schedule_walking_value,
+                briefing.estimatedDurationSeconds.toMissionPlanDuration(),
+            ),
+            style = MaterialTheme.typography.bodyMedium,
+        )
+    }
+}
+
+/** A small tappable value (start time, breaks) with its name read out for screen readers. */
+@Composable
+private fun MissionScheduleChip(
     value: String,
+    name: String,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
     Surface(
         onClick = onClick,
-        modifier = modifier.weight(1f),
+        modifier = modifier.semantics { contentDescription = "$name: $value" },
         shape = MaterialTheme.shapes.small,
         color = MaterialTheme.colorScheme.secondaryContainer,
     ) {
-        Column(Modifier.padding(8.dp)) {
-            Text(label, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(value, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1)
-        }
+        Text(
+            value,
+            Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 

@@ -78,7 +78,9 @@
     <string name="day_sheet_next_day">Next day</string>
     <string name="day_schedule_start">Start</string>
     <string name="day_schedule_breaks">Breaks</string>
-    <string name="day_schedule_arrive">Arrive</string>
+    <string name="day_schedule_breaks_value">%1$s breaks</string>
+    <string name="day_schedule_no_breaks_chip">No breaks</string>
+    <string name="day_schedule_walking_value">%1$s walking</string>
     <string name="day_schedule_set">Set</string>
     <string name="day_schedule_start_title">Day %1$d start time</string>
     <string name="day_schedule_breaks_title">Planned breaks</string>
@@ -88,7 +90,14 @@
     <string name="day_schedule_hours">%1$d h</string>
     <string name="day_schedule_hours_minutes">%1$d h %2$02d</string>
     <string name="day_sheet_burn">Burn</string>
-    <string name="day_sheet_day_need">Day need ≈ %1$s kcal / person</string>
+    <string name="day_sheet_energy_total">≈ %1$s kcal today</string>
+    <string name="day_sheet_energy_per_person">per person</string>
+    <string name="day_sheet_energy_split">%1$s hiking + %2$s resting</string>
+    <string name="day_sheet_energy_resting_only">Resting day</string>
+    <string name="day_sheet_energy_info_title">Energy for this day</string>
+    <string name="day_sheet_energy_info">Hiking is the walk\'s burn, from your body weight, pack and the planned pace. Resting covers the rest of the day, from body weight or the resting energy set in your profile. The total is what to plan food for.</string>
+    <string name="day_sheet_meals_tap_hint">Tap a meal to switch Pack · Provided · Not. Long-press to clear.</string>
+    <string name="day_sheet_night_choose">Choose where you sleep</string>
     <plurals name="day_sheet_meals">
         <item quantity="one">Meals · %1$d hiker</item>
         <item quantity="other">Meals · %1$d hikers</item>

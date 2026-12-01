@@ -48,13 +48,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
-import kotlin.math.roundToInt
 
 /**
  * Everything needed to set up one day for meal prep and lodging, in one bottom sheet. Swiping sideways, or the
@@ -134,18 +132,17 @@ private fun MissionDaySheetContent(
         // Right under the title: the day type decides what the rest of the sheet shows.
         MissionDayTypeToggle(day, actions)
         if (!day.isRestDay && routeDay != null) MissionDaySchedule(day, routeDay, actions.onUpdate)
-        if (!day.isRestDay) {
-            if (routeDay == null) {
-                OutlinedButton(onClick = actions.onChooseRoute, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.adventure_choose_route))
-                }
-            } else {
-                MissionDayStats(routeDay)
+        if (!day.isRestDay && routeDay == null) {
+            OutlinedButton(onClick = actions.onChooseRoute, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.adventure_choose_route))
             }
         }
-        val dayKcal = if (day.isRestDay) restDayKcal else routeDay?.energy?.dayKcal
-        MissionSheetMeals(day, people, dayKcal, actions.onUpdate)
-        MissionSheetNight(day, actions)
+        MissionDayEnergyBlock(
+            totalKcal = if (day.isRestDay) restDayKcal else routeDay?.energy?.dayKcal,
+            hikingKcal = routeDay?.energy?.activityKcal?.takeUnless { day.isRestDay },
+        )
+        MissionMealTiles(day, people, actions.onUpdate)
+        MissionNightRow(day, actions)
         day.notes?.let { notes ->
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(stringResource(R.string.day_sheet_notes), style = MaterialTheme.typography.titleSmall)
@@ -262,75 +259,4 @@ private fun MissionDayTypeToggle(
     }
 }
 
-@Composable
-private fun MissionDayStats(routeDay: MissionPlanDayUi) {
-    val briefing = routeDay.briefing
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        MissionStatTile(stringResource(R.string.recap_distance), briefing.distanceMeters.toMissionPlanDistance())
-        MissionStatTile(
-            stringResource(R.string.day_sheet_up_down),
-            "${briefing.ascentMeters.roundToInt()}/${briefing.descentMeters.roundToInt()} m",
-        )
-        MissionStatTile(
-            stringResource(R.string.recap_walking),
-            briefing.estimatedDurationSeconds.toMissionPlanDuration(),
-        )
-        MissionStatTile(
-            stringResource(R.string.day_sheet_burn),
-            routeDay.energy.activityKcal.kcalOrDash(),
-            highlighted = true,
-        )
-    }
-}
-
-@Composable
-private fun MissionSheetMeals(
-    day: MissionPlanDay,
-    people: Int,
-    dayKcal: Double?,
-    onUpdate: ((MissionPlanDay) -> MissionPlanDayUpdate) -> Unit,
-) {
-    val choices = listOf(MissionMeal.PACK, MissionMeal.PROVIDED, MissionMeal.NOT_NEEDED)
-    val meals = listOf(R.string.adventure_breakfast, R.string.adventure_lunch, R.string.adventure_dinner)
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                pluralStringResource(R.plurals.day_sheet_meals, people, people),
-                Modifier.weight(1f),
-                style = MaterialTheme.typography.titleSmall,
-            )
-            dayKcal?.takeIf { it > 0.0 }?.let {
-                Text(
-                    stringResource(R.string.day_sheet_day_need, it.toKcalText()),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-        meals.forEachIndexed { mealIndex, label ->
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    stringResource(label),
-                    Modifier.width(MEAL_LABEL_WIDTH),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-                SingleChoiceSegmentedButtonRow(Modifier.weight(1f)) {
-                    choices.forEachIndexed { position, meal ->
-                        val selected = day.meals[mealIndex] == meal
-                        // Tapping the selected choice again returns the meal to "unplanned".
-                        val next = if (selected) MissionMeal.UNPLANNED else meal
-                        SegmentedButton(
-                            selected = selected,
-                            onClick = { onUpdate { it.toUpdate().withMeal(mealIndex, next) } },
-                            shape = SegmentedButtonDefaults.itemShape(position, choices.size),
-                            icon = {},
-                        ) { Text(stringResource(meal.shortLabelResource()), maxLines = 1) }
-                    }
-                }
-            }
-        }
-    }
-}
-
-private val MEAL_LABEL_WIDTH = 76.dp
 private val DAY_SWIPE_DISTANCE = 64.dp

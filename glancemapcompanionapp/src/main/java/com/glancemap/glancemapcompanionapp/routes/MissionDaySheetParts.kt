@@ -4,7 +4,6 @@ package com.glancemap.glancemapcompanionapp.routes
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,7 +13,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.Terrain
 import androidx.compose.material.icons.filled.Today
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -32,47 +30,6 @@ import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 import java.util.Locale
 import kotlin.math.roundToInt
-
-@Composable
-internal fun MissionSheetNight(
-    day: MissionPlanDay,
-    actions: MissionDaySheetActions,
-) {
-    val types = MissionOvernight.entries.filterNot { it == MissionOvernight.UNPLANNED }
-    val bookings = listOf(MissionBooking.TO_BOOK, MissionBooking.BOOKED, MissionBooking.NOT_REQUIRED)
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(stringResource(R.string.adventure_overnight), style = MaterialTheme.typography.titleSmall)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            types.forEach { type ->
-                val selected = day.accommodation == type
-                val next = if (selected) MissionOvernight.UNPLANNED else type
-                FilterChip(
-                    selected = selected,
-                    onClick = { actions.onUpdate { it.toUpdate().copy(overnightType = next) } },
-                    label = { Text(stringResource(type.labelResource())) },
-                )
-            }
-        }
-        TextButton(onClick = actions.onDetails) {
-            Text(
-                day.overnight ?: stringResource(R.string.adventure_place_name),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        if (day.accommodation.isBookable()) {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                bookings.forEach { booking ->
-                    FilterChip(
-                        selected = (day.booking ?: MissionBooking.NOT_REQUIRED) == booking,
-                        onClick = { actions.onUpdate { it.toUpdate().copy(booking = booking) } },
-                        label = { Text(stringResource(booking.labelResource())) },
-                    )
-                }
-            }
-        }
-    }
-}
 
 @Composable
 internal fun MissionSheetActionRow(
