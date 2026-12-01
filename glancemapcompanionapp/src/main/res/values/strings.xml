@@ -781,6 +781,9 @@
     <string name="map_tools_settings_activity_bike">Bike</string>
     <string name="map_tools_settings_body_weight">Body weight: %1$.1f kg</string>
     <string name="map_tools_settings_backpack_weight">Backpack weight: %1$.1f kg</string>
+    <string name="map_tools_settings_resting_kcal">Resting energy: %1$,d kcal / day</string>
+    <string name="map_tools_settings_resting_kcal_auto">Resting energy: ≈ %1$,d kcal / day (from body weight)</string>
+    <string name="map_tools_settings_resting_kcal_reset">Use the estimate from body weight</string>
     <string name="map_tools_settings_bike_weight">Bike weight: %1$.1f kg</string>
     <string name="map_tools_settings_sensors_heading">Sensor capabilities</string>
     <string name="map_tools_settings_sensor_available">Available</string>

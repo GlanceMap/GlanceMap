@@ -1,9 +1,8 @@
 package com.glancemap.glancemapcompanionapp.routes
 
 import com.glancemap.glancemapcompanionapp.map.PhoneGeneralSettings
-import com.glancemap.trailcore.recording.RecordingCalorieEstimate
+import com.glancemap.glancemapcompanionapp.map.restingKcal
 import com.glancemap.trailcore.recording.estimatePlannedCalories
-import com.glancemap.trailcore.recording.plannedDayEnergyKcal
 
 /** Runs the shared recording calorie model over this day's planned GPX section. */
 internal fun RouteLibraryRouteDetails.missionDayEnergy(
@@ -22,8 +21,9 @@ internal fun RouteLibraryRouteDetails.missionDayEnergy(
         )
     return MissionDayEnergy(
         activityKcal = activity.grossKcal,
-        dayKcal = plannedDayEnergyKcal(activity, general.userWeightKg),
+        // The walk's active energy plus a whole day at rest, from the profile's resting energy when set.
+        dayKcal = activity.activeKcal + general.restingKcal(),
     )
 }
 
-internal fun PhoneGeneralSettings.restDayKcal(): Double = plannedDayEnergyKcal(RecordingCalorieEstimate(), userWeightKg)
+internal fun PhoneGeneralSettings.restDayKcal(): Double = restingKcal()

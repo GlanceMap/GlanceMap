@@ -5,6 +5,8 @@ import android.text.format.DateFormat
 import com.glancemap.glancemapcompanionapp.weather.WeatherForecastModel
 import com.glancemap.glancemapcompanionapp.weather.WeatherForecastModelSelection
 import com.glancemap.glancemapcompanionapp.weather.WeatherUnits
+import com.glancemap.trailcore.recording.RecordingCalorieEstimate
+import com.glancemap.trailcore.recording.plannedDayEnergyKcal
 
 internal enum class PhoneActivityProfile(
     val storageValue: String,
@@ -28,9 +30,12 @@ internal data class PhoneGeneralSettings(
     val bikeWeightKg: Float = DEFAULT_PHONE_BIKE_WEIGHT_KG,
     val timeFormat: PhoneTimeFormat = PhoneTimeFormat.SYSTEM,
     val weatherModel: WeatherForecastModel = WeatherForecastModel.AUTOMATIC,
+    /** The hiker's own resting energy for a whole day, in kcal; null uses the estimate from body weight. */
+    val restingKcalPerDay: Int? = null,
 ) {
     fun normalized(): PhoneGeneralSettings =
         copy(
+            restingKcalPerDay = restingKcalPerDay?.coerceIn(MIN_PHONE_RESTING_KCAL, MAX_PHONE_RESTING_KCAL),
             userWeightKg = userWeightKg.coerceIn(MIN_PHONE_USER_WEIGHT_KG, MAX_PHONE_USER_WEIGHT_KG),
             backpackWeightKg = backpackWeightKg.coerceIn(MIN_PHONE_BACKPACK_WEIGHT_KG, MAX_PHONE_BACKPACK_WEIGHT_KG),
             bikeWeightKg = bikeWeightKg.coerceIn(MIN_PHONE_BIKE_WEIGHT_KG, MAX_PHONE_BIKE_WEIGHT_KG),
@@ -67,6 +72,7 @@ internal class PhoneGeneralSettingsPreferences(
             bikeWeightKg = preferences.getFloat(KEY_BIKE_WEIGHT_KG, DEFAULT_PHONE_BIKE_WEIGHT_KG),
             timeFormat = PhoneTimeFormat.fromStorageValue(preferences.getString(KEY_TIME_FORMAT, null)),
             weatherModel = WeatherForecastModel.fromStorageValue(preferences.getString(KEY_WEATHER_MODEL, null)),
+            restingKcalPerDay = preferences.getInt(KEY_RESTING_KCAL, 0).takeIf { it > 0 },
         ).normalized()
 
     fun isOnlineSearchEnabled(): Boolean = preferences.getBoolean(KEY_ONLINE_SEARCH_ENABLED, true)
@@ -92,6 +98,7 @@ internal class PhoneGeneralSettingsPreferences(
             .putFloat(KEY_BIKE_WEIGHT_KG, normalized.bikeWeightKg)
             .putString(KEY_TIME_FORMAT, normalized.timeFormat.storageValue)
             .putString(KEY_WEATHER_MODEL, normalized.weatherModel.storageValue)
+            .putInt(KEY_RESTING_KCAL, normalized.restingKcalPerDay ?: 0)
             .apply()
         applyFormats(normalized)
         return normalized
@@ -106,6 +113,7 @@ internal class PhoneGeneralSettingsPreferences(
         const val KEY_BIKE_WEIGHT_KG = "bike_weight_kg"
         const val KEY_TIME_FORMAT = "time_format"
         const val KEY_WEATHER_MODEL = "weather_model"
+        const val KEY_RESTING_KCAL = "resting_kcal_per_day"
         const val KEY_ONLINE_SEARCH_ENABLED = "online_search_enabled"
         const val KEY_ONLINE_ROUTING_ENABLED = "online_routing_enabled"
     }
@@ -120,3 +128,14 @@ internal const val MAX_PHONE_BACKPACK_WEIGHT_KG = 40f
 internal const val DEFAULT_PHONE_BIKE_WEIGHT_KG = 12f
 internal const val MIN_PHONE_BIKE_WEIGHT_KG = 5f
 internal const val MAX_PHONE_BIKE_WEIGHT_KG = 40f
+
+/** Resting energy for a whole day estimated from body weight, at the calorie model's 1 kcal per kg per hour. */
+internal fun PhoneGeneralSettings.estimatedRestingKcal(): Double = plannedDayEnergyKcal(NO_ACTIVITY, userWeightKg)
+
+private val NO_ACTIVITY = RecordingCalorieEstimate()
+
+/** Resting energy for a whole day: the hiker's own value when set, else the estimate from body weight. */
+internal fun PhoneGeneralSettings.restingKcal(): Double = restingKcalPerDay?.toDouble() ?: estimatedRestingKcal()
+
+internal const val MIN_PHONE_RESTING_KCAL = 800
+internal const val MAX_PHONE_RESTING_KCAL = 4_000

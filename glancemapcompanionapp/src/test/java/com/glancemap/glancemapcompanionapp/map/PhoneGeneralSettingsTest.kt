@@ -35,4 +35,17 @@ class PhoneGeneralSettingsTest {
         assertEquals(MAX_PHONE_BACKPACK_WEIGHT_KG, normalized.backpackWeightKg, 0f)
         assertEquals(MIN_PHONE_BIKE_WEIGHT_KG, normalized.bikeWeightKg, 0f)
     }
+
+    @Test
+    fun restingEnergyFollowsBodyWeightUntilTheHikerSetsTheirOwn() {
+        val defaults = PhoneGeneralSettings(userWeightKg = 70f)
+        // 1 kcal per kg per hour over 24 hours, as the day need has always used.
+        assertEquals(1_680.0, defaults.estimatedRestingKcal(), 0.5)
+        assertEquals(defaults.estimatedRestingKcal(), defaults.restingKcal(), 0.0)
+
+        val own = defaults.copy(restingKcalPerDay = 1_500)
+        assertEquals(1_500.0, own.restingKcal(), 0.0)
+        assertEquals(MIN_PHONE_RESTING_KCAL, defaults.copy(restingKcalPerDay = 10).normalized().restingKcalPerDay)
+        assertEquals(MAX_PHONE_RESTING_KCAL, defaults.copy(restingKcalPerDay = 99_999).normalized().restingKcalPerDay)
+    }
 }

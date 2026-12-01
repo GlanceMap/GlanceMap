@@ -34,6 +34,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -45,6 +46,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -54,6 +56,7 @@ import com.glancemap.glancemapcompanionapp.localization.phoneLanguagePicker
 import com.glancemap.glancemapcompanionapp.weather.WeatherForecastModel
 import java.io.File
 import java.util.Locale
+import kotlin.math.roundToInt
 
 internal data class MapToolsMapsState(
     val source: PhoneMapSource,
@@ -880,6 +883,7 @@ private fun mapToolsActivitySettings(
         onValueChange = { value -> onSettingsChanged(settings.copy(backpackWeightKg = value)) },
         valueRange = MIN_PHONE_BACKPACK_WEIGHT_KG..MAX_PHONE_BACKPACK_WEIGHT_KG,
     )
+    phoneRestingEnergySetting(settings, onSettingsChanged)
     if (settings.activityProfile == PhoneActivityProfile.BIKE) {
         Text(stringResource(R.string.map_tools_settings_bike_weight, settings.bikeWeightKg))
         Slider(
@@ -965,3 +969,39 @@ private fun phoneTimeFormatSetting(
         onSelect = { format -> onSettingsChanged(settings.copy(timeFormat = format)) },
     )
 }
+
+/**
+ * Resting energy for a whole day, used with the walk's active energy for each Mission Plan day's food need.
+ * Until the hiker sets their own value it follows body weight; Use estimate goes back to that.
+ */
+@Composable
+private fun phoneRestingEnergySetting(
+    settings: PhoneGeneralSettings,
+    onSettingsChanged: (PhoneGeneralSettings) -> Unit,
+) {
+    val estimate = settings.estimatedRestingKcal().roundToInt()
+    val own = settings.restingKcalPerDay
+    Text(
+        if (own == null) {
+            stringResource(R.string.map_tools_settings_resting_kcal_auto, estimate)
+        } else {
+            stringResource(R.string.map_tools_settings_resting_kcal, own)
+        },
+    )
+    Slider(
+        value = (own ?: estimate).toFloat(),
+        onValueChange = { value ->
+            val rounded = (value / RESTING_KCAL_STEP).roundToInt() * RESTING_KCAL_STEP
+            onSettingsChanged(settings.copy(restingKcalPerDay = rounded))
+        },
+        valueRange = MIN_PHONE_RESTING_KCAL.toFloat()..MAX_PHONE_RESTING_KCAL.toFloat(),
+        modifier = Modifier.testTag("settings-resting-kcal"),
+    )
+    if (own != null) {
+        TextButton(onClick = { onSettingsChanged(settings.copy(restingKcalPerDay = null)) }) {
+            Text(stringResource(R.string.map_tools_settings_resting_kcal_reset))
+        }
+    }
+}
+
+private const val RESTING_KCAL_STEP = 50
