@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.Terrain
@@ -123,21 +124,35 @@ internal fun RowScope.MissionStatTile(
     label: String,
     value: String,
     highlighted: Boolean = false,
+    /** A small icon after the label, such as (i) for a tile that explains itself when tapped. */
+    labelIcon: ImageVector? = null,
+    onClick: (() -> Unit)? = null,
 ) {
-    Surface(
-        Modifier.weight(1f),
-        shape = MaterialTheme.shapes.small,
-        color =
-            if (highlighted) {
-                MaterialTheme.colorScheme.tertiaryContainer
-            } else {
-                MaterialTheme.colorScheme.surfaceContainerHigh
-            },
-    ) {
+    val color =
+        if (highlighted) {
+            MaterialTheme.colorScheme.tertiaryContainer
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerHigh
+        }
+    val content: @Composable () -> Unit = {
         Column(Modifier.padding(8.dp)) {
-            Text(label, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    label,
+                    Modifier.weight(1f, fill = false),
+                    style = MaterialTheme.typography.labelSmall,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                labelIcon?.let { Icon(it, null, Modifier.padding(start = 2.dp).size(14.dp)) }
+            }
             Text(value, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1)
         }
+    }
+    if (onClick == null) {
+        Surface(Modifier.weight(1f), shape = MaterialTheme.shapes.small, color = color, content = content)
+    } else {
+        Surface(onClick, Modifier.weight(1f), shape = MaterialTheme.shapes.small, color = color, content = content)
     }
 }
 

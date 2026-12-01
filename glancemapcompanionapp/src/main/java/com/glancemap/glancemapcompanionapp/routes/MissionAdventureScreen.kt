@@ -61,7 +61,6 @@ import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryItem
 import com.glancemap.glancemapcompanionapp.library.libraryItemSummary
-import kotlin.math.roundToInt
 
 @Suppress(
     "LongMethod",
@@ -664,50 +663,6 @@ private fun MissionUseRouteDialog(
 }
 
 @Composable
-private fun MissionAdventureSummary(totals: MissionAdventureTotals) {
-    Card(
-        Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
-    ) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                MissionStatTile(stringResource(R.string.recap_distance), totals.distanceMeters.toMissionPlanDistance())
-                MissionStatTile(
-                    stringResource(R.string.day_sheet_up_down),
-                    "↑${totals.ascentMeters.roundToInt()} ↓${totals.descentMeters.roundToInt()} m",
-                )
-                MissionStatTile(stringResource(R.string.recap_walking), totals.walkingSeconds.toMissionPlanDuration())
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                MissionStatTile(stringResource(R.string.recap_burn_per_person), totals.activityKcal.kcalOrDash())
-                MissionStatTile(stringResource(R.string.recap_meals_to_pack), totals.packedMeals.toString())
-                MissionStatTile(
-                    stringResource(R.string.recap_nights_to_book),
-                    totals.unbookedNights.toString(),
-                    highlighted = totals.unbookedNights > 0,
-                )
-            }
-            Text(
-                stringResource(
-                    R.string.recap_meal_breakdown,
-                    totals.breakfasts,
-                    totals.lunches,
-                    totals.dinners,
-                    totals.providedMeals,
-                ),
-                style = MaterialTheme.typography.bodySmall,
-            )
-            MissionAdventureOutstanding(totals)
-            Text(
-                stringResource(R.string.recap_energy_hint),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
-}
-
-@Composable
 private fun MissionRecapActions(
     uiState: MissionPlanUiState,
     onUpdateWeather: () -> Unit,
@@ -739,38 +694,6 @@ private fun MissionRecapActions(
                 ?: stringResource(R.string.recap_weather_not_loaded),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-}
-
-@Composable
-private fun MissionAdventureOutstanding(totals: MissionAdventureTotals) {
-    if (totals.missingRoutes > 0) {
-        Text(
-            stringResource(
-                R.string.adventure_incomplete_distance,
-                totals.missingRoutes,
-            ),
-            color = MaterialTheme.colorScheme.error,
-            style = MaterialTheme.typography.bodySmall,
-        )
-    }
-    if (totals.unbookedNights > 0) {
-        Text(
-            stringResource(
-                R.string.adventure_nights_to_book,
-                totals.unbookedNights,
-            ),
-            style = MaterialTheme.typography.bodySmall,
-        )
-    }
-    if (totals.unplannedItems > 0) {
-        Text(
-            stringResource(
-                R.string.adventure_unplanned_items,
-                totals.unplannedItems,
-            ),
-            style = MaterialTheme.typography.bodySmall,
         )
     }
 }

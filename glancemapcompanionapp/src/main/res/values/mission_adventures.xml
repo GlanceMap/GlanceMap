@@ -84,9 +84,14 @@
     </plurals>
     <string name="adventure_meals_to_carry">Meal portions to carry: %1$d · View breakdown</string>
     <string name="adventure_meal_totals">To pack · Breakfast: %1$d · Lunch: %2$d · Dinner: %3$d\nProvided or bought: %4$d</string>
-    <string name="adventure_incomplete_distance">Routes missing: %1$d · distance and elevation totals are incomplete</string>
-    <string name="adventure_nights_to_book">Nights to book: %1$d</string>
-    <string name="adventure_unplanned_items">Meals or nights still to plan: %1$d</string>
+    <plurals name="adventure_routes_missing">
+        <item quantity="one">%1$d route missing</item>
+        <item quantity="other">%1$d routes missing</item>
+    </plurals>
+    <plurals name="adventure_items_to_plan">
+        <item quantity="one">%1$d meal or night to plan</item>
+        <item quantity="other">%1$d meals or nights to plan</item>
+    </plurals>
     <string name="adventure_location_needed">Choose a weather location</string>
     <string name="adventure_weather_date_needed">Add dates for weather</string>
     <string name="adventure_forecast_later">Forecast available closer to departure</string>
