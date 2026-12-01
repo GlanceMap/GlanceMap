@@ -41,6 +41,9 @@ data class MissionAdventure(
     val defaultStartTime: String? = null,
     @field:SerializedName("stageSplit")
     private val savedStageSplit: MissionStageSplit? = null,
+    /** Planned stops per hiking day, in minutes; new hiking days start with it. Missing in older plans. */
+    @field:SerializedName("defaultBreakMinutes")
+    val defaultBreakMinutes: Int? = null,
 ) {
     val stageSplit: MissionStageSplit
         get() = savedStageSplit ?: MissionStageSplit.WALKING_TIME
@@ -51,6 +54,9 @@ data class MissionAdventure(
             defaultStartTime == null || runCatching { LocalTime.parse(defaultStartTime) }.isSuccess,
         ) { "The adventure start time is invalid." }
         require(people in 1..99) { "An adventure must have between 1 and 99 hikers." }
+        require(
+            defaultBreakMinutes == null || defaultBreakMinutes in 1..MAX_MISSION_BREAK_MINUTES,
+        ) { "The adventure's daily breaks are invalid." }
         require(
             startDate == null || runCatching { LocalDate.parse(startDate) }.isSuccess,
         ) { "The adventure start date is invalid." }
@@ -72,6 +78,8 @@ data class MissionAdventureUpdate(
     /** Usual local start (`HH:mm`) of a hiking day, or null to leave days without one. */
     val defaultStartTime: String? = null,
     val stageSplit: MissionStageSplit = MissionStageSplit.WALKING_TIME,
+    /** Planned stops per hiking day, in minutes; 0 for none. */
+    val defaultBreakMinutes: Int = 0,
 ) {
     val dayCount: Int
         get() = (ChronoUnit.DAYS.between(LocalDate.parse(startDate), LocalDate.parse(endDate)) + 1).toInt()
@@ -79,6 +87,7 @@ data class MissionAdventureUpdate(
     init {
         require(name.isNotBlank()) { "Give this adventure a name." }
         require(people in 1..99) { "An adventure must have between 1 and 99 hikers." }
+        require(defaultBreakMinutes in 0..MAX_MISSION_BREAK_MINUTES) { "Choose daily breaks of at most 10 hours." }
         require(
             ChronoUnit.DAYS.between(LocalDate.parse(startDate), LocalDate.parse(endDate)) in 0..365,
         ) { "Choose an adventure lasting between 1 and 366 days." }
@@ -101,6 +110,20 @@ internal fun List<MissionPlanDay>.scheduleAdventure(
             )
     }
 }
+
+/**
+ * Daily breaks after the adventure's default changed from [previous] to [next] (null for none). New hiking days
+ * take [next]; existing hiking days still on [previous] follow it, and a day given its own breaks keeps them.
+ */
+internal fun List<MissionPlanDay>.withDefaultBreaks(
+    existingDayIds: Set<String>,
+    previous: Int?,
+    next: Int?,
+): List<MissionPlanDay> =
+    map { day ->
+        val follows = day.id !in existingDayIds || day.breakMinutes == previous
+        if (!day.isRestDay && follows) day.copy(breakMinutes = next) else day
+    }
 
 data class MissionAdventureTotals(
     val distanceMeters: Double,

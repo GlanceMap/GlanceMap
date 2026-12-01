@@ -36,6 +36,12 @@ internal sealed interface MissionRouteSource {
     ) : MissionRouteSource
 }
 
+/** What the New adventure popup needs to load a GPX: the Library's routes and a way to save a file into it. */
+internal class MissionAdventureGpxPick(
+    val routes: List<RouteLibraryRoute>,
+    val onImport: (Uri, (RouteLibraryRoute?) -> Unit) -> Unit,
+)
+
 /** The Library route for [source], saving a GPX file into the Library first, as Save does in the Library. */
 internal suspend fun RouteLibraryRepository.routeIdFor(source: MissionRouteSource): String =
     when (source) {

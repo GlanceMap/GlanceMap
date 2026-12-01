@@ -137,7 +137,7 @@ internal fun MissionTimeDialog(
 }
 
 @Composable
-private fun MissionBreaksDialog(
+internal fun MissionBreaksDialog(
     minutes: Int,
     onDismiss: () -> Unit,
     onPick: (Int) -> Unit,
@@ -164,7 +164,7 @@ private fun MissionBreaksDialog(
 }
 
 @Composable
-private fun Int.toBreakText(): String =
+internal fun Int.toBreakText(): String =
     when {
         this <= 0 -> stringResource(R.string.day_schedule_no_breaks)
         this < MINUTES_PER_HOUR -> stringResource(R.string.day_schedule_minutes, this)

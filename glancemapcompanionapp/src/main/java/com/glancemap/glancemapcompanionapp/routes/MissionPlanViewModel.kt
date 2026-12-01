@@ -158,6 +158,32 @@ class MissionPlanViewModel(
         onPlanned: () -> Unit,
     ) = planAdventureRoute({ requireNotNull(routeLibraryRepository.importRoute(uri).selectedRouteId) }, onPlanned)
 
+    /** Saves a GPX file into the Library for a new adventure; [onImported] gets its route, or null on failure. */
+    fun importLibraryRoute(
+        uri: Uri,
+        onImported: (RouteLibraryRoute?) -> Unit,
+    ) {
+        viewModelScope.launch {
+            val route =
+                runCatching {
+                    withContext(Dispatchers.IO) {
+                        val library = routeLibraryRepository.importRoute(uri)
+                        library.routes.firstOrNull { it.id == library.selectedRouteId }
+                    }
+                }.onFailure { if (it is CancellationException) throw it }
+                    .getOrNull()
+            if (route == null) {
+                _uiState.value =
+                    _uiState.value.copy(
+                        message =
+                            getApplication<android.app.Application>()
+                                .getString(R.string.route_library_could_not_import_the_gpx_route),
+                    )
+            }
+            onImported(route)
+        }
+    }
+
     /** Creates the adventure in [update] and splits one GPX across its days, as for a whole trip. */
     internal fun createAdventureFromRoute(
         source: MissionRouteSource,

@@ -1656,6 +1656,18 @@ internal fun FilePickerScreen(
                                 missionArrivalPick.begin(dayId)
                             },
                             onInsertDayOff = missionPlanViewModel::insertDayOff,
+                            onCreateAdventureWithRoute = { update, routeId ->
+                                missionPlanViewModel.createAdventureFromRoute(
+                                    MissionRouteSource.Library(routeId),
+                                    update,
+                                ) {}
+                            },
+                            onImportGpx = { uri, done ->
+                                missionPlanViewModel.importLibraryRoute(uri) { route ->
+                                    routeLibraryViewModel.refresh()
+                                    done(route)
+                                }
+                            },
                             onClose = {
                                 libraryMapTool = null
                                 activeHomeArea = CompanionHomeArea.MAP

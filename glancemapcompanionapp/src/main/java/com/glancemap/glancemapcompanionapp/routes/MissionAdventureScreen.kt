@@ -109,6 +109,10 @@ fun MissionPlanScreen(
     onMarkDayDone: ((String) -> Unit)? = null,
     /** Inserts a day off before a hiking day, moving the stages back; the callback gets the new day's id. */
     onInsertDayOff: (String, (String) -> Unit) -> Unit = { _, _ -> },
+    /** Creates a new adventure and splits the GPX loaded in its popup across its days. */
+    onCreateAdventureWithRoute: (MissionAdventureUpdate, String) -> Unit = { _, _ -> },
+    /** Saves a GPX file into the Library from the New adventure popup; the callback gets its route or null. */
+    onImportGpx: (Uri, (RouteLibraryRoute?) -> Unit) -> Unit = { _, done -> done(null) },
     /** Leaves Mission Plan straight for the map, with the side menu closed. */
     onClose: (() -> Unit)? = null,
 ) {
@@ -465,11 +469,17 @@ fun MissionPlanScreen(
             adventure = adventureToEdit,
             existingDays = if (adventureToEdit == null) 0 else uiState.planDays.size,
             onDismiss = { editAdventure = false },
-            onSave = { update ->
-                onSaveAdventure(adventureToEdit?.id, update)
+            onSave = { update, routeId ->
+                val editing = adventureToEdit
+                if (editing == null && routeId != null) {
+                    onCreateAdventureWithRoute(update, routeId)
+                } else {
+                    onSaveAdventure(editing?.id, update)
+                }
                 showAdventures = false
                 editAdventure = false
             },
+            gpxPick = MissionAdventureGpxPick(routes, onImportGpx).takeIf { adventureToEdit == null },
         )
     }
     routeDayId?.let { id ->
@@ -548,7 +558,7 @@ private fun MissionAdventure.adventureSchedule(dayCount: Int): String =
 
 @Suppress("LongParameterList") // One picker serves a single day and the whole adventure.
 @Composable
-private fun MissionRoutePicker(
+internal fun MissionRoutePicker(
     title: String,
     routes: List<RouteLibraryRoute>,
     onPick: (String) -> Unit,

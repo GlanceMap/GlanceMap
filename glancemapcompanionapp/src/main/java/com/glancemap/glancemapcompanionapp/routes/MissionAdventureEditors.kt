@@ -2,6 +2,8 @@
 
 package com.glancemap.glancemapcompanionapp.routes
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,23 +17,25 @@ import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.hike.phoneHikeMissionSuggestedDays
 import com.glancemap.glancemapcompanionapp.weather.WeatherForecastLocation
 import java.time.Instant
 import java.time.LocalDate
@@ -47,7 +51,9 @@ internal fun MissionAdventureEditor(
     adventure: MissionAdventure?,
     existingDays: Int,
     onDismiss: () -> Unit,
-    onSave: (MissionAdventureUpdate) -> Unit,
+    /** Saves the adventure; a new one also gets the id of the GPX loaded for it, which is split across its days. */
+    onSave: (MissionAdventureUpdate, routeId: String?) -> Unit,
+    gpxPick: MissionAdventureGpxPick? = null,
 ) {
     var name by remember { mutableStateOf(adventure?.name.orEmpty()) }
     var start by remember { mutableStateOf(adventure?.startDate ?: LocalDate.now().toString()) }
@@ -57,13 +63,37 @@ internal fun MissionAdventureEditor(
                 ?: LocalDate.parse(start).plusDays((existingDays - 1).coerceAtLeast(0).toLong()).toString(),
         )
     }
-    var people by remember { mutableStateOf((adventure?.people ?: 1).toString()) }
+    var people by remember { mutableIntStateOf(adventure?.people ?: 1) }
     var notes by remember { mutableStateOf(adventure?.notes.orEmpty()) }
+    var notesOpen by remember { mutableStateOf(notes.isNotBlank()) }
     var startTime by remember { mutableStateOf(adventure?.defaultStartTime ?: MISSION_DEFAULT_START_TIME) }
+    var breakMinutes by remember { mutableIntStateOf(adventure?.defaultBreakMinutes ?: 0) }
     var stageSplit by rememberSaveable { mutableStateOf(adventure?.stageSplit ?: MissionStageSplit.WALKING_TIME) }
+    var route by remember { mutableStateOf<RouteLibraryRoute?>(null) }
+    var pickingRoute by remember { mutableStateOf(false) }
+    var importing by remember { mutableStateOf(false) }
     var pickStartTime by remember { mutableStateOf(false) }
+    var pickBreaks by remember { mutableStateOf(false) }
     var dateField by remember { mutableStateOf<Int?>(null) }
     var error by remember { mutableStateOf<Int?>(null) }
+    val days = (ChronoUnit.DAYS.between(LocalDate.parse(start), LocalDate.parse(end)) + 1).toInt()
+    val dayRange = existingDays.coerceAtLeast(1)..MAX_ADVENTURE_DAYS
+    val setDays = { count: Int -> end = LocalDate.parse(start).plusDays(count - 1L).toString() }
+    // A loaded GPX suggests about seven hours of walking a day, as Plan as a mission does.
+    val useRoute = { picked: RouteLibraryRoute ->
+        route = picked
+        setDays(phoneHikeMissionSuggestedDays(picked.summary.estimatedDurationSeconds).coerceIn(dayRange))
+    }
+    val importLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            if (uri != null && gpxPick != null) {
+                importing = true
+                gpxPick.onImport(uri) { imported ->
+                    importing = false
+                    imported?.let(useRoute)
+                }
+            }
+        }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(if (adventure == null) R.string.adventure_new else R.string.adventure_edit)) },
@@ -76,45 +106,65 @@ internal fun MissionAdventureEditor(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Column(Modifier.weight(1f)) {
-                        Text(stringResource(R.string.adventure_start_date), style = MaterialTheme.typography.labelSmall)
-                        OutlinedButton(onClick = { dateField = 0 }) { Text(start.missionPlanDateLabel() ?: start) }
-                    }
-                    Column(Modifier.weight(1f)) {
-                        Text(stringResource(R.string.adventure_end_date), style = MaterialTheme.typography.labelSmall)
-                        OutlinedButton(onClick = { dateField = 1 }) { Text(end.missionPlanDateLabel() ?: end) }
-                    }
-                }
-                Column {
-                    Text(stringResource(R.string.adventure_daily_start), style = MaterialTheme.typography.labelSmall)
-                    OutlinedButton(onClick = { pickStartTime = true }) { Text(startTime) }
-                    Text(
-                        stringResource(R.string.adventure_daily_start_hint),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                if (adventure == null && gpxPick != null) {
+                    MissionAdventureGpxRow(
+                        route,
+                        importing,
+                        onLoad = { pickingRoute = true },
+                        onClear = { route = null },
                     )
                 }
-                MissionStageSplitPicker(
-                    split = stageSplit,
-                    onSelect = { stageSplit = it },
-                    showRebalanceHint = adventure != null,
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    MissionAdventureDatesRow(
+                        start = start,
+                        end = end,
+                        days = days,
+                        dayRange = dayRange,
+                        onPickStart = { dateField = 0 },
+                        onPickEnd = { dateField = 1 },
+                        onDays = { setDays(it.coerceIn(dayRange)) },
+                    )
+                    route?.let { loaded ->
+                        Text(
+                            stringResource(
+                                R.string.adventure_walking_per_day,
+                                (loaded.summary.estimatedDurationSeconds / days).toMissionPlanDuration(),
+                            ),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+                when {
+                    route != null -> MissionSplitChips(stageSplit) { stageSplit = it }
+                    adventure != null ->
+                        MissionStageSplitPicker(
+                            split = stageSplit,
+                            onSelect = { stageSplit = it },
+                            showRebalanceHint = true,
+                        )
+                }
+                MissionAdventureDailyRow(
+                    people = people,
+                    startTime = startTime,
+                    breakMinutes = breakMinutes,
+                    onPeople = { people = it },
+                    onPickStartTime = { pickStartTime = true },
+                    onPickBreaks = { pickBreaks = true },
                 )
-                OutlinedTextField(
-                    people,
-                    { people = it },
-                    label = { Text(stringResource(R.string.adventure_people)) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                OutlinedTextField(
-                    notes,
-                    { notes = it },
-                    label = { Text(stringResource(R.string.mission_plan_notes_optional)) },
-                    minLines = 2,
-                    modifier = Modifier.fillMaxWidth(),
-                )
+                if (notesOpen) {
+                    OutlinedTextField(
+                        notes,
+                        { notes = it },
+                        label = { Text(stringResource(R.string.mission_plan_notes_optional)) },
+                        minLines = 2,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                } else {
+                    TextButton(onClick = { notesOpen = true }, modifier = Modifier.testTag("adventure-editor-notes")) {
+                        Text(stringResource(R.string.adventure_add_notes))
+                    }
+                }
                 error?.let {
                     Text(
                         stringResource(it),
@@ -125,15 +175,12 @@ internal fun MissionAdventureEditor(
             }
         },
         confirmButton = {
-            TextButton(onClick = {
-                val count = ChronoUnit.DAYS.between(LocalDate.parse(start), LocalDate.parse(end)) + 1
-                val party = people.toIntOrNull()
+            TextButton(enabled = !importing, onClick = {
                 error =
                     when {
                         name.isBlank() -> R.string.adventure_name_required
-                        party == null || party !in 1..99 -> R.string.adventure_people_invalid
-                        count !in 1..366 -> R.string.adventure_dates_invalid
-                        count < existingDays -> R.string.adventure_dates_preserve_days
+                        days !in 1..MAX_ADVENTURE_DAYS -> R.string.adventure_dates_invalid
+                        days < existingDays -> R.string.adventure_dates_preserve_days
                         else -> null
                     }
                 if (error == null) {
@@ -142,17 +189,37 @@ internal fun MissionAdventureEditor(
                             name = name.trim(),
                             startDate = start,
                             endDate = end,
-                            people = requireNotNull(party),
+                            people = people,
                             notes = notes,
                             defaultStartTime = startTime,
                             stageSplit = stageSplit,
+                            defaultBreakMinutes = breakMinutes,
                         ),
+                        route?.id,
                     )
                 }
-            }) { Text(stringResource(R.string.common_action_save)) }
+            }) {
+                Text(stringResource(if (adventure == null) R.string.adventure_create else R.string.common_action_save))
+            }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_action_cancel)) } },
     )
+    if (pickingRoute && gpxPick != null) {
+        MissionRoutePicker(
+            title = stringResource(R.string.adventure_load_route),
+            routes = gpxPick.routes,
+            onPick = { id ->
+                pickingRoute = false
+                gpxPick.routes.firstOrNull { it.id == id }?.let(useRoute)
+            },
+            onImport = {
+                pickingRoute = false
+                importLauncher.launch(arrayOf("*/*"))
+            },
+            onCreate = null,
+            onDismiss = { pickingRoute = false },
+        )
+    }
     if (pickStartTime) {
         MissionTimeDialog(
             title = stringResource(R.string.adventure_daily_start),
@@ -161,6 +228,16 @@ internal fun MissionAdventureEditor(
             onPick = {
                 startTime = it
                 pickStartTime = false
+            },
+        )
+    }
+    if (pickBreaks) {
+        MissionBreaksDialog(
+            minutes = breakMinutes,
+            onDismiss = { pickBreaks = false },
+            onPick = {
+                breakMinutes = it
+                pickBreaks = false
             },
         )
     }
@@ -181,6 +258,8 @@ internal fun MissionAdventureEditor(
         )
     }
 }
+
+private const val MAX_ADVENTURE_DAYS = 366
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

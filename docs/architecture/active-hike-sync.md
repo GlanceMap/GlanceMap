@@ -145,6 +145,12 @@ route files.
   or elevation gain across hiking days and skips days off. Initial boundaries use GPX points.
   Elevation gain falls back to distance when there is no ascent. Editing the preference
   preserves the current stops until the hiker chooses to rebalance.
+- The New adventure popup can load one GPX (from the Library or phone storage, saved to the Library
+  on pick). Its days counter sits beside Start and End and starts at about seven hours of walking a
+  day; **Split equally by** (Time / Distance / Climb) shows only once a GPX is loaded. Create saves
+  the adventure and splits that GPX across its hiking days. Drawing a new GPX stays on the overview.
+- **Breaks per day** is the adventure's default break. New hiking days start with it; changing it
+  moves the hiking days still on the previous default, and a day given its own breaks keeps them.
 - A full-route day sends the original GPX. A bounded day is exported as a disposable GPX in the
   companion cache immediately before transfer; it is not added to the route library.
 - The watch receives a normal GPX through the existing transfer flow. No watch navigation logic or

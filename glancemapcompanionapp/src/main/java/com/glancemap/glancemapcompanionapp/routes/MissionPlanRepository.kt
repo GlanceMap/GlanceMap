@@ -52,8 +52,17 @@ internal class MissionPlanRepository private constructor(
                     update.notes.normalizedMissionPlanText(),
                     update.defaultStartTime,
                     savedStageSplit = update.stageSplit.takeUnless { it == MissionStageSplit.WALKING_TIME },
+                    defaultBreakMinutes = update.defaultBreakMinutes.takeIf { it > 0 },
                 )
-            val days = current.days.filter { it.adventureId == adventureId }.scheduleAdventure(adventureId, update)
+            val existing = current.days.filter { it.adventureId == adventureId }
+            val days =
+                existing
+                    .scheduleAdventure(adventureId, update)
+                    .withDefaultBreaks(
+                        existingDayIds = existing.map(MissionPlanDay::id).toSet(),
+                        previous = current.adventures.firstOrNull { it.id == adventureId }?.defaultBreakMinutes,
+                        next = adventure.defaultBreakMinutes,
+                    )
             writeIndex(
                 current.copy(
                     adventures = current.adventures.filterNot { it.id == adventureId } + adventure,
@@ -129,6 +138,7 @@ internal class MissionPlanRepository private constructor(
                     adventureId = adventure.id,
                     plannedDate = date,
                     isRestDay = isRestDay,
+                    breakMinutes = adventure.defaultBreakMinutes.takeUnless { isRestDay },
                 )
             writeIndex(
                 current.copy(
