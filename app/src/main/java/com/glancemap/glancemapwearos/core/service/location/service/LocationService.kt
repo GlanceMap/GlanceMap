@@ -382,7 +382,7 @@ class LocationService : Service() {
                 telemetry = telemetry,
                 readAndStoreLocationPermissions = { readAndStoreLocationPermissions() },
                 updateSelfHealMonitor = { selfHealFailoverCoordinator.updateSelfHealMonitor() },
-                updateGnssDiagnostics = { updateGnssDiagnostics(enabled = latestGpsDebugTelemetry) },
+                updateGnssDiagnostics = { updateGnssDiagnostics(enabled = gnssStatusCollectorWanted()) },
                 foregroundRefresh = { refreshKeepAliveNotificationState() },
                 inspectLocationEnvironment = { requestSpec, state, nowElapsedMs ->
                     inspectLocationEnvironment(
@@ -1526,7 +1526,17 @@ class LocationService : Service() {
             fullDiagnostics = fullDiagnostics,
         )
         updateEnergySampling(captureActive)
-        updateGnssDiagnostics(enabled = fullDiagnostics)
+        updateGnssDiagnostics(enabled = gnssStatusCollectorWanted())
+    }
+
+    /**
+     * Satellite status is collected with full diagnostics, and during recording so watch-GPS
+     * points carry the used-satellite count that sets their point spacing. The coordinator still
+     * stays off while auto-fused location is the source.
+     */
+    private fun gnssStatusCollectorWanted(): Boolean {
+        val recording = isRecordingRuntimeReason(latestRuntimeReason)
+        return latestGpsDebugTelemetry || recording
     }
 
     private fun refreshKeepAliveNotificationState() {

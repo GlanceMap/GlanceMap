@@ -13,6 +13,8 @@ internal data class RecordingMotionSample(
     val cadenceSpm: Int?,
     val trustReportedSpeedWithoutAccuracy: Boolean = false,
     val delayedDelivery: RecordingDelayedDeliveryEvidence? = null,
+    /** Accuracy for the stationary radius only; see [resolveRecordingSpacingAccuracyMeters]. */
+    val spacingAccuracyMeters: Float? = accuracyMeters,
 )
 
 internal data class RecordingDelayedDeliveryEvidence(
@@ -88,6 +90,7 @@ internal class RecordingMovementConfidenceGate {
         candidate: RecordingMotionSample,
         activityProfile: String,
         previousFilterAccuracyMeters: Float? = previous?.accuracyMeters,
+        previousSpacingAccuracyMeters: Float? = previousFilterAccuracyMeters,
     ): RecordingMotionResult {
         val previousObservedStepCount = lastObservedStepCount
         val stepsAdvanced = observeStepProgress(previous, candidate)
@@ -132,9 +135,9 @@ internal class RecordingMovementConfidenceGate {
         }
         val stationaryRadiusMeters =
             recordingStationaryRadiusMeters(
-                candidate = candidate,
+                candidateAccuracyMeters = candidate.spacingAccuracyMeters,
                 activityProfile = activityProfile,
-                previousFilterAccuracyMeters = previousFilterAccuracyMeters,
+                previousAccuracyMeters = previousSpacingAccuracyMeters,
             )
         val radiusEvidence = evidence.copy(stationaryRadiusMeters = stationaryRadiusMeters)
         if (displacementMeters <= stationaryRadiusMeters) {
@@ -356,12 +359,12 @@ private fun RecordingMotionSample.reportedMotionAssessment(
 }
 
 private fun recordingStationaryRadiusMeters(
-    candidate: RecordingMotionSample,
+    candidateAccuracyMeters: Float?,
     activityProfile: String,
-    previousFilterAccuracyMeters: Float?,
+    previousAccuracyMeters: Float?,
 ): Double {
     val accuracyMeters =
-        listOfNotNull(previousFilterAccuracyMeters, candidate.accuracyMeters)
+        listOfNotNull(previousAccuracyMeters, candidateAccuracyMeters)
             .filter { it.isFinite() && it >= 0f }
             .maxOrNull()
             ?: RECORDING_FIX_FALLBACK_ACCURACY_M.toFloat()

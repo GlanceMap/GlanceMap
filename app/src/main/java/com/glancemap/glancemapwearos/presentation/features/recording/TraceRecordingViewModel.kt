@@ -13,6 +13,7 @@ import com.glancemap.glancemapwearos.core.service.diagnostics.RecordingScreenOff
 import com.glancemap.glancemapwearos.core.service.diagnostics.RecordingScreenOffDiagnostics
 import com.glancemap.glancemapwearos.core.service.location.model.GpsSignalSnapshot
 import com.glancemap.glancemapwearos.core.service.location.model.effectiveAccuracyMeters
+import com.glancemap.glancemapwearos.core.service.location.model.gnssSatellitesUsed
 import com.glancemap.glancemapwearos.core.service.location.policy.LocationFixPolicy
 import com.glancemap.glancemapwearos.core.service.location.policy.LocationSourceMode
 import com.glancemap.glancemapwearos.data.repository.GpxRepositoryImpl
@@ -986,9 +987,21 @@ class TraceRecordingViewModel(
                                 callbackGapMillis = liveCallbackGapMillis,
                                 expectedIntervalMillis = callbackGapTiming.expectedIntervalMillis,
                             ),
+                        spacingAccuracyMeters =
+                            resolveRecordingSpacingAccuracyMeters(
+                                filterAccuracyMeters = filterAccuracyMeters,
+                                accuracyInterpretation = accuracyProvenance.interpretation,
+                                satellitesUsed = location.gnssSatellitesUsed(),
+                            ),
                     ),
                 activityProfile = state.activityProfile,
                 previousFilterAccuracyMeters = previousFilterAccuracyMeters,
+                previousSpacingAccuracyMeters =
+                    resolveRecordingSpacingAccuracyMeters(
+                        filterAccuracyMeters = previousFilterAccuracyMeters,
+                        accuracyInterpretation = previousRecordedPoint?.accuracyInterpretation,
+                        satellitesUsed = previousRecordedPoint?.locationQuality?.gnssSatellitesUsed,
+                    ),
             )
         RecordingScreenOffDiagnostics.stop(
             activity = RecordingScreenOffActivity.SMART_TRACK,

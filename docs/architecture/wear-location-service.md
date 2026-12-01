@@ -127,12 +127,14 @@ the GPX. Which watches actually stop GPS in this mode has not been measured.
 
 ## Recording GNSS evidence
 
-`GnssDiagnosticsCoordinator` registers its `GnssStatus` callback only while full diagnostics
-capture is on, and only while the source is watch GPS (auto-fused keeps it off). The service
-then attaches the latest used-satellite count and mean C/N0 to an accepted `gps`-provider fix
-when the status report is within 3 s of the fix time, and a recording stores them per point.
-Without diagnostics capture no callback is registered and points carry no GNSS values, so
-normal recordings have no added GNSS-status cost.
+`GnssDiagnosticsCoordinator` registers its `GnssStatus` callback while full diagnostics
+capture is on or a recording (including automatic pause) is active, and only while the source
+is watch GPS (auto-fused keeps it off). The service then attaches the latest used-satellite
+count and mean C/N0 to an accepted `gps`-provider fix when the status report is within 3 s of
+the fix time, and a recording stores them per point and uses the count for point spacing
+(`docs/architecture/recording-gpx-metadata.md`). Without diagnostics capture the callback only
+counts satellites; its telemetry stays off. Its battery cost during recording has not been
+measured; status reports arrive about once a second, while the GNSS engine already runs.
 
 ## GPS chip test
 
