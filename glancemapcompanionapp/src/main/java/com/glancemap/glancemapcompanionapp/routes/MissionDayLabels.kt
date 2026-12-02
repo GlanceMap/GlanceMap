@@ -73,3 +73,11 @@ internal fun MissionBooking.labelResource(): Int =
 private val BOOKABLE_STAYS = setOf(MissionOvernight.REFUGE, MissionOvernight.CAMPSITE, MissionOvernight.OTHER)
 
 internal fun MissionOvernight.isBookable(): Boolean = this in BOOKABLE_STAYS
+
+/**
+ * True for names that are only digits and separators, such as "26 11:20" from a GPX timestamp; the row shows the
+ * route's name instead.
+ */
+internal fun String.looksLikeTimestamp(): Boolean = TIMESTAMP_NAME.matches(trim())
+
+private val TIMESTAMP_NAME = Regex("[0-9][0-9\\s:./-]*")

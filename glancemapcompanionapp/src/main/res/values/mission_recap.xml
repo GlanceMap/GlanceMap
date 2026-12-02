@@ -3,7 +3,6 @@
     <string name="recap_day_number">Day %1$d</string>
     <string name="recap_distance">Distance</string>
     <string name="recap_walking">Walking</string>
-    <string name="recap_burn_per_person">Burn / person</string>
     <string name="recap_meals_to_pack">Meals to pack</string>
     <string name="recap_nights_to_book">Nights to book</string>
     <string name="recap_meal_breakdown">To pack · Breakfast %1$d · Lunch %2$d · Dinner %3$d · Provided %4$d</string>
@@ -16,7 +15,9 @@
     <string name="recap_dinner_short">D</string>
     <string name="recap_meal_state">%1$s: %2$s</string>
     <string name="recap_night_to_book">%1$s · to book</string>
-    <string name="recap_energy_hint">Burn estimates use your profile weight, pack and the planned pace.</string>
+    <string name="recap_night_to_plan">Night to plan</string>
+    <string name="recap_food_per_hiker">Food / hiker</string>
+    <string name="recap_food_info_title">Energy for the trip</string>
     <string name="adventure_menu">Adventure actions</string>
     <string name="adventure_duplicate">Duplicate as scenario</string>
     <string name="adventure_duplicate_title">Duplicate as scenario</string>
@@ -87,7 +88,6 @@
     <string name="day_schedule_minutes">%1$d min</string>
     <string name="day_schedule_hours">%1$d h</string>
     <string name="day_schedule_hours_minutes">%1$d h %2$02d</string>
-    <string name="day_sheet_burn">Burn</string>
     <string name="day_sheet_energy_per_person">≈ %1$s kcal / person</string>
     <string name="day_sheet_energy_split">%1$s hiking + %2$s resting</string>
     <string name="day_sheet_energy_resting_only">Resting day</string>

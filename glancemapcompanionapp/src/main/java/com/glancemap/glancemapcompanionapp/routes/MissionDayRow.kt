@@ -13,17 +13,20 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.DragHandle
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material.icons.filled.Hotel
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -34,7 +37,10 @@ import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.weather.WeatherForecastLocation
 import kotlin.math.roundToInt
 
-/** One glanceable recap row: stats, weather, meals, night and planned burn. Tapping opens the day sheet. */
+/**
+ * One plain recap row with a divider under it: the day and its weather, the route, its numbers, then meals, the
+ * night and the day's food energy per hiker. Tapping opens the day sheet.
+ */
 @Suppress("LongParameterList") // The row reads the same immutable day state as the day sheet.
 @Composable
 internal fun MissionDayRow(
@@ -42,41 +48,44 @@ internal fun MissionDayRow(
     routeDay: MissionPlanDayUi?,
     weather: MissionDayWeatherUiState?,
     weatherLocation: WeatherForecastLocation?,
+    restDayKcal: Double,
     selected: Boolean,
     onOpen: () -> Unit,
     lifted: Boolean = false,
 ) {
-    val container =
-        when {
-            selected -> MaterialTheme.colorScheme.secondaryContainer
-            day.isRestDay -> MaterialTheme.colorScheme.surface
-            else -> MaterialTheme.colorScheme.surfaceVariant
-        }
-    Card(
+    val colors = MaterialTheme.colorScheme
+    Surface(
         onClick = onOpen,
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = container),
-        border = if (day.isRestDay) CardDefaults.outlinedCardBorder() else null,
-        elevation = CardDefaults.cardElevation(defaultElevation = if (lifted) LIFTED_ELEVATION else 0.dp),
+        color =
+            when {
+                lifted -> colors.surfaceContainerHigh
+                selected -> colors.secondaryContainer.copy(alpha = SELECTED_ALPHA)
+                else -> Color.Transparent
+            },
+        shadowElevation = if (lifted) LIFTED_ELEVATION else 0.dp,
     ) {
-        Column(
-            Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(3.dp),
-        ) {
-            MissionDayRowTitle(day, weather)
-            Text(
-                day.rowName(routeDay),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                style = MaterialTheme.typography.bodyMedium,
-            )
-            Text(
-                day.rowStats(routeDay, weatherLocation),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            MissionStopReviewWarning(day)
-            MissionDayRowFooter(day, routeDay)
+        Column {
+            Column(
+                Modifier.padding(horizontal = 4.dp, vertical = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(3.dp),
+            ) {
+                MissionDayRowTitle(day, weather)
+                Text(
+                    day.rowName(routeDay),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                Text(
+                    day.rowStats(routeDay, weatherLocation),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onSurfaceVariant,
+                )
+                MissionStopReviewWarning(day)
+                MissionDayRowFooter(day, if (day.isRestDay) restDayKcal else routeDay?.energy?.dayKcal)
+            }
+            HorizontalDivider(color = colors.outlineVariant)
         }
     }
 }
@@ -116,26 +125,42 @@ private fun MissionDayRowTitle(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
+        Icon(
+            Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
 @Composable
 private fun MissionDayRowFooter(
     day: MissionPlanDay,
-    routeDay: MissionPlanDayUi?,
+    foodKcal: Double?,
 ) {
+    val nightColor = if (day.nightNeedsAttention()) MaterialTheme.colorScheme.error else Color.Unspecified
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         MissionMealDots(day)
+        Icon(
+            Icons.Default.Hotel,
+            contentDescription = null,
+            modifier = Modifier.padding(start = 4.dp).size(16.dp),
+            tint = nightColor.takeOrElse { MaterialTheme.colorScheme.primary },
+        )
         Text(
             day.nightSummary(),
-            Modifier.weight(1f).padding(start = 4.dp),
+            Modifier.weight(1f),
             style = MaterialTheme.typography.labelMedium,
-            color = if (day.nightNeedsAttention()) MaterialTheme.colorScheme.error else Color.Unspecified,
+            color = nightColor,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-        routeDay?.energy?.activityKcal?.takeIf { it > 0.0 }?.let { kcal ->
-            Text(stringResource(R.string.recap_kcal, kcal.toKcalText()), style = MaterialTheme.typography.labelMedium)
+        foodKcal?.takeIf { it > 0.0 }?.let { kcal ->
+            Text(
+                stringResource(R.string.recap_kcal, kcal.toKcalText()),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }
@@ -197,7 +222,7 @@ internal fun MissionPlanDay.dayTitle(): String =
 
 @Composable
 private fun MissionPlanDay.rowName(routeDay: MissionPlanDayUi?): String =
-    name ?: when {
+    name?.takeUnless(String::looksLikeTimestamp) ?: when {
         isRestDay -> stringResource(R.string.adventure_day_off)
         else -> routeDay?.route?.displayName ?: stringResource(R.string.adventure_route_to_choose)
     }
@@ -221,7 +246,13 @@ private fun MissionPlanDay.rowStats(
 internal fun MissionPlanDay.nightSummary(): String {
     val label =
         overnight?.takeIf { accommodation != MissionOvernight.UNPLANNED }
-            ?: stringResource(accommodation.labelResource())
+            ?: stringResource(
+                if (accommodation == MissionOvernight.UNPLANNED) {
+                    R.string.recap_night_to_plan
+                } else {
+                    accommodation.labelResource()
+                },
+            )
     return if (booking == MissionBooking.TO_BOOK && accommodation.isBookable()) {
         stringResource(R.string.recap_night_to_book, label)
     } else {
@@ -235,3 +266,4 @@ private fun MissionPlanDay.nightNeedsAttention(): Boolean {
 }
 
 private val LIFTED_ELEVATION = 8.dp
+private const val SELECTED_ALPHA = 0.5f

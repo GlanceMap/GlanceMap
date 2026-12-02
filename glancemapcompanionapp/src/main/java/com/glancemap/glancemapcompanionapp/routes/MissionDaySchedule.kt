@@ -115,7 +115,7 @@ private fun MissionDayNumbers(briefing: TrailWindow) {
 
 /** One label and value, a third of the row wide; with [onClick] the value is underlined and opens its editor. */
 @Composable
-private fun RowScope.MissionScheduleCell(
+internal fun RowScope.MissionScheduleCell(
     label: String,
     value: String,
     modifier: Modifier = Modifier,

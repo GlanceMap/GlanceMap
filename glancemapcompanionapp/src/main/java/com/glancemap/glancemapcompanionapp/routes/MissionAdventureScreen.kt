@@ -259,7 +259,7 @@ fun MissionPlanScreen(
         } else {
             LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(RECAP_ROW_SPACING)) {
                 item {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Column(Modifier.padding(bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         val totals = uiState.adventureTotals()
                         // First row so it sits right under the title; it disappears once a route is set.
                         if (totals.hikingDays > 0 && uiState.planDays.none { it.routeId != null }) {
@@ -287,6 +287,7 @@ fun MissionPlanScreen(
                             routeDay = uiState.days.firstOrNull { it.day.id == day.id },
                             weather = uiState.weatherFor(day),
                             weatherLocation = uiState.restLocations[day.id],
+                            restDayKcal = uiState.restDayKcal,
                             selected = day.id == uiState.selectedDayId,
                             // A long-press that lifts a day off must not also open its sheet on release.
                             onOpen = { if (dragState.draggedDayId == null) sheetDayId = day.id },
@@ -708,8 +709,11 @@ private fun MissionRecapActions(
     }
 }
 
-/** Shared by the list layout and the drag maths, so a dragged row moves by whole row pitches. */
-private val RECAP_ROW_SPACING = 8.dp
+/**
+ * Shared by the list layout and the drag maths, so a dragged row moves by whole row pitches. Zero: day rows sit
+ * flush, each with its own divider.
+ */
+private val RECAP_ROW_SPACING = 0.dp
 
 /** Name, then the same distance, climb, descent and time line as the route's Library row. */
 @Composable

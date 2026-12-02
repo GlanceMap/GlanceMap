@@ -183,7 +183,9 @@ class MissionAdventureTest {
                 planDays = listOf(day, MissionPlanDay("hike", 2)),
                 adventures = listOf(MissionAdventure("trip", "Trip", people = 3)),
                 selectedAdventureId = "trip",
+                restDayKcal = 2_000.0,
             ).adventureTotals()
+        assertEquals(2_000.0, totals.foodKcal, 0.0)
         assertEquals(6, totals.packedMeals)
         assertEquals(3, totals.providedMeals)
         assertEquals(1, totals.restDays)

@@ -7,15 +7,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.Terrain
 import androidx.compose.material.icons.filled.Today
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -23,7 +20,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -73,43 +69,6 @@ private fun RowScope.MissionSheetAction(
                 textAlign = TextAlign.Center,
             )
         }
-    }
-}
-
-@Composable
-internal fun RowScope.MissionStatTile(
-    label: String,
-    value: String,
-    highlighted: Boolean = false,
-    /** A small icon after the label, such as (i) for a tile that explains itself when tapped. */
-    labelIcon: ImageVector? = null,
-    onClick: (() -> Unit)? = null,
-) {
-    val color =
-        if (highlighted) {
-            MaterialTheme.colorScheme.tertiaryContainer
-        } else {
-            MaterialTheme.colorScheme.surfaceContainerHigh
-        }
-    val content: @Composable () -> Unit = {
-        Column(Modifier.padding(8.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    label,
-                    Modifier.weight(1f, fill = false),
-                    style = MaterialTheme.typography.labelSmall,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                labelIcon?.let { Icon(it, null, Modifier.padding(start = 2.dp).size(14.dp)) }
-            }
-            Text(value, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1)
-        }
-    }
-    if (onClick == null) {
-        Surface(Modifier.weight(1f), shape = MaterialTheme.shapes.small, color = color, content = content)
-    } else {
-        Surface(onClick, Modifier.weight(1f), shape = MaterialTheme.shapes.small, color = color, content = content)
     }
 }
 

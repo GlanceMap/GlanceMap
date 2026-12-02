@@ -155,8 +155,13 @@ route files.
   companion cache immediately before transfer; it is not added to the route library.
 - The watch receives a normal GPX through the existing transfer flow. No watch navigation logic or
   watch-to-phone contract changes are required for this milestone.
-- The adventure recap lists one compact row per day (stats, saved weather, meals, night, planned
-  burn). Tapping a row opens a bottom sheet for meals, lodging, booking, start time and day actions.
+- The adventure recap opens with the trip's totals as two plain rows matching the day sheet:
+  distance, up/down and walking time, then food per hiker (tap for hiking + resting), meals to pack
+  (tap for the meal split) and nights to book, with one amber line for what is still missing.
+- It then lists one plain row per day, separated by dividers (stats, saved weather, meals, night,
+  the day's food energy per hiker). A day name that is only a GPX timestamp (such as "26 11:20")
+  is hidden in favour of the route's name. Tapping a row opens a bottom sheet for meals, lodging,
+  booking, start time and day actions.
   **Update weather** refreshes every day that has a date in forecast range and a weather location;
   it is user-triggered and is the recap's only bulk network action.
 - Only days off can be reordered: long-press and drag one between hiking days (screen readers get
@@ -218,8 +223,8 @@ route files.
   using the phone profile's body, pack and bike weight. The day need adds a 24-hour resting
   baseline at the model's 1 MET resting rate, or the resting energy per day the hiker set in the
   phone profile (General settings, under body and pack weight). The day sheet shows that total per
-  hiker in the Food header; tapping it shows "hiking + resting", where hiking is the same burn shown
-  elsewhere. Both are estimates for food planning.
+  hiker in the Food header; tapping it shows "hiking + resting". The trip total adds each routed
+  hiking day's need and a resting day's need per day off. Both are estimates for food planning.
 - The day sheet's top is two plain rows: start, breaks and arrival (start and breaks underlined and
   tappable), then distance, up/down and walking time. Meals are three tiles: a tap moves a meal to
   the next choice (Pack, Provided, Not) and a long-press sets it back to "to plan". The night is
