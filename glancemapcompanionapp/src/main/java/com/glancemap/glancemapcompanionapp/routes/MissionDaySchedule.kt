@@ -2,17 +2,16 @@
 
 package com.glancemap.glancemapcompanionapp.routes
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimeInput
@@ -22,14 +21,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
@@ -40,9 +38,9 @@ import java.time.format.DateTimeFormatter
 import kotlin.math.roundToInt
 
 /**
- * The day's timing and numbers in one block at the top of its sheet: the start and breaks (each tappable), the
- * arrival that follows from the walking estimate, then distance, up and down, and walking time. The start is
- * also what the Hike panel opens the day with.
+ * The day's timing and numbers at the top of its sheet, as two plain rows: start, breaks and arrival, then
+ * distance, up and down, and walking time. The start and breaks are underlined and open their editor; the
+ * start is also what the Hike panel opens the day with.
  */
 @Composable
 internal fun MissionDaySchedule(
@@ -55,18 +53,26 @@ internal fun MissionDaySchedule(
     val breaks = day.breakMinutes ?: 0
     val briefing = routeDay.briefing
     val arrival = day.plannedStartTime?.missionArrivalTime(briefing.estimatedDurationSeconds, breaks)
-    Surface(
-        Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-    ) {
-        Column(
-            Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            MissionTimingRow(day.plannedStartTime, breaks, arrival, { pickStart = true }, { pickBreaks = true })
-            MissionDayNumbersRow(briefing)
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row {
+            MissionScheduleCell(
+                stringResource(R.string.day_schedule_start),
+                day.plannedStartTime?.let(PhoneClockFormat::displayLocalTime)
+                    ?: stringResource(R.string.day_schedule_set),
+                Modifier.testTag("day-schedule-start"),
+            ) { pickStart = true }
+            MissionScheduleCell(
+                stringResource(R.string.day_schedule_breaks),
+                breaks.toBreakText(),
+                Modifier.testTag("day-schedule-breaks"),
+            ) { pickBreaks = true }
+            MissionScheduleCell(
+                stringResource(R.string.day_schedule_arrive),
+                arrival?.let { "≈ ${PhoneClockFormat.displayLocalTime(it)}" } ?: "—",
+                Modifier.testTag("day-schedule-arrive"),
+            )
         }
+        MissionDayNumbers(briefing)
     }
     if (pickStart) {
         MissionTimeDialog(
@@ -91,82 +97,44 @@ internal fun MissionDaySchedule(
     }
 }
 
-/** Start time + breaks → arrival, with the start and the breaks each opening their editor. */
+/** Distance, up and down, and walking time as the second row. */
 @Composable
-private fun MissionTimingRow(
-    startTime: String?,
-    breaks: Int,
-    arrival: String?,
-    onPickStart: () -> Unit,
-    onPickBreaks: () -> Unit,
-) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        MissionScheduleChip(
-            startTime?.let(PhoneClockFormat::displayLocalTime) ?: stringResource(R.string.day_schedule_set),
-            stringResource(R.string.day_schedule_start),
-            Modifier.testTag("day-schedule-start"),
-            onPickStart,
+private fun MissionDayNumbers(briefing: TrailWindow) {
+    Row {
+        MissionScheduleCell(stringResource(R.string.recap_distance), briefing.distanceMeters.toMissionPlanDistance())
+        MissionScheduleCell(
+            stringResource(R.string.day_sheet_up_down),
+            "↑${briefing.ascentMeters.roundToInt()} ↓${briefing.descentMeters.roundToInt()}",
         )
-        Text("+", style = MaterialTheme.typography.labelMedium)
-        MissionScheduleChip(
-            if (breaks <= 0) {
-                stringResource(R.string.day_schedule_no_breaks_chip)
-            } else {
-                stringResource(R.string.day_schedule_breaks_value, breaks.toBreakText())
-            },
-            stringResource(R.string.day_schedule_breaks),
-            Modifier.testTag("day-schedule-breaks"),
-            onPickBreaks,
-        )
-        Text(
-            arrival?.let { "→ ≈ ${PhoneClockFormat.displayLocalTime(it)}" } ?: "→ —",
-            Modifier.weight(1f).testTag("day-schedule-arrive"),
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.End,
-            maxLines = 1,
+        MissionScheduleCell(
+            stringResource(R.string.recap_walking),
+            briefing.estimatedDurationSeconds.toMissionPlanDuration(),
         )
     }
 }
 
-/** Distance, up and down, and walking time on one line under the timing. */
+/** One label and value, a third of the row wide; with [onClick] the value is underlined and opens its editor. */
 @Composable
-private fun MissionDayNumbersRow(briefing: TrailWindow) {
-    Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-        Text(briefing.distanceMeters.toMissionPlanDistance(), style = MaterialTheme.typography.bodyMedium)
-        Text(
-            "↑${briefing.ascentMeters.roundToInt()} ↓${briefing.descentMeters.roundToInt()} m",
-            style = MaterialTheme.typography.bodyMedium,
-        )
-        Text(
-            stringResource(
-                R.string.day_schedule_walking_value,
-                briefing.estimatedDurationSeconds.toMissionPlanDuration(),
-            ),
-            style = MaterialTheme.typography.bodyMedium,
-        )
-    }
-}
-
-/** A small tappable value (start time, breaks) with its name read out for screen readers. */
-@Composable
-private fun MissionScheduleChip(
+private fun RowScope.MissionScheduleCell(
+    label: String,
     value: String,
-    name: String,
     modifier: Modifier = Modifier,
-    onClick: () -> Unit,
+    onClick: (() -> Unit)? = null,
 ) {
-    Surface(
-        onClick = onClick,
-        modifier = modifier.semantics { contentDescription = "$name: $value" },
-        shape = MaterialTheme.shapes.small,
-        color = MaterialTheme.colorScheme.secondaryContainer,
-    ) {
+    val tappable =
+        onClick?.let {
+            Modifier
+                .clickable(onClickLabel = label, onClick = it)
+                .semantics { contentDescription = "$label: $value" }
+        } ?: Modifier
+    Column(modifier.weight(1f).then(tappable)) {
+        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(
             value,
-            Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Medium,
+            color = if (onClick != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+            textDecoration = if (onClick != null) TextDecoration.Underline else null,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )

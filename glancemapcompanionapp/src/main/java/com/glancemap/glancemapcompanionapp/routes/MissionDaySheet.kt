@@ -137,12 +137,14 @@ private fun MissionDaySheetContent(
                 Text(stringResource(R.string.adventure_choose_route))
             }
         }
-        MissionDayEnergyBlock(
+        MissionMealTiles(
+            day = day,
+            people = people,
             totalKcal = if (day.isRestDay) restDayKcal else routeDay?.energy?.dayKcal,
             hikingKcal = routeDay?.energy?.activityKcal?.takeUnless { day.isRestDay },
+            onUpdate = actions.onUpdate,
         )
-        MissionMealTiles(day, people, actions.onUpdate)
-        MissionNightRow(day, actions)
+        MissionNightTiles(day, actions)
         day.notes?.let { notes ->
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(stringResource(R.string.day_sheet_notes), style = MaterialTheme.typography.titleSmall)

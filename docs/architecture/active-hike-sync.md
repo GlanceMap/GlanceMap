@@ -217,10 +217,11 @@ route files.
   over the day's GPX section, timed by the same pacing estimate as the day's walking time and
   using the phone profile's body, pack and bike weight. The day need adds a 24-hour resting
   baseline at the model's 1 MET resting rate, or the resting energy per day the hiker set in the
-  phone profile (General settings, under body and pack weight). The day sheet shows the total with
-  "hiking + resting" under it, where hiking is the same burn shown elsewhere. Both are estimates for
-  food planning.
-- The day sheet groups the start, breaks and arrival with distance, up/down and walking time in one
-  block. Meals are three tiles: a tap moves a meal to the next choice (Pack, Provided, Not) and a
-  long-press clears it. The night is one summary row that opens its choices in place; a night not
-  chosen yet starts open.
+  phone profile (General settings, under body and pack weight). The day sheet shows that total per
+  hiker in the Food header; tapping it shows "hiking + resting", where hiking is the same burn shown
+  elsewhere. Both are estimates for food planning.
+- The day sheet's top is two plain rows: start, breaks and arrival (start and breaks underlined and
+  tappable), then distance, up/down and walking time. Meals are three tiles: a tap moves a meal to
+  the next choice (Pack, Provided, Not) and a long-press sets it back to "to plan". The night is
+  five one-tap tiles (bivouac, refuge, campsite, other, none) with the place's name typed in place
+  (saved shortly after typing stops) and, for bookable places, the booking.

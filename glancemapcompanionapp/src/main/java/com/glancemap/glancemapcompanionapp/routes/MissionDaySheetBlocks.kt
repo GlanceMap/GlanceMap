@@ -3,27 +3,31 @@
 package com.glancemap.glancemapcompanionapp.routes
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.Cabin
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Hotel
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.NightShelter
+import androidx.compose.material.icons.filled.Park
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -31,92 +35,43 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
+import kotlinx.coroutines.delay
 
 /**
- * One amber block with the day's food need per hiker: the total, then the walk's burn plus resting for the rest
- * of the day. The hiking part is the same Burn the rest of the app shows; (i) explains both parts.
- */
-@Composable
-internal fun MissionDayEnergyBlock(
-    totalKcal: Double?,
-    hikingKcal: Double?,
-) {
-    val total = totalKcal?.takeIf { it > 0.0 } ?: return
-    var infoOpen by remember { mutableStateOf(false) }
-    Surface(
-        onClick = { infoOpen = true },
-        modifier = Modifier.fillMaxWidth().testTag("day-sheet-energy"),
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.tertiaryContainer,
-        contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
-    ) {
-        Column(
-            Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    stringResource(R.string.day_sheet_energy_total, total.toKcalText()),
-                    Modifier.weight(1f),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                )
-                Text(stringResource(R.string.day_sheet_energy_per_person), style = MaterialTheme.typography.labelSmall)
-                Icon(Icons.Default.Info, null, Modifier.padding(start = 4.dp).size(14.dp))
-            }
-            Text(
-                hikingKcal?.takeIf { it > 0.0 }?.let { hiking ->
-                    stringResource(
-                        R.string.day_sheet_energy_split,
-                        hiking.toKcalText(),
-                        (total - hiking).coerceAtLeast(0.0).toKcalText(),
-                    )
-                } ?: stringResource(R.string.day_sheet_energy_resting_only),
-                style = MaterialTheme.typography.bodySmall,
-            )
-        }
-    }
-    if (infoOpen) {
-        AlertDialog(
-            onDismissRequest = { infoOpen = false },
-            title = { Text(stringResource(R.string.day_sheet_energy_info_title)) },
-            text = { Text(stringResource(R.string.day_sheet_energy_info)) },
-            confirmButton = {
-                TextButton(onClick = { infoOpen = false }) { Text(stringResource(R.string.common_action_ok)) }
-            },
-        )
-    }
-}
-
-/**
- * Breakfast, lunch and dinner as three tiles. A tap moves a meal to the next choice (Pack, Provided, Not), so
- * every choice stays one tap away; a long-press sets it back to unplanned.
+ * "Food · 1 hiker" with the day's energy per hiker on the right, then breakfast, lunch and dinner as three
+ * tiles. The energy opens how it splits into hiking and resting. A tap moves a meal to the next choice (Pack,
+ * Provided, Not), so every choice stays one tap away; a long-press sets it back to "to plan".
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun MissionMealTiles(
     day: MissionPlanDay,
     people: Int,
+    totalKcal: Double?,
+    hikingKcal: Double?,
     onUpdate: ((MissionPlanDay) -> MissionPlanDayUpdate) -> Unit,
 ) {
     val meals = listOf(R.string.adventure_breakfast, R.string.adventure_lunch, R.string.adventure_dinner)
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(
-            pluralStringResource(R.plurals.day_sheet_meals, people, people),
-            style = MaterialTheme.typography.titleSmall,
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                pluralStringResource(R.plurals.day_sheet_food, people, people),
+                Modifier.weight(1f),
+                style = MaterialTheme.typography.titleSmall,
+            )
+            totalKcal?.takeIf { it > 0.0 }?.let { MissionDayEnergyLink(it, hikingKcal) }
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             meals.forEachIndexed { mealIndex, label ->
                 val meal = day.meals[mealIndex]
-                val planned = meal == MissionMeal.PACK || meal == MissionMeal.PROVIDED
                 Surface(
                     Modifier
                         .weight(1f)
@@ -127,20 +82,22 @@ internal fun MissionMealTiles(
                         ).testTag("day-sheet-meal-$mealIndex"),
                     shape = MaterialTheme.shapes.small,
                     color =
-                        when {
-                            meal == MissionMeal.UNPLANNED -> MaterialTheme.colorScheme.surfaceContainerHigh
-                            planned -> MaterialTheme.colorScheme.secondaryContainer
-                            else -> MaterialTheme.colorScheme.surfaceContainer
+                        when (meal) {
+                            MissionMeal.PACK, MissionMeal.PROVIDED -> MaterialTheme.colorScheme.secondaryContainer
+                            else -> MaterialTheme.colorScheme.surfaceContainerHigh
                         },
                 ) {
                     Column(Modifier.padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(stringResource(label), style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                        val unplanned = meal == MissionMeal.UNPLANNED
                         Text(
-                            stringResource(meal.shortLabelResource()),
+                            stringResource(
+                                if (unplanned) R.string.day_sheet_meal_to_plan else meal.shortLabelResource(),
+                            ),
                             style = MaterialTheme.typography.titleSmall,
-                            fontWeight = if (meal == MissionMeal.UNPLANNED) FontWeight.Normal else FontWeight.Bold,
+                            fontWeight = if (unplanned) FontWeight.Normal else FontWeight.Bold,
                             color =
-                                if (meal == MissionMeal.UNPLANNED) {
+                                if (unplanned) {
                                     MaterialTheme.colorScheme.error
                                 } else {
                                     MaterialTheme.colorScheme.onSurface
@@ -160,94 +117,128 @@ internal fun MissionMealTiles(
     }
 }
 
-/** Pack, then Provided, then Not, then back to Pack; an unplanned meal starts at Pack. */
-internal fun MissionMeal.nextMealChoice(): MissionMeal =
-    when (this) {
-        MissionMeal.UNPLANNED, MissionMeal.NOT_NEEDED -> MissionMeal.PACK
-        MissionMeal.PACK -> MissionMeal.PROVIDED
-        MissionMeal.PROVIDED -> MissionMeal.NOT_NEEDED
-    }
-
-/**
- * The night after this day as one row: where, the place's name and the booking. Tapping it opens the choices in
- * place; a night not chosen yet starts open, so the first choice is a single tap.
- */
+/** "≈ 2,720 kcal / person (i)"; tapping it shows the hiking and resting parts and how they are estimated. */
 @Composable
-internal fun MissionNightRow(
-    day: MissionPlanDay,
-    actions: MissionDaySheetActions,
+private fun MissionDayEnergyLink(
+    totalKcal: Double,
+    hikingKcal: Double?,
 ) {
-    val unplanned = day.accommodation == MissionOvernight.UNPLANNED
-    var open by remember(day.id) { mutableStateOf(unplanned) }
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(stringResource(R.string.adventure_overnight), style = MaterialTheme.typography.titleSmall)
-        Surface(
-            onClick = { open = !open },
-            modifier = Modifier.fillMaxWidth().testTag("day-sheet-night"),
-            shape = MaterialTheme.shapes.small,
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        ) {
-            Row(
-                Modifier.padding(horizontal = 10.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(Icons.Default.Hotel, null, Modifier.size(18.dp))
-                Text(
-                    day.nightRowSummary(),
-                    Modifier.weight(1f).padding(horizontal = 8.dp),
-                    style = MaterialTheme.typography.bodyMedium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    color = if (unplanned) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
-                )
-                Icon(if (open) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null)
-            }
-        }
-        if (open) MissionNightChoices(day, actions)
+    var open by remember { mutableStateOf(false) }
+    Row(
+        Modifier.clickable { open = true }.testTag("day-sheet-energy"),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            stringResource(R.string.day_sheet_energy_per_person, totalKcal.toKcalText()),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Icon(Icons.Default.Info, null, Modifier.padding(start = 4.dp).size(14.dp))
+    }
+    if (open) {
+        AlertDialog(
+            onDismissRequest = { open = false },
+            title = { Text(stringResource(R.string.day_sheet_energy_info_title)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        hikingKcal?.takeIf { it > 0.0 }?.let { hiking ->
+                            stringResource(
+                                R.string.day_sheet_energy_split,
+                                hiking.toKcalText(),
+                                (totalKcal - hiking).coerceAtLeast(0.0).toKcalText(),
+                            )
+                        } ?: stringResource(R.string.day_sheet_energy_resting_only),
+                        style = MaterialTheme.typography.titleSmall,
+                    )
+                    Text(stringResource(R.string.day_sheet_energy_info))
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { open = false }) { Text(stringResource(R.string.common_action_ok)) }
+            },
+        )
     }
 }
 
-@Composable
-private fun MissionPlanDay.nightRowSummary(): String =
-    if (accommodation == MissionOvernight.UNPLANNED) {
-        stringResource(R.string.day_sheet_night_choose)
-    } else {
-        listOfNotNull(
-            stringResource(accommodation.labelResource()),
-            overnight?.takeIf(String::isNotBlank),
-            booking?.takeIf { accommodation.isBookable() }?.let { stringResource(it.labelResource()) },
-        ).joinToString(" · ")
+/** Pack, then Provided, then Not, then back to Pack; a meal still to plan starts at Pack. */
+internal fun MissionMeal.nextMealChoice(): MissionMeal =
+    when (this) {
+        MissionMeal.UNPLANNED, MissionMeal.NOT_NEEDED -> MissionMeal.PACK
+        MissionMeal.PROVIDED -> MissionMeal.NOT_NEEDED
+        MissionMeal.PACK -> MissionMeal.PROVIDED
     }
 
-/** The night's choices as before: where, the place's name, and for a refuge, campsite or lodging, the booking. */
+/**
+ * The night after this day: five tiles (bivouac, refuge, campsite, other, none), each one tap, then the place's
+ * name typed in place and, for a refuge, campsite or other lodging, the booking. Tapping the chosen tile again
+ * sets the night back to "to plan".
+ */
 @Composable
-private fun MissionNightChoices(
+internal fun MissionNightTiles(
     day: MissionPlanDay,
     actions: MissionDaySheetActions,
 ) {
     val types = MissionOvernight.entries.filterNot { it == MissionOvernight.UNPLANNED }
-    val bookings = listOf(MissionBooking.TO_BOOK, MissionBooking.BOOKED, MissionBooking.NOT_REQUIRED)
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        types.forEach { type ->
-            val selected = day.accommodation == type
-            val next = if (selected) MissionOvernight.UNPLANNED else type
-            FilterChip(
-                selected = selected,
-                onClick = { actions.onUpdate { it.toUpdate().copy(overnightType = next) } },
-                label = { Text(stringResource(type.labelResource())) },
-            )
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(stringResource(R.string.day_sheet_night), style = MaterialTheme.typography.titleSmall)
+        Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+            types.forEach { type ->
+                val selected = day.accommodation == type
+                Surface(
+                    onClick = {
+                        val next = if (selected) MissionOvernight.UNPLANNED else type
+                        actions.onUpdate { it.toUpdate().copy(overnightType = next) }
+                    },
+                    modifier = Modifier.weight(1f).testTag("day-sheet-night-${type.name.lowercase()}"),
+                    shape = MaterialTheme.shapes.small,
+                    color =
+                        if (selected) {
+                            MaterialTheme.colorScheme.secondaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.surfaceContainerHigh
+                        },
+                ) {
+                    Column(Modifier.padding(vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Icon(type.nightIcon(), null, Modifier.size(20.dp))
+                        Text(
+                            stringResource(type.shortLabelResource()),
+                            style = MaterialTheme.typography.labelSmall,
+                            maxLines = 1,
+                        )
+                    }
+                }
+            }
+        }
+        if (day.accommodation != MissionOvernight.UNPLANNED && day.accommodation != MissionOvernight.NONE) {
+            MissionNightPlace(day, actions)
         }
     }
-    TextButton(onClick = actions.onDetails) {
-        Text(
-            day.overnight ?: stringResource(R.string.adventure_place_name),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+}
+
+/** The place's name, saved a moment after typing stops, and the booking for places that take one. */
+@Composable
+private fun MissionNightPlace(
+    day: MissionPlanDay,
+    actions: MissionDaySheetActions,
+) {
+    var name by remember(day.id) { mutableStateOf(day.overnight.orEmpty()) }
+    LaunchedEffect(name) {
+        if (name.trim() != day.overnight.orEmpty()) {
+            delay(NAME_SAVE_DELAY_MILLIS)
+            actions.onUpdate { it.toUpdate().copy(overnight = name) }
+        }
     }
+    OutlinedTextField(
+        name,
+        { name = it },
+        label = { Text(stringResource(R.string.adventure_place_name)) },
+        singleLine = true,
+        modifier = Modifier.fillMaxWidth().testTag("day-sheet-night-name"),
+    )
     if (day.accommodation.isBookable()) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            bookings.forEach { booking ->
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf(MissionBooking.TO_BOOK, MissionBooking.BOOKED, MissionBooking.NOT_REQUIRED).forEach { booking ->
                 FilterChip(
                     selected = (day.booking ?: MissionBooking.NOT_REQUIRED) == booking,
                     onClick = { actions.onUpdate { it.toUpdate().copy(booking = booking) } },
@@ -257,3 +248,22 @@ private fun MissionNightChoices(
         }
     }
 }
+
+private fun MissionOvernight.nightIcon(): ImageVector =
+    when (this) {
+        MissionOvernight.BIVOUAC -> Icons.Default.NightShelter
+        MissionOvernight.REFUGE -> Icons.Default.Cabin
+        MissionOvernight.CAMPSITE -> Icons.Default.Park
+        MissionOvernight.OTHER -> Icons.Default.Hotel
+        MissionOvernight.NONE, MissionOvernight.UNPLANNED -> Icons.Default.Close
+    }
+
+/** One-word names that fit five tiles in a row. */
+private fun MissionOvernight.shortLabelResource(): Int =
+    when (this) {
+        MissionOvernight.OTHER -> R.string.day_sheet_night_other
+        MissionOvernight.NONE -> R.string.day_sheet_night_none
+        else -> labelResource()
+    }
+
+private const val NAME_SAVE_DELAY_MILLIS = 700L
