@@ -1,0 +1,66 @@
+package com.glancemap.glancemapcompanionapp.map
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+
+internal data class PhoneMapTerrainPreviewInputs(
+    val source: PhoneMapSource,
+    val onlineSource: PhoneOnlineMapSource,
+    val onlineProvider: OnlineMapProvider,
+    val theme: PhoneOfflineThemeConfig,
+    val settings: PhoneMapSettings,
+    val terrainDataVersion: Long,
+    val camera: PhoneMapCameraSnapshot,
+)
+
+internal data class PhoneMapTerrainPreviewCurrentValues(
+    val source: () -> PhoneMapSource,
+    val settings: () -> PhoneMapSettings,
+    val theme: () -> PhoneOfflineThemeConfig,
+    val terrainDataVersion: () -> Long,
+)
+
+@Composable
+internal fun phoneMapTerrainPreviewEffect(
+    inputs: PhoneMapTerrainPreviewInputs,
+    slots: PhoneMapTerrainPanelSlots,
+    current: PhoneMapTerrainPreviewCurrentValues,
+) {
+    LaunchedEffect(
+        inputs.source,
+        inputs.onlineSource,
+        inputs.theme,
+        inputs.settings.onlineElevationEnabled,
+        inputs.settings.demSource,
+        inputs.terrainDataVersion,
+        inputs.settings.terrain3dHikingThemeEnabled,
+    ) {
+        refreshPhoneMapTerrainPreview(inputs, slots, current)
+    }
+}
+
+internal fun refreshPhoneMapTerrainPreview(
+    inputs: PhoneMapTerrainPreviewInputs,
+    slots: PhoneMapTerrainPanelSlots,
+    current: PhoneMapTerrainPreviewCurrentValues,
+) {
+    if (slots.requested.value) {
+        val center = slots.center[0]
+        slots.preview.value =
+            PhoneWorldWindPreview(
+                map = (inputs.source as? PhoneMapSource.Offline)?.map,
+                onlineProvider = inputs.onlineProvider.takeIf { current.source() == PhoneMapSource.Online },
+                onlineElevationEnabled = current.settings().onlineElevationEnabled,
+                theme = current.theme(),
+                hikingThemeEnabled = current.settings().terrain3dHikingThemeEnabled,
+                demSource = current.settings().demSource,
+                terrainDataVersion = current.terrainDataVersion(),
+                tiltDegrees = slots.tilt[0],
+                camera =
+                    inputs.camera.copy(
+                        latitude = center?.latitude ?: inputs.camera.latitude,
+                        longitude = center?.longitude ?: inputs.camera.longitude,
+                    ),
+            )
+    }
+}

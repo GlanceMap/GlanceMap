@@ -1,0 +1,79 @@
+package com.glancemap.glancemapcompanionapp.map
+
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
+import kotlinx.coroutines.CoroutineScope
+
+internal data class PhoneMapMetricOverlayState(
+    val measurement: PhoneMapDistanceMeasurement?,
+    val elevationRepository: PhoneElevationRepository,
+    val terrainDataVersion: Long,
+    val isMetric: Boolean,
+    val onlineElevationRepository: PhoneOnlineElevationRepository?,
+    val liveRoute: PhoneLiveRouteUi?,
+    val location: PhoneMapLocation?,
+    val liveElevation: Double?,
+    val livePosition: PhoneMapLiveMetricsPosition?,
+    val mapMode: PhoneMapMode,
+    val mapSettings: PhoneMapSettings,
+)
+
+internal data class PhoneMapMetricOverlayActions(
+    val saveScope: CoroutineScope,
+    val onClearMeasurement: () -> Unit,
+    val onTurnOffMeasurement: () -> Unit,
+    val onCloseLiveRoute: () -> Unit,
+)
+
+internal fun phoneMapMetricOverlayActions(
+    scope: CoroutineScope,
+    measurement: MutableState<PhoneMapDistanceMeasurement?>,
+    settings: MutableState<PhoneMapSettings>,
+    saveSettings: (PhoneMapSettings) -> PhoneMapSettings,
+): PhoneMapMetricOverlayActions =
+    PhoneMapMetricOverlayActions(
+        saveScope = scope,
+        onClearMeasurement = { measurement.value = null },
+        onTurnOffMeasurement = {
+            settings.value = saveSettings(settings.value.copy(distanceMeasurementEnabled = false))
+        },
+        onCloseLiveRoute = { settings.value = saveSettings(settings.value.copy(liveRoutingEnabled = false)) },
+    )
+
+@Composable
+internal fun BoxScope.phoneMapMetricOverlays(
+    state: PhoneMapMetricOverlayState,
+    actions: PhoneMapMetricOverlayActions,
+) {
+    state.measurement?.let { measurement ->
+        phoneMapDistanceMeasurementCard(
+            measurement = measurement,
+            elevationRepository = state.elevationRepository,
+            terrainDataVersion = state.terrainDataVersion,
+            isMetric = state.isMetric,
+            onClear = actions.onClearMeasurement,
+            onlineElevationRepository =
+                state.onlineElevationRepository.takeIf { state.mapSettings.onlineElevationEnabled },
+        )
+    }
+    phoneMapMeasureHint(
+        enabled = state.mapSettings.distanceMeasurementEnabled,
+        hasMeasurement = state.measurement != null,
+        onTurnOff = actions.onTurnOffMeasurement,
+    )
+    PhoneLiveRouteCard(
+        state = state.liveRoute,
+        isMetric = state.isMetric,
+        onClose = actions.onCloseLiveRoute,
+        saveScope = actions.saveScope,
+    )
+    phoneMapLiveMetrics(
+        location = state.location,
+        elevationMeters = state.liveElevation,
+        position = state.livePosition,
+        mapMode = state.mapMode,
+        mapSettings = state.mapSettings,
+        isMetric = state.isMetric,
+    )
+}

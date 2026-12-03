@@ -3,6 +3,10 @@ package com.glancemap.glancemapcompanionapp.map
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.geo.haversineDistanceMeters
 import com.glancemap.trailcore.profile.TrailPoint
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -10,6 +14,126 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PhoneMapRouteAnalysisRequestTest {
+    @Test
+    fun backgroundRequestPublishesOnlyWhenTheCurrentStateAllowsIt() =
+        runBlocking {
+            val item = route("route", 46.0)
+            val (state, request) =
+                PhoneMapRouteAnalysisRequestState().begin(
+                    PhoneMapRouteAnalysisRequestInput(
+                        phase = PhoneMapRouteAnalysisSelectionPhase.POINT_A,
+                        press = PhoneMapCoordinate(46.0, 6.005),
+                        candidateItems = listOf(item),
+                        currentAnalysis = null,
+                        currentTrackRevision = null,
+                        settings = PhoneMapGpxSettings(),
+                        generalSettings = PhoneGeneralSettings(),
+                    ),
+                )
+            var currentRequestState = state
+            var published: PhoneMapRouteAnalysis? = null
+
+            suspend fun runRequest() {
+                runPhoneMapRouteAnalysisRequest(request, System.nanoTime(), { false }) { result ->
+                    val allowed = currentRequestState.canPublish(request, result, currentState(request, listOf(item)))
+                    if (allowed) published = result.analysis
+                    allowed
+                }
+            }
+
+            runRequest()
+            assertEquals("route", published?.trackId)
+
+            published = null
+            currentRequestState = currentRequestState.invalidate()
+            runRequest()
+            assertNull(published)
+
+            var callbackReached = false
+            val cancelled =
+                launch(start = CoroutineStart.UNDISPATCHED) {
+                    runPhoneMapRouteAnalysisRequest(request, System.nanoTime(), { true }) {
+                        callbackReached = true
+                        true
+                    }
+                }
+            cancelled.cancelAndJoin()
+            assertFalse(callbackReached)
+        }
+
+    @Test
+    fun inspectionRequiresVisibleTracksAndNoCompetingSelection() {
+        fun available(
+            inspection: Boolean = true,
+            visible: Boolean = true,
+            routeTools: Boolean = false,
+            poiCreation: Boolean = false,
+            poiPoint: Boolean = false,
+        ) = isPhoneMapRouteAnalysisAvailable(inspection, visible, routeTools, poiCreation, poiPoint)
+
+        assertTrue(available())
+        assertFalse(available(inspection = false))
+        assertFalse(available(visible = false))
+        assertFalse(available(routeTools = true))
+        assertFalse(available(poiCreation = true))
+        assertFalse(available(poiPoint = true))
+    }
+
+    @Test
+    fun pointACandidatesContainOnlyEnabledTracksInTheirOriginalOrder() {
+        val first = route("first", 46.0)
+        val disabled = route("disabled", 47.0).copy(enabled = false)
+        val last = route("last", 48.0)
+
+        val candidates =
+            phoneMapRouteAnalysisCandidates(
+                phase = PhoneMapRouteAnalysisSelectionPhase.POINT_A,
+                currentAnalysis = null,
+                currentTrackRevision = null,
+                items = listOf(first, disabled, last),
+            )
+
+        assertEquals(listOf(first, last), candidates)
+    }
+
+    @Test
+    fun pointBCandidatesRequireTheEnabledOriginalTrackRevision() {
+        val selected = route("selected", 46.0)
+        val other = route("other", 47.0)
+        val (_, request) =
+            PhoneMapRouteAnalysisRequestState().begin(
+                PhoneMapRouteAnalysisRequestInput(
+                    phase = PhoneMapRouteAnalysisSelectionPhase.POINT_A,
+                    press = PhoneMapCoordinate(46.0, 6.005),
+                    candidateItems = listOf(selected),
+                    currentAnalysis = null,
+                    currentTrackRevision = null,
+                    settings = PhoneMapGpxSettings(),
+                    generalSettings = PhoneGeneralSettings(),
+                ),
+            )
+        val result = requireNotNull(computePhoneMapRouteAnalysisRequest(request))
+        val replacement = selected.copy(track = selected.track.copy(points = selected.track.points.toList()))
+
+        val candidates =
+            phoneMapRouteAnalysisCandidates(
+                phase = PhoneMapRouteAnalysisSelectionPhase.POINT_B,
+                currentAnalysis = result.analysis,
+                currentTrackRevision = result.trackRevision,
+                items = listOf(other, selected.copy(enabled = false), replacement, selected),
+            )
+
+        assertEquals(listOf(selected), candidates)
+        assertTrue(
+            phoneMapRouteAnalysisCandidates(
+                phase = PhoneMapRouteAnalysisSelectionPhase.POINT_B,
+                currentAnalysis = result.analysis,
+                currentTrackRevision = result.trackRevision,
+                items = listOf(replacement),
+            ).isEmpty(),
+        )
+    }
+
     @Test
     fun diagnosticOutcomeAndLineDistinguishStaleResultsWithoutRouteDetails() {
         val item = route("private-route-label", 46.0)

@@ -1,89 +1,77 @@
 package com.glancemap.glancemapcompanionapp.map
 
+import com.glancemap.trailcore.geo.GeoPoint
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PhoneMapFeatureDiagnosticsTest {
-    @Test
-    fun poiReadFailuresAreFailedOrPartialAndStaleResultsKeepTheirStatus() {
-        val emptySuccess = PhoneMapPoiQueryResult(queriedSources = 2)
-        val allFailed = PhoneMapPoiQueryResult(queriedSources = 2, failedSources = 2)
-        val partial = PhoneMapPoiQueryResult(queriedSources = 2, failedSources = 1)
+    private val point = PhoneMapCoordinate(46.0, 6.0)
+    private val leg = PhoneMapRouteAnalysisLeg(1.0, 2.0, 3.0, 4.0)
+    private val analysis =
+        PhoneMapRouteAnalysis(
+            trackId = "track",
+            displayName = "Track",
+            pointA = point,
+            pointAPosition = PhoneMapRouteAnalysisPosition(0, 0.5),
+            startToA = leg,
+            aToEnd = leg,
+        )
 
-        assertEquals(PhoneMapPoiQueryDiagnosticOutcome.COMPLETED, phoneMapPoiQueryOutcome(emptySuccess, true))
-        assertEquals(PhoneMapPoiQueryDiagnosticOutcome.FAILED, phoneMapPoiQueryOutcome(allFailed, true))
-        assertEquals(PhoneMapPoiQueryDiagnosticOutcome.PARTIAL, phoneMapPoiQueryOutcome(partial, true))
-        assertEquals(PhoneMapPoiQueryDiagnosticOutcome.STALE_RESULT_REJECTED, phoneMapPoiQueryOutcome(partial, false))
-        val line =
-            phoneMapPoiQueryDiagnosticLine(
-                phoneMapPoiQueryOutcome(partial, true),
-                requestId = 1L,
-                resultCount = 0,
-                durationMillis = 2L,
-                sourceCounts = partial,
+    @Test
+    fun countsTrackPointsAndExcludesMeasurementEndpointsFromSelectionMarkers() {
+        val overlay =
+            PhoneMapGpxOverlay(
+                id = "track",
+                displayName = "Track",
+                segments =
+                    listOf(
+                        PhoneMapRouteSegment(listOf(GeoPoint(46.0, 6.0), GeoPoint(47.0, 7.0))),
+                        PhoneMapRouteSegment(listOf(GeoPoint(48.0, 8.0))),
+                    ),
             )
-        assertTrue(line.contains("event=poi_query_partial"))
-        assertTrue(line.contains("queried_sources=2 failed_sources=1"))
+        val summary =
+            phoneMapFeatureDiagnosticSummary(
+                PhoneMapFeatureDiagnosticInputs(
+                    overlays = listOf(overlay),
+                    markerCount = 5,
+                    measurementActive = true,
+                    routeAnalysis = analysis.copy(pointB = point),
+                ),
+            )
+        assertEquals(3, summary.visibleGpxPointCount)
+        assertEquals(3, summary.selectionMarkerCount)
+        assertEquals(2, summary.measurementEndpointCount)
+        assertEquals(2, summary.routeAnalysisPointCount)
+        assertEquals("route_analysis_complete", summary.selectionPhase)
     }
 
     @Test
-    fun gpxLoadSummaryContainsOnlyCountsAndOutcome() {
-        val line =
-            phoneMapGpxLoadDiagnosticLine(
-                event = PhoneMapGpxLoadDiagnosticEvent.COMPLETED,
-                generation = 8L,
-                durationMillis = 125L,
-                counts = PhoneMapGpxLoadCounts(routeTracks = 2, folderTracks = 1, skippedSources = 1, points = 240),
+    fun selectionPhaseRetainsTheOriginalPriority() {
+        val input =
+            PhoneMapFeatureDiagnosticInputs(
+                routeAnalysis = analysis,
+                selectingPointB = true,
+                routePointSelectionPhase = { PhoneMapPointSelectionPhase.DESTINATION },
+                poiCreationActive = true,
+                searchSelected = true,
             )
-
-        assertTrue(line.contains("event=gpx_load_completed"))
-        assertTrue(line.contains("outcome=partial"))
-        assertTrue(line.contains("route_tracks=2 folder_tracks=1 skipped_sources=1 points=240"))
-        assertFalse(line.contains("track.gpx"))
-        assertFalse(line.contains("46.0"))
-    }
-
-    @Test
-    fun gpxFailureIsClassifiedWithoutRetainingExceptionDetails() {
-        val line =
-            phoneMapGpxLoadDiagnosticLine(
-                event = PhoneMapGpxLoadDiagnosticEvent.FAILED,
-                generation = 9L,
-                durationMillis = 500L,
-                counts = PhoneMapGpxLoadCounts(),
-            )
-
-        assertTrue(line.contains("event=gpx_load_failed"))
-        assertTrue(line.contains("outcome=failed"))
-        assertFalse(line.contains("secret-track.gpx"))
-        assertFalse(line.contains("private exception"))
-    }
-
-    @Test
-    fun poiQuerySummaryContainsResultCountAndDurationWithoutPoiIdentity() {
-        val line =
-            phoneMapPoiQueryDiagnosticLine(
-                outcome = PhoneMapPoiQueryDiagnosticOutcome.STALE_RESULT_REJECTED,
-                requestId = 12L,
-                resultCount = 4,
-                durationMillis = 235L,
-            )
-
-        assertTrue(line.contains("event=poi_query_stale_result_rejected"))
-        assertTrue(line.contains("results=4 duration_ms=235"))
-        assertFalse(line.contains("restaurant"))
-        assertFalse(line.contains("46.0"))
-
-        val failureLine =
-            phoneMapPoiQueryDiagnosticLine(
-                outcome = PhoneMapPoiQueryDiagnosticOutcome.FAILED,
-                requestId = 13L,
-                resultCount = 0,
-                durationMillis = 17L,
-            )
-        assertTrue(failureLine.contains("event=poi_query_failed"))
-        assertFalse(failureLine.contains("raw exception"))
+        assertEquals("route_analysis_point_b", phoneMapFeatureDiagnosticSummary(input).selectionPhase)
+        assertEquals(
+            "route_analysis_complete",
+            phoneMapFeatureDiagnosticSummary(input.copy(selectingPointB = false)).selectionPhase,
+        )
+        val withoutAnalysis = input.copy(selectingPointB = false, routeAnalysis = null)
+        assertEquals("destination", phoneMapFeatureDiagnosticSummary(withoutAnalysis).selectionPhase)
+        assertEquals(
+            "poi_location",
+            phoneMapFeatureDiagnosticSummary(withoutAnalysis.copy(routePointSelectionPhase = { null })).selectionPhase,
+        )
+        assertEquals(
+            "search_result",
+            phoneMapFeatureDiagnosticSummary(
+                withoutAnalysis.copy(routePointSelectionPhase = { null }, poiCreationActive = false),
+            ).selectionPhase,
+        )
+        assertEquals("none", phoneMapFeatureDiagnosticSummary(PhoneMapFeatureDiagnosticInputs()).selectionPhase)
     }
 }

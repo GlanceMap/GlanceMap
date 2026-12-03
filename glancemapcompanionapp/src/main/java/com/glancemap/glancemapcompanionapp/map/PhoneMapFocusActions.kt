@@ -1,0 +1,69 @@
+package com.glancemap.glancemapcompanionapp.map
+
+import androidx.compose.runtime.MutableState
+import com.glancemap.glancemapcompanionapp.gpxopen.PhoneGpxMapFocus
+import com.glancemap.glancemapcompanionapp.hike.PhoneHikePanKind
+
+internal class PhoneMapFocusActions(
+    private val ui: MutableState<PhoneMapUiState>,
+    private val hasFittedGpx: MutableState<Boolean>,
+    private val bearingDegrees: Float,
+    private val comparisonOwns: Boolean,
+    private val onBaseCameraInput: () -> Unit,
+    private val onComparisonCameraInput: () -> Unit,
+) {
+    fun onMissionFocus(point: PhoneMapCoordinate) {
+        claimCamera()
+        ui.value = ui.value.requestSearchTarget(point, bearingDegrees)
+    }
+
+    fun onGpxOpen(
+        focus: PhoneGpxMapFocus,
+        camera: Pair<PhoneMapCoordinate, Double>?,
+    ) {
+        if (camera != null) claimCamera()
+        val shown = ui.value.contentVisibility
+        ui.value =
+            ui.value
+                .closeTool()
+                .copy(
+                    contentVisibility =
+                        shown.copy(
+                            gpxTracks = shown.gpxTracks || focus.showTracks,
+                            pois = shown.pois || focus.showPois,
+                        ),
+                ).let { shownState ->
+                    camera?.let { (target, zoom) ->
+                        shownState.requestTrackTarget(target, zoom, bearingDegrees)
+                    } ?: shownState
+                }
+    }
+
+    fun onHikePan(
+        point: PhoneMapCoordinate,
+        kind: PhoneHikePanKind,
+        bottomInsetPx: Int,
+    ) {
+        claimCamera()
+        ui.value =
+            when (kind) {
+                PhoneHikePanKind.ROUTE -> ui.value.requestSearchTarget(point, bearingDegrees)
+                PhoneHikePanKind.CURSOR, PhoneHikePanKind.FOLLOW ->
+                    ui.value.requestVisibleCenterTarget(
+                        target = point,
+                        bottomInsetPx = bottomInsetPx,
+                        keepZoom = kind == PhoneHikePanKind.FOLLOW,
+                        currentBearingDegrees = bearingDegrees,
+                    )
+            }
+    }
+
+    fun onReturnToLive() {
+        ui.value = ui.value.copy(mapMode = ui.value.mapMode.recenterOnLocation())
+    }
+
+    private fun claimCamera() {
+        hasFittedGpx.value = true
+        if (comparisonOwns) onComparisonCameraInput() else onBaseCameraInput()
+    }
+}
