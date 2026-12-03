@@ -154,7 +154,7 @@ with diagnostics capture on.
 | 3 | Screen off, watch GPS, 10 s, live | Does batching make 1 s as cheap as 10 s? |
 | 4 | Screen on, map open, 1 s | Map redraw cost |
 | 5 | Screen on, map open, 3 s | Against run 4 |
-| 6 | Run 1 on phone location, 15 s and 60 s screen-off batch | Phone-location batching |
+| 6 | Run 1 on phone location, 15 s and 60 s screen-off batch | Phone-location batching (read `screenOffLocationFixCount` against `screenOffLocationCallbackCount`) |
 
 Long battery's multiplier also needs a run past the sleep point (for example 45–60 s) against
 run 3, with a phone reference track for accuracy.

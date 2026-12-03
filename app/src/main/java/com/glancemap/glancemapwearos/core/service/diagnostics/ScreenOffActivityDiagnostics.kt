@@ -27,6 +27,9 @@ internal data class ScreenOffActivityCounters(
     val dataLayerPeerConnectedCount: Long,
     val dataLayerPeerDisconnectedCount: Long,
     val lastDataLayerEvent: DataLayerEventContext?,
+    /** Fixes delivered across [locationCallbackCount] callbacks; more fixes than callbacks means batching. */
+    val locationFixCount: Long = 0L,
+    val locationMaxBatchSize: Long = 0L,
 )
 
 internal data class DataLayerActivityCounters(
@@ -110,6 +113,8 @@ internal object ScreenOffActivityDiagnostics {
     private val mapRedrawRequestCount = AtomicLong()
     private val mapViewportCallbackCount = AtomicLong()
     private val locationCallbackCount = AtomicLong()
+    private val locationFixCount = AtomicLong()
+    private val locationMaxBatchSize = AtomicLong()
     private val compassCallbackCount = AtomicLong()
     internal val dataLayer = DataLayerActivityCounterStore(captureActive)
 
@@ -139,8 +144,11 @@ internal object ScreenOffActivityDiagnostics {
         if (captureActive.get()) mapViewportCallbackCount.incrementAndGet()
     }
 
-    fun recordLocationCallback() {
-        if (captureActive.get()) locationCallbackCount.incrementAndGet()
+    fun recordLocationCallback(fixCount: Int = 1) {
+        if (!captureActive.get()) return
+        locationCallbackCount.incrementAndGet()
+        locationFixCount.addAndGet(fixCount.toLong())
+        locationMaxBatchSize.accumulateAndGet(fixCount.toLong(), ::maxOf)
     }
 
     fun recordCompassCallback() {
@@ -168,6 +176,8 @@ internal object ScreenOffActivityDiagnostics {
             dataLayerPeerConnectedCount = dataLayerCounters.peerConnectedCount,
             dataLayerPeerDisconnectedCount = dataLayerCounters.peerDisconnectedCount,
             lastDataLayerEvent = dataLayerCounters.lastEvent,
+            locationFixCount = locationFixCount.getAndSet(0L),
+            locationMaxBatchSize = locationMaxBatchSize.getAndSet(0L),
         )
     }
 }

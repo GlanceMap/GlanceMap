@@ -233,6 +233,12 @@ the persisted disabled setting arrives, then a later capture can start independe
 LocationService still owns its location-specific diagnostics, counters and energy sampling, but
 cannot enable or disable the global buffer when its lifecycle or settings collector changes.
 
+Each periodic energy sample (Battery and Full capture) counts the location callbacks, the raw
+fixes they carried and the largest callback in that window (`locationCallbackCount`,
+`locationFixCount`, `locationMaxBatchSize`), and the GPS Runtime Summary adds them up by screen
+state. More fixes than callbacks with the screen off means delivery was batched; Battery capture
+otherwise has no location log to show it.
+
 ## Contributor Rules
 
 - Keep `LocationService.kt` orchestration-focused.

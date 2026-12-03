@@ -274,6 +274,39 @@ class EnergyDiagnosticsTest {
     }
 
     @Test
+    fun screenOffDeliveryTotalsShowBatchedPhoneLocation() {
+        // Phone location at 1 s held for up to 5 s with the screen off: 60 fixes in 14 callbacks.
+        val summary =
+            EnergyDiagnostics.summarizeLines(
+                listOf(
+                    batteryLine(
+                        atMs = 0L,
+                        currentUa = -10_000,
+                        chargeCounterUah = 100_000,
+                        screenState = "SCREEN_OFF",
+                        detail =
+                            "gpsRequestActive=true gpsBackend=auto_fused gpsRequestIntervalMs=1000 " +
+                                "locationCallbackCount=6 locationFixCount=30 locationMaxBatchSize=5",
+                    ),
+                    batteryLine(
+                        atMs = 60_000L,
+                        currentUa = -10_000,
+                        chargeCounterUah = 99_000,
+                        screenState = "SCREEN_OFF",
+                        detail =
+                            "gpsRequestActive=true gpsBackend=auto_fused gpsRequestIntervalMs=1000 " +
+                                "locationCallbackCount=8 locationFixCount=30 locationMaxBatchSize=4",
+                    ),
+                ),
+            )
+
+        assertEquals(14L, summary.gpsRuntime.screenOff.locationCallbackCount)
+        assertEquals(60L, summary.gpsRuntime.screenOff.locationFixCount)
+        assertEquals(5L, summary.gpsRuntime.screenOff.locationMaxBatchSize)
+        assertEquals(0L, summary.gpsRuntime.screenOn.locationFixCount)
+    }
+
+    @Test
     fun gpsRuntimeIsSeparatedByScreenState() {
         val summary =
             EnergyDiagnostics.summarizeLines(

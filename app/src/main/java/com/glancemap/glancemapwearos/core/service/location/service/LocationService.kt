@@ -588,7 +588,7 @@ class LocationService : Service() {
                 }
 
                 override fun onLocations(event: LocationUpdateEvent) {
-                    ScreenOffActivityDiagnostics.recordLocationCallback()
+                    ScreenOffActivityDiagnostics.recordLocationCallback(fixCount = event.rawCandidateCount)
                     observeWatchChipAccuracy(event)
                     val callbackStartedAtElapsedMs =
                         if (latestGpsDebugTelemetry) {
@@ -1461,6 +1461,8 @@ class LocationService : Service() {
             "mapRedrawRequestCount=${activity.mapRedrawRequestCount} " +
             "mapViewportCallbackCount=${activity.mapViewportCallbackCount} " +
             "locationCallbackCount=${activity.locationCallbackCount} " +
+            "locationFixCount=${activity.locationFixCount} " +
+            "locationMaxBatchSize=${activity.locationMaxBatchSize} " +
             "compassCallbackCount=${activity.compassCallbackCount} " +
             "dataLayerCallbackCount=${activity.dataLayerCallbackCount} " +
             "dataLayerMessageCount=${activity.dataLayerMessageCount} " +
