@@ -1719,6 +1719,9 @@
     <string name="settings_kb">"%1$.0f KB"</string>
     <string name="settings_keep_gps_for_alerts_while_screen_is_off">"Keep GPS for alerts while screen is off"</string>
     <string name="settings_keep_rec_running">"Keep REC running"</string>
+    <string name="settings_rec_no_gps_saver">"No GPS signal saver"</string>
+    <string name="settings_rec_no_gps_saver_on">"Check GPS slowly after 5 min without signal"</string>
+    <string name="settings_rec_no_gps_saver_off">"Keep searching for GPS"</string>
     <string name="settings_keep_watch_still">"Keep watch still: %1$s"</string>
     <string name="settings_kg">"%1$s kg"</string>
     <string name="settings_km">"%1$.1f km"</string>

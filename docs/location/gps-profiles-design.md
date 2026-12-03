@@ -130,6 +130,12 @@ Keeps today's four timing rows (REC and TBT, screen on and off) and adds:
 
 Choosing any Advanced value switches the profile to Custom, as today.
 
+## Recording without GPS signal
+
+Implemented separately from the profiles (`docs/architecture/wear-location-service.md`,
+"Recording without GPS signal"): a screen-off recording on watch GPS with no fix for 5 minutes
+requests at least 30 s until a fix arrives or the screen turns on. It applies to every profile.
+
 ## Decisions taken
 
 - Screen on is always live; batching is screen-off only, with a flush on screen on.

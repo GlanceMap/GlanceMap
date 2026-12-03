@@ -136,6 +136,34 @@ the fix time, and a recording stores them per point and uses the count for point
 counts satellites; its telemetry stays off. Its battery cost during recording has not been
 measured; status reports arrive about once a second, while the GNSS engine already runs.
 
+## Recording without GPS signal
+
+A recording on watch GPS keeps requesting fixes at its recording rate even when none can
+arrive. On the OnePlus OPWWE251, REC at 1 s indoors drew about 35 mA for 92 minutes without a
+single fix (2026-12-02), about as much as recording outdoors. Auto-pause cannot stop this: its
+confirmation needs consecutive fixes, and a gap over 15–20 s restarts it.
+
+**No GPS signal saver** (Recording settings, on by default; `RecordingNoFixBackoff.kt`) slows
+the request instead:
+
+- Applies during recording or recording auto-pause (not recording with guidance), with the
+  screen off, on watch GPS only. Phone location is left alone.
+- After 5 minutes without an accepted fix, measured from recording start, the last accepted fix
+  or the last source change, the request becomes at least 30 s. That is above the OnePlus awake
+  limit, so the chip sleeps and checks about once a minute.
+- Any accepted fix ends the back-off at once and restarts the clock; turning the screen on
+  searches at the normal rate again. Recording time, points and pause state are not changed.
+- The screen-on self-heal and watch-GPS recovery requests only run with the screen on, so they
+  do not undo the back-off.
+- `event=recording_no_fix_backoff active=… noFixMs=…` lines record each change in diagnostics.
+
+The 5-minute timer is a coroutine delay; it can run late if the processor sleeps, but the
+satellite-status callback registered during watch-GPS recording keeps it reporting while the
+chip searches. Not yet validated on a watch: an indoor run should show the saving, and walking
+out with the screen off should show how long the first point takes (up to about a minute plus
+the chip's time to fix). Steps do not end the back-off: on the OnePlus, screen-off step data is
+delivered only when the watch wakes, which is when the next check happens anyway.
+
 ## GPS chip test
 
 Some watch GNSS chips duty-cycle: past a certain requested interval they sleep between fixes

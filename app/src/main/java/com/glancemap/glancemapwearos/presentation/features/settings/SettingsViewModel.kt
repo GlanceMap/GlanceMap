@@ -527,6 +527,19 @@ class SettingsViewModel(
             settingsRepository.setTurnByTurnScreenOffBatchingEnabled(enabled)
         }
 
+    val recordingNoFixBackoffEnabled: StateFlow<Boolean> =
+        settingsRepository.recordingNoFixBackoffEnabled
+            .stateIn(
+                viewModelScope,
+                SharingStarted.WhileSubscribed(5000),
+                SettingsRepository.DEFAULT_RECORDING_NO_FIX_BACKOFF_ENABLED,
+            )
+
+    fun setRecordingNoFixBackoffEnabled(enabled: Boolean) =
+        viewModelScope.launch {
+            settingsRepository.setRecordingNoFixBackoffEnabled(enabled)
+        }
+
     val turnByTurnGpsIntervalSeconds: StateFlow<Int> =
         settingsRepository.turnByTurnGpsIntervalSeconds
             .stateIn(

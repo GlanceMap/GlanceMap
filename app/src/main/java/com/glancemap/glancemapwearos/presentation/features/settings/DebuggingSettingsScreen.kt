@@ -137,6 +137,7 @@ fun DebuggingSettingsScreen(
     val turnByTurnOffRouteRepeatSeconds by viewModel.turnByTurnOffRouteRepeatSeconds.collectAsState()
     val turnByTurnGpsInAmbientMode by viewModel.turnByTurnGpsInAmbientMode.collectAsState()
     val turnByTurnScreenOffBatchingEnabled by viewModel.turnByTurnScreenOffBatchingEnabled.collectAsState()
+    val recordingNoFixBackoffEnabled by viewModel.recordingNoFixBackoffEnabled.collectAsState()
     val turnByTurnGpsIntervalSeconds by viewModel.turnByTurnGpsIntervalSeconds.collectAsState()
     val turnByTurnScreenOffGpsIntervalSeconds by viewModel.turnByTurnScreenOffGpsIntervalSeconds.collectAsState()
     val turnByTurnBrouterGuideBackEnabled by viewModel.turnByTurnBrouterGuideBackEnabled.collectAsState()
@@ -588,6 +589,7 @@ fun DebuggingSettingsScreen(
                                                 turnByTurnGpsInAmbientMode = turnByTurnGpsInAmbientMode,
                                                 turnByTurnScreenOffBatchingEnabled =
                                                 turnByTurnScreenOffBatchingEnabled,
+                                                recordingNoFixBackoffEnabled = recordingNoFixBackoffEnabled,
                                                 turnByTurnBrouterGuideBackEnabled =
                                                 turnByTurnBrouterGuideBackEnabled,
                                                 turnByTurnRouteStartBehavior = turnByTurnRouteStartBehavior,

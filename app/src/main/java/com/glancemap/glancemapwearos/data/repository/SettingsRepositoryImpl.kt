@@ -167,6 +167,8 @@ class SettingsRepositoryImpl private constructor(
             booleanPreferencesKey("turn_by_turn_gps_in_ambient_mode")
         val TURN_BY_TURN_SCREEN_OFF_BATCHING_ENABLED =
             booleanPreferencesKey("turn_by_turn_screen_off_batching_enabled")
+        val RECORDING_NO_FIX_BACKOFF_ENABLED =
+            booleanPreferencesKey("recording_no_fix_backoff_enabled")
         val TURN_BY_TURN_GPS_INTERVAL_SECONDS =
             intPreferencesKey("turn_by_turn_gps_interval_seconds")
         val TURN_BY_TURN_SCREEN_ON_FIXED_GPS_INTERVAL_SECONDS =
@@ -1003,6 +1005,16 @@ class SettingsRepositoryImpl private constructor(
 
     override suspend fun setTurnByTurnScreenOffBatchingEnabled(enabled: Boolean) {
         context.dataStore.edit { it[PrefKeys.TURN_BY_TURN_SCREEN_OFF_BATCHING_ENABLED] = enabled }
+    }
+
+    override val recordingNoFixBackoffEnabled: Flow<Boolean> =
+        context.dataStore.data.map {
+            it[PrefKeys.RECORDING_NO_FIX_BACKOFF_ENABLED]
+                ?: SettingsRepository.DEFAULT_RECORDING_NO_FIX_BACKOFF_ENABLED
+        }
+
+    override suspend fun setRecordingNoFixBackoffEnabled(enabled: Boolean) {
+        context.dataStore.edit { it[PrefKeys.RECORDING_NO_FIX_BACKOFF_ENABLED] = enabled }
     }
 
     override val turnByTurnGpsIntervalSeconds: Flow<Int> =

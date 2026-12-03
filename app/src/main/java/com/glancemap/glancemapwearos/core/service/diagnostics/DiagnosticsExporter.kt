@@ -92,6 +92,7 @@ data class DiagnosticsSettingsSnapshot(
     val turnByTurnGpsInAmbientMode: Boolean = SettingsRepository.DEFAULT_TURN_BY_TURN_GPS_IN_AMBIENT_MODE,
     val turnByTurnScreenOffBatchingEnabled: Boolean =
         SettingsRepository.DEFAULT_TURN_BY_TURN_SCREEN_OFF_BATCHING_ENABLED,
+    val recordingNoFixBackoffEnabled: Boolean = SettingsRepository.DEFAULT_RECORDING_NO_FIX_BACKOFF_ENABLED,
     val turnByTurnBrouterGuideBackEnabled: Boolean = false,
     val turnByTurnRouteStartBehavior: String = "na",
     val turnByTurnReverseSuggestionMode: String = "na",
@@ -931,6 +932,7 @@ object DiagnosticsExporter {
             writer.appendLine(
                 "turnByTurnScreenOffBatchingEnabled=${settings.turnByTurnScreenOffBatchingEnabled}",
             )
+            writer.appendLine("recordingNoFixBackoffEnabled=${settings.recordingNoFixBackoffEnabled}")
             writer.appendLine("turnByTurnBrouterGuideBackEnabled=${settings.turnByTurnBrouterGuideBackEnabled}")
             writer.appendLine("turnByTurnRouteStartBehavior=${settings.turnByTurnRouteStartBehavior}")
             writer.appendLine("turnByTurnReverseSuggestionMode=${settings.turnByTurnReverseSuggestionMode}")

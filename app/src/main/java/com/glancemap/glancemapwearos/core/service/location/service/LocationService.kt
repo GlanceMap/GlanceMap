@@ -184,6 +184,18 @@ class LocationService : Service() {
 
     private var autoPauseCadenceJob: Job? = null
 
+    @Volatile private var latestRecordingNoFixBackoffEnabled: Boolean =
+        SettingsRepository.DEFAULT_RECORDING_NO_FIX_BACKOFF_ENABLED
+
+    /** When the current no-fix clock started: recording start or a source change. */
+    @Volatile private var recordingNoFixClockStartElapsedMs: Long = 0L
+
+    @Volatile private var recordingNoFixClockSource: LocationSourceMode? = null
+
+    @Volatile private var recordingNoFixBackoffApplied: Boolean = false
+
+    private var recordingNoFixBackoffJob: Job? = null
+
     @Volatile private var latestAmbientIntervalMs: Long = SettingsRepository.DEFAULT_AMBIENT_GPS_INTERVAL_MS
 
     @Volatile private var latestTrackingEnabled: Boolean = false
@@ -748,6 +760,7 @@ class LocationService : Service() {
         selfHealFailoverCoordinator.updateSelfHealMonitor()
         refreshKeepAliveNotificationState()
         updateAutoPauseCadence(previousRuntimeReason, latestRuntimeReason)
+        updateRecordingNoFixClock(previousRuntimeReason, latestRuntimeReason)
         if (
             previousScreenState.isNonInteractive &&
             screenState.isInteractive &&
@@ -781,6 +794,86 @@ class LocationService : Service() {
                     requestLocationUpdateIfNeeded()
                 }
             }
+    }
+
+    private fun updateRecordingNoFixClock(
+        previousReason: String,
+        currentReason: String,
+    ) {
+        val recording = isRecordingRuntimeReason(currentReason)
+        if (!recording) {
+            recordingNoFixBackoffJob?.cancel()
+            recordingNoFixBackoffJob = null
+            recordingNoFixClockStartElapsedMs = 0L
+            recordingNoFixClockSource = null
+            recordingNoFixBackoffApplied = false
+        } else if (!isRecordingRuntimeReason(previousReason)) {
+            recordingNoFixClockStartElapsedMs = SystemClock.elapsedRealtime()
+            recordingNoFixClockSource = currentLocationSourceMode()
+            scheduleRecordingNoFixCheck()
+        }
+    }
+
+    /** Wakes the request logic once the no-fix period has run out; fixes push the deadline on. */
+    @Synchronized
+    private fun scheduleRecordingNoFixCheck() {
+        if (recordingNoFixBackoffJob?.isActive == true) return
+        recordingNoFixBackoffJob =
+            serviceScope.launch {
+                while (recordingNoFixClockStartElapsedMs > 0L) {
+                    val remainingMs =
+                        recordingNoFixSinceElapsedMs() + RECORDING_NO_FIX_BACKOFF_AFTER_MS -
+                            SystemClock.elapsedRealtime()
+                    if (remainingMs <= 0L) {
+                        requestLocationUpdateIfNeeded()
+                        break
+                    }
+                    delay(remainingMs)
+                }
+            }
+    }
+
+    private fun recordingNoFixSinceElapsedMs(): Long {
+        val lastFixAtMs = lastAnyAcceptedFixAtElapsedMs
+        return maxOf(recordingNoFixClockStartElapsedMs, lastFixAtMs)
+    }
+
+    /**
+     * Whether this request should use the no-fix back-off; logs when that changes. A source change
+     * (for example Auto falling back to watch GPS) restarts the clock so the new source gets a
+     * full search first.
+     */
+    private fun recordingNoFixBackoffActive(): Boolean {
+        val source = currentLocationSourceMode()
+        if (recordingNoFixClockStartElapsedMs > 0L && source != recordingNoFixClockSource) {
+            recordingNoFixClockSource = source
+            recordingNoFixClockStartElapsedMs = SystemClock.elapsedRealtime()
+            scheduleRecordingNoFixCheck()
+        }
+        val nowElapsedMs = SystemClock.elapsedRealtime()
+        val active =
+            isRecordingNoFixBackoffActive(
+                RecordingNoFixBackoffInput(
+                    enabled = latestRecordingNoFixBackoffEnabled,
+                    recordingWithoutGuidance =
+                        latestRuntimeReason == NavigationRuntimeDemandReason.RECORDING ||
+                            latestRuntimeReason == NavigationRuntimeDemandReason.RECORDING_AUTO_PAUSED,
+                    screenInteractive = latestScreenState.isInteractive,
+                    watchGpsSource = source == LocationSourceMode.WATCH_GPS,
+                    nowElapsedMs = nowElapsedMs,
+                    noFixSinceElapsedMs = recordingNoFixSinceElapsedMs(),
+                ),
+            )
+        if (active != recordingNoFixBackoffApplied) {
+            recordingNoFixBackoffApplied = active
+            DebugTelemetry.log(
+                TELEMETRY_TAG,
+                "event=recording_no_fix_backoff active=$active " +
+                    "noFixMs=${nowElapsedMs - recordingNoFixSinceElapsedMs()} source=${source.telemetryValue} " +
+                    "screenState=${latestScreenState.name}",
+            )
+        }
+        return active
     }
 
     private fun updateScreenOffAttributionWindow(
@@ -839,9 +932,13 @@ class LocationService : Service() {
         when {
             latestRuntimeReason == NavigationRuntimeDemandReason.RECORDING_GUIDANCE ->
                 minOf(recordingIntervalForScreen(), guidanceIntervalForScreen())
-            latestRuntimeReason == NavigationRuntimeDemandReason.RECORDING -> recordingIntervalForScreen()
+            latestRuntimeReason == NavigationRuntimeDemandReason.RECORDING ->
+                recordingIntervalWithNoFixBackoffMs(recordingIntervalForScreen(), recordingNoFixBackoffActive())
             latestRuntimeReason == NavigationRuntimeDemandReason.RECORDING_AUTO_PAUSED ->
-                maxOf(recordingIntervalForScreen(), autoPauseGpsIntervalMs())
+                recordingIntervalWithNoFixBackoffMs(
+                    maxOf(recordingIntervalForScreen(), autoPauseGpsIntervalMs()),
+                    recordingNoFixBackoffActive(),
+                )
             latestRuntimeReason.isGuidanceRuntimeReason() -> guidanceIntervalForScreen()
             else -> latestUserIntervalMs
         }
@@ -1099,6 +1196,8 @@ class LocationService : Service() {
                 state.copy(turnByTurnScreenOffBatchingEnabled = enabled)
             }.combine(settingsRepository.gpsPassiveLocationExperiment) { state, passiveLocationExperiment ->
                 state.copy(passiveLocationExperiment = passiveLocationExperiment)
+            }.combine(settingsRepository.recordingNoFixBackoffEnabled) { state, enabled ->
+                state.copy(recordingNoFixBackoffEnabled = enabled)
             }.collectLatest { state ->
                 onGpsSettingsStateChanged(state)
             }
@@ -1125,6 +1224,7 @@ class LocationService : Service() {
             latestTurnByTurnScreenOffIntervalOverrideMs = null
         }
         latestTurnByTurnScreenOffBatchingEnabled = state.turnByTurnScreenOffBatchingEnabled
+        latestRecordingNoFixBackoffEnabled = state.recordingNoFixBackoffEnabled
         latestAmbientIntervalMs = state.ambientIntervalMs
         latestAmbientGps = state.ambientGps
         latestPassiveLocationExperiment = state.passiveLocationExperiment
@@ -1628,6 +1728,14 @@ class LocationService : Service() {
                 TELEMETRY_TAG,
                 "event=recording_location_delivery_dropped reason=buffer_full",
             )
+        }
+        if (recordingNoFixClockStartElapsedMs > 0L) {
+            // A fix ends any back-off at once and restarts the no-fix clock. The clock moves here,
+            // before the request refresh runs on another thread, because the callers record the
+            // last accepted fix time only after this returns.
+            recordingNoFixClockStartElapsedMs = SystemClock.elapsedRealtime()
+            if (recordingNoFixBackoffApplied) requestLocationUpdateIfNeeded()
+            scheduleRecordingNoFixCheck()
         }
     }
 
