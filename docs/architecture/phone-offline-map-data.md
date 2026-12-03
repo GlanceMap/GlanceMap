@@ -29,6 +29,12 @@ scan reuses the checks already made.
 The storage icon beside the "Offline maps" header opens the Offline data screen
 (areas, elevation and routing files), where shared files are imported and deleted.
 
+The map screen registers its file and folder pickers through `PhoneMapFilePickers.kt`.
+`PhoneMapFolderActions.kt` connects their results to the existing map, elevation, routing,
+and GPX folder operations; the sources retain ownership of persisted folder permissions.
+`PhoneMapContentOperations.kt` coordinates map, GPX and POI rename and delete operations from
+the map panel, including refreshing selections and bundle metadata after storage changes.
+
 Selections store only the managed map filename. On restore, the file must be a
 local `.map` name and a local-operation identity must have the expected format; the
 downloader validates the actual map before reading its bounds. Standard bundle

@@ -25,6 +25,21 @@ or separate composables rather than its body.
 The optional map clock sits at the lower left above the toolbar. It is off by default and uses
 the selected 12- or 24-hour format and the phone's local time zone.
 Place, result and notice cards share the top, so a notice covers a place card until dismissed.
+`PhoneMapPlaceCards.kt` presents selected POIs and offline map features, keeping POI priority
+when both selections exist. It also wires their dismissal, navigation, save and checkpoint actions
+to the map screen's existing state slots and presents the checkpoint callout after the place cards.
+`PhoneMapPopupEffects.kt` manages selection visibility, popup timeouts, pin cleanup on map source
+changes, and the delayed POI creation dialog using the screen's existing state slots.
+`PhoneMapCommonOverlays.kt` presents the shared controls, attribution, search, download, and GPX
+preview for both 2D and terrain. It keeps the comparison bar between controls and attribution.
+`PhoneMapComparisonBlendBar.kt` coordinates the 2D comparison bar and recent-map effect, including
+when the route builder hides the bar. `PhoneMap2DInfoOverlayState.kt` assembles the 2D metrics,
+notices and route cards in that order using the screen's existing state slots.
+`PhoneMapPointerOverlay.kt` coordinates the pointer and weather-selection prompt in each mode.
+`PhoneMapWeatherSelectionSlots.kt` applies the existing tool cleanup and map detachment when
+weather point selection starts; the screen retains the saved state and effect lifecycle.
+`PhoneMapRouteOverlays.kt` presents saved-route and route-analysis cards after map notices and
+connects their actions to the existing dialog, hike and analysis state.
 
 ## Contents
 
@@ -54,6 +69,7 @@ Only one notice shows at a time. The order is: offline map error, then online re
 errors, then the location message. The saved-route card, in the result position, waits until
 the offline map error and the location message are dismissed. A notice shares the result position, below the top
 controls, so it covers a measurement until dismissed.
+`PhoneMapNotices.kt` presents these notices and the hike notice in their existing priority order.
 
 ## Add POI
 
@@ -63,6 +79,9 @@ above the toolbar: the shared header (icon tile, bold title, hint, round close b
 tonal choice rows with the icon tile, and the filled primary plus outlined secondary action
 row. A tap outside or Back closes it unless a save is running. Picking on the map then
 hands over to the prompt card.
+`PhonePoiCreationCoordinator.kt` manages the screen's existing form state, guarded dismissal and
+background save; the map screen retains the saved map-picking flag and owns camera movement and
+the file-import action. The remaining form slots are temporary and reset on recreation.
 
 ## Panel grip hint
 
@@ -92,6 +111,16 @@ the map leaves it in place and does nothing else (no toolbar toggle, POI or feat
 selection) while it is shown. Turning Measure off, starting route tools or adding a POI
 still clear it.
 
+## Route analysis
+
+`PhoneMapRouteAnalysisState.kt` owns the remembered selection slots and selection validation,
+restoration and publication checks. `PhoneMapRouteAnalysisEffectEnvironment.kt` connects those checks to
+the screen's live GPX, settings and tool state with the original effect keys.
+`PhoneMapRouteAnalysisActions.kt` coordinates request generation, cancellation, background
+computation and cleanup. Both recheck live track and selection state before displaying a result.
+`PhoneMapGpxPanelActions.kt` clears or invalidates inspection before GPX visibility, track or
+inspection settings change.
+
 ## Map pointer
 
 The centre pointer (`PhoneMapPointerOverlay.kt`) is a 32 dp fine cross: four thin dark slate arms and a
@@ -106,6 +135,7 @@ an icon, a small label and a bold value each, in the card style. They rest just 
 menu, search and compass row. Every top-aligned card reports its bottom edge to
 `PhoneMapTopOverlays`, and the chips slide just below the lowest open one (8 dp gap), then back
 when it closes. A short card that ends above the chips' resting place does not move them.
+`PhoneMapLiveElevationInputs.kt` owns the live elevation sampling effect used by these chips.
 
 ## Live routing
 
