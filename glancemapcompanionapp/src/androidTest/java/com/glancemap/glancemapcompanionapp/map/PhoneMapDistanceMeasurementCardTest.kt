@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
@@ -33,6 +34,50 @@ class PhoneMapDistanceMeasurementCardTest {
 
     @get:Rule
     val temporaryFolder = TemporaryFolder()
+
+    @Test
+    fun metricOverlayClearsMeasurementFromItsCard() {
+        val measurement =
+            mutableStateOf<PhoneMapDistanceMeasurement?>(
+                PhoneMapDistanceMeasurement(PhoneMapCoordinate(0.25, 0.25), PhoneMapCoordinate(0.75, 0.75)),
+            )
+        val repository = PhoneElevationRepository(emptyList<File>())
+        composeRule.setContent {
+            val scope = rememberCoroutineScope()
+            MaterialTheme {
+                Box(modifier = Modifier.fillMaxSize()) {
+                    phoneMapMetricOverlays(
+                        state =
+                            PhoneMapMetricOverlayState(
+                                measurement = measurement.value,
+                                elevationRepository = repository,
+                                terrainDataVersion = 0L,
+                                isMetric = true,
+                                onlineElevationRepository = null,
+                                liveRoute = null,
+                                location = null,
+                                liveElevation = null,
+                                livePosition = null,
+                                mapMode = PhoneMapMode(),
+                                mapSettings = PhoneMapSettings(),
+                            ),
+                        actions =
+                            PhoneMapMetricOverlayActions(
+                                saveScope = scope,
+                                onClearMeasurement = { measurement.value = null },
+                                onTurnOffMeasurement = {},
+                                onCloseLiveRoute = {},
+                            ),
+                    )
+                }
+            }
+        }
+
+        composeRule
+            .onNodeWithContentDescription(composeRule.activity.getString(R.string.map_popup_clear))
+            .performClick()
+        composeRule.runOnIdle { assertTrue(measurement.value == null) }
+    }
 
     @Test
     fun cardSamplesBothEndpointsRefreshesDemAndCloses() {

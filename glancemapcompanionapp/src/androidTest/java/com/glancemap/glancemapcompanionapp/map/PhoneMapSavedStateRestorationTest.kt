@@ -5,15 +5,18 @@ import androidx.activity.compose.setContent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.glancemap.glancemapcompanionapp.discovery.PublishedTrail
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.profile.TrailPoint
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotSame
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -24,6 +27,152 @@ import java.io.File
 class PhoneMapSavedStateRestorationTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
+
+    @Test
+    fun weatherSelectionUpdatesRestoredToolbarAndSearchSlots() {
+        val restoration = StateRestorationTester(composeRule)
+        lateinit var slots: PhoneMapWeatherSelectionSlots
+        restoration.setContent {
+            val toolbar = rememberSaveable { mutableStateOf(false) }
+            val search = rememberSaveable { mutableStateOf(false) }
+            val fitted = rememberSaveable { mutableStateOf(false) }
+            val picking = rememberSaveable { mutableStateOf(false) }
+            val pending = rememberSaveable { mutableStateOf(false) }
+            val open = rememberSaveable { mutableStateOf(false) }
+            val poiActive = rememberSaveable { mutableStateOf(false) }
+            val poiPoint = remember { mutableStateOf<PhoneMapCoordinate?>(null) }
+            val poiDialog = remember { mutableStateOf(false) }
+            val poi = remember { mutableStateOf<PhoneMapPoi?>(null) }
+            val selected =
+                rememberSaveable(stateSaver = phoneMapSearchResultSaver) {
+                    mutableStateOf<PhoneMapSearchResult?>(null)
+                }
+            val ui = rememberSaveable(stateSaver = phoneMapUiStateSaver) { mutableStateOf(PhoneMapUiState()) }
+            slots =
+                PhoneMapWeatherSelectionSlots(
+                    toolbar,
+                    search,
+                    fitted,
+                    picking,
+                    pending,
+                    open,
+                    poiActive,
+                    poiPoint,
+                    poiDialog,
+                    poi,
+                    selected,
+                    ui,
+                )
+        }
+        composeRule.runOnIdle {
+            slots.toolbarHidden.value = true
+            slots.searchOpen.value = true
+            slots.discoveryPicking.value = true
+        }
+        val oldToolbar = slots.toolbarHidden
+        restoration.emulateSavedInstanceStateRestore()
+        composeRule.runOnIdle {
+            assertNotSame(oldToolbar, slots.toolbarHidden)
+            assertTrue(slots.toolbarHidden.value)
+            assertTrue(slots.searchOpen.value)
+            assertTrue(slots.discoveryPicking.value)
+            enterPhoneMapWeatherSelection(slots, clearRouteAnalysis = {}, cancelSearch = {}, bearing = { 42f })
+            assertFalse(slots.toolbarHidden.value)
+            assertFalse(slots.searchOpen.value)
+            assertFalse(slots.discoveryPicking.value)
+            assertTrue(oldToolbar.value)
+        }
+    }
+
+    @Test
+    fun discoveryPointSelectionClearsRestoredSearchState() {
+        val restoration = StateRestorationTester(composeRule)
+        lateinit var slots: PhoneMapDiscoveryPointSlots
+        val point = PhoneMapCoordinate(46.0, 7.0)
+        val selected = PhoneMapSearchResult("place", "Place", "Detail", point)
+        restoration.setContent {
+            val picking = rememberSaveable { mutableStateOf(false) }
+            val pending = rememberSaveable { mutableStateOf(false) }
+            val searchPoint = remember { mutableStateOf<PhoneMapCoordinate?>(null) }
+            val searchSelection =
+                rememberSaveable(stateSaver = phoneMapSearchResultSaver) {
+                    mutableStateOf<PhoneMapSearchResult?>(null)
+                }
+            val poi = remember { mutableStateOf<PhoneMapPoi?>(null) }
+            val fitted = rememberSaveable { mutableStateOf(false) }
+            val ui = rememberSaveable(stateSaver = phoneMapUiStateSaver) { mutableStateOf(PhoneMapUiState()) }
+            slots = PhoneMapDiscoveryPointSlots(picking, pending, searchPoint, searchSelection, poi, fitted, ui)
+        }
+        composeRule.runOnIdle {
+            slots.pickingPoint.value = true
+            slots.searchSelection.value = selected
+        }
+        val oldSearchSelection = slots.searchSelection
+        restoration.emulateSavedInstanceStateRestore()
+        composeRule.runOnIdle {
+            assertNotSame(oldSearchSelection, slots.searchSelection)
+            assertEquals(selected, slots.searchSelection.value)
+            assertTrue(slots.pickingPoint.value)
+            selectPhoneMapDiscoveryPoint(point, slots, submit = {}, bearing = { 42f })
+            assertNull(slots.searchSelection.value)
+            assertFalse(slots.pickingPoint.value)
+            assertEquals(selected, oldSearchSelection.value)
+            assertEquals(point, slots.searchPoint.value)
+        }
+    }
+
+    @Test
+    fun discoveryActionsUseRestoredSelectionAndPanelState() {
+        val restoration = StateRestorationTester(composeRule)
+        lateinit var ui: MutableState<PhoneMapUiState>
+        lateinit var open: MutableState<Boolean>
+        lateinit var picking: MutableState<Boolean>
+        lateinit var pending: MutableState<Boolean>
+        lateinit var fitted: MutableState<Boolean>
+        lateinit var actions: PhoneMapDiscoveryPanelActions
+        var permissionRequests = 0
+        restoration.setContent {
+            ui = rememberSaveable(stateSaver = phoneMapUiStateSaver) { mutableStateOf(PhoneMapUiState()) }
+            open = rememberSaveable { mutableStateOf(false) }
+            picking = rememberSaveable { mutableStateOf(false) }
+            pending = rememberSaveable { mutableStateOf(false) }
+            val preview = remember { mutableStateOf<PublishedTrail?>(null) }
+            fitted = rememberSaveable { mutableStateOf(true) }
+            actions =
+                PhoneMapDiscoveryPanelActions(
+                    PhoneMapDiscoveryPanelSlots(ui, open, picking, pending, preview, fitted),
+                    PhoneMapDiscoveryPanelDependencies(
+                        currentCamera = { defaultPhoneMapCamera },
+                        hasLocationPermission = { false },
+                        requestLocationPermission = { permissionRequests++ },
+                        currentPointer = { PhoneMapCoordinate(46.0, 7.0) },
+                        selectPoint = {},
+                        searchPlace = {},
+                    ),
+                )
+        }
+        composeRule.runOnIdle {
+            ui.value = PhoneMapUiState().openToolPage(MapTool.GPX, featureSettings = false)
+            open.value = true
+            picking.value = true
+            fitted.value = false
+        }
+        val oldPicking = picking
+        restoration.emulateSavedInstanceStateRestore()
+        composeRule.runOnIdle {
+            assertNotSame(oldPicking, picking)
+            assertTrue(open.value)
+            assertTrue(picking.value)
+            assertFalse(pending.value)
+            assertFalse(fitted.value)
+            assertEquals(MapTool.GPX, ui.value.toolPanel.activeTool)
+            actions.mapActions().onNearMe()
+            assertFalse(picking.value)
+            assertTrue(pending.value)
+            assertTrue(oldPicking.value)
+            assertEquals(1, permissionRequests)
+        }
+    }
 
     @Test
     fun composeRestorationKeepsAllThreeComparisonModesCameraAndMeasurement() {
@@ -97,9 +246,11 @@ class PhoneMapSavedStateRestorationTest {
         lateinit var selection: MutableState<PhoneMapRouteAnalysisSavedSelection?>
         lateinit var selectingB: MutableState<Boolean>
         lateinit var summaryId: MutableState<String?>
+        lateinit var routeState: PhoneMapRouteAnalysisState
         val content: @Composable () -> Unit = {
-            selection = rememberSaveable(stateSaver = phoneMapRouteAnalysisSelectionSaver) { mutableStateOf(null) }
-            selectingB = rememberSaveable { mutableStateOf(false) }
+            routeState = rememberPhoneMapRouteAnalysisState()
+            selection = routeState.slots.saved
+            selectingB = routeState.slots.selectingPointB
             summaryId = rememberSaveable { mutableStateOf(null) }
         }
         composeRule.setContent(content)
@@ -151,6 +302,9 @@ class PhoneMapSavedStateRestorationTest {
                 assertEquals(expected.analysis, restored?.analysis)
                 assertEquals(second == null, selectingB.value)
                 assertEquals(item.id, summaryId.value)
+                routeState.clear()
+                assertNull(selection.value)
+                assertFalse(selectingB.value)
             }
         }
     }

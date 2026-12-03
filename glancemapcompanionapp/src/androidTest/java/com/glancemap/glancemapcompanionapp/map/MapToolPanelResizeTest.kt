@@ -261,6 +261,7 @@ class MapToolPanelResizeTest {
                                 onBack = { ui.value = ui.value.onMapBack() },
                                 onClose = { ui.value = ui.value.closeTool() },
                                 onFeatureSettings = { ui.value = ui.value.showFeatureSettings() },
+                                onDragClose = { beforeDrag -> ui.value = ui.value.closeToolAfterDrag(beforeDrag) },
                             ),
                         mapContent = {
                             AndroidView(
