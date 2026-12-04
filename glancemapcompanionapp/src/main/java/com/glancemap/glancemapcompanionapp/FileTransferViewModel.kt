@@ -19,26 +19,17 @@ import com.glancemap.glancemapcompanionapp.diagnostics.CompanionDiagnosticsEmail
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCaptureSlot
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCaptureState
-import com.glancemap.glancemapcompanionapp.map.PhoneOfflineStorage
-import com.glancemap.glancemapcompanionapp.refuges.GpxWaypointPoiImporter
-import com.glancemap.glancemapcompanionapp.refuges.MapsforgeMapBoundsParser
-import com.glancemap.glancemapcompanionapp.refuges.OsmOverpassPoiImporter
-import com.glancemap.glancemapcompanionapp.refuges.PoiFileMerger
+import com.glancemap.glancemapcompanionapp.refuges.PoiBboxImportRequest
+import com.glancemap.glancemapcompanionapp.refuges.PoiImportController
 import com.glancemap.glancemapcompanionapp.refuges.RefugesGeoJsonPoiImporter
 import com.glancemap.glancemapcompanionapp.refuges.RefugesImportRequest
-import com.glancemap.glancemapcompanionapp.refuges.RefugesImportResult
 import com.glancemap.glancemapcompanionapp.refuges.RefugesRegionPreset
 import com.glancemap.glancemapcompanionapp.refuges.RefugesRegionPresetMode
 import com.glancemap.glancemapcompanionapp.refuges.RefugesRegionPresetRepository
 import com.glancemap.glancemapcompanionapp.refuges.defaultOsmPoiCategoryIds
-import com.glancemap.glancemapcompanionapp.routing.BRouterTileDownloader
+import com.glancemap.glancemapcompanionapp.routing.RoutingDownloadController
 import com.glancemap.glancemapcompanionapp.routing.RoutingDownloadRequest
-import com.glancemap.glancemapcompanionapp.transfer.WatchInstalledMapsRequester
 import com.glancemap.glancemapcompanionapp.transfer.service.FileTransferService
-import com.glancemap.glancemapcompanionapp.transfer.service.internal.FileItem
-import com.glancemap.glancemapcompanionapp.transfer.service.internal.SelectionRequestState
-import com.glancemap.glancemapcompanionapp.transfer.service.internal.prepareSelectionMetadata
-import com.glancemap.glancemapcompanionapp.transfer.util.TransferUtils
 import com.glancemap.shared.transfer.LiveHikeSyncSettingsCodec
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -48,7 +39,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.File
 import java.lang.ref.WeakReference
 import java.util.ArrayList
 
@@ -82,37 +72,11 @@ data class GeneratedPhoneFile(
 )
 
 class FileTransferViewModel : ViewModel() {
-    companion object {
-        private const val MAX_GEOJSON_IMPORT_BYTES = 12L * 1024L * 1024L // 12MB
-        private const val MAX_GPX_WAYPOINT_IMPORT_BYTES = 12L * 1024L * 1024L // 12MB
-        private const val REFUGES_DIRECT_STAGE_START_PERCENT = 0
-        private const val REFUGES_DIRECT_STAGE_END_PERCENT = 85
-        private const val REFUGES_ENRICH_STAGE_START_PERCENT = 0
-        private const val REFUGES_ENRICH_STAGE_END_PERCENT = 55
-        private const val OSM_DIRECT_STAGE_START_PERCENT = 0
-        private const val OSM_DIRECT_STAGE_END_PERCENT = 85
-        private const val OSM_ENRICH_STAGE_START_PERCENT = 60
-        private const val OSM_ENRICH_STAGE_END_PERCENT = 75
-    }
-
     private var serviceRef: WeakReference<FileTransferService>? = null
     var isBound = false
         private set
     private var isBinding = false
     private var acceptsServiceConnection = false
-
-    private data class SelectedFilesPublication(
-        val items: List<FileItem>,
-        val skippedCount: Int,
-    )
-
-    private data class PreparedFilesSelection(
-        val publication: SelectedFilesPublication,
-        val preparedUris: PreparedUriSelection,
-    )
-
-    private val selectionRequestState = SelectionRequestState<SelectedFilesPublication>()
-    private var selectionPreparationJob: Job? = null
 
     private val _uiState = MutableStateFlow(FileTransferUiState())
     val uiState: StateFlow<FileTransferUiState> = _uiState.asStateFlow()
@@ -125,24 +89,34 @@ class FileTransferViewModel : ViewModel() {
     private val _liveHikeSyncEnabled = MutableStateFlow(LiveHikeSyncSettingsCodec.DEFAULT_ENABLED)
     val liveHikeSyncEnabled: StateFlow<Boolean> = _liveHikeSyncEnabled.asStateFlow()
 
-    private val _isImportingRefuges = MutableStateFlow(false)
-    val isImportingRefuges: StateFlow<Boolean> = _isImportingRefuges.asStateFlow()
+    private val selection =
+        TransferSelectionController(
+            scope = viewModelScope,
+            service = { serviceRef?.get() },
+            isBound = { isBound },
+            transferState = { _uiState.value },
+            refugesImporter = { context -> poiImport.importers.refuges(context) },
+        )
+    private val poiImport =
+        PoiImportController(
+            scope = viewModelScope,
+            transferState = { _uiState.value },
+            selectFiles = ::loadFilesFromUris,
+        )
+    private val routingDownload =
+        RoutingDownloadController(
+            scope = viewModelScope,
+            transferState = { _uiState.value },
+            selectFiles = ::loadFilesFromUris,
+        )
 
-    private val _poiImportProgress = MutableStateFlow(PoiImportProgressState())
-    val poiImportProgress: StateFlow<PoiImportProgressState> = _poiImportProgress.asStateFlow()
+    val isImportingRefuges: StateFlow<Boolean> = poiImport.isImporting
+    val poiImportProgress: StateFlow<PoiImportProgressState> = poiImport.progress
+    val lastRefugesRequest: StateFlow<RefugesImportRequest?> = poiImport.lastRequest
 
-    private val _lastRefugesRequest = MutableStateFlow<RefugesImportRequest?>(null)
-    val lastRefugesRequest: StateFlow<RefugesImportRequest?> = _lastRefugesRequest.asStateFlow()
-
-    private val _isDownloadingRouting = MutableStateFlow(false)
-    val isDownloadingRouting: StateFlow<Boolean> = _isDownloadingRouting.asStateFlow()
-
-    private val _routingDownloadProgress = MutableStateFlow(RoutingDownloadProgressState())
-    val routingDownloadProgress: StateFlow<RoutingDownloadProgressState> =
-        _routingDownloadProgress.asStateFlow()
-
-    private val _lastRoutingRequest = MutableStateFlow<RoutingDownloadRequest?>(null)
-    val lastRoutingRequest: StateFlow<RoutingDownloadRequest?> = _lastRoutingRequest.asStateFlow()
+    val isDownloadingRouting: StateFlow<Boolean> = routingDownload.isDownloading
+    val routingDownloadProgress: StateFlow<RoutingDownloadProgressState> = routingDownload.progress
+    val lastRoutingRequest: StateFlow<RoutingDownloadRequest?> = routingDownload.lastRequest
 
     private val _refugesRegionPresets =
         MutableStateFlow(RefugesRegionPresetRepository.defaultPresets())
@@ -151,49 +125,28 @@ class FileTransferViewModel : ViewModel() {
     val useDetailedRefugesRegionPresets: StateFlow<Boolean> =
         _useDetailedRefugesRegionPresets.asStateFlow()
 
-    private val _watchInstalledMaps = MutableStateFlow<List<WatchInstalledMap>>(emptyList())
-    val watchInstalledMaps: StateFlow<List<WatchInstalledMap>> = _watchInstalledMaps.asStateFlow()
+    private val watchMaps = WatchInstalledMapsController(viewModelScope)
+    val watchInstalledMaps: StateFlow<List<WatchInstalledMap>> = watchMaps.maps
+    val watchInstalledCoverageAreas: StateFlow<List<WatchInstalledCoverageArea>> = watchMaps.coverageAreas
+    val isLoadingWatchInstalledMaps: StateFlow<Boolean> = watchMaps.isLoading
+    val watchInstalledMapsStatusMessage: StateFlow<String?> = watchMaps.statusMessage
 
-    private val _watchInstalledCoverageAreas = MutableStateFlow<List<WatchInstalledCoverageArea>>(emptyList())
-    val watchInstalledCoverageAreas: StateFlow<List<WatchInstalledCoverageArea>> =
-        _watchInstalledCoverageAreas.asStateFlow()
-
-    private val _isLoadingWatchInstalledMaps = MutableStateFlow(false)
-    val isLoadingWatchInstalledMaps: StateFlow<Boolean> = _isLoadingWatchInstalledMaps.asStateFlow()
-
-    private val _watchInstalledMapsStatusMessage = MutableStateFlow<String?>(null)
-    val watchInstalledMapsStatusMessage: StateFlow<String?> =
-        _watchInstalledMapsStatusMessage.asStateFlow()
-
-    private val _lastImportedPoiFile = MutableStateFlow<GeneratedPhoneFile?>(null)
-    val lastImportedPoiFile: StateFlow<GeneratedPhoneFile?> = _lastImportedPoiFile.asStateFlow()
-
-    private val _lastRoutingDownloadedFiles = MutableStateFlow<List<GeneratedPhoneFile>>(emptyList())
-    val lastRoutingDownloadedFiles: StateFlow<List<GeneratedPhoneFile>> =
-        _lastRoutingDownloadedFiles.asStateFlow()
+    val lastImportedPoiFile: StateFlow<GeneratedPhoneFile?> = poiImport.lastImportedFile
+    val lastRoutingDownloadedFiles: StateFlow<List<GeneratedPhoneFile>> = routingDownload.lastDownloadedFiles
 
     val debugCaptureState: StateFlow<PhoneDebugCaptureState> = PhoneDebugCapture.state
 
-    private var refugesImporter: RefugesGeoJsonPoiImporter? = null
-    private var osmOverpassImporter: OsmOverpassPoiImporter? = null
-    private var gpxWaypointPoiImporter: GpxWaypointPoiImporter? = null
-    private var poiFileMerger: PoiFileMerger? = null
     private var refugesRegionPresetRepository: RefugesRegionPresetRepository? = null
-    private var brouterTileDownloader: BRouterTileDownloader? = null
     private var hasLoadedRefugesPresets = false
     private var loadedRefugesRegionPresetMode: RefugesRegionPresetMode? = null
-    private var pendingWatchMapsRefresh = false
     private var hasLoadedLiveHikeSyncSetting = false
 
     private var stateCollectJob: Job? = null
     private var activeHikeSnapshotCollectJob: Job? = null
     private var lastRequestsLoadJob: Job? = null
-    private var poiImportJob: Job? = null
-    private var routingDownloadJob: Job? = null
 
     private val connection =
         object : ServiceConnection {
-            @Suppress("LongMethod")
             override fun onServiceConnected(
                 className: ComponentName,
                 binder: IBinder,
@@ -227,17 +180,14 @@ class FileTransferViewModel : ViewModel() {
                                     selectedWatch = serviceState.selectedWatch,
                                     availableWatches = serviceState.availableWatches,
                                 )
-                            val selectedChanged = currentSelectedWatchId != previousSelectedWatchId
-                            val reachabilityChanged =
-                                currentSelectedWatchReachable != previousSelectedWatchReachable
-
-                            if (selectedChanged || reachabilityChanged) {
-                                _watchInstalledMapsStatusMessage.value = null
-                            }
-                            if (selectedChanged || (reachabilityChanged && !currentSelectedWatchReachable)) {
-                                _watchInstalledMaps.value = emptyList()
-                                _watchInstalledCoverageAreas.value = emptyList()
-                            }
+                            watchMaps.apply(
+                                watchMapsResetFor(
+                                    previousWatchId = previousSelectedWatchId,
+                                    previousReachable = previousSelectedWatchReachable,
+                                    currentWatchId = currentSelectedWatchId,
+                                    currentReachable = currentSelectedWatchReachable,
+                                ),
+                            )
 
                             previousSelectedWatchId = currentSelectedWatchId
                             previousSelectedWatchReachable = currentSelectedWatchReachable
@@ -254,17 +204,8 @@ class FileTransferViewModel : ViewModel() {
                     }
 
                 // Apply the latest prepared multi-selection after delayed binding.
-                val pendingSelection = selectionRequestState.takePending()
-                if (pendingSelection != null &&
-                    selectionRequestState.isCurrent(pendingSelection.requestId) &&
-                    !boundService.uiState.value.isTransferring
-                ) {
-                    boundService.loadSelectedFiles(
-                        items = pendingSelection.value.items,
-                        skippedCount = pendingSelection.value.skippedCount,
-                    )
-                }
-                if (pendingWatchMapsRefresh && _uiState.value.selectedWatch != null) {
+                selection.applyPendingSelection(boundService)
+                if (watchMaps.pendingRefresh && _uiState.value.selectedWatch != null) {
                     refreshWatchInstalledMaps(
                         context = boundService,
                         showToastIfUnavailable = false,
@@ -309,7 +250,7 @@ class FileTransferViewModel : ViewModel() {
     @Suppress("TooGenericExceptionCaught")
     private fun loadLastRequests(context: Context) {
         if (
-            (_lastRefugesRequest.value != null && _lastRoutingRequest.value != null) ||
+            (poiImport.lastRequest.value != null && routingDownload.lastRequest.value != null) ||
             lastRequestsLoadJob?.isActive == true
         ) {
             return
@@ -317,12 +258,8 @@ class FileTransferViewModel : ViewModel() {
         lastRequestsLoadJob =
             viewModelScope.launch(Dispatchers.IO) {
                 try {
-                    if (_lastRefugesRequest.value == null) {
-                        _lastRefugesRequest.value = getRefugesImporter(context).getLastRequest()
-                    }
-                    if (_lastRoutingRequest.value == null) {
-                        _lastRoutingRequest.value = getBRouterTileDownloader(context).getLastRequest()
-                    }
+                    poiImport.restoreLastRequest(context)
+                    routingDownload.restoreLastRequest(context)
                 } catch (cancellation: CancellationException) {
                     throw cancellation
                 } catch (error: Throwable) {
@@ -376,9 +313,7 @@ class FileTransferViewModel : ViewModel() {
     ) {
         serviceRef?.get()?.onWatchSelected(watch)
         _uiState.value = _uiState.value.copy(selectedWatch = watch)
-        _watchInstalledMaps.value = emptyList()
-        _watchInstalledCoverageAreas.value = emptyList()
-        _watchInstalledMapsStatusMessage.value = null
+        watchMaps.clear()
         refreshWatchInstalledMaps(
             context = context.applicationContext,
             showToastIfUnavailable = false,
@@ -390,24 +325,7 @@ class FileTransferViewModel : ViewModel() {
         context: Context,
         uris: List<Uri>,
     ) {
-        if (isTransferInProgress()) {
-            Toast
-                .makeText(
-                    context,
-                    context.getString(R.string.phone_files_transfer_in_progress_please_wait_or_cancel),
-                    Toast.LENGTH_SHORT,
-                ).show()
-            return
-        }
-        if (uris.isEmpty()) return
-
-        val requestId = selectionRequestState.beginRequest()
-        selectionPreparationJob?.cancel()
-        val appContext = context.applicationContext
-        selectionPreparationJob =
-            viewModelScope.launch {
-                prepareAndPublishSelectedFiles(appContext, uris, requestId)
-            }
+        selection.loadFilesFromUris(context, uris)
     }
 
     /** Selects GPX files confirmed in the open sheet and starts sending them once they are prepared. */
@@ -417,125 +335,15 @@ class FileTransferViewModel : ViewModel() {
         watch: WatchNode,
         extractWaypoints: Boolean,
     ) {
-        if (uris.isEmpty() || isTransferInProgress()) return
-        val requestId = selectionRequestState.beginRequest()
-        selectionPreparationJob?.cancel()
-        onWatchSelected(context, watch)
+        if (uris.isEmpty() || selection.isTransferInProgress()) return
         val appContext = context.applicationContext
-        selectionPreparationJob =
-            viewModelScope.launch {
-                prepareAndPublishSelectedFiles(appContext, uris, requestId, extractWaypoints) { prepared ->
-                    if (prepared.isNotEmpty()) startTransfer(appContext, prepared, watch)
-                }
-            }
-    }
-
-    private suspend fun prepareAndPublishSelectedFiles(
-        appContext: Context,
-        uris: List<Uri>,
-        requestId: Long,
-        extractGpxWaypoints: Boolean = true,
-        onPublished: (List<Uri>) -> Unit = {},
-    ) {
-        val result = runCatching { prepareFilesSelection(appContext, uris, extractGpxWaypoints) }
-        val error = result.exceptionOrNull()
-        if (error != null) {
-            if (error is CancellationException) throw error
-            if (selectionRequestState.isCurrent(requestId)) {
-                val message =
-                    error.localizedMessage?.takeIf { it.isNotBlank() }
-                        ?: appContext.getString(R.string.phone_files_failed_to_read_selected_file_s)
-                Toast.makeText(appContext, message, Toast.LENGTH_LONG).show()
-            }
-            return
-        }
-        val prepared = result.getOrThrow()
-
-        val isTransferring = isTransferInProgress()
-        if (!selectionRequestState.canPublish(requestId, isTransferring)) {
-            if (selectionRequestState.isCurrent(requestId) && isTransferring) {
-                Toast
-                    .makeText(
-                        appContext,
-                        appContext.getString(R.string.phone_files_transfer_in_progress_please_wait_or_cancel),
-                        Toast.LENGTH_SHORT,
-                    ).show()
-            }
-            return
-        }
-
-        showSelectionConversionToasts(appContext, prepared.preparedUris)
-        deliverSelectedFiles(requestId, prepared.publication)
-        onPublished(prepared.publication.items.map(FileItem::uri))
-    }
-
-    private suspend fun prepareFilesSelection(
-        appContext: Context,
-        uris: List<Uri>,
-        extractGpxWaypoints: Boolean,
-    ): PreparedFilesSelection =
-        withContext(Dispatchers.IO) {
-            val preparedUris =
-                prepareSelectedUrisForTransfer(
-                    context = appContext,
-                    uris = uris,
-                    refugesImporter = getRefugesImporter(appContext),
-                    gpxWaypointPoiImporter = getGpxWaypointPoiImporter(appContext),
-                    maxGeoJsonImportBytes = MAX_GEOJSON_IMPORT_BYTES,
-                    // No GPX text is read for waypoints the user chose to leave out.
-                    maxGpxWaypointImportBytes = if (extractGpxWaypoints) MAX_GPX_WAYPOINT_IMPORT_BYTES else 0L,
-                )
-            val metadata =
-                prepareSelectionMetadata(preparedUris.uris) { uri ->
-                    TransferUtils.getTransferFileDetails(appContext, uri)
-                }
-            PreparedFilesSelection(
-                publication =
-                    SelectedFilesPublication(
-                        items =
-                            metadata.items.map { item ->
-                                FileItem(
-                                    uri = item.uri,
-                                    displayName = item.displayName,
-                                    size = item.size,
-                                )
-                            },
-                        skippedCount = metadata.skippedCount,
-                    ),
-                preparedUris = preparedUris,
-            )
-        }
-
-    private fun showSelectionConversionToasts(
-        context: Context,
-        preparedUris: PreparedUriSelection,
-    ) {
-        if (preparedUris.convertedGeoJsonCount > 0) {
-            Toast
-                .makeText(
-                    context,
-                    context.getString(
-                        R.string.phone_files_converted_value_file_s_to_poi,
-                        preparedUris.convertedGeoJsonCount,
-                    ),
-                    Toast.LENGTH_SHORT,
-                ).show()
-        }
-        if (preparedUris.extractedPoiFromGpxCount > 0) {
-            val message =
-                if (preparedUris.extractedPoiFromMixedGpxCount > 0) {
-                    context.getString(
-                        R.string.phone_files_extracted_poi_from_value_gpx_file_s,
-                        preparedUris.extractedPoiFromGpxCount,
-                    ) +
-                        context.getString(R.string.phone_files_route_kept_when_present)
-                } else {
-                    context.getString(
-                        R.string.phone_files_converted_value_waypoint_gpx_file_s_to,
-                        preparedUris.extractedPoiFromGpxCount,
-                    )
-                }
-            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+        selection.prepareAndPublish(
+            context = context,
+            uris = uris,
+            extractGpxWaypoints = extractWaypoints,
+            beforeLaunch = { onWatchSelected(context, watch) },
+        ) { prepared ->
+            if (prepared.isNotEmpty()) startTransfer(appContext, prepared, watch)
         }
     }
 
@@ -551,84 +359,7 @@ class FileTransferViewModel : ViewModel() {
         context: Context,
         uris: List<Uri>,
     ) {
-        if (_uiState.value.isTransferring) {
-            Toast
-                .makeText(
-                    context,
-                    context.getString(R.string.phone_files_transfer_in_progress_please_wait_or_cancel),
-                    Toast.LENGTH_SHORT,
-                ).show()
-            return
-        }
-        if (uris.isEmpty()) return
-
-        val requestId = selectionRequestState.beginRequest()
-        selectionPreparationJob?.cancel()
-        val appContext = context.applicationContext
-        selectionPreparationJob =
-            viewModelScope.launch {
-                val result =
-                    runCatching {
-                        withContext(Dispatchers.IO) {
-                            val metadata =
-                                prepareSelectionMetadata(uris) { uri ->
-                                    TransferUtils.getTransferFileDetails(appContext, uri)
-                                }
-                            SelectedFilesPublication(
-                                items =
-                                    metadata.items.map { item ->
-                                        FileItem(
-                                            uri = item.uri,
-                                            displayName = item.displayName,
-                                            size = item.size,
-                                        )
-                                    },
-                                skippedCount = metadata.skippedCount,
-                            )
-                        }
-                    }
-                val error = result.exceptionOrNull()
-                if (error != null) {
-                    if (error is CancellationException) throw error
-                    if (selectionRequestState.isCurrent(requestId)) {
-                        Toast
-                            .makeText(
-                                appContext,
-                                error.localizedMessage?.takeIf { it.isNotBlank() }
-                                    ?: context.getString(R.string.phone_files_failed_to_read_selected_file_s),
-                                Toast.LENGTH_LONG,
-                            ).show()
-                    }
-                    return@launch
-                }
-                val publication = result.getOrThrow()
-                if (!selectionRequestState.canPublish(requestId, isTransferInProgress())) return@launch
-                deliverSelectedFiles(requestId, publication)
-            }
-    }
-
-    private fun isTransferInProgress(): Boolean =
-        serviceRef
-            ?.get()
-            ?.uiState
-            ?.value
-            ?.isTransferring ?: _uiState.value.isTransferring
-
-    private fun deliverSelectedFiles(
-        requestId: Long,
-        publication: SelectedFilesPublication,
-    ) {
-        if (!selectionRequestState.isCurrent(requestId)) return
-        val service = serviceRef?.get()
-        if (isBound && service != null) {
-            service.loadSelectedFiles(
-                items = publication.items,
-                skippedCount = publication.skippedCount,
-            )
-        } else {
-            selectionRequestState.storePending(requestId, publication)
-            Log.d("FileTransferVM", "Service not ready. Buffering prepared file selection.")
-        }
+        selection.selectWithoutImport(context, uris)
     }
 
     fun sendFiles(context: Context) {
@@ -661,12 +392,8 @@ class FileTransferViewModel : ViewModel() {
     fun loadRefugesDefaults(context: Context) {
         val appContext = context.applicationContext
 
-        if (_lastRefugesRequest.value == null) {
-            _lastRefugesRequest.value = getRefugesImporter(appContext).getLastRequest()
-        }
-        if (_lastRoutingRequest.value == null) {
-            _lastRoutingRequest.value = getBRouterTileDownloader(appContext).getLastRequest()
-        }
+        poiImport.restoreLastRequest(appContext)
+        routingDownload.restoreLastRequest(appContext)
 
         val mode =
             if (_useDetailedRefugesRegionPresets.value) {
@@ -703,99 +430,12 @@ class FileTransferViewModel : ViewModel() {
         context: Context,
         showToastIfUnavailable: Boolean = true,
     ) {
-        val selectedWatch = _uiState.value.selectedWatch
-        if (selectedWatch == null) {
-            pendingWatchMapsRefresh = false
-            _watchInstalledMaps.value = emptyList()
-            _watchInstalledCoverageAreas.value = emptyList()
-            _watchInstalledMapsStatusMessage.value = null
-            return
-        }
-        if (!isSelectedWatchReachable(selectedWatch, _uiState.value.availableWatches)) {
-            pendingWatchMapsRefresh = false
-            _watchInstalledMaps.value = emptyList()
-            _watchInstalledCoverageAreas.value = emptyList()
-            val message = selectedWatchDisconnectedStatusMessage(context::getString)
-            _watchInstalledMapsStatusMessage.value = message
-            if (showToastIfUnavailable) {
-                Toast.makeText(context.applicationContext, message, Toast.LENGTH_SHORT).show()
-            }
-            return
-        }
-        val service = serviceRef?.get()
-        if (!isBound || service == null) {
-            pendingWatchMapsRefresh = true
-            if (showToastIfUnavailable) {
-                Toast
-                    .makeText(
-                        context,
-                        context.getString(R.string.phone_files_connect_to_watch_first),
-                        Toast.LENGTH_SHORT,
-                    ).show()
-            }
-            return
-        }
-        pendingWatchMapsRefresh = false
-        if (_isLoadingWatchInstalledMaps.value) return
-
-        viewModelScope.launch {
-            _isLoadingWatchInstalledMaps.value = true
-            _watchInstalledMapsStatusMessage.value = null
-            try {
-                when (
-                    val result =
-                        withContext(Dispatchers.IO) {
-                            service.requestInstalledMaps(selectedWatch.id)
-                        }
-                ) {
-                    is WatchInstalledMapsRequester.Result.Success -> {
-                        _watchInstalledMaps.value =
-                            result.maps
-                                .filter { it.bbox.isNotBlank() }
-                                .sortedBy { it.fileName.lowercase() }
-                        _watchInstalledCoverageAreas.value =
-                            result.coverageAreas
-                                .filter { it.bbox.isNotBlank() }
-                                .sortedWith(
-                                    compareBy<WatchInstalledCoverageArea> { it.kind.name }
-                                        .thenBy { it.fileName.lowercase() },
-                                )
-                    }
-
-                    is WatchInstalledMapsRequester.Result.Timeout -> {
-                        _watchInstalledMaps.value = emptyList()
-                        _watchInstalledCoverageAreas.value = emptyList()
-                        _watchInstalledMapsStatusMessage.value = selectedWatchTimeoutStatusMessage(context::getString)
-                    }
-
-                    is WatchInstalledMapsRequester.Result.Error -> {
-                        _watchInstalledMaps.value = emptyList()
-                        _watchInstalledCoverageAreas.value = emptyList()
-                        val message = normalizeWatchMapsStatusMessage(context::getString, result.exception)
-                        _watchInstalledMapsStatusMessage.value = message
-                        Toast
-                            .makeText(
-                                context.applicationContext,
-                                message,
-                                Toast.LENGTH_SHORT,
-                            ).show()
-                    }
-                }
-            } catch (e: Exception) {
-                _watchInstalledMaps.value = emptyList()
-                _watchInstalledCoverageAreas.value = emptyList()
-                val message = normalizeWatchMapsStatusMessage(context::getString, e)
-                _watchInstalledMapsStatusMessage.value = message
-                Toast
-                    .makeText(
-                        context.applicationContext,
-                        message,
-                        Toast.LENGTH_SHORT,
-                    ).show()
-            } finally {
-                _isLoadingWatchInstalledMaps.value = false
-            }
-        }
+        watchMaps.refresh(
+            context = context,
+            transferState = _uiState.value,
+            service = serviceRef?.get()?.takeIf { isBound },
+            showToastIfUnavailable = showToastIfUnavailable,
+        )
     }
 
     fun importRefugesByBbox(
@@ -826,136 +466,26 @@ class FileTransferViewModel : ViewModel() {
         selectedOsmCategoryIds: Set<String> = defaultOsmPoiCategoryIds(),
         appendToSelection: Boolean = true,
     ) {
-        runRefugesImport(context, appendToSelection) { refugesImporter, reportProgress ->
-            val appContext = context.applicationContext
-            when (source) {
-                PoiImportSource.REFUGES -> {
-                    val refugesResult =
-                        refugesImporter.importFromBbox(
-                            bboxInput = bbox,
-                            fileNameInput = fileName,
-                            typePointIds = selectedRefugesTypeIds,
-                            reportProgress = { percent, status ->
-                                reportProgress(
-                                    scaleStageProgress(
-                                        percent = percent,
-                                        start =
-                                            if (enrichWithOsm) {
-                                                REFUGES_ENRICH_STAGE_START_PERCENT
-                                            } else {
-                                                REFUGES_DIRECT_STAGE_START_PERCENT
-                                            },
-                                        end =
-                                            if (enrichWithOsm) {
-                                                REFUGES_ENRICH_STAGE_END_PERCENT
-                                            } else {
-                                                REFUGES_DIRECT_STAGE_END_PERCENT
-                                            },
-                                    ),
-                                    status,
-                                )
-                            },
-                        )
-                    if (!enrichWithOsm) {
-                        refugesResult
-                    } else {
-                        reportProgress(60, context.getString(R.string.phone_files_importing_osm_data_for_enrichment))
-                        val osmTempFileName = buildOsmEnrichTempFileName(refugesResult.fileName)
-                        val osmResult =
-                            getOsmImporter(appContext).importFromBbox(
-                                bboxInput = bbox,
-                                fileNameInput = osmTempFileName,
-                                selectedCategoryIds = selectedOsmCategoryIds,
-                                reportProgress = { percent, status ->
-                                    reportProgress(
-                                        scaleStageProgress(
-                                            percent = percent,
-                                            start = OSM_ENRICH_STAGE_START_PERCENT,
-                                            end = OSM_ENRICH_STAGE_END_PERCENT,
-                                        ),
-                                        status,
-                                    )
-                                },
-                            )
-                        reportProgress(80, context.getString(R.string.phone_files_merging_refuges_info_osm))
-                        val merged =
-                            getPoiFileMerger(appContext).mergeImportedFiles(
-                                outputFileName = refugesResult.fileName,
-                                sourceFileNamesInPriorityOrder =
-                                    listOf(
-                                        refugesResult.fileName,
-                                        osmResult.fileName,
-                                    ),
-                                bboxQuery = refugesResult.bbox,
-                            )
-                        runCatching {
-                            File(PhoneOfflineStorage(appContext).poiDirectory(), osmResult.fileName).delete()
-                        }
-                        reportProgress(90, context.getString(R.string.phone_files_finalizing_merged_poi))
-                        merged
-                    }
-                }
-
-                PoiImportSource.OSM -> {
-                    reportProgress(
-                        OSM_DIRECT_STAGE_START_PERCENT,
-                        context.getString(R.string.phone_files_preparing_openstreetmap_import),
-                    )
-                    getOsmImporter(appContext)
-                        .importFromBbox(
-                            bboxInput = bbox,
-                            fileNameInput = fileName,
-                            selectedCategoryIds = selectedOsmCategoryIds,
-                            reportProgress = { percent, status ->
-                                reportProgress(
-                                    scaleStageProgress(
-                                        percent = percent,
-                                        start = OSM_DIRECT_STAGE_START_PERCENT,
-                                        end = OSM_DIRECT_STAGE_END_PERCENT,
-                                    ),
-                                    status,
-                                )
-                            },
-                        ).also {
-                            reportProgress(90, context.getString(R.string.phone_files_finalizing_osm_poi))
-                        }
-                }
-            }
-        }
+        poiImport.importPoiByBbox(
+            context = context,
+            request =
+                PoiBboxImportRequest(
+                    bbox = bbox,
+                    fileName = fileName,
+                    source = source,
+                    enrichWithOsm = enrichWithOsm,
+                    refugesTypeIds = selectedRefugesTypeIds,
+                    osmCategoryIds = selectedOsmCategoryIds,
+                ),
+            appendToSelection = appendToSelection,
+        )
     }
 
     fun refreshLastRefuges(
         context: Context,
         appendToSelection: Boolean = true,
     ) {
-        val appContext = context.applicationContext
-        val importer = getRefugesImporter(appContext)
-        val lastRequest = importer.getLastRequest()
-        if (lastRequest == null || lastRequest.bbox.isBlank()) {
-            _lastRefugesRequest.value = null
-            Toast
-                .makeText(
-                    appContext,
-                    context.getString(R.string.phone_files_no_previous_refuges_import_found),
-                    Toast.LENGTH_SHORT,
-                ).show()
-            return
-        }
-        _lastRefugesRequest.value = lastRequest
-        runRefugesImport(context, appendToSelection) { importer, reportProgress ->
-            importer.importLast(
-                reportProgress = { percent, status ->
-                    reportProgress(
-                        scaleStageProgress(
-                            percent = percent,
-                            start = REFUGES_DIRECT_STAGE_START_PERCENT,
-                            end = REFUGES_DIRECT_STAGE_END_PERCENT,
-                        ),
-                        status,
-                    )
-                },
-            )
-        }
+        poiImport.refreshLast(context, appendToSelection)
     }
 
     fun importRefugesFromMapUri(
@@ -965,23 +495,7 @@ class FileTransferViewModel : ViewModel() {
         selectedTypeIds: Set<Int> = RefugesGeoJsonPoiImporter.defaultPointTypeIds(),
         appendToSelection: Boolean = true,
     ) {
-        runRefugesImport(context, appendToSelection) { importer, reportProgress ->
-            reportProgress(20, context.getString(R.string.phone_files_reading_map_bounds))
-            val bbox =
-                MapsforgeMapBoundsParser.readBboxString(
-                    context = context.applicationContext,
-                    uri = mapUri,
-                )
-            reportProgress(35, context.getString(R.string.phone_files_importing_from_refuges_info))
-            importer
-                .importFromBbox(
-                    bboxInput = bbox,
-                    fileNameInput = fileName,
-                    typePointIds = selectedTypeIds,
-                ).also {
-                    reportProgress(90, context.getString(R.string.phone_files_finalizing_poi))
-                }
-        }
+        poiImport.importFromMapUri(context, mapUri, fileName, selectedTypeIds, appendToSelection)
     }
 
     fun importRefugesFromGeoJson(
@@ -989,188 +503,23 @@ class FileTransferViewModel : ViewModel() {
         uri: Uri,
         appendToSelection: Boolean = true,
     ) {
-        runRefugesImport(context, appendToSelection) { importer, reportProgress ->
-            val appContext = context.applicationContext
-            reportProgress(20, context.getString(R.string.phone_files_reading_geojson_file))
-            val geoJsonSize = queryUriSize(appContext, uri)
-            if (geoJsonSize != null && geoJsonSize > MAX_GEOJSON_IMPORT_BYTES) {
-                throw IllegalArgumentException(
-                    context.getString(
-                        R.string.phone_files_geojson_is_too_large_valuemb_please_use,
-                        geoJsonSize / (1024 * 1024),
-                    ),
-                )
-            }
-            val text = readGeoJsonTextWithLimit(appContext, uri, MAX_GEOJSON_IMPORT_BYTES)
-            val poiFileName = suggestPoiFileName(appContext, uri)
-            reportProgress(60, context.getString(R.string.phone_files_converting_geojson_to_poi))
-            importer
-                .importFromGeoJsonText(
-                    geoJsonText = text,
-                    fileNameInput = poiFileName,
-                ).also {
-                    reportProgress(90, context.getString(R.string.phone_files_finalizing_poi))
-                }
-        }
-    }
-
-    private fun runRefugesImport(
-        context: Context,
-        appendToSelection: Boolean,
-        request: suspend (
-            RefugesGeoJsonPoiImporter,
-            reportProgress: (percent: Int, status: String) -> Unit,
-        ) -> RefugesImportResult,
-    ) {
-        if (_isImportingRefuges.value) {
-            Toast
-                .makeText(
-                    context,
-                    context.getString(R.string.phone_files_poi_import_already_running),
-                    Toast.LENGTH_SHORT,
-                ).show()
-            return
-        }
-        if (_uiState.value.isTransferring || _uiState.value.isPaused) {
-            Toast
-                .makeText(
-                    context,
-                    context.getString(R.string.phone_files_transfer_in_progress_please_wait_or_cancel),
-                    Toast.LENGTH_SHORT,
-                ).show()
-            return
-        }
-
-        val appContext = context.applicationContext
-        poiImportJob =
-            viewModelScope.launch {
-                _isImportingRefuges.value = true
-                _lastImportedPoiFile.value = null
-                _poiImportProgress.value =
-                    PoiImportProgressState(
-                        isRunning = true,
-                        progressPercent = 0,
-                        status = context.getString(R.string.phone_files_starting_import),
-                        completed = false,
-                        success = false,
-                        message = "",
-                    )
-                try {
-                    val importer = getRefugesImporter(appContext)
-                    val result =
-                        withContext(Dispatchers.IO) {
-                            request(importer) { percent, status ->
-                                _poiImportProgress.value =
-                                    _poiImportProgress.value.copy(
-                                        progressPercent = percent.coerceIn(0, 100),
-                                        status = status,
-                                    )
-                            }
-                        }
-                    _lastRefugesRequest.value = importer.getLastRequest()
-
-                    _poiImportProgress.value =
-                        _poiImportProgress.value.copy(
-                            progressPercent = 95,
-                            status = context.getString(R.string.phone_files_adding_imported_poi_to_selected_files),
-                        )
-                    val existing = if (appendToSelection) _uiState.value.selectedFileUris else emptyList()
-                    val merged = (existing + result.poiUri).distinctBy { it.toString() }
-                    loadFilesFromUris(appContext, merged)
-
-                    val successMessage =
-                        context.getString(
-                            R.string.phone_files_poi_imported_value_points,
-                            result.pointCount,
-                        )
-                    _lastImportedPoiFile.value =
-                        GeneratedPhoneFile(
-                            uri = result.poiUri,
-                            fileName = result.fileName,
-                        )
-                    _poiImportProgress.value =
-                        _poiImportProgress.value.copy(
-                            isRunning = false,
-                            progressPercent = 100,
-                            status = context.getString(R.string.phone_files_import_complete),
-                            completed = true,
-                            success = true,
-                            message = successMessage,
-                        )
-                    Toast
-                        .makeText(
-                            appContext,
-                            successMessage,
-                            Toast.LENGTH_LONG,
-                        ).show()
-                } catch (t: Throwable) {
-                    if (t is CancellationException) {
-                        val message = context.getString(R.string.phone_files_poi_import_cancelled)
-                        _poiImportProgress.value =
-                            _poiImportProgress.value.copy(
-                                isRunning = false,
-                                completed = true,
-                                success = false,
-                                status = "Cancelled.",
-                                message = message,
-                            )
-                        Toast.makeText(appContext, message, Toast.LENGTH_SHORT).show()
-                        return@launch
-                    }
-                    val message =
-                        when (t) {
-                            is OutOfMemoryError ->
-                                context.getString(R.string.phone_files_import_area_is_too_large_for_this)
-                            else ->
-                                t.localizedMessage?.takeIf { it.isNotBlank() }
-                                    ?: context.getString(R.string.phone_files_poi_import_failed)
-                        }
-                    _poiImportProgress.value =
-                        _poiImportProgress.value.copy(
-                            isRunning = false,
-                            completed = true,
-                            success = false,
-                            message = message,
-                        )
-                    Toast.makeText(appContext, message, Toast.LENGTH_LONG).show()
-                } finally {
-                    _isImportingRefuges.value = false
-                    poiImportJob = null
-                }
-            }
+        poiImport.importFromGeoJson(context, uri, appendToSelection)
     }
 
     fun resetPoiImportProgress() {
-        _poiImportProgress.value = PoiImportProgressState()
+        poiImport.resetProgress()
     }
 
     fun cancelPoiImport(context: Context) {
-        val job = poiImportJob
-        if (job?.isActive != true) return
-
-        _poiImportProgress.value =
-            _poiImportProgress.value.copy(
-                status = context.getString(R.string.phone_files_cancelling_poi_import),
-            )
-        osmOverpassImporter?.cancelActiveImport()
-        job.cancel(CancellationException("Cancelled by user"))
+        poiImport.cancel(context)
     }
 
     fun resetRoutingDownloadProgress() {
-        _routingDownloadProgress.value = RoutingDownloadProgressState()
+        routingDownload.resetProgress()
     }
 
     fun cancelRoutingDownload(context: Context) {
-        val job = routingDownloadJob
-        if (job?.isActive != true) return
-
-        _routingDownloadProgress.value =
-            _routingDownloadProgress.value.copy(
-                status = context.getString(R.string.phone_files_cancelling_routing_download),
-                detail = "",
-            )
-        brouterTileDownloader?.cancelActiveDownload()
-        job.cancel(CancellationException("Cancelled by user"))
+        routingDownload.cancel(context)
     }
 
     fun downloadRoutingByBbox(
@@ -1179,235 +528,15 @@ class FileTransferViewModel : ViewModel() {
         appendToSelection: Boolean = true,
         forceRefresh: Boolean = false,
     ) {
-        if (_isDownloadingRouting.value) {
-            Toast
-                .makeText(
-                    context,
-                    context.getString(R.string.phone_files_routing_download_already_running),
-                    Toast.LENGTH_SHORT,
-                ).show()
-            return
-        }
-        if (_uiState.value.isTransferring || _uiState.value.isPaused) {
-            Toast
-                .makeText(
-                    context,
-                    context.getString(R.string.phone_files_transfer_in_progress_please_wait_or_cancel),
-                    Toast.LENGTH_SHORT,
-                ).show()
-            return
-        }
-
-        val appContext = context.applicationContext
-        routingDownloadJob =
-            viewModelScope.launch {
-                _isDownloadingRouting.value = true
-                _lastRoutingDownloadedFiles.value = emptyList()
-                _routingDownloadProgress.value =
-                    RoutingDownloadProgressState(
-                        isRunning = true,
-                        progressPercent = 0,
-                        status = context.getString(R.string.phone_files_preparing_routing_packs),
-                        detail = "",
-                    )
-                try {
-                    val downloader = getBRouterTileDownloader(appContext)
-                    val result =
-                        withContext(Dispatchers.IO) {
-                            downloader.downloadForBbox(
-                                bboxInput = bbox,
-                                reportProgress = { percent, status, detail ->
-                                    _routingDownloadProgress.value =
-                                        _routingDownloadProgress.value.copy(
-                                            progressPercent = percent.coerceIn(0, 100),
-                                            status = status,
-                                            detail = detail,
-                                        )
-                                },
-                                forceRefresh = forceRefresh,
-                                includeFileUris = true,
-                            )
-                        }
-
-                    _lastRoutingRequest.value = downloader.getLastRequest()
-
-                    _routingDownloadProgress.value =
-                        _routingDownloadProgress.value.copy(
-                            progressPercent = 95,
-                            status =
-                                if (forceRefresh) {
-                                    context.getString(R.string.phone_files_refreshing_selected_routing_packs)
-                                } else {
-                                    context.getString(R.string.phone_files_adding_routing_packs_to_selected_files)
-                                },
-                            detail = "",
-                        )
-
-                    val existing = if (appendToSelection) _uiState.value.selectedFileUris else emptyList()
-                    val merged = (existing + result.tileUris).distinctBy { it.toString() }
-                    loadFilesFromUris(appContext, merged)
-
-                    val message =
-                        when {
-                            result.availableTileNames.isEmpty() && result.unavailableTileNames.isNotEmpty() ->
-                                context.getString(R.string.phone_files_no_requested_routing_packs_are_available) +
-                                    context.getString(
-                                        R.string.phone_files_value_unavailable,
-                                        result.unavailableTileNames.size,
-                                    )
-                            forceRefresh && result.downloadedCount > 0 && result.unavailableTileNames.isNotEmpty() ->
-                                context.getString(
-                                    R.string.phone_files_routing_refreshed_value_pack_s_updated,
-                                    result.downloadedCount,
-                                ) +
-                                    context.getString(
-                                        R.string.phone_files_value_unavailable_2,
-                                        result.unavailableTileNames.size,
-                                    )
-                            forceRefresh && result.downloadedCount > 0 ->
-                                context.getString(
-                                    R.string.phone_files_routing_refreshed_value_pack_s_updated_2,
-                                    result.downloadedCount,
-                                )
-                            result.downloadedCount > 0 && result.unavailableTileNames.isNotEmpty() ->
-                                context.getString(
-                                    R.string.phone_files_routing_ready_value_downloaded,
-                                    result.downloadedCount,
-                                ) +
-                                    context.getString(
-                                        R.string.phone_files_value_unavailable_2,
-                                        result.unavailableTileNames.size,
-                                    )
-                            result.downloadedCount > 0 && result.skippedCount > 0 ->
-                                context.getString(
-                                    R.string.phone_files_routing_ready_value_downloaded_value_already_present,
-                                    result.downloadedCount,
-                                    result.skippedCount,
-                                )
-                            result.unavailableTileNames.isNotEmpty() ->
-                                context.getString(
-                                    R.string.phone_files_routing_already_available_value_pack_s_already,
-                                    result.skippedCount,
-                                ) +
-                                    context.getString(
-                                        R.string.phone_files_value_unavailable_2,
-                                        result.unavailableTileNames.size,
-                                    )
-                            result.downloadedCount > 0 ->
-                                context.getString(
-                                    R.string.phone_files_routing_ready_value_pack_s_downloaded,
-                                    result.downloadedCount,
-                                )
-                            else ->
-                                context.getString(
-                                    R.string.phone_files_routing_already_available_value_pack_s_already_2,
-                                    result.skippedCount,
-                                )
-                        }
-
-                    _lastRoutingDownloadedFiles.value =
-                        result.tileUris.zip(result.availableTileNames).map { (uri, name) ->
-                            GeneratedPhoneFile(uri = uri, fileName = name)
-                        }
-                    _routingDownloadProgress.value =
-                        _routingDownloadProgress.value.copy(
-                            isRunning = false,
-                            progressPercent = 100,
-                            status = context.getString(R.string.phone_files_routing_packs_ready),
-                            detail = "",
-                            completed = true,
-                            success = true,
-                            message = message,
-                        )
-                    Toast.makeText(appContext, message, Toast.LENGTH_LONG).show()
-                } catch (t: Throwable) {
-                    if (t is CancellationException) {
-                        val message = context.getString(R.string.phone_files_routing_download_cancelled)
-                        _routingDownloadProgress.value =
-                            _routingDownloadProgress.value.copy(
-                                isRunning = false,
-                                completed = true,
-                                success = false,
-                                status = "Cancelled.",
-                                detail = "",
-                                message = message,
-                            )
-                        Toast.makeText(appContext, message, Toast.LENGTH_SHORT).show()
-                        return@launch
-                    }
-                    val message =
-                        t.localizedMessage?.takeIf { it.isNotBlank() }
-                            ?: context.getString(R.string.phone_files_routing_download_failed)
-                    _routingDownloadProgress.value =
-                        _routingDownloadProgress.value.copy(
-                            isRunning = false,
-                            completed = true,
-                            success = false,
-                            detail = "",
-                            message = message,
-                        )
-                    Toast.makeText(appContext, message, Toast.LENGTH_LONG).show()
-                } finally {
-                    _isDownloadingRouting.value = false
-                    routingDownloadJob = null
-                }
-            }
+        routingDownload.downloadByBbox(context, bbox, appendToSelection, forceRefresh)
     }
 
     fun refreshLastRouting(
         context: Context,
         appendToSelection: Boolean = true,
     ) {
-        val appContext = context.applicationContext
-        val downloader = getBRouterTileDownloader(appContext)
-        val lastRequest = downloader.getLastRequest()
-        if (lastRequest == null || lastRequest.bbox.isBlank()) {
-            _lastRoutingRequest.value = null
-            Toast
-                .makeText(
-                    appContext,
-                    context.getString(R.string.phone_files_no_previous_routing_download_found),
-                    Toast.LENGTH_SHORT,
-                ).show()
-            return
-        }
-        _lastRoutingRequest.value = lastRequest
-        downloadRoutingByBbox(
-            context = context,
-            bbox = lastRequest.bbox,
-            appendToSelection = appendToSelection,
-            forceRefresh = true,
-        )
+        routingDownload.refreshLast(context, appendToSelection)
     }
-
-    private fun getRefugesImporter(context: Context): RefugesGeoJsonPoiImporter = refugesImporter ?: RefugesGeoJsonPoiImporter(context).also { refugesImporter = it }
-
-    private fun getBRouterTileDownloader(context: Context): BRouterTileDownloader =
-        brouterTileDownloader ?: BRouterTileDownloader(context).also {
-            brouterTileDownloader = it
-        }
-
-    private fun getOsmImporter(context: Context): OsmOverpassPoiImporter =
-        osmOverpassImporter
-            ?: OsmOverpassPoiImporter(context).also { osmOverpassImporter = it }
-
-    private fun getGpxWaypointPoiImporter(context: Context): GpxWaypointPoiImporter =
-        gpxWaypointPoiImporter
-            ?: GpxWaypointPoiImporter(context).also { gpxWaypointPoiImporter = it }
-
-    private fun scaleStageProgress(
-        percent: Int,
-        start: Int,
-        end: Int,
-    ): Int {
-        val clampedPercent = percent.coerceIn(0, 100)
-        val safeStart = start.coerceIn(0, 100)
-        val safeEnd = end.coerceIn(safeStart, 100)
-        val span = safeEnd - safeStart
-        return (safeStart + ((clampedPercent * span) / 100)).coerceIn(safeStart, safeEnd)
-    }
-
-    private fun getPoiFileMerger(context: Context): PoiFileMerger = poiFileMerger ?: PoiFileMerger(context).also { poiFileMerger = it }
 
     private fun getRefugesRegionPresetRepository(context: Context): RefugesRegionPresetRepository =
         refugesRegionPresetRepository
@@ -1447,9 +576,7 @@ class FileTransferViewModel : ViewModel() {
     }
 
     fun clearSelectedFiles() {
-        selectionRequestState.invalidate()
-        selectionPreparationJob?.cancel()
-        selectionPreparationJob = null
+        selection.invalidate()
         val service = serviceRef?.get()
         if (service != null) {
             service.clearSelectedFiles()

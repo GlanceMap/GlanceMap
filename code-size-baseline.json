@@ -39,7 +39,6 @@
     "app/src/main/java/com/glancemap/glancemapwearos/presentation/features/routetools/RouteToolsActionPanel.Support.kt": 1168,
     "app/src/main/java/com/glancemap/glancemapwearos/presentation/features/settings/DebuggingSettingsScreen.kt": 1003,
     "app/src/main/java/com/glancemap/glancemapwearos/presentation/features/settings/SettingsViewModel.kt": 1444,
-    "glancemapcompanionapp/src/main/java/com/glancemap/glancemapcompanionapp/FileTransferViewModel.kt": 1527,
     "glancemapcompanionapp/src/main/java/com/glancemap/glancemapcompanionapp/MapLibrePickerViews.kt": 1155,
     "glancemapcompanionapp/src/main/java/com/glancemap/glancemapcompanionapp/RefugesImportDialog.kt": 1158,
     "glancemapcompanionapp/src/main/java/com/glancemap/glancemapcompanionapp/filepicker/FilePickerScreen.Dialogs.kt": 1368,
@@ -72,7 +71,7 @@
       "ComplexCondition": 12,
       "CyclomaticComplexMethod": 160,
       "LargeClass": 16,
-      "LongMethod": 190,
+      "LongMethod": 189,
       "LongParameterList": 179,
       "NestedBlockDepth": 24,
       "TooManyFunctions": 54

@@ -42,6 +42,20 @@ This also keeps `Inputs` classes free of view models.
 Shared UI used by several pages (for example `CompanionPageHeader`) lives in the package of the
 host that shows those pages.
 
+A view model that runs several unrelated jobs keeps its public API and hands each job to a
+controller it creates with its own `viewModelScope`. `FileTransferViewModel` owns the binding to
+`FileTransferService`, the live-hike sync and the transfer controls, and delegates:
+
+| Job | Controller |
+|---|---|
+| preparing picked files and handing the newest selection to the service | `TransferSelectionController` |
+| listing the selected watch's maps and coverage | `WatchInstalledMapsController` |
+| Refuges.info / OSM POI imports | `refuges/PoiImportController` (steps in `PoiImportSteps.kt`) |
+| BRouter routing-pack downloads | `routing/RoutingDownloadController` |
+
+A controller gets the view model's state through small lambdas (`transferState`, `selectFiles`) and
+never holds the view model itself.
+
 ## Where state goes
 
 Decide by how long the state must live:

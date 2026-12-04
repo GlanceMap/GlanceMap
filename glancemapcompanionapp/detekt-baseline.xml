@@ -14,7 +14,6 @@
     <ID>CyclomaticComplexMethod:BatchTransferRunner.kt$BatchTransferRunner$suspend fun runBatch( fileUris: List&lt;Uri&gt;, targetNode: WatchNode, strategyFactory: TransferStrategyFactory, )</ID>
     <ID>CyclomaticComplexMethod:FilePickerScreen.Sections.kt$@Composable internal fun FilePickerTransferSection( adaptive: CompanionAdaptiveSpec, uiState: FileTransferUiState, uiLocked: Boolean, isAllowedSelection: Boolean, transferSessionActive: Boolean, cancellingTransfer: Boolean, waitingForReconnect: Boolean, debugCaptureState: PhoneDebugCaptureState, onSend: () -&gt; Unit, onResume: () -&gt; Unit, onPause: () -&gt; Unit, onCancelRequested: () -&gt; Unit, )</ID>
     <ID>CyclomaticComplexMethod:FileTransferService.kt$FileTransferService$private fun handleStatusUpdate(data: ByteArray)</ID>
-    <ID>CyclomaticComplexMethod:FileTransferViewModel.kt$FileTransferViewModel$fun downloadRoutingByBbox( context: Context, bbox: String, appendToSelection: Boolean = true, forceRefresh: Boolean = false, )</ID>
     <ID>CyclomaticComplexMethod:HttpTransferServer.kt$HttpTransferServer$private suspend fun handleDownload( call: io.ktor.server.application.ApplicationCall, active: ActiveDownload, )</ID>
     <ID>CyclomaticComplexMethod:MessageClientStrategy.kt$MessageClientStrategy$override suspend fun transfer( context: Context, fileUri: Uri, targetNodeId: String, metadata: TransferMetadata, ackDeferred: CompletableDeferred&lt;TransferResult&gt;, awaitIfPaused: suspend () -&gt; Unit, onProgress: (Float, String) -&gt; Unit, ): TransferResult</ID>
     <ID>CyclomaticComplexMethod:OsmOverpassPoiImporter.kt$OsmOverpassPoiImporter$private fun fetchTilePointsOnce( bbox: BBox, tileLabel: String, requestLabel: String, selectedCategories: List&lt;OsmPoiImportCategory&gt;, segment: ProgressSegment, reportProgress: ((percent: Int, status: String) -&gt; Unit)?, ): List&lt;PoiSqlitePoint&gt;</ID>
@@ -27,12 +26,10 @@
     <ID>CyclomaticComplexMethod:TransferTextFormatter.kt$TransferTextFormatter$private fun simpleStatus( rawText: String, statusMessage: String, isPaused: Boolean, canResume: Boolean, ): String</ID>
     <ID>CyclomaticComplexMethod:TransferUtils.kt$TransferUtils$fun getWifiIpAddress(context: Context): String?</ID>
     <ID>InstanceOfCheckForException:BRouterTileDownloader.kt$BRouterTileDownloader$error is CancellationException</ID>
-    <ID>InstanceOfCheckForException:FileTransferViewModel.kt$FileTransferViewModel$t is CancellationException</ID>
     <ID>InstanceOfCheckForException:MessageClientStrategy.kt$MessageClientStrategy$t is OutOfMemoryError</ID>
     <ID>InstanceOfCheckForException:OsmOverpassPoiImporter.kt$OsmOverpassPoiImporter$error is CancellationException</ID>
     <ID>InstanceOfCheckForException:RefugesGeoJsonPoiImporter.kt$RefugesGeoJsonPoiImporter$error is CancellationException</ID>
     <ID>LargeClass:BatchTransferRunner.kt$BatchTransferRunner</ID>
-    <ID>LargeClass:FileTransferViewModel.kt$FileTransferViewModel : ViewModel</ID>
     <ID>LargeClass:HttpTransferServer.kt$HttpTransferServer : TransferStrategyAutoCloseable</ID>
     <ID>LargeClass:OsmOverpassPoiImporter.kt$OsmOverpassPoiImporter</ID>
     <ID>LargeClass:RefugesGeoJsonPoiImporter.kt$RefugesGeoJsonPoiImporter</ID>
@@ -44,10 +41,6 @@
     <ID>LongMethod:FileTransferService.kt$FileTransferService$private fun handleStatusUpdate(data: ByteArray)</ID>
     <ID>LongMethod:FileTransferService.kt$FileTransferService$private fun startBatchTransfer( fileUris: List&lt;Uri&gt;, targetNode: WatchNode, )</ID>
     <ID>LongMethod:FileTransferViewModel.UriSupport.kt$internal suspend fun prepareSelectedUrisForTransfer( context: Context, uris: List&lt;Uri&gt;, refugesImporter: RefugesGeoJsonPoiImporter, gpxWaypointPoiImporter: GpxWaypointPoiImporter, maxGeoJsonImportBytes: Long, maxGpxWaypointImportBytes: Long, ): PreparedUriSelection</ID>
-    <ID>LongMethod:FileTransferViewModel.kt$FileTransferViewModel$fun downloadRoutingByBbox( context: Context, bbox: String, appendToSelection: Boolean = true, forceRefresh: Boolean = false, )</ID>
-    <ID>LongMethod:FileTransferViewModel.kt$FileTransferViewModel$fun importPoiByBbox( context: Context, bbox: String, fileName: String, source: PoiImportSource, enrichWithOsm: Boolean, selectedRefugesTypeIds: Set&lt;Int&gt; = RefugesGeoJsonPoiImporter.defaultPointTypeIds(), selectedOsmCategoryIds: Set&lt;String&gt; = defaultOsmPoiCategoryIds(), appendToSelection: Boolean = true, )</ID>
-    <ID>LongMethod:FileTransferViewModel.kt$FileTransferViewModel$fun refreshWatchInstalledMaps( context: Context, showToastIfUnavailable: Boolean = true, )</ID>
-    <ID>LongMethod:FileTransferViewModel.kt$FileTransferViewModel$private fun runRefugesImport( context: Context, appendToSelection: Boolean, request: suspend ( RefugesGeoJsonPoiImporter, reportProgress: (percent: Int, status: String) -&gt; Unit, ) -&gt; RefugesImportResult, )</ID>
     <ID>LongMethod:HttpTransferServer.kt$HttpTransferServer$override suspend fun transfer( context: Context, fileUri: android.net.Uri, targetNodeId: String, metadata: TransferMetadata, ackDeferred: CompletableDeferred&lt;TransferResult&gt;, awaitIfPaused: suspend () -&gt; Unit, onProgress: (Float, String) -&gt; Unit, ): TransferResult</ID>
     <ID>LongMethod:HttpTransferServer.kt$HttpTransferServer$private suspend fun handleDownload( call: io.ktor.server.application.ApplicationCall, active: ActiveDownload, )</ID>
     <ID>LongMethod:MessageClientStrategy.kt$MessageClientStrategy$override suspend fun transfer( context: Context, fileUri: Uri, targetNodeId: String, metadata: TransferMetadata, ackDeferred: CompletableDeferred&lt;TransferResult&gt;, awaitIfPaused: suspend () -&gt; Unit, onProgress: (Float, String) -&gt; Unit, ): TransferResult</ID>
@@ -110,8 +103,6 @@
     <ID>MaxLineLength:FileTransferService.kt$FileTransferService$is PhoneDataLayerEvent.BatchExistsResult -&gt; existenceChecker.handleBatchExistsResult(event.payload)</ID>
     <ID>MaxLineLength:FileTransferService.kt$FileTransferService$is PhoneDataLayerEvent.MapListResult -&gt; installedMapsRequester.handleMapListResult(event.payload)</ID>
     <ID>MaxLineLength:FileTransferService.kt$FileTransferService$suspend fun requestInstalledMaps(nodeId: String): WatchInstalledMapsRequester.Result</ID>
-    <ID>MaxLineLength:FileTransferViewModel.kt$FileTransferViewModel$private fun getPoiFileMerger(context: Context): PoiFileMerger</ID>
-    <ID>MaxLineLength:FileTransferViewModel.kt$FileTransferViewModel$private fun getRefugesImporter(context: Context): RefugesGeoJsonPoiImporter</ID>
     <ID>MaxLineLength:GpxWaypointPoiImporter.kt$GpxWaypointPoiImporter.Companion$pattern = "^(turn|continue|keep|bear|head|take|follow|arrive|destination|u[- ]?turn|roundabout|at the roundabout|tournez|continuer|prenez|suivre|arrivee|abbiegen|weiter|nehmen|ziel|svolta|continua|prendi|arrivo|gire|tome|llegada)\\b"</ID>
     <ID>MaxLineLength:HttpTransferServer.kt$HttpTransferServer$"HTTP slow-progress detected file=$displayFileName window=${windowMs}ms bytes=$progressBytes sent=$currentSent"</ID>
     <ID>MaxLineLength:HttpTransferServer.kt$HttpTransferServer$"HTTP stall detected file=$displayFileName idle=${idleMs}ms timeout=${stallTimeoutMs}ms sent=$currentSent"</ID>
@@ -155,7 +146,6 @@
     <ID>ReturnCount:DiagnosticsEmailListenerService.kt$DiagnosticsEmailListenerService$override fun onMessageReceived(messageEvent: MessageEvent)</ID>
     <ID>ReturnCount:FileExistenceChecker.kt$FileExistenceChecker$suspend fun awaitResponsive( nodeId: String, timeoutMs: Long, reason: String, prewarm: Boolean = true, ): Boolean</ID>
     <ID>ReturnCount:FileExistenceChecker.kt$FileExistenceChecker$suspend fun checkBatch( nodeId: String, fileNames: List&lt;String&gt;, ): List&lt;Boolean&gt;?</ID>
-    <ID>ReturnCount:FileTransferViewModel.kt$FileTransferViewModel$fun refreshWatchInstalledMaps( context: Context, showToastIfUnavailable: Boolean = true, )</ID>
     <ID>ReturnCount:GpxWaypointPoiImporter.kt$GpxWaypointPoiImporter$private fun isLikelyNavigationInstruction( name: String?, description: String?, type: String?, ): Boolean</ID>
     <ID>ReturnCount:HttpTransferServer.kt$HttpTransferServer$private fun parseRange( rangeHeader: String?, totalSize: Long, ): Pair&lt;Long, Long&gt;?</ID>
     <ID>ReturnCount:LiveTrackingService.kt$LiveTrackingService$private fun resumeTracking()</ID>
@@ -190,8 +180,6 @@
     <ID>TooGenericExceptionCaught:FileExistenceChecker.kt$FileExistenceChecker$e: Exception</ID>
     <ID>TooGenericExceptionCaught:FileTransferService.kt$FileTransferService$e: Exception</ID>
     <ID>TooGenericExceptionCaught:FileTransferService.kt$FileTransferService$t: Throwable</ID>
-    <ID>TooGenericExceptionCaught:FileTransferViewModel.kt$FileTransferViewModel$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:FileTransferViewModel.kt$FileTransferViewModel$t: Throwable</ID>
     <ID>TooGenericExceptionCaught:HttpTransferServer.kt$HttpTransferServer$e: Exception</ID>
     <ID>TooGenericExceptionCaught:MessageClientStrategy.kt$MessageClientStrategy$e: Exception</ID>
     <ID>TooGenericExceptionCaught:MessageClientStrategy.kt$MessageClientStrategy$t: Throwable</ID>
