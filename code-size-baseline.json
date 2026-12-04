@@ -43,11 +43,10 @@
     "glancemapcompanionapp/src/main/java/com/glancemap/glancemapcompanionapp/MapLibrePickerViews.kt": 1155,
     "glancemapcompanionapp/src/main/java/com/glancemap/glancemapcompanionapp/RefugesImportDialog.kt": 1158,
     "glancemapcompanionapp/src/main/java/com/glancemap/glancemapcompanionapp/filepicker/FilePickerScreen.Dialogs.kt": 1369,
-    "glancemapcompanionapp/src/main/java/com/glancemap/glancemapcompanionapp/filepicker/FilePickerScreen.kt": 2539,
     "glancemapcompanionapp/src/main/java/com/glancemap/glancemapcompanionapp/hike/PhoneHikeViewModel.kt": 1006,
     "glancemapcompanionapp/src/main/java/com/glancemap/glancemapcompanionapp/livetracking/LiveTrackingScreen.kt": 1627,
     "glancemapcompanionapp/src/main/java/com/glancemap/glancemapcompanionapp/livetracking/LiveTrackingService.kt": 2695,
-    "glancemapcompanionapp/src/main/java/com/glancemap/glancemapcompanionapp/map/CompanionMapScreen.kt": 7623,
+    "glancemapcompanionapp/src/main/java/com/glancemap/glancemapcompanionapp/map/CompanionMapScreen.kt": 2782,
     "glancemapcompanionapp/src/main/java/com/glancemap/glancemapcompanionapp/map/MapToolFeatureSettings.kt": 1551,
     "glancemapcompanionapp/src/main/java/com/glancemap/glancemapcompanionapp/map/MapToolPanels.kt": 1007,
     "glancemapcompanionapp/src/main/java/com/glancemap/glancemapcompanionapp/map/PhoneMapsforgeRenderer.kt": 1335,
@@ -69,14 +68,14 @@
       "LongMethod": 34,
       "LongParameterList": 29,
       "NestedBlockDepth": 0,
-      "TooManyFunctions": 47
+      "TooManyFunctions": 46
     },
     "function": {
       "ComplexCondition": 12,
       "CyclomaticComplexMethod": 160,
       "LargeClass": 16,
       "LongMethod": 190,
-      "LongParameterList": 180,
+      "LongParameterList": 179,
       "NestedBlockDepth": 24,
       "TooManyFunctions": 54
     }
