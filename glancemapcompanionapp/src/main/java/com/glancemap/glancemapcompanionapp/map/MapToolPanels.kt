@@ -1,23 +1,16 @@
 @file:Suppress(
     "LongMethod",
     "LongParameterList",
-    "TooManyFunctions",
 ) // The map tool panels keep each renderer/data source's controls together.
 
 package com.glancemap.glancemapcompanionapp.map
 
-import android.text.format.DateFormat
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
@@ -34,7 +27,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -44,19 +36,14 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.localization.phoneLanguagePicker
-import com.glancemap.glancemapcompanionapp.weather.WeatherForecastModel
 import java.io.File
 import java.util.Locale
-import kotlin.math.roundToInt
 
 internal data class MapToolsMapsState(
     val source: PhoneMapSource,
@@ -766,84 +753,6 @@ internal fun mapToolsSettingsPanel(
     }
 }
 
-/** REC and guidance pages of General settings, with their folders. */
-@Composable
-private fun mapToolsActivitySettingsPages(
-    section: MapToolFeatureSettingsSection,
-    state: MapToolsGeneralState,
-    onOpenSettingsSection: (MapToolFeatureSettingsSection) -> Unit,
-) {
-    when (section) {
-        MapToolFeatureSettingsSection.GENERAL_RECORDING -> phoneRecordingGeneralSettings(state, onOpenSettingsSection)
-        MapToolFeatureSettingsSection.GENERAL_RECORDING_DASHBOARD -> phoneRecordingDashboardSettings(state)
-        MapToolFeatureSettingsSection.GENERAL_RECORDING_SOURCE -> phoneRecordingSourceSettings(state)
-        MapToolFeatureSettingsSection.GENERAL_RECORDING_ADVANCED -> phoneRecordingAdvancedSettings(state)
-        MapToolFeatureSettingsSection.GENERAL_TURN_BY_TURN ->
-            PhoneHikeSettingsPanel {
-                onOpenSettingsSection(MapToolFeatureSettingsSection.GUIDANCE_ADVANCED)
-            }
-        MapToolFeatureSettingsSection.GUIDANCE_ADVANCED -> PhoneHikeSettingsPanel(advanced = true)
-        else -> Unit
-    }
-}
-
-private fun PhoneGeneralSettings.unitsLabelResource(): Int =
-    if (isMetric) {
-        R.string.map_tools_settings_units_metric
-    } else {
-        R.string.map_tools_settings_units_imperial
-    }
-
-@Composable
-private fun mapToolsGeneralDataSettings(
-    state: MapToolsGeneralState,
-    onStorageChangeRequested: (PhoneOfflineStorageLocation) -> Unit,
-    onStorageMigrationCancelled: () -> Unit,
-) {
-    mapToolPanelColumn(verticalSpacing = 8.dp) {
-        Text(stringResource(R.string.map_tools_settings_storage_heading))
-        mapToolsStorageSetting(
-            state = state,
-            onStorageChangeRequested = onStorageChangeRequested,
-            onStorageMigrationCancelled = onStorageMigrationCancelled,
-        )
-    }
-}
-
-/** Sensor availability list shown at the end of General settings > Recording. */
-@Composable
-internal fun mapToolsSensorCapabilities(capabilities: PhoneSensorCapabilities) {
-    Text(stringResource(R.string.map_tools_settings_sensors_heading))
-    listOf(
-        stringResource(R.string.phone_rec_sensor_gps) to capabilities.gpsAvailable,
-        stringResource(R.string.phone_sensor_compass) to capabilities.compassAvailable,
-        stringResource(R.string.phone_sensor_heading) to capabilities.headingSensorAvailable,
-        stringResource(R.string.phone_sensor_rotation) to capabilities.rotationVectorAvailable,
-        stringResource(R.string.phone_sensor_accelerometer) to capabilities.accelerometerAvailable,
-        stringResource(R.string.phone_sensor_magnetometer) to capabilities.magnetometerAvailable,
-        stringResource(R.string.phone_sensor_gyroscope) to capabilities.gyroscopeAvailable,
-        stringResource(R.string.phone_rec_sensor_barometer) to capabilities.barometerAvailable,
-        stringResource(R.string.phone_sensor_step_detector) to capabilities.stepDetectorAvailable,
-        stringResource(R.string.phone_rec_sensor_step_counter) to capabilities.stepCounterAvailable,
-    ).forEach { (label, available) ->
-        ListItem(
-            headlineContent = { Text(label) },
-            supportingContent = {
-                Text(
-                    stringResource(
-                        if (available) {
-                            R.string.map_tools_settings_sensor_available
-                        } else {
-                            R.string.map_tools_settings_sensor_unavailable
-                        },
-                    ),
-                )
-            },
-            modifier = Modifier.fillMaxWidth(),
-        )
-    }
-}
-
 @Composable
 private fun mapToolsActivitySettings(
     settings: PhoneGeneralSettings,
@@ -905,102 +814,3 @@ private fun mapToolsActivitySettings(
     phoneWeatherModelSetting(settings, onSettingsChanged)
     phoneLanguagePicker()
 }
-
-/** The Open-Meteo forecast model, each named with what it is best at. */
-@Composable
-private fun phoneWeatherModelSetting(
-    settings: PhoneGeneralSettings,
-    onSettingsChanged: (PhoneGeneralSettings) -> Unit,
-) {
-    val options =
-        WeatherForecastModel.entries.map { model ->
-            val name = stringResource(model.nameRes)
-            model to stringResource(R.string.weather_model_option, name, stringResource(model.hintRes))
-        }
-    mapToolsMapSettingPicker(
-        label = stringResource(R.string.weather_model_setting),
-        selectedLabel = options.first { it.first == settings.weatherModel }.second,
-        options = options,
-        onSelect = { model -> onSettingsChanged(settings.copy(weatherModel = model)) },
-    )
-}
-
-@Composable
-internal fun mapToolPanelColumn(
-    verticalSpacing: Dp = 12.dp,
-    verticalPadding: Dp = 16.dp,
-    content: @Composable () -> Unit,
-) {
-    Column(
-        modifier =
-            Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = verticalPadding),
-        verticalArrangement = Arrangement.spacedBy(verticalSpacing),
-    ) {
-        content()
-        Spacer(modifier = Modifier.height(8.dp))
-    }
-}
-
-/** System, 24-hour or 12-hour; System names the clock style the phone currently uses. */
-@Composable
-private fun phoneTimeFormatSetting(
-    settings: PhoneGeneralSettings,
-    onSettingsChanged: (PhoneGeneralSettings) -> Unit,
-) {
-    val context = LocalContext.current
-    val systemIs24Hour = DateFormat.is24HourFormat(context)
-    val h24 = stringResource(R.string.map_tools_settings_time_format_24)
-    val h12 = stringResource(R.string.map_tools_settings_time_format_12)
-    val options =
-        listOf(
-            PhoneTimeFormat.SYSTEM to
-                stringResource(R.string.map_tools_settings_time_format_system, if (systemIs24Hour) h24 else h12),
-            PhoneTimeFormat.H24 to h24,
-            PhoneTimeFormat.H12 to h12,
-        )
-    mapToolsMapSettingPicker(
-        label = stringResource(R.string.map_tools_settings_time_format),
-        selectedLabel = options.first { it.first == settings.timeFormat }.second,
-        options = options,
-        onSelect = { format -> onSettingsChanged(settings.copy(timeFormat = format)) },
-    )
-}
-
-/**
- * Resting energy for a whole day, used with the walk's active energy for each Mission Plan day's food need.
- * Until the hiker sets their own value it follows body weight; Use estimate goes back to that.
- */
-@Composable
-private fun phoneRestingEnergySetting(
-    settings: PhoneGeneralSettings,
-    onSettingsChanged: (PhoneGeneralSettings) -> Unit,
-) {
-    val estimate = settings.estimatedRestingKcal().roundToInt()
-    val own = settings.restingKcalPerDay
-    Text(
-        if (own == null) {
-            stringResource(R.string.map_tools_settings_resting_kcal_auto, estimate)
-        } else {
-            stringResource(R.string.map_tools_settings_resting_kcal, own)
-        },
-    )
-    Slider(
-        value = (own ?: estimate).toFloat(),
-        onValueChange = { value ->
-            val rounded = (value / RESTING_KCAL_STEP).roundToInt() * RESTING_KCAL_STEP
-            onSettingsChanged(settings.copy(restingKcalPerDay = rounded))
-        },
-        valueRange = MIN_PHONE_RESTING_KCAL.toFloat()..MAX_PHONE_RESTING_KCAL.toFloat(),
-        modifier = Modifier.testTag("settings-resting-kcal"),
-    )
-    if (own != null) {
-        TextButton(onClick = { onSettingsChanged(settings.copy(restingKcalPerDay = null)) }) {
-            Text(stringResource(R.string.map_tools_settings_resting_kcal_reset))
-        }
-    }
-}
-
-private const val RESTING_KCAL_STEP = 50
