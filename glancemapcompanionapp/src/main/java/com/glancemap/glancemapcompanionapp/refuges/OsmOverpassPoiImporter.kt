@@ -17,11 +17,8 @@ import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.SocketTimeoutException
 import java.net.URL
-import java.net.URLEncoder
-import java.nio.charset.StandardCharsets
 import java.util.Locale
 import kotlin.math.ln
-import kotlin.math.roundToInt
 
 class OsmOverpassPoiImporter(
     private val context: Context,
@@ -33,7 +30,6 @@ class OsmOverpassPoiImporter(
     private var cancelRequested: Boolean = false
 
     companion object {
-        private const val API_ENDPOINT = "https://overpass-api.de/api/interpreter"
         private const val MAX_RESPONSE_BYTES = 8_000_000
         private const val MAX_ERROR_RESPONSE_BYTES = 120_000
         private const val MAX_COUNT_RESPONSE_BYTES = 48_000
@@ -45,13 +41,7 @@ class OsmOverpassPoiImporter(
         private const val READ_TIMEOUT_MS = 90_000
         private const val COUNT_READ_TIMEOUT_MS = 45_000
         private const val STATUS_TIMEOUT_MS = 6_000
-        private const val OVERPASS_TIMEOUT_SECONDS = 40
-        private const val OVERPASS_COUNT_TIMEOUT_SECONDS = 25
-        private const val OVERPASS_MAXSIZE_BYTES = 64L * 1024L * 1024L
-        private const val MAX_REQUEST_ATTEMPTS = 3
-        private const val RETRY_BACKOFF_BASE_MS = 1_500L
-        private const val MAX_STATUS_RETRY_WAIT_SECONDS = 15
-        private const val MAX_STATUS_WAIT_BEFORE_SPLIT_SECONDS = 12
+        private const val MAX_REQUEST_ATTEMPTS = OSM_OVERPASS_MAX_REQUEST_ATTEMPTS
         private const val MAX_OVERFLOW_SPLIT_DEPTH = 4
     }
 
@@ -68,7 +58,7 @@ class OsmOverpassPoiImporter(
     ): RefugesImportResult =
         withContext(Dispatchers.IO) {
             cancelRequested = false
-            val safeFileName = normalizeFileName(fileNameInput)
+            val safeFileName = normalizeOsmOverpassFileName(fileNameInput)
             val outputDir = PhoneOfflineStorage(context).poiDirectory().apply { mkdirs() }
             val outputFile = File(outputDir, safeFileName)
             val startedAtMs = SystemClock.elapsedRealtime()
@@ -276,7 +266,7 @@ class OsmOverpassPoiImporter(
         throwIfCancellationRequested()
         val requestStartedAtMs = SystemClock.elapsedRealtime()
         var completedSuccessfully = false
-        val query = buildOverpassCountQuery(bbox, selectedCategories)
+        val query = OsmOverpassQueries.buildOverpassCountQuery(bbox, selectedCategories)
         val bodyBytes = "data=${encode(query)}".toByteArray(Charsets.UTF_8)
         val connection = openOverpassPostConnection(readTimeoutMs = COUNT_READ_TIMEOUT_MS)
         activeConnection = connection
@@ -310,7 +300,7 @@ class OsmOverpassPoiImporter(
     }
 
     private fun openOverpassPostConnection(readTimeoutMs: Int): HttpURLConnection =
-        (URL(API_ENDPOINT).openConnection() as HttpURLConnection).apply {
+        (URL(OSM_OVERPASS_API_ENDPOINT).openConnection() as HttpURLConnection).apply {
             requestMethod = "POST"
             doOutput = true
             connectTimeout = CONNECT_TIMEOUT_MS
@@ -549,11 +539,11 @@ class OsmOverpassPoiImporter(
         throwIfCancellationRequested()
         val requestStartedAtMs = SystemClock.elapsedRealtime()
         var completedSuccessfully = false
-        val query = buildOverpassQuery(bbox, selectedCategories)
+        val query = OsmOverpassQueries.buildOverpassQuery(bbox, selectedCategories)
         val body = "data=${encode(query)}"
         val bodyBytes = body.toByteArray(Charsets.UTF_8)
         val connection =
-            (URL(API_ENDPOINT).openConnection() as HttpURLConnection).apply {
+            (URL(OSM_OVERPASS_API_ENDPOINT).openConnection() as HttpURLConnection).apply {
                 requestMethod = "POST"
                 doOutput = true
                 connectTimeout = CONNECT_TIMEOUT_MS
@@ -683,62 +673,6 @@ class OsmOverpassPoiImporter(
         }
     }
 
-    private fun shouldRetryRequest(error: Throwable): Boolean =
-        when (error) {
-            is OverpassHttpException -> isRetriableOsmOverpassStatus(error.statusCode)
-            is SocketTimeoutException -> true
-            is IOException -> true
-            else -> false
-        }
-
-    private fun shouldInspectOverpassStatus(error: Throwable): Boolean =
-        when (error) {
-            is OverpassHeaderWaitTimeoutException -> true
-            is OverpassHttpException -> error.statusCode == 429 || error.statusCode == 504
-            else -> false
-        }
-
-    private fun shouldPreferAdaptiveSplit(
-        tile: BBox,
-        error: Throwable,
-        attempt: Int,
-        busyStatus: OverpassStatusSummary?,
-    ): Boolean {
-        if (splitBboxForOverpassOverflow(tile).size <= 1) {
-            return false
-        }
-        val nextSlotSeconds = busyStatus?.nextSlotSeconds
-        return when (error) {
-            is OverpassHeaderWaitTimeoutException -> true
-            is OverpassHttpException ->
-                when {
-                    error.statusCode == 504 -> true
-                    error.statusCode == 429 &&
-                        nextSlotSeconds != null &&
-                        nextSlotSeconds > MAX_STATUS_WAIT_BEFORE_SPLIT_SECONDS -> true
-                    error.statusCode in 500..599 && attempt >= 2 -> true
-                    else -> false
-                }
-            is SocketTimeoutException -> attempt >= 2
-            else -> false
-        }
-    }
-
-    private fun resolveRetryDelayMs(
-        attempt: Int,
-        busyStatus: OverpassStatusSummary?,
-    ): Long {
-        val backoffMs = RETRY_BACKOFF_BASE_MS * attempt.toLong()
-        val suggestedWaitMs =
-            busyStatus
-                ?.nextSlotSeconds
-                ?.coerceIn(1, MAX_STATUS_RETRY_WAIT_SECONDS)
-                ?.times(1000L)
-                ?.plus(500L)
-                ?: 0L
-        return maxOf(backoffMs, suggestedWaitMs)
-    }
-
     private fun fetchOverpassStatusSummary(requestLabel: String): OverpassStatusSummary? {
         val startedAtMs = SystemClock.elapsedRealtime()
         return runCatching {
@@ -818,7 +752,7 @@ class OsmOverpassPoiImporter(
                     lon = latLon.second,
                     categoryName = mapped,
                     tags =
-                        buildOutputTags(
+                        buildOsmOverpassOutputTags(
                             rawTags = tags,
                             categoryName = mapped,
                             elementType = elementType,
@@ -887,85 +821,6 @@ class OsmOverpassPoiImporter(
         return null
     }
 
-    private fun buildOutputTags(
-        rawTags: Map<String, String>,
-        categoryName: String,
-        elementType: String,
-        elementId: Long?,
-    ): Map<String, String> {
-        val out = linkedMapOf<String, String>()
-        val name = rawTags["name"]?.trim().orEmpty()
-        out["name"] = if (name.isNotBlank()) name else "OSM $categoryName"
-
-        val keyWhitelist =
-            listOf(
-                "amenity",
-                "tourism",
-                "natural",
-                "highway",
-                "public_transport",
-                "railway",
-                "leisure",
-                "place",
-                "historic",
-                "man_made",
-                "shop",
-                "ele",
-                "capacity",
-            )
-        keyWhitelist.forEach { key ->
-            rawTags[key]?.trim()?.takeIf { it.isNotBlank() }?.let { out[key] = it }
-        }
-
-        val website =
-            listOf("website", "contact:website", "url")
-                .asSequence()
-                .mapNotNull { rawTags[it]?.trim() }
-                .firstOrNull { it.isNotBlank() }
-        if (!website.isNullOrBlank()) {
-            out["website"] = website
-        }
-
-        rawTags["description"]?.trim()?.takeIf { it.isNotBlank() }?.let {
-            out["description"] = it.take(420)
-        }
-
-        out["source"] = "openstreetmap"
-        if (!elementType.isBlank() && elementId != null) {
-            out["osm:id"] = "$elementType/$elementId"
-        }
-
-        return out
-    }
-
-    private fun buildOverpassQuery(
-        bbox: BBox,
-        selectedCategories: List<OsmPoiImportCategory>,
-    ): String {
-        val clauses = buildOverpassSelectionClauses(bbox, selectedCategories)
-        return """
-            [out:json][timeout:$OVERPASS_TIMEOUT_SECONDS][maxsize:$OVERPASS_MAXSIZE_BYTES];
-            (
-            $clauses
-            );
-            out center tags qt;
-            """.trimIndent()
-    }
-
-    private fun buildOverpassCountQuery(
-        bbox: BBox,
-        selectedCategories: List<OsmPoiImportCategory>,
-    ): String {
-        val clauses = buildOverpassSelectionClauses(bbox, selectedCategories)
-        return """
-            [out:json][timeout:$OVERPASS_COUNT_TIMEOUT_SECONDS][maxsize:$OVERPASS_MAXSIZE_BYTES];
-            (
-            $clauses
-            );
-            out count;
-            """.trimIndent()
-    }
-
     private fun parseBbox(input: String): BBox {
         val normalized = input.trim()
         val parts =
@@ -1009,19 +864,6 @@ class OsmOverpassPoiImporter(
         }
 
         return BBox(minLon = minLon, minLat = minLat, maxLon = maxLon, maxLat = maxLat)
-    }
-
-    private fun normalizeFileName(input: String): String {
-        val base =
-            input
-                .trim()
-                .ifBlank { "osm-overpass.poi" }
-                .replace("\\", "_")
-                .replace("/", "_")
-                .replace(Regex("[^A-Za-z0-9._-]"), "_")
-                .trim('_')
-                .ifBlank { "osm-overpass.poi" }
-        return if (base.lowercase(Locale.ROOT).endsWith(".poi")) base else "$base.poi"
     }
 
     private fun readResponseText(
@@ -1081,45 +923,6 @@ class OsmOverpassPoiImporter(
         return false
     }
 
-    private fun buildAdaptiveSplitFailureMessage(areaSuffix: String): String =
-        "OSM Overpass area is still too large or timing out after smaller requests. " +
-            "Please try again later, use a smaller area, or select fewer POI categories.$areaSuffix"
-
-    private fun buildTileLabel(
-        tileIndex: Int,
-        totalTiles: Int,
-    ): String =
-        if (totalTiles > 1) {
-            "OpenStreetMap area $tileIndex/$totalTiles"
-        } else {
-            "OpenStreetMap"
-        }
-
-    private fun buildTileRetryStatus(
-        tileLabel: String,
-        attempt: Int,
-    ): String = "Retrying $tileLabel ($attempt/$MAX_REQUEST_ATTEMPTS)…"
-
-    private fun buildTileBusyRetryStatus(
-        tileLabel: String,
-        attempt: Int,
-        busyStatus: OverpassStatusSummary?,
-    ): String {
-        val detail =
-            when {
-                busyStatus?.nextSlotSeconds != null ->
-                    "waiting about ${busyStatus.nextSlotSeconds}s for a free slot"
-                busyStatus?.slotsAvailable != null && busyStatus.slotsAvailable > 0 ->
-                    "retrying while a slot is available"
-                !busyStatus?.message.isNullOrBlank() ->
-                    "server busy (${busyStatus.message})"
-                else -> "server busy"
-            }
-        return "OpenStreetMap $detail for $tileLabel ($attempt/$MAX_REQUEST_ATTEMPTS)…"
-    }
-
-    private fun buildTileSplitStatus(tileLabel: String): String = "Trying smaller requests for $tileLabel…"
-
     private fun buildTileDownloadStatus(
         tileLabel: String,
         bytesRead: Long,
@@ -1131,42 +934,6 @@ class OsmOverpassPoiImporter(
         } else {
             "Downloading $tileLabel… $received"
         }
-    }
-
-    private fun buildTileParseStatus(
-        tileLabel: String,
-        processed: Int,
-        total: Int,
-    ): String =
-        if (total > 0) {
-            "Parsing $tileLabel… ${formatCount(processed)}/${formatCount(total)}"
-        } else {
-            "Parsing $tileLabel…"
-        }
-
-    private fun buildTileCompletedStatus(
-        tileIndex: Int,
-        totalTiles: Int,
-        importedCount: Int,
-    ): String =
-        if (totalTiles > 1) {
-            "Imported OpenStreetMap area $tileIndex/$totalTiles… ${formatCount(importedCount)} POI so far"
-        } else {
-            "OpenStreetMap data received… ${formatCount(importedCount)} POI"
-        }
-
-    private fun buildPoiCountTooLargeMessage(total: Long): String =
-        "About ${formatCount(total)} POIs found. " +
-            "Too many, choose a smaller area or select fewer POI categories."
-
-    private fun buildPoiCountPreflightMessage(total: Long): String {
-        val sizeLabel =
-            if (total > OSM_OVERPASS_PREFLIGHT_WARNING_POI_COUNT) {
-                "Large import, trying anyway."
-            } else {
-                "Importing now."
-            }
-        return "About ${formatCount(total)} POIs found. $sizeLabel"
     }
 
     private fun resolveDownloadFraction(
@@ -1182,15 +949,6 @@ class OsmOverpassPoiImporter(
         return (ln(bytesRead.toDouble() + 1.0) / ln(safeMax + 1.0)).coerceIn(0.0, 1.0)
     }
 
-    private fun interpolatePhase(
-        start: Double,
-        end: Double,
-        fraction: Double,
-    ): Double {
-        val clamped = fraction.coerceIn(0.0, 1.0)
-        return start + ((end - start) * clamped)
-    }
-
     private fun formatByteCount(bytes: Long): String {
         if (bytes < 1024L) return "$bytes B"
         val kib = bytes / 1024.0
@@ -1201,60 +959,9 @@ class OsmOverpassPoiImporter(
         return String.format(Locale.US, "%.1f MB", mib)
     }
 
-    private fun formatCount(value: Int): String = formatCount(value.toLong())
-
-    private fun formatCount(value: Long): String = String.format(Locale.US, "%,d", value)
-
     private fun throwIfCancellationRequested() {
         if (cancelRequested) {
             throw CancellationException("Cancelled by user")
         }
-    }
-
-    private fun encode(value: String): String = URLEncoder.encode(value, StandardCharsets.UTF_8.toString())
-
-    private fun overpassStatusEndpoint(): String = API_ENDPOINT.substringBeforeLast('/') + "/status"
-
-    private fun summarizeThrowable(error: Throwable): String =
-        error.localizedMessage
-            ?.trim()
-            .orEmpty()
-            .ifBlank { error::class.java.simpleName }
-
-    private fun BBox.asRefugesQueryParam(): String = "$minLon,$minLat,$maxLon,$maxLat"
-
-    private class OverpassHttpException(
-        message: String,
-        val statusCode: Int,
-    ) : IOException(message)
-
-    private class OverpassHeaderWaitTimeoutException(
-        message: String,
-        cause: Throwable,
-    ) : SocketTimeoutException(message) {
-        init {
-            initCause(cause)
-        }
-    }
-}
-
-private data class ProgressSegment(
-    val start: Double,
-    val end: Double,
-) {
-    fun percentAt(fraction: Double): Int {
-        val clamped = fraction.coerceIn(0.0, 1.0)
-        return (start + ((end - start) * clamped)).roundToInt().coerceIn(0, 100)
-    }
-
-    fun split(
-        index: Int,
-        count: Int,
-    ): ProgressSegment {
-        val safeCount = count.coerceAtLeast(1)
-        val span = end - start
-        val childStart = start + (span * index.toDouble() / safeCount.toDouble())
-        val childEnd = start + (span * (index + 1).toDouble() / safeCount.toDouble())
-        return ProgressSegment(start = childStart, end = childEnd)
     }
 }

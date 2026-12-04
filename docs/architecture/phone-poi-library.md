@@ -64,3 +64,18 @@ replaces it and resets its switches, because its ids may have changed.
 The separate POI tools panel is no longer offered from the Library: its global
 switch is the Layers POI setting, and file visibility, rename and delete live in
 the Library.
+
+## OpenStreetMap import files
+
+`OsmOverpassPoiImporter` runs the Overpass POI import: the count preflight, the tile plan,
+retries and adaptive splitting, the HTTP requests, response parsing and the streaming POI
+writer. Its pure parts live beside it in the `refuges` package:
+
+- `OsmOverpassQueries.kt`: the Overpass QL queries, the endpoint and output file names;
+- `OsmOverpassPoiTags.kt`: the tags written to the POI file;
+- `OsmOverpassRetryPolicy.kt`: which failures retry, wait for a slot or split the tile, and
+  the retry messages;
+- `ProgressSegment.kt` and `OsmOverpassImportProgress.kt`: progress segments and status
+  messages;
+- `OsmOverpassPoiImporter.Support.kt`: tile splitting, count and status parsing, and failure
+  summaries.
