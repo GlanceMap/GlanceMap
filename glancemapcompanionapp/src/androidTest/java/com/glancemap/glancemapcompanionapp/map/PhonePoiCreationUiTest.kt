@@ -56,7 +56,7 @@ class PhonePoiCreationUiTest {
             .performScrollTo()
             .performClick()
             .assertIsNotEnabled()
-        compose.onNodeWithContentDescription(label(R.string.common_action_close)).assertIsNotEnabled()
+        compose.onNodeWithContentDescription(label(R.string.common_action_close)).assertDoesNotExist()
         compose.runOnIdle {
             assertEquals(1, saves)
             state.value = state.value.copy(saving = false, saveFailed = true)

@@ -1,0 +1,42 @@
+package com.glancemap.glancemapcompanionapp.map
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+
+internal data class PhoneMap2DRendererState(
+    val source: PhoneMapSource,
+    val hidden: Boolean,
+    val onlineComparison: PhoneMapComparisonLayer.Online?,
+    val offlineComparison: PhoneMapComparisonLayer.Offline?,
+)
+
+internal data class PhoneMap2DRendererSlots(
+    val onlineBase: @Composable () -> Unit,
+    val offlineBase: @Composable (PhoneOfflineMap) -> Unit,
+    val onlineComparison: @Composable (PhoneMapComparisonLayer.Online, Boolean) -> Unit,
+    val offlineComparison: @Composable (PhoneMapComparisonLayer.Offline) -> Unit,
+)
+
+@Composable
+internal fun phoneMap2DRendererLayers(
+    state: PhoneMap2DRendererState,
+    slots: PhoneMap2DRendererSlots,
+) {
+    if (state.hidden) {
+        Box(modifier = Modifier.fillMaxSize())
+    } else {
+        when (val source = state.source) {
+            PhoneMapSource.Online -> {
+                slots.onlineBase()
+                state.onlineComparison?.let { slots.onlineComparison(it, true) }
+            }
+            is PhoneMapSource.Offline -> {
+                slots.offlineBase(source.map)
+                state.onlineComparison?.let { slots.onlineComparison(it, false) }
+            }
+        }
+        state.offlineComparison?.let { slots.offlineComparison(it) }
+    }
+}

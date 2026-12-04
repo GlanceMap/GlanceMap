@@ -72,3 +72,26 @@ renderer size at the start and the end.
 Real-device validation is required: follow mode with the centre and lower marker anchors, compass
 rotation, pinch and double-tap in follow mode, point selection, GPX fitting, comparison maps and
 panel drags on both offline and online maps.
+
+## Phone map code organization
+
+`CompanionMapScreen.kt` connects screen state and actions. MapLibre view creation, renderer
+generation, listeners, and disposal live in `PhoneMapLibreSurface.kt`; camera and gesture observers
+live in `PhoneMapOnlineCamera.kt`. MapLibre camera conversions and marker padding live in
+`PhoneMapLibreCamera.kt`. `PhoneMapLibrePresentation.kt` applies location, compass, and
+follow state to the online map, and `PhoneMapLibreOverlays.kt` synchronizes its GPX and other
+overlays. `PhoneMapScreenControls.kt` contains the map controls and live-metric drawing. These files
+keep the same visible-area, lifecycle, and comparison handover contracts described above.
+`PhoneMapLibreOverlayState.kt` wires the base and comparison overlay effects in their original order.
+`PhoneMapRendererSurface.kt` connects the online base and comparison surfaces to screen-owned
+renderer and error state.
+`PhoneMapOnlineGestureActions.kt` wires the same pan, rotation and scale observers for both online renderers.
+`PhoneMapFocusActions.kt` coordinates Mission, opened GPX and Hike camera requests with the existing
+base/comparison ownership and visible-map inset.
+`PhoneMapSourceLifecycle.kt` holds the screen's location and compass lifecycle wiring and marker
+freshness timer. `PhoneMapThemeSelector.kt` contains the offline-theme selector, while
+`PhoneMapContentDialogState.kt` owns the rename and delete dialog presentation and state.
+`PhoneMapDiagnosticSources.kt` resolves the requested and effective map sources used in diagnostics.
+`PhoneMapDiagnosticSnapshot.kt` assembles the renderer, ownership and selection snapshot for capture.
+`PhoneMapDiagnosticsEffects.kt` records that snapshot and the existing GPX and selection diagnostics,
+and manages the capture listener and periodic checkpoint for the screen's location source.

@@ -12,6 +12,9 @@ and its flags are shown. The tap opens the nearest flag within 28 dp
 (`PHONE_MAP_CHECKPOINT_TAP_TOLERANCE`), converted to metres with the camera's ground
 resolution. A tap that opens a callout neither toggles the toolbar nor identifies an offline
 map feature. Any other map tap, or a map source change, closes it.
+`PhoneMapInteractionRouting.kt` routes taps through the existing tool priority before opening a callout.
+It also routes POI taps through weather, checkpoint, discovery, and POI-creation selection before
+opening the normal POI card; checkpoint selection keeps the POI's location, label, and source ID.
 
 ## What it shows
 
@@ -36,6 +39,7 @@ The header shows the checkpoint's order along the route and its elevation.
 resolution, the inverse of `phoneMapCenterKeepingVisibleMap`, so both renderers share it. The card
 sits centred above the flag with a tail, 12 dp from the view edges, and flips below the flag
 when there is no room above. It hides while the flag is off screen and returns when it is visible.
+`PhoneMapCheckpointOverlayState.kt` connects the selected checkpoint and camera to the callout.
 
 ## Hike markers
 

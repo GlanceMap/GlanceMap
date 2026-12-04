@@ -1,0 +1,162 @@
+package com.glancemap.glancemapcompanionapp.map
+
+import androidx.compose.runtime.mutableStateOf
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class PhoneMapToolPanelActionInputsTest {
+    @Test
+    fun panelActionsUseCurrentUiAndRouteContentToTheCorrectOperations() =
+        runBlocking {
+            val f = Fixture(this)
+            val item = PhoneMapGpxItem("route", "route.gpx", PhoneMapGpxTrack("route", emptyList()), true)
+            f.actions.onRenameGpxItem(item)
+            assertEquals(PhoneMapManagedContent.Gpx(item), f.dialogs.renameTarget)
+            f.actions.onDeleteGpxItem(item)
+            assertEquals(PhoneMapManagedContent.Gpx(item), f.dialogs.deleteTarget)
+            f.actions.onDeleteGpxItemNow(item)
+            assertEquals(listOf(PhoneMapManagedContent.Gpx(item)), f.deleted)
+            f.ui.value = f.ui.value.copy(toolLauncherExpanded = true)
+            val expected = f.ui.value.openToolPage(MapTool.HIKE, featureSettings = false)
+            f.actions.onOpenTool(MapTool.HIKE)
+            assertEquals(expected, f.ui.value)
+            f.actions.onFeatureSettings(MapTool.POI)
+            assertEquals(MapTool.POI, f.ui.value.toolPanel.settingsTool)
+        }
+
+    @Test
+    fun settingsPageUsesExternalNavigationAndDoesNotMutatePanel() =
+        runBlocking {
+            val f = Fixture(this, settingsPage = true)
+            val before = f.ui.value
+            f.actions.onFeatureSettings(MapTool.POI)
+            assertEquals(listOf(MapTool.POI), f.openedSettings)
+            assertEquals(before, f.ui.value)
+            f.actions.onGpxVisibilityChanged(false)
+            assertTrue(f.events.contains("clear-analysis"))
+        }
+
+    private class Fixture(
+        scope: CoroutineScope,
+        settingsPage: Boolean = false,
+    ) {
+        val ui = mutableStateOf(PhoneMapUiState())
+        val dialogs = PhoneMapContentDialogState()
+        val deleted = mutableListOf<PhoneMapManagedContent>()
+        val openedSettings = mutableListOf<MapTool>()
+        val events = mutableListOf<String>()
+        val gpx =
+            PhoneMapGpxPanelActions(
+                PhoneMapGpxPanelDependencies(
+                    ui = ui,
+                    settings = mutableStateOf(PhoneMapGpxSettings()),
+                    items = { emptyList() },
+                    analysis = { null },
+                    clearAnalysis = { events.add("clear-analysis") },
+                    invalidateAnalysis = {},
+                    toggleItem = {},
+                    saveSettings = { it },
+                    applyAppearanceToAll = { _, next -> next },
+                ),
+            )
+        val poi =
+            PhoneMapPoiPanelActions(
+                PhoneMapPoiPanelDependencies(
+                    ui = ui,
+                    selectedPoi = mutableStateOf(null),
+                    settings = mutableStateOf(PhoneMapPoiSettings()),
+                    currentCamera = { defaultPhoneMapCamera },
+                    saveSettings = { it },
+                ),
+            )
+        val layer =
+            PhoneMapLayerPanelActions(
+                scope,
+                PhoneMapLayerPanelDependencies(
+                    ui = ui,
+                    comparisonTheme = mutableStateOf(PhoneOfflineThemeCatalog.defaultConfig),
+                    saveComparisonTheme = { it },
+                    validateOffline = { null },
+                    currentOfflineMaps = { emptyList() },
+                    onValidationError = {},
+                    selectOnline = {},
+                    selectOffline = {},
+                ),
+            )
+        val terrain =
+            PhoneMapTerrainPanelActions(
+                PhoneMapTerrainPanelSlots(
+                    mutableStateOf(null),
+                    mutableStateOf(false),
+                    arrayOfNulls(1),
+                    doubleArrayOf(0.0),
+                ),
+                PhoneMapTerrainPanelDependencies(
+                    currentUi = { ui.value },
+                    currentCamera = { defaultPhoneMapCamera },
+                    baseOfflineMap = { null },
+                    onlineProvider = { PhoneMapRendererCatalog.mainOnlineRasterProvider },
+                    currentSettings = { PhoneMapSettings() },
+                    currentTheme = { PhoneOfflineThemeCatalog.defaultConfig },
+                    terrainDataVersion = { 0L },
+                ),
+            )
+        val maps =
+            MapToolsMapsActions(
+                onSelectOnline = {},
+                onSwitchToOnline = {},
+                onSelectOffline = {},
+                onRenameOfflineMap = {},
+                onDeleteOfflineMap = {},
+                onDownloadElevationForBundleArea = {},
+                onImportMap = {},
+                onImportElevation = {},
+                onSelectElevationFolder = {},
+                onRescanElevationFolder = {},
+                onClearElevationFolder = {},
+                onSelectRoutingFolder = {},
+                onRescanRoutingFolder = {},
+                onClearRoutingFolder = {},
+                onSelectFolder = {},
+                onRescanFolder = {},
+                onClearFolder = {},
+                onOpenTheme = {},
+                onOpenSettingsSection = {},
+                onSettingsChanged = {},
+                onCompassSettingsChanged = {},
+                onCalibrateCompass = {},
+            )
+        val actions =
+            phoneMapToolPanelActions(
+                PhoneMapToolPanelActionInputs(
+                    ui = ui,
+                    maps = maps,
+                    gpx = gpx,
+                    poi = poi,
+                    layer = layer,
+                    terrain = terrain,
+                    dialogs = dialogs,
+                    deleteContent = { deleted.add(it) },
+                    onAddPoi = {},
+                    saveGpxCustomization = {},
+                    selectGpxFolder = {},
+                    rescanGpxFolder = {},
+                    clearGpxFolder = {},
+                    onPoiSourceVisibilityChanged = { _, _ -> },
+                    changeBaseTheme = {},
+                    saveMapSettings = { it },
+                    mapSettings = mutableStateOf(PhoneMapSettings()),
+                    settingsPage = settingsPage,
+                    onOpenSettings = { openedSettings.add(it) },
+                    saveGeneralSettings = { it },
+                    generalSettings = mutableStateOf(PhoneGeneralSettings()),
+                    openBundleDownload = {},
+                    onStorageChangeRequested = {},
+                    onStorageMigrationCancelled = {},
+                ),
+            )
+    }
+}

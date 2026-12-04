@@ -109,7 +109,7 @@ class PhoneMapPointerOverlayTest {
             selected = null
             active.value = true
         }
-        composeRule.onNodeWithContentDescription(composeRule.activity.getString(R.string.common_action_close)).performClick()
+        composeRule.onNodeWithText(composeRule.activity.getString(R.string.common_action_cancel)).performClick()
         composeRule.runOnIdle { assertNull(selected) }
         composeRule.onNodeWithContentDescription(description).assertDoesNotExist()
     }

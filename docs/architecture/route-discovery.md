@@ -11,7 +11,13 @@ route generation, and the Route Library remains the sole managed route store.
 
 ## Boundary and flow
 
-All new code is in the companion's `discovery` package. `PublishedTrailProvider` accepts a
+Provider and discovery UI code live in the companion's `discovery` package. The map's
+`PhoneMapDiscoveryPanelActions.kt` hosts discovery content and coordinates preview, location-selection,
+and panel actions using the screen's saved state. `PhoneMapDiscoveryPointSlots.kt` applies a selected point,
+clears conflicting selections, submits the search, and targets the map in that order.
+`PhoneMapDiscoveryState.kt` groups temporary discovery state and its panel cleanup and request effects;
+the screen keeps the three saved selection slots at their existing saveable call sites.
+`PublishedTrailProvider` accepts a
 validated `TrailDiscoveryQuery` and returns `PublishedTrail` objects. Provider JSON remains
 inside the adapters. `TrailDiscoveryRepository` queries only enabled sources using structured
 concurrency, isolates failures (including individual Geotrek instances), merges successful

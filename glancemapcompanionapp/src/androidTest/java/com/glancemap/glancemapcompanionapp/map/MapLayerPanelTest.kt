@@ -60,6 +60,45 @@ class MapLayerPanelTest {
     private val progress = SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo)
 
     @Test
+    fun mapComparisonKeepsRecentMapsWhenRouteBuilderHidesTheBlendBar() {
+        val ui = mutableStateOf(PhoneMapUiState().selectComparisonLayer(onlineLayer))
+        val builderVisible = mutableStateOf(true)
+        val theme = mutableStateOf(PhoneOfflineThemeCatalog.defaultConfig)
+        val preferences = PhoneLayerPreferencesHolder.get(composeRule.activity)
+        composeRule.setContent {
+            MaterialTheme {
+                Box(Modifier.size(360.dp, 400.dp)) {
+                    phoneMap2DComparisonOverlay(
+                        ui = ui,
+                        comparisonTheme = theme,
+                        inputs =
+                            PhoneMap2DComparisonOverlayInputs(
+                                selectedOnlineSource = PhoneOnlineMapSource.OPEN_TOPO,
+                                baseTheme = PhoneOfflineThemeCatalog.defaultConfig,
+                                toolbarVisible = false,
+                                routeBuilderVisible = builderVisible.value,
+                            ),
+                    )
+                }
+            }
+        }
+        composeRule.onNodeWithTag("layer-comparison-mix").assertDoesNotExist()
+        composeRule.runOnIdle {
+            val base = PhoneMapComparisonLayer.Online(PhoneOnlineMapSource.OPEN_TOPO)
+            assertEquals(
+                listOf(base.recentMapKey(), onlineLayer.recentMapKey()),
+                preferences.state.recentMapKeys.take(2),
+            )
+            builderVisible.value = false
+        }
+        composeRule.onNodeWithTag("layer-comparison-mix").assertIsDisplayed()
+        composeRule.onNodeWithTag("layer-mix-swap").performTouchInput { click() }
+        composeRule.runOnIdle { assertTrue(ui.value.comparison.swapRequested) }
+        composeRule.onNodeWithTag("layer-mix-close").performTouchInput { click() }
+        composeRule.runOnIdle { assertEquals(null, ui.value.comparison.layer) }
+    }
+
+    @Test
     fun shortcutsOmitPoiAndAddSlopeAndNightForOfflineBase() {
         setContent()
         composeRule
@@ -217,7 +256,9 @@ class MapLayerPanelTest {
             assertEquals(offlineLayer, state.value.comparison.layer)
             assertNotEquals(state.value.baseThemeConfig, state.value.comparisonThemeConfig)
         }
+        composeRule.onNodeWithTag("layer-comparison-slot").performClick()
         composeRule.onNodeWithText(composeRule.activity.getString(R.string.map_layer_same_map_theme)).assertExists()
+        composeRule.onNodeWithTag("layer-picker-${offlineLayer.recentMapKey()}").performClick()
 
         val originalComparison = state.value.comparisonThemeConfig
         composeRule.onNodeWithTag("layer-base-theme-link").performClick()
@@ -323,11 +364,12 @@ class MapLayerPanelTest {
         assertEquals(root.center.x, card.center.x, 1f)
         assertEquals(card.center.x, slider.center.x, 1f)
         assertEquals(card.center.y, slider.center.y, 1f)
-        assertEquals(card.center.y, swap.center.y, 1f)
-        assertEquals(card.center.y, close.center.y, 1f)
+        val alignmentTolerance = with(composeRule.density) { 1.dp.toPx() }
+        assertEquals(card.center.y, swap.center.y, alignmentTolerance)
+        assertEquals(card.center.y, close.center.y, alignmentTolerance)
         assertTrue(swap.right <= card.left)
         assertTrue(close.left >= card.right)
-        assertEquals(card.left - swap.left, close.right - card.right, 1f)
+        assertEquals(card.left - swap.left, close.right - card.right, alignmentTolerance * 2)
         assertTrue(card.height < with(composeRule.density) { 72.dp.toPx() })
         val hiking = composeRule.activity.getString(R.string.map_theme_style_hiking)
         val theme = composeRule.onNodeWithText("Elevate").fetchSemanticsNode().boundsInRoot

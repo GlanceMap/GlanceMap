@@ -3,6 +3,14 @@
 The Layers tool is the phone map's quick-access surface for how the map looks and for
 comparing two maps. Library stays the place to manage maps; Layers only switches between
 them. Rendering, comparison validation and theme storage are unchanged by this panel.
+`PhoneMapToolPanelInputs.kt` assembles the current map, GPX, POI, layer and general panel state.
+`PhoneMapToolPanelOwners.kt` connects GPX, POI, Layers and terrain owners to the screen's existing
+state slots; `PhoneMapToolPanelActionInputs.kt` assembles the actions used by the panel.
+`PhoneMapScaffoldActionInputs.kt` connects tool selection, panel sizing, closing and settings navigation
+to the screen's existing panel state.
+`PhoneMapLayerPanelActions.kt` coordinates the panel's base-map selection, comparison validation,
+theme, swap, and transparency actions. `PhoneMapPoiPanelActions.kt` handles the panel's POI
+visibility, selection, and settings actions.
 
 ## Layout
 
@@ -82,6 +90,24 @@ own method from growing. Close keeps the last blend value.
 
 ## Handover between A and B
 
+`PhoneMapComparisonSelection.kt` resolves the selected comparison layer and whether it is active;
+an offline comparison is temporarily inactive during a storage move and its selection is retained.
+`PhoneMapComparisonRequestActions.kt` coordinates offline validation for selection and swapping,
+rejects stale requests, and applies the map and theme swap only after successful validation.
+`PhoneMapComparisonEffects.kt` also orders the online comparison's camera, POI, gesture, and
+control effects for each base-map type while keeping presentation and surface in composition
+when a comparison is selected. `PhoneMapComparisonCoordinator.kt` connects those effects and the
+comparison surface to the screen's current state and renderer callbacks.
+`PhoneMapOfflineSurfaceInputs.kt` builds the base and comparison Mapsforge surface states from the
+current handover, camera and content state.
+`PhoneMapOfflineCallbacks.kt` routes input and renderer callbacks according to that ownership.
+`PhoneMapOfflineRendererErrors.kt` handles offline renderer failures and unavailable location follow,
+including the generation check that keeps an older comparison failure from clearing a newer selection.
+`PhoneMapBackNavigation.kt` coordinates Back between the panel, map selections and route tools
+using the screen's existing state slots.
+`PhoneMap2DRendererLayers.kt` selects the visible base and comparison layers;
+`PhoneMapOnlineBaseContent.kt` assembles the online base renderer and its overlay inputs from
+screen state, while `PhoneMapOfflineRenderer.kt` coordinates the offline renderer presentation.
 At 100 % A the base map owns the camera, gestures, taps, marker and overlays, as if it were the
 only map. At any other blend B owns them when the base is offline; above an online base, B takes
 gestures and overlays while the base keeps following the location. `PhoneMapComparisonHandover`

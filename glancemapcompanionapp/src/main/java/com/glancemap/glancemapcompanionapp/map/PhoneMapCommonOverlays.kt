@@ -1,0 +1,82 @@
+package com.glancemap.glancemapcompanionapp.map
+
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.glancemap.glancemapcompanionapp.gpxopen.PhoneGpxOpenPreviewCard
+
+internal data class PhoneMapCommonOverlayState(
+    val controls: PhoneMapControlsState,
+    val attributions: List<String>,
+    val search: PhoneMapSearchControlState,
+    val visible: Boolean,
+    val download: PhoneOfflineBundleDownloadState,
+    val terrain: Boolean,
+    val searchResult: PhoneMapSearchResult?,
+    val hasSelectedPoi: Boolean,
+    val hasSelectedFeature: Boolean,
+)
+
+internal data class PhoneMapCommonOverlayActions(
+    val controls: PhoneMapControlsActions,
+    val search: PhoneMapSearchActions,
+    val onOpenBundle: () -> Unit,
+    val onDismissSearchResult: () -> Unit,
+    val onNavigateSearchResult: (PhoneMapSearchResult) -> Unit,
+    val onSaveSearchResult: (PhoneMapSearchResult) -> Unit,
+)
+
+internal fun phoneMapGpxPreviewVisible(
+    searchOpen: Boolean,
+    searchSelected: Boolean,
+    poiSelected: Boolean,
+    featureSelected: Boolean,
+    terrain: Boolean,
+): Boolean = !searchOpen && !searchSelected && (terrain || (!poiSelected && !featureSelected))
+
+@Composable
+internal fun BoxScope.phoneMapCommonOverlays(
+    state: PhoneMapCommonOverlayState,
+    actions: PhoneMapCommonOverlayActions,
+    afterControls: @Composable BoxScope.() -> Unit = {},
+) {
+    mapControls(state.controls, actions.controls)
+    afterControls()
+    phoneMapAttribution(
+        state.attributions,
+        modifier =
+            Modifier
+                .align(Alignment.TopCenter)
+                .statusBarsPadding()
+                .padding(start = 8.dp, end = 8.dp, top = 2.dp),
+    )
+    phoneMapSearchOverlay(state.search, actions.search, state.visible)
+    PhoneOfflineBundleBackgroundButton(
+        download = state.download,
+        visible = !state.search.expanded,
+        onOpen = actions.onOpenBundle,
+    )
+    PhoneGpxOpenPreviewCard(
+        visible =
+            phoneMapGpxPreviewVisible(
+                searchOpen = state.search.expanded,
+                searchSelected = state.searchResult != null,
+                poiSelected = state.hasSelectedPoi,
+                featureSelected = state.hasSelectedFeature,
+                terrain = state.terrain,
+            ),
+        isMetric = state.search.isMetric,
+    )
+    state.searchResult?.takeUnless { state.search.expanded }?.let { result ->
+        phoneMapSearchResultCard(
+            result = result,
+            onDismiss = actions.onDismissSearchResult,
+            onNavigate = { actions.onNavigateSearchResult(result) },
+            onSave = { actions.onSaveSearchResult(result) },
+        )
+    }
+}

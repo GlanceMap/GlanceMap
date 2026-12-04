@@ -1,0 +1,71 @@
+package com.glancemap.glancemapcompanionapp.map
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.glancemap.glancemapcompanionapp.R
+
+@Composable
+internal fun offlineThemeSelector(
+    config: PhoneOfflineThemeConfig,
+    onDismiss: () -> Unit,
+    onChange: (PhoneOfflineThemeConfig) -> Unit,
+    onCatalogChanged: () -> Unit,
+) {
+    val themeResources = LocalResources.current
+    val catalogRevision by PhoneCustomThemes.changes.collectAsState()
+    val themeOptions = remember(catalogRevision) { PhoneOfflineThemeCatalog.themes }
+    val selectedTheme = PhoneOfflineThemeCatalog.themeFor(config.themeId)
+    PhoneMapPopupDialog(
+        title = stringResource(R.string.map_theme_selector_title),
+        onDismiss = onDismiss,
+        text = {
+            Column(
+                modifier = Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                mapToolsMapSettingPicker(
+                    label = stringResource(R.string.map_theme_selector_theme_label),
+                    selectedLabel = selectedTheme.label,
+                    options = themeOptions.map { theme -> theme.id to theme.label },
+                    onSelect = { themeId -> onChange(PhoneOfflineThemeCatalog.resolve(themeId, styleId = null)) },
+                )
+                mapToolsMapSettingPicker(
+                    label = stringResource(R.string.map_theme_selector_style_label),
+                    selectedLabel =
+                        selectedTheme.styles
+                            .firstOrNull { style -> style.id == config.styleId }
+                            ?.localizedLabel(themeResources::getString)
+                            ?: themeResources.getString(R.string.map_theme_overlay_default),
+                    options =
+                        selectedTheme.styles.map { style ->
+                            style.id to
+                                style.localizedLabel(themeResources::getString)
+                        },
+                    onSelect = { styleId -> onChange(PhoneOfflineThemeCatalog.resolve(config.themeId, styleId)) },
+                )
+                phoneOfflineThemeOverlayControls(config, "base") { onChange(it) }
+                phoneCustomThemeControls(
+                    onImported = { themeId -> onChange(PhoneOfflineThemeCatalog.resolve(themeId, null)) },
+                    onChanged = onCatalogChanged,
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_action_close)) }
+        },
+    )
+}

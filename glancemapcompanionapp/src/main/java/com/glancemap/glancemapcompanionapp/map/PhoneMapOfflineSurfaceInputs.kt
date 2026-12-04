@@ -1,0 +1,127 @@
+package com.glancemap.glancemapcompanionapp.map
+
+internal data class PhoneMapOfflineSurfaceInputs(
+    val mapUiState: PhoneMapUiState,
+    val mapSettings: PhoneMapSettings,
+    val cameraState: PhoneMapCameraState,
+    val gpx: GpxOverlayState,
+    val routeAnalysis: PhoneMapRouteAnalysis?,
+    val pointSelectionMarkers: List<PhoneMapPointSelectionMarker>,
+    val distanceMeasurement: PhoneMapDistanceMeasurement?,
+    val pois: List<PhoneMapPoi>,
+    val poiSettings: PhoneMapPoiSettings,
+    val location: MapLocationState,
+    val locationMarkerFresh: Boolean,
+    val compassConeTrustworthy: Boolean,
+    val compassPresentation: PhoneMapCompassPresentation,
+    val compassHeading: Float?,
+    val compassRenderable: Boolean,
+    val comparisonOwnsUserCamera: Boolean,
+    val comparisonOwnsSemanticOverlays: Boolean,
+    val comparisonOwnsFollowAndCommands: Boolean,
+    val offlineComparisonActive: Boolean,
+    val handover: PhoneMapComparisonHandover,
+    val comparisonOpacity: Float,
+    val terrainDataVersion: Long,
+    val hasElevationData: Boolean,
+)
+
+internal fun phoneMapOfflineBaseSurfaceState(
+    map: PhoneOfflineMap,
+    theme: PhoneOfflineThemeConfig,
+    inputs: PhoneMapOfflineSurfaceInputs,
+): PhoneOfflineMapSurfaceState {
+    val camera = inputs.cameraState.camera
+    val ownsFollow = inputs.comparisonOwnsFollowAndCommands
+    val showOverlays = inputs.handover.baseOverlays
+    val locationVisible = inputs.location.hasPermission && showOverlays
+    val detachedMode = PhoneMapMode(follow = PhoneMapFollowMode.FREE, manualBearingDegrees = camera.bearingDegrees)
+    return PhoneOfflineMapSurfaceState(
+        map = map,
+        gestureMapMode = inputs.mapUiState.mapMode,
+        themeConfig = theme,
+        isInteractive = !inputs.comparisonOwnsUserCamera,
+        initialCamera = camera,
+        measurementEnabled = inputs.mapSettings.distanceMeasurementEnabled && !inputs.comparisonOwnsSemanticOverlays,
+        mapSettings = inputs.mapSettings,
+        terrainDataVersion = inputs.terrainDataVersion,
+        hasTerrainData = inputs.hasElevationData,
+        cameraOverride = inputs.cameraState.cameraForSynchronization(PhoneMapCameraRenderer.BASE),
+        gpxOverlays = if (showOverlays) inputs.gpx.overlays else emptyList(),
+        gpxSettings = inputs.gpx.settings,
+        routeAnalysis = inputs.routeAnalysis.takeIf { showOverlays },
+        pointSelectionMarkers = inputs.pointSelectionMarkers.takeIf { showOverlays }.orEmpty(),
+        distanceMeasurement = inputs.distanceMeasurement.takeIf { showOverlays },
+        pois =
+            if (showOverlays) {
+                inputs.pois.takeIf { inputs.mapUiState.contentVisibility.pois }.orEmpty()
+            } else {
+                emptyList()
+            },
+        poiSettings = inputs.poiSettings,
+        mapMode = if (ownsFollow) detachedMode else inputs.mapUiState.mapMode,
+        compassPresentation =
+            if (ownsFollow) {
+                phoneMapCompassPresentation(
+                    mapMode = detachedMode,
+                    headingDegrees = inputs.compassHeading.takeIf { showOverlays && inputs.compassRenderable },
+                )
+            } else {
+                inputs.compassPresentation
+            },
+        location = inputs.location.location.takeIf { locationVisible },
+        locationMarkerFresh = inputs.locationMarkerFresh && locationVisible,
+        compassConeTrustworthy = inputs.compassConeTrustworthy && locationVisible,
+        hasLocationPermission = locationVisible,
+        cameraCommand = inputs.mapUiState.cameraCommand.takeUnless { ownsFollow },
+    )
+}
+
+internal fun phoneMapOfflineComparisonSurfaceState(
+    map: PhoneOfflineMap,
+    theme: PhoneOfflineThemeConfig,
+    inputs: PhoneMapOfflineSurfaceInputs,
+): PhoneOfflineMapSurfaceState {
+    val camera = inputs.cameraState.camera
+    val ownsFollow = inputs.comparisonOwnsFollowAndCommands
+    val showOverlays = inputs.handover.comparisonOverlays
+    val locationVisible = inputs.location.hasPermission && showOverlays
+    return PhoneOfflineMapSurfaceState(
+        map = map,
+        gestureMapMode = inputs.mapUiState.mapMode,
+        themeConfig = theme,
+        initialCamera = camera,
+        transparentBackground = true,
+        isInteractive = inputs.offlineComparisonActive,
+        measurementEnabled = inputs.mapSettings.distanceMeasurementEnabled && inputs.offlineComparisonActive,
+        cameraOverride = inputs.cameraState.cameraForSynchronization(PhoneMapCameraRenderer.COMPARISON),
+        mapSettings = inputs.mapSettings,
+        baseLayerOpacity = inputs.comparisonOpacity,
+        terrainDataVersion = 0L,
+        hasTerrainData = false,
+        gpxOverlays = if (showOverlays) inputs.gpx.overlays else emptyList(),
+        gpxSettings = inputs.gpx.settings,
+        routeAnalysis = inputs.routeAnalysis.takeIf { showOverlays },
+        pointSelectionMarkers = inputs.pointSelectionMarkers.takeIf { showOverlays }.orEmpty(),
+        distanceMeasurement = inputs.distanceMeasurement.takeIf { showOverlays },
+        pois =
+            if (showOverlays) {
+                inputs.pois.takeIf { inputs.mapUiState.contentVisibility.pois }.orEmpty()
+            } else {
+                emptyList()
+            },
+        poiSettings = inputs.poiSettings,
+        mapMode =
+            if (ownsFollow) {
+                inputs.mapUiState.mapMode
+            } else {
+                PhoneMapMode(follow = PhoneMapFollowMode.FREE, manualBearingDegrees = camera.bearingDegrees)
+            },
+        compassPresentation = inputs.compassPresentation,
+        location = inputs.location.location.takeIf { locationVisible },
+        locationMarkerFresh = inputs.locationMarkerFresh && locationVisible,
+        compassConeTrustworthy = inputs.compassConeTrustworthy && locationVisible,
+        hasLocationPermission = locationVisible,
+        cameraCommand = inputs.mapUiState.cameraCommand.takeIf { ownsFollow },
+    )
+}

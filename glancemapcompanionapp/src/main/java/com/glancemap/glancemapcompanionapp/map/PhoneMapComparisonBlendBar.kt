@@ -22,6 +22,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.State
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -214,6 +216,37 @@ internal data class PhoneMapComparisonBlendInput(
     val baseTheme: PhoneOfflineThemeConfig,
     val comparisonTheme: PhoneOfflineThemeConfig,
 )
+
+internal data class PhoneMap2DComparisonOverlayInputs(
+    val selectedOnlineSource: PhoneOnlineMapSource,
+    val baseTheme: PhoneOfflineThemeConfig,
+    val toolbarVisible: Boolean,
+    val routeBuilderVisible: Boolean,
+)
+
+@Composable
+internal fun BoxScope.phoneMap2DComparisonOverlay(
+    ui: MutableState<PhoneMapUiState>,
+    comparisonTheme: State<PhoneOfflineThemeConfig>,
+    inputs: PhoneMap2DComparisonOverlayInputs,
+) {
+    val comparisonBase = ui.value.source.asComparisonLayer(inputs.selectedOnlineSource)
+    PhoneLayerRecentMapsEffect(comparisonBase, ui.value.comparison.layer)
+    if (!inputs.routeBuilderVisible) {
+        phoneMapComparisonBlendOverlay(
+            PhoneMapComparisonBlendInput(
+                base = comparisonBase,
+                comparison = ui.value.comparison,
+                baseTheme = inputs.baseTheme,
+                comparisonTheme = comparisonTheme.value,
+            ),
+            toolbarVisible = inputs.toolbarVisible,
+            onComparisonChange = { change ->
+                ui.value = ui.value.copy(comparison = ui.value.comparison.change())
+            },
+        )
+    }
+}
 
 /** Shows the blend bar while a comparison layer is active. */
 @Composable

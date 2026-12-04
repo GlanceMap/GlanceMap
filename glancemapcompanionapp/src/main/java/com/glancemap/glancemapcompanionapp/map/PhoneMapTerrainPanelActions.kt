@@ -1,0 +1,50 @@
+package com.glancemap.glancemapcompanionapp.map
+
+import androidx.compose.runtime.MutableState
+import com.glancemap.trailcore.geo.GeoPoint
+
+internal class PhoneMapTerrainPanelSlots(
+    val preview: MutableState<PhoneWorldWindPreview?>,
+    val requested: MutableState<Boolean>,
+    val center: Array<GeoPoint?>,
+    val tilt: DoubleArray,
+)
+
+internal data class PhoneMapTerrainPanelDependencies(
+    val currentUi: () -> PhoneMapUiState,
+    val currentCamera: () -> PhoneMapCameraSnapshot,
+    val baseOfflineMap: () -> PhoneOfflineMap?,
+    val onlineProvider: () -> OnlineMapProvider,
+    val currentSettings: () -> PhoneMapSettings,
+    val currentTheme: () -> PhoneOfflineThemeConfig,
+    val terrainDataVersion: () -> Long,
+)
+
+internal class PhoneMapTerrainPanelActions(
+    private val slots: PhoneMapTerrainPanelSlots,
+    private val dependencies: PhoneMapTerrainPanelDependencies,
+) {
+    fun togglePreview() {
+        slots.requested.value = slots.preview.value == null
+        if (slots.preview.value != null) {
+            slots.preview.value = null
+        } else {
+            slots.center[0] = GeoPoint(dependencies.currentCamera().latitude, dependencies.currentCamera().longitude)
+            slots.tilt[0] = PHONE_WORLDWIND_DEFAULT_TILT_DEGREES
+            slots.preview.value =
+                PhoneWorldWindPreview(
+                    map = dependencies.baseOfflineMap(),
+                    onlineProvider =
+                        dependencies.onlineProvider().takeIf {
+                            dependencies.currentUi().source == PhoneMapSource.Online
+                        },
+                    onlineElevationEnabled = dependencies.currentSettings().onlineElevationEnabled,
+                    theme = dependencies.currentTheme(),
+                    hikingThemeEnabled = dependencies.currentSettings().terrain3dHikingThemeEnabled,
+                    demSource = dependencies.currentSettings().demSource,
+                    terrainDataVersion = dependencies.terrainDataVersion(),
+                    camera = dependencies.currentCamera(),
+                )
+        }
+    }
+}

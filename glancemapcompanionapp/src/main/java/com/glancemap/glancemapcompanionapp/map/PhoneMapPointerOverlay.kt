@@ -17,6 +17,46 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.ui.theme.TrailGreen40
+import com.glancemap.glancemapcompanionapp.weather.weatherMapSelectionCard
+
+internal data class PhoneMapSelectionOverlayState(
+    val terrain: Boolean = false,
+    val weatherSelection: Boolean = false,
+    val searchOpen: Boolean = false,
+    val detachedFromLocation: Boolean = false,
+    val routePointSelection: Boolean = false,
+    val poiCreationActive: Boolean,
+    val pointer: PhoneMapCoordinate,
+)
+
+internal data class PhoneMapSelectionOverlayActions(
+    val onSelectPoi: (PhoneMapCoordinate) -> Unit,
+    val onCancelPoi: () -> Unit,
+    val onSelectWeather: (PhoneMapCoordinate) -> Unit,
+    val onCancelWeather: () -> Unit,
+)
+
+@Composable
+internal fun BoxScope.phoneMapSelectionOverlays(
+    state: PhoneMapSelectionOverlayState,
+    actions: PhoneMapSelectionOverlayActions,
+) {
+    phoneMapPointerOverlay(
+        showPointer =
+            !state.terrain &&
+                (state.weatherSelection || state.detachedFromLocation || state.routePointSelection),
+        poiCreationActive = state.poiCreationActive,
+        pointerCoordinate = state.pointer,
+        onSelectPoiAtPointer = actions.onSelectPoi,
+        onCancelPoi = actions.onCancelPoi,
+    )
+    if (!state.terrain && state.weatherSelection && !state.searchOpen) {
+        weatherMapSelectionCard(
+            onUseCenter = { actions.onSelectWeather(state.pointer) },
+            onCancel = actions.onCancelWeather,
+        )
+    }
+}
 
 @Composable
 internal fun BoxScope.phoneMapPointerOverlay(
