@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_layer_live_routing">Przekierowywanie na żywo</string>
+
+    <string name="map_live_route_aim">Wpisz mapę, aby wybrać cel.</string>
+
+    <string name="map_live_route_calculating">Wyszukiwanie trasy do wskaźnika…</string>
+
+    <string name="map_live_route_close">Wyłącz na żywo routing</string>
+
+    <string name="map_live_route_download_packs">Pobierz dane dotyczące trasy w bibliotece.</string>
+
+    <string name="map_live_route_enable_online_fallback">Włącz zanik online</string>
+
+    <string name="map_live_route_lock">Trasa blokady</string>
+
+    <string name="map_live_route_online_fallback_description">Brak tu pakietów routingu. Gdy ten podgląd jest otwarty, tryb awaryjny online wysyła Twoją lokalizację i wskaźnik do BRouter.</string>
+
+    <string name="map_live_route_retry_save">Zapisz nieudany · Retry</string>
+
+    <string name="map_live_route_save">Zapisz trasę</string>
+
+    <string name="map_live_route_saved">Zapisano trasę</string>
+
+    <string name="map_live_route_saving">Oszczędność …</string>
+
+    <string name="map_live_route_target_gap">Trasa kończy się %1$s od wskaźnika.</string>
+
+    <string name="map_live_route_title">Trasa na żywo %1$s</string>
+
+    <string name="map_live_route_unlock">Odblokuj trasę</string>
+
+    <string name="map_live_route_waiting_for_gps">Czekam na twój GPS lokation…</string>
+
+</resources>

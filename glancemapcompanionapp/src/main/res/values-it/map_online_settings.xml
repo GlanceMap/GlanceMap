@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_tools_maps_reorder_source">Reorder %1$s</string>
+
+    <string name="map_tools_maps_settings_online_summary">Scegliere quali mappe appaiono nella mappa e le a discesa dei livelli. Tutte le mappe sono abilitate per impostazione predefinita.</string>
+
+    <string name="map_tools_maps_settings_online_title">Mappa online</string>
+
+</resources>

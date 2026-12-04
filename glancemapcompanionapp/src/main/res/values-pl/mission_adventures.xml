@@ -1,0 +1,172 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="adventure_create_route">"Utwórz trasę"</string>
+    <string name="adventure_latitude">"Szerokość geogr."</string>
+    <string name="adventure_longitude">"Długość geogr."</string>
+    <string name="adventure_actions_for">Działania na rzecz %1$s</string>
+
+    <string name="adventure_add_hike">+ Dzień wędrówki</string>
+
+    <string name="adventure_add_rest">+ dzień wolny</string>
+
+    <string name="adventure_bivouac">Bivoac</string>
+
+    <string name="adventure_booked">Booked</string>
+
+    <string name="adventure_booking">Rezerwacja</string>
+
+    <string name="adventure_booking_not_required">Nie wymaga się rezerwacji</string>
+
+    <string name="adventure_breakfast">Śniadanie</string>
+
+    <string name="adventure_campsite">Campsite</string>
+
+    <string name="adventure_choose_route">Wybierz GPX</string>
+
+    <string name="adventure_collapsed">Zapadła</string>
+
+    <string name="adventure_coordinates_invalid">Należy podać właściwą szerokość geograficzną (-90-90) i długość geograficzną (-180-180).</string>
+
+    <string name="adventure_custom_weather_location">Użyj innej lokalizacji pogody</string>
+
+    <string name="adventure_daily_start">Zwykły czas rozpoczęcia</string>
+
+    <string name="adventure_daily_start_hint">Używany na każdy dzień wędrówki. Można go zmienić na jeden dzień.</string>
+
+
+    <string name="adventure_dates_invalid">Wybierz datę końcową w dniu lub po rozpoczęciu, w ciągu jednego roku.</string>
+
+    <string name="adventure_dates_preserve_days">Ten zakres jest krótszy niż plan. Usuń dodatkowe dni najpierw, aby zapewnić bezpieczeństwo planowania.</string>
+
+
+    <string name="adventure_day_off">Dzień wolny</string>
+
+    <string name="adventure_delete_many_message">Ich dni, posiłki, noclegi i notatki zostaną usunięte. Pliki GPX pozostaną w bibliotece. Tej operacji nie można cofnąć.</string>
+
+    <plurals name="adventure_delete_many_title"><item quantity="one">Usuwa %1$d przygodę?</item><item quantity="few">Usuwa %1$d przygód?</item><item quantity="many">Usuwa %1$d przygód?</item><item quantity="other">Usuwa %1$d przygód?</item></plurals>
+    <string name="adventure_details_notes">Miejsce, uwagi i szczegóły</string>
+
+    <string name="adventure_dinner">Kolacja</string>
+
+    <string name="adventure_edit">Edytuj przygodę</string>
+
+    <string name="adventure_edit_details">Edytuj szczegóły</string>
+
+    <string name="adventure_empty">Zaplanuj daty, dni i dni wolnego od turystyki. Dodaj trasy, kiedy jesteś gotowy.</string>
+
+    <string name="adventure_empty_title">Planować wielodniową wędrówkę</string>
+
+    <string name="adventure_end_date">Data końcowa</string>
+
+    <string name="adventure_existing_plan">Moja pierwsza przygoda</string>
+
+    <string name="adventure_expanded">Rozszerzone</string>
+
+    <string name="adventure_forecast_later">Prognoza dostępna bliżej wyjazdu</string>
+
+    <string name="adventure_gpx_segment">Użyj części tego GPX</string>
+
+    <string name="adventure_hiking_day">Dzień wędrówki</string>
+
+    <string name="adventure_import_gpx">Importuj GPX</string>
+
+    <string name="adventure_incomplete_distance">Brak tras: %1$d · odległość i wysokość całkowita są niekompletne</string>
+
+    <string name="adventure_library_routes">Z twojej biblioteki</string>
+
+    <string name="adventure_list">Przygody</string>
+
+    <plurals name="adventure_list_days"><item quantity="one">%1$d dni</item><item quantity="few">%1$d dni</item><item quantity="many">%1$d dni</item><item quantity="other">%1$d dni</item></plurals>
+    <string name="adventure_list_done">%1$d z %2$d zrobione</string>
+
+    <plurals name="adventure_list_hiking"><item quantity="one">%1$d dzień turystyki pieszej</item><item quantity="few">%1$d dni pieszych</item><item quantity="many">%1$d dni pieszych</item><item quantity="other">%1$d dni pieszych</item></plurals>
+    <string name="adventure_list_no_gpx">Brak GPX</string>
+
+    <string name="adventure_load_route">Ładunek GPX</string>
+
+    <string name="adventure_load_route_all_days">Ładunek GPX na wszystkie dni</string>
+
+    <plurals name="adventure_load_route_message"><item quantity="one">Załaduj GPX z twojej wędrówki.</item><item quantity="few">Ładuj jeden GPX na całą podróż. Jest podzielony na %1$d dni wędrówki, a następnie można przenieść każdą noc na mapie.</item><item quantity="many">Ładuj jeden GPX na całą podróż. Jest podzielony na %1$d dni wędrówki, a następnie można przenieść każdą noc na mapie.</item><item quantity="other">Ładuj jeden GPX na całą podróż. Jest podzielony na %1$d dni wędrówki, a następnie można przenieść każdą noc na mapie.</item></plurals>
+    <string name="adventure_load_route_replace">To zastępuje GPX każdego dnia turystyki pieszej i dzieli nowy na nich. Posiłki, noce i notatki pobyt z ich dni.</string>
+
+    <string name="adventure_load_route_title">Zacznij od swojej trasy</string>
+
+    <string name="adventure_location_needed">Wybierz lokalizację pogody</string>
+
+    <string name="adventure_lunch">Obiad</string>
+
+    <string name="adventure_meal_totals">Aby pakować · Śniadanie: %1$d · Lunch: %2$d · Kolacja: %3$d\nPodane lub zakupione: %4$d</string>
+
+    <string name="adventure_meals_per_person">Posiłki · na osobę</string>
+
+    <string name="adventure_meals_to_carry">Części do jedzenia do przewozu: %1$d · Zobacz podział</string>
+
+    <string name="adventure_name">Nazwa przygodowa</string>
+
+    <string name="adventure_name_required">Podaj nazwę tej przygody.</string>
+
+    <string name="adventure_new">Nowa przygoda</string>
+
+    <string name="adventure_nights_to_book">Noce do rezerwacji: %1$d</string>
+
+    <string name="adventure_no_stay">Brak nocnego pobytu</string>
+
+    <string name="adventure_open_on_map">Otwórz na mapie</string>
+
+    <string name="adventure_other_stay">Pozostałe kwatery</string>
+
+    <string name="adventure_overnight">Noc po tym dniu</string>
+
+    <string name="adventure_overview">Przegląd przygód</string>
+
+    <string name="adventure_pack">Opakowanie</string>
+
+    <string name="adventure_people">Liczba turystów</string>
+
+    <string name="adventure_people_count">Turyści: %1$d</string>
+
+    <string name="adventure_people_invalid">Wpisz od 1 do 99 turystów.</string>
+
+    <string name="adventure_place_name">Nazwa miejsca lub schronienia</string>
+
+    <string name="adventure_provided">Podane / zakupione</string>
+
+    <string name="adventure_refuge">Schronisko</string>
+    <string name="adventure_remove_day_message">Usunąć ten dzień i jego plan? Kolejne dni przesuną się o jeden dzień wcześniej. Plik GPX pozostanie w bibliotece.</string>
+    <string name="adventure_rest_weather_location">Prognoza pogody używa miejsca zakończenia poprzedniego dnia wędrówki lub wybranej przez Ciebie lokalizacji.</string>
+    <string name="adventure_route_missing">Wybierz trasę lub ją zmień</string>
+    <string name="adventure_route_to_choose">Zaplanuj ten etap</string>
+    <string name="adventure_route_waiting">Otwórz lub utwórz wyprawę, w której ma być użyty ten plik GPX.</string>
+    <string name="adventure_saved_forecast">Zapisana prognoza</string>
+    <string name="adventure_segment_invalid">Wybierz prawidłowy początek i koniec w obrębie tego pliku GPX.</string>
+    <string name="adventure_select">Wybierz</string>
+    <plurals name="adventure_selected_count"><item quantity="one">Wybrano: %1$d</item><item quantity="other">Wybrano: %1$d</item><item quantity="many">Wybrano: %1$d</item><item quantity="few">Wybrano: %1$d</item></plurals>
+    <string name="adventure_selection_close">Zakończ wybieranie</string>
+    <string name="adventure_share">Udostępnij plan</string>
+    <string name="adventure_share_day_label">Dzień %1$d</string>
+    <string name="adventure_share_failed">Nie udało się przygotować planu do udostępnienia.</string>
+    <string name="adventure_share_files_attached">Załączono plik GPX dla każdego dnia wędrówki.</string>
+    <string name="adventure_share_night">Nocleg: %1$s</string>
+    <string name="adventure_skip">Niepotrzebne</string>
+    <string name="adventure_start_date">Data rozpoczęcia</string>
+    <string name="adventure_to_book">Do zarezerwowania</string>
+    <string name="adventure_to_pack">Do spakowania: %1$d</string>
+    <string name="adventure_unplanned">Niezaplanowane</string>
+    <string name="adventure_unplanned_items">Posiłki lub noclegi do zaplanowania: %1$d</string>
+    <string name="adventure_use_route">Użyć %1$s dla %2$s? Trasa jest podzielona na dni wędrówki.</string>
+    <string name="adventure_use_route_replace">Użyć %1$s dla %2$s? Zastąpi plik GPX każdego dnia wędrówki i zostanie podzielona na dni.</string>
+    <string name="adventure_weather_date_needed">Dodaj daty, aby sprawdzić pogodę</string>
+    <string name="adventure_weather_stay">Miejsce noclegu</string>
+    <string name="adventure_create_gpx">Utwórz GPX</string>
+    <string name="adventure_stage_split">Podziel GPX według</string>
+    <string name="adventure_stage_split_walking_time">Szacowany czas marszu</string>
+    <string name="adventure_stage_split_distance">Dystans</string>
+    <string name="adventure_stage_split_elevation_gain">Suma podejść</string>
+    <string name="adventure_stage_split_walking_time_description">Podobny czas marszu każdego dnia</string>
+    <string name="adventure_stage_split_distance_description">Podobny dystans każdego dnia</string>
+    <string name="adventure_stage_split_elevation_gain_description">Podobna suma podejść każdego dnia</string>
+    <string name="adventure_stage_split_selected">Podziel GPX według: %1$s</string>
+    <string name="adventure_stage_split_hint">Użyj opcji Wyrównaj pozostałe dni na mapie misji, aby zastosować ten wybór do przesuwalnych postojów.</string>
+    <plurals name="adventure_day_count"><item quantity="one">%1$d dzień</item><item quantity="few">%1$d dni</item><item quantity="many">%1$d dni</item><item quantity="other">%1$d dnia</item></plurals>
+    <plurals name="adventure_hiker_count"><item quantity="one">%1$d turysta</item><item quantity="few">%1$d turystów</item><item quantity="many">%1$d turystów</item><item quantity="other">%1$d turysty</item></plurals>
+</resources>

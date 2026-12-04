@@ -11,4 +11,13 @@
 
     <string name="stage_reviewed_stay">Przejrzałem to miejsce i rezerwację.</string>
 
+    <string name="adventure_day_off_added_title">Wyprawa jest o jeden dzień dłuższa</string>
+    <string name="adventure_day_off_added_message">Ten dzień jest teraz dniem wolnym. Kolejne etapy przesunęły się o jeden dzień, więc sprawdź daty zarezerwowanych noclegów.</string>
+    <string name="mission_remove_day_title">Usunąć dzień %1$d?</string>
+    <string name="mission_remove_day_message">Wyprawa będzie o jeden dzień krótsza.</string>
+    <string name="mission_remove_day_give">Dodaj jego %1$s do dnia %2$d</string>
+    <string name="mission_remove_day_split">Podziel go między dzień %1$d i dzień %2$d</string>
+    <string name="mission_remove_day_shorten">Usuń go i skróć wyprawę</string>
+    <string name="mission_night_pick_hint">Wybrano noc %1$d · dotknij śladu w miejscu, gdzie ma się znaleźć.</string>
+    <string name="mission_night_pick_off_track">Dotknij śladu tej nocy, aby ją tam przenieść.</string>
 </resources>

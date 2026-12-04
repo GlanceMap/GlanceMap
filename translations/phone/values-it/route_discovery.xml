@@ -32,15 +32,15 @@
 
     <string name="discovery_elevation">Ascesa %1$.0f m · Discesa %2$.0f m</string>
 
-    <string name="discovery_empty">Non sono disponibili percorsi qui. Prova un'altra area o fonte.</string>
+    <string name="discovery_empty">Non sono disponibili percorsi qui. Prova un\'altra area o fonte.</string>
 
-    <string name="discovery_geotrek_help">Geotrek ha cataloghi regionali. Aggiungi fino a 8 istanze pubbliche, una per linea: nome|HTTPS base URL|licence|attribution|hiking practice ID. Controlla prima l'accesso API di ogni operatore e la licenza di contenuto.</string>
+    <string name="discovery_geotrek_help">Geotrek ha cataloghi regionali. Aggiungi fino a 8 istanze pubbliche, una per linea: nome|HTTPS base URL|licence|attribution|hiking practice ID. Controlla prima l\'accesso API di ogni operatore e la licenza di contenuto.</string>
 
     <string name="discovery_geotrek_registry">Sezioni Geotrek</string>
 
     <string name="discovery_intro">Scopri le escursioni pubblicate dalle fonti che scegli.</string>
 
-    <string name="discovery_invalid_settings">Controllare l'URL HTTPS e il formato delle istanze. Tutti i campi delle istanze sono richiesti.</string>
+    <string name="discovery_invalid_settings">Controllare l\'URL HTTPS e il formato delle istanze. Tutti i campi delle istanze sono richiesti.</string>
 
     <string name="discovery_library">Biblioteca di rotta</string>
 
@@ -54,7 +54,7 @@
 
     <string name="discovery_map_loading">Carico percorso per la mappa…</string>
 
-    <string name="discovery_map_selection_hint">Le rotte controllate rimangono sulla mappa per questa sessione. Scarica separatamente per l'uso offline.</string>
+    <string name="discovery_map_selection_hint">Le rotte controllate rimangono sulla mappa per questa sessione. Scarica separatamente per l\'uso offline.</string>
 
     <string name="discovery_near_me">Vicino a me</string>
 
@@ -130,6 +130,6 @@
 
     <string name="discovery_use_center">Usare il centro mappa</string>
 
-    <string name="discovery_wanderer_limit">Wanderer non è disponibile: è richiesta un'istanza approvata e i termini di riutilizzo dei contenuti. La Federazione non fornisce un catalogo mondiale.</string>
+    <string name="discovery_wanderer_limit">Wanderer non è disponibile: è richiesta un\'istanza approvata e i termini di riutilizzo dei contenuti. La Federazione non fornisce un catalogo mondiale.</string>
 
 </resources>

@@ -184,4 +184,10 @@
 
     <string name="trip_rebalance_message">Se extienden los días que no se hacen todavía uniformemente de nuevo. Se hacen días y noches reservadas se quedan donde están. Otras noches se pueden mover y se marcarán para su revisión.</string>
 
+    <string name="mission_tab_edit_plan">Editar el plan completo</string>
+    <string name="mission_tab_zoom_in">Ampliar el perfil</string>
+    <string name="mission_tab_zoom_out">Reducir el perfil</string>
+    <string name="mission_tab_night_moved">Noche %1$d movida · Día %1$d ahora %2$s</string>
+    <string name="mission_tab_undo">Deshacer</string>
+    <string name="mission_tab_done">Listo</string>
 </resources>

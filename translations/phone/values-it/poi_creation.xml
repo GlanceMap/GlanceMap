@@ -16,7 +16,7 @@
     <plurals name="poi_creation_file_imported_count"><item quantity="one">%2$d posto da %1$s aggiunto ai tuoi file POI.</item><item quantity="other">%2$d posti da %1$s aggiunto ai tuoi file POI.</item><item quantity="many">%2$d posti da %1$s aggiunto ai tuoi file POI.</item></plurals>
     <string name="poi_creation_from_file">Da un file</string>
 
-    <string name="poi_creation_from_file_hint">Aggiungere ogni posto da un GPX di modopoints, un GeoJSON o un file .poi, come un'esportazione Refuges.info.</string>
+    <string name="poi_creation_from_file_hint">Aggiungere ogni posto da un GPX di modopoints, un GeoJSON o un file .poi, come un\'esportazione Refuges.info.</string>
 
     <string name="poi_creation_latitude_range">Tra −90 e 90</string>
 

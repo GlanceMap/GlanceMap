@@ -502,7 +502,7 @@
 
     <string name="hike_profile_scroll_hint">Profil slajdów do zbadania</string>
 
-    <string name="hike_replace_today">Make Today 's activity</string>
+    <string name="hike_replace_today">Ustaw jako dzisiejszą aktywność</string>
 
     <string name="hike_replace_today_message">Prowadzenie w telefonie podąża za bieżącą aktywnością Dzisiaj i zostanie zatrzymane. Ta aktywność pozostanie otwarta w karcie. REC i prowadzenie na zegarku działają niezależnie.</string>
 
@@ -3694,4 +3694,34 @@
 
     <string name="whats_new_watch_section_title">Oglądaj aplikację</string>
 
+    <string name="library_sort_offline_maps_by">Sortuj mapy offline według</string>
+    <string name="map_tools_settings_storage_checking_detail">Pliki, które są już w miejscu docelowym, są odczytywane raz, aby potwierdzić, że się zgadzają, więc nie trzeba ich kopiować ponownie. W przypadku dużych map może to potrwać minutę.</string>
+    <string name="home_debug_capture_compass_trace_label">Ślad kompasu</string>
+    <string name="home_debug_capture_compass_trace_off">Wyłączone. Włącz, aby dodawać szczegółowe próbki kompasu, gdy mapa jest otwarta.</string>
+    <string name="home_debug_capture_compass_trace_armed">Włączone. Zacznie się przy następnym zapisie.</string>
+    <string name="home_debug_capture_compass_trace_active">Włączone. Próbki kompasu są dodawane co 5 sekund, gdy mapa jest otwarta.</string>
+    <string name="phone_welcome_title">Witamy w GlanceMap</string>
+    <string name="phone_welcome_intro">Planuj, nawiguj i nagrywaj na telefonie.</string>
+    <string name="phone_welcome_library">Importuj GPX lub pobieraj mapy offline.</string>
+    <string name="phone_welcome_layers">Szybko przełączaj nakładki i porównuj mapy.</string>
+    <string name="phone_welcome_activity">Otwórz zaplanowaną trasę i podążaj nią.</string>
+    <string name="phone_welcome_new">Nagrywaj, rysuj trasę lub zapisz miejsce.</string>
+    <string name="phone_welcome_side_menu">Menu boczne</string>
+    <string name="phone_welcome_menu">Dotknij menu w lewym górnym rogu, aby otworzyć narzędzia zegarka, planowanie, Śledzenie na żywo i ustawienia.</string>
+    <string name="phone_welcome_open_map">Otwórz mapę</string>
+    <string name="mission_plan_gusts_value">porywy %1$s</string>
+    <string name="hike_time_zone_short">Strefa czasowa</string>
+    <string name="hike_next_stop">Następny postój</string>
+    <string name="hike_next_stop_gps_weak">Następny postój · słaby GPS, ostatnia pozycja %1$s temu</string>
+    <string name="hike_next_stop_waiting">Oczekiwanie na pozycję na trasie</string>
+    <string name="hike_next_stop_finished">Meta osiągnięta</string>
+    <string name="hike_approximate">~%1$s</string>
+    <string name="hike_stops_climb">↑ %1$s ↓ %2$s</string>
+    <string name="hike_arrive_at">o %1$s</string>
+    <string name="hike_stops_you">Ty</string>
+    <string name="hike_stops_you_last_fix">Ty (ostatnia pozycja)</string>
+    <string name="hike_stops_now">teraz</string>
+    <string name="hike_stops_column_arrive">Przybycie</string>
+    <string name="hike_stops_column_distance">Dystans</string>
+    <string name="hike_stops_column_climb">Przewyższenie</string>
 </resources>

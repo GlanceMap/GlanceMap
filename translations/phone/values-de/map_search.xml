@@ -4,4 +4,6 @@
 
 
 
+    <string name="map_search_online_chip">Online</string>
+    <string name="map_search_offline_chip">Offline</string>
 </resources>

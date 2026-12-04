@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="map_route_tools_preview_empty">BRouter nie wrócił z geometrii trasy.</string>
+
+    <string name="map_route_tools_preview_failed">Nie można zaktualizować podglądu trasy.</string>
+
+    <string name="map_route_tools_preview_updating">Aktualizacja trasy preview…</string>
+
+    <string name="map_route_tools_route_preview">Podgląd trasy</string>
+
+
+</resources>

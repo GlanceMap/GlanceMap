@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="discovery_apply">Configuración de la fuente</string>
+
+    <string name="discovery_available_offline">Disponible en línea</string>
+
+    <string name="discovery_back_results">Volver a los resultados</string>
+
+    <string name="discovery_choose_point">Elija en el mapa</string>
+
+    <string name="discovery_datatourisme_limit">DATAtourisme cubre Francia y requiere una clave de API configurada. Los resultados actualmente proporcionan información solamente.</string>
+
+    <string name="discovery_detail_failed">La geometría completa de la ruta no se puede cargar.</string>
+
+    <string name="discovery_detail_loading">Geometría de la ruta de carga…</string>
+
+    <string name="discovery_detail_retry">Retrocedimiento</string>
+
+    <string name="discovery_distance">%1$.1f km</string>
+
+    <string name="discovery_download">Descargar para offline</string>
+
+    <string name="discovery_download_failed">No se puede descargar esta ruta. Inténtelo de nuevo.</string>
+
+    <string name="discovery_download_info_scope">Descargas detalles y créditos fuente solamente. No hay geometría de ruta navegable disponible.</string>
+
+    <string name="discovery_download_route_scope">Guarda la geometría a la Biblioteca de la Ruta, con detalles y créditos de origen disponibles aquí fuera de línea.</string>
+
+    <string name="discovery_downloads">Descargado</string>
+
+    <string name="discovery_duration">Tiempo estimado de caminata: %1$.1f h</string>
+
+    <string name="discovery_elevation">Ascenso %1$.0f m · Descenso %2$.0f m</string>
+
+    <string name="discovery_empty">No hay rutas publicadas aquí. Prueba otro área o fuente.</string>
+
+    <string name="discovery_geotrek_help">Geotrek tiene catálogos regionales. Añada hasta 8 instancias públicas, una por línea: nombre WordPressHTTPS base URL perpetualicence torturas infligir el ID de práctica. Compruebe primero el acceso a API y la licencia de contenido de cada operador.</string>
+
+    <string name="discovery_geotrek_registry">Casos de geotrek</string>
+
+    <string name="discovery_intro">Descubre las caminatas publicadas de las fuentes que elijas.</string>
+
+    <string name="discovery_invalid_settings">Comprueba la URL HTTPS y el formato de la instancia. Los cinco campos de la instancia son obligatorios.</string>
+
+    <string name="discovery_library">Biblioteca de ruta</string>
+
+    <string name="discovery_loading">Encontrar rutas publicadas…</string>
+
+    <string name="discovery_location_permission">Permite el acceso a la ubicación para buscar cerca de ti o elige un punto en el mapa.</string>
+
+    <string name="discovery_location_waiting">Esperando una ubicación actual…</string>
+
+    <string name="discovery_map_failed">No se puede mostrar esta ruta en el mapa. Inténtalo de nuevo.</string>
+
+    <string name="discovery_map_loading">Carga ruta para el mapa…</string>
+
+    <string name="discovery_map_selection_hint">Las rutas verificadas se mantienen en el mapa de esta sesión. Descargar por separado para uso offline.</string>
+
+    <string name="discovery_near_me">Cerca de mí</string>
+
+    <string name="discovery_no_geometry">La geometría completa de la ruta no está disponible. Sólo puede descargar su información.</string>
+
+    <string name="discovery_no_sources">Permite una fuente de ruta para descubrir rutas.</string>
+
+    <string name="discovery_offline_empty">Abra una ruta y seleccione Descargar para offline para mantenerla aquí.</string>
+
+    <string name="discovery_offline_failed">No se pueden leer las rutas descargadas. Tus archivos guardados se han mantenido.</string>
+
+    <string name="discovery_offline_geometry_missing">La Biblioteca GPX está desaparecida o no está legible. Los detalles descargados todavía están disponibles.</string>
+
+    <string name="discovery_offline_reading">Leer información descargada</string>
+
+    <string name="discovery_offline_scope">La geometría de la ruta descargada y los detalles están disponibles sin conexión.</string>
+
+    <string name="discovery_original">Ver fuente original</string>
+
+    <string name="discovery_overpass_limit">El servicio público de sobrepaso tiene capacidad limitada. Las implementaciones más grandes requieren un operador aprobado o auto hospedado backend.</string>
+
+    <string name="discovery_overpass_url">OSM Superpaso HTTPS endpoint</string>
+
+    <string name="discovery_partial">Algunas fuentes no están disponibles. Los resultados disponibles se muestran a continuación.</string>
+
+    <string name="discovery_partial_empty">Algunas fuentes no están disponibles. No se encontraron rutas en las fuentes que respondieron.</string>
+
+    <string name="discovery_pick_hint">Toca un punto del mapa para buscar en los alrededores o usa el centro del mapa.</string>
+
+    <string name="discovery_preview">Ruta vista previa mostrada en el mapa.</string>
+
+    <string name="discovery_radius">Busque alrededor de 10 km alrededor del centro de mapa. Algunas fuentes también incluyen áreas más lejos en las esquinas.</string>
+
+    <string name="discovery_save">Guardar en la Biblioteca</string>
+
+    <string name="discovery_saved">Guardado en la Biblioteca</string>
+
+    <string name="discovery_search_area">Buscar en esta área</string>
+
+    <string name="discovery_search_place">Lugar de búsqueda</string>
+
+    <string name="discovery_search_source">Búsqueda %1$s</string>
+
+    <string name="discovery_search_tab">Búsqueda en línea</string>
+
+    <string name="discovery_segments">Esta ruta contiene segmentos separados. Los gaps se conservan en la vista previa y se guardan GPX.</string>
+
+    <string name="discovery_selected_for_map">Seleccionado para el mapa</string>
+
+    <string name="discovery_show_on_map">Mostrar en el mapa</string>
+
+    <string name="discovery_show_route_on_map">Mostrar %1$s en el mapa</string>
+
+    <string name="discovery_source_failed">No se pudo cargar esta fuente. Intenta buscar de nuevo.</string>
+
+    <string name="discovery_source_rate_limited">Demasiadas solicitudes. Espera antes de volver a buscar.</string>
+
+    <string name="discovery_source_settings">Configurar las fuentes de ruta</string>
+
+    <string name="discovery_source_timeout">Esta fuente tardó demasiado en responder. Inténtalo de nuevo más tarde.</string>
+
+    <string name="discovery_source_too_large">Esta zona ha devuelto demasiados datos de rutas. Prueba otro punto de búsqueda u otra fuente.</string>
+
+    <string name="discovery_source_unavailable">Esta fuente no está disponible o sobrecargada temporalmente. Inténtelo de nuevo más tarde.</string>
+
+    <string name="discovery_sources">Fuentes de ruta</string>
+
+    <string name="discovery_title">Descubre rutas</string>
+
+    <string name="discovery_unavailable">No se puede buscar ninguna fuente de ruta activada. Intente de nuevo más tarde o configure fuentes de ruta.</string>
+
+    <string name="discovery_updated">Actualizado: %1$s</string>
+
+    <string name="discovery_use_center">Use el centro de mapas</string>
+
+    <string name="discovery_wanderer_limit">Wanderer no está disponible: una instancia aprobada y sus términos de reutilización de contenidos son necesarios. La Federación no proporciona un catálogo mundial.</string>
+
+</resources>
