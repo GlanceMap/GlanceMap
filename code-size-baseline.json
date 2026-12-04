@@ -44,7 +44,6 @@
     "glancemapcompanionapp/src/main/java/com/glancemap/glancemapcompanionapp/RefugesImportDialog.kt": 1158,
     "glancemapcompanionapp/src/main/java/com/glancemap/glancemapcompanionapp/filepicker/FilePickerScreen.Dialogs.kt": 1369,
     "glancemapcompanionapp/src/main/java/com/glancemap/glancemapcompanionapp/hike/PhoneHikeViewModel.kt": 1006,
-    "glancemapcompanionapp/src/main/java/com/glancemap/glancemapcompanionapp/livetracking/LiveTrackingScreen.kt": 1627,
     "glancemapcompanionapp/src/main/java/com/glancemap/glancemapcompanionapp/livetracking/LiveTrackingService.kt": 2695,
     "glancemapcompanionapp/src/main/java/com/glancemap/glancemapcompanionapp/map/CompanionMapScreen.kt": 2782,
     "glancemapcompanionapp/src/main/java/com/glancemap/glancemapcompanionapp/map/MapToolFeatureSettings.kt": 1551,
@@ -63,12 +62,12 @@
   "suppressions": {
     "file": {
       "ComplexCondition": 0,
-      "CyclomaticComplexMethod": 23,
+      "CyclomaticComplexMethod": 22,
       "LargeClass": 4,
-      "LongMethod": 34,
-      "LongParameterList": 29,
+      "LongMethod": 33,
+      "LongParameterList": 28,
       "NestedBlockDepth": 0,
-      "TooManyFunctions": 46
+      "TooManyFunctions": 45
     },
     "function": {
       "ComplexCondition": 12,
