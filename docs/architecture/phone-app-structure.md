@@ -190,8 +190,11 @@ worked on:
 - `FilePickerScreen` is still one long function with a file-level complexity suppression. The current
   destination, the open map tool, the drawer and the pending mission route choices are loose
   variables in it; one navigation owner should hold them, leaving the host a thin router.
-- `FilePickerScreen.Dialogs.kt` holds several unrelated dialogs and should be one file per dialog
-  family. The other dotted `FilePickerScreen.*.kt` files hold page parts that feature packages now
+- `FilePickerScreen.Dialogs.kt` still holds the long dialogs (debug capture, manage phone files,
+  quick guide, What's new) under one file-level complexity suppression. Their smaller parts have
+  moved to files of their own (`QuickGuidePages`, `QuickGuideLineText`, `QuickGuideInlineIcons`,
+  `LiveTrackingInfoDialogs`, `WhatsNewReleaseNotes`, `CancelTransferDialog`); each remaining dialog
+  should follow once it is short enough to need no suppression. The other dotted `FilePickerScreen.*.kt` files hold page parts that feature packages now
   import (`SectionCard`, `PageScrollbar`, the Send to watch sections); they should move next to the
   page that uses them, or to one shared components file.
 - `CompanionMapScreen` is being split into owners for offline maps, selection, discovery and the

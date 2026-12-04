@@ -1,50 +1,31 @@
 @file:Suppress(
     "CyclomaticComplexMethod",
-    "FunctionName",
     "LongMethod",
-    "MatchingDeclarationName",
-    "MaxLineLength",
 )
 
 package com.glancemap.glancemapcompanionapp.filepicker
 
-import android.content.ActivityNotFoundException
 import android.content.Context
-import android.content.Intent
-import android.net.Uri
 import android.widget.Toast
-import androidx.annotation.ArrayRes
-import androidx.annotation.StringRes
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.text.InlineTextContent
-import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.MenuBook
-import androidx.compose.material.icons.automirrored.filled.SendToMobile
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContactMail
-import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Gavel
 import androidx.compose.material.icons.filled.PhoneAndroid
-import androidx.compose.material.icons.filled.SpatialTracking
-import androidx.compose.material.icons.filled.ViewComfyAlt
-import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.Watch
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -66,7 +47,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -74,13 +54,8 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.Placeholder
-import androidx.compose.ui.text.PlaceholderVerticalAlign
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
 import com.glancemap.glancemapcompanionapp.BuildConfig
 import com.glancemap.glancemapcompanionapp.CompanionAdaptiveSpec
 import com.glancemap.glancemapcompanionapp.FileTransferUiState
@@ -89,18 +64,10 @@ import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.diagnostics.CompanionDiagnosticsEmailComposer
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCaptureState
 import com.glancemap.glancemapcompanionapp.map.PhoneCompassTrace
-import com.glancemap.shared.transfer.TransferDataLayerContract
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-
-internal enum class QuickGuideMode {
-    GENERAL,
-    TRANSFER,
-    LIVE_TRACKING,
-    MAP_LEGEND,
-}
 
 @Composable
 internal fun DebugCaptureDialog(
@@ -658,27 +625,6 @@ internal fun FilePickerQuickGuideDialog(
     }
 }
 
-internal data class WhatsNewReleaseNotes(
-    val versionName: String,
-    @ArrayRes val phoneChangesResId: Int,
-    @ArrayRes val watchChangesResId: Int,
-)
-
-// Add each release here with its Phone and Watch string arrays.
-private val whatsNewReleaseHistory =
-    listOf(
-        WhatsNewReleaseNotes("1.3.0", R.array.whats_new_1_3_0_phone, R.array.whats_new_1_3_0_watch),
-        WhatsNewReleaseNotes("1.2.3", R.array.whats_new_1_2_3_phone, R.array.whats_new_1_2_3_watch),
-        WhatsNewReleaseNotes("1.2.2", R.array.whats_new_1_2_2_phone, R.array.whats_new_1_2_2_watch),
-        WhatsNewReleaseNotes("1.2.1", R.array.whats_new_1_2_1_phone, R.array.whats_new_1_2_1_watch),
-        WhatsNewReleaseNotes("1.2.0", R.array.whats_new_1_2_0_phone, R.array.whats_new_1_2_0_watch),
-        WhatsNewReleaseNotes("1.1.3", R.array.whats_new_1_1_3_phone, R.array.whats_new_1_1_3_watch),
-        WhatsNewReleaseNotes("1.1.2", R.array.whats_new_1_1_2_phone, R.array.whats_new_1_1_2_watch),
-        WhatsNewReleaseNotes("1.1.0", R.array.whats_new_1_1_0_phone, R.array.whats_new_1_1_0_watch),
-        WhatsNewReleaseNotes("1.0.5", R.array.whats_new_1_0_5_phone, R.array.whats_new_1_0_5_watch),
-        WhatsNewReleaseNotes("1.0.4", R.array.whats_new_1_0_4_phone, R.array.whats_new_1_0_4_watch),
-    )
-
 @Composable
 internal fun WhatsNewDialog(onDismiss: () -> Unit) {
     val context = LocalContext.current
@@ -771,445 +717,7 @@ internal fun WhatsNewDialog(onDismiss: () -> Unit) {
     )
 }
 
-@Composable
-private fun WhatsNewReleaseSection(
-    @StringRes titleResId: Int,
-    icon: ImageVector,
-    changes: List<String>,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                modifier = Modifier.padding(start = 2.dp),
-            )
-            Text(
-                text = stringResource(titleResId),
-                style = MaterialTheme.typography.titleSmall,
-            )
-        }
-        changes.forEach { change ->
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.Top,
-            ) {
-                Text(text = "•")
-                Text(
-                    text = change,
-                    modifier = Modifier.weight(1f),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            }
-        }
-    }
-}
-
-internal fun companionPlayStoreWebUrl(packageName: String): String = "https://play.google.com/store/apps/details?id=$packageName"
-
-private fun openPhoneAppPlayStore(context: Context) {
-    openAppPlayStore(context, context.packageName)
-}
-
-private fun openFeatureRequestEmail(context: Context) {
-    val emailIntent =
-        Intent(
-            Intent.ACTION_SENDTO,
-            Uri.parse("mailto:${TransferDataLayerContract.DIAGNOSTICS_SUPPORT_EMAIL}"),
-        ).apply {
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            putExtra(Intent.EXTRA_SUBJECT, context.getString(R.string.whats_new_feature_request_subject))
-            putExtra(Intent.EXTRA_TEXT, context.getString(R.string.whats_new_feature_request_body))
-        }
-
-    try {
-        context.applicationContext.startActivity(emailIntent)
-    } catch (_: ActivityNotFoundException) {
-        // No email app is available.
-    }
-}
-
-private fun openAppPlayStore(
-    context: Context,
-    appPackageName: String,
-) {
-    val appContext = context.applicationContext
-    val marketIntent =
-        Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$appPackageName")).apply {
-            setPackage(PLAY_STORE_PACKAGE_NAME)
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
-    val browserIntent =
-        Intent(Intent.ACTION_VIEW, Uri.parse(companionPlayStoreWebUrl(appPackageName))).apply {
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
-
-    try {
-        appContext.startActivity(marketIntent)
-    } catch (_: ActivityNotFoundException) {
-        try {
-            appContext.startActivity(browserIntent)
-        } catch (_: ActivityNotFoundException) {
-            // Neither the Play Store nor a browser is available.
-        }
-    }
-}
-
-private const val PLAY_STORE_PACKAGE_NAME = "com.android.vending"
-
-@Composable
-private fun LiveTrackingPrivacyPolicyDialog(onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.settings_privacy_policy_title)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.live_tracking_privacy_intro))
-                Text(stringResource(R.string.live_tracking_privacy_tracking_data))
-                Text(stringResource(R.string.live_tracking_privacy_email_data))
-                Text(stringResource(R.string.live_tracking_privacy_offline_data))
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.common_action_close))
-            }
-        },
-    )
-}
-
-@Composable
-private fun LiveTrackingContactDialog(onDismiss: () -> Unit) {
-    val context = LocalContext.current
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.settings_contact_contributions_title)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    text = stringResource(R.string.live_tracking_contact_action),
-                    modifier = Modifier.clickable { openQuickGuideUrl(context, ARKLUZ_CONTACT_URL) },
-                    style = MaterialTheme.typography.bodyMedium.copy(textDecoration = TextDecoration.Underline),
-                    color = MaterialTheme.colorScheme.primary,
-                )
-                Text(
-                    text = stringResource(R.string.live_tracking_arkluz_website_action),
-                    modifier = Modifier.clickable { openQuickGuideUrl(context, ARKLUZ_WEBSITE_URL) },
-                    style = MaterialTheme.typography.bodyMedium.copy(textDecoration = TextDecoration.Underline),
-                    color = MaterialTheme.colorScheme.primary,
-                )
-                Text(stringResource(R.string.live_tracking_contributions))
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.common_action_close))
-            }
-        },
-    )
-}
-
-@Composable
-private fun welcomeWatchDownloadIntroText() {
-    val (text, inlineContent) =
-        quickGuideInlineTextContent(
-            textResId = R.string.quick_guide_welcome_download_intro,
-            inlineIcons =
-                listOf(
-                    QuickGuideInlineIcon(
-                        id = GUIDE_DOWNLOAD_ICON_ID,
-                        imageVector = Icons.Filled.Download,
-                        contentDescriptionResId = R.string.quick_guide_download_icon_content_description,
-                    ),
-                ),
-        )
-    Text(
-        text = text,
-        modifier = Modifier.fillMaxWidth(),
-        inlineContent = inlineContent,
-        style = MaterialTheme.typography.titleMedium,
-        color = MaterialTheme.colorScheme.onSurface,
-        textAlign = TextAlign.Center,
-    )
-}
-
-@Composable
-private fun quickGuideLineText(line: QuickGuideLine) {
-    when (line) {
-        QuickGuideLine.StayOpen -> stayOpenGuideLineText()
-        QuickGuideLine.WelcomeSendToWatch -> welcomeSendToWatchLineText()
-        QuickGuideLine.WelcomeLiveTracking -> welcomeLiveTrackingLineText()
-        QuickGuideLine.WelcomeOffline -> welcomeOfflineLineText()
-        QuickGuideLine.BookIcon -> quickGuideBookIconLineText()
-        is QuickGuideLine.Text -> quickGuidePlainLineText(line.textResId)
-    }
-}
-
-@Composable
-private fun welcomeSendToWatchLineText() {
-    val (text, inlineContent) =
-        quickGuideInlineTextContent(
-            textResId = R.string.quick_guide_welcome_send_to_watch,
-            inlineIcons =
-                listOf(
-                    QuickGuideInlineIcon(
-                        id = GUIDE_SEND_TO_WATCH_ICON_ID,
-                        imageVector = Icons.AutoMirrored.Filled.SendToMobile,
-                        contentDescriptionResId =
-                            R.string.quick_guide_send_to_watch_icon_content_description,
-                    ),
-                ),
-        )
-    Text(
-        text = text,
-        inlineContent = inlineContent,
-        style = MaterialTheme.typography.bodyMedium,
-    )
-}
-
-@Composable
-private fun welcomeLiveTrackingLineText() {
-    val (text, inlineContent) =
-        quickGuideInlineTextContent(
-            textResId = R.string.quick_guide_welcome_live_tracking,
-            inlineIcons =
-                listOf(
-                    QuickGuideInlineIcon(
-                        id = GUIDE_LIVE_TRACKING_ICON_ID,
-                        imageVector = Icons.Filled.SpatialTracking,
-                        contentDescriptionResId =
-                            R.string.quick_guide_live_tracking_icon_content_description,
-                    ),
-                ),
-        )
-    Text(
-        text = text,
-        inlineContent = inlineContent,
-        style = MaterialTheme.typography.bodyMedium,
-    )
-}
-
-@Composable
-private fun welcomeOfflineLineText() {
-    Text(
-        text = stringResource(R.string.transfer_quick_guide_offline_hint),
-        modifier = Modifier.fillMaxWidth(),
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = TextAlign.Center,
-    )
-}
-
-@Composable
-private fun quickGuidePlainLineText(
-    @StringRes textResId: Int,
-) {
-    Text(
-        text = stringResource(R.string.quick_guide_bullet_line, stringResource(textResId)),
-        style = MaterialTheme.typography.bodyMedium,
-    )
-}
-
-@Composable
-private fun quickGuideBookIconLineText() {
-    val (text, inlineContent) =
-        quickGuideInlineTextContent(
-            textResId = R.string.quick_guide_welcome_book_icon,
-            inlineIcons =
-                listOf(
-                    QuickGuideInlineIcon(
-                        id = GUIDE_BOOK_ICON_ID,
-                        imageVector = Icons.AutoMirrored.Filled.MenuBook,
-                        contentDescriptionResId = R.string.quick_guide_book_icon_content_description,
-                    ),
-                ),
-        )
-    Text(
-        text = text,
-        inlineContent = inlineContent,
-        style = MaterialTheme.typography.bodyMedium,
-    )
-}
-
-private fun openQuickGuideUrl(
-    context: Context,
-    url: String,
-) {
-    runCatching {
-        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
-    }
-}
-
-@Composable
-private fun stayOpenGuideLineText() {
-    val (text, inlineContent) =
-        quickGuideInlineTextContent(
-            textResId = R.string.quick_guide_stay_open,
-            inlineIcons =
-                listOf(
-                    QuickGuideInlineIcon(
-                        id = GUIDE_TOOLS_ICON_ID,
-                        imageVector = Icons.Filled.ViewComfyAlt,
-                        contentDescriptionResId = R.string.quick_guide_tools_icon_content_description,
-                    ),
-                    QuickGuideInlineIcon(
-                        id = GUIDE_STAY_ICON_ID,
-                        imageVector = Icons.Filled.Visibility,
-                        contentDescriptionResId = R.string.quick_guide_stay_icon_content_description,
-                    ),
-                ),
-        )
-    Text(
-        text = text,
-        inlineContent = inlineContent,
-        style = MaterialTheme.typography.bodyMedium,
-    )
-}
-
-@Composable
-private fun quickGuideInlineTextContent(
-    @StringRes textResId: Int,
-    inlineIcons: List<QuickGuideInlineIcon>,
-): Pair<androidx.compose.ui.text.AnnotatedString, Map<String, InlineTextContent>> {
-    val placeholders = inlineIcons.indices.map { "${GUIDE_INLINE_PLACEHOLDER_PREFIX}${it}__" }
-    val text =
-        when (placeholders.size) {
-            1 -> stringResource(textResId, placeholders[0])
-            2 -> stringResource(textResId, placeholders[0], placeholders[1])
-            else -> error("Quick guide inline content requires one or two icons.")
-        }
-    val annotatedText =
-        buildAnnotatedString {
-            var textStart = 0
-            guideInlinePlaceholderOccurrences(text, placeholders).forEach { occurrence ->
-                val inlineIcon = inlineIcons[occurrence.inlineIconIndex]
-                val placeholder = placeholders[occurrence.inlineIconIndex]
-                append(text.substring(textStart, occurrence.startIndex))
-                appendInlineContent(inlineIcon.id, placeholder)
-                textStart = occurrence.startIndex + placeholder.length
-            }
-            append(text.substring(textStart))
-        }
-    val inlineContent =
-        inlineIcons.associate { inlineIcon ->
-            inlineIcon.id to
-                guideInlineIcon(
-                    imageVector = inlineIcon.imageVector,
-                    contentDescription = stringResource(inlineIcon.contentDescriptionResId),
-                )
-        }
-    return annotatedText to inlineContent
-}
-
-private fun guideInlineIcon(
-    imageVector: ImageVector,
-    contentDescription: String,
-): InlineTextContent =
-    InlineTextContent(
-        Placeholder(
-            width = 1.1.em,
-            height = 1.1.em,
-            placeholderVerticalAlign = PlaceholderVerticalAlign.Center,
-        ),
-    ) {
-        Box(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                imageVector = imageVector,
-                contentDescription = contentDescription,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.fillMaxSize(),
-            )
-        }
-    }
-
-@Composable
-private fun quickGuidePageIndicator(
-    pageCount: Int,
-    selectedPage: Int,
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.Center,
-    ) {
-        repeat(pageCount) { index ->
-            Text(
-                text = "•",
-                style = MaterialTheme.typography.titleMedium,
-                color =
-                    if (index == selectedPage) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f)
-                    },
-            )
-        }
-    }
-}
-
-private data class QuickGuidePage(
-    @StringRes val titleResId: Int,
-    val intro: QuickGuideIntro? = null,
-    val lines: List<QuickGuideLine>,
-)
-
-private sealed interface QuickGuideIntro {
-    data class Text(
-        @StringRes val textResId: Int,
-    ) : QuickGuideIntro
-
-    data object WelcomeDownload : QuickGuideIntro
-}
-
-private sealed interface QuickGuideLine {
-    data class Text(
-        @StringRes val textResId: Int,
-    ) : QuickGuideLine
-
-    data object StayOpen : QuickGuideLine
-
-    data object WelcomeSendToWatch : QuickGuideLine
-
-    data object WelcomeLiveTracking : QuickGuideLine
-
-    data object WelcomeOffline : QuickGuideLine
-
-    data object BookIcon : QuickGuideLine
-}
-
-private data class QuickGuideInlineIcon(
-    val id: String,
-    val imageVector: ImageVector,
-    @StringRes val contentDescriptionResId: Int,
-)
-
-internal data class GuideInlinePlaceholderOccurrence(
-    val inlineIconIndex: Int,
-    val startIndex: Int,
-)
-
-internal fun guideInlinePlaceholderOccurrences(
-    text: String,
-    placeholders: List<String>,
-): List<GuideInlinePlaceholderOccurrence> =
-    placeholders
-        .mapIndexedNotNull { index, placeholder ->
-            text
-                .indexOf(placeholder)
-                .takeIf { it >= 0 }
-                ?.let { startIndex ->
-                    GuideInlinePlaceholderOccurrence(
-                        inlineIconIndex = index,
-                        startIndex = startIndex,
-                    )
-                }
-        }.sortedBy(GuideInlinePlaceholderOccurrence::startIndex)
+private const val QUICK_GUIDE_PAGE_SWIPE_THRESHOLD_DP = 64
 
 private fun quickGuidePages(mode: QuickGuideMode): List<QuickGuidePage> =
     when (mode) {
@@ -1321,48 +829,3 @@ private fun quickGuidePages(mode: QuickGuideMode): List<QuickGuidePage> =
                 ),
             )
     }
-
-@StringRes
-private fun quickGuideDialogTitleResId(mode: QuickGuideMode): Int =
-    when (mode) {
-        QuickGuideMode.GENERAL -> R.string.quick_guide_dialog_title_general
-        QuickGuideMode.TRANSFER -> R.string.quick_guide_dialog_title_transfer
-        QuickGuideMode.LIVE_TRACKING -> R.string.quick_guide_dialog_title_live_tracking
-        QuickGuideMode.MAP_LEGEND -> R.string.quick_guide_dialog_title_map_legend
-    }
-
-private const val GUIDE_TOOLS_ICON_ID = "guide_tools_icon"
-private const val GUIDE_STAY_ICON_ID = "guide_stay_icon"
-private const val GUIDE_BOOK_ICON_ID = "guide_book_icon"
-private const val GUIDE_DOWNLOAD_ICON_ID = "guide_download_icon"
-private const val GUIDE_SEND_TO_WATCH_ICON_ID = "guide_send_to_watch_icon"
-private const val GUIDE_LIVE_TRACKING_ICON_ID = "guide_live_tracking_icon"
-private const val GUIDE_INLINE_PLACEHOLDER_PREFIX = "__guide_inline_placeholder_"
-private const val QUICK_GUIDE_PAGE_SWIPE_THRESHOLD_DP = 64
-private const val ARKLUZ_CONTACT_URL = "https://arkluz.com/trk?contact"
-private const val ARKLUZ_WEBSITE_URL = "https://arkluz.com/trk?api"
-
-@Composable
-internal fun CancelTransferDialog(
-    onConfirm: () -> Unit,
-    onDismiss: () -> Unit,
-) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.transfer_action_cancel_transfer)) },
-        text = { Text(stringResource(R.string.transfer_cancel_transfer_message)) },
-        confirmButton = {
-            TextButton(onClick = onConfirm) {
-                Text(
-                    stringResource(R.string.transfer_action_confirm_stop),
-                    color = MaterialTheme.colorScheme.error,
-                )
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.transfer_action_continue_sending))
-            }
-        },
-    )
-}

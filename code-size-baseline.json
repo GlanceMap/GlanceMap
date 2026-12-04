@@ -41,7 +41,6 @@
     "app/src/main/java/com/glancemap/glancemapwearos/presentation/features/settings/SettingsViewModel.kt": 1444,
     "glancemapcompanionapp/src/main/java/com/glancemap/glancemapcompanionapp/MapLibrePickerViews.kt": 1155,
     "glancemapcompanionapp/src/main/java/com/glancemap/glancemapcompanionapp/RefugesImportDialog.kt": 1158,
-    "glancemapcompanionapp/src/main/java/com/glancemap/glancemapcompanionapp/filepicker/FilePickerScreen.Dialogs.kt": 1368,
     "glancemapcompanionapp/src/main/java/com/glancemap/glancemapcompanionapp/hike/PhoneHikeViewModel.kt": 1006,
     "glancemapcompanionapp/src/main/java/com/glancemap/glancemapcompanionapp/livetracking/LiveTrackingService.kt": 2695,
     "glancemapcompanionapp/src/main/java/com/glancemap/glancemapcompanionapp/map/CompanionMapScreen.kt": 2782,
