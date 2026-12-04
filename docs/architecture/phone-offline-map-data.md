@@ -179,3 +179,18 @@ notification opens the app on the map with the popup open
 (`PhoneOfflineBundlePopupRequests`). When a download the screen saw running finishes
 with the popup hidden, a short message names the installed bundle. A state restored after
 the app was closed does not repeat that message; the notification already said it.
+
+## Bundle downloader files
+
+`PhoneOfflineBundleDownloadService` drives `PhoneOfflineBundleDownloader`, which owns the
+stage order (map, POI, routing, elevation, Refuges.info), the recovery checkpoints, the
+failure context and the update check. It delegates to:
+
+- `PhoneOfflineBundleHttpClient`: resumable GET downloads into `.part` files, HEAD metadata
+  checks, and the open connections that a cancel disconnects;
+- `PhoneOfflineBundleArchiveInstaller`: map and POI archive download, saved-archive reuse,
+  and streaming the one expected archive entry into the map or POI store;
+- `PhoneOfflineBundleDemDownloader`: elevation tile downloads and tiles the source does not
+  serve;
+- `PhoneOfflineBundleRemoteFiles.kt`: pure helpers for remote file requests, repair names,
+  the update status and known-unavailable routing and elevation tiles.

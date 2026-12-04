@@ -26,6 +26,15 @@ class PhoneOfflineBundleArchiveTest {
     }
 
     @Test
+    fun mapStoreErrorsMapToBundleFailures() {
+        assertEquals(PhoneOfflineBundleFailure.INVALID_MAP, PhoneOfflineMapError.INVALID.toMapFailure())
+        assertEquals(PhoneOfflineBundleFailure.INVALID_MAP, PhoneOfflineMapError.FILE_NOT_MAP.toMapFailure())
+        assertEquals(PhoneOfflineBundleFailure.STORAGE, PhoneOfflineMapError.COPY_FAILED.toMapFailure())
+        assertEquals(PhoneOfflineBundleFailure.STORAGE, PhoneOfflineMapError.FILE_NOT_READABLE.toMapFailure())
+        assertEquals(PhoneOfflineBundleFailure.INVALID_MAP, PhoneOfflineMapError.MISSING.toMapFailure())
+    }
+
+    @Test
     fun demSourcesUseWatchCompatibleRemoteNamesAndFolders() {
         assertEquals(
             "N45E006.hgt.zip",

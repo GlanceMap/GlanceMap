@@ -49,7 +49,6 @@
     "glancemapcompanionapp/src/main/java/com/glancemap/glancemapcompanionapp/map/MapToolFeatureSettings.kt": 1550,
     "glancemapcompanionapp/src/main/java/com/glancemap/glancemapcompanionapp/map/MapToolPanels.kt": 1006,
     "glancemapcompanionapp/src/main/java/com/glancemap/glancemapcompanionapp/map/PhoneMapsforgeRenderer.kt": 1335,
-    "glancemapcompanionapp/src/main/java/com/glancemap/glancemapcompanionapp/map/PhoneOfflineBundleDownloader.kt": 1444,
     "glancemapcompanionapp/src/main/java/com/glancemap/glancemapcompanionapp/map/PhoneOfflineMapsforgeSurface.kt": 2260,
     "glancemapcompanionapp/src/main/java/com/glancemap/glancemapcompanionapp/map/PhoneOfflineStorageMigration.kt": 1402,
     "glancemapcompanionapp/src/main/java/com/glancemap/glancemapcompanionapp/map/PhoneRecordingService.kt": 3073,
