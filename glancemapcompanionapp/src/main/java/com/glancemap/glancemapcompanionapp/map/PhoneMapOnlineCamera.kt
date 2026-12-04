@@ -247,7 +247,15 @@ internal fun observeOnlineUserRotation(
     }
 }
 
-@Suppress("CyclomaticComplexMethod") // Keeps the existing branch order unchanged.
+/** True when the camera still sits on the untouched default start position and zoom. */
+private fun isDefaultPhoneMapCameraPosition(
+    target: LatLng,
+    zoom: Double,
+): Boolean =
+    target.latitude == defaultPhoneMapCamera.latitude &&
+        target.longitude == defaultPhoneMapCamera.longitude &&
+        zoom == PHONE_MAP_DEFAULT_ZOOM
+
 @Composable
 internal fun synchronizeOnlineMapControls(
     runtime: MapRuntime,
@@ -280,11 +288,7 @@ internal fun synchronizeOnlineMapControls(
             if (minimumZoom != null && maximumZoom != null && minimumZoom <= maximumZoom) {
                 activeMap.setMinZoomPreference(minimumZoom)
                 activeMap.setMaxZoomPreference(maximumZoom)
-                if (
-                    target.latitude == defaultPhoneMapCamera.latitude &&
-                    target.longitude == defaultPhoneMapCamera.longitude &&
-                    camera.zoom == PHONE_MAP_DEFAULT_ZOOM
-                ) {
+                if (isDefaultPhoneMapCameraPosition(target, camera.zoom)) {
                     zoomForScale(mapSettings.zoomDefaultScaleMeters)?.let { defaultZoom ->
                         currentOnCameraInput()
                         activeMap.moveCamera(

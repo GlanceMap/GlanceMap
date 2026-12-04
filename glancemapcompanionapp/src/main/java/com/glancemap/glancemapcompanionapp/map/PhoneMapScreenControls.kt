@@ -57,38 +57,23 @@ internal data class PhoneMapControlsActions(
 )
 
 @Composable
-@Suppress("LongMethod") // Controls are one compact UI cluster.
 internal fun mapControls(
     state: PhoneMapControlsState,
     actions: PhoneMapControlsActions,
 ) {
-    val camera = state.camera
-    val compassHeadingDegrees = state.compassHeadingDegrees
-    val mapMode = state.mapMode
     val mapSettings = state.mapSettings
-    val northIndicatorVisible = state.northIndicatorVisible
-    val showModeControl = state.showModeControl
-    val toolbarVisible = state.toolbarVisible
-    val tiltControl = state.tiltControl
-    val zoomHold = state.zoomHold
-    val gpsRingState = state.gpsRingState
-    val onOpenMenu = actions.onOpenMenu
-    val onZoomIn = actions.onZoomIn
-    val onZoomOut = actions.onZoomOut
-    val onCycleMapMode = actions.onCycleMapMode
-    val onToggleAutoRecenter = actions.onToggleAutoRecenter
-    val onModeButtonBounds = actions.onModeButtonBounds
-    val toolbarHeight = if (toolbarVisible) LocalMapToolbarHeight.current else 0.dp
+    val fullscreen = !state.toolbarVisible
+    val toolbarHeight = if (state.toolbarVisible) LocalMapToolbarHeight.current else 0.dp
     Box(modifier = Modifier.fillMaxSize()) {
-        if (mapSettings.showTimeOnMap && mapSettings.showsInFullscreen(PhoneFullscreenControl.TIME, !toolbarVisible)) {
+        if (mapSettings.showTimeOnMap && mapSettings.showsInFullscreen(PhoneFullscreenControl.TIME, fullscreen)) {
             phoneMapClock(
                 use24Hour = mapSettings.mapTime24Hour,
                 modifier = Modifier.align(Alignment.BottomStart).padding(start = 16.dp, bottom = toolbarHeight + 12.dp),
             )
         }
-        if (mapSettings.showsInFullscreen(PhoneFullscreenControl.MENU, !toolbarVisible)) {
+        if (mapSettings.showsInFullscreen(PhoneFullscreenControl.MENU, fullscreen)) {
             FilledTonalIconButton(
-                onClick = onOpenMenu,
+                onClick = actions.onOpenMenu,
                 modifier =
                     Modifier
                         .align(Alignment.TopStart)
@@ -101,54 +86,65 @@ internal fun mapControls(
                 )
             }
         }
-        Column(
-            modifier =
-                Modifier
-                    .align(Alignment.TopEnd)
-                    .statusBarsPadding()
-                    .padding(
-                        end = 16.dp,
-                        top = 16.dp,
-                    ),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            horizontalAlignment = Alignment.End,
-        ) {
-            if (northIndicatorVisible && mapSettings.showsInFullscreen(PhoneFullscreenControl.NORTH, !toolbarVisible)) {
-                phoneMapNorthIndicator(
-                    mapBearingDegrees = camera.bearingDegrees,
-                    compassHeadingDegrees = compassHeadingDegrees,
-                    mapMode = mapMode,
-                )
-            }
-            val showZoom = mapSettings.showsInFullscreen(PhoneFullscreenControl.ZOOM, !toolbarVisible)
-            if (showZoom && mapSettings.zoomButtonsMode != PhoneMapZoomButtonsMode.HIDE_BOTH) {
-                // Lowers the zoom pair so + sits just below where − used to be (80dp further down).
-                Spacer(Modifier.height(120.dp))
-            }
-            if (showZoom) {
-                phoneMapZoomButtons(
-                    settings = mapSettings,
-                    onZoomIn = onZoomIn,
-                    onZoomOut = onZoomOut,
-                    tilt = tiltControl,
-                    zoomHold = zoomHold,
-                )
-            }
-        }
+        phoneMapTopEndControls(state, actions)
 
-        if (showModeControl && mapSettings.showsInFullscreen(PhoneFullscreenControl.MODE, !toolbarVisible)) {
-            DisposableEffect(Unit) { onDispose { onModeButtonBounds(null) } }
+        if (state.showModeControl && mapSettings.showsInFullscreen(PhoneFullscreenControl.MODE, fullscreen)) {
+            DisposableEffect(Unit) { onDispose { actions.onModeButtonBounds(null) } }
             PhoneMapModeButton(
-                mode = mapMode,
-                onClick = onCycleMapMode,
+                mode = state.mapMode,
+                onClick = actions.onCycleMapMode,
                 autoRecenterEnabled = mapSettings.autoRecenterEnabled,
-                onToggleAutoRecenter = onToggleAutoRecenter,
-                gpsRingState = gpsRingState,
+                onToggleAutoRecenter = actions.onToggleAutoRecenter,
+                gpsRingState = state.gpsRingState,
                 modifier =
                     Modifier
                         .align(Alignment.BottomCenter)
                         .padding(bottom = toolbarHeight + 8.dp)
-                        .onGloballyPositioned { coordinates -> onModeButtonBounds(coordinates.boundsInRoot()) },
+                        .onGloballyPositioned { coordinates -> actions.onModeButtonBounds(coordinates.boundsInRoot()) },
+            )
+        }
+    }
+}
+
+/** North indicator above the zoom buttons, in the top end corner. */
+@Composable
+private fun BoxScope.phoneMapTopEndControls(
+    state: PhoneMapControlsState,
+    actions: PhoneMapControlsActions,
+) {
+    val mapSettings = state.mapSettings
+    val fullscreen = !state.toolbarVisible
+    Column(
+        modifier =
+            Modifier
+                .align(Alignment.TopEnd)
+                .statusBarsPadding()
+                .padding(
+                    end = 16.dp,
+                    top = 16.dp,
+                ),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalAlignment = Alignment.End,
+    ) {
+        if (state.northIndicatorVisible && mapSettings.showsInFullscreen(PhoneFullscreenControl.NORTH, fullscreen)) {
+            phoneMapNorthIndicator(
+                mapBearingDegrees = state.camera.bearingDegrees,
+                compassHeadingDegrees = state.compassHeadingDegrees,
+                mapMode = state.mapMode,
+            )
+        }
+        val showZoom = mapSettings.showsInFullscreen(PhoneFullscreenControl.ZOOM, fullscreen)
+        if (showZoom && mapSettings.zoomButtonsMode != PhoneMapZoomButtonsMode.HIDE_BOTH) {
+            // Lowers the zoom pair so + sits just below where − used to be (80dp further down).
+            Spacer(Modifier.height(120.dp))
+        }
+        if (showZoom) {
+            phoneMapZoomButtons(
+                settings = mapSettings,
+                onZoomIn = actions.onZoomIn,
+                onZoomOut = actions.onZoomOut,
+                tilt = state.tiltControl,
+                zoomHold = state.zoomHold,
             )
         }
     }

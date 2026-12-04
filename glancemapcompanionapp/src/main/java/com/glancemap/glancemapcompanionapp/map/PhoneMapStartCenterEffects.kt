@@ -27,9 +27,61 @@ internal data class PhoneMapStartCenterInputs(
     val center: PhoneMapStartCenterContext,
 )
 
+/**
+ * Runs the startup fallback effects, then centering, then viewport memory, in the original order:
+ * centering reads the fallback state the first group updates.
+ */
 @Composable
-@Suppress("LongMethod", "CyclomaticComplexMethod") // Keep the existing startup effect keys and ordering together.
 internal fun phoneMapStartCenterEffects(
+    inputs: PhoneMapStartCenterInputs,
+    uiState: MutableState<PhoneMapUiState>,
+    memoryState: MutableState<PhoneMapStartCenterMemory>,
+    fallbackState: MutableState<PhoneMapStartupFallback>,
+) {
+    phoneMapStartupFallbackEffects(inputs.location, uiState, fallbackState)
+    phoneMapStartCenteringEffects(inputs, uiState, memoryState, fallbackState)
+    phoneMapStartViewportMemoryEffect(inputs, uiState, memoryState)
+}
+
+@Composable
+private fun phoneMapStartupFallbackEffects(
+    location: PhoneMapStartLocationInputs,
+    uiState: MutableState<PhoneMapUiState>,
+    fallbackState: MutableState<PhoneMapStartupFallback>,
+) {
+    val mapUiState by uiState
+    var startupFallback by fallbackState
+    LaunchedEffect(mapUiState.mapMode.isOffline) {
+        if (mapUiState.mapMode.isOffline) startupFallback = PhoneMapStartupFallback.WAITING
+    }
+    LaunchedEffect(mapUiState.mapMode, location.location, location.hasAcceptedLocation) {
+        val locationAvailable = location.location != null || location.hasAcceptedLocation
+        val userDetached = mapUiState.mapMode.follow == PhoneMapFollowMode.FREE
+        if (!mapUiState.mapMode.isOffline && (locationAvailable || userDetached)) {
+            startupFallback = PhoneMapStartupFallback.CANCELLED
+        }
+    }
+    LaunchedEffect(
+        location.mapActive,
+        mapUiState.mapMode.isOffline,
+        mapUiState.mapMode.follow,
+        location.location != null,
+        location.hasAcceptedLocation,
+        location.hasPermission,
+        startupFallback,
+    ) {
+        val locationAvailable = location.location != null || location.hasAcceptedLocation
+        val canTrack = location.mapActive && !mapUiState.mapMode.isOffline && location.hasPermission
+        val waitingForFix = !locationAvailable && mapUiState.mapMode.follow == PhoneMapFollowMode.FOLLOW_LOCATION
+        if (canTrack && waitingForFix && startupFallback == PhoneMapStartupFallback.WAITING) {
+            delay(15_000L)
+            startupFallback = PhoneMapStartupFallback.READY
+        }
+    }
+}
+
+@Composable
+private fun phoneMapStartCenteringEffects(
     inputs: PhoneMapStartCenterInputs,
     uiState: MutableState<PhoneMapUiState>,
     memoryState: MutableState<PhoneMapStartCenterMemory>,
@@ -38,33 +90,6 @@ internal fun phoneMapStartCenterEffects(
     var mapUiState by uiState
     var startCenterMemory by memoryState
     var startupFallback by fallbackState
-    LaunchedEffect(mapUiState.mapMode.isOffline) {
-        if (mapUiState.mapMode.isOffline) startupFallback = PhoneMapStartupFallback.WAITING
-    }
-    LaunchedEffect(mapUiState.mapMode, inputs.location.location, inputs.location.hasAcceptedLocation) {
-        val locationAvailable = inputs.location.location != null || inputs.location.hasAcceptedLocation
-        val userDetached = mapUiState.mapMode.follow == PhoneMapFollowMode.FREE
-        if (!mapUiState.mapMode.isOffline && (locationAvailable || userDetached)) {
-            startupFallback = PhoneMapStartupFallback.CANCELLED
-        }
-    }
-    LaunchedEffect(
-        inputs.location.mapActive,
-        mapUiState.mapMode.isOffline,
-        mapUiState.mapMode.follow,
-        inputs.location.location != null,
-        inputs.location.hasAcceptedLocation,
-        inputs.location.hasPermission,
-        startupFallback,
-    ) {
-        val locationAvailable = inputs.location.location != null || inputs.location.hasAcceptedLocation
-        val canTrack = inputs.location.mapActive && !mapUiState.mapMode.isOffline && inputs.location.hasPermission
-        val waitingForFix = !locationAvailable && mapUiState.mapMode.follow == PhoneMapFollowMode.FOLLOW_LOCATION
-        if (canTrack && waitingForFix && startupFallback == PhoneMapStartupFallback.WAITING) {
-            delay(15_000L)
-            startupFallback = PhoneMapStartupFallback.READY
-        }
-    }
     val startCenteringEnabled = mapUiState.mapMode.isOffline || startupFallback == PhoneMapStartupFallback.READY
     LaunchedEffect(
         startCenteringEnabled,
@@ -99,6 +124,17 @@ internal fun phoneMapStartCenterEffects(
             if (!mapUiState.mapMode.isOffline) startupFallback = PhoneMapStartupFallback.CANCELLED
         }
     }
+}
+
+/** Remembers the offline viewport per start context so returning to it restores the view. */
+@Composable
+private fun phoneMapStartViewportMemoryEffect(
+    inputs: PhoneMapStartCenterInputs,
+    uiState: MutableState<PhoneMapUiState>,
+    memoryState: MutableState<PhoneMapStartCenterMemory>,
+) {
+    val mapUiState by uiState
+    var startCenterMemory by memoryState
     LaunchedEffect(
         mapUiState.mapMode.isOffline,
         inputs.center.contextKey,
