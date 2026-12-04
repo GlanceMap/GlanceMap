@@ -24,6 +24,12 @@ jobs:
       - name: Check BRouter routing metadata
         run: CHECK_LIVE_BROUTER=false scripts/check-brouter-routing-compatibility.sh
 
+      - name: Check file size and complexity suppression ratchet
+        run: python3 scripts/check-code-size.py
+
+      - name: Test the code size check
+        run: python3 -m unittest discover -s scripts/tests -p 'test_check_code_size.py' -v
+
       - name: Set up JDK 17
         uses: actions/setup-java@v5
         with:
