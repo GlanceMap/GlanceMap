@@ -3,6 +3,22 @@ package com.glancemap.glancemapcompanionapp.map
 import android.content.Context
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDownloadDiagnostics
+import com.glancemap.glancemapcompanionapp.map.PhoneOfflineStorageMigrationJournalStore.readJournal
+import com.glancemap.glancemapcompanionapp.map.PhoneOfflineStorageMigrationJournalStore.readManifest
+import com.glancemap.glancemapcompanionapp.map.PhoneOfflineStorageMigrationJournalStore.writeJournal
+import com.glancemap.glancemapcompanionapp.map.PhoneOfflineStorageMigrationJournalStore.writeManifest
+import com.glancemap.glancemapcompanionapp.map.PhoneOfflineStorageMigrationTree.allFiles
+import com.glancemap.glancemapcompanionapp.map.PhoneOfflineStorageMigrationTree.managedFiles
+import com.glancemap.glancemapcompanionapp.map.PhoneOfflineStorageMigrationTree.matches
+import com.glancemap.glancemapcompanionapp.map.PhoneOfflineStorageMigrationTree.matchesRoot
+import com.glancemap.glancemapcompanionapp.map.PhoneOfflineStorageMigrationTree.matchesRootLayout
+import com.glancemap.glancemapcompanionapp.map.PhoneOfflineStorageMigrationTree.stagingCanBePromoted
+import com.glancemap.glancemapcompanionapp.map.PhoneOfflineStorageMigrationTreeChanges.adoptFromBackup
+import com.glancemap.glancemapcompanionapp.map.PhoneOfflineStorageMigrationTreeChanges.deleteManagedData
+import com.glancemap.glancemapcompanionapp.map.PhoneOfflineStorageMigrationTreeChanges.deleteMigrationBackup
+import com.glancemap.glancemapcompanionapp.map.PhoneOfflineStorageMigrationTreeChanges.deleteMigrationManifest
+import com.glancemap.glancemapcompanionapp.map.PhoneOfflineStorageMigrationTreeChanges.pruneStaging
+import com.glancemap.glancemapcompanionapp.map.PhoneOfflineStorageMigrationTreeChanges.writeBytes
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -10,163 +26,11 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.io.FileOutputStream
-import java.security.MessageDigest
-import java.util.Properties
 import java.util.UUID
 
-private const val PHONE_OFFLINE_MIGRATION_TEMPORARY_OVERHEAD_BYTES = 1L shl 20
 private const val MIGRATION_TELEMETRY_INTERVAL_NANOS = 5_000_000_000L
 
-internal enum class PhoneOfflineStorageMigrationPhase {
-    IDLE,
-    COPYING,
-    VERIFYING,
-    SWITCHING,
-    CLEANUP,
-    COMPLETE,
-    FAILED,
-    CANCELLED,
-}
-
-internal fun phoneOfflineStorageMigrationPercent(
-    copiedFiles: Int,
-    totalFiles: Int,
-    copiedBytes: Long = 0L,
-    totalBytes: Long = 0L,
-): Int? =
-    if (totalBytes > 0L) {
-        (copiedBytes.toDouble() * 100.0 / totalBytes.toDouble()).toInt().coerceIn(0, 100)
-    } else {
-        totalFiles.takeIf { it > 0 }?.let {
-            (copiedFiles.toLong().coerceAtLeast(0L) * 100L / it.toLong())
-                .toInt()
-                .coerceIn(0, 100)
-        }
-    }
-
-internal data class PhoneOfflineStorageMigrationState(
-    val phase: PhoneOfflineStorageMigrationPhase = PhoneOfflineStorageMigrationPhase.IDLE,
-    val source: PhoneOfflineStorageLocation? = null,
-    val target: PhoneOfflineStorageLocation? = null,
-    val copiedFiles: Int = 0,
-    val totalFiles: Int = 0,
-    val reusedFiles: Int = 0,
-    val replacedFiles: Int = 0,
-    val requiredSpaceBytes: Long = 0L,
-    val availableSpaceBytes: Long = 0L,
-    val copiedBytes: Long = 0L,
-    val totalBytes: Long = 0L,
-    val canCancel: Boolean = false,
-    val message: String? = null,
-    /** True while existing files are compared, before the copy plan and any progress exist. */
-    val checking: Boolean = false,
-) {
-    val percent: Int?
-        get() = phoneOfflineStorageMigrationPercent(copiedFiles, totalFiles, copiedBytes, totalBytes)
-}
-
-internal data class PhoneOfflineStorageMigrationProgress(
-    val phase: PhoneOfflineStorageMigrationPhase,
-    val source: PhoneOfflineStorageLocation,
-    val target: PhoneOfflineStorageLocation,
-    val copiedFiles: Int,
-    val totalFiles: Int,
-    val requiredSpaceBytes: Long,
-    val availableSpaceBytes: Long,
-    val copiedBytes: Long = 0L,
-    val totalBytes: Long = 0L,
-)
-
-internal data class PhoneOfflineStorageMigrationFileEntry(
-    val relativePath: String,
-    val sizeBytes: Long,
-    val sha256: String,
-)
-
 private typealias FileEntry = PhoneOfflineStorageMigrationFileEntry
-
-internal data class PhoneOfflineStorageMigrationSpaceRequirement(
-    val totalBytes: Long,
-    val stagedBytes: Long,
-    val remainingBytes: Long,
-    val temporaryOverheadBytes: Long,
-) {
-    val requiredSpaceBytes: Long
-        get() = remainingBytes + temporaryOverheadBytes
-}
-
-internal fun phoneOfflineStorageMigrationSpaceRequirement(
-    expectedFiles: List<PhoneOfflineStorageMigrationFileEntry>,
-    stagedFiles: List<PhoneOfflineStorageMigrationFileEntry>,
-    temporaryOverheadBytes: Long = PHONE_OFFLINE_MIGRATION_TEMPORARY_OVERHEAD_BYTES,
-): PhoneOfflineStorageMigrationSpaceRequirement {
-    val stagedByPath = stagedFiles.associateBy(PhoneOfflineStorageMigrationFileEntry::relativePath)
-    val matchingExpected = expectedFiles.filter { expected -> stagedByPath[expected.relativePath] == expected }
-    val stagedBytes = matchingExpected.sumOf(PhoneOfflineStorageMigrationFileEntry::sizeBytes)
-    val remainingBytes =
-        expectedFiles
-            .filterNot { expected -> stagedByPath[expected.relativePath] == expected }
-            .sumOf(PhoneOfflineStorageMigrationFileEntry::sizeBytes)
-    return PhoneOfflineStorageMigrationSpaceRequirement(
-        totalBytes = expectedFiles.sumOf(PhoneOfflineStorageMigrationFileEntry::sizeBytes),
-        stagedBytes = stagedBytes,
-        remainingBytes = remainingBytes,
-        temporaryOverheadBytes = temporaryOverheadBytes.coerceAtLeast(0L).coerceAtMost(remainingBytes),
-    )
-}
-
-/**
- * Manifest paths whose file already sits on the target with the same size and checksum. These are
- * kept in place (adopted at the switch) rather than copied into staging a second time.
- */
-internal fun phoneOfflineStorageAdoptedPaths(
-    expectedFiles: List<PhoneOfflineStorageMigrationFileEntry>,
-    targetFiles: List<PhoneOfflineStorageMigrationFileEntry>,
-): Set<String> {
-    val targetByPath = targetFiles.associateBy(PhoneOfflineStorageMigrationFileEntry::relativePath)
-    return expectedFiles
-        .filter { expected -> targetByPath[expected.relativePath] == expected }
-        .mapTo(hashSetOf(), PhoneOfflineStorageMigrationFileEntry::relativePath)
-}
-
-internal enum class PhoneOfflineStorageMigrationError {
-    EXTERNAL_UNAVAILABLE,
-    MIGRATION_ALREADY_PENDING,
-    INSUFFICIENT_SPACE,
-    TARGET_NOT_EMPTY,
-    COPY_FAILED,
-    VERIFY_FAILED,
-    SWITCH_FAILED,
-    CLEANUP_FAILED,
-}
-
-internal sealed interface PhoneOfflineStorageMigrationResult {
-    data class Success(
-        val source: PhoneOfflineStorageLocation,
-        val target: PhoneOfflineStorageLocation,
-        val movedFiles: Int,
-        val reusedFiles: Int = 0,
-        val copiedFiles: Int = movedFiles,
-        val replacedFiles: Int = 0,
-    ) : PhoneOfflineStorageMigrationResult
-
-    data class Failure(
-        val error: PhoneOfflineStorageMigrationError,
-        val message: String,
-    ) : PhoneOfflineStorageMigrationResult
-}
-
-internal data class PhoneOfflineStorageMigrationJournal(
-    val source: PhoneOfflineStorageLocation,
-    val target: PhoneOfflineStorageLocation,
-    val sourceRootPath: String,
-    val targetRootPath: String,
-    val stagingRootPath: String,
-    val backupRootPath: String,
-    val phase: PhoneOfflineStorageMigrationPhase,
-    val manifestPath: String? = null,
-)
 
 /**
  * Moves the shared file tree only after a verified copy is ready.
@@ -174,6 +38,11 @@ internal data class PhoneOfflineStorageMigrationJournal(
  * storage volume, so root-level adoption would remove the rollback copy before activation was
  * verified. Valid staged entries are reused on every retry to avoid restarting interrupted work.
  * Test-only roots and journal make the transactional boundary independently testable.
+ *
+ * Planning lives in `PhoneOfflineStorageMigrationPlan.kt`, crash-recovery decisions in
+ * `PhoneOfflineStorageMigrationRecovery.kt`, the journal and manifest files in
+ * [PhoneOfflineStorageMigrationJournalStore], and tree reads and changes in
+ * [PhoneOfflineStorageMigrationTree] and [PhoneOfflineStorageMigrationTreeChanges].
  */
 @Suppress(
     "LargeClass",
@@ -323,8 +192,8 @@ internal class PhoneOfflineStorageMigration(
         val validityCache = mutableMapOf<String, Boolean>()
         val sourceFiles = managedFiles(sourceRoot, hashCache, checkActive)
         val targetFiles = allFiles(finalTargetRoot, hashCache, checkActive)
-        val reconciliation =
-            reconcileFiles(
+        val reconciledFiles =
+            reconcilePhoneOfflineStorageMigrationFiles(
                 sourceFiles = sourceFiles.filterNot { file -> isPhoneOfflineStorageMutableDataPath(file.relativePath) },
                 targetFiles = targetFiles.filterNot { file -> isPhoneOfflineStorageMutableDataPath(file.relativePath) },
                 targetRoot = finalTargetRoot,
@@ -351,57 +220,15 @@ internal class PhoneOfflineStorageMigration(
                 targetLocation = journal.target,
                 migrationId = File(journal.stagingRootPath).name.removePrefix(".GlanceMap-migration-"),
             )
+        logMutableReconciliation(mutableReconciliation)
+        val plan = phoneOfflineStorageMigrationPlan(reconciledFiles, mutableReconciliation.files, targetFiles)
+        val expectedFiles = plan.expectedFiles
+        val copyPlan = plan.copyPlan
+        val copyEntries = plan.copyEntries
         PhoneDownloadDiagnostics.log(
             "StorageMigration",
-            "RouteLibrary sourceRouteCount=${mutableReconciliation.sourceRouteCount} " +
-                "targetRouteCount=${mutableReconciliation.targetRouteCount} " +
-                "mergedRouteCount=${mutableReconciliation.mergedRouteCount} " +
-                "sourceWins=${mutableReconciliation.sourceWinsCount} " +
-                "targetOnly=${mutableReconciliation.targetOnlyRouteCount} " +
-                "orphanedDropped=${mutableReconciliation.orphanedRoutesDropped} " +
-                "selected=${mutableReconciliation.selectedRouteId != null}",
-        )
-        PhoneDownloadDiagnostics.log(
-            "StorageMigration",
-            "MissionPlan sourcePresent=${mutableReconciliation.missionSourcePresent} " +
-                "targetPresent=${mutableReconciliation.missionTargetPresent} " +
-                "identical=${mutableReconciliation.missionIdentical} " +
-                "conflictPreserved=${mutableReconciliation.missionConflictPreserved} " +
-                "activeSourceChosen=${mutableReconciliation.missionActiveSourceChosen}",
-        )
-        val reconciledFiles =
-            (
-                reconciliation.files +
-                    mutableReconciliation.files.map { semanticFile ->
-                        ReconciledFile(
-                            entry =
-                                FileEntry(
-                                    relativePath = semanticFile.relativePath,
-                                    sizeBytes =
-                                        semanticFile.bytes?.size?.toLong()
-                                            ?: checkNotNull(semanticFile.source).sizeBytes,
-                                    sha256 =
-                                        semanticFile.bytes?.let(::sha256)
-                                            ?: checkNotNull(semanticFile.source).sha256,
-                                ),
-                            source = semanticFile.source,
-                            bytes = semanticFile.bytes,
-                            decision = semanticFile.decision,
-                        )
-                    }
-            ).sortedBy { file -> file.entry.relativePath }
-        val expectedFiles = reconciledFiles.map(ReconciledFile::entry)
-        // Files already on the target with the same content are adopted at the switch (moved out of
-        // the backup of the old target) instead of being copied into staging a second time.
-        val adoptedPaths = phoneOfflineStorageAdoptedPaths(expectedFiles, targetFiles)
-        val copyPlan = reconciledFiles.filterNot { file -> file.entry.relativePath in adoptedPaths }
-        val copyEntries = copyPlan.map(ReconciledFile::entry)
-        PhoneDownloadDiagnostics.log(
-            "StorageMigration",
-            "plan files=${expectedFiles.size} adopted=${adoptedPaths.size} " +
-                "adoptedBytes=${
-                    expectedFiles.filter { it.relativePath in adoptedPaths }.sumOf(FileEntry::sizeBytes)
-                } " +
+            "plan files=${expectedFiles.size} adopted=${plan.adoptedPaths.size} " +
+                "adoptedBytes=${plan.adoptedBytes} " +
                 "copy=${copyEntries.size} copyBytes=${copyEntries.sumOf(FileEntry::sizeBytes)}",
         )
         val targetParent = finalTargetRoot.parentFile
@@ -436,35 +263,23 @@ internal class PhoneOfflineStorageMigration(
         if (availableBytes < spaceRequirement.requiredSpaceBytes &&
             journal.phase == PhoneOfflineStorageMigrationPhase.COPYING
         ) {
-            return failure(
-                journal,
-                PhoneOfflineStorageMigrationError.INSUFFICIENT_SPACE,
-                text(
-                    R.string.storage_migration_not_enough_free_space_value_bytes_required,
-                ).format(spaceRequirement.requiredSpaceBytes) +
-                    text(R.string.storage_migration_for_the_remaining_files_value_available).format(availableBytes),
-            )
+            return insufficientSpaceFailure(journal, spaceRequirement.requiredSpaceBytes, availableBytes)
         }
 
         return try {
             if (journal.phase == PhoneOfflineStorageMigrationPhase.VERIFYING &&
-                !stagingHoldsCopyPlan(allFiles(stagingRoot, checkActive = checkActive), copyEntries, expectedFiles)
+                !phoneOfflineStorageStagingHoldsCopyPlan(
+                    allFiles(stagingRoot, checkActive = checkActive),
+                    copyEntries,
+                    expectedFiles,
+                )
             ) {
                 // A failed verification keeps its semantic phase in the journal, but a retry
                 // must recopy entries which did not pass the manifest check.
                 journal = journal.copy(phase = PhoneOfflineStorageMigrationPhase.COPYING)
                 writeJournal(journalFile(), journal)
                 if (availableBytes < spaceRequirement.requiredSpaceBytes) {
-                    return failure(
-                        journal,
-                        PhoneOfflineStorageMigrationError.INSUFFICIENT_SPACE,
-                        text(
-                            R.string.storage_migration_not_enough_free_space_value_bytes_required,
-                        ).format(spaceRequirement.requiredSpaceBytes) +
-                            text(
-                                R.string.storage_migration_for_the_remaining_files_value_available,
-                            ).format(availableBytes),
-                    )
+                    return insufficientSpaceFailure(journal, spaceRequirement.requiredSpaceBytes, availableBytes)
                 }
             }
             if (journal.phase == PhoneOfflineStorageMigrationPhase.COPYING) {
@@ -492,17 +307,17 @@ internal class PhoneOfflineStorageMigration(
                 var copiedFiles = stagedFiles.size
                 var copiedBytes = spaceRequirement.stagedBytes
                 val verifiedStagedFiles = stagedFiles.associateBy(FileEntry::relativePath).toMutableMap()
-                copyPlan.forEach { reconciledFile ->
+                copyPlan.forEach { plannedFile ->
                     currentCoroutineContext().ensureActive()
-                    val entry = reconciledFile.entry
+                    val entry = plannedFile.entry
                     val stagingFile = File(stagingRoot, entry.relativePath)
                     val wasAlreadyStaged = entry.relativePath in verifiedStagedFiles
                     if (!wasAlreadyStaged) {
-                        if (reconciledFile.bytes != null) {
-                            writeBytes(reconciledFile.bytes, stagingFile)
+                        if (plannedFile.bytes != null) {
+                            writeBytes(plannedFile.bytes, stagingFile)
                         } else {
                             copyPhoneOfflineStorageFile(
-                                checkNotNull(reconciledFile.source).file,
+                                checkNotNull(plannedFile.source).file,
                                 stagingFile,
                             ) { bytes ->
                                 onProgress(
@@ -571,7 +386,7 @@ internal class PhoneOfflineStorageMigration(
                 ),
             )
             val verified = allFiles(stagingRoot, checkActive = checkActive)
-            if (!stagingHoldsCopyPlan(verified, copyEntries, expectedFiles)) {
+            if (!phoneOfflineStorageStagingHoldsCopyPlan(verified, copyEntries, expectedFiles)) {
                 return failure(
                     journal,
                     PhoneOfflineStorageMigrationError.VERIFY_FAILED,
@@ -608,36 +423,16 @@ internal class PhoneOfflineStorageMigration(
             val switchingJournal = journal.copy(phase = PhoneOfflineStorageMigrationPhase.SWITCHING)
             writeJournal(journalFile(), switchingJournal)
             journal = switchingJournal
+            val decisionCounts = plan.decisionCounts
             promoteVerifiedStaging(
                 journal = switchingJournal,
                 expectedFiles = expectedFiles,
                 onProgress = onProgress,
                 // Copied files were hashed in staging and adopted ones while checking, then only renamed.
                 contentVerified = true,
-                reusedFiles =
-                    reconciledFiles.count { file ->
-                        file.decision in
-                            setOf(
-                                PhoneOfflineStorageReconciliationDecision.KEEP_TARGET_ONLY,
-                                PhoneOfflineStorageReconciliationDecision.REUSE_TARGET_IDENTICAL,
-                                PhoneOfflineStorageReconciliationDecision.KEEP_TARGET_VALID,
-                                PhoneOfflineStorageReconciliationDecision.KEEP_TARGET_INVALID,
-                                PhoneOfflineStorageReconciliationDecision.KEEP_LARGER_ROUTING_PARTIAL,
-                                PhoneOfflineStorageReconciliationDecision.PRESERVE_TARGET_CONFLICT,
-                            )
-                    },
-                copiedFiles =
-                    reconciledFiles.count { file ->
-                        file.decision in
-                            setOf(
-                                PhoneOfflineStorageReconciliationDecision.COPY_SOURCE,
-                                PhoneOfflineStorageReconciliationDecision.REPLACE_INVALID_TARGET,
-                            )
-                    },
-                replacedFiles =
-                    reconciledFiles.count { file ->
-                        file.decision == PhoneOfflineStorageReconciliationDecision.REPLACE_INVALID_TARGET
-                    },
+                reusedFiles = decisionCounts.reusedFiles,
+                copiedFiles = decisionCounts.copiedFiles,
+                replacedFiles = decisionCounts.replacedFiles,
             )
         } catch (error: kotlinx.coroutines.CancellationException) {
             throw error
@@ -650,7 +445,7 @@ internal class PhoneOfflineStorageMigration(
         }
     }
 
-    @Suppress("CyclomaticComplexMethod", "LongMethod") // Recovery enumerates each crash-visible root combination.
+    @Suppress("LongMethod") // Recovery enumerates each crash-visible root combination.
     private suspend fun recoverInterruptedSwitch(
         journal: PhoneOfflineStorageMigrationJournal,
         onProgress: suspend (PhoneOfflineStorageMigrationProgress) -> Unit,
@@ -673,28 +468,26 @@ internal class PhoneOfflineStorageMigration(
         // Staging holds only copied files; the rest are adopted from the old target at promotion.
         val adoptionRoot = if (backupRoot.isDirectory) backupRoot else finalTargetRoot
         val stagingValid = stagingCanBePromoted(stagingRoot, adoptionRoot, expectedFiles)
-        return when {
-            finalValid && !stagingRoot.exists() -> {
+        val action =
+            phoneOfflineStorageMigrationRecoveryAction(
+                roots = PhoneOfflineStorageMigrationRoots.of(finalTargetRoot, stagingRoot, backupRoot),
+                targetMatchesManifest = finalValid,
+                stagingCanBePromoted = stagingValid,
+            )
+        return when (action) {
+            PhoneOfflineStorageMigrationRecoveryAction.FINISH_CLEANUP -> {
                 PhoneDownloadDiagnostics.log("StorageMigration", "recovery action=finish_cleanup")
-                val cleanupJournal = journal.copy(phase = PhoneOfflineStorageMigrationPhase.CLEANUP)
-                writeJournal(journalFile(), cleanupJournal)
-                finishCleanup(cleanupJournal, expectedFiles.size, expectedFiles = expectedFiles)
+                cleanupWithManifest(journal, expectedFiles)
             }
-            finalValid && stagingValid -> {
+            PhoneOfflineStorageMigrationRecoveryAction.DISCARD_VERIFIED_DUPLICATE -> {
                 PhoneDownloadDiagnostics.log("StorageMigration", "recovery action=discard_verified_duplicate")
-                if (stagingRoot.exists() && !stagingRoot.deleteRecursively()) {
-                    failure(
-                        journal,
-                        PhoneOfflineStorageMigrationError.CLEANUP_FAILED,
-                        text(R.string.storage_migration_the_duplicate_migration_staging_directory_could_not),
-                    )
-                } else {
-                    val cleanupJournal = journal.copy(phase = PhoneOfflineStorageMigrationPhase.CLEANUP)
-                    writeJournal(journalFile(), cleanupJournal)
-                    finishCleanup(cleanupJournal, expectedFiles.size, expectedFiles = expectedFiles)
-                }
+                discardStagingThenCleanup(
+                    journal,
+                    expectedFiles,
+                    R.string.storage_migration_the_duplicate_migration_staging_directory_could_not,
+                )
             }
-            stagingValid -> {
+            PhoneOfflineStorageMigrationRecoveryAction.PROMOTE_VERIFIED_STAGING -> {
                 PhoneDownloadDiagnostics.log("StorageMigration", "recovery action=promote_verified_staging")
                 promoteVerifiedStaging(
                     journal = journal,
@@ -702,29 +495,23 @@ internal class PhoneOfflineStorageMigration(
                     onProgress = onProgress,
                 )
             }
-            finalTargetRoot.isDirectory && !stagingRoot.exists() && backupRoot.isDirectory -> {
+            PhoneOfflineStorageMigrationRecoveryAction.FINISH_ADOPTION -> {
                 PhoneDownloadDiagnostics.log("StorageMigration", "recovery action=finish_adoption")
                 finishAdoption(journal, expectedFiles)
             }
-            !finalTargetRoot.exists() && backupRoot.exists() -> {
+            PhoneOfflineStorageMigrationRecoveryAction.RESTORE_BACKUP -> {
                 PhoneDownloadDiagnostics.warn("StorageMigration", "recovery action=restore_backup")
                 restoreBackupForRetry(journal, finalTargetRoot, stagingRoot, backupRoot)
             }
-            finalValid -> {
+            PhoneOfflineStorageMigrationRecoveryAction.DISCARD_INVALID_STAGING -> {
                 PhoneDownloadDiagnostics.log("StorageMigration", "recovery action=discard_invalid_staging")
-                if (stagingRoot.exists() && !stagingRoot.deleteRecursively()) {
-                    failure(
-                        journal,
-                        PhoneOfflineStorageMigrationError.CLEANUP_FAILED,
-                        text(R.string.storage_migration_the_invalid_migration_staging_directory_could_not),
-                    )
-                } else {
-                    val cleanupJournal = journal.copy(phase = PhoneOfflineStorageMigrationPhase.CLEANUP)
-                    writeJournal(journalFile(), cleanupJournal)
-                    finishCleanup(cleanupJournal, expectedFiles.size, expectedFiles = expectedFiles)
-                }
+                discardStagingThenCleanup(
+                    journal,
+                    expectedFiles,
+                    R.string.storage_migration_the_invalid_migration_staging_directory_could_not,
+                )
             }
-            else ->
+            PhoneOfflineStorageMigrationRecoveryAction.STAGING_INCOMPLETE ->
                 failure(
                     journal,
                     PhoneOfflineStorageMigrationError.VERIFY_FAILED,
@@ -734,31 +521,61 @@ internal class PhoneOfflineStorageMigration(
         }
     }
 
-    @Suppress("CyclomaticComplexMethod", "LongMethod") // Legacy journals need an explicit crash-state decision table.
+    /** Deletes a staging tree the target no longer needs, then finishes cleanup from the manifest. */
+    private fun discardStagingThenCleanup(
+        journal: PhoneOfflineStorageMigrationJournal,
+        expectedFiles: List<FileEntry>,
+        deleteFailedMessage: Int,
+    ): PhoneOfflineStorageMigrationResult {
+        val stagingRoot = File(journal.stagingRootPath)
+        return if (stagingRoot.exists() && !stagingRoot.deleteRecursively()) {
+            failure(
+                journal,
+                PhoneOfflineStorageMigrationError.CLEANUP_FAILED,
+                text(deleteFailedMessage),
+            )
+        } else {
+            cleanupWithManifest(journal, expectedFiles)
+        }
+    }
+
+    /** Records the cleanup phase, then verifies the target fully against the manifest and cleans up. */
+    private fun cleanupWithManifest(
+        journal: PhoneOfflineStorageMigrationJournal,
+        expectedFiles: List<FileEntry>,
+    ): PhoneOfflineStorageMigrationResult {
+        val cleanupJournal = journal.copy(phase = PhoneOfflineStorageMigrationPhase.CLEANUP)
+        writeJournal(journalFile(), cleanupJournal)
+        return finishCleanup(cleanupJournal, expectedFiles.size, expectedFiles = expectedFiles)
+    }
+
+    @Suppress("LongMethod") // Legacy journals need an explicit crash-state decision table.
     private fun recoverLegacySwitch(
         journal: PhoneOfflineStorageMigrationJournal,
     ): PhoneOfflineStorageMigrationResult {
         val finalTargetRoot = File(journal.targetRootPath)
         val stagingRoot = File(journal.stagingRootPath)
         val backupRoot = File(journal.backupRootPath)
-        return when {
-            finalTargetRoot.isDirectory && !stagingRoot.exists() && backupRoot.isDirectory -> {
+        val action =
+            phoneOfflineStorageMigrationLegacyRecoveryAction(
+                journalPhase = journal.phase,
+                roots = PhoneOfflineStorageMigrationRoots.of(finalTargetRoot, stagingRoot, backupRoot),
+            )
+        return when (action) {
+            PhoneOfflineStorageMigrationLegacyRecoveryAction.FINISH_CLEANUP -> {
                 PhoneDownloadDiagnostics.log("StorageMigration", "legacy recovery action=finish_cleanup")
                 val cleanupJournal = journal.copy(phase = PhoneOfflineStorageMigrationPhase.CLEANUP)
                 writeJournal(journalFile(), cleanupJournal)
                 finishCleanup(cleanupJournal, allFiles(finalTargetRoot).size)
             }
-            journal.phase == PhoneOfflineStorageMigrationPhase.CLEANUP &&
-                finalTargetRoot.isDirectory &&
-                !stagingRoot.exists() &&
-                !backupRoot.exists() -> {
+            PhoneOfflineStorageMigrationLegacyRecoveryAction.FINISH_CLEANUP_WITHOUT_MANIFEST -> {
                 PhoneDownloadDiagnostics.warn(
                     "StorageMigration",
                     "legacy recovery action=finish_cleanup_without_manifest",
                 )
                 finishCleanup(journal, allFiles(finalTargetRoot).size)
             }
-            finalTargetRoot.isDirectory && stagingRoot.exists() && !backupRoot.exists() -> {
+            PhoneOfflineStorageMigrationLegacyRecoveryAction.DISCARD_UNVERIFIED_STAGING -> {
                 PhoneDownloadDiagnostics.warn("StorageMigration", "legacy recovery action=discard_unverified_staging")
                 if (!stagingRoot.deleteRecursively()) {
                     failure(
@@ -775,7 +592,7 @@ internal class PhoneOfflineStorageMigration(
                     )
                 }
             }
-            !finalTargetRoot.exists() && backupRoot.exists() -> {
+            PhoneOfflineStorageMigrationLegacyRecoveryAction.RESTORE_BACKUP -> {
                 if (!backupRoot.renameTo(finalTargetRoot)) {
                     failure(
                         journal,
@@ -792,7 +609,7 @@ internal class PhoneOfflineStorageMigration(
                     )
                 }
             }
-            !finalTargetRoot.exists() && !backupRoot.exists() -> {
+            PhoneOfflineStorageMigrationLegacyRecoveryAction.RESTART_COPY -> {
                 PhoneDownloadDiagnostics.warn("StorageMigration", "legacy recovery action=restart_copy")
                 if (stagingRoot.exists() && !stagingRoot.deleteRecursively()) {
                     failure(
@@ -809,7 +626,7 @@ internal class PhoneOfflineStorageMigration(
                     )
                 }
             }
-            else ->
+            PhoneOfflineStorageMigrationLegacyRecoveryAction.UNVERIFIABLE ->
                 failure(
                     journal,
                     PhoneOfflineStorageMigrationError.SWITCH_FAILED,
@@ -931,9 +748,7 @@ internal class PhoneOfflineStorageMigration(
                 recoveryPhase = PhoneOfflineStorageMigrationPhase.SWITCHING,
             )
         }
-        val cleanupJournal = journal.copy(phase = PhoneOfflineStorageMigrationPhase.CLEANUP)
-        writeJournal(journalFile(), cleanupJournal)
-        return finishCleanup(cleanupJournal, expectedFiles.size, expectedFiles = expectedFiles)
+        return cleanupWithManifest(journal, expectedFiles)
     }
 
     private fun sourceRoot(journal: PhoneOfflineStorageMigrationJournal): File = File(journal.sourceRootPath)
@@ -996,407 +811,51 @@ internal class PhoneOfflineStorageMigration(
         )
     }
 
+    private fun insufficientSpaceFailure(
+        journal: PhoneOfflineStorageMigrationJournal,
+        requiredSpaceBytes: Long,
+        availableBytes: Long,
+    ): PhoneOfflineStorageMigrationResult.Failure =
+        failure(
+            journal,
+            PhoneOfflineStorageMigrationError.INSUFFICIENT_SPACE,
+            text(
+                R.string.storage_migration_not_enough_free_space_value_bytes_required,
+            ).format(requiredSpaceBytes) +
+                text(R.string.storage_migration_for_the_remaining_files_value_available).format(availableBytes),
+        )
+
     private fun failure(
         journal: PhoneOfflineStorageMigrationJournal,
         error: PhoneOfflineStorageMigrationError,
         message: String,
         recoveryPhase: PhoneOfflineStorageMigrationPhase? = null,
     ): PhoneOfflineStorageMigrationResult.Failure {
-        val phase =
-            recoveryPhase
-                ?: when (error) {
-                    PhoneOfflineStorageMigrationError.CLEANUP_FAILED -> PhoneOfflineStorageMigrationPhase.CLEANUP
-                    PhoneOfflineStorageMigrationError.VERIFY_FAILED ->
-                        if (journal.phase == PhoneOfflineStorageMigrationPhase.COPYING) {
-                            PhoneOfflineStorageMigrationPhase.COPYING
-                        } else {
-                            PhoneOfflineStorageMigrationPhase.VERIFYING
-                        }
-                    PhoneOfflineStorageMigrationError.SWITCH_FAILED -> PhoneOfflineStorageMigrationPhase.SWITCHING
-                    else ->
-                        when (journal.phase) {
-                            PhoneOfflineStorageMigrationPhase.SWITCHING -> PhoneOfflineStorageMigrationPhase.SWITCHING
-                            PhoneOfflineStorageMigrationPhase.CLEANUP -> PhoneOfflineStorageMigrationPhase.CLEANUP
-                            else -> PhoneOfflineStorageMigrationPhase.COPYING
-                        }
-                }
         writeJournal(
             journalFile(),
-            journal.copy(phase = phase),
+            journal.copy(phase = phoneOfflineStorageMigrationFailurePhase(error, journal.phase, recoveryPhase)),
         )
         return PhoneOfflineStorageMigrationResult.Failure(error, message)
     }
+}
 
-    @Suppress("TooManyFunctions") // Journal, hash, copy, and cleanup helpers are one transaction boundary.
-    private companion object {
-        fun managedFiles(
-            root: File,
-            hashCache: MutableMap<String, String> = mutableMapOf(),
-            checkActive: () -> Unit = {},
-        ): List<PhoneOfflineStorageFile> =
-            migrationDirectoryNames
-                .asSequence()
-                .map { name -> File(root, name) }
-                .flatMap { directory -> directory.walkTopDown().filter(File::isFile) }
-                .map { file ->
-                    PhoneOfflineStorageFile(
-                        relativePath = file.relativeTo(root).invariantSeparatorsPath,
-                        file = file,
-                        sizeBytes = file.length(),
-                        sha256 =
-                            hashCache.getOrPut(file.absolutePath) { hashPhoneOfflineStorageFile(file, checkActive) },
-                    )
-                }.sortedBy(PhoneOfflineStorageFile::relativePath)
-                .toList()
-
-        fun allFiles(
-            root: File,
-            hashCache: MutableMap<String, String> = mutableMapOf(),
-            checkActive: () -> Unit = {},
-        ): List<FileEntry> =
-            if (!root.exists()) {
-                emptyList()
-            } else {
-                root
-                    .walkTopDown()
-                    .filter(File::isFile)
-                    .map { file ->
-                        FileEntry(
-                            relativePath = file.relativeTo(root).invariantSeparatorsPath,
-                            sizeBytes = file.length(),
-                            sha256 =
-                                hashCache.getOrPut(file.absolutePath) {
-                                    hashPhoneOfflineStorageFile(file, checkActive)
-                                },
-                        )
-                    }.sortedBy(FileEntry::relativePath)
-                    .toList()
-            }
-
-        fun matches(
-            file: File,
-            expected: FileEntry,
-            checkActive: () -> Unit = {},
-        ): Boolean =
-            file.isFile &&
-                file.length() == expected.sizeBytes &&
-                runCatching { hashPhoneOfflineStorageFile(file, checkActive) == expected.sha256 }
-                    .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
-                    .getOrDefault(false)
-
-        fun matchesRoot(
-            root: File,
-            expected: List<FileEntry>,
-            checkActive: () -> Unit = {},
-        ): Boolean = root.isDirectory && allFiles(root, checkActive = checkActive) == expected
-
-        /** The tree holds exactly the manifest's paths, each with its recorded size. */
-        fun matchesRootLayout(
-            root: File,
-            expected: List<FileEntry>,
-        ): Boolean =
-            root.isDirectory &&
-                root
-                    .walkTopDown()
-                    .filter(File::isFile)
-                    .map { file -> file.relativeTo(root).invariantSeparatorsPath to file.length() }
-                    .sortedBy { (path, _) -> path }
-                    .toList() ==
-                expected.map { entry -> entry.relativePath to entry.sizeBytes }.sortedBy { (path, _) -> path }
-
-        fun pruneStaging(
-            root: File,
-            expected: List<FileEntry>,
-        ): Boolean {
-            if (!root.exists()) return true
-            val expectedPaths = expected.mapTo(hashSetOf(), FileEntry::relativePath)
-            return root
-                .walkTopDown()
-                .filter(File::isFile)
-                .toList()
-                .filterNot { file -> file.relativeTo(root).invariantSeparatorsPath in expectedPaths }
-                .all(File::delete)
-        }
-
-        /** Staging is ready when it holds the whole copy plan and nothing outside the manifest. */
-        fun stagingHoldsCopyPlan(
-            staged: List<FileEntry>,
-            copyEntries: List<FileEntry>,
-            expectedFiles: List<FileEntry>,
-        ): Boolean {
-            val expected = expectedFiles.toHashSet()
-            val stagedSet = staged.toHashSet()
-            return staged.all { entry -> entry in expected } && copyEntries.all { entry -> entry in stagedSet }
-        }
-
-        /** Every manifest file is either staged or still present, unchanged, in [adoptionRoot]. */
-        @Suppress("ReturnCount") // Keeps the existing early exits unchanged.
-        fun stagingCanBePromoted(
-            stagingRoot: File,
-            adoptionRoot: File,
-            expectedFiles: List<FileEntry>,
-        ): Boolean {
-            if (!stagingRoot.isDirectory) return false
-            val staged = allFiles(stagingRoot)
-            val expected = expectedFiles.toHashSet()
-            if (!staged.all { entry -> entry in expected }) return false
-            val stagedPaths = staged.mapTo(hashSetOf(), FileEntry::relativePath)
-            return expectedFiles
-                .filterNot { entry -> entry.relativePath in stagedPaths }
-                .all { entry -> matches(File(adoptionRoot, entry.relativePath), entry) }
-        }
-
-        /**
-         * Moves manifest files missing from the promoted tree out of the old target's backup. Both
-         * trees are on the same volume, so each move is a rename and keeps the content hashed earlier.
-         */
-        fun adoptFromBackup(
-            finalTargetRoot: File,
-            backupRoot: File,
-            expectedFiles: List<FileEntry>,
-        ): Boolean =
-            expectedFiles.all { entry ->
-                val destination = File(finalTargetRoot, entry.relativePath)
-                val original = File(backupRoot, entry.relativePath)
-                when {
-                    destination.isFile -> true
-                    !original.isFile || original.length() != entry.sizeBytes -> false
-                    else -> {
-                        destination.parentFile?.mkdirs()
-                        original.renameTo(destination)
-                    }
-                }
-            }
-
-        fun writeBytes(
-            bytes: ByteArray,
-            target: File,
-        ) {
-            target.parentFile?.mkdirs()
-            val temporary = File(target.parentFile, ".${target.name}.part")
-            FileOutputStream(temporary).use { output -> output.write(bytes) }
-            if (target.exists()) target.delete()
-            check(temporary.renameTo(target)) { "Could not promote ${target.name}." }
-        }
-
-        fun sha256(bytes: ByteArray): String =
-            MessageDigest
-                .getInstance("SHA-256")
-                .digest(bytes)
-                .joinToString("") { byte -> "%02x".format(byte) }
-
-        fun deleteManagedData(root: File): Boolean =
-            migrationDirectoryNames.all { name ->
-                val directory = File(root, name)
-                !directory.exists() || directory.deleteRecursively()
-            }
-
-        fun deleteMigrationBackup(root: File): Boolean = !root.exists() || root.deleteRecursively()
-
-        fun deleteMigrationManifest(file: File): Boolean = !file.exists() || file.delete()
-
-        fun writeManifest(
-            file: File,
-            entries: List<FileEntry>,
-        ) {
-            file.parentFile?.mkdirs()
-            val temporary = File(file.parentFile, "${file.name}.tmp")
-            val properties =
-                Properties().apply {
-                    setProperty("count", entries.size.toString())
-                    entries.forEachIndexed { index, entry ->
-                        setProperty("entry.$index.path", entry.relativePath)
-                        setProperty("entry.$index.size", entry.sizeBytes.toString())
-                        setProperty("entry.$index.sha256", entry.sha256)
-                    }
-                }
-            FileOutputStream(temporary).use { output ->
-                properties.store(output, "GlanceMap storage migration manifest")
-            }
-            if (file.exists()) file.delete()
-            check(temporary.renameTo(file)) { "Could not persist the storage migration manifest." }
-        }
-
-        fun readManifest(file: File): List<FileEntry>? =
-            runCatching {
-                if (!file.isFile) return@runCatching null
-                val properties = Properties()
-                file.inputStream().use(properties::load)
-                val count = properties.getProperty("count")?.toIntOrNull() ?: return@runCatching null
-                if (count < 0) return@runCatching null
-                (0 until count)
-                    .map { index ->
-                        FileEntry(
-                            relativePath = requireNotNull(properties.getProperty("entry.$index.path")),
-                            sizeBytes = requireNotNull(properties.getProperty("entry.$index.size")).toLong(),
-                            sha256 = requireNotNull(properties.getProperty("entry.$index.sha256")),
-                        )
-                    }.sortedBy(FileEntry::relativePath)
-            }.getOrNull()
-
-        fun writeJournal(
-            file: File,
-            journal: PhoneOfflineStorageMigrationJournal,
-        ) {
-            file.parentFile?.mkdirs()
-            val temporary = File(file.parentFile, "${file.name}.tmp")
-            val properties =
-                Properties().apply {
-                    setProperty("source", journal.source.name)
-                    setProperty("target", journal.target.name)
-                    setProperty("sourceRoot", journal.sourceRootPath)
-                    setProperty("targetRoot", journal.targetRootPath)
-                    setProperty("stagingRoot", journal.stagingRootPath)
-                    setProperty("backupRoot", journal.backupRootPath)
-                    setProperty("phase", journal.phase.name)
-                    journal.manifestPath?.let { path -> setProperty("manifestPath", path) }
-                }
-            FileOutputStream(temporary).use { output -> properties.store(output, "GlanceMap storage migration") }
-            if (file.exists()) file.delete()
-            check(temporary.renameTo(file)) { "Could not persist the storage migration journal." }
-        }
-
-        fun readJournal(file: File): PhoneOfflineStorageMigrationJournal? =
-            runCatching {
-                if (!file.isFile) return@runCatching null
-                val properties = Properties()
-                file.inputStream().use(properties::load)
-                PhoneOfflineStorageMigrationJournal(
-                    source = PhoneOfflineStorageLocation.valueOf(properties.getProperty("source")),
-                    target = PhoneOfflineStorageLocation.valueOf(properties.getProperty("target")),
-                    sourceRootPath = properties.getProperty("sourceRoot"),
-                    targetRootPath = properties.getProperty("targetRoot"),
-                    stagingRootPath = properties.getProperty("stagingRoot"),
-                    backupRootPath = properties.getProperty("backupRoot"),
-                    phase = PhoneOfflineStorageMigrationPhase.valueOf(properties.getProperty("phase")),
-                    manifestPath = properties.getProperty("manifestPath"),
-                )
-            }.getOrNull()
-
-        @Suppress("LongMethod") // Reconciliation must be assembled in one deterministic relative-path pass.
-        private fun reconcileFiles(
-            sourceFiles: List<PhoneOfflineStorageFile>,
-            targetFiles: List<FileEntry>,
-            targetRoot: File,
-            reconciler: PhoneOfflineStorageReconciler,
-        ): ReconciliationSummary {
-            val sourceByPath = sourceFiles.associateBy(PhoneOfflineStorageFile::relativePath)
-            val targetByPath =
-                targetFiles.associate { entry ->
-                    entry.relativePath to
-                        PhoneOfflineStorageFile(
-                            relativePath = entry.relativePath,
-                            file = File(targetRoot, entry.relativePath),
-                            sizeBytes = entry.sizeBytes,
-                            sha256 = entry.sha256,
-                        )
-                }
-            val routingFiles =
-                (sourceFiles + targetByPath.values).filter { file ->
-                    phoneOfflineStorageAssetKind(file.relativePath) == PhoneOfflineStorageAssetKind.ROUTING
-                }
-            val validRoutingFinalPaths =
-                routingFiles
-                    .filter { file ->
-                        reconciler.isValid(PhoneOfflineStorageAssetKind.ROUTING, file.file)
-                    }.mapTo(mutableSetOf(), PhoneOfflineStorageFile::relativePath)
-            val reconciled = mutableListOf<ReconciledFile>()
-            (sourceByPath.keys + targetByPath.keys)
-                .sorted()
-                .filterNot { path ->
-                    phoneOfflineStorageAssetKind(path) == PhoneOfflineStorageAssetKind.ROUTING_PARTIAL &&
-                        routingFinalPathForPartial(path) in validRoutingFinalPaths
-                }.forEach { path ->
-                    val source = sourceByPath[path]
-                    val target = targetByPath[path]
-                    val result = reconciler.reconcile(source, target)
-                    PhoneDownloadDiagnostics.log(
-                        "StorageMigration",
-                        "decision=${result.decision.name.lowercase()} " +
-                            "preserveSourceConflict=${result.preserveSourceConflict} file=$path",
-                    )
-                    reconciled +=
-                        ReconciledFile(
-                            entry =
-                                FileEntry(
-                                    result.selected.relativePath,
-                                    result.selected.sizeBytes,
-                                    result.selected.sha256,
-                                ),
-                            source = result.selected,
-                            decision = result.decision,
-                        )
-                    if (result.preserveSourceConflict && source != null) {
-                        reconciled +=
-                            ReconciledFile(
-                                entry =
-                                    FileEntry(
-                                        relativePath =
-                                            "$PHONE_OFFLINE_MIGRATION_CONFLICT_DIRECTORY_NAME/" +
-                                                "${source.relativePath}.source-${source.sha256.take(12)}",
-                                        sizeBytes = source.sizeBytes,
-                                        sha256 = source.sha256,
-                                    ),
-                                source = source,
-                                decision = PhoneOfflineStorageReconciliationDecision.COPY_SOURCE,
-                            )
-                    }
-                }
-            return ReconciliationSummary(
-                files = reconciled.sortedBy { file -> file.entry.relativePath },
-                reusedFiles =
-                    reconciled.count { file ->
-                        file.decision in
-                            setOf(
-                                PhoneOfflineStorageReconciliationDecision.KEEP_TARGET_ONLY,
-                                PhoneOfflineStorageReconciliationDecision.REUSE_TARGET_IDENTICAL,
-                                PhoneOfflineStorageReconciliationDecision.KEEP_TARGET_VALID,
-                                PhoneOfflineStorageReconciliationDecision.KEEP_TARGET_INVALID,
-                                PhoneOfflineStorageReconciliationDecision.KEEP_LARGER_ROUTING_PARTIAL,
-                                PhoneOfflineStorageReconciliationDecision.PRESERVE_TARGET_CONFLICT,
-                            )
-                    },
-                copiedFiles =
-                    reconciled.count { file ->
-                        file.decision in
-                            setOf(
-                                PhoneOfflineStorageReconciliationDecision.COPY_SOURCE,
-                                PhoneOfflineStorageReconciliationDecision.REPLACE_INVALID_TARGET,
-                            )
-                    },
-                replacedFiles =
-                    reconciled.count { file ->
-                        file.decision == PhoneOfflineStorageReconciliationDecision.REPLACE_INVALID_TARGET
-                    },
-            )
-        }
-
-        private fun routingFinalPathForPartial(path: String): String? =
-            when {
-                path.endsWith(".rd5.tmp", ignoreCase = true) -> path.removeSuffix(".tmp")
-                path.endsWith(".rd5.import.part", ignoreCase = true) -> path.removeSuffix(".import.part")
-                else -> null
-            }
-
-        private val migrationDirectoryNames =
-            PHONE_OFFLINE_MANAGED_DIRECTORY_NAMES + PHONE_OFFLINE_MIGRATION_CONFLICT_DIRECTORY_NAME
-
-        private data class ReconciledFile(
-            val entry: FileEntry,
-            val source: PhoneOfflineStorageFile?,
-            val bytes: ByteArray? = null,
-            val decision: PhoneOfflineStorageReconciliationDecision,
-        ) {
-            init {
-                require(source != null || bytes != null)
-            }
-        }
-
-        private data class ReconciliationSummary(
-            val files: List<ReconciledFile>,
-            val reusedFiles: Int,
-            val copiedFiles: Int,
-            val replacedFiles: Int,
-        )
-    }
+private fun logMutableReconciliation(mutableReconciliation: PhoneOfflineStorageMutableReconciliation) {
+    PhoneDownloadDiagnostics.log(
+        "StorageMigration",
+        "RouteLibrary sourceRouteCount=${mutableReconciliation.sourceRouteCount} " +
+            "targetRouteCount=${mutableReconciliation.targetRouteCount} " +
+            "mergedRouteCount=${mutableReconciliation.mergedRouteCount} " +
+            "sourceWins=${mutableReconciliation.sourceWinsCount} " +
+            "targetOnly=${mutableReconciliation.targetOnlyRouteCount} " +
+            "orphanedDropped=${mutableReconciliation.orphanedRoutesDropped} " +
+            "selected=${mutableReconciliation.selectedRouteId != null}",
+    )
+    PhoneDownloadDiagnostics.log(
+        "StorageMigration",
+        "MissionPlan sourcePresent=${mutableReconciliation.missionSourcePresent} " +
+            "targetPresent=${mutableReconciliation.missionTargetPresent} " +
+            "identical=${mutableReconciliation.missionIdentical} " +
+            "conflictPreserved=${mutableReconciliation.missionConflictPreserved} " +
+            "activeSourceChosen=${mutableReconciliation.missionActiveSourceChosen}",
+    )
 }

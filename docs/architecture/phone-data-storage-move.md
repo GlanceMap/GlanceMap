@@ -54,6 +54,28 @@ A journal in the switching phase is recovered from the manifest:
   phase, so the backup is never re-scanned as source data or deleted;
 - a missing target with a backup is restored from the backup for a retry.
 
+## Code layout
+
+All in `glancemapcompanionapp/.../map`:
+
+- `PhoneOfflineStorageMigration.kt` — the transaction: checking, copying, verifying, switching,
+  cleanup and the recovery steps, in that order, holding the journal mutex.
+- `PhoneOfflineStorageMigrationPlan.kt` — pure planning: file-by-file reconciliation of immutable
+  data, the final tree with its adopted and copied files, the space requirement, the staging check
+  and the reused/copied/replaced counts.
+- `PhoneOfflineStorageMigrationRecovery.kt` — the crash-recovery decision tables (with and without
+  a manifest) and the phase a failure leaves in the journal.
+- `PhoneOfflineStorageMigrationJournalStore.kt` — reading and atomically writing the journal and
+  manifest.
+- `PhoneOfflineStorageMigrationTree.kt` (lists, hashes and verifies trees, never writes) and
+  `PhoneOfflineStorageMigrationTreeChanges.kt` (prunes staging, adopts from the backup, writes
+  staged bytes, deletes the source data, backup and manifest).
+- `PhoneOfflineStorageMigrationModel.kt` — phases, progress, state, results and the journal type.
+
+Semantic merging of the route library and mission plan stays in
+`PhoneOfflineStorageMutableReconciliation.kt`, and per-file source/target rules in
+`PhoneOfflineStorageReconciliation.kt`.
+
 ## Diagnostics
 
 Debug capture lines are tagged `[PhoneDownload] [StorageMigration]`: the reconciliation
