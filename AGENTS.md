@@ -22,6 +22,7 @@ Read the relevant documentation before changing a subsystem:
 
 - `docs/location/` for location/GPS changes;
 - `docs/compass/` for compass/sensor changes;
+- `docs/architecture/phone-app-structure.md` for phone app UI structure, splitting files and naming;
 - relevant files under `docs/architecture/` for navigation, recording/GPX, elevation, transfer, and architectural-flow changes; and
 - `docs/performance-benchmarking.md` for performance work.
 

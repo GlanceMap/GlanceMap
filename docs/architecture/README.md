@@ -23,6 +23,9 @@ This folder documents the watch-side architecture and major runtime flows.
 - `activity-elevation-profile.md`
   - Corrected distance, grey gap connectors, loading, and display sampling for saved activities.
 
+- `phone-app-structure.md`
+  - Phone app layers, where state and code go, naming conventions and size limits. Read before adding or splitting phone UI.
+
 - `phone-offline-map-data.md`
   - Per-map elevation and routing downloads and their recovery path.
 

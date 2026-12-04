@@ -22,6 +22,8 @@ watch-length guidance, direct XML contributions and the required localization ch
 - Keep watch background services under `app/.../core/service`.
 - Keep feature UI code under `app/.../presentation/features/<feature>`.
 - Prefer small, focused files over large multipurpose files.
+- For the phone app, follow [docs/architecture/phone-app-structure.md](docs/architecture/phone-app-structure.md)
+  for where code goes and how files, types and functions are named.
 
 ## Local Online Map Configuration
 

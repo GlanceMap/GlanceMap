@@ -1,0 +1,189 @@
+# Phone app structure and naming
+
+How the phone companion app (`glancemapcompanionapp`) is laid out, where a change belongs, and how
+files, types and functions are named. Read this before adding a page, splitting a file or reviewing
+a phone UI pull request.
+
+The goal is that a contributor can find the code for something they see in the app from its name,
+change it in one place, and not grow a file nobody can read.
+
+## Principles
+
+1. **A file matches something the user sees or does.** A page, a panel, a dialog, a flow such as
+   "save on phone" or "start guidance". Never a kind of code (`Helpers.kt`, `Utils.kt`,
+   `Extensions.kt`): nobody can guess what is in those.
+2. **State lives with the code that uses it.** A flag only Send to watch reads belongs to Send to
+   watch, not to the screen around it.
+3. **Pages talk outward only through callbacks.** A page never changes another page's state or the
+   current destination itself; it calls an action such as `onSendToWatch()`, and the host decides.
+4. **Move first, improve later.** A split keeps behaviour identical so it can be checked by using
+   the page as before. Behaviour changes go in their own commit or pull request.
+5. **Small enough to read, big enough to own a feature.** Aim for roughly 100 to 600 lines per
+   file. Do not split a feature into a dozen tiny files of a few callbacks each.
+
+## Layers
+
+From the outside in:
+
+| Layer | Does | Examples | Must not |
+|---|---|---|---|
+| Host | Shows one destination at a time, owns what several pages share (current destination, drawer), connects pages | `FilePickerScreen` (the app shell), `CompanionMapScreen` (the map and its tool panel) | Contain a page's UI, a feature's state, or IO |
+| Destination | Connects one full page to its view model and state owner, and turns its callbacks into navigation | `WeatherDestination`, `SendToWatchDestination` | Draw much UI itself |
+| Screen, panel, sheet, dialog | Draws UI from the state and callbacks it is given | `MissionPlanScreen`, `PhoneLibraryPanel`, `ManagePhoneFilesDialog` | Read a view model it was not given, start navigation itself |
+| State owner | Holds the UI state of one feature that must outlive one drawing: menus, scroll positions, a pick in progress | `SendToWatchState`, `MissionMapState`, `CompanionDialogsState` | Do IO or business logic |
+| View model, controller | Loads and saves data, runs long work, survives rotation | `FileTransferViewModel`, `MissionPlanViewModel`, `LocationWeatherController` | Know about layout or Compose |
+| Repository, store, preferences | Reads and writes data | `RouteLibraryRepository`, `PhoneGuidanceSessionStore`, `PhoneGeneralSettingsPreferences` | Know about the UI |
+
+Only a `Destination`, or a map tool panel acting as one, is given view models. Everything below it
+gets UI state and callbacks, never a view model
+([Android architecture recommendations](https://developer.android.com/topic/architecture/recommendations)).
+This also keeps `Inputs` classes free of view models.
+
+Shared UI used by several pages (for example `CompanionPageHeader`) lives in the package of the
+host that shows those pages.
+
+## Where state goes
+
+Decide by how long the state must live:
+
+| It must live... | Put it in |
+|---|---|
+| only while the page is on screen | `remember` inside the page |
+| while other pages are open, then come back as it was | a state owner created by the host (`rememberXxxState()`) |
+| across rotation and process death | `rememberSaveable` inside the state owner |
+| until work finishes even if the page closes (sending, saving, clearing) | the view model, or the host's coroutine scope passed in |
+| for the whole process, shared by unrelated screens | a `Store` object |
+
+Effects (`LaunchedEffect`, `DisposableEffect`) move together with the state they read or write, and
+keep the same keys, so they run at the same moments as before.
+
+## Packages
+
+Code goes in the package of its feature: `map`, `library`, `routes` (missions and the route
+library), `hike`, `weather`, `activehike`, `livetracking`, `transfer`, `gpxopen`, `discovery`,
+`refuges`, `routing`, `diagnostics`.
+
+`filepicker` is the app shell: the host (`FilePickerScreen`), the drawer, the list of destinations
+(`CompanionHomeArea`), first-run sheets and the dialogs any page can open. The name is historical.
+A page or flow that belongs to one feature moves to that feature's package; see
+[Migration](#migration).
+
+## Naming
+
+### Files
+
+- A file is named after its main declaration: `PhoneMapZoomButton.kt` holds `PhoneMapZoomButton`.
+  detekt enforces this when a file has one public type (`MatchingDeclarationName`).
+- No dotted file names (`FilePickerScreen.Dialogs.kt`) in new code. Split by feature instead.
+- Tests mirror the file they test: `PhoneMapZoomHoldTest.kt` for `PhoneMapZoomHold.kt`.
+
+### Prefixes
+
+| Prefix | For | Example |
+|---|---|---|
+| `Phone` | phone-side types whose plain name would be ambiguous with the watch app or the shared modules | `PhoneMapCameraState`, `PhoneGuidanceRouteDraft` |
+| `Companion` | the app shell only: host, drawer, destinations, app-wide layout and dialogs | `CompanionHomeArea`, `CompanionNavigationDrawer`, `CompanionDialogsState` |
+| A domain noun | types that only exist on the phone and already carry their domain | `MissionPlanViewModel`, `RouteLibraryUiState`, `LocationWeatherController` |
+
+Do not add a prefix that only repeats the package name.
+
+### Composables
+
+Composables follow the [Compose API guidelines](https://developer.android.com/develop/ui/compose/api-guidelines):
+
+- A composable that draws UI or runs effects and returns `Unit` is a PascalCase noun:
+  `WeatherDestination()`, `CompanionPageHeader()`, `MissionMapPickEffects()`. detekt's `FunctionNaming`
+  check skips `@Composable` functions for this reason; every other function stays lowerCamelCase.
+- A composable that returns a value is lowerCamelCase. One that only remembers something is
+  `rememberXxx()` and returns it.
+- Older lowerCamel UI composables are renamed when their file is next reworked; do not add new ones.
+  Remove a file's `@Suppress("FunctionNaming")` at the same time.
+- A composable that draws UI takes `modifier: Modifier = Modifier` as its first optional parameter
+  and applies it to its outermost layout. A modifier for an inner part is named after it
+  (`headerModifier`).
+- A `Screen` has no view model and no state of its own beyond `remember`, so it can be previewed:
+  its preview is `XxxScreenPreview()`, private, in the same file.
+
+Suffixes say what a composable is:
+
+| Suffix | Meaning |
+|---|---|
+| `Destination` | one full page as the host shows it: connects a screen to its view model and state owner |
+| `Screen` | the UI of a full page, from state and callbacks |
+| `Panel` | content of the map's tool panel (Library, Hike, Layers) |
+| `Tab` | one tab inside a panel or page (`MissionTab`, `PhoneHikeTodayTab`) |
+| `Sheet`, `Dialog` | a bottom sheet or a dialog |
+| `Host` | shows a flow's sheets and dialogs over whatever page is open (`PhoneGpxOpenHost`); call it beside the page column, not inside it, since a full-screen layout in the column takes the height pages give their content with `weight(1f)` |
+| `Section`, `Card`, `Header`, `Row`, `Button` | parts of a page |
+| `Effects` | effects only, no UI |
+
+### Types
+
+| Suffix | Meaning |
+|---|---|
+| `ViewModel` | an AndroidX view model |
+| `UiState` | the immutable state a view model exposes |
+| `State` | a Compose state owner: a `@Stable` class holding mutable Compose state, made by `rememberXxxState()` |
+| `Actions` | an immutable data class of callbacks a UI takes |
+| `Inputs` | an immutable data class of values (no callbacks) a UI needs from outside |
+| `Controller` | a plain class that runs one long-lived operation for a view model |
+| `Repository` | reads and writes one kind of data, with IO, behind a view model |
+| `Store` | one process-wide holder of shared state or a small persisted record, used without a view model |
+| `Preferences` | a user settings file |
+| `Service` | an Android `Service` |
+| `Request`, `Snapshot` | an immutable request to do something, a copy of state at one moment |
+
+### Functions and properties
+
+- Callbacks are `onXxx`, named after what happened or what is asked: `onBack`, `onSendToWatch`,
+  `onDismiss`.
+- Booleans read as a statement: `isLoading`, `hasNotificationPermission`, `showRefuges`,
+  `canRefreshLastRouting`.
+- A function that builds a value from others is named after the value: `libraryGuidanceDraft()`,
+  not `buildDraft()`.
+
+## Limits
+
+Checked by `scripts/quality-gate.sh` and CI:
+
+- a production Kotlin file stays under 1,000 lines (`scripts/check-code-size.py`); a file already
+  over it may shrink but not grow;
+- a function stays under 60 lines, has at most 5 parameters and a cyclomatic complexity under 15
+  (detekt);
+- no new `@Suppress` of a complexity rule; the count may only go down.
+
+When code hits a limit, split it along the layers above: a new state owner, destination or section.
+Group values and callbacks into `Inputs` and `Actions` classes rather than suppressing
+`LongParameterList`.
+
+## Splitting a large file, step by step
+
+1. List what the user sees in the file: each page, panel, dialog and flow.
+2. For each one, list the state, effects and callbacks it uses, and how long each must live
+   ([Where state goes](#where-state-goes)).
+3. Move one feature at a time into its own file with its state owner. Keep effect keys and the order
+   of calls unchanged.
+4. Replace the moved code in the host with one call and the callbacks it needs.
+5. Run the focused checks (`compileDebugKotlin`, `ktlintCheck`, `detekt`, the size check), then the
+   full gate, then use every moved page on a phone.
+6. In the pull request, list each moved page and what to try on it.
+
+## Migration
+
+Code written before this guide does not all follow it yet. Known gaps, to fix when the code is next
+worked on:
+
+- `FilePickerScreen` is still one long function with a file-level complexity suppression. The current
+  destination, the open map tool, the drawer and the pending mission route choices are loose
+  variables in it; one navigation owner should hold them, leaving the host a thin router.
+- `FilePickerScreen.Dialogs.kt` holds several unrelated dialogs and should be one file per dialog
+  family. The other dotted `FilePickerScreen.*.kt` files hold page parts that feature packages now
+  import (`SectionCard`, `PageScrollbar`, the Send to watch sections); they should move next to the
+  page that uses them, or to one shared components file.
+- `CompanionMapScreen` is being split into owners for offline maps, selection, discovery and the
+  camera. The `map` package also has many very small `*Actions` files that should fold back into
+  their owners.
+- The Library panel (`PhoneLibraryPanelInputs`) still receives four view models; its content should
+  get UI state and callbacks instead.
+- Hundreds of older UI composables use lowerCamelCase and about 80 files suppress `FunctionNaming`; rename
+  them as their files are reworked.

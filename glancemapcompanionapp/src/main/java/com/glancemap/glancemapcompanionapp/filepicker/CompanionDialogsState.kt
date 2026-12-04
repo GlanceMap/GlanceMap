@@ -1,0 +1,214 @@
+package com.glancemap.glancemapcompanionapp.filepicker
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import com.glancemap.glancemapcompanionapp.CompanionAdaptiveSpec
+import com.glancemap.glancemapcompanionapp.FileTransferViewModel
+import com.glancemap.glancemapcompanionapp.GeneratedPhoneFile
+import com.glancemap.glancemapcompanionapp.RefugesImportDialog
+import com.glancemap.glancemapcompanionapp.RoutingDownloadDialog
+
+/** Which of the companion screen's dialogs is open; any page may open one. */
+@Stable
+internal class CompanionDialogsState(
+    launchDialog: CompanionLaunchDialog?,
+) {
+    var showCancel by mutableStateOf(false)
+    var quickGuideMode by mutableStateOf(QuickGuideMode.GENERAL)
+    var showHowTo by mutableStateOf(false)
+    var showWelcome by mutableStateOf(launchDialog == CompanionLaunchDialog.WELCOME)
+    var showWhatsNew by mutableStateOf(launchDialog == CompanionLaunchDialog.WHATS_NEW)
+    var showDebug by mutableStateOf(false)
+    var showRefuges by mutableStateOf(false)
+    var showRouting by mutableStateOf(false)
+
+    fun openGuide(mode: QuickGuideMode) {
+        quickGuideMode = mode
+        showHowTo = true
+    }
+}
+
+@Composable
+internal fun rememberCompanionDialogsState(launch: CompanionLaunchDialog?): CompanionDialogsState =
+    remember(launch) {
+        CompanionDialogsState(launch)
+    }
+
+/** The dialogs drawn above every page of the companion screen. */
+@Composable
+internal fun CompanionDialogsHost(
+    dialogs: CompanionDialogsState,
+    viewModel: FileTransferViewModel,
+    adaptive: CompanionAdaptiveSpec,
+    saveGeneratedFilesOnPhone: (List<GeneratedPhoneFile>) -> Unit,
+) {
+    CompanionInfoDialogs(dialogs, viewModel, adaptive)
+    CompanionDownloadDialogs(dialogs, viewModel, adaptive, saveGeneratedFilesOnPhone)
+}
+
+@Composable
+private fun CompanionInfoDialogs(
+    dialogs: CompanionDialogsState,
+    viewModel: FileTransferViewModel,
+    adaptive: CompanionAdaptiveSpec,
+) {
+    val context = LocalContext.current
+    if (dialogs.showDebug) {
+        val debugCaptureState by viewModel.debugCaptureState.collectAsState()
+        DebugCaptureDialog(
+            context = context,
+            viewModel = viewModel,
+            debugCaptureState = debugCaptureState,
+            onDismiss = { dialogs.showDebug = false },
+        )
+    }
+
+    if (dialogs.showWelcome) {
+        CompanionWelcomeSheet(
+            onDismiss = {
+                markCompanionWelcomeDismissed(context)
+                dialogs.showWelcome = false
+            },
+        )
+    } else if (dialogs.showHowTo) {
+        FilePickerQuickGuideDialog(
+            adaptive = adaptive,
+            mode = dialogs.quickGuideMode,
+            onDismiss = { dialogs.showHowTo = false },
+        )
+    }
+
+    if (dialogs.showWhatsNew) {
+        WhatsNewDialog(onDismiss = { dialogs.showWhatsNew = false })
+    }
+
+    if (dialogs.showCancel) {
+        CancelTransferDialog(
+            onConfirm = {
+                viewModel.cancelTransfer()
+                dialogs.showCancel = false
+            },
+            onDismiss = { dialogs.showCancel = false },
+        )
+    }
+}
+
+@Composable
+private fun CompanionDownloadDialogs(
+    dialogs: CompanionDialogsState,
+    viewModel: FileTransferViewModel,
+    adaptive: CompanionAdaptiveSpec,
+    saveGeneratedFilesOnPhone: (List<GeneratedPhoneFile>) -> Unit,
+) {
+    val context = LocalContext.current
+    val uiState by viewModel.uiState.collectAsState()
+    LaunchedEffect(dialogs.showRefuges, dialogs.showRouting) {
+        if (!dialogs.showRefuges && !dialogs.showRouting) return@LaunchedEffect
+        if (dialogs.showRefuges) {
+            viewModel.resetPoiImportProgress()
+        }
+        if (dialogs.showRouting) {
+            viewModel.resetRoutingDownloadProgress()
+        }
+        viewModel.findWatchNodes()
+    }
+
+    LaunchedEffect(dialogs.showRefuges, dialogs.showRouting, uiState.selectedWatch?.id) {
+        if (!dialogs.showRefuges && !dialogs.showRouting) return@LaunchedEffect
+        if (uiState.selectedWatch != null) {
+            viewModel.refreshWatchInstalledMaps(
+                context = context,
+                showToastIfUnavailable = false,
+            )
+        }
+    }
+
+    if (dialogs.showRefuges) {
+        RefugesDialog(dialogs, viewModel, adaptive, saveGeneratedFilesOnPhone)
+    }
+    if (dialogs.showRouting) {
+        RoutingDialog(dialogs, viewModel, adaptive, saveGeneratedFilesOnPhone)
+    }
+}
+
+@Composable
+private fun RefugesDialog(
+    dialogs: CompanionDialogsState,
+    viewModel: FileTransferViewModel,
+    adaptive: CompanionAdaptiveSpec,
+    saveGeneratedFilesOnPhone: (List<GeneratedPhoneFile>) -> Unit,
+) {
+    val context = LocalContext.current
+    val uiState by viewModel.uiState.collectAsState()
+    val isImportingRefuges by viewModel.isImportingRefuges.collectAsState()
+    val poiImportProgress by viewModel.poiImportProgress.collectAsState()
+    val lastRefugesRequest by viewModel.lastRefugesRequest.collectAsState()
+    val refugesRegionPresets by viewModel.refugesRegionPresets.collectAsState()
+    val useDetailedRefugesRegionPresets by viewModel.useDetailedRefugesRegionPresets.collectAsState()
+    val watchInstalledMaps by viewModel.watchInstalledMaps.collectAsState()
+    val watchInstalledCoverageAreas by viewModel.watchInstalledCoverageAreas.collectAsState()
+    val isLoadingWatchInstalledMaps by viewModel.isLoadingWatchInstalledMaps.collectAsState()
+    val watchInstalledMapsStatusMessage by viewModel.watchInstalledMapsStatusMessage.collectAsState()
+    val lastImportedPoiFile by viewModel.lastImportedPoiFile.collectAsState()
+    RefugesImportDialog(
+        context = context,
+        adaptive = adaptive,
+        viewModel = viewModel,
+        uiState = uiState,
+        isImportingRefuges = isImportingRefuges,
+        poiImportProgress = poiImportProgress,
+        lastRefugesRequest = lastRefugesRequest,
+        refugesRegionPresets = refugesRegionPresets,
+        useDetailedRefugesRegionPresets = useDetailedRefugesRegionPresets,
+        onUseDetailedRefugesRegionPresetsChange = { enabled ->
+            viewModel.setUseDetailedRefugesRegionPresets(context, enabled)
+        },
+        watchInstalledMaps = watchInstalledMaps,
+        watchInstalledCoverageAreas = watchInstalledCoverageAreas,
+        isLoadingWatchInstalledMaps = isLoadingWatchInstalledMaps,
+        watchInstalledMapsStatusMessage = watchInstalledMapsStatusMessage,
+        lastImportedPoiFile = lastImportedPoiFile,
+        saveGeneratedFilesOnPhone = saveGeneratedFilesOnPhone,
+        onDismiss = { dialogs.showRefuges = false },
+    )
+}
+
+@Composable
+private fun RoutingDialog(
+    dialogs: CompanionDialogsState,
+    viewModel: FileTransferViewModel,
+    adaptive: CompanionAdaptiveSpec,
+    saveGeneratedFilesOnPhone: (List<GeneratedPhoneFile>) -> Unit,
+) {
+    val context = LocalContext.current
+    val uiState by viewModel.uiState.collectAsState()
+    val isDownloadingRouting by viewModel.isDownloadingRouting.collectAsState()
+    val routingDownloadProgress by viewModel.routingDownloadProgress.collectAsState()
+    val watchInstalledMaps by viewModel.watchInstalledMaps.collectAsState()
+    val watchInstalledCoverageAreas by viewModel.watchInstalledCoverageAreas.collectAsState()
+    val isLoadingWatchInstalledMaps by viewModel.isLoadingWatchInstalledMaps.collectAsState()
+    val watchInstalledMapsStatusMessage by viewModel.watchInstalledMapsStatusMessage.collectAsState()
+    val lastRoutingDownloadedFiles by viewModel.lastRoutingDownloadedFiles.collectAsState()
+    RoutingDownloadDialog(
+        context = context,
+        adaptive = adaptive,
+        viewModel = viewModel,
+        uiState = uiState,
+        isDownloadingRouting = isDownloadingRouting,
+        routingDownloadProgress = routingDownloadProgress,
+        watchInstalledMaps = watchInstalledMaps,
+        watchInstalledCoverageAreas = watchInstalledCoverageAreas,
+        isLoadingWatchInstalledMaps = isLoadingWatchInstalledMaps,
+        watchInstalledMapsStatusMessage = watchInstalledMapsStatusMessage,
+        lastRoutingDownloadedFiles = lastRoutingDownloadedFiles,
+        saveGeneratedFilesOnPhone = saveGeneratedFilesOnPhone,
+        onDismiss = { dialogs.showRouting = false },
+    )
+}
