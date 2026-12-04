@@ -2093,6 +2093,9 @@
     <string name="map_tools_settings_activity_summary">%1$s · pesos y entradas de enrutamiento</string>
 
     <string name="map_tools_settings_backpack_weight">Peso de la mochila: %1$.1f kg</string>
+    <string name="map_tools_settings_resting_kcal">Energía en reposo: %1$,d kcal / día</string>
+    <string name="map_tools_settings_resting_kcal_auto">Energía en reposo: ≈ %1$,d kcal / día (según el peso)</string>
+    <string name="map_tools_settings_resting_kcal_reset">Usar la estimación según el peso</string>
 
     <string name="map_tools_settings_bike_weight">Peso de bicicleta: %1$.1f kg</string>
 

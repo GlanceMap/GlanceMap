@@ -3745,6 +3745,9 @@
 
 
     <string name="map_tools_settings_backpack_weight">Rucksackgewicht: %1$.1f kg</string>
+    <string name="map_tools_settings_resting_kcal">Ruheenergie: %1$,d kcal / Tag</string>
+    <string name="map_tools_settings_resting_kcal_auto">Ruheenergie: ≈ %1$,d kcal / Tag (aus dem Körpergewicht)</string>
+    <string name="map_tools_settings_resting_kcal_reset">Schätzung aus dem Körpergewicht verwenden</string>
 
 
 

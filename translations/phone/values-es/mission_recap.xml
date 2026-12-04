@@ -73,6 +73,21 @@
     <string name="day_schedule_hours">%1$d h</string>
 
     <string name="day_schedule_hours_minutes">%1$d h %2$02d</string>
+    <string name="day_sheet_energy_per_person">≈ %1$s kcal / persona</string>
+    <string name="day_sheet_energy_split">%1$s caminata + %2$s reposo</string>
+    <string name="day_sheet_energy_resting_only">Día de descanso</string>
+    <string name="day_sheet_energy_info_title">Energía para este día</string>
+    <string name="day_sheet_energy_info">Caminata es el gasto de la marcha, calculado a partir de tu peso, la mochila y el ritmo previsto. Reposo cubre el resto del día, a partir de tu peso o de la energía en reposo definida en tu perfil. El total es la comida que debes prever.</string>
+    <string name="day_sheet_meals_tap_hint">Toca una comida para alternar entre Llevar · Suministrado · No. Mantén pulsado para borrar.</string>
+    <string name="day_sheet_meal_to_plan">Por planificar</string>
+    <string name="day_sheet_night">Noche</string>
+    <string name="day_sheet_night_other">Otra</string>
+    <string name="day_sheet_night_none">Ninguna</string>
+    <plurals name="day_sheet_food">
+        <item quantity="one">Comida · %1$d excursionista</item>
+        <item quantity="many">Comida · %1$d excursionistas</item>
+        <item quantity="other">Comida · %1$d excursionistas</item>
+    </plurals>
 
     <string name="day_schedule_minutes">%1$d min</string>
 
@@ -84,13 +99,8 @@
 
     <string name="day_schedule_start_title">Día %1$d hora de inicio</string>
 
-    <string name="day_sheet_burn">Quema</string>
-
-    <string name="day_sheet_day_need">Día de necesidad ♥ %1$s kcal / persona</string>
-
     <string name="day_sheet_meal_provided">Suministrado</string>
 
-    <plurals name="day_sheet_meals"><item quantity="one">Comidas · %1$d excursionista</item><item quantity="other">Comidas · %1$d excursionistas</item><item quantity="many">Comidas · %1$d excursionistas</item></plurals>
     <string name="day_sheet_more">Más acciones de día</string>
 
     <string name="day_sheet_move_earlier">Muévete antes.</string>
@@ -139,15 +149,11 @@
 
     <string name="recap_breakfast_short">B</string>
 
-    <string name="recap_burn_per_person">Quema / persona</string>
-
     <string name="recap_day_number">Día %1$d</string>
 
     <string name="recap_dinner_short">D</string>
 
     <string name="recap_distance">Distancia</string>
-
-    <string name="recap_energy_hint">Las estimaciones de quemados usan su peso de perfil, el paquete y el ritmo previsto.</string>
 
     <string name="recap_kcal">Entendido %1$s kcal</string>
 
@@ -161,6 +167,9 @@
 
 
     <string name="recap_night_to_book">%1$s · para reservar</string>
+    <string name="recap_night_to_plan">Noche por planificar</string>
+    <string name="recap_food_per_hiker">Comida / excursionista</string>
+    <string name="recap_food_info_title">Energía para el viaje</string>
 
     <string name="recap_nights_to_book">Noches para reservar</string>
 

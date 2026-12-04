@@ -2033,6 +2033,9 @@
     <string name="map_tools_settings_activity_summary">%1$s · pesi e ingressi di routing</string>
 
     <string name="map_tools_settings_backpack_weight">Zaino peso: %1$.1f kg</string>
+    <string name="map_tools_settings_resting_kcal">Energia a riposo: %1$,d kcal / giorno</string>
+    <string name="map_tools_settings_resting_kcal_auto">Energia a riposo: ≈ %1$,d kcal / giorno (dal peso corporeo)</string>
+    <string name="map_tools_settings_resting_kcal_reset">Usa la stima dal peso corporeo</string>
 
     <string name="map_tools_settings_bike_weight">Peso della bici: %1$.1f kg</string>
 

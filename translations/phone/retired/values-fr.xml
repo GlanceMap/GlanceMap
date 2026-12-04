@@ -30,4 +30,18 @@
     <string name="briefing_preparing_gpx_forecast_location">Préparation de la position météo du GPX…</string>
     <string name="briefing_loading_route_forecast">Chargement des prévisions sur l’itinéraire…</string>
     <string name="briefing_load_route_weather">Charger la météo de l’itinéraire</string>
+    <string name="adventure_daily_start_hint">Utilisée pour chaque jour de randonnée. Vous pouvez la modifier pour un jour précis.</string>
+    <string name="adventure_incomplete_distance">Itinéraires manquants : %1$d · les totaux de distance et de dénivelé sont incomplets</string>
+    <string name="adventure_nights_to_book">Nuits à réserver : %1$d</string>
+    <string name="adventure_overnight">Nuit après cette journée</string>
+    <string name="adventure_unplanned_items">Repas ou nuits restant à planifier : %1$d</string>
+    <string name="day_sheet_burn">Dépense</string>
+    <string name="day_sheet_day_need">Besoin journalier ≈ %1$s kcal / personne</string>
+    <plurals name="day_sheet_meals">
+        <item quantity="one">Repas · %1$d randonneur</item>
+        <item quantity="many">Repas · %1$d randonneurs</item>
+        <item quantity="other">Repas · %1$d randonneurs</item>
+    </plurals>
+    <string name="recap_burn_per_person">Dépense / personne</string>
+    <string name="recap_energy_hint">Les estimations de dépense utilisent le poids de votre profil, votre sac et l’allure prévue.</string>
 </resources>

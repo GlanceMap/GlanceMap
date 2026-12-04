@@ -3,7 +3,6 @@
     <string name="recap_day_number">Jour %1$d</string>
     <string name="recap_distance">Distance</string>
     <string name="recap_walking">Marche</string>
-    <string name="recap_burn_per_person">Dépense / personne</string>
     <string name="recap_meals_to_pack">Repas à emporter</string>
     <string name="recap_nights_to_book">Nuits à réserver</string>
     <string name="recap_meal_breakdown">À emporter · Petit-déjeuner %1$d · Déjeuner %2$d · Dîner %3$d · Fournis %4$d</string>
@@ -16,7 +15,9 @@
     <string name="recap_dinner_short">S</string>
     <string name="recap_meal_state">%1$s : %2$s</string>
     <string name="recap_night_to_book">%1$s · à réserver</string>
-    <string name="recap_energy_hint">Les estimations de dépense utilisent le poids de votre profil, votre sac et l’allure prévue.</string>
+    <string name="recap_night_to_plan">Nuit à prévoir</string>
+    <string name="recap_food_per_hiker">Nourriture / randonneur</string>
+    <string name="recap_food_info_title">Énergie pour le séjour</string>
     <string name="adventure_menu">Actions de l’aventure</string>
     <string name="adventure_duplicate">Dupliquer comme scénario</string>
     <string name="adventure_duplicate_title">Dupliquer comme scénario</string>
@@ -81,12 +82,20 @@
     <string name="day_schedule_minutes">%1$d min</string>
     <string name="day_schedule_hours">%1$d h</string>
     <string name="day_schedule_hours_minutes">%1$d h %2$02d</string>
-    <string name="day_sheet_burn">Dépense</string>
-    <string name="day_sheet_day_need">Besoin journalier ≈ %1$s kcal / personne</string>
-    <plurals name="day_sheet_meals">
-        <item quantity="one">Repas · %1$d randonneur</item>
-        <item quantity="many">Repas · %1$d randonneurs</item>
-        <item quantity="other">Repas · %1$d randonneurs</item>
+    <string name="day_sheet_energy_per_person">≈ %1$s kcal / personne</string>
+    <string name="day_sheet_energy_split">%1$s randonnée + %2$s repos</string>
+    <string name="day_sheet_energy_resting_only">Jour de repos</string>
+    <string name="day_sheet_energy_info_title">Énergie de la journée</string>
+    <string name="day_sheet_energy_info">Randonnée correspond à la dépense de la marche, calculée à partir de votre poids, de votre sac et de l’allure prévue. Repos couvre le reste de la journée, à partir de votre poids ou de l’énergie au repos définie dans votre profil. Le total indique la nourriture à prévoir.</string>
+    <string name="day_sheet_meals_tap_hint">Touchez un repas pour alterner entre À emporter · Fourni · Non. Appui long pour effacer.</string>
+    <string name="day_sheet_meal_to_plan">À prévoir</string>
+    <string name="day_sheet_night">Nuit</string>
+    <string name="day_sheet_night_other">Autre</string>
+    <string name="day_sheet_night_none">Aucune</string>
+    <plurals name="day_sheet_food">
+        <item quantity="one">Nourriture · %1$d randonneur</item>
+        <item quantity="many">Nourriture · %1$d randonneurs</item>
+        <item quantity="other">Nourriture · %1$d randonneurs</item>
     </plurals>
     <string name="day_sheet_meal_provided">Fourni</string>
     <string name="day_sheet_notes">Notes</string>

@@ -39,7 +39,21 @@
     <string name="adventure_use_route_replace">Utiliser %1$s pour %2$s ? Le GPX de chaque jour de randonnée sera remplacé et le nouvel itinéraire sera réparti sur les jours.</string>
     <string name="adventure_route_waiting">Ouvrez ou créez l’aventure qui doit utiliser ce GPX.</string>
     <string name="adventure_daily_start">Heure de départ habituelle</string>
-    <string name="adventure_daily_start_hint">Utilisée pour chaque jour de randonnée. Vous pouvez la modifier pour un jour précis.</string>
+    <string name="adventure_days">Jours</string>
+    <string name="adventure_fewer_days">Un jour de moins</string>
+    <string name="adventure_more_days">Un jour de plus</string>
+    <string name="adventure_fewer_hikers">Un randonneur de moins</string>
+    <string name="adventure_more_hikers">Un randonneur de plus</string>
+    <string name="adventure_breaks_per_day">Pauses par jour</string>
+    <string name="adventure_load_gpx_hint">Facultatif · vous pourrez en ajouter ou en tracer un plus tard</string>
+    <string name="adventure_gpx_stats">%1$s · ↑%2$d m · ≈ %3$s de marche</string>
+    <string name="adventure_remove_gpx">Retirer ce GPX</string>
+    <string name="adventure_walking_per_day">≈ %1$s de marche par jour</string>
+    <string name="adventure_split_equally_by">Répartir équitablement selon</string>
+    <string name="adventure_split_time">Durée</string>
+    <string name="adventure_split_climb">Dénivelé</string>
+    <string name="adventure_add_notes">Ajouter des notes</string>
+    <string name="adventure_create">Créer</string>
     <string name="adventure_route_to_choose">Planifier cette étape</string>
     <string name="adventure_route_missing">Itinéraire à choisir ou à remplacer</string>
     <string name="adventure_meals_per_person">Repas · par personne</string>
@@ -51,7 +65,6 @@
     <string name="adventure_provided">Fourni / à acheter</string>
     <string name="adventure_skip">Non nécessaire</string>
     <string name="adventure_to_pack">%1$d à emporter</string>
-    <string name="adventure_overnight">Nuit après cette journée</string>
     <string name="adventure_bivouac">Bivouac</string>
     <string name="adventure_refuge">Refuge</string>
     <string name="adventure_campsite">Camping</string>
@@ -69,9 +82,16 @@
     <string name="adventure_overview">Vue d’ensemble de l’aventure</string>
     <string name="adventure_meals_to_carry">Portions à emporter : %1$d · Voir le détail</string>
     <string name="adventure_meal_totals">À emporter · Petit-déjeuner : %1$d · Déjeuner : %2$d · Dîner : %3$d\nFournis ou à acheter : %4$d</string>
-    <string name="adventure_incomplete_distance">Itinéraires manquants : %1$d · les totaux de distance et de dénivelé sont incomplets</string>
-    <string name="adventure_nights_to_book">Nuits à réserver : %1$d</string>
-    <string name="adventure_unplanned_items">Repas ou nuits restant à planifier : %1$d</string>
+    <plurals name="adventure_routes_missing">
+        <item quantity="one">%1$d itinéraire manquant</item>
+        <item quantity="many">%1$d itinéraires manquants</item>
+        <item quantity="other">%1$d itinéraires manquants</item>
+    </plurals>
+    <plurals name="adventure_items_to_plan">
+        <item quantity="one">%1$d repas ou nuit à prévoir</item>
+        <item quantity="many">%1$d repas ou nuits à prévoir</item>
+        <item quantity="other">%1$d repas ou nuits à prévoir</item>
+    </plurals>
     <string name="adventure_location_needed">Choisissez un lieu pour la météo</string>
     <string name="adventure_weather_date_needed">Ajoutez des dates pour consulter la météo</string>
     <string name="adventure_forecast_later">Prévisions disponibles à l’approche du départ</string>

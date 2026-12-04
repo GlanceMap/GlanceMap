@@ -30,4 +30,14 @@
     <string name="map_tools_maps_settings_zoom_summary">Zoom-Tasten, Standard-Skala und Zoom-Limits</string>
     <string name="map_tools_maps_zoom_range_heading">Zoombereich</string>
     <string name="mission_plan_gusts_value_km_h">"Böen %1$d km/h"</string>
+    <string name="adventure_daily_start_hint">Gilt für jeden Wandertag. Du kannst sie für einzelne Tage ändern.</string>
+    <string name="adventure_incomplete_distance">Routen fehlen: %1$d · Entfernungs- und Höhengesamtwerte sind unvollständig</string>
+    <string name="adventure_nights_to_book">Nächte zum Buchen: %1$d</string>
+    <string name="adventure_overnight">Nacht nach diesem Tag</string>
+    <string name="adventure_unplanned_items">Noch zu planende Mahlzeiten oder Übernachtungen: %1$d</string>
+    <string name="day_sheet_burn">Brennen</string>
+    <string name="day_sheet_day_need">Tag benötigen ≈ %1$s kcal / Person</string>
+    <plurals name="day_sheet_meals"><item quantity="one">Mahlzeiten · %1$d Wanderer</item><item quantity="other">Mahlzeiten · %1$d Wanderer</item></plurals>
+    <string name="recap_burn_per_person">Brennen / Person</string>
+    <string name="recap_energy_hint">Burn-Schätzungen verwenden Ihr Profilgewicht, Pack und das geplante Tempo.</string>
 </resources>

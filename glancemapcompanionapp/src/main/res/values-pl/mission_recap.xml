@@ -73,6 +73,22 @@
     <string name="day_schedule_hours">%1$d h</string>
 
     <string name="day_schedule_hours_minutes">%1$d h %2$02d</string>
+    <string name="day_sheet_energy_per_person">≈ %1$s kcal / osobę</string>
+    <string name="day_sheet_energy_split">%1$s wędrówka + %2$s odpoczynek</string>
+    <string name="day_sheet_energy_resting_only">Dzień odpoczynku</string>
+    <string name="day_sheet_energy_info_title">Energia na ten dzień</string>
+    <string name="day_sheet_energy_info">Wędrówka to energia zużyta na marsz, liczona z masy ciała, plecaka i planowanego tempa. Odpoczynek obejmuje resztę dnia i jest liczony z masy ciała lub energii spoczynkowej ustawionej w profilu. Suma to jedzenie do zaplanowania.</string>
+    <string name="day_sheet_meals_tap_hint">Dotknij posiłku, aby przełączać: Zabierz · Zapewniony · Nie. Przytrzymaj, aby wyczyścić.</string>
+    <string name="day_sheet_meal_to_plan">Do zaplanowania</string>
+    <string name="day_sheet_night">Nocleg</string>
+    <string name="day_sheet_night_other">Inny</string>
+    <string name="day_sheet_night_none">Brak</string>
+    <plurals name="day_sheet_food">
+        <item quantity="one">Jedzenie · %1$d turysta</item>
+        <item quantity="few">Jedzenie · %1$d turystów</item>
+        <item quantity="many">Jedzenie · %1$d turystów</item>
+        <item quantity="other">Jedzenie · %1$d turysty</item>
+    </plurals>
 
     <string name="day_schedule_minutes">%1$d min.</string>
 
@@ -84,13 +100,8 @@
 
     <string name="day_schedule_start_title">Dzień %1$d czas rozpoczęcia</string>
 
-    <string name="day_sheet_burn">Burn</string>
-
-    <string name="day_sheet_day_need">Potrzeba dnia: %1$s kcal / osoba</string>
-
     <string name="day_sheet_meal_provided">Pod warunkiem</string>
 
-    <plurals name="day_sheet_meals"><item quantity="one">Posiłki · %1$d turysta</item><item quantity="few">Posiłki · %1$d turyści</item><item quantity="many">Posiłki · %1$d turyści</item><item quantity="other">Posiłki · %1$d turyści</item></plurals>
     <string name="day_sheet_more">Więcej działań dziennych</string>
 
     <string name="day_sheet_move_earlier">Przesuń wcześniej</string>
@@ -139,15 +150,11 @@
 
     <string name="recap_breakfast_short">B</string>
 
-    <string name="recap_burn_per_person">Płomień / osoba</string>
-
     <string name="recap_day_number">Dzień %1$d</string>
 
     <string name="recap_dinner_short">D</string>
 
     <string name="recap_distance">Odległość</string>
-
-    <string name="recap_energy_hint">Według szacunków Burn użyj swojego profilu, pakietu i zaplanowanego tempa.</string>
 
     <string name="recap_kcal">0%1$s kcal</string>
 
@@ -161,6 +168,9 @@
 
 
     <string name="recap_night_to_book">%1$s · do książki</string>
+    <string name="recap_night_to_plan">Nocleg do zaplanowania</string>
+    <string name="recap_food_per_hiker">Jedzenie / turysta</string>
+    <string name="recap_food_info_title">Energia na wyprawę</string>
 
     <string name="recap_nights_to_book">Noce do rezerwacji</string>
 

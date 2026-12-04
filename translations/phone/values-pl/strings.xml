@@ -2093,6 +2093,9 @@
     <string name="map_tools_settings_activity_summary">%1$s · wagony i wejścia do routingu</string>
 
     <string name="map_tools_settings_backpack_weight">Masa opakowania: %1$.1f kg</string>
+    <string name="map_tools_settings_resting_kcal">Energia spoczynkowa: %1$,d kcal / dzień</string>
+    <string name="map_tools_settings_resting_kcal_auto">Energia spoczynkowa: ≈ %1$,d kcal / dzień (z masy ciała)</string>
+    <string name="map_tools_settings_resting_kcal_reset">Użyj szacunku z masy ciała</string>
 
     <string name="map_tools_settings_bike_weight">Masa rowerowa: %1$.1f kg</string>
 

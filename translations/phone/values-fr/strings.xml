@@ -1547,6 +1547,9 @@ Pourquoi cela serait utile :
     <string name="map_tools_settings_activity_summary">%1$s · poids et paramètres de calcul d’itinéraire</string>
     <string name="map_tools_settings_body_weight">Poids : %1$.1f kg</string>
     <string name="map_tools_settings_backpack_weight">Poids du sac à dos : %1$.1f kg</string>
+    <string name="map_tools_settings_resting_kcal">Énergie au repos : %1$,d kcal / jour</string>
+    <string name="map_tools_settings_resting_kcal_auto">Énergie au repos : ≈ %1$,d kcal / jour (selon le poids)</string>
+    <string name="map_tools_settings_resting_kcal_reset">Utiliser l’estimation selon le poids</string>
     <string name="map_tools_settings_bike_weight">Poids du vélo : %1$.1f kg</string>
     <string name="map_tools_settings_sensors_heading">Capacités des capteurs</string>
     <string name="map_tools_settings_sensor_available">Disponible</string>

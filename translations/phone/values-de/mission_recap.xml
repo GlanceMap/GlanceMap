@@ -145,6 +145,20 @@
 
 
     <string name="day_schedule_hours_minutes">%1$d h %2$02d</string>
+    <string name="day_sheet_energy_per_person">≈ %1$s kcal / Person</string>
+    <string name="day_sheet_energy_split">%1$s Wandern + %2$s Ruhe</string>
+    <string name="day_sheet_energy_resting_only">Ruhetag</string>
+    <string name="day_sheet_energy_info_title">Energie für diesen Tag</string>
+    <string name="day_sheet_energy_info">Wandern ist der Verbrauch beim Gehen, berechnet aus Körpergewicht, Rucksack und geplantem Tempo. Ruhe deckt den Rest des Tages ab, aus dem Körpergewicht oder der in Ihrem Profil festgelegten Ruheenergie. Die Summe ist das, wofür Sie Verpflegung planen.</string>
+    <string name="day_sheet_meals_tap_hint">Tippen Sie auf eine Mahlzeit, um zwischen Mitnehmen · Vorgesehen · Nein zu wechseln. Lange drücken zum Löschen.</string>
+    <string name="day_sheet_meal_to_plan">Zu planen</string>
+    <string name="day_sheet_night">Nacht</string>
+    <string name="day_sheet_night_other">Andere</string>
+    <string name="day_sheet_night_none">Keine</string>
+    <plurals name="day_sheet_food">
+        <item quantity="one">Verpflegung · %1$d Wanderer</item>
+        <item quantity="other">Verpflegung · %1$d Wanderer</item>
+    </plurals>
 
 
 
@@ -168,11 +182,7 @@
 
 
 
-    <string name="day_sheet_burn">Brennen</string>
 
-
-
-    <string name="day_sheet_day_need">Tag benötigen ≈ %1$s kcal / Person</string>
 
 
 
@@ -180,7 +190,6 @@
 
 
 
-    <plurals name="day_sheet_meals"><item quantity="one">Mahlzeiten · %1$d Wanderer</item><item quantity="other">Mahlzeiten · %1$d Wanderer</item></plurals>
     <string name="day_sheet_more">Mehr Tagesaktionen</string>
 
 
@@ -283,8 +292,6 @@
 
 
 
-    <string name="recap_burn_per_person">Brennen / Person</string>
-
 
 
     <string name="recap_day_number">Tag %1$d</string>
@@ -298,8 +305,6 @@
     <string name="recap_distance">Entfernung</string>
 
 
-
-    <string name="recap_energy_hint">Burn-Schätzungen verwenden Ihr Profilgewicht, Pack und das geplante Tempo.</string>
 
 
 
@@ -327,6 +332,9 @@
 
 
     <string name="recap_night_to_book">%1$s · zum Buch</string>
+    <string name="recap_night_to_plan">Nacht zu planen</string>
+    <string name="recap_food_per_hiker">Verpflegung / Wanderer</string>
+    <string name="recap_food_info_title">Energie für die Tour</string>
 
 
 

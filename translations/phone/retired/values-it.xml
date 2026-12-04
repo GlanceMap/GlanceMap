@@ -30,4 +30,14 @@
     <string name="map_tools_maps_settings_zoom_summary">Pulsanti Zoom, scala predefinita e limiti di zoom</string>
     <string name="map_tools_maps_zoom_range_heading">Gamma di zoom</string>
     <string name="mission_plan_gusts_value_km_h">"bufe %1$d km/h"</string>
+    <string name="adventure_daily_start_hint">Usato per ogni giorno di escursione. Puoi cambiarlo per un singolo giorno.</string>
+    <string name="adventure_incomplete_distance">Percorsi mancanti: %1$d · distanza e totali di elevazione sono incompleti</string>
+    <string name="adventure_nights_to_book">Notti da prenotare: %1$d</string>
+    <string name="adventure_overnight">Notte dopo questo giorno</string>
+    <string name="adventure_unplanned_items">Pasti o pernottamenti ancora da pianificare: %1$d</string>
+    <string name="day_sheet_burn">Bruciare</string>
+    <string name="day_sheet_day_need">Giorno bisogno ≈ %1$s kcal / persona</string>
+    <plurals name="day_sheet_meals"><item quantity="one">Pasti · %1$d escursioni</item><item quantity="other">Pasti · %1$d escursioni</item><item quantity="many">Pasti · %1$d escursioni</item></plurals>
+    <string name="recap_burn_per_person">Bruciare / persona</string>
+    <string name="recap_energy_hint">Le stime di masterizzazione utilizzano il peso del tuo profilo, il pacchetto e il ritmo pianificato.</string>
 </resources>

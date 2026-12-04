@@ -30,8 +30,21 @@
     <string name="adventure_custom_weather_location">Utilizzare un\'altra posizione meteo</string>
 
     <string name="adventure_daily_start">Tempo di inizio solitario</string>
-
-    <string name="adventure_daily_start_hint">Usato per ogni giorno di escursione. Puoi cambiarlo per un singolo giorno.</string>
+    <string name="adventure_days">Giorni</string>
+    <string name="adventure_fewer_days">Un giorno in meno</string>
+    <string name="adventure_more_days">Un giorno in più</string>
+    <string name="adventure_fewer_hikers">Un escursionista in meno</string>
+    <string name="adventure_more_hikers">Un escursionista in più</string>
+    <string name="adventure_breaks_per_day">Pause al giorno</string>
+    <string name="adventure_load_gpx_hint">Facoltativo · puoi aggiungerne o disegnarne uno più tardi</string>
+    <string name="adventure_gpx_stats">%1$s · ↑%2$d m · ≈ %3$s di cammino</string>
+    <string name="adventure_remove_gpx">Rimuovi questo GPX</string>
+    <string name="adventure_walking_per_day">≈ %1$s di cammino al giorno</string>
+    <string name="adventure_split_equally_by">Dividi equamente per</string>
+    <string name="adventure_split_time">Tempo</string>
+    <string name="adventure_split_climb">Dislivello</string>
+    <string name="adventure_add_notes">Aggiungi note</string>
+    <string name="adventure_create">Crea</string>
 
 
     <string name="adventure_dates_invalid">Scegli una data di fine su o dopo l\'inizio, entro un anno.</string>
@@ -70,8 +83,6 @@
 
     <string name="adventure_import_gpx">Importazione GPX</string>
 
-    <string name="adventure_incomplete_distance">Percorsi mancanti: %1$d · distanza e totali di elevazione sono incompleti</string>
-
     <string name="adventure_library_routes">Dalla tua biblioteca</string>
 
     <string name="adventure_list">Avventure</string>
@@ -96,6 +107,16 @@
     <string name="adventure_lunch">Pranzo</string>
 
     <string name="adventure_meal_totals">Per preparare · Colazione: %1$d · Pranzo: %2$d · Cena: %3$d\nFornito o acquistato: %4$d</string>
+    <plurals name="adventure_routes_missing">
+        <item quantity="one">Manca %1$d percorso</item>
+        <item quantity="many">Mancano %1$d percorsi</item>
+        <item quantity="other">Mancano %1$d percorsi</item>
+    </plurals>
+    <plurals name="adventure_items_to_plan">
+        <item quantity="one">%1$d pasto o notte da pianificare</item>
+        <item quantity="many">%1$d pasti o notti da pianificare</item>
+        <item quantity="other">%1$d pasti o notti da pianificare</item>
+    </plurals>
 
     <string name="adventure_meals_per_person">Pasti · per persona</string>
 
@@ -107,15 +128,11 @@
 
     <string name="adventure_new">Nuova avventura</string>
 
-    <string name="adventure_nights_to_book">Notti da prenotare: %1$d</string>
-
     <string name="adventure_no_stay">Nessun pernottamento</string>
 
     <string name="adventure_open_on_map">Aprire sulla mappa</string>
 
     <string name="adventure_other_stay">Altri alloggi</string>
-
-    <string name="adventure_overnight">Notte dopo questo giorno</string>
 
     <string name="adventure_overview">Panoramica delle avventure</string>
 
@@ -152,7 +169,6 @@
     <string name="adventure_to_book">Da prenotare</string>
     <string name="adventure_to_pack">%1$d da preparare</string>
     <string name="adventure_unplanned">Non pianificato</string>
-    <string name="adventure_unplanned_items">Pasti o pernottamenti ancora da pianificare: %1$d</string>
     <string name="adventure_use_route">Usare %1$s per %2$s? È suddiviso tra i giorni escursionistici.</string>
     <string name="adventure_use_route_replace">Usare %1$s per %2$s? Sostituirà il GPX di ogni giorno escursionistico e sarà suddiviso tra i giorni.</string>
     <string name="adventure_weather_date_needed">Aggiungi le date per il meteo</string>

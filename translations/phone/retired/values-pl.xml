@@ -30,4 +30,14 @@
     <string name="map_tools_maps_settings_zoom_summary">Przyciski powiększenia, domyślna skala i granice powiększenia</string>
     <string name="map_tools_maps_zoom_range_heading">Zakres powiększenia</string>
     <string name="mission_plan_gusts_value_km_h">"odstęp %1$d km / h"</string>
+    <string name="adventure_daily_start_hint">Używany na każdy dzień wędrówki. Można go zmienić na jeden dzień.</string>
+    <string name="adventure_incomplete_distance">Brak tras: %1$d · odległość i wysokość całkowita są niekompletne</string>
+    <string name="adventure_nights_to_book">Noce do rezerwacji: %1$d</string>
+    <string name="adventure_overnight">Noc po tym dniu</string>
+    <string name="adventure_unplanned_items">Posiłki lub noclegi do zaplanowania: %1$d</string>
+    <string name="day_sheet_burn">Burn</string>
+    <string name="day_sheet_day_need">Potrzeba dnia: %1$s kcal / osoba</string>
+    <plurals name="day_sheet_meals"><item quantity="one">Posiłki · %1$d turysta</item><item quantity="few">Posiłki · %1$d turyści</item><item quantity="many">Posiłki · %1$d turyści</item><item quantity="other">Posiłki · %1$d turyści</item></plurals>
+    <string name="recap_burn_per_person">Płomień / osoba</string>
+    <string name="recap_energy_hint">Według szacunków Burn użyj swojego profilu, pakietu i zaplanowanego tempa.</string>
 </resources>
