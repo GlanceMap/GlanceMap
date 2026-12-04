@@ -1,6 +1,8 @@
 package com.glancemap.glancemapcompanionapp.hike
 
+import com.glancemap.glancemapcompanionapp.routes.MissionPlanUiState
 import com.glancemap.glancemapcompanionapp.routes.MissionRouteSource
+import com.glancemap.glancemapcompanionapp.routes.RouteLibraryUiState
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -32,6 +34,13 @@ internal class PhoneHikeTabCallbacks(
     /** Starts ticking a mission day as done; the host asks where the hiker really stopped. */
     val onMissionDayDone: (adventureId: String, dayId: String) -> Unit = { _, _ -> },
     val onReopenMissionDay: (dayId: String) -> Unit = {},
+)
+
+/** The Library and Mission state the Activity tab reads to offer its watch and mission actions. */
+internal data class PhoneHikeTodayInputs(
+    val libraryState: RouteLibraryUiState,
+    val missionPlanUiState: MissionPlanUiState,
+    val watchEnabled: Boolean,
 )
 
 /** When the oldest loaded forecast was fetched, as a clock time with the weekday when it is not today. */

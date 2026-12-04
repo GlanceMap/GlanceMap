@@ -10,3 +10,9 @@ style:
     active: false
   WildcardImport:
     active: false
+
+naming:
+  FunctionNaming:
+    # Compose UI functions are PascalCase nouns (Compose API guidelines); see
+    # docs/architecture/phone-app-structure.md. Every other function keeps the default pattern.
+    ignoreAnnotated: ['Composable']
