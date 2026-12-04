@@ -1,4 +1,4 @@
-@file:Suppress("FunctionNaming", "TooManyFunctions") // Small Compose parts of one sheet.
+@file:Suppress("TooManyFunctions")
 
 package com.glancemap.glancemapcompanionapp.gpxopen
 

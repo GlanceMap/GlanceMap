@@ -254,7 +254,6 @@ private fun PhoneGeneralSettings.liveRoutePreset(): BRouterRoutePreset =
  * writes profiles into storage being moved.
  */
 @Composable
-@Suppress("FunctionNaming") // Follow the Compose naming convention for effect-only composables.
 private fun WarmUpPhoneLiveRoute(
     planner: PhoneBRouterRoutePlanner,
     active: Boolean,

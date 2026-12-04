@@ -41,7 +41,7 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 @Composable
-@Suppress("FunctionNaming", "CyclomaticComplexMethod", "LongMethod") // Compose UI functions use uppercase names.
+@Suppress("CyclomaticComplexMethod", "LongMethod")
 internal fun PhoneHikeWorkspace(
     controller: PhoneHikeViewModel,
     start: PhoneHikeStartAction? = null,
@@ -431,7 +431,6 @@ internal fun PhoneHikeWorkspace(
 }
 
 @Composable
-@Suppress("FunctionNaming") // Compose UI functions use uppercase names.
 internal fun PhoneHikeCheckpointLibrary(
     controller: PhoneHikeViewModel,
     missionCheckpoints: List<MissionLibraryCheckpoint>?,
@@ -547,7 +546,6 @@ private fun issueText(issue: PhoneHikeScheduleIssue): String =
     }
 
 /** Says why no forecast matches the start and offers to move it to today or tomorrow. */
-@Suppress("FunctionNaming")
 @Composable
 private fun PhoneHikeScheduleIssueBanner(
     issue: PhoneHikeScheduleIssue,

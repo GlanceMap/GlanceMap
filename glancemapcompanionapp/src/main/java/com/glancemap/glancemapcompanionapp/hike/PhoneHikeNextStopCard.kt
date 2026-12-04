@@ -32,7 +32,6 @@ internal val DistanceColumnWidth = 68.dp
 internal val BadgeColumnWidth = 34.dp
 
 /** Arrival, distance and climb in fixed columns under the stop name, so the rows read as a table. */
-@Suppress("FunctionNaming")
 @Composable
 internal fun StopColumns(
     arrival: String?,
@@ -56,7 +55,6 @@ internal fun StopColumns(
     }
 }
 
-@Suppress("FunctionNaming")
 @Composable
 internal fun ColumnHeader() {
     val color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -79,7 +77,6 @@ internal fun ColumnHeader() {
 }
 
 /** The user's place among the stops: "now" with a fresh fix, else greyed with the time of the last fix. */
-@Suppress("FunctionNaming")
 @Composable
 internal fun YouRow(
     state: PhoneHikeStopsState,
@@ -128,7 +125,6 @@ internal fun YouRow(
  * The next stop in large type: distance, walking time, gain and loss, and arrival. It always has three lines, so
  * a position that comes and goes greys it (values from the last fix, marked "~") without moving the list.
  */
-@Suppress("FunctionNaming")
 @Composable
 internal fun NextStopCard(state: PhoneHikeStopsState) {
     val progress = state.progress

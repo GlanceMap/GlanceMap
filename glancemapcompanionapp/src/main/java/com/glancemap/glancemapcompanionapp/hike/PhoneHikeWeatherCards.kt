@@ -54,7 +54,6 @@ private val hikeClock: DateTimeFormatter get() = PhoneClockFormat.time
  * Warnings for the planned timeline on one line: the first one, with "+N" to show the rest. Nothing is drawn
  * when there is nothing to warn about.
  */
-@Suppress("FunctionNaming")
 @Composable
 internal fun PhoneHikeWeatherAlertsCard(
     summary: PhoneHikeWeatherSummary,
@@ -93,7 +92,6 @@ internal fun PhoneHikeWeatherAlertsCard(
     }
 }
 
-@Suppress("FunctionNaming")
 @Composable
 private fun AlertLine(
     alert: PhoneHikeWeatherAlert,
@@ -143,7 +141,6 @@ private fun AlertLine(
 }
 
 /** What the cursor points at, in two short lines: where and when, then the forecast there. */
-@Suppress("FunctionNaming")
 @Composable
 internal fun PhoneHikeCursorWeatherCard(
     positionLabel: String,
@@ -202,7 +199,6 @@ private fun forecastLine(forecast: WeatherHourlyOutlook): String =
 private const val LOW_VISIBILITY_METERS = 5_000.0
 
 /** Forecast freshness and Open-Meteo attribution on one small line; loading lives in the plan header. */
-@Suppress("FunctionNaming")
 @Composable
 internal fun PhoneHikeWeatherFooter(
     samples: List<PhoneHikeWeatherSample>,

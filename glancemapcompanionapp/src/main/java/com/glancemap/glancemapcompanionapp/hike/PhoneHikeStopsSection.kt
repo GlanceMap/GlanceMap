@@ -82,7 +82,6 @@ internal class PhoneHikeStopsActions(
  * before it; an old fix greys both instead of changing the layout. The header adds a checkpoint or break at the
  * cursor (or on the map), shares the plan, and measures between two stops.
  */
-@Suppress("FunctionNaming")
 @Composable
 internal fun PhoneHikeStopsSection(
     state: PhoneHikeStopsState,
@@ -128,7 +127,6 @@ internal fun PhoneHikeStopsSection(
 }
 
 /** The stop rows, with the "You" row before the next stop; [compared] is non-null while measuring. */
-@Suppress("FunctionNaming")
 @Composable
 private fun StopList(
     state: PhoneHikeStopsState,
@@ -164,7 +162,6 @@ private fun StopList(
 }
 
 /** Distance and walking time between the two stops ticked for measuring. */
-@Suppress("FunctionNaming")
 @Composable
 private fun LegLine(
     pair: List<PhoneHikeRouteWeatherStop>,
@@ -185,7 +182,6 @@ private fun LegLine(
     )
 }
 
-@Suppress("FunctionNaming")
 @Composable
 private fun StopBadge(
     stop: PhoneHikeRouteWeatherStop,
@@ -215,7 +211,7 @@ private class StopLook(
     val passed: Boolean,
 )
 
-@Suppress("FunctionNaming", "LongParameterList")
+@Suppress("LongParameterList")
 @Composable
 private fun StopRow(
     stop: PhoneHikeRouteWeatherStop,
@@ -265,7 +261,6 @@ private fun StopRow(
     }
 }
 
-@Suppress("FunctionNaming")
 @Composable
 private fun StopOutlook(stop: PhoneHikeRouteWeatherStop) {
     val outlook = stop.outlook ?: return
@@ -277,7 +272,6 @@ private fun StopOutlook(stop: PhoneHikeRouteWeatherStop) {
     }
 }
 
-@Suppress("FunctionNaming")
 @Composable
 private fun StopEditButtons(
     stop: PhoneHikeRouteWeatherStop,
@@ -298,7 +292,6 @@ internal fun stopName(stop: PhoneHikeRouteWeatherStop): String =
         if (stop.kind == PhoneHikeStopKind.START) R.string.hike_stop_start else R.string.hike_stop_finish,
     )
 
-@Suppress("FunctionNaming")
 @Composable
 private fun HeaderIcon(
     icon: ImageVector,
@@ -316,7 +309,6 @@ private fun HeaderIcon(
     }
 }
 
-@Suppress("FunctionNaming")
 @Composable
 private fun AddMenu(
     cursorDistance: String?,

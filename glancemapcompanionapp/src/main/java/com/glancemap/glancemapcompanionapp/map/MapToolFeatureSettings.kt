@@ -87,7 +87,6 @@ internal fun MapToolFeatureSettingsSection.titleResource(tool: MapTool): Int =
 
 /** Settings remain panel content so returning to a live tool is a normal Back transition. */
 @Composable
-@Suppress("FunctionNaming") // Public Compose entry points follow the project's screen naming convention.
 internal fun MapToolFeatureSettingsContent(
     tool: MapTool,
     section: MapToolFeatureSettingsSection,

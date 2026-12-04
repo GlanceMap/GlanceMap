@@ -1,5 +1,3 @@
-@file:Suppress("FunctionNaming")
-
 package com.glancemap.glancemapcompanionapp
 
 import android.content.Context

@@ -251,7 +251,6 @@ internal data class MapToolsPanelActions(
 )
 
 @Composable
-@Suppress("FunctionNaming") // Public Compose entry points follow the project's screen naming convention.
 internal fun MapToolPanelContent(
     tool: MapTool,
     contentMode: MapToolContentMode,

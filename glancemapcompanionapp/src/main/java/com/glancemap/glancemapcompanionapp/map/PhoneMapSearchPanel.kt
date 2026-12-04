@@ -42,7 +42,6 @@ import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 
 @Composable
-@Suppress("FunctionNaming") // Matches the shared map popup entry point.
 internal fun PhoneMapSearchPanel(
     state: PhoneMapSearchUiState,
     actions: PhoneMapSearchActions,

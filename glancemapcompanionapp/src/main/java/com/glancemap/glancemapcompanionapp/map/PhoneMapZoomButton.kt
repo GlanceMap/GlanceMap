@@ -95,7 +95,6 @@ internal data class PhoneMapZoomButtonHold(
 )
 
 @Composable
-@Suppress("FunctionNaming") // Compose UI functions use uppercase names.
 internal fun PhoneMapZoomButton(
     onZoom: () -> Unit,
     imageVector: ImageVector,

@@ -35,7 +35,6 @@ import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 
 @OptIn(ExperimentalMaterial3Api::class)
-@Suppress("FunctionNaming") // Compose uses PascalCase for Unit-returning composables.
 @Composable
 internal fun CompanionWelcomeSheet(onDismiss: () -> Unit) {
     ModalBottomSheet(
@@ -67,7 +66,6 @@ internal fun CompanionWelcomeSheet(onDismiss: () -> Unit) {
     }
 }
 
-@Suppress("FunctionNaming")
 @Composable
 private fun CompanionWelcomeHeader() {
     Row(
@@ -96,7 +94,6 @@ private fun CompanionWelcomeHeader() {
     }
 }
 
-@Suppress("FunctionNaming")
 @Composable
 private fun CompanionWelcomeRow(
     icon: ImageVector,

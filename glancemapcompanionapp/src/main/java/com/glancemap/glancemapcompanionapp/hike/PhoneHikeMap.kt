@@ -85,7 +85,7 @@ internal fun phoneHikeCameraAction(
 }
 
 @Composable
-@Suppress("FunctionNaming", "LongParameterList") // Compose UI functions use uppercase names.
+@Suppress("LongParameterList")
 internal fun PhoneHikeMapEffects(
     controller: PhoneHikeViewModel?,
     ui: PhoneHikeUiState,

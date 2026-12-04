@@ -108,7 +108,6 @@ private class GraphColors(
  * night, rain bars, freezing level) and an hourly icon row on top. The whole hike fits the width; tap or
  * drag to move the cursor.
  */
-@Suppress("FunctionNaming")
 @Composable
 internal fun PhoneHikeGraph(
     inputs: PhoneHikeGraphInputs,

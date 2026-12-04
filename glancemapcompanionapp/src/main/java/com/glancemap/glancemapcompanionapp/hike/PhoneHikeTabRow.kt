@@ -48,7 +48,6 @@ import com.glancemap.glancemapcompanionapp.R
  * that decides whether a route opens as Today's hike or in a new tab, and a three-dot menu for the open tabs,
  * in the same place as the Library's list menu.
  */
-@Suppress("FunctionNaming")
 @Composable
 internal fun PhoneHikeTabRow(
     controller: PhoneHikeViewModel,
@@ -118,7 +117,6 @@ private data class TabInfo(
     val mission: Boolean = false,
 )
 
-@Suppress("FunctionNaming")
 @Composable
 private fun HikeTab(
     info: TabInfo,
@@ -166,7 +164,6 @@ private fun HikeTab(
     )
 }
 
-@Suppress("FunctionNaming")
 @Composable
 private fun AddMenu(actions: PhoneHikeTabActions) {
     val launcher =
@@ -204,7 +201,6 @@ private fun AddMenu(actions: PhoneHikeTabActions) {
 }
 
 /** Actions on the open tabs; sized and placed like the Library's three-dot list menu. */
-@Suppress("FunctionNaming")
 @Composable
 private fun TabOptionsMenu(onCloseAll: () -> Unit) {
     var expanded by remember { mutableStateOf(false) }

@@ -1,5 +1,3 @@
-@file:Suppress("FunctionNaming")
-
 package com.glancemap.glancemapcompanionapp.routes
 
 import androidx.compose.foundation.clickable

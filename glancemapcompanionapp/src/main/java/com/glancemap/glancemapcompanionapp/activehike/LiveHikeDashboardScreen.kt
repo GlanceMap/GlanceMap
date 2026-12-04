@@ -1,4 +1,4 @@
-@file:Suppress("CyclomaticComplexMethod", "FunctionNaming", "LongMethod", "MaxLineLength", "ReturnCount", "TooManyFunctions")
+@file:Suppress("CyclomaticComplexMethod", "LongMethod", "MaxLineLength", "ReturnCount", "TooManyFunctions")
 
 package com.glancemap.glancemapcompanionapp.activehike
 

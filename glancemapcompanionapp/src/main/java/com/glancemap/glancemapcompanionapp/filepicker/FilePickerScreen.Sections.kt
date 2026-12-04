@@ -391,7 +391,6 @@ internal fun FilePickerDownloadSection(
 }
 
 @Composable
-@Suppress("FunctionNaming")
 private fun GpxSourceMenuItem(
     label: String,
     url: String,
@@ -410,7 +409,6 @@ private fun GpxSourceMenuItem(
 }
 
 @Composable
-@Suppress("FunctionNaming")
 private fun MapsDropdownIntro(onOpenMapsforge: () -> Unit) {
     val linkColor = MaterialTheme.colorScheme.primary
     val textColor = MaterialTheme.colorScheme.onSurface

@@ -1,5 +1,3 @@
-@file:Suppress("FunctionNaming") // Compose components intentionally use PascalCase names.
-
 package com.glancemap.glancemapcompanionapp.gpxopen
 
 import androidx.compose.foundation.layout.BoxScope

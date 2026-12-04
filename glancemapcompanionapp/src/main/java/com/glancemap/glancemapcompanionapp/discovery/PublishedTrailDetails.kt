@@ -20,7 +20,6 @@ import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 
 @Composable
-@Suppress("FunctionNaming") // Compose details entry point.
 internal fun PublishedTrailDetails(
     trail: PublishedTrail,
     save: DiscoveredTrailSaveState,
@@ -58,7 +57,6 @@ internal fun PublishedTrailDetails(
 }
 
 @Composable
-@Suppress("FunctionNaming") // Compose helper for the download action and status.
 private fun PublishedTrailDownloadControls(
     trail: PublishedTrail,
     save: DiscoveredTrailSaveState,
@@ -97,8 +95,11 @@ private fun PublishedTrailDownloadControls(
 }
 
 @Composable
-@Suppress("FunctionNaming") // Compose helper for asynchronous detail status.
-private fun PublishedTrailGeometryStatus(trail: PublishedTrail, detail: OnlineTrailDetailState, onRetry: () -> Unit) {
+private fun PublishedTrailGeometryStatus(
+    trail: PublishedTrail,
+    detail: OnlineTrailDetailState,
+    onRetry: () -> Unit,
+) {
     when {
         detail.loading -> {
             LinearProgressIndicator(Modifier.fillMaxWidth())
@@ -113,7 +114,6 @@ private fun PublishedTrailGeometryStatus(trail: PublishedTrail, detail: OnlineTr
 }
 
 @Composable
-@Suppress("FunctionNaming") // Compose helper follows the panel naming convention.
 private fun PublishedTrailMetrics(trail: PublishedTrail) {
     trail.profile?.let { profile ->
         Text(stringResource(R.string.discovery_duration, profile.estimatedDurationSeconds / 3600.0))

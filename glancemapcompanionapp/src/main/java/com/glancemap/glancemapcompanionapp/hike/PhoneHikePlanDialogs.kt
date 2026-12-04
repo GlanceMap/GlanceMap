@@ -69,7 +69,6 @@ import java.time.format.DateTimeFormatter
 private val BREAK_CHOICES = listOf(10, 15, 30, 45, 60)
 private val dateTimeLabel: DateTimeFormatter get() = PhoneClockFormat.withDate("MMM d, ")
 
-@Suppress("FunctionNaming")
 @Composable
 private fun ChipRow(content: @Composable () -> Unit) {
     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -79,7 +78,7 @@ private fun ChipRow(content: @Composable () -> Unit) {
 
 /** Departure date and local start time, with an optional explicit time zone tucked away. */
 @OptIn(ExperimentalMaterial3Api::class)
-@Suppress("FunctionNaming", "LongMethod")
+@Suppress("LongMethod")
 @Composable
 internal fun PhoneHikeScheduleDialog(
     plan: PhoneHikePlan,
@@ -204,7 +203,6 @@ internal data class PhoneHikeScheduleContext(
 )
 
 /** Now, Today, Tomorrow and a calendar button for any other day, sharing one row. */
-@Suppress("FunctionNaming")
 @Composable
 private fun DateChips(
     date: String,
@@ -235,7 +233,6 @@ private fun DateChips(
 }
 
 /** A compact selectable chip whose label stays centred however wide its slot is. */
-@Suppress("FunctionNaming")
 @Composable
 private fun DayChip(
     selected: Boolean,
@@ -260,7 +257,6 @@ private fun DayChip(
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
-@Suppress("FunctionNaming")
 @Composable
 private fun ModeChips(
     arrive: Boolean,
@@ -283,7 +279,6 @@ private fun ModeChips(
 }
 
 /** The picked day, then the time that follows: the start for "Arrive by", the arrival for "Start at". */
-@Suppress("FunctionNaming")
 @Composable
 private fun ScheduleSummary(
     arrive: Boolean,
@@ -315,7 +310,6 @@ private fun ScheduleSummary(
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
-@Suppress("FunctionNaming")
 @Composable
 private fun HikeDatePicker(
     date: String,
@@ -354,7 +348,6 @@ private fun HikeDatePicker(
 private fun isDate(value: String): Boolean = runCatching { LocalDate.parse(value) }.isSuccess
 
 /** Name and planned stop for a checkpoint or a break, with one-tap stop durations. */
-@Suppress("FunctionNaming")
 @Composable
 internal fun PhoneHikeCheckpointDialog(
     draft: PhoneHikeCheckpointDraft,

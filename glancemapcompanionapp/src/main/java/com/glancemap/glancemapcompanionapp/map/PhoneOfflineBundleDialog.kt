@@ -50,7 +50,6 @@ import com.glancemap.trailcore.oam.OamDownloadCatalog
 @Composable
 @Suppress(
     "CyclomaticComplexMethod",
-    "FunctionNaming",
     "LongMethod",
     "LongParameterList",
 ) // Compose screen functions keep dialog state and callbacks together.
@@ -327,7 +326,7 @@ private fun phoneOfflineBundleDismissButton(
 }
 
 @Composable
-@Suppress("LongParameterList", "FunctionNaming") // Bundle-content controls stay bound to the download selection state.
+@Suppress("LongParameterList") // Bundle-content controls stay bound to the download selection state.
 private fun PhoneOfflineBundleContentScreen(
     onBack: () -> Unit,
     onDismiss: () -> Unit,

@@ -48,7 +48,6 @@ private const val HANDLE_STEP_SECONDS = 15.0 * 60.0
  * arrows for quarter-hour steps. The graph above only inspects. [label] shows the start (and arrival while
  * sliding); the new start is saved through [shift] when the finger lifts.
  */
-@Suppress("FunctionNaming")
 @Composable
 internal fun PhoneHikeStartHandle(
     label: String,

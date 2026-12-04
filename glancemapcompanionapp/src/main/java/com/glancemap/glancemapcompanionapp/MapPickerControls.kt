@@ -1,5 +1,3 @@
-@file:Suppress("FunctionNaming")
-
 package com.glancemap.glancemapcompanionapp
 
 import androidx.compose.foundation.background

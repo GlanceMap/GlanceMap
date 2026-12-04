@@ -47,7 +47,7 @@ import kotlinx.coroutines.delay
 
 @Composable
 // Compose UI functions use uppercase names; the modifier slot is the sixth, conventional parameter.
-@Suppress("FunctionNaming", "LongParameterList")
+@Suppress("LongParameterList")
 internal fun PhoneMapModeButton(
     mode: PhoneMapMode,
     onClick: () -> Unit,

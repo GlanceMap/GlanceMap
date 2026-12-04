@@ -89,7 +89,6 @@ internal data class MapToolScaffoldActions(
 @Suppress(
     "LongMethod",
     "CyclomaticComplexMethod",
-    "FunctionNaming", // Public Compose entry points follow the project's screen naming convention.
 ) // One fixed layout pass keeps the Android map host in one composition slot.
 internal fun MapToolScaffold(
     presentation: MapToolScaffoldState,

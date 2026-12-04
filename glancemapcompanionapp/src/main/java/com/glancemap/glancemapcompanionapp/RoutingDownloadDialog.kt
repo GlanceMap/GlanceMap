@@ -1,4 +1,4 @@
-@file:Suppress("CyclomaticComplexMethod", "FunctionNaming", "LongMethod", "LongParameterList")
+@file:Suppress("CyclomaticComplexMethod", "LongMethod", "LongParameterList")
 
 package com.glancemap.glancemapcompanionapp
 

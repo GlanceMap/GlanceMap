@@ -32,7 +32,7 @@ import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 
 @Composable
-@Suppress("FunctionNaming", "LongMethod") // Compose entry point keeps the GPX panel's state and actions together.
+@Suppress("LongMethod") // Compose entry point keeps the GPX panel's state and actions together.
 internal fun PhoneRouteToolsPanel(
     state: PhoneRouteToolsUiState,
     currentLocationAvailable: Boolean,

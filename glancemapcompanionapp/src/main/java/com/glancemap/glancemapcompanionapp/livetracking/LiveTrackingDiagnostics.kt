@@ -1,4 +1,4 @@
-@file:Suppress("CyclomaticComplexMethod", "FunctionNaming")
+@file:Suppress("CyclomaticComplexMethod")
 
 package com.glancemap.glancemapcompanionapp.livetracking
 

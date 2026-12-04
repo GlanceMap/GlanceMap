@@ -29,7 +29,6 @@ import com.glancemap.trailcore.guidance.TrailGuidanceMode
 
 /** Route name, distance left and time left on one compact line, plus the off-route warning. */
 @Composable
-@Suppress("FunctionNaming") // Compose UI functions use uppercase names.
 internal fun PhoneGuidanceQuickDetails(
     ui: PhoneGuidanceUiState,
     metric: Boolean,
@@ -57,7 +56,6 @@ internal fun PhoneGuidanceQuickDetails(
 
 /** Pause/resume and end as icon buttons side by side, matching the recording control. */
 @Composable
-@Suppress("FunctionNaming") // Compose UI functions use uppercase names.
 internal fun PhoneGuidanceQuickActions(
     paused: Boolean,
     onDone: () -> Unit,
@@ -110,7 +108,6 @@ internal fun phoneGuidancePopupVisible(
 
 /** Remaining distance and time on the map while the guidance popup is hidden. */
 @Composable
-@Suppress("FunctionNaming") // Compose UI functions use uppercase names.
 internal fun PhoneGuidanceMapProgress(
     ui: PhoneGuidanceUiState,
     metric: Boolean,
@@ -126,7 +123,6 @@ internal fun PhoneGuidanceMapProgress(
 
 /** Climb and descent done so far, the phone's counterpart of the watch's elevation ring. */
 @Composable
-@Suppress("FunctionNaming") // Compose UI functions use uppercase names.
 internal fun PhoneGuidanceElevationProgress(
     ui: PhoneGuidanceUiState,
     metric: Boolean,

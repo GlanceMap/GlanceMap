@@ -52,7 +52,6 @@ private val SPAN_SHAPE = RoundedCornerShape(8.dp)
  * Departure, walking time and arrival as one outlined span. Departure and arrival stay separate tap targets;
  * the walking time between them only shows how far apart they are.
  */
-@Suppress("FunctionNaming")
 @Composable
 internal fun PhoneHikeTimeSpan(
     labels: PhoneHikeTimeSpanLabels,
@@ -88,7 +87,6 @@ internal fun PhoneHikeTimeSpan(
     }
 }
 
-@Suppress("FunctionNaming")
 @Composable
 private fun SpanTime(
     time: String,
@@ -110,7 +108,6 @@ private fun SpanTime(
 }
 
 /** Icon-labelled route numbers on one small line; nothing is cut with an ellipsis. */
-@Suppress("FunctionNaming")
 @Composable
 internal fun PhoneHikeStatsLine(stats: List<PhoneHikeStat>) {
     Row(

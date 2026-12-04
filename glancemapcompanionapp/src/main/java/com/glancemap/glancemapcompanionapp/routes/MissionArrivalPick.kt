@@ -1,5 +1,3 @@
-@file:Suppress("FunctionNaming")
-
 package com.glancemap.glancemapcompanionapp.routes
 
 import androidx.activity.compose.BackHandler

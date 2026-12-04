@@ -84,7 +84,6 @@ internal fun phoneHikeMissionSuggestedDays(walkingSeconds: Double): Int {
  * At the top of a mission day's activity: back to the Mission tab with all its days, which reopens it even after
  * the hiker closed it.
  */
-@Suppress("FunctionNaming")
 @Composable
 internal fun PhoneHikeMissionBackLink(onOverview: () -> Unit) {
     TextButton(onClick = onOverview, modifier = Modifier.testTag("hike-mission-back")) {
@@ -95,7 +94,6 @@ internal fun PhoneHikeMissionBackLink(onOverview: () -> Unit) {
 }
 
 /** At the bottom of a mission day's activity: all days, and Done (or back to not done). */
-@Suppress("FunctionNaming")
 @Composable
 internal fun PhoneHikeMissionDayBar(
     onOverview: () -> Unit,
@@ -124,7 +122,6 @@ internal fun PhoneHikeMissionDayBar(
 }
 
 /** A small chip at the bottom of a GPX activity that opens the Plan as a mission dialog. */
-@Suppress("FunctionNaming")
 @Composable
 internal fun PhoneHikePlanMissionChip(
     route: PhoneHikeMissionRoute,
@@ -146,7 +143,6 @@ internal fun PhoneHikePlanMissionChip(
     }
 }
 
-@Suppress("FunctionNaming")
 @Composable
 private fun PhoneHikePlanMissionDialog(
     route: PhoneHikeMissionRoute,
@@ -212,7 +208,6 @@ private fun PhoneHikePlanMissionDialog(
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
-@Suppress("FunctionNaming")
 @Composable
 private fun MissionStartDatePicker(
     startDate: LocalDate,
@@ -236,7 +231,6 @@ private fun MissionStartDatePicker(
 }
 
 /** Hiking days with − and + between 1 and [PHONE_HIKE_MISSION_MAX_DAYS]. */
-@Suppress("FunctionNaming")
 @Composable
 private fun MissionDayCount(
     days: Int,

@@ -38,7 +38,6 @@ private val optionDay: DateTimeFormatter = DateTimeFormatter.ofPattern("EEE d MM
 private val shareDay: DateTimeFormatter get() = PhoneClockFormat.withDate("EEE d MMM, ")
 
 /** Lists the best start of each coming day from the loaded forecasts; picking one moves the plan's start. */
-@Suppress("FunctionNaming")
 @Composable
 internal fun PhoneHikeBestStartDialog(
     timeline: PhoneHikeTimeline,
@@ -77,7 +76,6 @@ internal fun PhoneHikeBestStartDialog(
     )
 }
 
-@Suppress("FunctionNaming")
 @Composable
 private fun OptionRow(
     option: PhoneHikeStartOption,

@@ -101,7 +101,6 @@ internal class PhoneHikeHeaderActions(
  * and the route-weather button, then one small line of route numbers ending with the phone-navigation and Send to
  * Watch icons. The tab above already names the route.
  */
-@Suppress("FunctionNaming")
 @Composable
 internal fun PhoneHikePlanHeader(
     info: PhoneHikeHeaderInfo,
@@ -141,7 +140,6 @@ internal fun PhoneHikePlanHeader(
     }
 }
 
-@Suppress("FunctionNaming")
 @Composable
 private fun WeatherButton(
     info: PhoneHikeHeaderInfo,
@@ -179,7 +177,6 @@ private fun WeatherButton(
 }
 
 /** When the forecasts were fetched, under the weather icon; in the error colour when an older one is shown. */
-@Suppress("FunctionNaming")
 @Composable
 private fun WeatherUpdatedLabel(
     label: String,
@@ -200,7 +197,6 @@ private fun WeatherUpdatedLabel(
  * Same tonal navigation icon as Start on a Library GPX row. Hidden while any route is guided or being prepared, whose
  * card then shows its own Pause and Stop.
  */
-@Suppress("FunctionNaming")
 @Composable
 private fun StartButton(
     info: PhoneHikeHeaderInfo,
@@ -227,7 +223,6 @@ private fun StartButton(
 }
 
 /** Sends what the tab shows to the watch: the whole GPX, or the mission day cut from it. */
-@Suppress("FunctionNaming")
 @Composable
 private fun SendToWatchButton(
     state: PhoneHikeSendToWatchState,
@@ -250,7 +245,6 @@ private fun SendToWatchButton(
 }
 
 /** The pacing the times are based on, as one icon that opens a Hike / Bike choice. */
-@Suppress("FunctionNaming")
 @Composable
 private fun ActivityMenu(
     activity: PhoneActivityProfile,

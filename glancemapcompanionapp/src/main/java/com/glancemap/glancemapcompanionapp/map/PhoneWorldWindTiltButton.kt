@@ -73,7 +73,6 @@ internal class PhoneWorldWindTiltControl {
  * shows the first load only: following every later batch made the button flash while panning.
  */
 @Composable
-@Suppress("FunctionNaming") // Compose UI functions use uppercase names.
 internal fun PhoneWorldWindTiltButton(
     control: PhoneWorldWindTiltControl,
     modifier: Modifier = Modifier,

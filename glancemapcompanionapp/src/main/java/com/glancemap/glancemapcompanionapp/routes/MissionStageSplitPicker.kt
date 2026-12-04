@@ -24,7 +24,6 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import com.glancemap.glancemapcompanionapp.R
 
-@Suppress("FunctionNaming") // Compose uses PascalCase for UI functions.
 @Composable
 internal fun MissionStageSplitPicker(
     split: MissionStageSplit,

@@ -1,4 +1,4 @@
-@file:Suppress("FunctionNaming", "MatchingDeclarationName") // The overlay holder belongs beside the chips it positions.
+@file:Suppress("MatchingDeclarationName") // The overlay holder belongs beside the chips it positions.
 
 package com.glancemap.glancemapcompanionapp.map
 

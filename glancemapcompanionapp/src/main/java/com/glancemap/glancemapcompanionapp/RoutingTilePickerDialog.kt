@@ -1,4 +1,4 @@
-@file:Suppress("FunctionNaming", "LongParameterList")
+@file:Suppress("LongParameterList")
 
 package com.glancemap.glancemapcompanionapp
 

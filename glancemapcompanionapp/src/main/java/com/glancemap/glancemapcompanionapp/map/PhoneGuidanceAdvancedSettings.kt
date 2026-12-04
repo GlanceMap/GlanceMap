@@ -24,7 +24,6 @@ internal fun phoneGuidanceAdvancedSettings(
 }
 
 @Composable
-@Suppress("FunctionNaming") // Compose UI functions use uppercase names.
 private fun PhoneGuidanceOptions(
     settings: PhoneGuidanceFeedbackSettings,
     onChange: (PhoneGuidanceFeedbackSettings) -> Unit,

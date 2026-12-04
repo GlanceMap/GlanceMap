@@ -36,7 +36,6 @@ internal fun CompanionHomeArea.usesMapDestination(): Boolean =
 
 /** Keep one lazily created map in a stable slot while full-screen destinations cover it. */
 @Composable
-@Suppress("FunctionNaming") // Compose UI functions use uppercase names.
 internal fun RetainedMapDestination(
     area: CompanionHomeArea,
     mapContent: @Composable (visible: Boolean) -> Unit,

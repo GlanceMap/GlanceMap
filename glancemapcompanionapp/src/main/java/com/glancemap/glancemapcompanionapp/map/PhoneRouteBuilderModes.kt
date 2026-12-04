@@ -1,5 +1,3 @@
-@file:Suppress("FunctionNaming") // Compose components intentionally use PascalCase names.
-
 package com.glancemap.glancemapcompanionapp.map
 
 import androidx.annotation.StringRes

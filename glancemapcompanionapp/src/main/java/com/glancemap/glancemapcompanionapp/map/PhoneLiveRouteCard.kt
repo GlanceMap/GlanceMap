@@ -32,7 +32,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Composable
-@Suppress("FunctionNaming") // Follow the Compose naming convention for UI content.
 internal fun BoxScope.PhoneLiveRouteCard(
     state: PhoneLiveRouteUi?,
     isMetric: Boolean,
@@ -168,7 +167,6 @@ internal fun phoneRouteStats(
     )
 
 @Composable
-@Suppress("FunctionNaming") // Follow the Compose naming convention for UI content.
 private fun LiveRouteCalculating() {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
@@ -177,7 +175,6 @@ private fun LiveRouteCalculating() {
 }
 
 @Composable
-@Suppress("FunctionNaming") // Follow the Compose naming convention for UI content.
 private fun LiveRouteEndpointWarning(
     gapMeters: Double,
     isMetric: Boolean,

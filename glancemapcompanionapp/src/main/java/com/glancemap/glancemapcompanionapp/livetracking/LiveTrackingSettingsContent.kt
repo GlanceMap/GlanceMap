@@ -1,6 +1,5 @@
 @file:Suppress(
     "CyclomaticComplexMethod",
-    "FunctionNaming",
     "LongMethod",
     "LongParameterList",
     "ReturnCount",
@@ -274,7 +273,7 @@ internal fun PasswordField(
 }
 
 @Composable
-@Suppress("FunctionNaming", "LongMethod")
+@Suppress("LongMethod")
 private fun NoMovementAlertInput(
     minutes: String,
     onMinutesChange: (String) -> Unit,

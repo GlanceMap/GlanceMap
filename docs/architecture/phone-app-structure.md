@@ -97,7 +97,7 @@ Composables follow the [Compose API guidelines](https://developer.android.com/de
 - A composable that returns a value is lowerCamelCase. One that only remembers something is
   `rememberXxx()` and returns it.
 - Older lowerCamel UI composables are renamed when their file is next reworked; do not add new ones.
-  Remove a file's `@Suppress("FunctionNaming")` at the same time.
+  Composables need no `@Suppress("FunctionNaming")`; do not add one.
 - A composable that draws UI takes `modifier: Modifier = Modifier` as its first optional parameter
   and applies it to its outermost layout. A modifier for an inner part is named after it
   (`headerModifier`).
@@ -185,5 +185,4 @@ worked on:
   their owners.
 - The Library panel (`PhoneLibraryPanelInputs`) still receives four view models; its content should
   get UI state and callbacks instead.
-- Hundreds of older UI composables use lowerCamelCase and about 80 files suppress `FunctionNaming`; rename
-  them as their files are reworked.
+- Hundreds of older UI composables use lowerCamelCase; rename them as their files are reworked.

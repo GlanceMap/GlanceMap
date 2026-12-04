@@ -83,7 +83,7 @@ internal fun rememberPhoneRecordingStartAction(
 
 @Composable
 // The controls share permission and session state; splitting those decisions risks inconsistent actions.
-@Suppress("LongMethod", "CyclomaticComplexMethod", "FunctionNaming")
+@Suppress("LongMethod", "CyclomaticComplexMethod")
 internal fun PhoneRecordingPanel(
     general: MapToolsGeneralState,
     onGeneralSettingsChanged: (PhoneGeneralSettings) -> Unit,
@@ -198,7 +198,6 @@ internal fun PhoneRecordingPanel(
 }
 
 @Composable
-@Suppress("FunctionNaming") // Compose UI functions use uppercase names.
 private fun PhoneRecordingSettingsSection(
     title: String,
     expanded: Boolean,
@@ -237,7 +236,7 @@ private fun PhoneRecordingSettingsSection(
 
 /** Compact control stays beside recenter while the recording panel is closed. */
 @Composable
-@Suppress("FunctionNaming", "LongMethod") // Compose UI functions use uppercase names.
+@Suppress("LongMethod")
 internal fun PhoneRecordingQuickControl(
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,

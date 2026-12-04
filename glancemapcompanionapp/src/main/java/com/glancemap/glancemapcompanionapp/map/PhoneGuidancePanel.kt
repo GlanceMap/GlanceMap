@@ -54,7 +54,7 @@ import com.glancemap.trailcore.guidance.TrailGuidanceState
 import com.glancemap.trailcore.guidance.message
 
 @Composable
-@Suppress("FunctionNaming", "CyclomaticComplexMethod", "LongMethod") // Compose UI functions use uppercase names.
+@Suppress("CyclomaticComplexMethod", "LongMethod")
 internal fun PhoneGuidancePanel() {
     val context = LocalContext.current
     val ui by PhoneGuidanceSessionStore.state.collectAsState()
@@ -196,7 +196,7 @@ internal fun PhoneGuidancePanel() {
 }
 
 @Composable
-@Suppress("FunctionNaming", "LongMethod") // Compose naming; the rows follow the watch's order.
+@Suppress("LongMethod") // The rows follow the watch's order.
 internal fun PhoneHikeSettingsPanel(
     advanced: Boolean = false,
     onOpenAdvanced: () -> Unit = {},
@@ -261,7 +261,6 @@ internal fun PhoneHikeSettingsPanel(
 }
 
 @Composable
-@Suppress("FunctionNaming") // Compose UI functions use uppercase names.
 internal fun PhoneOffRouteOptions(
     settings: PhoneGuidanceFeedbackSettings,
     onChange: (PhoneGuidanceFeedbackSettings) -> Unit,
@@ -287,7 +286,7 @@ internal fun PhoneOffRouteOptions(
 }
 
 @Composable
-@Suppress("FunctionNaming", "CyclomaticComplexMethod", "LongMethod") // Compose UI functions use uppercase names.
+@Suppress("CyclomaticComplexMethod", "LongMethod")
 internal fun PhoneGuidanceQuickControl(
     expanded: Boolean,
     onExpandedChange: (Boolean) -> Unit,
@@ -430,7 +429,6 @@ internal fun PhoneGuidanceQuickControl(
 }
 
 @Composable
-@Suppress("FunctionNaming") // Compose UI functions use uppercase names.
 private fun GuidanceSummary(
     context: Context,
     guidance: TrailGuidanceState,

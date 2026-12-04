@@ -209,7 +209,6 @@ internal fun rememberPhoneLayerPreferences(): PhoneLayerPreferencesHolder {
 
 /** Keeps the Layers panel's quick-switch row on the maps used last, wherever they were chosen. */
 @Composable
-@Suppress("FunctionNaming") // Effect entry points follow the Compose effect naming convention.
 internal fun PhoneLayerRecentMapsEffect(
     base: PhoneMapComparisonLayer,
     comparison: PhoneMapComparisonLayer?,

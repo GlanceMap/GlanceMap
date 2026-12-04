@@ -51,7 +51,7 @@ internal data class PublishedTrailDetailActions(
 )
 
 @Composable
-@Suppress("FunctionNaming", "LongMethod", "LongParameterList") // Named callbacks keep map integration explicit.
+@Suppress("LongMethod", "LongParameterList") // Named callbacks keep map integration explicit.
 internal fun TrailDiscoveryContent(
     viewModel: TrailDiscoveryViewModel,
     query: TrailDiscoveryQuery,
@@ -167,7 +167,6 @@ private fun selectedOnlineTrail(
 }
 
 @Composable
-@Suppress("FunctionNaming") // Stateless panel supports fixture-based Compose tests.
 internal fun TrailDiscoveryPanel(
     state: TrailDiscoveryUiState,
     actions: TrailDiscoveryActions,
@@ -206,7 +205,6 @@ internal fun TrailDiscoveryPanel(
 }
 
 @Composable
-@Suppress("FunctionNaming") // Search-origin controls stay usable in the split map panel.
 private fun TrailDiscoverySearchControls(actions: TrailDiscoveryActions) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -245,7 +243,6 @@ private fun TrailDiscoverySearchControls(actions: TrailDiscoveryActions) {
 }
 
 @Composable
-@Suppress("FunctionNaming") // The same attributed card serves online results and offline snapshots.
 private fun TrailDiscoveryCard(
     trail: PublishedTrail,
     onOpen: () -> Unit,
@@ -285,8 +282,10 @@ private fun TrailDiscoveryCard(
 }
 
 @Composable
-@Suppress("FunctionNaming") // This page only reads local metadata and Library geometry.
-internal fun OfflineTrailsPanel(state: OfflineTrailsUiState, onOpen: (OfflinePublishedTrail) -> Unit) {
+internal fun OfflineTrailsPanel(
+    state: OfflineTrailsUiState,
+    onOpen: (OfflinePublishedTrail) -> Unit,
+) {
     LazyColumn(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item {
             Text(stringResource(R.string.discovery_downloads))
@@ -302,7 +301,6 @@ internal fun OfflineTrailsPanel(state: OfflineTrailsUiState, onOpen: (OfflinePub
 }
 
 @Composable
-@Suppress("FunctionNaming") // Compose helper follows the panel naming convention.
 private fun TrailDiscoveryStatus(state: TrailDiscoveryUiState) {
     when {
         state.loading -> {

@@ -17,7 +17,6 @@ import com.glancemap.glancemapcompanionapp.R
 /** Shared modal shell with the same top-right dismiss action as map overlay cards. */
 @Composable
 @Suppress(
-    "FunctionNaming",
     "LongParameterList",
 ) // The slots mirror AlertDialog while adding the shared close affordance.
 internal fun PhoneMapPopupDialog(

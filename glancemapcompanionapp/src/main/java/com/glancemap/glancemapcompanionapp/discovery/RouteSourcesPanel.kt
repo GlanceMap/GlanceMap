@@ -26,7 +26,6 @@ import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 
 @Composable
-@Suppress("FunctionNaming") // Compose source settings entry point.
 internal fun RouteSourcesPanel(
     settings: RouteSourceSettings,
     onSave: (RouteSourceSettings) -> Unit,
@@ -71,8 +70,10 @@ internal fun RouteSourcesPanel(
 }
 
 @Composable
-@Suppress("FunctionNaming") // Independent persistent source switches, shared by settings tests.
-internal fun RouteSourceToggles(settings: RouteSourceSettings, onChanged: (TrailProvider, Boolean) -> Unit) {
+internal fun RouteSourceToggles(
+    settings: RouteSourceSettings,
+    onChanged: (TrailProvider, Boolean) -> Unit,
+) {
     TrailProvider.entries.forEach { provider ->
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(provider.label, Modifier.weight(1f))

@@ -163,7 +163,6 @@ private fun CreditsAndLegalScreen(
     }
 }
 
-@Suppress("FunctionNaming")
 @Composable
 private fun CreditsAndLegalIntro(versionLabel: String) {
     Text(

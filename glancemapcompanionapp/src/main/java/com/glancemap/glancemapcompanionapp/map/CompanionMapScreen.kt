@@ -103,7 +103,7 @@ private fun phoneStorageOperationsActive(
     ).any { it }
 
 /** Keeps Compose-owned MapLibre, permission, and GPX overlay sequencing in one visible flow. */
-@Suppress("CyclomaticComplexMethod", "FunctionNaming", "LongMethod", "LongParameterList")
+@Suppress("CyclomaticComplexMethod", "LongMethod", "LongParameterList")
 @Composable
 internal fun CompanionMapScreen(
     gpxSources: List<PhoneMapGpxSource>,
