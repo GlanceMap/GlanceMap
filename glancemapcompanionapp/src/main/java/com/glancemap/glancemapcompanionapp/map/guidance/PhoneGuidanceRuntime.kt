@@ -2,11 +2,14 @@ package com.glancemap.glancemapcompanionapp.map.guidance
 
 import android.os.SystemClock
 import com.glancemap.trailcore.guidance.TrailGuidanceAlertTracker
+import com.glancemap.trailcore.guidance.TrailGuidanceEtaConfig
+import com.glancemap.trailcore.guidance.TrailGuidanceEtaProjection
 import com.glancemap.trailcore.guidance.TrailGuidanceMode
 import com.glancemap.trailcore.guidance.TrailGuidanceOffRouteConfirmationState
 import com.glancemap.trailcore.guidance.TrailGuidanceState
 import com.glancemap.trailcore.guidance.TrailGuidanceTuning
 import com.glancemap.trailcore.guidance.resolveTrailGuidanceGpsIntervalMs
+import com.glancemap.trailcore.profile.TrailPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.sync.Mutex
@@ -44,6 +47,11 @@ internal class PhoneGuidanceRuntime(
     var guidanceLastFixElapsedRealtimeMillis: Long? = null
     var guidanceLocationExpiryJob: Job? = null
     var guidanceRequestedIntervalMillis = Long.MAX_VALUE
+    var guidanceCadenceJob: Job? = null
+    var guidanceEtaProjectionKey: GuidanceEtaProjectionKey? = null
+    var guidanceEtaProjection: TrailGuidanceEtaProjection? = null
+    var guidanceVoiceAlertedInstructionKey: String? = null
+    var guidanceVoiceFailureLoggedInstructionKey: String? = null
 
     private val serviceScope get() = host.scope
     private val locationLock get() = host.lock
@@ -152,3 +160,11 @@ internal class PhoneGuidanceRuntime(
             }
     }
 }
+
+/** What a guidance ETA projection was built from; a new route, direction or ETA setting rebuilds it. */
+internal data class GuidanceEtaProjectionKey(
+    val trackId: String,
+    val reversed: Boolean,
+    val trackPoints: List<TrailPoint>,
+    val etaConfig: TrailGuidanceEtaConfig,
+)

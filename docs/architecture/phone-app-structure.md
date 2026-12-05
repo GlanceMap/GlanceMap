@@ -288,8 +288,10 @@ worked on:
   (`PhoneGuidanceFeedbackOutput`, `map.guidance`) with the decisions on when to give it
   (`PhoneGuidanceFeedback`, using the service's own scope and location lock), and guidance's state
   with its publishing, location expiry and progress saving (`PhoneGuidanceRuntime`, `map.guidance`;
-  the service's guidance fields delegate to it). Next: guidance fix processing and lifecycle move to
-  `map.guidance`, then auto-pause moves out with a unit test. The location subscription stays in the service; the file may stay over the size limit
+  the service's guidance fields delegate to it), and the handling of each guidance fix: start and
+  reverse decisions, progress, ETA, turn alerts and the next GPS interval
+  (`PhoneGuidanceFixProcessor`, still called under the location lock before recording sees the fix).
+  Next: the guidance lifecycle moves to `map.guidance`, then auto-pause moves out with a unit test. The location subscription stays in the service; the file may stay over the size limit
   afterwards.
 - `LiveTrackingService` is being split the same way. Its cycle data types and the send/refinement
   helpers live in `LiveTrackingCycleModels.kt`, its error texts in `LiveTrackingFailureText.kt` and

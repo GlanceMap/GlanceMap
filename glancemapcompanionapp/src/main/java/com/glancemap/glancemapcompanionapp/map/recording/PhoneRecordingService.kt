@@ -22,7 +22,6 @@ import android.os.PowerManager
 import android.os.SystemClock
 import android.os.VibrationEffect
 import android.os.Vibrator
-import android.speech.tts.TextToSpeech
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import com.glancemap.glancemapcompanionapp.*
@@ -36,7 +35,6 @@ import com.glancemap.glancemapcompanionapp.map.terrain.PhoneElevationRepository
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRepository
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.guidance.*
-import com.glancemap.trailcore.profile.TrailPoint
 import com.glancemap.trailcore.recording.*
 import com.google.android.gms.location.CurrentLocationRequest
 import com.google.android.gms.location.LocationCallback
@@ -148,6 +146,24 @@ internal class PhoneRecordingService :
                 log = ::logEvent,
             ),
         )
+    private val guidanceFixProcessor: PhoneGuidanceFixProcessor =
+        PhoneGuidanceFixProcessor(
+            guidanceRuntime,
+            PhoneGuidanceFixHost(
+                scope = serviceScope,
+                lock = locationLock,
+                feedbackPreferences = { guidanceFeedbackPreferences },
+                cues = guidanceCues,
+                feedback = guidanceFeedback,
+                activeGeneration = { activeLocationGeneration },
+                screenIsOn = { screenIsOn },
+                publishLatestLocation = { fix ->
+                    publish(PhoneRecordingSessionStore.state.value.copy(latestLocation = fix))
+                },
+                configureLocationUpdates = ::configureLocationUpdates,
+                log = ::logEvent,
+            ),
+        )
     private val vibrator get() = guidanceCues.vibrator
     private val guidanceTuning get() = guidanceRuntime.guidanceTuning
     private var locationCallback: LocationCallback? = null
@@ -161,12 +177,12 @@ internal class PhoneRecordingService :
     private var guidanceLocationExpiryJob by guidanceRuntime::guidanceLocationExpiryJob
     private var locationDeliveryIntervalMillis = 0L
     private var guidanceRequestedIntervalMillis by guidanceRuntime::guidanceRequestedIntervalMillis
-    private var guidanceCadenceJob: Job? = null
-    private var guidanceEtaProjectionKey: GuidanceEtaProjectionKey? = null
-    private var guidanceEtaProjection: TrailGuidanceEtaProjection? = null
+    private var guidanceCadenceJob by guidanceRuntime::guidanceCadenceJob
+    private var guidanceEtaProjectionKey by guidanceRuntime::guidanceEtaProjectionKey
+    private var guidanceEtaProjection by guidanceRuntime::guidanceEtaProjection
     private val guidanceSpeech get() = guidanceCues.guidanceSpeech
-    private var guidanceVoiceAlertedInstructionKey: String? = null
-    private var guidanceVoiceFailureLoggedInstructionKey: String? = null
+    private var guidanceVoiceAlertedInstructionKey by guidanceRuntime::guidanceVoiceAlertedInstructionKey
+    private var guidanceVoiceFailureLoggedInstructionKey by guidanceRuntime::guidanceVoiceFailureLoggedInstructionKey
 
     @Volatile private var activeLocationGeneration = 0L
     private var lastAcceptedElapsedRealtimeMillis: Long? = null
@@ -1207,269 +1223,12 @@ internal class PhoneRecordingService :
         }
     }
 
-    @Suppress(
-        "CyclomaticComplexMethod",
-        "LongMethod",
-        "ReturnCount",
-    ) // Keeps the existing branch order, early exits unchanged.
-    private fun processGuidanceLocation(
-        location: Location,
-        generation: Long,
-        deliveryIntervalMillis: Long,
-    ) {
-        if (generation != activeLocationGeneration) return
-        val route = guidanceRoute ?: return
-        val current = PhoneGuidanceSessionStore.state.value
-        if (current.session == null || current.paused || current.guidance?.mode == TrailGuidanceMode.FINISHED) return
-        val elapsedMillis = location.elapsedRealtimeNanos / NANOS_PER_MILLISECOND
-        if (elapsedMillis <= 0L || location.latitude !in -90.0..90.0 || location.longitude !in -180.0..180.0) return
-        if (!isPhoneGuidanceFixFresh(elapsedMillis, SystemClock.elapsedRealtime(), deliveryIntervalMillis)) return
-        val previousFixElapsedMillis = guidanceLastFixElapsedRealtimeMillis
-        if (previousFixElapsedMillis?.let { elapsedMillis <= it } == true) return
-        guidanceLastFixElapsedRealtimeMillis = elapsedMillis
-        guidanceRuntime.scheduleGuidanceLocationExpiry(generation, deliveryIntervalMillis)
-        val measuredDeliveryIntervalMillis =
-            previousFixElapsedMillis?.let { elapsedMillis - it } ?: deliveryIntervalMillis
-        val fix =
-            PhoneMapLocation(
-                latitude = location.latitude,
-                longitude = location.longitude,
-                accuracyMeters = location.accuracy.takeIf { location.hasAccuracy() && it.isFinite() && it >= 0f },
-                fixElapsedRealtimeMillis = elapsedMillis,
-                altitudeMeters = location.altitude.takeIf { location.hasAltitude() && it.isFinite() },
-                speedMetersPerSecond = location.speed.takeIf { location.hasSpeed() && it.isFinite() && it >= 0f },
-                bearingDegrees = location.bearing.takeIf { location.hasBearing() && it.isFinite() },
-                speedAccuracyMetersPerSecond =
-                    location.speedAccuracyMetersPerSecond.takeIf {
-                        location.hasSpeedAccuracy() &&
-                            it.isFinite() &&
-                            it >= 0f
-                    },
-                bearingAccuracyDegrees =
-                    location.bearingAccuracyDegrees.takeIf {
-                        location.hasBearingAccuracy() &&
-                            it.isFinite() &&
-                            it >= 0f
-                    },
-            )
-        publish(PhoneRecordingSessionStore.state.value.copy(latestLocation = fix))
-
-        var session = guidanceSession ?: buildPhoneGuidanceSession(route, guidanceProgress)
-        val point = GeoPoint(location.latitude, location.longitude)
-        val feedbackSettings = guidanceFeedbackPreferences.load()
-        val guidanceTuning =
-            TrailGuidanceTuning(offRouteDistanceMeters = feedbackSettings.offRouteThresholdMeters.toDouble())
-        if (!session.startReached && isGuidanceStartReached(session, point, guidanceTuning)) {
-            guidanceProgress = guidanceProgress.copy(startReached = true)
-            session = session.copy(startReached = true)
-            guidanceSession = session
-        }
-        val startDecision =
-            evaluateTrailGuidanceStartDecision(
-                session = session,
-                location = point,
-                locationAccuracyMeters = fix.accuracyMeters,
-                hasFreshLocationFix = true,
-                previousStableMidRouteSampleCount = guidanceProgress.stableMidRouteSampleCount,
-                routeStartBehavior = feedbackSettings.routeStartBehavior,
-                reverseSuggestionMode = feedbackSettings.reverseSuggestionMode,
-                tuning = guidanceTuning,
-            )
-        if (startDecision.markNearestPointStartReached) {
-            guidanceProgress = guidanceProgress.copy(startReached = true)
-            session = session.copy(startReached = true)
-            guidanceSession = session
-        }
-        val computed =
-            computeTrailGuidanceState(
-                session = session,
-                currentLocation = point,
-                tuning = guidanceTuning,
-                previousDistanceFromStartMeters = guidanceProgress.distanceFromStartMeters,
-            )
-        val confirmation =
-            updateGuidanceOffRouteConfirmation(
-                previous = guidanceOffRoute,
-                distanceToRouteMeters = computed.distanceToRouteMeters,
-                thresholdMeters = guidanceTuning.offRouteDistanceMeters,
-                allowOffRouteEntry = true,
-            )
-        guidanceOffRoute = confirmation
-        val etaProjection = guidanceEtaProjection(route, session)
-        val eta =
-            if (computed.mode == TrailGuidanceMode.FOLLOW_ROUTE) {
-                etaProjection?.remainingSecondsAtDistance(
-                    session.cumulativeDistancesMeters,
-                    computed.distanceFromStartMeters,
-                )
-            } else {
-                null
-            }
-        val guidance =
-            computed.copy(
-                offRoute = confirmation.offRoute,
-                estimatedRemainingSeconds = eta,
-                currentAltitudeMeters = fix.altitudeMeters,
-                alertSessionKey = "${session.trackId}:${session.reversed}",
-                alertGpsDeliveryIntervalMs = deliveryIntervalMillis,
-            )
-        val feedbackEvent =
-            phoneGuidanceFeedbackEvent(current.guidance, guidance, feedbackSettings.offRouteAlertsEnabled)
-        guidanceProgress =
-            guidanceProgress.copy(
-                distanceFromStartMeters = guidance.distanceFromStartMeters ?: guidanceProgress.distanceFromStartMeters,
-                stableMidRouteSampleCount = startDecision.stableMidRouteSampleCount,
-                offRoute = confirmation.offRoute,
-                outsideSampleCount = confirmation.outsideSampleCount,
-                recoverySampleCount = confirmation.recoverySampleCount,
-            )
-        val pendingDecision =
-            startDecision.decision
-                ?.takeUnless { decision ->
-                    guidanceProgress.dismissedDecisionKey == "${session.trackId}:${session.reversed}:$decision"
-                }?.let { decision ->
-                    if (decision == TrailGuidanceStartDecision.REVERSE_ROUTE) {
-                        PhoneGuidanceDecision.REVERSE_ROUTE
-                    } else {
-                        PhoneGuidanceDecision.START_HERE
-                    }
-                }
-        if (pendingDecision != null && pendingDecision != current.pendingDecision) {
-            logEvent("event=guidance_start_decision decision=${pendingDecision.name.lowercase()} source=automatic")
-        }
-        val sampleInterval = measuredDeliveryIntervalMillis.takeIf { it > 0L } ?: deliveryIntervalMillis
-        val voiceInstruction = guidance.nextInstruction
-        val voiceInstructionKey =
-            phoneGuidanceVoiceInstructionKey(
-                guidance = guidance,
-                paused = current.paused,
-                voiceEnabled = feedbackSettings.voiceEnabled,
-                speedMps = location.speed.takeIf { location.hasSpeed() && it.isFinite() && it > 0f },
-                activityProfile = route.activityProfile,
-                turnAlertsMode = feedbackSettings.turnAlertsMode,
-            )
-        if (voiceInstruction != null &&
-            voiceInstructionKey != null &&
-            voiceInstructionKey != guidanceVoiceAlertedInstructionKey
-        ) {
-            val speakResult = guidanceCues.speakGuidanceTurn(voiceInstruction.command)
-            if (speakResult == TextToSpeech.SUCCESS) {
-                guidanceVoiceAlertedInstructionKey = voiceInstructionKey
-                guidanceVoiceFailureLoggedInstructionKey = null
-                logEvent("event=guidance_alert outcome=delivered reason=turn_distance channel=voice")
-            } else if (guidanceVoiceFailureLoggedInstructionKey != voiceInstructionKey) {
-                guidanceVoiceFailureLoggedInstructionKey = voiceInstructionKey
-                val reason = if (speakResult == null) "tts_unavailable" else "tts_rejected"
-                logEvent("event=guidance_alert outcome=suppressed reason=$reason channel=voice retry=eligible")
-            }
-        }
-        val alertEvents =
-            guidanceAlertTracker.update(
-                TrailGuidanceAlertSample(
-                    routeKey = session.trackId + if (session.reversed) ":reverse" else ":forward",
-                    active = !current.paused && guidance.mode == TrailGuidanceMode.FOLLOW_ROUTE,
-                    mode = guidance.mode,
-                    offRoute = confirmation.offRoute,
-                    instruction = guidance.nextInstruction,
-                    distanceToInstructionMeters = guidance.distanceToInstructionMeters,
-                    distanceFromStartMeters = guidance.distanceFromStartMeters,
-                    speedMps = location.speed.takeIf { location.hasSpeed() && it.isFinite() && it > 0f },
-                    activityProfile = route.activityProfile,
-                    gpsDeliveryIntervalMs = sampleInterval.coerceAtLeast(1L),
-                    hapticsEnabled = feedbackSettings.hapticsEnabled,
-                    turnAlertsMode = feedbackSettings.turnAlertsMode,
-                    fixTimestampMs = elapsedMillis,
-                ),
-            )
-        alertEvents.forEach { event ->
-            val reason = event.reason ?: event.trigger?.telemetryValue ?: event.outcome.telemetryValue
-            when {
-                event.outcome != TrailGuidanceAlertOutcome.FIRED ->
-                    logEvent("event=guidance_alert outcome=suppressed channel=haptics reason=$reason")
-                !shouldAlertForTurn(feedbackSettings.turnAlertsMode, event.instruction.command) ->
-                    logEvent("event=guidance_alert outcome=suppressed channel=haptics reason=turn_mode")
-                event.instructionKey == guidanceProgress.lastAlertInstructionKey ->
-                    logEvent("event=guidance_alert outcome=suppressed channel=haptics reason=already_delivered")
-                else -> {
-                    if (feedbackSettings.hapticsEnabled) guidanceCues.vibrateForGuidanceTurn()
-                    guidanceProgress = guidanceProgress.copy(lastAlertInstructionKey = event.instructionKey)
-                    val hapticsAvailable = vibrator?.hasVibrator() == true
-                    val outcome = if (hapticsAvailable) "delivered" else "suppressed"
-                    val deliveryReason = if (hapticsAvailable) reason else "haptics_unavailable"
-                    logEvent(
-                        "event=guidance_alert outcome=$outcome reason=$deliveryReason " +
-                            "channel=haptics",
-                    )
-                }
-            }
-        }
-        val message =
-            when {
-                guidance.mode == TrailGuidanceMode.FINISHED -> PhoneGuidanceMessage.FINISHED
-                current.paused -> PhoneGuidanceMessage.PAUSED
-                else -> PhoneGuidanceMessage.ACTIVE
-            }
-        guidanceRuntime.publishGuidance(
-            current.copy(
-                session = session,
-                guidance = guidance,
-                paused = false,
-                pendingDecision = pendingDecision,
-                message = message,
-            ),
-        )
-        guidanceFeedback.handleGuidanceFeedback(feedbackEvent)
-        if (guidance.mode == TrailGuidanceMode.FOLLOW_ROUTE &&
-            guidance.offRoute &&
-            feedbackSettings.offRouteAlertsEnabled
-        ) {
-            guidanceFeedback.startOffRouteFeedback()
-        }
-        guidanceRuntime.persistGuidanceProgress(force = false)
-        val nextInterval =
-            phoneGuidanceGpsIntervalMs(feedbackSettings, screenIsOn) { screenOn ->
-                resolveTrailGuidanceGpsIntervalMs(
-                    screenOn = screenOn,
-                    state = guidance,
-                    currentSpeedMps = location.speed.takeIf { location.hasSpeed() },
-                    activityProfile = route.activityProfile,
-                )
-            }
-        if (nextInterval != guidanceRequestedIntervalMillis) {
-            guidanceRequestedIntervalMillis = nextInterval
-            guidanceCadenceJob?.cancel()
-            guidanceCadenceJob =
-                serviceScope.launch {
-                    delay(GUIDANCE_CADENCE_RECONFIGURE_DELAY_MS)
-                    locationLock.withLock { configureLocationUpdates() }
-                }
-        }
-        if (guidance.mode == TrailGuidanceMode.FINISHED) configureLocationUpdates()
-    }
-
     private fun publishLocationFailure(
         recordingMessage: PhoneRecordingMessage,
         guidanceMessage: PhoneGuidanceMessage,
     ) {
         guidanceRuntime.publishGuidanceLocationUnavailable(guidanceMessage)
         publish(PhoneRecordingSessionStore.state.value.copy(message = recordingMessage))
-    }
-
-    private fun guidanceEtaProjection(
-        route: PhoneGuidanceRouteDraft,
-        session: TrailGuidanceSession,
-    ): TrailGuidanceEtaProjection? {
-        val key = GuidanceEtaProjectionKey(session.trackId, session.reversed, session.trackPoints, route.etaConfig)
-        if (key != guidanceEtaProjectionKey) {
-            guidanceEtaProjectionKey = key
-            guidanceEtaProjection =
-                buildTrailGuidanceEtaProjection(
-                    session.trackPoints,
-                    session.cumulativeDistancesMeters,
-                    route.etaConfig,
-                )
-        }
-        return guidanceEtaProjection
     }
 
     // Keep the established acceptance order intact; these early exits correspond to distinct fix gates.
@@ -1484,7 +1243,7 @@ internal class PhoneRecordingService :
         receivedElapsedMillis: Long = SystemClock.elapsedRealtime(),
     ) {
         if (generation != activeLocationGeneration) return
-        if (!replaying) processGuidanceLocation(location, generation, deliveryIntervalMillis)
+        if (!replaying) guidanceFixProcessor.processGuidanceLocation(location, generation, deliveryIntervalMillis)
         val phase = sessionLifecycle.state
         val canMonitorAutoPause = canMonitorAutoResume(phase)
         if ((!phase.acceptsFixes && !canMonitorAutoPause) || requestedIntervalMillis == Long.MAX_VALUE) return
@@ -2353,13 +2112,6 @@ internal class PhoneRecordingService :
         PhoneDebugCapture.log(TAG, message)
     }
 
-    private data class GuidanceEtaProjectionKey(
-        val trackId: String,
-        val reversed: Boolean,
-        val trackPoints: List<TrailPoint>,
-        val etaConfig: TrailGuidanceEtaConfig,
-    )
-
     companion object {
         const val ACTION_START = "com.glancemap.glancemapcompanionapp.map.rec.START"
         const val ACTION_PAUSE = "com.glancemap.glancemapcompanionapp.map.rec.PAUSE"
@@ -2405,7 +2157,6 @@ internal class PhoneRecordingService :
         private const val TAG = "PhoneRecording"
         private const val NOTIFICATION_ID = 4203
         private const val DRAFT_PERSIST_DELAY_MILLIS = 30_000L
-        private const val GUIDANCE_CADENCE_RECONFIGURE_DELAY_MS = 250L
         private const val DIAGNOSTIC_SUMMARY_INTERVAL_MILLIS = 30_000L
         private const val MIN_LOCATION_INTERVAL_MILLIS = 1_000L
         private const val MIN_ACCEPT_INTERVAL_MILLIS = 850L
