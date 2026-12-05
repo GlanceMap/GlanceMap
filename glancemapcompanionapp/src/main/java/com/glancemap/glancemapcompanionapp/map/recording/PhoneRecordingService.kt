@@ -118,7 +118,8 @@ internal class PhoneRecordingService :
             log = ::logEvent,
         )
     }
-    private val vibrator by lazy { getSystemService(Vibrator::class.java) }
+    private val guidanceCues = PhoneGuidanceFeedbackOutput(this)
+    private val vibrator get() = guidanceCues.vibrator
     private val guidanceTuning: TrailGuidanceTuning
         get() =
             TrailGuidanceTuning(
@@ -140,11 +141,11 @@ internal class PhoneRecordingService :
     private var guidanceOffRouteFeedbackJob: Job? = null
     private var guidanceEtaProjectionKey: GuidanceEtaProjectionKey? = null
     private var guidanceEtaProjection: TrailGuidanceEtaProjection? = null
-    private var guidanceSpeech: TextToSpeech? = null
+    private val guidanceSpeech get() = guidanceCues.guidanceSpeech
     private var guidanceVoiceAlertedInstructionKey: String? = null
     private var guidanceVoiceFailureLoggedInstructionKey: String? = null
 
-    @Volatile private var guidanceSpeechReady = false
+    private val guidanceSpeechReady get() = guidanceCues.guidanceSpeechReady
 
     @Volatile private var activeLocationGeneration = 0L
     private var lastAcceptedElapsedRealtimeMillis: Long? = null
@@ -215,11 +216,7 @@ internal class PhoneRecordingService :
                 .collect { gnssMonitor.onCaptureChanged() }
         }
         notifications.createNotificationChannel()
-        guidanceSpeech =
-            TextToSpeech(this) { status ->
-                guidanceSpeechReady = status == TextToSpeech.SUCCESS
-                if (guidanceSpeechReady) guidanceSpeech?.language = Locale.getDefault()
-            }
+        guidanceCues.initSpeech()
         PhoneDebugCapture.log(TAG, "event=service_created")
     }
 
@@ -326,8 +323,7 @@ internal class PhoneRecordingService :
         summaryJob?.cancel()
         timeVibrationJob?.cancel()
         guidanceCadenceJob?.cancel()
-        guidanceSpeech?.stop()
-        guidanceSpeech?.shutdown()
+        guidanceCues.shutdownSpeech()
         draftJob?.cancel()
         autoPauseCadenceJob?.cancel()
         locationBatchQueue.close()
@@ -1336,7 +1332,7 @@ internal class PhoneRecordingService :
             voiceInstructionKey != null &&
             voiceInstructionKey != guidanceVoiceAlertedInstructionKey
         ) {
-            val speakResult = speakGuidanceTurn(voiceInstruction.command)
+            val speakResult = guidanceCues.speakGuidanceTurn(voiceInstruction.command)
             if (speakResult == TextToSpeech.SUCCESS) {
                 guidanceVoiceAlertedInstructionKey = voiceInstructionKey
                 guidanceVoiceFailureLoggedInstructionKey = null
@@ -1375,7 +1371,7 @@ internal class PhoneRecordingService :
                 event.instructionKey == guidanceProgress.lastAlertInstructionKey ->
                     logEvent("event=guidance_alert outcome=suppressed channel=haptics reason=already_delivered")
                 else -> {
-                    if (feedbackSettings.hapticsEnabled) vibrateForGuidanceTurn()
+                    if (feedbackSettings.hapticsEnabled) guidanceCues.vibrateForGuidanceTurn()
                     guidanceProgress = guidanceProgress.copy(lastAlertInstructionKey = event.instructionKey)
                     val hapticsAvailable = vibrator?.hasVibrator() == true
                     val outcome = if (hapticsAvailable) "delivered" else "suppressed"
@@ -1560,9 +1556,9 @@ internal class PhoneRecordingService :
                 guidanceOffRouteFeedbackJob = null
                 val settings = guidanceFeedbackPreferences.load()
                 logGuidanceFeedbackTransition("back_on_route", settings)
-                if (settings.offRouteAlertsEnabled && settings.hapticsEnabled) vibrateForGuidanceRecovery()
+                if (settings.offRouteAlertsEnabled && settings.hapticsEnabled) guidanceCues.vibrateForGuidanceRecovery()
                 if (settings.offRouteAlertsEnabled && settings.voiceEnabled) {
-                    speakGuidanceFeedback(R.string.phone_guidance_speech_back_on_route)
+                    guidanceCues.speakGuidanceFeedback(R.string.phone_guidance_speech_back_on_route)
                 }
             }
             PhoneGuidanceFeedbackEvent.ARRIVAL -> {
@@ -1570,8 +1566,8 @@ internal class PhoneRecordingService :
                 guidanceOffRouteFeedbackJob = null
                 val settings = guidanceFeedbackPreferences.load()
                 logGuidanceFeedbackTransition("arrival", settings)
-                if (settings.hapticsEnabled) vibrateForGuidanceArrival()
-                if (settings.voiceEnabled) speakGuidanceFeedback(R.string.phone_guidance_speech_arrived)
+                if (settings.hapticsEnabled) guidanceCues.vibrateForGuidanceArrival()
+                if (settings.voiceEnabled) guidanceCues.speakGuidanceFeedback(R.string.phone_guidance_speech_arrived)
             }
             null -> Unit
         }
@@ -1601,8 +1597,10 @@ internal class PhoneRecordingService :
                         }
                         val settings = guidanceFeedbackPreferences.load()
                         if (!settings.offRouteAlertsEnabled) return@launch
-                        if (settings.hapticsEnabled) vibrateForGuidanceOffRoute()
-                        if (settings.voiceEnabled) speakGuidanceFeedback(R.string.phone_guidance_speech_off_route)
+                        if (settings.hapticsEnabled) guidanceCues.vibrateForGuidanceOffRoute()
+                        if (settings.voiceEnabled) {
+                            guidanceCues.speakGuidanceFeedback(R.string.phone_guidance_speech_off_route)
+                        }
                         logGuidanceFeedbackDelivery("off_route_repeat", settings)
                     }
                     delay(guidanceFeedbackPreferences.load().offRouteRepeatSeconds * 1_000L)
@@ -1649,52 +1647,6 @@ internal class PhoneRecordingService :
             settings.voiceEnabled && !guidanceSpeechReady -> "voice_unavailable"
             else -> "feedback_unavailable"
         }
-
-    private fun vibrateForGuidanceRecovery() {
-        vibrator?.vibrate(VibrationEffect.createOneShot(70L, VibrationEffect.DEFAULT_AMPLITUDE))
-    }
-
-    private fun vibrateForGuidanceOffRoute() {
-        vibrator?.vibrate(
-            VibrationEffect.createWaveform(longArrayOf(0L, 100L, 70L, 100L, 70L, 100L, 70L, 100L, 70L, 220L), -1),
-        )
-    }
-
-    private fun vibrateForGuidanceArrival() {
-        vibrator?.vibrate(VibrationEffect.createWaveform(longArrayOf(0L, 90L, 70L, 90L, 70L, 180L), -1))
-    }
-
-    private fun speakGuidanceFeedback(resource: Int) {
-        if (!guidanceSpeechReady) return
-        guidanceSpeech?.speak(getString(resource), TextToSpeech.QUEUE_FLUSH, null, "phone-guidance-feedback")
-    }
-
-    private fun vibrateForGuidanceTurn() {
-        val activeVibrator = vibrator ?: return
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            activeVibrator.vibrate(VibrationEffect.createOneShot(85L, VibrationEffect.DEFAULT_AMPLITUDE))
-        } else {
-            @Suppress("DEPRECATION")
-            activeVibrator.vibrate(85L)
-        }
-    }
-
-    @Suppress("ReturnCount") // Keeps the existing early exits unchanged.
-    private fun speakGuidanceTurn(command: TrailGuidanceCommand): Int? {
-        if (!guidanceSpeechReady) return null
-        val speech = guidanceSpeech ?: return null
-        val resource =
-            when (command) {
-                TrailGuidanceCommand.SLIGHT_LEFT -> R.string.phone_guidance_speech_slight_left
-                TrailGuidanceCommand.LEFT -> R.string.phone_guidance_speech_left
-                TrailGuidanceCommand.SHARP_LEFT -> R.string.phone_guidance_speech_sharp_left
-                TrailGuidanceCommand.SLIGHT_RIGHT -> R.string.phone_guidance_speech_slight_right
-                TrailGuidanceCommand.RIGHT -> R.string.phone_guidance_speech_right
-                TrailGuidanceCommand.SHARP_RIGHT -> R.string.phone_guidance_speech_sharp_right
-                else -> R.string.phone_guidance_speech_continue
-            }
-        return speech.speak(getString(resource), TextToSpeech.QUEUE_FLUSH, null, "phone-guidance-turn")
-    }
 
     // Keep the established acceptance order intact; these early exits correspond to distinct fix gates.
     @Suppress("CyclomaticComplexMethod", "LongMethod", "LongParameterList", "ReturnCount")

@@ -281,7 +281,8 @@ worked on:
   draft types (`PhoneRecordingSessionStore.kt`), the saved-recording summary
   (`PhoneRecordedTraceSummaryInput.kt`), the recording and guidance notifications
   (`PhoneRecordingNotifications`, same request codes and channels) and the `fix_summary` counts
-  (`PhoneRecordingCounters`) have their own files. Next: guidance (voice and vibration feedback, its
+  (`PhoneRecordingCounters`) have their own files, and the guidance voice and vibration output
+  (`PhoneGuidanceFeedbackOutput`, `map.guidance`). Next: guidance (when to give feedback, its
   state, fix processing and lifecycle) moves to `map.guidance`, then auto-pause moves out with a unit
   test. The location subscription stays in the service; the file may stay over the size limit
   afterwards.
