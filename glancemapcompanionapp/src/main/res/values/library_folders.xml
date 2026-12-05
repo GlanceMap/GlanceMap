@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_preset_activity_hike">Activity Hike</string>
+    <string name="library_preset_activity_bike">Activity Bike</string>
+    <string name="library_preset_my_creation">My creation</string>
+    <string name="library_preset_folder_fixed">Built-in folders cannot be renamed or deleted.</string>
+</resources>

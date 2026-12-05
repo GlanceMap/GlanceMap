@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_preset_activity_hike">Attività Escursione</string>
+    <string name="library_preset_activity_bike">Attività Bici</string>
+    <string name="library_preset_my_creation">Le mie creazioni</string>
+    <string name="library_preset_folder_fixed">Le cartelle predefinite non possono essere rinominate né eliminate.</string>
+</resources>

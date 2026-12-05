@@ -42,19 +42,34 @@ internal data class PhoneLibraryEntryOrganization(
     // Null means no manual choice: the GPX's own recorded activity, otherwise Hike, applies.
     @field:SerializedName("activity")
     val activity: PhoneLibraryActivity? = null,
-)
+    // True once the user moved it, even back to the root; until then a route sorts into its preset folder.
+    @field:SerializedName("folderChosen")
+    val folderChosen: Boolean? = null,
+) {
+    /** Entries saved before auto-sorting only held a folder when the user had picked one. */
+    val hasChosenFolder: Boolean
+        get() = folderChosen == true || folderId != null
+}
 
 internal data class PhoneLibraryOrganization(
     @field:SerializedName("folders")
-    val folders: List<PhoneLibraryFolder> = emptyList(),
+    val folders: List<PhoneLibraryFolder> = PhoneLibraryPresetFolder.entries.map(PhoneLibraryPresetFolder::folder),
     @field:SerializedName("entries")
     val entries: Map<String, PhoneLibraryEntryOrganization> = emptyMap(),
 ) {
     fun folder(id: String?): PhoneLibraryFolder? = folders.firstOrNull { it.id == id }
 
+    /** The route's activity and folder as the Library shows them: the user's choice, else the automatic one. */
     fun entry(item: PhoneLibraryItem): PhoneLibraryEntryOrganization {
         val entry = storedEntry(item)
-        return if (entry.activity == null) entry.copy(activity = item.defaultActivity()) else entry
+        val activity = entry.activity ?: item.defaultActivity()
+        val folderId =
+            if (entry.hasChosenFolder) {
+                entry.folderId
+            } else {
+                item.presetRouteFolder(activity)?.id?.takeIf { folder(it) != null }
+            }
+        return entry.copy(activity = activity, folderId = folderId)
     }
 
     private fun storedEntry(item: PhoneLibraryItem): PhoneLibraryEntryOrganization {
@@ -101,9 +116,14 @@ internal data class PhoneLibraryOrganization(
         category: PhoneLibraryFilter?,
     ) {
         require(name.isNotBlank() && name.length <= 80)
+        // Preset folders are not compared: their shown name follows the language, so a user folder of the
+        // same name must never make a saved Library unreadable.
         require(
             folders.none {
-                it.parentId == parentId && it.category == category && it.name.equals(name, ignoreCase = true)
+                it.preset == null &&
+                    it.parentId == parentId &&
+                    it.category == category &&
+                    it.name.equals(name, ignoreCase = true)
             },
         )
     }
@@ -113,8 +133,10 @@ internal data class PhoneLibraryOrganization(
         folderId: String?,
     ): PhoneLibraryOrganization {
         require(folderId == null || folder(folderId) != null)
-        // Moving keeps an automatic activity automatic instead of freezing the current default.
-        return copy(entries = entries + (item.organizationKey() to storedEntry(item).copy(folderId = folderId)))
+        // Moving keeps an automatic activity automatic instead of freezing the current default. The chosen
+        // folder, the root included, now wins over the preset folder the route would sort into.
+        val moved = storedEntry(item).copy(folderId = folderId, folderChosen = true)
+        return copy(entries = entries + (item.organizationKey() to moved))
     }
 
     fun classify(
@@ -208,8 +230,9 @@ internal fun validatePhoneLibraryOrganization(organization: PhoneLibraryOrganiza
             folder.copy(id = requiredLibraryText(folder.id), name = requiredLibraryText(folder.name))
         }
     val entries = organization.entries.orEmpty()
-    var checked = PhoneLibraryOrganization()
-    val remaining = folders.toMutableList()
+    // Preset folders are rebuilt rather than read, so they always exist and keep their fixed id and place.
+    var checked = PhoneLibraryOrganization().withPresetFolders()
+    val remaining = folders.filter { it.preset == null }.toMutableList()
     while (remaining.isNotEmpty()) {
         val ready = remaining.filter { it.parentId == null || checked.folder(it.parentId) != null }
         require(ready.isNotEmpty())

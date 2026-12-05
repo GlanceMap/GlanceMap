@@ -11,23 +11,26 @@ internal fun browsePhoneLibraryItems(
     val onMapOnly = browse.onMapOnly && category == PhoneLibraryFilter.GPX
     return filterPhoneLibraryItems(items, category, browse.query).filter { item ->
         val entry = organization.entry(item)
-        organization.inBrowseFolder(entry, category, browse, includeSubfolders = onMapOnly) &&
+        organization.inBrowseFolder(entry, category, browse) &&
             item.matchesSectionFilters(category, browse) &&
             entry.matchesActivity(category, browse) &&
             (!onMapOnly || item.key in onMapKeys)
     }
 }
 
-/** The open folder only; a search or the on-map filter also reaches into its subfolders. */
+/** A Routes filter chip is on: the list shows every matching route directly, whatever folder holds it. */
+internal fun PhoneLibraryBrowseState.filtersRoutes(category: PhoneLibraryFilter): Boolean =
+    category == PhoneLibraryFilter.GPX && (onMapOnly || kind != null || activity != null)
+
+/** The open folder only; a search also reaches into its subfolders, and a Routes filter into every folder. */
 private fun PhoneLibraryOrganization.inBrowseFolder(
     entry: PhoneLibraryEntryOrganization,
     category: PhoneLibraryFilter,
     browse: PhoneLibraryBrowseState,
-    includeSubfolders: Boolean,
 ): Boolean =
     when {
-        !category.hasFolders -> true
-        browse.query.isBlank() && !includeSubfolders -> entry.folderId == browse.folderId
+        !category.hasFolders || browse.filtersRoutes(category) -> true
+        browse.query.isBlank() -> entry.folderId == browse.folderId
         else -> containsFolder(browse.folderId, entry.folderId)
     }
 

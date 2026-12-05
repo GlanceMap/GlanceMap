@@ -5,10 +5,47 @@ folders, and the user moves them with Move to folder. Placement is stored in
 `PhoneLibraryOrganization` (SharedPreferences `phone_library_organization`), keyed by
 `organizationKey()`; route files themselves never move.
 
+## Preset folders
+
+Three folders always exist on the Routes tab: Activity Hike, Activity Bike and My
+creation (`PhoneLibraryPresetFolder`). They have fixed ids under `preset/routes/`, are
+rebuilt on every load rather than read, and cannot be renamed or deleted; their menu
+only says so. Their saved name is a fixed English one and the shown name comes from
+the current language, so a user folder of the same name never makes a saved Library
+unreadable: preset folders are left out of the duplicate-name check. The activity
+folders draw a hiking or bike badge on the folder icon.
+
+Routes sort into them on their own (`presetRouteFolder`), computed when the Library is
+read, not saved:
+
+- a recording goes to Activity Bike when its activity is Bike, otherwise to Activity
+  Hike; the activity is the user's choice, else the recorded `gmap:activityProfile`;
+- a route drawn or generated in the app (`RouteLibraryRoute.createdInApp`) goes to My
+  creation;
+- anything else, such as an imported GPX or a file received from the watch that is not
+  in the managed library, stays at the root.
+
+`saveGeneratedRoute` records `createdInApp = true` and discovered trails record
+`false`. Other saves leave it unset, like routes indexed before the field existed,
+and are checked once when the library next loads:
+a route that is not a recording, came neither from the watch nor from a published
+trail, and whose GPX `creator` is GlanceMap or BRouter counts as made in the app.
+
+Moving a route sets `folderChosen` on its entry, and that choice wins over automatic
+sorting from then on, including a move back to the root. Entries saved before
+auto-sorting count as chosen only when they already held a folder.
+
+Folder appearance (colour and width) still follows saved placement only, so preset
+folders do not offer it yet: a route sorted into them automatically would not pick
+it up.
+
 ## Filter chips
 
 The chips read, left to right: the on-map counter, Planned, Recorded, Hike, Bike and,
-where missions exist, Missions. Each one toggles.
+where missions exist, Missions. Each one toggles. While any file chip is on (on map,
+planned/recorded or hike/bike), the list shows every matching route from every
+folder, whichever folder is open, and folder rows step aside. A search keeps its own
+rule: the open folder and its subfolders.
 
 Missions is a toggle chip like the others (`PhoneLibraryBrowseState.missions`); it
 swaps the file list for the missions' day routes and keeps the same chip row above

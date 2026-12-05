@@ -51,7 +51,7 @@ This folder documents the watch-side architecture and major runtime flows.
   - Building a route on the phone map: the card, the buttons, section-by-section routing and saving.
 
 - `phone-route-library.md`
-  - The Library's Routes tab: its filter chips, Missions included.
+  - The Library's Routes tab: preset folders and automatic sorting, and its filter chips.
 
 - `phone-map-popups.md`
   - The four phone map popup standards: place, prompt, result and notice cards.
