@@ -117,6 +117,23 @@ internal class PhoneRecordingService :
             log = ::logEvent,
         )
     }
+    private val guidanceRuntime: PhoneGuidanceRuntime =
+        PhoneGuidanceRuntime(
+            PhoneGuidanceRuntimeHost(
+                scope = serviceScope,
+                lock = locationLock,
+                draftStore = { guidanceDraftStore },
+                feedbackPreferences = { guidanceFeedbackPreferences },
+                activeGeneration = { activeLocationGeneration },
+                screenIsOn = { screenIsOn },
+                stopFeedback = {
+                    guidanceFeedback.cancelRepeat()
+                    guidanceSpeech?.stop()
+                },
+                updateNotificationIfActive = ::updateNotificationIfActive,
+                log = ::logEvent,
+            ),
+        )
     private val guidanceCues = PhoneGuidanceFeedbackOutput(this)
     private val guidanceFeedback =
         PhoneGuidanceFeedback(
@@ -127,28 +144,23 @@ internal class PhoneRecordingService :
                 cues = guidanceCues,
                 lastFixElapsedRealtimeMillis = { guidanceLastFixElapsedRealtimeMillis },
                 deliveryIntervalMillis = { locationDeliveryIntervalMillis },
-                publishLocationUnavailable = ::publishGuidanceLocationUnavailable,
+                publishLocationUnavailable = guidanceRuntime::publishGuidanceLocationUnavailable,
                 log = ::logEvent,
             ),
         )
     private val vibrator get() = guidanceCues.vibrator
-    private val guidanceTuning: TrailGuidanceTuning
-        get() =
-            TrailGuidanceTuning(
-                offRouteDistanceMeters = guidanceFeedbackPreferences.load().offRouteThresholdMeters.toDouble(),
-            )
+    private val guidanceTuning get() = guidanceRuntime.guidanceTuning
     private var locationCallback: LocationCallback? = null
-    private var guidanceRoute: PhoneGuidanceRouteDraft? = null
-    private var guidanceSession: com.glancemap.trailcore.guidance.TrailGuidanceSession? = null
-    private var guidanceProgress = PhoneGuidanceProgressDraft()
-    private var savedGuidanceProgress: PhoneGuidanceProgressDraft? = null
-    private var guidanceProgressSavedAtMillis = 0L
-    private var guidanceOffRoute = TrailGuidanceOffRouteConfirmationState()
-    private var guidanceAlertTracker = TrailGuidanceAlertTracker()
-    private var guidanceLastFixElapsedRealtimeMillis: Long? = null
-    private var guidanceLocationExpiryJob: Job? = null
+    private var guidanceRoute by guidanceRuntime::guidanceRoute
+    private var guidanceSession by guidanceRuntime::guidanceSession
+    private var guidanceProgress by guidanceRuntime::guidanceProgress
+    private var savedGuidanceProgress by guidanceRuntime::savedGuidanceProgress
+    private var guidanceOffRoute by guidanceRuntime::guidanceOffRoute
+    private var guidanceAlertTracker by guidanceRuntime::guidanceAlertTracker
+    private var guidanceLastFixElapsedRealtimeMillis by guidanceRuntime::guidanceLastFixElapsedRealtimeMillis
+    private var guidanceLocationExpiryJob by guidanceRuntime::guidanceLocationExpiryJob
     private var locationDeliveryIntervalMillis = 0L
-    private var guidanceRequestedIntervalMillis = Long.MAX_VALUE
+    private var guidanceRequestedIntervalMillis by guidanceRuntime::guidanceRequestedIntervalMillis
     private var guidanceCadenceJob: Job? = null
     private var guidanceEtaProjectionKey: GuidanceEtaProjectionKey? = null
     private var guidanceEtaProjection: TrailGuidanceEtaProjection? = null
@@ -191,7 +203,7 @@ internal class PhoneRecordingService :
                 serviceScope.launch {
                     locationLock.withLock {
                         PhoneGuidanceSessionStore.state.value.guidance
-                            ?.let { updateGuidanceGpsInterval(it, null) }
+                            ?.let { guidanceRuntime.updateGuidanceGpsInterval(it, null) }
                         configureLocationUpdates()
                     }
                 }
@@ -259,12 +271,12 @@ internal class PhoneRecordingService :
             }
             ACTION_GUIDANCE_START -> {
                 if (!PhoneMapLocationContext.hasPermission(this)) {
-                    publishGuidanceFailure(PhoneGuidanceMessage.FAILED)
+                    guidanceRuntime.publishGuidanceFailure(PhoneGuidanceMessage.FAILED)
                     stopSelf(startId)
                     return START_NOT_STICKY
                 }
                 if (!startForegroundNotification()) {
-                    publishGuidanceFailure(PhoneGuidanceMessage.FAILED)
+                    guidanceRuntime.publishGuidanceFailure(PhoneGuidanceMessage.FAILED)
                     return START_NOT_STICKY
                 }
                 serviceScope.launch { locationLock.withLock { startGuidanceLocked() } }
@@ -904,7 +916,7 @@ internal class PhoneRecordingService :
             }
         locationCallback = callback
         locationDeliveryIntervalMillis = deliveryIntervalMillis
-        scheduleGuidanceLocationExpiry(oldGeneration, deliveryIntervalMillis)
+        guidanceRuntime.scheduleGuidanceLocationExpiry(oldGeneration, deliveryIntervalMillis)
         publish(PhoneRecordingSessionStore.state.value)
         try {
             locationClient
@@ -956,11 +968,11 @@ internal class PhoneRecordingService :
             try {
                 withContext(Dispatchers.IO) { guidanceDraftStore.loadRoute() }
             } catch (failure: Exception) {
-                if (failure !is CancellationException) logGuidancePersistenceFailure("load_route")
+                if (failure !is CancellationException) guidanceRuntime.logGuidancePersistenceFailure("load_route")
                 throw failure
             }
         if (preparedRoute == null || preparedRoute.points.size < 2) {
-            publishGuidanceFailure(PhoneGuidanceMessage.FAILED)
+            guidanceRuntime.publishGuidanceFailure(PhoneGuidanceMessage.FAILED)
             if (!sessionLifecycle.state.isActive) {
                 stopForeground(Service.STOP_FOREGROUND_REMOVE)
                 stopSelf()
@@ -971,8 +983,8 @@ internal class PhoneRecordingService :
         try {
             withContext(Dispatchers.IO) { guidanceDraftStore.saveRoute(route) }
         } catch (_: Exception) {
-            logGuidancePersistenceFailure("save_route")
-            publishGuidanceFailure(PhoneGuidanceMessage.FAILED)
+            guidanceRuntime.logGuidancePersistenceFailure("save_route")
+            guidanceRuntime.publishGuidanceFailure(PhoneGuidanceMessage.FAILED)
             if (!sessionLifecycle.state.isActive) {
                 stopForeground(Service.STOP_FOREGROUND_REMOVE)
                 stopSelf()
@@ -984,7 +996,7 @@ internal class PhoneRecordingService :
             try {
                 withContext(Dispatchers.IO) { guidanceDraftStore.loadProgress() }
             } catch (failure: Exception) {
-                if (failure !is CancellationException) logGuidancePersistenceFailure("load_progress")
+                if (failure !is CancellationException) guidanceRuntime.logGuidancePersistenceFailure("load_progress")
                 throw failure
             }
         guidanceOffRoute =
@@ -1000,8 +1012,8 @@ internal class PhoneRecordingService :
         guidanceLastFixElapsedRealtimeMillis = null
         screenIsOn = getSystemService(PowerManager::class.java)?.isInteractive == true
         val state = computeTrailGuidanceState(guidanceSession, null, guidanceTuning)
-        updateGuidanceGpsInterval(state, null)
-        publishGuidance(
+        guidanceRuntime.updateGuidanceGpsInterval(state, null)
+        guidanceRuntime.publishGuidance(
             PhoneGuidanceUiState(
                 session = guidanceSession,
                 guidance = state,
@@ -1012,7 +1024,7 @@ internal class PhoneRecordingService :
         )
         registerScreenReceiver()
         startLocationUpdates()
-        persistGuidanceProgress()
+        guidanceRuntime.persistGuidanceProgress()
         updateNotification()
         logEvent("event=guidance_started")
         if (shouldStartRecordingWithGuidance(settingsPreferences.load(), sessionLifecycle.state)) {
@@ -1031,7 +1043,7 @@ internal class PhoneRecordingService :
             try {
                 withContext(Dispatchers.IO) { guidanceDraftStore.loadRoute() }
             } catch (failure: Exception) {
-                if (failure !is CancellationException) logGuidancePersistenceFailure("load_route")
+                if (failure !is CancellationException) guidanceRuntime.logGuidancePersistenceFailure("load_route")
                 throw failure
             } ?: return false
         if (!route.sessionActive || route.points.size < 2 || !PhoneMapLocationContext.hasPermission(this)) return false
@@ -1040,7 +1052,7 @@ internal class PhoneRecordingService :
             try {
                 withContext(Dispatchers.IO) { guidanceDraftStore.loadProgress() }
             } catch (failure: Exception) {
-                if (failure !is CancellationException) logGuidancePersistenceFailure("load_progress")
+                if (failure !is CancellationException) guidanceRuntime.logGuidancePersistenceFailure("load_progress")
                 throw failure
             }
         guidanceOffRoute =
@@ -1056,7 +1068,7 @@ internal class PhoneRecordingService :
         guidanceLastFixElapsedRealtimeMillis = null
         val guidance = computeTrailGuidanceState(guidanceSession, null, guidanceTuning)
         screenIsOn = getSystemService(PowerManager::class.java)?.isInteractive == true
-        updateGuidanceGpsInterval(guidance, null)
+        guidanceRuntime.updateGuidanceGpsInterval(guidance, null)
         val state =
             PhoneGuidanceUiState(
                 session = guidanceSession,
@@ -1065,7 +1077,7 @@ internal class PhoneRecordingService :
                 paused = guidanceProgress.paused,
                 message = if (guidanceProgress.paused) PhoneGuidanceMessage.PAUSED else PhoneGuidanceMessage.ACTIVE,
             )
-        publishGuidance(state)
+        guidanceRuntime.publishGuidance(state)
         if (startForegroundIfActive) startForegroundNotification()
         registerScreenReceiver()
         if (!guidanceProgress.paused) startLocationUpdates() else configureLocationUpdates()
@@ -1079,8 +1091,8 @@ internal class PhoneRecordingService :
         if (current.session == null || current.paused) return
         guidanceProgress = guidanceProgress.copy(paused = true)
         guidanceFeedback.cancelRepeat()
-        persistGuidanceProgress()
-        publishGuidance(current.copy(paused = true, message = PhoneGuidanceMessage.PAUSED))
+        guidanceRuntime.persistGuidanceProgress()
+        guidanceRuntime.publishGuidance(current.copy(paused = true, message = PhoneGuidanceMessage.PAUSED))
         configureLocationUpdates()
         updateNotification()
         logEvent("event=guidance_paused")
@@ -1090,9 +1102,9 @@ internal class PhoneRecordingService :
         val current = PhoneGuidanceSessionStore.state.value
         if (current.session == null || !current.paused) return
         guidanceProgress = guidanceProgress.copy(paused = false)
-        persistGuidanceProgress()
-        current.guidance?.let { updateGuidanceGpsInterval(it, null) }
-        publishGuidance(current.copy(paused = false, message = PhoneGuidanceMessage.ACTIVE))
+        guidanceRuntime.persistGuidanceProgress()
+        current.guidance?.let { guidanceRuntime.updateGuidanceGpsInterval(it, null) }
+        guidanceRuntime.publishGuidance(current.copy(paused = false, message = PhoneGuidanceMessage.ACTIVE))
         if (current.guidance?.offRoute == true) guidanceFeedback.startOffRouteFeedback()
         startForegroundNotification()
         startLocationUpdates()
@@ -1124,10 +1136,10 @@ internal class PhoneRecordingService :
             withContext(Dispatchers.IO) { guidanceDraftStore.clear() }
         } catch (failure: Exception) {
             if (failure is CancellationException) throw failure
-            logGuidancePersistenceFailure("clear")
+            guidanceRuntime.logGuidancePersistenceFailure("clear")
             throw failure
         }
-        publishGuidance(PhoneGuidanceUiState())
+        guidanceRuntime.publishGuidance(PhoneGuidanceUiState())
         configureLocationUpdates()
         if (!sessionLifecycle.state.isActive) stopSelf()
         if (wasActive) logEvent("event=guidance_stopped")
@@ -1165,9 +1177,9 @@ internal class PhoneRecordingService :
         guidanceAlertTracker = TrailGuidanceAlertTracker()
         guidanceVoiceAlertedInstructionKey = null
         guidanceVoiceFailureLoggedInstructionKey = null
-        persistGuidanceProgress()
+        guidanceRuntime.persistGuidanceProgress()
         val state = computeTrailGuidanceState(guidanceSession, null, guidanceTuning)
-        publishGuidance(
+        guidanceRuntime.publishGuidance(
             current.copy(
                 session = guidanceSession,
                 guidance = state,
@@ -1176,7 +1188,7 @@ internal class PhoneRecordingService :
                 message = PhoneGuidanceMessage.ACTIVE,
             ),
         )
-        updateGuidanceGpsInterval(state, null)
+        guidanceRuntime.updateGuidanceGpsInterval(state, null)
         configureLocationUpdates()
     }
 
@@ -1189,8 +1201,8 @@ internal class PhoneRecordingService :
                     guidanceProgress.copy(
                         dismissedDecisionKey = "${guidanceSession?.trackId}:${guidanceSession?.reversed}:$decision",
                     )
-                persistGuidanceProgress()
-                publishGuidance(current.copy(pendingDecision = null))
+                guidanceRuntime.persistGuidanceProgress()
+                guidanceRuntime.publishGuidance(current.copy(pendingDecision = null))
             }
         }
     }
@@ -1215,7 +1227,7 @@ internal class PhoneRecordingService :
         val previousFixElapsedMillis = guidanceLastFixElapsedRealtimeMillis
         if (previousFixElapsedMillis?.let { elapsedMillis <= it } == true) return
         guidanceLastFixElapsedRealtimeMillis = elapsedMillis
-        scheduleGuidanceLocationExpiry(generation, deliveryIntervalMillis)
+        guidanceRuntime.scheduleGuidanceLocationExpiry(generation, deliveryIntervalMillis)
         val measuredDeliveryIntervalMillis =
             previousFixElapsedMillis?.let { elapsedMillis - it } ?: deliveryIntervalMillis
         val fix =
@@ -1397,7 +1409,7 @@ internal class PhoneRecordingService :
                 current.paused -> PhoneGuidanceMessage.PAUSED
                 else -> PhoneGuidanceMessage.ACTIVE
             }
-        publishGuidance(
+        guidanceRuntime.publishGuidance(
             current.copy(
                 session = session,
                 guidance = guidance,
@@ -1413,7 +1425,7 @@ internal class PhoneRecordingService :
         ) {
             guidanceFeedback.startOffRouteFeedback()
         }
-        persistGuidanceProgress(force = false)
+        guidanceRuntime.persistGuidanceProgress(force = false)
         val nextInterval =
             phoneGuidanceGpsIntervalMs(feedbackSettings, screenIsOn) { screenOn ->
                 resolveTrailGuidanceGpsIntervalMs(
@@ -1435,88 +1447,12 @@ internal class PhoneRecordingService :
         if (guidance.mode == TrailGuidanceMode.FINISHED) configureLocationUpdates()
     }
 
-    private fun publishGuidance(state: PhoneGuidanceUiState) {
-        PhoneGuidanceSessionStore.publish(state)
-        updateNotificationIfActive()
-    }
-
     private fun publishLocationFailure(
         recordingMessage: PhoneRecordingMessage,
         guidanceMessage: PhoneGuidanceMessage,
     ) {
-        publishGuidanceLocationUnavailable(guidanceMessage)
+        guidanceRuntime.publishGuidanceLocationUnavailable(guidanceMessage)
         publish(PhoneRecordingSessionStore.state.value.copy(message = recordingMessage))
-    }
-
-    private fun scheduleGuidanceLocationExpiry(
-        generation: Long,
-        deliveryIntervalMillis: Long,
-    ) {
-        guidanceLocationExpiryJob?.cancel()
-        val current = PhoneGuidanceSessionStore.state.value
-        if (current.session == null || current.paused || current.guidance?.mode == TrailGuidanceMode.FINISHED) return
-        val referenceMillis = guidanceLastFixElapsedRealtimeMillis ?: SystemClock.elapsedRealtime()
-        guidanceLocationExpiryJob =
-            schedulePhoneGuidanceLocationExpiry(
-                scope = serviceScope,
-                referenceElapsedRealtimeMillis = referenceMillis,
-                deliveryIntervalMillis = deliveryIntervalMillis,
-                nowElapsedRealtimeMillis = SystemClock::elapsedRealtime,
-            ) {
-                locationLock.withLock {
-                    if (generation == activeLocationGeneration &&
-                        !isPhoneGuidanceFixFresh(
-                            guidanceLastFixElapsedRealtimeMillis ?: referenceMillis,
-                            SystemClock.elapsedRealtime(),
-                            deliveryIntervalMillis,
-                        )
-                    ) {
-                        publishGuidanceLocationUnavailable(PhoneGuidanceMessage.GPS_UNAVAILABLE)
-                    }
-                }
-            }
-    }
-
-    private fun publishGuidanceLocationUnavailable(message: PhoneGuidanceMessage) {
-        val currentGuidance = PhoneGuidanceSessionStore.state.value
-        val waitingGuidance = currentGuidance.withLocationUnavailable(message)
-        if (waitingGuidance != currentGuidance) {
-            guidanceFeedback.cancelRepeat()
-            guidanceSpeech?.stop()
-            publishGuidance(waitingGuidance)
-            logEvent("event=guidance_location_unavailable reason=${message.name.lowercase()}")
-        }
-    }
-
-    private fun publishGuidanceFailure(message: PhoneGuidanceMessage) {
-        PhoneGuidanceSessionStore.publish(PhoneGuidanceUiState(message = message))
-        updateNotificationIfActive()
-    }
-
-    private fun persistGuidanceProgress(force: Boolean = true) {
-        val now = SystemClock.elapsedRealtime()
-        if (!force &&
-            !shouldCheckpointGuidanceProgress(
-                saved = savedGuidanceProgress,
-                current = guidanceProgress,
-                elapsedSinceSaveMillis = now - guidanceProgressSavedAtMillis,
-            )
-        ) {
-            return
-        }
-        val saved =
-            persistGuidanceProgressSafely(
-                write = { guidanceDraftStore.saveProgress(guidanceProgress) },
-                onFailure = { logGuidancePersistenceFailure("save_progress") },
-            )
-        if (saved) {
-            savedGuidanceProgress = guidanceProgress
-            guidanceProgressSavedAtMillis = now
-        }
-    }
-
-    private fun logGuidancePersistenceFailure(operation: String) {
-        logEvent("event=guidance_persistence_failed operation=$operation")
     }
 
     private fun guidanceEtaProjection(
@@ -1534,22 +1470,6 @@ internal class PhoneRecordingService :
                 )
         }
         return guidanceEtaProjection
-    }
-
-    private fun updateGuidanceGpsInterval(
-        state: TrailGuidanceState,
-        speedMps: Float?,
-    ) {
-        val route = guidanceRoute ?: return
-        guidanceRequestedIntervalMillis =
-            phoneGuidanceGpsIntervalMs(guidanceFeedbackPreferences.load(), screenIsOn) { screenOn ->
-                resolveTrailGuidanceGpsIntervalMs(
-                    screenOn = screenOn,
-                    state = state,
-                    currentSpeedMps = speedMps,
-                    activityProfile = route.activityProfile,
-                )
-            }
     }
 
     // Keep the established acceptance order intact; these early exits correspond to distinct fix gates.

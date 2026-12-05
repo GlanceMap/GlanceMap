@@ -286,9 +286,10 @@ worked on:
   actions per notification) and the `fix_summary` counts
   (`PhoneRecordingCounters`) have their own files, and the guidance voice and vibration output
   (`PhoneGuidanceFeedbackOutput`, `map.guidance`) with the decisions on when to give it
-  (`PhoneGuidanceFeedback`, using the service's own scope and location lock). Next: guidance (its
-  state, fix processing and lifecycle) moves to `map.guidance`, then auto-pause moves out with a unit
-  test. The location subscription stays in the service; the file may stay over the size limit
+  (`PhoneGuidanceFeedback`, using the service's own scope and location lock), and guidance's state
+  with its publishing, location expiry and progress saving (`PhoneGuidanceRuntime`, `map.guidance`;
+  the service's guidance fields delegate to it). Next: guidance fix processing and lifecycle move to
+  `map.guidance`, then auto-pause moves out with a unit test. The location subscription stays in the service; the file may stay over the size limit
   afterwards.
 - `LiveTrackingService` is being split the same way. Its cycle data types and the send/refinement
   helpers live in `LiveTrackingCycleModels.kt`, its error texts in `LiveTrackingFailureText.kt` and
