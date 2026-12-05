@@ -10,7 +10,6 @@
     <ID>ComplexCondition:RefugesRegionPresetRepository.kt$RefugesRegionPresetRepository$!minLon.isFinite() || !minLat.isFinite() || !maxLon.isFinite() || !maxLat.isFinite()</ID>
     <ID>ComplexCondition:RefugesRegionPresetRepository.kt$RefugesRegionPresetRepository$lon.isFinite() &amp;&amp; lat.isFinite() &amp;&amp; abs(lon) &lt;= 180.0 &amp;&amp; abs(lat) &lt;= 90.0</ID>
     <ID>ComplexCondition:RefugesRegionPresetRepository.kt$RefugesRegionPresetRepository$minLon &lt; -180.0 || maxLon &gt; 180.0 || minLat &lt; -90.0 || maxLat &gt; 90.0</ID>
-    <ID>CyclomaticComplexMethod:BatchTransferRunner.kt$BatchTransferRunner$private fun shouldRetryHttpWithFreshEndpoint( strategy: TransferStrategy, item: FileItem, result: TransferResult, ): Boolean</ID>
     <ID>CyclomaticComplexMethod:BatchTransferRunner.kt$BatchTransferRunner$suspend fun runBatch( fileUris: List&lt;Uri&gt;, targetNode: WatchNode, strategyFactory: TransferStrategyFactory, )</ID>
     <ID>CyclomaticComplexMethod:FilePickerScreen.Sections.kt$@Composable internal fun FilePickerTransferSection( adaptive: CompanionAdaptiveSpec, uiState: FileTransferUiState, uiLocked: Boolean, isAllowedSelection: Boolean, transferSessionActive: Boolean, cancellingTransfer: Boolean, waitingForReconnect: Boolean, debugCaptureState: PhoneDebugCaptureState, onSend: () -&gt; Unit, onResume: () -&gt; Unit, onPause: () -&gt; Unit, onCancelRequested: () -&gt; Unit, )</ID>
     <ID>CyclomaticComplexMethod:FileTransferService.kt$FileTransferService$private fun handleStatusUpdate(data: ByteArray)</ID>
@@ -33,7 +32,6 @@
     <ID>LargeClass:HttpTransferServer.kt$HttpTransferServer : TransferStrategyAutoCloseable</ID>
     <ID>LargeClass:OsmOverpassPoiImporter.kt$OsmOverpassPoiImporter</ID>
     <ID>LargeClass:RefugesGeoJsonPoiImporter.kt$RefugesGeoJsonPoiImporter</ID>
-    <ID>LongMethod:BatchTransferRunner.kt$BatchTransferRunner$private fun shouldRetryHttpWithFreshEndpoint( strategy: TransferStrategy, item: FileItem, result: TransferResult, ): Boolean</ID>
     <ID>LongMethod:BatchTransferRunner.kt$BatchTransferRunner$suspend fun runBatch( fileUris: List&lt;Uri&gt;, targetNode: WatchNode, strategyFactory: TransferStrategyFactory, )</ID>
     <ID>LongMethod:FilePickerScreen.Sections.kt$@Composable internal fun FilePickerDownloadSection( context: Context, adaptive: CompanionAdaptiveSpec, uiLocked: Boolean, hasNotificationPermission: Boolean, hasBluetoothConnectPermission: Boolean, canRefreshLastRefuges: Boolean, canRefreshLastRouting: Boolean, mapDownloadSources: List&lt;ExternalDownloadSource&gt;, showMapSourcesMenu: Boolean, onShowMapSourcesMenuChange: (Boolean) -&gt; Unit, showRefugesMenu: Boolean, onShowRefugesMenuChange: (Boolean) -&gt; Unit, showRoutingMenu: Boolean, onShowRoutingMenuChange: (Boolean) -&gt; Unit, onRequestMissingPermissions: () -&gt; Unit, onShowManagePhoneFiles: () -&gt; Unit, onShowRefugesDialog: () -&gt; Unit, onShowRoutingDialog: () -&gt; Unit, onRefreshLastRefuges: () -&gt; Unit, onRefreshLastRouting: () -&gt; Unit, )</ID>
     <ID>LongMethod:FilePickerScreen.Sections.kt$@Composable internal fun FilePickerHistorySection( adaptive: CompanionAdaptiveSpec, uiState: FileTransferUiState, historyListState: LazyListState, onClearHistory: () -&gt; Unit, )</ID>
@@ -86,10 +84,8 @@
     <ID>MaxLineLength:BRouterTileDownloader.kt$BRouterTileDownloader$"Retry tile=$tileName step=$step/$totalSteps attempt=$attempt/$MAX_DOWNLOAD_ATTEMPTS reason=${summarizeThrowable(error)}"</ID>
     <ID>MaxLineLength:BRouterTileDownloader.kt$BRouterTileDownloader$"Tile complete tile=$tileName step=$step/$totalSteps attempt=$attempt bytes=${target.length()} durationMs=$durationMs"</ID>
     <ID>MaxLineLength:BRouterTileDownloader.kt$RoutingBBox$fun asQueryString(): String</ID>
-    <ID>MaxLineLength:BatchTransferRunner.kt$BatchTransferRunner$"Extend HTTP retry budget file=${item.displayName} previousSent=${previousBestSentBytes ?: -1} sent=${currentSentBytes ?: -1}"</ID>
     <ID>MaxLineLength:BatchTransferRunner.kt$BatchTransferRunner$"Prefer channel for remaining batch after file=${item.displayName} reason=${result.message}"</ID>
     <ID>MaxLineLength:BatchTransferRunner.kt$BatchTransferRunner$"Preflight finished in ${SystemClock.elapsedRealtime() - preflightStartMs}ms conflicts=${conflicts.size} transfer=${itemsToTransfer.size}"</ID>
-    <ID>MaxLineLength:BatchTransferRunner.kt$BatchTransferRunner$"Stop fresh HTTP retries after repeated unreachable endpoint file=${item.displayName} retries=$currentRetryCount"</ID>
     <ID>MaxLineLength:BatchTransferRunner.kt$BatchTransferRunner$"Strategy plan wifiAvailable=${selectionContext.wifiAvailable} preferSharedHttp=${selectionContext.preferSharedHttpForBatch} counts=$strategyCounts"</ID>
     <ID>MaxLineLength:BatchTransferRunner.kt$BatchTransferRunner$if (selectionContext.wifiAvailable) "unknownSize+wifi→HTTP" else "unknownSize+noWifi→CHANNEL"</ID>
     <ID>MaxLineLength:BatchTransferRunner.kt$BatchTransferRunner$message = "${HttpTransferServer.RESULT_HTTP_RECONNECT_TIMEOUT_PREFIX} detail=Watch did not answer after reconnect for ${item.displayName}"</ID>
@@ -140,8 +136,6 @@
     <ID>ReturnCount:BatchTransferRunner.Support.kt$internal fun isLikelyDifferentSubnetHttpFailure(message: String): Boolean</ID>
     <ID>ReturnCount:BatchTransferRunner.Support.kt$internal fun shouldFallbackToChannel( strategy: TransferStrategy, fileSize: Long, result: TransferResult, ): Boolean</ID>
     <ID>ReturnCount:BatchTransferRunner.Support.kt$private fun parsePrivateIpv4(ip: String): IntArray?</ID>
-    <ID>ReturnCount:BatchTransferRunner.kt$BatchTransferRunner$fun pauseTransfer(): Boolean</ID>
-    <ID>ReturnCount:BatchTransferRunner.kt$BatchTransferRunner$private fun shouldRetryHttpWithFreshEndpoint( strategy: TransferStrategy, item: FileItem, result: TransferResult, ): Boolean</ID>
     <ID>ReturnCount:DiagnosticsEmailListenerService.kt$DiagnosticsEmailListenerService$override fun onMessageReceived(messageEvent: MessageEvent)</ID>
     <ID>ReturnCount:FileExistenceChecker.kt$FileExistenceChecker$suspend fun awaitResponsive( nodeId: String, timeoutMs: Long, reason: String, prewarm: Boolean = true, ): Boolean</ID>
     <ID>ReturnCount:FileExistenceChecker.kt$FileExistenceChecker$suspend fun checkBatch( nodeId: String, fileNames: List&lt;String&gt;, ): List&lt;Boolean&gt;?</ID>
@@ -204,10 +198,7 @@
     <ID>TooManyFunctions:TransferUtils.kt$TransferUtils</ID>
     <ID>UseCheckOrError:BRouterTileDownloader.kt$BRouterTileDownloader$throw IllegalStateException("Downloaded routing pack is empty: $tileName")</ID>
     <ID>UseCheckOrError:BRouterTileDownloader.kt$BRouterTileDownloader$throw lastFailure ?: IllegalStateException("Routing download failed for $tileName.")</ID>
-    <ID>UseCheckOrError:BatchTransferRunner.kt$BatchTransferRunner$throw IllegalStateException( "Could not verify existing files. The watch did not answer in time.", )</ID>
-    <ID>UseCheckOrError:BatchTransferRunner.kt$BatchTransferRunner$throw IllegalStateException("Could not read file details")</ID>
     <ID>UseCheckOrError:BatchTransferRunner.kt$BatchTransferRunner$throw IllegalStateException("Failed to compute SHA-256 for ${item.displayName}")</ID>
-    <ID>UseCheckOrError:BatchTransferRunner.kt$BatchTransferRunner$throw IllegalStateException("Unsupported file type: $name")</ID>
     <ID>UseCheckOrError:FileTransferViewModel.UriSupport.kt$throw IllegalStateException("Cannot read selected $kindLabel file.")</ID>
     <ID>UseCheckOrError:HttpTransferServer.kt$HttpTransferServer$throw IllegalStateException("Cannot open input stream")</ID>
     <ID>UseCheckOrError:HttpTransferServer.kt$HttpTransferServer$throw IllegalStateException("Failed to bind server port")</ID>

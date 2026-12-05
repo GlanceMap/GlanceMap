@@ -42,7 +42,6 @@
     "glancemapcompanionapp/src/main/java/com/glancemap/glancemapcompanionapp/livetracking/LiveTrackingService.kt": 2695,
     "glancemapcompanionapp/src/main/java/com/glancemap/glancemapcompanionapp/map/CompanionMapScreen.kt": 2782,
     "glancemapcompanionapp/src/main/java/com/glancemap/glancemapcompanionapp/map/PhoneRecordingService.kt": 3073,
-    "glancemapcompanionapp/src/main/java/com/glancemap/glancemapcompanionapp/transfer/service/internal/BatchTransferRunner.kt": 1152,
     "glancemapcompanionapp/src/main/java/com/glancemap/glancemapcompanionapp/transfer/strategy/HttpTransferServer.kt": 1094,
     "trailcore/src/main/kotlin/com/glancemap/trailcore/recording/RecordingTrackSmoothing.kt": 1667
   },

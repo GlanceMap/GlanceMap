@@ -98,6 +98,18 @@ mismatch fails the transfer, removes the staged file, and leaves any existing de
 Only after the validated write has been promoted does the channel handler claim `DONE` and send the
 terminal acknowledgement. Channel map transfers also reject absent or non-positive size metadata.
 
+## Phone sender
+
+On the phone, `FileTransferService` hands each batch to `BatchTransferRunner`
+(`transfer/service/internal`), which picks the strategy per file and runs the fallbacks and retries.
+It delegates:
+
+| Job | Owner |
+|---|---|
+| reading the picked files and asking the watch which it already has | `BatchTransferPreflight` |
+| pause, resume and cancel flags, the attempt in flight, the cancel/error outcomes | `BatchTransferControl` |
+| how often a file may retry HTTP with a fresh endpoint, and which failures qualify | `FreshHttpRetryBudget` |
+
 ## Standalone DEM and screen-off downloads
 
 Standalone map DEM downloads are owned by `StandaloneDemDownloadForegroundService`

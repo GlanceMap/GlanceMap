@@ -34,7 +34,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import java.util.Locale
 import java.util.UUID
-import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
 
 @Suppress("LongParameterList")
@@ -55,22 +54,17 @@ internal class BatchTransferRunner(
     private val clearActiveTransfer: () -> Unit,
     private val addHistoryItems: (List<FileTransferHistoryItem>) -> Unit,
 ) {
-    private val paused = AtomicBoolean(false)
-    private val cancelRequested = AtomicBoolean(false)
-    private val httpPauseRequested = AtomicBoolean(false)
     private val historyIdCounter = AtomicLong(System.currentTimeMillis())
-    private val freshHttpRetryCounts = mutableMapOf<String, Int>()
-    private val freshHttpRetryBestSentBytes = mutableMapOf<String, Long>()
-
-    @Volatile private var activeStrategy: TransferStrategy? = null
-
-    @Volatile private var sharedHttpStrategyRef: HttpTransferServer? = null
-
-    @Volatile private var currentTransferIdInternal: String? = null
-
-    @Volatile private var currentTargetNodeIdInternal: String? = null
-
-    @Volatile private var currentFileNameInternal: String? = null
+    private val freshHttpRetries = FreshHttpRetryBudget()
+    private val preflight = BatchTransferPreflight(context, existenceChecker, deleteRequester)
+    private val control =
+        BatchTransferControl(
+            uiState = uiState,
+            notificationHelper = notificationHelper,
+            requestPauseOnWatch = requestPauseOnWatch,
+            addHistoryItems = addHistoryItems,
+            nextHistoryId = ::nextHistoryId,
+        )
 
     fun loadSelectedFiles(
         supportedItems: List<FileItem>,
@@ -122,13 +116,10 @@ internal class BatchTransferRunner(
     ) {
         val batchStartMs = SystemClock.elapsedRealtime()
         val batchId = UUID.randomUUID().toString()
-        paused.set(false)
-        cancelRequested.set(false)
-        httpPauseRequested.set(false)
-        freshHttpRetryCounts.clear()
-        freshHttpRetryBestSentBytes.clear()
-        activeStrategy = null
-        sharedHttpStrategyRef = null
+        control.resetFlags()
+        freshHttpRetries.clear()
+        control.setActiveAttempt(strategy = null, transferId = null, targetNodeId = null, fileName = null)
+        control.sharedHttpStrategyRef = null
         uiUpdater.reset()
         PhoneTransferDiagnostics.log(
             "Batch",
@@ -149,7 +140,7 @@ internal class BatchTransferRunner(
         notificationHelper.startForeground("Preparing…")
 
         val buildStartMs = SystemClock.elapsedRealtime()
-        val items = buildFileItems(fileUris)
+        val items = preflight.buildFileItems(fileUris)
         Log.d(TAG, "Built ${items.size} transfer item(s) in ${SystemClock.elapsedRealtime() - buildStartMs}ms")
         PhoneTransferDiagnostics.log(
             "Batch",
@@ -159,7 +150,7 @@ internal class BatchTransferRunner(
 
         val preflightStartMs = SystemClock.elapsedRealtime()
         val (conflicts, itemsToTransfer) =
-            preflightFilterExistingFiles(
+            preflight.filterExistingFiles(
                 nodeId = targetNode.id,
                 items = items,
             )
@@ -299,7 +290,7 @@ internal class BatchTransferRunner(
             }.apply { setReferenceCounted(false) }
         var sharedHttpStrategy: HttpTransferServer? = null
         var preferChannelForRemainingBatch = false
-        sharedHttpStrategyRef = null
+        control.sharedHttpStrategyRef = null
 
         try {
             wakeLock.acquire(2 * 60 * 60 * 1000L)
@@ -335,13 +326,13 @@ internal class BatchTransferRunner(
                 val transferId = UUID.randomUUID().toString()
                 val safeFileName = Uri.encode(item.displayName)
                 val isMapLikeFile = isMapLikeTransferFile(item.displayName)
-                throwIfCancellationRequested()
+                control.throwIfCancellationRequested()
                 var strategy: TransferStrategy =
                     when (effectiveStrategyKind) {
                         TransferStrategyKind.HTTP ->
                             sharedHttpStrategy ?: HttpTransferServer().also {
                                 sharedHttpStrategy = it
-                                sharedHttpStrategyRef = it
+                                control.sharedHttpStrategyRef = it
                             }
 
                         else -> strategyFactory.create(effectiveStrategyKind)
@@ -394,7 +385,7 @@ internal class BatchTransferRunner(
                 val fileSha256 =
                     if (effectiveStrategyKind == TransferStrategyKind.MESSAGE) {
                         // Message: checksum is computed inline from the in-memory bytes
-                        awaitIfPaused()
+                        control.awaitIfPaused()
                         null
                     } else {
                         uiUpdater.update(
@@ -408,7 +399,7 @@ internal class BatchTransferRunner(
                             hashOptions =
                                 Sha256Options(
                                     knownSize = item.size,
-                                    awaitIfPaused = { awaitIfPaused() },
+                                    awaitIfPaused = { control.awaitIfPaused() },
                                     onProgress = { hashProgress, hashText ->
                                         val p = hashProgress.coerceIn(0f, 1f)
                                         val overall =
@@ -475,7 +466,7 @@ internal class BatchTransferRunner(
                             metadata = metadata,
                             onProgress = progressReporter,
                         )
-                    throwIfCancellationRequested()
+                    control.throwIfCancellationRequested()
 
                     if (isManualHttpPauseResult(result)) {
                         PhoneTransferDiagnostics.warn(
@@ -486,8 +477,8 @@ internal class BatchTransferRunner(
                             uiState.value.progress.coerceIn(0f, 1f),
                             buildManualPauseProgressText(prefix, uiState.value.progressText),
                         )
-                        awaitIfPaused()
-                        throwIfCancellationRequested()
+                        control.awaitIfPaused()
+                        control.throwIfCancellationRequested()
 
                         PhoneTransferDiagnostics.log(
                             "Batch",
@@ -512,13 +503,13 @@ internal class BatchTransferRunner(
                         sharedHttpStrategy = null
                         val freshHttpStrategy = HttpTransferServer()
                         sharedHttpStrategy = freshHttpStrategy
-                        sharedHttpStrategyRef = freshHttpStrategy
+                        control.sharedHttpStrategyRef = freshHttpStrategy
                         strategy = freshHttpStrategy
                         metadata = metadata.copy(transferId = UUID.randomUUID().toString())
                         continue
                     }
 
-                    if (shouldRetryHttpWithFreshEndpoint(strategy, item, result)) {
+                    if (freshHttpRetries.shouldRetry(strategy, item, result)) {
                         supersedeWatchTransfer(
                             targetNodeId = targetNode.id,
                             transferId = metadata.transferId,
@@ -554,7 +545,7 @@ internal class BatchTransferRunner(
                                 reason = "fresh_http_retry:${item.displayName}",
                             )
                         delay(FRESH_HTTP_RETRY_DELAY_MS)
-                        incrementFreshHttpRetryCount(item)
+                        freshHttpRetries.recordRetry(item)
 
                         runCatching { sharedHttpStrategy?.close() }
                         sharedHttpStrategy = null
@@ -574,7 +565,7 @@ internal class BatchTransferRunner(
 
                         val freshHttpStrategy = HttpTransferServer()
                         sharedHttpStrategy = freshHttpStrategy
-                        sharedHttpStrategyRef = freshHttpStrategy
+                        control.sharedHttpStrategyRef = freshHttpStrategy
                         strategy = freshHttpStrategy
                         metadata = metadata.copy(transferId = UUID.randomUUID().toString())
                         continue
@@ -633,7 +624,7 @@ internal class BatchTransferRunner(
                     }
                     break
                 }
-                throwIfCancellationRequested()
+                control.throwIfCancellationRequested()
                 result = normalizeRetryFileExists(result)
 
                 if (!result.success) throw IllegalStateException(toUserFacingTransferError(result))
@@ -663,7 +654,7 @@ internal class BatchTransferRunner(
                         ),
                     ),
                 )
-                clearFreshHttpRetryTracking(item)
+                freshHttpRetries.clear(item)
             }
 
             val sent = itemsToTransfer.size
@@ -705,272 +696,33 @@ internal class BatchTransferRunner(
                     "durationMs=${SystemClock.elapsedRealtime() - batchStartMs}",
             )
         } finally {
-            paused.set(false)
-            cancelRequested.set(false)
-            httpPauseRequested.set(false)
-            activeStrategy = null
-            currentTransferIdInternal = null
-            currentTargetNodeIdInternal = null
-            currentFileNameInternal = null
+            control.resetFlags()
+            control.setActiveAttempt(strategy = null, transferId = null, targetNodeId = null, fileName = null)
             clearActiveTransfer()
             runCatching { sharedHttpStrategy?.close() }
-            sharedHttpStrategyRef = null
+            control.sharedHttpStrategyRef = null
             if (wakeLock.isHeld) wakeLock.release()
             if (wifiLock.isHeld) wifiLock.release()
             notificationHelper.stopForeground()
         }
     }
 
-    fun requestCancel(): Boolean {
-        val state = uiState.value
-        if (!state.isTransferring && !state.isPaused) return false
-        cancelRequested.set(true)
-        paused.set(false)
-        PhoneTransferDiagnostics.warn("Batch", "Cancel requested by user")
-        uiState.update {
-            it.copy(
-                isPaused = false,
-                canResume = false,
-                pauseReason = "",
-                statusMessage = "Cancelling…",
-                progressText = "Stopping current transfer…",
-            )
-        }
-        notificationHelper.updateProgress(
-            (uiState.value.progress * 100f).toInt(),
-            "Stopping current transfer…",
-            false,
-        )
-        return true
-    }
+    fun requestCancel(): Boolean = control.requestCancel()
 
-    fun abortActiveTransfer() {
-        runCatching { sharedHttpStrategyRef?.close() }
-        runCatching { (activeStrategy as? AutoCloseable)?.close() }
-    }
+    fun abortActiveTransfer() = control.abortActiveTransfer()
 
-    fun handleCancel(label: String?) {
-        paused.set(false)
-        cancelRequested.set(false)
-        activeStrategy = null
-        sharedHttpStrategyRef = null
-        PhoneTransferDiagnostics.warn("Batch", "Cancelled label=${label ?: "Batch"}")
-        uiState.update {
-            it.copy(
-                statusMessage = "Cancelled",
-                isTransferring = false,
-                isPaused = false,
-                canResume = false,
-                pauseReason = "",
-                progressText = "",
-            )
-        }
-        notificationHelper.cancelForeground()
-
-        addHistoryItems(
-            listOf(
-                FileTransferHistoryItem(
-                    nextHistoryId(),
-                    label ?: "Transfer",
-                    "Cancelled",
-                    false,
-                ),
-            ),
-        )
-    }
+    fun handleCancel(label: String?) = control.handleCancel(label)
 
     fun handleError(
         e: Exception,
         fileName: String?,
-    ) {
-        Log.e("BatchTransferRunner", "Transfer failed", e)
-        PhoneTransferDiagnostics.error(
-            "Batch",
-            "Transfer failed file=${fileName ?: "Batch"}",
-            e,
-        )
-        paused.set(false)
-        cancelRequested.set(false)
-        activeStrategy = null
-        sharedHttpStrategyRef = null
-        val errorMessage =
-            e.localizedMessage?.trim().takeUnless { it.isNullOrEmpty() }
-                ?: "Unknown transfer error"
+    ) = control.handleError(e, fileName)
 
-        addHistoryItems(
-            listOf(
-                FileTransferHistoryItem(
-                    nextHistoryId(),
-                    fileName ?: "Batch",
-                    "Failed: ${e.message}",
-                    false,
-                ),
-            ),
-        )
+    fun pauseTransfer(): Boolean = control.pauseTransfer()
 
-        uiState.update {
-            it.copy(
-                statusMessage = "Error: $errorMessage",
-                isTransferring = false,
-                isPaused = false,
-                canResume = false,
-                pauseReason = "",
-                progressText = terminalTransferErrorProgressText(errorMessage),
-            )
-        }
-        notificationHelper.showError(message = errorMessage)
-    }
-
-    fun pauseTransfer(): Boolean {
-        val state = uiState.value
-        if (!state.isTransferring || state.isPaused) return false
-
-        val httpStrategy = activeStrategy as? HttpTransferServer
-        val transferId = currentTransferIdInternal
-        val nodeId = currentTargetNodeIdInternal
-        val fileName = currentFileNameInternal
-        if (httpStrategy != null && !transferId.isNullOrBlank() && !nodeId.isNullOrBlank()) {
-            paused.set(true)
-            httpPauseRequested.set(true)
-            PhoneTransferDiagnostics.warn(
-                "Batch",
-                "Manual HTTP pause requested file=${fileName.orEmpty()} id=$transferId",
-            )
-            httpStrategy.requestPause(transferId)
-            requestPauseOnWatch(nodeId, transferId)
-            val progressText =
-                buildManualPauseProgressText(
-                    filePrefix =
-                        uiState.value.progressText
-                            .lineSequence()
-                            .firstOrNull { it.startsWith("File ", ignoreCase = true) }
-                            ?: fileName?.let { "File: $it" }
-                            ?: "",
-                    existingText = uiState.value.progressText,
-                )
-            uiState.update {
-                it.copy(
-                    isPaused = true,
-                    canResume = true,
-                    pauseReason = "Paused by user",
-                    statusMessage = "Paused",
-                    progressText = progressText,
-                )
-            }
-            notificationHelper.updateProgress(
-                (uiState.value.progress * 100f).toInt(),
-                progressText,
-                true,
-            )
-            return true
-        }
-
-        paused.set(true)
-        PhoneTransferDiagnostics.warn("Batch", "Paused by user")
-        uiState.update {
-            it.copy(
-                isPaused = true,
-                canResume = true,
-                pauseReason = "Paused by user",
-                statusMessage = "Paused",
-                progressText = "Paused by user",
-            )
-        }
-        notificationHelper.updateProgress((uiState.value.progress * 100f).toInt(), "Paused by user", true)
-        return true
-    }
-
-    fun resumeTransfer(): Boolean {
-        val state = uiState.value
-        if (!state.isPaused) return false
-
-        paused.set(false)
-        httpPauseRequested.set(false)
-        PhoneTransferDiagnostics.log("Batch", "Resume requested by user")
-        uiState.update {
-            it.copy(
-                isPaused = false,
-                canResume = false,
-                pauseReason = "",
-                statusMessage = "Resuming…",
-                progressText = "Resuming…",
-            )
-        }
-        notificationHelper.updateProgress((uiState.value.progress * 100f).toInt(), "Resuming…", false)
-        return true
-    }
-
-    private suspend fun awaitIfPaused() {
-        throwIfCancellationRequested()
-        while (paused.get()) {
-            throwIfCancellationRequested()
-            delay(200L)
-        }
-        throwIfCancellationRequested()
-    }
+    fun resumeTransfer(): Boolean = control.resumeTransfer()
 
     private fun nextHistoryId(): Long = historyIdCounter.incrementAndGet()
-
-    private suspend fun buildFileItems(fileUris: List<Uri>): List<FileItem> {
-        val items = mutableListOf<FileItem>()
-        for (uri in fileUris) {
-            val details =
-                TransferUtils.getTransferFileDetails(context, uri)
-                    ?: throw IllegalStateException("Could not read file details")
-
-            val (rawName, size) = details
-            val name = rawName.ifBlank { "file.bin" }
-
-            val okType = isSupportedTransferFileName(name)
-            if (!okType) throw IllegalStateException("Unsupported file type: $name")
-
-            items.add(FileItem(uri = uri, displayName = name, size = size))
-        }
-        return items
-    }
-
-    private suspend fun preflightFilterExistingFiles(
-        nodeId: String,
-        items: List<FileItem>,
-    ): Pair<List<FileItem>, List<FileItem>> {
-        val existsResults =
-            existenceChecker.checkBatch(
-                nodeId = nodeId,
-                fileNames = items.map { it.displayName },
-            )
-        if (existsResults == null || existsResults.size != items.size) {
-            throw IllegalStateException(
-                "Could not verify existing files. The watch did not answer in time.",
-            )
-        }
-
-        val conflicts = mutableListOf<FileItem>()
-        val toTransfer = mutableListOf<FileItem>()
-
-        for ((index, item) in items.withIndex()) {
-            val exists = existsResults[index]
-            if (exists == false) {
-                toTransfer += item
-                continue
-            }
-
-            if (isReplaceableTransferFileName(item.displayName)) {
-                toTransfer += item
-                continue
-            }
-
-            if (shouldDeleteBeforeTransfer(item)) {
-                val deleted = deleteRequester.delete(nodeId, item.displayName)
-                if (deleted == true) {
-                    toTransfer += item
-                    continue
-                }
-            }
-
-            conflicts += item
-        }
-        return conflicts to toTransfer
-    }
 
     private suspend fun runTransferAttempt(
         strategy: TransferStrategy,
@@ -980,123 +732,29 @@ internal class BatchTransferRunner(
         onProgress: (Float, String) -> Unit,
     ): TransferResult {
         val ackDeferred: CompletableDeferred<TransferResult> = ackRegistry.register(metadata.transferId)
-        activeStrategy = strategy
-        currentTransferIdInternal = metadata.transferId
-        currentTargetNodeIdInternal = targetNodeId
-        currentFileNameInternal = metadata.displayFileName
+        control.setActiveAttempt(
+            strategy = strategy,
+            transferId = metadata.transferId,
+            targetNodeId = targetNodeId,
+            fileName = metadata.displayFileName,
+        )
         setActiveTransfer(metadata.transferId, targetNodeId)
         return try {
-            throwIfCancellationRequested()
+            control.throwIfCancellationRequested()
             strategy.transfer(
                 context = context,
                 fileUri = fileUri,
                 targetNodeId = targetNodeId,
                 metadata = metadata,
                 ackDeferred = ackDeferred,
-                awaitIfPaused = { awaitIfPaused() },
+                awaitIfPaused = { control.awaitIfPaused() },
                 onProgress = onProgress,
             )
         } finally {
-            activeStrategy = null
-            currentTransferIdInternal = null
-            currentTargetNodeIdInternal = null
-            currentFileNameInternal = null
+            control.setActiveAttempt(strategy = null, transferId = null, targetNodeId = null, fileName = null)
             ackRegistry.remove(metadata.transferId)
             clearActiveTransfer()
         }
-    }
-
-    private fun throwIfCancellationRequested() {
-        if (cancelRequested.get()) {
-            throw CancellationException("Cancelled by user")
-        }
-    }
-
-    private fun shouldRetryHttpWithFreshEndpoint(
-        strategy: TransferStrategy,
-        item: FileItem,
-        result: TransferResult,
-    ): Boolean {
-        if (strategy !is HttpTransferServer) return false
-        if (!shouldConsiderFreshHttpRetry(result)) return false
-
-        val retryKey = freshHttpRetryKey(item)
-        val currentRetryCount = freshHttpRetryCount(item)
-        val currentSentBytes = extractTransferredBytesFromRetryMessage(result.message)
-        val previousBestSentBytes = freshHttpRetryBestSentBytes[retryKey]
-        val progressedMeaningfully =
-            hasMeaningfulFreshHttpRetryProgress(
-                previousSentBytes = previousBestSentBytes,
-                currentSentBytes = currentSentBytes,
-                totalSize = item.size,
-            )
-        if (currentSentBytes != null && currentSentBytes > (previousBestSentBytes ?: Long.MIN_VALUE)) {
-            freshHttpRetryBestSentBytes[retryKey] = currentSentBytes
-        }
-
-        if (
-            isExplicitPhoneHttpUnreachableFailure(result.message) &&
-            currentSentBytes == null &&
-            currentRetryCount >= MAX_UNREACHABLE_HTTP_ENDPOINT_RETRIES_PER_FILE
-        ) {
-            PhoneTransferDiagnostics.warn(
-                "Batch",
-                "Stop fresh HTTP retries after repeated unreachable endpoint file=${item.displayName} retries=$currentRetryCount",
-            )
-            return false
-        }
-
-        if (currentRetryCount >= MAX_FRESH_HTTP_RETRIES_PER_FILE) {
-            if (!progressedMeaningfully) return false
-            freshHttpRetryCounts[retryKey] = (MAX_FRESH_HTTP_RETRIES_PER_FILE - 1).coerceAtLeast(0)
-            Log.d(
-                TAG,
-                "Extending HTTP retry budget for ${item.displayName} after forward progress " +
-                    "(previousSent=$previousBestSentBytes, sent=$currentSentBytes)",
-            )
-            PhoneTransferDiagnostics.log(
-                "Batch",
-                "Extend HTTP retry budget file=${item.displayName} previousSent=${previousBestSentBytes ?: -1} sent=${currentSentBytes ?: -1}",
-            )
-        }
-
-        val msg = result.message.lowercase()
-        if (msg.contains("file_exists")) return false
-        if (msg.contains("missing_checksum")) return false
-        if (msg.contains("missing_http_token")) return false
-        if (msg.contains("checksum_mismatch")) return false
-        if (msg.contains("unauthorized")) return false
-        if (msg.contains(HttpTransferServer.RESULT_HTTP_PAUSED_PREFIX.lowercase())) return false
-        if (msg.contains(HttpTransferServer.RESULT_HTTP_NO_FIRST_REQUEST_PREFIX.lowercase())) return false
-        if (msg.contains("cancelled")) return false
-
-        return msg.contains(HttpTransferServer.RESULT_HTTP_STALLED_PREFIX.lowercase()) ||
-            msg.contains(HttpTransferServer.RESULT_HTTP_SLOW_PREFIX.lowercase()) ||
-            msg.contains(HttpTransferServer.RESULT_HTTP_RECONNECT_TIMEOUT_PREFIX.lowercase()) ||
-            msg.contains("cannot reach phone http server") ||
-            msg.contains("failed to connect to phone http server") ||
-            msg.contains("connection interrupted") ||
-            msg.contains("network lost") ||
-            msg.contains("no wi-fi network after") ||
-            msg.contains("transfer paused for more than") ||
-            msg.contains("transfer timed out") ||
-            msg.contains("timeout") ||
-            msg.contains("target node not connected")
-    }
-
-    private fun freshHttpRetryKey(item: FileItem): String = item.uri.toString()
-
-    private fun freshHttpRetryCount(item: FileItem): Int = freshHttpRetryCounts[freshHttpRetryKey(item)] ?: 0
-
-    private fun incrementFreshHttpRetryCount(item: FileItem) {
-        val key = freshHttpRetryKey(item)
-        freshHttpRetryCounts[key] = freshHttpRetryCount(item) + 1
-    }
-
-    private fun clearFreshHttpRetryTracking(item: FileItem) {
-        val key = freshHttpRetryKey(item)
-        freshHttpRetryCounts.remove(key)
-        freshHttpRetryBestSentBytes.remove(key)
     }
 
     @Suppress("TooGenericExceptionCaught")
@@ -1123,12 +781,6 @@ internal class BatchTransferRunner(
         delay(SUPERSEDE_CANCEL_SETTLE_MS)
     }
 
-    private fun shouldDeleteBeforeTransfer(item: FileItem): Boolean {
-        if (!item.displayName.endsWith(".poi", ignoreCase = true)) return false
-        val authority = item.uri.authority.orEmpty()
-        return authority == "${context.packageName}.fileprovider"
-    }
-
     private fun wifiRequiredMessage(watchWifiStatus: WatchWifiStatus?): String =
         if (watchWifiStatus?.wifiAvailable == false) {
             "Watch Wi-Fi is off. Files over 50 MB require Wi-Fi on the watch, " +
@@ -1141,8 +793,6 @@ internal class BatchTransferRunner(
         const val TAG = "BatchTransferRunner"
         const val FRESH_HTTP_RETRY_DELAY_MS = 1_200L
         const val SUPERSEDE_CANCEL_SETTLE_MS = 350L
-        const val MAX_FRESH_HTTP_RETRIES_PER_FILE = 3
-        const val MAX_UNREACHABLE_HTTP_ENDPOINT_RETRIES_PER_FILE = 1
         const val WATCH_RECOVERY_WINDOW_MS = 90_000L
         const val WATCH_RECOVERY_WAIT_MS = 60_000L
         const val MANUAL_HTTP_RESUME_DELAY_MS = 500L
