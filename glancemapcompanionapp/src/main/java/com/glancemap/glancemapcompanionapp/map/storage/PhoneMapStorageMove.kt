@@ -166,6 +166,8 @@ internal class PhoneMapStorageMoveState(
                         state.copy(
                             phase = PhoneOfflineStorageMigrationPhase.CANCELLED,
                             canCancel = false,
+                            // A cancel while checking existing data must not keep the "Checking…" headline.
+                            checking = false,
                             message = textResources.getString(R.string.storage_migration_cancelled_resume),
                         )
                     dependencies.reselect(selectedOfflineMapName)
