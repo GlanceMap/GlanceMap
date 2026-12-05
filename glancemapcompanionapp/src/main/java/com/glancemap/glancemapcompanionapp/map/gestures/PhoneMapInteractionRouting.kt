@@ -41,6 +41,8 @@ internal fun handlePhoneMapPoiTap(
 internal data class PhoneMapTapActions(
     val guarded: () -> Boolean,
     val storageMoveActive: () -> Boolean,
+    /** Takes the tap as the picked live start point when picking one; true when it did. */
+    val pickStartPoint: (PhoneMapCoordinate) -> Boolean,
     /** Closes an open address popup and reports whether there was one. */
     val dismissAddressPopup: () -> Boolean,
     val clearSelection: () -> Unit,
@@ -60,14 +62,23 @@ internal data class PhoneMapTapActions(
     val idleTap: (PhoneMapCoordinate) -> Unit,
 )
 
+/** True when the tap is ignored or only picks the live start or closes the address popup, in that order. */
+private fun phoneMapTapTakenBeforeTools(
+    point: PhoneMapCoordinate,
+    actions: PhoneMapTapActions,
+): Boolean =
+    when {
+        actions.guarded() || actions.storageMoveActive() -> true
+        actions.pickStartPoint(point) -> true
+        // An open address popup takes the next tap: it only closes, so every second tap opens one.
+        else -> actions.dismissAddressPopup()
+    }
+
 internal fun handlePhoneMapTap(
     point: PhoneMapCoordinate,
     actions: PhoneMapTapActions,
 ) {
-    if (actions.guarded()) return
-    if (actions.storageMoveActive()) return
-    // An open address popup takes the next tap: it only closes, so every second tap opens one.
-    if (actions.dismissAddressPopup()) return
+    if (phoneMapTapTakenBeforeTools(point, actions)) return
     actions.clearSelection()
     val checkpoint = actions.checkpointAt(point)
     when {

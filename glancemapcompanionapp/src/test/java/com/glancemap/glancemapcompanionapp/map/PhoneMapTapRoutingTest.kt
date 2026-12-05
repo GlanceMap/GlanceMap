@@ -58,10 +58,18 @@ class PhoneMapTapRoutingTest {
         assertEquals(emptyList<String>(), events)
     }
 
+    @Test
+    fun pickingTheLiveStartPointTakesTheTapBeforeAnythingElse() {
+        handlePhoneMapTap(point, actions().copy(pickStartPoint = { true }, dismissAddressPopup = { true }))
+
+        assertEquals(emptyList<String>(), events)
+    }
+
     private fun actions() =
         PhoneMapTapActions(
             guarded = { false },
             storageMoveActive = { false },
+            pickStartPoint = { false },
             dismissAddressPopup = { false },
             clearSelection = { events.add("clear") },
             checkpointAt = {

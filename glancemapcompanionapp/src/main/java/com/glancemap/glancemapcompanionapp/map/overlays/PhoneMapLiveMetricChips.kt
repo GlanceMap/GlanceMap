@@ -75,6 +75,8 @@ internal fun BoxScope.PhoneMapLiveMetricChips(
     distance: String?,
     elevationLabel: String,
     distanceLabel: String,
+    /** Shown centred under the chips, such as the live-distance start-point controls. */
+    below: (@Composable () -> Unit)? = null,
 ) {
     if (elevation == null && distance == null) return
     val density = LocalDensity.current
@@ -82,12 +84,19 @@ internal fun BoxScope.PhoneMapLiveMetricChips(
     val restingTopPx = WindowInsets.statusBars.getTop(density) + with(density) { RESTING_TOP.dp.toPx() }
     val topPx = phoneMapLiveChipsTopPx(restingTopPx, overlays.lowestBottomPx, with(density) { GAP.dp.toPx() })
     val top by animateDpAsState(targetValue = with(density) { topPx.toDp() }, label = "liveChipsTop")
-    Row(
-        modifier = Modifier.align(Alignment.TopCenter).padding(top = top).testTag("map-live-metric-chips"),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    Column(
+        modifier = Modifier.align(Alignment.TopCenter).padding(top = top),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        elevation?.let { PhoneMapLiveMetricChip(Icons.Filled.Terrain, elevationLabel, it) }
-        distance?.let { PhoneMapLiveMetricChip(Icons.Filled.Straighten, distanceLabel, it) }
+        Row(
+            modifier = Modifier.testTag("map-live-metric-chips"),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            elevation?.let { PhoneMapLiveMetricChip(Icons.Filled.Terrain, elevationLabel, it) }
+            distance?.let { PhoneMapLiveMetricChip(Icons.Filled.Straighten, distanceLabel, it) }
+        }
+        below?.invoke()
     }
 }
 

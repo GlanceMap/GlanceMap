@@ -3,7 +3,7 @@
     <string name="map_live_route_close">Turn off live routing</string>
     <string name="map_live_route_title">Live route %1$s</string>
     <string name="map_live_route_aim">Pan the map to choose a destination.</string>
-    <string name="map_live_route_waiting_for_gps">Waiting for your GPS location…</string>
+    <string name="map_live_route_waiting_for_gps">Waiting GPS</string>
     <string name="map_live_route_calculating">Finding a route to the pointer…</string>
     <string name="map_live_route_download_packs">Download routing data for this area in the Library.</string>
     <string name="map_live_route_enable_online_fallback">Enable online fallback</string>
@@ -15,4 +15,9 @@
     <string name="map_live_route_saving">Saving…</string>
     <string name="map_live_route_saved">Route saved</string>
     <string name="map_live_route_retry_save">Save failed · Retry</string>
+    <string name="map_start_point_pick">Pick point</string>
+    <string name="map_start_point_picking">Tap the map to set the start</string>
+    <string name="map_start_point_cancel">Cancel</string>
+    <string name="map_start_point_picked">Start: picked point</string>
+    <string name="map_start_point_use_gps">Use GPS</string>
 </resources>

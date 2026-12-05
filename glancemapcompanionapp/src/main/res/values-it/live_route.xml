@@ -30,6 +30,10 @@
 
     <string name="map_live_route_unlock">Sblocca il percorso</string>
 
-    <string name="map_live_route_waiting_for_gps">Attendere il vostro GPS posizione…</string>
-
+    <string name="map_live_route_waiting_for_gps">In attesa GPS</string>
+    <string name="map_start_point_pick">Scegli punto</string>
+    <string name="map_start_point_picking">Tocca la mappa per impostare la partenza</string>
+    <string name="map_start_point_cancel">Annulla</string>
+    <string name="map_start_point_picked">Partenza: punto scelto</string>
+    <string name="map_start_point_use_gps">Usa GPS</string>
 </resources>

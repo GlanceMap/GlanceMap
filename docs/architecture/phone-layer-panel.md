@@ -136,6 +136,17 @@ sheet. Base and comparison themes stay independent.
 
 One app-wide `PhoneLayerPreferencesHolder` backs both the panel and the map overlay.
 
+## Live routing and live distance without GPS
+
+While the phone has no GPS fix, the live route card shows **Waiting GPS** with a **Pick point** button
+in the same row, and live distance shows the same row under its chips (`PhoneMapStartPointControls.kt`).
+After Pick point, the next map tap becomes the start (`PhoneMapPickedStartState.pickAt`, checked first in
+`handlePhoneMapTap`). Live routing then starts from that point and live distance measures from it, with
+its dashed guide starting there. The picked start never switches back to GPS on its own, even when a fix
+returns: its row stays with **Pick point** (pick again) and **Use GPS**. GPS acquisition is unchanged; only
+the origin handed to live routing and live distance changes. The picked start survives rotation but not
+leaving the map screen. The 3D terrain view keeps the GPS origin.
+
 ## Constraint: `CompanionMapScreen` size
 
 The `CompanionMapScreen` composable has reached the JVM's 65,535-byte method limit in

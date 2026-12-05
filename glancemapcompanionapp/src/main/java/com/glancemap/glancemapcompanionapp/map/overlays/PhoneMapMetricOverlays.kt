@@ -2,12 +2,15 @@ package com.glancemap.glancemapcompanionapp.map.overlays
 
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.MutableState
 import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapMode
 import com.glancemap.glancemapcompanionapp.map.controls.phoneMapLiveMetrics
 import com.glancemap.glancemapcompanionapp.map.guidance.PhoneLiveRouteCard
 import com.glancemap.glancemapcompanionapp.map.guidance.PhoneLiveRouteUi
+import com.glancemap.glancemapcompanionapp.map.location.LocalPhoneMapPickedStart
 import com.glancemap.glancemapcompanionapp.map.location.PhoneMapLocation
+import com.glancemap.glancemapcompanionapp.map.location.PhoneMapPickedStartState
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapDistanceMeasurement
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapLiveMetricsPosition
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapMeasureHint
@@ -29,6 +32,7 @@ internal data class PhoneMapMetricOverlayState(
     val livePosition: PhoneMapLiveMetricsPosition?,
     val mapMode: PhoneMapMode,
     val mapSettings: PhoneMapSettings,
+    val pickedStart: PhoneMapPickedStartState? = null,
 )
 
 internal data class PhoneMapMetricOverlayActions(
@@ -79,13 +83,16 @@ internal fun BoxScope.PhoneMapMetricOverlays(
         isMetric = state.isMetric,
         onClose = actions.onCloseLiveRoute,
         saveScope = actions.saveScope,
+        startPoint = state.pickedStart,
     )
-    phoneMapLiveMetrics(
-        location = state.location,
-        elevationMeters = state.liveElevation,
-        position = state.livePosition,
-        mapMode = state.mapMode,
-        mapSettings = state.mapSettings,
-        isMetric = state.isMetric,
-    )
+    CompositionLocalProvider(LocalPhoneMapPickedStart provides state.pickedStart) {
+        phoneMapLiveMetrics(
+            location = state.location,
+            elevationMeters = state.liveElevation,
+            position = state.livePosition,
+            mapMode = state.mapMode,
+            mapSettings = state.mapSettings,
+            isMetric = state.isMetric,
+        )
+    }
 }
