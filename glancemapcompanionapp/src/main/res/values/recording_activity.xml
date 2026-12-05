@@ -32,4 +32,5 @@
     <string name="activity_unit_mph">%1$.1f mph</string>
     <string name="activity_unit_pace_km">%1$s min/km</string>
     <string name="activity_unit_pace_mile">%1$s min/mi</string>
+    <string name="library_open_in_activity">Open in activity screen</string>
 </resources>

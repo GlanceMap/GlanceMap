@@ -3,6 +3,7 @@ package com.glancemap.glancemapcompanionapp.library
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreVert
@@ -52,6 +53,18 @@ internal fun LibraryGpxOverflowMenu(
         Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.hike_route_details))
     }
     DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+        // Shows the route on the activity screen only; turn-by-turn starts from that screen's own button.
+        row.onPreviewGpx?.let { open ->
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.library_open_in_activity)) },
+                leadingIcon = { Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null) },
+                onClick = {
+                    expanded = false
+                    open(item)
+                },
+                modifier = Modifier.testTag("library-gpx-open-activity"),
+            )
+        }
         LibraryRouteOrganizeItems(row) { expanded = false }
         LibraryRouteShareItems(sharing) { expanded = false }
         if (item is PhoneLibraryItem.Gpx && row.watchKnown) {

@@ -50,3 +50,9 @@ rule: the open folder and its subfolders.
 Missions is a toggle chip like the others (`PhoneLibraryBrowseState.missions`); it
 swaps the file list for the missions' day routes and keeps the same chip row above
 them. Tapping a file chip from the mission list leaves it and turns that filter on.
+
+## Route menu
+
+A route's ⋯ menu starts with Open in activity screen. It opens the route on the
+activity (hike) screen as Today's hike, the same as the details' Preview on map, and
+does not start turn-by-turn; the activity screen's own button starts guidance later.
