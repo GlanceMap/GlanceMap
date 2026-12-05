@@ -23,7 +23,9 @@ GPX becomes a planned route. Every route with an export id is labelled
 After a successful import the received copy is deleted, so the route library
 holds the only copy. Files are no longer copied to Downloads; the notification's
 Save copy action exports one on request. If import fails, the received file is
-kept and appears in the Library for a manual import.
+kept and appears in the Library for a manual import. Its notification shares the
+kept file through `phoneRouteShareUri`, which copies it to the cache first when it
+sits on an SD card that FileProvider does not cover.
 
 One notification covers every route added while it stays open, counting them in
 its extras. `RouteLibraryUpdates` tells open screens to reload when a background

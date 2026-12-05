@@ -88,7 +88,7 @@ internal class PhoneElevationStore(
             ?: uri.lastPathSegment?.substringAfterLast('/')
 
     private fun nextDestination(name: String): File {
-        val safeName = File(name).name
+        val safeName = portablePhoneFileName(File(name).name, fallback = "dem.hgt")
         val base = File(directory, safeName)
         if (!base.exists()) return base
         val stem = safeName.substringBeforeLast('.', safeName)

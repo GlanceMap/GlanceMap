@@ -60,6 +60,15 @@ A journal in the switching phase is recovered from the manifest:
   phase, so the backup is never re-scanned as source data or deleted;
 - a missing target with a backup is restored from the backup for a retry.
 
+## File names on an SD card
+
+FAT and exFAT SD cards refuse `: * ? " < > | \` and control characters in a file name
+(EINVAL). Every name the phone creates in the data folder goes through
+`portablePhoneFileName`, which turns those characters into `-`: received watch GPX files,
+imported and renamed offline maps (`Alps 14:30` is stored as `Alps 14-30.map`) and imported
+DEM tiles. Maps already stored under their original name on internal storage keep it; a
+folder sync still finds them by content.
+
 ## Code layout
 
 All in `glancemapcompanionapp/.../map`:

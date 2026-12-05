@@ -17,6 +17,7 @@ import com.glancemap.glancemapcompanionapp.diagnostics.PhoneTransferDiagnostics
 import com.glancemap.glancemapcompanionapp.map.PhoneOfflineStorage
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRepository
 import com.glancemap.glancemapcompanionapp.routes.WatchRouteImport
+import com.glancemap.glancemapcompanionapp.routes.phoneRouteShareUri
 import com.glancemap.shared.transfer.TransferDataLayerContract
 import com.google.android.gms.wearable.ChannelClient
 import com.google.android.gms.wearable.Wearable
@@ -339,12 +340,15 @@ private fun NotificationManager.watchRoutesAdded(
 
 private fun gpxFileName(name: String): String = if (name.endsWith(".gpx", ignoreCase = true)) name else "$name.gpx"
 
+/** The kept copy may sit on an SD card that FileProvider does not cover; it is then shared from cache. */
 private fun File.shareUri(context: Context): Uri =
-    FileProvider.getUriForFile(
-        context,
-        "${context.packageName}.fileprovider",
-        this,
-    )
+    phoneRouteShareUri(this, context.cacheDir) { shareableFile ->
+        FileProvider.getUriForFile(
+            context,
+            "${context.packageName}.fileprovider",
+            shareableFile,
+        )
+    }
 
 private fun sanitizeGpxFileName(name: String): String {
     val clean =

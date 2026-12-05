@@ -1,5 +1,6 @@
 package com.glancemap.glancemapcompanionapp.transfer
 
+import com.glancemap.glancemapcompanionapp.map.portablePhoneFileName
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -8,8 +9,6 @@ import java.io.File
 import java.io.IOException
 import java.security.MessageDigest
 
-/** Characters FAT and exFAT volumes (most SD cards) refuse in a file name, plus control characters. */
-private val NON_PORTABLE_FILE_NAME_CHARS = Regex("[\\u0000-\\u001F\\\\/:*?\"<>|]")
 private val GPX_EXTENSION = Regex("\\.gpx$", RegexOption.IGNORE_CASE)
 private val ERRNO_REASON = Regex("\\b(E[A-Z]+) \\(([^)]*)\\)")
 
@@ -19,13 +18,7 @@ private val ERRNO_REASON = Regex("\\b(E[A-Z]+) \\(([^)]*)\\)")
  * stored name keeps only characters every volume accepts. The route keeps the original title.
  */
 internal fun portableGpxFileName(name: String): String {
-    val stem =
-        name
-            .replace(GPX_EXTENSION, "")
-            .replace(NON_PORTABLE_FILE_NAME_CHARS, "-")
-            .trim()
-            .trimEnd('.', ' ')
-            .ifBlank { "watch-track" }
+    val stem = portablePhoneFileName(name.replace(GPX_EXTENSION, ""), fallback = "watch-track")
     return "$stem.gpx"
 }
 

@@ -35,6 +35,11 @@ class PhoneOfflineMapStoreTest {
         }
     }
 
+    @Test
+    fun mapRenameKeepsOnlyCharactersEverySdCardAccepts() {
+        assertEquals("Alps 14-30.map", phoneOfflineMapFileName("Alps 14:30"))
+    }
+
     @Test(expected = IllegalArgumentException::class)
     fun mapRenameRejectsFolderPaths() {
         phoneOfflineMapFileName("folder/alps")

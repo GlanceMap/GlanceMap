@@ -50,6 +50,36 @@ class PhoneOfflineMapImportDeduplicationTest {
     }
 
     @Test
+    fun importedNamesWithSdCardRejectedCharactersAreStoredPortably() {
+        withDirectory { directory ->
+            val store = validMapStore(directory)
+            val imported =
+                store.import("Alps 14:30.map", "map data".byteInputStream()) as PhoneOfflineMapImportResult.Success
+
+            assertEquals("Alps 14-30.map", imported.map.file.name)
+            assertEquals(
+                PhoneOfflineMapFolderSyncResult(skippedCount = 1),
+                store.synchronizeFolderMap("Alps 14:30.map") { "map data".byteInputStream() },
+            )
+            assertEquals(listOf("Alps 14-30.map"), directory.listFiles().orEmpty().map(File::getName))
+        }
+    }
+
+    @Test
+    fun folderSyncStillRecognisesMapsStoredUnderTheirOriginalName() {
+        withDirectory { directory ->
+            File(directory, "Alps 14:30.map").writeText("map data")
+            val store = validMapStore(directory)
+
+            assertEquals(
+                PhoneOfflineMapFolderSyncResult(skippedCount = 1),
+                store.synchronizeFolderMap("Alps 14:30.map") { "map data".byteInputStream() },
+            )
+            assertEquals(listOf("Alps 14:30.map"), directory.listFiles().orEmpty().map(File::getName))
+        }
+    }
+
+    @Test
     fun sameSizeChangesBeyondTheFirstBufferRemainSeparateMaps() {
         withDirectory { directory ->
             val store = validMapStore(directory)

@@ -360,7 +360,8 @@ internal class PhoneOfflineMapStore(
             return PhoneOfflineMapFolderSyncResult(error = PhoneOfflineMapError.FILE_NOT_MAP)
         }
         return runCatching {
-            val candidates = discover().filter { map -> map.file.name.isImportedNameFor(sourceFileName) }
+            val storedName = portableMapFileName(sourceFileName)
+            val candidates = discover().filter { map -> map.file.name.isImportedNameFor(storedName) }
             val sourceDigest =
                 if (candidates.isEmpty()) {
                     null
@@ -469,7 +470,11 @@ internal class PhoneOfflineMapStore(
 
     private fun nextAvailableMapFile(fileName: String): File {
         val safeFileName = File(fileName).name
-        val baseName = safeFileName.substringBeforeLast('.', missingDelimiterValue = safeFileName)
+        val baseName =
+            portablePhoneFileName(
+                safeFileName.substringBeforeLast('.', missingDelimiterValue = safeFileName),
+                fallback = "map",
+            )
         var index = 0
         while (true) {
             val suffix = if (index == 0) "" else " ($index)"
@@ -672,9 +677,16 @@ internal fun phoneOfflineMapFileName(value: String): String {
     require(trimmed.isNotBlank()) { "Enter a map name first." }
     val safeName = File(trimmed).name
     require(safeName == trimmed) { "Enter a map name without a folder path." }
-    val baseName = safeName.removePhoneFileExtension(".map").trim()
+    val baseName = portablePhoneFileName(safeName.removePhoneFileExtension(".map").trim(), fallback = "")
     require(baseName.isNotBlank()) { "Enter a map name first." }
     return "$baseName.map"
+}
+
+/** The stored name for an imported map file: the folder copy keeps a name every volume accepts. */
+private fun portableMapFileName(fileName: String): String {
+    val safeFileName = File(fileName).name
+    val baseName = safeFileName.substringBeforeLast('.', missingDelimiterValue = safeFileName)
+    return "${portablePhoneFileName(baseName, fallback = "map")}.map"
 }
 
 private fun InputStream.mapContentDigest(): ByteArray {
