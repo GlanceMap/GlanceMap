@@ -9,6 +9,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.recording.phoneRecordingHeaderActions
+import com.glancemap.glancemapcompanionapp.map.tools.MapTool
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolContentMode
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolsLayerState
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolsPanelState
+import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapComparisonLayer
 
 internal data class PhoneMapToolHeaderActions(
     val onGeneralSettingsChanged: (PhoneGeneralSettings) -> Unit,

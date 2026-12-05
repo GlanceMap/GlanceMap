@@ -4,6 +4,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
+import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapFeature
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapSource
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoi
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiSettings
 import kotlinx.coroutines.delay
 
 private const val POI_SELECTION_PREVIEW_DELAY_MS = 700L

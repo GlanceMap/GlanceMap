@@ -4,6 +4,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapSource
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
+import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapComparisonLayer
 
 internal data class PhoneMap2DRendererState(
     val source: PhoneMapSource,

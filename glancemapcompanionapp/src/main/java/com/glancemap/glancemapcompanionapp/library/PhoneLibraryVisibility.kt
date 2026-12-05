@@ -1,6 +1,6 @@
 package com.glancemap.glancemapcompanionapp.library
 
-import com.glancemap.glancemapcompanionapp.map.PhoneMapGpxItem
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxItem
 
 internal data class PhoneLibraryVisibility(
     val checked: Boolean,

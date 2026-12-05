@@ -2,10 +2,11 @@ package com.glancemap.glancemapcompanionapp.map.maplibre
 
 import android.content.Context
 import android.graphics.PointF
-import com.glancemap.glancemapcompanionapp.map.PhoneMapPoi
-import com.glancemap.glancemapcompanionapp.map.PhoneMapPoiSettings
-import com.glancemap.glancemapcompanionapp.map.phoneMapPoiMarkerBitmap
-import com.glancemap.glancemapcompanionapp.map.phoneMapPoiMarkerImageId
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoi
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiSettings
+import com.glancemap.glancemapcompanionapp.map.poi.phoneMapPoiMarkerBitmap
+import com.glancemap.glancemapcompanionapp.map.poi.phoneMapPoiMarkerImageId
+import com.glancemap.glancemapcompanionapp.map.tools.icon
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.layers.Property

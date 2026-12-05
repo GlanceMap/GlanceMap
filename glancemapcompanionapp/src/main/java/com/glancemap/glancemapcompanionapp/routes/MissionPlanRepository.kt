@@ -2,7 +2,7 @@ package com.glancemap.glancemapcompanionapp.routes
 
 import android.content.Context
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.PhoneOfflineStorage
+import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorage
 import com.glancemap.trailcore.profile.TrailRouteProfile
 import com.google.gson.Gson
 import com.google.gson.JsonParser

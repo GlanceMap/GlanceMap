@@ -5,8 +5,8 @@ import android.net.Uri
 import android.os.SystemClock
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.glancemap.glancemapcompanionapp.map.PhoneMapPoiSourceVisibilityPreferences
-import com.glancemap.glancemapcompanionapp.map.phonePoiImportFileName
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiSourceVisibilityPreferences
+import com.glancemap.glancemapcompanionapp.map.poi.phonePoiImportFileName
 import com.glancemap.glancemapcompanionapp.refuges.GpxWaypointPoiImporter
 import com.glancemap.glancemapcompanionapp.routes.CompanionGpxRouteParser
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRepository

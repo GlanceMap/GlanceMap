@@ -32,13 +32,13 @@
 
 # REC drafts use Gson reflection and must remain readable across minified releases.
 -keep class com.glancemap.glancemapcompanionapp.map.PhoneRecordingDraft { *; }
--keep class com.glancemap.glancemapcompanionapp.map.PhoneRecordingSettings { *; }
+-keep class com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingSettings { *; }
 -keep class com.glancemap.trailcore.recording.RecordingPoint { *; }
 -keep class com.glancemap.trailcore.geo.GeoPoint { *; }
 
 # Phone guidance drafts are Gson persisted; keep every reflected field and nested model stable.
--keep class com.glancemap.glancemapcompanionapp.map.PhoneGuidanceRouteDraft { *; }
--keep class com.glancemap.glancemapcompanionapp.map.PhoneGuidanceProgressDraft { *; }
+-keep class com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceRouteDraft { *; }
+-keep class com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceProgressDraft { *; }
 -keep class com.glancemap.trailcore.guidance.TrailGuidanceEtaConfig { *; }
 -keep class com.glancemap.trailcore.profile.TrailPoint { *; }
 -keep class com.glancemap.trailcore.profile.TrailGuidanceHint { *; }
@@ -60,7 +60,7 @@
 # Adventure plans use Gson reflection; preserve both storage readers and nested metadata.
 -keep class com.glancemap.glancemapcompanionapp.routes.MissionPlanRepository$MissionPlanIndex { *; }
 -keep class com.glancemap.glancemapcompanionapp.routes.SavedMissionPlanIndex { *; }
--keep class com.glancemap.glancemapcompanionapp.map.MissionPlanStorageIndex { *; }
+-keep class com.glancemap.glancemapcompanionapp.map.storage.MissionPlanStorageIndex { *; }
 -keep class com.glancemap.glancemapcompanionapp.routes.MissionPlanDay { *; }
 -keep class com.glancemap.glancemapcompanionapp.routes.MissionAdventure { *; }
 -keep enum com.glancemap.glancemapcompanionapp.routes.MissionMeal { *; }

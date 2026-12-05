@@ -6,7 +6,7 @@ import android.provider.DocumentsContract
 import android.provider.OpenableColumns
 import android.util.Log
 import androidx.core.content.FileProvider
-import com.glancemap.glancemapcompanionapp.map.PhoneMapPoiSettingsPreferences
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiSettingsPreferences
 import com.glancemap.glancemapcompanionapp.refuges.GpxWaypointPoiImporter
 import com.glancemap.glancemapcompanionapp.refuges.RefugesGeoJsonPoiImporter
 import java.io.ByteArrayOutputStream

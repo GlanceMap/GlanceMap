@@ -37,8 +37,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.MapToolContentMode
-import com.glancemap.glancemapcompanionapp.map.titleResource
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolContentMode
+import com.glancemap.glancemapcompanionapp.map.tools.titleResource
 
 /** Tabs share the remaining width so the search and settings buttons always stay reachable. */
 @Composable

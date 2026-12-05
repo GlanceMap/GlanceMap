@@ -12,9 +12,9 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.glancemap.glancemapcompanionapp.map.MapToolsMapsActions
-import com.glancemap.glancemapcompanionapp.map.MapToolsMapsState
-import com.glancemap.glancemapcompanionapp.map.PhoneOfflineMap
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolsMapsActions
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolsMapsState
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test

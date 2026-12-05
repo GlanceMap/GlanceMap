@@ -1,6 +1,13 @@
 package com.glancemap.glancemapcompanionapp.map
 
 import androidx.compose.runtime.MutableState
+import com.glancemap.glancemapcompanionapp.map.comparison.PhoneMapComparisonRequestActions
+import com.glancemap.glancemapcompanionapp.map.comparison.requestPhoneMapComparisonSelection
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMapError
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeConfig
+import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapComparisonLayer
+import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 import kotlinx.coroutines.CoroutineScope
 
 internal data class PhoneMapLayerPanelDependencies(

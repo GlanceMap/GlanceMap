@@ -10,6 +10,14 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapSource
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeCatalog
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolsMapsActions
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolsMapsState
+import com.glancemap.glancemapcompanionapp.map.tools.PhoneOfflineMapAvailability
+import com.glancemap.glancemapcompanionapp.map.tools.mapToolsMapsPanel
+import com.glancemap.glancemapcompanionapp.map.tools.mapToolsOnlineSourcePicker
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test

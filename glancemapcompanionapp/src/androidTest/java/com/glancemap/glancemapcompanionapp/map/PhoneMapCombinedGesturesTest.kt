@@ -15,6 +15,14 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.compass.phoneMapCompassPresentation
+import com.glancemap.glancemapcompanionapp.map.compass.shortestPhoneHeadingDelta
+import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapSurfaceState
+import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapsforgeCallbacks
+import com.glancemap.glancemapcompanionapp.map.mapsforge.offlineMapSurface
+import com.glancemap.glancemapcompanionapp.map.mapsforge.phoneMapsforgeScreenPointForMapPoint
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeCatalog
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule

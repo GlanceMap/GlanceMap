@@ -1,5 +1,7 @@
 package com.glancemap.glancemapcompanionapp.map
 
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapSource
+import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapComparisonLayer
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.maps.MapLibreMap
 import kotlin.math.abs

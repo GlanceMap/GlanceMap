@@ -1,6 +1,6 @@
 package com.glancemap.glancemapcompanionapp.routes
 
-import com.glancemap.glancemapcompanionapp.map.phoneGpxDisplayNameFromFileName
+import com.glancemap.glancemapcompanionapp.map.gpx.phoneGpxDisplayNameFromFileName
 import com.google.gson.Gson
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

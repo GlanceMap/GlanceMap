@@ -32,6 +32,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.glancemap.glancemapcompanionapp.map.recording.elevationLabel
+import com.glancemap.glancemapcompanionapp.map.tools.icon
 
 /**
  * Bottom edges of the floating cards open at the top of the map, in the map box's pixels, so the

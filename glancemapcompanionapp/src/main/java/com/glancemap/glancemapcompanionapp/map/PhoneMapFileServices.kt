@@ -3,6 +3,18 @@ package com.glancemap.glancemapcompanionapp.map
 import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneGpxCustomizationPreferences
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneGpxFolderSource
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettingsPreferences
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMapFolderSource
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMapStore
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleStore
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapUserPoiStore
+import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorage
+import com.glancemap.glancemapcompanionapp.map.terrain.PhoneElevationFolderSource
+import com.glancemap.glancemapcompanionapp.map.terrain.PhoneElevationRepository
+import com.glancemap.glancemapcompanionapp.map.terrain.PhoneElevationStore
+import com.glancemap.glancemapcompanionapp.map.terrain.PhoneOnlineElevationRepository
 
 internal data class PhoneMapFileServices(
     val offlineMaps: PhoneOfflineMapStore,

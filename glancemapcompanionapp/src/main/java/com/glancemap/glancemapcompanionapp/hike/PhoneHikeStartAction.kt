@@ -1,8 +1,8 @@
 package com.glancemap.glancemapcompanionapp.hike
 
-import com.glancemap.glancemapcompanionapp.map.PhoneGuidanceMessage
-import com.glancemap.glancemapcompanionapp.map.PhoneGuidanceRouteDraft
-import com.glancemap.glancemapcompanionapp.map.PhoneGuidanceUiState
+import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceMessage
+import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceRouteDraft
+import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceUiState
 
 /** Starts phone navigation on the open route; [startingKey] is the track being prepared, if any. */
 internal class PhoneHikeStartAction(

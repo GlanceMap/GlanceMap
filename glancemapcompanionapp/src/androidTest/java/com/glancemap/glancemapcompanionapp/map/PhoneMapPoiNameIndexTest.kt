@@ -3,6 +3,7 @@ package com.glancemap.glancemapcompanionapp.map
 import android.os.CancellationSignal
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiNameIndex
 import com.glancemap.glancemapcompanionapp.refuges.PoiSqliteCodec
 import com.glancemap.glancemapcompanionapp.refuges.PoiSqlitePoint
 import com.glancemap.glancemapcompanionapp.refuges.PoiSqliteWriteOptions

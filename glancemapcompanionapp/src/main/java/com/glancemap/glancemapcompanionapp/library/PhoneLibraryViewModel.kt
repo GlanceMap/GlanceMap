@@ -5,11 +5,11 @@ import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.PhoneOfflineBundleStore
-import com.glancemap.glancemapcompanionapp.map.PhoneOfflineMapStore
-import com.glancemap.glancemapcompanionapp.map.PhoneOfflineStorage
-import com.glancemap.glancemapcompanionapp.map.PhoneOfflineStorageLocation
-import com.glancemap.glancemapcompanionapp.map.phoneOfflineBundleHealth
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMapStore
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleStore
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.phoneOfflineBundleHealth
+import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorage
+import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorageLocation
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryUpdates
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job

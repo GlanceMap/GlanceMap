@@ -4,6 +4,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneGpxFolderScanResult
+import com.glancemap.glancemapcompanionapp.map.terrain.PhoneElevationFolderSyncResult
 
 internal data class PhoneMapFolderState(
     val mapSelected: MutableState<Boolean>,

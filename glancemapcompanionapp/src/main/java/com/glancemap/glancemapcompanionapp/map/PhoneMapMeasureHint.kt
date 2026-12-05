@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.res.stringResource
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.tools.icon
 
 /** Reads and saves "hint seen" in the Layers preferences, so the map screen needs no new state for it. */
 @Composable

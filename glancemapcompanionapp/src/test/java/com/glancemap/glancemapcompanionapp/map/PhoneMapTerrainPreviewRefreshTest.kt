@@ -1,6 +1,13 @@
 package com.glancemap.glancemapcompanionapp.map
 
 import androidx.compose.runtime.mutableStateOf
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapSource
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeCatalog
+import com.glancemap.glancemapcompanionapp.map.terrain.PhoneMapTerrainPanelSlots
+import com.glancemap.glancemapcompanionapp.map.terrain.PhoneMapTerrainPreviewCurrentValues
+import com.glancemap.glancemapcompanionapp.map.terrain.PhoneMapTerrainPreviewInputs
+import com.glancemap.glancemapcompanionapp.map.terrain.refreshPhoneMapTerrainPreview
 import com.glancemap.trailcore.geo.GeoPoint
 import org.junit.Assert.assertEquals
 import org.junit.Test

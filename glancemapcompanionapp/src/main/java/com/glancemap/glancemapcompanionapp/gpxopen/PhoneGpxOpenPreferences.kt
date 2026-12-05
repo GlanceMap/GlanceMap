@@ -1,7 +1,7 @@
 package com.glancemap.glancemapcompanionapp.gpxopen
 
 import android.content.Context
-import com.glancemap.glancemapcompanionapp.map.PhoneMapPoiSettingsPreferences
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiSettingsPreferences
 
 /** Remembers the last destinations and Show on map. The folder and activity start afresh for each file. */
 internal class PhoneGpxOpenPreferences(

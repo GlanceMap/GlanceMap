@@ -15,6 +15,8 @@ import com.glancemap.glancemapcompanionapp.map.maplibre.prepareOnlineAttribution
 import com.glancemap.glancemapcompanionapp.map.maplibre.renderDistanceMeasurement
 import com.glancemap.glancemapcompanionapp.map.maplibre.renderPointSelectionMarkers
 import com.glancemap.glancemapcompanionapp.map.maplibre.setOnlineHillshade
+import com.glancemap.glancemapcompanionapp.map.poi.phoneMapDistanceMeasurementMarkers
+import com.glancemap.glancemapcompanionapp.map.tools.mapToolsOnlineSourcePicker
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue

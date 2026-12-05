@@ -19,10 +19,10 @@ import androidx.compose.ui.unit.IntSize
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.ActivityMetricFormatter
 import com.glancemap.glancemapcompanionapp.map.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.PhoneMapPlaceCard
 import com.glancemap.glancemapcompanionapp.map.PhoneMapPopupAction
+import com.glancemap.glancemapcompanionapp.map.recording.ActivityMetricFormatter
 
 /** Frames opened files once the map has a size; a request made while the map was covered waits for it. */
 @Composable

@@ -1,5 +1,9 @@
 package com.glancemap.glancemapcompanionapp.map
 
+import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneMapsforgeBaseLayerIdentity
+import com.glancemap.glancemapcompanionapp.map.mapsforge.phoneMapsforgeTileCacheId
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeCatalog
+import com.glancemap.glancemapcompanionapp.map.offline.phoneExternalRenderTheme
 import com.glancemap.glancemapwearos.data.repository.maps.theme.ExternalThemeStore
 import com.glancemap.glancemapwearos.domain.model.maps.theme.RenderThemeSource
 import org.junit.Assert.assertEquals

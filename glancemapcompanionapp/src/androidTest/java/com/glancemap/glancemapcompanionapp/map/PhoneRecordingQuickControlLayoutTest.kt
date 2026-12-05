@@ -15,6 +15,14 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceMessage
+import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceSessionStore
+import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceUiState
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolPanelState
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolScaffold
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolScaffoldActions
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolScaffoldState
+import com.glancemap.glancemapcompanionapp.map.tools.mapToolLauncherHeight
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.guidance.buildTrailGuidanceSession
 import com.glancemap.trailcore.guidance.computeTrailGuidanceState

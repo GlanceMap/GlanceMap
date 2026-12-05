@@ -4,6 +4,8 @@ import androidx.activity.ComponentActivity
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneGpxFolderError
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneGpxFolderScanResult
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Rule

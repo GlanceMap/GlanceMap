@@ -15,6 +15,8 @@ import com.glancemap.glancemapcompanionapp.discovery.TrailDiscoveryActions
 import com.glancemap.glancemapcompanionapp.discovery.TrailDiscoveryPanel
 import com.glancemap.glancemapcompanionapp.discovery.TrailDiscoveryUiState
 import com.glancemap.glancemapcompanionapp.discovery.TrailDiscoveryViewModel
+import com.glancemap.glancemapcompanionapp.map.tools.MapTool
+import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

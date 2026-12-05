@@ -7,6 +7,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxOverlay
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapRouteSegment
+import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapSurfaceState
+import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapsforgeOverlayLayers
+import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineScreenMarker
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeCatalog
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoi
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiIconSize
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPointSelectionMarker
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPointSelectionMarkerKind
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.poi.PoiType
 import org.junit.After

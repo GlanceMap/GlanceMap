@@ -1,6 +1,9 @@
 package com.glancemap.glancemapcompanionapp.map
 
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
+import com.glancemap.glancemapcompanionapp.map.compass.PhoneCompassState
+import com.glancemap.glancemapcompanionapp.map.compass.normalizePhoneHeadingDegrees
+import com.glancemap.glancemapcompanionapp.map.compass.shortestPhoneHeadingDelta
 import kotlin.math.roundToInt
 
 internal data class PhoneCompassAttitude(

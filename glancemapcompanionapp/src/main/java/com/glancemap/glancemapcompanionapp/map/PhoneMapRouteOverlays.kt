@@ -4,6 +4,16 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeViewModel
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxItem
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMapError
+import com.glancemap.glancemapcompanionapp.map.routeanalysis.PhoneMapRouteAnalysis
+import com.glancemap.glancemapcompanionapp.map.routeanalysis.PhoneMapRouteAnalysisPopup
+import com.glancemap.glancemapcompanionapp.map.routeanalysis.PhoneMapRouteAnalysisState
+import com.glancemap.glancemapcompanionapp.map.routetools.PhoneRouteSavedMessage
+import com.glancemap.glancemapcompanionapp.map.routetools.PhoneRouteToolsUiState
+import com.glancemap.glancemapcompanionapp.map.routetools.PhoneRouteToolsViewModel
+import com.glancemap.glancemapcompanionapp.map.tools.MapTool
+import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 
 internal data class PhoneMapRouteOverlayState(
     val viewModel: PhoneRouteToolsViewModel,

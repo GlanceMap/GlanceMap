@@ -6,6 +6,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.glancemap.glancemapcompanionapp.map.compass.PhoneCompassSensorSource
+import com.glancemap.glancemapcompanionapp.map.compass.PhoneMapCompassPresentation
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
+import com.glancemap.glancemapcompanionapp.map.maplibre.GpxOverlayState
+import com.glancemap.glancemapcompanionapp.map.maplibre.MapLocationState
+import com.glancemap.glancemapcompanionapp.map.maplibre.MapRuntime
+import com.glancemap.glancemapcompanionapp.map.maplibre.PhoneMapLibreOverlayState
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiSettings
+import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test

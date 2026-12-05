@@ -1,6 +1,21 @@
 package com.glancemap.glancemapcompanionapp.map
 
 import androidx.compose.runtime.mutableStateOf
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxItem
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxPanelActions
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxPanelDependencies
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxTrack
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeCatalog
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiPanelActions
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiPanelDependencies
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiSettings
+import com.glancemap.glancemapcompanionapp.map.terrain.PhoneMapTerrainPanelActions
+import com.glancemap.glancemapcompanionapp.map.terrain.PhoneMapTerrainPanelDependencies
+import com.glancemap.glancemapcompanionapp.map.terrain.PhoneMapTerrainPanelSlots
+import com.glancemap.glancemapcompanionapp.map.tools.MapTool
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolsMapsActions
+import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals

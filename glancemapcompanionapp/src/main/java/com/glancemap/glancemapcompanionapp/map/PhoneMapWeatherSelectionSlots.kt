@@ -1,6 +1,9 @@
 package com.glancemap.glancemapcompanionapp.map
 
 import androidx.compose.runtime.MutableState
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoi
+import com.glancemap.glancemapcompanionapp.map.search.PhoneMapSearchResult
+import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 
 internal data class PhoneMapWeatherSelectionSlots(
     val toolbarHidden: MutableState<Boolean>,

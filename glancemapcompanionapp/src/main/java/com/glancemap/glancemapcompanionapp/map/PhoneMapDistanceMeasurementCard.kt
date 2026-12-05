@@ -9,6 +9,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.terrain.PhoneElevationRepository
+import com.glancemap.glancemapcompanionapp.map.terrain.PhoneOnlineElevationRepository
+import com.glancemap.glancemapcompanionapp.map.terrain.phoneMapElevationAt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext

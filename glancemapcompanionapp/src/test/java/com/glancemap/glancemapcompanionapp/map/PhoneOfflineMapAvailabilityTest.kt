@@ -1,5 +1,8 @@
 package com.glancemap.glancemapcompanionapp.map
 
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneInstalledBundle
+import com.glancemap.glancemapcompanionapp.map.tools.phoneOfflineMapAvailability
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

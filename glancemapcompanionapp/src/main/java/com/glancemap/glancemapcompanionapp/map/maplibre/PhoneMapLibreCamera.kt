@@ -1,0 +1,114 @@
+package com.glancemap.glancemapcompanionapp.map.maplibre
+
+import com.glancemap.glancemapcompanionapp.map.PhoneMapCameraCommand
+import com.glancemap.glancemapcompanionapp.map.PhoneMapCoordinate
+import com.glancemap.glancemapcompanionapp.map.PhoneMapMarkerAnchor
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
+import com.glancemap.glancemapcompanionapp.map.phoneMapCenterShowingTargetAt
+import com.glancemap.glancemapcompanionapp.map.phoneMapVisibleCenterYPx
+import com.glancemap.glancemapcompanionapp.map.phoneMapVisibleHeightPx
+import org.maplibre.android.camera.CameraPosition
+import org.maplibre.android.camera.CameraUpdate
+import org.maplibre.android.camera.CameraUpdateFactory
+import org.maplibre.android.geometry.LatLng
+import org.maplibre.android.maps.MapLibreMap
+import org.maplibre.android.maps.MapView
+import kotlin.math.log2
+import kotlin.math.pow
+
+/**
+ * Camera target for [command]: [target] itself, or for a visible-centre command the target that puts it mid-way
+ * up the visible map, above the command's bar inset, while the marker-anchor padding keeps the camera centre lower.
+ */
+@Suppress("DEPRECATION") // Reads the same immediate padding applyPhoneMapMarkerAnchor sets.
+internal fun MapLibreMap.commandTarget(
+    command: PhoneMapCameraCommand,
+    target: LatLng,
+    zoom: Double,
+    mapView: MapView?,
+): LatLng {
+    val extraBottomInsetPx = command.visibleCenterBottomInsetPx
+    val rendererHeightPx = height.toInt()
+    if (extraBottomInsetPx == null || rendererHeightPx <= 0) return target
+    val cameraPadding = padding
+    val centerYPx = (cameraPadding[1] + rendererHeightPx - cameraPadding[3]) / 2.0
+    // Ground scale at the current zoom, per screen pixel, then at the zoom the command applies.
+    val metersPerPixel =
+        projection.getMetersPerPixelAtLatitude(target.latitude) / (mapView?.pixelRatio?.toDouble() ?: 1.0) *
+            2.0.pow(cameraPosition.zoom - zoom)
+    val center =
+        phoneMapCenterShowingTargetAt(
+            target = PhoneMapCoordinate(target.latitude, target.longitude),
+            bearingDegrees = cameraPosition.bearing.toFloat(),
+            metersPerPixel = metersPerPixel,
+            centerYPx = centerYPx,
+            targetYPx =
+                phoneMapVisibleCenterYPx(rendererHeightPx, phoneMapVisibleBottomInsetPx + extraBottomInsetPx)
+                    .toDouble(),
+        )
+    return LatLng(center.latitude, center.longitude)
+}
+
+// MapLibre's replacement moves padding into camera updates; this keeps the validated immediate inset.
+@Suppress("DEPRECATION")
+internal fun MapLibreMap.applyPhoneMapMarkerAnchor(anchor: PhoneMapMarkerAnchor): Boolean {
+    phoneMapLastMarkerAnchor = anchor
+    val rendererHeightPx = height.toInt()
+    if (rendererHeightPx <= 0) return false
+    // Below a docked panel the full-height map is padded down to the visible area.
+    val bottomPadding = phoneMapVisibleBottomInsetPx.coerceIn(0, rendererHeightPx - 1)
+    val heightPx = phoneMapVisibleHeightPx(rendererHeightPx, bottomPadding)
+    val topPadding =
+        if (anchor == PhoneMapMarkerAnchor.LOWER) {
+            (heightPx * 0.64f).toInt()
+        } else {
+            0
+        }
+    val currentPadding = padding
+    val paddingNeedsUpdate =
+        currentPadding[0] != 0 ||
+            currentPadding[1] != topPadding ||
+            currentPadding[2] != 0 ||
+            currentPadding[3] != bottomPadding
+    if (paddingNeedsUpdate) {
+        setPadding(0, topPadding, 0, bottomPadding)
+    }
+    return paddingNeedsUpdate
+}
+
+internal fun PhoneMapCameraSnapshot.toMapLibreCameraUpdate(
+    activeMap: MapLibreMap? = null,
+    pixelRatio: Double = 1.0,
+): CameraUpdate {
+    val targetZoom =
+        groundResolutionMetersPerPixel?.let { resolution ->
+            activeMap?.let { map ->
+                val currentResolution =
+                    map.projection.getMetersPerPixelAtLatitude(latitude) / pixelRatio
+                map.cameraPosition.zoom + log2(currentResolution / resolution)
+            }
+        } ?: zoom
+    val cameraPosition =
+        CameraPosition
+            .Builder()
+            .target(LatLng(latitude, longitude))
+            .zoom(targetZoom)
+            .bearing(bearingDegrees.toDouble())
+            .tilt(activeMap?.cameraPosition?.tilt ?: 0.0)
+            .build()
+    return CameraUpdateFactory.newCameraPosition(cameraPosition)
+}
+
+internal fun MapLibreMap.cameraSnapshotOrNull(pixelRatio: Double = 1.0): PhoneMapCameraSnapshot? =
+    runCatching {
+        val camera = cameraPosition
+        val target = camera.target ?: return@runCatching null
+        PhoneMapCameraSnapshot(
+            latitude = target.latitude,
+            longitude = target.longitude,
+            zoom = camera.zoom,
+            bearingDegrees = camera.bearing.toFloat(),
+            groundResolutionMetersPerPixel =
+                projection.getMetersPerPixelAtLatitude(target.latitude) / pixelRatio,
+        )
+    }.getOrNull()

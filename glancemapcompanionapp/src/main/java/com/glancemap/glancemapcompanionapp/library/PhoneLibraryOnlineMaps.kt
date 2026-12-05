@@ -34,15 +34,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.MapToolsMapsActions
-import com.glancemap.glancemapcompanionapp.map.MapToolsMapsState
 import com.glancemap.glancemapcompanionapp.map.PhoneMapRendererCatalog
-import com.glancemap.glancemapcompanionapp.map.PhoneMapSource
 import com.glancemap.glancemapcompanionapp.map.PhoneOnlineMapPreviewTiles
 import com.glancemap.glancemapcompanionapp.map.PhoneOnlineMapSource
-import com.glancemap.glancemapcompanionapp.map.PhoneVectorMapPreviews
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapSource
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneVectorMapPreviews
 import com.glancemap.glancemapcompanionapp.map.onlineMapPreviewTile
 import com.glancemap.glancemapcompanionapp.map.previewTileUrl
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolsMapsActions
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolsMapsState
 
 private val ONLINE_PREVIEW_SIZE = 104.dp
 private val ONLINE_PREVIEW_SHAPE = RoundedCornerShape(12.dp)

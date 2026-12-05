@@ -33,11 +33,11 @@ import com.glancemap.glancemapcompanionapp.library.phoneLibraryHeader
 import com.glancemap.glancemapcompanionapp.library.phoneLibraryScreen
 import com.glancemap.glancemapcompanionapp.library.phoneWatchActivitySyncHost
 import com.glancemap.glancemapcompanionapp.map.MapLibraryAction
-import com.glancemap.glancemapcompanionapp.map.MapTool
-import com.glancemap.glancemapcompanionapp.map.MapToolsPanelActions
-import com.glancemap.glancemapcompanionapp.map.MapToolsPanelState
-import com.glancemap.glancemapcompanionapp.map.PhoneGuidanceStart
-import com.glancemap.glancemapcompanionapp.map.PhoneMapPoiViewModel
+import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceStart
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiViewModel
+import com.glancemap.glancemapcompanionapp.map.tools.MapTool
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolsPanelActions
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolsPanelState
 import com.glancemap.glancemapcompanionapp.routes.MissionAdventure
 import com.glancemap.glancemapcompanionapp.routes.MissionLibraryCheckpoint
 import com.glancemap.glancemapcompanionapp.routes.MissionPlanUiState

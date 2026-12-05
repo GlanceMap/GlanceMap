@@ -9,8 +9,8 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.PhoneGuidanceSessionStore
-import com.glancemap.glancemapcompanionapp.map.PhoneGuidanceUiState
+import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceSessionStore
+import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceUiState
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.guidance.buildTrailGuidanceSession
 import com.glancemap.trailcore.profile.TrailPoint

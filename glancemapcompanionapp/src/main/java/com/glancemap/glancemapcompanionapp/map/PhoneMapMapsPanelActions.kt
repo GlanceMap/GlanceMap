@@ -2,6 +2,12 @@ package com.glancemap.glancemapcompanionapp.map
 
 import android.content.Context
 import androidx.compose.runtime.MutableState
+import com.glancemap.glancemapcompanionapp.map.compass.PhoneCompassSensorSource
+import com.glancemap.glancemapcompanionapp.map.compass.PhoneCompassSettings
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleViewModel
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolsMapsActions
+import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch

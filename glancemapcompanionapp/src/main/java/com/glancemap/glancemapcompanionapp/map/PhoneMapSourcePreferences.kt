@@ -1,6 +1,8 @@
 package com.glancemap.glancemapcompanionapp.map
 
 import android.content.Context
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapSource
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
 
 internal enum class PhoneMapSourcePreferenceMode {
     ONLINE,

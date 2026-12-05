@@ -38,12 +38,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.ActivityMetricFormatter
-import com.glancemap.glancemapcompanionapp.map.PhoneMapGpxAnalysis
-import com.glancemap.glancemapcompanionapp.map.PhoneMapGpxElevationSample
 import com.glancemap.glancemapcompanionapp.map.PhoneMapPopupStat
 import com.glancemap.glancemapcompanionapp.map.PhoneMapPopupStatColumn
-import com.glancemap.glancemapcompanionapp.map.PhoneMapRouteBounds
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxAnalysis
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxElevationSample
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapRouteBounds
+import com.glancemap.glancemapcompanionapp.map.recording.ActivityMetricFormatter
 import com.glancemap.trailcore.geo.GeoPoint
 import kotlin.math.PI
 import kotlin.math.cos

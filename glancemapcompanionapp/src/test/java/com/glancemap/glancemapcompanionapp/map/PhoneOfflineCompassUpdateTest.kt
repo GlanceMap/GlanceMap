@@ -1,5 +1,10 @@
 package com.glancemap.glancemapcompanionapp.map
 
+import com.glancemap.glancemapcompanionapp.map.compass.phoneMapCompassPresentation
+import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapSurfaceState
+import com.glancemap.glancemapcompanionapp.map.mapsforge.hasOnlyCompassChangesFrom
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeCatalog
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test

@@ -7,6 +7,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.unit.IntSize
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeUiState
 import com.glancemap.glancemapcompanionapp.hike.checkpointCallout
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
 import java.time.ZoneId
 
 internal data class PhoneMapCheckpointOverlayState(

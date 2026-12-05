@@ -5,6 +5,13 @@ import android.content.Context
 import android.content.ContextWrapper
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneMapsforgeRenderer
+import com.glancemap.glancemapcompanionapp.map.mapsforge.phoneMapsforgeTileCacheConfig
+import com.glancemap.glancemapcompanionapp.map.mapsforge.phoneMapsforgeTilesPerScreen
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMapRendererRole
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeCatalog
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

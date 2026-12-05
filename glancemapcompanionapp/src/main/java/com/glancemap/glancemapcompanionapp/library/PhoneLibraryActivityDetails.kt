@@ -13,9 +13,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.PhoneGeneralSettingsPreferences
-import com.glancemap.glancemapcompanionapp.map.phoneActivityMetricTiles
-import com.glancemap.glancemapcompanionapp.map.phoneActivityStatisticsGrid
-import com.glancemap.glancemapcompanionapp.map.phonePlannedRouteMetrics
+import com.glancemap.glancemapcompanionapp.map.recording.phoneActivityMetricTiles
+import com.glancemap.glancemapcompanionapp.map.recording.phoneActivityStatisticsGrid
+import com.glancemap.glancemapcompanionapp.map.recording.phonePlannedRouteMetrics
 import com.glancemap.glancemapcompanionapp.routes.CompanionGpxRouteParser
 import com.glancemap.glancemapcompanionapp.routes.RecordedActivityStatistics
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRepository

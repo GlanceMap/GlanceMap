@@ -1,7 +1,7 @@
 package com.glancemap.glancemapcompanionapp.gpxopen
 
-import com.glancemap.glancemapcompanionapp.map.PhoneMapRouteBounds
-import com.glancemap.glancemapcompanionapp.map.PhoneMapRouteSegment
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapRouteBounds
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapRouteSegment
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.geo.haversineDistanceMeters
 import org.junit.Assert.assertEquals

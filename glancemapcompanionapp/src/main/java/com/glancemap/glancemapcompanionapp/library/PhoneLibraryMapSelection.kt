@@ -17,9 +17,9 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.MapToolsMapsActions
-import com.glancemap.glancemapcompanionapp.map.MapToolsMapsState
 import com.glancemap.glancemapcompanionapp.map.PhoneMapRendererCatalog
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolsMapsActions
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolsMapsState
 
 /** Online maps scroll sideways as previews above the offline maps, which use the shared Library rows. */
 internal fun LazyListScope.libraryMapSourceEntries(

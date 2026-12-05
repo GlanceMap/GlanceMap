@@ -55,10 +55,10 @@ import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.PhoneActivityProfile
 import com.glancemap.glancemapcompanionapp.map.PhoneClockFormat
 import com.glancemap.glancemapcompanionapp.map.PhoneGeneralSettingsPreferences
-import com.glancemap.glancemapcompanionapp.map.phoneActivityMetricTiles
-import com.glancemap.glancemapcompanionapp.map.phoneRecordingActiveColor
-import com.glancemap.glancemapcompanionapp.map.phoneRecordingPausedColor
-import com.glancemap.glancemapcompanionapp.map.phoneRecordingPausedContentColor
+import com.glancemap.glancemapcompanionapp.map.recording.phoneActivityMetricTiles
+import com.glancemap.glancemapcompanionapp.map.recording.phoneRecordingActiveColor
+import com.glancemap.glancemapcompanionapp.map.recording.phoneRecordingPausedColor
+import com.glancemap.glancemapcompanionapp.map.recording.phoneRecordingPausedContentColor
 import com.glancemap.glancemapcompanionapp.routes.LiveHikeWeatherContext
 import com.glancemap.glancemapcompanionapp.routes.MissionDayWeatherSampleUi
 import com.glancemap.glancemapcompanionapp.routes.labelResource

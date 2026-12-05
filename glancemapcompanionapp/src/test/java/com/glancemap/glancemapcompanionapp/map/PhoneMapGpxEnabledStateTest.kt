@@ -1,5 +1,14 @@
 package com.glancemap.glancemapcompanionapp.map
 
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxEnabledState
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxItem
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxTrack
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxUiState
+import com.glancemap.glancemapcompanionapp.map.gpx.mergePhoneMapGpxItems
+import com.glancemap.glancemapcompanionapp.map.gpx.newSelection
+import com.glancemap.glancemapcompanionapp.map.gpx.resetVisibility
+import com.glancemap.glancemapcompanionapp.map.gpx.withItems
+import com.glancemap.glancemapcompanionapp.map.gpx.withVisibility
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

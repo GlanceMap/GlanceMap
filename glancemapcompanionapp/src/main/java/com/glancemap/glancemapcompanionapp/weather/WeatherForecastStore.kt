@@ -1,7 +1,7 @@
 package com.glancemap.glancemapcompanionapp.weather
 
 import android.content.Context
-import com.glancemap.glancemapcompanionapp.map.PhoneOfflineStorage
+import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorage
 import com.google.gson.Gson
 import com.google.gson.annotations.SerializedName
 import kotlinx.coroutines.Dispatchers

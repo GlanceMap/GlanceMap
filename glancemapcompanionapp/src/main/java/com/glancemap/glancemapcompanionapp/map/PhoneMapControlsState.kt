@@ -1,5 +1,8 @@
 package com.glancemap.glancemapcompanionapp.map
 
+import com.glancemap.glancemapcompanionapp.map.compass.normalizePhoneHeadingDegrees
+import com.glancemap.glancemapcompanionapp.map.search.isValidSearchPoint
+
 /** Orientation and location follow remain independent map-control state. */
 internal enum class PhoneMapOrientation {
     NORTH_UP,

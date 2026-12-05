@@ -14,7 +14,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.MapToolsPanelState
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolsPanelState
 
 /** Routes, in every folder, that can go on the map: which are shown, and how many there are. */
 internal data class PhoneLibraryOnMapState(

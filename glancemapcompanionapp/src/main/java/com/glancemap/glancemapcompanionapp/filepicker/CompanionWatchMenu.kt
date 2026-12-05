@@ -25,7 +25,7 @@ import com.glancemap.glancemapcompanionapp.activehike.liveStatusText
 import com.glancemap.glancemapcompanionapp.activehike.rememberWatchRecStatus
 import com.glancemap.glancemapcompanionapp.activehike.toLiveTimeText
 import com.glancemap.glancemapcompanionapp.map.PhoneGeneralSettingsPreferences
-import com.glancemap.glancemapcompanionapp.map.formatRecordingDistance
+import com.glancemap.glancemapcompanionapp.map.recording.formatRecordingDistance
 import com.glancemap.shared.transfer.ActiveHikeSnapshot
 
 /** Watch card: the on/off switch, then its two screens while a watch is in use. */

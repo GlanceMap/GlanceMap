@@ -27,8 +27,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.PhoneMapPoiIcon
-import com.glancemap.glancemapcompanionapp.map.phoneMapPoiBadgeBitmap
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiIcon
+import com.glancemap.glancemapcompanionapp.map.poi.phoneMapPoiBadgeBitmap
 
 /** "My creation" before the first saved place: says what goes there and opens Add POI. */
 @Composable

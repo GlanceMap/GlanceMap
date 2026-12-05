@@ -13,9 +13,9 @@ import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.MapLibraryAction
-import com.glancemap.glancemapcompanionapp.map.MapTool
-import com.glancemap.glancemapcompanionapp.map.MapToolContentMode
-import com.glancemap.glancemapcompanionapp.map.titleResource
+import com.glancemap.glancemapcompanionapp.map.tools.MapTool
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolContentMode
+import com.glancemap.glancemapcompanionapp.map.tools.titleResource
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRoute
 import com.glancemap.glancemapcompanionapp.routes.RouteLibrarySummary
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryUiState

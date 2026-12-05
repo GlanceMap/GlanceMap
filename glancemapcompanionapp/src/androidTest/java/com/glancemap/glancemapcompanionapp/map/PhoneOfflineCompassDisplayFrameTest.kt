@@ -5,6 +5,8 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineLocationMarker
+import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapsforgeMapView
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

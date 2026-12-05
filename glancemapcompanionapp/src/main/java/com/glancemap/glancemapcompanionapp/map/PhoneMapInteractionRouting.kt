@@ -1,5 +1,7 @@
 package com.glancemap.glancemapcompanionapp.map
 
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoi
 import com.glancemap.trailcore.geo.GeoPoint
 
 internal data class PhoneMapPoiTapActions(

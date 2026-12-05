@@ -1,5 +1,13 @@
 package com.glancemap.glancemapcompanionapp.map
 
+import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneMapsforgeDemFolder
+import com.glancemap.glancemapcompanionapp.map.offline.availablePhoneRoutingFiles
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleStatus
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineDemSource
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.phoneOfflineBundleHealth
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.phoneOfflineDemFile
+import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorageLocation
+import com.glancemap.glancemapcompanionapp.map.storage.resolvePhoneOfflineStorageRoot
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

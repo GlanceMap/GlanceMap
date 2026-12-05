@@ -82,6 +82,23 @@ library), `hike`, `weather`, `activehike`, `livetracking`, `transfer`, `gpxopen`
 A page or flow that belongs to one feature moves to that feature's package; see
 [Migration](#migration).
 
+`map` holds the map screen (`CompanionMapScreen`), camera, gestures, popups and the panels that
+tie the features together. Each map feature has its own subpackage:
+
+| Subpackage | Holds |
+| --- | --- |
+| `map.offline`, `map.offline.bundle` | offline map store, themes and startup; bundle downloads |
+| `map.mapsforge`, `map.maplibre`, `map.worldwind` | the three renderers and their layers |
+| `map.storage` | data storage move and portable file names |
+| `map.terrain` | DEM data, online elevation and relief |
+| `map.gpx`, `map.poi`, `map.search` | GPX tracks, POIs, place search |
+| `map.recording`, `map.guidance`, `map.compass` | recording UI and settings, guidance, compass |
+| `map.routetools`, `map.routeanalysis`, `map.comparison` | route builder, route analysis, map comparison |
+| `map.tools` | the map tool scaffold, panels and settings pages |
+
+Classes Android or R8 refer to by name stay put: `PhoneRecordingService` and
+`PhoneOfflineBundleDownloadService` remain in `map` because the manifest names them.
+
 ## Naming
 
 ### Files
@@ -202,8 +219,8 @@ worked on:
   (`PhoneMapSourceSwitching`), the Maps panel actions, search actions and the theme and download
   dialogs have their own files. The screen still declares about 70 loose state slots and passes
   them one by one; grouping them into a few state owners comes next, before the map and panel
-  content can move out. The `map` package also has many very small `*Actions` files that should
-  fold back into their owners.
+  content can move out. `map` also has many very small `*Actions` files that should fold back into
+  their owners.
 - The Library panel (`PhoneLibraryPanelInputs`) still receives four view models; its content should
   get UI state and callbacks instead.
 - Hundreds of older UI composables use lowerCamelCase; rename them as their files are reworked.

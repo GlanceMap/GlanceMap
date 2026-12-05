@@ -1,6 +1,6 @@
 package com.glancemap.glancemapcompanionapp.routes
 
-import com.glancemap.glancemapcompanionapp.map.PhoneMapPointSelectionMarkerKind
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPointSelectionMarkerKind
 import com.glancemap.glancemapcompanionapp.map.withDirectionArrows
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.profile.TrailWindow

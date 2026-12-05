@@ -3,6 +3,11 @@ package com.glancemap.glancemapcompanionapp.hike
 import android.os.SystemClock
 import androidx.compose.runtime.*
 import com.glancemap.glancemapcompanionapp.map.*
+import com.glancemap.glancemapcompanionapp.map.PhoneMapCoordinate
+import com.glancemap.glancemapcompanionapp.map.PhoneMapLocation
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.fraction
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPointSelectionMarker
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPointSelectionMarkerKind
 import com.glancemap.trailcore.geo.GeoPoint
 import kotlinx.coroutines.delay
 

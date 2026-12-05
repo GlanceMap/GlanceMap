@@ -18,9 +18,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.MapToolsPanelActions
-import com.glancemap.glancemapcompanionapp.map.MapToolsPanelState
-import com.glancemap.glancemapcompanionapp.map.PhoneGuidanceSessionStore
+import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceSessionStore
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolsPanelActions
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolsPanelState
 import com.glancemap.glancemapcompanionapp.routes.isFromWatch
 
 private val LIBRARY_ROW_BUTTON_SIZE = 48.dp

@@ -8,7 +8,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.phoneActivityMetrics
+import com.glancemap.glancemapcompanionapp.map.recording.phoneActivityMetrics
 import com.glancemap.glancemapcompanionapp.routes.RecordedActivityStatistics
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

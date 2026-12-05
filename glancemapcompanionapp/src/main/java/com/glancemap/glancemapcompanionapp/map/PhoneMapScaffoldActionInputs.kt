@@ -1,6 +1,13 @@
 package com.glancemap.glancemapcompanionapp.map
 
 import androidx.compose.runtime.MutableState
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.fraction
+import com.glancemap.glancemapcompanionapp.map.tools.MapTool
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolPanelState
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolScaffoldActions
+import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
+import com.glancemap.glancemapcompanionapp.map.tools.cycleSize
+import com.glancemap.glancemapcompanionapp.map.tools.resize
 
 internal data class PhoneMapScaffoldActionInputs(
     val ui: MutableState<PhoneMapUiState>,

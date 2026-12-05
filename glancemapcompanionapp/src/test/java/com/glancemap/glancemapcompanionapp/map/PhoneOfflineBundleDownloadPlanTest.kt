@@ -1,5 +1,17 @@
 package com.glancemap.glancemapcompanionapp.map
 
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleDownloadState
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleFailure
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleOperation
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleOperationStatus
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundlePhase
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleProgress
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleRefreshForces
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleSelection
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleStatus
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.canCancelSavedOperation
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.phoneOfflineBundleHealth
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.refreshForces
 import com.glancemap.trailcore.oam.OamDownloadCatalog
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

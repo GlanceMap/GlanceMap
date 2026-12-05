@@ -23,6 +23,13 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.ensureMapLibreConfigured
+import com.glancemap.glancemapcompanionapp.map.maplibre.toMapLibreCameraUpdate
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapSource
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolsLayerState
+import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapComparisonLayer
+import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapComparisonState
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

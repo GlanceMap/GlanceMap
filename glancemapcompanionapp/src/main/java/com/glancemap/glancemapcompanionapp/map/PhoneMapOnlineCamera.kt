@@ -7,6 +7,14 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
+import com.glancemap.glancemapcompanionapp.map.comparison.phoneMapComparisonCameraNeedsSync
+import com.glancemap.glancemapcompanionapp.map.maplibre.MapRuntime
+import com.glancemap.glancemapcompanionapp.map.maplibre.applyPhoneMapMarkerAnchor
+import com.glancemap.glancemapcompanionapp.map.maplibre.cameraSnapshotOrNull
+import com.glancemap.glancemapcompanionapp.map.maplibre.commandTarget
+import com.glancemap.glancemapcompanionapp.map.maplibre.phoneMapVisibleBottomInsetPx
+import com.glancemap.glancemapcompanionapp.map.maplibre.toMapLibreCameraUpdate
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng

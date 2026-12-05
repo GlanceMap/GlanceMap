@@ -10,6 +10,16 @@ import com.glancemap.glancemapcompanionapp.gpxopen.PhoneGpxOpenFile
 import com.glancemap.glancemapcompanionapp.gpxopen.phoneGpxOpenOverlays
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeRouteModel
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryOrganization
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneGpxCustomizationState
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxItem
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxOverlay
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxTrack
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapRouteSegment
+import com.glancemap.glancemapcompanionapp.map.gpx.enabledOverlays
+import com.glancemap.glancemapcompanionapp.map.gpx.phoneRecordingOverlay
+import com.glancemap.glancemapcompanionapp.map.gpx.toRouteSegments
+import com.glancemap.glancemapcompanionapp.map.gpx.withAppearance
 
 internal data class PhoneMapTrackOverlayInputs(
     val items: List<PhoneMapGpxItem>,

@@ -2,6 +2,7 @@ package com.glancemap.glancemapcompanionapp.map.maplibre
 
 import com.glancemap.glancemapcompanionapp.map.OnlineMapProvider
 import com.glancemap.glancemapcompanionapp.map.PhoneMapRendererCatalog
+import com.glancemap.glancemapcompanionapp.map.PhoneOnlineMapSource
 import com.glancemap.glancemapcompanionapp.map.mapTilerSatelliteProvider
 import com.glancemap.glancemapcompanionapp.map.tracestrackTopoProvider
 import org.junit.Assert.assertEquals

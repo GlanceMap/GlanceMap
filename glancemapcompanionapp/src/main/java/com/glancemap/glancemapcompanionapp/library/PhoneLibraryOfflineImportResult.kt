@@ -3,13 +3,13 @@ package com.glancemap.glancemapcompanionapp.library
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
-import com.glancemap.glancemapcompanionapp.map.PhoneElevationFolderImporter
-import com.glancemap.glancemapcompanionapp.map.PhoneElevationFolderInput
-import com.glancemap.glancemapcompanionapp.map.PhoneOfflineStorage
 import com.glancemap.glancemapcompanionapp.map.PhoneRoutingFolderImporter
 import com.glancemap.glancemapcompanionapp.map.PhoneRoutingFolderInput
-import com.glancemap.glancemapcompanionapp.map.phoneElevationFolderFileName
 import com.glancemap.glancemapcompanionapp.map.phoneRoutingFolderFileName
+import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorage
+import com.glancemap.glancemapcompanionapp.map.terrain.PhoneElevationFolderImporter
+import com.glancemap.glancemapcompanionapp.map.terrain.PhoneElevationFolderInput
+import com.glancemap.glancemapcompanionapp.map.terrain.phoneElevationFolderFileName
 
 internal data class PhoneLibraryOfflineImportResult(
     val added: Int,

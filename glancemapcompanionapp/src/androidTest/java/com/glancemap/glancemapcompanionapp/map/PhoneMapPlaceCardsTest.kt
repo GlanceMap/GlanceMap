@@ -13,6 +13,11 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.IntSize
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeUiState
+import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapFeature
+import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapFeatureKind
+import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapFeatureType
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoi
+import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.poi.PoiType
 import org.junit.Assert.assertNull

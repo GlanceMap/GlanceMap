@@ -6,8 +6,8 @@ import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.WatchNode
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryActivity
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryFilter
-import com.glancemap.glancemapcompanionapp.map.PhoneMapGpxAnalysis
-import com.glancemap.glancemapcompanionapp.map.PhoneMapRouteBounds
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxAnalysis
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapRouteBounds
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRoute
 import com.glancemap.glancemapcompanionapp.routes.RouteWaypoint
 import com.glancemap.trailcore.profile.TrailPoint

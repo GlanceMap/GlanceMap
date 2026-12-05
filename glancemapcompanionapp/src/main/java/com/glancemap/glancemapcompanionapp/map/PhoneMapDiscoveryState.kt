@@ -6,6 +6,9 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import com.glancemap.glancemapcompanionapp.discovery.PublishedTrail
+import com.glancemap.glancemapcompanionapp.map.tools.MapTool
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolPanelMode
+import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 
 internal data class PhoneMapDiscoveryState(
     val open: MutableState<Boolean>,

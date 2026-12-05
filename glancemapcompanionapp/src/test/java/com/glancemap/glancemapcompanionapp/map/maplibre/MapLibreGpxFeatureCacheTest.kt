@@ -1,8 +1,8 @@
 package com.glancemap.glancemapcompanionapp.map.maplibre
 
-import com.glancemap.glancemapcompanionapp.map.PhoneMapGpxOverlay
-import com.glancemap.glancemapcompanionapp.map.PhoneMapGpxSettings
-import com.glancemap.glancemapcompanionapp.map.PhoneMapRouteSegment
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxOverlay
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapRouteSegment
 import com.glancemap.trailcore.geo.GeoPoint
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotSame

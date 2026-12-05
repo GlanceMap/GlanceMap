@@ -1,5 +1,12 @@
 package com.glancemap.glancemapcompanionapp.map
 
+import com.glancemap.glancemapcompanionapp.map.compass.phoneMapCompassPresentation
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxOverlay
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapRouteSegment
+import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapSurfaceState
+import com.glancemap.glancemapcompanionapp.map.mapsforge.isOpacityOnlyChangeFrom
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeCatalog
 import com.glancemap.trailcore.geo.GeoPoint
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

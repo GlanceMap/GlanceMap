@@ -15,6 +15,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.core.net.toUri
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.gpx.isPhoneGpxFolderFileName
+import com.glancemap.glancemapcompanionapp.map.mapsforge.matches
+import com.glancemap.glancemapcompanionapp.map.offline.isPhoneOfflineMapDocumentCandidate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 

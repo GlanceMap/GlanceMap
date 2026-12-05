@@ -1,7 +1,7 @@
 package com.glancemap.glancemapcompanionapp.library
 
-import com.glancemap.glancemapcompanionapp.map.PhoneMapGpxItem
-import com.glancemap.glancemapcompanionapp.map.PhoneMapGpxTrack
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxItem
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxTrack
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRoute
 import com.glancemap.glancemapcompanionapp.routes.RouteLibrarySummary
 import org.junit.Assert.assertEquals

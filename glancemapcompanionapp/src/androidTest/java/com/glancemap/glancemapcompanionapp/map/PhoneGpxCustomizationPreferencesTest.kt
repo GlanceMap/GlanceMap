@@ -8,6 +8,12 @@ import com.glancemap.glancemapcompanionapp.library.PhoneLibraryEntryOrganization
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryFolder
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryOrganization
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryOrganizationStore
+import com.glancemap.glancemapcompanionapp.map.gpx.PHONE_GPX_SETTINGS_PREFERENCES_NAME
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneGpxAppearanceOverride
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneGpxCustomizationPreferences
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneGpxCustomizationState
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettingsPreferences
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch

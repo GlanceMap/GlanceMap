@@ -1,6 +1,6 @@
 package com.glancemap.glancemapcompanionapp.hike
 
-import com.glancemap.glancemapcompanionapp.map.PhoneMapPointSelectionMarkerKind
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPointSelectionMarkerKind
 import org.junit.Assert.*
 import org.junit.Test
 

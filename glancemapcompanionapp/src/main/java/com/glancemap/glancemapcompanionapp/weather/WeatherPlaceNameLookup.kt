@@ -1,6 +1,6 @@
 package com.glancemap.glancemapcompanionapp.weather
 
-import com.glancemap.glancemapcompanionapp.map.readPhoneMapSearchResponse
+import com.glancemap.glancemapcompanionapp.map.search.readPhoneMapSearchResponse
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import okhttp3.HttpUrl

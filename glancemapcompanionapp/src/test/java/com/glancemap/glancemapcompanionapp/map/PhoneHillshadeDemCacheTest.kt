@@ -1,5 +1,7 @@
 package com.glancemap.glancemapcompanionapp.map
 
+import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneMapsforgeDemFolder
+import com.glancemap.glancemapcompanionapp.map.terrain.PhoneElevationRepository
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Rule

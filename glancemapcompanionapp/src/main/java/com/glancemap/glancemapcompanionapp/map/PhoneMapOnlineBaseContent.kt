@@ -3,6 +3,30 @@ package com.glancemap.glancemapcompanionapp.map
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.State
+import com.glancemap.glancemapcompanionapp.map.compass.PhoneCompassSensorSource
+import com.glancemap.glancemapcompanionapp.map.compass.PhoneMapCompassPresentation
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapRouteSegment
+import com.glancemap.glancemapcompanionapp.map.maplibre.GpxFitCallbacks
+import com.glancemap.glancemapcompanionapp.map.maplibre.MapLocationState
+import com.glancemap.glancemapcompanionapp.map.maplibre.MapRuntime
+import com.glancemap.glancemapcompanionapp.map.maplibre.PhoneMapLibreActiveSource
+import com.glancemap.glancemapcompanionapp.map.maplibre.PhoneMapLibreOverlayState
+import com.glancemap.glancemapcompanionapp.map.maplibre.PhoneMapLibreRenderErrorState
+import com.glancemap.glancemapcompanionapp.map.maplibre.PhoneMapLibreRendererRole
+import com.glancemap.glancemapcompanionapp.map.maplibre.mapViewLifecycle
+import com.glancemap.glancemapcompanionapp.map.maplibre.phoneMapLibrePrimaryOverlays
+import com.glancemap.glancemapcompanionapp.map.maplibre.synchronizeOnlineMapPresentation
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapOfflineCallbackActions
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapOfflineSurfaceInputs
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoi
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiSettings
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPointSelectionPhase
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapViewport
+import com.glancemap.glancemapcompanionapp.map.poi.observePoiSelection
+import com.glancemap.glancemapcompanionapp.map.poi.observePoiViewport
+import com.glancemap.glancemapcompanionapp.map.routeanalysis.PhoneMapRouteAnalysis
+import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 import org.maplibre.android.maps.MapView
 
 internal data class PhoneMapOnlineBasePresentation(

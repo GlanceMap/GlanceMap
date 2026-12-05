@@ -1,5 +1,7 @@
 package com.glancemap.glancemapcompanionapp.map
 
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
+
 /** Offline browsing keeps its chosen bearing, including delayed comparison camera updates. */
 internal fun PhoneMapCameraSnapshot.forMapMode(mode: PhoneMapMode): PhoneMapCameraSnapshot =
     if (mode.isOffline) {

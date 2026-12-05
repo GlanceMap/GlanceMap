@@ -3,6 +3,18 @@ package com.glancemap.glancemapcompanionapp.map
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import com.glancemap.glancemapcompanionapp.map.comparison.PhoneMapLibreSurfaceMode
+import com.glancemap.glancemapcompanionapp.map.maplibre.MapRuntime
+import com.glancemap.glancemapcompanionapp.map.maplibre.PhoneMapLibreActiveSource
+import com.glancemap.glancemapcompanionapp.map.maplibre.PhoneMapLibreErrorCategory
+import com.glancemap.glancemapcompanionapp.map.maplibre.PhoneMapLibreRenderError
+import com.glancemap.glancemapcompanionapp.map.maplibre.PhoneMapLibreRenderErrorSource
+import com.glancemap.glancemapcompanionapp.map.maplibre.PhoneMapLibreRenderErrorState
+import com.glancemap.glancemapcompanionapp.map.maplibre.PhoneMapLibreRenderFailure
+import com.glancemap.glancemapcompanionapp.map.maplibre.PhoneMapLibreRendererRef
+import com.glancemap.glancemapcompanionapp.map.maplibre.PhoneMapLibreRendererRole
+import com.glancemap.glancemapcompanionapp.map.maplibre.mapSurface
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
 
 internal data class PhoneMapRendererSurfaceState(
     val role: PhoneMapLibreRendererRole,

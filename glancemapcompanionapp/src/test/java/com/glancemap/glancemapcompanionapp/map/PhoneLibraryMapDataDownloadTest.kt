@@ -1,5 +1,9 @@
 package com.glancemap.glancemapcompanionapp.map
 
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneInstalledBundle
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineDemSource
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.buildPhoneOfflineRemoteFileRequestsForBundle
 import com.glancemap.trailcore.oam.OamDownloadCatalog
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

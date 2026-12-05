@@ -1,5 +1,8 @@
 package com.glancemap.glancemapcompanionapp.map
 
+import com.glancemap.glancemapcompanionapp.map.terrain.PhoneElevationFolderError
+import com.glancemap.glancemapcompanionapp.map.terrain.PhoneElevationFolderSyncResult
+
 internal data class PhoneMapElevationFolderDependencies(
     val sync: suspend () -> PhoneElevationFolderSyncResult,
     val hasSelected: () -> Boolean,

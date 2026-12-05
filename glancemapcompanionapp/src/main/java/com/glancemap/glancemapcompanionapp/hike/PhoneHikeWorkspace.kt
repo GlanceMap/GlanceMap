@@ -26,9 +26,10 @@ import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.PhoneActivityProfile
 import com.glancemap.glancemapcompanionapp.map.PhoneClockFormat
 import com.glancemap.glancemapcompanionapp.map.PhoneGeneralSettingsPreferences
-import com.glancemap.glancemapcompanionapp.map.PhoneGuidancePanel
-import com.glancemap.glancemapcompanionapp.map.PhoneGuidanceSessionStore
-import com.glancemap.glancemapcompanionapp.map.isPhoneGuidanceFixFresh
+import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceMessage
+import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidancePanel
+import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceSessionStore
+import com.glancemap.glancemapcompanionapp.map.guidance.isPhoneGuidanceFixFresh
 import com.glancemap.glancemapcompanionapp.routes.MissionLibraryCheckpoint
 import com.glancemap.trailcore.geo.GeoPoint
 import kotlinx.coroutines.delay
@@ -77,7 +78,7 @@ internal fun PhoneHikeWorkspace(
                 (
                     !guidanceMatches ||
                         !guidance.paused &&
-                        guidance.message == com.glancemap.glancemapcompanionapp.map.PhoneGuidanceMessage.ACTIVE
+                        guidance.message == PhoneGuidanceMessage.ACTIVE
                 )
         }
     val selected = if (plan?.inspecting == true) ui.cursor else current ?: model?.atDistance(0.0)
@@ -85,7 +86,7 @@ internal fun PhoneHikeWorkspace(
         !ui.data.previewSelected &&
             guidanceMatches &&
             !guidance.paused &&
-            guidance.message == com.glancemap.glancemapcompanionapp.map.PhoneGuidanceMessage.ACTIVE
+            guidance.message == PhoneGuidanceMessage.ACTIVE
     val zone = ui.routeZone()
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 12.dp),

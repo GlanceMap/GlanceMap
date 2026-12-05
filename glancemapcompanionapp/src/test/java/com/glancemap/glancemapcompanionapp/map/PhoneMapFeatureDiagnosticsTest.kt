@@ -1,5 +1,11 @@
 package com.glancemap.glancemapcompanionapp.map
 
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxOverlay
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapRouteSegment
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPointSelectionPhase
+import com.glancemap.glancemapcompanionapp.map.routeanalysis.PhoneMapRouteAnalysis
+import com.glancemap.glancemapcompanionapp.map.routeanalysis.PhoneMapRouteAnalysisLeg
+import com.glancemap.glancemapcompanionapp.map.routeanalysis.PhoneMapRouteAnalysisPosition
 import com.glancemap.trailcore.geo.GeoPoint
 import org.junit.Assert.assertEquals
 import org.junit.Test

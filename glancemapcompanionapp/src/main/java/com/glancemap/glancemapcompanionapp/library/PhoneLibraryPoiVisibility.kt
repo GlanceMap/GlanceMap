@@ -1,10 +1,10 @@
 package com.glancemap.glancemapcompanionapp.library
 
 import androidx.compose.ui.state.ToggleableState
-import com.glancemap.glancemapcompanionapp.map.MapToolsPanelActions
-import com.glancemap.glancemapcompanionapp.map.PhoneMapPoi
-import com.glancemap.glancemapcompanionapp.map.PhoneMapPoiSource
-import com.glancemap.glancemapcompanionapp.map.storedId
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoi
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiSource
+import com.glancemap.glancemapcompanionapp.map.poi.storedId
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolsPanelActions
 import com.glancemap.glancemapcompanionapp.refuges.PoiSqliteCategory
 
 /** POIs shown on the map out of the POIs in the scope; `null` means the whole file. */

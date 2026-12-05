@@ -1,5 +1,16 @@
 package com.glancemap.glancemapcompanionapp.map
 
+import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneMapsforgeBaseLayerChange
+import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneMapsforgeBaseLayerIdentity
+import com.glancemap.glancemapcompanionapp.map.mapsforge.phoneMapsforgeBaseLayerChange
+import com.glancemap.glancemapcompanionapp.map.mapsforge.phoneMapsforgeTileCacheId
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMapBundleInstallResult
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMapError
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMapRendererRole
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMapStore
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMapValidation
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeCatalog
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals

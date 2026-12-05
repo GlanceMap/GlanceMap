@@ -1,6 +1,10 @@
 package com.glancemap.glancemapcompanionapp.map
 
 import android.content.Context
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineDemSource
+import com.glancemap.glancemapcompanionapp.map.tools.DEFAULT_MAP_TOOL_PANEL_FRACTION
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolPanelState
+import com.glancemap.glancemapcompanionapp.map.tools.normalizedSizing
 import kotlin.math.abs
 
 private val DEFAULT_HIDDEN_ONLINE_MAP_SOURCES =

@@ -18,8 +18,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.MapLibraryAction
-import com.glancemap.glancemapcompanionapp.map.MapToolsPanelActions
-import com.glancemap.glancemapcompanionapp.map.MapToolsPanelState
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolsPanelActions
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolsPanelState
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRoute
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryUiState
 import kotlin.math.roundToInt

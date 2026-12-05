@@ -59,6 +59,12 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeCatalog
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeConfig
+import com.glancemap.glancemapcompanionapp.map.offline.localizedLabel
+import com.glancemap.glancemapcompanionapp.map.offline.phoneOfflineThemeOverlayControls
+import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapComparisonLayer
+import com.glancemap.glancemapcompanionapp.map.tools.icon
 
 /**
  * Every map that can fill one side, split into Offline and Online tabs so the two never mix. The search

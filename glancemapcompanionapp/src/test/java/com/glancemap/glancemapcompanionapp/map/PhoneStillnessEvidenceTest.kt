@@ -1,5 +1,7 @@
 package com.glancemap.glancemapcompanionapp.map
 
+import com.glancemap.glancemapcompanionapp.map.recording.PHONE_BIKE_SPARSE_STOP_DURATION_MS
+import com.glancemap.glancemapcompanionapp.map.recording.PhoneStillnessEvidence
 import com.glancemap.trailcore.recording.RecordingSettings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

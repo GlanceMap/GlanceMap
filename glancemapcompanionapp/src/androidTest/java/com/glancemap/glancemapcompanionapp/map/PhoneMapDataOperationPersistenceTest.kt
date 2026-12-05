@@ -4,6 +4,12 @@ import android.content.Context
 import android.content.ContextWrapper
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneInstalledBundle
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleOperation
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleOperationStatus
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleOperationStore
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineDemSource
 import com.glancemap.trailcore.oam.OamDownloadCatalog
 import org.junit.Assert.assertEquals
 import org.junit.Test

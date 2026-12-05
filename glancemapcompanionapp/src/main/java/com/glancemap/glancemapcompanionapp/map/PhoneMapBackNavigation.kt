@@ -1,6 +1,11 @@
 package com.glancemap.glancemapcompanionapp.map
 
 import androidx.compose.runtime.MutableState
+import com.glancemap.glancemapcompanionapp.map.routeanalysis.PhoneMapRouteAnalysisState
+import com.glancemap.glancemapcompanionapp.map.search.PhoneMapSearchResult
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolFeatureSettingsSection
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolPanelMode
+import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 
 internal data class PhoneMapBackInputs(
     val weatherSelection: Boolean = false,

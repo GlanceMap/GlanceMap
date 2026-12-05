@@ -1,6 +1,13 @@
 package com.glancemap.glancemapcompanionapp.map
 
 import androidx.compose.runtime.MutableState
+import com.glancemap.glancemapcompanionapp.map.maplibre.MapRuntime
+import com.glancemap.glancemapcompanionapp.map.maplibre.cameraSnapshotOrNull
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapSource
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMapError
+import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapComparisonLayer
+import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 
 /** The map state that changes when the base map moves between an offline map and an online source. */
 internal data class PhoneMapSourceSlots(

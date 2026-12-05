@@ -1,8 +1,8 @@
 package com.glancemap.glancemapcompanionapp.map.maplibre
 
 import com.glancemap.glancemapcompanionapp.map.PhoneMapMeasurementPalette
-import com.glancemap.glancemapcompanionapp.map.PhoneMapPointSelectionMarker
-import com.glancemap.glancemapcompanionapp.map.createPhoneMapPointSelectionMarkerBitmap
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPointSelectionMarker
+import com.glancemap.glancemapcompanionapp.map.poi.createPhoneMapPointSelectionMarkerBitmap
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.layers.Property
 import org.maplibre.android.style.layers.PropertyFactory.iconAllowOverlap

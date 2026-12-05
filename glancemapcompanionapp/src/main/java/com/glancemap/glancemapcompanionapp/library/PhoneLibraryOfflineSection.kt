@@ -2,11 +2,11 @@ package com.glancemap.glancemapcompanionapp.library
 
 import androidx.annotation.StringRes
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.PhoneInstalledBundle
-import com.glancemap.glancemapcompanionapp.map.PhoneOfflineStorageLocation
-import com.glancemap.glancemapcompanionapp.map.isPhoneDemFileName
-import com.glancemap.glancemapcompanionapp.map.isUsablePhoneDemFile
-import com.glancemap.glancemapcompanionapp.map.isUsablePhoneRoutingFile
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneInstalledBundle
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.isUsablePhoneDemFile
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.isUsablePhoneRoutingFile
+import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorageLocation
+import com.glancemap.glancemapcompanionapp.map.terrain.isPhoneDemFileName
 import org.mapsforge.core.model.BoundingBox
 import java.io.File
 import java.util.Locale

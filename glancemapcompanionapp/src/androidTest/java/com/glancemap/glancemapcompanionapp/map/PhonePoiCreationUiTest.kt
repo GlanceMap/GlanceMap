@@ -7,6 +7,9 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.poi.PhonePoiCreationActions
+import com.glancemap.glancemapcompanionapp.map.poi.PhonePoiCreationState
+import com.glancemap.glancemapcompanionapp.map.poi.phonePoiCreationSheet
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Rule

@@ -1,6 +1,9 @@
 package com.glancemap.glancemapcompanionapp.map
 
 import com.glancemap.glancemapcompanionapp.discovery.PublishedTrail
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxOverlay
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxTrack
+import com.glancemap.glancemapcompanionapp.map.gpx.toRouteSegments
 
 /** Checked routes persist in memory even when the temporary details preview closes. */
 internal fun discoveryMapOverlays(

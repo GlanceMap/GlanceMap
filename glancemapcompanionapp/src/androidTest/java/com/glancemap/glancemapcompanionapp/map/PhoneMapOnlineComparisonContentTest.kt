@@ -8,6 +8,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.glancemap.glancemapcompanionapp.map.comparison.PhoneMapOnlineComparisonObserverActions
+import com.glancemap.glancemapcompanionapp.map.comparison.PhoneMapOnlineComparisonObserverInputs
+import com.glancemap.glancemapcompanionapp.map.comparison.PhoneMapOnlineComparisonSlots
+import com.glancemap.glancemapcompanionapp.map.comparison.phoneMapOnlineComparisonContent
+import com.glancemap.glancemapcompanionapp.map.comparison.phoneMapOnlineComparisonSlots
+import com.glancemap.glancemapcompanionapp.map.maplibre.MapRuntime
+import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule

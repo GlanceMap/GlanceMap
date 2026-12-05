@@ -3,9 +3,9 @@ package com.glancemap.glancemapcompanionapp.activehike
 import android.content.Context
 import androidx.annotation.StringRes
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.ActivityMetricFormatter
 import com.glancemap.glancemapcompanionapp.map.PhoneActivityProfile
 import com.glancemap.glancemapcompanionapp.map.formatPhoneMapElevation
+import com.glancemap.glancemapcompanionapp.map.recording.ActivityMetricFormatter
 import com.glancemap.shared.transfer.ActiveHikeMetricValue
 import com.glancemap.shared.transfer.ActiveHikeRecordingState
 import com.glancemap.shared.transfer.ActiveHikeSnapshot

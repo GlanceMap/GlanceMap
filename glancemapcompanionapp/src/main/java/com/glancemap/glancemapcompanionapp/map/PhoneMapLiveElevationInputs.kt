@@ -7,6 +7,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import com.glancemap.glancemapcompanionapp.map.terrain.PHONE_MAP_LIVE_ELEVATION_RESAMPLE_DISTANCE_METERS
+import com.glancemap.glancemapcompanionapp.map.terrain.PHONE_ONLINE_DEM_FAILURE_RETRY_MS
+import com.glancemap.glancemapcompanionapp.map.terrain.PhoneElevationRepository
+import com.glancemap.glancemapcompanionapp.map.terrain.PhoneOnlineElevationRepository
+import com.glancemap.glancemapcompanionapp.map.terrain.phoneMapElevationAt
+import com.glancemap.glancemapcompanionapp.map.terrain.phoneMapElevationTargetIsCurrent
+import com.glancemap.glancemapcompanionapp.map.terrain.phoneMapLiveElevation
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay

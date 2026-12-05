@@ -1,11 +1,11 @@
 package com.glancemap.glancemapcompanionapp.routes
 
 import com.glancemap.glancemapcompanionapp.map.PhoneMapCoordinate
-import com.glancemap.glancemapcompanionapp.map.PhoneMapGpxOverlay
-import com.glancemap.glancemapcompanionapp.map.PhoneMapGpxSettings
-import com.glancemap.glancemapcompanionapp.map.PhoneMapPointSelectionMarker
-import com.glancemap.glancemapcompanionapp.map.PhoneMapPointSelectionMarkerKind
-import com.glancemap.glancemapcompanionapp.map.PhoneMapRouteSegment
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxOverlay
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapRouteSegment
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPointSelectionMarker
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPointSelectionMarkerKind
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.geo.haversineDistanceMeters
 import kotlin.math.roundToInt

@@ -17,6 +17,16 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxUiState
+import com.glancemap.glancemapcompanionapp.map.maplibre.PhoneMapLibreRenderErrorState
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMapError
+import com.glancemap.glancemapcompanionapp.map.routeanalysis.PhoneMapRouteAnalysis
+import com.glancemap.glancemapcompanionapp.map.routeanalysis.PhoneMapRouteAnalysisLeg
+import com.glancemap.glancemapcompanionapp.map.routeanalysis.PhoneMapRouteAnalysisPosition
+import com.glancemap.glancemapcompanionapp.map.routeanalysis.rememberPhoneMapRouteAnalysisState
+import com.glancemap.glancemapcompanionapp.map.routetools.PhoneRouteToolsUiState
+import com.glancemap.glancemapcompanionapp.map.routetools.PhoneRouteToolsViewModel
+import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test

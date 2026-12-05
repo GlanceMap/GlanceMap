@@ -1,5 +1,8 @@
 package com.glancemap.glancemapcompanionapp.map
 
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineHttpException
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.isPhoneOfflineRemoteUnavailable
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.isPhoneOfflineRemoteUnavailableStatus
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

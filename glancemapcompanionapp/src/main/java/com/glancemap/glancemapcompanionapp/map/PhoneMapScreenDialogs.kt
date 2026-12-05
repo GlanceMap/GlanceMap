@@ -2,6 +2,11 @@ package com.glancemap.glancemapcompanionapp.map
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeConfig
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleDialog
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleUiState
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleViewModel
+import com.glancemap.glancemapcompanionapp.map.offline.offlineThemeSelector
 
 /** The map screen state the offline theme and bundle download dialogs read and change. */
 internal data class PhoneMapScreenDialogSlots(

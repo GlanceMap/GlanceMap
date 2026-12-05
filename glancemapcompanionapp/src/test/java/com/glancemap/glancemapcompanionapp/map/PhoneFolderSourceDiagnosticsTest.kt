@@ -1,5 +1,6 @@
 package com.glancemap.glancemapcompanionapp.map
 
+import com.glancemap.glancemapcompanionapp.map.poi.phonePoiDiagnosticExtension
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

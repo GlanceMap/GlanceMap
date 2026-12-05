@@ -3,6 +3,13 @@ package com.glancemap.glancemapcompanionapp.map
 import android.os.SystemClock
 import androidx.compose.runtime.MutableState
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
+import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneMapIdleTap
+import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapFeature
+import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapFeatureQuery
+import com.glancemap.glancemapcompanionapp.map.mapsforge.identifyPhoneOfflineMapFeature
+import com.glancemap.glancemapcompanionapp.map.mapsforge.matches
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoi
+import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job

@@ -3,6 +3,8 @@ package com.glancemap.glancemapcompanionapp.map
 import android.graphics.Bitmap
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneMapsforgeAlphaBitmapFactory
+import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapsforgeMapView
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Test

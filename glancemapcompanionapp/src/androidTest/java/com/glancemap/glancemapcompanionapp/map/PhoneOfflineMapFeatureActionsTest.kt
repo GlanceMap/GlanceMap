@@ -11,6 +11,17 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
+import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceSessionStore
+import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceUiState
+import com.glancemap.glancemapcompanionapp.map.mapsforge.OfflineFeatureActions
+import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineFeatureNavigation
+import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapFeature
+import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapFeatureKind
+import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapFeatureType
+import com.glancemap.glancemapcompanionapp.map.mapsforge.navigationTarget
+import com.glancemap.glancemapcompanionapp.map.mapsforge.phoneOfflineMapFeatureCard
+import com.glancemap.glancemapcompanionapp.map.mapsforge.rememberOfflineFeatureNavigation
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.guidance.TrailGuidanceSession
 import org.junit.Assert.assertEquals

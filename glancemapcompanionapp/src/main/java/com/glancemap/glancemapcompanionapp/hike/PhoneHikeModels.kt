@@ -1,10 +1,10 @@
 package com.glancemap.glancemapcompanionapp.hike
 
-import com.glancemap.glancemapcompanionapp.map.PhoneGuidanceProgressDraft
-import com.glancemap.glancemapcompanionapp.map.PhoneGuidanceRouteDraft
-import com.glancemap.glancemapcompanionapp.map.PhoneMapGpxTrack
-import com.glancemap.glancemapcompanionapp.map.buildPhoneGuidanceSession
-import com.glancemap.glancemapcompanionapp.map.toRouteSegments
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxTrack
+import com.glancemap.glancemapcompanionapp.map.gpx.toRouteSegments
+import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceProgressDraft
+import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceRouteDraft
+import com.glancemap.glancemapcompanionapp.map.guidance.buildPhoneGuidanceSession
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.geo.RouteProjectionConfig
 import com.glancemap.trailcore.geo.projectPointOntoRoute

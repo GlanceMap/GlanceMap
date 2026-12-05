@@ -11,11 +11,11 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.MapTool
-import com.glancemap.glancemapcompanionapp.map.MapToolContentMode
-import com.glancemap.glancemapcompanionapp.map.PhoneMapSource
-import com.glancemap.glancemapcompanionapp.map.PhoneOfflineMap
-import com.glancemap.glancemapcompanionapp.map.titleResource
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapSource
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
+import com.glancemap.glancemapcompanionapp.map.tools.MapTool
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolContentMode
+import com.glancemap.glancemapcompanionapp.map.tools.titleResource
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test

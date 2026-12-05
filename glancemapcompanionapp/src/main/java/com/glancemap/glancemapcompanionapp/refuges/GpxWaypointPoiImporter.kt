@@ -2,7 +2,7 @@ package com.glancemap.glancemapcompanionapp.refuges
 
 import android.content.Context
 import android.net.Uri
-import com.glancemap.glancemapcompanionapp.map.PhoneOfflineStorage
+import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.xmlpull.v1.XmlPullParser

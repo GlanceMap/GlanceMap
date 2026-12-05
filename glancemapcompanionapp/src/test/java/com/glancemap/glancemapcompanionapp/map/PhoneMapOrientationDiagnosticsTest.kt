@@ -1,6 +1,9 @@
 package com.glancemap.glancemapcompanionapp.map
 
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
+import com.glancemap.glancemapcompanionapp.map.compass.PhoneCompassDiagnostics
+import com.glancemap.glancemapcompanionapp.map.compass.PhoneCompassPipeline
+import com.glancemap.glancemapcompanionapp.map.compass.PhoneCompassState
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

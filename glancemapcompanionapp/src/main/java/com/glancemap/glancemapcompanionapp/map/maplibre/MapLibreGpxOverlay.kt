@@ -1,13 +1,12 @@
 package com.glancemap.glancemapcompanionapp.map.maplibre
 
-import com.glancemap.glancemapcompanionapp.map.PhoneMapGpxOverlay
-import com.glancemap.glancemapcompanionapp.map.PhoneMapGpxRenderSegment
-import com.glancemap.glancemapcompanionapp.map.PhoneMapGpxSettings
-import com.glancemap.glancemapcompanionapp.map.PhoneMapRouteBounds
-import com.glancemap.glancemapcompanionapp.map.PhoneMapRouteSegment
-import com.glancemap.glancemapcompanionapp.map.boundsOrNull
-import com.glancemap.glancemapcompanionapp.map.phoneMapVisibleBottomInsetPx
-import com.glancemap.glancemapcompanionapp.map.toPhoneMapGpxRenderSegments
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxOverlay
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxRenderSegment
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapRouteBounds
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapRouteSegment
+import com.glancemap.glancemapcompanionapp.map.gpx.boundsOrNull
+import com.glancemap.glancemapcompanionapp.map.gpx.toPhoneMapGpxRenderSegments
 import com.glancemap.trailcore.geo.GeoPoint
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng

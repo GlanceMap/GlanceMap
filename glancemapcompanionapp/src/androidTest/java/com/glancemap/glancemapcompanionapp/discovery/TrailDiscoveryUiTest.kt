@@ -24,10 +24,10 @@ import com.glancemap.glancemapcompanionapp.filepicker.CompanionMenuState
 import com.glancemap.glancemapcompanionapp.filepicker.companionNavigationDrawer
 import com.glancemap.glancemapcompanionapp.library.libraryTestMapActions
 import com.glancemap.glancemapcompanionapp.library.libraryTestMapState
-import com.glancemap.glancemapcompanionapp.map.MapTool
-import com.glancemap.glancemapcompanionapp.map.MapToolContentMode
-import com.glancemap.glancemapcompanionapp.map.MapToolFeatureSettingsSection
-import com.glancemap.glancemapcompanionapp.map.MapToolPanelContent
+import com.glancemap.glancemapcompanionapp.map.tools.MapTool
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolContentMode
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolFeatureSettingsSection
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolPanelContent
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.profile.TrailPoint
 import org.junit.Assert.assertEquals

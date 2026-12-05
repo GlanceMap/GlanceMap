@@ -8,6 +8,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.gpxopen.PhoneGpxOpenPreviewCard
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleBackgroundButton
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleDownloadState
+import com.glancemap.glancemapcompanionapp.map.search.PhoneMapSearchActions
+import com.glancemap.glancemapcompanionapp.map.search.PhoneMapSearchControlState
+import com.glancemap.glancemapcompanionapp.map.search.PhoneMapSearchResult
+import com.glancemap.glancemapcompanionapp.map.search.phoneMapSearchOverlay
+import com.glancemap.glancemapcompanionapp.map.search.phoneMapSearchResultCard
 
 internal data class PhoneMapCommonOverlayState(
     val controls: PhoneMapControlsState,

@@ -10,6 +10,9 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.library.libraryTestMapActions
 import com.glancemap.glancemapcompanionapp.library.libraryTestMapState
+import com.glancemap.glancemapcompanionapp.map.tools.MapTool
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolFeatureSettingsContent
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolFeatureSettingsSection
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith

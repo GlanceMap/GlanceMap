@@ -2,6 +2,7 @@ package com.glancemap.glancemapcompanionapp.map
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Test

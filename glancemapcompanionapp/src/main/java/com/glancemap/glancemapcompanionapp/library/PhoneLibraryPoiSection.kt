@@ -2,8 +2,8 @@ package com.glancemap.glancemapcompanionapp.library
 
 import androidx.annotation.StringRes
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.PhoneMapPoiSource
-import com.glancemap.glancemapcompanionapp.map.PhoneMapUserPoiStore
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiSource
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapUserPoiStore
 import com.glancemap.glancemapcompanionapp.refuges.PoiSqliteCategory
 
 /** The watch's POI sections: places made by the user, waypoints linked from GPX, then imported files. */

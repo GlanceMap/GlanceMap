@@ -6,6 +6,17 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.ui.unit.IntSize
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeUiState
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeViewModel
+import com.glancemap.glancemapcompanionapp.map.mapsforge.OfflineFeatureActions
+import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneMapNavigationTarget
+import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapFeature
+import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapFeatureKind
+import com.glancemap.glancemapcompanionapp.map.mapsforge.navigationTarget
+import com.glancemap.glancemapcompanionapp.map.mapsforge.phoneOfflineMapFeatureCard
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoi
+import com.glancemap.glancemapcompanionapp.map.poi.phoneMapPoiDetailsCard
+import com.glancemap.glancemapcompanionapp.map.tools.MapTool
+import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 
 internal data class PhoneMapPlaceCardsState(
     val selectedPoi: PhoneMapPoi?,

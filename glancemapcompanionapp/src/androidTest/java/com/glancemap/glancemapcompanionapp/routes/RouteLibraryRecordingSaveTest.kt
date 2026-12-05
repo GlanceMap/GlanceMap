@@ -5,7 +5,7 @@ import android.content.ContextWrapper
 import android.content.SharedPreferences
 import android.util.AtomicFile
 import androidx.test.platform.app.InstrumentationRegistry
-import com.glancemap.glancemapcompanionapp.map.PhoneOfflineStorage
+import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll

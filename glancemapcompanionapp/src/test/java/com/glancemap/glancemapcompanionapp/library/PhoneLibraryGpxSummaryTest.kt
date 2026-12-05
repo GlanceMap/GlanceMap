@@ -1,9 +1,9 @@
 package com.glancemap.glancemapcompanionapp.library
 
 import com.glancemap.glancemapcompanionapp.map.PhoneGeneralSettings
-import com.glancemap.glancemapcompanionapp.map.PhoneMapGpxItem
-import com.glancemap.glancemapcompanionapp.map.PhoneMapGpxSettings
-import com.glancemap.glancemapcompanionapp.map.PhoneMapGpxTrack
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxItem
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxTrack
 import com.glancemap.glancemapcompanionapp.routes.CompanionGpxRouteParser
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.profile.TrailPoint

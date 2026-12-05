@@ -1,5 +1,11 @@
 package com.glancemap.glancemapcompanionapp.map
 
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMapError
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleFailure
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineDemSource
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.expectedPhoneBundleArchiveEntryName
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.reusablePhoneBundleArchiveOrNull
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.toMapFailure
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

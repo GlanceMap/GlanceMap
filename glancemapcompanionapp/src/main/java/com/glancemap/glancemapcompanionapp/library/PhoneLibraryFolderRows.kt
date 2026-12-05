@@ -19,8 +19,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.MapToolsPanelActions
-import com.glancemap.glancemapcompanionapp.map.MapToolsPanelState
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolsPanelActions
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolsPanelState
 import kotlinx.coroutines.launch
 
 internal fun LazyListScope.libraryFolderEntries(

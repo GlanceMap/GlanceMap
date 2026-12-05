@@ -2,9 +2,9 @@ package com.glancemap.glancemapcompanionapp.library
 
 import androidx.annotation.StringRes
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.PhoneInstalledBundle
-import com.glancemap.glancemapcompanionapp.map.PhoneOfflineBundleHealth
-import com.glancemap.glancemapcompanionapp.map.PhoneOfflineBundleStatus
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneInstalledBundle
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleHealth
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleStatus
 import java.io.File
 import java.util.Locale
 

@@ -4,6 +4,9 @@ import android.os.Handler
 import android.os.Looper
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapsforgeCallbacks
+import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapsforgeView
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMapRendererRole
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test

@@ -10,6 +10,11 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.glancemap.glancemapcompanionapp.map.mapsforge.OfflineFeatureActions
+import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapFeature
+import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapFeatureKind
+import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapFeatureType
+import com.glancemap.glancemapcompanionapp.map.mapsforge.phoneOfflineMapFeatureCard
 import com.glancemap.trailcore.geo.GeoPoint
 import org.junit.Assert.assertTrue
 import org.junit.Rule

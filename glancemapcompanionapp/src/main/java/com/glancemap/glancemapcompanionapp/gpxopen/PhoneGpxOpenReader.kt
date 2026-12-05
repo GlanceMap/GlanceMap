@@ -4,11 +4,11 @@ import android.content.Context
 import android.net.Uri
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryActivity
 import com.glancemap.glancemapcompanionapp.map.PhoneGeneralSettingsPreferences
-import com.glancemap.glancemapcompanionapp.map.PhoneMapGpxItem
-import com.glancemap.glancemapcompanionapp.map.PhoneMapGpxSettingsPreferences
-import com.glancemap.glancemapcompanionapp.map.PhoneMapGpxTrack
-import com.glancemap.glancemapcompanionapp.map.buildPhoneMapGpxAnalysis
-import com.glancemap.glancemapcompanionapp.map.phoneGpxDisplayNameFromFileName
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxItem
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettingsPreferences
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxTrack
+import com.glancemap.glancemapcompanionapp.map.gpx.buildPhoneMapGpxAnalysis
+import com.glancemap.glancemapcompanionapp.map.gpx.phoneGpxDisplayNameFromFileName
 import com.glancemap.glancemapcompanionapp.refuges.GpxWaypointPoiImporter
 import com.glancemap.glancemapcompanionapp.resolveGpxFileName
 import com.glancemap.glancemapcompanionapp.routes.CompanionGpxRouteParser

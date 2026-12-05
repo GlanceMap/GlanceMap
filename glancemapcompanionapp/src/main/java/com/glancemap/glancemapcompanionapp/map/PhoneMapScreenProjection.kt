@@ -1,5 +1,6 @@
 package com.glancemap.glancemapcompanionapp.map
 
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin

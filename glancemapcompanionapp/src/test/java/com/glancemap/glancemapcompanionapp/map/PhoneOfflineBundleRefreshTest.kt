@@ -1,5 +1,14 @@
 package com.glancemap.glancemapcompanionapp.map
 
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneInstalledBundle
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleUpdateCheck
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleUpdateStatus
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineRemoteFileMetadata
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineRemoteMetadataComparison
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.buildPhoneOfflineRemoteFileRequestsForBundle
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.compareWith
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.isComparable
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.refreshForces
 import com.glancemap.trailcore.oam.OamDownloadArea
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

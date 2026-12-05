@@ -6,6 +6,10 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.ui.res.stringResource
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeViewModel
+import com.glancemap.glancemapcompanionapp.map.maplibre.PhoneMapLibreRenderError
+import com.glancemap.glancemapcompanionapp.map.maplibre.PhoneMapLibreRenderErrorState
+import com.glancemap.glancemapcompanionapp.map.maplibre.PhoneMapLibreRendererRole
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMapError
 
 internal data class PhoneMapNoticeState(
     val offlineError: PhoneOfflineMapError?,

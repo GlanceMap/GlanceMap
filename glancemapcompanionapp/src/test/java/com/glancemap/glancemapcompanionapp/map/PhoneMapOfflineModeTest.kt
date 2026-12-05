@@ -1,6 +1,10 @@
 package com.glancemap.glancemapcompanionapp.map
 
 import android.view.MotionEvent
+import com.glancemap.glancemapcompanionapp.map.compass.PhoneMapCompassPresentation
+import com.glancemap.glancemapcompanionapp.map.compass.phoneMapCompassPresentation
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
+import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

@@ -33,6 +33,12 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.compass.phoneMapNorthIndicatorRotationDegrees
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
+import com.glancemap.glancemapcompanionapp.map.recording.elevationLabel
+import com.glancemap.glancemapcompanionapp.map.tools.LocalMapFullscreenActive
+import com.glancemap.glancemapcompanionapp.map.tools.LocalMapToolbarHeight
+import com.glancemap.glancemapcompanionapp.map.worldwind.PhoneWorldWindTiltControl
 
 internal data class PhoneMapControlsState(
     val camera: PhoneMapCameraSnapshot,

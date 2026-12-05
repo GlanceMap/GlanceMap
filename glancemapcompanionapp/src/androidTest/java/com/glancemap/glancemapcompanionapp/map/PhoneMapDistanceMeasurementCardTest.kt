@@ -15,6 +15,9 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.terrain.PhoneElevationRepository
+import com.glancemap.glancemapcompanionapp.map.terrain.PhoneOnlineElevationRepository
+import com.glancemap.glancemapcompanionapp.map.terrain.PhoneTerrariumTile
 import kotlinx.coroutines.CompletableDeferred
 import org.junit.Assert.assertTrue
 import org.junit.Rule

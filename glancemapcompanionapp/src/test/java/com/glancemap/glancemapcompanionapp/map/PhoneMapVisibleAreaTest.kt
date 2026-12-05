@@ -1,5 +1,6 @@
 package com.glancemap.glancemapcompanionapp.map
 
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.fraction
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import kotlin.math.roundToInt

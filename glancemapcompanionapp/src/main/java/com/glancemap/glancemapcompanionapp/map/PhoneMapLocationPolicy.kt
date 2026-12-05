@@ -2,6 +2,8 @@
 
 package com.glancemap.glancemapcompanionapp.map
 
+import com.glancemap.glancemapcompanionapp.map.offline.ageMillis
+
 /** Profiles for the foreground map's location puck; recording and guidance use the service stream. */
 internal enum class PhoneMapLocationRequestProfile(
     val expectedIntervalMillis: Long,

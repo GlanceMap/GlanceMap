@@ -1,9 +1,9 @@
 package com.glancemap.glancemapcompanionapp.library
 
 import androidx.compose.ui.state.ToggleableState
-import com.glancemap.glancemapcompanionapp.map.PhoneMapPoi
-import com.glancemap.glancemapcompanionapp.map.PhoneMapPoiSource
-import com.glancemap.glancemapcompanionapp.map.storedId
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoi
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiSource
+import com.glancemap.glancemapcompanionapp.map.poi.storedId
 import com.glancemap.glancemapcompanionapp.refuges.PoiSqliteCategory
 import com.glancemap.glancemapcompanionapp.refuges.withoutSyntheticRoot
 import com.glancemap.trailcore.geo.GeoPoint

@@ -6,9 +6,9 @@ import android.content.Intent
 import android.os.Build
 import androidx.core.content.FileProvider
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.PhoneCompassDiagnostics
-import com.glancemap.glancemapcompanionapp.map.PhoneOfflineMapImportDiagnostics
-import com.glancemap.glancemapcompanionapp.map.PhoneOfflineMapRendererDiagnostics
+import com.glancemap.glancemapcompanionapp.map.compass.PhoneCompassDiagnostics
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMapImportDiagnostics
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMapRendererDiagnostics
 import com.glancemap.shared.transfer.TransferDataLayerContract
 import java.io.File
 import java.time.Instant

@@ -1,8 +1,8 @@
 package com.glancemap.glancemapcompanionapp.hike
 
-import com.glancemap.glancemapcompanionapp.map.PhoneGuidanceProgressDraft
-import com.glancemap.glancemapcompanionapp.map.PhoneGuidanceRouteDraft
-import com.glancemap.glancemapcompanionapp.map.buildPhoneGuidanceSession
+import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceProgressDraft
+import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceRouteDraft
+import com.glancemap.glancemapcompanionapp.map.guidance.buildPhoneGuidanceSession
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.guidance.TrailGuidanceEtaConfig
 import com.glancemap.trailcore.guidance.buildTrailGuidanceEtaProjection

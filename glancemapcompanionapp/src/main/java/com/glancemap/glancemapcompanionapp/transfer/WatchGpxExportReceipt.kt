@@ -1,6 +1,6 @@
 package com.glancemap.glancemapcompanionapp.transfer
 
-import com.glancemap.glancemapcompanionapp.map.portablePhoneFileName
+import com.glancemap.glancemapcompanionapp.map.storage.portablePhoneFileName
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow

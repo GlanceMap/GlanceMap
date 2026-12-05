@@ -5,7 +5,7 @@ import android.net.Uri
 import com.glancemap.glancemapcompanionapp.PoiImportSource
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.buildOsmEnrichTempFileName
-import com.glancemap.glancemapcompanionapp.map.PhoneOfflineStorage
+import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorage
 import com.glancemap.glancemapcompanionapp.queryUriSize
 import com.glancemap.glancemapcompanionapp.readGeoJsonTextWithLimit
 import com.glancemap.glancemapcompanionapp.suggestPoiFileName

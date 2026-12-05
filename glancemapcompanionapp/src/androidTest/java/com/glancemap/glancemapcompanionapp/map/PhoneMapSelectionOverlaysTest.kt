@@ -15,6 +15,9 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapSelectionOverlayActions
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapSelectionOverlayState
+import com.glancemap.glancemapcompanionapp.map.poi.phoneMapSelectionOverlays
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test

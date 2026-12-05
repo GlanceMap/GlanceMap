@@ -14,6 +14,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.glancemap.glancemapcompanionapp.map.compass.PHONE_COMPASS_TRUST_FRESHNESS_MAX_AGE_MILLIS
+import com.glancemap.glancemapcompanionapp.map.compass.PhoneCompassSensorSource
 import kotlinx.coroutines.delay
 
 @Composable

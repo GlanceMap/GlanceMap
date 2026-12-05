@@ -1,5 +1,7 @@
 package com.glancemap.glancemapcompanionapp.map
 
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
+import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapComparisonLayer
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.io.File

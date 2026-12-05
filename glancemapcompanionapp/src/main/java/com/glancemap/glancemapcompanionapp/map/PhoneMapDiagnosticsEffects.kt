@@ -4,6 +4,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxOverlay
+import com.glancemap.glancemapcompanionapp.map.maplibre.PhoneMapLibreRenderDiagnostics
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPointSelectionPhase
+import com.glancemap.glancemapcompanionapp.map.routeanalysis.PhoneMapRouteAnalysis
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 

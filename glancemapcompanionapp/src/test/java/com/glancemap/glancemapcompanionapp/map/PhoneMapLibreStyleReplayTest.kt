@@ -1,5 +1,9 @@
 package com.glancemap.glancemapcompanionapp.map
 
+import com.glancemap.glancemapcompanionapp.map.maplibre.PhoneMapLibreRendererIdentity
+import com.glancemap.glancemapcompanionapp.map.maplibre.PhoneMapLibreRendererRole
+import com.glancemap.glancemapcompanionapp.map.maplibre.PhoneMapLibreStyleReplayPart
+import com.glancemap.glancemapcompanionapp.map.maplibre.PhoneMapLibreStyleReplayTracker
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

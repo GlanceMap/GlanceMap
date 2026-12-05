@@ -1,5 +1,24 @@
 package com.glancemap.glancemapcompanionapp.map
 
+import com.glancemap.glancemapcompanionapp.map.comparison.PhoneMapComparisonHandover
+import com.glancemap.glancemapcompanionapp.map.compass.phoneMapCompassPresentation
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxOverlay
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
+import com.glancemap.glancemapcompanionapp.map.maplibre.GpxOverlayState
+import com.glancemap.glancemapcompanionapp.map.maplibre.MapLocationState
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapOfflineCallbackActions
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapOfflineCallbackOwnership
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapOfflineRendererInputs
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapOfflineSurfaceInputs
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMapRendererRole
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeCatalog
+import com.glancemap.glancemapcompanionapp.map.offline.phoneMapOfflineBaseRendererPresentation
+import com.glancemap.glancemapcompanionapp.map.offline.phoneMapOfflineBaseSurfaceState
+import com.glancemap.glancemapcompanionapp.map.offline.phoneMapOfflineComparisonRendererPresentation
+import com.glancemap.glancemapcompanionapp.map.offline.phoneMapOfflineComparisonSurfaceState
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiSettings
+import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

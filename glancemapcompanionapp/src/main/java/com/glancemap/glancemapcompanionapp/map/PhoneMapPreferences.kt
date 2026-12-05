@@ -3,6 +3,10 @@ package com.glancemap.glancemapcompanionapp.map
 import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import com.glancemap.glancemapcompanionapp.map.compass.PhoneCompassSettingsPreferences
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemePreferences
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiSettingsPreferences
+import com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingSettingsPreferences
 
 internal data class PhoneMapPreferences(
     val compass: PhoneCompassSettingsPreferences,

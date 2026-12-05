@@ -1,5 +1,22 @@
 package com.glancemap.glancemapcompanionapp.map
 
+import com.glancemap.glancemapcompanionapp.map.compass.PhoneCompassSettings
+import com.glancemap.glancemapcompanionapp.map.compass.PhoneCompassState
+import com.glancemap.glancemapcompanionapp.map.compass.PhoneSensorCapabilities
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneGpxCustomizationState
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneGpxFolderScanResult
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxUiState
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeCatalog
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleDownloadState
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleFailure
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleUiState
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiSettings
+import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorageLocation
+import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorageMigrationState
+import com.glancemap.glancemapcompanionapp.map.terrain.PhoneElevationFolderSyncResult
+import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

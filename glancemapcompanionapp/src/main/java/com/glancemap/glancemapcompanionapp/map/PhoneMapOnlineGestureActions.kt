@@ -2,6 +2,8 @@ package com.glancemap.glancemapcompanionapp.map
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
+import com.glancemap.glancemapcompanionapp.map.maplibre.MapRuntime
+import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 
 internal data class PhoneMapOnlineGestureActions(
     val shouldSuppressPan: () -> Boolean,

@@ -11,6 +11,13 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.*
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneInstalledBundle
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleHealth
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleStatus
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.isUsablePhoneRoutingFile
+import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorage
+import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorageLocation
+import com.glancemap.glancemapcompanionapp.map.terrain.PhoneElevationRepository
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test

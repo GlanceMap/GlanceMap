@@ -1,5 +1,31 @@
 package com.glancemap.glancemapcompanionapp.map
 
+import com.glancemap.glancemapcompanionapp.map.compass.PhoneCompassSettings
+import com.glancemap.glancemapcompanionapp.map.compass.PhoneCompassState
+import com.glancemap.glancemapcompanionapp.map.compass.PhoneSensorCapabilities
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneGpxCustomizationState
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneGpxFolderScanResult
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxUiState
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeConfig
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleDownloadState
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleUiState
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiSettings
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiSource
+import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorageLocation
+import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorageMigrationState
+import com.glancemap.glancemapcompanionapp.map.terrain.PhoneElevationFolderSyncResult
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolsGeneralState
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolsGpxState
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolsLayerState
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolsMapsState
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolsPanelState
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolsPoiState
+import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
+import com.glancemap.glancemapcompanionapp.map.tools.phoneOfflineMapAvailability
+
 internal data class PhoneMapToolPanelInputs(
     val mapUiState: PhoneMapUiState,
     val mapSettings: PhoneMapSettings,

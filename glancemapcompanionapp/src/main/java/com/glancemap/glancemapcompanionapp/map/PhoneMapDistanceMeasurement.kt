@@ -1,5 +1,6 @@
 package com.glancemap.glancemapcompanionapp.map
 
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.fraction
 import java.text.DecimalFormatSymbols
 import java.util.Locale
 import kotlin.math.atan2

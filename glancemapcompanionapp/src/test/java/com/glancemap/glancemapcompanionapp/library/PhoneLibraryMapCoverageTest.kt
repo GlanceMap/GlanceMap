@@ -1,7 +1,7 @@
 package com.glancemap.glancemapcompanionapp.library
 
-import com.glancemap.glancemapcompanionapp.map.PhoneOfflineMap
-import com.glancemap.glancemapcompanionapp.map.PhoneOfflineStorageLocation
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
+import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorageLocation
 import org.junit.Assert.*
 import org.junit.Test
 import org.mapsforge.core.model.BoundingBox

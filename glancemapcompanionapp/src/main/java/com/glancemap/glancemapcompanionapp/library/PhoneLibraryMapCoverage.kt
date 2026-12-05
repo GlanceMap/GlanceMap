@@ -1,7 +1,7 @@
 package com.glancemap.glancemapcompanionapp.library
 
-import com.glancemap.glancemapcompanionapp.map.PhoneOfflineMap
-import com.glancemap.glancemapcompanionapp.map.phoneDemTileIdsForBounds
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
+import com.glancemap.glancemapcompanionapp.map.terrain.phoneDemTileIdsForBounds
 import com.glancemap.glancemapcompanionapp.routing.BRouterTileMath
 import com.glancemap.glancemapcompanionapp.routing.RoutingBBox
 import org.mapsforge.core.model.BoundingBox

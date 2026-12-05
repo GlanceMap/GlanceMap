@@ -2,6 +2,9 @@ package com.glancemap.glancemapcompanionapp.map
 
 import android.view.View
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
+import com.glancemap.glancemapcompanionapp.map.comparison.phoneMapComparisonOwnsSemanticOverlays
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMapRendererRole
+import com.glancemap.glancemapcompanionapp.map.offline.opaqueDiagnosticId
 
 internal enum class PhoneMapDiagnosticRendererStatus { ACTIVE, DISPOSED, PENDING }
 

@@ -3,9 +3,9 @@ package com.glancemap.glancemapcompanionapp
 import android.app.Application
 import android.content.res.Configuration
 import com.glancemap.glancemapcompanionapp.localization.PhoneAppLanguageSettings
-import com.glancemap.glancemapcompanionapp.map.PhoneCustomThemes
 import com.glancemap.glancemapcompanionapp.map.PhoneGeneralSettingsPreferences
-import com.glancemap.glancemapcompanionapp.map.PhoneMapGpxSettingsPreferences
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettingsPreferences
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneCustomThemes
 
 class PhoneGlanceMapApp : Application() {
     override fun onCreate() {

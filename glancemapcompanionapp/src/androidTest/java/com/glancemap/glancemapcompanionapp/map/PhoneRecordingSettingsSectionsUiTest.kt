@@ -6,6 +6,10 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.compass.PhoneSensorCapabilities
+import com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingPanel
+import com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingSettingsState
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolsGeneralState
 import org.junit.After
 import org.junit.Rule
 import org.junit.Test

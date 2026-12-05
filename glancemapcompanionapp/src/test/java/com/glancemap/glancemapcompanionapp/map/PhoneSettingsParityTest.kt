@@ -1,5 +1,22 @@
 package com.glancemap.glancemapcompanionapp.map
 
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneGpxToolOptions
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
+import com.glancemap.glancemapcompanionapp.map.gpx.defaultPhoneHikeRouting
+import com.glancemap.glancemapcompanionapp.map.gpx.effectiveHike
+import com.glancemap.glancemapcompanionapp.map.gpx.phoneGpxToolStyles
+import com.glancemap.glancemapcompanionapp.map.gpx.sanitized
+import com.glancemap.glancemapcompanionapp.map.guidance.PHONE_GUIDANCE_GPS_AUTOMATIC
+import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceFeedbackSettings
+import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceMessage
+import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceUiState
+import com.glancemap.glancemapcompanionapp.map.guidance.phoneGuidanceBatchDelayMs
+import com.glancemap.glancemapcompanionapp.map.guidance.phoneGuidanceElevationFraction
+import com.glancemap.glancemapcompanionapp.map.guidance.phoneGuidanceGpsIntervalMs
+import com.glancemap.glancemapcompanionapp.map.guidance.phoneGuidancePopupVisible
+import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneMapsforgeBaseLayerIdentity
+import com.glancemap.glancemapcompanionapp.map.mapsforge.phoneMapsforgeTileCacheId
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeCatalog
 import com.glancemap.trailcore.guidance.TrailGuidanceMode
 import com.glancemap.trailcore.guidance.TrailGuidanceState
 import com.glancemap.trailcore.recording.RecordingElevationProfileConfig

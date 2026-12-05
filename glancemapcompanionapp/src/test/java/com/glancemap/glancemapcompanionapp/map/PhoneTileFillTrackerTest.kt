@@ -1,5 +1,7 @@
 package com.glancemap.glancemapcompanionapp.map
 
+import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneFirstVisibleTileCoverage
+import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneMapsforgeTileCacheStats
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

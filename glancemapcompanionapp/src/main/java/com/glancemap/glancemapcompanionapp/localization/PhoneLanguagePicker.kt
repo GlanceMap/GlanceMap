@@ -12,7 +12,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.mapToolsMapSettingPicker
+import com.glancemap.glancemapcompanionapp.map.tools.mapToolsMapSettingPicker
 
 @Composable
 internal fun phoneLanguagePicker() {

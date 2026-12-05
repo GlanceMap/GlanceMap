@@ -1,11 +1,11 @@
 package com.glancemap.glancemapcompanionapp.library
 
 import androidx.compose.runtime.Composable
-import com.glancemap.glancemapcompanionapp.map.MapToolsGpxState
-import com.glancemap.glancemapcompanionapp.map.MapToolsPanelActions
-import com.glancemap.glancemapcompanionapp.map.PhoneGpxAppearanceEditState
-import com.glancemap.glancemapcompanionapp.map.PhoneGpxAppearanceOverride
-import com.glancemap.glancemapcompanionapp.map.phoneGpxAppearanceOverrideDialog
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneGpxAppearanceEditState
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneGpxAppearanceOverride
+import com.glancemap.glancemapcompanionapp.map.gpx.phoneGpxAppearanceOverrideDialog
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolsGpxState
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolsPanelActions
 
 internal data class PhoneLibraryGpxAppearanceTarget(
     val key: String,

@@ -36,8 +36,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.MapToolsMapsActions
-import com.glancemap.glancemapcompanionapp.map.MapToolsMapsState
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolsMapsActions
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolsMapsState
 
 /** Elevation and routing status for one offline map; tapping either opens the download dialog. */
 @Composable

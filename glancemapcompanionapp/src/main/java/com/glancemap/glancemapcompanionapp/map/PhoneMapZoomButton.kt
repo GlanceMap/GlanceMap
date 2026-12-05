@@ -35,6 +35,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.worldwind.PhoneWorldWindTiltButton
+import com.glancemap.glancemapcompanionapp.map.worldwind.PhoneWorldWindTiltControl
 import kotlinx.coroutines.withTimeoutOrNull
 
 private const val PHONE_MAP_ZOOM_REPEAT_INTERVAL_MS = 120L

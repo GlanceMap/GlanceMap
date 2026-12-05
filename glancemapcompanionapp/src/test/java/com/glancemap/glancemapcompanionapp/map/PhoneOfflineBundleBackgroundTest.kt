@@ -1,5 +1,13 @@
 package com.glancemap.glancemapcompanionapp.map
 
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneInstalledBundle
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleDownloadState
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleFailure
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundlePhase
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleProgress
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.fraction
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.needsBackgroundButton
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.phoneOfflineBundleFinished
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

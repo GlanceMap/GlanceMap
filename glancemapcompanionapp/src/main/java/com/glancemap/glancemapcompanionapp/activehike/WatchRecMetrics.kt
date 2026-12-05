@@ -2,9 +2,9 @@ package com.glancemap.glancemapcompanionapp.activehike
 
 import android.content.Context
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.ActivityMetricFormatter
-import com.glancemap.glancemapcompanionapp.map.PhoneActivityMetric
 import com.glancemap.glancemapcompanionapp.map.formatPhoneMapElevation
+import com.glancemap.glancemapcompanionapp.map.recording.ActivityMetricFormatter
+import com.glancemap.glancemapcompanionapp.map.recording.PhoneActivityMetric
 import com.glancemap.shared.transfer.ActiveHikeSnapshot
 
 /** Distance over active time, both as reported by the watch. */

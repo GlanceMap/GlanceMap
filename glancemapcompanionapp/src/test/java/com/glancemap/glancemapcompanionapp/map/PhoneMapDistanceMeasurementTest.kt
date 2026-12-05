@@ -1,5 +1,7 @@
 package com.glancemap.glancemapcompanionapp.map
 
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPointSelectionMarkerKind
+import com.glancemap.glancemapcompanionapp.map.poi.phoneMapDistanceMeasurementMarkers
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.text.DecimalFormatSymbols

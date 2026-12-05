@@ -29,6 +29,12 @@ import com.glancemap.glancemapcompanionapp.library.libraryTestActions
 import com.glancemap.glancemapcompanionapp.library.libraryTestMapActions
 import com.glancemap.glancemapcompanionapp.library.libraryTestMapState
 import com.glancemap.glancemapcompanionapp.library.libraryTestRoute
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneGpxAppearanceEditState
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneGpxAppearanceOverride
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneGpxCustomizationState
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
+import com.glancemap.glancemapcompanionapp.map.gpx.phoneGpxAppearanceOverrideDialog
+import com.glancemap.glancemapcompanionapp.map.gpx.phoneGpxGeneralAppearanceSettings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Rule

@@ -1,6 +1,11 @@
 package com.glancemap.glancemapcompanionapp.map
 
 import androidx.compose.runtime.MutableState
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxFolderActions
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapOfflineFolderActions
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapOfflineFolderDependencies
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMapError
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 

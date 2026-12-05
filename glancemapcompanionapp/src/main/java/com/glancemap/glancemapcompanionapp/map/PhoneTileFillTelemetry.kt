@@ -1,5 +1,7 @@
 package com.glancemap.glancemapcompanionapp.map
 
+import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneFirstVisibleTileCoverage
+import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneMapsforgeTileCacheStats
 import java.util.Locale
 
 /** One completed fill of the visible viewport, from first missing tile to fully drawable. */

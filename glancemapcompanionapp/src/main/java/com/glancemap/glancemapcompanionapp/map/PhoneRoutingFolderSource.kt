@@ -5,6 +5,8 @@ import android.content.Intent
 import android.net.Uri
 import androidx.documentfile.provider.DocumentFile
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDownloadDiagnostics
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.isUsablePhoneRoutingFile
+import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorage
 import java.io.File
 import java.io.InputStream
 

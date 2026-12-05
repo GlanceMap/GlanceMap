@@ -2,6 +2,10 @@ package com.glancemap.glancemapcompanionapp.map
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiQueryDiagnosticOutcome
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiRepository
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapViewport
+import com.glancemap.glancemapcompanionapp.map.poi.phoneMapPoiQueryOutcome
 import com.glancemap.glancemapcompanionapp.refuges.PoiSqliteCodec
 import com.glancemap.glancemapcompanionapp.refuges.PoiSqlitePoint
 import com.glancemap.glancemapcompanionapp.refuges.PoiSqliteWriteOptions

@@ -1,5 +1,6 @@
 package com.glancemap.glancemapcompanionapp.map
 
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.phoneOfflineBundleAreaFolders
 import com.glancemap.trailcore.oam.OamDownloadArea
 import org.junit.Assert.assertEquals
 import org.junit.Test

@@ -4,6 +4,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolsLayerState
+import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapComparisonLayer
 
 /** Which side of the map a slot or sheet edits: the base map (A) or the comparison layer (B). */
 internal enum class LayerMapRole(

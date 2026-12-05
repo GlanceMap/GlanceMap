@@ -5,6 +5,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.State
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeViewModel
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxUiState
+import com.glancemap.glancemapcompanionapp.map.guidance.PhoneLiveRouteUi
+import com.glancemap.glancemapcompanionapp.map.maplibre.PhoneMapLibreRenderError
+import com.glancemap.glancemapcompanionapp.map.maplibre.PhoneMapLibreRenderErrorState
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMapError
+import com.glancemap.glancemapcompanionapp.map.routeanalysis.PhoneMapRouteAnalysisState
+import com.glancemap.glancemapcompanionapp.map.routetools.PhoneRouteToolsUiState
+import com.glancemap.glancemapcompanionapp.map.routetools.PhoneRouteToolsViewModel
+import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 import kotlinx.coroutines.CoroutineScope
 
 internal data class PhoneMap2DInfoOverlayInputs(

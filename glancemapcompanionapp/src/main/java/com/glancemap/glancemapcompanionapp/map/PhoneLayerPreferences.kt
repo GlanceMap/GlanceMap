@@ -9,6 +9,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
+import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapComparisonLayer
 
 /** Map display shortcuts the Layers panel can show; the order of [entries] is the default order. */
 internal enum class PhoneLayerShortcut {

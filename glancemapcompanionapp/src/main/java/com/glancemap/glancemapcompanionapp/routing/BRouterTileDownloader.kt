@@ -5,8 +5,8 @@ import android.net.Uri
 import android.os.SystemClock
 import androidx.core.content.FileProvider
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDownloadDiagnostics
-import com.glancemap.glancemapcompanionapp.map.PhoneOfflineStorage
-import com.glancemap.glancemapcompanionapp.map.isUsablePhoneRoutingFile
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.isUsablePhoneRoutingFile
+import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorage
 import com.glancemap.glancemapcompanionapp.refuges.sanitizeRemoteHttpDetail
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers

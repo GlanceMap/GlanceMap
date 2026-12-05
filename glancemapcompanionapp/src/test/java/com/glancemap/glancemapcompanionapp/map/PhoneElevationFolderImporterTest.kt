@@ -1,5 +1,7 @@
 package com.glancemap.glancemapcompanionapp.map
 
+import com.glancemap.glancemapcompanionapp.map.terrain.PhoneElevationFolderImporter
+import com.glancemap.glancemapcompanionapp.map.terrain.PhoneElevationFolderInput
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Test

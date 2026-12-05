@@ -10,6 +10,12 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeCatalog
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeOverlay
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeOverlayCatalog
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeOverlayPreset
+import com.glancemap.glancemapcompanionapp.map.offline.parsePhoneOfflineThemeStyleMenu
+import com.glancemap.glancemapcompanionapp.map.offline.phoneOfflineThemeOverlayControls
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test

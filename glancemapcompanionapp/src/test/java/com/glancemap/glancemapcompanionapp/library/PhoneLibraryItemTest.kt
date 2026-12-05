@@ -1,12 +1,12 @@
 package com.glancemap.glancemapcompanionapp.library
 
-import com.glancemap.glancemapcompanionapp.map.PhoneInstalledBundle
-import com.glancemap.glancemapcompanionapp.map.PhoneMapGpxItem
-import com.glancemap.glancemapcompanionapp.map.PhoneMapGpxTrack
-import com.glancemap.glancemapcompanionapp.map.PhoneMapPoiSource
-import com.glancemap.glancemapcompanionapp.map.PhoneOfflineBundleHealth
-import com.glancemap.glancemapcompanionapp.map.PhoneOfflineBundleStatus
-import com.glancemap.glancemapcompanionapp.map.PhoneOfflineMap
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxItem
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxTrack
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneInstalledBundle
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleHealth
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleStatus
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiSource
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRoute
 import com.glancemap.glancemapcompanionapp.routes.RouteLibrarySummary
 import com.google.gson.Gson

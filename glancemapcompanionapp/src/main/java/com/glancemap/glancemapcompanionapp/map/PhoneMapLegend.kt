@@ -22,8 +22,7 @@ import com.glancemap.glancemapcompanionapp.CompanionAdaptiveSpec
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.filepicker.CompanionPageHeader
 import com.glancemap.glancemapcompanionapp.filepicker.SectionCard
-import com.glancemap.glancemapcompanionapp.map.PhoneMapLegendView
-import com.glancemap.glancemapcompanionapp.map.PhoneOfflineThemeCatalog
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeCatalog
 
 internal data class ThemeLegendLink(
     val label: String,

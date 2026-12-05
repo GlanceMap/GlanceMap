@@ -4,6 +4,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeUiState
 import com.glancemap.glancemapcompanionapp.hike.checkpointNear
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
 import com.glancemap.trailcore.geo.GeoPoint
 
 /** Finger room around a checkpoint flag, a little wider than the 16 dp flag itself. */

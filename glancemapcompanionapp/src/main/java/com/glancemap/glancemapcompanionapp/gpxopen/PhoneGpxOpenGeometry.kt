@@ -1,14 +1,14 @@
 package com.glancemap.glancemapcompanionapp.gpxopen
 
 import com.glancemap.glancemapcompanionapp.map.PhoneMapCoordinate
-import com.glancemap.glancemapcompanionapp.map.PhoneMapGpxColorMode
-import com.glancemap.glancemapcompanionapp.map.PhoneMapGpxOverlay
-import com.glancemap.glancemapcompanionapp.map.PhoneMapGpxSettings
-import com.glancemap.glancemapcompanionapp.map.PhoneMapGpxTrack
-import com.glancemap.glancemapcompanionapp.map.PhoneMapPoi
-import com.glancemap.glancemapcompanionapp.map.PhoneMapRouteBounds
-import com.glancemap.glancemapcompanionapp.map.PhoneMapRouteSegment
-import com.glancemap.glancemapcompanionapp.map.toRouteSegments
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxColorMode
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxOverlay
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxTrack
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapRouteBounds
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapRouteSegment
+import com.glancemap.glancemapcompanionapp.map.gpx.toRouteSegments
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoi
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.geo.haversineDistanceMeters
 import com.glancemap.trailcore.poi.PoiType

@@ -5,6 +5,7 @@ import android.os.Handler
 import android.os.Looper
 import android.view.MotionEvent
 import android.view.ViewConfiguration
+import com.glancemap.glancemapcompanionapp.map.compass.shortestPhoneHeadingDelta
 import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.hypot

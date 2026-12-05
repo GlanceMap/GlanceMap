@@ -1,8 +1,8 @@
 package com.glancemap.glancemapcompanionapp.routes
 
-import com.glancemap.glancemapcompanionapp.map.PhoneOfflineStorageFile
-import com.glancemap.glancemapcompanionapp.map.PhoneOfflineStorageLocation
-import com.glancemap.glancemapcompanionapp.map.reconcilePhoneOfflineMutableData
+import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorageFile
+import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorageLocation
+import com.glancemap.glancemapcompanionapp.map.storage.reconcilePhoneOfflineMutableData
 import com.google.gson.Gson
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

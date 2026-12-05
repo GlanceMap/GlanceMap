@@ -1,5 +1,9 @@
 package com.glancemap.glancemapcompanionapp.map
 
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
+import com.glancemap.glancemapcompanionapp.map.offline.opaqueDiagnosticId
+import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapComparisonLayer
+
 internal data class PhoneMapDiagnosticOfflineMaps(
     val loaded: Boolean,
     val maps: List<PhoneOfflineMap>,

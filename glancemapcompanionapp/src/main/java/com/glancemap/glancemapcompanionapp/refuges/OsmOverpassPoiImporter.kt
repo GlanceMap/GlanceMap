@@ -3,7 +3,7 @@ package com.glancemap.glancemapcompanionapp.refuges
 import android.content.Context
 import android.os.SystemClock
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDownloadDiagnostics
-import com.glancemap.glancemapcompanionapp.map.PhoneOfflineStorage
+import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext

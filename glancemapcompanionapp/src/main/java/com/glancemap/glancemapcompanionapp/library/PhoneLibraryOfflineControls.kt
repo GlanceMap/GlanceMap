@@ -13,10 +13,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.MapLibraryAction
-import com.glancemap.glancemapcompanionapp.map.MapToolsElevationFolderSettings
-import com.glancemap.glancemapcompanionapp.map.MapToolsMapsActions
-import com.glancemap.glancemapcompanionapp.map.MapToolsMapsState
-import com.glancemap.glancemapcompanionapp.map.MapToolsRoutingFolderSettings
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolsElevationFolderSettings
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolsMapsActions
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolsMapsState
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolsRoutingFolderSettings
 
 @Composable
 internal fun libraryOfflineSections(
