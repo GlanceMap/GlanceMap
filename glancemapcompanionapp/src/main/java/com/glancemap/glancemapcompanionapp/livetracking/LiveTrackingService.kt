@@ -33,7 +33,6 @@ import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import com.google.android.gms.tasks.Task
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -56,23 +55,6 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.yield
 
-internal fun canContinueLiveTrackingSend(
-    isPaused: Boolean,
-    isStopping: Boolean,
-    stop: Boolean,
-    isPauseRequested: Boolean = false,
-): Boolean = stop || (!isPaused && !isStopping && !isPauseRequested)
-
-internal fun liveTrackingRefinementLocationRequest(): LocationRequest =
-    LocationRequest
-        .Builder(Priority.PRIORITY_HIGH_ACCURACY, BURST_UPDATE_INTERVAL_MS)
-        .setMinUpdateIntervalMillis(BURST_UPDATE_INTERVAL_MS)
-        .setMaxUpdateDelayMillis(0L)
-        .setMaxUpdateAgeMillis(BURST_MAX_UPDATE_AGE_MS)
-        .setMaxUpdates(MAX_ACCURACY_EXTRA_FIXES)
-        .setDurationMillis(ACQUISITION_WINDOW_MS)
-        .build()
-
 // The service intentionally owns the complete foreground-session orchestration and its retries.
 @Suppress("LargeClass")
 class LiveTrackingService : Service() {
@@ -86,7 +68,7 @@ class LiveTrackingService : Service() {
     private var settings: LiveTrackingSettings? = null
     private val scheduledCycleMutex = Mutex()
 
-    private val orchestration = LiveTrackingOrchestration<ActiveAcquisition>()
+    private val orchestration = LiveTrackingOrchestration<LiveTrackingActiveAcquisition>()
     private val diagnosticServiceId = SystemClock.elapsedRealtimeNanos()
     private var periodicDiagnosticContext: LiveTrackingDiagnosticContext? = null
 
@@ -384,58 +366,6 @@ class LiveTrackingService : Service() {
         )
     }
 
-    private data class PreparedScheduledCycle(
-        val id: Long,
-        val intervalMillis: Long,
-        val initialDecision: LiveTrackingLocationQualityDecision?,
-        val initialCandidates: List<LiveTrackingCandidate<Location>>,
-        val acquisition: ActiveAcquisition?,
-        val confirmationBudget: LiveTrackingCycleConfirmationBudget,
-        val allObservationsRejected: Boolean,
-    )
-
-    private data class TransmissionResult(
-        val outcome: String,
-        val selection: LiveTrackingCandidateSelection<Location>?,
-    )
-
-    private data class AcquisitionRequest(
-        val generation: LiveTrackingGeneration,
-        val cycleId: Long,
-        val intervalMillis: Long,
-        val reason: LiveTrackingAcquisitionReason,
-        val initialFix: LiveTrackingLocationFix,
-        val initialDecision: LiveTrackingLocationQualityDecision,
-        val initialCandidates: List<LiveTrackingCandidate<Location>>,
-        val trigger: String?,
-        val confirmationBudget: LiveTrackingCycleConfirmationBudget,
-        val rescueCooldownPending: Boolean,
-    )
-
-    private data class ActiveAcquisition(
-        override val generation: LiveTrackingGeneration,
-        val cycle: LiveTrackingAcquisitionCycle<Location>,
-        val initialFix: LiveTrackingLocationFix,
-        val initialDecision: LiveTrackingLocationQualityDecision,
-        var trigger: String?,
-        val startedElapsedRealtimeMillis: Long,
-        val callback: LocationCallback,
-        override val ownership: LiveTrackingAcquisitionOwnership = LiveTrackingAcquisitionOwnership(),
-        val completion: CompletableDeferred<String> = CompletableDeferred(),
-        val registrationResult: CompletableDeferred<Boolean> = CompletableDeferred(),
-        @Volatile var cleanupTimedOut: Boolean = false,
-        @Volatile var cleanupFailed: Boolean = false,
-        var rescueWasRequested: Boolean = false,
-        var rescueSkippedCooldown: Boolean = false,
-        var outcome: String? = null,
-        var cancellation: String? = null,
-        var timedOut: Boolean = false,
-        var registrationFailed: Boolean = false,
-        var durationMillis: Long = 0L,
-        val confirmationBudget: LiveTrackingCycleConfirmationBudget,
-        var rescueCooldownPending: Boolean = false,
-    ) : GenerationOwnedLiveTrackingAcquisition
-
     private fun trackingContext(
         generation: LiveTrackingGeneration,
         cycleId: Long? = null,
@@ -448,7 +378,7 @@ class LiveTrackingService : Service() {
             cadenceWindow,
         )
 
-    private fun ActiveAcquisition.trackingContext(): LiveTrackingDiagnosticContext =
+    private fun LiveTrackingActiveAcquisition.trackingContext(): LiveTrackingDiagnosticContext =
         trackingContext(
             generation,
             cycle.id,
@@ -497,7 +427,7 @@ class LiveTrackingService : Service() {
                 prepared.acquisition?.let { awaitAcquisition(it) }
 
                 var selection: LiveTrackingCandidateSelection<Location>? = null
-                var selectedTransmission = TransmissionResult("no_candidate", null)
+                var selectedTransmission = LiveTrackingTransmissionResult("no_candidate", null)
                 val sendOutcome =
                     sendMutex.withLock {
                         if (!orchestration.isCurrent(generation)) {
@@ -624,7 +554,7 @@ class LiveTrackingService : Service() {
         source: LiveTrackingFixSource,
         generation: LiveTrackingGeneration,
         cycleId: Long,
-    ): PreparedScheduledCycle? {
+    ): LiveTrackingPreparedScheduledCycle? {
         if (!canContinueLiveTrackingSend(isPaused, isStopping, stop = false, isPauseRequested = pauseRequested)) {
             return null
         }
@@ -704,7 +634,7 @@ class LiveTrackingService : Service() {
         }
 
         val decision =
-            initialDecision ?: return PreparedScheduledCycle(
+            initialDecision ?: return LiveTrackingPreparedScheduledCycle(
                 id = cycleId,
                 intervalMillis = intervalMillis,
                 initialDecision = null,
@@ -715,7 +645,7 @@ class LiveTrackingService : Service() {
             )
         val location =
             lastLocation
-                ?: return PreparedScheduledCycle(
+                ?: return LiveTrackingPreparedScheduledCycle(
                     cycleId,
                     intervalMillis,
                     decision,
@@ -726,7 +656,7 @@ class LiveTrackingService : Service() {
                 )
         val fix = checkNotNull(lastFix)
         val scheduledFallbacks = candidatePool.scheduledFallbacks()
-        var acquisition: ActiveAcquisition? = null
+        var acquisition: LiveTrackingActiveAcquisition? = null
         when (decision.result) {
             LiveTrackingLocationQualityResult.ACCEPT -> {
                 val eligible =
@@ -748,7 +678,7 @@ class LiveTrackingService : Service() {
                 if (eligible) {
                     acquisition =
                         createActiveAcquisition(
-                            AcquisitionRequest(
+                            LiveTrackingAcquisitionRequest(
                                 generation = generation,
                                 cycleId = cycleId,
                                 intervalMillis = intervalMillis,
@@ -778,7 +708,7 @@ class LiveTrackingService : Service() {
                 if (canRescue) {
                     acquisition =
                         createActiveAcquisition(
-                            AcquisitionRequest(
+                            LiveTrackingAcquisitionRequest(
                                 generation = generation,
                                 cycleId = cycleId,
                                 intervalMillis = intervalMillis,
@@ -816,7 +746,7 @@ class LiveTrackingService : Service() {
         acquisition?.let {
             recordLiveTrackingEvent(it.trackingContext(), "acquisition_published_${it.cycle.reason.name}")
         }
-        return PreparedScheduledCycle(
+        return LiveTrackingPreparedScheduledCycle(
             id = cycleId,
             intervalMillis = intervalMillis,
             initialDecision = decision,
@@ -827,7 +757,7 @@ class LiveTrackingService : Service() {
         )
     }
 
-    private fun createActiveAcquisition(request: AcquisitionRequest): ActiveAcquisition {
+    private fun createActiveAcquisition(request: LiveTrackingAcquisitionRequest): LiveTrackingActiveAcquisition {
         val cycle =
             LiveTrackingAcquisitionCycle(
                 request.cycleId,
@@ -835,7 +765,7 @@ class LiveTrackingService : Service() {
                 request.intervalMillis,
                 request.initialCandidates,
             )
-        lateinit var acquisition: ActiveAcquisition
+        lateinit var acquisition: LiveTrackingActiveAcquisition
         val callback =
             object : LocationCallback() {
                 override fun onLocationResult(result: LocationResult) {
@@ -845,7 +775,7 @@ class LiveTrackingService : Service() {
                 }
             }
         acquisition =
-            ActiveAcquisition(
+            LiveTrackingActiveAcquisition(
                 generation = request.generation,
                 cycle = cycle,
                 initialFix = request.initialFix,
@@ -861,7 +791,7 @@ class LiveTrackingService : Service() {
 
     @Suppress("LongMethod", "CyclomaticComplexMethod", "LoopWithTooManyJumpStatements")
     private suspend fun handleAcquisitionResult(
-        acquisition: ActiveAcquisition,
+        acquisition: LiveTrackingActiveAcquisition,
         locations: List<Location>,
     ) {
         var completionReason: String? = null
@@ -973,7 +903,7 @@ class LiveTrackingService : Service() {
 
     @Suppress("ReturnCount")
     private fun handOffRefinementToSuspectConfirmation(
-        acquisition: ActiveAcquisition,
+        acquisition: LiveTrackingActiveAcquisition,
         decision: LiveTrackingLocationQualityDecision,
     ): String? {
         acquisition.trigger = decision.reason
@@ -1004,7 +934,7 @@ class LiveTrackingService : Service() {
     @SuppressLint("MissingPermission")
     // Keep registration, bounded waiting and cleanup together to preserve lifecycle ordering.
     @Suppress("CyclomaticComplexMethod", "LongMethod")
-    private suspend fun awaitAcquisition(acquisition: ActiveAcquisition) {
+    private suspend fun awaitAcquisition(acquisition: LiveTrackingActiveAcquisition) {
         try {
             val request = liveTrackingRefinementLocationRequest()
             val registrationTask =
@@ -1066,7 +996,7 @@ class LiveTrackingService : Service() {
     }
 
     private fun completeAcquisitionLocked(
-        acquisition: ActiveAcquisition,
+        acquisition: LiveTrackingActiveAcquisition,
         outcome: String,
     ) {
         orchestration.finishAcquisition(acquisition) {
@@ -1078,7 +1008,7 @@ class LiveTrackingService : Service() {
     }
 
     private fun recordCancelledAcquisition(
-        acquisition: ActiveAcquisition,
+        acquisition: LiveTrackingActiveAcquisition,
         reason: String,
     ) {
         acquisition.cancellation = reason
@@ -1089,7 +1019,7 @@ class LiveTrackingService : Service() {
         requestAcquisitionCallbackRemoval(acquisition, "cancel_cleanup")
     }
 
-    private suspend fun removeAcquisitionCallback(acquisition: ActiveAcquisition) {
+    private suspend fun removeAcquisitionCallback(acquisition: LiveTrackingActiveAcquisition) {
         withContext(NonCancellable) {
             recordLiveTrackingEvent(acquisition.trackingContext(), "callback_removal_requested")
             val removal =
@@ -1124,7 +1054,7 @@ class LiveTrackingService : Service() {
         }
     }
 
-    private fun canRegisterAcquisition(acquisition: ActiveAcquisition): Boolean =
+    private fun canRegisterAcquisition(acquisition: LiveTrackingActiveAcquisition): Boolean =
         orchestration.isAcquisitionActive(acquisition) &&
             !acquisition.cycle.completed &&
             settings != null &&
@@ -1136,14 +1066,14 @@ class LiveTrackingService : Service() {
                     hasFineLocationPermission()
             )
 
-    private fun isAcquisitionActive(acquisition: ActiveAcquisition): Boolean =
+    private fun isAcquisitionActive(acquisition: LiveTrackingActiveAcquisition): Boolean =
         orchestration.isAcquisitionActive(acquisition) &&
             settings != null &&
             !isPaused &&
             !pauseRequested &&
             !isStopping
 
-    private fun acquisitionRemainingMillis(acquisition: ActiveAcquisition): Long =
+    private fun acquisitionRemainingMillis(acquisition: LiveTrackingActiveAcquisition): Long =
         (
             ACQUISITION_WINDOW_MS -
                 (SystemClock.elapsedRealtime() - acquisition.startedElapsedRealtimeMillis).coerceAtLeast(0L)
@@ -1151,7 +1081,7 @@ class LiveTrackingService : Service() {
 
     @Suppress("ReturnCount")
     private fun onAcquisitionRegistrationComplete(
-        acquisition: ActiveAcquisition,
+        acquisition: LiveTrackingActiveAcquisition,
         task: Task<Void>,
     ) {
         if (!task.isSuccessful) {
@@ -1188,7 +1118,7 @@ class LiveTrackingService : Service() {
         acquisition.registrationResult.complete(registered)
     }
 
-    private fun beginRescueActivity(acquisition: ActiveAcquisition): Boolean =
+    private fun beginRescueActivity(acquisition: LiveTrackingActiveAcquisition): Boolean =
         orchestration.withAcquisition(acquisition) {
             orchestration
                 .beginRescueActivity(
@@ -1225,7 +1155,7 @@ class LiveTrackingService : Service() {
         } ?: false
 
     private fun requestAcquisitionCallbackRemoval(
-        acquisition: ActiveAcquisition,
+        acquisition: LiveTrackingActiveAcquisition,
         event: String,
     ) {
         recordLiveTrackingEvent(acquisition.trackingContext(), event)
@@ -1257,7 +1187,7 @@ class LiveTrackingService : Service() {
     }
 
     private fun acquisitionOutcome(
-        acquisition: ActiveAcquisition?,
+        acquisition: LiveTrackingActiveAcquisition?,
         sendOutcome: String,
         selected: LiveTrackingCandidate<Location>?,
     ): String =
@@ -1269,7 +1199,7 @@ class LiveTrackingService : Service() {
         )
 
     private fun recordRescueOutcome(
-        acquisition: ActiveAcquisition,
+        acquisition: LiveTrackingActiveAcquisition,
         selected: LiveTrackingCandidate<Location>?,
     ) {
         val decision = selected?.decision
@@ -1309,20 +1239,21 @@ class LiveTrackingService : Service() {
         candidates: List<LiveTrackingCandidate<Location>>,
         generation: LiveTrackingGeneration,
         context: LiveTrackingDiagnosticContext,
-    ): TransmissionResult {
+    ): LiveTrackingTransmissionResult {
         val cycleId = checkNotNull(context.cycleId)
         var selection = selectLiveTrackingCandidate(candidates)
-        val pointId = retainedCycles.pointId(cycleId) ?: return TransmissionResult("no_candidate", selection)
+        val pointId =
+            retainedCycles.pointId(cycleId) ?: return LiveTrackingTransmissionResult("no_candidate", selection)
         var attemptedUpdate: ArkluzLocationUpdate? = null
         if (!orchestration.isCurrent(generation) ||
             !canContinueLiveTrackingSend(isPaused, isStopping, false, pauseRequested)
         ) {
-            return TransmissionResult("cancelled_lifecycle", selection)
+            return LiveTrackingTransmissionResult("cancelled_lifecycle", selection)
         }
         val before = diagnosticPositionQueueSize()
         try {
             val retained = LiveTrackingPositionQueue.findById(this, pointId)
-            if (retained == null) return TransmissionResult("no_candidate", selection)
+            if (retained == null) return LiveTrackingTransmissionResult("no_candidate", selection)
             ensurePendingResume(retained)
             val controlsStarted = SystemClock.elapsedRealtime()
             flushPendingSessionControlsLocked()
@@ -1337,12 +1268,12 @@ class LiveTrackingService : Service() {
             )
             // A successful start already transmitted this cycle's retained point.
             if (LiveTrackingPositionQueue.findById(this, pointId) == null) {
-                return TransmissionResult("sent", selection)
+                return LiveTrackingTransmissionResult("sent", selection)
             }
             if (!orchestration.isCurrent(generation) ||
                 !canContinueLiveTrackingSend(isPaused, isStopping, false, pauseRequested)
             ) {
-                return TransmissionResult("cancelled_lifecycle", selection)
+                return LiveTrackingTransmissionResult("cancelled_lifecycle", selection)
             }
             selection =
                 selectFreshLiveTrackingCandidate(
@@ -1350,7 +1281,7 @@ class LiveTrackingService : Service() {
                     SystemClock.elapsedRealtimeNanos(),
                     System.currentTimeMillis(),
                 )
-            if (selection == null) return TransmissionResult("queued_stale_before_send", null)
+            if (selection == null) return LiveTrackingTransmissionResult("queued_stale_before_send", null)
             val selected = selection.candidate
             val update =
                 arkluzClient
@@ -1371,18 +1302,18 @@ class LiveTrackingService : Service() {
                         false
                     }
                 }
-            if (retainedUnderOwner != true) return TransmissionResult("cancelled_lifecycle", selection)
+            if (retainedUnderOwner != true) return LiveTrackingTransmissionResult("cancelled_lifecycle", selection)
             val afterBuild =
                 selectFreshLiveTrackingCandidate(
                     listOf(selected),
                     SystemClock.elapsedRealtimeNanos(),
                     System.currentTimeMillis(),
                 )
-            if (afterBuild == null) return TransmissionResult("queued_stale_before_send", selection)
+            if (afterBuild == null) return LiveTrackingTransmissionResult("queued_stale_before_send", selection)
             if (!orchestration.isCurrent(generation) ||
                 !canContinueLiveTrackingSend(isPaused, isStopping, false, pauseRequested)
             ) {
-                return TransmissionResult("cancelled_lifecycle", selection)
+                return LiveTrackingTransmissionResult("cancelled_lifecycle", selection)
             }
             attemptedUpdate = update
             val result =
@@ -1424,7 +1355,7 @@ class LiveTrackingService : Service() {
                 LiveTrackingSessionStore.setSent("Position sent")
                 updateNotification("Position sent")
             }
-            return TransmissionResult("sent", selection)
+            return LiveTrackingTransmissionResult("sent", selection)
         } catch (error: CancellationException) {
             recordLiveTrackingDelivery(
                 LiveTrackingDeliveryDiagnostic("send_cancelled_retained", pointId, context = context),
@@ -1457,7 +1388,7 @@ class LiveTrackingService : Service() {
                 LiveTrackingSessionStore.setError("GPS stored for retry: " + error.toLiveTrackingErrorText())
                 updateNotification("GPS stored for retry")
             }
-            return TransmissionResult("queued", selection)
+            return LiveTrackingTransmissionResult("queued", selection)
         }
     }
 

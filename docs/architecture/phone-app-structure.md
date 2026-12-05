@@ -264,6 +264,8 @@ worked on:
   (`PhoneRecordingNotifications`, same request codes and channels) and the `fix_summary` counts
   (`PhoneRecordingCounters`) have their own files; guidance
   feedback, auto-pause and the location subscription come next.
+- `LiveTrackingService` is being split the same way. Its cycle data types and the send/refinement
+  helpers live in `LiveTrackingCycleModels.kt`, and its error texts in `LiveTrackingFailureText.kt`.
 - These view models still extend `AndroidViewModel` and build their own repositories:
   `LocationWeatherViewModel`, `RouteLibraryViewModel`, `MissionPlanViewModel`,
   `PhoneLibraryViewModel`, `PhoneRouteToolsViewModel`, `TrailDiscoveryViewModel`,
