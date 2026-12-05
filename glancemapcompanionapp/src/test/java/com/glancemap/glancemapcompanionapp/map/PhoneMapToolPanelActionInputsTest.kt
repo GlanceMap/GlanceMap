@@ -1,14 +1,14 @@
 package com.glancemap.glancemapcompanionapp.map
 
 import androidx.compose.runtime.mutableStateOf
+import com.glancemap.glancemapcompanionapp.map.PhoneMapGpxPanelActions
+import com.glancemap.glancemapcompanionapp.map.PhoneMapGpxPanelDependencies
+import com.glancemap.glancemapcompanionapp.map.PhoneMapPoiPanelActions
+import com.glancemap.glancemapcompanionapp.map.PhoneMapPoiPanelDependencies
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxItem
-import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxPanelActions
-import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxPanelDependencies
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxTrack
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeCatalog
-import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiPanelActions
-import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiPanelDependencies
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiSettings
 import com.glancemap.glancemapcompanionapp.map.terrain.PhoneMapTerrainPanelActions
 import com.glancemap.glancemapcompanionapp.map.terrain.PhoneMapTerrainPanelDependencies

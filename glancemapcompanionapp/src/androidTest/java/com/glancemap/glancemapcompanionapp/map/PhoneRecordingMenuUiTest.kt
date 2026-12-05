@@ -26,7 +26,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.recording.phoneRecordingHeaderActions
+import com.glancemap.glancemapcompanionapp.map.phoneRecordingHeaderActions
 import com.glancemap.glancemapcompanionapp.map.recording.phoneRecordingLiveStatisticsGrid
 import com.glancemap.glancemapcompanionapp.map.tools.MapTool
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolPanelMode

@@ -2,9 +2,11 @@ package com.glancemap.glancemapcompanionapp.map
 
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.State
+import com.glancemap.glancemapcompanionapp.map.PhoneMapGpxPanelActions
+import com.glancemap.glancemapcompanionapp.map.PhoneMapGpxPanelDependencies
+import com.glancemap.glancemapcompanionapp.map.PhoneMapPoiPanelActions
+import com.glancemap.glancemapcompanionapp.map.PhoneMapPoiPanelDependencies
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneGpxCustomizationState
-import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxPanelActions
-import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxPanelDependencies
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxUiState
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxViewModel
@@ -13,8 +15,6 @@ import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMapError
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeConfig
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoi
-import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiPanelActions
-import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiPanelDependencies
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiSettings
 import com.glancemap.glancemapcompanionapp.map.routeanalysis.PhoneMapRouteAnalysisState
 import com.glancemap.glancemapcompanionapp.map.terrain.PhoneMapTerrainPanelActions

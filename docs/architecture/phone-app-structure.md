@@ -222,8 +222,10 @@ worked on:
   (`PhoneMapSourceSwitching`), the Maps panel actions, search actions and the theme and download
   dialogs have their own files. The screen still declares about 70 loose state slots and passes
   them one by one; grouping them into a few state owners comes next, before the map and panel
-  content can move out. `map` also has many very small `*Actions` files that should fold back into
-  their owners.
+  content can move out. The folder, tool header and panel action types now live with their owners
+  (`PhoneMapFolderActions`, `PhoneMapToolHeaderActions`, `PhoneMapToolPanelActionInputs`); the
+  remaining `*Actions` files serve several callers, mostly `CompanionMapScreen`, and fold in as the
+  screen's state owners take them over.
 - The Library panel (`PhoneLibraryPanelInputs`) still receives four view models; its content should
   get UI state and callbacks instead.
 - Hundreds of older UI composables use lowerCamelCase; rename them as their files are reworked.

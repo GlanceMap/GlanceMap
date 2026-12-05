@@ -1,5 +1,7 @@
-package com.glancemap.glancemapcompanionapp.map.gpx
+package com.glancemap.glancemapcompanionapp.map
 
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneGpxFolderError
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneGpxFolderScanResult
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test

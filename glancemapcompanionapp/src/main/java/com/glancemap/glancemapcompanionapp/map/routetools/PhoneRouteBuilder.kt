@@ -285,3 +285,26 @@ internal fun BoxScope.PhoneRouteSavedCard(
 
 /** Clears the map mode button below: its 8 dp gap above the toolbar, its 48 dp touch target and 8 dp more. */
 private val ROUTE_BUILDER_ABOVE_MODE_BUTTON = 64.dp
+
+// What the route builder's card, buttons and options sheet can do.
+
+internal data class PhoneRouteBuilderActions(
+    val onAddPoint: () -> Unit,
+    val onUndo: () -> Unit,
+    val onSave: () -> Unit,
+    val onRetry: () -> Unit,
+    val onDelete: () -> Unit,
+    val onClose: () -> Unit,
+    val onChooseMode: (PhoneRouteCreationMode) -> Unit,
+    val onPlanAcrossDays: (() -> Unit)?,
+    val onOpenOptions: () -> Unit,
+)
+
+internal data class PhoneRouteOptionsActions(
+    val onOptions: (PhoneRouteOptions) -> Unit,
+    val onOnlineRouting: (Boolean) -> Unit,
+    val onReturnToStart: () -> Unit,
+    val onReverse: () -> Unit,
+    val onOpenSettings: () -> Unit,
+    val onDismiss: () -> Unit,
+)
