@@ -77,6 +77,14 @@ guidance, live tracking and the hike screens keep `collectAsState()`: their effe
 recording or location changes and must see them while the screen is off. Moving one of them over is a
 behaviour change and needs a phone check with the screen off.
 
+A view model is a plain `ViewModel` that receives what it reads or starts (stores, repositories,
+settings loaders, string lookups, service requests, the IO and Default dispatchers) in its
+constructor, grouped in a small dependencies class when there are many. A `Factory` in its companion
+object (`viewModelFactory { initializer { … } }`, reading `APPLICATION_KEY`) builds them from the app,
+and the host creates it with `viewModel(factory = XxxViewModel.Factory)`. Unit tests then build it with
+in-memory stand-ins and `Dispatchers.setMain`. `PhoneHikeViewModel` (`PhoneHikeDependencies`) is the
+example; no Hilt.
+
 ## Packages
 
 Code goes in the package of its feature: `map`, `library`, `routes` (missions and the route
@@ -250,3 +258,9 @@ worked on:
   screen's state owners take them over.
 - The Library panel (`PhoneLibraryPanelInputs`) still receives four view models; its content should
   get UI state and callbacks instead.
+- These view models still extend `AndroidViewModel` and build their own repositories:
+  `LocationWeatherViewModel`, `RouteLibraryViewModel`, `MissionPlanViewModel`,
+  `PhoneLibraryViewModel`, `PhoneRouteToolsViewModel`, `TrailDiscoveryViewModel`,
+  `PhoneGpxOpenViewModel`, the watch activity sync view model, and the map view models
+  (`PhoneMapSearchViewModel`, `PhoneMapPoiViewModel`, `PhoneMapGpxViewModel`,
+  `PhoneOfflineBundleViewModel`). Each moves to injected dependencies and a factory when next worked on.

@@ -121,7 +121,7 @@ internal fun FilePickerScreen(
     val context = LocalContext.current
     val fileSaveTextResources = LocalResources.current
     val lifecycleOwner = LocalLifecycleOwner.current
-    val hikeController: PhoneHikeViewModel = composeViewModel()
+    val hikeController: PhoneHikeViewModel = composeViewModel(factory = PhoneHikeViewModel.Factory)
     val hikeSeed by remember(hikeController) {
         hikeController.state.map { it.ready to it.data.todayId }.distinctUntilChanged()
     }.collectAsState(initial = false to null)

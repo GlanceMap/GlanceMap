@@ -1,29 +1,26 @@
 package com.glancemap.glancemapcompanionapp.hike
 
-import android.app.Application
-import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
 import com.glancemap.glancemapcompanionapp.diagnostics.captureErrorClass
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryItem
 import com.glancemap.glancemapcompanionapp.map.*
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxItem
-import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettingsPreferences
-import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceDraftStore
 import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceMessage
 import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceRouteDraft
 import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceSessionStore
 import com.glancemap.glancemapcompanionapp.map.guidance.phoneGuidanceEtaConfig
 import com.glancemap.glancemapcompanionapp.map.location.PhoneMapLocation
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.fraction
-import com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingService
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
-import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettingsPreferences
 import com.glancemap.glancemapcompanionapp.routes.CompanionGpxRouteParser
 import com.glancemap.glancemapcompanionapp.routes.MissionPlanDay
 import com.glancemap.glancemapcompanionapp.routes.MissionPlanDayUi
-import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRepository
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRoute
 import com.glancemap.glancemapcompanionapp.weather.*
 import com.glancemap.trailcore.geo.GeoPoint
@@ -31,7 +28,6 @@ import com.glancemap.trailcore.guidance.TrailGuidanceEtaConfig
 import com.glancemap.trailcore.guidance.reverseTrailPoints
 import com.glancemap.trailcore.profile.TrailPoint
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -45,7 +41,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
-import java.io.File
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -58,12 +53,10 @@ import java.util.UUID
     "TooManyFunctions",
 ) // Splitting this type is a separate refactor; lint cleanup keeps it intact.
 internal class PhoneHikeViewModel(
-    application: Application,
-) : AndroidViewModel(application) {
-    private val store = PhoneHikeStore(File(application.filesDir, "hikes"))
-    private val routes = RouteLibraryRepository(application)
-    private val weatherRepository =
-        WeatherForecastRepository(OpenMeteoWeatherForecastProvider(), FileWeatherForecastStore(application))
+    private val deps: PhoneHikeDependencies,
+) : ViewModel() {
+    private val store = deps.store
+    private val weatherRepository = deps.weatherRepository
     private val saveLock = Mutex()
     private val models = mutableMapOf<String, PhoneHikeRouteModel>()
     private val forecasts = mutableMapOf<String, List<PhoneHikeWeatherSample>>()
@@ -99,13 +92,13 @@ internal class PhoneHikeViewModel(
                 val canonical = if (session.reversed) reverseTrailPoints(session.trackPoints) else session.trackPoints
                 val id =
                     withContext(
-                        Dispatchers.Default,
+                        deps.dispatchers.default,
                     ) { phoneHikeRouteId(session.trackId, canonical, session.routeOffsetMeters) }
                 guidanceRouteId = id
                 if (lastGuidanceKey == "$id:${session.reversed}") return@collect
                 lastGuidanceKey = "$id:${session.reversed}"
                 guarded {
-                    val draft = withContext(Dispatchers.IO) { PhoneGuidanceDraftStore(application).loadRoute() }
+                    val draft = withContext(deps.dispatchers.io) { deps.routes.loadGuidanceDraft() }
                     val config =
                         draft?.etaConfig
                             ?: defaultDraft(
@@ -135,7 +128,7 @@ internal class PhoneHikeViewModel(
     fun reload() =
         viewModelScope.launch {
             guarded {
-                val data = withContext(Dispatchers.IO) { store.load() }
+                val data = withContext(deps.dispatchers.io) { store.load() }
                 mutableState.value = state.value.copy(data = data, ready = true, loading = false)
                 showSelected()
             }
@@ -148,7 +141,7 @@ internal class PhoneHikeViewModel(
         if (!state.value.canSeedToday()) return
         viewModelScope.launch {
             guarded {
-                val route = withContext(Dispatchers.IO) { routes.load().routes.firstOrNull { it.id == routeId } }
+                val route = libraryRoute(routeId)
                 if (route != null &&
                     state.value.data.todayId == null
                 ) {
@@ -179,7 +172,7 @@ internal class PhoneHikeViewModel(
     fun useLibraryRoute(routeId: String) =
         viewModelScope.launch {
             guarded {
-                val route = withContext(Dispatchers.IO) { routes.load().routes.firstOrNull { it.id == routeId } }
+                val route = libraryRoute(routeId)
                 if (route != null) prepare(PhoneLibraryItem.Gpx(route), null, today = true)
             }
         }
@@ -194,10 +187,10 @@ internal class PhoneHikeViewModel(
         mutableState.value = state.value.copy(loading = true, message = null)
         viewModelScope.launch {
             guarded {
-                val draft = withContext(Dispatchers.IO) { loadDraft(item, day) }
+                val draft = withContext(deps.dispatchers.io) { loadDraft(item, day) }
                 if (token != generation) return@guarded
                 val route =
-                    withContext(Dispatchers.Default) {
+                    withContext(deps.dispatchers.default) {
                         val id = phoneHikeRouteId(draft.trackId, draft.points, draft.routeOffsetMeters)
                         PhoneHikeRoute(
                             id,
@@ -245,15 +238,7 @@ internal class PhoneHikeViewModel(
     ): PhoneGuidanceRouteDraft {
         val points =
             when (item) {
-                is PhoneLibraryItem.Gpx -> {
-                    val uri = if (day != null) routes.contentUriFor(day) else routes.contentUriFor(item.route.id)
-                    requireNotNull(uri)
-                    getApplication<Application>()
-                        .contentResolver
-                        .openInputStream(uri)
-                        ?.use(CompanionGpxRouteParser::parse)
-                        ?.points ?: error("Missing route")
-                }
+                is PhoneLibraryItem.Gpx -> deps.routes.readLibraryRoutePoints(item.route.id, day)
                 is PhoneLibraryItem.FolderGpx -> item.item.track.points
                 is PhoneLibraryItem.ReceivedGpx ->
                     item.file
@@ -267,13 +252,14 @@ internal class PhoneHikeViewModel(
         return defaultDraft(item.key, title, points, day?.startDistanceMeters ?: 0.0)
     }
 
+    private suspend fun libraryRoute(routeId: String): RouteLibraryRoute? {
+        val routes = withContext(deps.dispatchers.io) { deps.routes.loadLibraryRoutes() }
+        return routes.firstOrNull { it.id == routeId }
+    }
+
     private fun etaConfigFor(profile: PhoneActivityProfile): TrailGuidanceEtaConfig {
-        val app = getApplication<Application>()
-        return phoneGuidanceEtaConfig(
-            PhoneMapGpxSettingsPreferences(app).load(),
-            PhoneGeneralSettingsPreferences(app).load(),
-            profile,
-        )
+        val defaults = deps.defaults
+        return phoneGuidanceEtaConfig(defaults.loadGpxSettings(), defaults.loadGeneralSettings(), profile)
     }
 
     /** Re-times the selected route with hike or bike pacing and remembers the choice for this plan. */
@@ -301,15 +287,14 @@ internal class PhoneHikeViewModel(
         points: List<TrailPoint>,
         offset: Double,
     ): PhoneGuidanceRouteDraft {
-        val app = getApplication<Application>()
-        val general = PhoneGeneralSettingsPreferences(app).load()
+        val general = deps.defaults.loadGeneralSettings()
         return PhoneGuidanceRouteDraft(
             trackId,
             title,
             points,
             offset,
             general.activityProfile.storageValue,
-            phoneGuidanceEtaConfig(PhoneMapGpxSettingsPreferences(app).load(), general),
+            phoneGuidanceEtaConfig(deps.defaults.loadGpxSettings(), general),
         )
     }
 
@@ -317,9 +302,9 @@ internal class PhoneHikeViewModel(
         route: PhoneHikeRoute,
         reversed: Boolean = false,
     ) {
-        val model = withContext(Dispatchers.Default) { PhoneHikeRouteModel(route, reversed) }
+        val model = withContext(deps.dispatchers.default) { PhoneHikeRouteModel(route, reversed) }
         require(model.totalDistanceMeters > 0.0)
-        withContext(Dispatchers.IO) { store.saveRoute(route) }
+        withContext(deps.dispatchers.io) { store.saveRoute(route) }
         models[route.id] = model
         mutableState.value =
             state.value.copy(
@@ -391,7 +376,7 @@ internal class PhoneHikeViewModel(
                 val pending = state.value.pendingClose ?: return@guarded
                 mutableState.value = state.value.copy(pendingClose = null)
                 if (todayGuided()) {
-                    PhoneRecordingService.request(getApplication(), PhoneRecordingService.ACTION_GUIDANCE_STOP)
+                    deps.stopGuidance()
                     withTimeout(10_000L) { PhoneGuidanceSessionStore.state.first { it.session == null } }
                 }
                 pending.routeId?.let(::closeTab) ?: closeTabs(state.value.data.closeAllTabs())
@@ -442,7 +427,7 @@ internal class PhoneHikeViewModel(
             guarded {
                 val id = state.value.pendingTodayId ?: return@guarded
                 if (PhoneGuidanceSessionStore.state.value.session != null && !matchesGuidance(models[id])) {
-                    PhoneRecordingService.request(getApplication(), PhoneRecordingService.ACTION_GUIDANCE_STOP)
+                    deps.stopGuidance()
                     withTimeout(10_000L) { PhoneGuidanceSessionStore.state.first { it.session == null } }
                 }
                 promote(id)
@@ -468,8 +453,8 @@ internal class PhoneHikeViewModel(
         val id = state.value.data.selectedId
         val model =
             id?.let {
-                models[it] ?: withContext(Dispatchers.IO) { store.loadRoute(it) }?.let { route ->
-                    withContext(Dispatchers.Default) { PhoneHikeRouteModel(route) }
+                models[it] ?: withContext(deps.dispatchers.io) { store.loadRoute(it) }?.let { route ->
+                    withContext(deps.dispatchers.default) { PhoneHikeRouteModel(route) }
                 }
             }
         if (token != selectionGeneration || id != state.value.data.selectedId) return
@@ -576,7 +561,7 @@ internal class PhoneHikeViewModel(
                 checkpointDraft =
                     PhoneHikeCheckpointDraft(
                         position,
-                        getApplication<Application>().getString(R.string.hike_break_default),
+                        deps.defaults.breakName(),
                         UUID.randomUUID().toString(),
                         position.coordinate,
                         stopMinutes = PHONE_HIKE_DEFAULT_BREAK_MINUTES,
@@ -656,7 +641,7 @@ internal class PhoneHikeViewModel(
         checkpointJob?.cancel()
         checkpointJob =
             viewModelScope.launch {
-                val hit = withContext(Dispatchers.Default) { model.nearest(point, previous) } ?: return@launch
+                val hit = withContext(deps.dispatchers.default) { model.nearest(point, previous) } ?: return@launch
                 if (state.value.model !== model) return@launch
                 if (requireOnRoute && hit.second > 75.0) {
                     // Shown on the map, where the user is tapping; picking stays on so the next tap can retry.
@@ -699,12 +684,7 @@ internal class PhoneHikeViewModel(
                 name,
                 stopMinutes,
                 newId = { UUID.randomUUID().toString() },
-                defaultName = {
-                    getApplication<Application>().getString(
-                        R.string.hike_checkpoint_default,
-                        plan.checkpoints.size + 1,
-                    )
-                },
+                defaultName = { deps.defaults.checkpointName(plan.checkpoints.size + 1) },
             )
         updatePlan(plan.withCheckpoint(checkpoint))
         cancelCheckpoint()
@@ -784,7 +764,7 @@ internal class PhoneHikeViewModel(
         locationJob =
             viewModelScope.launch {
                 val position =
-                    withContext(Dispatchers.Default) {
+                    withContext(deps.dispatchers.default) {
                         when {
                             location == null -> null
                             matchesGuidance(model) && (guidance.guidance?.offRoute == true || guidance.paused) -> null
@@ -893,7 +873,7 @@ internal class PhoneHikeViewModel(
             viewModelScope.launch {
                 if (debounce) delay(400L)
                 saveLock.withLock {
-                    if (token == saveGeneration) guarded { withContext(Dispatchers.IO) { store.save(data) } }
+                    if (token == saveGeneration) guarded { withContext(deps.dispatchers.io) { store.save(data) } }
                 }
             }
     }
@@ -910,6 +890,13 @@ internal class PhoneHikeViewModel(
             mutableState.value = state.value.copy(loading = false, message = R.string.hike_load_failed)
             PhoneDebugCapture.log("PhoneHike", "event=operation_failed")
         }
+    }
+
+    companion object {
+        val Factory =
+            viewModelFactory {
+                initializer { PhoneHikeViewModel(phoneHikeDependencies(checkNotNull(this[APPLICATION_KEY]))) }
+            }
     }
 }
 
