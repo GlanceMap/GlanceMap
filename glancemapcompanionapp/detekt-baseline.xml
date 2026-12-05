@@ -126,9 +126,7 @@
     <ID>SwallowedException:FileTransferService.kt$FileTransferService$ce: CancellationException</ID>
     <ID>ThrowsCount:BRouterTileDownloader.kt$BRouterTileDownloader$private suspend fun downloadTile( tileName: String, target: File, forceRefresh: Boolean, step: Int, totalSteps: Int, reportProgress: (fraction: Double, status: String, detail: String) -&gt; Unit, )</ID>
     <ID>ThrowsCount:OsmOverpassPoiImporter.kt$OsmOverpassPoiImporter$private fun fetchTilePointsOnce( bbox: BBox, tileLabel: String, requestLabel: String, selectedCategories: List&lt;OsmPoiImportCategory&gt;, segment: OsmOverpassProgressSegment, reportProgress: ((percent: Int, status: String) -&gt; Unit)?, ): List&lt;PoiSqlitePoint&gt;</ID>
-    <ID>ThrowsCount:OsmOverpassPoiImporter.kt$OsmOverpassPoiImporter$private fun parseBbox(input: String): BBox</ID>
     <ID>ThrowsCount:OsmOverpassPoiImporter.kt$OsmOverpassPoiImporter$private suspend fun fetchTilePointsWithRetry( tile: BBox, tileLabel: String, requestLabel: String, tileIndex: Int, totalTiles: Int, selectedCategories: List&lt;OsmPoiImportCategory&gt;, segment: OsmOverpassProgressSegment, reportProgress: ((percent: Int, status: String) -&gt; Unit)?, ): List&lt;PoiSqlitePoint&gt;</ID>
-    <ID>ThrowsCount:RefugesGeoJsonFields.kt$internal fun parseBbox(input: String): BBox</ID>
     <ID>TooGenericExceptionCaught:BRouterTileDownloader.kt$BRouterTileDownloader$error: Throwable</ID>
     <ID>TooGenericExceptionCaught:FileExistenceChecker.kt$FileExistenceChecker$e: Exception</ID>
     <ID>TooGenericExceptionCaught:FileTransferService.kt$FileTransferService$e: Exception</ID>

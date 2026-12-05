@@ -37,6 +37,28 @@ class RefugesGeoJsonFieldsTest {
     }
 
     @Test
+    fun bboxRejectsNonFiniteCoordinates() {
+        listOf("5,NaN,6,45", "NaN,NaN,NaN,NaN", "-Infinity,44,6,45", "5,44,Infinity,45").forEach {
+            assertEquals(
+                it,
+                "BBox coordinates are out of valid range.",
+                assertThrows(IllegalArgumentException::class.java) { parseBbox(it) }.message,
+            )
+        }
+    }
+
+    @Test
+    fun bboxUsesTheGivenSpanLimits() {
+        assertEquals(BBox(0.0, 0.0, 6.0, 1.0), parseBbox("0,0,6,1"))
+        assertEquals(
+            "Selected area is too large. Please choose a smaller region.",
+            assertThrows(IllegalArgumentException::class.java) {
+                parseBbox("0,0,6,1", maxLonSpanDegrees = 5.0, maxLatSpanDegrees = 4.0, maxAreaDegrees = 12.0)
+            }.message,
+        )
+    }
+
+    @Test
     fun tagDataKeepsOrderAndSanitizesKeysAndValues() {
         val point =
             ResolvedPoint(

@@ -224,7 +224,16 @@ internal fun toTypePointQueryValue(typePointIds: Set<Int>): String {
     }
 }
 
-internal fun parseBbox(input: String): BBox {
+/**
+ * Parses `minLon,minLat,maxLon,maxLat`. Every value must be a finite number inside the lon/lat range, min
+ * below max, and the box within the given span and area limits (Refuges' limits by default).
+ */
+internal fun parseBbox(
+    input: String,
+    maxLonSpanDegrees: Double = REFUGES_MAX_LON_SPAN_DEGREES,
+    maxLatSpanDegrees: Double = REFUGES_MAX_LAT_SPAN_DEGREES,
+    maxAreaDegrees: Double = REFUGES_MAX_BBOX_AREA_DEGREES,
+): BBox {
     val normalized = input.trim()
     val parts =
         normalized
@@ -234,18 +243,13 @@ internal fun parseBbox(input: String): BBox {
     require(parts.size == 4) {
         "BBox must be: minLon,minLat,maxLon,maxLat"
     }
-    val minLon =
-        parts[0].toDoubleOrNull()
-            ?: throw IllegalArgumentException("Invalid minLon in bbox.")
-    val minLat =
-        parts[1].toDoubleOrNull()
-            ?: throw IllegalArgumentException("Invalid minLat in bbox.")
-    val maxLon =
-        parts[2].toDoubleOrNull()
-            ?: throw IllegalArgumentException("Invalid maxLon in bbox.")
-    val maxLat =
-        parts[3].toDoubleOrNull()
-            ?: throw IllegalArgumentException("Invalid maxLat in bbox.")
+    val minLon = requireNotNull(parts[0].toDoubleOrNull()) { "Invalid minLon in bbox." }
+    val minLat = requireNotNull(parts[1].toDoubleOrNull()) { "Invalid minLat in bbox." }
+    val maxLon = requireNotNull(parts[2].toDoubleOrNull()) { "Invalid maxLon in bbox." }
+    val maxLat = requireNotNull(parts[3].toDoubleOrNull()) { "Invalid maxLat in bbox." }
+    require(minLon.isFinite() && minLat.isFinite() && maxLon.isFinite() && maxLat.isFinite()) {
+        "BBox coordinates are out of valid range."
+    }
     require(!(minLon >= maxLon || minLat >= maxLat)) {
         "BBox min values must be smaller than max values."
     }
@@ -258,9 +262,9 @@ internal fun parseBbox(input: String): BBox {
     val area = lonSpan * latSpan
     require(
         !(
-            lonSpan > REFUGES_MAX_LON_SPAN_DEGREES ||
-                latSpan > REFUGES_MAX_LAT_SPAN_DEGREES ||
-                area > REFUGES_MAX_BBOX_AREA_DEGREES
+            lonSpan > maxLonSpanDegrees ||
+                latSpan > maxLatSpanDegrees ||
+                area > maxAreaDegrees
         ),
     ) {
         "Selected area is too large. Please choose a smaller region."

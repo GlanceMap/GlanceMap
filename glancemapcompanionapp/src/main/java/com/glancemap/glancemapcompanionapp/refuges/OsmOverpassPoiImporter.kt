@@ -65,7 +65,7 @@ class OsmOverpassPoiImporter(
             val outputFile = File(outputDir, safeFileName)
             val startedAtMs = SystemClock.elapsedRealtime()
             try {
-                val bbox = parseBbox(bboxInput)
+                val bbox = parseBbox(bboxInput, MAX_LON_SPAN_DEGREES, MAX_LAT_SPAN_DEGREES, MAX_BBOX_AREA_DEGREES)
                 val selectedCategories = resolveOsmPoiImportCategories(selectedCategoryIds)
                 require(selectedCategories.isNotEmpty()) {
                     "Select at least one OSM category."
@@ -837,51 +837,6 @@ class OsmOverpassPoiImporter(
         if (natural in setOf("spring", "waterfall")) return "Water"
 
         return null
-    }
-
-    private fun parseBbox(input: String): BBox {
-        val normalized = input.trim()
-        val parts =
-            normalized
-                .split(",")
-                .map { it.trim() }
-                .filter { it.isNotBlank() }
-        require(parts.size == 4) {
-            "BBox must be: minLon,minLat,maxLon,maxLat"
-        }
-        val minLon =
-            parts[0].toDoubleOrNull()
-                ?: throw IllegalArgumentException("Invalid minLon in bbox.")
-        val minLat =
-            parts[1].toDoubleOrNull()
-                ?: throw IllegalArgumentException("Invalid minLat in bbox.")
-        val maxLon =
-            parts[2].toDoubleOrNull()
-                ?: throw IllegalArgumentException("Invalid maxLon in bbox.")
-        val maxLat =
-            parts[3].toDoubleOrNull()
-                ?: throw IllegalArgumentException("Invalid maxLat in bbox.")
-        require(!(minLon >= maxLon || minLat >= maxLat)) {
-            "BBox min values must be smaller than max values."
-        }
-        require(!(minLon < -180.0 || maxLon > 180.0 || minLat < -90.0 || maxLat > 90.0)) {
-            "BBox coordinates are out of valid range."
-        }
-
-        val lonSpan = maxLon - minLon
-        val latSpan = maxLat - minLat
-        val area = lonSpan * latSpan
-        require(
-            !(
-                lonSpan > MAX_LON_SPAN_DEGREES ||
-                    latSpan > MAX_LAT_SPAN_DEGREES ||
-                    area > MAX_BBOX_AREA_DEGREES
-            ),
-        ) {
-            "Selected area is too large. Please choose a smaller region."
-        }
-
-        return BBox(minLon = minLon, minLat = minLat, maxLon = maxLon, maxLat = maxLat)
     }
 
     private fun readResponseText(
