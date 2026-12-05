@@ -4,6 +4,8 @@ import android.content.Context
 import android.os.SystemClock
 import android.util.Log
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneTransferDiagnostics
+import com.glancemap.glancemapcompanionapp.diagnostics.captureFileRef
+import com.glancemap.glancemapcompanionapp.diagnostics.captureReason
 import com.glancemap.glancemapcompanionapp.transfer.datalayer.DataLayerPaths
 import com.glancemap.glancemapcompanionapp.transfer.util.TransferUtils
 import com.glancemap.shared.transfer.TransferDataLayerContract
@@ -99,14 +101,14 @@ class HttpTransferServer :
             Log.d(TAG, "Phone Wi-Fi IP resolved")
             PhoneTransferDiagnostics.log(
                 "Http",
-                "Transfer start ${metadata.diagnosticContext()} file=${metadata.displayFileName} " +
+                "Transfer start ${metadata.diagnosticContext()} file=${captureFileRef(metadata.displayFileName)} " +
                     "size=${metadata.totalSize} interfaceCategory=wifi addressFamily=ipv4",
             )
 
             if (ipAddress.isNullOrBlank()) {
                 PhoneTransferDiagnostics.warn(
                     "Http",
-                    "Wi-Fi unavailable for file=${metadata.displayFileName}",
+                    "Wi-Fi unavailable for file=${captureFileRef(metadata.displayFileName)}",
                 )
                 return@withContext TransferResult(
                     false,
@@ -154,7 +156,7 @@ class HttpTransferServer :
                 PhoneTransferDiagnostics.log(
                     "Http",
                     "event=http_server_ready ${metadata.diagnosticContext()} " +
-                        "file=${metadata.displayFileName} port=$port",
+                        "file=${captureFileRef(metadata.displayFileName)} port=$port",
                 )
 
                 val json =
@@ -179,7 +181,7 @@ class HttpTransferServer :
                 PhoneTransferDiagnostics.log(
                     "Http",
                     "event=start_wifi_transfer_sent ${metadata.diagnosticContext()} " +
-                        "file=${metadata.displayFileName} port=$port",
+                        "file=${captureFileRef(metadata.displayFileName)} port=$port",
                 )
                 Wearable
                     .getMessageClient(context.applicationContext)
@@ -192,7 +194,7 @@ class HttpTransferServer :
                 PhoneTransferDiagnostics.log(
                     "Http",
                     "event=http_wait_first_request " +
-                        "transferId=${metadata.transferId} file=${metadata.displayFileName} " +
+                        "transferId=${metadata.transferId} file=${captureFileRef(metadata.displayFileName)} " +
                         "size=${metadata.totalSize} timeoutMs=$FIRST_REQUEST_TIMEOUT_MS",
                 )
                 var ackBeforeFirstRequest: TransferResult? = null
@@ -226,7 +228,7 @@ class HttpTransferServer :
                         "Http",
                         "event=http_no_request_timeout ${metadata.diagnosticContext()} " +
                             "elapsedMs=$firstRequestMs timeoutMs=$FIRST_REQUEST_TIMEOUT_MS " +
-                            "file=${metadata.displayFileName}",
+                            "file=${captureFileRef(metadata.displayFileName)}",
                     )
                     return@withContext TransferResult(
                         success = false,
@@ -242,8 +244,9 @@ class HttpTransferServer :
                     )
                     PhoneTransferDiagnostics.warn(
                         "Http",
-                        "Early HTTP result ${metadata.diagnosticContext()} file=${metadata.displayFileName} " +
-                            "firstRequest=${firstRequestMs}ms result=${ackBeforeFirstRequest.message}",
+                        "Early HTTP result ${metadata.diagnosticContext()} " +
+                            "file=${captureFileRef(metadata.displayFileName)} " +
+                            "firstRequest=${firstRequestMs}ms result=${captureReason(ackBeforeFirstRequest.message)}",
                     )
                     return@withContext ackBeforeFirstRequest
                 }
@@ -251,7 +254,8 @@ class HttpTransferServer :
                 PhoneTransferDiagnostics.log(
                     "Http",
                     "event=http_first_signal_received ${metadata.diagnosticContext()} " +
-                        "elapsedMs=$firstRequestMs file=${metadata.displayFileName} size=${metadata.totalSize}",
+                        "elapsedMs=$firstRequestMs file=${captureFileRef(metadata.displayFileName)} " +
+                        "size=${metadata.totalSize}",
                 )
 
                 val ackStartMs = SystemClock.elapsedRealtime()
@@ -272,9 +276,11 @@ class HttpTransferServer :
                 )
                 PhoneTransferDiagnostics.log(
                     "Http",
-                    "event=http_metrics ${metadata.diagnosticContext()} file=${metadata.displayFileName} " +
+                    "event=http_metrics ${metadata.diagnosticContext()} " +
+                        "file=${captureFileRef(metadata.displayFileName)} " +
                         "serverReadyMs=$serverReadyMs firstSignalMs=$firstRequestMs ackWaitMs=$ackWaitMs " +
-                        "totalMs=${SystemClock.elapsedRealtime() - totalStartMs} result=${result.message}",
+                        "totalMs=${SystemClock.elapsedRealtime() - totalStartMs} " +
+                        "result=${captureReason(result.message)}",
                 )
 
                 return@withContext result
@@ -284,7 +290,7 @@ class HttpTransferServer :
                 Log.e(TAG, "Server Error", e)
                 PhoneTransferDiagnostics.error(
                     "Http",
-                    "Server error file=${metadata.displayFileName}",
+                    "Server error file=${captureFileRef(metadata.displayFileName)}",
                     e,
                 )
                 return@withContext TransferResult(false, "Server Error: ${e.message}")
@@ -316,7 +322,7 @@ class HttpTransferServer :
 
         PhoneTransferDiagnostics.warn(
             "Http",
-            "Manual pause requested file=${active.metadata.displayFileName} id=$transferId",
+            "Manual pause requested file=${captureFileRef(active.metadata.displayFileName)} id=$transferId",
         )
         active.manualPauseRequested.set(true)
         if (!active.interruptionDeferred.isCompleted) {
@@ -438,13 +444,15 @@ class HttpTransferServer :
         Log.d(TAG, "Incoming HTTP request rangeStart=$startOffset")
         PhoneTransferDiagnostics.log(
             "Http",
-            "Incoming request ${active.metadata.diagnosticContext()} file=${active.metadata.displayFileName} " +
+            "Incoming request ${active.metadata.diagnosticContext()} " +
+                "file=${captureFileRef(active.metadata.displayFileName)} " +
                 "rangeStart=$startOffset stallTimeoutMs=$stallTimeoutMs",
         )
         if (startOffset > 0L) {
             PhoneTransferDiagnostics.log(
                 "Http",
-                "Resuming partial ${active.metadata.diagnosticContext()} file=${active.metadata.displayFileName} " +
+                "Resuming partial ${active.metadata.diagnosticContext()} " +
+                    "file=${captureFileRef(active.metadata.displayFileName)} " +
                     "from=${formatBytes(startOffset)} stallTimeoutMs=$stallTimeoutMs",
             )
         }
@@ -601,7 +609,7 @@ class HttpTransferServer :
                                 PhoneTransferDiagnostics.log(
                                     "Http",
                                     "Milestone ${active.metadata.diagnosticContext()} " +
-                                        "file=$displayFileName $milestoneText",
+                                        "file=${captureFileRef(displayFileName)} $milestoneText",
                                 )
                                 nextMilestoneBytes += HTTP_MILESTONE_LOG_STEP_BYTES
                             }

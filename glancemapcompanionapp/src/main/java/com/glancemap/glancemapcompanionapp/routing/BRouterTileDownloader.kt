@@ -5,6 +5,7 @@ import android.net.Uri
 import android.os.SystemClock
 import androidx.core.content.FileProvider
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDownloadDiagnostics
+import com.glancemap.glancemapcompanionapp.diagnostics.captureBboxSize
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.isUsablePhoneRoutingFile
 import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorage
 import com.glancemap.glancemapcompanionapp.refuges.sanitizeRemoteHttpDetail
@@ -118,7 +119,7 @@ internal class BRouterTileDownloader(
             val startedAtMs = SystemClock.elapsedRealtime()
             PhoneDownloadDiagnostics.log(
                 "BRouter",
-                "Start bbox=$normalizedBbox tileCount=${tileNames.size} " +
+                "Start bbox=${captureBboxSize(normalizedBbox)} tileCount=${tileNames.size} " +
                     "forceRefresh=$forceRefresh includeFileUris=$includeFileUris " +
                     "storage=${storage.location().name}",
             )
@@ -138,8 +139,7 @@ internal class BRouterTileDownloader(
                 ensureRoutingDirectory(outputDir)
                 PhoneDownloadDiagnostics.log(
                     "BRouter",
-                    "Output directory ready storage=${storage.location().name} " +
-                        "target=${outputDir.absolutePath}",
+                    "Output directory ready storage=${storage.location().name}",
                 )
                 tileNames.forEachIndexed { index, tileName ->
                     currentCoroutineContext().ensureActive()
@@ -185,7 +185,7 @@ internal class BRouterTileDownloader(
                         availableTileNames += tileName
                         PhoneDownloadDiagnostics.log(
                             "BRouter",
-                            "Cache hit tile=$tileName step=$step/${tileNames.size} bytes=${target.length()}",
+                            "Cache hit step=$step/${tileNames.size} bytes=${target.length()}",
                         )
                         reportProgress(
                             overallRoutingDownloadProgress(index, tileNames.size, 1.0),
@@ -200,7 +200,7 @@ internal class BRouterTileDownloader(
                             val cachedLookupVersion = readRoutingPackLookupVersion(target)
                             PhoneDownloadDiagnostics.log(
                                 "BRouter",
-                                "Cache refresh tile=$tileName step=$step/${tileNames.size} " +
+                                "Cache refresh step=$step/${tileNames.size} " +
                                     "lookupVersion=$cachedLookupVersion " +
                                     "supported=$SUPPORTED_ROUTING_PACK_LOOKUP_VERSION",
                             )
@@ -273,15 +273,15 @@ internal class BRouterTileDownloader(
                 if (error is CancellationException) {
                     PhoneDownloadDiagnostics.warn(
                         "BRouter",
-                        "Cancelled stage=$stage bbox=$normalizedBbox " +
-                            "storage=${storage.location().name} target=$targetPath " +
+                        "Cancelled stage=$stage bbox=${captureBboxSize(normalizedBbox)} " +
+                            "storage=${storage.location().name} " +
                             "downloaded=$downloaded skipped=$skipped",
                     )
                 } else {
                     PhoneDownloadDiagnostics.error(
                         "BRouter",
-                        "Failed stage=$stage bbox=$normalizedBbox " +
-                            "storage=${storage.location().name} target=$targetPath " +
+                        "Failed stage=$stage bbox=${captureBboxSize(normalizedBbox)} " +
+                            "storage=${storage.location().name} " +
                             "downloaded=$downloaded skipped=$skipped",
                         error,
                     )
@@ -297,7 +297,8 @@ internal class BRouterTileDownloader(
             val durationMs = SystemClock.elapsedRealtime() - startedAtMs
             PhoneDownloadDiagnostics.log(
                 "BRouter",
-                "Complete bbox=$normalizedBbox tileCount=${tileNames.size} downloaded=$downloaded skipped=$skipped " +
+                "Complete bbox=${captureBboxSize(normalizedBbox)} tileCount=${tileNames.size} " +
+                    "downloaded=$downloaded skipped=$skipped " +
                     "durationMs=$durationMs",
             )
 
@@ -376,7 +377,7 @@ internal class BRouterTileDownloader(
                 val durationMs = SystemClock.elapsedRealtime() - attemptStartedAtMs
                 PhoneDownloadDiagnostics.log(
                     "BRouter",
-                    "Tile complete tile=$tileName step=$step/$totalSteps attempt=$attempt bytes=${target.length()} " +
+                    "Tile complete step=$step/$totalSteps attempt=$attempt bytes=${target.length()} " +
                         "durationMs=$durationMs",
                 )
                 return
@@ -388,7 +389,7 @@ internal class BRouterTileDownloader(
                 }
                 PhoneDownloadDiagnostics.warn(
                     "BRouter",
-                    "Retry tile=$tileName step=$step/$totalSteps attempt=$attempt/$MAX_DOWNLOAD_ATTEMPTS " +
+                    "Retry step=$step/$totalSteps attempt=$attempt/$MAX_DOWNLOAD_ATTEMPTS " +
                         "reason=${summarizeThrowable(error)}",
                 )
                 delay(RETRY_BACKOFF_BASE_MS * attempt.toLong())

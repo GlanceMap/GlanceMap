@@ -9,6 +9,10 @@ import android.os.SystemClock
 import android.util.Log
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneTransferDiagnostics
+import com.glancemap.glancemapcompanionapp.diagnostics.captureErrorClass
+import com.glancemap.glancemapcompanionapp.diagnostics.captureFileRef
+import com.glancemap.glancemapcompanionapp.diagnostics.captureReason
+import com.glancemap.glancemapcompanionapp.diagnostics.captureWatchRef
 import com.glancemap.glancemapcompanionapp.transfer.FileExistenceChecker
 import com.glancemap.glancemapcompanionapp.transfer.FileTransferHistoryItem
 import com.glancemap.glancemapcompanionapp.transfer.FileTransferUiState
@@ -123,7 +127,7 @@ internal class BatchTransferRunner(
         uiUpdater.reset()
         PhoneTransferDiagnostics.log(
             "Batch",
-            "event=batch_start batchId=$batchId files=${fileUris.size} target=${targetNode.displayName}",
+            "event=batch_start batchId=$batchId files=${fileUris.size} watch=${captureWatchRef(targetNode.id)}",
         )
 
         uiState.update {
@@ -377,7 +381,7 @@ internal class BatchTransferRunner(
                 PhoneTransferDiagnostics.log(
                     "Batch",
                     "event=file_start batchId=$batchId transferId=$transferId fileIndex=${index + 1} fileCount=$n " +
-                        "attempt=1 name=${item.displayName} strategy=$effectiveStrategyKind " +
+                        "attempt=1 name=${captureFileRef(item.displayName)} strategy=$effectiveStrategyKind " +
                         "reason=$strategyReason size=${item.size}" +
                         (if (wifiRssi != null) " rssi=${wifiRssi}dBm linkSpeed=${wifiLinkSpeed}Mbps" else ""),
                 )
@@ -417,7 +421,9 @@ internal class BatchTransferRunner(
                                             "$prefix\n$hashText",
                                         )
                                     },
-                                    diagnosticContext = "transferId=$transferId file=$safeFileName",
+                                    diagnosticContext =
+                                        "transferId=$transferId " +
+                                            "file=${captureFileRef(item.displayName)}",
                                 ),
                         ) ?: error("Failed to compute SHA-256 for ${item.displayName}")
                     }
@@ -477,7 +483,7 @@ internal class BatchTransferRunner(
                     if (isManualHttpPauseResult(result)) {
                         PhoneTransferDiagnostics.warn(
                             "Batch",
-                            "HTTP pause acknowledged file=${item.displayName}",
+                            "HTTP pause acknowledged file=${captureFileRef(item.displayName)}",
                         )
                         uiUpdater.update(
                             uiState.value.progress.coerceIn(0f, 1f),
@@ -488,7 +494,7 @@ internal class BatchTransferRunner(
 
                         PhoneTransferDiagnostics.log(
                             "Batch",
-                            "Restart paused HTTP transfer file=${item.displayName}",
+                            "Restart paused HTTP transfer file=${captureFileRef(item.displayName)}",
                         )
                         existenceChecker.markNodeRecovering(
                             nodeId = targetNode.id,
@@ -534,7 +540,8 @@ internal class BatchTransferRunner(
                         )
                         PhoneTransferDiagnostics.warn(
                             "Batch",
-                            "Retry with fresh HTTP endpoint file=${item.displayName} reason=${result.message}",
+                            "Retry with fresh HTTP endpoint file=${captureFileRef(item.displayName)} " +
+                                "reason=${captureReason(result.message)}",
                         )
                         uiUpdater.update(
                             (index.toFloat() / n.toFloat()).coerceIn(0f, 1f),
@@ -559,7 +566,7 @@ internal class BatchTransferRunner(
                         if (!watchResponsive) {
                             PhoneTransferDiagnostics.warn(
                                 "Batch",
-                                "Watch still not responsive before HTTP retry file=${item.displayName}",
+                                "Watch still not responsive before HTTP retry file=${captureFileRef(item.displayName)}",
                             )
                             result =
                                 TransferResult(
@@ -607,8 +614,8 @@ internal class BatchTransferRunner(
                             )
                             PhoneTransferDiagnostics.warn(
                                 "Batch",
-                                "Prefer channel for remaining batch after file=${item.displayName} " +
-                                    "reason=${result.message}",
+                                "Prefer channel for remaining batch after file=${captureFileRef(item.displayName)} " +
+                                    "reason=${captureReason(result.message)}",
                             )
                         }
                         uiUpdater.update(
@@ -648,7 +655,8 @@ internal class BatchTransferRunner(
                 PhoneTransferDiagnostics.log(
                     "Batch",
                     "event=file_complete batchId=$batchId transferId=${metadata.transferId} fileIndex=${index + 1} " +
-                        "fileCount=$n file=${item.displayName} strategy=$finalStrategyKind size=${item.size} " +
+                        "fileCount=$n file=${captureFileRef(item.displayName)} strategy=$finalStrategyKind " +
+                        "size=${item.size} " +
                         "durationMs=$fileDurationMs speedMiBps=${String.format(Locale.US, "%.2f", fileSpeedMiBps)} " +
                         "attempts=$fileAttemptCount strategiesUsed=${fileStrategiesAttempted.joinToString("→")}",
                 )
@@ -775,7 +783,8 @@ internal class BatchTransferRunner(
     ) {
         PhoneTransferDiagnostics.warn(
             "Batch",
-            "Supersede watch transfer file=$fileName oldId=$transferId reason=$reason",
+            "Supersede watch transfer file=${captureFileRef(fileName)} oldId=$transferId " +
+                "reason=${captureReason(reason)}",
         )
         try {
             cancelTransferOnWatch(targetNodeId, transferId)
@@ -784,7 +793,8 @@ internal class BatchTransferRunner(
         } catch (error: Throwable) {
             PhoneTransferDiagnostics.warn(
                 "Batch",
-                "Supersede cancel failed file=$fileName oldId=$transferId reason=$reason msg=${error.message}",
+                "Supersede cancel failed file=${captureFileRef(fileName)} oldId=$transferId " +
+                    "reason=${captureReason(reason)} error=${captureErrorClass(error)}",
             )
         }
         delay(SUPERSEDE_CANCEL_SETTLE_MS)

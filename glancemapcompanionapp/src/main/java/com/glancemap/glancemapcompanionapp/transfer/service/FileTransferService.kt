@@ -17,6 +17,8 @@ import com.glancemap.glancemapcompanionapp.activehike.endedRecordingAfter
 import com.glancemap.glancemapcompanionapp.activehike.replaces
 import com.glancemap.glancemapcompanionapp.diagnostics.CompanionJourneyDiagnostics
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneTransferDiagnostics
+import com.glancemap.glancemapcompanionapp.diagnostics.captureErrorClass
+import com.glancemap.glancemapcompanionapp.diagnostics.captureWatchRef
 import com.glancemap.glancemapcompanionapp.transfer.FileExistenceChecker
 import com.glancemap.glancemapcompanionapp.transfer.FileTransferUiState
 import com.glancemap.glancemapcompanionapp.transfer.TransferStrategyFactory
@@ -288,7 +290,7 @@ class FileTransferService : LifecycleService() {
                     }
                     PhoneTransferDiagnostics.log(
                         "Service",
-                        "Launch batch transfer files=${fileUris.size} target=${targetNode.displayName}",
+                        "Launch batch transfer files=${fileUris.size} watch=${captureWatchRef(targetNode.id)}",
                     )
                     batchRunner.runBatch(
                         fileUris = fileUris,
@@ -374,7 +376,7 @@ class FileTransferService : LifecycleService() {
                 throw cancellation
             } catch (error: Throwable) {
                 Log.w(TAG, "Cancel propagation failed: ${error.message}")
-                PhoneTransferDiagnostics.warn("Service", "Cancel propagation failed msg=${error.message}")
+                PhoneTransferDiagnostics.warn("Service", "Cancel propagation failed error=${captureErrorClass(error)}")
             }
         }
     }

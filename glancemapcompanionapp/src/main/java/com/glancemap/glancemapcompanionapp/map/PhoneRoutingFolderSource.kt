@@ -5,6 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import androidx.documentfile.provider.DocumentFile
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDownloadDiagnostics
+import com.glancemap.glancemapcompanionapp.diagnostics.captureFileRef
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.isUsablePhoneRoutingFile
 import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorage
 import java.io.File
@@ -59,7 +60,7 @@ internal class PhoneRoutingFolderImporter(
                     reused += 1
                     PhoneDownloadDiagnostics.log(
                         "RoutingFolder",
-                        "reused file=${target.name}",
+                        "reused file=${captureFileRef(target.name)}",
                     )
                     return@forEach
                 }
@@ -68,7 +69,7 @@ internal class PhoneRoutingFolderImporter(
                 reused += 1
                 PhoneDownloadDiagnostics.log(
                     "RoutingFolder",
-                    "reused file=${target.name}",
+                    "reused file=${captureFileRef(target.name)}",
                 )
                 return@forEach
             }
@@ -89,7 +90,7 @@ internal class PhoneRoutingFolderImporter(
                         invalid += 1
                         PhoneDownloadDiagnostics.warn(
                             "RoutingFolder",
-                            "invalid file=$fileName",
+                            "invalid file=${captureFileRef(fileName)}",
                         )
                         return@runCatching false
                     }
@@ -107,7 +108,7 @@ internal class PhoneRoutingFolderImporter(
                 imported += 1
                 PhoneDownloadDiagnostics.log(
                     "RoutingFolder",
-                    "imported file=$fileName",
+                    "imported file=${captureFileRef(fileName)}",
                 )
             } else {
                 temporary.delete()
@@ -189,7 +190,7 @@ internal class PhoneRoutingFolderSource(
                 )
             PhoneDownloadDiagnostics.log(
                 "RoutingFolder",
-                "scan completed folder=${result.folderName ?: "unknown"} " +
+                "scan completed " +
                     "valid=${result.validCount} imported=${result.importedCount} " +
                     "reused=${result.reusedCount} invalid=${result.invalidCount}",
             )

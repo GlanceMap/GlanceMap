@@ -2,6 +2,7 @@ package com.glancemap.glancemapcompanionapp.transfer.service.internal
 
 import android.util.Log
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneTransferDiagnostics
+import com.glancemap.glancemapcompanionapp.diagnostics.captureFileRef
 import com.glancemap.glancemapcompanionapp.transfer.strategy.HttpTransferServer
 import com.glancemap.glancemapcompanionapp.transfer.strategy.TransferResult
 import com.glancemap.glancemapcompanionapp.transfer.strategy.TransferStrategy
@@ -109,7 +110,7 @@ internal class FreshHttpRetryBudget {
             PhoneTransferDiagnostics.warn(
                 "Batch",
                 "Stop fresh HTTP retries after repeated unreachable endpoint " +
-                    "file=${item.displayName} retries=$currentRetryCount",
+                    "file=${captureFileRef(item.displayName)} retries=$currentRetryCount",
             )
         }
         return stop
@@ -130,7 +131,7 @@ internal class FreshHttpRetryBudget {
         )
         PhoneTransferDiagnostics.log(
             "Batch",
-            "Extend HTTP retry budget file=${item.displayName} " +
+            "Extend HTTP retry budget file=${captureFileRef(item.displayName)} " +
                 "previousSent=${previousBestSentBytes ?: -1} sent=${currentSentBytes ?: -1}",
         )
     }

@@ -22,16 +22,8 @@ object PhoneDownloadDiagnostics {
         message: String,
         throwable: Throwable? = null,
     ) {
-        val detail =
-            throwable
-                ?.let { error ->
-                    buildString {
-                        append(" exception=${error::class.java.simpleName}")
-                        error.message
-                            ?.takeIf { it.isNotBlank() }
-                            ?.let { append(" error=$it") }
-                    }
-                }.orEmpty()
+        // Only the class: exception messages can carry paths, URIs or file names.
+        val detail = throwable?.let { " exception=${captureErrorClass(it)}" }.orEmpty()
         log(component, "ERROR $message$detail")
     }
 }

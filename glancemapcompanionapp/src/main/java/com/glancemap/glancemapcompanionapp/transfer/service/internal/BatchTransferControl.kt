@@ -2,6 +2,7 @@ package com.glancemap.glancemapcompanionapp.transfer.service.internal
 
 import android.util.Log
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneTransferDiagnostics
+import com.glancemap.glancemapcompanionapp.diagnostics.captureFileRef
 import com.glancemap.glancemapcompanionapp.transfer.FileTransferHistoryItem
 import com.glancemap.glancemapcompanionapp.transfer.FileTransferUiState
 import com.glancemap.glancemapcompanionapp.transfer.strategy.HttpTransferServer
@@ -140,7 +141,7 @@ internal class BatchTransferControl(
         Log.e("BatchTransferRunner", "Transfer failed", e)
         PhoneTransferDiagnostics.error(
             "Batch",
-            "Transfer failed file=${fileName ?: "Batch"}",
+            "Transfer failed file=${captureFileRef(fileName)}",
             e,
         )
         paused.set(false)
@@ -190,7 +191,7 @@ internal class BatchTransferControl(
                 httpPauseRequested.set(true)
                 PhoneTransferDiagnostics.warn(
                     "Batch",
-                    "Manual HTTP pause requested file=${fileName.orEmpty()} id=$transferId",
+                    "Manual HTTP pause requested file=${captureFileRef(fileName)} id=$transferId",
                 )
                 httpStrategy.requestPause(transferId)
                 requestPauseOnWatch(nodeId, transferId)

@@ -30,3 +30,22 @@ ending. This note explains how to read a capture whose process ended while it ra
   coroutine failures (`[PhoneTransfer]`), WorldWind start-up, DEM read/unpack and offline theme loading. The
   logcat line keeps its detail; the capture line leaves out file names, URIs and DEM tile ids.
 - Nothing is logged outside a capture, and no line carries a location or personal data.
+
+## What a capture line leaves out
+
+A capture is meant to be shared, so its lines never carry file names, paths, URIs, the watch's name, a
+bounding box, BRouter or DEM tile names, or exception messages (they can contain paths). The helpers in
+`diagnostics/PhoneCaptureRedaction.kt` give stand-ins, and logcat keeps the real values:
+
+- `captureFileRef(name)`: the extension and a 4-digit reference, such as `file=gpx#3f9a`. Lines about the
+  same file in one run share a reference. The reference is salted per process, so it cannot be looked up from
+  a list of likely names, and it changes after the app restarts.
+- `captureWatchRef(nodeId)`: the first 8 characters of the Data Layer node id, as other transfer lines show it.
+- `captureBboxSize(bbox)`: only the box's size, such as `bbox=0.50x0.25deg`.
+- `captureReason(text)`: only the code before the first colon of a transfer result or retry reason, such as
+  `HTTP_PAUSED`.
+- `captureErrorClass(error)`: only the exception's class. `PhoneTransferDiagnostics.error` and
+  `PhoneDownloadDiagnostics.error` add it as `exception=…`.
+
+BRouter tile lines give the step (`step=3/12`) instead of the tile name. Overpass server status text is
+kept because it describes the server, not the user.

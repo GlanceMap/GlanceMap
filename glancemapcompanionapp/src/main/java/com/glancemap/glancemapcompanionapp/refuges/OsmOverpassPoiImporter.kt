@@ -3,6 +3,8 @@ package com.glancemap.glancemapcompanionapp.refuges
 import android.content.Context
 import android.os.SystemClock
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDownloadDiagnostics
+import com.glancemap.glancemapcompanionapp.diagnostics.captureBboxSize
+import com.glancemap.glancemapcompanionapp.diagnostics.captureFileRef
 import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -71,7 +73,7 @@ class OsmOverpassPoiImporter(
                 val bboxLabel = bbox.asRefugesQueryParam()
                 PhoneDownloadDiagnostics.log(
                     "OSM",
-                    "Start bbox=$bboxLabel file=$safeFileName " +
+                    "Start bbox=${captureBboxSize(bboxLabel)} file=${captureFileRef(safeFileName)} " +
                         "categories=${selectedCategories.joinToString(",") { it.id }}",
                 )
 
@@ -143,7 +145,8 @@ class OsmOverpassPoiImporter(
                 val durationMs = SystemClock.elapsedRealtime() - startedAtMs
                 PhoneDownloadDiagnostics.log(
                     "OSM",
-                    "Complete bbox=$bboxLabel file=${result.fileName} points=${result.pointCount} " +
+                    "Complete bbox=${captureBboxSize(bboxLabel)} file=${captureFileRef(result.fileName)} " +
+                        "points=${result.pointCount} " +
                         "categories=${result.categoryCount} durationMs=$durationMs",
                 )
                 result
@@ -151,12 +154,12 @@ class OsmOverpassPoiImporter(
                 if (error is CancellationException) {
                     PhoneDownloadDiagnostics.warn(
                         "OSM",
-                        "Cancelled file=$safeFileName",
+                        "Cancelled file=${captureFileRef(safeFileName)}",
                     )
                 } else {
                     PhoneDownloadDiagnostics.error(
                         "OSM",
-                        "Failed file=$safeFileName",
+                        "Failed file=${captureFileRef(safeFileName)}",
                         error,
                     )
                 }
@@ -179,7 +182,7 @@ class OsmOverpassPoiImporter(
         val tiles = splitBboxForOverpass(bbox)
         PhoneDownloadDiagnostics.log(
             "OSM",
-            "Plan bbox=${bbox.asRefugesQueryParam()} tileCount=${tiles.size} " +
+            "Plan bbox=${captureBboxSize(bbox.asRefugesQueryParam())} tileCount=${tiles.size} " +
                 "categories=${selectedCategories.joinToString(",") { it.id }}",
         )
         val importSegment = OsmOverpassProgressSegment(start = 8.0, end = 92.0)
@@ -194,7 +197,7 @@ class OsmOverpassPoiImporter(
             val tileSegment = importSegment.split(index, tiles.size)
             PhoneDownloadDiagnostics.log(
                 "OSM",
-                "Tile start label=$requestLabel bbox=${tile.asRefugesQueryParam()}",
+                "Tile start label=$requestLabel bbox=${captureBboxSize(tile.asRefugesQueryParam())}",
             )
             reportProgress?.invoke(tileSegment.percentAt(0.0), "Importing $tileLabel…")
 
@@ -277,7 +280,7 @@ class OsmOverpassPoiImporter(
         try {
             PhoneDownloadDiagnostics.log(
                 "OSM",
-                "count_start bbox=${bbox.asRefugesQueryParam()} bodyBytes=${bodyBytes.size}",
+                "count_start bbox=${captureBboxSize(bbox.asRefugesQueryParam())} bodyBytes=${bodyBytes.size}",
             )
             writeOverpassRequestBody(connection, bodyBytes)
             val code = readOverpassResponseCode(connection, "Timed out waiting for OpenStreetMap POI estimate.")
@@ -568,7 +571,8 @@ class OsmOverpassPoiImporter(
         try {
             PhoneDownloadDiagnostics.log(
                 "OSM",
-                "request_start label=$requestLabel bbox=${bbox.asRefugesQueryParam()} bodyBytes=${bodyBytes.size}",
+                "request_start label=$requestLabel bbox=${captureBboxSize(bbox.asRefugesQueryParam())} " +
+                    "bodyBytes=${bodyBytes.size}",
             )
             reportProgress?.invoke(segment.percentAt(0.02), "Connecting $tileLabel…")
             connection.outputStream.use { out ->

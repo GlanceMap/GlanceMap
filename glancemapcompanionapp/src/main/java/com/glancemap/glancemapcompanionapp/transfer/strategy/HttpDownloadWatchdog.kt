@@ -3,6 +3,7 @@ package com.glancemap.glancemapcompanionapp.transfer.strategy
 import android.os.SystemClock
 import android.util.Log
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneTransferDiagnostics
+import com.glancemap.glancemapcompanionapp.diagnostics.captureFileRef
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -131,7 +132,7 @@ internal class HttpDownloadWatchdog(
             )
             PhoneTransferDiagnostics.warn(
                 "Http",
-                "Stall detected ${active.metadata.diagnosticContext()} file=$displayFileName " +
+                "Stall detected ${active.metadata.diagnosticContext()} file=${captureFileRef(displayFileName)} " +
                     "idle=${idleMs}ms timeoutMs=$stallTimeoutMs sent=$currentSent",
             )
             interrupt(
@@ -190,7 +191,7 @@ internal class HttpDownloadWatchdog(
                 )
                 PhoneTransferDiagnostics.warn(
                     "Http",
-                    "Slow progress detected file=$displayFileName window=${windowMs}ms " +
+                    "Slow progress detected file=${captureFileRef(displayFileName)} window=${windowMs}ms " +
                         "bytes=$progressBytes sent=$currentSent",
                 )
                 interrupt(

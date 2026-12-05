@@ -1,6 +1,7 @@
 package com.glancemap.glancemapcompanionapp.map.storage
 
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDownloadDiagnostics
+import com.glancemap.glancemapcompanionapp.diagnostics.captureFileRef
 import java.io.File
 import java.security.MessageDigest
 
@@ -204,7 +205,7 @@ internal fun reconcilePhoneOfflineStorageMigrationFiles(
             PhoneDownloadDiagnostics.log(
                 "StorageMigration",
                 "decision=${result.decision.name.lowercase()} " +
-                    "preserveSourceConflict=${result.preserveSourceConflict} file=$path",
+                    "preserveSourceConflict=${result.preserveSourceConflict} file=${captureFileRef(path)}",
             )
             reconciled +=
                 PhoneOfflineStorageMigrationPlannedFile(

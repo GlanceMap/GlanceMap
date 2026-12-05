@@ -5,6 +5,7 @@ import android.net.Uri
 import android.os.SystemClock
 import android.util.Log
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneTransferDiagnostics
+import com.glancemap.glancemapcompanionapp.diagnostics.captureFileRef
 import com.glancemap.glancemapcompanionapp.transfer.util.CopyWithProgressOptions
 import com.glancemap.glancemapcompanionapp.transfer.util.TransferUtils
 import com.glancemap.shared.transfer.MapsforgeThemePackage
@@ -168,7 +169,7 @@ class ChannelClientStrategy :
                 Log.d(TAG, "Channel opened in ${openMs}ms")
                 PhoneTransferDiagnostics.log(
                     "Channel",
-                    "Channel opened file=${metadata.displayFileName} openMs=$openMs",
+                    "Channel opened file=${captureFileRef(metadata.displayFileName)} openMs=$openMs",
                 )
 
                 // 2) Open OutputStream
@@ -233,7 +234,7 @@ class ChannelClientStrategy :
                 PhoneTransferDiagnostics.log(
                     "Channel",
                     "event=channel_summary ${metadata.diagnosticContext()} " +
-                        "file=${metadata.displayFileName} bytesSent=$bytesSent " +
+                        "file=${captureFileRef(metadata.displayFileName)} bytesSent=$bytesSent " +
                         "copyDurationMs=$copyMs " +
                         "averageMiBps=${String.format(
                             Locale.US,
@@ -253,13 +254,13 @@ class ChannelClientStrategy :
                     PhoneTransferDiagnostics.warn(
                         "Channel",
                         "event=channel_ack_timeout ${metadata.diagnosticContext()} " +
-                            "file=${metadata.displayFileName} waitMs=$ackWaitMs",
+                            "file=${captureFileRef(metadata.displayFileName)} waitMs=$ackWaitMs",
                     )
                 } else {
                     PhoneTransferDiagnostics.log(
                         "Channel",
                         "event=channel_ack_received ${metadata.diagnosticContext()} " +
-                            "file=${metadata.displayFileName} " +
+                            "file=${captureFileRef(metadata.displayFileName)} " +
                             "success=${ack.success} waitMs=$ackWaitMs",
                     )
                 }

@@ -5,6 +5,8 @@ import android.net.Uri
 import android.os.SystemClock
 import android.util.Log
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneTransferDiagnostics
+import com.glancemap.glancemapcompanionapp.diagnostics.captureErrorClass
+import com.glancemap.glancemapcompanionapp.diagnostics.captureFileRef
 import com.glancemap.shared.transfer.MapsforgeThemePackage
 import com.google.android.gms.wearable.Wearable
 import kotlinx.coroutines.CancellationException
@@ -38,7 +40,7 @@ class MessageClientStrategy : TransferStrategy {
             PhoneTransferDiagnostics.log(
                 "Message",
                 "Transfer start ${metadata.diagnosticContext()} " +
-                    "file=${metadata.displayFileName} size=${metadata.totalSize}",
+                    "file=${captureFileRef(metadata.displayFileName)} size=${metadata.totalSize}",
             )
 
             onProgress(0f, "Reading file...")
@@ -59,7 +61,7 @@ class MessageClientStrategy : TransferStrategy {
                 }
 
             if (bytes == null || bytes.isEmpty()) {
-                PhoneTransferDiagnostics.warn("Message", "File empty file=${metadata.displayFileName}")
+                PhoneTransferDiagnostics.warn("Message", "File empty file=${captureFileRef(metadata.displayFileName)}")
                 return@withContext TransferResult(false, "File is empty")
             }
             val readMs = SystemClock.elapsedRealtime() - readStartMs
@@ -95,7 +97,7 @@ class MessageClientStrategy : TransferStrategy {
                         PhoneTransferDiagnostics.warn(
                             "Message",
                             "Send attempt $attempt ${metadata.diagnosticContext()} " +
-                                "file=${metadata.displayFileName} msg=${e.message}",
+                                "file=${captureFileRef(metadata.displayFileName)} error=${captureErrorClass(e)}",
                         )
                         if (attempt < MAX_SEND_ATTEMPTS) delay(1000L * attempt)
                     }
@@ -104,7 +106,7 @@ class MessageClientStrategy : TransferStrategy {
                     PhoneTransferDiagnostics.error(
                         "Message",
                         "Send failed after $MAX_SEND_ATTEMPTS attempts ${metadata.diagnosticContext()} " +
-                            "file=${metadata.displayFileName}",
+                            "file=${captureFileRef(metadata.displayFileName)}",
                         lastSendException,
                     )
                     return@withContext TransferResult(
@@ -135,7 +137,8 @@ class MessageClientStrategy : TransferStrategy {
                 )
                 PhoneTransferDiagnostics.log(
                     "Message",
-                    "Metrics ${metadata.diagnosticContext()} file=${metadata.displayFileName} read=${readMs}ms " +
+                    "Metrics ${metadata.diagnosticContext()} file=${captureFileRef(metadata.displayFileName)} " +
+                        "read=${readMs}ms " +
                         "send=${sendMs}ms ack=${ackWaitMs}ms total=${SystemClock.elapsedRealtime() - totalStartMs}ms",
                 )
                 return@withContext result ?: TransferResult(true, "Sent, but watch did not confirm save.")
@@ -144,7 +147,7 @@ class MessageClientStrategy : TransferStrategy {
             } catch (e: Exception) {
                 PhoneTransferDiagnostics.error(
                     "Message",
-                    "Send failed file=${metadata.displayFileName}",
+                    "Send failed file=${captureFileRef(metadata.displayFileName)}",
                     e,
                 )
                 return@withContext TransferResult(false, "Send failed: ${e.message}")

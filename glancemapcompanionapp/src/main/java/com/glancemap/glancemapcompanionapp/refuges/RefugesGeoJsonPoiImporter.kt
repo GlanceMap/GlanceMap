@@ -5,6 +5,8 @@ import android.database.sqlite.SQLiteDatabase
 import android.net.Uri
 import android.os.SystemClock
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDownloadDiagnostics
+import com.glancemap.glancemapcompanionapp.diagnostics.captureBboxSize
+import com.glancemap.glancemapcompanionapp.diagnostics.captureFileRef
 import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -106,7 +108,8 @@ class RefugesGeoJsonPoiImporter(
             val startedAtMs = SystemClock.elapsedRealtime()
             PhoneDownloadDiagnostics.log(
                 "Refuges",
-                "Start bbox=$bboxQuery file=$safeFileName typePoints=$typePointQuery forceRefresh=$forceRefresh",
+                "Start bbox=${captureBboxSize(bboxQuery)} file=${captureFileRef(safeFileName)} " +
+                    "typePoints=$typePointQuery forceRefresh=$forceRefresh",
             )
 
             try {
@@ -126,7 +129,8 @@ class RefugesGeoJsonPoiImporter(
                         )
                         PhoneDownloadDiagnostics.log(
                             "Refuges",
-                            "Cache hit bbox=$bboxQuery file=${cached.fileName} points=${cached.pointCount} " +
+                            "Cache hit bbox=${captureBboxSize(bboxQuery)} file=${captureFileRef(cached.fileName)} " +
+                                "points=${cached.pointCount} " +
                                 "categories=${cached.categoryCount}",
                         )
                         reportProgress?.invoke(94, "Using existing Refuges.info POI…")
@@ -134,7 +138,7 @@ class RefugesGeoJsonPoiImporter(
                     }
                     PhoneDownloadDiagnostics.log(
                         "Refuges",
-                        "Cache miss bbox=$bboxQuery file=$safeFileName",
+                        "Cache miss bbox=${captureBboxSize(bboxQuery)} file=${captureFileRef(safeFileName)}",
                     )
                 }
 
@@ -154,7 +158,7 @@ class RefugesGeoJsonPoiImporter(
                     )
                 PhoneDownloadDiagnostics.log(
                     "Refuges",
-                    "Parsed bbox=$bboxQuery points=${points.size} fetchDurationMs=$fetchDurationMs",
+                    "Parsed bbox=${captureBboxSize(bboxQuery)} points=${points.size} fetchDurationMs=$fetchDurationMs",
                 )
                 if (points.isEmpty()) {
                     error("No Refuges.info points found in this area.")
@@ -207,7 +211,8 @@ class RefugesGeoJsonPoiImporter(
                 val durationMs = SystemClock.elapsedRealtime() - startedAtMs
                 PhoneDownloadDiagnostics.log(
                     "Refuges",
-                    "Complete bbox=$bboxQuery file=${result.fileName} points=${result.pointCount} " +
+                    "Complete bbox=${captureBboxSize(bboxQuery)} file=${captureFileRef(result.fileName)} " +
+                        "points=${result.pointCount} " +
                         "categories=${result.categoryCount} writeDurationMs=$writeDurationMs durationMs=$durationMs",
                 )
                 result
@@ -215,12 +220,12 @@ class RefugesGeoJsonPoiImporter(
                 if (error is CancellationException) {
                     PhoneDownloadDiagnostics.warn(
                         "Refuges",
-                        "Cancelled bbox=$bboxQuery file=$safeFileName",
+                        "Cancelled bbox=${captureBboxSize(bboxQuery)} file=${captureFileRef(safeFileName)}",
                     )
                 } else {
                     PhoneDownloadDiagnostics.error(
                         "Refuges",
-                        "Failed bbox=$bboxQuery file=$safeFileName",
+                        "Failed bbox=${captureBboxSize(bboxQuery)} file=${captureFileRef(safeFileName)}",
                         error,
                     )
                 }
@@ -366,7 +371,8 @@ class RefugesGeoJsonPoiImporter(
                 val detail = body.take(220).replace('\n', ' ').trim()
                 PhoneDownloadDiagnostics.warn(
                     "Refuges",
-                    "HTTP error bbox=$bboxQuery typePoints=$requestedTypePoints code=$code durationMs=$durationMs " +
+                    "HTTP error bbox=${captureBboxSize(bboxQuery)} typePoints=$requestedTypePoints code=$code " +
+                        "durationMs=$durationMs " +
                         "detail=${detail.ifBlank { "na" }}",
                 )
                 error("Refuges API failed ($code). ${detail.ifBlank { "Please try again." }}")
@@ -374,7 +380,7 @@ class RefugesGeoJsonPoiImporter(
 
             PhoneDownloadDiagnostics.log(
                 "Refuges",
-                "HTTP complete bbox=$bboxQuery typePoints=$requestedTypePoints code=$code " +
+                "HTTP complete bbox=${captureBboxSize(bboxQuery)} typePoints=$requestedTypePoints code=$code " +
                     "responseChars=${body.length} durationMs=$durationMs",
             )
             return JSONObject(body)
