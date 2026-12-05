@@ -9,6 +9,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -38,7 +39,8 @@ class MissionAdventureScreenTest {
         setContent(mutableStateOf(MissionPlanUiState(isLoading = false)), onSave = { saved = it })
         composeRule.onAllNodesWithText(text(R.string.adventure_new))[0].performClick()
         composeRule.onNodeWithText(text(R.string.adventure_name)).performTextReplacement("Mountain escape")
-        composeRule.onNodeWithText(text(R.string.adventure_people)).performTextReplacement("2")
+        // Hikers is a stepper starting at 1.
+        composeRule.onNodeWithContentDescription(text(R.string.adventure_more_hikers)).performClick()
         composeRule.onNodeWithText(text(R.string.common_action_save)).performClick()
         composeRule.runOnIdle {
             assertNotNull(saved)

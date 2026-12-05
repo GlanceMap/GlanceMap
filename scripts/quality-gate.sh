@@ -7,7 +7,9 @@ python3 scripts/check-code-size.py
   ktlintCheck \
   detekt \
   :app:compileDebugKotlin \
+  :app:compileDebugAndroidTestKotlin \
   :glancemapcompanionapp:compileDebugKotlin \
+  :glancemapcompanionapp:compileDebugAndroidTestKotlin \
   :app:testDebugUnitTest \
   :glancemapcompanionapp:testDebugUnitTest \
   :app:lintDebug \
