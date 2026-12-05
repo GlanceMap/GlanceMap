@@ -136,12 +136,11 @@ class WatchGpxExportListenerService : WearableListenerService() {
             }
 
             stage.current = WatchGpxReceiveStage.STORE
-            val finalFile = watchGpxDestination(exportDir, portableGpxFileName(request.fileName), actualSha256)
-            if (!tempFile.renameTo(finalFile)) {
-                tempFile.copyTo(finalFile, overwrite = true)
-                tempFile.delete()
+            // Imported from the private, per-transfer file: two receives whose names map to the same portable name
+            // can never swap bytes. Only a copy kept for manual import gets a visible name.
+            importIntoRoutes(tempFile, actualSha256, displayName = request.fileName) {
+                keepForManualImport(tempFile, exportDir, request.fileName, actualSha256)
             }
-            importIntoRoutes(finalFile, actualSha256, displayName = request.fileName)
         } finally {
             tempFile.delete()
             runCatching { channelClient.close(channel) }
@@ -154,6 +153,7 @@ class WatchGpxExportListenerService : WearableListenerService() {
         file: File,
         sha256: String,
         displayName: String,
+        keepForManualImport: () -> File,
     ) {
         val repository = RouteLibraryRepository(applicationContext)
         val imported =
@@ -167,10 +167,10 @@ class WatchGpxExportListenerService : WearableListenerService() {
                 PhoneTransferDiagnostics.warn(LOG, "export kept for manual import ${error.javaClass.simpleName}$reason")
                 // Not in Routes: the activity sheet must offer it again rather than wait.
                 WatchGpxExportFailures.notifyFailed(sha256)
-                showCompletion(file.name, file.shareUri(this), addedRoutes = 0)
+                val kept = keepForManualImport()
+                showCompletion(kept.name, kept.shareUri(this), addedRoutes = 0)
                 return
             }
-        file.delete()
         PhoneTransferDiagnostics.log(LOG, "export imported result=${imported.javaClass.simpleName}")
         val routeUri = repository.contentUriFor(imported.route.id)
         if (imported is WatchRouteImport.Added && routeUri != null) {
@@ -178,6 +178,22 @@ class WatchGpxExportListenerService : WearableListenerService() {
             showCompletion(imported.route.displayName, routeUri, addedRoutes = added)
         }
     }
+
+    /** Gives a verified file that could not be imported a visible, unused name, one receive at a time. */
+    private fun keepForManualImport(
+        tempFile: File,
+        exportDir: File,
+        fileName: String,
+        sha256: String,
+    ): File =
+        synchronized(keepLock) {
+            val finalFile = watchGpxDestination(exportDir, portableGpxFileName(fileName), sha256)
+            if (!tempFile.renameTo(finalFile)) {
+                tempFile.copyTo(finalFile, overwrite = true)
+                tempFile.delete()
+            }
+            finalFile
+        }
 
     private fun showCompletion(
         displayName: String,
@@ -302,6 +318,7 @@ class WatchGpxExportListenerService : WearableListenerService() {
 
     private companion object {
         const val TAG = "WatchGpxExport"
+        val keepLock = Any()
         const val LOG = "WatchGpxExport"
         const val CHANNEL_ID = "watch_gpx_exports"
         const val ERROR_NOTIFICATION_ID = 57_230

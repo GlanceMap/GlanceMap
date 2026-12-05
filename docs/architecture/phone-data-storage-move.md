@@ -74,6 +74,11 @@ imported and renamed offline maps (`Alps 14:30` is stored as `Alps 14-30.map`) a
 DEM tiles. Maps already stored under their original name on internal storage keep it; a
 folder sync still finds them by content.
 
+Two names can map to the same portable name (`a:b.gpx` and `a-b.gpx`). A received watch GPX is
+therefore imported into the route library straight from its private per-transfer `.part` file;
+only a file kept for manual import (when the import fails) gets a visible portable name, chosen
+and renamed one receive at a time.
+
 ## Code layout
 
 All in `glancemapcompanionapp/.../map`:
