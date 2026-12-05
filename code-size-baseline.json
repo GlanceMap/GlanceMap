@@ -43,7 +43,6 @@
     "glancemapcompanionapp/src/main/java/com/glancemap/glancemapcompanionapp/hike/PhoneHikeViewModel.kt": 1006,
     "glancemapcompanionapp/src/main/java/com/glancemap/glancemapcompanionapp/livetracking/LiveTrackingService.kt": 2695,
     "glancemapcompanionapp/src/main/java/com/glancemap/glancemapcompanionapp/map/CompanionMapScreen.kt": 2782,
-    "glancemapcompanionapp/src/main/java/com/glancemap/glancemapcompanionapp/map/PhoneOfflineMapsforgeSurface.kt": 2260,
     "glancemapcompanionapp/src/main/java/com/glancemap/glancemapcompanionapp/map/PhoneRecordingService.kt": 3073,
     "glancemapcompanionapp/src/main/java/com/glancemap/glancemapcompanionapp/transfer/service/internal/BatchTransferRunner.kt": 1152,
     "glancemapcompanionapp/src/main/java/com/glancemap/glancemapcompanionapp/transfer/strategy/HttpTransferServer.kt": 1094,
@@ -57,13 +56,13 @@
       "LongMethod": 33,
       "LongParameterList": 28,
       "NestedBlockDepth": 0,
-      "TooManyFunctions": 43
+      "TooManyFunctions": 42
     },
     "function": {
       "ComplexCondition": 12,
-      "CyclomaticComplexMethod": 159,
+      "CyclomaticComplexMethod": 158,
       "LargeClass": 15,
-      "LongMethod": 188,
+      "LongMethod": 187,
       "LongParameterList": 179,
       "NestedBlockDepth": 24,
       "TooManyFunctions": 53
