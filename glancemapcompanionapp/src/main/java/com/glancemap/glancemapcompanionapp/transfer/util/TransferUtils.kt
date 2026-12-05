@@ -7,6 +7,7 @@ import android.net.Uri
 import android.os.SystemClock
 import android.provider.OpenableColumns
 import android.util.Log
+import com.glancemap.glancemapcompanionapp.diagnostics.PhoneTransferDiagnostics
 import com.glancemap.glancemapcompanionapp.transfer.isGpxMimeType
 import com.glancemap.shared.transfer.MapsforgeThemePackage
 import kotlinx.coroutines.CancellationException
@@ -334,6 +335,7 @@ object TransferUtils {
                 }
             }.onFailure { e ->
                 Log.e(TAG, "Error resolving Wi-Fi IP via allNetworks fallback", e)
+                PhoneTransferDiagnostics.warn("Network", "Wi-Fi IP fallback failed ${e.javaClass.simpleName}")
             }
         }
 
@@ -366,6 +368,7 @@ object TransferUtils {
             best?.ip
         } catch (e: Exception) {
             Log.e(TAG, "Error resolving hotspot IP via NetworkInterface", e)
+            PhoneTransferDiagnostics.warn("Network", "hotspot IP lookup failed ${e.javaClass.simpleName}")
             null
         }
     }

@@ -6,6 +6,7 @@ import android.provider.DocumentsContract
 import android.provider.OpenableColumns
 import android.util.Log
 import androidx.core.content.FileProvider
+import com.glancemap.glancemapcompanionapp.diagnostics.PhoneTransferDiagnostics
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiSettingsPreferences
 import com.glancemap.glancemapcompanionapp.refuges.GpxWaypointPoiImporter
 import com.glancemap.glancemapcompanionapp.refuges.RefugesGeoJsonPoiImporter
@@ -73,6 +74,7 @@ internal suspend fun prepareSelectedUrisForTransfer(
                     readGpxTextWithLimit(context, uri, maxGpxWaypointImportBytes)
                 }.getOrElse {
                     Log.w("FileTransferVM", "Failed to read GPX waypoints for $uri", it)
+                    PhoneTransferDiagnostics.warn("Select", "GPX waypoint read failed ${it.javaClass.simpleName}")
                     null
                 }
             val gpxTransferFileName = resolveGpxFileName(context, uri, gpxTextForName)
@@ -89,6 +91,10 @@ internal suspend fun prepareSelectedUrisForTransfer(
                             )
                         }.getOrElse {
                             Log.w("FileTransferVM", "Failed GPX waypoint extraction for $uri", it)
+                            PhoneTransferDiagnostics.warn(
+                                "Select",
+                                "GPX waypoint extraction failed ${it.javaClass.simpleName}",
+                            )
                             null
                         }
                     }
@@ -334,6 +340,7 @@ private fun prepareGpxUriForTransferName(
         )
     }.getOrElse {
         Log.w("FileTransferVM", "Failed to preserve GPX display name for $uri", it)
+        PhoneTransferDiagnostics.warn("Select", "GPX display name not preserved ${it.javaClass.simpleName}")
         uri
     }
 }
@@ -528,7 +535,7 @@ internal fun readTextWithLimit(
     val safeMax = maxBytes.coerceAtLeast(1L)
     val input =
         context.contentResolver.openInputStream(uri)
-            ?: throw IllegalStateException("Cannot read selected $kindLabel file.")
+            ?: error("Cannot read selected $kindLabel file.")
     input.use { stream ->
         val output = ByteArrayOutputStream()
         val buffer = ByteArray(64 * 1024)
@@ -537,10 +544,8 @@ internal fun readTextWithLimit(
             val read = stream.read(buffer)
             if (read < 0) break
             total += read.toLong()
-            if (total > safeMax) {
-                throw IllegalArgumentException(
-                    "$kindLabel is too large (${total / (1024 * 1024)}MB). Please use a smaller file.",
-                )
+            require(total <= safeMax) {
+                "$kindLabel is too large (${total / (1024 * 1024)}MB). Please use a smaller file."
             }
             output.write(buffer, 0, read)
         }

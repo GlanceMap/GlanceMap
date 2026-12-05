@@ -17,8 +17,8 @@ class PoiFileMerger(
         bboxQuery: String,
     ): RefugesImportResult =
         withContext(Dispatchers.IO) {
-            if (sourceFileNamesInPriorityOrder.isEmpty()) {
-                throw IllegalArgumentException("No source POI files provided for merge.")
+            require(sourceFileNamesInPriorityOrder.isNotEmpty()) {
+                "No source POI files provided for merge."
             }
 
             val outputDir = PhoneOfflineStorage(context).poiDirectory().apply { mkdirs() }
@@ -28,7 +28,7 @@ class PoiFileMerger(
                     .filter { it.exists() && it.isFile }
 
             if (sources.isEmpty()) {
-                throw IllegalStateException("No source POI files found for merge.")
+                error("No source POI files found for merge.")
             }
 
             val safeOutputFileName = normalizeFileName(outputFileName)

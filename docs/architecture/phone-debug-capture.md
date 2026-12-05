@@ -25,4 +25,8 @@ ending. This note explains how to read a capture whose process ended while it ra
   `[PhoneMemory] event=trim_memory level=NAME(n)` or `event=low_memory`, with Java heap, native heap and the
   device's available memory. `COMPLETE(80)` shortly before the end points to a low-memory kill; the kill can
   also come with no warning, so its absence proves nothing.
+- Failures that used to reach only logcat also write a capture line with the exception class: watch delete and
+  map list requests, service bind and restore, GPX selection parsing, network address lookups, unhandled transfer
+  coroutine failures (`[PhoneTransfer]`), WorldWind start-up, DEM read/unpack and offline theme loading. The
+  logcat line keeps its detail; the capture line leaves out file names, URIs and DEM tile ids.
 - Nothing is logged outside a capture, and no line carries a location or personal data.

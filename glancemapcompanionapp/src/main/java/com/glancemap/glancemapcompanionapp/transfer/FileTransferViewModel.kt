@@ -19,6 +19,7 @@ import com.glancemap.glancemapcompanionapp.diagnostics.CompanionDiagnosticsEmail
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCaptureSlot
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCaptureState
+import com.glancemap.glancemapcompanionapp.diagnostics.PhoneTransferDiagnostics
 import com.glancemap.glancemapcompanionapp.refuges.PoiBboxImportRequest
 import com.glancemap.glancemapcompanionapp.refuges.PoiImportController
 import com.glancemap.glancemapcompanionapp.refuges.RefugesGeoJsonPoiImporter
@@ -159,6 +160,7 @@ class FileTransferViewModel : ViewModel() {
                 val localBinder = binder as? FileTransferService.LocalBinder
                 if (localBinder == null) {
                     Log.e("FileTransferVM", "Unexpected binder type: ${binder::class.java.name}")
+                    PhoneTransferDiagnostics.warn("Service", "unexpected binder type")
                     isBound = false
                     acceptsServiceConnection = false
                     serviceRef = null
@@ -237,6 +239,7 @@ class FileTransferViewModel : ViewModel() {
         if (!isBinding) {
             acceptsServiceConnection = false
             Log.w("FileTransferVM", "Unable to bind FileTransferService")
+            PhoneTransferDiagnostics.warn("Service", "bind failed")
         }
     }
 
@@ -267,6 +270,10 @@ class FileTransferViewModel : ViewModel() {
                     throw cancellation
                 } catch (error: Throwable) {
                     Log.w("FileTransferVM", "Unable to restore previous requests", error)
+                    PhoneTransferDiagnostics.warn(
+                        "Service",
+                        "restore previous requests failed ${error.javaClass.simpleName}",
+                    )
                 }
             }
     }

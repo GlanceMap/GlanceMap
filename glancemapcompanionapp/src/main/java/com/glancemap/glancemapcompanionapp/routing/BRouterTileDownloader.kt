@@ -370,7 +370,8 @@ internal class BRouterTileDownloader(
             val durationMs = SystemClock.elapsedRealtime() - startedAtMs
             PhoneDownloadDiagnostics.log(
                 "BRouter",
-                "Complete bbox=$normalizedBbox tileCount=${tileNames.size} downloaded=$downloaded skipped=$skipped durationMs=$durationMs",
+                "Complete bbox=$normalizedBbox tileCount=${tileNames.size} downloaded=$downloaded skipped=$skipped " +
+                    "durationMs=$durationMs",
             )
 
             RoutingTileDownloadResult(
@@ -448,7 +449,8 @@ internal class BRouterTileDownloader(
                 val durationMs = SystemClock.elapsedRealtime() - attemptStartedAtMs
                 PhoneDownloadDiagnostics.log(
                     "BRouter",
-                    "Tile complete tile=$tileName step=$step/$totalSteps attempt=$attempt bytes=${target.length()} durationMs=$durationMs",
+                    "Tile complete tile=$tileName step=$step/$totalSteps attempt=$attempt bytes=${target.length()} " +
+                        "durationMs=$durationMs",
                 )
                 return
             } catch (error: Throwable) {
@@ -459,12 +461,13 @@ internal class BRouterTileDownloader(
                 }
                 PhoneDownloadDiagnostics.warn(
                     "BRouter",
-                    "Retry tile=$tileName step=$step/$totalSteps attempt=$attempt/$MAX_DOWNLOAD_ATTEMPTS reason=${summarizeThrowable(error)}",
+                    "Retry tile=$tileName step=$step/$totalSteps attempt=$attempt/$MAX_DOWNLOAD_ATTEMPTS " +
+                        "reason=${summarizeThrowable(error)}",
                 )
                 delay(RETRY_BACKOFF_BASE_MS * attempt.toLong())
             }
         }
-        throw lastFailure ?: IllegalStateException("Routing download failed for $tileName.")
+        throw lastFailure ?: error("Routing download failed for $tileName.")
     }
 
     @Suppress(
@@ -580,7 +583,7 @@ internal class BRouterTileDownloader(
                     throw IOException("Downloaded routing pack is invalid: $tileName")
                 }
                 if (temp.length() <= 0L) {
-                    throw IllegalStateException("Downloaded routing pack is empty: $tileName")
+                    error("Downloaded routing pack is empty: $tileName")
                 }
                 val expectedBytes = temp.length()
                 if (target.exists() && !target.delete()) {

@@ -373,7 +373,7 @@ class HttpTransferServer :
         val connectors = newServer.engine.resolvedConnectors()
         val connector =
             connectors.firstOrNull()
-                ?: throw IllegalStateException("Failed to bind server port")
+                ?: error("Failed to bind server port")
         val port = connector.port
 
         Log.d(TAG, "HTTP connectors=${connectors.size} port=$port")
@@ -477,7 +477,7 @@ class HttpTransferServer :
             val responseStream = this
             val input =
                 active.context.contentResolver.openInputStream(active.fileUri)
-                    ?: throw IllegalStateException("Cannot open input stream")
+                    ?: error("Cannot open input stream")
 
             input.use { raw ->
                 coroutineScope {
@@ -711,7 +711,7 @@ class HttpTransferServer :
             }.onSuccess { return }
             delay(SERVER_READY_POLL_DELAY_MS)
         }
-        throw IllegalStateException("HTTP server did not become reachable on $host:$port")
+        error("HTTP server did not become reachable on $host:$port")
     }
 
     private fun generateTransferToken(): String {

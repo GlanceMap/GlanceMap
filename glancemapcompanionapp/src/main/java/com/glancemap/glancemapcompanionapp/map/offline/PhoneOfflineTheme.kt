@@ -3,6 +3,7 @@ package com.glancemap.glancemapcompanionapp.map.offline
 import android.content.Context
 import android.content.res.AssetManager
 import android.util.Log
+import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
 import com.glancemap.glancemapwearos.domain.model.maps.theme.RenderThemeSource
 import org.mapsforge.map.android.rendertheme.AssetsRenderTheme
 import org.mapsforge.map.rendertheme.XmlRenderTheme
@@ -256,6 +257,10 @@ internal object PhoneOfflineThemeCatalog {
                 PHONE_OFFLINE_THEME_TAG,
                 "Unable to construct offline theme ${resolved.themeId}/${resolved.styleId}.",
                 error,
+            )
+            PhoneDebugCapture.log(
+                PHONE_OFFLINE_THEME_TAG,
+                "WARN theme construction failed ${error.javaClass.simpleName}",
             )
         }.getOrElse { PhoneOfflineRenderTheme(MapsforgeThemes.DEFAULT, fallbackUsed = true) }
     }

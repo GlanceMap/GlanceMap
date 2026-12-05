@@ -161,7 +161,8 @@ internal class BatchTransferRunner(
         )
         PhoneTransferDiagnostics.log(
             "Batch",
-            "Preflight finished in ${SystemClock.elapsedRealtime() - preflightStartMs}ms conflicts=${conflicts.size} transfer=${itemsToTransfer.size}",
+            "Preflight finished in ${SystemClock.elapsedRealtime() - preflightStartMs}ms " +
+                "conflicts=${conflicts.size} transfer=${itemsToTransfer.size}",
         )
 
         if (conflicts.isNotEmpty()) {
@@ -201,7 +202,11 @@ internal class BatchTransferRunner(
         }
 
         if (conflicts.isNotEmpty()) {
-            uiUpdater.update(0f, "Skipped ${conflicts.size} file(s) already on watch. Transferring ${itemsToTransfer.size}…")
+            uiUpdater.update(
+                0f,
+                "Skipped ${conflicts.size} file(s) already on watch. Transferring " +
+                    "${itemsToTransfer.size}…",
+            )
         }
 
         var selectionContext =
@@ -269,7 +274,8 @@ internal class BatchTransferRunner(
         )
         PhoneTransferDiagnostics.log(
             "Batch",
-            "Strategy plan wifiAvailable=${selectionContext.wifiAvailable} preferSharedHttp=${selectionContext.preferSharedHttpForBatch} counts=$strategyCounts",
+            "Strategy plan wifiAvailable=${selectionContext.wifiAvailable} " +
+                "preferSharedHttp=${selectionContext.preferSharedHttpForBatch} counts=$strategyCounts",
         )
 
         val anyRequiresWifi = transferPlans.any { TransferStrategyFactory.usesWifi(it.strategyKind) }
@@ -298,11 +304,11 @@ internal class BatchTransferRunner(
 
             if (anyRequiresWifi) {
                 if (!selectionContext.wifiAvailable) {
-                    throw IllegalStateException(wifiRequiredMessage(watchWifiStatus))
+                    error(wifiRequiredMessage(watchWifiStatus))
                 }
                 val ip = TransferUtils.getWifiIpAddress(context)
                 if (ip.isNullOrBlank()) {
-                    throw IllegalStateException(wifiRequiredMessage(watchWifiStatus))
+                    error(wifiRequiredMessage(watchWifiStatus))
                 }
             }
 
@@ -413,7 +419,7 @@ internal class BatchTransferRunner(
                                     },
                                     diagnosticContext = "transferId=$transferId file=$safeFileName",
                                 ),
-                        ) ?: throw IllegalStateException("Failed to compute SHA-256 for ${item.displayName}")
+                        ) ?: error("Failed to compute SHA-256 for ${item.displayName}")
                     }
 
                 var metadata =
@@ -558,7 +564,9 @@ internal class BatchTransferRunner(
                             result =
                                 TransferResult(
                                     success = false,
-                                    message = "${HttpTransferServer.RESULT_HTTP_RECONNECT_TIMEOUT_PREFIX} detail=Watch did not answer after reconnect for ${item.displayName}",
+                                    message =
+                                        "${HttpTransferServer.RESULT_HTTP_RECONNECT_TIMEOUT_PREFIX} " +
+                                            "detail=Watch did not answer after reconnect for ${item.displayName}",
                                 )
                             break
                         }
@@ -599,7 +607,8 @@ internal class BatchTransferRunner(
                             )
                             PhoneTransferDiagnostics.warn(
                                 "Batch",
-                                "Prefer channel for remaining batch after file=${item.displayName} reason=${result.message}",
+                                "Prefer channel for remaining batch after file=${item.displayName} " +
+                                    "reason=${result.message}",
                             )
                         }
                         uiUpdater.update(
@@ -627,7 +636,7 @@ internal class BatchTransferRunner(
                 control.throwIfCancellationRequested()
                 result = normalizeRetryFileExists(result)
 
-                if (!result.success) throw IllegalStateException(toUserFacingTransferError(result))
+                if (!result.success) error(toUserFacingTransferError(result))
                 val fileDurationMs = SystemClock.elapsedRealtime() - fileStartMs
                 val fileSizeMiB = item.size / (1024.0 * 1024.0)
                 val fileSpeedMiBps = if (fileDurationMs > 0) fileSizeMiB / (fileDurationMs / 1000.0) else 0.0

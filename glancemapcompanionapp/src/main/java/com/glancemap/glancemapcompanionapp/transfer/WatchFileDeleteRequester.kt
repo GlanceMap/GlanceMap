@@ -2,6 +2,7 @@ package com.glancemap.glancemapcompanionapp.transfer
 
 import android.net.Uri
 import android.util.Log
+import com.glancemap.glancemapcompanionapp.diagnostics.PhoneTransferDiagnostics
 import com.glancemap.glancemapcompanionapp.transfer.datalayer.DataLayerPaths
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.withTimeoutOrNull
@@ -44,6 +45,7 @@ class WatchFileDeleteRequester(
             withTimeoutOrNull(REQUEST_TIMEOUT_MS) { deferred.await() }
         } catch (e: Exception) {
             Log.e(TAG, "Delete request failed for '$fileName'", e)
+            PhoneTransferDiagnostics.warn("Delete", "delete request failed ${e.javaClass.simpleName}")
             null
         } finally {
             pendingRequests.remove(requestId)?.cancel()
@@ -60,6 +62,7 @@ class WatchFileDeleteRequester(
             pendingRequests.remove(requestId)?.complete(ok)
         }.onFailure {
             Log.w(TAG, "Failed to parse delete-file result", it)
+            PhoneTransferDiagnostics.warn("Delete", "delete result parse failed ${it.javaClass.simpleName}")
         }
     }
 

@@ -262,6 +262,10 @@ class FileTransferService : LifecycleService() {
         val crashHandler =
             CoroutineExceptionHandler { _, throwable ->
                 Log.e(TAG, "Unhandled transfer coroutine failure", throwable)
+                PhoneTransferDiagnostics.warn(
+                    "Service",
+                    "unhandled transfer coroutine failure ${throwable.javaClass.simpleName}",
+                )
                 val message =
                     when (throwable) {
                         is OutOfMemoryError ->
@@ -427,7 +431,8 @@ class FileTransferService : LifecycleService() {
                 if (transferId != currentTransferId) {
                     PhoneTransferDiagnostics.warn(
                         "Service",
-                        "Ignoring watch status id=$transferId active=$currentTransferId phase=${json.optString("phase", "")}",
+                        "Ignoring watch status id=$transferId active=$currentTransferId " +
+                            "phase=${json.optString("phase", "")}",
                     )
                     return
                 }

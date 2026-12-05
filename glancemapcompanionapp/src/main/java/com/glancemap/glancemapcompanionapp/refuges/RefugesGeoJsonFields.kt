@@ -231,8 +231,8 @@ internal fun parseBbox(input: String): BBox {
             .split(",")
             .map { it.trim() }
             .filter { it.isNotBlank() }
-    if (parts.size != 4) {
-        throw IllegalArgumentException("BBox must be: minLon,minLat,maxLon,maxLat")
+    require(parts.size == 4) {
+        "BBox must be: minLon,minLat,maxLon,maxLat"
     }
     val minLon =
         parts[0].toDoubleOrNull()
@@ -246,23 +246,24 @@ internal fun parseBbox(input: String): BBox {
     val maxLat =
         parts[3].toDoubleOrNull()
             ?: throw IllegalArgumentException("Invalid maxLat in bbox.")
-    if (minLon >= maxLon || minLat >= maxLat) {
-        throw IllegalArgumentException("BBox min values must be smaller than max values.")
+    require(!(minLon >= maxLon || minLat >= maxLat)) {
+        "BBox min values must be smaller than max values."
     }
-    if (minLon < -180.0 || maxLon > 180.0 || minLat < -90.0 || maxLat > 90.0) {
-        throw IllegalArgumentException("BBox coordinates are out of valid range.")
+    require(!(minLon < -180.0 || maxLon > 180.0 || minLat < -90.0 || maxLat > 90.0)) {
+        "BBox coordinates are out of valid range."
     }
 
     val lonSpan = maxLon - minLon
     val latSpan = maxLat - minLat
     val area = lonSpan * latSpan
-    if (lonSpan > REFUGES_MAX_LON_SPAN_DEGREES ||
-        latSpan > REFUGES_MAX_LAT_SPAN_DEGREES ||
-        area > REFUGES_MAX_BBOX_AREA_DEGREES
+    require(
+        !(
+            lonSpan > REFUGES_MAX_LON_SPAN_DEGREES ||
+                latSpan > REFUGES_MAX_LAT_SPAN_DEGREES ||
+                area > REFUGES_MAX_BBOX_AREA_DEGREES
+        ),
     ) {
-        throw IllegalArgumentException(
-            "Selected area is too large. Please choose a smaller region.",
-        )
+        "Selected area is too large. Please choose a smaller region."
     }
 
     return BBox(minLon = minLon, minLat = minLat, maxLon = maxLon, maxLat = maxLat)
@@ -281,9 +282,7 @@ internal fun readResponseText(
             val read = input.read(buffer)
             if (read < 0) break
             if (total + read > maxBytes) {
-                throw IllegalStateException(
-                    "Refuges response is too large. Please use a smaller area.",
-                )
+                error("Refuges response is too large. Please use a smaller area.")
             }
             System.arraycopy(buffer, 0, out, total, read)
             total += read

@@ -2,6 +2,7 @@ package com.glancemap.glancemapcompanionapp.map.offline
 
 import android.content.Context
 import android.util.Log
+import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
 import org.mapsforge.map.rendertheme.XmlRenderThemeStyleLayer
 import org.xmlpull.v1.XmlPullParser
 import org.xmlpull.v1.XmlPullParserFactory
@@ -178,6 +179,10 @@ internal object PhoneOfflineThemeOverlayCatalog {
             menu.overlaysFor(styleMenuStyleId(config, menu))
         }.onFailure {
             Log.w(PHONE_OFFLINE_THEME_MENU_TAG, "Unable to read overlay choices for ${config.themeId}.")
+            PhoneDebugCapture.log(
+                PHONE_OFFLINE_THEME_MENU_TAG,
+                "WARN overlay choices unreadable ${it.javaClass.simpleName}",
+            )
         }.getOrDefault(emptyList())
     }
 

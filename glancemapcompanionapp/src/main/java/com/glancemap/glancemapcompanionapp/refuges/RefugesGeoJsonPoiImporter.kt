@@ -126,7 +126,8 @@ class RefugesGeoJsonPoiImporter(
                         )
                         PhoneDownloadDiagnostics.log(
                             "Refuges",
-                            "Cache hit bbox=$bboxQuery file=${cached.fileName} points=${cached.pointCount} categories=${cached.categoryCount}",
+                            "Cache hit bbox=$bboxQuery file=${cached.fileName} points=${cached.pointCount} " +
+                                "categories=${cached.categoryCount}",
                         )
                         reportProgress?.invoke(94, "Using existing Refuges.info POI…")
                         return@withContext cached
@@ -156,7 +157,7 @@ class RefugesGeoJsonPoiImporter(
                     "Parsed bbox=$bboxQuery points=${points.size} fetchDurationMs=$fetchDurationMs",
                 )
                 if (points.isEmpty()) {
-                    throw IllegalStateException("No Refuges.info points found in this area.")
+                    error("No Refuges.info points found in this area.")
                 }
 
                 reportProgress?.invoke(78, "Saving Refuges.info POI…")
@@ -206,7 +207,8 @@ class RefugesGeoJsonPoiImporter(
                 val durationMs = SystemClock.elapsedRealtime() - startedAtMs
                 PhoneDownloadDiagnostics.log(
                     "Refuges",
-                    "Complete bbox=$bboxQuery file=${result.fileName} points=${result.pointCount} categories=${result.categoryCount} writeDurationMs=$writeDurationMs durationMs=$durationMs",
+                    "Complete bbox=$bboxQuery file=${result.fileName} points=${result.pointCount} " +
+                        "categories=${result.categoryCount} writeDurationMs=$writeDurationMs durationMs=$durationMs",
                 )
                 result
             } catch (error: Throwable) {
@@ -229,7 +231,7 @@ class RefugesGeoJsonPoiImporter(
     suspend fun importLast(reportProgress: ((percent: Int, status: String) -> Unit)? = null): RefugesImportResult {
         val last =
             getLastRequest()
-                ?: throw IllegalStateException("No previous Refuges import request found.")
+                ?: error("No previous Refuges import request found.")
         return importFromBbox(
             bboxInput = last.bbox,
             fileNameInput = last.fileName,
@@ -255,7 +257,7 @@ class RefugesGeoJsonPoiImporter(
                     allowedTypeIds = defaultPointTypeIds(),
                 )
             if (points.isEmpty()) {
-                throw IllegalStateException("No point features found in GeoJSON.")
+                error("No point features found in GeoJSON.")
             }
 
             val outputDir = PhoneOfflineStorage(context).poiDirectory().apply { mkdirs() }
@@ -364,18 +366,16 @@ class RefugesGeoJsonPoiImporter(
                 val detail = body.take(220).replace('\n', ' ').trim()
                 PhoneDownloadDiagnostics.warn(
                     "Refuges",
-                    "HTTP error bbox=$bboxQuery typePoints=$requestedTypePoints code=$code durationMs=$durationMs detail=${detail.ifBlank {
-                        "na"
-                    }}",
+                    "HTTP error bbox=$bboxQuery typePoints=$requestedTypePoints code=$code durationMs=$durationMs " +
+                        "detail=${detail.ifBlank { "na" }}",
                 )
-                throw IllegalStateException(
-                    "Refuges API failed ($code). ${detail.ifBlank { "Please try again." }}",
-                )
+                error("Refuges API failed ($code). ${detail.ifBlank { "Please try again." }}")
             }
 
             PhoneDownloadDiagnostics.log(
                 "Refuges",
-                "HTTP complete bbox=$bboxQuery typePoints=$requestedTypePoints code=$code responseChars=${body.length} durationMs=$durationMs",
+                "HTTP complete bbox=$bboxQuery typePoints=$requestedTypePoints code=$code " +
+                    "responseChars=${body.length} durationMs=$durationMs",
             )
             return JSONObject(body)
         } finally {
@@ -810,7 +810,7 @@ class RefugesGeoJsonPoiImporter(
             val categoryKey = "${point.typeId ?: -1}|${categoryName.lowercase(Locale.ROOT)}"
             val categoryId =
                 categoryIds[categoryKey]
-                    ?: throw IllegalStateException("Missing POI category mapping.")
+                    ?: error("Missing POI category mapping.")
 
             var resolvedId = point.sourceId ?: nextId
             if (resolvedId <= 0L) resolvedId = nextId

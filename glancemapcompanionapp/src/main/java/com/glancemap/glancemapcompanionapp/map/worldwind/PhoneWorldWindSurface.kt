@@ -32,6 +32,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
 import com.glancemap.glancemapcompanionapp.map.OnlineMapProvider
 import com.glancemap.glancemapcompanionapp.map.PhoneMapCameraCommand
 import com.glancemap.glancemapcompanionapp.map.PhoneMapCoordinate
@@ -590,6 +591,7 @@ internal fun PhoneWorldWindSurface(
                     }
                 }.getOrElse { error ->
                     Log.e("PhoneWorldWind", "Unable to initialize WorldWind", error)
+                    PhoneDebugCapture.log("PhoneWorldWind", "WARN init failed ${error.javaClass.simpleName}")
                     failure = true
                     View(viewContext)
                 }

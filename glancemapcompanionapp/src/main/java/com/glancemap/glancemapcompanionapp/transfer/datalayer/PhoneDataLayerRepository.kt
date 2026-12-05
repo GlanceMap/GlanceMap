@@ -238,7 +238,7 @@ internal class PhoneDataLayerRepository(
                 if (!reconnected) delay(SEND_RETRY_DELAY_MS)
             }
         }
-        throw lastError ?: IllegalStateException("sendMessage failed")
+        throw lastError ?: error("sendMessage failed")
     }
 
     suspend fun sendCancelTransfer(

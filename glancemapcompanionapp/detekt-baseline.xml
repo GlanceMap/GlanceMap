@@ -3,10 +3,6 @@
   <ManuallySuppressedIssues/>
   <CurrentIssues>
     <ID>ComplexCondition:GpxWaypointPoiImporter.kt$GpxWaypointPoiImporter$lat != null &amp;&amp; lon != null &amp;&amp; lat.isFinite() &amp;&amp; lon.isFinite()</ID>
-    <ID>ComplexCondition:MapsforgeMapBoundsParser.kt$MapsforgeMapBoundsParser$!minLat.isFinite() || !minLon.isFinite() || !maxLat.isFinite() || !maxLon.isFinite()</ID>
-    <ID>ComplexCondition:MapsforgeMapBoundsParser.kt$MapsforgeMapBoundsParser$minLat &lt; -90.0 || maxLat &gt; 90.0 || minLon &lt; -180.0 || maxLon &gt; 180.0</ID>
-    <ID>ComplexCondition:OsmOverpassPoiImporter.kt$OsmOverpassPoiImporter$minLon &lt; -180.0 || maxLon &gt; 180.0 || minLat &lt; -90.0 || maxLat &gt; 90.0</ID>
-    <ID>ComplexCondition:RefugesGeoJsonFields.kt$minLon &lt; -180.0 || maxLon &gt; 180.0 || minLat &lt; -90.0 || maxLat &gt; 90.0</ID>
     <ID>ComplexCondition:RefugesRegionPresetRepository.kt$RefugesRegionPresetRepository$!minLon.isFinite() || !minLat.isFinite() || !maxLon.isFinite() || !maxLat.isFinite()</ID>
     <ID>ComplexCondition:RefugesRegionPresetRepository.kt$RefugesRegionPresetRepository$lon.isFinite() &amp;&amp; lat.isFinite() &amp;&amp; abs(lon) &lt;= 180.0 &amp;&amp; abs(lat) &lt;= 90.0</ID>
     <ID>ComplexCondition:RefugesRegionPresetRepository.kt$RefugesRegionPresetRepository$minLon &lt; -180.0 || maxLon &gt; 180.0 || minLat &lt; -90.0 || maxLat &gt; 90.0</ID>
@@ -16,9 +12,7 @@
     <ID>CyclomaticComplexMethod:HttpTransferServer.kt$HttpTransferServer$private suspend fun handleDownload( call: io.ktor.server.application.ApplicationCall, active: ActiveDownload, )</ID>
     <ID>CyclomaticComplexMethod:MessageClientStrategy.kt$MessageClientStrategy$override suspend fun transfer( context: Context, fileUri: Uri, targetNodeId: String, metadata: TransferMetadata, ackDeferred: CompletableDeferred&lt;TransferResult&gt;, awaitIfPaused: suspend () -&gt; Unit, onProgress: (Float, String) -&gt; Unit, ): TransferResult</ID>
     <ID>CyclomaticComplexMethod:OsmOverpassPoiImporter.kt$OsmOverpassPoiImporter$private fun fetchTilePointsOnce( bbox: BBox, tileLabel: String, requestLabel: String, selectedCategories: List&lt;OsmPoiImportCategory&gt;, segment: OsmOverpassProgressSegment, reportProgress: ((percent: Int, status: String) -&gt; Unit)?, ): List&lt;PoiSqlitePoint&gt;</ID>
-    <ID>CyclomaticComplexMethod:OsmOverpassPoiImporter.kt$OsmOverpassPoiImporter$private fun parseBbox(input: String): BBox</ID>
     <ID>CyclomaticComplexMethod:OsmOverpassPoiImporter.kt$OsmOverpassPoiImporter$private fun parseOverpassResponse( body: String, tileLabel: String, segment: OsmOverpassProgressSegment, reportProgress: ((percent: Int, status: String) -&gt; Unit)?, ): List&lt;PoiSqlitePoint&gt;</ID>
-    <ID>CyclomaticComplexMethod:RefugesGeoJsonFields.kt$internal fun parseBbox(input: String): BBox</ID>
     <ID>CyclomaticComplexMethod:RefugesGeoJsonPoiImporter.kt$RefugesGeoJsonPoiImporter$private fun inferPoiTag( typeLabel: String, sym: String, icon: String, ): Pair&lt;String, String&gt;</ID>
     <ID>CyclomaticComplexMethod:RefugesGeoJsonPoiImporter.kt$RefugesGeoJsonPoiImporter$private fun parsePoints( root: JSONObject, allowedTypeIds: Set&lt;Int&gt;, ): List&lt;ParsedPoint&gt;</ID>
     <ID>CyclomaticComplexMethod:TransferTextFormatter.kt$TransferTextFormatter$fun buildNotificationPresentation( rawText: String, progress: Int, isPaused: Boolean, showTechnicalDetails: Boolean, ): NotificationTextPresentation</ID>
@@ -67,7 +61,6 @@
     <ID>LongParameterList:OsmOverpassPoiImporter.kt$OsmOverpassPoiImporter$( tile: BBox, tileLabel: String, requestLabel: String, tileIndex: Int, totalTiles: Int, selectedCategories: List&lt;OsmPoiImportCategory&gt;, writer: PoiSqliteStreamingWriter, segment: OsmOverpassProgressSegment, reportProgress: ((percent: Int, status: String) -&gt; Unit)?, splitDepth: Int = 0, )</ID>
     <ID>LongParameterList:TransferStrategy.kt$TransferStrategy$( context: Context, fileUri: Uri, targetNodeId: String, metadata: TransferMetadata, ackDeferred: CompletableDeferred&lt;TransferResult&gt;, awaitIfPaused: suspend () -&gt; Unit, onProgress: (Float, String) -&gt; Unit, )</ID>
     <ID>LoopWithTooManyJumpStatements:BRouterTileDownloader.kt$BRouterTileDownloader$while</ID>
-    <ID>LoopWithTooManyJumpStatements:BatchTransferRunner.kt$BatchTransferRunner$for</ID>
     <ID>LoopWithTooManyJumpStatements:BatchTransferRunner.kt$BatchTransferRunner$while</ID>
     <ID>LoopWithTooManyJumpStatements:FileExistenceChecker.kt$FileExistenceChecker$for</ID>
     <ID>LoopWithTooManyJumpStatements:HttpTransferServer.kt$HttpTransferServer$while</ID>
@@ -80,47 +73,22 @@
     <ID>LoopWithTooManyJumpStatements:WatchInstalledMapsRequester.kt$WatchInstalledMapsRequester$for</ID>
     <ID>MatchingDeclarationName:FileTransferUriSupport.kt$PreparedUriSelection</ID>
     <ID>MaxLineLength:ArkluzLiveTrackingClient.kt$private fun todayForArkluz(): String</ID>
-    <ID>MaxLineLength:BRouterTileDownloader.kt$BRouterTileDownloader$"Complete bbox=$normalizedBbox tileCount=${tileNames.size} downloaded=$downloaded skipped=$skipped durationMs=$durationMs"</ID>
-    <ID>MaxLineLength:BRouterTileDownloader.kt$BRouterTileDownloader$"Retry tile=$tileName step=$step/$totalSteps attempt=$attempt/$MAX_DOWNLOAD_ATTEMPTS reason=${summarizeThrowable(error)}"</ID>
-    <ID>MaxLineLength:BRouterTileDownloader.kt$BRouterTileDownloader$"Tile complete tile=$tileName step=$step/$totalSteps attempt=$attempt bytes=${target.length()} durationMs=$durationMs"</ID>
     <ID>MaxLineLength:BRouterTileDownloader.kt$RoutingBBox$fun asQueryString(): String</ID>
-    <ID>MaxLineLength:BatchTransferRunner.kt$BatchTransferRunner$"Prefer channel for remaining batch after file=${item.displayName} reason=${result.message}"</ID>
-    <ID>MaxLineLength:BatchTransferRunner.kt$BatchTransferRunner$"Preflight finished in ${SystemClock.elapsedRealtime() - preflightStartMs}ms conflicts=${conflicts.size} transfer=${itemsToTransfer.size}"</ID>
-    <ID>MaxLineLength:BatchTransferRunner.kt$BatchTransferRunner$"Strategy plan wifiAvailable=${selectionContext.wifiAvailable} preferSharedHttp=${selectionContext.preferSharedHttpForBatch} counts=$strategyCounts"</ID>
     <ID>MaxLineLength:BatchTransferRunner.kt$BatchTransferRunner$if (selectionContext.wifiAvailable) "unknownSize+wifi→HTTP" else "unknownSize+noWifi→CHANNEL"</ID>
-    <ID>MaxLineLength:BatchTransferRunner.kt$BatchTransferRunner$message = "${HttpTransferServer.RESULT_HTTP_RECONNECT_TIMEOUT_PREFIX} detail=Watch did not answer after reconnect for ${item.displayName}"</ID>
-    <ID>MaxLineLength:BatchTransferRunner.kt$BatchTransferRunner$uiUpdater.update(0f, "Skipped ${conflicts.size} file(s) already on watch. Transferring ${itemsToTransfer.size}…")</ID>
     <ID>MaxLineLength:BatchTransferRunner.kt$BatchTransferRunner$val</ID>
     <ID>MaxLineLength:CompanionDiagnosticsEmailComposer.kt$CompanionDiagnosticsEmailComposer$fun hasSavedPhoneDiagnostics(context: Context): Boolean</ID>
     <ID>MaxLineLength:FileExistenceChecker.kt$FileExistenceChecker$"Batch exists check returned ${result.size}/${fileNames.size} items for id=$requestId; falling back"</ID>
     <ID>MaxLineLength:FileExistenceChecker.kt$FileExistenceChecker$PhoneTransferDiagnostics.warn("Exists", "Batch check timeout requestId=$requestId timeoutMs=$timeoutMs")</ID>
-    <ID>MaxLineLength:FileTransferService.kt$FileTransferService$"Ignoring watch status id=$transferId active=$currentTransferId phase=${json.optString("phase", "")}"</ID>
     <ID>MaxLineLength:FileTransferService.kt$FileTransferService$is PhoneDataLayerEvent.BatchExistsResult -&gt; existenceChecker.handleBatchExistsResult(event.payload)</ID>
     <ID>MaxLineLength:FileTransferService.kt$FileTransferService$is PhoneDataLayerEvent.MapListResult -&gt; installedMapsRequester.handleMapListResult(event.payload)</ID>
     <ID>MaxLineLength:FileTransferService.kt$FileTransferService$suspend fun requestInstalledMaps(nodeId: String): WatchInstalledMapsRequester.Result</ID>
     <ID>MaxLineLength:GpxWaypointPoiImporter.kt$GpxWaypointPoiImporter.Companion$pattern = "^(turn|continue|keep|bear|head|take|follow|arrive|destination|u[- ]?turn|roundabout|at the roundabout|tournez|continuer|prenez|suivre|arrivee|abbiegen|weiter|nehmen|ziel|svolta|continua|prendi|arrivo|gire|tome|llegada)\\b"</ID>
-    <ID>MaxLineLength:OsmOverpassPoiImporter.kt$OsmOverpassPoiImporter$"Complete bbox=$bboxLabel file=${result.fileName} points=${result.pointCount} categories=${result.categoryCount} durationMs=$durationMs"</ID>
-    <ID>MaxLineLength:OsmOverpassPoiImporter.kt$OsmOverpassPoiImporter$"HTTP error label=$requestLabel code=$code durationMs=$durationMs detail=${sanitizeRemoteHttpDetail(responseBody)}"</ID>
-    <ID>MaxLineLength:OsmOverpassPoiImporter.kt$OsmOverpassPoiImporter$"Plan bbox=${bbox.asRefugesQueryParam()} tileCount=${tiles.size} categories=${selectedCategories.joinToString(",") { it.id }}"</ID>
-    <ID>MaxLineLength:OsmOverpassPoiImporter.kt$OsmOverpassPoiImporter$"Retry scheduled label=$requestLabel attempt=$attempt/$MAX_REQUEST_ATTEMPTS delayMs=$retryDelayMs reason=${summarizeThrowable(error)} status=${busyStatus?.message ?: "unavailable"}"</ID>
-    <ID>MaxLineLength:OsmOverpassPoiImporter.kt$OsmOverpassPoiImporter$"Split preferred label=$requestLabel attempt=$attempt/$MAX_REQUEST_ATTEMPTS reason=${summarizeThrowable(error)} status=${busyStatus?.message ?: "unavailable"}"</ID>
-    <ID>MaxLineLength:OsmOverpassPoiImporter.kt$OsmOverpassPoiImporter$"Start bbox=$bboxLabel file=$safeFileName categories=${selectedCategories.joinToString(",") { it.id }}"</ID>
-    <ID>MaxLineLength:OsmOverpassPoiImporter.kt$OsmOverpassPoiImporter$"Tile complete label=$requestLabel points=${points.size} responseChars=${responseBody.length} durationMs=$durationMs"</ID>
-    <ID>MaxLineLength:OsmOverpassPoiImporter.kt$OsmOverpassPoiImporter$"download_complete label=$requestLabel bytes=$downloadedResponseBytes contentLength=$contentLength elapsedMs=${SystemClock.elapsedRealtime() - requestStartedAtMs}"</ID>
-    <ID>MaxLineLength:OsmOverpassPoiImporter.kt$OsmOverpassPoiImporter$"parse_complete label=$requestLabel points=${points.size} elapsedMs=${SystemClock.elapsedRealtime() - requestStartedAtMs}"</ID>
-    <ID>MaxLineLength:OsmOverpassPoiImporter.kt$OsmOverpassPoiImporter$"request_body_sent label=$requestLabel elapsedMs=${SystemClock.elapsedRealtime() - requestStartedAtMs} bodyBytes=${bodyBytes.size}"</ID>
-    <ID>MaxLineLength:OsmOverpassPoiImporter.kt$OsmOverpassPoiImporter$"response_headers_received label=$requestLabel code=$code contentLength=$contentLength elapsedMs=${SystemClock.elapsedRealtime() - requestStartedAtMs}"</ID>
-    <ID>MaxLineLength:OsmOverpassPoiImporter.kt$OsmOverpassPoiImporter$"status_check label=$requestLabel code=$code elapsedMs=${SystemClock.elapsedRealtime() - startedAtMs} summary=${summary.message}"</ID>
-    <ID>MaxLineLength:OsmOverpassPoiImporter.kt$OsmOverpassPoiImporter$"writer_append_complete label=$requestLabel inserted=$insertedCount requested=${tilePoints.size} elapsedMs=${SystemClock.elapsedRealtime() - appendStartedAtMs}"</ID>
     <ID>MaxLineLength:OsmOverpassPoiImporter.kt$OsmOverpassPoiImporter$if</ID>
     <ID>MaxLineLength:PrivacyPolicyActivity.kt$PrivacyPolicyActivity.Companion$document = COMPANION_CREDITS_AND_LEGAL_DOCUMENTS.first { it.assetPath == CREDITS_AND_THANKS_ASSET_PATH }</ID>
     <ID>MaxLineLength:RefugesGeoJsonPoiImporter.kt$RefugesGeoJsonPoiImporter$"${effectiveBounds.minLat},${effectiveBounds.minLon},${effectiveBounds.maxLat},${effectiveBounds.maxLon}"</ID>
-    <ID>MaxLineLength:RefugesGeoJsonPoiImporter.kt$RefugesGeoJsonPoiImporter$"Cache hit bbox=$bboxQuery file=${cached.fileName} points=${cached.pointCount} categories=${cached.categoryCount}"</ID>
-    <ID>MaxLineLength:RefugesGeoJsonPoiImporter.kt$RefugesGeoJsonPoiImporter$"Complete bbox=$bboxQuery file=${result.fileName} points=${result.pointCount} categories=${result.categoryCount} writeDurationMs=$writeDurationMs durationMs=$durationMs"</ID>
-    <ID>MaxLineLength:RefugesGeoJsonPoiImporter.kt$RefugesGeoJsonPoiImporter$"HTTP complete bbox=$bboxQuery typePoints=$requestedTypePoints code=$code responseChars=${body.length} durationMs=$durationMs"</ID>
     <ID>MaxLineLength:RefugesRegionPresetRepository.kt$RefugesRegionPresetRepository$private fun cacheUpdatedAtKey(mode: RefugesRegionPresetMode): String</ID>
-    <ID>MaxLineLength:TransferStrategyFactory.kt$TransferStrategyFactory$fun isMessageClientEligible(totalSizeBytes: Long): Boolean</ID>
     <ID>MaxLineLength:TransferStrategyFactory.kt$TransferStrategyFactory$fun</ID>
+    <ID>MaxLineLength:TransferStrategyFactory.kt$TransferStrategyFactory$fun isMessageClientEligible(totalSizeBytes: Long): Boolean</ID>
     <ID>NestedBlockDepth:BRouterTileDownloader.kt$BRouterTileDownloader$private fun copyWithProgress( input: InputStream, totalBytes: Long?, onProgress: (copiedBytes: Long, fraction: Double) -&gt; Unit, writeChunk: (buffer: ByteArray, length: Int) -&gt; Unit, )</ID>
     <ID>NestedBlockDepth:BatchTransferRunner.kt$BatchTransferRunner$suspend fun runBatch( fileUris: List&lt;Uri&gt;, targetNode: WatchNode, strategyFactory: TransferStrategyFactory, )</ID>
     <ID>NestedBlockDepth:FileTransferUriSupport.kt$internal suspend fun prepareSelectedUrisForTransfer( context: Context, uris: List&lt;Uri&gt;, refugesImporter: RefugesGeoJsonPoiImporter, gpxWaypointPoiImporter: GpxWaypointPoiImporter, maxGeoJsonImportBytes: Long, maxGpxWaypointImportBytes: Long, ): PreparedUriSelection</ID>
@@ -157,11 +125,8 @@
     <ID>ReturnCount:TransferUtils.kt$TransferUtils$private fun isPrivateIpv4(ip: String): Boolean</ID>
     <ID>SwallowedException:FileTransferService.kt$FileTransferService$ce: CancellationException</ID>
     <ID>ThrowsCount:BRouterTileDownloader.kt$BRouterTileDownloader$private suspend fun downloadTile( tileName: String, target: File, forceRefresh: Boolean, step: Int, totalSteps: Int, reportProgress: (fraction: Double, status: String, detail: String) -&gt; Unit, )</ID>
-    <ID>ThrowsCount:BatchTransferRunner.kt$BatchTransferRunner$suspend fun runBatch( fileUris: List&lt;Uri&gt;, targetNode: WatchNode, strategyFactory: TransferStrategyFactory, )</ID>
-    <ID>ThrowsCount:MapsforgeMapBoundsParser.kt$MapsforgeMapBoundsParser$private fun validateBounds( minLat: Double, minLon: Double, maxLat: Double, maxLon: Double, )</ID>
     <ID>ThrowsCount:OsmOverpassPoiImporter.kt$OsmOverpassPoiImporter$private fun fetchTilePointsOnce( bbox: BBox, tileLabel: String, requestLabel: String, selectedCategories: List&lt;OsmPoiImportCategory&gt;, segment: OsmOverpassProgressSegment, reportProgress: ((percent: Int, status: String) -&gt; Unit)?, ): List&lt;PoiSqlitePoint&gt;</ID>
     <ID>ThrowsCount:OsmOverpassPoiImporter.kt$OsmOverpassPoiImporter$private fun parseBbox(input: String): BBox</ID>
-    <ID>ThrowsCount:OsmOverpassPoiImporter.kt$OsmOverpassPoiImporter$private fun readResponseText( stream: InputStream?, maxBytes: Int, contentLength: Long = -1L, onProgress: ((bytesRead: Long, expectedBytes: Long) -&gt; Unit)? = null, ): String</ID>
     <ID>ThrowsCount:OsmOverpassPoiImporter.kt$OsmOverpassPoiImporter$private suspend fun fetchTilePointsWithRetry( tile: BBox, tileLabel: String, requestLabel: String, tileIndex: Int, totalTiles: Int, selectedCategories: List&lt;OsmPoiImportCategory&gt;, segment: OsmOverpassProgressSegment, reportProgress: ((percent: Int, status: String) -&gt; Unit)?, ): List&lt;PoiSqlitePoint&gt;</ID>
     <ID>ThrowsCount:RefugesGeoJsonFields.kt$internal fun parseBbox(input: String): BBox</ID>
     <ID>TooGenericExceptionCaught:BRouterTileDownloader.kt$BRouterTileDownloader$error: Throwable</ID>
@@ -190,45 +155,6 @@
     <ID>TooManyFunctions:RefugesGeoJsonPoiImporter.kt$RefugesGeoJsonPoiImporter</ID>
     <ID>TooManyFunctions:RefugesRegionPresetRepository.kt$RefugesRegionPresetRepository</ID>
     <ID>TooManyFunctions:TransferUtils.kt$TransferUtils</ID>
-    <ID>UseCheckOrError:BRouterTileDownloader.kt$BRouterTileDownloader$throw IllegalStateException("Downloaded routing pack is empty: $tileName")</ID>
-    <ID>UseCheckOrError:BRouterTileDownloader.kt$BRouterTileDownloader$throw lastFailure ?: IllegalStateException("Routing download failed for $tileName.")</ID>
-    <ID>UseCheckOrError:BatchTransferRunner.kt$BatchTransferRunner$throw IllegalStateException("Failed to compute SHA-256 for ${item.displayName}")</ID>
-    <ID>UseCheckOrError:FileTransferUriSupport.kt$throw IllegalStateException("Cannot read selected $kindLabel file.")</ID>
-    <ID>UseCheckOrError:HttpTransferServer.kt$HttpTransferServer$throw IllegalStateException("Cannot open input stream")</ID>
-    <ID>UseCheckOrError:HttpTransferServer.kt$HttpTransferServer$throw IllegalStateException("Failed to bind server port")</ID>
-    <ID>UseCheckOrError:HttpTransferServer.kt$HttpTransferServer$throw IllegalStateException("HTTP server did not become reachable on $host:$port")</ID>
-    <ID>UseCheckOrError:MapsforgeMapBoundsParser.kt$MapsforgeMapBoundsParser$throw IllegalStateException("Cannot open map file stream.")</ID>
-    <ID>UseCheckOrError:OsmOverpassPoiImporter.kt$OsmOverpassPoiImporter$throw IllegalStateException("No OpenStreetMap points found in this area.")</ID>
-    <ID>UseCheckOrError:OsmOverpassPoiImporter.kt$OsmOverpassPoiImporter$throw lastFailure ?: IllegalStateException("OSM Overpass import failed.")</ID>
-    <ID>UseCheckOrError:PhoneDataLayerRepository.kt$PhoneDataLayerRepository$throw lastError ?: IllegalStateException("sendMessage failed")</ID>
-    <ID>UseCheckOrError:PoiFileMerger.kt$PoiFileMerger$throw IllegalStateException("No source POI files found for merge.")</ID>
-    <ID>UseCheckOrError:PoiSqliteCodec.kt$PoiSqliteCodec$throw IllegalStateException("Missing POI category mapping.")</ID>
-    <ID>UseCheckOrError:PoiSqliteCodec.kt$PoiSqliteCodec$throw IllegalStateException("No POI points to write.")</ID>
-    <ID>UseCheckOrError:PoiSqliteCodec.kt$PoiSqliteStreamingWriter$throw IllegalStateException("No POI points to write.")</ID>
-    <ID>UseCheckOrError:RefugesGeoJsonFields.kt$throw IllegalStateException( "Refuges response is too large. Please use a smaller area.", )</ID>
-    <ID>UseCheckOrError:RefugesGeoJsonPoiImporter.kt$RefugesGeoJsonPoiImporter$throw IllegalStateException( "Refuges API failed ($code). ${detail.ifBlank { "Please try again." }}", )</ID>
-    <ID>UseCheckOrError:RefugesGeoJsonPoiImporter.kt$RefugesGeoJsonPoiImporter$throw IllegalStateException("Missing POI category mapping.")</ID>
-    <ID>UseCheckOrError:RefugesGeoJsonPoiImporter.kt$RefugesGeoJsonPoiImporter$throw IllegalStateException("No Refuges.info points found in this area.")</ID>
-    <ID>UseCheckOrError:RefugesGeoJsonPoiImporter.kt$RefugesGeoJsonPoiImporter$throw IllegalStateException("No point features found in GeoJSON.")</ID>
-    <ID>UseCheckOrError:RefugesGeoJsonPoiImporter.kt$RefugesGeoJsonPoiImporter$throw IllegalStateException("No previous Refuges import request found.")</ID>
-    <ID>UseCheckOrError:RefugesRegionPresetRepository.kt$RefugesRegionPresetRepository$throw IllegalStateException("No Refuges presets available from API.")</ID>
-    <ID>UseRequire:FileTransferUriSupport.kt$throw IllegalArgumentException( "$kindLabel is too large (${total / (1024 * 1024)}MB). Please use a smaller file.", )</ID>
     <ID>UseRequire:FileTransferUriSupport.kt$throw IllegalArgumentException( "GeoJSON is too large (${geoJsonSize / (1024 * 1024)}MB). Please use a smaller file.", )</ID>
-    <ID>UseRequire:MapsforgeMapBoundsParser.kt$MapsforgeMapBoundsParser$throw IllegalArgumentException("Invalid map header size.")</ID>
-    <ID>UseRequire:MapsforgeMapBoundsParser.kt$MapsforgeMapBoundsParser$throw IllegalArgumentException("Map bounding box is invalid.")</ID>
-    <ID>UseRequire:MapsforgeMapBoundsParser.kt$MapsforgeMapBoundsParser$throw IllegalArgumentException("Map bounding box is outside valid lat/lon range.")</ID>
-    <ID>UseRequire:MapsforgeMapBoundsParser.kt$MapsforgeMapBoundsParser$throw IllegalArgumentException("Map bounding box min values must be &lt; max values.")</ID>
-    <ID>UseRequire:MapsforgeMapBoundsParser.kt$MapsforgeMapBoundsParser$throw IllegalArgumentException("Selected file is not a mapsforge .map file.")</ID>
-    <ID>UseRequire:MapsforgeMapBoundsParser.kt$MapsforgeMapBoundsParser$throw IllegalArgumentException("Unsupported mapsforge file version: $fileVersion")</ID>
-    <ID>UseRequire:OsmOverpassPoiImporter.kt$OsmOverpassPoiImporter$throw IllegalArgumentException( "Selected area is too large. Please choose a smaller region.", )</ID>
-    <ID>UseRequire:OsmOverpassPoiImporter.kt$OsmOverpassPoiImporter$throw IllegalArgumentException("BBox coordinates are out of valid range.")</ID>
-    <ID>UseRequire:OsmOverpassPoiImporter.kt$OsmOverpassPoiImporter$throw IllegalArgumentException("BBox min values must be smaller than max values.")</ID>
-    <ID>UseRequire:OsmOverpassPoiImporter.kt$OsmOverpassPoiImporter$throw IllegalArgumentException("BBox must be: minLon,minLat,maxLon,maxLat")</ID>
-    <ID>UseRequire:OsmOverpassPoiImporter.kt$OsmOverpassPoiImporter$throw IllegalArgumentException("Select at least one OSM category.")</ID>
-    <ID>UseRequire:PoiFileMerger.kt$PoiFileMerger$throw IllegalArgumentException("No source POI files provided for merge.")</ID>
-    <ID>UseRequire:RefugesGeoJsonFields.kt$throw IllegalArgumentException( "Selected area is too large. Please choose a smaller region.", )</ID>
-    <ID>UseRequire:RefugesGeoJsonFields.kt$throw IllegalArgumentException("BBox coordinates are out of valid range.")</ID>
-    <ID>UseRequire:RefugesGeoJsonFields.kt$throw IllegalArgumentException("BBox min values must be smaller than max values.")</ID>
-    <ID>UseRequire:RefugesGeoJsonFields.kt$throw IllegalArgumentException("BBox must be: minLon,minLat,maxLon,maxLat")</ID>
   </CurrentIssues>
 </SmellBaseline>

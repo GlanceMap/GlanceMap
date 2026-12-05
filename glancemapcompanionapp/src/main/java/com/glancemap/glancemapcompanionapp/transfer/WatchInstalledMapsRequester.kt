@@ -1,6 +1,7 @@
 package com.glancemap.glancemapcompanionapp.transfer
 
 import android.util.Log
+import com.glancemap.glancemapcompanionapp.diagnostics.PhoneTransferDiagnostics
 import com.glancemap.glancemapcompanionapp.transfer.datalayer.DataLayerPaths
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -81,6 +82,7 @@ class WatchInstalledMapsRequester(
             throw cancellation
         } catch (e: Exception) {
             Log.e(TAG, "Map list request failed", e)
+            PhoneTransferDiagnostics.warn("Maps", "map list request failed ${e.javaClass.simpleName}")
             Result.Error(e)
         } finally {
             pendingRequests.remove(requestId)?.cancel()
@@ -115,6 +117,7 @@ class WatchInstalledMapsRequester(
             pendingRequests.remove(requestId)?.complete(maps to coverageAreas)
         }.onFailure {
             Log.w(TAG, "Failed to parse watch map list response", it)
+            PhoneTransferDiagnostics.warn("Maps", "map list parse failed ${it.javaClass.simpleName}")
         }
     }
 

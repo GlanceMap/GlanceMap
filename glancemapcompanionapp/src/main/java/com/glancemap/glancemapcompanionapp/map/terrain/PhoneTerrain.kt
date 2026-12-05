@@ -7,6 +7,7 @@ import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
 import android.util.Log
+import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
 import com.glancemap.glancemapcompanionapp.map.PhoneMapSettingsPreferences
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineDemSource
 import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorage
@@ -194,7 +195,10 @@ internal class PhoneElevationRepository(
             runCatching {
                 resolveDemFile(tileId)?.let { file -> openDemTile(file, tileId) }
             }.onFailure { error ->
-                if (logTileFailures) Log.w(PHONE_TERRAIN_TAG, "Could not read DEM $tileId", error)
+                if (logTileFailures) {
+                    Log.w(PHONE_TERRAIN_TAG, "Could not read DEM $tileId", error)
+                    PhoneDebugCapture.log(PHONE_TERRAIN_TAG, "WARN DEM read failed ${error.javaClass.simpleName}")
+                }
                 onTileFailure?.invoke(tileId, error)
             }
         val tile = loaded.getOrNull()
@@ -231,7 +235,13 @@ internal class PhoneElevationRepository(
             else ->
                 runCatching { phoneUnpackedDemFile(compressed, tileId, directory) != null }
                     .onFailure { error ->
-                        if (logTileFailures) Log.w(PHONE_TERRAIN_TAG, "Could not unpack DEM $tileId", error)
+                        if (logTileFailures) {
+                            Log.w(PHONE_TERRAIN_TAG, "Could not unpack DEM $tileId", error)
+                            PhoneDebugCapture.log(
+                                PHONE_TERRAIN_TAG,
+                                "WARN DEM unpack failed ${error.javaClass.simpleName}",
+                            )
+                        }
                     }.getOrDefault(false)
         }
     }
@@ -280,7 +290,13 @@ internal class PhoneElevationRepository(
             unpackedDirectory?.let { directory ->
                 runCatching { phoneUnpackedDemFile(file, tileId, directory) }
                     .onFailure { error ->
-                        if (logTileFailures) Log.w(PHONE_TERRAIN_TAG, "Could not unpack DEM $tileId", error)
+                        if (logTileFailures) {
+                            Log.w(PHONE_TERRAIN_TAG, "Could not unpack DEM $tileId", error)
+                            PhoneDebugCapture.log(
+                                PHONE_TERRAIN_TAG,
+                                "WARN DEM unpack failed ${error.javaClass.simpleName}",
+                            )
+                        }
                     }.getOrNull()
             }
         return unpacked?.let(::mapPhoneDemFile)

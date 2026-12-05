@@ -51,7 +51,7 @@ internal object PoiSqliteCodec {
                 point.copy(categoryName = categoryName, tags = sanitizedTags)
             }
         if (sanitizedPoints.isEmpty()) {
-            throw IllegalStateException("No POI points to write.")
+            error("No POI points to write.")
         }
 
         val byCategoryKey = linkedMapOf<String, String>()
@@ -193,7 +193,7 @@ internal object PoiSqliteCodec {
             val categoryKey = point.categoryName.lowercase(Locale.ROOT)
             val categoryId =
                 categoryIds[categoryKey]
-                    ?: throw IllegalStateException("Missing POI category mapping.")
+                    ?: error("Missing POI category mapping.")
 
             var resolvedId = point.sourceId ?: nextId
             if (resolvedId <= 0L) resolvedId = nextId
@@ -619,7 +619,7 @@ internal class PoiSqliteStreamingWriter(
     fun finish(): PoiSqliteWriteSummary {
         check(!finished) { "POI writer is already finished." }
         if (pointCount == 0) {
-            throw IllegalStateException("No POI points to write.")
+            error("No POI points to write.")
         }
 
         val metadata =
