@@ -59,48 +59,15 @@ import com.glancemap.glancemapcompanionapp.library.PhoneLibraryOrganizationStore
 import com.glancemap.glancemapcompanionapp.routes.MissionTripMapLayer
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.guidance.TrailGuidanceMode
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeoutOrNull
 
 internal val defaultPhoneMapCamera =
     PhoneMapCameraSnapshot(latitude = 20.0, longitude = 0.0, zoom = PHONE_MAP_DEFAULT_ZOOM)
-
-private const val PHONE_STORAGE_OPERATION_STOP_TIMEOUT_MS = 5_000L
-private const val PHONE_STORAGE_OPERATION_POLL_DELAY_MS = 50L
-private const val PHONE_STORAGE_RENDER_STOP_DELAY_MS = 100L
-
-private fun PhoneOfflineStorageMigrationPhase.isPhoneStorageMigrationActive(): Boolean =
-    this in
-        setOf(
-            PhoneOfflineStorageMigrationPhase.COPYING,
-            PhoneOfflineStorageMigrationPhase.VERIFYING,
-            PhoneOfflineStorageMigrationPhase.SWITCHING,
-            PhoneOfflineStorageMigrationPhase.CLEANUP,
-        )
-
-private fun storageChangeIsNoOp(
-    target: PhoneOfflineStorageLocation,
-    current: PhoneOfflineStorageLocation,
-    storage: PhoneOfflineStorage,
-    pending: PhoneOfflineStorageMigrationJournal?,
-): Boolean = target == current && !storage.needsCanonicalMigration() && (pending == null || pending.target != target)
-
-private fun phoneStorageOperationsActive(
-    bundleViewModel: PhoneOfflineBundleViewModel,
-    fileTransferViewModel: FileTransferViewModel,
-): Boolean =
-    listOf(
-        bundleViewModel.uiState.value.download is PhoneOfflineBundleDownloadState.Downloading,
-        fileTransferViewModel.uiState.value.isTransferring,
-        fileTransferViewModel.isImportingRefuges.value,
-        fileTransferViewModel.isDownloadingRouting.value,
-    ).any { it }
 
 /** Keeps Compose-owned MapLibre, permission, and GPX overlay sequencing in one visible flow. */
 @Suppress("CyclomaticComplexMethod", "LongMethod", "LongParameterList")
@@ -208,9 +175,11 @@ internal fun CompanionMapScreen(
     }
     val searchViewModel: PhoneMapSearchViewModel = viewModel()
     val searchState by searchViewModel.controller.state.collectAsStateWithLifecycle()
-    var onlinePlaceSearchEnabled by remember(generalSettingsPreferences) {
-        mutableStateOf(generalSettingsPreferences.isOnlineSearchEnabled())
-    }
+    val onlinePlaceSearchEnabledSlot =
+        remember(generalSettingsPreferences) {
+            mutableStateOf(generalSettingsPreferences.isOnlineSearchEnabled())
+        }
+    var onlinePlaceSearchEnabled by onlinePlaceSearchEnabledSlot
     val searchOpenSlot = rememberSaveable { mutableStateOf(false) }
     var searchOpen by searchOpenSlot
     val searchSelectionSlot =
@@ -355,9 +324,11 @@ internal fun CompanionMapScreen(
             mutableStateOf(generalSettingsPreferences.load())
         }
     var generalSettings by generalSettingsSlot
-    var compassSettings by remember(compassSettingsPreferences) {
-        mutableStateOf(compassSettingsPreferences.load())
-    }
+    val compassSettingsSlot =
+        remember(compassSettingsPreferences) {
+            mutableStateOf(compassSettingsPreferences.load())
+        }
+    var compassSettings by compassSettingsSlot
     val distanceMeasurementSlot =
         rememberSaveable(stateSaver = phoneMapDistanceMeasurementSaver) {
             mutableStateOf<PhoneMapDistanceMeasurement?>(null)
@@ -438,42 +409,22 @@ internal fun CompanionMapScreen(
     val terrainSlots =
         PhoneMapTerrainPanelSlots(terrainPreviewSlot, terrainPreviewRequestedSlot, terrainCenter, terrainTilt)
     val terrainTiltControl = remember { PhoneWorldWindTiltControl() }
-    val storageMigration = remember(context) { PhoneOfflineStorageMigration(context.applicationContext) }
-    var storageMigrationState by remember(storageMigration) {
-        mutableStateOf(
-            storageMigration.pending()?.let { journal ->
-                PhoneOfflineStorageMigrationState(
-                    phase =
-                        if (journal.phase == PhoneOfflineStorageMigrationPhase.COPYING ||
-                            journal.phase == PhoneOfflineStorageMigrationPhase.VERIFYING
-                        ) {
-                            PhoneOfflineStorageMigrationPhase.CANCELLED
-                        } else {
-                            journal.phase
-                        },
-                    source = journal.source,
-                    target = journal.target,
-                    message =
-                        migrationTextResources.getString(
-                            R.string.storage_migration_a_previous_data_move_can_be_resumed,
-                        ),
-                )
-            } ?: PhoneOfflineStorageMigrationState(),
-        )
-    }
+    val storageMove = rememberPhoneMapStorageMoveState(context)
     val terrainDataVersionSlot = remember { mutableStateOf(0L) }
     var terrainDataVersion by terrainDataVersionSlot
-    var storageMigrationJob by remember(storageMigration) { mutableStateOf<Job?>(null) }
     val hasElevationDataSlot = remember { mutableStateOf(false) }
     var hasElevationData by hasElevationDataSlot
     val liveMapPositionSlot = remember { mutableStateOf<PhoneMapLiveMetricsPosition?>(null) }
     var liveMapPosition by liveMapPositionSlot
-    var showOfflineThemeSelector by remember { mutableStateOf(false) }
-    var showOfflineBundleDownload by rememberSaveable { mutableStateOf(false) }
-    var elevationBundleAreaId by remember { mutableStateOf<String?>(null) }
+    val showOfflineThemeSelectorSlot = remember { mutableStateOf(false) }
+    val showOfflineBundleDownloadSlot = rememberSaveable { mutableStateOf(false) }
+    var showOfflineBundleDownload by showOfflineBundleDownloadSlot
+    val elevationBundleAreaIdSlot = remember { mutableStateOf<String?>(null) }
+    var elevationBundleAreaId by elevationBundleAreaIdSlot
     val offlineMapErrorSlot = remember { mutableStateOf<PhoneOfflineMapError?>(null) }
     var offlineMapError by offlineMapErrorSlot
-    var missingStartupOfflineMap by rememberSaveable { mutableStateOf(false) }
+    val missingStartupOfflineMapSlot = rememberSaveable { mutableStateOf(false) }
+    var missingStartupOfflineMap by missingStartupOfflineMapSlot
     val mapLibreRenderErrorsSlot = remember { mutableStateOf(PhoneMapLibreRenderErrorState()) }
     var mapLibreRenderErrors by mapLibreRenderErrorsSlot
     val mapLocationMessageSlot = remember { mutableStateOf<Int?>(null) }
@@ -612,59 +563,26 @@ internal fun CompanionMapScreen(
     val savedGpxGeometry = trackOverlays.savedGeometry
     val savedGpxFitSegments = trackOverlays.fitSegments
     val gpxOverlays = trackOverlays.overlays
-    val switchToOfflineMap: (PhoneOfflineMap) -> Unit = { selectedMap ->
-        mapUiState = mapUiState.nextComparisonSelectionRequest()
-        mapSourcePreference = mapSourcePreferences.saveOffline(selectedMap)
-        missingStartupOfflineMap = false
-        if (cameraState.publisher == PhoneMapCameraRenderer.BASE) {
-            mapRuntime.map
-                ?.cameraSnapshotOrNull(mapRuntime.mapView?.pixelRatio?.toDouble() ?: 1.0)
-                ?.let { cameraState = PhoneMapCameraState(it) }
-        }
-        liveMapPosition = null
-        mapRuntime = mapRuntime.invalidate()
-        mapUiState =
-            mapUiState
-                .changeBaseSource(PhoneMapSource.Offline(selectedMap))
-                .clearUnavailableComparison(offlineMaps)
-        offlineMapError = null
-        mapLocationMessage = null
-    }
-    val activateOnlineMap: (PhoneOnlineMapSource, Boolean) -> Unit =
-        activateOnlineMap@{ requestedSource, persistSelection ->
-            val onlineSource =
-                requestedSource.takeIf(PhoneMapRendererCatalog::isOnlineSourceAvailable)
-                    ?: return@activateOnlineMap
-            if (persistSelection) {
-                mapSourcePreference = mapSourcePreferences.saveOnline(onlineSource)
-            }
-            missingStartupOfflineMap = false
-            liveMapPosition = null
-            mapUiState =
-                mapUiState
-                    .nextComparisonSelectionRequest()
-                    .copy(source = PhoneMapSource.Online)
-                    .let { state ->
-                        val comparisonLayer =
-                            state.comparison.layer.takeUnless { layer ->
-                                layer == PhoneMapComparisonLayer.Online(onlineSource)
-                            }
-                        if (comparisonLayer == state.comparison.layer) {
-                            state
-                        } else {
-                            state.selectComparisonLayer(comparisonLayer)
-                        }
-                    }.clearUnavailableComparison(offlineMaps)
-            offlineMapError = null
-            mapLocationMessage = null
-        }
-    val selectOnlineMap: (PhoneOnlineMapSource) -> Unit = { requestedSource ->
-        activateOnlineMap(requestedSource, true)
-    }
-    val switchToOnlineMap = {
-        mapSourcePreference = mapSourcePreferences.restoreOnline()
-        activateOnlineMap(selectedOnlineSource, false)
-    }
+    val mapSources =
+        PhoneMapSourceSwitching(
+            slots =
+                PhoneMapSourceSlots(
+                    ui = mapUiStateSlot,
+                    preference = mapSourcePreferenceSlot,
+                    missingStartupMap = missingStartupOfflineMapSlot,
+                    camera = cameraStateSlot,
+                    runtime = mapRuntimeSlot,
+                    livePosition = liveMapPositionSlot,
+                    offlineMaps = offlineMapsSlot,
+                    offlineError = offlineMapErrorSlot,
+                    locationMessage = mapLocationMessageSlot,
+                ),
+            preferences = mapSourcePreferences,
+        )
+    val switchToOfflineMap: (PhoneOfflineMap) -> Unit = mapSources::switchToOffline
+    val activateOnlineMap: (PhoneOnlineMapSource, Boolean) -> Unit = mapSources::activateOnline
+    val selectOnlineMap: (PhoneOnlineMapSource) -> Unit = mapSources::selectOnline
+    val switchToOnlineMap = { mapSources.switchToOnline(selectedOnlineSource) }
     phoneMapCompassLifecycle(compassSensorSource, enabled = mapActive && !mapUiState.mapMode.isOffline)
     val guidanceNeedsLocation =
         guidanceState.session != null &&
@@ -818,7 +736,7 @@ internal fun CompanionMapScreen(
                         // The Layers panel holds the toggle, so the card shows the moment it is turned on.
                         mapUiState.toolPanel.showsLiveRoute() &&
                         !mapUiState.mapMode.isOffline &&
-                        !storageMigrationState.phase.isPhoneStorageMigrationActive() &&
+                        !storageMove.isActive &&
                         terrainPreview == null &&
                         !routeToolsState.isOpen &&
                         !weatherPointSelection &&
@@ -866,54 +784,7 @@ internal fun CompanionMapScreen(
                 ),
         )
     val filePickers =
-        rememberPhoneMapFilePickers(
-            PhoneMapFilePickerHandlers(
-                map = { uri ->
-                    coroutineScope.launch {
-                        folderActions.offline.importMap {
-                            withContext(Dispatchers.IO) { offlineMapStore.import(context.contentResolver, uri) }
-                        }
-                    }
-                },
-                elevationFiles = { uris ->
-                    coroutineScope.launch {
-                        val imported =
-                            withContext(Dispatchers.IO) {
-                                elevationStore.import(context.contentResolver, uris)
-                            }
-                        folderActions.elevation.imported(imported)
-                    }
-                },
-                elevationFolder = { treeUri ->
-                    coroutineScope.launch {
-                        folderActions.elevation.select {
-                            withContext(Dispatchers.IO) { elevationFolderSource.selectFolder(treeUri) }
-                        }
-                    }
-                },
-                routingFolder = { treeUri ->
-                    coroutineScope.launch {
-                        folderActions.routing.select {
-                            withContext(Dispatchers.IO) { routingFolderSource.selectFolder(treeUri) }
-                        }
-                    }
-                },
-                mapFolder = { treeUri ->
-                    coroutineScope.launch {
-                        folderActions.offline.select {
-                            withContext(Dispatchers.IO) { mapFolderSource.selectFolder(treeUri) }
-                        }
-                    }
-                },
-                gpxFolder = { treeUri ->
-                    coroutineScope.launch {
-                        folderActions.gpx.select {
-                            withContext(Dispatchers.IO) { gpxFolderSource.selectFolder(treeUri) }
-                        }
-                    }
-                },
-            ),
-        )
+        rememberPhoneMapFilePickers(phoneMapFilePickerHandlers(context, coroutineScope, fileServices, folderActions))
     val locationPermissionLauncher =
         rememberLauncherForActivityResult(
             contract = ActivityResultContracts.RequestMultiplePermissions(),
@@ -1146,137 +1017,30 @@ internal fun CompanionMapScreen(
             ).show()
     }
 
-    val onStorageChangeRequested: (PhoneOfflineStorageLocation) -> Unit = onStorageChangeRequested@{ target ->
-        val current = offlineStorage.location()
-        val pendingMigration = storageMigration.pending()
-        val migrationInProgress = storageMigrationJob?.isCompleted == false
-        if (migrationInProgress || storageChangeIsNoOp(target, current, offlineStorage, pendingMigration)) {
-            return@onStorageChangeRequested
-        }
-        val selectedOfflineMapName = (mapUiState.source as? PhoneMapSource.Offline)?.map?.displayName
-        storageMigrationJob =
-            coroutineScope.launch {
-                try {
-                    storageMigrationState =
-                        PhoneOfflineStorageMigrationState(
-                            phase = PhoneOfflineStorageMigrationPhase.COPYING,
-                            source = current,
-                            target = target,
-                            canCancel =
-                                pendingMigration == null ||
-                                    pendingMigration.phase == PhoneOfflineStorageMigrationPhase.COPYING ||
-                                    pendingMigration.phase == PhoneOfflineStorageMigrationPhase.VERIFYING,
-                            checking = true,
-                        )
-                    liveMapPosition = null
-                    bundleViewModel.cancel()
-                    fileTransferViewModel.cancelTransfer()
-                    fileTransferViewModel.cancelPoiImport(context)
-                    fileTransferViewModel.cancelRoutingDownload(context)
-                    if (selectedOfflineMapName != null) {
-                        mapUiState = mapUiState.changeBaseSource(PhoneMapSource.Online)
-                        mapRuntime = mapRuntime.invalidate()
-                    }
-                    val operationsStopped =
-                        withTimeoutOrNull(PHONE_STORAGE_OPERATION_STOP_TIMEOUT_MS) {
-                            while (phoneStorageOperationsActive(bundleViewModel, fileTransferViewModel)) {
-                                delay(PHONE_STORAGE_OPERATION_POLL_DELAY_MS)
-                            }
-                        } != null
-                    if (!operationsStopped) {
-                        storageMigrationState =
-                            PhoneOfflineStorageMigrationState(
-                                phase = PhoneOfflineStorageMigrationPhase.FAILED,
-                                source = current,
-                                target = target,
-                                message =
-                                    migrationTextResources.getString(
-                                        R.string.storage_migration_active_data_operations_did_not_stop_in,
-                                    ),
-                            )
-                        return@launch
-                    }
-                    delay(PHONE_STORAGE_RENDER_STOP_DELAY_MS)
-                    val result =
-                        storageMigration.move(target) { progress ->
-                            withContext(Dispatchers.Main.immediate) {
-                                storageMigrationState =
-                                    PhoneOfflineStorageMigrationState(
-                                        phase = progress.phase,
-                                        source = progress.source,
-                                        target = progress.target,
-                                        copiedFiles = progress.copiedFiles,
-                                        totalFiles = progress.totalFiles,
-                                        requiredSpaceBytes = progress.requiredSpaceBytes,
-                                        availableSpaceBytes = progress.availableSpaceBytes,
-                                        copiedBytes = progress.copiedBytes,
-                                        totalBytes = progress.totalBytes,
-                                        canCancel =
-                                            progress.phase == PhoneOfflineStorageMigrationPhase.COPYING ||
-                                                progress.phase == PhoneOfflineStorageMigrationPhase.VERIFYING,
-                                    )
-                            }
-                        }
-                    when (result) {
-                        is PhoneOfflineStorageMigrationResult.Success -> {
-                            storageMigrationState =
-                                PhoneOfflineStorageMigrationState(
-                                    phase = PhoneOfflineStorageMigrationPhase.COMPLETE,
-                                    source = result.source,
-                                    target = result.target,
-                                    copiedFiles = result.copiedFiles,
-                                    totalFiles = result.movedFiles,
-                                    reusedFiles = result.reusedFiles,
-                                    replacedFiles = result.replacedFiles,
-                                )
-                            bundleViewModel.refreshInstalledBundles()
-                            elevationFolderSync =
-                                withContext(Dispatchers.IO) { elevationFolderSource.syncSelectedFolder() }
-                            hasSelectedElevationFolder = elevationFolderSource.hasSelectedFolder()
-                            routingFolderSync = withContext(Dispatchers.IO) { routingFolderSource.syncSelectedFolder() }
-                            hasSelectedRoutingFolder = routingFolderSource.hasSelectedFolder()
-                            offlineMaps = withContext(Dispatchers.IO) { offlineMapStore.discover() }
-                            hasElevationData = withContext(Dispatchers.IO) { elevationStore.hasData() }
-                            terrainDataVersion += 1L
-                            elevationRepository.invalidate()
-                            onPoiDataChanged()
-                            onRouteSaved()
-                            selectedOfflineMapName
-                                ?.let { name -> offlineMaps.firstOrNull { map -> map.displayName == name } }
-                                ?.let { migratedMap ->
-                                    switchToOfflineMap(migratedMap)
-                                }
-                        }
-
-                        is PhoneOfflineStorageMigrationResult.Failure -> {
-                            storageMigrationState =
-                                PhoneOfflineStorageMigrationState(
-                                    phase = PhoneOfflineStorageMigrationPhase.FAILED,
-                                    source = current,
-                                    target = target,
-                                    message = result.message,
-                                )
-                        }
-                    }
-                } catch (cancelled: CancellationException) {
-                    if (!coroutineScope.isActive) throw cancelled
-                    storageMigrationState =
-                        storageMigrationState.copy(
-                            phase = PhoneOfflineStorageMigrationPhase.CANCELLED,
-                            canCancel = false,
-                            message = migrationTextResources.getString(R.string.storage_migration_cancelled_resume),
-                        )
-                    selectedOfflineMapName
-                        ?.let { name -> offlineMaps.firstOrNull { map -> map.displayName == name } }
-                        ?.let { originalMap -> switchToOfflineMap(originalMap) }
-                } finally {
-                    storageMigrationJob = null
-                }
-            }
+    val storageMoveDependencies =
+        PhoneMapStorageMoveDependencies(
+            services = fileServices,
+            folders = folderState,
+            slots =
+                PhoneMapStorageMoveSlots(
+                    ui = mapUiStateSlot,
+                    runtime = mapRuntimeSlot,
+                    livePosition = liveMapPositionSlot,
+                    offlineMaps = offlineMapsSlot,
+                    hasElevationData = hasElevationDataSlot,
+                    terrainVersion = terrainDataVersionSlot,
+                ),
+            operations = PhoneMapStorageOperations(context, bundleViewModel, fileTransferViewModel),
+            onDataChanged = {
+                onPoiDataChanged()
+                onRouteSaved()
+            },
+            switchToOffline = switchToOfflineMap,
+        )
+    val onStorageChangeRequested: (PhoneOfflineStorageLocation) -> Unit = { target ->
+        storageMove.start(target, coroutineScope, storageMoveDependencies)
     }
 
-    val openContentRename: (PhoneMapManagedContent) -> Unit = contentDialogs::openRename
-    val openContentDelete: (PhoneMapManagedContent) -> Unit = contentDialogs::openDelete
     val contentOperations =
         PhoneMapContentOperations(
             slots =
@@ -1352,75 +1116,34 @@ internal fun CompanionMapScreen(
                 storageLocation = offlineStorage::location,
                 externalStorageAvailable = offlineStorage::isExternalAvailable,
                 storageNeedsCanonicalMigration = offlineStorage::needsCanonicalMigration,
-                storageMigration = storageMigrationState,
+                storageMigration = storageMove.state,
             ),
         )
     val mapActions =
-        MapToolsMapsActions(
-            onSelectOnline = selectOnlineMap,
-            onSwitchToOnline = switchToOnlineMap,
-            onSelectOffline = { selectedMap ->
-                coroutineScope.launch {
-                    folderActions.offline.selectMap(selectedMap) {
-                        withContext(Dispatchers.IO) { offlineMapStore.validate(selectedMap) }
-                    }
-                }
-            },
-            onRenameOfflineMap = { map -> openContentRename(PhoneMapManagedContent.OfflineMap(map)) },
-            onDeleteOfflineMap = { map -> openContentDelete(PhoneMapManagedContent.OfflineMap(map)) },
-            onDownloadMapData = { map, elevation, routing ->
-                val started = bundleViewModel.startForMap(map, elevation, routing, mapSettings.demSource)
-                if (started) showOfflineBundleDownload = true
-                started
-            },
-            onDownloadElevationForBundleArea = { areaId ->
-                elevationBundleAreaId = areaId
-                showOfflineBundleDownload = true
-            },
-            onImportMap = { filePickers.map.launch(arrayOf("application/octet-stream")) },
-            onImportElevation = {
-                filePickers.elevationFiles.launch(
-                    arrayOf("application/octet-stream", "application/gzip", "application/zip"),
-                )
-            },
-            onOfflineDataChanged = {
-                coroutineScope.launch { folderActions.elevation.refreshData() }
-            },
-            onSelectElevationFolder = { filePickers.elevationFolder.launch(null) },
-            onRescanElevationFolder = {
-                coroutineScope.launch { folderActions.elevation.rescan() }
-            },
-            onClearElevationFolder = folderActions.elevation::clear,
-            onSelectRoutingFolder = { filePickers.routingFolder.launch(null) },
-            onRescanRoutingFolder = {
-                coroutineScope.launch { folderActions.routing.rescan() }
-            },
-            onClearRoutingFolder = folderActions.routing::clear,
-            onSelectFolder = { filePickers.mapFolder.launch(null) },
-            onRescanFolder = {
-                coroutineScope.launch { folderActions.offline.rescan() }
-            },
-            onClearFolder = folderActions.offline::clear,
-            onOpenTheme = { showOfflineThemeSelector = true },
-            onOpenSettingsSection = { section ->
-                mapUiState =
-                    mapUiState.copy(
-                        toolPanel = mapUiState.toolPanel.showFeatureSettingsSection(section),
-                    )
-            },
-            onSettingsChanged = { settings ->
-                val previousDemSource = mapSettings.demSource
-                mapSettings = mapSettingsPreferences.save(settings)
-                if (previousDemSource != mapSettings.demSource) {
-                    terrainDataVersion += 1L
-                    elevationRepository.invalidate()
-                    hasElevationData = elevationStore.hasData()
-                }
-            },
-            onCompassSettingsChanged = { settings ->
-                compassSettings = compassSettingsPreferences.save(settings)
-            },
-            onCalibrateCompass = compassSensorSource::recalibrate,
+        phoneMapToolsMapsActions(
+            PhoneMapMapsPanelInputs(
+                scope = coroutineScope,
+                services = fileServices,
+                preferences = preferences,
+                slots =
+                    PhoneMapMapsPanelSlots(
+                        ui = mapUiStateSlot,
+                        mapSettings = mapSettingsSlot,
+                        compassSettings = compassSettingsSlot,
+                        terrainVersion = terrainDataVersionSlot,
+                        hasElevationData = hasElevationDataSlot,
+                        showBundleDownload = showOfflineBundleDownloadSlot,
+                        bundleAreaId = elevationBundleAreaIdSlot,
+                        showThemeSelector = showOfflineThemeSelectorSlot,
+                    ),
+                folders = folderActions,
+                pickers = filePickers,
+                bundles = bundleViewModel,
+                dialogs = contentDialogs,
+                compass = compassSensorSource,
+                selectOnline = selectOnlineMap,
+                switchToOnline = switchToOnlineMap,
+            ),
         )
 
     val mapPointerCoordinate =
@@ -1578,7 +1301,7 @@ internal fun CompanionMapScreen(
             point,
             PhoneMapTapActions(
                 guarded = { mapTapGuard.isLastTouchGuarded() },
-                storageMoveActive = { storageMigrationState.phase.isPhoneStorageMigrationActive() },
+                storageMoveActive = { storageMove.isActive },
                 clearSelection = interactionState::clearForMapTap,
                 checkpointAt = { tap ->
                     phoneMapCheckpointAtTap(
@@ -1692,7 +1415,7 @@ internal fun CompanionMapScreen(
     }
     // Map tools read or write the data being moved, so the map stays view-only during a move.
     val onMapLongPress: (PhoneMapCoordinate) -> Unit = { point ->
-        if (!storageMigrationState.phase.isPhoneStorageMigrationActive()) handleMapLongPress(point)
+        if (!storageMove.isActive) handleMapLongPress(point)
     }
     val backNavigation =
         PhoneMapBackNavigation(
@@ -1738,7 +1461,7 @@ internal fun CompanionMapScreen(
             installedMaps = offlineMaps,
         )
     val comparisonOverlayAlpha = mapUiState.comparison.overlayAlpha()
-    val storageMoveActive = storageMigrationState.phase.isPhoneStorageMigrationActive()
+    val storageMoveActive = storageMove.isActive
     val comparisonSelection =
         phoneMapComparisonSelection(
             layer = mapUiState.comparison.layer,
@@ -1973,56 +1696,39 @@ internal fun CompanionMapScreen(
     )
 
     val mapSearchActions =
-        PhoneMapSearchActions(
-            onFocus = { searchOpen = true },
-            onQueryChanged = { query ->
-                searchViewModel.controller.edit(query, PhoneMapCoordinate(mapCamera.latitude, mapCamera.longitude))
-            },
-            onOnlineChanged = { enabled ->
-                generalSettingsPreferences.setOnlineSearchEnabled(enabled)
-                onlinePlaceSearchEnabled = enabled
-                searchViewModel.controller.setContext(enabled, poiSources.enabledFileNames())
-            },
-            onSearch = {
-                searchViewModel.controller.submit(
-                    PhoneMapCoordinate(mapCamera.latitude, mapCamera.longitude),
-                )
-            },
-            onResultSelected = { result ->
-                if (searchViewModel.controller.state.value.reply.results
-                        .any { it.id == result.id }
-                ) {
-                    searchViewModel.controller.cancel()
-                    searchOpen = false
-                    selectedPoi = null
-                    searchSelection = result
-                    if (weatherPointSelection) {
-                        onWeatherPointSelected(result.point, result.label)
-                    } else if (discoveryOpen && mapUiState.toolPanel.activeTool == MapTool.GPX) {
-                        discoveryPickingPoint = false
-                        discoveryNearMePending = false
-                        discoverySearchPoint = result.point
-                        discoveryViewModel.controller.submit(
-                            TrailDiscoveryQuery(
-                                GeoPoint(result.point.latitude, result.point.longitude),
-                            ),
-                            discoveryViewModel.settings.value.enabled,
-                        )
-                    }
-                    hasFittedGpxOverlay = true
+        phoneMapSearchActions(
+            PhoneMapSearchInputs(
+                controller = searchViewModel.controller,
+                camera = mapCamera,
+                general = generalSettingsPreferences,
+                onlineEnabled = onlinePlaceSearchEnabledSlot,
+                poiSources = poiSources,
+                open = searchOpenSlot,
+                selection =
+                    PhoneMapDiscoveryPointSlots(
+                        pickingPoint = discoveryPickingPointSlot,
+                        nearMePending = discoveryNearMePendingSlot,
+                        searchPoint = discoverySearchPointSlot,
+                        searchSelection = searchSelectionSlot,
+                        selectedPoi = selectedPoiSlot,
+                        hasFittedGpx = hasFittedGpxOverlaySlot,
+                        ui = mapUiStateSlot,
+                    ),
+                targets =
+                    PhoneMapSearchTargets(
+                        weatherSelection = weatherPointSelection,
+                        onWeatherPointSelected = onWeatherPointSelected,
+                        discoveryOpen = discoveryOpenSlot,
+                        discovery = discoveryViewModel,
+                    ),
+                takeCamera = {
                     if (terrainPreview == null && comparisonOwnsFollowAndCommands) {
                         onComparisonCameraInput()
                     } else {
                         onBaseCameraInput()
                     }
-                    mapUiState =
-                        mapUiState.requestSearchTarget(result.point, mapCamera.bearingDegrees)
-                }
-            },
-            onDismiss = {
-                searchOpen = false
-                searchViewModel.controller.cancel()
-            },
+                },
+            ),
         )
 
     val poiCreation =
@@ -2703,19 +2409,7 @@ internal fun CompanionMapScreen(
                                 showOfflineBundleDownload = true
                             },
                             onStorageChangeRequested = onStorageChangeRequested,
-                            onStorageMigrationCancelled = {
-                                if (storageMigrationState.canCancel) {
-                                    storageMigrationState =
-                                        storageMigrationState.copy(
-                                            canCancel = false,
-                                            message =
-                                                migrationTextResources.getString(
-                                                    R.string.map_tools_settings_storage_cancelling,
-                                                ),
-                                        )
-                                    storageMigrationJob?.cancel()
-                                }
-                            },
+                            onStorageMigrationCancelled = storageMove::cancel,
                         ),
                     ),
             )
@@ -2730,43 +2424,23 @@ internal fun CompanionMapScreen(
         deleteContent = deleteContent,
     )
 
-    if (isVisible && showOfflineThemeSelector) {
-        offlineThemeSelector(
-            config = offlineThemeConfig,
-            onDismiss = { showOfflineThemeSelector = false },
-            onChange = { config -> offlineThemeConfig = offlineThemePreferences.save(config) },
-            onCatalogChanged = {
-                offlineThemeConfig = offlineThemePreferences.load()
-                comparisonThemeConfig = offlineThemePreferences.loadComparison()
-            },
-        )
-    }
-
-    if (isVisible && showOfflineBundleDownload) {
-        PhoneOfflineBundleDialog(
-            uiState = bundleUiState,
-            onDismiss = {
-                showOfflineBundleDownload = false
-                elevationBundleAreaId = null
-            },
-            onStart = { selection ->
-                mapSettings = mapSettingsPreferences.save(mapSettings.copy(demSource = selection.demSource))
-                bundleViewModel.start(selection)
-            },
-            onPause = bundleViewModel::pause,
-            onStop = bundleViewModel::stop,
-            onCancel = bundleViewModel::cancel,
-            onResume = bundleViewModel::resume,
-            onUpdatePausedSelection = bundleViewModel::updatePausedSelection,
-            onCheckForUpdates = bundleViewModel::checkForUpdates,
-            onRefreshSelected = bundleViewModel::refreshSelected,
-            onToggleRefreshSelection = bundleViewModel::toggleRefreshSelection,
-            onClearUpdateChecks = bundleViewModel::clearUpdateChecks,
-            initialDemSource = mapSettings.demSource,
-            initialAreaId = elevationBundleAreaId,
-            initialIncludeRouting = elevationBundleAreaId == null,
-        )
-    }
+    PhoneMapScreenDialogs(
+        PhoneMapScreenDialogInputs(
+            visible = isVisible,
+            preferences = preferences,
+            slots =
+                PhoneMapScreenDialogSlots(
+                    showThemeSelector = showOfflineThemeSelectorSlot,
+                    offlineTheme = offlineThemeConfigSlot,
+                    comparisonTheme = comparisonThemeConfigSlot,
+                    showBundleDownload = showOfflineBundleDownloadSlot,
+                    bundleAreaId = elevationBundleAreaIdSlot,
+                    mapSettings = mapSettingsSlot,
+                ),
+            bundles = bundleViewModel,
+            bundleUiState = bundleUiState,
+        ),
+    )
 }
 
 internal const val PHONE_MAP_LIBRE_DIAGNOSTICS_TAG = "PhoneMapLibre"

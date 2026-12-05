@@ -198,8 +198,12 @@ worked on:
   import (`SectionCard`, `PageScrollbar`, the Send to watch sections); they should move next to the
   page that uses them, or to one shared components file.
 - `CompanionMapScreen` is being split into owners for offline maps, selection, discovery and the
-  camera. The `map` package also has many very small `*Actions` files that should fold back into
-  their owners.
+  camera. The storage move (`PhoneMapStorageMoveState`), base map switching
+  (`PhoneMapSourceSwitching`), the Maps panel actions, search actions and the theme and download
+  dialogs have their own files. The screen still declares about 70 loose state slots and passes
+  them one by one; grouping them into a few state owners comes next, before the map and panel
+  content can move out. The `map` package also has many very small `*Actions` files that should
+  fold back into their owners.
 - The Library panel (`PhoneLibraryPanelInputs`) still receives four view models; its content should
   get UI state and callbacks instead.
 - Hundreds of older UI composables use lowerCamelCase; rename them as their files are reworked.

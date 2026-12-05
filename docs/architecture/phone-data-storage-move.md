@@ -38,6 +38,12 @@ presses do nothing and no POIs are queried, because map tools read or write the 
 moved. An offline base map is swapped for the online one when the move starts and restored
 after it; an offline comparison layer is hidden and comes back once the move ends.
 
+`PhoneMapStorageMoveState` (`PhoneMapStorageMove.kt`) runs this on the map side. Before the
+files move it cancels map data downloads, transfers, POI imports and routing downloads, and
+waits up to 5 s for them to stop; if they do not, the move fails without touching any file.
+After a successful move it reloads the folders, offline maps and elevation data and selects the
+offline map that was open again, by name. A cancelled move selects it again too.
+
 ## Safety
 
 Until cleanup has verified the new tree, every original target file exists either in the
