@@ -17,7 +17,7 @@ ending. This note explains how to read a capture whose process ended while it ra
 ## Telling a crash from an OS kill
 
 - A Java or Kotlin exception that reaches the default handler, on any thread including coroutines on the main
-  thread, logs `[UncaughtException] class=… message=… thread=… stack=…` (24 frames) and writes the capture
+  thread, logs `[UncaughtException] class=… errno=… thread=… stack=…` (no message) (24 frames) and writes the capture
   synchronously before the previous handler runs (`installCrashCaptureHook`). No such line means the process
   did not end through an uncaught JVM exception.
 - A native crash (for example in MapLibre) or a low-memory kill leaves no line. Android 9 and older keep no
@@ -37,6 +37,8 @@ A capture is meant to be shared, so its lines never carry file names, paths, URI
 bounding box, BRouter or DEM tile names, or exception messages (they can contain paths). The helpers in
 `diagnostics/PhoneCaptureRedaction.kt` give stand-ins, and logcat keeps the real values:
 
+- `captureErrno(error)`: only the errno code from an I/O message (`ENOSPC`, `EACCES`), used by the crash line
+  and folder-source failures (`exception=… errno=…`).
 - `captureFileRef(name)`: the extension and a 4-digit reference, such as `file=gpx#3f9a`. Lines about the
   same file in one run share a reference. The reference is salted per process, so it cannot be looked up from
   a list of likely names, and it changes after the app restarts.

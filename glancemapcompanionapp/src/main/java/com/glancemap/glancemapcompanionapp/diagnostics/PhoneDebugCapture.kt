@@ -422,7 +422,7 @@ object PhoneDebugCapture {
             if (enabled.get()) {
                 log(
                     "UncaughtException",
-                    "class=${error.javaClass.name} message=${error.message.orEmpty().take(240)} " +
+                    "class=${error.javaClass.name} errno=${captureErrno(error) ?: "na"} " +
                         "thread=${thread.name} stack=${error.stackTrace.take(24).joinToString(" | ")}",
                 )
                 persistCrashSnapshot()

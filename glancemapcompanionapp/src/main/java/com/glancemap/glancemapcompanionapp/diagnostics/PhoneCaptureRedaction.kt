@@ -49,3 +49,11 @@ internal fun captureReason(text: String?): String =
 
 /** Only the exception's class: messages can carry paths, URIs or file names. */
 internal fun captureErrorClass(throwable: Throwable?): String = throwable?.javaClass?.simpleName ?: "na"
+
+private val ERRNO_CODE = Regex("""\bE[A-Z]{2,15}\b""")
+
+/** The errno code (`ENOSPC`, `EACCES`, `EINVAL`…) in an I/O error's message, without the path around it. */
+internal fun captureErrno(throwable: Throwable?): String? {
+    val message = throwable?.message ?: return null
+    return ERRNO_CODE.find(message)?.value
+}

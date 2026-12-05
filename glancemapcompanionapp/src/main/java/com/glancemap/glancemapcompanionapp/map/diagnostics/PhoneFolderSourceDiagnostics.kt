@@ -4,11 +4,12 @@ import android.content.Context
 import android.net.Uri
 import android.provider.DocumentsContract
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
+import com.glancemap.glancemapcompanionapp.diagnostics.captureErrno
+import com.glancemap.glancemapcompanionapp.diagnostics.captureErrorClass
 import com.glancemap.glancemapcompanionapp.map.mapsforge.matches
 
 private const val EXTERNAL_STORAGE_AUTHORITY = "com.android.externalstorage.documents"
 private const val DOWNLOADS_AUTHORITY = "com.android.providers.downloads.documents"
-private const val DIAGNOSTIC_MESSAGE_MAX_CHARS = 160
 private val removableVolumeIdPattern = Regex("[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}")
 
 /**
@@ -76,13 +77,14 @@ internal fun phoneFolderStorageKind(uri: Uri): String =
         treeDocumentId = runCatching { DocumentsContract.getTreeDocumentId(uri) }.getOrNull(),
     )
 
-/** Exception class and a short message, for a failure that the UI reduces to a generic error. */
+/**
+ * Exception class and errno code, for a failure that the UI reduces to a generic error. The message itself is left
+ * out: it can name a file or carry a folder URI, and a capture is shared.
+ */
 internal fun Throwable.diagnosticSummary(): String =
     buildString {
-        append("exception=${this@diagnosticSummary::class.java.simpleName}")
-        message
-            ?.takeIf(String::isNotBlank)
-            ?.let { append(" message=\"${it.replace('"', '\'').take(DIAGNOSTIC_MESSAGE_MAX_CHARS)}\"") }
+        append("exception=${captureErrorClass(this@diagnosticSummary)}")
+        captureErrno(this@diagnosticSummary)?.let { append(" errno=$it") }
     }
 
 private fun Context.hasPersistedRead(uri: Uri): Boolean =

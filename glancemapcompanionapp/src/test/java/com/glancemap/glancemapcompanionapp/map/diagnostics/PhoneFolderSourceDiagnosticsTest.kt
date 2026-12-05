@@ -34,10 +34,16 @@ class PhoneFolderSourceDiagnosticsTest {
     }
 
     @Test
-    fun failureSummaryKeepsTheCauseAndStaysOnOneLine() {
+    fun failureSummaryKeepsTheClassAndErrnoButNeverTheMessage() {
         assertEquals(
-            "exception=IllegalStateException message=\"The file 'x' could not be read.\"",
-            IllegalStateException("The file \"x\" could not be read.").diagnosticSummary(),
+            "exception=IllegalStateException",
+            IllegalStateException("The file \"Alps 14:30.map\" could not be read.").diagnosticSummary(),
+        )
+        assertEquals(
+            "exception=IOException errno=ENOSPC",
+            java.io
+                .IOException("write failed: ENOSPC (No space left on device) /storage/1234-ABCD/GlanceMap/x")
+                .diagnosticSummary(),
         )
         assertEquals("exception=SecurityException", SecurityException().diagnosticSummary())
     }
