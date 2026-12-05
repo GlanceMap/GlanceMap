@@ -18,13 +18,13 @@ import androidx.compose.ui.res.stringResource
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.PhoneActivityProfile
 import com.glancemap.glancemapcompanionapp.map.formatPhoneMapElevation
-import com.glancemap.glancemapcompanionapp.map.tools.mapToolsMapSettingPicker
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolsMapSettingPicker
 import com.glancemap.trailcore.guidance.TrailGuidanceState
 import java.util.Date
 import kotlin.math.roundToInt
 
 @Composable
-internal fun phoneGuidanceDashboardDisplay(
+internal fun PhoneGuidanceDashboardDisplay(
     context: Context,
     guidance: TrailGuidanceState,
     isMetric: Boolean,
@@ -36,7 +36,7 @@ internal fun phoneGuidanceDashboardDisplay(
     var selectedPage by remember { mutableIntStateOf(0) }
     val index = selectedPage.coerceIn(pages.indices)
     if (pages.size > 1) {
-        mapToolsMapSettingPicker(
+        MapToolsMapSettingPicker(
             label = stringResource(R.string.phone_rec_dashboard),
             selectedLabel = stringResource(R.string.phone_rec_dashboard_page, index + 1, pages.size),
             options = pages.indices.map { it to stringResource(R.string.phone_rec_dashboard_page, it + 1, pages.size) },

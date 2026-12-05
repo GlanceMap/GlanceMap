@@ -39,7 +39,7 @@ class PhoneMapDiagnosticsEffectsTest {
         compose.setContent {
             val context = LocalContext.current
             val source = remember(context) { PhoneMapLocationSource(context) }
-            phoneMapDiagnosticsEffects(
+            PhoneMapDiagnosticsEffects(
                 snapshotInputs =
                     PhoneMapDiagnosticSnapshotInputs(
                         mapUiState = PhoneMapUiState(),

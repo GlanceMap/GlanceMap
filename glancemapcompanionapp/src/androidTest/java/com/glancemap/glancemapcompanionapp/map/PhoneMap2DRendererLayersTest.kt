@@ -27,7 +27,7 @@ class PhoneMap2DRendererLayersTest {
         val events = mutableListOf<String>()
         val map = PhoneOfflineMap(File("comparison.map"))
         compose.setContent {
-            phoneMap2DRendererLayers(
+            PhoneMap2DRendererLayers(
                 state =
                     PhoneMap2DRendererState(
                         PhoneMapSource.Online,
@@ -47,7 +47,7 @@ class PhoneMap2DRendererLayersTest {
         val base = PhoneOfflineMap(File("base.map"))
         val comparison = PhoneMapComparisonLayer.Online(PhoneOnlineMapSource.OPEN_STREET_MAP)
         compose.setContent {
-            phoneMap2DRendererLayers(
+            PhoneMap2DRendererLayers(
                 state = PhoneMap2DRendererState(PhoneMapSource.Offline(base), false, comparison, null),
                 slots = slots(events),
             )
@@ -61,7 +61,7 @@ class PhoneMap2DRendererLayersTest {
         var hidden by mutableStateOf(false)
         val comparison = PhoneMapComparisonLayer.Online(PhoneOnlineMapSource.OPEN_STREET_MAP)
         compose.setContent {
-            phoneMap2DRendererLayers(
+            PhoneMap2DRendererLayers(
                 state = PhoneMap2DRendererState(PhoneMapSource.Online, hidden, comparison, null),
                 slots = slots(events),
             )

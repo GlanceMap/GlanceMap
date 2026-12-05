@@ -269,7 +269,7 @@ internal fun CompanionMapScreen(
             if (initialTool != null) mapUiState = mapUiState.openToolPage(initialTool, initialToolSettings)
         }
     }
-    phoneMapDiscoveryEffects(discoveryState, mapUiStateSlot, initialDiscoveryRequest)
+    PhoneMapDiscoveryEffects(discoveryState, mapUiStateSlot, initialDiscoveryRequest)
     LaunchedEffect(onlinePlaceSearchEnabled, poiSources) {
         searchViewModel.controller.setContext(onlinePlaceSearchEnabled, poiSources.enabledFileNames())
     }
@@ -578,7 +578,7 @@ internal fun CompanionMapScreen(
     val activateOnlineMap: (PhoneOnlineMapSource, Boolean) -> Unit = mapSources::activateOnline
     val selectOnlineMap: (PhoneOnlineMapSource) -> Unit = mapSources::selectOnline
     val switchToOnlineMap = { mapSources.switchToOnline(selectedOnlineSource) }
-    phoneMapCompassLifecycle(compassSensorSource, enabled = mapActive && !mapUiState.mapMode.isOffline)
+    PhoneMapCompassLifecycle(compassSensorSource, enabled = mapActive && !mapUiState.mapMode.isOffline)
     val guidanceNeedsLocation =
         guidanceState.session != null &&
             !guidanceState.paused &&
@@ -592,7 +592,7 @@ internal fun CompanionMapScreen(
                 recordingState.session.acceptsFixes || recordingState.locationUpdatesActive || guidanceNeedsLocation,
             preferredProfile = preferredLocationProfile,
         )
-    phoneMapLocationLifecycle(
+    PhoneMapLocationLifecycle(
         source = mapLocationSource,
         profile = mapLocationProfile,
         hasLocationPermission = hasLocationPermission,
@@ -656,7 +656,7 @@ internal fun CompanionMapScreen(
             gpxFolderScanLoaded &&
             !gpxUiState.isLoading &&
             gpxViewModel.loadedSources == (gpxSources to gpxFolderScan.files)
-    phoneMapRouteAnalysisEffects(
+    PhoneMapRouteAnalysisEffects(
         state = routeAnalysisState,
         environment =
             PhoneMapRouteAnalysisEffectEnvironment(
@@ -813,7 +813,7 @@ internal fun CompanionMapScreen(
     val startCenterGpxCenter =
         remember(savedGpxGeometry, startBounds) { phoneMapGpxStartCenter(savedGpxGeometry, startBounds?.bounds) }
     val startupFallbackSlot = rememberSaveable { mutableStateOf(PhoneMapStartupFallback.WAITING) }
-    phoneMapStartCenterEffects(
+    PhoneMapStartCenterEffects(
         inputs =
             PhoneMapStartCenterInputs(
                 location =
@@ -882,7 +882,7 @@ internal fun CompanionMapScreen(
         routingDataVersion += 1L
         hasSelectedRoutingFolder = routingFolderSource.hasSelectedFolder()
     }
-    phoneMapPopupEffects(
+    PhoneMapPopupEffects(
         inputs =
             PhoneMapPopupEffectInputs(
                 mapUiState.contentVisibility.pois,
@@ -1625,7 +1625,7 @@ internal fun CompanionMapScreen(
         }
     }
     val baseOfflineMap = (mapUiState.source as? PhoneMapSource.Offline)?.map
-    phoneMapTerrainPreviewEffect(
+    PhoneMapTerrainPreviewEffect(
         inputs =
             PhoneMapTerrainPreviewInputs(
                 source = mapUiState.source,
@@ -1645,7 +1645,7 @@ internal fun CompanionMapScreen(
                 terrainDataVersion = { terrainDataVersion },
             ),
     )
-    phoneMapDiagnosticsEffects(
+    PhoneMapDiagnosticsEffects(
         snapshotInputs =
             PhoneMapDiagnosticSnapshotInputs(
                 mapUiState = mapUiState,
@@ -1744,7 +1744,7 @@ internal fun CompanionMapScreen(
 
     // Shared by the 2D map and the 3D terrain view.
     val poiCreationSheet: @Composable () -> Unit = {
-        phonePoiCreationSheet(
+        PhonePoiCreationSheet(
             state =
                 PhonePoiCreationState(
                     point = poiCreationPoint,
@@ -1831,7 +1831,7 @@ internal fun CompanionMapScreen(
     MapToolScaffold(
         headerContent = header@{ tool ->
             if (!isVisible) return@header
-            phoneMapToolHeader(
+            PhoneMapToolHeader(
                 tool = tool,
                 state = toolsState,
                 contentMode = mapUiState.toolPanel.contentMode,
@@ -1915,7 +1915,7 @@ internal fun CompanionMapScreen(
                                 selectPoiPoint = onSelectPoiPoint,
                             ),
                     )
-                phoneMapTerrainSurface(
+                PhoneMapTerrainSurface(
                     state =
                         PhoneMapTerrainSurfaceState(
                             preview = preview,
@@ -1947,7 +1947,7 @@ internal fun CompanionMapScreen(
                             onPoiViewportChanged = onPoiViewportChanged,
                         ),
                 ) {
-                    phoneMapTerrainOverlays(
+                    PhoneMapTerrainOverlays(
                         state =
                             PhoneMapTerrainOverlaysState(
                                 common =
@@ -2112,7 +2112,7 @@ internal fun CompanionMapScreen(
                         .onSizeChanged { hikeMapViewport = it }
                         .observePhoneMapTouchDowns(mapTapGuard),
             ) {
-                phoneMap2DRendererLayers(
+                PhoneMap2DRendererLayers(
                     state =
                         PhoneMap2DRendererState(
                             hidden =
@@ -2125,7 +2125,7 @@ internal fun CompanionMapScreen(
                     slots =
                         PhoneMap2DRendererSlots(
                             onlineBase = {
-                                phoneMapOnlineBaseRenderer(
+                                PhoneMapOnlineBaseRenderer(
                                     presentation =
                                         PhoneMapOnlineBasePresentation(
                                             common = offlineSurfaceInputs,
@@ -2161,17 +2161,17 @@ internal fun CompanionMapScreen(
                                 )
                             },
                             offlineBase = { map ->
-                                phoneMapOfflineRenderer(
+                                PhoneMapOfflineRenderer(
                                     phoneMapOfflineBaseRendererPresentation(map, offlineRendererInputs),
                                 )
                             },
                             onlineComparison = { comparison, onlineBase ->
-                                phoneMapOnlineComparisonContent(
+                                PhoneMapOnlineComparisonContent(
                                     active = onlineComparisonActive,
                                     onlineBase = onlineBase,
                                     slots = onlineComparisonSlots,
                                 ) {
-                                    phoneMapComparisonSurface(
+                                    PhoneMapComparisonSurface(
                                         snapshot = comparisonSnapshot,
                                         slots = comparisonSlots,
                                         callbacks = offlineCallbackActions,
@@ -2181,7 +2181,7 @@ internal fun CompanionMapScreen(
                                 }
                             },
                             offlineComparison = { comparison ->
-                                phoneMapOfflineRenderer(
+                                PhoneMapOfflineRenderer(
                                     phoneMapOfflineComparisonRendererPresentation(
                                         comparison.map,
                                         offlineRendererInputs,
@@ -2199,11 +2199,11 @@ internal fun CompanionMapScreen(
                                 .background(Color.Black.copy(alpha = 0.32f)),
                     )
                 }
-                phoneMapCommonOverlays(
+                PhoneMapCommonOverlays(
                     state = commonOverlayState(mapControlsState.copy(zoomHold = zoomHold), terrain = false),
                     actions = commonOverlayActions,
                 ) {
-                    phoneMap2DComparisonOverlay(
+                    PhoneMap2DComparisonOverlay(
                         ui = mapUiStateSlot,
                         comparisonTheme = comparisonThemeConfigSlot,
                         inputs =
@@ -2216,7 +2216,7 @@ internal fun CompanionMapScreen(
                     )
                 }
 
-                phoneMapSelectionOverlays(
+                PhoneMapSelectionOverlays(
                     state =
                         PhoneMapSelectionOverlayState(
                             weatherSelection = weatherPointSelection,
@@ -2228,7 +2228,7 @@ internal fun CompanionMapScreen(
                         ),
                     actions = selectionOverlayActions,
                 )
-                phoneMapPlaceOverlays(
+                PhoneMapPlaceOverlays(
                     inputs =
                         PhoneMapPlaceOverlayInputs(
                             isMetric = generalSettings.isMetric,
@@ -2251,7 +2251,7 @@ internal fun CompanionMapScreen(
                     navigate = navigateToOfflineFeature,
                     selectPoint = onSelectPoiPoint,
                 )
-                phoneMap2DInfoOverlays(
+                PhoneMap2DInfoOverlays(
                     inputs =
                         PhoneMap2DInfoOverlayInputs(
                             services = fileServices,
@@ -2346,7 +2346,7 @@ internal fun CompanionMapScreen(
                 libraryContent = libraryContent,
                 discoveryOpen = discoveryOpen,
                 discoveryContent = {
-                    phoneMapDiscoveryPanel(
+                    PhoneMapDiscoveryPanel(
                         viewModel = discoveryViewModel,
                         camera = mapCamera,
                         slots =
@@ -2411,7 +2411,7 @@ internal fun CompanionMapScreen(
         },
     )
 
-    phoneMapContentDialogs(
+    PhoneMapContentDialogs(
         state = contentDialogs,
         visible = isVisible,
         scope = coroutineScope,

@@ -50,7 +50,7 @@ private const val PHONE_MAP_GLASS_ALPHA = 0.7f
  * [zoomHold] when a map applies it, and repeats whole steps otherwise.
  */
 @Composable
-internal fun phoneMapZoomButtons(
+internal fun PhoneMapZoomButtons(
     settings: PhoneMapSettings,
     onZoomIn: () -> Unit,
     onZoomOut: () -> Unit,
@@ -58,7 +58,7 @@ internal fun phoneMapZoomButtons(
     zoomHold: PhoneMapZoomHold? = null,
 ) {
     val zoomVisible = settings.zoomButtonsMode != PhoneMapZoomButtonsMode.HIDE_BOTH
-    if (zoomVisible) phoneMapZoomPair(settings, onZoomIn, onZoomOut, zoomHold)
+    if (zoomVisible) PhoneMapZoomPair(settings, onZoomIn, onZoomOut, zoomHold)
     if (tilt?.visible == true) {
         if (zoomVisible) Spacer(Modifier.height(8.dp))
         PhoneWorldWindTiltButton(tilt)
@@ -66,7 +66,7 @@ internal fun phoneMapZoomButtons(
 }
 
 @Composable
-private fun phoneMapZoomPair(
+private fun PhoneMapZoomPair(
     settings: PhoneMapSettings,
     onZoomIn: () -> Unit,
     onZoomOut: () -> Unit,

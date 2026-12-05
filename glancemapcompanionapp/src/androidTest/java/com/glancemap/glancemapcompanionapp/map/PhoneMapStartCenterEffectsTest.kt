@@ -30,7 +30,7 @@ class PhoneMapStartCenterEffectsTest {
                 location = PhoneMapStartLocationInputs(true, null, false, false),
                 center = PhoneMapStartCenterContext(true, "gpx=route", target, true, defaultPhoneMapCamera),
             )
-        composeRule.setContent { phoneMapStartCenterEffects(inputs, ui, memory, fallback) }
+        composeRule.setContent { PhoneMapStartCenterEffects(inputs, ui, memory, fallback) }
 
         composeRule.runOnIdle {
             val command = requireNotNull(ui.value.cameraCommand)
@@ -55,7 +55,7 @@ class PhoneMapStartCenterEffectsTest {
         var location by mutableStateOf<PhoneMapLocation?>(null)
         val center = PhoneMapStartCenterContext(true, "gpx=route", target, true, defaultPhoneMapCamera)
         composeRule.setContent {
-            phoneMapStartCenterEffects(
+            PhoneMapStartCenterEffects(
                 inputs = PhoneMapStartCenterInputs(PhoneMapStartLocationInputs(true, location, false, true), center),
                 uiState = ui,
                 memoryState = memory,

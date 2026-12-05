@@ -37,7 +37,7 @@ import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.PhoneClockFormat
 
 @Composable
-internal fun routeWeatherScreen(
+internal fun RouteWeatherScreen(
     state: RouteWeatherScreenState,
     onBack: () -> Unit,
     onChooseSource: (WeatherSource) -> Unit,
@@ -58,7 +58,7 @@ internal fun routeWeatherScreen(
                 style = MaterialTheme.typography.titleLarge,
             )
             if (state.savedForecasts.isNotEmpty()) {
-                weatherHistoryButton(state.savedForecasts, historyActions)
+                WeatherHistoryButton(state.savedForecasts, historyActions)
             }
             IconButton(
                 onClick = { onLoadWeather(true) },
@@ -67,17 +67,17 @@ internal fun routeWeatherScreen(
                 Icon(Icons.Default.Refresh, stringResource(R.string.briefing_refresh_weather))
             }
         }
-        weatherSourceRow(weatherSource(state), onChooseSource)
-        weatherPlaceAndStatus(state)
+        WeatherSourceRow(weatherSource(state), onChooseSource)
+        WeatherPlaceAndStatus(state)
         Column(
             modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            weatherLoadStatus(state, onLoadWeather)
+            WeatherLoadStatus(state, onLoadWeather)
             state.weather.forecast?.let { forecast ->
-                routeWeatherForecastContent(forecast, state.isSavedSnapshot)
+                RouteWeatherForecastContent(forecast, state.isSavedSnapshot)
             }
-            weatherAttribution(state.weather.forecast?.model)
+            WeatherAttribution(state.weather.forecast?.model)
         }
     }
 }
@@ -95,7 +95,7 @@ private fun weatherSource(state: RouteWeatherScreenState): WeatherSource? =
     }
 
 @Composable
-private fun weatherSourceRow(
+private fun WeatherSourceRow(
     selected: WeatherSource?,
     onChooseSource: (WeatherSource) -> Unit,
 ) {
@@ -103,13 +103,13 @@ private fun weatherSourceRow(
         modifier = Modifier.padding(horizontal = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        weatherSourceChip(
+        WeatherSourceChip(
             selected == WeatherSource.HERE,
             R.string.weather_source_here,
             Icons.Default.MyLocation,
             { onChooseSource(WeatherSource.HERE) },
         )
-        weatherSourceChip(
+        WeatherSourceChip(
             selected == WeatherSource.MAP,
             R.string.weather_source_map,
             Icons.Default.Place,
@@ -119,7 +119,7 @@ private fun weatherSourceRow(
 }
 
 @Composable
-private fun weatherSourceChip(
+private fun WeatherSourceChip(
     selected: Boolean,
     label: Int,
     icon: ImageVector,
@@ -135,7 +135,7 @@ private fun weatherSourceChip(
 
 /** Where the forecast is for and at what height, then one muted line with the update date and time and cache state. */
 @Composable
-private fun weatherPlaceAndStatus(state: RouteWeatherScreenState) {
+private fun WeatherPlaceAndStatus(state: RouteWeatherScreenState) {
     val forecast = state.weather.forecast
     if (forecast == null && state.placeLabel == null) return
     Column(Modifier.padding(horizontal = 4.dp).padding(bottom = 12.dp)) {
@@ -145,7 +145,7 @@ private fun weatherPlaceAndStatus(state: RouteWeatherScreenState) {
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
-        if (forecast != null) weatherStatusLine(forecast, state.weather.isCached, state.isSavedSnapshot)
+        if (forecast != null) WeatherStatusLine(forecast, state.weather.isCached, state.isSavedSnapshot)
         if (state.weather.isStale) {
             Text(
                 stringResource(R.string.briefing_showing_a_cached_forecast_unable_to_update),
@@ -184,7 +184,7 @@ private fun weatherPlaceName(
 }
 
 @Composable
-private fun weatherStatusLine(
+private fun WeatherStatusLine(
     forecast: WeatherForecast,
     isCached: Boolean,
     isSavedSnapshot: Boolean,
@@ -208,7 +208,7 @@ private fun weatherStatusLine(
 }
 
 @Composable
-private fun weatherLoadStatus(
+private fun WeatherLoadStatus(
     state: RouteWeatherScreenState,
     onLoad: (Boolean) -> Unit,
 ) {
@@ -243,7 +243,7 @@ private fun weatherLoadStatus(
 }
 
 @Composable
-private fun weatherAttribution(model: String?) {
+private fun WeatherAttribution(model: String?) {
     val uriHandler = LocalUriHandler.current
     val context = LocalContext.current
     TextButton(

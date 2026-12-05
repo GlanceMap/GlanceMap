@@ -39,7 +39,7 @@ import com.glancemap.glancemapcompanionapp.map.PhoneMapPopupStatChips
 import java.util.Locale
 
 @Composable
-internal fun phonePoiCoordinateForm(
+internal fun PhonePoiCoordinateForm(
     seed: PhoneMapCoordinate,
     onBack: () -> Unit,
     onSelected: (PhoneMapCoordinate) -> Unit,
@@ -56,8 +56,8 @@ internal fun phonePoiCoordinateForm(
             onSelected(it)
         }
     }
-    phonePoiCoordinateField(latitude, { latitude = it }, true, { focus.moveFocus(FocusDirection.Down) })
-    phonePoiCoordinateField(longitude, { longitude = it }, false, submit)
+    PhonePoiCoordinateField(latitude, { latitude = it }, true, { focus.moveFocus(FocusDirection.Down) })
+    PhonePoiCoordinateField(longitude, { longitude = it }, false, submit)
     phonePoiCreationActions(
         primary = {
             Button(onClick = submit, enabled = point != null, modifier = it.testTag("poi-use-coordinates")) {
@@ -71,7 +71,7 @@ internal fun phonePoiCoordinateForm(
 }
 
 @Composable
-private fun phonePoiCoordinateField(
+private fun PhonePoiCoordinateField(
     value: String,
     onChange: (String) -> Unit,
     latitude: Boolean,
@@ -108,7 +108,7 @@ private fun phonePoiCoordinateField(
 }
 
 @Composable
-internal fun phonePoiReview(
+internal fun PhonePoiReview(
     state: PhonePoiCreationState,
     actions: PhonePoiCreationActions,
     onChangeLocation: () -> Unit,

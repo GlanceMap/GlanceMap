@@ -22,7 +22,7 @@ import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.PhoneClockFormat
 
 @Composable
-internal fun weatherHistoryButton(
+internal fun WeatherHistoryButton(
     forecasts: List<WeatherForecast>,
     actions: WeatherHistoryActions,
 ) {
@@ -71,7 +71,7 @@ internal fun weatherHistoryButton(
         )
     }
     if (confirmClear) {
-        weatherClearHistoryDialog(
+        WeatherClearHistoryDialog(
             onConfirm = {
                 confirmClear = false
                 actions.onClear()
@@ -83,7 +83,7 @@ internal fun weatherHistoryButton(
 
 /** Clearing deletes every saved forecast, so it always asks first. */
 @Composable
-private fun weatherClearHistoryDialog(
+private fun WeatherClearHistoryDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
 ) {

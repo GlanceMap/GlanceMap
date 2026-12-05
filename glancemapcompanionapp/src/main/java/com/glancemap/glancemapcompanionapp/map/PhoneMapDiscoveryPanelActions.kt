@@ -31,7 +31,7 @@ internal data class PhoneMapDiscoveryPanelDependencies(
 )
 
 @Composable
-internal fun phoneMapDiscoveryPanel(
+internal fun PhoneMapDiscoveryPanel(
     viewModel: TrailDiscoveryViewModel,
     camera: PhoneMapCameraSnapshot,
     slots: PhoneMapDiscoveryPanelSlots,

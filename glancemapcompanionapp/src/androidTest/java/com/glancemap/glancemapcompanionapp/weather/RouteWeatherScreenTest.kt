@@ -36,7 +36,7 @@ class RouteWeatherScreenTest {
             compose.setContent {
                 MaterialTheme {
                     Column(Modifier.width(320.dp).verticalScroll(rememberScrollState())) {
-                        routeWeatherForecastContent(forecast)
+                        RouteWeatherForecastContent(forecast)
                     }
                 }
             }
@@ -59,7 +59,7 @@ class RouteWeatherScreenTest {
         compose.setContent {
             MaterialTheme {
                 Column(Modifier.width(320.dp).verticalScroll(rememberScrollState())) {
-                    routeWeatherForecastContent(forecast)
+                    RouteWeatherForecastContent(forecast)
                 }
             }
         }
@@ -95,7 +95,7 @@ class RouteWeatherScreenTest {
         var back = 0
         compose.setContent {
             MaterialTheme {
-                routeWeatherScreen(
+                RouteWeatherScreen(
                     state = RouteWeatherScreenState("Lakeside", weather.value),
                     onBack = { back++ },
                     onChooseSource = { if (it == WeatherSource.MAP) choose++ },
@@ -129,7 +129,7 @@ class RouteWeatherScreenTest {
         var selected = 0
         compose.setContent {
             MaterialTheme {
-                routeWeatherScreen(
+                RouteWeatherScreen(
                     RouteWeatherScreenState(null, RouteWeatherUiState()),
                     onBack = {},
                     onChooseSource = { source ->
@@ -156,7 +156,7 @@ class RouteWeatherScreenTest {
         var refresh = false
         compose.setContent {
             MaterialTheme {
-                routeWeatherScreen(
+                RouteWeatherScreen(
                     RouteWeatherScreenState(
                         "Selected location",
                         RouteWeatherUiState(
@@ -181,7 +181,7 @@ class RouteWeatherScreenTest {
     fun aNamedGenericPointShowsItsTownNextToTheCoordinates() {
         compose.setContent {
             MaterialTheme {
-                routeWeatherScreen(
+                RouteWeatherScreen(
                     RouteWeatherScreenState(
                         "Current location",
                         RouteWeatherUiState(
@@ -214,7 +214,7 @@ class RouteWeatherScreenTest {
         val selected = mutableStateOf<WeatherForecast?>(null)
         compose.setContent {
             MaterialTheme {
-                routeWeatherScreen(
+                RouteWeatherScreen(
                     state =
                         RouteWeatherScreenState(
                             placeLabel = selected.value?.location?.label,
@@ -243,7 +243,7 @@ class RouteWeatherScreenTest {
         var cleared = 0
         compose.setContent {
             MaterialTheme {
-                routeWeatherScreen(
+                RouteWeatherScreen(
                     state =
                         RouteWeatherScreenState(
                             placeLabel = null,
@@ -275,7 +275,7 @@ class RouteWeatherScreenTest {
         var cancelled = 0
         compose.setContent {
             MaterialTheme {
-                Box { weatherMapSelectionCard(onUseCenter = { selected++ }, onCancel = { cancelled++ }) }
+                Box { WeatherMapSelectionCard(onUseCenter = { selected++ }, onCancel = { cancelled++ }) }
             }
         }
         compose.onNodeWithText("Use map centre").performClick()

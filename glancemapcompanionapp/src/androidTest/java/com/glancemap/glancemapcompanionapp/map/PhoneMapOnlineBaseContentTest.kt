@@ -84,7 +84,7 @@ class PhoneMapOnlineBaseContentTest {
                     zoomHold = PhoneMapZoomHold(),
                     currentCameraState = { PhoneMapCameraState(defaultPhoneMapCamera) },
                 )
-            phoneMapOnlineBaseContent(
+            PhoneMapOnlineBaseContent(
                 inputs = inputs,
                 actions = PhoneMapOnlineBaseActions({}, {}, {}, {}, {}, {}, {}, {}),
                 surface = { SideEffect { surfaces++ } },

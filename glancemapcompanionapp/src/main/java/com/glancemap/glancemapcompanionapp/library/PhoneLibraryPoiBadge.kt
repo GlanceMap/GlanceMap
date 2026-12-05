@@ -32,10 +32,10 @@ import com.glancemap.glancemapcompanionapp.map.poi.phoneMapPoiBadgeBitmap
 
 /** "My creation" before the first saved place: says what goes there and opens Add POI. */
 @Composable
-internal fun libraryMyCreationEmptyRow(onAdd: () -> Unit) {
+internal fun LibraryMyCreationEmptyRow(onAdd: () -> Unit) {
     OutlinedCard(onClick = onAdd, modifier = Modifier.fillMaxWidth().testTag("library-poi-my-creation-empty")) {
         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            libraryPoiTypeBadge(PhoneMapPoiIcon.CUSTOM, 28.dp)
+            LibraryPoiTypeBadge(PhoneMapPoiIcon.CUSTOM, 28.dp)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(
@@ -55,7 +55,7 @@ internal fun libraryMyCreationEmptyRow(onAdd: () -> Unit) {
 
 /** The same coloured badge the map draws for this icon, so a list row matches its marker. */
 @Composable
-internal fun libraryPoiTypeBadge(
+internal fun LibraryPoiTypeBadge(
     icon: PhoneMapPoiIcon,
     size: Dp,
 ) {

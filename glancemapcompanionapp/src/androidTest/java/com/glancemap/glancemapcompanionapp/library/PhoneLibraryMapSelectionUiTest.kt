@@ -32,7 +32,7 @@ class PhoneLibraryMapSelectionUiTest {
                 LazyColumn {
                     libraryMapSourceEntries(state.value.maps, actions.maps, "")
                     item {
-                        libraryItemRow(
+                        LibraryItemRow(
                             PhoneLibraryRowState(PhoneLibraryItem.OfflineMap(map, 100L), true),
                             state.value,
                             actions,
@@ -85,7 +85,7 @@ class PhoneLibraryMapSelectionUiTest {
                 LazyColumn {
                     libraryMapSourceEntries(state.value.maps, actions.maps, "")
                     item {
-                        libraryItemRow(
+                        LibraryItemRow(
                             PhoneLibraryRowState(PhoneLibraryItem.OfflineMap(map, 100L), true),
                             state.value,
                             actions,
@@ -106,7 +106,7 @@ class PhoneLibraryMapSelectionUiTest {
         composeRule.setContent {
             MaterialTheme {
                 Column {
-                    libraryItemRow(
+                    LibraryItemRow(
                         PhoneLibraryRowState(PhoneLibraryItem.OfflineMap(map, 100L, coverage), true),
                         state.value,
                         libraryTestMapActions(state),

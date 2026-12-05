@@ -48,12 +48,12 @@ import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.layout.CompanionWidthClass
 import com.glancemap.glancemapcompanionapp.layout.LocalCompanionLayoutContext
 import com.glancemap.glancemapcompanionapp.map.LocalPhoneMapVisibleArea
+import com.glancemap.glancemapcompanionapp.map.MapNewDismissArea
+import com.glancemap.glancemapcompanionapp.map.MapToolPanelCloseButton
 import com.glancemap.glancemapcompanionapp.map.PHONE_MAP_FULL_HEIGHT_RENDERER_ENABLED
 import com.glancemap.glancemapcompanionapp.map.PhoneMapVisibleArea
 import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceQuickControl
-import com.glancemap.glancemapcompanionapp.map.mapNewDismissArea
 import com.glancemap.glancemapcompanionapp.map.mapNewStripHeight
-import com.glancemap.glancemapcompanionapp.map.mapToolPanelCloseButton
 import com.glancemap.glancemapcompanionapp.map.mapToolPortraitPanelHeightPx
 import com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingQuickControl
 import kotlinx.coroutines.Job
@@ -178,7 +178,7 @@ internal fun MapToolScaffold(
                     if (presentation.toolbarVisible) toolbarHeight else 0.dp,
                 LocalPhoneMapVisibleArea provides mapViewport,
             ) {
-                mapToolMapSurface(
+                MapToolMapSurface(
                     presentation = presentation,
                     actions = actions,
                     modifier = Modifier,
@@ -187,7 +187,7 @@ internal fun MapToolScaffold(
             }
             Box {
                 if (state.activeTool != null && state.mode != MapToolPanelMode.CLOSED) {
-                    mapToolPanelSurface(
+                    MapToolPanelSurface(
                         state = state,
                         chrome = chrome,
                         actions = actions,
@@ -200,8 +200,8 @@ internal fun MapToolScaffold(
                 if (presentation.toolbarVisible && !presentation.fullScreenPage) {
                     // Shown once, above a bar a split panel is docked to.
                     val showGripHint = gripHint.visible && !presentation.launcherExpanded
-                    if (showGripHint && docked && !dockedAtTop) mapToolGripHintCard(gripHint::dismiss)
-                    mapToolLauncher(
+                    if (showGripHint && docked && !dockedAtTop) MapToolGripHintCard(gripHint::dismiss)
+                    MapToolLauncher(
                         presentation = presentation,
                         actions = actions,
                         dock =
@@ -209,7 +209,7 @@ internal fun MapToolScaffold(
                                 resizeGrip = mapToolBarResizeGripSlot(state, chrome, actions),
                                 closeButton =
                                     if (docked) {
-                                        { mapToolBarCloseGrip(chrome.resizeModifier, actions.onClose) }
+                                        { MapToolBarCloseGrip(chrome.resizeModifier, actions.onClose) }
                                     } else {
                                         null
                                     },
@@ -227,7 +227,7 @@ internal fun MapToolScaffold(
                         presentation.toolbarVisible &&
                         !presentation.fullScreenPage &&
                         !(isWide && panelOpen && state.mode == MapToolPanelMode.EXPANDED)
-                if (stripVisible) mapNewDismissArea(actions.onToggleLauncher)
+                if (stripVisible) MapNewDismissArea(actions.onToggleLauncher)
             }
         },
     ) { measurables, constraints ->
@@ -298,7 +298,7 @@ internal fun MapToolScaffold(
 }
 
 @Composable
-private fun mapToolMapSurface(
+private fun MapToolMapSurface(
     presentation: MapToolScaffoldState,
     actions: MapToolScaffoldActions,
     modifier: Modifier,
@@ -358,7 +358,7 @@ private data class MapToolPanelChrome(
 )
 
 @Composable
-private fun mapToolPanelSurface(
+private fun MapToolPanelSurface(
     state: MapToolPanelState,
     chrome: MapToolPanelChrome,
     actions: MapToolScaffoldActions,
@@ -368,7 +368,7 @@ private fun mapToolPanelSurface(
     val tool = state.activeTool ?: return
     Surface(modifier = Modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {
-            mapToolPanelHeader(
+            MapToolPanelHeader(
                 state = state,
                 chrome = chrome,
                 actions = actions,
@@ -385,7 +385,7 @@ private fun mapToolPanelSurface(
 }
 
 @Composable
-private fun mapToolPanelHeader(
+private fun MapToolPanelHeader(
     state: MapToolPanelState,
     chrome: MapToolPanelChrome,
     actions: MapToolScaffoldActions,
@@ -417,7 +417,7 @@ private fun mapToolPanelHeader(
                         )
                     }
                 }
-                mapToolHeaderTitle(
+                MapToolHeaderTitle(
                     state = state,
                     tool = tool,
                     onFeatureSettings = actions.onFeatureSettings,
@@ -435,7 +435,7 @@ private fun mapToolPanelHeader(
                 }
                 // A docked panel closes from the end of the toolbar instead.
                 if (!dockedToToolbar) {
-                    mapToolPanelCloseButton(fullScreenPage, actions.onClose)
+                    MapToolPanelCloseButton(fullScreenPage, actions.onClose)
                 }
             }
             if (compactRecording) {
@@ -457,7 +457,7 @@ private fun mapToolBarResizeGripSlot(
     if (!chrome.dockedToToolbar) return null
     val description = mapToolNextSizeDescription(state) + ". " + stringResource(R.string.map_tool_resize_hint)
     val tapGrows = state.nextSizeGrows()
-    return { mapToolBarResizeGrip(description, chrome.resizeModifier, actions.onCycleSize, tapGrows) }
+    return { MapToolBarResizeGrip(description, chrome.resizeModifier, actions.onCycleSize, tapGrows) }
 }
 
 @Composable
@@ -469,7 +469,7 @@ private fun mapToolNextSizeDescription(state: MapToolPanelState): String =
     }
 
 @Composable
-private fun RowScope.mapToolHeaderTitle(
+private fun RowScope.MapToolHeaderTitle(
     state: MapToolPanelState,
     tool: MapTool,
     onFeatureSettings: () -> Unit,

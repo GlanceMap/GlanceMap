@@ -26,8 +26,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.phoneRecordingHeaderActions
-import com.glancemap.glancemapcompanionapp.map.recording.phoneRecordingLiveStatisticsGrid
+import com.glancemap.glancemapcompanionapp.map.PhoneRecordingHeaderActions
+import com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingLiveStatisticsGrid
 import com.glancemap.glancemapcompanionapp.map.tools.MapTool
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolPanelMode
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolPanelState
@@ -71,7 +71,7 @@ class PhoneRecordingMenuUiTest {
             )
         PhoneRecordingSessionStore.publishSteps(2, 12)
         compose.setContent {
-            MaterialTheme { phoneRecordingLiveStatisticsGrid(state, PhoneGeneralSettings(), 61_000) }
+            MaterialTheme { PhoneRecordingLiveStatisticsGrid(state, PhoneGeneralSettings(), 61_000) }
         }
         val steps = hasAnyAncestor(hasTestTag("recording-metric-${R.string.activity_steps}"))
         compose.onNode(steps and hasText("—")).assertIsDisplayed()
@@ -103,9 +103,9 @@ class PhoneRecordingMenuUiTest {
                 Column(Modifier.width(320.dp)) {
                     Row {
                         Text("REC")
-                        phoneRecordingHeaderActions(PhoneGeneralSettings(), onSettingsChanged = {})
+                        PhoneRecordingHeaderActions(PhoneGeneralSettings(), onSettingsChanged = {})
                     }
-                    phoneRecordingLiveStatisticsGrid(state, PhoneGeneralSettings(), now)
+                    PhoneRecordingLiveStatisticsGrid(state, PhoneGeneralSettings(), now)
                 }
             }
         }
@@ -184,7 +184,7 @@ class PhoneRecordingMenuUiTest {
                         mapContent = { Box(Modifier.fillMaxSize()) },
                         panelContent = { _, _, _ -> },
                         headerContent = { tool ->
-                            if (tool == MapTool.REC) phoneRecordingHeaderActions(PhoneGeneralSettings()) {}
+                            if (tool == MapTool.REC) PhoneRecordingHeaderActions(PhoneGeneralSettings()) {}
                         },
                     )
                 }

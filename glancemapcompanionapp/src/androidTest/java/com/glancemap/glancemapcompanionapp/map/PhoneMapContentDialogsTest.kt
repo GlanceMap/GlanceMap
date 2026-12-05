@@ -35,7 +35,7 @@ class PhoneMapContentDialogsTest {
             }
         var confirmedName: String? = null
         composeRule.setContent {
-            phoneMapContentRenameDialog(
+            PhoneMapContentRenameDialog(
                 state = state,
                 onDismiss = {},
                 onConfirm = { confirmedName = state.name },
@@ -51,7 +51,7 @@ class PhoneMapContentDialogsTest {
     @Test
     fun busyDeleteDisablesActionsAndShowsError() {
         composeRule.setContent {
-            phoneMapContentDeleteDialog(
+            PhoneMapContentDeleteDialog(
                 name = "example.map",
                 error = "Delete failed",
                 busy = true,
@@ -74,7 +74,7 @@ class PhoneMapContentDialogsTest {
         var savedName: String? = null
         composeRule.setContent {
             val scope = rememberCoroutineScope()
-            phoneMapContentDialogs(
+            PhoneMapContentDialogs(
                 state = state,
                 visible = true,
                 scope = scope,

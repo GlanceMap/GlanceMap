@@ -33,7 +33,7 @@ internal fun phoneLibraryGpxPickerItems(
 
 /** Picks a GPX from the Library: saved routes, folder GPX and files received from the watch. */
 @Composable
-internal fun phoneLibraryGpxPicker(
+internal fun PhoneLibraryGpxPicker(
     state: RouteLibraryUiState,
     gpxItems: List<PhoneMapGpxItem>,
     onPick: (PhoneLibraryItem) -> Unit,

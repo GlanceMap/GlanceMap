@@ -82,7 +82,7 @@ class PhoneMapZoomButtonTest {
         val settings = PhoneMapSettings(zoomButtonsMode = PhoneMapZoomButtonsMode.HIDE_BOTH)
         composeRule.setContent {
             MaterialTheme {
-                Column { phoneMapZoomButtons(settings, onZoomIn = {}, onZoomOut = {}, tilt = tilt) }
+                Column { PhoneMapZoomButtons(settings, onZoomIn = {}, onZoomOut = {}, tilt = tilt) }
             }
         }
         val label = composeRule.activity.getString(R.string.phone_worldwind_viewing_angle)

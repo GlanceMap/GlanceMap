@@ -56,7 +56,7 @@ internal sealed interface DrawerRowAction {
 
 @Suppress("LongParameterList") // Keeps the existing explicit inputs unchanged.
 @Composable
-internal fun companionDrawerRow(
+internal fun CompanionDrawerRow(
     label: String,
     action: DrawerRowAction,
     modifier: Modifier = Modifier,
@@ -97,7 +97,7 @@ internal fun companionDrawerRow(
                 modifier = Modifier.size(rowIconSize),
             )
         }
-        drawerRowLabel(
+        DrawerRowLabel(
             label = label,
             supportingText = supportingText,
             selectedColor = contentColor.takeIf { selected },
@@ -105,13 +105,13 @@ internal fun companionDrawerRow(
         )
         if (action is DrawerRowAction.Toggle) {
             // The whole row toggles; the switch only shows the state.
-            compactDrawerSwitch(action.checked)
+            CompactDrawerSwitch(action.checked)
         }
     }
 }
 
 @Composable
-private fun drawerRowLabel(
+private fun DrawerRowLabel(
     label: String,
     supportingText: String?,
     selectedColor: Color?,
@@ -138,14 +138,14 @@ private fun drawerRowLabel(
 }
 
 @Composable
-private fun compactDrawerSwitch(checked: Boolean) {
+private fun CompactDrawerSwitch(checked: Boolean) {
     Box(modifier = Modifier.size(width = compactSwitchWidth, height = 32.dp), contentAlignment = Alignment.Center) {
         Switch(checked = checked, onCheckedChange = null, modifier = Modifier.scale(COMPACT_SWITCH_SCALE))
     }
 }
 
 @Composable
-internal fun companionDrawerSectionLabel(text: String) {
+internal fun CompanionDrawerSectionLabel(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.labelSmall,
@@ -155,7 +155,7 @@ internal fun companionDrawerSectionLabel(text: String) {
 }
 
 @Composable
-internal fun RowScope.companionDrawerFooterItem(
+internal fun RowScope.CompanionDrawerFooterItem(
     icon: ImageVector,
     label: String,
     description: String,

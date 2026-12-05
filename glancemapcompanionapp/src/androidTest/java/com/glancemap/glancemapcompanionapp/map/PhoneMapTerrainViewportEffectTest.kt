@@ -7,7 +7,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapViewport
-import com.glancemap.glancemapcompanionapp.map.terrain.phoneMapTerrainViewportEffect
+import com.glancemap.glancemapcompanionapp.map.terrain.PhoneMapTerrainViewportEffect
 import com.glancemap.glancemapcompanionapp.map.worldwind.phoneWorldWindPoiViewport
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -26,7 +26,7 @@ class PhoneMapTerrainViewportEffectTest {
         val published = mutableListOf<PhoneMapViewport>()
         composeRule.mainClock.autoAdvance = false
         composeRule.setContent {
-            phoneMapTerrainViewportEffect(
+            PhoneMapTerrainViewportEffect(
                 camera = camera,
                 visible = visible,
                 currentCamera = { camera },

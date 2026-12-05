@@ -28,7 +28,7 @@ internal data class PhoneMapTerrainPreviewCurrentValues(
 )
 
 @Composable
-internal fun phoneMapTerrainPreviewEffect(
+internal fun PhoneMapTerrainPreviewEffect(
     inputs: PhoneMapTerrainPreviewInputs,
     slots: PhoneMapTerrainPanelSlots,
     current: PhoneMapTerrainPreviewCurrentValues,

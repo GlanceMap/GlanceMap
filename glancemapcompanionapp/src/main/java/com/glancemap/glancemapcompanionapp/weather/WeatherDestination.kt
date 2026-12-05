@@ -16,12 +16,12 @@ import androidx.lifecycle.compose.LifecycleStartEffect
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.weather.LocationWeatherState
 import com.glancemap.glancemapcompanionapp.weather.LocationWeatherViewModel
+import com.glancemap.glancemapcompanionapp.weather.RouteWeatherScreen
 import com.glancemap.glancemapcompanionapp.weather.RouteWeatherScreenState
 import com.glancemap.glancemapcompanionapp.weather.WeatherForecast
 import com.glancemap.glancemapcompanionapp.weather.WeatherHistoryActions
 import com.glancemap.glancemapcompanionapp.weather.WeatherSource
 import com.glancemap.glancemapcompanionapp.weather.rememberCurrentWeatherRequest
-import com.glancemap.glancemapcompanionapp.weather.routeWeatherScreen
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -55,7 +55,7 @@ internal fun WeatherDestination(
     }
     // Before a place is chosen nothing is selected; asking for Here names it while locating.
     val askedForHere = weatherState.isLocating || weatherState.weather.message != null
-    routeWeatherScreen(
+    RouteWeatherScreen(
         state =
             RouteWeatherScreenState(
                 placeLabel =

@@ -29,10 +29,10 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.comparison.PhoneMap2DComparisonOverlay
 import com.glancemap.glancemapcompanionapp.map.comparison.PhoneMap2DComparisonOverlayInputs
 import com.glancemap.glancemapcompanionapp.map.comparison.PhoneMapComparisonBlendInput
-import com.glancemap.glancemapcompanionapp.map.comparison.phoneMap2DComparisonOverlay
-import com.glancemap.glancemapcompanionapp.map.comparison.phoneMapComparisonBlendOverlay
+import com.glancemap.glancemapcompanionapp.map.comparison.PhoneMapComparisonBlendOverlay
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapSource
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeCatalog
@@ -86,7 +86,7 @@ class MapLayerPanelTest {
         composeRule.setContent {
             MaterialTheme {
                 Box(Modifier.size(360.dp, 400.dp)) {
-                    phoneMap2DComparisonOverlay(
+                    PhoneMap2DComparisonOverlay(
                         ui = ui,
                         comparisonTheme = theme,
                         inputs =
@@ -322,7 +322,7 @@ class MapLayerPanelTest {
         composeRule.setContent {
             MaterialTheme {
                 Box(Modifier.size(360.dp, 400.dp)) {
-                    phoneMapComparisonBlendOverlay(
+                    PhoneMapComparisonBlendOverlay(
                         PhoneMapComparisonBlendInput(
                             base = PhoneMapComparisonLayer.Online(PhoneOnlineMapSource.OPEN_TOPO),
                             comparison = PhoneMapComparisonState(onlineLayer).withTransparency(transparency),
@@ -360,7 +360,7 @@ class MapLayerPanelTest {
         composeRule.setContent {
             MaterialTheme {
                 Box(Modifier.size(320.dp, 400.dp).testTag("blend-bar-root")) {
-                    phoneMapComparisonBlendOverlay(
+                    PhoneMapComparisonBlendOverlay(
                         PhoneMapComparisonBlendInput(
                             base = offlineLayer,
                             comparison = PhoneMapComparisonState(offlineLayer),
@@ -403,7 +403,7 @@ class MapLayerPanelTest {
         composeRule.setContent {
             MaterialTheme {
                 Box(Modifier.size(360.dp, 400.dp)) {
-                    phoneMapComparisonBlendOverlay(
+                    PhoneMapComparisonBlendOverlay(
                         PhoneMapComparisonBlendInput(
                             base = offlineLayer,
                             comparison = PhoneMapComparisonState(onlineLayer),
@@ -426,7 +426,7 @@ class MapLayerPanelTest {
         composeRule.setContent {
             MaterialTheme {
                 Box(Modifier.size(360.dp, 400.dp)) {
-                    phoneMapComparisonBlendOverlay(
+                    PhoneMapComparisonBlendOverlay(
                         PhoneMapComparisonBlendInput(
                             base = offlineLayer,
                             comparison = PhoneMapComparisonState(),
@@ -466,7 +466,7 @@ class MapLayerPanelTest {
                                 onFeatureSettings = {},
                             ),
                         mapContent = { Box(Modifier.fillMaxSize()) },
-                        panelContent = { _, _, _ -> mapToolsLayerPanel(state.value, layerActions()) },
+                        panelContent = { _, _, _ -> MapToolsLayerPanel(state.value, layerActions()) },
                     )
                 }
             }

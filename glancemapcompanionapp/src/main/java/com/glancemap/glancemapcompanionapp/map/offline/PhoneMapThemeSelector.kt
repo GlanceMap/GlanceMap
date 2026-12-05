@@ -18,10 +18,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.PhoneMapPopupDialog
-import com.glancemap.glancemapcompanionapp.map.tools.mapToolsMapSettingPicker
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolsMapSettingPicker
 
 @Composable
-internal fun offlineThemeSelector(
+internal fun OfflineThemeSelector(
     config: PhoneOfflineThemeConfig,
     onDismiss: () -> Unit,
     onChange: (PhoneOfflineThemeConfig) -> Unit,
@@ -39,13 +39,13 @@ internal fun offlineThemeSelector(
                 modifier = Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                mapToolsMapSettingPicker(
+                MapToolsMapSettingPicker(
                     label = stringResource(R.string.map_theme_selector_theme_label),
                     selectedLabel = selectedTheme.label,
                     options = themeOptions.map { theme -> theme.id to theme.label },
                     onSelect = { themeId -> onChange(PhoneOfflineThemeCatalog.resolve(themeId, styleId = null)) },
                 )
-                mapToolsMapSettingPicker(
+                MapToolsMapSettingPicker(
                     label = stringResource(R.string.map_theme_selector_style_label),
                     selectedLabel =
                         selectedTheme.styles
@@ -59,8 +59,8 @@ internal fun offlineThemeSelector(
                         },
                     onSelect = { styleId -> onChange(PhoneOfflineThemeCatalog.resolve(config.themeId, styleId)) },
                 )
-                phoneOfflineThemeOverlayControls(config, "base") { onChange(it) }
-                phoneCustomThemeControls(
+                PhoneOfflineThemeOverlayControls(config, "base") { onChange(it) }
+                PhoneCustomThemeControls(
                     onImported = { themeId -> onChange(PhoneOfflineThemeCatalog.resolve(themeId, null)) },
                     onChanged = onCatalogChanged,
                 )

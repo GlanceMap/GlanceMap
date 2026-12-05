@@ -60,7 +60,7 @@ class PhoneMapPlaceCardsTest {
             )
         composeRule.setContent {
             Box(Modifier.fillMaxSize()) {
-                phoneMapPlaceOverlays(
+                PhoneMapPlaceOverlays(
                     inputs =
                         PhoneMapPlaceOverlayInputs(
                             isMetric = true,
@@ -100,7 +100,7 @@ class PhoneMapPlaceCardsTest {
             )
         composeRule.setContent {
             Box(Modifier.fillMaxSize()) {
-                phoneMapPlaceCards(
+                PhoneMapPlaceCards(
                     state = PhoneMapPlaceCardsState(selectedPoi, feature, true, null, false),
                     actions =
                         PhoneMapPlaceCardsActions(

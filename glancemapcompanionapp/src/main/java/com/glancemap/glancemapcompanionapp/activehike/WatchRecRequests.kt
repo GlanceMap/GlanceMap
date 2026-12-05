@@ -58,7 +58,7 @@ internal fun shouldRequestWatchSnapshot(
 
 /** Asks the watch for its state only while [isActive] and the app is visible; faster while [screenOpen]. */
 @Composable
-internal fun watchRecRequestEffect(
+internal fun WatchRecRequestEffect(
     isActive: () -> Boolean,
     screenOpen: Boolean,
     update: PhoneActiveHikeSnapshot?,

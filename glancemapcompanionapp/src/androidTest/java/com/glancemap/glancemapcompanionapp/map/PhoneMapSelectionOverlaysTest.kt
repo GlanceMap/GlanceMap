@@ -17,7 +17,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapSelectionOverlayActions
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapSelectionOverlayState
-import com.glancemap.glancemapcompanionapp.map.poi.phoneMapSelectionOverlays
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapSelectionOverlays
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -36,7 +36,7 @@ class PhoneMapSelectionOverlaysTest {
         compose.setContent {
             MaterialTheme {
                 Box(Modifier.fillMaxSize()) {
-                    phoneMapSelectionOverlays(
+                    PhoneMapSelectionOverlays(
                         state = PhoneMapSelectionOverlayState(false, true, searchOpen, false, false, false, point),
                         actions = PhoneMapSelectionOverlayActions({}, {}, { events += "weather:$it" }, {}),
                     )
@@ -64,7 +64,7 @@ class PhoneMapSelectionOverlaysTest {
         compose.setContent {
             MaterialTheme {
                 Box(Modifier.fillMaxSize()) {
-                    phoneMapSelectionOverlays(
+                    PhoneMapSelectionOverlays(
                         state = PhoneMapSelectionOverlayState(true, true, false, true, true, poiCreation, point),
                         actions = PhoneMapSelectionOverlayActions({ selected = it }, {}, {}, {}),
                     )

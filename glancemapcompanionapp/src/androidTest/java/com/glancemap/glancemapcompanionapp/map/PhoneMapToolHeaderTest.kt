@@ -40,7 +40,7 @@ class PhoneMapToolHeaderTest {
             )
         var shown: List<PhoneMapLegendView>? = null
         composeRule.setContent {
-            phoneMapToolHeader(
+            PhoneMapToolHeader(
                 tool = MapTool.LAYER,
                 state = state,
                 contentMode = MapToolContentMode.MAIN,

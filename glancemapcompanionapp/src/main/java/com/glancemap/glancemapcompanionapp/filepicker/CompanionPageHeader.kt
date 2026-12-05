@@ -77,7 +77,7 @@ private fun CompanionPageHeaderButton(
     FilledTonalIconButton(
         onClick = onClick,
         modifier = Modifier.size(adaptive.helpIconButtonSize),
-        colors = companionTonalIconButtonColors(),
+        colors = CompanionTonalIconButtonColors(),
     ) {
         Icon(
             imageVector = icon,

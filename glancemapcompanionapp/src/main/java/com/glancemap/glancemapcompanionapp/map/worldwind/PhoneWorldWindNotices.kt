@@ -27,15 +27,15 @@ internal fun phoneWorldWindOnlineElevationNotice(status: PhoneWorldWindOnlineEle
     when (notice) {
         PhoneWorldWindOnlineElevationNotice.NONE -> Unit
         PhoneWorldWindOnlineElevationNotice.RETRYING ->
-            phoneWorldWindNotice(R.string.phone_worldwind_online_dem_retrying, error = false)
+            PhoneWorldWindNotice(R.string.phone_worldwind_online_dem_retrying, error = false)
         PhoneWorldWindOnlineElevationNotice.NO_DATA ->
-            phoneWorldWindNotice(R.string.phone_worldwind_online_dem_unavailable)
+            PhoneWorldWindNotice(R.string.phone_worldwind_online_dem_unavailable)
     }
 }
 
 /** An opaque card, because plain text is unreadable over imagery. */
 @Composable
-internal fun phoneWorldWindNotice(
+internal fun PhoneWorldWindNotice(
     @StringRes message: Int,
     error: Boolean = true,
 ) {

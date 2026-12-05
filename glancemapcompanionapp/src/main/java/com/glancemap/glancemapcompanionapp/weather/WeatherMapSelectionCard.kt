@@ -9,7 +9,7 @@ import com.glancemap.glancemapcompanionapp.map.PhoneMapPromptCard
 
 /** Asks for the weather point in the compact top card, keeping the map and the pointer clear. */
 @Composable
-internal fun BoxScope.weatherMapSelectionCard(
+internal fun BoxScope.WeatherMapSelectionCard(
     onUseCenter: () -> Unit,
     onCancel: () -> Unit,
 ) {

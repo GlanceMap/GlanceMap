@@ -61,16 +61,16 @@ internal fun PhoneMapModeButton(
             if (autoRecenterEnabled) R.string.map_auto_center_enabled else R.string.map_auto_center_disabled,
         )
     Box(modifier = modifier, contentAlignment = Alignment.Center) {
-        phoneGpsRing(gpsRingState)
-        phoneMapModeButtonSurface(mode, onClick, autoRecenterEnabled, onToggleAutoRecenter, autoCenterStatus)
+        PhoneGpsRing(gpsRingState)
+        PhoneMapModeButtonSurface(mode, onClick, autoRecenterEnabled, onToggleAutoRecenter, autoCenterStatus)
         // Outside the button's circular clip, on its rim, like the watch's recenter badge.
-        if (autoRecenterEnabled) phoneAutoCenterBadge(Modifier.align(Alignment.TopEnd))
+        if (autoRecenterEnabled) PhoneAutoCenterBadge(Modifier.align(Alignment.TopEnd))
     }
 }
 
 /** The watch's auto-recenter badge: a small "A" disc; the button's state description already says it. */
 @Composable
-private fun phoneAutoCenterBadge(modifier: Modifier) {
+private fun PhoneAutoCenterBadge(modifier: Modifier) {
     Box(
         modifier =
             modifier
@@ -94,7 +94,7 @@ private fun phoneAutoCenterBadge(modifier: Modifier) {
 }
 
 @Composable
-private fun phoneMapModeButtonSurface(
+private fun PhoneMapModeButtonSurface(
     mode: PhoneMapMode,
     onClick: () -> Unit,
     autoRecenterEnabled: Boolean,
@@ -149,7 +149,7 @@ private fun phoneMapModeButtonSurface(
 
 /** The watch's recenter ring: a blue pulse while searching, orange for caution, red when lost or unavailable. */
 @Composable
-private fun phoneGpsRing(state: PhoneGpsRingState) {
+private fun PhoneGpsRing(state: PhoneGpsRingState) {
     if (state == PhoneGpsRingState.GOOD) return
     var pulseOn by remember(state) { mutableStateOf(true) }
     val lifecycleOwner = LocalLifecycleOwner.current

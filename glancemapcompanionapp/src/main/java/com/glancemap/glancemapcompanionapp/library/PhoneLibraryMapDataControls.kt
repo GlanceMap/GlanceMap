@@ -41,14 +41,14 @@ import com.glancemap.glancemapcompanionapp.map.tools.MapToolsMapsState
 
 /** Elevation and routing status for one offline map; tapping either opens the download dialog. */
 @Composable
-internal fun libraryMapDataBadges(
+internal fun LibraryMapDataBadges(
     item: PhoneLibraryItem.OfflineMap,
     enabled: Boolean,
     onOpen: () -> Unit,
 ) {
     val coverage = item.coverage
     Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-        mapDataBadge(
+        MapDataBadge(
             PhoneLibraryMapDataBadge(
                 R.string.library_offline_elevation,
                 Icons.Filled.Landscape,
@@ -59,7 +59,7 @@ internal fun libraryMapDataBadges(
             enabled,
             onOpen,
         )
-        mapDataBadge(
+        MapDataBadge(
             PhoneLibraryMapDataBadge(
                 R.string.library_offline_routing,
                 Icons.AutoMirrored.Filled.AltRoute,
@@ -74,7 +74,7 @@ internal fun libraryMapDataBadges(
 }
 
 @Composable
-internal fun libraryMapDataDialog(
+internal fun LibraryMapDataDialog(
     item: PhoneLibraryItem.OfflineMap,
     state: MapToolsMapsState,
     actions: MapToolsMapsActions,
@@ -93,12 +93,12 @@ internal fun libraryMapDataDialog(
         title = { Text(stringResource(R.string.library_map_data_title, item.title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                libraryMapCoverageLabels(coverage)
-                mapDataSwitch(stringResource(R.string.library_offline_elevation), elevation, "elevation") {
+                LibraryMapCoverageLabels(coverage)
+                MapDataSwitch(stringResource(R.string.library_offline_elevation), elevation, "elevation") {
                     elevation =
                         it
                 }
-                mapDataSwitch(stringResource(R.string.library_map_data_brouter), routing, "routing") { routing = it }
+                MapDataSwitch(stringResource(R.string.library_map_data_brouter), routing, "routing") { routing = it }
                 Text(stringResource(R.string.library_map_data_shared), style = MaterialTheme.typography.bodySmall)
                 if (coverage?.bounds == null) Text(stringResource(R.string.library_map_data_no_bounds))
                 if (state.offlineDataDownloadBusy || startFailed) Text(stringResource(R.string.library_map_data_busy))
@@ -138,7 +138,7 @@ private fun PhoneLibraryMapDataStatus.icon(): ImageVector =
     }
 
 @Composable
-private fun mapDataBadge(
+private fun MapDataBadge(
     badge: PhoneLibraryMapDataBadge,
     enabled: Boolean,
     onClick: () -> Unit,
@@ -167,7 +167,7 @@ private fun mapDataBadge(
 }
 
 @Composable
-private fun mapDataSwitch(
+private fun MapDataSwitch(
     label: String,
     checked: Boolean,
     tag: String,

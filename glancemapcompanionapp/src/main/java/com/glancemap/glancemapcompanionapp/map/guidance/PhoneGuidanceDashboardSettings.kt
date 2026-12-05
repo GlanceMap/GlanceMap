@@ -13,11 +13,11 @@ import androidx.compose.ui.res.stringResource
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.PhoneGeneralSettingsPreferences
 import com.glancemap.glancemapcompanionapp.map.recording.removePhoneDashboardPage
-import com.glancemap.glancemapcompanionapp.map.tools.mapToolsMapSettingPicker
-import com.glancemap.glancemapcompanionapp.map.tools.mapToolsSettingDropdown
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolsMapSettingPicker
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolsSettingDropdown
 
 @Composable
-internal fun phoneGuidanceDashboardSettings() {
+internal fun PhoneGuidanceDashboardSettings() {
     val context = LocalContext.current
     val preferences = remember(context) { PhoneGuidanceDashboardPreferences(context) }
     val profile = remember(context) { PhoneGeneralSettingsPreferences(context).load().activityProfile }
@@ -25,7 +25,7 @@ internal fun phoneGuidanceDashboardSettings() {
     val pages = remember(profile, revision) { preferences.load(profile) }
     var selectedPage by remember { mutableIntStateOf(0) }
     val index = selectedPage.coerceIn(pages.indices)
-    mapToolsSettingDropdown(
+    MapToolsSettingDropdown(
         text = stringResource(R.string.phone_rec_dashboard_page, index + 1, pages.size),
         options =
             pages.indices.map { page ->
@@ -47,7 +47,7 @@ internal fun phoneGuidanceDashboardSettings() {
     }
     pages[index].forEachIndexed { slot, name ->
         val current = PhoneGuidanceMetric.entries.first { it.name == name }
-        mapToolsMapSettingPicker(
+        MapToolsMapSettingPicker(
             label = stringResource(R.string.phone_rec_dashboard_slot, slot + 1),
             selectedLabel = stringResource(current.label),
             options = PhoneGuidanceMetric.entries.map { it.name to stringResource(it.label) },

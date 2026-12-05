@@ -23,7 +23,7 @@ import org.maplibre.android.style.sources.GeoJsonSource
 
 /** Poll SDK state on the UI thread only while the map is resumed and an explicit capture is active. */
 @Composable
-internal fun phoneMapOrientationTelemetry(
+internal fun PhoneMapOrientationTelemetry(
     renderer: Any?,
     readSample: () -> PhoneMapOrientationRenderSample?,
 ) {

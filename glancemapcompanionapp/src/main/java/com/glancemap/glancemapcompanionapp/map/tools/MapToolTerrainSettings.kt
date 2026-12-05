@@ -62,7 +62,7 @@ private fun MapToolsMapTerrainSettings(
     TextButton(onClick = { uriHandler.openUri(PHONE_ONLINE_DEM_ATTRIBUTION_URL) }) {
         Text(stringResource(R.string.map_tools_maps_terrain_attribution))
     }
-    mapToolsMapSettingPicker(
+    MapToolsMapSettingPicker(
         label = stringResource(R.string.map_tools_maps_dem_source),
         selectedLabel = stringResource(settings.demSource.shortLabelResource()),
         options =

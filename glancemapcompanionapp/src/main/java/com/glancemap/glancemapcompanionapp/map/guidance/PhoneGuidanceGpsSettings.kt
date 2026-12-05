@@ -9,7 +9,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.tools.mapToolsMapSettingPicker
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolsMapSettingPicker
 import com.glancemap.trailcore.recording.RecordingSettings
 
 internal const val PHONE_GUIDANCE_GPS_AUTOMATIC = 0
@@ -49,7 +49,7 @@ internal fun phoneGuidanceBatchDelayMs(
 
 /** GPS settings > turn-by-turn: guidance fix intervals, separate from the recording intervals. */
 @Composable
-internal fun phoneGuidanceGpsTimingSettings() {
+internal fun PhoneGuidanceGpsTimingSettings() {
     val context = LocalContext.current
     val preferences = remember(context) { PhoneGuidanceFeedbackPreferences(context) }
     var settings by remember(context) { mutableStateOf(preferences.load()) }
@@ -58,13 +58,13 @@ internal fun phoneGuidanceGpsTimingSettings() {
         preferences.save(it)
     }
     Text(stringResource(R.string.phone_settings_turn_by_turn))
-    mapToolsMapSettingPicker(
+    MapToolsMapSettingPicker(
         label = stringResource(R.string.phone_gps_screen_on),
         selectedLabel = screenOnLabel(settings.screenOnGpsSeconds),
         options = phoneGuidanceScreenOnGpsOptions.map { it to screenOnLabel(it) },
         onSelect = { onChange(settings.copy(screenOnGpsSeconds = it)) },
     )
-    mapToolsMapSettingPicker(
+    MapToolsMapSettingPicker(
         label = stringResource(R.string.phone_gps_screen_off),
         selectedLabel = screenOffLabel(settings.screenOffGpsSeconds),
         options = phoneGuidanceScreenOffGpsOptions.map { it to screenOffLabel(it) },

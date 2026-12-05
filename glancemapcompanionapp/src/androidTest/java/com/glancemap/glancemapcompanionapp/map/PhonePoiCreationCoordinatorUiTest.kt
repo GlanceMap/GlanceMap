@@ -14,9 +14,9 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.poi.PhonePoiCreationActions
 import com.glancemap.glancemapcompanionapp.map.poi.PhonePoiCreationCoordinator
+import com.glancemap.glancemapcompanionapp.map.poi.PhonePoiCreationSheet
 import com.glancemap.glancemapcompanionapp.map.poi.PhonePoiCreationSlots
 import com.glancemap.glancemapcompanionapp.map.poi.PhonePoiCreationState
-import com.glancemap.glancemapcompanionapp.map.poi.phonePoiCreationSheet
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Rule
@@ -54,7 +54,7 @@ class PhonePoiCreationCoordinatorUiTest {
                 )
             MaterialTheme {
                 if (slots.dialogVisible.value) {
-                    phonePoiCreationSheet(
+                    PhonePoiCreationSheet(
                         state =
                             PhonePoiCreationState(
                                 slots.point.value,

@@ -72,7 +72,7 @@ internal class PhoneMapContentDialogState {
 }
 
 @Composable
-internal fun phoneMapContentDialogs(
+internal fun PhoneMapContentDialogs(
     state: PhoneMapContentDialogState,
     visible: Boolean,
     scope: CoroutineScope,
@@ -83,7 +83,7 @@ internal fun phoneMapContentDialogs(
     val deleteFailedMessage = stringResource(R.string.map_content_delete_failed)
 
     state.renameTarget?.takeIf { visible }?.let { target ->
-        phoneMapContentRenameDialog(
+        PhoneMapContentRenameDialog(
             state = state,
             onDismiss = {
                 state.renameTarget = null
@@ -107,7 +107,7 @@ internal fun phoneMapContentDialogs(
     }
 
     state.deleteTarget?.takeIf { visible }?.let { target ->
-        phoneMapContentDeleteDialog(
+        PhoneMapContentDeleteDialog(
             name = target.displayName,
             error = state.error,
             busy = state.busy,
@@ -134,7 +134,7 @@ internal fun phoneMapContentDialogs(
 }
 
 @Composable
-internal fun phoneMapContentRenameDialog(
+internal fun PhoneMapContentRenameDialog(
     state: PhoneMapContentDialogState,
     onDismiss: () -> Unit,
     onConfirm: () -> Unit,
@@ -173,7 +173,7 @@ internal fun phoneMapContentRenameDialog(
 }
 
 @Composable
-internal fun phoneMapContentDeleteDialog(
+internal fun PhoneMapContentDeleteDialog(
     name: String,
     error: String?,
     busy: Boolean,

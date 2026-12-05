@@ -17,7 +17,7 @@ import androidx.compose.ui.unit.sp
 
 /** One compact credit line for every visible provider, without a background panel. */
 @Composable
-internal fun phoneMapAttribution(
+internal fun PhoneMapAttribution(
     attributions: List<String>,
     modifier: Modifier = Modifier,
 ) {

@@ -419,7 +419,7 @@ internal fun RefugesImportDialog(
                                 selectSource(PoiImportSource.OSM)
                             },
                             label = { Text("OSM") },
-                            colors = companionFilterChipColors(),
+                            colors = CompanionFilterChipColors(),
                         )
                         FilterChip(
                             selected = selectedSource == PoiImportSource.REFUGES,
@@ -427,7 +427,7 @@ internal fun RefugesImportDialog(
                                 selectSource(PoiImportSource.REFUGES)
                             },
                             label = { Text("Refuges.info") },
-                            colors = companionFilterChipColors(),
+                            colors = CompanionFilterChipColors(),
                         )
                     }
                     if (selectedSource == PoiImportSource.REFUGES) {

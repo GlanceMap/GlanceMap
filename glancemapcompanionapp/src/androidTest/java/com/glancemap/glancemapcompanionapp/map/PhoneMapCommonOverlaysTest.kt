@@ -43,7 +43,7 @@ class PhoneMapCommonOverlaysTest {
         compose.setContent {
             MaterialTheme {
                 Box(Modifier.fillMaxSize()) {
-                    phoneMapCommonOverlays(
+                    PhoneMapCommonOverlays(
                         state =
                             PhoneMapCommonOverlayState(
                                 controls =

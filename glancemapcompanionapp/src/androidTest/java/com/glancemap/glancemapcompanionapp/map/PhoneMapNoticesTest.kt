@@ -28,7 +28,7 @@ class PhoneMapNoticesTest {
 
         composeRule.setContent {
             Box {
-                phoneMapNotices(
+                PhoneMapNotices(
                     state = PhoneMapNoticeState(offlineError, false, emptyList(), locationMessage, hikeMessage),
                     actions =
                         PhoneMapNoticeActions(

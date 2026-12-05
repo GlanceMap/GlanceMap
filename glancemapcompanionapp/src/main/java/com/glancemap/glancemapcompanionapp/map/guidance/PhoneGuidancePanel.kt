@@ -53,9 +53,9 @@ import com.glancemap.glancemapcompanionapp.map.PhoneGeneralSettingsPreferences
 import com.glancemap.glancemapcompanionapp.map.PhoneMapLocationContext
 import com.glancemap.glancemapcompanionapp.map.PhoneRecordingService
 import com.glancemap.glancemapcompanionapp.map.summary
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolsMapSettingPicker
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsMapsToggle
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsSettingsSection
-import com.glancemap.glancemapcompanionapp.map.tools.mapToolsMapSettingPicker
 import com.glancemap.glancemapcompanionapp.map.tools.titleResource
 import com.glancemap.trailcore.guidance.TrailGuidanceCommand
 import com.glancemap.trailcore.guidance.TrailGuidanceMode
@@ -224,11 +224,11 @@ internal fun PhoneHikeSettingsPanel(
     ) {
         if (dashboard) {
             OutlinedButton(onClick = { dashboard = false }) { Text(stringResource(R.string.common_action_back)) }
-            phoneGuidanceDashboardSettings()
+            PhoneGuidanceDashboardSettings()
             return@Column
         }
         if (advanced) {
-            phoneGuidanceAdvancedSettings(settings, onChange)
+            PhoneGuidanceAdvancedSettings(settings, onChange)
             return@Column
         }
         MapToolsMapsToggle(
@@ -274,7 +274,7 @@ internal fun PhoneOffRouteOptions(
     settings: PhoneGuidanceFeedbackSettings,
     onChange: (PhoneGuidanceFeedbackSettings) -> Unit,
 ) {
-    mapToolsMapSettingPicker(
+    MapToolsMapSettingPicker(
         label = stringResource(R.string.phone_guidance_off_route_distance),
         selectedLabel = stringResource(R.string.phone_guidance_distance_meters, settings.offRouteThresholdMeters),
         options =
@@ -283,7 +283,7 @@ internal fun PhoneOffRouteOptions(
             onChange(settings.copy(offRouteThresholdMeters = value))
         },
     )
-    mapToolsMapSettingPicker(
+    MapToolsMapSettingPicker(
         label = stringResource(R.string.phone_guidance_off_route_repeat),
         selectedLabel = stringResource(R.string.phone_guidance_interval_seconds, settings.offRouteRepeatSeconds),
         options =
@@ -492,7 +492,7 @@ private fun GuidanceSummary(
             }
         }
     }
-    phoneGuidanceDashboardDisplay(context, guidance, isMetric, profile)
+    PhoneGuidanceDashboardDisplay(context, guidance, isMetric, profile)
 }
 
 private fun guidanceArrow(guidance: TrailGuidanceState): String =

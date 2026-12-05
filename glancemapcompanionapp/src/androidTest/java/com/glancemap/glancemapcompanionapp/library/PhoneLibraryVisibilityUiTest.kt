@@ -35,12 +35,12 @@ class PhoneLibraryVisibilityUiTest {
             MaterialTheme {
                 Column {
                     val actions = libraryTestMapActions(state)
-                    libraryItemRow(
+                    LibraryItemRow(
                         PhoneLibraryRowState(PhoneLibraryItem.Gpx(libraryTestRoute()), true),
                         state.value,
                         actions,
                     ) { details++ }
-                    libraryItemRow(
+                    LibraryItemRow(
                         PhoneLibraryRowState(
                             PhoneLibraryItem.Pois(
                                 state.value.poi.sources
@@ -77,7 +77,7 @@ class PhoneLibraryVisibilityUiTest {
             MaterialTheme {
                 Column {
                     maps.forEach { map ->
-                        libraryItemRow(
+                        LibraryItemRow(
                             PhoneLibraryRowState(PhoneLibraryItem.OfflineMap(map, 100L), true),
                             state.value,
                             libraryTestMapActions(state),
@@ -106,12 +106,12 @@ class PhoneLibraryVisibilityUiTest {
             MaterialTheme {
                 Column {
                     val actions = libraryTestMapActions(state)
-                    libraryItemRow(
+                    LibraryItemRow(
                         PhoneLibraryRowState(PhoneLibraryItem.Gpx(libraryTestRoute()), true),
                         state.value,
                         actions,
                     ) {}
-                    libraryItemRow(
+                    LibraryItemRow(
                         PhoneLibraryRowState(
                             PhoneLibraryItem.Pois(
                                 state.value.poi.sources
@@ -139,7 +139,7 @@ class PhoneLibraryVisibilityUiTest {
         val loading = mutableStateOf(true)
         composeRule.setContent {
             MaterialTheme {
-                libraryPanelContent(
+                LibraryPanelContent(
                     PhoneLibraryListState(
                         items =
                             listOf(
@@ -179,11 +179,11 @@ class PhoneLibraryVisibilityUiTest {
                 } else {
                     saved.SaveableStateProvider("library") {
                         Column {
-                            phoneLibraryHeader(
+                            PhoneLibraryHeader(
                                 filter.value,
                                 actions = PhoneLibraryHeaderActions(searchOpen = true, onSettings = { settings.value = true }),
                             ) { filter.value = it }
-                            libraryPanelContent(
+                            LibraryPanelContent(
                                 PhoneLibraryListState(
                                     items =
                                         listOf(

@@ -40,7 +40,7 @@ internal data class PhoneLibraryMissions(
 )
 
 @Composable
-internal fun libraryMissionsChip(
+internal fun LibraryMissionsChip(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
@@ -53,7 +53,7 @@ internal fun libraryMissionsChip(
 }
 
 @Composable
-internal fun libraryMissionRoutes(
+internal fun LibraryMissionRoutes(
     missions: PhoneLibraryMissions,
     searchOpen: Boolean,
     browse: PhoneLibraryBrowseState,
@@ -70,8 +70,8 @@ internal fun libraryMissionRoutes(
     val query = browse.query.trim()
     BackHandler(enabled = folder != null) { folderId = null }
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        libraryMissionsChip(true, onClose)
-        if (searchOpen) librarySearch(browse.query) { onBrowse(browse.copy(query = it)) }
+        LibraryMissionsChip(true, onClose)
+        if (searchOpen) LibrarySearch(browse.query) { onBrowse(browse.copy(query = it)) }
         LazyColumn(Modifier.fillMaxSize().testTag("library-mission-list")) {
             if (folder == null) {
                 libraryMissionFolders(missions.adventures, stages, routes, query) { folderId = it }

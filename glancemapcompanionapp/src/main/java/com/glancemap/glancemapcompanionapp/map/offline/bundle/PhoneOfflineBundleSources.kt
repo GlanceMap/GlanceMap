@@ -28,7 +28,7 @@ import com.glancemap.glancemapcompanionapp.filepicker.rememberMapDownloadSources
 
 /** Names the catalog the region download installs from, linking to its website. */
 @Composable
-internal fun phoneOfflineBundleSourceLine() {
+internal fun PhoneOfflineBundleSourceLine() {
     val uriHandler = LocalUriHandler.current
     Row(
         modifier =
@@ -58,7 +58,7 @@ internal fun phoneOfflineBundleSourceLine() {
  * the user then adds with Import map.
  */
 @Composable
-internal fun phoneOfflineBundleOtherWebsites(
+internal fun PhoneOfflineBundleOtherWebsites(
     expanded: Boolean,
     onExpandedChange: (Boolean) -> Unit,
 ) {
@@ -90,13 +90,13 @@ internal fun phoneOfflineBundleOtherWebsites(
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            sources.forEach { source -> phoneOfflineBundleWebsiteLink(source) }
+            sources.forEach { source -> PhoneOfflineBundleWebsiteLink(source) }
         }
     }
 }
 
 @Composable
-private fun phoneOfflineBundleWebsiteLink(source: ExternalDownloadSource) {
+private fun PhoneOfflineBundleWebsiteLink(source: ExternalDownloadSource) {
     val uriHandler = LocalUriHandler.current
     Column(
         Modifier

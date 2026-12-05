@@ -65,7 +65,7 @@ internal data class PhoneMapCaptureDiagnosticsState(
 )
 
 @Composable
-internal fun phoneMapDiagnosticsEffects(
+internal fun PhoneMapDiagnosticsEffects(
     snapshotInputs: PhoneMapDiagnosticSnapshotInputs,
     capture: PhoneMapCaptureDiagnosticsState,
     features: PhoneMapFeatureDiagnosticInputs,
@@ -100,11 +100,11 @@ internal fun phoneMapDiagnosticsEffects(
             }
         }
     }
-    phoneMapFeatureDiagnosticsEffects(features, capture, mapDiagnosticState.overlayOwner)
+    PhoneMapFeatureDiagnosticsEffects(features, capture, mapDiagnosticState.overlayOwner)
 }
 
 @Composable
-private fun phoneMapFeatureDiagnosticsEffects(
+private fun PhoneMapFeatureDiagnosticsEffects(
     features: PhoneMapFeatureDiagnosticInputs,
     capture: PhoneMapCaptureDiagnosticsState,
     overlayOwner: String,

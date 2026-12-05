@@ -58,7 +58,7 @@ import com.glancemap.glancemapcompanionapp.map.calculatePhoneMapScaleIndicator
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
 
 @Composable
-internal fun phoneMapSearchControl(
+internal fun PhoneMapSearchControl(
     presentation: PhoneMapSearchControlState,
     actions: PhoneMapSearchActions,
     modifier: Modifier = Modifier,
@@ -93,7 +93,7 @@ internal fun phoneMapSearchControl(
     BoxWithConstraints(modifier = modifier) {
         val availableWidth = maxWidth
         if (expanded) {
-            phoneMapSearchInput(
+            PhoneMapSearchInput(
                 state = state,
                 actions = actions,
                 onSearch = search,
@@ -103,7 +103,7 @@ internal fun phoneMapSearchControl(
                         if (it.isFocused) actions.onFocus()
                     },
                 scaleContent = {
-                    phoneMapSearchScale(
+                    PhoneMapSearchScale(
                         presentation.camera,
                         presentation.isMetric,
                         availableWidth,
@@ -112,14 +112,14 @@ internal fun phoneMapSearchControl(
                 },
             )
         } else {
-            phoneMapCollapsedSearch(presentation, actions.onFocus, availableWidth)
+            PhoneMapCollapsedSearch(presentation, actions.onFocus, availableWidth)
         }
     }
 }
 
 /** Collapsed, the search is a loupe shaped like the menu button, with the scale beside it. */
 @Composable
-private fun phoneMapCollapsedSearch(
+private fun PhoneMapCollapsedSearch(
     presentation: PhoneMapSearchControlState,
     onOpen: () -> Unit,
     availableWidth: Dp,
@@ -128,12 +128,12 @@ private fun phoneMapCollapsedSearch(
         FilledTonalIconButton(onClick = onOpen, modifier = Modifier.testTag("map-search-open")) {
             Icon(Icons.Filled.Search, stringResource(R.string.map_search_action))
         }
-        phoneMapSearchScale(presentation.camera, presentation.isMetric, availableWidth, Color.Black, haloed = true)
+        PhoneMapSearchScale(presentation.camera, presentation.isMetric, availableWidth, Color.Black, haloed = true)
     }
 }
 
 @Composable
-private fun phoneMapSearchInput(
+private fun PhoneMapSearchInput(
     state: PhoneMapSearchUiState,
     actions: PhoneMapSearchActions,
     onSearch: () -> Unit,
@@ -189,7 +189,7 @@ private fun phoneMapSearchInput(
 }
 
 @Composable
-private fun phoneMapSearchScale(
+private fun PhoneMapSearchScale(
     camera: PhoneMapCameraSnapshot,
     isMetric: Boolean,
     availableWidth: Dp,
@@ -208,13 +208,13 @@ private fun phoneMapSearchScale(
         }
     indicator?.let {
         Box(modifier = Modifier.width(scaleBudget), contentAlignment = Alignment.CenterEnd) {
-            phoneMapSearchScaleBar(it, scaleViewport * it.widthRatio, color, haloed)
+            PhoneMapSearchScaleBar(it, scaleViewport * it.widthRatio, color, haloed)
         }
     }
 }
 
 @Composable
-private fun phoneMapSearchScaleBar(
+private fun PhoneMapSearchScaleBar(
     indicator: PhoneMapScaleIndicator,
     width: Dp,
     color: Color,

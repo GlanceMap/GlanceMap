@@ -12,9 +12,9 @@ import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundle
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleDownloadState
 import com.glancemap.glancemapcompanionapp.map.search.PhoneMapSearchActions
 import com.glancemap.glancemapcompanionapp.map.search.PhoneMapSearchControlState
+import com.glancemap.glancemapcompanionapp.map.search.PhoneMapSearchOverlay
 import com.glancemap.glancemapcompanionapp.map.search.PhoneMapSearchResult
-import com.glancemap.glancemapcompanionapp.map.search.phoneMapSearchOverlay
-import com.glancemap.glancemapcompanionapp.map.search.phoneMapSearchResultCard
+import com.glancemap.glancemapcompanionapp.map.search.PhoneMapSearchResultCard
 
 internal data class PhoneMapCommonOverlayState(
     val controls: PhoneMapControlsState,
@@ -46,14 +46,14 @@ internal fun phoneMapGpxPreviewVisible(
 ): Boolean = !searchOpen && !searchSelected && (terrain || (!poiSelected && !featureSelected))
 
 @Composable
-internal fun BoxScope.phoneMapCommonOverlays(
+internal fun BoxScope.PhoneMapCommonOverlays(
     state: PhoneMapCommonOverlayState,
     actions: PhoneMapCommonOverlayActions,
     afterControls: @Composable BoxScope.() -> Unit = {},
 ) {
-    mapControls(state.controls, actions.controls)
+    MapControls(state.controls, actions.controls)
     afterControls()
-    phoneMapAttribution(
+    PhoneMapAttribution(
         state.attributions,
         modifier =
             Modifier
@@ -61,7 +61,7 @@ internal fun BoxScope.phoneMapCommonOverlays(
                 .statusBarsPadding()
                 .padding(start = 8.dp, end = 8.dp, top = 2.dp),
     )
-    phoneMapSearchOverlay(state.search, actions.search, state.visible)
+    PhoneMapSearchOverlay(state.search, actions.search, state.visible)
     PhoneOfflineBundleBackgroundButton(
         download = state.download,
         visible = !state.search.expanded,
@@ -79,7 +79,7 @@ internal fun BoxScope.phoneMapCommonOverlays(
         isMetric = state.search.isMetric,
     )
     state.searchResult?.takeUnless { state.search.expanded }?.let { result ->
-        phoneMapSearchResultCard(
+        PhoneMapSearchResultCard(
             result = result,
             onDismiss = actions.onDismissSearchResult,
             onNavigate = { actions.onNavigateSearchResult(result) },

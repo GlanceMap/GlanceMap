@@ -46,7 +46,7 @@ internal fun phoneMapMetricOverlayActions(
     )
 
 @Composable
-internal fun BoxScope.phoneMapMetricOverlays(
+internal fun BoxScope.PhoneMapMetricOverlays(
     state: PhoneMapMetricOverlayState,
     actions: PhoneMapMetricOverlayActions,
 ) {
@@ -61,7 +61,7 @@ internal fun BoxScope.phoneMapMetricOverlays(
                 state.onlineElevationRepository.takeIf { state.mapSettings.onlineElevationEnabled },
         )
     }
-    phoneMapMeasureHint(
+    PhoneMapMeasureHint(
         enabled = state.mapSettings.distanceMeasurementEnabled,
         hasMeasurement = state.measurement != null,
         onTurnOff = actions.onTurnOffMeasurement,

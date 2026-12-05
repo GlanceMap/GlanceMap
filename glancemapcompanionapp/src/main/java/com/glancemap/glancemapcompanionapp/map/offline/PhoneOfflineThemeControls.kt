@@ -30,7 +30,7 @@ import com.glancemap.glancemapcompanionapp.map.storage.labelResource
 import java.util.Locale
 
 @Composable
-internal fun phoneOfflineThemeOverlayControls(
+internal fun PhoneOfflineThemeOverlayControls(
     config: PhoneOfflineThemeConfig,
     side: String,
     onChange: (PhoneOfflineThemeConfig) -> Unit,
@@ -55,9 +55,9 @@ internal fun phoneOfflineThemeOverlayControls(
             stringResource(R.string.map_theme_overlays_heading),
             style = MaterialTheme.typography.labelSmall,
         )
-        phoneOfflineThemePresetButtons(overlays, config, defaultIds, onChange)
+        PhoneOfflineThemePresetButtons(overlays, config, defaultIds, onChange)
         groups.forEach { (id, items) ->
-            phoneOfflineThemeOverlayGroup(
+            PhoneOfflineThemeOverlayGroup(
                 group =
                     PhoneOfflineThemeOverlayGroupState(
                         id = id,
@@ -80,17 +80,17 @@ internal fun phoneOfflineThemeOverlayControls(
 }
 
 @Composable
-private fun phoneOfflineThemePresetButtons(
+private fun PhoneOfflineThemePresetButtons(
     overlays: List<PhoneOfflineThemeOverlay>,
     config: PhoneOfflineThemeConfig,
     defaultIds: Set<String>,
     onChange: (PhoneOfflineThemeConfig) -> Unit,
 ) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-        phoneOfflineThemePresetButton(R.string.map_theme_overlay_default) {
+        PhoneOfflineThemePresetButton(R.string.map_theme_overlay_default) {
             onChange(config.copy(enabledOverlayLayerIds = defaultIds))
         }
-        phoneOfflineThemePresetButton(R.string.map_theme_overlay_minimal) {
+        PhoneOfflineThemePresetButton(R.string.map_theme_overlay_minimal) {
             onChange(
                 config.copy(
                     enabledOverlayLayerIds =
@@ -101,7 +101,7 @@ private fun phoneOfflineThemePresetButtons(
                 ),
             )
         }
-        phoneOfflineThemePresetButton(R.string.map_theme_overlay_all) {
+        PhoneOfflineThemePresetButton(R.string.map_theme_overlay_all) {
             onChange(
                 config.copy(
                     enabledOverlayLayerIds =
@@ -123,7 +123,7 @@ private data class PhoneOfflineThemeOverlayGroupState(
 )
 
 @Composable
-private fun phoneOfflineThemeOverlayGroup(
+private fun PhoneOfflineThemeOverlayGroup(
     group: PhoneOfflineThemeOverlayGroupState,
     side: String,
     onExpandedChange: (Boolean) -> Unit,
@@ -181,7 +181,7 @@ private fun phoneOfflineThemeOverlayGroups(
     }
 
 @Composable
-private fun RowScope.phoneOfflineThemePresetButton(
+private fun RowScope.PhoneOfflineThemePresetButton(
     labelResource: Int,
     onClick: () -> Unit,
 ) {

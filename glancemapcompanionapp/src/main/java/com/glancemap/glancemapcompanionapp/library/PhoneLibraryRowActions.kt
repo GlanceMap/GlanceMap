@@ -21,7 +21,7 @@ import com.glancemap.glancemapcompanionapp.map.tools.MapToolsPanelActions
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsPanelState
 
 @Composable
-internal fun libraryVisibilitySwitch(
+internal fun LibraryVisibilitySwitch(
     row: PhoneLibraryRowState,
     visibility: PhoneLibraryVisibility,
     state: MapToolsPanelState,
@@ -39,7 +39,7 @@ internal fun libraryVisibilitySwitch(
 
 /** Icon-only so compact rows fit; the content description still names the route. */
 @Composable
-internal fun libraryStartButton(
+internal fun LibraryStartButton(
     row: PhoneLibraryRowState,
     onShowOnMap: () -> Unit = {},
 ) {
@@ -70,7 +70,7 @@ internal fun libraryStartButton(
 
 /** Replaces Start on the guided GPX, in the same tonal icon style. */
 @Composable
-internal fun libraryGuidanceControls(paused: Boolean) {
+internal fun LibraryGuidanceControls(paused: Boolean) {
     val context = LocalContext.current
     Row {
         FilledTonalIconButton(

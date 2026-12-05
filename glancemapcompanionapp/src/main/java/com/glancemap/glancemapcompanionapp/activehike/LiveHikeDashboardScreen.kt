@@ -55,7 +55,7 @@ import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.PhoneActivityProfile
 import com.glancemap.glancemapcompanionapp.map.PhoneClockFormat
 import com.glancemap.glancemapcompanionapp.map.PhoneGeneralSettingsPreferences
-import com.glancemap.glancemapcompanionapp.map.recording.phoneActivityMetricTiles
+import com.glancemap.glancemapcompanionapp.map.recording.PhoneActivityMetricTiles
 import com.glancemap.glancemapcompanionapp.map.recording.phoneRecordingActiveColor
 import com.glancemap.glancemapcompanionapp.map.recording.phoneRecordingPausedColor
 import com.glancemap.glancemapcompanionapp.map.recording.phoneRecordingPausedContentColor
@@ -134,7 +134,7 @@ private fun ColumnScope.LiveWatchSession(
         if (recordingShown) WatchSectionTitle(stringResource(R.string.live_watch_navigation))
         RouteProgress(snapshot)
         if (dashboard == null) {
-            phoneActivityMetricTiles(watchRouteMetrics(context, snapshot, isMetric))
+            PhoneActivityMetricTiles(watchRouteMetrics(context, snapshot, isMetric))
         } else {
             WatchDashboardPages(watchGuidancePages(context, dashboard.guidancePages, snapshot, isMetric))
         }
@@ -142,7 +142,7 @@ private fun ColumnScope.LiveWatchSession(
     if (recordingShown) {
         if (navigating) WatchSectionTitle(stringResource(R.string.live_hike_recording))
         if (dashboard == null) {
-            phoneActivityMetricTiles(watchRecordingMetrics(context, snapshot, isMetric))
+            PhoneActivityMetricTiles(watchRecordingMetrics(context, snapshot, isMetric))
         } else {
             val values =
                 tickedRecordingValues(
@@ -205,7 +205,7 @@ private fun ColumnScope.EndedRecordingSection(
         }
     }
     if (dashboard == null) {
-        phoneActivityMetricTiles(watchRecordingMetrics(context, snapshot, isMetric))
+        PhoneActivityMetricTiles(watchRecordingMetrics(context, snapshot, isMetric))
     } else {
         WatchDashboardPages(
             pages =

@@ -10,6 +10,7 @@ import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxTrack
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxUiState
 import com.glancemap.glancemapcompanionapp.map.routeanalysis.PhoneMapRouteAnalysisEffectEnvironment
+import com.glancemap.glancemapcompanionapp.map.routeanalysis.PhoneMapRouteAnalysisEffects
 import com.glancemap.glancemapcompanionapp.map.routeanalysis.PhoneMapRouteAnalysisRequestInput
 import com.glancemap.glancemapcompanionapp.map.routeanalysis.PhoneMapRouteAnalysisRequestResult
 import com.glancemap.glancemapcompanionapp.map.routeanalysis.PhoneMapRouteAnalysisRequestState
@@ -18,7 +19,6 @@ import com.glancemap.glancemapcompanionapp.map.routeanalysis.PhoneMapRouteAnalys
 import com.glancemap.glancemapcompanionapp.map.routeanalysis.PhoneMapRouteAnalysisSlots
 import com.glancemap.glancemapcompanionapp.map.routeanalysis.PhoneMapRouteAnalysisState
 import com.glancemap.glancemapcompanionapp.map.routeanalysis.computePhoneMapRouteAnalysisRequest
-import com.glancemap.glancemapcompanionapp.map.routeanalysis.phoneMapRouteAnalysisEffects
 import com.glancemap.glancemapcompanionapp.map.routeanalysis.savedSelection
 import com.glancemap.glancemapcompanionapp.map.routetools.PhoneRouteToolsUiState
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
@@ -163,7 +163,7 @@ class PhoneMapRouteAnalysisEffectsTest {
 
         @Composable
         fun effects() {
-            phoneMapRouteAnalysisEffects(
+            PhoneMapRouteAnalysisEffects(
                 state = state,
                 environment =
                     PhoneMapRouteAnalysisEffectEnvironment(

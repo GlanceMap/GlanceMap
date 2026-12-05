@@ -41,7 +41,7 @@ class PhoneLibraryPoiTapSettingUiTest {
             )
         composeRule.setContent {
             MaterialTheme {
-                libraryPanelContent(
+                LibraryPanelContent(
                     PhoneLibraryListState(listOf(PhoneLibraryItem.Pois(source)), PhoneLibraryFilter.POIS),
                     mapState.value,
                     mapActions,

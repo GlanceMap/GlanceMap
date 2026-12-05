@@ -60,7 +60,7 @@ class PhoneMapRouteOverlaysTest {
             val dialogs = remember { PhoneMapContentDialogState() }
             MaterialTheme {
                 Box(Modifier.fillMaxSize()) {
-                    phoneMap2DInfoOverlays(
+                    PhoneMap2DInfoOverlays(
                         inputs =
                             PhoneMap2DInfoOverlayInputs(
                                 services = services,
@@ -115,7 +115,7 @@ class PhoneMapRouteOverlaysTest {
             val viewModel = remember { PhoneRouteToolsViewModel(compose.activity.application) }
             MaterialTheme {
                 Box(Modifier.fillMaxSize()) {
-                    phoneMapRouteOverlays(
+                    PhoneMapRouteOverlays(
                         state =
                             PhoneMapRouteOverlayState(
                                 viewModel = viewModel,
@@ -165,7 +165,7 @@ class PhoneMapRouteOverlaysTest {
             val viewModel = remember { PhoneRouteToolsViewModel(compose.activity.application) }
             MaterialTheme {
                 Box(Modifier.fillMaxSize()) {
-                    phoneMapRouteOverlays(
+                    PhoneMapRouteOverlays(
                         state =
                             PhoneMapRouteOverlayState(
                                 viewModel = viewModel,

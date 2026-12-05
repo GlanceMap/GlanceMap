@@ -25,6 +25,7 @@ import com.glancemap.glancemapcompanionapp.map.PhoneMapDistanceMeasurement
 import com.glancemap.glancemapcompanionapp.map.PhoneMapLiveMetricsPosition
 import com.glancemap.glancemapcompanionapp.map.PhoneMapLocation
 import com.glancemap.glancemapcompanionapp.map.PhoneMapMode
+import com.glancemap.glancemapcompanionapp.map.PhoneMapOrientationTelemetry
 import com.glancemap.glancemapcompanionapp.map.PhoneMapSettings
 import com.glancemap.glancemapcompanionapp.map.PhoneMapVisibleArea
 import com.glancemap.glancemapcompanionapp.map.PhoneMapZoomHold
@@ -40,7 +41,6 @@ import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMapRendererRo
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeConfig
 import com.glancemap.glancemapcompanionapp.map.orientationDiagnosticSample
 import com.glancemap.glancemapcompanionapp.map.phoneMapFullHeightRenderer
-import com.glancemap.glancemapcompanionapp.map.phoneMapOrientationTelemetry
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoi
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiSettings
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPointSelectionMarker
@@ -149,7 +149,7 @@ private fun offlineSurfaceDetail(
 
 @Suppress("LongParameterList") // Keeps the existing explicit inputs unchanged.
 @Composable
-internal fun offlineMapSurface(
+internal fun OfflineMapSurface(
     state: PhoneOfflineMapSurfaceState,
     callbacks: PhoneOfflineMapsforgeCallbacks,
     modifier: Modifier = Modifier.fillMaxSize(),
@@ -163,9 +163,9 @@ internal fun offlineMapSurface(
     key(rendererRole) {
         val currentCallbacks by rememberUpdatedState(callbacks)
         var holder by remember { mutableStateOf<PhoneOfflineMapsforgeView?>(null) }
-        phoneMapOrientationTelemetry(holder) { holder?.orientationDiagnosticSample() }
+        PhoneMapOrientationTelemetry(holder) { holder?.orientationDiagnosticSample() }
         val viewport = rememberPhoneOfflineMapVisibleArea(holder)
-        driveOfflineZoomHold(holder, zoomHold)
+        DriveOfflineZoomHold(holder, zoomHold)
 
         AndroidView(
             factory = { context ->
@@ -220,7 +220,7 @@ internal fun offlineMapSurface(
 
 /** While a zoom button is held, zooms this map by a fraction every frame, like a pinch. */
 @Composable
-private fun driveOfflineZoomHold(
+private fun DriveOfflineZoomHold(
     holder: PhoneOfflineMapsforgeView?,
     zoomHold: PhoneMapZoomHold?,
 ) {

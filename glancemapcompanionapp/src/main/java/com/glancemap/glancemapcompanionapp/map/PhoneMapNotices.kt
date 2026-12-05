@@ -40,7 +40,7 @@ internal fun phoneMapNoticeActions(
     )
 
 @Composable
-internal fun BoxScope.phoneMapNotices(
+internal fun BoxScope.PhoneMapNotices(
     state: PhoneMapNoticeState,
     actions: PhoneMapNoticeActions,
 ) {

@@ -19,7 +19,7 @@ import com.glancemap.glancemapcompanionapp.map.tools.MapToolsMapsState
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsRoutingFolderSettings
 
 @Composable
-internal fun libraryOfflineSections(
+internal fun LibraryOfflineSections(
     browse: PhoneLibraryBrowseState,
     onBrowse: (PhoneLibraryBrowseState) -> Unit,
 ) {
@@ -36,7 +36,7 @@ internal fun libraryOfflineSections(
 }
 
 @Composable
-internal fun libraryOfflineControls(
+internal fun LibraryOfflineControls(
     browse: PhoneLibraryBrowseState,
     importing: Boolean,
     actions: PhoneLibraryActions,

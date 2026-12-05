@@ -24,7 +24,7 @@ import org.maplibre.android.gestures.StandardScaleGestureDetector
 import org.maplibre.android.maps.MapLibreMap
 
 @Composable
-internal fun observeOnlineCamera(
+internal fun ObserveOnlineCamera(
     runtime: MapRuntime,
     onCameraChanged: (PhoneMapCameraSnapshot) -> Unit,
     onUserCameraInput: () -> Unit,
@@ -64,7 +64,7 @@ internal fun observeOnlineCamera(
 }
 
 @Composable
-internal fun observeOnlineLiveMapPosition(
+internal fun ObserveOnlineLiveMapPosition(
     runtime: MapRuntime,
     enabled: Boolean,
     location: PhoneMapLocation?,
@@ -130,7 +130,7 @@ internal fun observeOnlineLiveMapPosition(
 }
 
 @Composable
-internal fun observeOnlineUserPan(
+internal fun ObserveOnlineUserPan(
     runtime: MapRuntime,
     enabled: Boolean = true,
     shouldSuppressPan: () -> Boolean = { false },
@@ -175,7 +175,7 @@ internal fun observeOnlineUserPan(
 }
 
 @Composable
-internal fun observeOnlineUserScale(
+internal fun ObserveOnlineUserScale(
     runtime: MapRuntime,
     enabled: Boolean = true,
     onGestureActiveChanged: (Boolean) -> Unit,
@@ -212,7 +212,7 @@ internal fun observeOnlineUserScale(
 }
 
 @Composable
-internal fun observeOnlineUserRotation(
+internal fun ObserveOnlineUserRotation(
     runtime: MapRuntime,
     enabled: Boolean = true,
     onGestureActiveChanged: (Boolean) -> Unit,
@@ -265,7 +265,7 @@ private fun isDefaultPhoneMapCameraPosition(
         zoom == PHONE_MAP_DEFAULT_ZOOM
 
 @Composable
-internal fun synchronizeOnlineMapControls(
+internal fun SynchronizeOnlineMapControls(
     runtime: MapRuntime,
     command: PhoneMapCameraCommand?,
     mapSettings: PhoneMapSettings,
@@ -329,7 +329,7 @@ internal fun synchronizeOnlineMapControls(
 
 /** While a zoom button is held, zooms this MapLibre map by a fraction every frame, like a pinch. */
 @Composable
-internal fun driveOnlineZoomHold(
+internal fun DriveOnlineZoomHold(
     runtime: MapRuntime,
     zoomHold: PhoneMapZoomHold?,
     onCameraInput: () -> Unit,
@@ -345,7 +345,7 @@ internal fun driveOnlineZoomHold(
 }
 
 @Composable
-internal fun synchronizeComparisonOnlineCamera(
+internal fun SynchronizeComparisonOnlineCamera(
     runtime: MapRuntime,
     camera: PhoneMapCameraSnapshot?,
 ) {

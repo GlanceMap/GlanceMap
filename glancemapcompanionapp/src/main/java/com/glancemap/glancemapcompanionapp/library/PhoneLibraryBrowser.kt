@@ -87,7 +87,7 @@ internal data class PhoneLibraryBrowserActions(
 )
 
 @Composable
-internal fun libraryBrowserWithAdd(
+internal fun LibraryBrowserWithAdd(
     state: PhoneLibraryListState,
     mapState: MapToolsPanelState,
     mapActions: MapToolsPanelActions,
@@ -95,13 +95,13 @@ internal fun libraryBrowserWithAdd(
     browser: PhoneLibraryBrowserPresentation,
 ) {
     Column(Modifier.fillMaxSize()) {
-        Box(Modifier.weight(1f)) { libraryBrowserList(state, mapState, mapActions, actions, browser) }
-        if (state.filter != PhoneLibraryFilter.BUNDLES) libraryBottomBar(state, actions, browser)
+        Box(Modifier.weight(1f)) { LibraryBrowserList(state, mapState, mapActions, actions, browser) }
+        if (state.filter != PhoneLibraryFilter.BUNDLES) LibraryBottomBar(state, actions, browser)
     }
 }
 
 @Composable
-internal fun libraryBrowserList(
+internal fun LibraryBrowserList(
     state: PhoneLibraryListState,
     mapState: MapToolsPanelState,
     mapActions: MapToolsPanelActions,
@@ -136,7 +136,7 @@ internal fun libraryBrowserList(
             }
         }
         if (browser.selection.active) {
-            item(key = "selection") { librarySelectionHeader(state.items, browser.selection) }
+            item(key = "selection") { LibrarySelectionHeader(state.items, browser.selection) }
         }
         if (state.filter == PhoneLibraryFilter.POIS && browse.poiFile != null) {
             libraryPoiDrillEntries(state, mapState, mapActions, actions, browser.copy(poiPoints = poiPoints))
@@ -164,7 +164,7 @@ private fun LazyListScope.libraryBrowserHeaderEntries(
     val browse = browser.browse
     val navigation = browser.navigation
     if (state.filter == PhoneLibraryFilter.BUNDLES) {
-        item(key = "offline-sections") { libraryOfflineSections(browse, navigation.onBrowse) }
+        item(key = "offline-sections") { LibraryOfflineSections(browse, navigation.onBrowse) }
     }
     if (state.filter == PhoneLibraryFilter.BUNDLES) {
         item(key = "back-to-maps") {
@@ -182,22 +182,22 @@ private fun LazyListScope.libraryBrowserHeaderEntries(
     if (state.searchOpen || browse.query.isNotEmpty()) {
         item(key = "search") {
             val focus = browser.searchFocus?.let { Modifier.focusRequester(it) } ?: Modifier
-            librarySearch(browse.query, focus) {
+            LibrarySearch(browse.query, focus) {
                 navigation.onBrowse(browse.copy(query = it))
             }
         }
     }
     if (state.filter == PhoneLibraryFilter.BUNDLES) {
         item(key = "offline-controls") {
-            libraryOfflineControls(browse, state.isImporting, actions, mapState.maps, mapActions.maps)
+            LibraryOfflineControls(browse, state.isImporting, actions, mapState.maps, mapActions.maps)
         }
     }
     actions.watchSync
         ?.takeIf { state.filter == PhoneLibraryFilter.GPX && it.state.showsBanner }
-        ?.let { sync -> item(key = "watch-banner") { libraryWatchActivityBanner(sync) } }
+        ?.let { sync -> item(key = "watch-banner") { LibraryWatchActivityBanner(sync) } }
     if (state.filter == PhoneLibraryFilter.GPX) {
         item(key = "grouping") {
-            libraryGpxGrouping(
+            LibraryGpxGrouping(
                 browse,
                 navigation.onBrowse,
                 phoneLibraryOnMapState(browser.allItems, mapState),
@@ -207,7 +207,7 @@ private fun LazyListScope.libraryBrowserHeaderEntries(
     }
     if (state.filter == PhoneLibraryFilter.POIS) {
         item(key = "grouping") {
-            libraryPoiGrouping(
+            LibraryPoiGrouping(
                 checkpoints = false,
                 section = browse.poiSection,
                 onSection = { navigation.onBrowse(browse.copy(poiSection = it)) },
@@ -228,16 +228,16 @@ private fun LazyListScope.libraryOpenFolderEntries(
     if (folderId != null || state.message != null) {
         item(key = "folders") {
             if (folderId != null) {
-                libraryFolderHeader(state.organization, folderId, actions) {
+                LibraryFolderHeader(state.organization, folderId, actions) {
                     browser.navigation.onBrowse(state.organization.parentBrowse(browse))
                 }
             }
-            libraryMessage(state)
+            LibraryMessage(state)
         }
     }
     if (folderId != null && !browser.selection.active) {
         item(key = "folder-show-all") {
-            libraryFolderShowAllRow(state.organization.folderItems(folderId, browser.allItems), mapState, mapActions)
+            LibraryFolderShowAllRow(state.organization.folderItems(folderId, browser.allItems), mapState, mapActions)
         }
     }
 }

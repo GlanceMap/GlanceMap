@@ -17,9 +17,9 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.compass.phoneMapCompassPresentation
 import com.glancemap.glancemapcompanionapp.map.compass.shortestPhoneHeadingDelta
+import com.glancemap.glancemapcompanionapp.map.mapsforge.OfflineMapSurface
 import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapSurfaceState
 import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapsforgeCallbacks
-import com.glancemap.glancemapcompanionapp.map.mapsforge.offlineMapSurface
 import com.glancemap.glancemapcompanionapp.map.mapsforge.phoneMapsforgeScreenPointForMapPoint
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeCatalog
@@ -71,7 +71,7 @@ class PhoneMapCombinedGesturesTest {
             composeRule.runOnUiThread { AndroidGraphicFactory.createInstance(activity.application) }
             composeRule.setContent {
                 if (visible.value) {
-                    offlineMapSurface(
+                    OfflineMapSurface(
                         PhoneOfflineMapSurfaceState(
                             map = PhoneOfflineMap(fixture),
                             themeConfig = PhoneOfflineThemeCatalog.defaultConfig,
@@ -144,7 +144,7 @@ class PhoneMapCombinedGesturesTest {
             composeRule.setContent {
                 if (visible.value) {
                     Box {
-                        offlineMapSurface(
+                        OfflineMapSurface(
                             PhoneOfflineMapSurfaceState(
                                 map = PhoneOfflineMap(fixture),
                                 themeConfig = PhoneOfflineThemeCatalog.defaultConfig,

@@ -20,7 +20,7 @@ import com.glancemap.glancemapcompanionapp.map.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.PhoneMapPopupAction
 import com.glancemap.glancemapcompanionapp.map.PhoneMapPromptCard
 import com.glancemap.glancemapcompanionapp.ui.theme.TrailGreen40
-import com.glancemap.glancemapcompanionapp.weather.weatherMapSelectionCard
+import com.glancemap.glancemapcompanionapp.weather.WeatherMapSelectionCard
 
 internal data class PhoneMapSelectionOverlayState(
     val terrain: Boolean = false,
@@ -40,11 +40,11 @@ internal data class PhoneMapSelectionOverlayActions(
 )
 
 @Composable
-internal fun BoxScope.phoneMapSelectionOverlays(
+internal fun BoxScope.PhoneMapSelectionOverlays(
     state: PhoneMapSelectionOverlayState,
     actions: PhoneMapSelectionOverlayActions,
 ) {
-    phoneMapPointerOverlay(
+    PhoneMapPointerOverlay(
         showPointer =
             !state.terrain &&
                 (state.weatherSelection || state.detachedFromLocation || state.routePointSelection),
@@ -54,7 +54,7 @@ internal fun BoxScope.phoneMapSelectionOverlays(
         onCancelPoi = actions.onCancelPoi,
     )
     if (!state.terrain && state.weatherSelection && !state.searchOpen) {
-        weatherMapSelectionCard(
+        WeatherMapSelectionCard(
             onUseCenter = { actions.onSelectWeather(state.pointer) },
             onCancel = actions.onCancelWeather,
         )
@@ -62,7 +62,7 @@ internal fun BoxScope.phoneMapSelectionOverlays(
 }
 
 @Composable
-internal fun BoxScope.phoneMapPointerOverlay(
+internal fun BoxScope.PhoneMapPointerOverlay(
     showPointer: Boolean,
     poiCreationActive: Boolean,
     pointerCoordinate: PhoneMapCoordinate?,
@@ -70,7 +70,7 @@ internal fun BoxScope.phoneMapPointerOverlay(
     onCancelPoi: () -> Unit,
 ) {
     if (showPointer || poiCreationActive) {
-        phoneMapCrosshairPointer()
+        PhoneMapCrosshairPointer()
     }
     if (poiCreationActive) {
         PhoneMapPromptCard(
@@ -93,7 +93,7 @@ internal fun BoxScope.phoneMapPointerOverlay(
  * ring at the middle that leaves the exact point visible. The casing keeps it legible on light and dark maps.
  */
 @Composable
-private fun BoxScope.phoneMapCrosshairPointer() {
+private fun BoxScope.PhoneMapCrosshairPointer() {
     val description = stringResource(R.string.map_pointer_content_description)
     Canvas(
         modifier =

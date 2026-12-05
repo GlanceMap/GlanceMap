@@ -9,6 +9,7 @@ import com.glancemap.glancemapcompanionapp.map.PhoneMapDistanceMeasurement
 import com.glancemap.glancemapcompanionapp.map.PhoneMapLiveMetricsPosition
 import com.glancemap.glancemapcompanionapp.map.PhoneMapLocation
 import com.glancemap.glancemapcompanionapp.map.PhoneMapOnlineGestureActions
+import com.glancemap.glancemapcompanionapp.map.PhoneMapRendererSurface
 import com.glancemap.glancemapcompanionapp.map.PhoneMapRendererSurfaceActions
 import com.glancemap.glancemapcompanionapp.map.PhoneMapRendererSurfaceState
 import com.glancemap.glancemapcompanionapp.map.PhoneMapSettings
@@ -23,7 +24,6 @@ import com.glancemap.glancemapcompanionapp.map.maplibre.PhoneMapLibreRendererRol
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapOfflineCallbackActions
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapOfflineSurfaceInputs
-import com.glancemap.glancemapcompanionapp.map.phoneMapRendererSurface
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoi
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiSettings
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPointSelectionPhase
@@ -93,14 +93,14 @@ internal fun phoneMapComparisonSurfaceState(
     )
 
 @Composable
-internal fun phoneMapComparisonSurface(
+internal fun PhoneMapComparisonSurface(
     snapshot: PhoneMapComparisonCoordinatorSnapshot,
     slots: PhoneMapComparisonCoordinatorSlots,
     callbacks: PhoneMapOfflineCallbackActions,
     comparison: PhoneMapComparisonLayer.Online,
     attribution: String?,
 ) {
-    phoneMapRendererSurface(
+    PhoneMapRendererSurface(
         state = phoneMapComparisonSurfaceState(snapshot, slots, comparison, attribution),
         actions =
             PhoneMapRendererSurfaceActions(
@@ -170,7 +170,7 @@ internal fun phoneMapComparisonCoordinator(
                 onCameraCommandHandled = { slots.ui.value = slots.ui.value.consumeCommand(it) },
             ),
         presentation = {
-            phoneMapComparisonEffects(
+            PhoneMapComparisonEffects(
                 state = phoneMapComparisonEffectsState(phoneMapComparisonPresentationInputs(snapshot, slots)),
                 actions =
                     PhoneMapComparisonEffectsActions(

@@ -156,7 +156,7 @@ private class PopupFixture(
         source: PhoneMapSource = PhoneMapSource.Online,
         settings: PhoneMapPoiSettings = PhoneMapPoiSettings(popupAutoCloseEnabled = true, popupTimeoutSeconds = 1),
     ) {
-        phoneMapPopupEffects(
+        PhoneMapPopupEffects(
             inputs = PhoneMapPopupEffectInputs(visible, pois, 0, false, source, settings),
             slots = PhoneMapPopupEffectSlots(selected, feature, pin, point, dialog),
             actions =

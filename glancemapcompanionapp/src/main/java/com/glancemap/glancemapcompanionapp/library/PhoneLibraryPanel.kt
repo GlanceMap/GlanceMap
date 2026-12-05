@@ -23,14 +23,14 @@ import com.glancemap.glancemapcompanionapp.hike.PhoneHikeCheckpointLibrary
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeViewModel
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryActions
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryFilter
+import com.glancemap.glancemapcompanionapp.library.PhoneLibraryHeader
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryHeaderActions
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryHeaderMenuSlot
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryItem
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryMissions
+import com.glancemap.glancemapcompanionapp.library.PhoneLibraryScreen
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryWatchSync
-import com.glancemap.glancemapcompanionapp.library.phoneLibraryHeader
-import com.glancemap.glancemapcompanionapp.library.phoneLibraryScreen
-import com.glancemap.glancemapcompanionapp.library.phoneWatchActivitySyncHost
+import com.glancemap.glancemapcompanionapp.library.PhoneWatchActivitySyncHost
 import com.glancemap.glancemapcompanionapp.map.MapLibraryAction
 import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceStart
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiViewModel
@@ -114,7 +114,7 @@ private data class PhoneLibraryPanelScope(
 
 @Composable
 internal fun PhoneLibraryPanelHeader(library: PhoneLibraryPanelState) {
-    phoneLibraryHeader(
+    PhoneLibraryHeader(
         library.filter,
         actions =
             PhoneLibraryHeaderActions(
@@ -159,7 +159,7 @@ internal fun PhoneLibraryPanel(
                 reachableNow = uiState.availableWatches.isNotEmpty(),
                 watchEnabled = inputs.watchEnabled,
             )
-        phoneLibraryScreen(
+        PhoneLibraryScreen(
             checkpointsContent = { scope.LibraryCheckpoints(missionPlanUiState, routeLibraryUiState) },
             routes = routeLibraryUiState,
             mapState = mapState,
@@ -173,7 +173,7 @@ internal fun PhoneLibraryPanel(
                     .withGuidance(scope) { missionPlanUiState },
         )
     }
-    inputs.watchSync?.let { phoneWatchActivitySyncHost(it) }
+    inputs.watchSync?.let { PhoneWatchActivitySyncHost(it) }
 }
 
 @Composable

@@ -13,8 +13,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.PhoneGeneralSettingsPreferences
-import com.glancemap.glancemapcompanionapp.map.recording.phoneActivityMetricTiles
-import com.glancemap.glancemapcompanionapp.map.recording.phoneActivityStatisticsGrid
+import com.glancemap.glancemapcompanionapp.map.recording.PhoneActivityMetricTiles
+import com.glancemap.glancemapcompanionapp.map.recording.PhoneActivityStatisticsGrid
 import com.glancemap.glancemapcompanionapp.map.recording.phonePlannedRouteMetrics
 import com.glancemap.glancemapcompanionapp.routes.CompanionGpxRouteParser
 import com.glancemap.glancemapcompanionapp.routes.RecordedActivityStatistics
@@ -50,7 +50,7 @@ internal fun loadLibraryActivityStatistics(
 }
 
 @Composable
-internal fun libraryActivityDetails(item: PhoneLibraryItem) {
+internal fun LibraryActivityDetails(item: PhoneLibraryItem) {
     val context = LocalContext.current
     val isMetric = remember(context) { PhoneGeneralSettingsPreferences(context).load().isMetric }
     var loading by remember(item.key) { mutableStateOf(true) }
@@ -74,13 +74,13 @@ internal fun libraryActivityDetails(item: PhoneLibraryItem) {
         failed -> Text(stringResource(R.string.activity_details_failed))
         statistics != null -> {
             Text(stringResource(R.string.activity_details_title))
-            phoneActivityStatisticsGrid(requireNotNull(statistics), isMetric)
+            PhoneActivityStatisticsGrid(requireNotNull(statistics), isMetric)
         }
         item is PhoneLibraryItem.Gpx -> {
             val summary = item.route.summary
             val metrics = remember(summary, isMetric) { phonePlannedRouteMetrics(context, summary, isMetric) }
             Text(stringResource(R.string.library_route_details_title))
-            phoneActivityMetricTiles(metrics)
+            PhoneActivityMetricTiles(metrics)
         }
         else -> Text(libraryItemSummary(item))
     }

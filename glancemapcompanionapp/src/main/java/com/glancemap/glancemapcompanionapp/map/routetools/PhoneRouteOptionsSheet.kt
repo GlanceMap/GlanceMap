@@ -37,7 +37,7 @@ import com.glancemap.trailcore.routing.BRouterRoutePreset
 /** Everything optional about a route being built. The route recalculates as soon as a choice changes. */
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
-internal fun phoneRouteOptionsSheet(
+internal fun PhoneRouteOptionsSheet(
     state: PhoneRouteToolsUiState,
     profile: PhoneActivityProfile,
     actions: PhoneRouteOptionsActions,
@@ -55,8 +55,8 @@ internal fun phoneRouteOptionsSheet(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(stringResource(R.string.route_builder_options), style = MaterialTheme.typography.titleMedium)
-            routeStyleChips(state.options, profile, actions.onOptions)
-            routeOptionSwitch(
+            RouteStyleChips(state.options, profile, actions.onOptions)
+            RouteOptionSwitch(
                 title = R.string.phone_route_online_title,
                 detail =
                     if (state.onlineRouting) {
@@ -67,18 +67,18 @@ internal fun phoneRouteOptionsSheet(
                 checked = state.onlineRouting,
                 onChange = actions.onOnlineRouting,
             )
-            routeOptionSwitch(
+            RouteOptionSwitch(
                 title = R.string.route_builder_use_elevation,
                 checked = state.options.useElevation,
                 onChange = { actions.onOptions(state.options.copy(useElevation = it)) },
             )
-            routeOptionSwitch(
+            RouteOptionSwitch(
                 title = R.string.route_builder_allow_ferries,
                 checked = state.options.allowFerries,
                 onChange = { actions.onOptions(state.options.copy(allowFerries = it)) },
             )
             if (state.mode == PhoneRouteCreationMode.MULTI_POINT_CHAIN) {
-                routeShapeActions(state, actions)
+                RouteShapeActions(state, actions)
             }
             TextButton(onClick = actions.onOpenSettings) { Text(stringResource(R.string.route_builder_gpx_settings)) }
         }
@@ -87,7 +87,7 @@ internal fun phoneRouteOptionsSheet(
 
 @Composable
 @OptIn(ExperimentalLayoutApi::class)
-private fun routeStyleChips(
+private fun RouteStyleChips(
     options: PhoneRouteOptions,
     profile: PhoneActivityProfile,
     onOptions: (PhoneRouteOptions) -> Unit,
@@ -105,7 +105,7 @@ private fun routeStyleChips(
 }
 
 @Composable
-private fun routeOptionSwitch(
+private fun RouteOptionSwitch(
     @StringRes title: Int,
     checked: Boolean,
     onChange: (Boolean) -> Unit,
@@ -134,7 +134,7 @@ private fun routeOptionSwitch(
 }
 
 @Composable
-private fun routeShapeActions(
+private fun RouteShapeActions(
     state: PhoneRouteToolsUiState,
     actions: PhoneRouteOptionsActions,
 ) {

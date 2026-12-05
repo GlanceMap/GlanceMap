@@ -5,16 +5,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.glancemap.glancemapcompanionapp.map.PhoneMapCommonOverlayActions
 import com.glancemap.glancemapcompanionapp.map.PhoneMapCommonOverlayState
+import com.glancemap.glancemapcompanionapp.map.PhoneMapCommonOverlays
 import com.glancemap.glancemapcompanionapp.map.PhoneMapLiveMetricsPosition
 import com.glancemap.glancemapcompanionapp.map.PhoneMapLocation
 import com.glancemap.glancemapcompanionapp.map.PhoneMapMode
 import com.glancemap.glancemapcompanionapp.map.PhoneMapNotice
 import com.glancemap.glancemapcompanionapp.map.PhoneMapSettings
-import com.glancemap.glancemapcompanionapp.map.phoneMapCommonOverlays
 import com.glancemap.glancemapcompanionapp.map.phoneMapLiveMetrics
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapSelectionOverlayActions
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapSelectionOverlayState
-import com.glancemap.glancemapcompanionapp.map.poi.phoneMapSelectionOverlays
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapSelectionOverlays
 
 internal data class PhoneMapTerrainOverlaysState(
     val common: PhoneMapCommonOverlayState,
@@ -30,14 +30,14 @@ internal data class PhoneMapTerrainOverlaysState(
 )
 
 @Composable
-internal fun BoxScope.phoneMapTerrainOverlays(
+internal fun BoxScope.PhoneMapTerrainOverlays(
     state: PhoneMapTerrainOverlaysState,
     commonActions: PhoneMapCommonOverlayActions,
     selectionActions: PhoneMapSelectionOverlayActions,
     onDismissLocation: () -> Unit,
     poiSheet: @Composable () -> Unit,
 ) {
-    phoneMapCommonOverlays(state.common, commonActions)
+    PhoneMapCommonOverlays(state.common, commonActions)
     phoneMapLiveMetrics(
         location = state.location,
         elevationMeters = state.elevationMeters,
@@ -49,6 +49,6 @@ internal fun BoxScope.phoneMapTerrainOverlays(
     state.locationMessage?.let { messageResource ->
         PhoneMapNotice(message = stringResource(messageResource), onDismiss = onDismissLocation)
     }
-    phoneMapSelectionOverlays(state.selection, selectionActions)
+    PhoneMapSelectionOverlays(state.selection, selectionActions)
     if (state.poiDialogVisible) poiSheet()
 }

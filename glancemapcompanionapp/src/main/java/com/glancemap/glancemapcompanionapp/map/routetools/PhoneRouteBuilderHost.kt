@@ -146,7 +146,7 @@ internal fun BoxScope.PhoneRouteBuilderOverlay(
     }
     PhoneRouteBuilderControls(state = state, toolbarHeight = toolbarHeight, actions = actions)
     if (controller.optionsVisible) {
-        phoneRouteOptionsSheet(
+        PhoneRouteOptionsSheet(
             state = state,
             profile = screen.generalSettings.activityProfile,
             actions =

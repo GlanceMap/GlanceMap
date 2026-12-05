@@ -214,7 +214,7 @@ internal fun PhoneOfflineBundleDialog(
                         onFolderCleared = { selectedAreaFolder = null },
                     )
                 } else if (showingRefreshResults && !editingPaused) {
-                    phoneOfflineBundleRefreshResults(
+                    PhoneOfflineBundleRefreshResults(
                         checks = uiState.updateChecks,
                         selectedAreaIds = uiState.selectedRefreshAreaIds,
                         onToggleSelection = onToggleRefreshSelection,
@@ -299,7 +299,7 @@ internal fun PhoneOfflineBundleDialog(
                 if (isDownloading) {
                     TextButton(onClick = onDismiss) { Text(stringResource(R.string.map_bundle_action_hide)) }
                 } else if (!isBusy) {
-                    phoneOfflineBundleDismissButton(
+                    PhoneOfflineBundleDismissButton(
                         state = state,
                         onDismiss = onDismiss,
                         onCancel = onCancel,
@@ -311,7 +311,7 @@ internal fun PhoneOfflineBundleDialog(
 }
 
 @Composable
-private fun phoneOfflineBundleDismissButton(
+private fun PhoneOfflineBundleDismissButton(
     state: PhoneOfflineBundleDownloadState,
     onDismiss: () -> Unit,
     onCancel: () -> Unit,
@@ -382,7 +382,7 @@ private fun PhoneOfflineBundleContentScreen(
 }
 
 @Composable
-private fun phoneOfflineBundleRefreshResults(
+private fun PhoneOfflineBundleRefreshResults(
     checks: List<PhoneOfflineBundleUpdateCheck>,
     selectedAreaIds: Set<String>,
     onToggleSelection: (String) -> Unit,
@@ -449,17 +449,17 @@ private fun phoneOfflineBundleDialogContent(
             is PhoneOfflineBundleDownloadState.Downloading -> {
                 Text(stringResource(state.progress.phase.stringResource()))
                 if (state.progress.detail.isNotBlank()) Text(state.progress.detail)
-                bundleProgress(state.progress)
+                BundleProgress(state.progress)
             }
             is PhoneOfflineBundleDownloadState.Paused -> {
                 Text(stringResource(R.string.map_bundle_status_paused))
                 if (state.progress.detail.isNotBlank()) Text(state.progress.detail)
-                bundleProgress(state.progress)
+                BundleProgress(state.progress)
             }
             is PhoneOfflineBundleDownloadState.Stopped -> {
                 Text(stringResource(R.string.map_bundle_status_stopped))
                 if (state.progress.detail.isNotBlank()) Text(state.progress.detail)
-                bundleProgress(state.progress)
+                BundleProgress(state.progress)
             }
             is PhoneOfflineBundleDownloadState.Completed -> {
                 Text(stringResource(R.string.map_bundle_status_complete, state.bundle.areaLabel))
@@ -490,8 +490,8 @@ private fun phoneOfflineBundleDialogContent(
             PhoneOfflineBundleDownloadState.Idle ->
                 run {
                     var websitesExpanded by rememberSaveable { mutableStateOf(false) }
-                    phoneOfflineBundleSourceLine()
-                    phoneOfflineBundleAreaSelector(
+                    PhoneOfflineBundleSourceLine()
+                    PhoneOfflineBundleAreaSelector(
                         selectorState = selectorState,
                         onQueryChanged = onQueryChanged,
                         onAreaSelected = onAreaSelected,
@@ -499,7 +499,7 @@ private fun phoneOfflineBundleDialogContent(
                         onFolderCleared = onFolderCleared,
                         listMaxHeight = if (websitesExpanded) 180.dp else 360.dp,
                     )
-                    phoneOfflineBundleOtherWebsites(
+                    PhoneOfflineBundleOtherWebsites(
                         expanded = websitesExpanded,
                         onExpandedChange = { websitesExpanded = it },
                     )
@@ -514,7 +514,7 @@ private fun phoneOfflineBundleDialogContent(
     "LongParameterList",
 ) // Keeps the existing branch order, explicit inputs unchanged.
 @Composable
-private fun phoneOfflineBundleAreaSelector(
+private fun PhoneOfflineBundleAreaSelector(
     selectorState: PhoneOfflineBundleSelectorState,
     onQueryChanged: (String) -> Unit,
     onAreaSelected: (String) -> Unit,
@@ -759,7 +759,7 @@ internal fun phoneOfflineBundleAreaFolders(areas: List<OamDownloadArea>): List<P
         .map { (continent, folderAreas) -> continent to folderAreas.sortedBy { it.region } }
 
 @Composable
-private fun bundleProgress(progress: PhoneOfflineBundleProgress) {
+private fun BundleProgress(progress: PhoneOfflineBundleProgress) {
     val context = LocalContext.current
     progress.percent?.let { percent ->
         LinearProgressIndicator(

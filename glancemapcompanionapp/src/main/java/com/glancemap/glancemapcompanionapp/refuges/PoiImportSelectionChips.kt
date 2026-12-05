@@ -39,7 +39,7 @@ internal fun RefugesTypePresetChips(
                 selected = selectedIds == preset.typeIds,
                 onClick = { onPresetSelected(preset.typeIds) },
                 label = { Text(preset.label) },
-                colors = companionFilterChipColors(),
+                colors = CompanionFilterChipColors(),
             )
         }
     }
@@ -101,14 +101,14 @@ internal fun OsmPoiCategoryPresetChips(
                 selected = selectedIds == preset.categoryIds,
                 onClick = { onPresetSelected(preset.categoryIds) },
                 label = { Text(stringResource(preset.labelResource)) },
-                colors = companionFilterChipColors(),
+                colors = CompanionFilterChipColors(),
             )
         }
     }
 }
 
 @Composable
-internal fun companionFilterChipColors() =
+internal fun CompanionFilterChipColors() =
     FilterChipDefaults.filterChipColors(
         selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
         selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,

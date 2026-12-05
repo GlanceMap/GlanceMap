@@ -12,9 +12,9 @@ import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapViewport
 import com.glancemap.glancemapcompanionapp.map.worldwind.PhoneWorldWindCallbacks
 import com.glancemap.glancemapcompanionapp.map.worldwind.PhoneWorldWindLiveState
 import com.glancemap.glancemapcompanionapp.map.worldwind.PhoneWorldWindPreview
+import com.glancemap.glancemapcompanionapp.map.worldwind.PhoneWorldWindSurface
 import com.glancemap.glancemapcompanionapp.map.worldwind.PhoneWorldWindTiltControl
 import com.glancemap.glancemapcompanionapp.map.worldwind.phoneWorldWindPoiViewport
-import com.glancemap.glancemapcompanionapp.map.worldwind.phoneWorldWindSurface
 import kotlinx.coroutines.delay
 
 private const val TERRAIN_POI_VIEWPORT_DELAY_MS = 300L
@@ -37,7 +37,7 @@ internal data class PhoneMapTerrainSurfaceActions(
 )
 
 @Composable
-internal fun phoneMapTerrainSurface(
+internal fun PhoneMapTerrainSurface(
     state: PhoneMapTerrainSurfaceState,
     actions: PhoneMapTerrainSurfaceActions,
     content: @Composable BoxScope.() -> Unit,
@@ -46,14 +46,14 @@ internal fun phoneMapTerrainSurface(
         DisposableEffect(Unit) {
             onDispose { actions.onHidden() }
         }
-        phoneWorldWindSurface(
+        PhoneWorldWindSurface(
             preview = state.preview,
             onlineElevation = state.onlineElevation,
             tiltControl = state.tiltControl,
             live = state.live,
             callbacks = state.callbacks,
         )
-        phoneMapTerrainViewportEffect(
+        PhoneMapTerrainViewportEffect(
             camera = state.camera,
             visible = state.poisVisible,
             currentCamera = actions.currentCamera,
@@ -65,7 +65,7 @@ internal fun phoneMapTerrainSurface(
 }
 
 @Composable
-internal fun phoneMapTerrainViewportEffect(
+internal fun PhoneMapTerrainViewportEffect(
     camera: PhoneMapCameraSnapshot,
     visible: Boolean,
     currentCamera: () -> PhoneMapCameraSnapshot,

@@ -14,8 +14,8 @@ import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeCatalog
 import com.glancemap.glancemapcompanionapp.map.terrain.PhoneMapTerrainPanelSlots
 import com.glancemap.glancemapcompanionapp.map.terrain.PhoneMapTerrainPreviewCurrentValues
+import com.glancemap.glancemapcompanionapp.map.terrain.PhoneMapTerrainPreviewEffect
 import com.glancemap.glancemapcompanionapp.map.terrain.PhoneMapTerrainPreviewInputs
-import com.glancemap.glancemapcompanionapp.map.terrain.phoneMapTerrainPreviewEffect
 import com.glancemap.glancemapcompanionapp.map.worldwind.PHONE_WORLDWIND_DEFAULT_TILT_DEGREES
 import com.glancemap.glancemapcompanionapp.map.worldwind.PhoneWorldWindPreview
 import com.glancemap.trailcore.geo.GeoPoint
@@ -47,7 +47,7 @@ class PhoneMapTerrainPreviewEffectTest {
                     mutableStateOf(PhoneMapCameraState(defaultPhoneMapCamera))
                 }
             slots = PhoneMapTerrainPanelSlots(preview, requested, center, tilt)
-            phoneMapTerrainPreviewEffect(
+            PhoneMapTerrainPreviewEffect(
                 PhoneMapTerrainPreviewInputs(
                     source = PhoneMapSource.Online,
                     onlineSource = PhoneOnlineMapSource.OPEN_TOPO,
@@ -110,7 +110,7 @@ class PhoneMapTerrainPreviewEffectTest {
                 terrainDataVersion = { inputs.value.terrainDataVersion },
             )
         composeRule.setContent {
-            if (recompose.intValue >= 0) phoneMapTerrainPreviewEffect(inputs.value, slots, current)
+            if (recompose.intValue >= 0) PhoneMapTerrainPreviewEffect(inputs.value, slots, current)
         }
         composeRule.runOnIdle {
             assertNull(preview.value)

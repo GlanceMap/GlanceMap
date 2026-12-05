@@ -34,7 +34,7 @@ class PhoneLibrarySearchUiTest {
         composeRule.setContent {
             MaterialTheme {
                 Box(Modifier.height(320.dp)) {
-                    libraryPanelContent(
+                    LibraryPanelContent(
                         PhoneLibraryListState(items, PhoneLibraryFilter.GPX, searchOpen = searchOpen.value),
                         mapState.value,
                         libraryTestMapActions(mapState),

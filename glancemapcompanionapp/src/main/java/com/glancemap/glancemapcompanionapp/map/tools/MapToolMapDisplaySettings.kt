@@ -64,7 +64,7 @@ internal fun MapToolsMapLocationSettings(
     settings: PhoneMapSettings,
     onSettingsChanged: (PhoneMapSettings) -> Unit,
 ) {
-    mapToolsMapSettingPicker(
+    MapToolsMapSettingPicker(
         label = stringResource(R.string.map_tools_maps_marker_position),
         selectedLabel =
             stringResource(
@@ -112,7 +112,7 @@ internal fun MapToolsMapDisplayOptions(
         onCheckedChange = { enabled -> onSettingsChanged(settings.copy(showTimeOnMap = enabled)) },
     )
     if (settings.showTimeOnMap) {
-        mapToolsMapSettingPicker(
+        MapToolsMapSettingPicker(
             label = stringResource(R.string.phone_map_time_format),
             selectedLabel =
                 stringResource(if (settings.mapTime24Hour) R.string.phone_map_time_24 else R.string.phone_map_time_12),
@@ -124,7 +124,7 @@ internal fun MapToolsMapDisplayOptions(
             onSelect = { onSettingsChanged(settings.copy(mapTime24Hour = it)) },
         )
     }
-    mapToolsMapSettingPicker(
+    MapToolsMapSettingPicker(
         label = stringResource(R.string.map_tools_maps_north_indicator),
         selectedLabel = stringResource(settings.northIndicatorMode.labelResource()),
         options =
@@ -141,13 +141,13 @@ internal fun MapToolsMapDisplayOptions(
             PhoneMapLabelSize.LARGE to stringResource(R.string.phone_map_label_large),
             PhoneMapLabelSize.EXTRA_LARGE to stringResource(R.string.phone_map_label_extra_large),
         )
-    mapToolsMapSettingPicker(
+    MapToolsMapSettingPicker(
         label = stringResource(R.string.phone_map_label_size),
         selectedLabel = labelSizes.first { it.first == settings.mapLabelSize }.second,
         options = labelSizes,
         onSelect = { size -> onSettingsChanged(settings.copy(mapLabelSize = size)) },
     )
-    mapToolsMapSettingPicker(
+    MapToolsMapSettingPicker(
         label = stringResource(R.string.map_tools_maps_marker_style),
         selectedLabel = stringResource(settings.markerStyle.labelResource()),
         options =
@@ -168,7 +168,7 @@ private fun MapToolsZoomButtonSettings(
     settings: PhoneMapSettings,
     onSettingsChanged: (PhoneMapSettings) -> Unit,
 ) {
-    mapToolsMapSettingPicker(
+    MapToolsMapSettingPicker(
         label = stringResource(R.string.map_tools_maps_zoom_buttons),
         selectedLabel = stringResource(settings.zoomButtonsMode.labelResource()),
         options =

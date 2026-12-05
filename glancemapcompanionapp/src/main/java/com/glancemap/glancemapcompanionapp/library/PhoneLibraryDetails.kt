@@ -15,7 +15,7 @@ import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
 import com.glancemap.glancemapcompanionapp.map.tools.MapTool
 
 @Composable
-internal fun libraryItemDetails(
+internal fun LibraryItemDetails(
     item: PhoneLibraryItem,
     actions: PhoneLibraryActions,
     onOpenOfflineMap: (PhoneOfflineMap) -> Unit,
@@ -28,7 +28,7 @@ internal fun libraryItemDetails(
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (item.filter == PhoneLibraryFilter.GPX) {
-                    libraryActivityDetails(item)
+                    LibraryActivityDetails(item)
                 } else {
                     Text(libraryItemSummary(item))
                 }
@@ -45,8 +45,8 @@ internal fun libraryItemDetails(
                         Text(stringResource(R.string.gpx_appearance_customize))
                     }
                 }
-                libraryDetailActions(item, actions, onOpenOfflineMap, onDismiss)
-                libraryActivitySetting(item, organization, actions.organization)
+                LibraryDetailActions(item, actions, onOpenOfflineMap, onDismiss)
+                LibraryActivitySetting(item, organization, actions.organization)
                 if (item.filter == PhoneLibraryFilter.POIS) {
                     OutlinedButton(
                         onClick = { actions.onMoveItem(item) },
@@ -61,15 +61,15 @@ internal fun libraryItemDetails(
 }
 
 @Composable
-private fun libraryDetailActions(
+private fun LibraryDetailActions(
     item: PhoneLibraryItem,
     actions: PhoneLibraryActions,
     onOpenOfflineMap: (PhoneOfflineMap) -> Unit,
     onDismiss: () -> Unit,
 ) {
     when (item) {
-        is PhoneLibraryItem.OfflineData -> libraryOfflineDataDetails(item)
-        is PhoneLibraryItem.Gpx -> libraryGpxActions(item, actions, onDismiss)
+        is PhoneLibraryItem.OfflineData -> LibraryOfflineDataDetails(item)
+        is PhoneLibraryItem.Gpx -> LibraryGpxActions(item, actions, onDismiss)
         is PhoneLibraryItem.FolderGpx -> {
             Text(stringResource(R.string.library_folder_gpx_description))
             OutlinedButton(onClick = {
@@ -97,7 +97,7 @@ private fun libraryDetailActions(
                 modifier = Modifier.fillMaxWidth(),
             ) { Text(stringResource(R.string.library_open_map)) }
         is PhoneLibraryItem.Bundle ->
-            libraryBundleDetails(
+            LibraryBundleDetails(
                 item = item,
                 onOpenMap = { map ->
                     onDismiss()
@@ -112,7 +112,7 @@ private fun libraryDetailActions(
 }
 
 @Composable
-private fun libraryGpxActions(
+private fun LibraryGpxActions(
     item: PhoneLibraryItem.Gpx,
     actions: PhoneLibraryActions,
     onDismiss: () -> Unit,

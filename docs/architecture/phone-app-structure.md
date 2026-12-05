@@ -108,7 +108,7 @@ Classes Android or R8 refer to by name stay put: `PhoneRecordingService` and
 
 - A file is named after its main declaration: `PhoneMapZoomButton.kt` holds `PhoneMapZoomButton`.
   detekt enforces this when a file has one public type (`MatchingDeclarationName`).
-- No dotted file names (`FilePickerScreen.Dialogs.kt`) in new code. Split by feature instead.
+- No dotted file names (`FilePickerScreen.Dialogs.kt`). Split by feature instead.
 - Tests mirror the file they test: `PhoneMapZoomHoldTest.kt` for `PhoneMapZoomHold.kt`.
 
 ### Prefixes
@@ -130,7 +130,7 @@ Composables follow the [Compose API guidelines](https://developer.android.com/de
   check skips `@Composable` functions for this reason; every other function stays lowerCamelCase.
 - A composable that returns a value is lowerCamelCase. One that only remembers something is
   `rememberXxx()` and returns it.
-- Older lowerCamel UI composables are renamed when their file is next reworked; do not add new ones.
+- The few lowerCamel UI composables left are listed under [Migration](#migration); do not add new ones.
   Composables need no `@Suppress("FunctionNaming")`; do not add one.
 - A composable that draws UI takes `modifier: Modifier = Modifier` as its first optional parameter
   and applies it to its outermost layout. A modifier for an inner part is named after it
@@ -210,11 +210,11 @@ worked on:
 - `FilePickerScreen` is still one long function with a file-level complexity suppression. The current
   destination, the open map tool, the drawer and the pending mission route choices are loose
   variables in it; one navigation owner should hold them, leaving the host a thin router.
-- `FilePickerScreen.Dialogs.kt` still holds the long dialogs (debug capture, manage phone files,
+- `FilePickerDialogs.kt` still holds the long dialogs (debug capture, manage phone files,
   quick guide, What's new) under one file-level complexity suppression. Their smaller parts have
   moved to files of their own (`QuickGuidePages`, `QuickGuideLineText`, `QuickGuideInlineIcons`,
   `LiveTrackingInfoDialogs`, `WhatsNewReleaseNotes`, `CancelTransferDialog`); each remaining dialog
-  should follow once it is short enough to need no suppression. The other dotted `FilePickerScreen.*.kt` files hold page parts that feature packages now
+  should follow once it is short enough to need no suppression. `FilePickerSections`, `FilePickerComponents` and `FilePickerSupport` hold page parts that feature packages now
   import (`SectionCard`, `PageScrollbar`, the Send to watch sections); they should move next to the
   page that uses them, or to one shared components file.
 - `CompanionMapScreen` is being split into owners for offline maps, selection, discovery and the
@@ -228,6 +228,6 @@ worked on:
   screen's state owners take them over.
 - The Library panel (`PhoneLibraryPanelInputs`) still receives four view models; its content should
   get UI state and callbacks instead.
-- Hundreds of older UI composables use lowerCamelCase; rename them as their files are reworked.
-  The map tool settings files (`MapTool*Settings.kt`, `MapToolPanelColumn`, `MapToolSettingControls`)
-  and the quick guide parts are done.
+- Unit-returning composables are PascalCase. A few (`Host`, `Slots`, `Effects`, `Record` and some
+  row or tile helpers) still use lowerCamelCase because a parameter or property shares the name;
+  rename them together with that parameter.

@@ -39,7 +39,7 @@ class PhoneLibraryMapDataUiTest {
                 selected = elevation to routing
                 true
             })
-        compose.setContent { mapDataBadgesWithDialog(item, mapState.value.maps, actions) }
+        compose.setContent { MapDataBadgesWithDialog(item, mapState.value.maps, actions) }
         compose.onNodeWithTag("library-map-data-elevation-${item.key}").performClick()
         compose.onNodeWithTag("library-map-data-routing").performClick()
         compose.onNodeWithTag("library-map-data-start").performClick()
@@ -52,7 +52,7 @@ class PhoneLibraryMapDataUiTest {
         val mapState = mutableStateOf(libraryTestMapState(context))
         val item = PhoneLibraryItem.OfflineMap(PhoneOfflineMap(File("/maps/missing.map")), null)
         val actions = libraryTestMapActions(mapState).maps
-        compose.setContent { mapDataBadgesWithDialog(item, mapState.value.maps, actions) }
+        compose.setContent { MapDataBadgesWithDialog(item, mapState.value.maps, actions) }
         compose.onNodeWithTag("library-map-data-elevation-${item.key}").performClick()
         compose.onNodeWithTag("library-map-data-elevation").performClick()
         compose.onNodeWithTag("library-map-data-start").assertIsNotEnabled()
@@ -60,12 +60,12 @@ class PhoneLibraryMapDataUiTest {
 }
 
 @Composable
-private fun mapDataBadgesWithDialog(
+private fun MapDataBadgesWithDialog(
     item: PhoneLibraryItem.OfflineMap,
     state: MapToolsMapsState,
     actions: MapToolsMapsActions,
 ) {
     var open by remember { mutableStateOf(false) }
-    libraryMapDataBadges(item, true) { open = true }
-    if (open) libraryMapDataDialog(item, state, actions) { open = false }
+    LibraryMapDataBadges(item, true) { open = true }
+    if (open) LibraryMapDataDialog(item, state, actions) { open = false }
 }

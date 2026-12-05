@@ -56,7 +56,7 @@ internal fun phoneMapRouteOverlayActions(
     )
 
 @Composable
-internal fun BoxScope.phoneMapRouteOverlays(
+internal fun BoxScope.PhoneMapRouteOverlays(
     state: PhoneMapRouteOverlayState,
     actions: PhoneMapRouteOverlayActions,
 ) {

@@ -374,7 +374,7 @@ private class PhoneWorldWindResources(
     "TooGenericExceptionCaught",
 ) // Keeps the existing failure handling, branch order unchanged.
 @Composable
-internal fun phoneWorldWindSurface(
+internal fun PhoneWorldWindSurface(
     preview: PhoneWorldWindPreview,
     onlineElevation: PhoneOnlineElevationRepository,
     tiltControl: PhoneWorldWindTiltControl,
@@ -511,7 +511,7 @@ internal fun phoneWorldWindSurface(
         tiltControl.visible = !failure
         onDispose { tiltControl.visible = false }
     }
-    phoneWorldWindTiltEffects(window.takeUnless { failure }, viewportReady, gestureActive, tiltControl)
+    PhoneWorldWindTiltEffects(window.takeUnless { failure }, viewportReady, gestureActive, tiltControl)
     LaunchedEffect(resources, firstFrame, progress) {
         // The ring starts empty and follows loading only once something is drawn.
         if (resources == null || !firstFrame) {
@@ -524,14 +524,14 @@ internal fun phoneWorldWindSurface(
             tiltControl.finishLoading()
         }
     }
-    phoneWorldWindOverlayEffects(window, live)
+    PhoneWorldWindOverlayEffects(window, live)
     LaunchedEffect(window, live.pois, live.poiSettings, live.selectedPoint) {
         val view = window ?: return@LaunchedEffect
         view.poiLayer.update(live.pois, live.poiSettings, live.selectedPoint)
         WorldWind.requestRedraw()
     }
-    phoneWorldWind3dSettingsEffects(window, live.mapSettings, offline = preview.map != null)
-    phoneWorldWindCameraEffects(window, viewportReady, gestureActive, live) { commandId ->
+    PhoneWorldWind3dSettingsEffects(window, live.mapSettings, offline = preview.map != null)
+    PhoneWorldWindCameraEffects(window, viewportReady, gestureActive, live) { commandId ->
         latestCallbacks.onCommandHandled(commandId)
     }
     Box(Modifier.fillMaxSize()) {
@@ -606,16 +606,16 @@ internal fun phoneWorldWindSurface(
                     } else {
                         R.string.phone_worldwind_unavailable
                     }
-                phoneWorldWindNotice(message)
+                PhoneWorldWindNotice(message)
             }
-            prepared?.elevationStatus?.let { phoneWorldWindNotice(it) }
+            prepared?.elevationStatus?.let { PhoneWorldWindNotice(it) }
             prepared?.onlineStatus?.let { phoneWorldWindOnlineElevationNotice(it) }
         }
     }
 }
 
 @Composable
-private fun phoneWorldWind3dSettingsEffects(
+private fun PhoneWorldWind3dSettingsEffects(
     window: PhoneWorldWindWindow?,
     settings: PhoneMapSettings,
     offline: Boolean,
@@ -638,7 +638,7 @@ private fun phoneWorldWind3dSettingsEffects(
 }
 
 @Composable
-private fun phoneWorldWindOverlayEffects(
+private fun PhoneWorldWindOverlayEffects(
     window: PhoneWorldWindWindow?,
     live: PhoneWorldWindLiveState,
 ) {
@@ -660,7 +660,7 @@ private fun phoneWorldWindOverlayEffects(
 
 /** Tilts to the next preset on request; a map gesture takes over from an unfinished animation. */
 @Composable
-private fun phoneWorldWindTiltEffects(
+private fun PhoneWorldWindTiltEffects(
     window: PhoneWorldWindWindow?,
     viewportReady: Boolean,
     gestureActive: Boolean,
@@ -692,7 +692,7 @@ private fun phoneWorldWindTiltEffects(
 }
 
 @Composable
-private fun phoneWorldWindCameraEffects(
+private fun PhoneWorldWindCameraEffects(
     window: PhoneWorldWindWindow?,
     viewportReady: Boolean,
     gestureActive: Boolean,

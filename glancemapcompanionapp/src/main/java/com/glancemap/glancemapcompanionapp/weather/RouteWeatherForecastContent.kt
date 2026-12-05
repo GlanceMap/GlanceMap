@@ -41,7 +41,7 @@ import java.time.temporal.ChronoUnit
  * tiles for the selected hour, then the days from today, each opening into four parts of the day.
  */
 @Composable
-internal fun routeWeatherForecastContent(
+internal fun RouteWeatherForecastContent(
     forecast: WeatherForecast,
     isSavedSnapshot: Boolean = false,
 ) {
@@ -51,8 +51,8 @@ internal fun routeWeatherForecastContent(
     val now = if (isSavedSnapshot) updated else forecast.localWeatherTime(System.currentTimeMillis())
     val hours = forecast.weatherHoursAhead(now)
     val nowLabel = if (isSavedSnapshot) updated.format(PhoneClockFormat.time) else weatherNowLabel(updated, now)
-    weatherTodaySummary(forecast, now, showDaylightLeft = !isSavedSnapshot)
-    weatherWarningsCard(forecast.weatherWarnings(now))
+    WeatherTodaySummary(forecast, now, showDaylightLeft = !isSavedSnapshot)
+    WeatherWarningsCard(forecast.weatherWarnings(now))
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(stringResource(R.string.route_weather_next_hours), style = MaterialTheme.typography.titleSmall)
         val nowTile =
@@ -65,9 +65,9 @@ internal fun routeWeatherForecastContent(
                 windDirection = forecast.current.windDirectionDegrees,
                 isNow = true,
             )
-        weatherHoursStrip(nowTile, hours, hour) { hour = it }
+        WeatherHoursStrip(nowTile, hours, hour) { hour = it }
     }
-    weatherDetailsGrid(
+    WeatherDetailsGrid(
         forecast,
         forecast.weatherSelection(hour, updated),
         hour?.let { stringResource(R.string.route_weather_details_at, weatherClock(it)) }
@@ -85,7 +85,7 @@ internal fun routeWeatherForecastContent(
                 style = MaterialTheme.typography.titleSmall,
             )
             days.forEach { day ->
-                weatherDayRow(forecast, day, today.takeUnless { isSavedSnapshot }, openDay == day.date) {
+                WeatherDayRow(forecast, day, today.takeUnless { isSavedSnapshot }, openDay == day.date) {
                     openDay = day.date.takeUnless { it == openDay }
                 }
             }
@@ -116,7 +116,7 @@ private fun weatherNowLabel(
     }
 
 @Composable
-private fun weatherHoursStrip(
+private fun WeatherHoursStrip(
     nowTile: WeatherHourTileData,
     hours: List<WeatherHourlyOutlook>,
     selectedHour: String?,
@@ -124,10 +124,10 @@ private fun weatherHoursStrip(
 ) {
     LazyRow(horizontalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.testTag("weather-hours")) {
         item {
-            weatherHourTile(nowTile, selectedHour == null, "weather-current") { onSelect(null) }
+            WeatherHourTile(nowTile, selectedHour == null, "weather-current") { onSelect(null) }
         }
         items(hours, key = { checkNotNull(it.timeIso8601) }) { outlook ->
-            weatherHourTile(
+            WeatherHourTile(
                 WeatherHourTileData(
                     label = weatherClock(outlook.timeIso8601),
                     code = outlook.weatherCode,
@@ -144,7 +144,7 @@ private fun weatherHoursStrip(
 }
 
 @Composable
-private fun weatherHourTile(
+private fun WeatherHourTile(
     tile: WeatherHourTileData,
     isSelected: Boolean,
     tag: String,
@@ -171,17 +171,17 @@ private fun weatherHourTile(
                 fontWeight = if (tile.isNow) FontWeight.Medium else null,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            weatherConditionIcon(tile.code, Modifier.size(22.dp))
+            WeatherConditionIcon(tile.code, Modifier.size(22.dp))
             Text(weatherTemperature(tile.temperature), style = MaterialTheme.typography.titleSmall)
-            weatherHourWind(tile.wind, tile.windDirection)
-            weatherNotableRain(tile.rainChance)
+            WeatherHourWind(tile.wind, tile.windDirection)
+            WeatherNotableRain(tile.rainChance)
         }
     }
 }
 
 /** Wind speed with an arrow pointing where the wind blows to, so it reads like a map. */
 @Composable
-private fun weatherHourWind(
+private fun WeatherHourWind(
     speed: Double?,
     directionDegrees: Double?,
 ) {

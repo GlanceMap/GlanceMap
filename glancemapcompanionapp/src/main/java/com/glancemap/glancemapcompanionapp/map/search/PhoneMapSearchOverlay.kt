@@ -17,7 +17,7 @@ import com.glancemap.glancemapcompanionapp.map.PhoneMapPlaceCard
 import com.glancemap.glancemapcompanionapp.map.mapsforge.phoneMapPlaceShortcuts
 
 @Composable
-internal fun BoxScope.phoneMapSearchOverlay(
+internal fun BoxScope.PhoneMapSearchOverlay(
     presentation: PhoneMapSearchControlState,
     actions: PhoneMapSearchActions,
     isVisible: Boolean,
@@ -30,7 +30,7 @@ internal fun BoxScope.phoneMapSearchOverlay(
                 .padding(start = 16.dp, end = 16.dp, top = 16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        phoneMapSearchControl(
+        PhoneMapSearchControl(
             presentation = presentation,
             actions = actions,
             modifier = Modifier.fillMaxWidth().padding(start = 48.dp, end = 56.dp),
@@ -47,7 +47,7 @@ internal fun BoxScope.phoneMapSearchOverlay(
 }
 
 @Composable
-internal fun BoxScope.phoneMapSearchResultCard(
+internal fun BoxScope.PhoneMapSearchResultCard(
     result: PhoneMapSearchResult,
     onDismiss: () -> Unit,
     onNavigate: () -> Unit,

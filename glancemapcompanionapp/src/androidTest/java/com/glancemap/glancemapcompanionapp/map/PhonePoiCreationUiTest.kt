@@ -8,8 +8,8 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.poi.PhonePoiCreationActions
+import com.glancemap.glancemapcompanionapp.map.poi.PhonePoiCreationSheet
 import com.glancemap.glancemapcompanionapp.map.poi.PhonePoiCreationState
-import com.glancemap.glancemapcompanionapp.map.poi.phonePoiCreationSheet
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Rule
@@ -90,7 +90,7 @@ class PhonePoiCreationUiTest {
         compose.setContent {
             MaterialTheme {
                 if (visible.value) {
-                    phonePoiCreationSheet(
+                    PhonePoiCreationSheet(
                         state = state.value,
                         coordinateSeed = PhoneMapCoordinate(45.0, 6.0),
                         actions =

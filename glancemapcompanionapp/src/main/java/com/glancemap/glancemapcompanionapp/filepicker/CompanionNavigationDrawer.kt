@@ -36,7 +36,7 @@ import com.glancemap.glancemapcompanionapp.R
 import kotlinx.coroutines.launch
 
 @Composable
-internal fun companionNavigationDrawer(
+internal fun CompanionNavigationDrawer(
     drawerState: DrawerState,
     state: CompanionMenuState,
     actions: CompanionMenuActions,
@@ -70,14 +70,14 @@ internal fun companionNavigationDrawer(
                     Column(
                         modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
                     ) {
-                        companionWatchMenu(state, actions)
+                        CompanionWatchMenu(state, actions)
                         companionMenuSections.forEach { section ->
-                            companionDrawerSectionLabel(stringResource(section.titleResource))
-                            section.areas.forEach { area -> companionMenuItem(area, state, actions) }
+                            CompanionDrawerSectionLabel(stringResource(section.titleResource))
+                            section.areas.forEach { area -> CompanionMenuItem(area, state, actions) }
                         }
-                        companionDrawerSectionLabel(stringResource(R.string.menu_section_map))
+                        CompanionDrawerSectionLabel(stringResource(R.string.menu_section_map))
                         // The stored preference is "GPS off"; the switch reads positively, so it is inverted here.
-                        companionDrawerRow(
+                        CompanionDrawerRow(
                             label = stringResource(R.string.map_phone_gps),
                             icon = if (state.mapGpsOff) Icons.Filled.LocationDisabled else Icons.Filled.MyLocation,
                             action = DrawerRowAction.Toggle(!state.mapGpsOff) { on -> actions.onMapGpsOffChanged(!on) },
@@ -85,9 +85,9 @@ internal fun companionNavigationDrawer(
                         )
                     }
                     // Settings stays pinned just above the footer, outside the scrolling list.
-                    companionMenuItem(CompanionHomeArea.SETTINGS, state, actions)
+                    CompanionMenuItem(CompanionHomeArea.SETTINGS, state, actions)
                     HorizontalDivider()
-                    companionMenuFooter(state.debugCaptureActive, actions)
+                    CompanionMenuFooter(state.debugCaptureActive, actions)
                 }
             },
             content = content,
@@ -98,12 +98,12 @@ internal fun companionNavigationDrawer(
 }
 
 @Composable
-private fun companionMenuItem(
+private fun CompanionMenuItem(
     area: CompanionHomeArea,
     state: CompanionMenuState,
     actions: CompanionMenuActions,
 ) {
-    companionDrawerRow(
+    CompanionDrawerRow(
         label = stringResource(area.titleResource),
         icon = area.icon,
         action = DrawerRowAction.Navigate(state.activeArea == area) { actions.onNavigate(area) },
@@ -111,12 +111,12 @@ private fun companionMenuItem(
 }
 
 @Composable
-private fun companionMenuFooter(
+private fun CompanionMenuFooter(
     debugCaptureActive: Boolean,
     actions: CompanionMenuActions,
 ) {
     Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 6.dp)) {
-        companionDrawerFooterItem(
+        CompanionDrawerFooterItem(
             icon = Icons.Filled.BugReport,
             label = stringResource(R.string.menu_footer_debug),
             description =
@@ -130,13 +130,13 @@ private fun companionMenuFooter(
             onClick = actions.onDebug,
             tint = MaterialTheme.colorScheme.run { if (debugCaptureActive) error else onSurfaceVariant },
         )
-        companionDrawerFooterItem(
+        CompanionDrawerFooterItem(
             icon = Icons.Filled.AutoAwesome,
             label = stringResource(R.string.whats_new_title),
             description = stringResource(R.string.whats_new_open_content_description),
             onClick = actions.onWhatsNew,
         )
-        companionDrawerFooterItem(
+        CompanionDrawerFooterItem(
             icon = Icons.Filled.Gavel,
             label = stringResource(R.string.menu_footer_legal),
             description = stringResource(R.string.settings_credits_legal_title),

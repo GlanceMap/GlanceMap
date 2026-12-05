@@ -11,8 +11,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.glancemap.glancemapcompanionapp.library.PhoneLibraryGpxPicker
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryItem
-import com.glancemap.glancemapcompanionapp.library.phoneLibraryGpxPicker
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxViewModel
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryUiState
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryViewModel
@@ -70,7 +70,7 @@ internal fun PhoneHikeGpxPickerHost(
     if (picker.show) {
         val gpxModel: PhoneMapGpxViewModel = viewModel()
         val gpxState by gpxModel.uiState.collectAsState()
-        phoneLibraryGpxPicker(
+        PhoneLibraryGpxPicker(
             state = routeLibraryUiState,
             gpxItems = gpxState.items,
             onPick = { item ->

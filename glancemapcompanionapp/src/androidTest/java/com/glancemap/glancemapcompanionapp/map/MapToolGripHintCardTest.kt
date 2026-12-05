@@ -8,7 +8,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.tools.mapToolGripHintCard
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolGripHintCard
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -22,7 +22,7 @@ class MapToolGripHintCardTest {
     @Test
     fun explainsBothGripTapsAndTheDragAndDismisses() {
         var dismissed = 0
-        composeRule.setContent { MaterialTheme { mapToolGripHintCard(onDismiss = { dismissed++ }) } }
+        composeRule.setContent { MaterialTheme { MapToolGripHintCard(onDismiss = { dismissed++ }) } }
         val text = composeRule.activity
         listOf(
             R.string.map_tool_grip_hint_tap_left to R.string.map_tool_grip_hint_tap_left_detail,

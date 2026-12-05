@@ -35,7 +35,7 @@ internal fun LazyListScope.libraryMapSourceEntries(
     if (onlineSources.isNotEmpty()) {
         item(key = "online-maps") {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                libraryMapSectionHeader(R.string.library_online_maps, R.string.library_online_maps_hint) {
+                LibraryMapSectionHeader(R.string.library_online_maps, R.string.library_online_maps_hint) {
                     val count = onlineSources.size
                     Text(
                         pluralStringResource(R.plurals.library_online_maps_count, count, count),
@@ -45,12 +45,12 @@ internal fun LazyListScope.libraryMapSourceEntries(
                     )
                 }
                 if (state.isLoading) LinearProgressIndicator(Modifier.fillMaxWidth())
-                libraryOnlineMapCarousel(onlineSources, state, actions)
+                LibraryOnlineMapCarousel(onlineSources, state, actions)
             }
         }
     }
     item(key = "offline-maps") {
-        libraryMapSectionHeader(R.string.library_offline_maps, R.string.library_offline_maps_hint) {
+        LibraryMapSectionHeader(R.string.library_offline_maps, R.string.library_offline_maps_hint) {
             // Elevation and routing files shared by maps, plus area downloads, are managed on their own screen.
             if (onOpenOfflineData != null) {
                 IconButton(onClick = onOpenOfflineData, modifier = Modifier.testTag("library-offline-data")) {
@@ -65,7 +65,7 @@ internal fun LazyListScope.libraryMapSourceEntries(
 }
 
 @Composable
-private fun libraryMapSectionHeader(
+private fun LibraryMapSectionHeader(
     @StringRes title: Int,
     @StringRes hint: Int,
     trailing: @Composable () -> Unit = {},

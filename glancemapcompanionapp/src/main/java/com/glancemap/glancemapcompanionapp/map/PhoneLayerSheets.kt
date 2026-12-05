@@ -61,8 +61,8 @@ import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeCatalog
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeConfig
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeOverlayControls
 import com.glancemap.glancemapcompanionapp.map.offline.localizedLabel
-import com.glancemap.glancemapcompanionapp.map.offline.phoneOfflineThemeOverlayControls
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapComparisonLayer
 import com.glancemap.glancemapcompanionapp.map.tools.icon
 
@@ -73,7 +73,7 @@ import com.glancemap.glancemapcompanionapp.map.tools.icon
  */
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
-internal fun layerMapPickerSheet(
+internal fun LayerMapPickerSheet(
     choices: List<LayerMapChoice>,
     selected: PhoneMapComparisonLayer?,
     searchHint: String,
@@ -96,9 +96,9 @@ internal fun layerMapPickerSheet(
                 .testTag("layer-map-picker"),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            if (choices.isNotEmpty()) layerPickerSearch(query, searchHint) { query = it }
+            if (choices.isNotEmpty()) LayerPickerSearch(query, searchHint) { query = it }
             if (query.isBlank()) {
-                layerPickerTabs(tab, offline.size, online.size) { tab = it }
+                LayerPickerTabs(tab, offline.size, online.size) { tab = it }
                 val tabChoices = if (tab == LayerPickerTab.OFFLINE) offline else online
                 val emptyMessage =
                     if (tabChoices.isEmpty() && tab == LayerPickerTab.OFFLINE) {
@@ -106,10 +106,10 @@ internal fun layerMapPickerSheet(
                     } else {
                         R.string.map_layer_picker_no_match
                     }
-                layerPickerList(tabChoices, selected, emptyMessage, onSelect)
+                LayerPickerList(tabChoices, selected, emptyMessage, onSelect)
             } else {
-                layerPickerSearchResults(offline.matchingLayerSearch(query), online.matchingLayerSearch(query)) {
-                    layerPickerList(it, selected, R.string.map_layer_picker_no_match, onSelect)
+                LayerPickerSearchResults(offline.matchingLayerSearch(query), online.matchingLayerSearch(query)) {
+                    LayerPickerList(it, selected, R.string.map_layer_picker_no_match, onSelect)
                 }
             }
         }
@@ -118,7 +118,7 @@ internal fun layerMapPickerSheet(
 
 /** A compact search pill, the height of the map search bar, with a clear button once it holds text. */
 @Composable
-private fun layerPickerSearch(
+private fun LayerPickerSearch(
     query: String,
     hint: String,
     onQuery: (String) -> Unit,
@@ -177,7 +177,7 @@ private fun layerPickerSearch(
 
 /** Search matches from both tabs, offline first, each under a small group header. */
 @Composable
-private fun layerPickerSearchResults(
+private fun LayerPickerSearchResults(
     offline: List<LayerMapChoice>,
     online: List<LayerMapChoice>,
     list: @Composable (List<LayerMapChoice>) -> Unit,
@@ -188,18 +188,18 @@ private fun layerPickerSearchResults(
     }
     Column {
         if (offline.isNotEmpty()) {
-            layerPickerGroupHeader(LayerPickerTab.OFFLINE)
+            LayerPickerGroupHeader(LayerPickerTab.OFFLINE)
             list(offline)
         }
         if (online.isNotEmpty()) {
-            layerPickerGroupHeader(LayerPickerTab.ONLINE)
+            LayerPickerGroupHeader(LayerPickerTab.ONLINE)
             list(online)
         }
     }
 }
 
 @Composable
-private fun layerPickerGroupHeader(group: LayerPickerTab) {
+private fun LayerPickerGroupHeader(group: LayerPickerTab) {
     val offline = group == LayerPickerTab.OFFLINE
     Row(
         modifier =
@@ -228,7 +228,7 @@ private fun layerPickerGroupHeader(group: LayerPickerTab) {
 
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
-private fun layerPickerTabs(
+private fun LayerPickerTabs(
     tab: LayerPickerTab,
     offlineCount: Int,
     onlineCount: Int,
@@ -262,7 +262,7 @@ private fun layerPickerTabs(
 }
 
 @Composable
-private fun layerPickerList(
+private fun LayerPickerList(
     choices: List<LayerMapChoice>,
     selected: PhoneMapComparisonLayer?,
     @StringRes emptyMessage: Int,
@@ -287,7 +287,7 @@ private fun layerPickerList(
                 leadingContent = {
                     when (val layer = choice.layer) {
                         is PhoneMapComparisonLayer.Offline -> Icon(Icons.Filled.Map, contentDescription = null)
-                        is PhoneMapComparisonLayer.Online -> phoneOnlineMapPreview(layer.source, size = 40.dp)
+                        is PhoneMapComparisonLayer.Online -> PhoneOnlineMapPreview(layer.source, size = 40.dp)
                     }
                 },
                 trailingContent = {
@@ -313,7 +313,7 @@ private fun layerPickerList(
 /** Theme and style as chips; overlay details stay folded for advanced use. */
 @Composable
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
-internal fun layerThemeSheet(
+internal fun LayerThemeSheet(
     mapName: String,
     config: PhoneOfflineThemeConfig,
     side: String,
@@ -374,7 +374,7 @@ internal fun layerThemeSheet(
                     contentDescription = null,
                 )
             }
-            if (overlaysExpanded) phoneOfflineThemeOverlayControls(config, side, onChange)
+            if (overlaysExpanded) PhoneOfflineThemeOverlayControls(config, side, onChange)
         }
     }
 }

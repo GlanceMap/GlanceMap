@@ -50,7 +50,7 @@ internal data class PhoneRecordingIntervalSliderSpec(
  * dragging and is saved once, when the drag ends.
  */
 @Composable
-internal fun phoneRecordingIntervalSlider(
+internal fun PhoneRecordingIntervalSlider(
     spec: PhoneRecordingIntervalSliderSpec,
     enabled: Boolean,
     onChange: (Int) -> Unit,

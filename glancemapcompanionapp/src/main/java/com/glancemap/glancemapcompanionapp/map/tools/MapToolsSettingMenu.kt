@@ -22,7 +22,7 @@ private val MAP_TOOLS_SETTING_MENU_MAX_WIDTH = 280.dp
  * edge. Android only moves it above the button when there is no room below.
  */
 @Composable
-internal fun mapToolsSettingMenuBox(
+internal fun MapToolsSettingMenuBox(
     expanded: Boolean,
     onDismissRequest: () -> Unit,
     button: @Composable () -> Unit,

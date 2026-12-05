@@ -43,7 +43,7 @@ internal data class GpxFitRequest(
 )
 
 @Composable
-internal fun synchronizeOnlineHillshade(
+internal fun SynchronizeOnlineHillshade(
     runtime: MapRuntime,
     enabled: Boolean,
     opacity: Float,
@@ -70,7 +70,7 @@ internal fun synchronizeOnlineHillshade(
 }
 
 @Composable
-internal fun synchronizeOnlineRasterOpacity(
+internal fun SynchronizeOnlineRasterOpacity(
     runtime: MapRuntime,
     opacity: Float,
 ) {
@@ -86,7 +86,7 @@ internal fun synchronizeOnlineRasterOpacity(
 }
 
 @Composable
-internal fun synchronizeGpxOverlay(
+internal fun SynchronizeGpxOverlay(
     runtime: MapRuntime,
     overlayState: GpxOverlayState,
     hasFittedGpxOverlay: Boolean,
@@ -146,7 +146,7 @@ internal fun synchronizeGpxOverlay(
 }
 
 @Composable
-internal fun synchronizeRouteAnalysisOverlay(
+internal fun SynchronizeRouteAnalysisOverlay(
     runtime: MapRuntime,
     analysis: PhoneMapRouteAnalysis?,
 ) {
@@ -160,7 +160,7 @@ internal fun synchronizeRouteAnalysisOverlay(
 }
 
 @Composable
-internal fun synchronizePointSelectionOverlay(
+internal fun SynchronizePointSelectionOverlay(
     runtime: MapRuntime,
     markers: List<PhoneMapPointSelectionMarker>,
 ) {
@@ -174,7 +174,7 @@ internal fun synchronizePointSelectionOverlay(
 }
 
 @Composable
-internal fun synchronizeDistanceMeasurementOverlay(
+internal fun SynchronizeDistanceMeasurementOverlay(
     runtime: MapRuntime,
     measurement: PhoneMapDistanceMeasurement?,
 ) {

@@ -84,7 +84,7 @@ internal fun phoneRecordingStopAction(recording: PhoneRecordingUiState): () -> U
                 },
             )
         } else {
-            phoneRecordingStopRecapDialog(
+            PhoneRecordingStopRecapDialog(
                 recording = recording,
                 onSave = { title ->
                     close()
@@ -109,7 +109,7 @@ internal fun phoneRecordingStopAction(recording: PhoneRecordingUiState): () -> U
 }
 
 @Composable
-private fun phoneRecordingStopRecapDialog(
+private fun PhoneRecordingStopRecapDialog(
     recording: PhoneRecordingUiState,
     onSave: (String) -> Unit,
     onDiscard: () -> Unit,
@@ -162,7 +162,7 @@ private fun phoneRecordingStopRecapDialog(
                     modifier = Modifier.testTag("recording-stop-title"),
                 )
                 if (!canSave) Text(stringResource(R.string.phone_rec_no_track_stop_message))
-                statistics?.let { phoneActivityStatisticsGrid(it, settings.isMetric) }
+                statistics?.let { PhoneActivityStatisticsGrid(it, settings.isMetric) }
             }
         },
         // Both slots are emitted into the dialog's wrapping button row, so narrow screens stay readable.

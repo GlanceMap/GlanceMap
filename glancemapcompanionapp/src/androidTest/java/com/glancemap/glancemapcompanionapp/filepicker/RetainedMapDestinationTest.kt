@@ -26,8 +26,8 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.glancemap.glancemapcompanionapp.map.maplibre.MapViewLifecycle
 import com.glancemap.glancemapcompanionapp.map.maplibre.ensureMapLibreConfigured
-import com.glancemap.glancemapcompanionapp.map.maplibre.mapViewLifecycle
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
@@ -192,7 +192,7 @@ class RetainedMapDestinationTest {
                 mapOwner = LocalLifecycleOwner.current
                 BackHandler { mapBackPresses += 1 }
                 var view by remember { mutableStateOf<MapView?>(null) }
-                mapViewLifecycle(view) { destructions += 1 }
+                MapViewLifecycle(view) { destructions += 1 }
                 AndroidView(
                     factory = { context ->
                         MapView(context)

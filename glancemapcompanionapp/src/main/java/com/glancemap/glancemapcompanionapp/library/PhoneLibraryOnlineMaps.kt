@@ -49,7 +49,7 @@ private val ONLINE_PREVIEW_SHAPE = RoundedCornerShape(12.dp)
 private val ONLINE_SCROLL_FADE_WIDTH = 48.dp
 
 @Composable
-internal fun libraryOnlineMapCarousel(
+internal fun LibraryOnlineMapCarousel(
     sources: List<PhoneOnlineMapSource>,
     state: MapToolsMapsState,
     actions: MapToolsMapsActions,
@@ -63,7 +63,7 @@ internal fun libraryOnlineMapCarousel(
                 modifier = Modifier.fillMaxWidth().testTag("library-online-carousel"),
             ) {
                 items(sources, key = { it.name }) { source ->
-                    libraryOnlineMapCard(
+                    LibraryOnlineMapCard(
                         source = source,
                         state = state,
                         selected = state.source == PhoneMapSource.Online && state.selectedOnlineSource == source,
@@ -93,7 +93,7 @@ internal fun libraryOnlineMapCarousel(
 }
 
 @Composable
-private fun libraryOnlineMapCard(
+private fun LibraryOnlineMapCard(
     source: PhoneOnlineMapSource,
     state: MapToolsMapsState,
     selected: Boolean,
@@ -121,7 +121,7 @@ private fun libraryOnlineMapCard(
                     shape = ONLINE_PREVIEW_SHAPE,
                 ),
         ) {
-            libraryOnlineMapPreview(source, label, state)
+            LibraryOnlineMapPreview(source, label, state)
             if (selected) {
                 Icon(
                     Icons.Filled.Check,
@@ -151,7 +151,7 @@ private fun libraryOnlineMapCard(
 
 /** One tile around the map's current centre; vector-style providers show a MapLibre snapshot of the same area. */
 @Composable
-private fun libraryOnlineMapPreview(
+private fun LibraryOnlineMapPreview(
     source: PhoneOnlineMapSource,
     label: String,
     state: MapToolsMapsState,

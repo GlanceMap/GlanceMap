@@ -41,7 +41,7 @@ class PhoneMapDiscoveryPanelIntegrationTest {
         val fitted = mutableStateOf(true)
         compose.setContent {
             MaterialTheme {
-                phoneMapDiscoveryPanel(
+                PhoneMapDiscoveryPanel(
                     viewModel = viewModel<TrailDiscoveryViewModel>(),
                     camera = defaultPhoneMapCamera,
                     slots =

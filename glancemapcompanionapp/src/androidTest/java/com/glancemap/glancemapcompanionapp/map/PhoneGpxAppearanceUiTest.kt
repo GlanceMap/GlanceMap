@@ -18,23 +18,23 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.library.LibraryPanelContent
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryEntryOrganization
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryFilter
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryFolder
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryItem
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryListState
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryOrganization
-import com.glancemap.glancemapcompanionapp.library.libraryPanelContent
 import com.glancemap.glancemapcompanionapp.library.libraryTestActions
 import com.glancemap.glancemapcompanionapp.library.libraryTestMapActions
 import com.glancemap.glancemapcompanionapp.library.libraryTestMapState
 import com.glancemap.glancemapcompanionapp.library.libraryTestRoute
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneGpxAppearanceEditState
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneGpxAppearanceOverride
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneGpxAppearanceOverrideDialog
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneGpxCustomizationState
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneGpxGeneralAppearanceSettings
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
-import com.glancemap.glancemapcompanionapp.map.gpx.phoneGpxAppearanceOverrideDialog
-import com.glancemap.glancemapcompanionapp.map.gpx.phoneGpxGeneralAppearanceSettings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Rule
@@ -73,7 +73,7 @@ class PhoneGpxAppearanceUiTest {
         composeRule.setContent {
             MaterialTheme {
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-                    phoneGpxGeneralAppearanceSettings(state.value.gpx, actions)
+                    PhoneGpxGeneralAppearanceSettings(state.value.gpx, actions)
                 }
             }
         }
@@ -117,7 +117,7 @@ class PhoneGpxAppearanceUiTest {
         var saved: PhoneGpxAppearanceOverride? = null
         composeRule.setContent {
             MaterialTheme {
-                phoneGpxAppearanceOverrideDialog(
+                PhoneGpxAppearanceOverrideDialog(
                     "Forest loop",
                     PhoneGpxAppearanceEditState(
                         PhoneMapGpxSettings(trackWidth = 9f),
@@ -153,7 +153,7 @@ class PhoneGpxAppearanceUiTest {
             )
         composeRule.setContent {
             MaterialTheme {
-                libraryPanelContent(
+                LibraryPanelContent(
                     PhoneLibraryListState(listOf(route), PhoneLibraryFilter.GPX, organization = organization),
                     state.value,
                     actions,

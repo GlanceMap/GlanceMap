@@ -121,7 +121,7 @@ private fun CreditsAndLegalScreen(
         ) {
             FilledTonalIconButton(
                 onClick = onBack,
-                colors = companionTonalIconButtonColors(),
+                colors = CompanionTonalIconButtonColors(),
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
@@ -199,7 +199,7 @@ private fun LegalDocumentScreen(
         ) {
             FilledTonalIconButton(
                 onClick = onBack,
-                colors = companionTonalIconButtonColors(),
+                colors = CompanionTonalIconButtonColors(),
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
@@ -296,7 +296,7 @@ private fun openPrivacyContactEmail(context: Context) {
 }
 
 @Composable
-private fun companionTonalIconButtonColors() =
+private fun CompanionTonalIconButtonColors() =
     IconButtonDefaults.filledTonalIconButtonColors(
         containerColor = MaterialTheme.colorScheme.primaryContainer,
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,

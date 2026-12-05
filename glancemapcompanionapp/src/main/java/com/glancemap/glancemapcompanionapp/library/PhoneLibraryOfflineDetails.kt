@@ -6,7 +6,7 @@ import androidx.compose.ui.res.stringResource
 import com.glancemap.glancemapcompanionapp.R
 
 @Composable
-internal fun libraryOfflineDataDetails(item: PhoneLibraryItem.OfflineData) {
+internal fun LibraryOfflineDataDetails(item: PhoneLibraryItem.OfflineData) {
     Text(stringResource(if (item.isUsable) R.string.library_offline_ready else R.string.library_offline_invalid))
     val coverage = item.coverage
     Text(

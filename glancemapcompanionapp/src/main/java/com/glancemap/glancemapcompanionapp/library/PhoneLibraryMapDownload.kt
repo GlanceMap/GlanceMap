@@ -21,7 +21,7 @@ import com.glancemap.glancemapcompanionapp.map.MapLibraryAction
  * map websites, whose maps arrive as files the user then adds with Import map.
  */
 @Composable
-internal fun libraryDownloadMapButton(
+internal fun LibraryDownloadMapButton(
     actions: PhoneLibraryActions,
     enabled: Boolean,
     modifier: Modifier = Modifier,

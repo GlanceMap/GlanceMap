@@ -31,7 +31,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.glancemap.glancemapcompanionapp.PrivacyPolicyActivity
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.activehike.LiveHikeDestination
-import com.glancemap.glancemapcompanionapp.activehike.watchRecRequestEffect
+import com.glancemap.glancemapcompanionapp.activehike.WatchRecRequestEffect
 import com.glancemap.glancemapcompanionapp.diagnostics.CompanionJourneyDiagnostics
 import com.glancemap.glancemapcompanionapp.gpxopen.PhoneGpxOpenHost
 import com.glancemap.glancemapcompanionapp.gpxopen.PhoneGpxOpenHostActions
@@ -186,7 +186,7 @@ internal fun FilePickerScreen(
     val coroutineScope = rememberCoroutineScope()
     val guidanceStart = rememberPhoneGuidanceStart(phoneGuidanceState)
     val drawerState = rememberDrawerState(DrawerValue.Closed)
-    watchRecRequestEffect(
+    WatchRecRequestEffect(
         isActive = {
             watchEnabled &&
                 liveHikeSyncEnabled &&
@@ -442,7 +442,7 @@ internal fun FilePickerScreen(
                 )
             }
 
-        companionNavigationDrawer(
+        CompanionNavigationDrawer(
             drawerState = drawerState,
             state =
                 CompanionMenuState(
@@ -977,7 +977,7 @@ internal fun FilePickerScreen(
 }
 
 @Composable
-internal fun companionTonalIconButtonColors() =
+internal fun CompanionTonalIconButtonColors() =
     IconButtonDefaults.filledTonalIconButtonColors(
         containerColor = MaterialTheme.colorScheme.primaryContainer,
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,

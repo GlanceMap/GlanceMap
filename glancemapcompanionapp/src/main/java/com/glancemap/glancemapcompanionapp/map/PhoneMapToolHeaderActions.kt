@@ -19,7 +19,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.phoneRecordingHeaderActions
+import com.glancemap.glancemapcompanionapp.map.PhoneRecordingHeaderActions
 import com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingSettingsPreferences
 import com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingSettingsState
 import com.glancemap.glancemapcompanionapp.map.recording.phoneRecordingStopAction
@@ -40,7 +40,7 @@ internal data class PhoneMapToolHeaderActions(
 )
 
 @Composable
-internal fun phoneMapToolHeader(
+internal fun PhoneMapToolHeader(
     tool: MapTool,
     state: MapToolsPanelState,
     contentMode: MapToolContentMode,
@@ -48,13 +48,13 @@ internal fun phoneMapToolHeader(
     actions: PhoneMapToolHeaderActions,
 ) {
     when (tool) {
-        MapTool.REC -> phoneRecordingHeaderActions(state.general.settings, actions.onGeneralSettingsChanged)
+        MapTool.REC -> PhoneRecordingHeaderActions(state.general.settings, actions.onGeneralSettingsChanged)
         MapTool.HIKE -> actions.hikeHeaderAction()
         MapTool.LIBRARY -> {
             if (contentMode == MapToolContentMode.MAIN) actions.libraryHeaderContent()
         }
 
-        MapTool.LAYER -> phoneMapLegendHeader(state.layer, resources, actions.onMapLegend)
+        MapTool.LAYER -> PhoneMapLegendHeader(state.layer, resources, actions.onMapLegend)
 
         MapTool.GPX_TOOLS ->
             IconButton(onClick = actions.onRouteToolSettings) {
@@ -69,7 +69,7 @@ internal fun phoneMapToolHeader(
 }
 
 @Composable
-private fun phoneMapLegendHeader(
+private fun PhoneMapLegendHeader(
     layer: MapToolsLayerState,
     resources: Resources,
     onMapLegend: (List<PhoneMapLegendView>) -> Unit,
@@ -123,7 +123,7 @@ private fun phoneMapLegendHeader(
 }
 
 @Composable
-internal fun phoneRecordingHeaderActions(
+internal fun PhoneRecordingHeaderActions(
     settings: PhoneGeneralSettings,
     onSettingsChanged: (PhoneGeneralSettings) -> Unit,
 ) {

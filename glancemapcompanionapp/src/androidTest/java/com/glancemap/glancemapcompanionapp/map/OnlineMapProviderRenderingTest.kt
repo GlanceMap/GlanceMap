@@ -16,7 +16,7 @@ import com.glancemap.glancemapcompanionapp.map.maplibre.renderDistanceMeasuremen
 import com.glancemap.glancemapcompanionapp.map.maplibre.renderPointSelectionMarkers
 import com.glancemap.glancemapcompanionapp.map.maplibre.setOnlineHillshade
 import com.glancemap.glancemapcompanionapp.map.poi.phoneMapDistanceMeasurementMarkers
-import com.glancemap.glancemapcompanionapp.map.tools.mapToolsOnlineSourcePicker
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolsOnlineSourcePicker
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
@@ -44,7 +44,7 @@ class OnlineMapProviderRenderingTest {
         val selected = mutableStateOf(PhoneOnlineMapSource.OPEN_TOPO)
         composeRule.setContent {
             MaterialTheme {
-                mapToolsOnlineSourcePicker(PhoneMapRendererCatalog.availableOnlineSources(), selected.value) {
+                MapToolsOnlineSourcePicker(PhoneMapRendererCatalog.availableOnlineSources(), selected.value) {
                     selected.value = it
                 }
             }

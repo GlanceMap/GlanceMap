@@ -14,14 +14,14 @@ import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.MapLibraryAction
 
 @Composable
-internal fun libraryCategoryAddAction(
+internal fun LibraryCategoryAddAction(
     filter: PhoneLibraryFilter,
     importing: Boolean,
     actions: PhoneLibraryActions,
     modifier: Modifier = Modifier,
 ) {
     if (filter == PhoneLibraryFilter.GPX) {
-        libraryGpxImport(importing, actions, modifier)
+        LibraryGpxImport(importing, actions, modifier)
     } else {
         val label =
             when (filter) {
@@ -37,12 +37,12 @@ internal fun libraryCategoryAddAction(
                 PhoneLibraryFilter.BUNDLES -> MapLibraryAction.DOWNLOAD_BUNDLE
                 PhoneLibraryFilter.GPX -> error("GPX has its own importer")
             }
-        libraryAddButton(stringResource(label), !importing, modifier) { actions.onMapAction(action) }
+        LibraryAddButton(stringResource(label), !importing, modifier) { actions.onMapAction(action) }
     }
 }
 
 @Composable
-private fun libraryGpxImport(
+private fun LibraryGpxImport(
     importing: Boolean,
     actions: PhoneLibraryActions,
     modifier: Modifier,
@@ -51,13 +51,13 @@ private fun libraryGpxImport(
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             if (uri != null) actions.onImportGpx(uri, false, null)
         }
-    libraryAddButton(stringResource(R.string.library_add_gpx), !importing, modifier) {
+    LibraryAddButton(stringResource(R.string.library_add_gpx), !importing, modifier) {
         launcher.launch(arrayOf("*/*"))
     }
 }
 
 @Composable
-private fun libraryAddButton(
+private fun LibraryAddButton(
     label: String,
     enabled: Boolean,
     modifier: Modifier,

@@ -81,7 +81,7 @@ class PhoneMapMeasureHintTest {
         composeRule.setContent {
             MaterialTheme {
                 Box(Modifier.size(360.dp, 640.dp)) {
-                    phoneMapMeasureHint(
+                    PhoneMapMeasureHint(
                         enabled = enabled.value,
                         hasMeasurement = hasMeasurement.value,
                         hintSeen = hintSeen.value,

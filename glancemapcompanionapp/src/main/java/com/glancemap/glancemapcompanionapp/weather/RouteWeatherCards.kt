@@ -31,7 +31,7 @@ import java.time.LocalDate
 
 /** A day row; tapping it opens the morning / afternoon / evening / night split. */
 @Composable
-internal fun weatherDayRow(
+internal fun WeatherDayRow(
     forecast: WeatherForecast,
     day: WeatherDailyOutlook,
     today: LocalDate?,
@@ -50,8 +50,8 @@ internal fun weatherDayRow(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(weatherDayLabel(date, today), Modifier.width(84.dp), style = MaterialTheme.typography.bodyMedium)
-            weatherNotableRain(day.precipitationProbabilityPercent, Modifier.width(40.dp), TextAlign.End)
-            weatherConditionIcon(day.weatherCode, Modifier.padding(horizontal = 10.dp).size(22.dp))
+            WeatherNotableRain(day.precipitationProbabilityPercent, Modifier.width(40.dp), TextAlign.End)
+            WeatherConditionIcon(day.weatherCode, Modifier.padding(horizontal = 10.dp).size(22.dp))
             Text(
                 weatherDayNoteText(forecast.dayNote(day)),
                 Modifier.weight(1f),
@@ -128,9 +128,9 @@ private fun weatherDayParts(parts: List<WeatherDayPart>) {
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                weatherConditionIcon(part.weatherCode, Modifier.size(20.dp))
+                WeatherConditionIcon(part.weatherCode, Modifier.size(20.dp))
                 Text(weatherTemperatureRange(part), style = MaterialTheme.typography.bodyMedium)
-                weatherNotableRain(part.rainChancePercent)
+                WeatherNotableRain(part.rainChancePercent)
             }
         }
     }
@@ -138,7 +138,7 @@ private fun weatherDayParts(parts: List<WeatherDayPart>) {
 
 /** Rain chance in the accent colour, or an empty line of the same height when it is not notable. */
 @Composable
-internal fun weatherNotableRain(
+internal fun WeatherNotableRain(
     percent: Double?,
     modifier: Modifier = Modifier,
     textAlign: TextAlign? = null,

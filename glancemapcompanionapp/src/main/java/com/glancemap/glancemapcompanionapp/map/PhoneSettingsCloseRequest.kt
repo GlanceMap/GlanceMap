@@ -25,7 +25,7 @@ internal object PhoneSettingsCloseRequest {
 
 /** Panel close button; settings pages close straight to the map rather than back to the menu. */
 @Composable
-internal fun mapToolPanelCloseButton(
+internal fun MapToolPanelCloseButton(
     fullScreenPage: Boolean,
     onClose: () -> Unit,
 ) {

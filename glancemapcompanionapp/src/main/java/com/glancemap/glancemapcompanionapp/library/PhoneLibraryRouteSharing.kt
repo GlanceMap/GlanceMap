@@ -67,7 +67,7 @@ internal fun rememberLibraryRouteSharing(row: PhoneLibraryRowState): PhoneLibrar
 }
 
 @Composable
-internal fun libraryRouteShareItems(
+internal fun LibraryRouteShareItems(
     sharing: PhoneLibraryRouteSharing,
     onClose: () -> Unit,
 ) {

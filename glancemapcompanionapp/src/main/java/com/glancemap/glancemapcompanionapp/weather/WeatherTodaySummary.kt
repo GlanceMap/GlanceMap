@@ -30,7 +30,7 @@ import java.time.LocalDateTime
 
 /** Conditions now on the left; today's range, sunrise and sunset, and daylight left on the right. */
 @Composable
-internal fun weatherTodaySummary(
+internal fun WeatherTodaySummary(
     forecast: WeatherForecast,
     now: LocalDateTime,
     showDaylightLeft: Boolean,
@@ -42,7 +42,7 @@ internal fun weatherTodaySummary(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        weatherConditionIcon(forecast.current.weatherCode, Modifier.size(32.dp))
+        WeatherConditionIcon(forecast.current.weatherCode, Modifier.size(32.dp))
         Column(Modifier.weight(1f)) {
             Text(
                 weatherTemperature(forecast.current.temperatureCelsius),
@@ -69,13 +69,13 @@ internal fun weatherTodaySummary(
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
-            daylight?.let { weatherSunLine(it, showDaylightLeft) }
+            daylight?.let { WeatherSunLine(it, showDaylightLeft) }
         }
     }
 }
 
 @Composable
-private fun weatherSunLine(
+private fun WeatherSunLine(
     daylight: WeatherDaylight,
     showDaylightLeft: Boolean,
 ) {
@@ -99,7 +99,7 @@ private fun weatherSunLine(
 
 /** One line per warning for the next hours; nothing at all when there is none. */
 @Composable
-internal fun weatherWarningsCard(warnings: List<WeatherWarning>) {
+internal fun WeatherWarningsCard(warnings: List<WeatherWarning>) {
     if (warnings.isEmpty()) return
     Surface(
         Modifier.fillMaxWidth().testTag("weather-warnings"),

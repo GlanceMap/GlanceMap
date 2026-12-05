@@ -41,13 +41,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.localization.phoneLanguagePicker
+import com.glancemap.glancemapcompanionapp.localization.PhoneLanguagePicker
 import com.glancemap.glancemapcompanionapp.map.MAX_PHONE_BACKPACK_WEIGHT_KG
 import com.glancemap.glancemapcompanionapp.map.MAX_PHONE_BIKE_WEIGHT_KG
 import com.glancemap.glancemapcompanionapp.map.MAX_PHONE_USER_WEIGHT_KG
 import com.glancemap.glancemapcompanionapp.map.MIN_PHONE_BACKPACK_WEIGHT_KG
 import com.glancemap.glancemapcompanionapp.map.MIN_PHONE_BIKE_WEIGHT_KG
 import com.glancemap.glancemapcompanionapp.map.MIN_PHONE_USER_WEIGHT_KG
+import com.glancemap.glancemapcompanionapp.map.MapToolsLayerPanel
 import com.glancemap.glancemapcompanionapp.map.PhoneActivityProfile
 import com.glancemap.glancemapcompanionapp.map.PhoneGeneralSettings
 import com.glancemap.glancemapcompanionapp.map.PhoneLayerPreferencesState
@@ -63,7 +64,6 @@ import com.glancemap.glancemapcompanionapp.map.gpx.PhoneGpxCustomizationState
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneGpxFolderError
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxItem
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
-import com.glancemap.glancemapcompanionapp.map.mapToolsLayerPanel
 import com.glancemap.glancemapcompanionapp.map.mapToolsSettingsMaintenance
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapSource
@@ -77,8 +77,8 @@ import com.glancemap.glancemapcompanionapp.map.offline.localizedLabel
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoi
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiSettings
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiSource
+import com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingGpsGeneralSettings
 import com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingPanel
-import com.glancemap.glancemapcompanionapp.map.recording.phoneRecordingGpsGeneralSettings
 import com.glancemap.glancemapcompanionapp.map.rememberPhoneLayerPreferences
 import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorageLocation
 import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorageMigrationState
@@ -308,7 +308,7 @@ internal fun MapToolPanelContent(
                 MapTool.GPX_TOOLS -> routeToolsContent()
                 MapTool.LIBRARY -> libraryContent(state, actions)
                 MapTool.MAPS ->
-                    mapToolsMapsPanel(
+                    MapToolsMapsPanel(
                         state = state.maps,
                         actions = actions.maps,
                     )
@@ -320,7 +320,7 @@ internal fun MapToolPanelContent(
                         LaunchedEffect(Unit) { actions.onOpenTool(MapTool.LIBRARY) }
                     }
                 MapTool.POI ->
-                    mapToolsPoiPanel(
+                    MapToolsPoiPanel(
                         state = state.poi,
                         onGlobalVisibilityChanged = actions.onPoiVisibilityChanged,
                         onSourceVisibilityChanged = actions.onPoiSourceVisibilityChanged,
@@ -330,7 +330,7 @@ internal fun MapToolPanelContent(
                 MapTool.REC -> PhoneRecordingPanel(state.general, actions.onGeneralSettingsChanged)
                 MapTool.LAYER -> {
                     val layerPreferences = rememberPhoneLayerPreferences()
-                    mapToolsLayerPanel(
+                    MapToolsLayerPanel(
                         state = state.layer.copy(layerPreferences = layerPreferences.state),
                         actions =
                             MapToolsLayerActions(
@@ -363,18 +363,18 @@ internal fun MapToolPanelContent(
 }
 
 @Composable
-internal fun mapToolsOfflineMapLoadingIndicator() {
+internal fun MapToolsOfflineMapLoadingIndicator() {
     LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
     Text(stringResource(R.string.map_source_loading_offline_maps))
 }
 
 @Composable
-internal fun mapToolsMapsPanel(
+internal fun MapToolsMapsPanel(
     state: MapToolsMapsState,
     actions: MapToolsMapsActions,
 ) {
     MapToolPanelColumn {
-        if (state.isLoading) mapToolsOfflineMapLoadingIndicator()
+        if (state.isLoading) MapToolsOfflineMapLoadingIndicator()
         val isOffline = state.source is PhoneMapSource.Offline
         val offlineMapToActivate =
             state.preferredOfflineMapName
@@ -409,13 +409,13 @@ internal fun mapToolsMapsPanel(
                 if (!state.isLoading) Text(stringResource(R.string.map_source_no_offline_maps))
             } else {
                 val selectedOfflineMap = state.source.map
-                mapToolsMapSettingPicker(
+                MapToolsMapSettingPicker(
                     label = stringResource(R.string.map_source_offline_label),
                     selectedLabel = selectedOfflineMap.displayName,
                     options = state.offlineMaps.map { map -> map to map.displayName },
                     onSelect = actions.onSelectOffline,
                 )
-                mapToolsOfflineMapDetails(
+                MapToolsOfflineMapDetails(
                     availability =
                         state.offlineMapAvailability[selectedOfflineMap.displayName] ?: PhoneOfflineMapAvailability(),
                     onRename = { actions.onRenameOfflineMap(selectedOfflineMap) },
@@ -424,7 +424,7 @@ internal fun mapToolsMapsPanel(
                 )
             }
         } else {
-            mapToolsOnlineSourcePicker(
+            MapToolsOnlineSourcePicker(
                 sources = state.onlineSources,
                 selected = state.selectedOnlineSource,
                 onSelect = actions.onSelectOnline,
@@ -449,14 +449,14 @@ internal fun mapToolsMapsPanel(
 }
 
 @Composable
-internal fun mapToolsOnlineSourcePicker(
+internal fun MapToolsOnlineSourcePicker(
     sources: List<PhoneOnlineMapSource>,
     selected: PhoneOnlineMapSource,
     onSelect: (PhoneOnlineMapSource) -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
     val selectedLabel = PhoneMapRendererCatalog.onlineSourceLabel(selected)
-    mapToolsSettingMenuBox(
+    MapToolsSettingMenuBox(
         expanded = expanded,
         onDismissRequest = { expanded = false },
         button = {
@@ -491,7 +491,7 @@ internal fun mapToolsOnlineSourcePicker(
 }
 
 @Composable
-private fun mapToolsOfflineMapDetails(
+private fun MapToolsOfflineMapDetails(
     availability: PhoneOfflineMapAvailability,
     onRename: () -> Unit,
     onDelete: () -> Unit,
@@ -552,7 +552,7 @@ private fun mapToolsOfflineMapDetails(
                 )
             }
         }
-        mapToolEditDeleteActions(
+        MapToolEditDeleteActions(
             onRename = onRename,
             onDelete = onDelete,
         )
@@ -560,7 +560,7 @@ private fun mapToolsOfflineMapDetails(
 }
 
 @Composable
-private fun mapToolsPoiPanel(
+private fun MapToolsPoiPanel(
     state: MapToolsPoiState,
     onGlobalVisibilityChanged: (Boolean) -> Unit,
     onSourceVisibilityChanged: (String, Boolean) -> Unit,
@@ -630,7 +630,7 @@ private fun mapToolsPoiPanel(
                                 },
                                 enabled = source.isReadable,
                             )
-                            mapToolEditDeleteActions(
+                            MapToolEditDeleteActions(
                                 onRename = { onRenameSource(source) },
                                 onDelete = { onDeleteSource(source) },
                             )
@@ -643,7 +643,7 @@ private fun mapToolsPoiPanel(
 }
 
 @Composable
-private fun mapToolEditDeleteActions(
+private fun MapToolEditDeleteActions(
     onRename: () -> Unit,
     onDelete: () -> Unit,
     enabled: Boolean = true,
@@ -780,13 +780,13 @@ internal fun mapToolsSettingsPanel(
 
         MapToolFeatureSettingsSection.GENERAL_ACTIVITY ->
             MapToolPanelColumn(verticalSpacing = 8.dp) {
-                mapToolsActivitySettings(
+                MapToolsActivitySettings(
                     settings = state.settings,
                     onSettingsChanged = onSettingsChanged,
                 )
             }
 
-        MapToolFeatureSettingsSection.GENERAL_GPS -> phoneRecordingGpsGeneralSettings(state)
+        MapToolFeatureSettingsSection.GENERAL_GPS -> PhoneRecordingGpsGeneralSettings(state)
 
         MapToolFeatureSettingsSection.GENERAL_COMPASS ->
             MapToolPanelColumn { compassSettingsContent() }
@@ -796,7 +796,7 @@ internal fun mapToolsSettingsPanel(
 }
 
 @Composable
-private fun mapToolsActivitySettings(
+private fun MapToolsActivitySettings(
     settings: PhoneGeneralSettings,
     onSettingsChanged: (PhoneGeneralSettings) -> Unit,
 ) {
@@ -805,7 +805,7 @@ private fun mapToolsActivitySettings(
             PhoneActivityProfile.HIKE to stringResource(R.string.map_tools_settings_activity_hike),
             PhoneActivityProfile.BIKE to stringResource(R.string.map_tools_settings_activity_bike),
         )
-    mapToolsMapSettingPicker(
+    MapToolsMapSettingPicker(
         label = stringResource(R.string.map_tools_settings_activity_profile),
         selectedLabel = activityOptions.first { it.first == settings.activityProfile }.second,
         options = activityOptions,
@@ -842,7 +842,7 @@ private fun mapToolsActivitySettings(
             valueRange = MIN_PHONE_BIKE_WEIGHT_KG..MAX_PHONE_BIKE_WEIGHT_KG,
         )
     }
-    mapToolsMapSettingPicker(
+    MapToolsMapSettingPicker(
         label = stringResource(R.string.map_tools_settings_units),
         selectedLabel = stringResource(settings.unitsLabelResource()),
         options =
@@ -854,5 +854,5 @@ private fun mapToolsActivitySettings(
     )
     PhoneTimeFormatSetting(settings, onSettingsChanged)
     PhoneWeatherModelSetting(settings, onSettingsChanged)
-    phoneLanguagePicker()
+    PhoneLanguagePicker()
 }

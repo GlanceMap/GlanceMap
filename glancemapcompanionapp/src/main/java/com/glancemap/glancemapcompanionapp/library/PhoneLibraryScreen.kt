@@ -26,7 +26,7 @@ import kotlin.math.roundToInt
 
 @Suppress("LongParameterList") // Keeps the existing explicit inputs unchanged.
 @Composable
-internal fun phoneLibraryScreen(
+internal fun PhoneLibraryScreen(
     routes: RouteLibraryUiState,
     mapState: MapToolsPanelState,
     mapActions: MapToolsPanelActions,
@@ -55,7 +55,7 @@ internal fun phoneLibraryScreen(
         mapState.maps.offlineMaps.map { it.rendererIdentity },
         mapState.general.storageLocation,
     ) { model.refresh() }
-    libraryPanelContent(
+    LibraryPanelContent(
         checkpointsContent = checkpointsContent,
         state =
             PhoneLibraryListState(
@@ -96,7 +96,7 @@ internal fun phoneLibraryScreen(
 
 @Suppress("CyclomaticComplexMethod", "LongMethod") // Keeps the existing branch order unchanged.
 @Composable
-internal fun libraryPanelContent(
+internal fun LibraryPanelContent(
     state: PhoneLibraryListState,
     mapState: MapToolsPanelState,
     mapActions: MapToolsPanelActions,
@@ -200,10 +200,10 @@ internal fun libraryPanelContent(
         )
     val listState = state.copy(items = visible)
     val menuState = listState.takeIf { !showMissions && libraryListMenuShown(it.filter) }
-    publishLibraryListMenu(menuState, mapState, mapActions, actions, browser)
+    PublishLibraryListMenu(menuState, mapState, mapActions, actions, browser)
     Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
         if (checkpointsOpen && state.filter == PhoneLibraryFilter.POIS) {
-            libraryPoiGrouping(
+            LibraryPoiGrouping(
                 checkpoints = true,
                 Modifier.padding(vertical = 8.dp),
                 section = browse.poiSection,
@@ -211,13 +211,13 @@ internal fun libraryPanelContent(
             ) { checkpointsOpen = false }
             Box(Modifier.weight(1f)) { checkpointsContent() }
         } else if (showMissions) {
-            libraryMissionRoutes(missions, state.searchOpen, browse, { browse = it }) { missionsOpen = false }
+            LibraryMissionRoutes(missions, state.searchOpen, browse, { browse = it }) { missionsOpen = false }
         } else {
-            libraryBrowserWithAdd(listState, mapState, mapActions, rowActions, browser)
+            LibraryBrowserWithAdd(listState, mapState, mapActions, rowActions, browser)
         }
     }
     state.items.firstOrNull { it.key == selectedKey }?.let { item ->
-        libraryItemDetails(
+        LibraryItemDetails(
             item = item,
             actions =
                 appearanceActions.copy(onMoveItem = { selected ->
@@ -231,10 +231,10 @@ internal fun libraryPanelContent(
     }
     moveKeys?.let { keys ->
         val moving = state.items.filter { it.key in keys }
-        if (moving.isNotEmpty()) libraryMoveDialog(moving, state.organization, actions.organization) { moveKeys = null }
+        if (moving.isNotEmpty()) LibraryMoveDialog(moving, state.organization, actions.organization) { moveKeys = null }
     }
     appearanceTarget?.let { target ->
-        libraryGpxAppearanceDialog(target, state.organization, mapState.gpx, mapActions) { appearanceTarget = null }
+        LibraryGpxAppearanceDialog(target, state.organization, mapState.gpx, mapActions) { appearanceTarget = null }
     }
 }
 
@@ -289,12 +289,12 @@ internal fun LazyListScope.libraryEntries(
             }
             if (section == PhoneLibraryPoiSection.MY_CREATION && sectionItems.isEmpty()) {
                 item(key = "poi-my-creation-empty") {
-                    libraryMyCreationEmptyRow { actions.onMapAction(MapLibraryAction.ADD_POI) }
+                    LibraryMyCreationEmptyRow { actions.onMapAction(MapLibraryAction.ADD_POI) }
                 }
             }
         }
         items(sectionItems, key = PhoneLibraryItem::key) { item ->
-            libraryItemRow(
+            LibraryItemRow(
                 PhoneLibraryRowState(
                     item = item,
                     // The offline data rescan can take a while; map toggles do not depend on it.
@@ -323,12 +323,12 @@ internal fun LazyListScope.libraryEntries(
 }
 
 @Composable
-internal fun libraryMessage(state: PhoneLibraryListState) {
+internal fun LibraryMessage(state: PhoneLibraryListState) {
     state.message?.let { Text(it, color = MaterialTheme.colorScheme.error) }
 }
 
 @Composable
-internal fun librarySearch(
+internal fun LibrarySearch(
     query: String,
     modifier: Modifier = Modifier,
     onQuery: (String) -> Unit,

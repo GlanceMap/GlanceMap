@@ -32,7 +32,7 @@ internal fun rememberPhoneMapDiscoveryState(
 }
 
 @Composable
-internal fun phoneMapDiscoveryEffects(
+internal fun PhoneMapDiscoveryEffects(
     state: PhoneMapDiscoveryState,
     ui: MutableState<PhoneMapUiState>,
     initialRequest: Long?,

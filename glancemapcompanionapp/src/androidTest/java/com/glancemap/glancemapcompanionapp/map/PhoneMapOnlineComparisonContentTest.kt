@@ -8,10 +8,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.glancemap.glancemapcompanionapp.map.comparison.PhoneMapOnlineComparisonContent
 import com.glancemap.glancemapcompanionapp.map.comparison.PhoneMapOnlineComparisonObserverActions
 import com.glancemap.glancemapcompanionapp.map.comparison.PhoneMapOnlineComparisonObserverInputs
 import com.glancemap.glancemapcompanionapp.map.comparison.PhoneMapOnlineComparisonSlots
-import com.glancemap.glancemapcompanionapp.map.comparison.phoneMapOnlineComparisonContent
 import com.glancemap.glancemapcompanionapp.map.comparison.phoneMapOnlineComparisonSlots
 import com.glancemap.glancemapcompanionapp.map.maplibre.MapRuntime
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
@@ -52,7 +52,7 @@ class PhoneMapOnlineComparisonContentTest {
             )
         val actions = PhoneMapOnlineComparisonObserverActions({}, {}, {}, {}, {}, {})
         compose.setContent {
-            phoneMapOnlineComparisonContent(
+            PhoneMapOnlineComparisonContent(
                 active = active,
                 onlineBase = false,
                 slots = phoneMapOnlineComparisonSlots(inputs, actions, presentation = {}),
@@ -74,7 +74,7 @@ class PhoneMapOnlineComparisonContentTest {
     fun onlineBaseAttachesCameraBeforePoisAndDoesNotOwnControls() {
         val attached = mutableListOf<String>()
         compose.setContent {
-            phoneMapOnlineComparisonContent(
+            PhoneMapOnlineComparisonContent(
                 active = true,
                 onlineBase = true,
                 slots = slots(attached),
@@ -90,7 +90,7 @@ class PhoneMapOnlineComparisonContentTest {
     fun offlineBaseAttachesPoisBeforeCameraAndOwnsControls() {
         val attached = mutableListOf<String>()
         compose.setContent {
-            phoneMapOnlineComparisonContent(
+            PhoneMapOnlineComparisonContent(
                 active = true,
                 onlineBase = false,
                 slots = slots(attached),
@@ -108,7 +108,7 @@ class PhoneMapOnlineComparisonContentTest {
         val disposed = mutableListOf<String>()
         var active by mutableStateOf(false)
         compose.setContent {
-            phoneMapOnlineComparisonContent(
+            PhoneMapOnlineComparisonContent(
                 active = active,
                 onlineBase = false,
                 slots = slots(attached, disposed),

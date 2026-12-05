@@ -59,11 +59,11 @@ internal data class PhoneMap2DInfoOverlayActions(
 )
 
 @Composable
-internal fun BoxScope.phoneMap2DInfoOverlays(
+internal fun BoxScope.PhoneMap2DInfoOverlays(
     inputs: PhoneMap2DInfoOverlayInputs,
     slots: PhoneMap2DInfoOverlaySlots,
 ) {
-    phoneMap2DInfoOverlays(
+    PhoneMap2DInfoOverlays(
         state = phoneMap2DInfoOverlayState(inputs, slots),
         actions =
             PhoneMap2DInfoOverlayActions(
@@ -133,11 +133,11 @@ internal fun phoneMap2DInfoOverlayState(
     )
 
 @Composable
-internal fun BoxScope.phoneMap2DInfoOverlays(
+internal fun BoxScope.PhoneMap2DInfoOverlays(
     state: PhoneMap2DInfoOverlayState,
     actions: PhoneMap2DInfoOverlayActions,
 ) {
-    phoneMapMetricOverlays(state.metrics, actions.metrics)
-    phoneMapNotices(state.notices, actions.notices)
-    phoneMapRouteOverlays(state.route, actions.route)
+    PhoneMapMetricOverlays(state.metrics, actions.metrics)
+    PhoneMapNotices(state.notices, actions.notices)
+    PhoneMapRouteOverlays(state.route, actions.route)
 }

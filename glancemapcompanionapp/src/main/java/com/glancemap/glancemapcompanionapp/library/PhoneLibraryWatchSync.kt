@@ -82,7 +82,7 @@ internal fun rememberPhoneLibraryWatchSync(
 /** Lists the watches once each time the Library opens, which also runs automatic import, then hosts the sheet. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun phoneWatchActivitySyncHost(sync: PhoneLibraryWatchSync) {
+internal fun PhoneWatchActivitySyncHost(sync: PhoneLibraryWatchSync) {
     LaunchedEffect(Unit) { sync.onRefresh() }
     if (!sync.state.sheetOpen) return
     ModalBottomSheet(
@@ -91,13 +91,13 @@ internal fun phoneWatchActivitySyncHost(sync: PhoneLibraryWatchSync) {
         containerColor = MaterialTheme.colorScheme.surface,
         modifier = Modifier.testTag("watch-activity-sheet"),
     ) {
-        watchActivitySheetContent(sync)
+        WatchActivitySheetContent(sync)
     }
 }
 
 /** Shown above the routes while a watch holds recordings the phone does not have. */
 @Composable
-internal fun libraryWatchActivityBanner(sync: PhoneLibraryWatchSync) {
+internal fun LibraryWatchActivityBanner(sync: PhoneLibraryWatchSync) {
     val colors = MaterialTheme.colorScheme
     Card(
         onClick = sync.onOpen,
@@ -129,7 +129,7 @@ internal fun libraryWatchActivityBanner(sync: PhoneLibraryWatchSync) {
 
 /** One chip per paired watch, with what it still holds for this phone; shown only with two or more. */
 @Composable
-internal fun watchActivityWatchChips(
+internal fun WatchActivityWatchChips(
     state: WatchActivitySyncUiState,
     onSelect: (String) -> Unit,
 ) {

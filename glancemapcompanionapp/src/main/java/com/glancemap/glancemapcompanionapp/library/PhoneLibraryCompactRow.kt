@@ -30,7 +30,7 @@ private val LIBRARY_ROW_HEIGHT = 64.dp
  * The map toggle leads, Start and the menu trail. The title stays compact while route stats may wrap.
  */
 @Composable
-internal fun libraryCompactRow(
+internal fun LibraryCompactRow(
     row: PhoneLibraryRowState,
     visibility: PhoneLibraryVisibility?,
     state: MapToolsPanelState,
@@ -52,7 +52,7 @@ internal fun libraryCompactRow(
                 modifier = Modifier.testTag("library-select-${item.key}"),
             )
         } else if (visibility != null) {
-            libraryVisibilitySwitch(row, visibility, state, actions)
+            LibraryVisibilitySwitch(row, visibility, state, actions)
         } else {
             Box(Modifier.size(LIBRARY_ROW_BUTTON_SIZE), contentAlignment = Alignment.Center) {
                 Icon(item.icon(row.organization), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
@@ -66,24 +66,24 @@ internal fun libraryCompactRow(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            libraryCompactDetails(row, visibility, !state.gpx.sourcesReady)
+            LibraryCompactDetails(row, visibility, !state.gpx.sourcesReady)
         }
         if (!selecting) {
             if (guided) {
-                libraryGuidanceControls(paused = guidance.paused)
+                LibraryGuidanceControls(paused = guidance.paused)
             } else if (item.isNavigableGpx()) {
-                libraryStartButton(row) {
+                LibraryStartButton(row) {
                     showLibraryItemOnMap(item, visibility, state.gpx.globalVisible, actions)
                 }
             }
-            libraryRowTrailing(row, visibility, actions, onDetails)
+            LibraryRowTrailing(row, visibility, actions, onDetails)
         }
     }
 }
 
 /** The activity icon sits in the stats line; a status that stops the item showing replaces the stats. */
 @Composable
-private fun libraryCompactDetails(
+private fun LibraryCompactDetails(
     row: PhoneLibraryRowState,
     visibility: PhoneLibraryVisibility?,
     gpxLoading: Boolean,

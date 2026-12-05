@@ -3,7 +3,7 @@ package com.glancemap.glancemapcompanionapp.library
 import androidx.compose.runtime.Composable
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneGpxAppearanceEditState
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneGpxAppearanceOverride
-import com.glancemap.glancemapcompanionapp.map.gpx.phoneGpxAppearanceOverrideDialog
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneGpxAppearanceOverrideDialog
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsGpxState
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsPanelActions
 
@@ -14,7 +14,7 @@ internal data class PhoneLibraryGpxAppearanceTarget(
 )
 
 @Composable
-internal fun libraryGpxAppearanceDialog(
+internal fun LibraryGpxAppearanceDialog(
     target: PhoneLibraryGpxAppearanceTarget,
     organization: PhoneLibraryOrganization,
     state: MapToolsGpxState,
@@ -25,7 +25,7 @@ internal fun libraryGpxAppearanceDialog(
     val parentId =
         if (target.isFolder) organization.folder(target.key)?.parentId else organization.entries[target.key]?.folderId
     val overrides = if (target.isFolder) customization.folderStyles else customization.fileStyles
-    phoneGpxAppearanceOverrideDialog(
+    PhoneGpxAppearanceOverrideDialog(
         title = target.title,
         state =
             PhoneGpxAppearanceEditState(

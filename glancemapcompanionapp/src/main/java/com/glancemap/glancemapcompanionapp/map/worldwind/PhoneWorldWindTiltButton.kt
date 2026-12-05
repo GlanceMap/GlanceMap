@@ -104,7 +104,7 @@ internal fun PhoneWorldWindTiltButton(
                 },
         contentAlignment = Alignment.Center,
     ) {
-        if (control.loading) tiltButtonLoadingRing(control.loadedFraction)
+        if (control.loading) TiltButtonLoadingRing(control.loadedFraction)
         Icon(
             imageVector = phoneTerrain3dIcon,
             contentDescription = null,
@@ -115,7 +115,7 @@ internal fun PhoneWorldWindTiltButton(
 }
 
 @Composable
-private fun tiltButtonLoadingRing(fraction: Float) {
+private fun TiltButtonLoadingRing(fraction: Float) {
     val shown by animateFloatAsState(fraction, label = "terrainProgress")
     val colors = MaterialTheme.colorScheme
     CircularProgressIndicator(

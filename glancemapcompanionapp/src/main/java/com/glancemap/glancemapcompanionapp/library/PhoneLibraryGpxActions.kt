@@ -35,7 +35,7 @@ private enum class GpxRowDialog {
 }
 
 @Composable
-internal fun libraryGpxOverflowMenu(
+internal fun LibraryGpxOverflowMenu(
     row: PhoneLibraryRowState,
     mapActions: MapToolsPanelActions,
 ) {
@@ -52,8 +52,8 @@ internal fun libraryGpxOverflowMenu(
         Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.hike_route_details))
     }
     DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-        libraryRouteOrganizeItems(row) { expanded = false }
-        libraryRouteShareItems(sharing) { expanded = false }
+        LibraryRouteOrganizeItems(row) { expanded = false }
+        LibraryRouteShareItems(sharing) { expanded = false }
         if (item is PhoneLibraryItem.Gpx && row.watchKnown) {
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.transfer_title_send_to_watch)) },
@@ -94,11 +94,11 @@ internal fun libraryGpxOverflowMenu(
         }
     }
 
-    libraryGpxDialogs(item, row, dialog) { dialog = GpxRowDialog.NONE }
+    LibraryGpxDialogs(item, row, dialog) { dialog = GpxRowDialog.NONE }
 }
 
 @Composable
-private fun libraryGpxDialogs(
+private fun LibraryGpxDialogs(
     item: PhoneLibraryItem,
     row: PhoneLibraryRowState,
     dialog: GpxRowDialog,
@@ -106,15 +106,15 @@ private fun libraryGpxDialogs(
 ) {
     if (item is PhoneLibraryItem.Gpx) {
         when (dialog) {
-            GpxRowDialog.RENAME -> libraryGpxRenameDialog(item, row, onDismiss)
-            GpxRowDialog.DELETE -> libraryGpxDeleteDialog(item, row, onDismiss)
+            GpxRowDialog.RENAME -> LibraryGpxRenameDialog(item, row, onDismiss)
+            GpxRowDialog.DELETE -> LibraryGpxDeleteDialog(item, row, onDismiss)
             GpxRowDialog.NONE -> Unit
         }
     }
 }
 
 @Composable
-private fun libraryGpxRenameDialog(
+private fun LibraryGpxRenameDialog(
     item: PhoneLibraryItem.Gpx,
     row: PhoneLibraryRowState,
     onDismiss: () -> Unit,
@@ -175,7 +175,7 @@ private fun libraryGpxRenameDialog(
 }
 
 @Composable
-private fun libraryGpxDeleteDialog(
+private fun LibraryGpxDeleteDialog(
     item: PhoneLibraryItem.Gpx,
     row: PhoneLibraryRowState,
     onDismiss: () -> Unit,

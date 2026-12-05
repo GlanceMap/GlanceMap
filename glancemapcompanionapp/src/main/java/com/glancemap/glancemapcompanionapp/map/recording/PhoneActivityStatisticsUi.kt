@@ -20,18 +20,18 @@ import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.routes.RecordedActivityStatistics
 
 @Composable
-internal fun phoneActivityStatisticsGrid(
+internal fun PhoneActivityStatisticsGrid(
     statistics: RecordedActivityStatistics,
     isMetric: Boolean,
 ) {
     val context = LocalContext.current
     val configuration = LocalConfiguration.current
     val metrics = remember(statistics, isMetric, configuration) { phoneActivityMetrics(context, statistics, isMetric) }
-    phoneActivityMetricTiles(metrics)
+    PhoneActivityMetricTiles(metrics)
 }
 
 @Composable
-internal fun phoneActivityMetricTiles(metrics: List<PhoneActivityMetric>) {
+internal fun PhoneActivityMetricTiles(metrics: List<PhoneActivityMetric>) {
     Column(Modifier.fillMaxWidth().testTag("activity-statistics"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         metrics.chunked(2).forEach { row ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

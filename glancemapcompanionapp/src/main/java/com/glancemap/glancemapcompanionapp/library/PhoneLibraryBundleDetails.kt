@@ -13,7 +13,7 @@ import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleStatus
 
 @Composable
-internal fun libraryBundleDetails(
+internal fun LibraryBundleDetails(
     item: PhoneLibraryItem.Bundle,
     onOpenMap: (PhoneOfflineMap) -> Unit,
     onManage: () -> Unit,
@@ -33,7 +33,7 @@ internal fun libraryBundleDetails(
             },
         ),
     )
-    libraryOfflineCapabilities(item)
+    LibraryOfflineCapabilities(item)
     TextButton(onClick = { expanded = !expanded }) {
         Text(stringResource(if (expanded) R.string.library_hide_contents else R.string.library_bundle_contents))
     }
@@ -65,7 +65,7 @@ internal fun libraryBundleDetails(
 }
 
 @Composable
-internal fun libraryOfflineCapabilities(item: PhoneLibraryItem.Bundle) {
+internal fun LibraryOfflineCapabilities(item: PhoneLibraryItem.Bundle) {
     val capabilities = item.effectiveCapabilities()
     capabilities.forEach { capability ->
         Text(

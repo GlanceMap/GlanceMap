@@ -54,7 +54,7 @@ internal fun phoneLibraryFolderVisibilityCount(visible: List<Boolean>): PhoneLib
 }
 
 @Composable
-internal fun librarySelectionHeader(
+internal fun LibrarySelectionHeader(
     items: List<PhoneLibraryItem>,
     selection: PhoneLibrarySelection,
 ) {
@@ -77,7 +77,7 @@ internal fun librarySelectionHeader(
 
 /** Inside a folder: back to its parent, the folder path and, for routes, the folder's appearance. */
 @Composable
-internal fun libraryFolderHeader(
+internal fun LibraryFolderHeader(
     organization: PhoneLibraryOrganization,
     folderId: String,
     actions: PhoneLibraryActions,
@@ -108,7 +108,7 @@ internal fun libraryFolderHeader(
 
 /** Shows or hides everything in the open folder, including its subfolders. */
 @Composable
-internal fun libraryFolderShowAllRow(
+internal fun LibraryFolderShowAllRow(
     folderItems: List<PhoneLibraryItem>,
     state: MapToolsPanelState,
     actions: MapToolsPanelActions,
@@ -155,7 +155,7 @@ internal fun setLibraryFolderVisible(
 
 /** Replaces the floating add button: adding and creating folders sit together, or Move while selecting. */
 @Composable
-internal fun libraryBottomBar(
+internal fun LibraryBottomBar(
     state: PhoneLibraryListState,
     actions: PhoneLibraryActions,
     browser: PhoneLibraryBrowserPresentation,
@@ -179,7 +179,7 @@ internal fun libraryBottomBar(
             }
         } else {
             // The offline data rescan can take a while; adding files does not depend on it.
-            libraryCategoryAddAction(state.filter, state.isImporting, actions, Modifier.weight(1f))
+            LibraryCategoryAddAction(state.filter, state.isImporting, actions, Modifier.weight(1f))
             if (state.filter.hasFolders) {
                 OutlinedButton(
                     onClick = { creating = true },
@@ -191,12 +191,12 @@ internal fun libraryBottomBar(
                     Text(stringResource(R.string.library_create_folder))
                 }
             } else if (state.filter == PhoneLibraryFilter.MAPS) {
-                libraryDownloadMapButton(actions, !state.isImporting, Modifier.weight(1f))
+                LibraryDownloadMapButton(actions, !state.isImporting, Modifier.weight(1f))
             }
         }
     }
     if (creating) {
-        libraryCreateFolderDialog(
+        LibraryCreateFolderDialog(
             onCreate = { name ->
                 actions.organization.onCreateFolder(browser.browse.folderId, name, state.filter)
                 creating = false
@@ -208,7 +208,7 @@ internal fun libraryBottomBar(
 
 /** Move and Select come first in a route's menu: they organise the Library rather than act on the route. */
 @Composable
-internal fun libraryRouteOrganizeItems(
+internal fun LibraryRouteOrganizeItems(
     row: PhoneLibraryRowState,
     onClose: () -> Unit,
 ) {

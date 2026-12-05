@@ -28,12 +28,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.mapNewActionStrip
-import com.glancemap.glancemapcompanionapp.map.mapNewBarItem
+import com.glancemap.glancemapcompanionapp.map.MapNewActionStrip
+import com.glancemap.glancemapcompanionapp.map.MapNewBarItem
 import com.glancemap.glancemapcompanionapp.map.recording.rememberPhoneRecordingStartAction
 
 @Composable
-internal fun mapToolLauncher(
+internal fun MapToolLauncher(
     presentation: MapToolScaffoldState,
     actions: MapToolScaffoldActions,
     modifier: Modifier = Modifier,
@@ -50,7 +50,7 @@ internal fun mapToolLauncher(
     // Weighted so the bar keeps its height and a strip with too little room scrolls.
     val newActions: @Composable ColumnScope.() -> Unit = {
         if (expanded) {
-            mapNewActionStrip(
+            MapNewActionStrip(
                 presentation.panel,
                 actions,
                 startRecording,
@@ -60,7 +60,7 @@ internal fun mapToolLauncher(
     }
     Column(modifier) {
         if (!dock.stripBelow) newActions()
-        mapToolBar(
+        MapToolBar(
             Modifier.height(mapToolLauncherHeight).testTag("map-tool-toolbar"),
             ends =
                 MapToolBarEnds(
@@ -69,15 +69,15 @@ internal fun mapToolLauncher(
                 ),
             rounded = dock.closeButton != null && !atTop,
         ) {
-            mapToolBarItems(presentation, selectTool)
-            mapNewBarItem(expanded, actions.onToggleLauncher)
+            MapToolBarItems(presentation, selectTool)
+            MapNewBarItem(expanded, actions.onToggleLauncher)
         }
         if (dock.stripBelow) newActions()
     }
 }
 
 @Composable
-private fun RowScope.mapToolBarItems(
+private fun RowScope.MapToolBarItems(
     presentation: MapToolScaffoldState,
     selectTool: (MapTool) -> Unit,
 ) {
@@ -131,7 +131,7 @@ private data class MapToolBarEnds(
  * (start) and the close button (end) while a portrait panel is docked to the bar.
  */
 @Composable
-private fun mapToolBar(
+private fun MapToolBar(
     modifier: Modifier,
     ends: MapToolBarEnds,
     rounded: Boolean,
@@ -152,7 +152,7 @@ private fun mapToolBar(
                 Modifier.width(mapToolBarGripWidth).fillMaxHeight().testTag("map-tool-grip-start"),
                 contentAlignment = Alignment.Center,
             ) {
-                ends.start?.invoke() ?: mapToolBarGripMark()
+                ends.start?.invoke() ?: MapToolBarGripMark()
             }
             Row(
                 modifier = Modifier.weight(1f).fillMaxHeight().selectableGroup(),
@@ -166,7 +166,7 @@ private fun mapToolBar(
                     .testTag("map-tool-grip-end"),
                 contentAlignment = Alignment.Center,
             ) {
-                ends.end?.invoke() ?: mapToolBarGripMark()
+                ends.end?.invoke() ?: MapToolBarGripMark()
             }
         }
     }

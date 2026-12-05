@@ -84,5 +84,5 @@ writer. Its pure parts live beside it in the `refuges` package:
   the retry messages;
 - `OsmOverpassProgressSegment.kt` and `OsmOverpassImportProgress.kt`: progress segments and status
   messages;
-- `OsmOverpassPoiImporter.Support.kt`: tile splitting, count and status parsing, and failure
+- `OsmOverpassRequests.kt`: tile splitting, count and status parsing, and failure
   summaries.

@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 
 @Composable
-internal fun libraryCreateFolderDialog(
+internal fun LibraryCreateFolderDialog(
     onCreate: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -47,15 +47,15 @@ internal fun libraryCreateFolderDialog(
 }
 
 @Composable
-internal fun libraryGpxGrouping(
+internal fun LibraryGpxGrouping(
     browse: PhoneLibraryBrowseState,
     onBrowse: (PhoneLibraryBrowseState) -> Unit,
     onMap: PhoneLibraryOnMapState,
     onMissions: (() -> Unit)? = null,
 ) {
     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        onMissions?.let { libraryMissionsChip(false, it) }
-        libraryOnMapChip(onMap, selected = browse.onMapOnly) { onBrowse(browse.copy(onMapOnly = !browse.onMapOnly)) }
+        onMissions?.let { LibraryMissionsChip(false, it) }
+        LibraryOnMapChip(onMap, selected = browse.onMapOnly) { onBrowse(browse.copy(onMapOnly = !browse.onMapOnly)) }
         PhoneLibraryGpxKind.entries.forEach { kind ->
             FilterChip(
                 selected = browse.kind == kind,
@@ -85,7 +85,7 @@ private fun Modifier.compactFilterLabel(): Modifier =
     }
 
 @Composable
-internal fun libraryPoiGrouping(
+internal fun LibraryPoiGrouping(
     checkpoints: Boolean,
     modifier: Modifier = Modifier,
     section: PhoneLibraryPoiSection? = null,
@@ -121,7 +121,7 @@ private val libraryPoiSectionChips =
     )
 
 @Composable
-internal fun libraryActivitySetting(
+internal fun LibraryActivitySetting(
     item: PhoneLibraryItem,
     organization: PhoneLibraryOrganization,
     actions: PhoneLibraryOrganizationActions,
@@ -147,7 +147,7 @@ internal fun libraryActivitySetting(
 }
 
 @Composable
-internal fun libraryMoveDialog(
+internal fun LibraryMoveDialog(
     items: List<PhoneLibraryItem>,
     organization: PhoneLibraryOrganization,
     actions: PhoneLibraryOrganizationActions,

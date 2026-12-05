@@ -65,11 +65,11 @@ internal fun PhoneMapSearchPanel(
         shadowElevation = 6.dp,
     ) {
         Column(modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp)) {
-            phoneMapSearchHeader(state, actions.onOnlineChanged) {
+            PhoneMapSearchHeader(state, actions.onOnlineChanged) {
                 keyboard?.hide()
                 actions.onDismiss()
             }
-            phoneMapSearchResults(state.reply.results, center, isMetric) { result ->
+            PhoneMapSearchResults(state.reply.results, center, isMetric) { result ->
                 keyboard?.hide()
                 actions.onResultSelected(result)
             }
@@ -99,7 +99,7 @@ internal fun PhoneMapSearchPanel(
 
 /** The Online chip, the search status beside it and the round close button. */
 @Composable
-private fun phoneMapSearchHeader(
+private fun PhoneMapSearchHeader(
     state: PhoneMapSearchUiState,
     onOnlineChanged: (Boolean) -> Unit,
     onDismiss: () -> Unit,
@@ -109,14 +109,14 @@ private fun phoneMapSearchHeader(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        phoneMapOnlineSearchChip(state.online, onOnlineChanged)
-        Box(modifier = Modifier.weight(1f)) { phoneMapSearchStatus(state) }
+        PhoneMapOnlineSearchChip(state.online, onOnlineChanged)
+        Box(modifier = Modifier.weight(1f)) { PhoneMapSearchStatus(state) }
         PhoneMapPopupCloseButton(onDismiss, stringResource(R.string.common_action_close), size = 32)
     }
 }
 
 @Composable
-private fun phoneMapOnlineSearchChip(
+private fun PhoneMapOnlineSearchChip(
     online: Boolean,
     onOnlineChanged: (Boolean) -> Unit,
 ) {
@@ -151,7 +151,7 @@ private fun phoneMapOnlineSearchChip(
 }
 
 @Composable
-private fun phoneMapSearchResults(
+private fun PhoneMapSearchResults(
     results: List<PhoneMapSearchResult>,
     center: PhoneMapCoordinate?,
     isMetric: Boolean,
@@ -161,13 +161,13 @@ private fun phoneMapSearchResults(
     LazyColumn(modifier = Modifier.fillMaxWidth().padding(top = 6.dp).heightIn(max = 280.dp)) {
         itemsIndexed(results, key = { _, result -> result.id }) { index, result ->
             if (index > 0) HorizontalDivider(modifier = Modifier.padding(start = 60.dp, end = 16.dp))
-            phoneMapSearchResultRow(result, center, isMetric) { onSelected(result) }
+            PhoneMapSearchResultRow(result, center, isMetric) { onSelected(result) }
         }
     }
 }
 
 @Composable
-private fun phoneMapSearchResultRow(
+private fun PhoneMapSearchResultRow(
     result: PhoneMapSearchResult,
     center: PhoneMapCoordinate?,
     isMetric: Boolean,
@@ -218,7 +218,7 @@ private fun phoneMapSearchResultRow(
 }
 
 @Composable
-private fun phoneMapSearchStatus(state: PhoneMapSearchUiState) {
+private fun PhoneMapSearchStatus(state: PhoneMapSearchUiState) {
     val message =
         when {
             state.loading -> R.string.map_search_loading

@@ -27,7 +27,7 @@ import java.util.Locale
 internal fun weatherConditionLabel(code: Int?): String = weatherConditionText(LocalResources.current, code)
 
 @Composable
-internal fun weatherConditionIcon(
+internal fun WeatherConditionIcon(
     code: Int?,
     modifier: Modifier = Modifier,
 ) {

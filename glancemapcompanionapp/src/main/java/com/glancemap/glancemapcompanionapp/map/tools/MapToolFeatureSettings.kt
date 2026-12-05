@@ -136,7 +136,7 @@ private fun mapToolsMapsSettingsPanel(
 
         MapToolFeatureSettingsSection.MAP_ONLINE ->
             mapToolsOnlineMapSettings(state.settings, actions.onSettingsChanged)
-        MapToolFeatureSettingsSection.MAP_DATA -> mapToolsMapsDataSettings(state, actions)
+        MapToolFeatureSettingsSection.MAP_DATA -> MapToolsMapsDataSettings(state, actions)
         MapToolFeatureSettingsSection.MAP_DISPLAY ->
             MapToolPanelColumn {
                 MapToolsMapDisplayOptions(state.settings, actions.onSettingsChanged)
@@ -153,12 +153,12 @@ private fun mapToolsMapsSettingsPanel(
 }
 
 @Composable
-private fun mapToolsMapsDataSettings(
+private fun MapToolsMapsDataSettings(
     state: MapToolsMapsState,
     actions: MapToolsMapsActions,
 ) {
     MapToolPanelColumn {
-        if (state.isLoading) mapToolsOfflineMapLoadingIndicator()
+        if (state.isLoading) MapToolsOfflineMapLoadingIndicator()
         Button(
             onClick = actions.onImportMap,
             enabled = !state.isLoading,

@@ -12,9 +12,9 @@ import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.PhoneActivityProfile
 import com.glancemap.glancemapcompanionapp.map.PhoneGeneralSettingsPreferences
 import com.glancemap.glancemapcompanionapp.map.summary
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolsMapSettingPicker
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsMapsToggle
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsSettingsSection
-import com.glancemap.glancemapcompanionapp.map.tools.mapToolsMapSettingPicker
 import com.glancemap.trailcore.routing.BRouterHikeProfileParams
 import com.glancemap.trailcore.routing.BRouterRoutePreset
 
@@ -167,7 +167,7 @@ internal const val PHONE_ROUTE_TOOLS_PREFERENCES_NAME = "phone_route_tools"
 
 /** GPX settings > GPX creation, in the watch's order; hike routing details sit in their own folder. */
 @Composable
-internal fun phoneGpxToolsSettings(onOpenAdvanced: () -> Unit) {
+internal fun PhoneGpxToolsSettings(onOpenAdvanced: () -> Unit) {
     val context = LocalContext.current
     val preferences = remember(context) { PhoneGpxToolPreferences(context) }
     val profile = remember(context) { PhoneGeneralSettingsPreferences(context).load().activityProfile }
@@ -177,7 +177,7 @@ internal fun phoneGpxToolsSettings(onOpenAdvanced: () -> Unit) {
         preferences.save(profile, it)
     }
     val styles = phoneGpxToolStyles(profile).map { (preset, label) -> preset to stringResource(label) }
-    mapToolsMapSettingPicker(
+    MapToolsMapSettingPicker(
         label = stringResource(R.string.phone_route_type),
         selectedLabel = styles.first { it.first == options.preset }.second,
         options = styles,
@@ -211,12 +211,12 @@ internal fun phoneGpxToolsSettings(onOpenAdvanced: () -> Unit) {
 
 /** GPX creation > Advanced hike routing. */
 @Composable
-internal fun phoneGpxAdvancedRoutingSettings() {
+internal fun PhoneGpxAdvancedRoutingSettings() {
     val context = LocalContext.current
     val preferences = remember(context) { PhoneGpxToolPreferences(context) }
     val profile = remember(context) { PhoneGeneralSettingsPreferences(context).load().activityProfile }
     var options by remember(profile) { mutableStateOf(preferences.load(profile)) }
-    phoneGpxAdvancedHikeSettings(options) {
+    PhoneGpxAdvancedHikeSettings(options) {
         options = it
         preferences.save(profile, it)
     }
@@ -224,7 +224,7 @@ internal fun phoneGpxAdvancedRoutingSettings() {
 
 /** Editing any value switches to the custom hike style, as on the watch. */
 @Composable
-private fun phoneGpxAdvancedHikeSettings(
+private fun PhoneGpxAdvancedHikeSettings(
     options: PhoneGpxToolOptions,
     onChange: (PhoneGpxToolOptions) -> Unit,
 ) {
@@ -232,29 +232,29 @@ private fun phoneGpxAdvancedHikeSettings(
     val onHike: (BRouterHikeProfileParams) -> Unit = {
         onChange(options.copy(preset = BRouterRoutePreset.CUSTOM_HIKE, hike = it))
     }
-    phoneRouteOptionPicker(R.string.phone_route_marked, hikingRouteOptions, hike.hikingRoutesPreference) {
+    PhoneRouteOptionPicker(R.string.phone_route_marked, hikingRouteOptions, hike.hikingRoutesPreference) {
         onHike(hike.copy(hikingRoutesPreference = it))
     }
-    phoneRouteOptionPicker(R.string.phone_route_paths, pathOptions, hike.pathPreference) {
+    PhoneRouteOptionPicker(R.string.phone_route_paths, pathOptions, hike.pathPreference) {
         onHike(hike.copy(pathPreference = it))
     }
-    phoneRouteOptionPicker(R.string.phone_route_max_difficulty, difficultyOptions, hike.sacScaleLimit) {
+    PhoneRouteOptionPicker(R.string.phone_route_max_difficulty, difficultyOptions, hike.sacScaleLimit) {
         onHike(hike.copy(sacScaleLimit = it, sacScalePreferred = hike.sacScalePreferred.coerceAtMost(it)))
     }
-    phoneRouteOptionPicker(R.string.phone_route_preferred_difficulty, difficultyOptions, hike.sacScalePreferred) {
+    PhoneRouteOptionPicker(R.string.phone_route_preferred_difficulty, difficultyOptions, hike.sacScalePreferred) {
         onHike(hike.copy(sacScalePreferred = it, sacScaleLimit = hike.sacScaleLimit.coerceAtLeast(it)))
     }
 }
 
 @Composable
-private fun <T> phoneRouteOptionPicker(
+private fun <T> PhoneRouteOptionPicker(
     label: Int,
     options: List<Pair<T, Int>>,
     selected: T,
     onSelect: (T) -> Unit,
 ) {
     val labelled = options.map { (value, text) -> value to stringResource(text) }
-    mapToolsMapSettingPicker(
+    MapToolsMapSettingPicker(
         label = stringResource(label),
         selectedLabel = labelled.firstOrNull { it.first == selected }?.second ?: selected.toString(),
         options = labelled,

@@ -25,7 +25,7 @@ import com.glancemap.glancemapcompanionapp.map.PhoneRecordingService
 import com.glancemap.glancemapcompanionapp.map.PhoneRecordingSessionStore
 import com.glancemap.glancemapcompanionapp.map.compass.PhoneSensorCapabilities
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsGeneralState
-import com.glancemap.glancemapcompanionapp.map.tools.mapToolsSettingDropdown
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolsSettingDropdown
 import com.glancemap.trailcore.recording.RecordingSettings
 import kotlin.math.roundToInt
 
@@ -93,7 +93,7 @@ internal fun rememberPhoneRecordingSettingsControls(general: MapToolsGeneralStat
 }
 
 @Composable
-internal fun phoneRecordingSavedActivitiesSwitch(controls: PhoneRecordingSettingsControls) {
+internal fun PhoneRecordingSavedActivitiesSwitch(controls: PhoneRecordingSettingsControls) {
     val settings = controls.settings
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         Text(stringResource(R.string.phone_rec_show_saved_activities))
@@ -109,16 +109,16 @@ internal fun phoneRecordingSavedActivitiesSwitch(controls: PhoneRecordingSetting
 }
 
 @Composable
-internal fun phoneRecordingFeedbackSettings(
+internal fun PhoneRecordingFeedbackSettings(
     controls: PhoneRecordingSettingsControls,
     context: Context,
 ) {
-    phoneRecordingAutoPauseSetting(controls, context)
-    phoneRecordingProgressSettings(controls, context)
+    PhoneRecordingAutoPauseSetting(controls, context)
+    PhoneRecordingProgressSettings(controls, context)
 }
 
 @Composable
-internal fun phoneRecordingAutoPauseSetting(
+internal fun PhoneRecordingAutoPauseSetting(
     controls: PhoneRecordingSettingsControls,
     context: Context,
 ) {
@@ -152,7 +152,7 @@ internal fun phoneRecordingAutoPauseSetting(
 }
 
 @Composable
-internal fun phoneRecordingProgressSettings(
+internal fun PhoneRecordingProgressSettings(
     controls: PhoneRecordingSettingsControls,
     context: Context,
 ) {
@@ -170,7 +170,7 @@ internal fun phoneRecordingProgressSettings(
         )
     }
     if (progress.distanceEnabled) {
-        phoneRecordingProgressInterval(
+        PhoneRecordingProgressInterval(
             value = progress.distanceMeters,
             options = RecordingSettings.recordingProgressVibrationDistanceMetersOptions,
             enabled = !active,
@@ -194,7 +194,7 @@ internal fun phoneRecordingProgressSettings(
         )
     }
     if (progress.timeEnabled) {
-        phoneRecordingProgressInterval(
+        PhoneRecordingProgressInterval(
             value = progress.timeMinutes,
             options = RecordingSettings.recordingProgressVibrationTimeMinutesOptions,
             enabled = !active,
@@ -205,7 +205,7 @@ internal fun phoneRecordingProgressSettings(
 }
 
 @Composable
-private fun phoneRecordingProgressInterval(
+private fun PhoneRecordingProgressInterval(
     value: Int,
     options: List<Int>,
     enabled: Boolean,
@@ -227,16 +227,16 @@ private fun phoneRecordingProgressInterval(
 }
 
 @Composable
-internal fun phoneRecordingGpsTrackSettings(
+internal fun PhoneRecordingGpsTrackSettings(
     controls: PhoneRecordingSettingsControls,
     context: Context,
 ) {
-    phoneRecordingGpsTimingSettings(controls, context)
-    phoneRecordingSmoothingSetting(controls, context)
+    PhoneRecordingGpsTimingSettings(controls, context)
+    PhoneRecordingSmoothingSetting(controls, context)
 }
 
 @Composable
-internal fun phoneRecordingGpsTimingSettings(
+internal fun PhoneRecordingGpsTimingSettings(
     controls: PhoneRecordingSettingsControls,
     context: Context,
 ) {
@@ -244,7 +244,7 @@ internal fun phoneRecordingGpsTimingSettings(
     val profile = controls.profile
     val active = controls.active
     val preferences = controls.preferences
-    mapToolsSettingDropdown(
+    MapToolsSettingDropdown(
         text = stringResource(R.string.phone_rec_gps_preset, gpsPresetLabel(context, settings.gpsUsageProfile)),
         options = phoneRecordingGpsPresetOptions.map { it to gpsPresetLabel(context, it) },
         enabled = !active,
@@ -252,7 +252,7 @@ internal fun phoneRecordingGpsTimingSettings(
             PhoneRecordingSettingsState.publish(preferences.applyGpsPreset(settings, profile, preset))
         },
     )
-    phoneRecordingIntervalSlider(
+    PhoneRecordingIntervalSlider(
         spec =
             PhoneRecordingIntervalSliderSpec(
                 title = stringResource(R.string.phone_rec_screen_on_interval),
@@ -271,7 +271,7 @@ internal fun phoneRecordingGpsTimingSettings(
             ),
         )
     }
-    phoneRecordingIntervalSlider(
+    PhoneRecordingIntervalSlider(
         spec =
             PhoneRecordingIntervalSliderSpec(
                 title = stringResource(R.string.phone_rec_screen_off_interval),
@@ -293,7 +293,7 @@ internal fun phoneRecordingGpsTimingSettings(
 }
 
 @Composable
-internal fun phoneRecordingSmoothingSetting(
+internal fun PhoneRecordingSmoothingSetting(
     controls: PhoneRecordingSettingsControls,
     context: Context,
 ) {
@@ -301,7 +301,7 @@ internal fun phoneRecordingSmoothingSetting(
     val profile = controls.profile
     val active = controls.active
     val preferences = controls.preferences
-    mapToolsSettingDropdown(
+    MapToolsSettingDropdown(
         text =
             stringResource(
                 R.string.phone_rec_smoothing,
@@ -325,13 +325,13 @@ internal fun phoneRecordingSmoothingSetting(
 }
 
 @Composable
-internal fun phoneRecordingElevationSettings(
+internal fun PhoneRecordingElevationSettings(
     controls: PhoneRecordingSettingsControls,
     capabilities: PhoneSensorCapabilities,
     context: Context,
 ) {
     val settings = controls.settings
-    mapToolsSettingDropdown(
+    MapToolsSettingDropdown(
         text =
             stringResource(
                 R.string.phone_rec_elevation_source,

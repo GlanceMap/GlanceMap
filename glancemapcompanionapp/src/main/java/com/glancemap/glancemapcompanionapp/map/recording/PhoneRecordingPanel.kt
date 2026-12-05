@@ -63,7 +63,7 @@ import com.glancemap.glancemapcompanionapp.map.PhoneRecordingMessage
 import com.glancemap.glancemapcompanionapp.map.PhoneRecordingService
 import com.glancemap.glancemapcompanionapp.map.PhoneRecordingSessionStore
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsGeneralState
-import com.glancemap.glancemapcompanionapp.map.tools.mapToolsSettingDropdown
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolsSettingDropdown
 import com.glancemap.trailcore.recording.RecordingSessionPhase
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
@@ -147,7 +147,7 @@ internal fun PhoneRecordingPanel(
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Text(stringResource(statusResource), color = activeStatusColor)
-        phoneRecordingLiveStatisticsGrid(recording, general.settings, nowMillis)
+        PhoneRecordingLiveStatisticsGrid(recording, general.settings, nowMillis)
         Text(stringResource(R.string.phone_rec_settings_title))
         PhoneRecordingSettingsSection(
             title = stringResource(R.string.phone_profile_title),
@@ -156,7 +156,7 @@ internal fun PhoneRecordingPanel(
         ) {
             val metricUnits = stringResource(R.string.phone_rec_metric_units)
             val imperialUnits = stringResource(R.string.phone_rec_imperial_units)
-            mapToolsSettingDropdown(
+            MapToolsSettingDropdown(
                 text = if (general.settings.isMetric) metricUnits else imperialUnits,
                 options = listOf(true to metricUnits, false to imperialUnits),
                 onSelect = { isMetric -> onGeneralSettingsChanged(general.settings.copy(isMetric = isMetric)) },
@@ -191,22 +191,22 @@ internal fun PhoneRecordingPanel(
                     valueRange = MIN_PHONE_BIKE_WEIGHT_KG..MAX_PHONE_BIKE_WEIGHT_KG,
                 )
             }
-            phoneRecordingSavedActivitiesSwitch(controls)
+            PhoneRecordingSavedActivitiesSwitch(controls)
         }
-        phoneRecordingFeedbackSettings(controls, context)
+        PhoneRecordingFeedbackSettings(controls, context)
         PhoneRecordingSettingsSection(
             title = stringResource(R.string.phone_rec_settings_gps_track),
             expanded = gpsTrackSettingsExpanded,
             onToggle = { gpsTrackSettingsExpanded = !gpsTrackSettingsExpanded },
         ) {
-            phoneRecordingGpsTrackSettings(controls, context)
+            PhoneRecordingGpsTrackSettings(controls, context)
         }
         PhoneRecordingSettingsSection(
             title = stringResource(R.string.phone_rec_settings_elevation_sensors),
             expanded = elevationSensorsSettingsExpanded,
             onToggle = { elevationSensorsSettingsExpanded = !elevationSensorsSettingsExpanded },
         ) {
-            phoneRecordingElevationSettings(controls, general.sensorCapabilities, context)
+            PhoneRecordingElevationSettings(controls, general.sensorCapabilities, context)
         }
     }
 }

@@ -28,7 +28,7 @@ internal fun formatPhoneMapClock(
 ): String = DateTimeFormatter.ofPattern(if (use24Hour) "HH:mm" else "h:mm a", locale).format(instant.atZone(zone))
 
 @Composable
-internal fun phoneMapClock(
+internal fun PhoneMapClock(
     use24Hour: Boolean,
     modifier: Modifier = Modifier,
 ) {

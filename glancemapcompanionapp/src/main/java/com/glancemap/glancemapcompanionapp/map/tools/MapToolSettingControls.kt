@@ -53,13 +53,13 @@ internal fun MapToolsSettingsSection(
 }
 
 @Composable
-internal fun <T> mapToolsMapSettingPicker(
+internal fun <T> MapToolsMapSettingPicker(
     label: String,
     selectedLabel: String,
     options: List<Pair<T, String>>,
     onSelect: (T) -> Unit,
 ) {
-    mapToolsSettingDropdown(
+    MapToolsSettingDropdown(
         text = "$label: $selectedLabel",
         options = options,
         onSelect = onSelect,
@@ -68,14 +68,14 @@ internal fun <T> mapToolsMapSettingPicker(
 
 /** Dropdown for settings whose button text is already a complete localized phrase. */
 @Composable
-internal fun <T> mapToolsSettingDropdown(
+internal fun <T> MapToolsSettingDropdown(
     text: String,
     options: List<Pair<T, String>>,
     enabled: Boolean = true,
     onSelect: (T) -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
-    mapToolsSettingMenuBox(
+    MapToolsSettingMenuBox(
         expanded = expanded && enabled,
         onDismissRequest = { expanded = false },
         button = {

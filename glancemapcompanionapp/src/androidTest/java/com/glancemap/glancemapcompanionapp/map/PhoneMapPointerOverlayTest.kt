@@ -21,7 +21,7 @@ import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.poi.phoneMapPointerOverlay
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPointerOverlay
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -52,7 +52,7 @@ class PhoneMapPointerOverlayTest {
                                 }
                             },
                 ) {
-                    phoneMapPointerOverlay(mode.value.isDetachedFromLocation, false, null, {}, {})
+                    PhoneMapPointerOverlay(mode.value.isDetachedFromLocation, false, null, {}, {})
                 }
             }
         }
@@ -84,7 +84,7 @@ class PhoneMapPointerOverlayTest {
         composeRule.setContent {
             MaterialTheme {
                 Box(modifier = Modifier.size(320.dp, 500.dp)) {
-                    phoneMapPointerOverlay(
+                    PhoneMapPointerOverlay(
                         showPointer = false,
                         poiCreationActive = active.value,
                         pointerCoordinate = target.value,
@@ -120,7 +120,7 @@ class PhoneMapPointerOverlayTest {
         composeRule.setContent {
             MaterialTheme {
                 Box(modifier = Modifier.size(320.dp, 500.dp)) {
-                    phoneMapPointerOverlay(true, false, null, {}, {})
+                    PhoneMapPointerOverlay(true, false, null, {}, {})
                 }
             }
         }

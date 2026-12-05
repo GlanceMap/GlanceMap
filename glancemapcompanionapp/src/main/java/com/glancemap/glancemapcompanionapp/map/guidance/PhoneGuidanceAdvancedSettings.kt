@@ -3,12 +3,12 @@ package com.glancemap.glancemapcompanionapp.map.guidance
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolsMapSettingPicker
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsMapsToggle
-import com.glancemap.glancemapcompanionapp.map.tools.mapToolsMapSettingPicker
 
 /** Guidance settings > Advanced. */
 @Composable
-internal fun phoneGuidanceAdvancedSettings(
+internal fun PhoneGuidanceAdvancedSettings(
     settings: PhoneGuidanceFeedbackSettings,
     onChange: (PhoneGuidanceFeedbackSettings) -> Unit,
 ) {
@@ -36,7 +36,7 @@ private fun PhoneGuidanceOptions(
             "NEAREST_POINT" to stringResource(R.string.phone_guidance_route_start_nearest),
             "ASK" to stringResource(R.string.phone_guidance_route_start_ask),
         )
-    mapToolsMapSettingPicker(
+    MapToolsMapSettingPicker(
         label = stringResource(R.string.phone_guidance_route_start),
         selectedLabel = startOptions.first { it.first == settings.routeStartBehavior }.second,
         options = startOptions,
@@ -49,7 +49,7 @@ private fun PhoneGuidanceOptions(
             "ASK" to stringResource(R.string.phone_guidance_reverse_near_end),
             "NEVER" to stringResource(R.string.phone_guidance_reverse_never),
         )
-    mapToolsMapSettingPicker(
+    MapToolsMapSettingPicker(
         label = stringResource(R.string.phone_guidance_reverse_suggestion),
         selectedLabel = reverseOptions.first { it.first == settings.reverseSuggestionMode }.second,
         options = reverseOptions,
@@ -63,7 +63,7 @@ private fun PhoneGuidanceOptions(
             "IMPORTANT" to stringResource(R.string.phone_guidance_turn_alerts_important),
             "OFF" to stringResource(R.string.phone_guidance_turn_alerts_off),
         )
-    mapToolsMapSettingPicker(
+    MapToolsMapSettingPicker(
         label = stringResource(R.string.phone_guidance_turn_alerts),
         selectedLabel = turnOptions.first { it.first == settings.turnAlertsMode }.second,
         options = turnOptions,

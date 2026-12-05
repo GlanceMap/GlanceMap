@@ -28,7 +28,7 @@ import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneMemoryPressureDiagnostics
 import com.glancemap.glancemapcompanionapp.filepicker.FilePickerScreen
 import com.glancemap.glancemapcompanionapp.gpxopen.PhoneGpxOpenViewModel
-import com.glancemap.glancemapcompanionapp.layout.companionLayoutProvider
+import com.glancemap.glancemapcompanionapp.layout.CompanionLayoutProvider
 import com.glancemap.glancemapcompanionapp.livetracking.LiveTrackingOpenIntentContract
 import com.glancemap.glancemapcompanionapp.livetracking.LiveTrackingStopReconciliationWork
 import com.glancemap.glancemapcompanionapp.localization.PhoneAppLanguageSettings
@@ -71,7 +71,7 @@ class MainActivityMobile : ComponentActivity() {
         handleLaunchIntent(intent, isRecreated = savedInstanceState != null)
 
         setContent {
-            requestPhoneMapLocationPermission()
+            RequestPhoneMapLocationPermission()
             GlanceMapTheme {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
@@ -99,7 +99,7 @@ class MainActivityMobile : ComponentActivity() {
                         }
                     }
 
-                    companionLayoutProvider(activity = this@MainActivityMobile) {
+                    CompanionLayoutProvider(activity = this@MainActivityMobile) {
                         FilePickerScreen(
                             viewModel = vm,
                             routeLibraryViewModel = routeLibraryViewModel,
@@ -235,7 +235,7 @@ private fun ComponentActivity.persistIncomingPermissions(uris: List<Uri>) {
 }
 
 @Composable
-private fun requestPhoneMapLocationPermission() {
+private fun RequestPhoneMapLocationPermission() {
     val context = LocalContext.current
     val locationPermissionLauncher =
         rememberLauncherForActivityResult(

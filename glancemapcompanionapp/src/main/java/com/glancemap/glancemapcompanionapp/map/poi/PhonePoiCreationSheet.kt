@@ -57,7 +57,7 @@ import com.glancemap.glancemapcompanionapp.map.tools.icon
  * It stays modal, so a tap outside or Back closes it unless a save is running.
  */
 @Composable
-internal fun phonePoiCreationSheet(
+internal fun PhonePoiCreationSheet(
     state: PhonePoiCreationState,
     coordinateSeed: PhoneMapCoordinate,
     actions: PhonePoiCreationActions,
@@ -76,13 +76,13 @@ internal fun phonePoiCreationSheet(
                 .clickable(remember { MutableInteractionSource() }, indication = null, onClick = dismiss)
                 .imePadding(),
         ) {
-            phonePoiCreationCard(Modifier.align(Alignment.BottomCenter)) {
-                phonePoiCreationHeader(step, if (state.saving) null else actions.onDismiss)
+            PhonePoiCreationCard(Modifier.align(Alignment.BottomCenter)) {
+                PhonePoiCreationHeader(step, if (state.saving) null else actions.onDismiss)
                 when (step) {
                     PhonePoiCreationStep.LOCATION ->
-                        phonePoiLocationChoices(actions) { step = PhonePoiCreationStep.COORDINATES }
+                        PhonePoiLocationChoices(actions) { step = PhonePoiCreationStep.COORDINATES }
                     PhonePoiCreationStep.COORDINATES ->
-                        phonePoiCoordinateForm(
+                        PhonePoiCoordinateForm(
                             seed = state.point ?: coordinateSeed,
                             onBack = { step = PhonePoiCreationStep.LOCATION },
                         ) { point ->
@@ -90,7 +90,7 @@ internal fun phonePoiCreationSheet(
                             step = PhonePoiCreationStep.REVIEW
                         }
                     PhonePoiCreationStep.REVIEW ->
-                        phonePoiReview(state, actions) { step = PhonePoiCreationStep.LOCATION }
+                        PhonePoiReview(state, actions) { step = PhonePoiCreationStep.LOCATION }
                 }
             }
         }
@@ -99,7 +99,7 @@ internal fun phonePoiCreationSheet(
 
 /** The map popup shell: a 20 dp rounded floating card, 12 dp from the edges, at most 560 dp wide. */
 @Composable
-private fun phonePoiCreationCard(
+private fun PhonePoiCreationCard(
     modifier: Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -127,7 +127,7 @@ private fun phonePoiCreationCard(
 }
 
 @Composable
-private fun phonePoiCreationHeader(
+private fun PhonePoiCreationHeader(
     step: PhonePoiCreationStep,
     onDismiss: (() -> Unit)?,
 ) {
@@ -148,7 +148,7 @@ private fun phonePoiCreationHeader(
 }
 
 @Composable
-private fun phonePoiLocationChoices(
+private fun PhonePoiLocationChoices(
     actions: PhonePoiCreationActions,
     onCoordinates: () -> Unit,
 ) {
@@ -157,19 +157,19 @@ private fun phonePoiLocationChoices(
             if (uri != null) actions.onImportFile(uri)
         }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        phonePoiLocationChoice(
+        PhonePoiLocationChoice(
             stringResource(R.string.poi_creation_pick_map),
             stringResource(R.string.poi_creation_pick_map_hint),
             Icons.Filled.Map,
             actions.onPickMap,
         )
-        phonePoiLocationChoice(
+        PhonePoiLocationChoice(
             stringResource(R.string.poi_creation_type_coordinates),
             stringResource(R.string.poi_creation_coordinates_hint),
             Icons.Filled.EditLocationAlt,
             onCoordinates,
         )
-        phonePoiLocationChoice(
+        PhonePoiLocationChoice(
             stringResource(R.string.poi_creation_from_file),
             stringResource(R.string.poi_creation_from_file_hint),
             Icons.Filled.UploadFile,
@@ -179,7 +179,7 @@ private fun phonePoiLocationChoices(
 
 /** One way to place the POI: a tonal row with the popup icon tile, a bold title and a hint. */
 @Composable
-private fun phonePoiLocationChoice(
+private fun PhonePoiLocationChoice(
     title: String,
     detail: String,
     icon: ImageVector,

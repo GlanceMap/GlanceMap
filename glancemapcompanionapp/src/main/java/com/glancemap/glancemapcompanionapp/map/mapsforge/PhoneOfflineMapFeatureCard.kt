@@ -56,7 +56,7 @@ internal fun phoneMapPlaceShortcuts(
 
 /** Details for a feature tapped on the offline map: what it is and, when known, its elevation and numbers. */
 @Composable
-internal fun BoxScope.phoneOfflineMapFeatureCard(
+internal fun BoxScope.PhoneOfflineMapFeatureCard(
     feature: PhoneOfflineMapFeature,
     isMetric: Boolean,
     onDismiss: () -> Unit,

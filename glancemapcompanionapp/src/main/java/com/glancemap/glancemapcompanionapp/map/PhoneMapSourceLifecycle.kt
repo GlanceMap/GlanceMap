@@ -19,7 +19,7 @@ import com.glancemap.glancemapcompanionapp.map.compass.PhoneCompassSensorSource
 import kotlinx.coroutines.delay
 
 @Composable
-internal fun phoneMapCompassLifecycle(
+internal fun PhoneMapCompassLifecycle(
     source: PhoneCompassSensorSource,
     enabled: Boolean,
 ) {
@@ -46,7 +46,7 @@ internal fun phoneMapCompassLifecycle(
 }
 
 @Composable
-internal fun phoneMapLocationLifecycle(
+internal fun PhoneMapLocationLifecycle(
     source: PhoneMapLocationSource,
     profile: PhoneMapLocationRequestProfile?,
     hasLocationPermission: Boolean,

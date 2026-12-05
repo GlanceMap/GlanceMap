@@ -18,7 +18,7 @@ import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryFilter
-import com.glancemap.glancemapcompanionapp.library.phoneLibraryHeader
+import com.glancemap.glancemapcompanionapp.library.PhoneLibraryHeader
 import com.glancemap.glancemapcompanionapp.map.tools.DEFAULT_MAP_TOOL_PANEL_FRACTION
 import com.glancemap.glancemapcompanionapp.map.tools.MapTool
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolPanelMode
@@ -287,7 +287,7 @@ class MapToolLauncherTest {
                     MapToolScaffold(
                         headerContent = { tool ->
                             if (tool == MapTool.LIBRARY) {
-                                phoneLibraryHeader(libraryFilter.value) { libraryFilter.value = it }
+                                PhoneLibraryHeader(libraryFilter.value) { libraryFilter.value = it }
                             }
                         },
                         presentation =

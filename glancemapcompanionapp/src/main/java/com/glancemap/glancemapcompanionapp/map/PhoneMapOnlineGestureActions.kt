@@ -30,25 +30,25 @@ internal fun phoneMapOnlineGestureActions(
     )
 
 @Composable
-internal fun phoneMapOnlineGestures(
+internal fun PhoneMapOnlineGestures(
     runtime: MapRuntime,
     enabled: Boolean,
     actions: PhoneMapOnlineGestureActions,
 ) {
-    observeOnlineUserPan(
+    ObserveOnlineUserPan(
         runtime = runtime,
         enabled = enabled,
         shouldSuppressPan = actions.shouldSuppressPan,
         onGestureActiveChanged = { active -> actions.onGestureActiveChanged(PhoneOnlineGestureType.PAN, active) },
         onUserPan = actions.onUserPan,
     )
-    observeOnlineUserRotation(
+    ObserveOnlineUserRotation(
         runtime = runtime,
         enabled = enabled,
         onGestureActiveChanged = { active -> actions.onGestureActiveChanged(PhoneOnlineGestureType.ROTATE, active) },
         onUserRotation = actions.onUserRotation,
     )
-    observeOnlineUserScale(
+    ObserveOnlineUserScale(
         runtime = runtime,
         enabled = enabled,
         onGestureActiveChanged = { active -> actions.onGestureActiveChanged(PhoneOnlineGestureType.SCALE, active) },

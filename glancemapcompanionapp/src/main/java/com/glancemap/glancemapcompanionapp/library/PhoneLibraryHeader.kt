@@ -42,14 +42,14 @@ import com.glancemap.glancemapcompanionapp.map.tools.titleResource
 
 /** Tabs share the remaining width so the search and settings buttons always stay reachable. */
 @Composable
-internal fun phoneLibraryHeader(
+internal fun PhoneLibraryHeader(
     selected: PhoneLibraryFilter,
     modifier: Modifier = Modifier,
     actions: PhoneLibraryHeaderActions = PhoneLibraryHeaderActions(),
     onSelect: (PhoneLibraryFilter) -> Unit,
 ) {
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        phoneLibraryTabs(selected, Modifier.weight(1f), onSelect)
+        PhoneLibraryTabs(selected, Modifier.weight(1f), onSelect)
         IconButton(
             onClick = actions.onToggleSearch,
             modifier = Modifier.size(40.dp).testTag("library-search-toggle"),
@@ -73,7 +73,7 @@ internal fun phoneLibraryHeader(
 
 /** Equal-width segmented tabs; the selected thumb slides between segments and stays centred. */
 @Composable
-private fun phoneLibraryTabs(
+private fun PhoneLibraryTabs(
     selected: PhoneLibraryFilter,
     modifier: Modifier,
     onSelect: (PhoneLibraryFilter) -> Unit,
@@ -113,14 +113,14 @@ private fun phoneLibraryTabs(
         }
         Row(Modifier.fillMaxSize().padding(horizontal = trackPadding)) {
             filters.forEach { filter ->
-                phoneLibraryTab(filter, active = filter == activeFilter, onSelect = onSelect)
+                PhoneLibraryTab(filter, active = filter == activeFilter, onSelect = onSelect)
             }
         }
     }
 }
 
 @Composable
-private fun RowScope.phoneLibraryTab(
+private fun RowScope.PhoneLibraryTab(
     filter: PhoneLibraryFilter,
     active: Boolean,
     onSelect: (PhoneLibraryFilter) -> Unit,

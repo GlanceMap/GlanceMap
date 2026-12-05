@@ -32,7 +32,7 @@ import com.glancemap.glancemapcompanionapp.map.PhoneActivityProfile
 import com.glancemap.glancemapcompanionapp.map.PhoneGeneralSettings
 import com.glancemap.glancemapcompanionapp.map.PhoneRecordingSessionStore
 import com.glancemap.glancemapcompanionapp.map.PhoneRecordingUiState
-import com.glancemap.glancemapcompanionapp.map.tools.mapToolsMapSettingPicker
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolsMapSettingPicker
 import com.glancemap.glancemapcompanionapp.routes.RecordedActivityStatistics
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
@@ -41,7 +41,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 @Composable
-internal fun phoneRecordingLiveStatisticsGrid(
+internal fun PhoneRecordingLiveStatisticsGrid(
     recording: PhoneRecordingUiState,
     settings: PhoneGeneralSettings,
     nowMillis: Long,
@@ -86,11 +86,11 @@ internal fun phoneRecordingLiveStatisticsGrid(
         remember(recording.pointsRevision, recording.points, settings.isMetric, configuration) {
             phoneRecordingCurrentMetrics(context, recording, settings.isMetric)
         }
-    phoneRecordingDashboardGrid(metrics + currentMetrics, profile)
+    PhoneRecordingDashboardGrid(metrics + currentMetrics, profile)
 }
 
 @Composable
-private fun phoneRecordingDashboardGrid(
+private fun PhoneRecordingDashboardGrid(
     metrics: List<PhoneActivityMetric>,
     profile: PhoneActivityProfile,
 ) {
@@ -105,7 +105,7 @@ private fun phoneRecordingDashboardGrid(
         Modifier.fillMaxWidth().testTag("recording-live-statistics"),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        mapToolsMapSettingPicker(
+        MapToolsMapSettingPicker(
             label = stringResource(R.string.phone_rec_dashboard),
             selectedLabel =
                 if (currentPage < 0) {

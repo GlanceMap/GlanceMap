@@ -2,11 +2,11 @@ package com.glancemap.glancemapcompanionapp.map
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
+import com.glancemap.glancemapcompanionapp.map.offline.OfflineThemeSelector
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeConfig
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleDialog
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleUiState
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleViewModel
-import com.glancemap.glancemapcompanionapp.map.offline.offlineThemeSelector
 
 /** The map screen state the offline theme and bundle download dialogs read and change. */
 internal data class PhoneMapScreenDialogSlots(
@@ -32,7 +32,7 @@ internal fun PhoneMapScreenDialogs(inputs: PhoneMapScreenDialogInputs) {
     val slots = inputs.slots
     val themePreferences = inputs.preferences.offlineTheme
     if (inputs.visible && slots.showThemeSelector.value) {
-        offlineThemeSelector(
+        OfflineThemeSelector(
             config = slots.offlineTheme.value,
             onDismiss = { slots.showThemeSelector.value = false },
             onChange = { config -> slots.offlineTheme.value = themePreferences.save(config) },

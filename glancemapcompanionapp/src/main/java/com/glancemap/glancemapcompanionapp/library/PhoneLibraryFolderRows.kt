@@ -43,7 +43,7 @@ internal fun LazyListScope.libraryFolderEntries(
     val regionPoiNames = phoneLibraryRegionPoiNames(browser.allItems)
     val deleteEnabled = !state.isImporting && !actions.guidanceActive && actions.guidanceStartingKey == null
     items(folders, key = { "folder/${it.id}" }) { folder ->
-        libraryFolderRow(
+        LibraryFolderRow(
             PhoneLibraryFolderRowState(
                 folder,
                 state.organization.folderItems(folder.id, browser.allItems),
@@ -58,7 +58,7 @@ internal fun LazyListScope.libraryFolderEntries(
 }
 
 @Composable
-internal fun libraryFolderRow(
+internal fun LibraryFolderRow(
     row: PhoneLibraryFolderRowState,
     state: MapToolsPanelState,
     mapActions: MapToolsPanelActions,
@@ -92,18 +92,18 @@ internal fun libraryFolderRow(
                     )
                 }
             }
-            libraryFolderVisibility(row, state, mapActions)
-            libraryFolderMenu(row, actions, { renaming = true }, { deleting = true })
+            LibraryFolderVisibility(row, state, mapActions)
+            LibraryFolderMenu(row, actions, { renaming = true }, { deleting = true })
         }
     }
     if (renaming) {
-        libraryFolderRenameDialog(folder, { actions.organization.onRenameFolder(folder.id, it) }) { renaming = false }
+        LibraryFolderRenameDialog(folder, { actions.organization.onRenameFolder(folder.id, it) }) { renaming = false }
     }
-    if (deleting) libraryFolderDeleteDialog(row, mapActions, actions) { deleting = false }
+    if (deleting) LibraryFolderDeleteDialog(row, mapActions, actions) { deleting = false }
 }
 
 @Composable
-private fun libraryFolderVisibility(
+private fun LibraryFolderVisibility(
     row: PhoneLibraryFolderRowState,
     state: MapToolsPanelState,
     actions: MapToolsPanelActions,
@@ -123,7 +123,7 @@ private fun libraryFolderVisibility(
 }
 
 @Composable
-private fun libraryFolderMenu(
+private fun LibraryFolderMenu(
     row: PhoneLibraryFolderRowState,
     actions: PhoneLibraryActions,
     onRename: () -> Unit,
@@ -168,7 +168,7 @@ private fun libraryFolderMenu(
 }
 
 @Composable
-private fun libraryFolderRenameDialog(
+private fun LibraryFolderRenameDialog(
     folder: PhoneLibraryFolder,
     onRename: (String) -> Unit,
     onDismiss: () -> Unit,
@@ -201,7 +201,7 @@ private fun libraryFolderRenameDialog(
 }
 
 @Composable
-private fun libraryFolderDeleteDialog(
+private fun LibraryFolderDeleteDialog(
     row: PhoneLibraryFolderRowState,
     mapActions: MapToolsPanelActions,
     actions: PhoneLibraryActions,
@@ -214,7 +214,7 @@ private fun libraryFolderDeleteDialog(
     AlertDialog(
         onDismissRequest = { if (!busy) onDismiss() },
         title = { Text(stringResource(R.string.library_folder_delete_title)) },
-        text = { libraryFolderDeleteText(row.folder, deletion, failed) },
+        text = { LibraryFolderDeleteText(row.folder, deletion, failed) },
         confirmButton = {
             TextButton(
                 enabled = !busy,
@@ -245,7 +245,7 @@ private fun libraryFolderDeleteDialog(
 }
 
 @Composable
-private fun libraryFolderDeleteText(
+private fun LibraryFolderDeleteText(
     folder: PhoneLibraryFolder,
     deletion: PhoneLibraryFolderDeletion,
     failed: Boolean,

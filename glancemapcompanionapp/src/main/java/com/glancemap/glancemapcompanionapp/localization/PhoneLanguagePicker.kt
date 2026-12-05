@@ -12,16 +12,16 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.tools.mapToolsMapSettingPicker
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolsMapSettingPicker
 
 @Composable
-internal fun phoneLanguagePicker() {
+internal fun PhoneLanguagePicker() {
     val context = LocalContext.current
     val resources = LocalResources.current
     val configuration = LocalConfiguration.current
     val activity = context.phoneLanguageActivity()
     var selected by remember(configuration) { mutableStateOf(PhoneAppLanguageSettings.current(context)) }
-    mapToolsMapSettingPicker(
+    MapToolsMapSettingPicker(
         label = resources.getString(R.string.phone_language_label),
         selectedLabel = resources.getString(selected.labelResource()),
         options = PhoneAppLanguage.available().map { it to resources.getString(it.labelResource()) },

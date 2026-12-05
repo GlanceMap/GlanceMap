@@ -17,6 +17,7 @@ import com.glancemap.glancemapcompanionapp.map.PhoneMapFollowMode
 import com.glancemap.glancemapcompanionapp.map.PhoneMapLocation
 import com.glancemap.glancemapcompanionapp.map.PhoneMapMode
 import com.glancemap.glancemapcompanionapp.map.PhoneMapOrientation
+import com.glancemap.glancemapcompanionapp.map.PhoneMapOrientationTelemetry
 import com.glancemap.glancemapcompanionapp.map.PhoneMapSettings
 import com.glancemap.glancemapcompanionapp.map.applyPhoneMapGestureSettings
 import com.glancemap.glancemapcompanionapp.map.applyPhoneMapTilt
@@ -24,7 +25,6 @@ import com.glancemap.glancemapcompanionapp.map.compass.PhoneCompassSensorSource
 import com.glancemap.glancemapcompanionapp.map.compass.PhoneMapCompassPresentation
 import com.glancemap.glancemapcompanionapp.map.compass.phoneMapBearingNeedsSync
 import com.glancemap.glancemapcompanionapp.map.orientationDiagnosticSample
-import com.glancemap.glancemapcompanionapp.map.phoneMapOrientationTelemetry
 import com.glancemap.glancemapcompanionapp.map.toAndroidLocation
 import com.glancemap.glancemapcompanionapp.map.withPhoneLocationMarker
 import org.maplibre.android.camera.CameraPosition
@@ -70,7 +70,7 @@ internal fun synchronizeOnlineMapPresentation(
     LaunchedEffect(runtime.map, tiltDegrees) {
         runtime.map?.applyPhoneMapTilt(tiltDegrees)
     }
-    synchronizeOnlineHillshade(runtime, mapSettings.hillShadingEnabled, terrainOpacity)
+    SynchronizeOnlineHillshade(runtime, mapSettings.hillShadingEnabled, terrainOpacity)
     LaunchedEffect(runtime.map, runtime.generation.renderer, mapMode, mapSettings.markerAnchor) {
         runtime.map?.let { activeMap ->
             activeMap.applyPhoneMapMarkerAnchor(mapSettings.markerAnchor)
@@ -93,7 +93,7 @@ internal fun synchronizeOnlineMapPresentation(
             }
         }
     }
-    phoneMapOrientationTelemetry(runtime.map) {
+    PhoneMapOrientationTelemetry(runtime.map) {
         runtime.map?.orientationDiagnosticSample(
             renderer =
                 "maplibre_${rendererRole.name.lowercase()}_${runtime.generation.renderer}" +

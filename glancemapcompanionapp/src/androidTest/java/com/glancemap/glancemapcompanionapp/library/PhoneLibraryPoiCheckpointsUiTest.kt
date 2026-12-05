@@ -24,7 +24,7 @@ class PhoneLibraryPoiCheckpointsUiTest {
         val mapState = mutableStateOf(libraryTestMapState(composeRule.activity))
         composeRule.setContent {
             MaterialTheme {
-                libraryPanelContent(
+                LibraryPanelContent(
                     PhoneLibraryListState(
                         listOf(
                             PhoneLibraryItem.Pois(

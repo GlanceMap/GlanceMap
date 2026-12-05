@@ -65,7 +65,7 @@ internal fun rememberMapToolGripHint(): MapToolGripHintState {
  * then one row each for tapping the start grip, tapping the end grip and dragging either one.
  */
 @Composable
-internal fun mapToolGripHintCard(onDismiss: () -> Unit) {
+internal fun MapToolGripHintCard(onDismiss: () -> Unit) {
     Surface(
         modifier =
             Modifier
@@ -89,7 +89,7 @@ internal fun mapToolGripHintCard(onDismiss: () -> Unit) {
                             .clip(RoundedCornerShape(12.dp))
                             .background(MaterialTheme.colorScheme.primaryContainer),
                     contentAlignment = Alignment.Center,
-                ) { mapToolBarGripMark(arrowUp = true) }
+                ) { MapToolBarGripMark(arrowUp = true) }
                 Text(
                     text = stringResource(R.string.map_tool_grip_hint_title),
                     modifier = Modifier.weight(1f).padding(horizontal = 10.dp),
@@ -100,13 +100,13 @@ internal fun mapToolGripHintCard(onDismiss: () -> Unit) {
                     Text(stringResource(R.string.map_tool_grip_hint_dismiss))
                 }
             }
-            mapToolGripHintRow(R.string.map_tool_grip_hint_tap_left, R.string.map_tool_grip_hint_tap_left_detail) {
-                mapToolBarGripMark(arrowUp = true, dotRows = 2)
+            MapToolGripHintRow(R.string.map_tool_grip_hint_tap_left, R.string.map_tool_grip_hint_tap_left_detail) {
+                MapToolBarGripMark(arrowUp = true, dotRows = 2)
             }
-            mapToolGripHintRow(R.string.map_tool_grip_hint_tap_right, R.string.map_tool_grip_hint_tap_right_detail) {
-                mapToolBarGripMark(arrowUp = false, arrowBelow = true)
+            MapToolGripHintRow(R.string.map_tool_grip_hint_tap_right, R.string.map_tool_grip_hint_tap_right_detail) {
+                MapToolBarGripMark(arrowUp = false, arrowBelow = true)
             }
-            mapToolGripHintRow(R.string.map_tool_grip_hint_drag, R.string.map_tool_grip_hint_drag_detail) {
+            MapToolGripHintRow(R.string.map_tool_grip_hint_drag, R.string.map_tool_grip_hint_drag_detail) {
                 Icon(
                     imageVector = Icons.Filled.TouchApp,
                     contentDescription = null,
@@ -120,7 +120,7 @@ internal fun mapToolGripHintCard(onDismiss: () -> Unit) {
 
 /** One gesture: its grip drawn as on the bar, the gesture in bold and what it does. */
 @Composable
-private fun mapToolGripHintRow(
+private fun MapToolGripHintRow(
     @StringRes gesture: Int,
     @StringRes effect: Int,
     icon: @Composable () -> Unit,

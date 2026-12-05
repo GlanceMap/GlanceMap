@@ -4,9 +4,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.glancemap.glancemapcompanionapp.map.PhoneMapZoomHold
+import com.glancemap.glancemapcompanionapp.map.mapsforge.OfflineMapSurface
 import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapSurfaceState
 import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapsforgeCallbacks
-import com.glancemap.glancemapcompanionapp.map.mapsforge.offlineMapSurface
 
 internal data class PhoneMapOfflineRendererInputs(
     val surfaceInputs: PhoneMapOfflineSurfaceInputs,
@@ -55,8 +55,8 @@ internal fun phoneMapOfflineComparisonRendererPresentation(
 }
 
 @Composable
-internal fun phoneMapOfflineRenderer(presentation: PhoneMapOfflineRendererPresentation) {
-    offlineMapSurface(
+internal fun PhoneMapOfflineRenderer(presentation: PhoneMapOfflineRendererPresentation) {
+    OfflineMapSurface(
         state = presentation.state,
         callbacks = presentation.callbacks,
         modifier = Modifier.fillMaxSize(),

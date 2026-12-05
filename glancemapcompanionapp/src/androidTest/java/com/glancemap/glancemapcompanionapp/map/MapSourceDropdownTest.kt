@@ -14,10 +14,10 @@ import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapSource
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeCatalog
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsMapsActions
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolsMapsPanel
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsMapsState
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolsOnlineSourcePicker
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneOfflineMapAvailability
-import com.glancemap.glancemapcompanionapp.map.tools.mapToolsMapsPanel
-import com.glancemap.glancemapcompanionapp.map.tools.mapToolsOnlineSourcePicker
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -37,7 +37,7 @@ class MapSourceDropdownTest {
         val nextLabel = PhoneMapRendererCatalog.onlineSourceLabel(next)
         composeRule.setContent {
             MaterialTheme {
-                mapToolsOnlineSourcePicker(sources, selected.value) { selected.value = it }
+                MapToolsOnlineSourcePicker(sources, selected.value) { selected.value = it }
             }
         }
         composeRule.onNodeWithText(nextLabel).assertDoesNotExist()
@@ -90,7 +90,7 @@ class MapSourceDropdownTest {
             )
         composeRule.setContent {
             MaterialTheme {
-                mapToolsMapsPanel(
+                MapToolsMapsPanel(
                     state =
                         MapToolsMapsState(
                             source = PhoneMapSource.Offline(selected.value),

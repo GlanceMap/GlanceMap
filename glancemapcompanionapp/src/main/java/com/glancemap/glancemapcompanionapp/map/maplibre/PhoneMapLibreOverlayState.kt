@@ -7,7 +7,7 @@ import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapRouteSegment
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoi
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiSettings
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPointSelectionMarker
-import com.glancemap.glancemapcompanionapp.map.poi.synchronizePoiOverlay
+import com.glancemap.glancemapcompanionapp.map.poi.SynchronizePoiOverlay
 import com.glancemap.glancemapcompanionapp.map.routeanalysis.PhoneMapRouteAnalysis
 
 internal data class PhoneMapLibreOverlayState(
@@ -25,11 +25,11 @@ internal data class PhoneMapLibreOverlayState(
 )
 
 @Composable
-internal fun phoneMapLibrePrimaryOverlays(
+internal fun PhoneMapLibrePrimaryOverlays(
     state: PhoneMapLibreOverlayState,
     fitCallbacks: GpxFitCallbacks,
 ) {
-    synchronizeGpxOverlay(
+    SynchronizeGpxOverlay(
         runtime = state.runtime,
         overlayState =
             if (!state.overlaysVisible) {
@@ -53,56 +53,56 @@ internal fun phoneMapLibrePrimaryOverlays(
             ),
         callbacks = fitCallbacks,
     )
-    synchronizeRouteAnalysisOverlay(
+    SynchronizeRouteAnalysisOverlay(
         runtime = state.runtime,
         analysis = state.routeAnalysis.takeIf { state.overlaysVisible },
     )
-    synchronizePoiOverlay(
+    SynchronizePoiOverlay(
         runtime = state.runtime,
         pois = state.pois,
         isVisible = state.poisVisible && state.overlaysVisible,
         settings = state.poiSettings,
     )
-    synchronizePointSelectionOverlay(
+    SynchronizePointSelectionOverlay(
         runtime = state.runtime,
         markers = state.selectionMarkers.takeIf { state.overlaysVisible }.orEmpty(),
     )
-    synchronizeDistanceMeasurementOverlay(
+    SynchronizeDistanceMeasurementOverlay(
         runtime = state.runtime,
         measurement = state.measurement.takeIf { state.overlaysVisible },
     )
 }
 
 @Composable
-internal fun phoneMapLibreComparisonOverlays(
+internal fun PhoneMapLibreComparisonOverlays(
     state: PhoneMapLibreOverlayState,
     fitRequest: GpxFitRequest,
     fitCallbacks: GpxFitCallbacks,
     rasterOpacity: Float,
 ) {
-    synchronizeGpxOverlay(
+    SynchronizeGpxOverlay(
         runtime = state.runtime,
         overlayState = state.gpx.copy(isVisible = state.gpx.isVisible && state.overlaysVisible),
         hasFittedGpxOverlay = state.hasFittedGpx,
         fitRequest = fitRequest,
         callbacks = fitCallbacks,
     )
-    synchronizeOnlineRasterOpacity(runtime = state.runtime, opacity = rasterOpacity)
-    synchronizeRouteAnalysisOverlay(
+    SynchronizeOnlineRasterOpacity(runtime = state.runtime, opacity = rasterOpacity)
+    SynchronizeRouteAnalysisOverlay(
         runtime = state.runtime,
         analysis = state.routeAnalysis.takeIf { state.overlaysVisible },
     )
-    synchronizePoiOverlay(
+    SynchronizePoiOverlay(
         runtime = state.runtime,
         pois = state.pois,
         isVisible = state.poisVisible && state.overlaysVisible,
         settings = state.poiSettings,
     )
-    synchronizePointSelectionOverlay(
+    SynchronizePointSelectionOverlay(
         runtime = state.runtime,
         markers = state.selectionMarkers.takeIf { state.overlaysVisible }.orEmpty(),
     )
-    synchronizeDistanceMeasurementOverlay(
+    SynchronizeDistanceMeasurementOverlay(
         runtime = state.runtime,
         measurement = state.measurement.takeIf { state.overlaysVisible },
     )

@@ -34,19 +34,19 @@ internal data class PhoneMapStartCenterInputs(
  * centering reads the fallback state the first group updates.
  */
 @Composable
-internal fun phoneMapStartCenterEffects(
+internal fun PhoneMapStartCenterEffects(
     inputs: PhoneMapStartCenterInputs,
     uiState: MutableState<PhoneMapUiState>,
     memoryState: MutableState<PhoneMapStartCenterMemory>,
     fallbackState: MutableState<PhoneMapStartupFallback>,
 ) {
-    phoneMapStartupFallbackEffects(inputs.location, uiState, fallbackState)
-    phoneMapStartCenteringEffects(inputs, uiState, memoryState, fallbackState)
-    phoneMapStartViewportMemoryEffect(inputs, uiState, memoryState)
+    PhoneMapStartupFallbackEffects(inputs.location, uiState, fallbackState)
+    PhoneMapStartCenteringEffects(inputs, uiState, memoryState, fallbackState)
+    PhoneMapStartViewportMemoryEffect(inputs, uiState, memoryState)
 }
 
 @Composable
-private fun phoneMapStartupFallbackEffects(
+private fun PhoneMapStartupFallbackEffects(
     location: PhoneMapStartLocationInputs,
     uiState: MutableState<PhoneMapUiState>,
     fallbackState: MutableState<PhoneMapStartupFallback>,
@@ -83,7 +83,7 @@ private fun phoneMapStartupFallbackEffects(
 }
 
 @Composable
-private fun phoneMapStartCenteringEffects(
+private fun PhoneMapStartCenteringEffects(
     inputs: PhoneMapStartCenterInputs,
     uiState: MutableState<PhoneMapUiState>,
     memoryState: MutableState<PhoneMapStartCenterMemory>,
@@ -130,7 +130,7 @@ private fun phoneMapStartCenteringEffects(
 
 /** Remembers the offline viewport per start context so returning to it restores the view. */
 @Composable
-private fun phoneMapStartViewportMemoryEffect(
+private fun PhoneMapStartViewportMemoryEffect(
     inputs: PhoneMapStartCenterInputs,
     uiState: MutableState<PhoneMapUiState>,
     memoryState: MutableState<PhoneMapStartCenterMemory>,

@@ -40,7 +40,7 @@ internal val phoneGpxNoiseRange = 0f..2f
 internal val phoneGpxTrendRange = 0.5f..10f
 
 @Composable
-internal fun phoneGpxElevationFilterSettings(
+internal fun PhoneGpxElevationFilterSettings(
     settings: PhoneMapGpxSettings,
     onSettingsChanged: (PhoneMapGpxSettings) -> Unit,
 ) {
@@ -54,19 +54,19 @@ internal fun phoneGpxElevationFilterSettings(
         checked = filter.autoAdjustPerGpx,
         onCheckedChange = { onFilter(filter.copy(autoAdjustPerGpx = it)) },
     )
-    phoneGpxFilterSlider(
+    PhoneGpxFilterSlider(
         text = stringResource(R.string.phone_gpx_filter_smoothing, filter.smoothingDistanceMeters),
         value = filter.smoothingDistanceMeters,
         range = phoneGpxSmoothingRange,
         onChange = { onFilter(filter.copy(smoothingDistanceMeters = it)) },
     )
-    phoneGpxFilterSlider(
+    PhoneGpxFilterSlider(
         text = stringResource(R.string.phone_gpx_filter_noise, filter.neutralDiffThresholdMeters),
         value = filter.neutralDiffThresholdMeters,
         range = phoneGpxNoiseRange,
         onChange = { onFilter(filter.copy(neutralDiffThresholdMeters = it)) },
     )
-    phoneGpxFilterSlider(
+    PhoneGpxFilterSlider(
         text = stringResource(R.string.phone_gpx_filter_trend, filter.trendActivationThresholdMeters),
         value = filter.trendActivationThresholdMeters,
         range = phoneGpxTrendRange,
@@ -75,7 +75,7 @@ internal fun phoneGpxElevationFilterSettings(
 }
 
 @Composable
-private fun phoneGpxFilterSlider(
+private fun PhoneGpxFilterSlider(
     text: String,
     value: Float,
     range: ClosedFloatingPointRange<Float>,

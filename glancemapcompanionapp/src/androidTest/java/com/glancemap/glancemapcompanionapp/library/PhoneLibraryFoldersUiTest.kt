@@ -180,7 +180,7 @@ class PhoneLibraryFoldersUiTest {
         val mapState = mutableStateOf(libraryTestMapState(composeRule.activity))
         composeRule.setContent {
             MaterialTheme {
-                libraryPanelContent(
+                LibraryPanelContent(
                     PhoneLibraryListState(
                         items,
                         PhoneLibraryFilter.GPX,

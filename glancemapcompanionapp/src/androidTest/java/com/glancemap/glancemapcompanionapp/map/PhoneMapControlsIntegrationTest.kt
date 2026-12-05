@@ -29,7 +29,7 @@ class PhoneMapControlsIntegrationTest {
         val tilt = PhoneWorldWindTiltControl()
         composeRule.setContent {
             MaterialTheme {
-                mapControls(
+                MapControls(
                     state =
                         PhoneMapControlsState(
                             camera = defaultPhoneMapCamera,

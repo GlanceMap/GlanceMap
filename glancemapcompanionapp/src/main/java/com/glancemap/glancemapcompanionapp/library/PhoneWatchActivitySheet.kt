@@ -51,7 +51,7 @@ import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.shared.transfer.WatchActivityEntry
 
 @Composable
-internal fun watchActivitySheetContent(sync: PhoneLibraryWatchSync) {
+internal fun WatchActivitySheetContent(sync: PhoneLibraryWatchSync) {
     val state = sync.state
     val rows = state.rows
     val watch = state.selectedWatch
@@ -68,8 +68,8 @@ internal fun watchActivitySheetContent(sync: PhoneLibraryWatchSync) {
     }
     val chosen = selectable.filter { it.entry.sha256 in selected }.map(WatchActivityRow::entry)
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).navigationBarsPadding()) {
-        watchActivitySheetHeader(state, sync.onRefresh)
-        if (state.watches.size > 1) watchActivityWatchChips(state, sync.onSelectWatch)
+        WatchActivitySheetHeader(state, sync.onRefresh)
+        if (state.watches.size > 1) WatchActivityWatchChips(state, sync.onSelectWatch)
         LazyColumn(Modifier.fillMaxWidth().heightIn(max = 420.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             watchActivityRows(rows, state.listedAtMillis, selected) { sha, on ->
                 selected = if (on) selected + sha else selected - sha
@@ -83,7 +83,7 @@ internal fun watchActivitySheetContent(sync: PhoneLibraryWatchSync) {
             }
         }
         HorizontalDivider(Modifier.padding(top = 8.dp))
-        watchActivityAutoRow(state.autoImport, everyWatch = state.watches.size > 1, sync.onAutoImport)
+        WatchActivityAutoRow(state.autoImport, everyWatch = state.watches.size > 1, sync.onAutoImport)
         if (watch != null && chosen.isNotEmpty()) {
             // Cancel closes the sheet without importing anything.
             Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -108,7 +108,7 @@ internal fun watchActivitySheetContent(sync: PhoneLibraryWatchSync) {
 }
 
 @Composable
-private fun watchActivitySheetHeader(
+private fun WatchActivitySheetHeader(
     state: WatchActivitySyncUiState,
     onRefresh: () -> Unit,
 ) {
@@ -125,12 +125,12 @@ private fun watchActivitySheetHeader(
             Icon(Icons.Filled.Refresh, stringResource(R.string.watch_activity_sync_refresh))
         }
     }
-    watchActivityStatusLine(state)
+    WatchActivityStatusLine(state)
     if (loading) LinearProgressIndicator(Modifier.fillMaxWidth().padding(vertical = 4.dp))
 }
 
 @Composable
-private fun watchActivityStatusLine(state: WatchActivitySyncUiState) {
+private fun WatchActivityStatusLine(state: WatchActivitySyncUiState) {
     val context = LocalContext.current
     val lastList =
         state.listedAtMillis?.let {
@@ -213,7 +213,7 @@ private fun watchActivityRow(
         modifier = Modifier.fillMaxWidth().testTag("watch-activity-${row.entry.sha256}"),
     ) {
         Row(Modifier.padding(horizontal = 4.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-            watchActivityRowLead(row.status, selected, onSelect)
+            WatchActivityRowLead(row.status, selected, onSelect)
             Column(Modifier.weight(1f).padding(vertical = 6.dp)) {
                 Text(
                     watchActivityTitle(row.entry),
@@ -237,7 +237,7 @@ private fun watchActivityRow(
 }
 
 @Composable
-private fun watchActivityRowLead(
+private fun WatchActivityRowLead(
     status: WatchActivityRowStatus,
     selected: Boolean,
     onSelect: (Boolean) -> Unit,
@@ -284,7 +284,7 @@ private fun watchActivityDetail(row: WatchActivityRow): String =
     }
 
 @Composable
-private fun watchActivityAutoRow(
+private fun WatchActivityAutoRow(
     enabled: Boolean,
     everyWatch: Boolean,
     onChange: (Boolean) -> Unit,

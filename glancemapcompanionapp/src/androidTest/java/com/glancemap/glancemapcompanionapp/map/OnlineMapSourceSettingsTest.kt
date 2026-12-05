@@ -18,8 +18,8 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolsOnlineSourcePicker
 import com.glancemap.glancemapcompanionapp.map.tools.mapToolsOnlineMapSettings
-import com.glancemap.glancemapcompanionapp.map.tools.mapToolsOnlineSourcePicker
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -66,7 +66,7 @@ class OnlineMapSourceSettingsTest {
                 if (showSettings.value) {
                     mapToolsOnlineMapSettings(settings.value) { settings.value = preferences.save(it) }
                 } else {
-                    mapToolsOnlineSourcePicker(
+                    MapToolsOnlineSourcePicker(
                         PhoneMapRendererCatalog.availableOnlineSources(
                             settings.value.hiddenOnlineSources,
                             settings.value.onlineSourceOrder,
@@ -181,7 +181,7 @@ class OnlineMapSourceSettingsTest {
     fun emptyProviderListDisablesThePickerWithoutChangingTheCurrentMap() {
         composeRule.setContent {
             MaterialTheme {
-                mapToolsOnlineSourcePicker(emptyList(), PhoneOnlineMapSource.OPEN_TOPO) {
+                MapToolsOnlineSourcePicker(emptyList(), PhoneOnlineMapSource.OPEN_TOPO) {
                     error("An empty picker must not change the current map")
                 }
             }

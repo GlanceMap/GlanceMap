@@ -68,7 +68,7 @@ import com.glancemap.trailcore.recording.RecordingSessionPhase
 
 /** A button, not a tab: always filled, never selected, and its plus turns into a cross while the strip is open. */
 @Composable
-internal fun RowScope.mapNewBarItem(
+internal fun RowScope.MapNewBarItem(
     expanded: Boolean,
     onToggle: () -> Unit,
 ) {
@@ -115,7 +115,7 @@ internal fun RowScope.mapNewBarItem(
 
 /** Equal tiles stacked on the New button's side: record, add a POI, build a route. Each one closes the strip. */
 @Composable
-internal fun mapNewActionStrip(
+internal fun MapNewActionStrip(
     panel: MapToolPanelState,
     actions: MapToolScaffoldActions,
     startRecording: () -> Unit,
@@ -158,7 +158,7 @@ internal fun mapNewActionStrip(
 
 /** Covers the map and panels while the strip is open, so a touch there only closes it. */
 @Composable
-internal fun mapNewDismissArea(onDismiss: () -> Unit) {
+internal fun MapNewDismissArea(onDismiss: () -> Unit) {
     val currentOnDismiss by rememberUpdatedState(onDismiss)
     Box(
         Modifier

@@ -49,7 +49,7 @@ class CompanionNavigationDrawerTest {
         composeRule.setContent {
             val drawer = rememberDrawerState(DrawerValue.Open)
             MaterialTheme {
-                companionNavigationDrawer(
+                CompanionNavigationDrawer(
                     drawerState = drawer,
                     state = CompanionMenuState(CompanionHomeArea.MAP, debugCaptureActive = false, mapGpsOff = gpsOff.value),
                     actions =
@@ -79,7 +79,7 @@ class CompanionNavigationDrawerTest {
         composeRule.setContent {
             val drawer = rememberDrawerState(DrawerValue.Open)
             MaterialTheme {
-                companionNavigationDrawer(
+                CompanionNavigationDrawer(
                     drawerState = drawer,
                     state =
                         CompanionMenuState(
@@ -122,7 +122,7 @@ class CompanionNavigationDrawerTest {
             drawer = rememberDrawerState(DrawerValue.Closed)
             val scope = rememberCoroutineScope()
             MaterialTheme {
-                companionNavigationDrawer(
+                CompanionNavigationDrawer(
                     drawerState = drawer,
                     state = CompanionMenuState(CompanionHomeArea.MAP, debugCaptureActive = false),
                     actions =
@@ -183,7 +183,7 @@ class CompanionNavigationDrawerTest {
             }
             BackHandler(enabled = area.value != CompanionHomeArea.MAP, onBack = returnToMenu)
             MaterialTheme {
-                companionNavigationDrawer(
+                CompanionNavigationDrawer(
                     drawerState = drawer,
                     state = CompanionMenuState(area.value, debugCaptureActive = false),
                     actions =
@@ -257,7 +257,7 @@ class CompanionNavigationDrawerTest {
             }
             BackHandler(enabled = area.value != CompanionHomeArea.MAP, onBack = returnToMenu)
             MaterialTheme {
-                companionNavigationDrawer(
+                CompanionNavigationDrawer(
                     drawerState = drawer,
                     state =
                         CompanionMenuState(

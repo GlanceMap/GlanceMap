@@ -173,7 +173,7 @@ internal object PhoneOnlineMapPreviews {
 
 /** A small rounded preview of an online map, or a globe while it loads or when it has none. */
 @Composable
-internal fun phoneOnlineMapPreview(
+internal fun PhoneOnlineMapPreview(
     source: PhoneOnlineMapSource,
     size: Dp,
     modifier: Modifier = Modifier,

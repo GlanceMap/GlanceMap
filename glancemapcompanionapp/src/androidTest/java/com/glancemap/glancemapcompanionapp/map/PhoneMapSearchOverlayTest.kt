@@ -15,10 +15,10 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.search.PhoneMapSearchActions
 import com.glancemap.glancemapcompanionapp.map.search.PhoneMapSearchControlState
+import com.glancemap.glancemapcompanionapp.map.search.PhoneMapSearchOverlay
 import com.glancemap.glancemapcompanionapp.map.search.PhoneMapSearchResult
+import com.glancemap.glancemapcompanionapp.map.search.PhoneMapSearchResultCard
 import com.glancemap.glancemapcompanionapp.map.search.PhoneMapSearchUiState
-import com.glancemap.glancemapcompanionapp.map.search.phoneMapSearchOverlay
-import com.glancemap.glancemapcompanionapp.map.search.phoneMapSearchResultCard
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -35,7 +35,7 @@ class PhoneMapSearchOverlayTest {
         val presentation = PhoneMapSearchControlState(PhoneMapSearchUiState(), true, defaultPhoneMapCamera, true)
         val actions = PhoneMapSearchActions({}, {}, {}, {}, {}, {})
         composeRule.setContent {
-            Box { phoneMapSearchOverlay(presentation, actions, isVisible = visible) }
+            Box { PhoneMapSearchOverlay(presentation, actions, isVisible = visible) }
         }
         val label = InstrumentationRegistry.getInstrumentation().targetContext.getString(R.string.map_search_online_enabled)
 
@@ -52,7 +52,7 @@ class PhoneMapSearchOverlayTest {
         val actions = mutableListOf<String>()
         composeRule.setContent {
             Box {
-                phoneMapSearchResultCard(
+                PhoneMapSearchResultCard(
                     result = result,
                     onDismiss = { actions += "close" },
                     onNavigate = { actions += "navigate" },

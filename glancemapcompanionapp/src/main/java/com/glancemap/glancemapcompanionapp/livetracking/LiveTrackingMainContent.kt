@@ -133,7 +133,7 @@ internal fun ColumnScope.MainTrackingContent(
         FilledTonalIconButton(
             onClick = onBack,
             modifier = Modifier.size(adaptive.helpIconButtonSize),
-            colors = companionTonalIconButtonColors(),
+            colors = CompanionTonalIconButtonColors(),
         ) {
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
@@ -165,7 +165,7 @@ internal fun ColumnScope.MainTrackingContent(
         FilledTonalIconButton(
             onClick = onOpenGuide,
             modifier = Modifier.size(adaptive.helpIconButtonSize),
-            colors = companionTonalIconButtonColors(),
+            colors = CompanionTonalIconButtonColors(),
         ) {
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.MenuBook,
@@ -540,7 +540,7 @@ private fun TrackLinkRow(
             onClick = onView,
             enabled = url.isNotBlank(),
             modifier = Modifier.size(48.dp),
-            colors = companionTonalIconButtonColors(),
+            colors = CompanionTonalIconButtonColors(),
         ) {
             Icon(
                 imageVector = Icons.Filled.TravelExplore,
@@ -552,7 +552,7 @@ private fun TrackLinkRow(
             onClick = onShare,
             enabled = url.isNotBlank(),
             modifier = Modifier.size(48.dp),
-            colors = companionTonalIconButtonColors(),
+            colors = CompanionTonalIconButtonColors(),
         ) {
             Icon(
                 imageVector = Icons.Filled.Share,
@@ -564,7 +564,7 @@ private fun TrackLinkRow(
 }
 
 @Composable
-private fun companionTonalIconButtonColors() =
+private fun CompanionTonalIconButtonColors() =
     IconButtonDefaults.filledTonalIconButtonColors(
         containerColor = MaterialTheme.colorScheme.primaryContainer,
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,

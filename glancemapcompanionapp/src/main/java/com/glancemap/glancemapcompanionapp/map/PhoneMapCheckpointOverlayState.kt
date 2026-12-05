@@ -19,7 +19,7 @@ internal data class PhoneMapCheckpointOverlayState(
 )
 
 @Composable
-internal fun BoxScope.phoneMapCheckpointOverlay(
+internal fun BoxScope.PhoneMapCheckpointOverlay(
     state: PhoneMapCheckpointOverlayState,
     onDismiss: () -> Unit,
 ) {

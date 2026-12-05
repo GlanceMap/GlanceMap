@@ -38,11 +38,11 @@ class PhoneLibraryNavigationTest {
             MaterialTheme {
                 val actions = actions({ settings += it }, { additions += it })
                 Column {
-                    phoneLibraryHeader(
+                    PhoneLibraryHeader(
                         filter.value,
                         actions = PhoneLibraryHeaderActions(onSettings = { settings += it }),
                     ) {}
-                    libraryCategoryAddAction(filter.value, false, actions)
+                    LibraryCategoryAddAction(filter.value, false, actions)
                 }
             }
         }
@@ -70,7 +70,7 @@ class PhoneLibraryNavigationTest {
         var selected: String? = null
         composeRule.setContent {
             MaterialTheme {
-                phoneLibraryGpxPicker(
+                PhoneLibraryGpxPicker(
                     RouteLibraryUiState(
                         routes = listOf(route("one", "Forest loop"), route("two", "Alpine ridge")),
                         isLoading = false,
@@ -93,7 +93,7 @@ class PhoneLibraryNavigationTest {
         composeRule.setContent {
             MaterialTheme {
                 Box(Modifier.width(200.dp)) {
-                    phoneLibraryHeader(
+                    PhoneLibraryHeader(
                         PhoneLibraryFilter.GPX,
                         actions = PhoneLibraryHeaderActions(onToggleSearch = { searchToggles++ }),
                     ) {}

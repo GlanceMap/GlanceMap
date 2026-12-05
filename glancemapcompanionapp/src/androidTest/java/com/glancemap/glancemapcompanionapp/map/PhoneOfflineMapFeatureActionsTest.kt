@@ -17,10 +17,10 @@ import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceUiState
 import com.glancemap.glancemapcompanionapp.map.mapsforge.OfflineFeatureActions
 import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineFeatureNavigation
 import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapFeature
+import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapFeatureCard
 import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapFeatureKind
 import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapFeatureType
 import com.glancemap.glancemapcompanionapp.map.mapsforge.navigationTarget
-import com.glancemap.glancemapcompanionapp.map.mapsforge.phoneOfflineMapFeatureCard
 import com.glancemap.glancemapcompanionapp.map.mapsforge.rememberOfflineFeatureNavigation
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.guidance.TrailGuidanceSession
@@ -56,7 +56,7 @@ class PhoneOfflineMapFeatureActionsTest {
                             onRouteSaved = {},
                         )
                     Box(Modifier.fillMaxSize()) {
-                        phoneOfflineMapFeatureCard(
+                        PhoneOfflineMapFeatureCard(
                             feature =
                                 PhoneOfflineMapFeature(
                                     PhoneOfflineMapFeatureKind.POINT,
@@ -99,7 +99,7 @@ class PhoneOfflineMapFeatureActionsTest {
         composeRule.setContent {
             MaterialTheme {
                 Box(Modifier.fillMaxSize()) {
-                    phoneOfflineMapFeatureCard(
+                    PhoneOfflineMapFeatureCard(
                         feature =
                             PhoneOfflineMapFeature(
                                 PhoneOfflineMapFeatureKind.POINT,

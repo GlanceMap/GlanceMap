@@ -30,7 +30,7 @@ import com.glancemap.shared.transfer.ActiveHikeSnapshot
 
 /** Watch card: the on/off switch, then its two screens while a watch is in use. */
 @Composable
-internal fun companionWatchMenu(
+internal fun CompanionWatchMenu(
     state: CompanionMenuState,
     actions: CompanionMenuActions,
 ) {
@@ -43,14 +43,14 @@ internal fun companionWatchMenu(
                 .border(0.5.dp, MaterialTheme.colorScheme.outlineVariant, shape)
                 .padding(vertical = 2.dp),
     ) {
-        companionDrawerRow(
+        CompanionDrawerRow(
             label = stringResource(R.string.map_navigation_watch),
             icon = if (state.watchEnabled) Icons.Filled.Watch else Icons.Filled.WatchOff,
             action = DrawerRowAction.Toggle(state.watchEnabled, actions.onWatchEnabledChanged),
             modifier = Modifier.testTag("menu_watch_enabled"),
         )
         if (state.watchEnabled) {
-            companionDrawerRow(
+            CompanionDrawerRow(
                 label = stringResource(R.string.transfer_title_send_to_watch),
                 icon = Icons.Filled.Upload,
                 action =
@@ -58,7 +58,7 @@ internal fun companionWatchMenu(
                         actions.onNavigate(CompanionHomeArea.SEND_TO_WATCH)
                     },
             )
-            watchRecRow(state, actions)
+            WatchRecRow(state, actions)
         } else {
             Text(
                 text = stringResource(R.string.menu_watch_off_hint),
@@ -72,13 +72,13 @@ internal fun companionWatchMenu(
 
 /** Opens the Live Watch screen and shows what the watch last reported. */
 @Composable
-private fun watchRecRow(
+private fun WatchRecRow(
     state: CompanionMenuState,
     actions: CompanionMenuActions,
 ) {
     val snapshot = state.watchSnapshot
     val status = rememberWatchRecStatus(snapshot)
-    companionDrawerRow(
+    CompanionDrawerRow(
         label = stringResource(R.string.menu_live_hike),
         icon = Icons.Filled.RadioButtonChecked,
         iconTint = MaterialTheme.colorScheme.error.takeIf { status == WatchRecStatus.RECORDING },

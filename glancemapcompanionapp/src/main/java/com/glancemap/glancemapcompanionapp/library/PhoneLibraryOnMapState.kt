@@ -35,7 +35,7 @@ internal fun phoneLibraryOnMapState(
 
 /** Compact "on map" count; tapping it lists only the routes shown on the map. Hide all is in the list menu. */
 @Composable
-internal fun libraryOnMapChip(
+internal fun LibraryOnMapChip(
     onMap: PhoneLibraryOnMapState,
     selected: Boolean,
     onClick: () -> Unit,

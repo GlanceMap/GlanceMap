@@ -47,14 +47,14 @@ private annotation class LibraryPreviews
 
 @LibraryPreviews
 @Composable
-internal fun libraryRoutesPreview() {
-    libraryPreview(PhoneLibraryListState(previewRouteItems(), PhoneLibraryFilter.GPX))
+internal fun LibraryRoutesPreview() {
+    LibraryPreview(PhoneLibraryListState(previewRouteItems(), PhoneLibraryFilter.GPX))
 }
 
 @LibraryPreviews
 @Composable
-internal fun libraryRoutesWithFoldersPreview() {
-    libraryPreview(
+internal fun LibraryRoutesWithFoldersPreview() {
+    LibraryPreview(
         PhoneLibraryListState(
             previewRouteItems(),
             PhoneLibraryFilter.GPX,
@@ -65,8 +65,8 @@ internal fun libraryRoutesWithFoldersPreview() {
 
 @LibraryPreviews
 @Composable
-internal fun libraryPoisPreview() {
-    libraryPreview(
+internal fun LibraryPoisPreview() {
+    LibraryPreview(
         PhoneLibraryListState(
             previewPoiSources().map(PhoneLibraryItem::Pois),
             PhoneLibraryFilter.POIS,
@@ -76,14 +76,14 @@ internal fun libraryPoisPreview() {
 
 @LibraryPreviews
 @Composable
-internal fun libraryMapsOnlinePreview() {
-    libraryPreview(PhoneLibraryListState(previewMapItems(), PhoneLibraryFilter.MAPS))
+internal fun LibraryMapsOnlinePreview() {
+    LibraryPreview(PhoneLibraryListState(previewMapItems(), PhoneLibraryFilter.MAPS))
 }
 
 @LibraryPreviews
 @Composable
-internal fun libraryMapsOfflinePreview() {
-    libraryPreview(
+internal fun LibraryMapsOfflinePreview() {
+    LibraryPreview(
         PhoneLibraryListState(previewMapItems(), PhoneLibraryFilter.MAPS),
         previewMapState(PhoneMapSource.Offline(previewMaps.first())),
     )
@@ -91,27 +91,27 @@ internal fun libraryMapsOfflinePreview() {
 
 @LibraryPreviews
 @Composable
-internal fun libraryOfflineDataPreview() {
-    libraryPreview(PhoneLibraryListState(listOf(previewBundleItem()), PhoneLibraryFilter.BUNDLES))
+internal fun LibraryOfflineDataPreview() {
+    LibraryPreview(PhoneLibraryListState(listOf(previewBundleItem()), PhoneLibraryFilter.BUNDLES))
 }
 
 @LibraryPreviews
 @Composable
-internal fun libraryEmptyPreview() {
-    libraryPreview(PhoneLibraryListState(emptyList(), PhoneLibraryFilter.GPX))
+internal fun LibraryEmptyPreview() {
+    LibraryPreview(PhoneLibraryListState(emptyList(), PhoneLibraryFilter.GPX))
 }
 
 @Composable
-private fun libraryPreview(
+private fun LibraryPreview(
     state: PhoneLibraryListState,
     mapState: MapToolsPanelState = previewMapState(PhoneMapSource.Online),
 ) {
     GlanceMapTheme {
         Surface(color = MaterialTheme.colorScheme.background) {
             Column(Modifier.fillMaxSize()) {
-                phoneLibraryHeader(state.filter) {}
+                PhoneLibraryHeader(state.filter) {}
                 Box(Modifier.weight(1f)) {
-                    libraryPanelContent(state, mapState, previewMapActions(), previewLibraryActions())
+                    LibraryPanelContent(state, mapState, previewMapActions(), previewLibraryActions())
                 }
             }
         }

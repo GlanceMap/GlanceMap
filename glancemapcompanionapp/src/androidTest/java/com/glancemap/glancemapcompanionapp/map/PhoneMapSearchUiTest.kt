@@ -34,12 +34,12 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
 import com.glancemap.glancemapcompanionapp.map.search.PhoneMapSearchActions
+import com.glancemap.glancemapcompanionapp.map.search.PhoneMapSearchControl
 import com.glancemap.glancemapcompanionapp.map.search.PhoneMapSearchControlState
 import com.glancemap.glancemapcompanionapp.map.search.PhoneMapSearchPanel
 import com.glancemap.glancemapcompanionapp.map.search.PhoneMapSearchReply
 import com.glancemap.glancemapcompanionapp.map.search.PhoneMapSearchResult
 import com.glancemap.glancemapcompanionapp.map.search.PhoneMapSearchUiState
-import com.glancemap.glancemapcompanionapp.map.search.phoneMapSearchControl
 import com.glancemap.glancemapcompanionapp.map.search.phoneMapSearchResultSaver
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -165,7 +165,7 @@ class PhoneMapSearchUiTest {
             CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = 1.7f)) {
                 MaterialTheme {
                     Box(modifier = Modifier.width(320.dp).padding(horizontal = 72.dp)) {
-                        phoneMapSearchControl(
+                        PhoneMapSearchControl(
                             presentation =
                                 PhoneMapSearchControlState(
                                     state.value,
@@ -210,7 +210,7 @@ class PhoneMapSearchUiTest {
                 )
             MaterialTheme {
                 Column(Modifier.width(320.dp)) {
-                    phoneMapSearchControl(
+                    PhoneMapSearchControl(
                         presentation =
                             PhoneMapSearchControlState(
                                 state.value,

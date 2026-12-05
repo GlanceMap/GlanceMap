@@ -84,7 +84,7 @@ private fun MapToolsPoiAppearanceSettings(
 ) {
     val minPopupTimeout = MIN_PHONE_MAP_POI_POPUP_TIMEOUT_SECONDS.toFloat()
     val maxPopupTimeout = MAX_PHONE_MAP_POI_POPUP_TIMEOUT_SECONDS.toFloat()
-    mapToolsMapSettingPicker(
+    MapToolsMapSettingPicker(
         label = stringResource(R.string.map_tools_poi_icon_size),
         selectedLabel = stringResource(settings.iconSize.labelResource()),
         options =
@@ -93,7 +93,7 @@ private fun MapToolsPoiAppearanceSettings(
             },
         onSelect = { size -> onSettingsChanged(settings.copy(iconSize = size)) },
     )
-    mapToolsMapSettingPicker(
+    MapToolsMapSettingPicker(
         label = stringResource(R.string.map_tools_poi_marker_style),
         selectedLabel = stringResource(settings.markerStyle.labelResource()),
         options =
@@ -107,7 +107,7 @@ private fun MapToolsPoiAppearanceSettings(
             true to stringResource(R.string.phone_poi_list_tap_show),
             false to stringResource(R.string.phone_settings_disabled),
         )
-    mapToolsMapSettingPicker(
+    MapToolsMapSettingPicker(
         label = stringResource(R.string.phone_poi_list_tap_to_center),
         selectedLabel = listTapOptions.first { it.first == settings.poiListTapToCenterEnabled }.second,
         options = listTapOptions,

@@ -45,7 +45,7 @@ private data class WeatherDetailTile(
  * tile appears only when the forecast has its data and, for the higher level, when it is above the point.
  */
 @Composable
-internal fun weatherDetailsGrid(
+internal fun WeatherDetailsGrid(
     forecast: WeatherForecast,
     selection: RouteWeatherSelection,
     title: String,
@@ -53,7 +53,7 @@ internal fun weatherDetailsGrid(
     val tiles =
         listOfNotNull(
             rainTile(selection),
-            windTile(selection),
+            WindTile(selection),
             zeroLevelTile(selection, forecast.placeElevationMeters()),
             higherUpTile(selection.hour?.upperAboveOrNull(forecast.placeElevationMeters())),
             stormTile(selection),
@@ -116,7 +116,7 @@ private fun rainTile(selection: RouteWeatherSelection): WeatherDetailTile {
 }
 
 @Composable
-private fun windTile(selection: RouteWeatherSelection) =
+private fun WindTile(selection: RouteWeatherSelection) =
     WeatherDetailTile(
         Icons.Default.Air,
         stringResource(R.string.route_weather_wind),

@@ -44,7 +44,7 @@ class PhoneLibraryGpxActionsUiTest {
         composeRule.setContent {
             MaterialTheme {
                 Column {
-                    libraryItemRow(row, mapState.value, libraryTestMapActions(mapState)) { detailsOpened++ }
+                    LibraryItemRow(row, mapState.value, libraryTestMapActions(mapState)) { detailsOpened++ }
                 }
             }
         }
@@ -91,7 +91,7 @@ class PhoneLibraryGpxActionsUiTest {
         composeRule.setContent {
             MaterialTheme {
                 Column {
-                    libraryItemRow(row, mapState.value, libraryTestMapActions(mapState)) {}
+                    LibraryItemRow(row, mapState.value, libraryTestMapActions(mapState)) {}
                 }
             }
         }
@@ -109,7 +109,7 @@ class PhoneLibraryGpxActionsUiTest {
         composeRule.setContent {
             MaterialTheme {
                 Column {
-                    libraryItemRow(
+                    LibraryItemRow(
                         PhoneLibraryRowState(item, true, watchKnown = watchKnown.value),
                         mapState.value,
                         libraryTestMapActions(mapState),

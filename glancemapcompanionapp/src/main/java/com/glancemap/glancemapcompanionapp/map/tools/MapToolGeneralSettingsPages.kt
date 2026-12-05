@@ -20,10 +20,10 @@ import com.glancemap.glancemapcompanionapp.map.PhoneTimeFormat
 import com.glancemap.glancemapcompanionapp.map.compass.PhoneSensorCapabilities
 import com.glancemap.glancemapcompanionapp.map.estimatedRestingKcal
 import com.glancemap.glancemapcompanionapp.map.guidance.PhoneHikeSettingsPanel
-import com.glancemap.glancemapcompanionapp.map.recording.phoneRecordingAdvancedSettings
-import com.glancemap.glancemapcompanionapp.map.recording.phoneRecordingDashboardSettings
-import com.glancemap.glancemapcompanionapp.map.recording.phoneRecordingGeneralSettings
-import com.glancemap.glancemapcompanionapp.map.recording.phoneRecordingSourceSettings
+import com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingAdvancedSettings
+import com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingDashboardSettings
+import com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingGeneralSettings
+import com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingSourceSettings
 import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorageLocation
 import com.glancemap.glancemapcompanionapp.weather.WeatherForecastModel
 import kotlin.math.roundToInt
@@ -36,10 +36,10 @@ internal fun MapToolsActivitySettingsPages(
     onOpenSettingsSection: (MapToolFeatureSettingsSection) -> Unit,
 ) {
     when (section) {
-        MapToolFeatureSettingsSection.GENERAL_RECORDING -> phoneRecordingGeneralSettings(state, onOpenSettingsSection)
-        MapToolFeatureSettingsSection.GENERAL_RECORDING_DASHBOARD -> phoneRecordingDashboardSettings(state)
-        MapToolFeatureSettingsSection.GENERAL_RECORDING_SOURCE -> phoneRecordingSourceSettings(state)
-        MapToolFeatureSettingsSection.GENERAL_RECORDING_ADVANCED -> phoneRecordingAdvancedSettings(state)
+        MapToolFeatureSettingsSection.GENERAL_RECORDING -> PhoneRecordingGeneralSettings(state, onOpenSettingsSection)
+        MapToolFeatureSettingsSection.GENERAL_RECORDING_DASHBOARD -> PhoneRecordingDashboardSettings(state)
+        MapToolFeatureSettingsSection.GENERAL_RECORDING_SOURCE -> PhoneRecordingSourceSettings(state)
+        MapToolFeatureSettingsSection.GENERAL_RECORDING_ADVANCED -> PhoneRecordingAdvancedSettings(state)
         MapToolFeatureSettingsSection.GENERAL_TURN_BY_TURN ->
             PhoneHikeSettingsPanel {
                 onOpenSettingsSection(MapToolFeatureSettingsSection.GUIDANCE_ADVANCED)
@@ -117,7 +117,7 @@ internal fun PhoneWeatherModelSetting(
             val name = stringResource(model.nameRes)
             model to stringResource(R.string.weather_model_option, name, stringResource(model.hintRes))
         }
-    mapToolsMapSettingPicker(
+    MapToolsMapSettingPicker(
         label = stringResource(R.string.weather_model_setting),
         selectedLabel = options.first { it.first == settings.weatherModel }.second,
         options = options,
@@ -142,7 +142,7 @@ internal fun PhoneTimeFormatSetting(
             PhoneTimeFormat.H24 to h24,
             PhoneTimeFormat.H12 to h12,
         )
-    mapToolsMapSettingPicker(
+    MapToolsMapSettingPicker(
         label = stringResource(R.string.map_tools_settings_time_format),
         selectedLabel = options.first { it.first == settings.timeFormat }.second,
         options = options,

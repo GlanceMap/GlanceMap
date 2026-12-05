@@ -126,7 +126,7 @@ internal fun MapToolsStorageSetting(
     onStorageMigrationCancelled: () -> Unit,
 ) {
     val migration = state.storageMigration
-    mapToolsMapSettingPicker(
+    MapToolsMapSettingPicker(
         label = stringResource(R.string.map_tools_settings_storage_selector),
         selectedLabel = stringResource(state.storageLocation.labelResource()),
         options =

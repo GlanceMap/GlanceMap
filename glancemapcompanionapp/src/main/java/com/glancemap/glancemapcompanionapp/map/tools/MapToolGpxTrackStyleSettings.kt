@@ -47,7 +47,7 @@ internal fun GpxColorModeSetting(
     onDismiss: () -> Unit,
     onSettingsChanged: (PhoneMapGpxSettings) -> Unit,
 ) {
-    mapToolsSettingMenuBox(
+    MapToolsSettingMenuBox(
         expanded = expanded,
         onDismissRequest = onDismiss,
         button = {

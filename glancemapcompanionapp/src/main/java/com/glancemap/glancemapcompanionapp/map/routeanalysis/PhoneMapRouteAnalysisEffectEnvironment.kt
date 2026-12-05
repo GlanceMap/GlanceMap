@@ -31,7 +31,7 @@ internal data class PhoneMapRouteAnalysisEffectEnvironment(
 )
 
 @Composable
-internal fun phoneMapRouteAnalysisEffects(
+internal fun PhoneMapRouteAnalysisEffects(
     state: PhoneMapRouteAnalysisState,
     environment: PhoneMapRouteAnalysisEffectEnvironment,
 ) {

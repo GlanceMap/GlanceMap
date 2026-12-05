@@ -91,7 +91,7 @@ class PhoneMapPerspectiveUiTest {
         composeRule.setContent {
             MaterialTheme {
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-                    layerShortcuts(
+                    LayerShortcuts(
                         state = state.value,
                         onSettings = { settings ->
                             state.value = state.value.copy(mapSettings = preferences.save(settings))

@@ -196,7 +196,7 @@ private fun layerMapFeatureSpecs(
 
 /** Map display shortcuts: tap toggles, long-press opens edit mode to reorder, hide or show them. */
 @Composable
-internal fun layerShortcuts(
+internal fun LayerShortcuts(
     state: MapToolsLayerState,
     onTerrainPreview: (() -> Unit)? = null,
     onSettings: (PhoneMapSettings) -> Unit,
@@ -216,8 +216,8 @@ internal fun layerShortcuts(
         }
         return
     }
-    layerShortcutGrid(visible) { spec, modifier ->
-        layerShortcutTile(
+    LayerShortcutGrid(visible) { spec, modifier ->
+        LayerShortcutTile(
             spec = spec,
             modifier = modifier,
             onClick = { if (spec.enabled) spec.onClick() },
@@ -227,7 +227,7 @@ internal fun layerShortcuts(
 }
 
 @Composable
-private fun layerShortcutGrid(
+private fun LayerShortcutGrid(
     specs: List<LayerShortcutSpec>,
     tile: @Composable (LayerShortcutSpec, Modifier) -> Unit,
 ) {
@@ -243,7 +243,7 @@ private fun layerShortcutGrid(
 
 @Composable
 @OptIn(ExperimentalFoundationApi::class)
-private fun layerShortcutTile(
+private fun LayerShortcutTile(
     spec: LayerShortcutSpec,
     modifier: Modifier,
     onClick: () -> Unit,
@@ -352,9 +352,9 @@ private fun layerShortcutEditor(
                 Text(stringResource(R.string.map_layer_shortcuts_done))
             }
         }
-        layerShortcutGrid(visible) { spec, modifier ->
+        LayerShortcutGrid(visible) { spec, modifier ->
             val isDragged = spec.shortcut == dragged
-            layerShortcutTile(
+            LayerShortcutTile(
                 spec = spec,
                 badge = Icons.Filled.RemoveCircle,
                 onClick = {
@@ -404,8 +404,8 @@ private fun layerShortcutEditor(
                 )
                 HorizontalDivider(Modifier.weight(1f))
             }
-            layerShortcutGrid(hidden) { spec, modifier ->
-                layerShortcutTile(
+            LayerShortcutGrid(hidden) { spec, modifier ->
+                LayerShortcutTile(
                     spec = spec,
                     badge = Icons.Filled.AddCircle,
                     modifier = modifier,

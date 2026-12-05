@@ -35,7 +35,7 @@ class PhoneLibraryGuidanceControlsUiTest {
         val state = mutableStateOf(libraryTestMapState(compose.activity))
         compose.setContent {
             MaterialTheme {
-                libraryItemRow(
+                LibraryItemRow(
                     PhoneLibraryRowState(item, enabled = true, guidanceEnabled = true),
                     state.value,
                     libraryTestMapActions(state),

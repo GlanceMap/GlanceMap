@@ -38,7 +38,7 @@ class PhoneMapDiscoveryStateTest {
             val pending = rememberSaveable { mutableStateOf(false) }
             ui = rememberSaveable(stateSaver = phoneMapUiStateSaver) { mutableStateOf(PhoneMapUiState()) }
             state = rememberPhoneMapDiscoveryState(open, picking, pending)
-            phoneMapDiscoveryEffects(state, ui, initialRequest = null)
+            PhoneMapDiscoveryEffects(state, ui, initialRequest = null)
         }
         compose.runOnIdle {
             ui.value = ui.value.openToolPage(MapTool.GPX, featureSettings = false)
@@ -66,7 +66,7 @@ class PhoneMapDiscoveryStateTest {
             val pending = rememberSaveable { mutableStateOf(false) }
             ui = rememberSaveable(stateSaver = phoneMapUiStateSaver) { mutableStateOf(PhoneMapUiState()) }
             state = rememberPhoneMapDiscoveryState(open, picking, pending)
-            phoneMapDiscoveryEffects(state, ui, initialRequest = null)
+            PhoneMapDiscoveryEffects(state, ui, initialRequest = null)
         }
         compose.setContent(content)
         compose.runOnIdle {
@@ -97,7 +97,7 @@ class PhoneMapDiscoveryStateTest {
             val picking = rememberSaveable { mutableStateOf(false) }
             val pending = rememberSaveable { mutableStateOf(false) }
             state = rememberPhoneMapDiscoveryState(open, picking, pending)
-            phoneMapDiscoveryEffects(state, ui, request)
+            PhoneMapDiscoveryEffects(state, ui, request)
             key(state.searchPoint.value) { }
         }
         compose.runOnIdle { request = 1 }

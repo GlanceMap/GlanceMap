@@ -21,13 +21,13 @@ import com.glancemap.glancemapcompanionapp.map.gpx.MAX_PHONE_GPX_FLAT_SPEED_METE
 import com.glancemap.glancemapcompanionapp.map.gpx.MAX_PHONE_GPX_UPHILL_VERTICAL_METERS_PER_HOUR
 import com.glancemap.glancemapcompanionapp.map.gpx.MIN_PHONE_GPX_FLAT_SPEED_METERS_PER_SECOND
 import com.glancemap.glancemapcompanionapp.map.gpx.MIN_PHONE_GPX_VERTICAL_METERS_PER_HOUR
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneGpxAdvancedRoutingSettings
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneGpxElevationFilterSettings
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneGpxFolderError
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneGpxGeneralAppearanceSettings
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneGpxToolsSettings
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxColorMode
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
-import com.glancemap.glancemapcompanionapp.map.gpx.phoneGpxAdvancedRoutingSettings
-import com.glancemap.glancemapcompanionapp.map.gpx.phoneGpxElevationFilterSettings
-import com.glancemap.glancemapcompanionapp.map.gpx.phoneGpxGeneralAppearanceSettings
-import com.glancemap.glancemapcompanionapp.map.gpx.phoneGpxToolsSettings
 import com.glancemap.glancemapcompanionapp.map.rememberPhoneSourceFolderFileCount
 import com.glancemap.glancemapcompanionapp.map.rememberPhoneSourceFolderPath
 import com.glancemap.glancemapcompanionapp.map.summary
@@ -79,17 +79,17 @@ internal fun MapToolsGpxSettingsPanel(
         MapToolFeatureSettingsSection.GPX_SOURCES -> MapToolsGpxSourceSettings(state, actions)
         MapToolFeatureSettingsSection.GPX_APPEARANCE ->
             MapToolPanelColumn {
-                phoneGpxGeneralAppearanceSettings(state, actions)
+                PhoneGpxGeneralAppearanceSettings(state, actions)
             }
         MapToolFeatureSettingsSection.GPX_TOOLS ->
             MapToolPanelColumn {
-                phoneGpxToolsSettings {
+                PhoneGpxToolsSettings {
                     actions.onFeatureSettingsSection(MapToolFeatureSettingsSection.GPX_ROUTING_ADVANCED)
                 }
             }
-        MapToolFeatureSettingsSection.GPX_ROUTING_ADVANCED -> MapToolPanelColumn { phoneGpxAdvancedRoutingSettings() }
+        MapToolFeatureSettingsSection.GPX_ROUTING_ADVANCED -> MapToolPanelColumn { PhoneGpxAdvancedRoutingSettings() }
         MapToolFeatureSettingsSection.GPX_ELEVATION_FILTER ->
-            MapToolPanelColumn { phoneGpxElevationFilterSettings(state.settings, actions.onGpxSettingsChanged) }
+            MapToolPanelColumn { PhoneGpxElevationFilterSettings(state.settings, actions.onGpxSettingsChanged) }
         else -> Unit
     }
 }

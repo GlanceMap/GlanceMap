@@ -25,7 +25,7 @@ internal fun MapToolsCompassSettings(
     val compass = state.compassSettings
     val compassState = state.compassState
     Text(stringResource(R.string.map_tools_maps_compass_heading))
-    mapToolsMapSettingPicker(
+    MapToolsMapSettingPicker(
         label = stringResource(R.string.map_tools_maps_compass_provider),
         selectedLabel = stringResource(compass.providerMode.localizedLabelResource()),
         options =
@@ -34,7 +34,7 @@ internal fun MapToolsCompassSettings(
             },
         onSelect = { mode -> actions.onCompassSettingsChanged(compass.copy(providerMode = mode)) },
     )
-    mapToolsMapSettingPicker(
+    MapToolsMapSettingPicker(
         label = stringResource(R.string.map_tools_maps_north_reference),
         selectedLabel = stringResource(state.settings.northReferenceMode.labelResource()),
         options =
@@ -43,7 +43,7 @@ internal fun MapToolsCompassSettings(
             },
         onSelect = { mode -> actions.onSettingsChanged(state.settings.copy(northReferenceMode = mode)) },
     )
-    mapToolsMapSettingPicker(
+    MapToolsMapSettingPicker(
         label = stringResource(R.string.map_tools_maps_compass_settings_mode),
         selectedLabel = stringResource(compass.settingsMode.localizedLabelResource()),
         options =
@@ -53,7 +53,7 @@ internal fun MapToolsCompassSettings(
         onSelect = { mode -> actions.onCompassSettingsChanged(compass.copy(settingsMode = mode)) },
     )
     if (compass.settingsMode == PhoneCompassSettingsMode.ADVANCED) {
-        mapToolsMapSettingPicker(
+        MapToolsMapSettingPicker(
             label = stringResource(R.string.map_tools_maps_compass_heading_source),
             selectedLabel = stringResource(compass.headingSourceMode.localizedLabelResource()),
             options =

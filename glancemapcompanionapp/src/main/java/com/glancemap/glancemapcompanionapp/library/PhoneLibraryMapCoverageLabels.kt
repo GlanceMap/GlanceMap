@@ -35,15 +35,15 @@ internal fun libraryMapCoverageText(
 }
 
 @Composable
-internal fun libraryMapCoverageLabels(coverage: PhoneLibraryMapCoverage?) {
+internal fun LibraryMapCoverageLabels(coverage: PhoneLibraryMapCoverage?) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        libraryMapCoverageLabel(
+        LibraryMapCoverageLabel(
             R.string.library_offline_elevation,
             Icons.Filled.Landscape,
             coverage?.requiredElevationTiles,
             coverage?.availableElevationTiles ?: 0,
         )
-        libraryMapCoverageLabel(
+        LibraryMapCoverageLabel(
             R.string.library_offline_routing,
             Icons.AutoMirrored.Filled.AltRoute,
             coverage?.requiredRoutingFiles,
@@ -53,7 +53,7 @@ internal fun libraryMapCoverageLabels(coverage: PhoneLibraryMapCoverage?) {
 }
 
 @Composable
-private fun libraryMapCoverageLabel(
+private fun LibraryMapCoverageLabel(
     label: Int,
     icon: ImageVector,
     required: Int?,

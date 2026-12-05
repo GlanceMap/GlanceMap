@@ -36,7 +36,7 @@ class PhoneLibraryOfflineUiTest {
         val filter = mutableStateOf(PhoneLibraryFilter.MAPS)
         composeRule.setContent {
             MaterialTheme {
-                libraryPanelContent(
+                LibraryPanelContent(
                     PhoneLibraryListState(emptyList(), filter.value),
                     state.value,
                     libraryTestMapActions(state),
@@ -71,7 +71,7 @@ class PhoneLibraryOfflineUiTest {
             )
         composeRule.setContent {
             MaterialTheme {
-                libraryPanelContent(
+                LibraryPanelContent(
                     PhoneLibraryListState(listOf(file), PhoneLibraryFilter.BUNDLES),
                     state.value,
                     mapActions.copy(
@@ -113,7 +113,7 @@ class PhoneLibraryOfflineUiTest {
             )
         composeRule.setContent {
             MaterialTheme {
-                libraryPanelContent(
+                LibraryPanelContent(
                     PhoneLibraryListState(listOf(area), PhoneLibraryFilter.BUNDLES),
                     state.value,
                     libraryTestMapActions(state),

@@ -51,16 +51,16 @@ internal fun PhoneRouteToolsPanel(
                 Text(stringResource(R.string.stage_plan_across_days))
             }
         }
-        phoneRouteBackendSelector(state.onlineRouting, actions.onOnlineRouting)
-        phoneRouteToolKindSelector(
+        PhoneRouteBackendSelector(state.onlineRouting, actions.onOnlineRouting)
+        PhoneRouteToolKindSelector(
             selected = state.toolKind,
             canModify = state.editableRoutes.any(PhoneMapGpxItem::isEditable),
             onSelected = actions.onChooseToolKind,
         )
         when (state.mode) {
-            PhoneRouteCreationMode.EXTEND_ROUTE_TO_DESTINATION -> routeToolsExtend(state, actions)
-            PhoneRouteCreationMode.COORDINATES -> routeToolsCoordinates(state, currentLocationAvailable, actions)
-            PhoneRouteCreationMode.MODIFY_ROUTE -> routeToolsModify(state, actions)
+            PhoneRouteCreationMode.EXTEND_ROUTE_TO_DESTINATION -> RouteToolsExtend(state, actions)
+            PhoneRouteCreationMode.COORDINATES -> RouteToolsCoordinates(state, currentLocationAvailable, actions)
+            PhoneRouteCreationMode.MODIFY_ROUTE -> RouteToolsModify(state, actions)
             // Built on the map, so this panel closes.
             PhoneRouteCreationMode.CURRENT_TO_DESTINATION,
             PhoneRouteCreationMode.POINT_A_TO_B,
@@ -80,7 +80,7 @@ internal fun PhoneRouteToolsPanel(
 }
 
 @Composable
-private fun phoneRouteBackendSelector(
+private fun PhoneRouteBackendSelector(
     online: Boolean,
     onOnlineChange: (Boolean) -> Unit,
 ) {
@@ -113,7 +113,7 @@ private fun phoneRouteBackendSelector(
 }
 
 @Composable
-private fun phoneRouteToolKindSelector(
+private fun PhoneRouteToolKindSelector(
     selected: PhoneRouteToolKind,
     canModify: Boolean,
     onSelected: (PhoneRouteToolKind) -> Unit,
@@ -159,16 +159,16 @@ private fun phoneRouteToolKindSelector(
 
 /** Choosing the GPX closes the panel; its destination is then placed on the map. */
 @Composable
-private fun routeToolsExtend(
+private fun RouteToolsExtend(
     state: PhoneRouteToolsUiState,
     actions: PhoneRouteToolsActions,
 ) {
     Text(stringResource(R.string.map_route_tools_extend_hint))
-    routeToolsRouteList(state, actions.onSelectRoute)
+    RouteToolsRouteList(state, actions.onSelectRoute)
 }
 
 @Composable
-private fun routeToolsCoordinates(
+private fun RouteToolsCoordinates(
     state: PhoneRouteToolsUiState,
     currentLocationAvailable: Boolean,
     actions: PhoneRouteToolsActions,
@@ -204,7 +204,7 @@ private fun routeToolsCoordinates(
             Text(stringResource(R.string.map_route_tools_reset_coordinates))
         }
     }
-    routeToolsCreateButton(
+    RouteToolsCreateButton(
         enabled =
             currentLocationAvailable &&
                 state.coordinateLatitude.isNotBlank() &&
@@ -217,7 +217,7 @@ private fun routeToolsCoordinates(
 }
 
 @Composable
-private fun routeToolsModify(
+private fun RouteToolsModify(
     state: PhoneRouteToolsUiState,
     actions: PhoneRouteToolsActions,
 ) {
@@ -236,14 +236,14 @@ private fun routeToolsModify(
             )
         }
     }
-    routeToolsRouteList(state, actions.onSelectRoute)
+    RouteToolsRouteList(state, actions.onSelectRoute)
     Text(stringResource(state.modificationSelectionMessage()))
     if (state.pointA != null || state.pointB != null || state.destination != null) {
         OutlinedButton(onClick = actions.onResetMapPoints, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.map_route_tools_reset_points))
         }
     }
-    routeToolsCreateButton(
+    RouteToolsCreateButton(
         enabled = state.isReadyForModification() && !state.isRouting,
         isRouting = state.isRouting,
         onClick = actions.onCreate,
@@ -252,7 +252,7 @@ private fun routeToolsModify(
 }
 
 @Composable
-private fun routeToolsRouteList(
+private fun RouteToolsRouteList(
     state: PhoneRouteToolsUiState,
     onSelectRoute: (String) -> Unit,
 ) {
@@ -278,7 +278,7 @@ private fun routeToolsRouteList(
 }
 
 @Composable
-private fun routeToolsCreateButton(
+private fun RouteToolsCreateButton(
     enabled: Boolean,
     isRouting: Boolean,
     onClick: () -> Unit,

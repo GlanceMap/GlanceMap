@@ -448,7 +448,7 @@ internal fun PhoneHikeCheckpointLibrary(
         if (missionCheckpoints?.isEmpty() == true && plans.values.flatten().all { it.checkpoints.isEmpty() }) {
             Text(stringResource(R.string.hike_no_checkpoints))
         }
-        missionCheckpointRows(missionCheckpoints.orEmpty(), ui.model != null, controller, onInspectNight, onOpenHike)
+        MissionCheckpointRows(missionCheckpoints.orEmpty(), ui.model != null, controller, onInspectNight, onOpenHike)
         plans.forEach { (routeId, entries) ->
             val checkpoints = entries.flatMap { it.checkpoints }.distinctBy { it.id }
             if (checkpoints.isNotEmpty()) {
@@ -458,7 +458,7 @@ internal fun PhoneHikeCheckpointLibrary(
                 )
             }
             checkpoints.forEach { checkpoint ->
-                checkpointLibraryRow(
+                CheckpointLibraryRow(
                     checkpoint.name,
                     onInspect = {
                         controller.inspectCheckpoint(routeId, checkpoint)
@@ -481,7 +481,7 @@ internal fun PhoneHikeCheckpointLibrary(
 }
 
 @Composable
-private fun missionCheckpointRows(
+private fun MissionCheckpointRows(
     checkpoints: List<MissionLibraryCheckpoint>,
     canReuse: Boolean,
     controller: PhoneHikeViewModel,
@@ -494,7 +494,7 @@ private fun missionCheckpointRows(
             val name =
                 night.day.overnight?.takeIf(String::isNotBlank)
                     ?: stringResource(R.string.library_mission_night, night.day.dayNumber)
-            checkpointLibraryRow(
+            CheckpointLibraryRow(
                 name,
                 onInspect = { onInspectNight(night) },
                 canReuse = canReuse,
@@ -508,7 +508,7 @@ private fun missionCheckpointRows(
 }
 
 @Composable
-private fun checkpointLibraryRow(
+private fun CheckpointLibraryRow(
     name: String,
     onInspect: () -> Unit,
     canReuse: Boolean,

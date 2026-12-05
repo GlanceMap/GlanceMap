@@ -23,7 +23,7 @@ internal data class PhoneMap2DRendererSlots(
 )
 
 @Composable
-internal fun phoneMap2DRendererLayers(
+internal fun PhoneMap2DRendererLayers(
     state: PhoneMap2DRendererState,
     slots: PhoneMap2DRendererSlots,
 ) {

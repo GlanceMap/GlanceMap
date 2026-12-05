@@ -49,7 +49,7 @@ class PhoneMapDistanceMeasurementCardTest {
             val scope = rememberCoroutineScope()
             MaterialTheme {
                 Box(modifier = Modifier.fillMaxSize()) {
-                    phoneMapMetricOverlays(
+                    PhoneMapMetricOverlays(
                         state =
                             PhoneMapMetricOverlayState(
                                 measurement = measurement.value,

@@ -22,8 +22,8 @@ import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapSelectionOverlayState
 import com.glancemap.glancemapcompanionapp.map.search.PhoneMapSearchActions
 import com.glancemap.glancemapcompanionapp.map.search.PhoneMapSearchControlState
 import com.glancemap.glancemapcompanionapp.map.search.PhoneMapSearchUiState
+import com.glancemap.glancemapcompanionapp.map.terrain.PhoneMapTerrainOverlays
 import com.glancemap.glancemapcompanionapp.map.terrain.PhoneMapTerrainOverlaysState
-import com.glancemap.glancemapcompanionapp.map.terrain.phoneMapTerrainOverlays
 import com.glancemap.glancemapcompanionapp.map.worldwind.PhoneWorldWindTiltControl
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -46,7 +46,7 @@ class PhoneMapTerrainOverlaysTest {
         compose.setContent {
             MaterialTheme {
                 Box(Modifier.fillMaxSize()) {
-                    phoneMapTerrainOverlays(
+                    PhoneMapTerrainOverlays(
                         state =
                             PhoneMapTerrainOverlaysState(
                                 common =

@@ -6,19 +6,19 @@
     <ID>ComplexCondition:MapsforgeMapBoundsParser.kt$MapsforgeMapBoundsParser$!minLat.isFinite() || !minLon.isFinite() || !maxLat.isFinite() || !maxLon.isFinite()</ID>
     <ID>ComplexCondition:MapsforgeMapBoundsParser.kt$MapsforgeMapBoundsParser$minLat &lt; -90.0 || maxLat &gt; 90.0 || minLon &lt; -180.0 || maxLon &gt; 180.0</ID>
     <ID>ComplexCondition:OsmOverpassPoiImporter.kt$OsmOverpassPoiImporter$minLon &lt; -180.0 || maxLon &gt; 180.0 || minLat &lt; -90.0 || maxLat &gt; 90.0</ID>
-    <ID>ComplexCondition:RefugesGeoJsonPoiImporter.Support.kt$minLon &lt; -180.0 || maxLon &gt; 180.0 || minLat &lt; -90.0 || maxLat &gt; 90.0</ID>
+    <ID>ComplexCondition:RefugesGeoJsonFields.kt$minLon &lt; -180.0 || maxLon &gt; 180.0 || minLat &lt; -90.0 || maxLat &gt; 90.0</ID>
     <ID>ComplexCondition:RefugesRegionPresetRepository.kt$RefugesRegionPresetRepository$!minLon.isFinite() || !minLat.isFinite() || !maxLon.isFinite() || !maxLat.isFinite()</ID>
     <ID>ComplexCondition:RefugesRegionPresetRepository.kt$RefugesRegionPresetRepository$lon.isFinite() &amp;&amp; lat.isFinite() &amp;&amp; abs(lon) &lt;= 180.0 &amp;&amp; abs(lat) &lt;= 90.0</ID>
     <ID>ComplexCondition:RefugesRegionPresetRepository.kt$RefugesRegionPresetRepository$minLon &lt; -180.0 || maxLon &gt; 180.0 || minLat &lt; -90.0 || maxLat &gt; 90.0</ID>
     <ID>CyclomaticComplexMethod:BatchTransferRunner.kt$BatchTransferRunner$suspend fun runBatch( fileUris: List&lt;Uri&gt;, targetNode: WatchNode, strategyFactory: TransferStrategyFactory, )</ID>
-    <ID>CyclomaticComplexMethod:FilePickerScreen.Sections.kt$@Composable internal fun FilePickerTransferSection( adaptive: CompanionAdaptiveSpec, uiState: FileTransferUiState, uiLocked: Boolean, isAllowedSelection: Boolean, transferSessionActive: Boolean, cancellingTransfer: Boolean, waitingForReconnect: Boolean, debugCaptureState: PhoneDebugCaptureState, onSend: () -&gt; Unit, onResume: () -&gt; Unit, onPause: () -&gt; Unit, onCancelRequested: () -&gt; Unit, )</ID>
+    <ID>CyclomaticComplexMethod:FilePickerSections.kt$@Composable internal fun FilePickerTransferSection( adaptive: CompanionAdaptiveSpec, uiState: FileTransferUiState, uiLocked: Boolean, isAllowedSelection: Boolean, transferSessionActive: Boolean, cancellingTransfer: Boolean, waitingForReconnect: Boolean, debugCaptureState: PhoneDebugCaptureState, onSend: () -&gt; Unit, onResume: () -&gt; Unit, onPause: () -&gt; Unit, onCancelRequested: () -&gt; Unit, )</ID>
     <ID>CyclomaticComplexMethod:FileTransferService.kt$FileTransferService$private fun handleStatusUpdate(data: ByteArray)</ID>
     <ID>CyclomaticComplexMethod:HttpTransferServer.kt$HttpTransferServer$private suspend fun handleDownload( call: io.ktor.server.application.ApplicationCall, active: ActiveDownload, )</ID>
     <ID>CyclomaticComplexMethod:MessageClientStrategy.kt$MessageClientStrategy$override suspend fun transfer( context: Context, fileUri: Uri, targetNodeId: String, metadata: TransferMetadata, ackDeferred: CompletableDeferred&lt;TransferResult&gt;, awaitIfPaused: suspend () -&gt; Unit, onProgress: (Float, String) -&gt; Unit, ): TransferResult</ID>
     <ID>CyclomaticComplexMethod:OsmOverpassPoiImporter.kt$OsmOverpassPoiImporter$private fun fetchTilePointsOnce( bbox: BBox, tileLabel: String, requestLabel: String, selectedCategories: List&lt;OsmPoiImportCategory&gt;, segment: OsmOverpassProgressSegment, reportProgress: ((percent: Int, status: String) -&gt; Unit)?, ): List&lt;PoiSqlitePoint&gt;</ID>
     <ID>CyclomaticComplexMethod:OsmOverpassPoiImporter.kt$OsmOverpassPoiImporter$private fun parseBbox(input: String): BBox</ID>
     <ID>CyclomaticComplexMethod:OsmOverpassPoiImporter.kt$OsmOverpassPoiImporter$private fun parseOverpassResponse( body: String, tileLabel: String, segment: OsmOverpassProgressSegment, reportProgress: ((percent: Int, status: String) -&gt; Unit)?, ): List&lt;PoiSqlitePoint&gt;</ID>
-    <ID>CyclomaticComplexMethod:RefugesGeoJsonPoiImporter.Support.kt$internal fun parseBbox(input: String): BBox</ID>
+    <ID>CyclomaticComplexMethod:RefugesGeoJsonFields.kt$internal fun parseBbox(input: String): BBox</ID>
     <ID>CyclomaticComplexMethod:RefugesGeoJsonPoiImporter.kt$RefugesGeoJsonPoiImporter$private fun inferPoiTag( typeLabel: String, sym: String, icon: String, ): Pair&lt;String, String&gt;</ID>
     <ID>CyclomaticComplexMethod:RefugesGeoJsonPoiImporter.kt$RefugesGeoJsonPoiImporter$private fun parsePoints( root: JSONObject, allowedTypeIds: Set&lt;Int&gt;, ): List&lt;ParsedPoint&gt;</ID>
     <ID>CyclomaticComplexMethod:TransferTextFormatter.kt$TransferTextFormatter$fun buildNotificationPresentation( rawText: String, progress: Int, isPaused: Boolean, showTechnicalDetails: Boolean, ): NotificationTextPresentation</ID>
@@ -33,9 +33,9 @@
     <ID>LargeClass:OsmOverpassPoiImporter.kt$OsmOverpassPoiImporter</ID>
     <ID>LargeClass:RefugesGeoJsonPoiImporter.kt$RefugesGeoJsonPoiImporter</ID>
     <ID>LongMethod:BatchTransferRunner.kt$BatchTransferRunner$suspend fun runBatch( fileUris: List&lt;Uri&gt;, targetNode: WatchNode, strategyFactory: TransferStrategyFactory, )</ID>
-    <ID>LongMethod:FilePickerScreen.Sections.kt$@Composable internal fun FilePickerDownloadSection( context: Context, adaptive: CompanionAdaptiveSpec, uiLocked: Boolean, hasNotificationPermission: Boolean, hasBluetoothConnectPermission: Boolean, canRefreshLastRefuges: Boolean, canRefreshLastRouting: Boolean, mapDownloadSources: List&lt;ExternalDownloadSource&gt;, showMapSourcesMenu: Boolean, onShowMapSourcesMenuChange: (Boolean) -&gt; Unit, showRefugesMenu: Boolean, onShowRefugesMenuChange: (Boolean) -&gt; Unit, showRoutingMenu: Boolean, onShowRoutingMenuChange: (Boolean) -&gt; Unit, onRequestMissingPermissions: () -&gt; Unit, onShowManagePhoneFiles: () -&gt; Unit, onShowRefugesDialog: () -&gt; Unit, onShowRoutingDialog: () -&gt; Unit, onRefreshLastRefuges: () -&gt; Unit, onRefreshLastRouting: () -&gt; Unit, )</ID>
-    <ID>LongMethod:FilePickerScreen.Sections.kt$@Composable internal fun FilePickerHistorySection( adaptive: CompanionAdaptiveSpec, uiState: FileTransferUiState, historyListState: LazyListState, onClearHistory: () -&gt; Unit, )</ID>
-    <ID>LongMethod:FilePickerScreen.Sections.kt$@Composable internal fun FilePickerTransferSection( adaptive: CompanionAdaptiveSpec, uiState: FileTransferUiState, uiLocked: Boolean, isAllowedSelection: Boolean, transferSessionActive: Boolean, cancellingTransfer: Boolean, waitingForReconnect: Boolean, debugCaptureState: PhoneDebugCaptureState, onSend: () -&gt; Unit, onResume: () -&gt; Unit, onPause: () -&gt; Unit, onCancelRequested: () -&gt; Unit, )</ID>
+    <ID>LongMethod:FilePickerSections.kt$@Composable internal fun FilePickerDownloadSection( context: Context, adaptive: CompanionAdaptiveSpec, uiLocked: Boolean, hasNotificationPermission: Boolean, hasBluetoothConnectPermission: Boolean, canRefreshLastRefuges: Boolean, canRefreshLastRouting: Boolean, mapDownloadSources: List&lt;ExternalDownloadSource&gt;, showMapSourcesMenu: Boolean, onShowMapSourcesMenuChange: (Boolean) -&gt; Unit, showRefugesMenu: Boolean, onShowRefugesMenuChange: (Boolean) -&gt; Unit, showRoutingMenu: Boolean, onShowRoutingMenuChange: (Boolean) -&gt; Unit, onRequestMissingPermissions: () -&gt; Unit, onShowManagePhoneFiles: () -&gt; Unit, onShowRefugesDialog: () -&gt; Unit, onShowRoutingDialog: () -&gt; Unit, onRefreshLastRefuges: () -&gt; Unit, onRefreshLastRouting: () -&gt; Unit, )</ID>
+    <ID>LongMethod:FilePickerSections.kt$@Composable internal fun FilePickerHistorySection( adaptive: CompanionAdaptiveSpec, uiState: FileTransferUiState, historyListState: LazyListState, onClearHistory: () -&gt; Unit, )</ID>
+    <ID>LongMethod:FilePickerSections.kt$@Composable internal fun FilePickerTransferSection( adaptive: CompanionAdaptiveSpec, uiState: FileTransferUiState, uiLocked: Boolean, isAllowedSelection: Boolean, transferSessionActive: Boolean, cancellingTransfer: Boolean, waitingForReconnect: Boolean, debugCaptureState: PhoneDebugCaptureState, onSend: () -&gt; Unit, onResume: () -&gt; Unit, onPause: () -&gt; Unit, onCancelRequested: () -&gt; Unit, )</ID>
     <ID>LongMethod:FileTransferService.kt$FileTransferService$private fun handleStatusUpdate(data: ByteArray)</ID>
     <ID>LongMethod:FileTransferService.kt$FileTransferService$private fun startBatchTransfer( fileUris: List&lt;Uri&gt;, targetNode: WatchNode, )</ID>
     <ID>LongMethod:FileTransferUriSupport.kt$internal suspend fun prepareSelectedUrisForTransfer( context: Context, uris: List&lt;Uri&gt;, refugesImporter: RefugesGeoJsonPoiImporter, gpxWaypointPoiImporter: GpxWaypointPoiImporter, maxGeoJsonImportBytes: Long, maxGpxWaypointImportBytes: Long, ): PreparedUriSelection</ID>
@@ -55,11 +55,11 @@
     <ID>LongMethod:TransferTextFormatter.kt$TransferTextFormatter$fun buildNotificationPresentation( rawText: String, progress: Int, isPaused: Boolean, showTechnicalDetails: Boolean, ): NotificationTextPresentation</ID>
     <ID>LongMethod:TransferUtils.kt$TransferUtils$fun getWifiIpAddress(context: Context): String?</ID>
     <ID>LongParameterList:BRouterTileDownloader.kt$BRouterTileDownloader$( tileName: String, target: File, forceRefresh: Boolean, step: Int, totalSteps: Int, reportProgress: (fraction: Double, status: String, detail: String) -&gt; Unit, )</ID>
-    <ID>LongParameterList:FilePickerScreen.Components.kt$( label: String, buttonHeight: Dp, iconSize: Dp, onClick: () -&gt; Unit, enabled: Boolean, modifier: Modifier = Modifier, icon: @Composable () -&gt; Unit, )</ID>
-    <ID>LongParameterList:FilePickerScreen.Components.kt$( title: String, modifier: Modifier = Modifier, containerPadding: PaddingValues = PaddingValues(10.dp), titleContentSpacing: Dp = 6.dp, headerAction: (@Composable RowScope.() -&gt; Unit)? = null, content: @Composable ColumnScope.() -&gt; Unit, )</ID>
-    <ID>LongParameterList:FilePickerScreen.Dialogs.kt$( context: Context, viewModel: FileTransferViewModel, uiState: FileTransferUiState, uiLocked: Boolean, isLoadingPhoneStoredFiles: Boolean, isClearingPhoneStoredFiles: Boolean, onIsClearingPhoneStoredFilesChange: (Boolean) -&gt; Unit, phoneStoredFilesSummary: PhoneStoredFilesSummary, onRefreshRequested: () -&gt; Unit, onDismiss: () -&gt; Unit, coroutineScope: CoroutineScope, )</ID>
-    <ID>LongParameterList:FilePickerScreen.Sections.kt$( adaptive: CompanionAdaptiveSpec, uiState: FileTransferUiState, uiLocked: Boolean, isAllowedSelection: Boolean, transferSessionActive: Boolean, cancellingTransfer: Boolean, waitingForReconnect: Boolean, debugCaptureState: PhoneDebugCaptureState, onSend: () -&gt; Unit, onResume: () -&gt; Unit, onPause: () -&gt; Unit, onCancelRequested: () -&gt; Unit, )</ID>
-    <ID>LongParameterList:FilePickerScreen.Sections.kt$( context: Context, adaptive: CompanionAdaptiveSpec, uiLocked: Boolean, hasNotificationPermission: Boolean, hasBluetoothConnectPermission: Boolean, canRefreshLastRefuges: Boolean, canRefreshLastRouting: Boolean, mapDownloadSources: List&lt;ExternalDownloadSource&gt;, showMapSourcesMenu: Boolean, onShowMapSourcesMenuChange: (Boolean) -&gt; Unit, showRefugesMenu: Boolean, onShowRefugesMenuChange: (Boolean) -&gt; Unit, showRoutingMenu: Boolean, onShowRoutingMenuChange: (Boolean) -&gt; Unit, onRequestMissingPermissions: () -&gt; Unit, onShowManagePhoneFiles: () -&gt; Unit, onShowRefugesDialog: () -&gt; Unit, onShowRoutingDialog: () -&gt; Unit, onRefreshLastRefuges: () -&gt; Unit, onRefreshLastRouting: () -&gt; Unit, )</ID>
+    <ID>LongParameterList:FilePickerComponents.kt$( label: String, buttonHeight: Dp, iconSize: Dp, onClick: () -&gt; Unit, enabled: Boolean, modifier: Modifier = Modifier, icon: @Composable () -&gt; Unit, )</ID>
+    <ID>LongParameterList:FilePickerComponents.kt$( title: String, modifier: Modifier = Modifier, containerPadding: PaddingValues = PaddingValues(10.dp), titleContentSpacing: Dp = 6.dp, headerAction: (@Composable RowScope.() -&gt; Unit)? = null, content: @Composable ColumnScope.() -&gt; Unit, )</ID>
+    <ID>LongParameterList:FilePickerDialogs.kt$( context: Context, viewModel: FileTransferViewModel, uiState: FileTransferUiState, uiLocked: Boolean, isLoadingPhoneStoredFiles: Boolean, isClearingPhoneStoredFiles: Boolean, onIsClearingPhoneStoredFilesChange: (Boolean) -&gt; Unit, phoneStoredFilesSummary: PhoneStoredFilesSummary, onRefreshRequested: () -&gt; Unit, onDismiss: () -&gt; Unit, coroutineScope: CoroutineScope, )</ID>
+    <ID>LongParameterList:FilePickerSections.kt$( adaptive: CompanionAdaptiveSpec, uiState: FileTransferUiState, uiLocked: Boolean, isAllowedSelection: Boolean, transferSessionActive: Boolean, cancellingTransfer: Boolean, waitingForReconnect: Boolean, debugCaptureState: PhoneDebugCaptureState, onSend: () -&gt; Unit, onResume: () -&gt; Unit, onPause: () -&gt; Unit, onCancelRequested: () -&gt; Unit, )</ID>
+    <ID>LongParameterList:FilePickerSections.kt$( context: Context, adaptive: CompanionAdaptiveSpec, uiLocked: Boolean, hasNotificationPermission: Boolean, hasBluetoothConnectPermission: Boolean, canRefreshLastRefuges: Boolean, canRefreshLastRouting: Boolean, mapDownloadSources: List&lt;ExternalDownloadSource&gt;, showMapSourcesMenu: Boolean, onShowMapSourcesMenuChange: (Boolean) -&gt; Unit, showRefugesMenu: Boolean, onShowRefugesMenuChange: (Boolean) -&gt; Unit, showRoutingMenu: Boolean, onShowRoutingMenuChange: (Boolean) -&gt; Unit, onRequestMissingPermissions: () -&gt; Unit, onShowManagePhoneFiles: () -&gt; Unit, onShowRefugesDialog: () -&gt; Unit, onShowRoutingDialog: () -&gt; Unit, onRefreshLastRefuges: () -&gt; Unit, onRefreshLastRouting: () -&gt; Unit, )</ID>
     <ID>LongParameterList:FileTransferUriSupport.kt$( context: Context, uris: List&lt;Uri&gt;, refugesImporter: RefugesGeoJsonPoiImporter, gpxWaypointPoiImporter: GpxWaypointPoiImporter, maxGeoJsonImportBytes: Long, maxGpxWaypointImportBytes: Long, )</ID>
     <ID>LongParameterList:FileTransferViewModel.kt$FileTransferViewModel$( context: Context, bbox: String, fileName: String, source: PoiImportSource, enrichWithOsm: Boolean, selectedRefugesTypeIds: Set&lt;Int&gt; = RefugesGeoJsonPoiImporter.defaultPointTypeIds(), selectedOsmCategoryIds: Set&lt;String&gt; = defaultOsmPoiCategoryIds(), appendToSelection: Boolean = true, )</ID>
     <ID>LongParameterList:OsmOverpassPoiImporter.kt$OsmOverpassPoiImporter$( bbox: BBox, tileLabel: String, requestLabel: String, selectedCategories: List&lt;OsmPoiImportCategory&gt;, segment: OsmOverpassProgressSegment, reportProgress: ((percent: Int, status: String) -&gt; Unit)?, )</ID>
@@ -126,26 +126,26 @@
     <ID>NestedBlockDepth:FileTransferUriSupport.kt$internal suspend fun prepareSelectedUrisForTransfer( context: Context, uris: List&lt;Uri&gt;, refugesImporter: RefugesGeoJsonPoiImporter, gpxWaypointPoiImporter: GpxWaypointPoiImporter, maxGeoJsonImportBytes: Long, maxGpxWaypointImportBytes: Long, ): PreparedUriSelection</ID>
     <ID>NestedBlockDepth:OsmOverpassPoiImporter.kt$OsmOverpassPoiImporter$private fun readResponseText( stream: InputStream?, maxBytes: Int, contentLength: Long = -1L, onProgress: ((bytesRead: Long, expectedBytes: Long) -&gt; Unit)? = null, ): String</ID>
     <ID>NestedBlockDepth:TransferUtils.kt$TransferUtils$fun getWifiIpAddress(context: Context): String?</ID>
-    <ID>ReturnCount:BatchTransferRunner.Support.kt$internal fun areClearlyDifferentPrivateSubnets( lhs: String, rhs: String, ): Boolean</ID>
-    <ID>ReturnCount:BatchTransferRunner.Support.kt$internal fun hasMeaningfulFreshHttpRetryProgress( previousSentBytes: Long?, currentSentBytes: Long?, totalSize: Long, ): Boolean</ID>
-    <ID>ReturnCount:BatchTransferRunner.Support.kt$internal fun isLikelyDifferentSubnetHttpFailure(message: String): Boolean</ID>
-    <ID>ReturnCount:BatchTransferRunner.Support.kt$internal fun shouldFallbackToChannel( strategy: TransferStrategy, fileSize: Long, result: TransferResult, ): Boolean</ID>
-    <ID>ReturnCount:BatchTransferRunner.Support.kt$private fun parsePrivateIpv4(ip: String): IntArray?</ID>
+    <ID>ReturnCount:BatchTransferDecisions.kt$internal fun areClearlyDifferentPrivateSubnets( lhs: String, rhs: String, ): Boolean</ID>
+    <ID>ReturnCount:BatchTransferDecisions.kt$internal fun hasMeaningfulFreshHttpRetryProgress( previousSentBytes: Long?, currentSentBytes: Long?, totalSize: Long, ): Boolean</ID>
+    <ID>ReturnCount:BatchTransferDecisions.kt$internal fun isLikelyDifferentSubnetHttpFailure(message: String): Boolean</ID>
+    <ID>ReturnCount:BatchTransferDecisions.kt$internal fun shouldFallbackToChannel( strategy: TransferStrategy, fileSize: Long, result: TransferResult, ): Boolean</ID>
+    <ID>ReturnCount:BatchTransferDecisions.kt$private fun parsePrivateIpv4(ip: String): IntArray?</ID>
     <ID>ReturnCount:DiagnosticsEmailListenerService.kt$DiagnosticsEmailListenerService$override fun onMessageReceived(messageEvent: MessageEvent)</ID>
     <ID>ReturnCount:FileExistenceChecker.kt$FileExistenceChecker$suspend fun awaitResponsive( nodeId: String, timeoutMs: Long, reason: String, prewarm: Boolean = true, ): Boolean</ID>
     <ID>ReturnCount:FileExistenceChecker.kt$FileExistenceChecker$suspend fun checkBatch( nodeId: String, fileNames: List&lt;String&gt;, ): List&lt;Boolean&gt;?</ID>
     <ID>ReturnCount:GpxWaypointPoiImporter.kt$GpxWaypointPoiImporter$private fun isLikelyNavigationInstruction( name: String?, description: String?, type: String?, ): Boolean</ID>
     <ID>ReturnCount:HttpTransferServer.kt$HttpTransferServer$private fun parseRange( rangeHeader: String?, totalSize: Long, ): Pair&lt;Long, Long&gt;?</ID>
     <ID>ReturnCount:LiveTrackingService.kt$LiveTrackingService$private fun resumeTracking()</ID>
-    <ID>ReturnCount:OsmOverpassPoiImporter.Support.kt$internal fun sanitizeRemoteHttpDetail(body: String): String</ID>
     <ID>ReturnCount:OsmOverpassPoiImporter.kt$OsmOverpassPoiImporter$private fun classify(tags: Map&lt;String, String&gt;): String?</ID>
     <ID>ReturnCount:OsmOverpassPoiImporter.kt$OsmOverpassPoiImporter$private fun formatByteCount(bytes: Long): String</ID>
     <ID>ReturnCount:OsmOverpassPoiImporter.kt$OsmOverpassPoiImporter$private fun resolveDownloadFraction( bytesRead: Long, expectedBytes: Long, maxBytes: Int, ): Double</ID>
     <ID>ReturnCount:OsmOverpassPoiImporter.kt$OsmOverpassPoiImporter$private fun resolveLatLon(element: JSONObject): Pair&lt;Double, Double&gt;?</ID>
     <ID>ReturnCount:OsmOverpassPoiImporter.kt$OsmOverpassPoiImporter$private fun shouldAdaptiveSplitOverpassFailure(error: Throwable): Boolean</ID>
+    <ID>ReturnCount:OsmOverpassRequests.kt$internal fun sanitizeRemoteHttpDetail(body: String): String</ID>
     <ID>ReturnCount:PoiSqliteCodec.kt$PoiSqliteStreamingWriter$fun append(point: PoiSqlitePoint): Boolean</ID>
-    <ID>ReturnCount:RefugesGeoJsonPoiImporter.Support.kt$internal fun parseLongValue(vararg values: Any?): Long?</ID>
-    <ID>ReturnCount:RefugesGeoJsonPoiImporter.Support.kt$internal fun parseStringValue(vararg values: Any?): String?</ID>
+    <ID>ReturnCount:RefugesGeoJsonFields.kt$internal fun parseLongValue(vararg values: Any?): Long?</ID>
+    <ID>ReturnCount:RefugesGeoJsonFields.kt$internal fun parseStringValue(vararg values: Any?): String?</ID>
     <ID>ReturnCount:RefugesRegionPresetRepository.kt$RefugesRegionPresetRepository$private fun computeBBoxFromGeometry(geometry: JSONObject?): String?</ID>
     <ID>ReturnCount:RefugesRegionPresetRepository.kt$RefugesRegionPresetRepository$private fun formatBbox( minLon: Double, minLat: Double, maxLon: Double, maxLat: Double, ): String?</ID>
     <ID>ReturnCount:RefugesRegionPresetRepository.kt$RefugesRegionPresetRepository$private fun normalizeBboxString(value: String): String?</ID>
@@ -163,7 +163,7 @@
     <ID>ThrowsCount:OsmOverpassPoiImporter.kt$OsmOverpassPoiImporter$private fun parseBbox(input: String): BBox</ID>
     <ID>ThrowsCount:OsmOverpassPoiImporter.kt$OsmOverpassPoiImporter$private fun readResponseText( stream: InputStream?, maxBytes: Int, contentLength: Long = -1L, onProgress: ((bytesRead: Long, expectedBytes: Long) -&gt; Unit)? = null, ): String</ID>
     <ID>ThrowsCount:OsmOverpassPoiImporter.kt$OsmOverpassPoiImporter$private suspend fun fetchTilePointsWithRetry( tile: BBox, tileLabel: String, requestLabel: String, tileIndex: Int, totalTiles: Int, selectedCategories: List&lt;OsmPoiImportCategory&gt;, segment: OsmOverpassProgressSegment, reportProgress: ((percent: Int, status: String) -&gt; Unit)?, ): List&lt;PoiSqlitePoint&gt;</ID>
-    <ID>ThrowsCount:RefugesGeoJsonPoiImporter.Support.kt$internal fun parseBbox(input: String): BBox</ID>
+    <ID>ThrowsCount:RefugesGeoJsonFields.kt$internal fun parseBbox(input: String): BBox</ID>
     <ID>TooGenericExceptionCaught:BRouterTileDownloader.kt$BRouterTileDownloader$error: Throwable</ID>
     <ID>TooGenericExceptionCaught:FileExistenceChecker.kt$FileExistenceChecker$e: Exception</ID>
     <ID>TooGenericExceptionCaught:FileTransferService.kt$FileTransferService$e: Exception</ID>
@@ -176,17 +176,17 @@
     <ID>TooGenericExceptionCaught:TransferUtils.kt$TransferUtils$e: Exception</ID>
     <ID>TooGenericExceptionCaught:WatchFileDeleteRequester.kt$WatchFileDeleteRequester$e: Exception</ID>
     <ID>TooManyFunctions:BRouterTileDownloader.kt$BRouterTileDownloader</ID>
-    <ID>TooManyFunctions:BatchTransferRunner.Support.kt$com.glancemap.glancemapcompanionapp.transfer.service.internal.BatchTransferRunner.Support.kt</ID>
+    <ID>TooManyFunctions:BatchTransferDecisions.kt$com.glancemap.glancemapcompanionapp.transfer.service.internal.BatchTransferDecisions.kt</ID>
     <ID>TooManyFunctions:BatchTransferRunner.kt$BatchTransferRunner</ID>
     <ID>TooManyFunctions:FileExistenceChecker.kt$FileExistenceChecker</ID>
-    <ID>TooManyFunctions:FilePickerScreen.Support.kt$com.glancemap.glancemapcompanionapp.filepicker.FilePickerScreen.Support.kt</ID>
+    <ID>TooManyFunctions:FilePickerSupport.kt$com.glancemap.glancemapcompanionapp.filepicker.FilePickerSupport.kt</ID>
     <ID>TooManyFunctions:FileTransferService.kt$FileTransferService : LifecycleService</ID>
     <ID>TooManyFunctions:FileTransferUriSupport.kt$com.glancemap.glancemapcompanionapp.transfer.FileTransferUriSupport.kt</ID>
     <ID>TooManyFunctions:FileTransferViewModel.kt$FileTransferViewModel : ViewModel</ID>
     <ID>TooManyFunctions:GpxWaypointPoiImporter.kt$GpxWaypointPoiImporter</ID>
     <ID>TooManyFunctions:LiveTrackingHelpers.kt$com.glancemap.glancemapcompanionapp.livetracking.LiveTrackingHelpers.kt</ID>
     <ID>TooManyFunctions:OsmOverpassPoiImporter.kt$OsmOverpassPoiImporter</ID>
-    <ID>TooManyFunctions:RefugesGeoJsonPoiImporter.Support.kt$com.glancemap.glancemapcompanionapp.refuges.RefugesGeoJsonPoiImporter.Support.kt</ID>
+    <ID>TooManyFunctions:RefugesGeoJsonFields.kt$com.glancemap.glancemapcompanionapp.refuges.RefugesGeoJsonFields.kt</ID>
     <ID>TooManyFunctions:RefugesGeoJsonPoiImporter.kt$RefugesGeoJsonPoiImporter</ID>
     <ID>TooManyFunctions:RefugesRegionPresetRepository.kt$RefugesRegionPresetRepository</ID>
     <ID>TooManyFunctions:TransferUtils.kt$TransferUtils</ID>
@@ -205,7 +205,7 @@
     <ID>UseCheckOrError:PoiSqliteCodec.kt$PoiSqliteCodec$throw IllegalStateException("Missing POI category mapping.")</ID>
     <ID>UseCheckOrError:PoiSqliteCodec.kt$PoiSqliteCodec$throw IllegalStateException("No POI points to write.")</ID>
     <ID>UseCheckOrError:PoiSqliteCodec.kt$PoiSqliteStreamingWriter$throw IllegalStateException("No POI points to write.")</ID>
-    <ID>UseCheckOrError:RefugesGeoJsonPoiImporter.Support.kt$throw IllegalStateException( "Refuges response is too large. Please use a smaller area.", )</ID>
+    <ID>UseCheckOrError:RefugesGeoJsonFields.kt$throw IllegalStateException( "Refuges response is too large. Please use a smaller area.", )</ID>
     <ID>UseCheckOrError:RefugesGeoJsonPoiImporter.kt$RefugesGeoJsonPoiImporter$throw IllegalStateException( "Refuges API failed ($code). ${detail.ifBlank { "Please try again." }}", )</ID>
     <ID>UseCheckOrError:RefugesGeoJsonPoiImporter.kt$RefugesGeoJsonPoiImporter$throw IllegalStateException("Missing POI category mapping.")</ID>
     <ID>UseCheckOrError:RefugesGeoJsonPoiImporter.kt$RefugesGeoJsonPoiImporter$throw IllegalStateException("No Refuges.info points found in this area.")</ID>
@@ -226,9 +226,9 @@
     <ID>UseRequire:OsmOverpassPoiImporter.kt$OsmOverpassPoiImporter$throw IllegalArgumentException("BBox must be: minLon,minLat,maxLon,maxLat")</ID>
     <ID>UseRequire:OsmOverpassPoiImporter.kt$OsmOverpassPoiImporter$throw IllegalArgumentException("Select at least one OSM category.")</ID>
     <ID>UseRequire:PoiFileMerger.kt$PoiFileMerger$throw IllegalArgumentException("No source POI files provided for merge.")</ID>
-    <ID>UseRequire:RefugesGeoJsonPoiImporter.Support.kt$throw IllegalArgumentException( "Selected area is too large. Please choose a smaller region.", )</ID>
-    <ID>UseRequire:RefugesGeoJsonPoiImporter.Support.kt$throw IllegalArgumentException("BBox coordinates are out of valid range.")</ID>
-    <ID>UseRequire:RefugesGeoJsonPoiImporter.Support.kt$throw IllegalArgumentException("BBox min values must be smaller than max values.")</ID>
-    <ID>UseRequire:RefugesGeoJsonPoiImporter.Support.kt$throw IllegalArgumentException("BBox must be: minLon,minLat,maxLon,maxLat")</ID>
+    <ID>UseRequire:RefugesGeoJsonFields.kt$throw IllegalArgumentException( "Selected area is too large. Please choose a smaller region.", )</ID>
+    <ID>UseRequire:RefugesGeoJsonFields.kt$throw IllegalArgumentException("BBox coordinates are out of valid range.")</ID>
+    <ID>UseRequire:RefugesGeoJsonFields.kt$throw IllegalArgumentException("BBox min values must be smaller than max values.")</ID>
+    <ID>UseRequire:RefugesGeoJsonFields.kt$throw IllegalArgumentException("BBox must be: minLon,minLat,maxLon,maxLat")</ID>
   </CurrentIssues>
 </SmellBaseline>

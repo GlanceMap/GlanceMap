@@ -31,7 +31,7 @@ import com.glancemap.glancemapcompanionapp.map.tools.MapToolsPanelState
  * title, and everything else lives in the menu.
  */
 @Composable
-internal fun libraryOfflineMapRow(
+internal fun LibraryOfflineMapRow(
     row: PhoneLibraryRowState,
     item: PhoneLibraryItem.OfflineMap,
     state: MapToolsPanelState,
@@ -64,16 +64,16 @@ internal fun libraryOfflineMapRow(
                         style = MaterialTheme.typography.bodySmall,
                     )
                 }
-                libraryMapDataBadges(item, row.enabled) { dataOpen = true }
+                LibraryMapDataBadges(item, row.enabled) { dataOpen = true }
             }
         }
-        libraryOfflineMapMenu(row, item, actions, onDetails) { dataOpen = true }
+        LibraryOfflineMapMenu(row, item, actions, onDetails) { dataOpen = true }
     }
-    if (dataOpen) libraryMapDataDialog(item, state.maps, actions.maps) { dataOpen = false }
+    if (dataOpen) LibraryMapDataDialog(item, state.maps, actions.maps) { dataOpen = false }
 }
 
 @Composable
-private fun libraryOfflineMapMenu(
+private fun LibraryOfflineMapMenu(
     row: PhoneLibraryRowState,
     item: PhoneLibraryItem.OfflineMap,
     actions: MapToolsPanelActions,

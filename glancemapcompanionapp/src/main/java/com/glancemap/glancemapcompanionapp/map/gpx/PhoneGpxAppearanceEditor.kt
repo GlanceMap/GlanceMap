@@ -21,7 +21,7 @@ import com.glancemap.glancemapcompanionapp.map.tools.MapToolsGpxState
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsPanelActions
 
 @Composable
-internal fun phoneGpxGeneralAppearanceSettings(
+internal fun PhoneGpxGeneralAppearanceSettings(
     state: MapToolsGpxState,
     actions: MapToolsPanelActions,
 ) {
@@ -61,7 +61,7 @@ internal data class PhoneGpxAppearanceEditState(
 )
 
 @Composable
-internal fun phoneGpxAppearanceOverrideDialog(
+internal fun PhoneGpxAppearanceOverrideDialog(
     title: String,
     state: PhoneGpxAppearanceEditState,
     onSave: (PhoneGpxAppearanceOverride) -> Unit,
@@ -76,7 +76,7 @@ internal fun phoneGpxAppearanceOverrideDialog(
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 Text(stringResource(R.string.gpx_appearance_inheritance_hint))
                 MapToolsGpxAppearanceSettings(effective) { next -> draft = draft.changedFrom(effective, next) }
-                phoneGpxAppearanceResetControls(draft) { draft = it }
+                PhoneGpxAppearanceResetControls(draft) { draft = it }
             }
         },
         confirmButton = {
@@ -89,7 +89,7 @@ internal fun phoneGpxAppearanceOverrideDialog(
 }
 
 @Composable
-private fun phoneGpxAppearanceResetControls(
+private fun PhoneGpxAppearanceResetControls(
     draft: PhoneGpxAppearanceOverride,
     onChanged: (PhoneGpxAppearanceOverride) -> Unit,
 ) {

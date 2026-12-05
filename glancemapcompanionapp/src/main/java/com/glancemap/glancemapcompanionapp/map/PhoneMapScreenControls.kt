@@ -63,7 +63,7 @@ internal data class PhoneMapControlsActions(
 )
 
 @Composable
-internal fun mapControls(
+internal fun MapControls(
     state: PhoneMapControlsState,
     actions: PhoneMapControlsActions,
 ) {
@@ -72,7 +72,7 @@ internal fun mapControls(
     val toolbarHeight = if (state.toolbarVisible) LocalMapToolbarHeight.current else 0.dp
     Box(modifier = Modifier.fillMaxSize()) {
         if (mapSettings.showTimeOnMap && mapSettings.showsInFullscreen(PhoneFullscreenControl.TIME, fullscreen)) {
-            phoneMapClock(
+            PhoneMapClock(
                 use24Hour = mapSettings.mapTime24Hour,
                 modifier = Modifier.align(Alignment.BottomStart).padding(start = 16.dp, bottom = toolbarHeight + 12.dp),
             )
@@ -92,7 +92,7 @@ internal fun mapControls(
                 )
             }
         }
-        phoneMapTopEndControls(state, actions)
+        PhoneMapTopEndControls(state, actions)
 
         if (state.showModeControl && mapSettings.showsInFullscreen(PhoneFullscreenControl.MODE, fullscreen)) {
             DisposableEffect(Unit) { onDispose { actions.onModeButtonBounds(null) } }
@@ -114,7 +114,7 @@ internal fun mapControls(
 
 /** North indicator above the zoom buttons, in the top end corner. */
 @Composable
-private fun BoxScope.phoneMapTopEndControls(
+private fun BoxScope.PhoneMapTopEndControls(
     state: PhoneMapControlsState,
     actions: PhoneMapControlsActions,
 ) {
@@ -133,7 +133,7 @@ private fun BoxScope.phoneMapTopEndControls(
         horizontalAlignment = Alignment.End,
     ) {
         if (state.northIndicatorVisible && mapSettings.showsInFullscreen(PhoneFullscreenControl.NORTH, fullscreen)) {
-            phoneMapNorthIndicator(
+            PhoneMapNorthIndicator(
                 mapBearingDegrees = state.camera.bearingDegrees,
                 compassHeadingDegrees = state.compassHeadingDegrees,
                 mapMode = state.mapMode,
@@ -145,7 +145,7 @@ private fun BoxScope.phoneMapTopEndControls(
             Spacer(Modifier.height(120.dp))
         }
         if (showZoom) {
-            phoneMapZoomButtons(
+            PhoneMapZoomButtons(
                 settings = mapSettings,
                 onZoomIn = actions.onZoomIn,
                 onZoomOut = actions.onZoomOut,
@@ -157,7 +157,7 @@ private fun BoxScope.phoneMapTopEndControls(
 }
 
 @Composable
-private fun phoneMapNorthIndicator(
+private fun PhoneMapNorthIndicator(
     mapBearingDegrees: Float,
     compassHeadingDegrees: Float?,
     mapMode: PhoneMapMode,
@@ -204,7 +204,7 @@ internal fun BoxScope.phoneMapLiveMetrics(
     val liveDistanceEnabled = mapSettings.liveDistanceEnabled
     if (!liveElevationEnabled && !liveDistanceEnabled) return
 
-    if (liveDistanceEnabled) phoneMapLiveDistanceGuide(position)
+    if (liveDistanceEnabled) PhoneMapLiveDistanceGuide(position)
     PhoneMapLiveMetricChips(
         elevation = formatPhoneMapElevation(elevationMeters ?: Double.NaN, isMetric).takeIf { liveElevationEnabled },
         distance = liveDistance?.let { formatPhoneMapMeasuredDistance(it, isMetric) },
@@ -214,7 +214,7 @@ internal fun BoxScope.phoneMapLiveMetrics(
 }
 
 @Composable
-private fun BoxScope.phoneMapLiveDistanceGuide(position: PhoneMapLiveMetricsPosition) {
+private fun BoxScope.PhoneMapLiveDistanceGuide(position: PhoneMapLiveMetricsPosition) {
     val density = LocalDensity.current
     val reticleStroke = with(density) { 2.dp.toPx() }
     Canvas(modifier = Modifier.fillMaxSize()) {

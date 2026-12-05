@@ -21,7 +21,7 @@ import androidx.compose.ui.test.performScrollTo
 import com.glancemap.glancemapcompanionapp.filepicker.CompanionHomeArea
 import com.glancemap.glancemapcompanionapp.filepicker.CompanionMenuActions
 import com.glancemap.glancemapcompanionapp.filepicker.CompanionMenuState
-import com.glancemap.glancemapcompanionapp.filepicker.companionNavigationDrawer
+import com.glancemap.glancemapcompanionapp.filepicker.CompanionNavigationDrawer
 import com.glancemap.glancemapcompanionapp.library.libraryTestMapActions
 import com.glancemap.glancemapcompanionapp.library.libraryTestMapState
 import com.glancemap.glancemapcompanionapp.map.tools.MapTool
@@ -350,7 +350,7 @@ class TrailDiscoveryUiTest {
         var destination: CompanionHomeArea? = null
         compose.setContent {
             MaterialTheme {
-                companionNavigationDrawer(
+                CompanionNavigationDrawer(
                     DrawerState(DrawerValue.Open),
                     CompanionMenuState(CompanionHomeArea.MAP, false),
                     CompanionMenuActions({ destination = it }, {}, {}, {}),

@@ -38,7 +38,7 @@ internal data class PhoneMapPopupEffectActions(
 )
 
 @Composable
-internal fun phoneMapPopupEffects(
+internal fun PhoneMapPopupEffects(
     inputs: PhoneMapPopupEffectInputs,
     slots: PhoneMapPopupEffectSlots,
     actions: PhoneMapPopupEffectActions,

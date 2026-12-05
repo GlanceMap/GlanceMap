@@ -43,7 +43,7 @@ internal data class PhoneMapRendererSurfaceActions(
 )
 
 @Composable
-internal fun phoneMapRendererSurface(
+internal fun PhoneMapRendererSurface(
     state: PhoneMapRendererSurfaceState,
     actions: PhoneMapRendererSurfaceActions,
 ) {

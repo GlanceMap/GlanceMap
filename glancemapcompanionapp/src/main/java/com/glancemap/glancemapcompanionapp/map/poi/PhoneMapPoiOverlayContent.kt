@@ -30,7 +30,7 @@ import org.maplibre.android.maps.MapLibreMap
 import kotlin.math.roundToInt
 
 @Composable
-internal fun synchronizePoiOverlay(
+internal fun SynchronizePoiOverlay(
     runtime: MapRuntime,
     pois: List<PhoneMapPoi>,
     isVisible: Boolean,
@@ -54,7 +54,7 @@ internal fun synchronizePoiOverlay(
 }
 
 @Composable
-internal fun observePoiViewport(
+internal fun ObservePoiViewport(
     runtime: MapRuntime,
     isVisible: Boolean,
     onViewportChanged: (PhoneMapViewport) -> Unit,
@@ -78,7 +78,7 @@ internal fun observePoiViewport(
 }
 
 @Composable
-internal fun observePoiSelection(
+internal fun ObservePoiSelection(
     runtime: MapRuntime,
     pois: List<PhoneMapPoi>,
     isVisible: Boolean,
@@ -115,7 +115,7 @@ internal fun observePoiSelection(
 }
 
 @Composable
-internal fun BoxScope.phoneMapPoiDetailsCard(
+internal fun BoxScope.PhoneMapPoiDetailsCard(
     poi: PhoneMapPoi,
     isMetric: Boolean,
     onDismiss: () -> Unit,

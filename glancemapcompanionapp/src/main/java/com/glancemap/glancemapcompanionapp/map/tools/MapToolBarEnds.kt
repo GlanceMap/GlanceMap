@@ -34,7 +34,7 @@ import com.glancemap.glancemapcompanionapp.R
  * above four dots shows that a tap returns it to the custom size.
  */
 @Composable
-internal fun mapToolBarResizeGrip(
+internal fun MapToolBarResizeGrip(
     description: String,
     resizeModifier: Modifier,
     onCycleSize: () -> Unit,
@@ -50,7 +50,7 @@ internal fun mapToolBarResizeGrip(
                 .testTag("map-tool-resize-handle"),
         contentAlignment = Alignment.Center,
     ) {
-        mapToolBarGripMark(arrowUp = tapGrows, dotRows = if (tapGrows) 3 else 2)
+        MapToolBarGripMark(arrowUp = tapGrows, dotRows = if (tapGrows) 3 else 2)
     }
 }
 
@@ -59,7 +59,7 @@ internal fun mapToolBarResizeGrip(
  * like the start grip (gesture comes from [resizeModifier]).
  */
 @Composable
-internal fun mapToolBarCloseGrip(
+internal fun MapToolBarCloseGrip(
     resizeModifier: Modifier,
     onClose: () -> Unit,
 ) {
@@ -74,13 +74,13 @@ internal fun mapToolBarCloseGrip(
         contentAlignment = Alignment.Center,
     ) {
         // Dots first and the arrow below, the start grip's mirror image.
-        mapToolBarGripMark(arrowUp = false, arrowBelow = true)
+        MapToolBarGripMark(arrowUp = false, arrowBelow = true)
     }
 }
 
 /** Grip dots ([dotRows] rows of two), with an optional arrow above them or, with [arrowBelow], under them. */
 @Composable
-internal fun mapToolBarGripMark(
+internal fun MapToolBarGripMark(
     arrowUp: Boolean? = null,
     arrowBelow: Boolean = false,
     dotRows: Int = 3,
@@ -100,13 +100,13 @@ internal fun mapToolBarGripMark(
         verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {
         if (!arrowBelow) arrow()
-        mapToolBarGripDots(dotRows)
+        MapToolBarGripDots(dotRows)
         if (arrowBelow) arrow()
     }
 }
 
 @Composable
-private fun mapToolBarGripDots(rows: Int) {
+private fun MapToolBarGripDots(rows: Int) {
     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
         repeat(rows) {
             Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {

@@ -314,7 +314,7 @@ internal fun mapSurface(
             onRendererFailure = { failure -> latest.value.rendererCallbacks.onFailure(failure) },
             onRendererRecovered = { r, c -> latest.value.rendererCallbacks.onRecovered(r, c) },
         )
-    mapSurfaceAndroidView(
+    MapSurfaceAndroidView(
         initialCamera = initialCamera,
         style = PhoneMapLibreStyleKey(onlineSource, onlineProvider, additionalAttribution),
         surfaceMode = surfaceMode,
@@ -328,7 +328,7 @@ internal fun mapSurface(
 
 @Composable
 @Suppress("LongParameterList")
-private fun mapSurfaceAndroidView(
+private fun MapSurfaceAndroidView(
     initialCamera: PhoneMapCameraSnapshot,
     style: PhoneMapLibreStyleKey,
     surfaceMode: PhoneMapLibreSurfaceMode,
@@ -788,7 +788,7 @@ private fun createMapView(
 /** Keeps MapLibre's ordered lifecycle callbacks together rather than splitting the state machine. */
 @Suppress("CyclomaticComplexMethod", "DEPRECATION", "OVERRIDE_DEPRECATION")
 @Composable
-internal fun mapViewLifecycle(
+internal fun MapViewLifecycle(
     mapView: MapView?,
     onMapViewDestroyed: (MapView) -> Unit,
 ) {

@@ -81,7 +81,7 @@ private val blendBarShadowElevation = 4.dp
  * Swap floats on its left and Close on its right, using the same actions as the Layers panel.
  */
 @Composable
-internal fun BoxScope.phoneMapComparisonBlendBar(
+internal fun BoxScope.PhoneMapComparisonBlendBar(
     state: PhoneMapComparisonBlendState,
     toolbarVisible: Boolean,
     actions: PhoneMapComparisonBlendActions,
@@ -99,14 +99,14 @@ internal fun BoxScope.phoneMapComparisonBlendBar(
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        blendBarRoundButton(
+        BlendBarRoundButton(
             Icons.Filled.SwapHoriz,
             stringResource(R.string.map_layer_swap),
             "layer-mix-swap",
             actions.onSwap,
         )
-        blendBarCard(state, actions.onTransparencyChanged, Modifier.weight(1f))
-        blendBarRoundButton(
+        BlendBarCard(state, actions.onTransparencyChanged, Modifier.weight(1f))
+        BlendBarRoundButton(
             Icons.Filled.Close,
             stringResource(R.string.map_layer_clear),
             "layer-mix-close",
@@ -116,7 +116,7 @@ internal fun BoxScope.phoneMapComparisonBlendBar(
 }
 
 @Composable
-private fun blendBarCard(
+private fun BlendBarCard(
     state: PhoneMapComparisonBlendState,
     onTransparencyChanged: (Float) -> Unit,
     modifier: Modifier,
@@ -129,7 +129,7 @@ private fun blendBarCard(
         modifier = modifier.testTag("layer-comparison-mix"),
     ) {
         Column(Modifier.padding(vertical = 4.dp)) {
-            blendBarTextRow(state.baseLabel.name, state.comparisonLabel.name, MaterialTheme.colorScheme.onSurface)
+            BlendBarTextRow(state.baseLabel.name, state.comparisonLabel.name, MaterialTheme.colorScheme.onSurface)
             Slider(
                 value = 100f - state.transparencyPercent,
                 onValueChange = { onTransparencyChanged(100f - it) },
@@ -142,7 +142,7 @@ private fun blendBarCard(
                         .height(28.dp)
                         .semantics { contentDescription = description },
             )
-            blendBarTextRow(
+            BlendBarTextRow(
                 state.baseLabel.detail,
                 state.comparisonLabel.detail,
                 MaterialTheme.colorScheme.onSurfaceVariant,
@@ -160,7 +160,7 @@ internal data class PhoneMapComparisonBlendActions(
 
 /** A's text against the left inset and B's against the right, each with half of the row. */
 @Composable
-private fun blendBarTextRow(
+private fun BlendBarTextRow(
     baseText: String,
     comparisonText: String,
     color: Color,
@@ -186,7 +186,7 @@ private fun blendBarTextRow(
 
 /** Opaque like the card, so it stays readable over any map. */
 @Composable
-private fun blendBarRoundButton(
+private fun BlendBarRoundButton(
     icon: ImageVector,
     label: String,
     tag: String,
@@ -237,7 +237,7 @@ internal data class PhoneMap2DComparisonOverlayInputs(
 )
 
 @Composable
-internal fun BoxScope.phoneMap2DComparisonOverlay(
+internal fun BoxScope.PhoneMap2DComparisonOverlay(
     ui: MutableState<PhoneMapUiState>,
     comparisonTheme: State<PhoneOfflineThemeConfig>,
     inputs: PhoneMap2DComparisonOverlayInputs,
@@ -245,7 +245,7 @@ internal fun BoxScope.phoneMap2DComparisonOverlay(
     val comparisonBase = ui.value.source.asComparisonLayer(inputs.selectedOnlineSource)
     PhoneLayerRecentMapsEffect(comparisonBase, ui.value.comparison.layer)
     if (!inputs.routeBuilderVisible) {
-        phoneMapComparisonBlendOverlay(
+        PhoneMapComparisonBlendOverlay(
             PhoneMapComparisonBlendInput(
                 base = comparisonBase,
                 comparison = ui.value.comparison,
@@ -262,7 +262,7 @@ internal fun BoxScope.phoneMap2DComparisonOverlay(
 
 /** Shows the blend bar while a comparison layer is active. */
 @Composable
-internal fun BoxScope.phoneMapComparisonBlendOverlay(
+internal fun BoxScope.PhoneMapComparisonBlendOverlay(
     input: PhoneMapComparisonBlendInput,
     toolbarVisible: Boolean,
     onComparisonChange: (PhoneMapComparisonState.() -> PhoneMapComparisonState) -> Unit,
@@ -270,7 +270,7 @@ internal fun BoxScope.phoneMapComparisonBlendOverlay(
     val layer = input.comparison.layer ?: return
     // Two themes of one offline map are told apart by theme, everything else by map name.
     val sameMap = layer is PhoneMapComparisonLayer.Offline && layer == input.base
-    phoneMapComparisonBlendBar(
+    PhoneMapComparisonBlendBar(
         state =
             PhoneMapComparisonBlendState(
                 transparencyPercent = input.comparison.transparencyPercent,

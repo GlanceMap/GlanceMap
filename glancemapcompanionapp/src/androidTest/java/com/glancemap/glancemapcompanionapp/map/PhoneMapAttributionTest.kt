@@ -28,7 +28,7 @@ class PhoneMapAttributionTest {
         composeRule.setContent {
             MaterialTheme {
                 Column(Modifier.width(240.dp)) {
-                    phoneMapAttribution(
+                    PhoneMapAttribution(
                         listOf(
                             "<a href=\"https://example.com/base\">Base map</a>",
                             "<a href=\"https://example.com/overlay\">Comparison map</a>",

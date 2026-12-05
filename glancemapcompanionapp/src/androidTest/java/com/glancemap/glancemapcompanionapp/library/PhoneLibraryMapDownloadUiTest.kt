@@ -18,7 +18,7 @@ class PhoneLibraryMapDownloadUiTest {
     fun downloadMapOpensTheRegionDownloadDirectly() {
         val requested = mutableListOf<MapLibraryAction>()
         val actions = libraryTestActions().copy(onMapAction = { action -> requested += action })
-        compose.setContent { libraryDownloadMapButton(actions = actions, enabled = true) }
+        compose.setContent { LibraryDownloadMapButton(actions = actions, enabled = true) }
 
         compose.onNodeWithTag("library-download-map").performClick()
 

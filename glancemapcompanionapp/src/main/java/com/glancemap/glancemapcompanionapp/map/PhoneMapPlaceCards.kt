@@ -9,12 +9,12 @@ import com.glancemap.glancemapcompanionapp.hike.PhoneHikeViewModel
 import com.glancemap.glancemapcompanionapp.map.mapsforge.OfflineFeatureActions
 import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneMapNavigationTarget
 import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapFeature
+import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapFeatureCard
 import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapFeatureKind
 import com.glancemap.glancemapcompanionapp.map.mapsforge.navigationTarget
-import com.glancemap.glancemapcompanionapp.map.mapsforge.phoneOfflineMapFeatureCard
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoi
-import com.glancemap.glancemapcompanionapp.map.poi.phoneMapPoiDetailsCard
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiDetailsCard
 import com.glancemap.glancemapcompanionapp.map.tools.MapTool
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 
@@ -56,13 +56,13 @@ internal data class PhoneMapPlaceOverlaySlots(
 )
 
 @Composable
-internal fun BoxScope.phoneMapPlaceOverlays(
+internal fun BoxScope.PhoneMapPlaceOverlays(
     inputs: PhoneMapPlaceOverlayInputs,
     slots: PhoneMapPlaceOverlaySlots,
     navigate: (PhoneMapNavigationTarget) -> Unit,
     selectPoint: (PhoneMapCoordinate) -> Unit,
 ) {
-    phoneMapPlaceCards(
+    PhoneMapPlaceCards(
         state =
             PhoneMapPlaceCardsState(
                 selectedPoi = slots.cards.selectedPoi.value,
@@ -74,7 +74,7 @@ internal fun BoxScope.phoneMapPlaceOverlays(
         actions = phoneMapPlaceCardActions(slots.cards, navigate, selectPoint),
     )
     slots.checkpoint.value?.let { checkpointId ->
-        phoneMapCheckpointOverlay(
+        PhoneMapCheckpointOverlay(
             state =
                 PhoneMapCheckpointOverlayState(
                     checkpointId = checkpointId,
@@ -113,12 +113,12 @@ internal fun phoneMapPlaceCardActions(
     )
 
 @Composable
-internal fun BoxScope.phoneMapPlaceCards(
+internal fun BoxScope.PhoneMapPlaceCards(
     state: PhoneMapPlaceCardsState,
     actions: PhoneMapPlaceCardsActions,
 ) {
     state.selectedPoi?.let { poi ->
-        phoneMapPoiDetailsCard(
+        PhoneMapPoiDetailsCard(
             poi = poi,
             isMetric = state.isMetric,
             onDismiss = actions.onDismissPoi,
@@ -137,7 +137,7 @@ internal fun BoxScope.phoneMapPlaceCards(
         )
     }
     state.feature?.takeIf { state.selectedPoi == null }?.let { feature ->
-        phoneOfflineMapFeatureCard(
+        PhoneOfflineMapFeatureCard(
             feature = feature,
             isMetric = state.isMetric,
             onDismiss = actions.onDismissFeature,

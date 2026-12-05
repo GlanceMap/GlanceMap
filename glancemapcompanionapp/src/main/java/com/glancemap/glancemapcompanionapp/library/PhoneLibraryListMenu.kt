@@ -120,7 +120,7 @@ internal fun libraryListMenuShown(filter: PhoneLibraryFilter): Boolean = filter 
 
 /** Puts the list menu in the header while this list is shown; a null [state] takes it away. */
 @Composable
-internal fun publishLibraryListMenu(
+internal fun PublishLibraryListMenu(
     state: PhoneLibraryListState?,
     mapState: MapToolsPanelState,
     mapActions: MapToolsPanelActions,
@@ -129,14 +129,14 @@ internal fun publishLibraryListMenu(
 ) {
     val slot = actions.headerMenu ?: return
     val content: (@Composable () -> Unit)? =
-        state?.let { { libraryListMenu(it, mapState, mapActions, browser, actions) } }
+        state?.let { { LibraryListMenu(it, mapState, mapActions, browser, actions) } }
     SideEffect { slot.content = content }
     DisposableEffect(slot) { onDispose { slot.content = null } }
 }
 
 /** Actions on the whole list of a tab: selection for routes, map visibility for routes and POIs, then order. */
 @Composable
-internal fun libraryListMenu(
+internal fun LibraryListMenu(
     state: PhoneLibraryListState,
     mapState: MapToolsPanelState,
     mapActions: MapToolsPanelActions,
@@ -158,7 +158,7 @@ internal fun libraryListMenu(
             when (state.filter) {
                 PhoneLibraryFilter.GPX -> {
                     actions.watchSync?.let { sync ->
-                        libraryMenuItem(
+                        LibraryMenuItem(
                             R.string.watch_activity_sync_menu,
                             Icons.Filled.Watch,
                             "library-watch-sync",
@@ -166,12 +166,12 @@ internal fun libraryListMenu(
                         )
                         HorizontalDivider()
                     }
-                    librarySelectionMenuItems(state, browser, close)
-                    libraryVisibilityMenuItems(state, mapState, mapActions, browser, close)
+                    LibrarySelectionMenuItems(state, browser, close)
+                    LibraryVisibilityMenuItems(state, mapState, mapActions, browser, close)
                 }
-                PhoneLibraryFilter.POIS -> libraryVisibilityMenuItems(state, mapState, mapActions, browser, close)
+                PhoneLibraryFilter.POIS -> LibraryVisibilityMenuItems(state, mapState, mapActions, browser, close)
                 else ->
-                    libraryMenuItem(
+                    LibraryMenuItem(
                         R.string.library_refresh,
                         Icons.Filled.Refresh,
                         "library-list-refresh",
@@ -180,24 +180,24 @@ internal fun libraryListMenu(
                     )
             }
             HorizontalDivider()
-            librarySortMenuItems(state.filter, browser, close)
+            LibrarySortMenuItems(state.filter, browser, close)
         }
     }
 }
 
 @Composable
-private fun librarySelectionMenuItems(
+private fun LibrarySelectionMenuItems(
     state: PhoneLibraryListState,
     browser: PhoneLibraryBrowserPresentation,
     close: (() -> Unit) -> () -> Unit,
 ) {
-    libraryMenuItem(
+    LibraryMenuItem(
         R.string.library_select,
         Icons.Filled.CheckBox,
         "library-list-select",
         onClick = close { browser.selection.onSelectAll(emptyList()) },
     )
-    libraryMenuItem(
+    LibraryMenuItem(
         R.string.library_select_all,
         Icons.Filled.DoneAll,
         "library-list-select-all",
@@ -207,7 +207,7 @@ private fun librarySelectionMenuItems(
 
 /** Show or hide every route, or every POI file, of the tab on the map. */
 @Composable
-private fun libraryVisibilityMenuItems(
+private fun LibraryVisibilityMenuItems(
     state: PhoneLibraryListState,
     mapState: MapToolsPanelState,
     mapActions: MapToolsPanelActions,
@@ -216,14 +216,14 @@ private fun libraryVisibilityMenuItems(
 ) {
     val targets = libraryFolderVisibilityTargets(browser.allItems.filter { it.filter == state.filter }, mapState)
     val busy = state.filter == PhoneLibraryFilter.GPX && mapState.gpx.isLoading
-    libraryMenuItem(
+    LibraryMenuItem(
         R.string.library_folder_show_all,
         Icons.Filled.Visibility,
         "library-show-all",
         enabled = targets.any { !it.second } && !busy,
         onClick = close { setLibraryFolderVisible(targets, true, mapActions) },
     )
-    libraryMenuItem(
+    LibraryMenuItem(
         R.string.library_hide_all_from_map,
         Icons.Filled.VisibilityOff,
         "library-hide-all",
@@ -233,7 +233,7 @@ private fun libraryVisibilityMenuItems(
 }
 
 @Composable
-private fun librarySortMenuItems(
+private fun LibrarySortMenuItems(
     filter: PhoneLibraryFilter,
     browser: PhoneLibraryBrowserPresentation,
     close: (() -> Unit) -> () -> Unit,
@@ -259,7 +259,7 @@ private fun librarySortMenuItems(
 }
 
 @Composable
-private fun libraryMenuItem(
+private fun LibraryMenuItem(
     @StringRes label: Int,
     icon: ImageVector,
     tag: String,

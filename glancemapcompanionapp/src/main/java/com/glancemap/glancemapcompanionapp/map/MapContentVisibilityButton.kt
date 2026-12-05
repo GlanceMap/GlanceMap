@@ -10,7 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 
 @Composable
-internal fun mapContentVisibilityButton(
+internal fun MapContentVisibilityButton(
     isVisible: Boolean,
     onClick: () -> Unit,
     @StringRes hideContentDescription: Int,

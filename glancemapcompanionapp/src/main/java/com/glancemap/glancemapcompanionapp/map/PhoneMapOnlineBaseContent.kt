@@ -9,22 +9,22 @@ import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapRouteSegment
 import com.glancemap.glancemapcompanionapp.map.maplibre.GpxFitCallbacks
 import com.glancemap.glancemapcompanionapp.map.maplibre.MapLocationState
 import com.glancemap.glancemapcompanionapp.map.maplibre.MapRuntime
+import com.glancemap.glancemapcompanionapp.map.maplibre.MapViewLifecycle
 import com.glancemap.glancemapcompanionapp.map.maplibre.PhoneMapLibreActiveSource
 import com.glancemap.glancemapcompanionapp.map.maplibre.PhoneMapLibreOverlayState
+import com.glancemap.glancemapcompanionapp.map.maplibre.PhoneMapLibrePrimaryOverlays
 import com.glancemap.glancemapcompanionapp.map.maplibre.PhoneMapLibreRenderErrorState
 import com.glancemap.glancemapcompanionapp.map.maplibre.PhoneMapLibreRendererRole
-import com.glancemap.glancemapcompanionapp.map.maplibre.mapViewLifecycle
-import com.glancemap.glancemapcompanionapp.map.maplibre.phoneMapLibrePrimaryOverlays
 import com.glancemap.glancemapcompanionapp.map.maplibre.synchronizeOnlineMapPresentation
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapOfflineCallbackActions
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapOfflineSurfaceInputs
+import com.glancemap.glancemapcompanionapp.map.poi.ObservePoiSelection
+import com.glancemap.glancemapcompanionapp.map.poi.ObservePoiViewport
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoi
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiSettings
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPointSelectionPhase
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapViewport
-import com.glancemap.glancemapcompanionapp.map.poi.observePoiSelection
-import com.glancemap.glancemapcompanionapp.map.poi.observePoiViewport
 import com.glancemap.glancemapcompanionapp.map.routeanalysis.PhoneMapRouteAnalysis
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 import org.maplibre.android.maps.MapView
@@ -89,13 +89,13 @@ internal fun phoneMapOnlineBaseOverlayState(
     )
 
 @Composable
-internal fun phoneMapOnlineBaseRenderer(
+internal fun PhoneMapOnlineBaseRenderer(
     presentation: PhoneMapOnlineBasePresentation,
     slots: PhoneMapOnlineBaseSlots,
     callbacks: PhoneMapOfflineCallbackActions,
 ) {
     val common = presentation.common
-    phoneMapOnlineBaseContent(
+    PhoneMapOnlineBaseContent(
         inputs = phoneMapOnlineBaseInputs(presentation, slots),
         actions =
             PhoneMapOnlineBaseActions(
@@ -109,7 +109,7 @@ internal fun phoneMapOnlineBaseRenderer(
                 onCameraCommandHandled = callbacks.onCameraCommandHandled,
             ),
     ) {
-        phoneMapRendererSurface(
+        PhoneMapRendererSurface(
             state =
                 PhoneMapRendererSurfaceState(
                     role = PhoneMapLibreRendererRole.BASE,
@@ -227,12 +227,12 @@ internal data class PhoneMapOnlineBaseActions(
 )
 
 @Composable
-internal fun phoneMapOnlineBaseContent(
+internal fun PhoneMapOnlineBaseContent(
     inputs: PhoneMapOnlineBaseInputs,
     actions: PhoneMapOnlineBaseActions,
     surface: @Composable () -> Unit,
 ) {
-    mapViewLifecycle(inputs.mapView(), actions.onMapViewDestroyed)
+    MapViewLifecycle(inputs.mapView(), actions.onMapViewDestroyed)
     synchronizeOnlineMapPresentation(
         runtime = inputs.runtime,
         locationState = inputs.locationState,
@@ -248,40 +248,40 @@ internal fun phoneMapOnlineBaseContent(
         ownsLocationFollow = !inputs.comparisonOwnsFollow,
         onCameraInput = actions.onCameraInput,
     )
-    phoneMapLibrePrimaryOverlays(
+    PhoneMapLibrePrimaryOverlays(
         state = inputs.currentOverlays(),
         fitCallbacks = GpxFitCallbacks(onFitted = actions.onGpxFitted, onCameraInput = actions.onCameraInput),
     )
     if (!inputs.comparisonOwnsOverlays) {
         // Loaded POIs remain visible during a storage move, but their files must not be queried.
-        observePoiViewport(
+        ObservePoiViewport(
             runtime = inputs.runtime,
             isVisible = inputs.currentMapUiState().contentVisibility.pois && !inputs.storageMoveActive,
             onViewportChanged = actions.onViewportChanged,
         )
-        observePoiSelection(
+        ObservePoiSelection(
             runtime = inputs.runtime,
             pois = inputs.pois,
             isVisible = inputs.currentMapUiState().contentVisibility.pois && !inputs.storageMoveActive,
             onPoiSelected = actions.onPoiSelected,
         )
     }
-    phoneMapOnlineBaseCameraAndSurface(inputs, actions, surface)
+    PhoneMapOnlineBaseCameraAndSurface(inputs, actions, surface)
 }
 
 @Composable
-private fun phoneMapOnlineBaseCameraAndSurface(
+private fun PhoneMapOnlineBaseCameraAndSurface(
     inputs: PhoneMapOnlineBaseInputs,
     actions: PhoneMapOnlineBaseActions,
     surface: @Composable () -> Unit,
 ) {
-    observeOnlineCamera(
+    ObserveOnlineCamera(
         runtime = inputs.runtime,
         onCameraChanged = actions.onCameraChanged,
         onUserCameraInput = actions.onCameraInput,
         userInputEnabled = !inputs.comparisonOwnsCamera,
     )
-    observeOnlineLiveMapPosition(
+    ObserveOnlineLiveMapPosition(
         runtime = inputs.runtime,
         enabled =
             !inputs.comparisonOwnsOverlays &&
@@ -294,16 +294,16 @@ private fun phoneMapOnlineBaseCameraAndSurface(
         markerAnchor = inputs.currentMapSettings().markerAnchor,
         onPositionChanged = actions.onPositionChanged,
     )
-    phoneMapOnlineGestures(inputs.runtime, enabled = !inputs.comparisonOwnsCamera, actions = inputs.gestures)
-    synchronizeOnlineMapControls(
+    PhoneMapOnlineGestures(inputs.runtime, enabled = !inputs.comparisonOwnsCamera, actions = inputs.gestures)
+    SynchronizeOnlineMapControls(
         runtime = inputs.runtime,
         command = inputs.currentMapUiState().cameraCommand,
         mapSettings = inputs.currentMapSettings(),
         onCameraCommandHandled = actions.onCameraCommandHandled,
         onCameraInput = actions.onCameraInput,
     )
-    driveOnlineZoomHold(inputs.runtime, inputs.zoomHold, actions.onCameraInput)
-    synchronizeComparisonOnlineCamera(
+    DriveOnlineZoomHold(inputs.runtime, inputs.zoomHold, actions.onCameraInput)
+    SynchronizeComparisonOnlineCamera(
         runtime = inputs.runtime,
         camera = inputs.currentCameraState().cameraForSynchronization(PhoneMapCameraRenderer.BASE),
     )

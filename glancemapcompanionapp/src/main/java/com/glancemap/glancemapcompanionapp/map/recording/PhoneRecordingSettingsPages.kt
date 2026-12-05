@@ -5,7 +5,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.guidance.phoneGuidanceGpsTimingSettings
+import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceGpsTimingSettings
 import com.glancemap.glancemapcompanionapp.map.summary
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolFeatureSettingsSection
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolPanelColumn
@@ -16,14 +16,14 @@ import com.glancemap.glancemapcompanionapp.map.tools.MapToolsSettingsSection
 
 /** General settings > REC settings, in the watch's order: switches, then Dashboard, Source and Advanced. */
 @Composable
-internal fun phoneRecordingGeneralSettings(
+internal fun PhoneRecordingGeneralSettings(
     general: MapToolsGeneralState,
     onOpenSection: (MapToolFeatureSettingsSection) -> Unit,
 ) {
     val context = LocalContext.current
     val controls = rememberPhoneRecordingSettingsControls(general)
     MapToolPanelColumn(verticalSpacing = 8.dp) {
-        phoneRecordingAutoPauseSetting(controls, context)
+        PhoneRecordingAutoPauseSetting(controls, context)
         MapToolsMapsToggle(
             label = stringResource(R.string.phone_rec_with_guidance),
             checked = controls.settings.startWithGuidance,
@@ -31,7 +31,7 @@ internal fun phoneRecordingGeneralSettings(
                 controls.preferences.save(controls.settings.copy(startWithGuidance = enabled))
             },
         )
-        phoneRecordingSavedActivitiesSwitch(controls)
+        PhoneRecordingSavedActivitiesSwitch(controls)
         MapToolsSettingsSection(
             title = stringResource(R.string.phone_rec_dashboard),
             summary = stringResource(R.string.phone_rec_dashboard_summary),
@@ -52,33 +52,33 @@ internal fun phoneRecordingGeneralSettings(
 
 /** REC settings > Source: where recorded elevation comes from, and the phone's sensors. */
 @Composable
-internal fun phoneRecordingSourceSettings(general: MapToolsGeneralState) {
+internal fun PhoneRecordingSourceSettings(general: MapToolsGeneralState) {
     val context = LocalContext.current
     val controls = rememberPhoneRecordingSettingsControls(general)
     MapToolPanelColumn(verticalSpacing = 8.dp) {
-        phoneRecordingElevationSettings(controls, general.sensorCapabilities, context)
+        PhoneRecordingElevationSettings(controls, general.sensorCapabilities, context)
         MapToolsSensorCapabilities(general.sensorCapabilities)
     }
 }
 
 /** REC settings > Advanced: track smoothing and progress vibration. */
 @Composable
-internal fun phoneRecordingAdvancedSettings(general: MapToolsGeneralState) {
+internal fun PhoneRecordingAdvancedSettings(general: MapToolsGeneralState) {
     val context = LocalContext.current
     val controls = rememberPhoneRecordingSettingsControls(general)
     MapToolPanelColumn(verticalSpacing = 8.dp) {
-        phoneRecordingSmoothingSetting(controls, context)
-        phoneRecordingProgressSettings(controls, context)
+        PhoneRecordingSmoothingSetting(controls, context)
+        PhoneRecordingProgressSettings(controls, context)
     }
 }
 
 /** General settings > GPS settings: the GPS profile and the fix intervals it sets. */
 @Composable
-internal fun phoneRecordingGpsGeneralSettings(general: MapToolsGeneralState) {
+internal fun PhoneRecordingGpsGeneralSettings(general: MapToolsGeneralState) {
     val context = LocalContext.current
     val controls = rememberPhoneRecordingSettingsControls(general)
     MapToolPanelColumn(verticalSpacing = 8.dp) {
-        phoneRecordingGpsTimingSettings(controls, context)
-        phoneGuidanceGpsTimingSettings()
+        PhoneRecordingGpsTimingSettings(controls, context)
+        PhoneGuidanceGpsTimingSettings()
     }
 }

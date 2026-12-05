@@ -48,14 +48,14 @@ internal fun LazyListScope.libraryPoiDrillEntries(
     val source = mapState.poi.sources.firstOrNull { it.fileName == browse.poiFile } ?: return
     val categoryId = browse.poiCategoryId
     item(key = "poi-header") {
-        libraryPoiHeader(source, categoryId) { browser.navigation.onBrowse(browse.poiParent(source)) }
-        libraryMessage(state)
+        LibraryPoiHeader(source, categoryId) { browser.navigation.onBrowse(browse.poiParent(source)) }
+        LibraryMessage(state)
     }
-    item(key = "poi-show-all") { libraryPoiShowAllRow(source, categoryId, actions, mapActions) }
+    item(key = "poi-show-all") { LibraryPoiShowAllRow(source, categoryId, actions, mapActions) }
     val listed = source.listedPoiCategory(categoryId)
     if (listed == null) {
         items(source.childCategories(categoryId), key = { "poi-category/${it.id}" }) { category ->
-            libraryPoiCategoryRow(source, category, actions, mapActions) {
+            LibraryPoiCategoryRow(source, category, actions, mapActions) {
                 browser.navigation.onBrowse(browse.copy(poiCategoryId = category.id, query = ""))
             }
         }
@@ -77,7 +77,7 @@ internal fun LazyListScope.libraryPoiDrillEntries(
                         shown = source.isPoiShown(poi, listed.categoryId),
                         tapToCenterEnabled = mapState.poi.settings.poiListTapToCenterEnabled,
                     )
-                libraryPoiPointRow(row, actions, reload) { mapActions.onShowPoi(poi) }
+                LibraryPoiPointRow(row, actions, reload) { mapActions.onShowPoi(poi) }
             }
         }
     }
@@ -137,7 +137,7 @@ internal fun rememberLibraryPoiPoints(
 }
 
 @Composable
-private fun libraryPoiHeader(
+private fun LibraryPoiHeader(
     source: PhoneMapPoiSource,
     categoryId: Int?,
     onBack: () -> Unit,
@@ -165,7 +165,7 @@ private fun libraryPoiHeader(
 }
 
 @Composable
-private fun libraryPoiShowAllRow(
+private fun LibraryPoiShowAllRow(
     source: PhoneMapPoiSource,
     categoryId: Int?,
     actions: PhoneLibraryActions,
@@ -192,7 +192,7 @@ private fun libraryPoiShowAllRow(
 }
 
 @Composable
-private fun libraryPoiCategoryRow(
+private fun LibraryPoiCategoryRow(
     source: PhoneMapPoiSource,
     category: PoiSqliteCategory,
     actions: PhoneLibraryActions,
@@ -240,7 +240,7 @@ private fun libraryPoiCategoryRow(
                     modifier = Modifier.size(24.dp),
                 )
             } else {
-                libraryPoiTypeBadge(icon, 24.dp)
+                LibraryPoiTypeBadge(icon, 24.dp)
             }
             Spacer(Modifier.width(8.dp))
             Column(Modifier.weight(1f)) {
@@ -263,7 +263,7 @@ private data class PhoneLibraryPoiPointRow(
 )
 
 @Composable
-private fun libraryPoiPointRow(
+private fun LibraryPoiPointRow(
     row: PhoneLibraryPoiPointRow,
     actions: PhoneLibraryActions,
     onChanged: () -> Unit,
@@ -304,7 +304,7 @@ private fun libraryPoiPointRow(
                         .semantics { contentDescription = description },
             )
             Spacer(Modifier.width(8.dp))
-            libraryPoiTypeBadge(poi.icon, 28.dp)
+            LibraryPoiTypeBadge(poi.icon, 28.dp)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
                 Text(
@@ -317,13 +317,13 @@ private fun libraryPoiPointRow(
                     Text(it, style = MaterialTheme.typography.bodySmall)
                 }
             }
-            if (row.editable) libraryUserPoiMenu(poi, actions, onChanged)
+            if (row.editable) LibraryUserPoiMenu(poi, actions, onChanged)
         }
     }
 }
 
 @Composable
-private fun libraryUserPoiMenu(
+private fun LibraryUserPoiMenu(
     poi: PhoneMapPoi,
     actions: PhoneLibraryActions,
     onChanged: () -> Unit,
@@ -356,7 +356,7 @@ private fun libraryUserPoiMenu(
         }
     }
     if (renaming) {
-        libraryRenameTextDialog(poi.label.orEmpty(), onDismiss = { renaming = false }) { name ->
+        LibraryRenameTextDialog(poi.label.orEmpty(), onDismiss = { renaming = false }) { name ->
             scope.launch {
                 runCatching { actions.onRenameUserPoi(poi, name) }
                 onChanged()
@@ -388,7 +388,7 @@ private fun libraryUserPoiMenu(
 }
 
 @Composable
-private fun libraryRenameTextDialog(
+private fun LibraryRenameTextDialog(
     initial: String,
     onDismiss: () -> Unit,
     onRename: (String) -> Unit,
@@ -420,7 +420,7 @@ private fun libraryRenameTextDialog(
 
 /** A POI file's ⋮: organise it like a route, or rename and delete the file. */
 @Composable
-internal fun libraryPoiFileMenu(
+internal fun LibraryPoiFileMenu(
     row: PhoneLibraryRowState,
     source: PhoneMapPoiSource,
     mapActions: MapToolsPanelActions,

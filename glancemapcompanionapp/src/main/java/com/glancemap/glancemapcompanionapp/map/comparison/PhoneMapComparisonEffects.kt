@@ -1,6 +1,9 @@
 package com.glancemap.glancemapcompanionapp.map.comparison
 
 import androidx.compose.runtime.Composable
+import com.glancemap.glancemapcompanionapp.map.DriveOnlineZoomHold
+import com.glancemap.glancemapcompanionapp.map.ObserveOnlineCamera
+import com.glancemap.glancemapcompanionapp.map.ObserveOnlineLiveMapPosition
 import com.glancemap.glancemapcompanionapp.map.PhoneMapCameraRenderer
 import com.glancemap.glancemapcompanionapp.map.PhoneMapCameraState
 import com.glancemap.glancemapcompanionapp.map.PhoneMapDistanceMeasurement
@@ -9,34 +12,31 @@ import com.glancemap.glancemapcompanionapp.map.PhoneMapLocation
 import com.glancemap.glancemapcompanionapp.map.PhoneMapMode
 import com.glancemap.glancemapcompanionapp.map.PhoneMapNorthIndicatorMode
 import com.glancemap.glancemapcompanionapp.map.PhoneMapOnlineGestureActions
+import com.glancemap.glancemapcompanionapp.map.PhoneMapOnlineGestures
 import com.glancemap.glancemapcompanionapp.map.PhoneMapSettings
 import com.glancemap.glancemapcompanionapp.map.PhoneMapZoomHold
+import com.glancemap.glancemapcompanionapp.map.SynchronizeComparisonOnlineCamera
+import com.glancemap.glancemapcompanionapp.map.SynchronizeOnlineMapControls
 import com.glancemap.glancemapcompanionapp.map.compass.PhoneCompassSensorSource
 import com.glancemap.glancemapcompanionapp.map.compass.PhoneMapCompassPresentation
-import com.glancemap.glancemapcompanionapp.map.driveOnlineZoomHold
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapRouteSegment
 import com.glancemap.glancemapcompanionapp.map.maplibre.GpxFitCallbacks
 import com.glancemap.glancemapcompanionapp.map.maplibre.GpxFitRequest
 import com.glancemap.glancemapcompanionapp.map.maplibre.MapLocationState
 import com.glancemap.glancemapcompanionapp.map.maplibre.MapRuntime
+import com.glancemap.glancemapcompanionapp.map.maplibre.MapViewLifecycle
+import com.glancemap.glancemapcompanionapp.map.maplibre.PhoneMapLibreComparisonOverlays
 import com.glancemap.glancemapcompanionapp.map.maplibre.PhoneMapLibreOverlayState
-import com.glancemap.glancemapcompanionapp.map.maplibre.mapViewLifecycle
-import com.glancemap.glancemapcompanionapp.map.maplibre.phoneMapLibreComparisonOverlays
 import com.glancemap.glancemapcompanionapp.map.maplibre.synchronizeOnlineMapPresentation
-import com.glancemap.glancemapcompanionapp.map.observeOnlineCamera
-import com.glancemap.glancemapcompanionapp.map.observeOnlineLiveMapPosition
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapOfflineSurfaceInputs
-import com.glancemap.glancemapcompanionapp.map.phoneMapOnlineGestures
+import com.glancemap.glancemapcompanionapp.map.poi.ObservePoiSelection
+import com.glancemap.glancemapcompanionapp.map.poi.ObservePoiViewport
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoi
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiSettings
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPointSelectionPhase
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapViewport
-import com.glancemap.glancemapcompanionapp.map.poi.observePoiSelection
-import com.glancemap.glancemapcompanionapp.map.poi.observePoiViewport
 import com.glancemap.glancemapcompanionapp.map.routeanalysis.PhoneMapRouteAnalysis
-import com.glancemap.glancemapcompanionapp.map.synchronizeComparisonOnlineCamera
-import com.glancemap.glancemapcompanionapp.map.synchronizeOnlineMapControls
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 import org.maplibre.android.maps.MapView
 
@@ -164,8 +164,8 @@ internal fun phoneMapOnlineComparisonSlots(
     PhoneMapOnlineComparisonSlots(
         presentation = presentation,
         cameraAndPosition = {
-            observeOnlineCamera(inputs.runtime, actions.onCameraChanged, actions.onCameraInput)
-            observeOnlineLiveMapPosition(
+            ObserveOnlineCamera(inputs.runtime, actions.onCameraChanged, actions.onCameraInput)
+            ObserveOnlineLiveMapPosition(
                 runtime = inputs.runtime,
                 enabled =
                     inputs.currentMapSettings().livePointerEnabled ||
@@ -177,33 +177,33 @@ internal fun phoneMapOnlineComparisonSlots(
             )
         },
         pois = {
-            observePoiViewport(
+            ObservePoiViewport(
                 runtime = inputs.runtime,
                 isVisible = inputs.currentMapUiState().contentVisibility.pois && !inputs.storageMoveActive,
                 onViewportChanged = actions.onViewportChanged,
             )
-            observePoiSelection(
+            ObservePoiSelection(
                 runtime = inputs.runtime,
                 pois = inputs.pois,
                 isVisible = inputs.currentMapUiState().contentVisibility.pois && !inputs.storageMoveActive,
                 onPoiSelected = actions.onPoiSelected,
             )
         },
-        gestures = { phoneMapOnlineGestures(inputs.runtime, enabled = true, actions = inputs.gestures) },
+        gestures = { PhoneMapOnlineGestures(inputs.runtime, enabled = true, actions = inputs.gestures) },
         offlineBaseControls = {
-            synchronizeOnlineMapControls(
+            SynchronizeOnlineMapControls(
                 runtime = inputs.runtime,
                 command = inputs.currentMapUiState().cameraCommand,
                 mapSettings = inputs.currentMapSettings(),
                 onCameraCommandHandled = actions.onCameraCommandHandled,
                 onCameraInput = actions.onCameraInput,
             )
-            driveOnlineZoomHold(inputs.runtime, inputs.zoomHold, actions.onCameraInput)
+            DriveOnlineZoomHold(inputs.runtime, inputs.zoomHold, actions.onCameraInput)
         },
     )
 
 @Composable
-internal fun phoneMapOnlineComparisonContent(
+internal fun PhoneMapOnlineComparisonContent(
     active: Boolean,
     onlineBase: Boolean,
     slots: PhoneMapOnlineComparisonSlots,
@@ -225,12 +225,12 @@ internal fun phoneMapOnlineComparisonContent(
 }
 
 @Composable
-internal fun phoneMapComparisonEffects(
+internal fun PhoneMapComparisonEffects(
     state: PhoneMapComparisonEffectsState,
     actions: PhoneMapComparisonEffectsActions,
 ) {
-    mapViewLifecycle(state.mapView, actions.onMapViewDestroyed)
-    synchronizeComparisonOnlineCamera(state.runtime, state.camera)
+    MapViewLifecycle(state.mapView, actions.onMapViewDestroyed)
+    SynchronizeComparisonOnlineCamera(state.runtime, state.camera)
     synchronizeOnlineMapPresentation(
         runtime = state.runtime,
         locationState = state.location,
@@ -248,7 +248,7 @@ internal fun phoneMapComparisonEffects(
         rendererRole = PhoneMapCameraRenderer.COMPARISON,
         onCameraInput = actions.onCameraInput,
     )
-    phoneMapLibreComparisonOverlays(
+    PhoneMapLibreComparisonOverlays(
         state = state.overlays,
         fitRequest = state.fitRequest,
         fitCallbacks = GpxFitCallbacks(onFitted = actions.onGpxFitted, onCameraInput = actions.onCameraInput),

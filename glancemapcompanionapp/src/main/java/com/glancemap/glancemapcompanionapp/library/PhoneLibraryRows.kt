@@ -22,7 +22,7 @@ import com.glancemap.glancemapcompanionapp.map.tools.MapToolsPanelActions
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsPanelState
 
 @Composable
-internal fun libraryItemRow(
+internal fun LibraryItemRow(
     row: PhoneLibraryRowState,
     state: MapToolsPanelState,
     actions: MapToolsPanelActions,
@@ -54,9 +54,9 @@ internal fun libraryItemRow(
                 ).testTag("library-item-${item.key}"),
     ) {
         if (item.isNavigableGpx() || item is PhoneLibraryItem.Pois) {
-            libraryCompactRow(row, visibility, state, actions, onDetails)
+            LibraryCompactRow(row, visibility, state, actions, onDetails)
         } else if (item is PhoneLibraryItem.OfflineMap) {
-            libraryOfflineMapRow(row, item, state, actions, onDetails)
+            LibraryOfflineMapRow(row, item, state, actions, onDetails)
         } else {
             Column(Modifier.fillMaxWidth().padding(start = 12.dp, end = 4.dp, top = 8.dp, bottom = 4.dp)) {
                 Row(
@@ -68,8 +68,8 @@ internal fun libraryItemRow(
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
                     )
-                    libraryRowText(row, visibility, Modifier.weight(1f))
-                    libraryRowTrailing(row, visibility, actions, onDetails)
+                    LibraryRowText(row, visibility, Modifier.weight(1f))
+                    LibraryRowTrailing(row, visibility, actions, onDetails)
                 }
             }
         }
@@ -95,7 +95,7 @@ internal fun libraryRowBorder(selected: Boolean = false): BorderStroke? {
 }
 
 @Composable
-private fun libraryRowText(
+private fun LibraryRowText(
     row: PhoneLibraryRowState,
     visibility: PhoneLibraryVisibility?,
     modifier: Modifier,
@@ -109,7 +109,7 @@ private fun libraryRowText(
             style = MaterialTheme.typography.titleMedium,
         )
         Text(libraryItemSummary(item), style = MaterialTheme.typography.bodySmall)
-        if (item is PhoneLibraryItem.Bundle) libraryOfflineCapabilities(item)
+        if (item is PhoneLibraryItem.Bundle) LibraryOfflineCapabilities(item)
         libraryItemStatus(item, visibility)?.let { status ->
             Text(stringResource(status), style = MaterialTheme.typography.labelSmall)
         }
@@ -137,7 +137,7 @@ internal fun libraryItemStatus(
     }
 
 @Composable
-internal fun libraryRowTrailing(
+internal fun LibraryRowTrailing(
     row: PhoneLibraryRowState,
     visibility: PhoneLibraryVisibility?,
     actions: MapToolsPanelActions,
@@ -146,8 +146,8 @@ internal fun libraryRowTrailing(
     val item = row.item
     when {
         item is PhoneLibraryItem.Gpx || item is PhoneLibraryItem.FolderGpx ->
-            libraryGpxOverflowMenu(row, actions)
-        item is PhoneLibraryItem.Pois -> libraryPoiFileMenu(row, item.source, actions)
+            LibraryGpxOverflowMenu(row, actions)
+        item is PhoneLibraryItem.Pois -> LibraryPoiFileMenu(row, item.source, actions)
         item is PhoneLibraryItem.ReceivedGpx ->
             IconButton(onClick = onDetails, enabled = row.enabled) {
                 Icon(Icons.Default.MoreVert, stringResource(R.string.hike_route_details))

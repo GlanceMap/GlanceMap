@@ -52,7 +52,7 @@ import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapComparisonLayer
  * map B; each opens a picker sheet with Offline and Online tabs. The A/B blend slider lives on the map.
  */
 @Composable
-internal fun mapToolsLayerPanel(
+internal fun MapToolsLayerPanel(
     state: MapToolsLayerState,
     actions: MapToolsLayerActions,
 ) {
@@ -73,32 +73,32 @@ internal fun mapToolsLayerPanel(
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        layerShortcuts(
+        LayerShortcuts(
             state = state,
             onTerrainPreview = actions.onOpenTerrainPreview,
             onSettings = actions.onMapSettingsChanged,
             onPreferencesChanged = actions.onLayerPreferencesChanged,
         )
         if (state.comparison.layer == null) {
-            layerMapSlot(
+            LayerMapSlot(
                 state,
                 LayerMapRole.BASE,
                 stringResource(R.string.map_layer_picker_map),
                 rowCallbacks(LayerMapRole.BASE),
             )
-            layerCompareStartButton {
+            LayerCompareStartButton {
                 val default = layerDefaultComparison(state)
                 if (default == null) pickerRole = LayerMapRole.COMPARISON else selectComparison(default)
             }
         } else {
-            layerCompareSection(state, actions, ::rowCallbacks)
+            LayerCompareSection(state, actions, ::rowCallbacks)
         }
     }
     pickerRole?.let { role ->
-        layerPickerSheetFor(state, role, rowCallbacks(role).onSelect) { pickerRole = null }
+        LayerPickerSheetFor(state, role, rowCallbacks(role).onSelect) { pickerRole = null }
     }
     themeRole?.let { role ->
-        layerThemeSheetFor(state, role, actions) { themeRole = null }
+        LayerThemeSheetFor(state, role, actions) { themeRole = null }
     }
 }
 
@@ -110,7 +110,7 @@ private data class LayerMapRowCallbacks(
 )
 
 @Composable
-private fun layerCompareStartButton(onClick: () -> Unit) {
+private fun LayerCompareStartButton(onClick: () -> Unit) {
     OutlinedButton(onClick = onClick, modifier = Modifier.fillMaxWidth().testTag("layer-compare-start")) {
         Icon(Icons.Filled.Compare, contentDescription = null, modifier = Modifier.size(18.dp))
         Text(stringResource(R.string.map_layer_compare_start), Modifier.padding(start = 8.dp))
@@ -118,13 +118,13 @@ private fun layerCompareStartButton(onClick: () -> Unit) {
 }
 
 @Composable
-private fun layerPickerSheetFor(
+private fun LayerPickerSheetFor(
     state: MapToolsLayerState,
     role: LayerMapRole,
     onSelect: (PhoneMapComparisonLayer) -> Unit,
     onClose: () -> Unit,
 ) {
-    layerMapPickerSheet(
+    LayerMapPickerSheet(
         choices = layerMapChoices(state, role, limit = Int.MAX_VALUE).inOnlineSourceOrder(state.onlineSources),
         selected = layerSelected(state, role),
         searchHint =
@@ -144,7 +144,7 @@ private fun layerPickerSheetFor(
 }
 
 @Composable
-private fun layerThemeSheetFor(
+private fun LayerThemeSheetFor(
     state: MapToolsLayerState,
     role: LayerMapRole,
     actions: MapToolsLayerActions,
@@ -155,7 +155,7 @@ private fun layerThemeSheetFor(
         SideEffect { onClose() }
         return
     }
-    layerThemeSheet(
+    LayerThemeSheet(
         mapName = comparisonLayerLabel(selected),
         config = if (role == LayerMapRole.BASE) state.baseThemeConfig else state.comparisonThemeConfig,
         side = role.tag,
@@ -165,7 +165,7 @@ private fun layerThemeSheetFor(
 }
 
 @Composable
-private fun layerCompareSection(
+private fun LayerCompareSection(
     state: MapToolsLayerState,
     actions: MapToolsLayerActions,
     rowCallbacks: (LayerMapRole) -> LayerMapRowCallbacks,
@@ -187,13 +187,13 @@ private fun layerCompareSection(
                 Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.map_layer_clear))
             }
         }
-        layerMapSlot(
+        LayerMapSlot(
             state,
             LayerMapRole.BASE,
             stringResource(R.string.map_layer_compare_a),
             rowCallbacks(LayerMapRole.BASE),
         )
-        layerMapSlot(
+        LayerMapSlot(
             state,
             LayerMapRole.COMPARISON,
             stringResource(R.string.map_layer_compare_b),
@@ -207,7 +207,7 @@ private fun layerCompareSection(
  * Tapping it opens the picker sheet; the palette button opens the theme sheet for an offline map.
  */
 @Composable
-private fun layerMapSlot(
+private fun LayerMapSlot(
     state: MapToolsLayerState,
     role: LayerMapRole,
     title: String,
@@ -236,7 +236,7 @@ private fun layerMapSlot(
                             .testTag("layer-${role.tag}-slot"),
                 ) {
                     if (selected is PhoneMapComparisonLayer.Online) {
-                        phoneOnlineMapPreview(selected.source, size = 32.dp)
+                        PhoneOnlineMapPreview(selected.source, size = 32.dp)
                     } else {
                         Icon(
                             Icons.Filled.Map,
@@ -245,9 +245,9 @@ private fun layerMapSlot(
                             modifier = Modifier.size(22.dp),
                         )
                     }
-                    layerMapSlotText(state, role, selected, Modifier.weight(1f).padding(start = 12.dp))
+                    LayerMapSlotText(state, role, selected, Modifier.weight(1f).padding(start = 12.dp))
                 }
-                if (offline) layerThemeButton(role, callbacks.onOpenTheme)
+                if (offline) LayerThemeButton(role, callbacks.onOpenTheme)
             }
         }
     }
@@ -255,7 +255,7 @@ private fun layerMapSlot(
 
 /** Second, separate action of an offline map row: a divided "Theme" button at its end. */
 @Composable
-private fun layerThemeButton(
+private fun LayerThemeButton(
     role: LayerMapRole,
     onClick: () -> Unit,
 ) {
@@ -282,7 +282,7 @@ private fun layerThemeButton(
 
 /** The slot's map name, then its Offline/Online pill and, for an offline map, the theme. */
 @Composable
-private fun layerMapSlotText(
+private fun LayerMapSlotText(
     state: MapToolsLayerState,
     role: LayerMapRole,
     selected: PhoneMapComparisonLayer?,
@@ -297,7 +297,7 @@ private fun layerMapSlotText(
             overflow = TextOverflow.Ellipsis,
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
-            if (selected != null) layerMapKindTag(offline)
+            if (selected != null) LayerMapKindTag(offline)
             if (offline) {
                 Text(
                     layerThemeSummary(state, role),
@@ -314,7 +314,7 @@ private fun layerMapSlotText(
 
 /** Small "Offline" / "Online" pill, so the kind of map is readable without its icon. */
 @Composable
-internal fun layerMapKindTag(offline: Boolean) {
+internal fun LayerMapKindTag(offline: Boolean) {
     val colors = MaterialTheme.colorScheme
     Surface(
         shape = RoundedCornerShape(6.dp),

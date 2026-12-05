@@ -14,11 +14,11 @@ import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.PhoneActivityProfile
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolPanelColumn
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsGeneralState
-import com.glancemap.glancemapcompanionapp.map.tools.mapToolsMapSettingPicker
-import com.glancemap.glancemapcompanionapp.map.tools.mapToolsSettingDropdown
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolsMapSettingPicker
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolsSettingDropdown
 
 @Composable
-internal fun phoneRecordingDashboardSettings(general: MapToolsGeneralState) {
+internal fun PhoneRecordingDashboardSettings(general: MapToolsGeneralState) {
     val controls = rememberPhoneRecordingSettingsControls(general)
     val context = LocalContext.current
     val preferences = remember(context) { PhoneRecordingDashboardPreferences(context) }
@@ -27,7 +27,7 @@ internal fun phoneRecordingDashboardSettings(general: MapToolsGeneralState) {
     var selectedPage by remember(controls.profile) { mutableIntStateOf(0) }
     val index = selectedPage.coerceIn(pages.indices)
     MapToolPanelColumn {
-        mapToolsSettingDropdown(
+        MapToolsSettingDropdown(
             text = stringResource(R.string.phone_rec_dashboard_page, index + 1, pages.size),
             options =
                 pages.indices.map { page ->
@@ -47,7 +47,7 @@ internal fun phoneRecordingDashboardSettings(general: MapToolsGeneralState) {
                 selectedPage = index.coerceAtMost(pages.size - 2)
             }) { Text(stringResource(R.string.phone_rec_dashboard_delete)) }
         }
-        phoneRecordingDashboardMetrics(controls.profile, pages, index, preferences)
+        PhoneRecordingDashboardMetrics(controls.profile, pages, index, preferences)
         if (pages[index].size < 4) {
             OutlinedButton(onClick = {
                 preferences.save(
@@ -62,7 +62,7 @@ internal fun phoneRecordingDashboardSettings(general: MapToolsGeneralState) {
 }
 
 @Composable
-private fun phoneRecordingDashboardMetrics(
+private fun PhoneRecordingDashboardMetrics(
     profile: PhoneActivityProfile,
     pages: List<List<String>>,
     index: Int,
@@ -74,7 +74,7 @@ private fun phoneRecordingDashboardMetrics(
         }
     pages[index].forEachIndexed { slot, name ->
         val current = PhoneDashboardMetric.entries.first { it.name == name }
-        mapToolsMapSettingPicker(
+        MapToolsMapSettingPicker(
             label = stringResource(R.string.phone_rec_dashboard_slot, slot + 1),
             selectedLabel = stringResource(current.label),
             options = options.map { it.name to stringResource(it.label) },
