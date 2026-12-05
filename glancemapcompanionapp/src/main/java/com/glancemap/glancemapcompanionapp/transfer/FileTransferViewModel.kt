@@ -568,7 +568,8 @@ class FileTransferViewModel : ViewModel() {
                             mode = mode,
                         )
                     }
-                }.getOrDefault(RefugesRegionPresetRepository.defaultPresets())
+                }.onFailure { if (it is CancellationException) throw it }
+                    .getOrDefault(RefugesRegionPresetRepository.defaultPresets())
             _refugesRegionPresets.value = presets
         }
     }

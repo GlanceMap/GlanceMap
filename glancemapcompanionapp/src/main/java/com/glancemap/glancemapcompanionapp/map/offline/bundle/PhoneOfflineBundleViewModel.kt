@@ -7,6 +7,7 @@ import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMapStore
 import com.glancemap.glancemapcompanionapp.map.phoneMapDataSelection
 import com.glancemap.trailcore.oam.OamDownloadCatalog
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -144,6 +145,7 @@ internal class PhoneOfflineBundleViewModel(
             val checks =
                 bundles.map { bundle ->
                     runCatching { downloader.checkBundleUpdates(bundle) }
+                        .onFailure { if (it is CancellationException) throw it }
                         .getOrElse {
                             PhoneOfflineBundleUpdateCheck(
                                 bundle = bundle,

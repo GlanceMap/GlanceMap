@@ -5,6 +5,7 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -73,6 +74,7 @@ internal class PhonePoiCreationCoordinator(
                 val result = runCatching { withContext(Dispatchers.IO) { create(point, slots.name.value) } }
                 slots.busy.value = false
                 result
+                    .onFailure { if (it is CancellationException) throw it }
                     .onSuccess {
                         slots.point.value = null
                         slots.dialogVisible.value = false

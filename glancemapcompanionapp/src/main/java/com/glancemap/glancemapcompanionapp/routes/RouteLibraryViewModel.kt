@@ -45,7 +45,7 @@ class RouteLibraryViewModel(
             publishRouteState(
                 runCatching {
                     withContext(Dispatchers.IO) { repository.load() }
-                }.getOrElse { error ->
+                }.onFailure { if (it is CancellationException) throw it }.getOrElse { error ->
                     RouteLibraryUiState(
                         isLoading = false,
                         message =
@@ -95,7 +95,7 @@ class RouteLibraryViewModel(
             publishRouteState(
                 runCatching {
                     withContext(Dispatchers.IO) { repository.selectRoute(routeId) }
-                }.getOrElse { error ->
+                }.onFailure { if (it is CancellationException) throw it }.getOrElse { error ->
                     _uiState.value.copy(
                         message =
                             error.message
@@ -143,7 +143,7 @@ class RouteLibraryViewModel(
             val details =
                 runCatching {
                     withContext(Dispatchers.IO) { repository.routeDetails(routeId) }
-                }.getOrNull()
+                }.onFailure { if (it is CancellationException) throw it }.getOrNull()
             if (_uiState.value.selectedRouteId == routeId) {
                 _selectedRouteDetails.value = details
             }

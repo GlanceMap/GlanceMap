@@ -10,6 +10,7 @@ import com.glancemap.glancemapcompanionapp.diagnostics.PhoneTransferDiagnostics
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiSettingsPreferences
 import com.glancemap.glancemapcompanionapp.refuges.GpxWaypointPoiImporter
 import com.glancemap.glancemapcompanionapp.refuges.RefugesGeoJsonPoiImporter
+import kotlinx.coroutines.CancellationException
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.net.URLDecoder
@@ -89,7 +90,7 @@ internal suspend fun prepareSelectedUrisForTransfer(
                                 categoryNameInput = suggestPoiCategoryNameForGpx(gpxTransferFileName),
                                 linkedGpxFileName = gpxTransferFileName,
                             )
-                        }.getOrElse {
+                        }.onFailure { if (it is CancellationException) throw it }.getOrElse {
                             Log.w("FileTransferVM", "Failed GPX waypoint extraction for $uri", it)
                             PhoneTransferDiagnostics.warn(
                                 "Select",

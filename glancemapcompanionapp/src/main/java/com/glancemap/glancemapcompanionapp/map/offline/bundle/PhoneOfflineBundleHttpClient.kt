@@ -3,6 +3,7 @@ package com.glancemap.glancemapcompanionapp.map.offline.bundle
 import android.content.Context
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDownloadDiagnostics
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
@@ -206,7 +207,7 @@ internal class PhoneOfflineBundleHttpClient(
                     connection.disconnect()
                 }
             }
-        }.getOrNull()
+        }.onFailure { if (it is CancellationException) throw it }.getOrNull()
 
     private fun openConnection(
         url: String,

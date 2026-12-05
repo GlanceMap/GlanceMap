@@ -297,7 +297,7 @@ class LiveTrackingService : Service() {
                 startLocationUpdates()?.let { generation ->
                     sendLastKnownLocationIfAvailable(generation)
                 }
-            }.onFailure { error ->
+            }.onFailure { if (it is CancellationException) throw it }.onFailure { error ->
                 recordLiveTrackingDelivery(
                     LiveTrackingDeliveryDiagnostic(
                         "tracking_start_failed",
@@ -315,7 +315,10 @@ class LiveTrackingService : Service() {
     @SuppressLint("MissingPermission")
     private suspend fun sendLastKnownLocationIfAvailable(generation: LiveTrackingGeneration) {
         if (!hasLocationPermission()) return
-        val location = runCatching { locationClient.lastLocation.await() }.getOrNull()
+        val location =
+            runCatching { locationClient.lastLocation.await() }
+                .onFailure { if (it is CancellationException) throw it }
+                .getOrNull()
         if (location == null) {
             LiveTrackingDiagnostics.recordLiveTrackingStartup(
                 cachedLocationExists = false,

@@ -424,6 +424,7 @@ internal class PhoneRouteToolsViewModel(
         viewModelScope.launch {
             val result =
                 runCatching { withContext(Dispatchers.IO) { createAndSave(state, currentLocation, draftPoints) } }
+                    .onFailure { if (it is CancellationException) throw it }
             result
                 .onSuccess { saved ->
                     draftRouter.clear()

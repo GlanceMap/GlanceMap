@@ -14,6 +14,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.glancemap.glancemapcompanionapp.R
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -248,7 +249,13 @@ internal fun LiveTrackingScreenScope.startLiveTracking(launchers: LiveTrackingSt
     val recipientsForStart = resolvedAlertRecipients(state.alertRecipients, state.alertRecipientInput)
     coroutineScope.launch {
         runCatching { unsupportedSmsRecipients(recipientsForStart) }
-            .onSuccess { unsupportedRecipients ->
+            .onFailure { error ->
+                // Leaving the screen cancels the check; the start must not go on without it.
+                if (error is CancellationException) {
+                    state.isStartingSession = false
+                    throw error
+                }
+            }.onSuccess { unsupportedRecipients ->
                 if (unsupportedRecipients.isNotEmpty()) {
                     state.unsupportedSmsRecipientsOnStart = unsupportedRecipients
                     val message = unsupportedSmsRecipientMessage(unsupportedRecipients)
