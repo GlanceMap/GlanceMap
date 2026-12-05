@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.brouter.PhoneBRouterRoutePlanner
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneGpxToolPreferences
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxItem
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
@@ -15,7 +16,6 @@ import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettingsPref
 import com.glancemap.glancemapcompanionapp.routes.CompanionGpxRouteParser
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRepository
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryUiState
-import com.glancemap.glancemapcompanionapp.routing.PhoneBRouterRoutePlanner
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.geo.haversineDistanceMeters
 import com.glancemap.trailcore.profile.TrailPoint

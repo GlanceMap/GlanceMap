@@ -10,15 +10,15 @@ import android.os.PowerManager
 import android.util.Log
 import androidx.lifecycle.LifecycleService
 import androidx.lifecycle.lifecycleScope
-import com.glancemap.glancemapcompanionapp.activehike.PhoneActiveHikeSnapshot
-import com.glancemap.glancemapcompanionapp.activehike.PhoneEndedRecording
-import com.glancemap.glancemapcompanionapp.activehike.decodePhoneActiveHikeSnapshot
-import com.glancemap.glancemapcompanionapp.activehike.endedRecordingAfter
-import com.glancemap.glancemapcompanionapp.activehike.replaces
 import com.glancemap.glancemapcompanionapp.diagnostics.CompanionJourneyDiagnostics
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneTransferDiagnostics
 import com.glancemap.glancemapcompanionapp.diagnostics.captureErrorClass
 import com.glancemap.glancemapcompanionapp.diagnostics.captureWatchRef
+import com.glancemap.glancemapcompanionapp.livehike.PhoneActiveHikeSnapshot
+import com.glancemap.glancemapcompanionapp.livehike.PhoneEndedRecording
+import com.glancemap.glancemapcompanionapp.livehike.decodePhoneActiveHikeSnapshot
+import com.glancemap.glancemapcompanionapp.livehike.endedRecordingAfter
+import com.glancemap.glancemapcompanionapp.livehike.replaces
 import com.glancemap.glancemapcompanionapp.transfer.FileExistenceChecker
 import com.glancemap.glancemapcompanionapp.transfer.FileTransferUiState
 import com.glancemap.glancemapcompanionapp.transfer.TransferStrategyFactory
@@ -28,6 +28,7 @@ import com.glancemap.glancemapcompanionapp.transfer.WatchNode
 import com.glancemap.glancemapcompanionapp.transfer.WatchWifiStatusChecker
 import com.glancemap.glancemapcompanionapp.transfer.datalayer.PhoneDataLayerEvent
 import com.glancemap.glancemapcompanionapp.transfer.datalayer.PhoneDataLayerRepository
+import com.glancemap.glancemapcompanionapp.transfer.files.TransferNotifications
 import com.glancemap.glancemapcompanionapp.transfer.service.internal.AckRegistry
 import com.glancemap.glancemapcompanionapp.transfer.service.internal.BatchTransferRunner
 import com.glancemap.glancemapcompanionapp.transfer.service.internal.FileItem
@@ -35,7 +36,6 @@ import com.glancemap.glancemapcompanionapp.transfer.service.internal.HistoryStor
 import com.glancemap.glancemapcompanionapp.transfer.service.internal.UiProgressUpdater
 import com.glancemap.glancemapcompanionapp.transfer.strategy.HttpTransferServer
 import com.glancemap.glancemapcompanionapp.transfer.strategy.TransferResult
-import com.glancemap.glancemapcompanionapp.transfer.util.NotificationHelper
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.Dispatchers
@@ -60,7 +60,7 @@ class FileTransferService : LifecycleService() {
     private val _endedRecording = MutableStateFlow<PhoneEndedRecording?>(null)
     val endedRecording = _endedRecording.asStateFlow()
 
-    private lateinit var notificationHelper: NotificationHelper
+    private lateinit var notificationHelper: TransferNotifications
     private lateinit var existenceChecker: FileExistenceChecker
     private lateinit var deleteRequester: WatchFileDeleteRequester
     private lateinit var wifiStatusChecker: WatchWifiStatusChecker
@@ -95,7 +95,7 @@ class FileTransferService : LifecycleService() {
     override fun onCreate() {
         super.onCreate()
 
-        notificationHelper = NotificationHelper(this).apply { createNotificationChannel() }
+        notificationHelper = TransferNotifications(this).apply { createNotificationChannel() }
         dataLayerRepository = PhoneDataLayerRepository(this)
         liveHikeSyncController =
             LiveHikeSyncController(

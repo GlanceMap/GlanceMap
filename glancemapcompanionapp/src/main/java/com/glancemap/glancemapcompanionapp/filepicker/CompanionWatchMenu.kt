@@ -20,10 +20,10 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.activehike.WatchRecStatus
-import com.glancemap.glancemapcompanionapp.activehike.liveStatusText
-import com.glancemap.glancemapcompanionapp.activehike.rememberWatchRecStatus
-import com.glancemap.glancemapcompanionapp.activehike.toLiveTimeText
+import com.glancemap.glancemapcompanionapp.livehike.WatchRecStatus
+import com.glancemap.glancemapcompanionapp.livehike.liveStatusText
+import com.glancemap.glancemapcompanionapp.livehike.rememberWatchRecStatus
+import com.glancemap.glancemapcompanionapp.livehike.toLiveTimeText
 import com.glancemap.glancemapcompanionapp.map.recording.formatRecordingDistance
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettingsPreferences
 import com.glancemap.shared.transfer.ActiveHikeSnapshot

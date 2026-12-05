@@ -3,9 +3,9 @@ package com.glancemap.glancemapcompanionapp.transfer.service
 import android.content.Context
 import android.os.SystemClock
 import android.util.Log
-import com.glancemap.glancemapcompanionapp.activehike.CompanionLiveHikeSyncPreferences
-import com.glancemap.glancemapcompanionapp.activehike.PhoneActiveHikeSnapshot
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneTransferDiagnostics
+import com.glancemap.glancemapcompanionapp.livehike.CompanionLiveHikeSyncPreferences
+import com.glancemap.glancemapcompanionapp.livehike.PhoneActiveHikeSnapshot
 import com.glancemap.glancemapcompanionapp.transfer.WatchNode
 import com.glancemap.glancemapcompanionapp.transfer.datalayer.DataLayerPaths
 import com.glancemap.glancemapcompanionapp.transfer.datalayer.PhoneDataLayerRepository

@@ -30,8 +30,6 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.glancemap.glancemapcompanionapp.PrivacyPolicyActivity
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.activehike.LiveHikeDestination
-import com.glancemap.glancemapcompanionapp.activehike.WatchRecRequestEffect
 import com.glancemap.glancemapcompanionapp.diagnostics.CompanionJourneyDiagnostics
 import com.glancemap.glancemapcompanionapp.gpxopen.PhoneGpxOpenHost
 import com.glancemap.glancemapcompanionapp.gpxopen.PhoneGpxOpenHostActions
@@ -56,6 +54,8 @@ import com.glancemap.glancemapcompanionapp.library.PhoneLibraryPanelHeader
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryPanelInputs
 import com.glancemap.glancemapcompanionapp.library.rememberPhoneLibraryPanelState
 import com.glancemap.glancemapcompanionapp.library.rememberPhoneLibraryWatchSync
+import com.glancemap.glancemapcompanionapp.livehike.LiveHikeDestination
+import com.glancemap.glancemapcompanionapp.livehike.WatchRecRequestEffect
 import com.glancemap.glancemapcompanionapp.livetracking.LiveTrackingScreen
 import com.glancemap.glancemapcompanionapp.map.CompanionMapScreen
 import com.glancemap.glancemapcompanionapp.map.MapNavigationActions

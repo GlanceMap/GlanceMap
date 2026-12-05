@@ -4,7 +4,7 @@ import android.content.Context
 import android.net.Uri
 import com.glancemap.glancemapcompanionapp.transfer.FileExistenceChecker
 import com.glancemap.glancemapcompanionapp.transfer.WatchFileDeleteRequester
-import com.glancemap.glancemapcompanionapp.transfer.util.TransferUtils
+import com.glancemap.glancemapcompanionapp.transfer.files.TransferFiles
 
 /** Files of a batch split by whether they are sent or skipped because the watch already has them. */
 internal data class PreflightResult(
@@ -26,7 +26,7 @@ internal class BatchTransferPreflight(
         val items = mutableListOf<FileItem>()
         for (uri in fileUris) {
             val details =
-                checkNotNull(TransferUtils.getTransferFileDetails(context, uri)) { "Could not read file details" }
+                checkNotNull(TransferFiles.getTransferFileDetails(context, uri)) { "Could not read file details" }
 
             val (rawName, size) = details
             val name = rawName.ifBlank { "file.bin" }

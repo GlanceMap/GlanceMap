@@ -8,11 +8,11 @@ import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.refuges.GpxWaypointPoiImporter
 import com.glancemap.glancemapcompanionapp.refuges.MAX_GEOJSON_IMPORT_BYTES
 import com.glancemap.glancemapcompanionapp.refuges.RefugesGeoJsonPoiImporter
+import com.glancemap.glancemapcompanionapp.transfer.files.TransferFiles
 import com.glancemap.glancemapcompanionapp.transfer.service.FileTransferService
 import com.glancemap.glancemapcompanionapp.transfer.service.internal.FileItem
 import com.glancemap.glancemapcompanionapp.transfer.service.internal.SelectionRequestState
 import com.glancemap.glancemapcompanionapp.transfer.service.internal.prepareSelectionMetadata
-import com.glancemap.glancemapcompanionapp.transfer.util.TransferUtils
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -252,7 +252,7 @@ private suspend fun selectedFilesPublication(
 ): SelectedFilesPublication {
     val metadata =
         prepareSelectionMetadata(uris) { uri ->
-            TransferUtils.getTransferFileDetails(appContext, uri)
+            TransferFiles.getTransferFileDetails(appContext, uri)
         }
     return SelectedFilesPublication(
         items =

@@ -17,7 +17,7 @@
     <ID>CyclomaticComplexMethod:RefugesGeoJsonPoiImporter.kt$RefugesGeoJsonPoiImporter$private fun parsePoints( root: JSONObject, allowedTypeIds: Set&lt;Int&gt;, ): List&lt;ParsedPoint&gt;</ID>
     <ID>CyclomaticComplexMethod:TransferTextFormatter.kt$TransferTextFormatter$fun buildNotificationPresentation( rawText: String, progress: Int, isPaused: Boolean, showTechnicalDetails: Boolean, ): NotificationTextPresentation</ID>
     <ID>CyclomaticComplexMethod:TransferTextFormatter.kt$TransferTextFormatter$private fun simpleStatus( rawText: String, statusMessage: String, isPaused: Boolean, canResume: Boolean, ): String</ID>
-    <ID>CyclomaticComplexMethod:TransferUtils.kt$TransferUtils$fun getWifiIpAddress(context: Context): String?</ID>
+    <ID>CyclomaticComplexMethod:TransferFiles.kt$TransferFiles$fun getWifiIpAddress(context: Context): String?</ID>
     <ID>InstanceOfCheckForException:BRouterTileDownloader.kt$BRouterTileDownloader$error is CancellationException</ID>
     <ID>InstanceOfCheckForException:MessageClientStrategy.kt$MessageClientStrategy$t is OutOfMemoryError</ID>
     <ID>InstanceOfCheckForException:OsmOverpassPoiImporter.kt$OsmOverpassPoiImporter$error is CancellationException</ID>
@@ -36,7 +36,7 @@
     <ID>LongMethod:HttpTransferServer.kt$HttpTransferServer$override suspend fun transfer( context: Context, fileUri: android.net.Uri, targetNodeId: String, metadata: TransferMetadata, ackDeferred: CompletableDeferred&lt;TransferResult&gt;, awaitIfPaused: suspend () -&gt; Unit, onProgress: (Float, String) -&gt; Unit, ): TransferResult</ID>
     <ID>LongMethod:HttpTransferServer.kt$HttpTransferServer$private suspend fun handleDownload( call: io.ktor.server.application.ApplicationCall, active: ActiveDownload, )</ID>
     <ID>LongMethod:MessageClientStrategy.kt$MessageClientStrategy$override suspend fun transfer( context: Context, fileUri: Uri, targetNodeId: String, metadata: TransferMetadata, ackDeferred: CompletableDeferred&lt;TransferResult&gt;, awaitIfPaused: suspend () -&gt; Unit, onProgress: (Float, String) -&gt; Unit, ): TransferResult</ID>
-    <ID>LongMethod:NotificationHelper.kt$NotificationHelper$private fun buildNotification( progress: Int, text: String, isPaused: Boolean, ): NotificationCompat.Builder</ID>
+    <ID>LongMethod:TransferNotifications.kt$TransferNotifications$private fun buildNotification( progress: Int, text: String, isPaused: Boolean, ): NotificationCompat.Builder</ID>
     <ID>LongMethod:OsmOverpassPoiImporter.kt$OsmOverpassPoiImporter$private fun fetchTilePointsOnce( bbox: BBox, tileLabel: String, requestLabel: String, selectedCategories: List&lt;OsmPoiImportCategory&gt;, segment: OsmOverpassProgressSegment, reportProgress: ((percent: Int, status: String) -&gt; Unit)?, ): List&lt;PoiSqlitePoint&gt;</ID>
     <ID>LongMethod:OsmOverpassPoiImporter.kt$OsmOverpassPoiImporter$private suspend fun fetchTilePointsWithRetry( tile: BBox, tileLabel: String, requestLabel: String, tileIndex: Int, totalTiles: Int, selectedCategories: List&lt;OsmPoiImportCategory&gt;, segment: OsmOverpassProgressSegment, reportProgress: ((percent: Int, status: String) -&gt; Unit)?, ): List&lt;PoiSqlitePoint&gt;</ID>
     <ID>LongMethod:OsmOverpassPoiImporter.kt$OsmOverpassPoiImporter$private suspend fun importTileWithAdaptiveSplit( tile: BBox, tileLabel: String, requestLabel: String, tileIndex: Int, totalTiles: Int, selectedCategories: List&lt;OsmPoiImportCategory&gt;, writer: PoiSqliteStreamingWriter, segment: OsmOverpassProgressSegment, reportProgress: ((percent: Int, status: String) -&gt; Unit)?, splitDepth: Int = 0, ): Int</ID>
@@ -47,7 +47,7 @@
     <ID>LongMethod:RefugesGeoJsonPoiImporter.kt$RefugesGeoJsonPoiImporter$private fun writePoiFile( file: File, bbox: BBox?, points: List&lt;ParsedPoint&gt;, requestedBboxQuery: String?, requestedTypePoints: String, ): Int</ID>
     <ID>LongMethod:RefugesGeoJsonPoiImporter.kt$RefugesGeoJsonPoiImporter$suspend fun importFromBbox( bboxInput: String, fileNameInput: String, forceRefresh: Boolean = false, typePointIds: Set&lt;Int&gt; = defaultPointTypeIds(), reportProgress: ((percent: Int, status: String) -&gt; Unit)? = null, ): RefugesImportResult</ID>
     <ID>LongMethod:TransferTextFormatter.kt$TransferTextFormatter$fun buildNotificationPresentation( rawText: String, progress: Int, isPaused: Boolean, showTechnicalDetails: Boolean, ): NotificationTextPresentation</ID>
-    <ID>LongMethod:TransferUtils.kt$TransferUtils$fun getWifiIpAddress(context: Context): String?</ID>
+    <ID>LongMethod:TransferFiles.kt$TransferFiles$fun getWifiIpAddress(context: Context): String?</ID>
     <ID>LongParameterList:BRouterTileDownloader.kt$BRouterTileDownloader$( tileName: String, target: File, forceRefresh: Boolean, step: Int, totalSteps: Int, reportProgress: (fraction: Double, status: String, detail: String) -&gt; Unit, )</ID>
     <ID>LongParameterList:FilePickerComponents.kt$( label: String, buttonHeight: Dp, iconSize: Dp, onClick: () -&gt; Unit, enabled: Boolean, modifier: Modifier = Modifier, icon: @Composable () -&gt; Unit, )</ID>
     <ID>LongParameterList:FilePickerComponents.kt$( title: String, modifier: Modifier = Modifier, containerPadding: PaddingValues = PaddingValues(10.dp), titleContentSpacing: Dp = 6.dp, headerAction: (@Composable RowScope.() -&gt; Unit)? = null, content: @Composable ColumnScope.() -&gt; Unit, )</ID>
@@ -69,7 +69,7 @@
     <ID>LoopWithTooManyJumpStatements:RefugesGeoJsonPoiImporter.kt$RefugesGeoJsonPoiImporter$for</ID>
     <ID>LoopWithTooManyJumpStatements:RefugesRegionPresetRepository.kt$RefugesRegionPresetRepository$for</ID>
     <ID>LoopWithTooManyJumpStatements:RefugesRegionPresetRepository.kt$RefugesRegionPresetRepository$while</ID>
-    <ID>LoopWithTooManyJumpStatements:TransferUtils.kt$TransferUtils$for</ID>
+    <ID>LoopWithTooManyJumpStatements:TransferFiles.kt$TransferFiles$for</ID>
     <ID>LoopWithTooManyJumpStatements:WatchInstalledMapsRequester.kt$WatchInstalledMapsRequester$for</ID>
     <ID>MatchingDeclarationName:FileTransferUriSupport.kt$PreparedUriSelection</ID>
     <ID>MaxLineLength:ArkluzLiveTrackingClient.kt$private fun todayForArkluz(): String</ID>
@@ -93,7 +93,7 @@
     <ID>NestedBlockDepth:BatchTransferRunner.kt$BatchTransferRunner$suspend fun runBatch( fileUris: List&lt;Uri&gt;, targetNode: WatchNode, strategyFactory: TransferStrategyFactory, )</ID>
     <ID>NestedBlockDepth:FileTransferUriSupport.kt$internal suspend fun prepareSelectedUrisForTransfer( context: Context, uris: List&lt;Uri&gt;, refugesImporter: RefugesGeoJsonPoiImporter, gpxWaypointPoiImporter: GpxWaypointPoiImporter, maxGeoJsonImportBytes: Long, maxGpxWaypointImportBytes: Long, ): PreparedUriSelection</ID>
     <ID>NestedBlockDepth:OsmOverpassPoiImporter.kt$OsmOverpassPoiImporter$private fun readResponseText( stream: InputStream?, maxBytes: Int, contentLength: Long = -1L, onProgress: ((bytesRead: Long, expectedBytes: Long) -&gt; Unit)? = null, ): String</ID>
-    <ID>NestedBlockDepth:TransferUtils.kt$TransferUtils$fun getWifiIpAddress(context: Context): String?</ID>
+    <ID>NestedBlockDepth:TransferFiles.kt$TransferFiles$fun getWifiIpAddress(context: Context): String?</ID>
     <ID>ReturnCount:BatchTransferDecisions.kt$internal fun areClearlyDifferentPrivateSubnets( lhs: String, rhs: String, ): Boolean</ID>
     <ID>ReturnCount:BatchTransferDecisions.kt$internal fun hasMeaningfulFreshHttpRetryProgress( previousSentBytes: Long?, currentSentBytes: Long?, totalSize: Long, ): Boolean</ID>
     <ID>ReturnCount:BatchTransferDecisions.kt$internal fun isLikelyDifferentSubnetHttpFailure(message: String): Boolean</ID>
@@ -120,9 +120,9 @@
     <ID>ReturnCount:RefugesRegionPresetRepository.kt$RefugesRegionPresetRepository$private fun normalizePreset( label: String, bbox: String, ): RefugesRegionPreset?</ID>
     <ID>ReturnCount:RefugesRegionPresetRepository.kt$RefugesRegionPresetRepository$private fun parsePresetFromNode(node: JSONObject): RawPreset?</ID>
     <ID>ReturnCount:RefugesRegionPresetRepository.kt$RefugesRegionPresetRepository$private fun readCachedPresets(mode: RefugesRegionPresetMode): CachedPresets?</ID>
-    <ID>ReturnCount:TransferUtils.kt$TransferUtils$fun getFileDetails( context: Context, uri: Uri, ): Pair&lt;String, Long&gt;?</ID>
-    <ID>ReturnCount:TransferUtils.kt$TransferUtils$fun getWifiIpAddress(context: Context): String?</ID>
-    <ID>ReturnCount:TransferUtils.kt$TransferUtils$private fun isPrivateIpv4(ip: String): Boolean</ID>
+    <ID>ReturnCount:TransferFiles.kt$TransferFiles$fun getFileDetails( context: Context, uri: Uri, ): Pair&lt;String, Long&gt;?</ID>
+    <ID>ReturnCount:TransferFiles.kt$TransferFiles$fun getWifiIpAddress(context: Context): String?</ID>
+    <ID>ReturnCount:TransferFiles.kt$TransferFiles$private fun isPrivateIpv4(ip: String): Boolean</ID>
     <ID>SwallowedException:FileTransferService.kt$FileTransferService$ce: CancellationException</ID>
     <ID>ThrowsCount:BRouterTileDownloader.kt$BRouterTileDownloader$private suspend fun downloadTile( tileName: String, target: File, forceRefresh: Boolean, step: Int, totalSteps: Int, reportProgress: (fraction: Double, status: String, detail: String) -&gt; Unit, )</ID>
     <ID>ThrowsCount:OsmOverpassPoiImporter.kt$OsmOverpassPoiImporter$private fun fetchTilePointsOnce( bbox: BBox, tileLabel: String, requestLabel: String, selectedCategories: List&lt;OsmPoiImportCategory&gt;, segment: OsmOverpassProgressSegment, reportProgress: ((percent: Int, status: String) -&gt; Unit)?, ): List&lt;PoiSqlitePoint&gt;</ID>
@@ -136,7 +136,7 @@
     <ID>TooGenericExceptionCaught:MessageClientStrategy.kt$MessageClientStrategy$t: Throwable</ID>
     <ID>TooGenericExceptionCaught:OsmOverpassPoiImporter.kt$OsmOverpassPoiImporter$error: Throwable</ID>
     <ID>TooGenericExceptionCaught:RefugesGeoJsonPoiImporter.kt$RefugesGeoJsonPoiImporter$error: Throwable</ID>
-    <ID>TooGenericExceptionCaught:TransferUtils.kt$TransferUtils$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:TransferFiles.kt$TransferFiles$e: Exception</ID>
     <ID>TooGenericExceptionCaught:WatchFileDeleteRequester.kt$WatchFileDeleteRequester$e: Exception</ID>
     <ID>TooManyFunctions:BRouterTileDownloader.kt$BRouterTileDownloader</ID>
     <ID>TooManyFunctions:BatchTransferDecisions.kt$com.glancemap.glancemapcompanionapp.transfer.service.internal.BatchTransferDecisions.kt</ID>
@@ -152,7 +152,7 @@
     <ID>TooManyFunctions:RefugesGeoJsonFields.kt$com.glancemap.glancemapcompanionapp.refuges.RefugesGeoJsonFields.kt</ID>
     <ID>TooManyFunctions:RefugesGeoJsonPoiImporter.kt$RefugesGeoJsonPoiImporter</ID>
     <ID>TooManyFunctions:RefugesRegionPresetRepository.kt$RefugesRegionPresetRepository</ID>
-    <ID>TooManyFunctions:TransferUtils.kt$TransferUtils</ID>
+    <ID>TooManyFunctions:TransferFiles.kt$TransferFiles</ID>
     <ID>UseRequire:FileTransferUriSupport.kt$throw IllegalArgumentException( "GeoJSON is too large (${geoJsonSize / (1024 * 1024)}MB). Please use a smaller file.", )</ID>
   </CurrentIssues>
 </SmellBaseline>

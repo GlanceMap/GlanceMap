@@ -12,6 +12,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.brouter.PhoneBRouterRoutePlanner
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
 import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceDraftStore
 import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceMessage
@@ -26,7 +27,6 @@ import com.glancemap.glancemapcompanionapp.map.search.PhoneMapSearchResult
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRepository
-import com.glancemap.glancemapcompanionapp.routing.PhoneBRouterRoutePlanner
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.guidance.TrailGuidanceSession
 import com.glancemap.trailcore.routing.BRouterRoutePreset

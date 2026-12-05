@@ -52,7 +52,7 @@ import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCaptureState
 import com.glancemap.glancemapcompanionapp.layout.CompanionAdaptiveSpec
 import com.glancemap.glancemapcompanionapp.layout.CompanionWindowClass
 import com.glancemap.glancemapcompanionapp.transfer.FileTransferUiState
-import com.glancemap.glancemapcompanionapp.transfer.presentation.TransferTextFormatter
+import com.glancemap.glancemapcompanionapp.transfer.TransferTextFormatter
 
 private const val MAPSFORGE_URL = "https://github.com/mapsforge/mapsforge"
 

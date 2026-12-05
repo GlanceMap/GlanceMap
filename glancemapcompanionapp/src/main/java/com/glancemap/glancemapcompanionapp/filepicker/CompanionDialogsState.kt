@@ -9,9 +9,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import com.glancemap.glancemapcompanionapp.brouter.RoutingDownloadDialog
 import com.glancemap.glancemapcompanionapp.layout.CompanionAdaptiveSpec
 import com.glancemap.glancemapcompanionapp.refuges.RefugesImportDialog
-import com.glancemap.glancemapcompanionapp.routing.RoutingDownloadDialog
 import com.glancemap.glancemapcompanionapp.transfer.FileTransferViewModel
 import com.glancemap.glancemapcompanionapp.transfer.GeneratedPhoneFile
 

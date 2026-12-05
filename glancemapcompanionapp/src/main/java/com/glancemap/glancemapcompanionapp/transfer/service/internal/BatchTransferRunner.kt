@@ -22,15 +22,15 @@ import com.glancemap.glancemapcompanionapp.transfer.WatchFileDeleteRequester
 import com.glancemap.glancemapcompanionapp.transfer.WatchNode
 import com.glancemap.glancemapcompanionapp.transfer.WatchWifiStatus
 import com.glancemap.glancemapcompanionapp.transfer.WatchWifiStatusChecker
+import com.glancemap.glancemapcompanionapp.transfer.files.Sha256Options
+import com.glancemap.glancemapcompanionapp.transfer.files.TransferFiles
+import com.glancemap.glancemapcompanionapp.transfer.files.TransferNotifications
+import com.glancemap.glancemapcompanionapp.transfer.files.TransferSha256
 import com.glancemap.glancemapcompanionapp.transfer.strategy.ChannelClientStrategy
 import com.glancemap.glancemapcompanionapp.transfer.strategy.HttpTransferServer
 import com.glancemap.glancemapcompanionapp.transfer.strategy.TransferMetadata
 import com.glancemap.glancemapcompanionapp.transfer.strategy.TransferResult
 import com.glancemap.glancemapcompanionapp.transfer.strategy.TransferStrategy
-import com.glancemap.glancemapcompanionapp.transfer.util.NotificationHelper
-import com.glancemap.glancemapcompanionapp.transfer.util.Sha256Options
-import com.glancemap.glancemapcompanionapp.transfer.util.Sha256TransferUtils
-import com.glancemap.glancemapcompanionapp.transfer.util.TransferUtils
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay
@@ -44,7 +44,7 @@ import java.util.concurrent.atomic.AtomicLong
 internal class BatchTransferRunner(
     private val context: Context,
     private val uiState: MutableStateFlow<FileTransferUiState>,
-    private val notificationHelper: NotificationHelper,
+    private val notificationHelper: TransferNotifications,
     private val powerManager: PowerManager,
     private val wifiManager: WifiManager,
     private val existenceChecker: FileExistenceChecker,
@@ -310,7 +310,7 @@ internal class BatchTransferRunner(
                 if (!selectionContext.wifiAvailable) {
                     error(wifiRequiredMessage(watchWifiStatus))
                 }
-                val ip = TransferUtils.getWifiIpAddress(context)
+                val ip = TransferFiles.getWifiIpAddress(context)
                 if (ip.isNullOrBlank()) {
                     error(wifiRequiredMessage(watchWifiStatus))
                 }
@@ -402,7 +402,7 @@ internal class BatchTransferRunner(
                             (index.toFloat() / n.toFloat()).coerceIn(0f, 1f),
                             "$prefix\nPreparing checksum…",
                         )
-                        Sha256TransferUtils.computeSha256Cached(
+                        TransferSha256.computeSha256Cached(
                             context = context,
                             uri = item.uri,
                             knownDisplayName = item.displayName,

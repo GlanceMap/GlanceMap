@@ -74,8 +74,10 @@ keep the same keys, so they run at the same moments as before.
 ## Packages
 
 Code goes in the package of its feature: `map`, `library`, `routes` (missions and the route
-library), `hike`, `weather`, `activehike`, `livetracking`, `transfer`, `gpxopen`, `discovery`,
-`refuges`, `routing`, `diagnostics`. `mappicker` holds the area pickers other features open (bbox,
+library), `hike` (planning a hike on the phone), `livehike` (following a hike the watch is recording),
+`weather`, `livetracking`, `transfer` (`transfer.files` for file details, copying and checksums),
+`gpxopen`, `discovery`, `refuges`, `brouter` (BRouter routing tiles and route planning),
+`diagnostics`. `mappicker` holds the area pickers other features open (bbox,
 routing tiles, watch map coverage); `layout` holds the adaptive layout spec. The root package
 keeps only what the manifest names: `PhoneGlanceMapApp`, `MainActivityMobile` and
 `PrivacyPolicyActivity`.

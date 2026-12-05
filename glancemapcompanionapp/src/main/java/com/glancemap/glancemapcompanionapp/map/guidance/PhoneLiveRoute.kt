@@ -12,6 +12,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.platform.LocalContext
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.brouter.PhoneBRouterRoutePlanner
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxOverlay
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxTrack
@@ -24,7 +25,6 @@ import com.glancemap.glancemapcompanionapp.map.routetools.buildPhoneRoutedRouteS
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettingsPreferences
-import com.glancemap.glancemapcompanionapp.routing.PhoneBRouterRoutePlanner
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.geo.haversineDistanceMeters
 import com.glancemap.trailcore.routing.BRouterMissingRoutingDataException

@@ -2,6 +2,10 @@ package com.glancemap.glancemapcompanionapp.map.offline.bundle
 
 import android.content.Context
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.brouter.BRouterTileDownloadException
+import com.glancemap.glancemapcompanionapp.brouter.BRouterTileDownloader
+import com.glancemap.glancemapcompanionapp.brouter.BRouterTileMath
+import com.glancemap.glancemapcompanionapp.brouter.RoutingTileDownloadResult
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDownloadDiagnostics
 import com.glancemap.glancemapcompanionapp.map.PHONE_LOCAL_MAP_AREA_PREFIX
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMapStore
@@ -11,10 +15,6 @@ import com.glancemap.glancemapcompanionapp.map.poi.phoneMapPoiStorageDirectory
 import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorage
 import com.glancemap.glancemapcompanionapp.map.terrain.phoneDemTileIdsForBounds
 import com.glancemap.glancemapcompanionapp.refuges.RefugesGeoJsonPoiImporter
-import com.glancemap.glancemapcompanionapp.routing.BRouterTileDownloadException
-import com.glancemap.glancemapcompanionapp.routing.BRouterTileDownloader
-import com.glancemap.glancemapcompanionapp.routing.BRouterTileMath
-import com.glancemap.glancemapcompanionapp.routing.RoutingTileDownloadResult
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext

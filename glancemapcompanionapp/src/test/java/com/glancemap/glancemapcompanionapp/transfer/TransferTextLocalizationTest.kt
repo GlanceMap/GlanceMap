@@ -2,7 +2,7 @@ package com.glancemap.glancemapcompanionapp.transfer
 
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.testsupport.englishCompanionText
-import com.glancemap.glancemapcompanionapp.transfer.presentation.TransferTextFormatter
+import com.glancemap.glancemapcompanionapp.transfer.TransferTextFormatter
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

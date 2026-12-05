@@ -1,9 +1,9 @@
 package com.glancemap.glancemapcompanionapp.library
 
+import com.glancemap.glancemapcompanionapp.brouter.BRouterTileMath
+import com.glancemap.glancemapcompanionapp.brouter.RoutingBBox
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
 import com.glancemap.glancemapcompanionapp.map.terrain.phoneDemTileIdsForBounds
-import com.glancemap.glancemapcompanionapp.routing.BRouterTileMath
-import com.glancemap.glancemapcompanionapp.routing.RoutingBBox
 import org.mapsforge.core.model.BoundingBox
 import org.mapsforge.map.reader.MapFile
 import java.io.File

@@ -7,7 +7,7 @@ import com.glancemap.glancemapcompanionapp.diagnostics.PhoneTransferDiagnostics
 import com.glancemap.glancemapcompanionapp.diagnostics.captureFileRef
 import com.glancemap.glancemapcompanionapp.diagnostics.captureReason
 import com.glancemap.glancemapcompanionapp.transfer.datalayer.DataLayerPaths
-import com.glancemap.glancemapcompanionapp.transfer.util.TransferUtils
+import com.glancemap.glancemapcompanionapp.transfer.files.TransferFiles
 import com.glancemap.shared.transfer.TransferDataLayerContract
 import com.google.android.gms.wearable.Wearable
 import io.ktor.http.ContentDisposition
@@ -97,7 +97,7 @@ class HttpTransferServer :
         withContext(Dispatchers.IO) {
             val totalStartMs = SystemClock.elapsedRealtime()
 
-            val ipAddress = TransferUtils.getWifiIpAddress(context)
+            val ipAddress = TransferFiles.getWifiIpAddress(context)
             Log.d(TAG, "Phone Wi-Fi IP resolved")
             PhoneTransferDiagnostics.log(
                 "Http",

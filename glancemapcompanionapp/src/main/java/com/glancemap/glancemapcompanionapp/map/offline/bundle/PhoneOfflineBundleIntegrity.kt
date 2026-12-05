@@ -1,10 +1,10 @@
 package com.glancemap.glancemapcompanionapp.map.offline.bundle
 
 import btools.util.Crc32
+import com.glancemap.glancemapcompanionapp.brouter.isUsableRoutingPackCache
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMapStore
 import com.glancemap.glancemapcompanionapp.map.poi.isPhoneMapPoiFileValid
 import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorage
-import com.glancemap.glancemapcompanionapp.routing.isUsableRoutingPackCache
 import java.io.File
 import java.io.FileInputStream
 import java.io.IOException

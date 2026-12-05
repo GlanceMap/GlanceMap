@@ -5,9 +5,9 @@ import com.glancemap.glancemapcompanionapp.diagnostics.PhoneTransferDiagnostics
 import com.glancemap.glancemapcompanionapp.diagnostics.captureFileRef
 import com.glancemap.glancemapcompanionapp.transfer.FileTransferHistoryItem
 import com.glancemap.glancemapcompanionapp.transfer.FileTransferUiState
+import com.glancemap.glancemapcompanionapp.transfer.files.TransferNotifications
 import com.glancemap.glancemapcompanionapp.transfer.strategy.HttpTransferServer
 import com.glancemap.glancemapcompanionapp.transfer.strategy.TransferStrategy
-import com.glancemap.glancemapcompanionapp.transfer.util.NotificationHelper
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,7 +21,7 @@ import java.util.concurrent.atomic.AtomicBoolean
  */
 internal class BatchTransferControl(
     private val uiState: MutableStateFlow<FileTransferUiState>,
-    private val notificationHelper: NotificationHelper,
+    private val notificationHelper: TransferNotifications,
     private val requestPauseOnWatch: (nodeId: String, transferId: String) -> Unit,
     private val addHistoryItems: (List<FileTransferHistoryItem>) -> Unit,
     private val nextHistoryId: () -> Long,
@@ -236,7 +236,7 @@ internal class BatchTransferControl(
 
 private fun publishPausedByUser(
     uiState: MutableStateFlow<FileTransferUiState>,
-    notificationHelper: NotificationHelper,
+    notificationHelper: TransferNotifications,
     progressText: String,
 ) {
     uiState.update {

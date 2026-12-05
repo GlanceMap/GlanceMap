@@ -6,8 +6,8 @@ import android.os.SystemClock
 import android.util.Log
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneTransferDiagnostics
 import com.glancemap.glancemapcompanionapp.diagnostics.captureFileRef
-import com.glancemap.glancemapcompanionapp.transfer.util.CopyWithProgressOptions
-import com.glancemap.glancemapcompanionapp.transfer.util.TransferUtils
+import com.glancemap.glancemapcompanionapp.transfer.files.CopyWithProgressOptions
+import com.glancemap.glancemapcompanionapp.transfer.files.TransferFiles
 import com.glancemap.shared.transfer.MapsforgeThemePackage
 import com.google.android.gms.wearable.ChannelClient
 import com.google.android.gms.wearable.Wearable
@@ -189,7 +189,7 @@ class ChannelClientStrategy :
                     sourceInput.use { inp ->
                         onProgress(0f, "Transferring…")
                         bytesSent =
-                            TransferUtils.copyWithProgress(
+                            TransferFiles.copyWithProgress(
                                 input = inp,
                                 output = out,
                                 options =
