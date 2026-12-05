@@ -11,7 +11,6 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.location.Location
-import android.net.Uri
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
@@ -21,6 +20,14 @@ import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import com.glancemap.glancemapcompanionapp.*
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
+import com.glancemap.glancemapcompanionapp.livetracking.LiveTrackingServiceIntents.ACTION_UPDATE_ALERT_SETTINGS
+import com.glancemap.glancemapcompanionapp.livetracking.LiveTrackingServiceIntents.DEFAULT_UPDATE_INTERVAL_SECONDS
+import com.glancemap.glancemapcompanionapp.livetracking.LiveTrackingServiceIntents.EXTRA_ALERT_EMAILS
+import com.glancemap.glancemapcompanionapp.livetracking.LiveTrackingServiceIntents.EXTRA_NOTIFICATION_EMAILS
+import com.glancemap.glancemapcompanionapp.livetracking.LiveTrackingServiceIntents.EXTRA_STUCK_ALARM_MINUTES
+import com.glancemap.glancemapcompanionapp.livetracking.LiveTrackingServiceIntents.liveTrackingAlertSettingsIntent
+import com.glancemap.glancemapcompanionapp.livetracking.LiveTrackingServiceIntents.liveTrackingStartIntent
+import com.glancemap.glancemapcompanionapp.livetracking.LiveTrackingServiceIntents.toLiveTrackingSettings
 import com.glancemap.glancemapcompanionapp.map.location.PhoneSharedLocationStore
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationCallback
@@ -2432,9 +2439,6 @@ class LiveTrackingService : Service() {
 
     companion object {
         private const val NOTIFICATION_ID = 42
-        private const val DEFAULT_UPDATE_INTERVAL_SECONDS = 60
-        private const val MIN_UPDATE_INTERVAL_SECONDS = 15
-        private const val MAX_UPDATE_INTERVAL_SECONDS = 600
         private const val STOP_RETRY_DELAY_MS = 30_000L
         private const val CONTROL_RETRY_DELAY_MS = 30_000L
         private const val ACQUISITION_CLEANUP_TIMEOUT_MS = 500L
@@ -2444,21 +2448,6 @@ class LiveTrackingService : Service() {
         internal const val ACTION_STOP = "com.glancemap.glancemapcompanionapp.livetracking.STOP"
         internal const val ACTION_PAUSE = "com.glancemap.glancemapcompanionapp.livetracking.PAUSE"
         internal const val ACTION_RESUME = "com.glancemap.glancemapcompanionapp.livetracking.RESUME"
-        private const val ACTION_UPDATE_ALERT_SETTINGS =
-            "com.glancemap.glancemapcompanionapp.livetracking.UPDATE_ALERT_SETTINGS"
-
-        private const val EXTRA_GROUP = "group"
-        private const val EXTRA_TRACKING_URL = "tracking_url"
-        private const val EXTRA_UPDATE_INTERVAL_SECONDS = "update_interval_seconds"
-        private const val EXTRA_PARTICIPANT_PASSWORD = "participant_password"
-        private const val EXTRA_FOLLOWER_PASSWORD = "follower_password"
-        private const val EXTRA_USER_NAME = "user_name"
-        private const val EXTRA_NOTIFICATION_EMAILS = "notification_emails"
-        private const val EXTRA_ALERT_EMAILS = "alert_emails"
-        private const val EXTRA_STUCK_ALARM_MINUTES = "stuck_alarm_minutes"
-        private const val EXTRA_COMMENTS = "comments"
-        private const val EXTRA_GPX_URI = "gpx_uri"
-        private const val EXTRA_GPX_NAME = "gpx_name"
 
         fun start(
             context: Context,
@@ -2466,20 +2455,7 @@ class LiveTrackingService : Service() {
         ) {
             // A user-initiated start supersedes any session that Android was eligible to restore.
             LiveTrackingActiveSessionStore.clear(context)
-            val intent =
-                Intent(context, LiveTrackingService::class.java)
-                    .putExtra(EXTRA_TRACKING_URL, settings.trackingUrl)
-                    .putExtra(EXTRA_UPDATE_INTERVAL_SECONDS, settings.updateIntervalSeconds)
-                    .putExtra(EXTRA_GROUP, settings.group)
-                    .putExtra(EXTRA_PARTICIPANT_PASSWORD, settings.participantPassword)
-                    .putExtra(EXTRA_FOLLOWER_PASSWORD, settings.followerPassword)
-                    .putExtra(EXTRA_USER_NAME, settings.userName)
-                    .putExtra(EXTRA_NOTIFICATION_EMAILS, settings.notificationEmails)
-                    .putExtra(EXTRA_ALERT_EMAILS, settings.alertEmails)
-                    .putExtra(EXTRA_STUCK_ALARM_MINUTES, settings.stuckAlarmMinutes)
-                    .putExtra(EXTRA_COMMENTS, settings.comments)
-                    .putExtra(EXTRA_GPX_URI, settings.gpxUri?.toString())
-                    .putExtra(EXTRA_GPX_NAME, settings.gpxName)
+            val intent = liveTrackingStartIntent(context, settings)
             ContextCompat.startForegroundService(context, intent)
         }
 
@@ -2508,40 +2484,7 @@ class LiveTrackingService : Service() {
             stuckAlarmMinutes: String,
         ) {
             context.startService(
-                Intent(context, LiveTrackingService::class.java)
-                    .setAction(ACTION_UPDATE_ALERT_SETTINGS)
-                    .putExtra(EXTRA_NOTIFICATION_EMAILS, notificationEmails)
-                    .putExtra(EXTRA_ALERT_EMAILS, alertEmails)
-                    .putExtra(EXTRA_STUCK_ALARM_MINUTES, stuckAlarmMinutes),
-            )
-        }
-
-        private fun Intent.toLiveTrackingSettings(): LiveTrackingSettings? {
-            val group = getStringExtra(EXTRA_GROUP).orEmpty()
-            val pass = getStringExtra(EXTRA_PARTICIPANT_PASSWORD).orEmpty()
-            val user = getStringExtra(EXTRA_USER_NAME).orEmpty()
-            if (group.isBlank() || pass.isBlank() || user.isBlank()) return null
-            val gpxUri = getStringExtra(EXTRA_GPX_URI)?.takeIf { it.isNotBlank() }?.let(Uri::parse)
-            return LiveTrackingSettings(
-                trackingUrl =
-                    getStringExtra(EXTRA_TRACKING_URL)
-                        .orEmpty()
-                        .ifBlank { ArkluzTrackingEndpoint.defaultUrl },
-                updateIntervalSeconds =
-                    getIntExtra(
-                        EXTRA_UPDATE_INTERVAL_SECONDS,
-                        DEFAULT_UPDATE_INTERVAL_SECONDS,
-                    ).coerceIn(MIN_UPDATE_INTERVAL_SECONDS, MAX_UPDATE_INTERVAL_SECONDS),
-                group = group,
-                participantPassword = pass,
-                followerPassword = getStringExtra(EXTRA_FOLLOWER_PASSWORD).orEmpty(),
-                userName = user,
-                notificationEmails = getStringExtra(EXTRA_NOTIFICATION_EMAILS).orEmpty(),
-                alertEmails = getStringExtra(EXTRA_ALERT_EMAILS).orEmpty(),
-                stuckAlarmMinutes = getStringExtra(EXTRA_STUCK_ALARM_MINUTES).orEmpty(),
-                comments = getStringExtra(EXTRA_COMMENTS).orEmpty(),
-                gpxUri = gpxUri,
-                gpxName = getStringExtra(EXTRA_GPX_NAME).orEmpty(),
+                liveTrackingAlertSettingsIntent(context, notificationEmails, alertEmails, stuckAlarmMinutes),
             )
         }
     }

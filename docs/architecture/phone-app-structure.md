@@ -266,7 +266,8 @@ worked on:
   feedback, auto-pause and the location subscription come next.
 - `LiveTrackingService` is being split the same way. Its cycle data types and the send/refinement
   helpers live in `LiveTrackingCycleModels.kt`, its error texts in `LiveTrackingFailureText.kt` and its
-  notification in `LiveTrackingNotifications` (same request codes and actions).
+  notification in `LiveTrackingNotifications` (same request codes and actions), and its start and
+  alert-settings intents with their extras in `LiveTrackingServiceIntents`.
 - These view models still extend `AndroidViewModel` and build their own repositories:
   `LocationWeatherViewModel`, `RouteLibraryViewModel`, `MissionPlanViewModel`,
   `PhoneLibraryViewModel`, `PhoneRouteToolsViewModel`, `TrailDiscoveryViewModel`,
