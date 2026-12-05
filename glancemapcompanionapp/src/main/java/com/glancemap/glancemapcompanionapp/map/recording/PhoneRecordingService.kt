@@ -2,9 +2,7 @@ package com.glancemap.glancemapcompanionapp.map.recording
 
 import android.Manifest
 import android.annotation.SuppressLint
-import android.app.NotificationChannel
 import android.app.NotificationManager
-import android.app.PendingIntent
 import android.app.Service
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -26,7 +24,6 @@ import android.os.SystemClock
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.speech.tts.TextToSpeech
-import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import com.glancemap.glancemapcompanionapp.*
@@ -85,6 +82,7 @@ internal class PhoneRecordingService :
     Service(),
     SensorEventListener {
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val notifications = PhoneRecordingNotifications(this)
     private val sessionLifecycle = RecordingSessionLifecycle()
     private val locationLock = Mutex()
     private val locationBatchQueue = Channel<PhoneRecordingLocationBatch>(Channel.UNLIMITED)
@@ -216,7 +214,7 @@ internal class PhoneRecordingService :
                 .distinctUntilChanged()
                 .collect { gnssMonitor.onCaptureChanged() }
         }
-        createNotificationChannel()
+        notifications.createNotificationChannel()
         guidanceSpeech =
             TextToSpeech(this) { status ->
                 guidanceSpeechReady = status == TextToSpeech.SUCCESS
@@ -2563,7 +2561,7 @@ internal class PhoneRecordingService :
                 0
             }
         return try {
-            ServiceCompat.startForeground(this, NOTIFICATION_ID, buildNotification().build(), type)
+            ServiceCompat.startForeground(this, NOTIFICATION_ID, notifications.buildNotification().build(), type)
             true
         } catch (_: RuntimeException) {
             logEvent("foreground_start_failed category=platform_or_permission")
@@ -2574,7 +2572,8 @@ internal class PhoneRecordingService :
 
     private fun updateNotification() {
         try {
-            getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, buildNotification().build())
+            getSystemService(NotificationManager::class.java)
+                .notify(NOTIFICATION_ID, notifications.buildNotification().build())
         } catch (_: RuntimeException) {
             logEvent("notification_update_failed category=platform_or_permission")
         }
@@ -2583,143 +2582,6 @@ internal class PhoneRecordingService :
     private fun updateNotificationIfActive(state: PhoneRecordingUiState) {
         if (state.session.isActive) updateNotification()
     }
-
-    @Suppress("CyclomaticComplexMethod", "LongMethod") // Keeps the existing branch order unchanged.
-    private fun buildNotification(): NotificationCompat.Builder {
-        val state = PhoneRecordingSessionStore.state.value
-        val isPaused = state.session.phase == RecordingSessionPhase.PAUSED
-        val open =
-            PendingIntent.getActivity(
-                this,
-                REQUEST_OPEN,
-                Intent(this, MainActivityMobile::class.java)
-                    .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
-                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-            )
-        val pauseResume =
-            servicePendingIntent(
-                if (isPaused) ACTION_RESUME else ACTION_PAUSE,
-                if (isPaused) REQUEST_RESUME else REQUEST_PAUSE,
-            )
-        val save = servicePendingIntent(ACTION_SAVE, REQUEST_SAVE)
-        val guidanceUi = PhoneGuidanceSessionStore.state.value
-        if (guidanceUi.session != null || guidanceUi.message == PhoneGuidanceMessage.LOADING) {
-            val guidancePaused = guidanceUi.paused
-            val command = guidanceUi.guidance?.nextInstruction?.command
-            val guidanceText =
-                when {
-                    guidanceUi.message == PhoneGuidanceMessage.LOADING -> getString(R.string.phone_guidance_loading)
-                    guidanceUi.message == PhoneGuidanceMessage.GPS_UNAVAILABLE ->
-                        getString(R.string.phone_guidance_notification_gps_unavailable)
-                    guidanceUi.message == PhoneGuidanceMessage.PERMISSION_REQUIRED ->
-                        getString(R.string.phone_guidance_notification_permission_required)
-                    guidancePaused -> getString(R.string.phone_guidance_notification_paused)
-                    guidanceUi.guidance?.mode == TrailGuidanceMode.FINISHED ->
-                        getString(R.string.phone_guidance_notification_finished)
-                    command != null -> getString(guidanceCommandResource(command))
-                    else ->
-                        getString(
-                            R.string.phone_guidance_notification_active,
-                            guidanceUi.session?.trackTitle.orEmpty(),
-                        )
-                }
-            val builder =
-                NotificationCompat
-                    .Builder(this, GUIDANCE_CHANNEL_ID)
-                    .setSmallIcon(R.mipmap.ic_launcher_companionapp_foreground)
-                    .setContentTitle(getString(R.string.phone_guidance_notification_title))
-                    .setContentText(guidanceText)
-                    .setCategory(NotificationCompat.CATEGORY_SERVICE)
-                    .setPriority(NotificationCompat.PRIORITY_LOW)
-                    .setOngoing(true)
-                    .setOnlyAlertOnce(true)
-                    .setContentIntent(open)
-            if (guidanceUi.session != null) {
-                builder
-                    .addAction(
-                        0,
-                        getString(
-                            if (guidancePaused) {
-                                R.string.phone_guidance_notification_resume
-                            } else {
-                                R.string.phone_guidance_notification_pause
-                            },
-                        ),
-                        servicePendingIntent(
-                            if (guidancePaused) ACTION_GUIDANCE_RESUME else ACTION_GUIDANCE_PAUSE,
-                            if (guidancePaused) REQUEST_GUIDANCE_RESUME else REQUEST_GUIDANCE_PAUSE,
-                        ),
-                    ).addAction(
-                        0,
-                        getString(R.string.phone_guidance_notification_stop),
-                        servicePendingIntent(ACTION_GUIDANCE_STOP, REQUEST_GUIDANCE_STOP),
-                    )
-            }
-            if (state.session.isActive) builder.addAction(0, getString(R.string.phone_rec_save), save)
-            return builder
-        }
-        return NotificationCompat
-            .Builder(this, CHANNEL_ID)
-            .setSmallIcon(R.mipmap.ic_launcher_companionapp_foreground)
-            .setContentTitle(getString(R.string.phone_rec_notification_title))
-            .setContentText(
-                getString(
-                    if (isPaused) R.string.phone_rec_notification_paused else R.string.phone_rec_notification_recording,
-                ),
-            ).setCategory(NotificationCompat.CATEGORY_SERVICE)
-            .setPriority(NotificationCompat.PRIORITY_LOW)
-            .setOngoing(true)
-            .setOnlyAlertOnce(true)
-            .setContentIntent(open)
-            .addAction(
-                0,
-                getString(if (isPaused) R.string.common_action_resume else R.string.common_action_pause),
-                pauseResume,
-            ).addAction(0, getString(R.string.phone_rec_save), save)
-    }
-
-    private fun servicePendingIntent(
-        action: String,
-        requestCode: Int,
-    ): PendingIntent =
-        PendingIntent.getService(
-            this,
-            requestCode,
-            Intent(this, PhoneRecordingService::class.java).setAction(action),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-        )
-
-    private fun createNotificationChannel() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
-        getSystemService(NotificationManager::class.java).apply {
-            createNotificationChannel(
-                NotificationChannel(
-                    CHANNEL_ID,
-                    getString(R.string.phone_rec_notification_channel),
-                    NotificationManager.IMPORTANCE_LOW,
-                ),
-            )
-            createNotificationChannel(
-                NotificationChannel(
-                    GUIDANCE_CHANNEL_ID,
-                    getString(R.string.phone_guidance_notification_channel),
-                    NotificationManager.IMPORTANCE_LOW,
-                ),
-            )
-        }
-    }
-
-    private fun guidanceCommandResource(command: TrailGuidanceCommand): Int =
-        when (command) {
-            TrailGuidanceCommand.SLIGHT_LEFT -> R.string.phone_guidance_slight_left
-            TrailGuidanceCommand.LEFT -> R.string.phone_guidance_left
-            TrailGuidanceCommand.SHARP_LEFT -> R.string.phone_guidance_sharp_left
-            TrailGuidanceCommand.SLIGHT_RIGHT -> R.string.phone_guidance_slight_right
-            TrailGuidanceCommand.RIGHT -> R.string.phone_guidance_right
-            TrailGuidanceCommand.SHARP_RIGHT -> R.string.phone_guidance_sharp_right
-            TrailGuidanceCommand.FINISH -> R.string.phone_guidance_arrived
-            TrailGuidanceCommand.CONTINUE -> R.string.phone_guidance_continue
-        }
 
     private fun updateNotificationIfActive() {
         if (PhoneRecordingSessionStore.state.value.session.isActive ||
@@ -2795,16 +2657,7 @@ internal class PhoneRecordingService :
         internal fun nextRecordingCallbackGeneration(current: Long): Long = current + 1L
 
         private const val TAG = "PhoneRecording"
-        private const val CHANNEL_ID = "phone_recording"
-        private const val GUIDANCE_CHANNEL_ID = "phone_guidance"
         private const val NOTIFICATION_ID = 4203
-        private const val REQUEST_OPEN = 4210
-        private const val REQUEST_PAUSE = 4211
-        private const val REQUEST_RESUME = 4212
-        private const val REQUEST_SAVE = 4213
-        private const val REQUEST_GUIDANCE_PAUSE = 4220
-        private const val REQUEST_GUIDANCE_RESUME = 4221
-        private const val REQUEST_GUIDANCE_STOP = 4222
         private const val DRAFT_PERSIST_DELAY_MILLIS = 30_000L
         private const val GUIDANCE_CADENCE_RECONFIGURE_DELAY_MS = 250L
         private const val DIAGNOSTIC_SUMMARY_INTERVAL_MILLIS = 30_000L

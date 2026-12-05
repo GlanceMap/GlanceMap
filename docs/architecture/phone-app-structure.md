@@ -258,6 +258,11 @@ worked on:
   screen's state owners take them over.
 - The Library panel (`PhoneLibraryPanelInputs`) still receives four view models; its content should
   get UI state and callbacks instead.
+- `PhoneRecordingService` is still over the size limit and is being split by pure moves, one part per
+  commit. The session store and draft types (`PhoneRecordingSessionStore.kt`), the saved-recording
+  summary (`PhoneRecordedTraceSummaryInput.kt`) and the recording and guidance notifications
+  (`PhoneRecordingNotifications`, same request codes and channels) have their own files; guidance
+  feedback, auto-pause and the location subscription come next.
 - These view models still extend `AndroidViewModel` and build their own repositories:
   `LocationWeatherViewModel`, `RouteLibraryViewModel`, `MissionPlanViewModel`,
   `PhoneLibraryViewModel`, `PhoneRouteToolsViewModel`, `TrailDiscoveryViewModel`,
