@@ -119,6 +119,19 @@ internal class PhoneRecordingService :
         )
     }
     private val guidanceCues = PhoneGuidanceFeedbackOutput(this)
+    private val guidanceFeedback =
+        PhoneGuidanceFeedback(
+            PhoneGuidanceFeedbackHost(
+                scope = serviceScope,
+                lock = locationLock,
+                preferences = { guidanceFeedbackPreferences },
+                cues = guidanceCues,
+                lastFixElapsedRealtimeMillis = { guidanceLastFixElapsedRealtimeMillis },
+                deliveryIntervalMillis = { locationDeliveryIntervalMillis },
+                publishLocationUnavailable = ::publishGuidanceLocationUnavailable,
+                log = ::logEvent,
+            ),
+        )
     private val vibrator get() = guidanceCues.vibrator
     private val guidanceTuning: TrailGuidanceTuning
         get() =
@@ -138,14 +151,11 @@ internal class PhoneRecordingService :
     private var locationDeliveryIntervalMillis = 0L
     private var guidanceRequestedIntervalMillis = Long.MAX_VALUE
     private var guidanceCadenceJob: Job? = null
-    private var guidanceOffRouteFeedbackJob: Job? = null
     private var guidanceEtaProjectionKey: GuidanceEtaProjectionKey? = null
     private var guidanceEtaProjection: TrailGuidanceEtaProjection? = null
     private val guidanceSpeech get() = guidanceCues.guidanceSpeech
     private var guidanceVoiceAlertedInstructionKey: String? = null
     private var guidanceVoiceFailureLoggedInstructionKey: String? = null
-
-    private val guidanceSpeechReady get() = guidanceCues.guidanceSpeechReady
 
     @Volatile private var activeLocationGeneration = 0L
     private var lastAcceptedElapsedRealtimeMillis: Long? = null
@@ -1068,8 +1078,7 @@ internal class PhoneRecordingService :
         val current = PhoneGuidanceSessionStore.state.value
         if (current.session == null || current.paused) return
         guidanceProgress = guidanceProgress.copy(paused = true)
-        guidanceOffRouteFeedbackJob?.cancel()
-        guidanceOffRouteFeedbackJob = null
+        guidanceFeedback.cancelRepeat()
         persistGuidanceProgress()
         publishGuidance(current.copy(paused = true, message = PhoneGuidanceMessage.PAUSED))
         configureLocationUpdates()
@@ -1084,7 +1093,7 @@ internal class PhoneRecordingService :
         persistGuidanceProgress()
         current.guidance?.let { updateGuidanceGpsInterval(it, null) }
         publishGuidance(current.copy(paused = false, message = PhoneGuidanceMessage.ACTIVE))
-        if (current.guidance?.offRoute == true) startOffRouteFeedback()
+        if (current.guidance?.offRoute == true) guidanceFeedback.startOffRouteFeedback()
         startForegroundNotification()
         startLocationUpdates()
         updateNotification()
@@ -1098,8 +1107,7 @@ internal class PhoneRecordingService :
     private suspend fun stopGuidanceLocked() {
         val wasActive = guidanceRoute != null || PhoneGuidanceSessionStore.state.value.session != null
         guidanceCadenceJob?.cancel()
-        guidanceOffRouteFeedbackJob?.cancel()
-        guidanceOffRouteFeedbackJob = null
+        guidanceFeedback.cancelRepeat()
         guidanceRoute = null
         guidanceSession = null
         guidanceProgress = PhoneGuidanceProgressDraft()
@@ -1398,12 +1406,12 @@ internal class PhoneRecordingService :
                 message = message,
             ),
         )
-        handleGuidanceFeedback(feedbackEvent)
+        guidanceFeedback.handleGuidanceFeedback(feedbackEvent)
         if (guidance.mode == TrailGuidanceMode.FOLLOW_ROUTE &&
             guidance.offRoute &&
             feedbackSettings.offRouteAlertsEnabled
         ) {
-            startOffRouteFeedback()
+            guidanceFeedback.startOffRouteFeedback()
         }
         persistGuidanceProgress(force = false)
         val nextInterval =
@@ -1473,8 +1481,7 @@ internal class PhoneRecordingService :
         val currentGuidance = PhoneGuidanceSessionStore.state.value
         val waitingGuidance = currentGuidance.withLocationUnavailable(message)
         if (waitingGuidance != currentGuidance) {
-            guidanceOffRouteFeedbackJob?.cancel()
-            guidanceOffRouteFeedbackJob = null
+            guidanceFeedback.cancelRepeat()
             guidanceSpeech?.stop()
             publishGuidance(waitingGuidance)
             logEvent("event=guidance_location_unavailable reason=${message.name.lowercase()}")
@@ -1544,109 +1551,6 @@ internal class PhoneRecordingService :
                 )
             }
     }
-
-    private fun handleGuidanceFeedback(event: PhoneGuidanceFeedbackEvent?) {
-        when (event) {
-            PhoneGuidanceFeedbackEvent.OFF_ROUTE -> {
-                logGuidanceFeedbackTransition("off_route")
-                startOffRouteFeedback()
-            }
-            PhoneGuidanceFeedbackEvent.BACK_ON_ROUTE -> {
-                guidanceOffRouteFeedbackJob?.cancel()
-                guidanceOffRouteFeedbackJob = null
-                val settings = guidanceFeedbackPreferences.load()
-                logGuidanceFeedbackTransition("back_on_route", settings)
-                if (settings.offRouteAlertsEnabled && settings.hapticsEnabled) guidanceCues.vibrateForGuidanceRecovery()
-                if (settings.offRouteAlertsEnabled && settings.voiceEnabled) {
-                    guidanceCues.speakGuidanceFeedback(R.string.phone_guidance_speech_back_on_route)
-                }
-            }
-            PhoneGuidanceFeedbackEvent.ARRIVAL -> {
-                guidanceOffRouteFeedbackJob?.cancel()
-                guidanceOffRouteFeedbackJob = null
-                val settings = guidanceFeedbackPreferences.load()
-                logGuidanceFeedbackTransition("arrival", settings)
-                if (settings.hapticsEnabled) guidanceCues.vibrateForGuidanceArrival()
-                if (settings.voiceEnabled) guidanceCues.speakGuidanceFeedback(R.string.phone_guidance_speech_arrived)
-            }
-            null -> Unit
-        }
-    }
-
-    private fun startOffRouteFeedback() {
-        if (guidanceOffRouteFeedbackJob?.isActive == true) return
-        guidanceOffRouteFeedbackJob =
-            serviceScope.launch {
-                while (true) {
-                    locationLock.withLock {
-                        val current = PhoneGuidanceSessionStore.state.value
-                        if (current.session == null || current.paused) return@launch
-                        if (current.guidance?.mode != TrailGuidanceMode.FOLLOW_ROUTE ||
-                            current.guidance.offRoute != true
-                        ) {
-                            return@launch
-                        }
-                        if (!isPhoneGuidanceFixFresh(
-                                guidanceLastFixElapsedRealtimeMillis,
-                                SystemClock.elapsedRealtime(),
-                                locationDeliveryIntervalMillis,
-                            )
-                        ) {
-                            publishGuidanceLocationUnavailable(PhoneGuidanceMessage.GPS_UNAVAILABLE)
-                            return@launch
-                        }
-                        val settings = guidanceFeedbackPreferences.load()
-                        if (!settings.offRouteAlertsEnabled) return@launch
-                        if (settings.hapticsEnabled) guidanceCues.vibrateForGuidanceOffRoute()
-                        if (settings.voiceEnabled) {
-                            guidanceCues.speakGuidanceFeedback(R.string.phone_guidance_speech_off_route)
-                        }
-                        logGuidanceFeedbackDelivery("off_route_repeat", settings)
-                    }
-                    delay(guidanceFeedbackPreferences.load().offRouteRepeatSeconds * 1_000L)
-                }
-            }
-    }
-
-    private fun logGuidanceFeedbackTransition(
-        transition: String,
-        settings: PhoneGuidanceFeedbackSettings = guidanceFeedbackPreferences.load(),
-    ) {
-        val channels = guidanceFeedbackChannels(settings)
-        val outcome = if (channels.isEmpty()) "suppressed" else "delivered"
-        val reason = if (channels.isEmpty()) guidanceFeedbackSuppressionReason(settings) else "transition"
-        logEvent(
-            "event=guidance_feedback transition=$transition outcome=$outcome reason=$reason " +
-                "channels=${channels.ifEmpty { listOf("none") }.joinToString(",")}",
-        )
-    }
-
-    private fun logGuidanceFeedbackDelivery(
-        source: String,
-        settings: PhoneGuidanceFeedbackSettings,
-    ) {
-        val channels = guidanceFeedbackChannels(settings)
-        val outcome = if (channels.isEmpty()) "suppressed" else "delivered"
-        val reason = if (channels.isEmpty()) guidanceFeedbackSuppressionReason(settings) else source
-        logEvent(
-            "event=guidance_alert outcome=$outcome reason=$reason " +
-                "channels=${channels.ifEmpty { listOf("none") }.joinToString(",")}",
-        )
-    }
-
-    private fun guidanceFeedbackChannels(settings: PhoneGuidanceFeedbackSettings): List<String> =
-        buildList {
-            if (settings.hapticsEnabled && vibrator?.hasVibrator() == true) add("haptics")
-            if (settings.voiceEnabled && guidanceSpeechReady) add("voice")
-        }
-
-    private fun guidanceFeedbackSuppressionReason(settings: PhoneGuidanceFeedbackSettings): String =
-        when {
-            !settings.hapticsEnabled && !settings.voiceEnabled -> "feedback_disabled"
-            settings.hapticsEnabled && vibrator?.hasVibrator() != true -> "haptics_unavailable"
-            settings.voiceEnabled && !guidanceSpeechReady -> "voice_unavailable"
-            else -> "feedback_unavailable"
-        }
 
     // Keep the established acceptance order intact; these early exits correspond to distinct fix gates.
     @Suppress("CyclomaticComplexMethod", "LongMethod", "LongParameterList", "ReturnCount")
