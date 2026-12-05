@@ -300,9 +300,12 @@ worked on:
   helpers live in `LiveTrackingCycleModels.kt`, its error texts in `LiveTrackingFailureText.kt` and
   its notification in `LiveTrackingNotifications` (same request codes and actions), and its start
   and alert-settings intents with their extras in `LiveTrackingServiceIntents`. Update delivery and
-  the stored-position replay are in `LiveTrackingUploader`; the service keeps the send mutex. Next:
-  the pause/resume control sending. The temporary GPS bursts and stop confirmation stay in the
-  service unless they are reworked for their own reasons.
+  the stored-position replay are in `LiveTrackingUploader`, the pause/resume/start control queueing
+  and sending in `LiveTrackingControlSender`, and the network watch with the upload recovery and
+  control-retry jobs in `LiveTrackingRecoveryRunner`; the service keeps the send mutex and its
+  session fields, which the owners read and write through their `...Host` classes. The temporary
+  GPS bursts and stop confirmation stay in the service unless they are reworked for their own
+  reasons.
 - These view models still extend `AndroidViewModel` and build their own repositories:
   `LocationWeatherViewModel`, `RouteLibraryViewModel`, `MissionPlanViewModel`,
   `PhoneLibraryViewModel`, `PhoneRouteToolsViewModel`, `TrailDiscoveryViewModel`,
