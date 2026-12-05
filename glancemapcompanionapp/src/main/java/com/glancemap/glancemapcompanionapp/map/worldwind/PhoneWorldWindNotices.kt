@@ -16,7 +16,7 @@ import com.glancemap.glancemapcompanionapp.R
 import kotlinx.coroutines.delay
 
 @Composable
-internal fun phoneWorldWindOnlineElevationNotice(status: PhoneWorldWindOnlineElevationStatus) {
+internal fun PhoneWorldWindOnlineElevationBanner(status: PhoneWorldWindOnlineElevationStatus) {
     val notice by status.notice.collectAsState()
     LaunchedEffect(status, notice) {
         while (notice == PhoneWorldWindOnlineElevationNotice.RETRYING) {

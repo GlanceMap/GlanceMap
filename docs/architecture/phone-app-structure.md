@@ -121,6 +121,11 @@ Classes Android or R8 refer to by name stay put: `PhoneRecordingService` and
 
 Do not add a prefix that only repeats the package name.
 
+New code takes `Phone` only when the plain name would be ambiguous: a watch or shared type of the same
+name exists, or the class talks about the watch side too (`PhoneWatchActivitySync`). Many older files
+in `map`, `hike`, `library` and `gpxopen` carry the prefix without that need; they keep it, since
+renaming hundreds of files would conflict with every open branch. Do not rename them in passing.
+
 ### Composables
 
 Composables follow the [Compose API guidelines](https://developer.android.com/develop/ui/compose/api-guidelines):
@@ -130,7 +135,9 @@ Composables follow the [Compose API guidelines](https://developer.android.com/de
   check skips `@Composable` functions for this reason; every other function stays lowerCamelCase.
 - A composable that returns a value is lowerCamelCase. One that only remembers something is
   `rememberXxx()` and returns it.
-- The few lowerCamel UI composables left are listed under [Migration](#migration); do not add new ones.
+- Do not add lowerCamel composables that return `Unit`. When a data class already has the PascalCase
+  name, name the composable after what it draws instead (`WeatherDetailTile` is the data,
+  `WeatherDetailTileCard()` draws it).
   Composables need no `@Suppress("FunctionNaming")`; do not add one.
 - A composable that draws UI takes `modifier: Modifier = Modifier` as its first optional parameter
   and applies it to its outermost layout. A modifier for an inner part is named after it
@@ -228,6 +235,3 @@ worked on:
   screen's state owners take them over.
 - The Library panel (`PhoneLibraryPanelInputs`) still receives four view models; its content should
   get UI state and callbacks instead.
-- Unit-returning composables are PascalCase. A few (`Host`, `Slots`, `Effects`, `Record` and some
-  row or tile helpers) still use lowerCamelCase because a parameter or property shares the name;
-  rename them together with that parameter.

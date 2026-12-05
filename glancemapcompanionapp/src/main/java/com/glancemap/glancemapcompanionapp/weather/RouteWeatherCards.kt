@@ -78,7 +78,7 @@ internal fun WeatherDayRow(
             )
         }
         if (expanded && date != null) {
-            weatherDayParts(forecast.weatherDayParts(date))
+            WeatherDayParts(forecast.weatherDayParts(date))
         }
     }
     HorizontalDivider()
@@ -103,7 +103,7 @@ private fun weatherDayNoteText(note: WeatherDayNote): String {
 }
 
 @Composable
-private fun weatherDayParts(parts: List<WeatherDayPart>) {
+private fun WeatherDayParts(parts: List<WeatherDayPart>) {
     if (parts.isEmpty()) {
         Text(
             stringResource(R.string.route_weather_no_hours),

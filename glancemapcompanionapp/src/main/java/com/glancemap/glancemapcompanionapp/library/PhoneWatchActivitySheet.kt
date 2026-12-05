@@ -188,13 +188,13 @@ private fun LazyListScope.watchActivityRows(
                 )
             }
             items(group, key = { it.entry.sha256 }) { row ->
-                watchActivityRow(row, row.entry.sha256 in selected) { onSelect(row.entry.sha256, it) }
+                WatchActivityCard(row, row.entry.sha256 in selected) { onSelect(row.entry.sha256, it) }
             }
         }
 }
 
 @Composable
-private fun watchActivityRow(
+private fun WatchActivityCard(
     row: WatchActivityRow,
     selected: Boolean,
     onSelect: (Boolean) -> Unit,

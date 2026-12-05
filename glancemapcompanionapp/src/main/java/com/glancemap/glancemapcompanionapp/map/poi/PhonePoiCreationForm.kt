@@ -58,7 +58,7 @@ internal fun PhonePoiCoordinateForm(
     }
     PhonePoiCoordinateField(latitude, { latitude = it }, true, { focus.moveFocus(FocusDirection.Down) })
     PhonePoiCoordinateField(longitude, { longitude = it }, false, submit)
-    phonePoiCreationActions(
+    PhonePoiCreationButtons(
         primary = {
             Button(onClick = submit, enabled = point != null, modifier = it.testTag("poi-use-coordinates")) {
                 Text(stringResource(R.string.poi_creation_use_location))
@@ -136,7 +136,7 @@ internal fun PhonePoiReview(
     if (state.saveFailed) {
         Text(stringResource(R.string.map_poi_save_failed), color = MaterialTheme.colorScheme.error)
     }
-    phonePoiCreationActions(
+    PhonePoiCreationButtons(
         primary = {
             Button(onClick = actions.onSave, enabled = !state.saving, modifier = it.testTag("poi-save")) {
                 if (state.saving) {
@@ -158,7 +158,7 @@ internal fun PhonePoiReview(
 
 /** The map popups' action row: a filled primary and an outlined secondary, side by side. */
 @Composable
-private fun phonePoiCreationActions(
+private fun PhonePoiCreationButtons(
     primary: @Composable (Modifier) -> Unit,
     secondary: @Composable (Modifier) -> Unit,
 ) {

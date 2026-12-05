@@ -69,14 +69,14 @@ internal fun WeatherDetailsGrid(
         // Tiles in a row share the taller one's height; an odd last tile spans the row.
         tiles.chunked(2).forEach { row ->
             Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                row.forEach { tile -> weatherDetailTile(tile, Modifier.weight(1f).fillMaxHeight()) }
+                row.forEach { tile -> WeatherDetailTileCard(tile, Modifier.weight(1f).fillMaxHeight()) }
             }
         }
     }
 }
 
 @Composable
-private fun weatherDetailTile(
+private fun WeatherDetailTileCard(
     tile: WeatherDetailTile,
     modifier: Modifier,
 ) {

@@ -611,7 +611,7 @@ internal fun PhoneWorldWindSurface(
                 PhoneWorldWindNotice(message)
             }
             prepared?.elevationStatus?.let { PhoneWorldWindNotice(it) }
-            prepared?.onlineStatus?.let { phoneWorldWindOnlineElevationNotice(it) }
+            prepared?.onlineStatus?.let { PhoneWorldWindOnlineElevationBanner(it) }
         }
     }
 }

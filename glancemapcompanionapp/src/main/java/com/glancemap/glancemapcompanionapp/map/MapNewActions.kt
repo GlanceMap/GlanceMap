@@ -136,7 +136,7 @@ internal fun MapNewActionStrip(
             modifier = Modifier.verticalScroll(rememberScrollState()).padding(6.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            mapNewTile(recordingTile(recording.session)) {
+            MapNewTileCard(recordingTile(recording.session)) {
                 choose {
                     when {
                         recording.session.phase == RecordingSessionPhase.IDLE -> startRecording()
@@ -146,10 +146,10 @@ internal fun MapNewActionStrip(
                     }
                 }
             }
-            mapNewTile(MapNewTile(R.string.map_tool_shortcut_poi, Icons.Filled.Place)) {
+            MapNewTileCard(MapNewTile(R.string.map_tool_shortcut_poi, Icons.Filled.Place)) {
                 choose(actions.onAddPoi)
             }
-            mapNewTile(MapNewTile(R.string.map_tool_shortcut_route, Icons.Filled.Route)) {
+            MapNewTileCard(MapNewTile(R.string.map_tool_shortcut_route, Icons.Filled.Route)) {
                 choose(actions.onOpenGpxTools)
             }
         }
@@ -203,7 +203,7 @@ private fun recordingTile(session: RecordingSessionLifecycleState): MapNewTile {
 }
 
 @Composable
-private fun mapNewTile(
+private fun MapNewTileCard(
     tile: MapNewTile,
     onClick: () -> Unit,
 ) {

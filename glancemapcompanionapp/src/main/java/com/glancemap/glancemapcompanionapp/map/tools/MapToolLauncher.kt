@@ -81,13 +81,13 @@ private fun RowScope.MapToolBarItems(
     presentation: MapToolScaffoldState,
     selectTool: (MapTool) -> Unit,
 ) {
-    mapToolBarItem(
+    MapToolBarButton(
         selected = presentation.panel.activeTool == MapTool.LIBRARY,
         item = MapToolBarItem(Icons.Filled.FolderOpen, stringResource(R.string.library_title)),
         onClick = { selectTool(MapTool.LIBRARY) },
     )
     val activeLayersDescription = stringResource(R.string.map_layers_active)
-    mapToolBarItem(
+    MapToolBarButton(
         selected = presentation.panel.activeTool == MapTool.LAYER,
         item =
             MapToolBarItem(
@@ -101,7 +101,7 @@ private fun RowScope.MapToolBarItems(
             },
         onClick = { selectTool(MapTool.LAYER) },
     )
-    mapToolBarItem(
+    MapToolBarButton(
         selected = presentation.panel.activeTool == MapTool.HIKE,
         item = MapToolBarItem(Icons.Filled.Today, stringResource(R.string.map_navigation_hike)),
         onClick = { selectTool(MapTool.HIKE) },
@@ -183,7 +183,7 @@ private data class MapToolBarItem(
 )
 
 @Composable
-private fun RowScope.mapToolBarItem(
+private fun RowScope.MapToolBarButton(
     selected: Boolean,
     item: MapToolBarItem,
     onClick: () -> Unit,
