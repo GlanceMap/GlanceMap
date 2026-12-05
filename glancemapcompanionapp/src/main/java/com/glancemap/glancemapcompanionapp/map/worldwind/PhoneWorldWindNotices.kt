@@ -7,17 +7,17 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.glancemap.glancemapcompanionapp.R
 import kotlinx.coroutines.delay
 
 @Composable
 internal fun PhoneWorldWindOnlineElevationBanner(status: PhoneWorldWindOnlineElevationStatus) {
-    val notice by status.notice.collectAsState()
+    val notice by status.notice.collectAsStateWithLifecycle()
     LaunchedEffect(status, notice) {
         while (notice == PhoneWorldWindOnlineElevationNotice.RETRYING) {
             delay(PHONE_WORLDWIND_ONLINE_DEM_NOTICE_MS)

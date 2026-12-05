@@ -9,7 +9,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -17,13 +16,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.compass.PhoneCompassTrace
 
 /** Opt-in compass detail on top of a capture, matching the watch's separate Compass Deep Trace. */
 @Composable
 internal fun PhoneCompassTraceToggle(captureActive: Boolean) {
-    val requested by PhoneCompassTrace.requested.collectAsState()
+    val requested by PhoneCompassTrace.requested.collectAsStateWithLifecycle()
     Row(
         modifier =
             Modifier

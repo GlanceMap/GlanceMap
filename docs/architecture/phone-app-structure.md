@@ -71,6 +71,12 @@ Decide by how long the state must live:
 Effects (`LaunchedEffect`, `DisposableEffect`) move together with the state they read or write, and
 keep the same keys, so they run at the same moments as before.
 
+Pages read flows with `collectAsStateWithLifecycle()`, which stops collecting while the app is in the
+background. The map host (`CompanionMapScreen`, `map`), the app shell (`FilePickerScreen`), recording,
+guidance, live tracking and the hike screens keep `collectAsState()`: their effects react to guidance,
+recording or location changes and must see them while the screen is off. Moving one of them over is a
+behaviour change and needs a phone check with the screen off.
+
 ## Packages
 
 Code goes in the package of its feature: `map`, `library`, `routes` (missions and the route

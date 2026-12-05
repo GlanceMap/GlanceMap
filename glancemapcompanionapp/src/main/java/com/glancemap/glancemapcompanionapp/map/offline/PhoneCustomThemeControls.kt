@@ -13,7 +13,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -23,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapwearos.data.repository.maps.theme.ThemePackageException
 import com.glancemap.glancemapwearos.data.repository.maps.theme.ThemePackageFailureReason
@@ -38,7 +38,7 @@ internal fun PhoneCustomThemeControls(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val revision by PhoneCustomThemes.changes.collectAsState()
+    val revision by PhoneCustomThemes.changes.collectAsStateWithLifecycle()
     val packages = remember(revision) { PhoneCustomThemes.installed().groupBy { it.packageId } }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<Int?>(null) }

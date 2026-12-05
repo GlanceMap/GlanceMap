@@ -17,6 +17,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.filepicker.CompanionPageHeader
 import com.glancemap.glancemapcompanionapp.filepicker.FilePickerDownloadSection
@@ -70,7 +71,7 @@ internal fun rememberSendToWatchState(viewModel: FileTransferViewModel): SendToW
             }
         state.isLoadingPhoneStoredFiles = false
     }
-    val uiState by viewModel.uiState.collectAsState()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     LaunchedEffect(uiState.history.firstOrNull()?.id) {
         if (uiState.history.isNotEmpty()) {
             historyListState.scrollToItem(0)
@@ -114,9 +115,9 @@ internal fun ColumnScope.SendToWatchDestination(
 ) {
     val adaptive = inputs.adaptive
     val context = LocalContext.current
-    val uiState by viewModel.uiState.collectAsState()
-    val isImportingRefuges by viewModel.isImportingRefuges.collectAsState()
-    val isDownloadingRouting by viewModel.isDownloadingRouting.collectAsState()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val isImportingRefuges by viewModel.isImportingRefuges.collectAsStateWithLifecycle()
+    val isDownloadingRouting by viewModel.isDownloadingRouting.collectAsStateWithLifecycle()
     val uiLocked = uiState.isTransferring || uiState.isPaused || isImportingRefuges || isDownloadingRouting
     val transfer = SendToWatchTransfer(viewModel, adaptive, uiState, uiLocked)
 
@@ -209,8 +210,8 @@ private fun SendToWatchDownloads(
 ) {
     val context = LocalContext.current
     val viewModel = transfer.viewModel
-    val lastRefugesRequest by viewModel.lastRefugesRequest.collectAsState()
-    val lastRoutingRequest by viewModel.lastRoutingRequest.collectAsState()
+    val lastRefugesRequest by viewModel.lastRefugesRequest.collectAsStateWithLifecycle()
+    val lastRoutingRequest by viewModel.lastRoutingRequest.collectAsStateWithLifecycle()
     FilePickerDownloadSection(
         context = context,
         adaptive = transfer.adaptive,
@@ -377,7 +378,7 @@ private fun SendToWatchTransferProgress(
     val context = LocalContext.current
     val viewModel = transfer.viewModel
     val uiState = transfer.uiState
-    val debugCaptureState by viewModel.debugCaptureState.collectAsState()
+    val debugCaptureState by viewModel.debugCaptureState.collectAsStateWithLifecycle()
     FilePickerTransferSection(
         adaptive = transfer.adaptive,
         uiState = uiState,

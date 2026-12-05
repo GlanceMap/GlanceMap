@@ -5,13 +5,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.Stable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeViewModel
 import com.glancemap.glancemapcompanionapp.routes.MissionArrivalPickState
@@ -147,7 +147,7 @@ internal fun MissionTab(
     hikeController: PhoneHikeViewModel,
     onOpenPlan: () -> Unit,
 ) {
-    val missionPlanUiState by missionPlanViewModel.uiState.collectAsState()
+    val missionPlanUiState by missionPlanViewModel.uiState.collectAsStateWithLifecycle()
     MissionTripPanel(
         uiState = missionPlanUiState,
         missionAdventureId = adventureId,

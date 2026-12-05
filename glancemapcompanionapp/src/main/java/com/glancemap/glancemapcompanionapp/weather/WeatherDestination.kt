@@ -4,7 +4,6 @@ import android.content.Context
 import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.produceState
@@ -13,6 +12,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.lifecycle.compose.LifecycleStartEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.weather.LocationWeatherState
 import com.glancemap.glancemapcompanionapp.weather.LocationWeatherViewModel
@@ -39,7 +39,7 @@ internal fun WeatherDestination(
     val context = LocalContext.current
     val resources = LocalResources.current
     val controller = weatherViewModel.controller
-    val weatherState by controller.state.collectAsState()
+    val weatherState by controller.state.collectAsStateWithLifecycle()
     var weatherHistoryVersion by remember { mutableIntStateOf(0) }
     val savedForecasts = savedWeatherForecasts(weatherViewModel, weatherState, weatherHistoryVersion)
     val currentWeatherRequest =

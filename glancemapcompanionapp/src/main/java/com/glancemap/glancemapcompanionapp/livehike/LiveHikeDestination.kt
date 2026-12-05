@@ -1,9 +1,9 @@
 package com.glancemap.glancemapcompanionapp.livehike
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.glancemap.glancemapcompanionapp.livehike.LiveHikeDashboardScreen
 import com.glancemap.glancemapcompanionapp.livehike.LiveHikeDashboardWaitingScreen
 import com.glancemap.glancemapcompanionapp.livehike.LiveWatchEndedRecording
@@ -21,10 +21,10 @@ internal fun LiveHikeDestination(
     onBack: () -> Unit,
 ) {
     val context = LocalContext.current
-    val activeHikeSnapshot by viewModel.activeHikeSnapshot.collectAsState()
-    val endedRecording by viewModel.endedRecording.collectAsState()
-    val liveHikeSyncEnabled by viewModel.liveHikeSyncEnabled.collectAsState()
-    val missionPlanUiState by missionPlanViewModel.uiState.collectAsState()
+    val activeHikeSnapshot by viewModel.activeHikeSnapshot.collectAsStateWithLifecycle()
+    val endedRecording by viewModel.endedRecording.collectAsStateWithLifecycle()
+    val liveHikeSyncEnabled by viewModel.liveHikeSyncEnabled.collectAsStateWithLifecycle()
+    val missionPlanUiState by missionPlanViewModel.uiState.collectAsStateWithLifecycle()
     val onSyncEnabledChanged: (Boolean) -> Unit = { enabled ->
         viewModel.setLiveHikeSyncEnabled(context, enabled)
     }

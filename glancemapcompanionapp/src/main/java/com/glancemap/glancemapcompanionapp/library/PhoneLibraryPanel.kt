@@ -7,7 +7,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.Stable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -18,6 +17,7 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeCheckpointLibrary
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeViewModel
@@ -134,9 +134,9 @@ internal fun PhoneLibraryPanel(
     inputs: PhoneLibraryPanelInputs,
     actions: PhoneLibraryPanelActions,
 ) {
-    val routeLibraryUiState by inputs.routeLibraryViewModel.uiState.collectAsState()
-    val missionPlanUiState by inputs.missionPlanViewModel.uiState.collectAsState()
-    val uiState by inputs.viewModel.uiState.collectAsState()
+    val routeLibraryUiState by inputs.routeLibraryViewModel.uiState.collectAsStateWithLifecycle()
+    val missionPlanUiState by inputs.missionPlanViewModel.uiState.collectAsStateWithLifecycle()
+    val uiState by inputs.viewModel.uiState.collectAsStateWithLifecycle()
     val scope =
         PhoneLibraryPanelScope(
             library = library,

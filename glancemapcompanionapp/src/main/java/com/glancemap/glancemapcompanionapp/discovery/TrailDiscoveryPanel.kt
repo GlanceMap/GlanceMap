@@ -21,7 +21,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -32,6 +31,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.glancemap.glancemapcompanionapp.R
 import kotlinx.coroutines.delay
 
@@ -60,12 +60,12 @@ internal fun TrailDiscoveryContent(
     onLibrary: () -> Unit,
     mapActions: TrailDiscoverySearchActions = TrailDiscoverySearchActions(),
 ) {
-    val state by viewModel.controller.state.collectAsState()
-    val settings by viewModel.settings.collectAsState()
-    val save by viewModel.saveState.collectAsState()
-    val offline by viewModel.offlineState.collectAsState()
-    val onlineDetail by viewModel.onlineDetail.collectAsState()
-    val mapSelection by viewModel.mapSelection.state.collectAsState()
+    val state by viewModel.controller.state.collectAsStateWithLifecycle()
+    val settings by viewModel.settings.collectAsStateWithLifecycle()
+    val save by viewModel.saveState.collectAsStateWithLifecycle()
+    val offline by viewModel.offlineState.collectAsStateWithLifecycle()
+    val onlineDetail by viewModel.onlineDetail.collectAsStateWithLifecycle()
+    val mapSelection by viewModel.mapSelection.state.collectAsStateWithLifecycle()
     var sourcesOpen by remember { mutableStateOf(false) }
     var downloadsOpen by remember { mutableStateOf(false) }
     var selectedId by remember { mutableStateOf<String?>(null) }

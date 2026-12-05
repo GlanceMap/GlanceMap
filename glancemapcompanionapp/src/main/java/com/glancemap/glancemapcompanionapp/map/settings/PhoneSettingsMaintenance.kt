@@ -11,7 +11,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -20,6 +19,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.gpx.PHONE_GPX_SETTINGS_PREFERENCES_NAME
@@ -148,8 +148,8 @@ internal fun mapToolsSettingsMaintenance(storageMigration: PhoneOfflineStorageMi
     val poiViewModel: PhoneMapPoiViewModel = viewModel(viewModelStoreOwner = activity)
     val resources = LocalResources.current
     val scope = rememberCoroutineScope()
-    val recording by PhoneRecordingSessionStore.state.collectAsState()
-    val bundleDownload by PhoneOfflineBundleDownloadRuntime.state.collectAsState()
+    val recording by PhoneRecordingSessionStore.state.collectAsStateWithLifecycle()
+    val bundleDownload by PhoneOfflineBundleDownloadRuntime.state.collectAsStateWithLifecycle()
     val downloadRunning = bundleDownload is PhoneOfflineBundleDownloadState.Downloading
     val storageMoving =
         storageMigration.phase in

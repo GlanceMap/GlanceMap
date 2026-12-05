@@ -3,12 +3,12 @@ package com.glancemap.glancemapcompanionapp.filepicker
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.glancemap.glancemapcompanionapp.brouter.RoutingDownloadDialog
 import com.glancemap.glancemapcompanionapp.layout.CompanionAdaptiveSpec
 import com.glancemap.glancemapcompanionapp.refuges.RefugesImportDialog
@@ -61,7 +61,7 @@ private fun CompanionInfoDialogs(
 ) {
     val context = LocalContext.current
     if (dialogs.showDebug) {
-        val debugCaptureState by viewModel.debugCaptureState.collectAsState()
+        val debugCaptureState by viewModel.debugCaptureState.collectAsStateWithLifecycle()
         DebugCaptureDialog(
             context = context,
             viewModel = viewModel,
@@ -108,7 +108,7 @@ private fun CompanionDownloadDialogs(
     saveGeneratedFilesOnPhone: (List<GeneratedPhoneFile>) -> Unit,
 ) {
     val context = LocalContext.current
-    val uiState by viewModel.uiState.collectAsState()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     LaunchedEffect(dialogs.showRefuges, dialogs.showRouting) {
         if (!dialogs.showRefuges && !dialogs.showRouting) return@LaunchedEffect
         if (dialogs.showRefuges) {
@@ -146,17 +146,17 @@ private fun RefugesDialog(
     saveGeneratedFilesOnPhone: (List<GeneratedPhoneFile>) -> Unit,
 ) {
     val context = LocalContext.current
-    val uiState by viewModel.uiState.collectAsState()
-    val isImportingRefuges by viewModel.isImportingRefuges.collectAsState()
-    val poiImportProgress by viewModel.poiImportProgress.collectAsState()
-    val lastRefugesRequest by viewModel.lastRefugesRequest.collectAsState()
-    val refugesRegionPresets by viewModel.refugesRegionPresets.collectAsState()
-    val useDetailedRefugesRegionPresets by viewModel.useDetailedRefugesRegionPresets.collectAsState()
-    val watchInstalledMaps by viewModel.watchInstalledMaps.collectAsState()
-    val watchInstalledCoverageAreas by viewModel.watchInstalledCoverageAreas.collectAsState()
-    val isLoadingWatchInstalledMaps by viewModel.isLoadingWatchInstalledMaps.collectAsState()
-    val watchInstalledMapsStatusMessage by viewModel.watchInstalledMapsStatusMessage.collectAsState()
-    val lastImportedPoiFile by viewModel.lastImportedPoiFile.collectAsState()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val isImportingRefuges by viewModel.isImportingRefuges.collectAsStateWithLifecycle()
+    val poiImportProgress by viewModel.poiImportProgress.collectAsStateWithLifecycle()
+    val lastRefugesRequest by viewModel.lastRefugesRequest.collectAsStateWithLifecycle()
+    val refugesRegionPresets by viewModel.refugesRegionPresets.collectAsStateWithLifecycle()
+    val useDetailedRefugesRegionPresets by viewModel.useDetailedRefugesRegionPresets.collectAsStateWithLifecycle()
+    val watchInstalledMaps by viewModel.watchInstalledMaps.collectAsStateWithLifecycle()
+    val watchInstalledCoverageAreas by viewModel.watchInstalledCoverageAreas.collectAsStateWithLifecycle()
+    val isLoadingWatchInstalledMaps by viewModel.isLoadingWatchInstalledMaps.collectAsStateWithLifecycle()
+    val watchInstalledMapsStatusMessage by viewModel.watchInstalledMapsStatusMessage.collectAsStateWithLifecycle()
+    val lastImportedPoiFile by viewModel.lastImportedPoiFile.collectAsStateWithLifecycle()
     RefugesImportDialog(
         context = context,
         adaptive = adaptive,
@@ -188,14 +188,14 @@ private fun RoutingDialog(
     saveGeneratedFilesOnPhone: (List<GeneratedPhoneFile>) -> Unit,
 ) {
     val context = LocalContext.current
-    val uiState by viewModel.uiState.collectAsState()
-    val isDownloadingRouting by viewModel.isDownloadingRouting.collectAsState()
-    val routingDownloadProgress by viewModel.routingDownloadProgress.collectAsState()
-    val watchInstalledMaps by viewModel.watchInstalledMaps.collectAsState()
-    val watchInstalledCoverageAreas by viewModel.watchInstalledCoverageAreas.collectAsState()
-    val isLoadingWatchInstalledMaps by viewModel.isLoadingWatchInstalledMaps.collectAsState()
-    val watchInstalledMapsStatusMessage by viewModel.watchInstalledMapsStatusMessage.collectAsState()
-    val lastRoutingDownloadedFiles by viewModel.lastRoutingDownloadedFiles.collectAsState()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val isDownloadingRouting by viewModel.isDownloadingRouting.collectAsStateWithLifecycle()
+    val routingDownloadProgress by viewModel.routingDownloadProgress.collectAsStateWithLifecycle()
+    val watchInstalledMaps by viewModel.watchInstalledMaps.collectAsStateWithLifecycle()
+    val watchInstalledCoverageAreas by viewModel.watchInstalledCoverageAreas.collectAsStateWithLifecycle()
+    val isLoadingWatchInstalledMaps by viewModel.isLoadingWatchInstalledMaps.collectAsStateWithLifecycle()
+    val watchInstalledMapsStatusMessage by viewModel.watchInstalledMapsStatusMessage.collectAsStateWithLifecycle()
+    val lastRoutingDownloadedFiles by viewModel.lastRoutingDownloadedFiles.collectAsStateWithLifecycle()
     RoutingDownloadDialog(
         context = context,
         adaptive = adaptive,

@@ -25,7 +25,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -35,6 +34,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryUiState
@@ -64,7 +64,7 @@ internal fun rememberPhoneLibraryWatchSync(
     val model: PhoneWatchActivitySyncViewModel = viewModel()
     val shas = remember(routes.routes) { routes.routes.mapNotNullTo(HashSet()) { it.watchSha256 } }
     LaunchedEffect(model, shas, routes.isLoading) { model.setPhoneRoutes(shas, loaded = !routes.isLoading) }
-    val state by model.uiState.collectAsState()
+    val state by model.uiState.collectAsStateWithLifecycle()
     return remember(state, model) {
         PhoneLibraryWatchSync(
             state = state,

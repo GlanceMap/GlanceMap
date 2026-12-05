@@ -8,7 +8,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -16,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPopupDialog
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsMapSettingPicker
@@ -28,7 +28,7 @@ internal fun OfflineThemeSelector(
     onCatalogChanged: () -> Unit,
 ) {
     val themeResources = LocalResources.current
-    val catalogRevision by PhoneCustomThemes.changes.collectAsState()
+    val catalogRevision by PhoneCustomThemes.changes.collectAsStateWithLifecycle()
     val themeOptions = remember(catalogRevision) { PhoneOfflineThemeCatalog.themes }
     val selectedTheme = PhoneOfflineThemeCatalog.themeFor(config.themeId)
     PhoneMapPopupDialog(

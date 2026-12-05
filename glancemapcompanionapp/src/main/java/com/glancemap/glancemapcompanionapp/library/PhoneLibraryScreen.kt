@@ -15,6 +15,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.MapLibraryAction
@@ -36,7 +37,7 @@ internal fun PhoneLibraryScreen(
     checkpointsContent: @Composable () -> Unit = {},
 ) {
     val model: PhoneLibraryViewModel = viewModel()
-    val local by model.uiState.collectAsState()
+    val local by model.uiState.collectAsStateWithLifecycle()
     val sourceItems =
         remember(routes.routes, local.items, mapState.gpx.items, mapState.poi.sources, mapState.maps.offlineMaps) {
             val liveMaps = libraryOfflineMapItems(mapState.maps.offlineMaps, local.items)
