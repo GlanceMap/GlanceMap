@@ -2516,12 +2516,7 @@ internal class PhoneRecordingService :
                     delay(DIAGNOSTIC_SUMMARY_INTERVAL_MILLIS)
                     val snapshot = counters
                     if (snapshot.total > 0) {
-                        logEvent(
-                            "fix_summary accepted=${snapshot.accepted} rejected_cadence=${snapshot.cadence} " +
-                                "rejected_invalid=${snapshot.invalid} rejected_older=${snapshot.older} " +
-                                "rejected_movement=${snapshot.movement} rejected_quality=${snapshot.quality} " +
-                                "obsolete_callbacks=${snapshot.obsolete}",
-                        )
+                        logEvent(snapshot.fixSummary())
                         counters = PhoneRecordingCounters()
                     }
                 }
@@ -2529,16 +2524,7 @@ internal class PhoneRecordingService :
     }
 
     private fun reject(category: String) {
-        counters =
-            when {
-                category == "cadence" -> counters.copy(cadence = counters.cadence + 1)
-                category == "invalid_timestamp" || category == "invalid_coordinates" ->
-                    counters.copy(invalid = counters.invalid + 1)
-                category == "older_fix" || category == "stale_append" -> counters.copy(older = counters.older + 1)
-                category.startsWith("movement_") -> counters.copy(movement = counters.movement + 1)
-                category.startsWith("quality_") -> counters.copy(quality = counters.quality + 1)
-                else -> counters
-            }
+        counters = counters.rejected(category)
     }
 
     private fun acceptedSampleThresholdMillis(requestedIntervalMillis: Long): Long =
@@ -2593,18 +2579,6 @@ internal class PhoneRecordingService :
 
     private fun logEvent(message: String) {
         PhoneDebugCapture.log(TAG, message)
-    }
-
-    private data class PhoneRecordingCounters(
-        val accepted: Int = 0,
-        val cadence: Int = 0,
-        val invalid: Int = 0,
-        val older: Int = 0,
-        val movement: Int = 0,
-        val quality: Int = 0,
-        val obsolete: Int = 0,
-    ) {
-        val total get() = accepted + cadence + invalid + older + movement + quality + obsolete
     }
 
     private data class GuidanceEtaProjectionKey(
