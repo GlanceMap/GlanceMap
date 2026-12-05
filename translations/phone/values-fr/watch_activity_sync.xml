@@ -28,4 +28,5 @@
     <plurals name="watch_activity_sync_banner_watches"><item quantity="one">%1$d activité sur vos montres</item><item quantity="many">%1$d activités sur vos montres</item><item quantity="other">%1$d activités sur vos montres</item></plurals>
     <plurals name="watch_activity_sync_missing"><item quantity="one">Pas encore sur ce téléphone · %1$d</item><item quantity="many">Pas encore sur ce téléphone · %1$d</item><item quantity="other">Pas encore sur ce téléphone · %1$d</item></plurals>
     <plurals name="watch_activity_sync_import"><item quantity="one">Importer %1$d</item><item quantity="many">Importer %1$d</item><item quantity="other">Importer %1$d</item></plurals>
+    <string name="watch_activity_sync_save_failed">Impossible de l’enregistrer sur ce téléphone. Sélectionnez-la pour réessayer.</string>
 </resources>

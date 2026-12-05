@@ -6961,4 +6961,5 @@
     <string name="hike_stops_column_arrive">Ankunft</string>
     <string name="hike_stops_column_distance">Entfernung</string>
     <string name="hike_stops_column_climb">Aufstieg</string>
+    <string name="map_tools_settings_storage_bytes_checked">%1$s / %2$s geprüft</string>
 </resources>

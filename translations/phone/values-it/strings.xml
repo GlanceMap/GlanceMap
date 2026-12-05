@@ -3653,4 +3653,5 @@
     <string name="hike_stops_column_arrive">Arrivo</string>
     <string name="hike_stops_column_distance">Distanza</string>
     <string name="hike_stops_column_climb">Dislivello</string>
+    <string name="map_tools_settings_storage_bytes_checked">%1$s / %2$s verificati</string>
 </resources>

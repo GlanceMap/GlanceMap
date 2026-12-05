@@ -3727,4 +3727,5 @@
     <string name="hike_stops_column_arrive">Przybycie</string>
     <string name="hike_stops_column_distance">Dystans</string>
     <string name="hike_stops_column_climb">Przewyższenie</string>
+    <string name="map_tools_settings_storage_bytes_checked">Sprawdzono %1$s / %2$s</string>
 </resources>
