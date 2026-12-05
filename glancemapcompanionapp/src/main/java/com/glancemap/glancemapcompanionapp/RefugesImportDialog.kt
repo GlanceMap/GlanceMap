@@ -6,22 +6,17 @@ import android.content.Context
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -44,19 +39,12 @@ import com.glancemap.glancemapcompanionapp.filepicker.PageScrollbar
 import com.glancemap.glancemapcompanionapp.filepicker.PoiAreaMethod
 import com.glancemap.glancemapcompanionapp.filepicker.isAutoPoiFileName
 import com.glancemap.glancemapcompanionapp.filepicker.suggestPoiImportFileName
-import com.glancemap.glancemapcompanionapp.refuges.OsmPoiImportCategory
 import com.glancemap.glancemapcompanionapp.refuges.RefugesGeoJsonPoiImporter
 import com.glancemap.glancemapcompanionapp.refuges.RefugesImportRequest
-import com.glancemap.glancemapcompanionapp.refuges.RefugesPointType
 import com.glancemap.glancemapcompanionapp.refuges.RefugesRegionPreset
 import com.glancemap.glancemapcompanionapp.refuges.buildOsmPoiCategoryPresets
 import com.glancemap.glancemapcompanionapp.refuges.defaultOsmPoiCategoryIds
 import com.glancemap.glancemapcompanionapp.refuges.osmPoiImportCategories
-
-internal data class RefugesTypePreset(
-    val label: String,
-    val typeIds: Set<Int>,
-)
 
 @Composable
 internal fun RefugesImportDialog(
@@ -218,22 +206,21 @@ internal fun RefugesImportDialog(
             PoiAreaMethod.MANUAL_BBOX -> stringResource(R.string.refuges_area_method_manual_bbox_description)
         }
     val resolvedImportBbox =
-        when (areaMethod) {
-            PoiAreaMethod.WATCH_MAP -> selectedMapCandidate?.bbox.orEmpty()
-            PoiAreaMethod.REFUGES_PRESET,
-            PoiAreaMethod.MAP_PICKER,
-            PoiAreaMethod.MANUAL_BBOX,
-            -> bboxInput.trim()
-        }
-    val requiresRefugesTypeSelection = selectedSource == PoiImportSource.REFUGES
-    val requiresOsmTypeSelection =
-        selectedSource == PoiImportSource.OSM ||
-            (selectedSource == PoiImportSource.REFUGES && enrichWithOsm)
+        resolvePoiImportBbox(
+            areaMethod = areaMethod,
+            watchMapBbox = selectedMapCandidate?.bbox,
+            bboxInput = bboxInput,
+        )
+    val requiresOsmTypeSelection = requiresOsmPoiCategorySelection(selectedSource, enrichWithOsm)
     val canImport =
         !isImportingRefuges &&
-            (!requiresRefugesTypeSelection || selectedTypeIds.isNotEmpty()) &&
-            (!requiresOsmTypeSelection || selectedOsmCategoryIds.isNotEmpty()) &&
-            resolvedImportBbox.isNotBlank()
+            hasPoiImportInputs(
+                source = selectedSource,
+                enrichWithOsm = enrichWithOsm,
+                selectedRefugesTypeIds = selectedTypeIds,
+                selectedOsmCategoryIds = selectedOsmCategoryIds,
+                importBbox = resolvedImportBbox,
+            )
     val importCompletedSuccessfully =
         poiImportProgress.completed &&
             poiImportProgress.success &&
@@ -836,75 +823,11 @@ internal fun RefugesImportDialog(
                         singleLine = true,
                     )
                     if (poiImportProgress.isRunning || poiImportProgress.completed) {
-                        Column(
-                            modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    .bringIntoViewRequester(importStatusBringIntoViewRequester),
-                        ) {
-                            Spacer(modifier = Modifier.height(12.dp))
-                            val progressValue = (poiImportProgress.progressPercent / 100f).coerceIn(0f, 1f)
-                            val currentStatus =
-                                poiImportProgress.status.ifBlank {
-                                    if (poiImportProgress.isRunning) {
-                                        stringResource(R.string.refuges_importing_status)
-                                    } else {
-                                        stringResource(R.string.refuges_import_finished_status)
-                                    }
-                                }
-                            val showBusySpinner =
-                                poiImportProgress.isRunning &&
-                                    (
-                                        currentStatus.contains("Connecting", ignoreCase = true) ||
-                                            currentStatus.contains("Waiting", ignoreCase = true)
-                                    )
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            ) {
-                                if (showBusySpinner) {
-                                    CircularProgressIndicator(
-                                        modifier = Modifier.size(16.dp),
-                                        strokeWidth = 2.dp,
-                                    )
-                                }
-                                Text(
-                                    currentStatus,
-                                    style = MaterialTheme.typography.bodySmall,
-                                )
-                            }
-                            Spacer(modifier = Modifier.height(6.dp))
-                            LinearProgressIndicator(
-                                progress = { progressValue },
-                                modifier = Modifier.fillMaxWidth(),
-                            )
-                            Spacer(modifier = Modifier.height(4.dp))
-                            Text(
-                                "${poiImportProgress.progressPercent}%",
-                                style = MaterialTheme.typography.labelSmall,
-                            )
-                            if (poiImportProgress.message.isNotBlank()) {
-                                Spacer(modifier = Modifier.height(4.dp))
-                                Text(
-                                    poiImportProgress.message,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color =
-                                        if (poiImportProgress.success) {
-                                            MaterialTheme.colorScheme.primary
-                                        } else {
-                                            MaterialTheme.colorScheme.error
-                                        },
-                                )
-                            }
-                            if (importCompletedSuccessfully) {
-                                Spacer(modifier = Modifier.height(4.dp))
-                                Text(
-                                    stringResource(R.string.refuges_import_complete_hint),
-                                    style = MaterialTheme.typography.bodySmall,
-                                )
-                            }
-                        }
+                        PoiImportProgressSection(
+                            poiImportProgress = poiImportProgress,
+                            importCompletedSuccessfully = importCompletedSuccessfully,
+                            bringIntoViewRequester = importStatusBringIntoViewRequester,
+                        )
                     }
                 }
                 PageScrollbar(
@@ -997,162 +920,4 @@ internal fun RefugesImportDialog(
             }
         },
     )
-}
-
-@Composable
-internal fun RefugesTypePresetChips(
-    presets: List<RefugesTypePreset>,
-    selectedIds: Set<Int>,
-    onPresetSelected: (Set<Int>) -> Unit,
-) {
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        presets.forEach { preset ->
-            FilterChip(
-                selected = selectedIds == preset.typeIds,
-                onClick = { onPresetSelected(preset.typeIds) },
-                label = { Text(preset.label) },
-                colors = companionFilterChipColors(),
-            )
-        }
-    }
-}
-
-@Composable
-internal fun RefugesTypeSelectionGroup(
-    options: List<RefugesPointType>,
-    selectedIds: Set<Int>,
-    onCheckedChange: (typeId: Int, isChecked: Boolean) -> Unit,
-) {
-    options.chunked(2).forEach { row ->
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            row.forEach { type ->
-                Row(
-                    modifier =
-                        Modifier
-                            .weight(1f)
-                            .heightIn(min = 48.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Checkbox(
-                        checked = type.id in selectedIds,
-                        onCheckedChange = { checked ->
-                            onCheckedChange(type.id, checked)
-                        },
-                    )
-                    Text(
-                        text = type.label,
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                }
-            }
-            if (row.size == 1) {
-                Spacer(modifier = Modifier.weight(1f))
-            }
-        }
-    }
-}
-
-internal fun buildRefugesTypePresets(
-    allPointTypeIds: Set<Int>,
-    hutsOnlyLabel: String,
-    hutsAndWaterLabel: String,
-    allTypesLabel: String,
-): List<RefugesTypePreset> {
-    val hutsOnly = allPointTypeIds.intersect(setOf(7, 10, 9))
-    val hutsAndWater = allPointTypeIds.intersect(setOf(7, 10, 9, 23))
-    return listOf(
-        RefugesTypePreset(
-            label = hutsOnlyLabel,
-            typeIds = hutsOnly.ifEmpty { allPointTypeIds },
-        ),
-        RefugesTypePreset(
-            label = hutsAndWaterLabel,
-            typeIds = hutsAndWater.ifEmpty { allPointTypeIds },
-        ),
-        RefugesTypePreset(
-            label = allTypesLabel,
-            typeIds = allPointTypeIds,
-        ),
-    )
-}
-
-@Composable
-internal fun OsmPoiCategoryPresetChips(
-    presets: List<com.glancemap.glancemapcompanionapp.refuges.OsmPoiImportCategoryPreset>,
-    selectedIds: Set<String>,
-    onPresetSelected: (Set<String>) -> Unit,
-) {
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        presets.forEach { preset ->
-            FilterChip(
-                selected = selectedIds == preset.categoryIds,
-                onClick = { onPresetSelected(preset.categoryIds) },
-                label = { Text(stringResource(preset.labelResource)) },
-                colors = companionFilterChipColors(),
-            )
-        }
-    }
-}
-
-@Composable
-private fun companionFilterChipColors() =
-    FilterChipDefaults.filterChipColors(
-        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-        selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        containerColor = MaterialTheme.colorScheme.surface,
-        labelColor = MaterialTheme.colorScheme.onSurface,
-    )
-
-@Composable
-internal fun OsmPoiCategorySelectionGroup(
-    options: List<OsmPoiImportCategory>,
-    selectedIds: Set<String>,
-    onCheckedChange: (categoryId: String, isChecked: Boolean) -> Unit,
-) {
-    options.chunked(2).forEach { row ->
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            row.forEach { category ->
-                Row(
-                    modifier =
-                        Modifier
-                            .weight(1f)
-                            .heightIn(min = 48.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Checkbox(
-                        checked = category.id in selectedIds,
-                        onCheckedChange = { checked ->
-                            onCheckedChange(category.id, checked)
-                        },
-                    )
-                    Text(
-                        text = stringResource(category.labelResource),
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                }
-            }
-            if (row.size == 1) {
-                Spacer(modifier = Modifier.weight(1f))
-            }
-        }
-    }
 }

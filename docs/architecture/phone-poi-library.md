@@ -61,6 +61,13 @@ an icon. `<cmt>` is read as the description when there is no `<desc>`, and the
 waypoint's own type decides its OSM tag before its free text. Re-importing a file
 replaces it and resets its switches, because its ids may have changed.
 
+The POI import dialog (`RefugesImportDialog`) owns the form state: watch, source, area
+method, bbox, file name and the selected types. Its parts live beside it:
+`PoiImportSelectionChips.kt` (preset chips and type or category checkboxes),
+`PoiImportProgressSection.kt` (status, progress and result), `RefugesTypePreset.kt`
+(Refuges.info type presets) and `PoiImportFormRules.kt` (the import area, the
+required selections and when the busy spinner shows).
+
 The separate POI tools panel is no longer offered from the Library: its global
 switch is the Layers POI setting, and file visibility, rename and delete live in
 the Library.

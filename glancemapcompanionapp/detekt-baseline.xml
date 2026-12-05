@@ -81,7 +81,6 @@
     <ID>LoopWithTooManyJumpStatements:TransferUtils.kt$TransferUtils$for</ID>
     <ID>LoopWithTooManyJumpStatements:WatchInstalledMapsRequester.kt$WatchInstalledMapsRequester$for</ID>
     <ID>MatchingDeclarationName:FileTransferViewModel.UriSupport.kt$PreparedUriSelection</ID>
-    <ID>MatchingDeclarationName:RefugesImportDialog.kt$RefugesTypePreset</ID>
     <ID>MaxLineLength:ArkluzLiveTrackingClient.kt$private fun todayForArkluz(): String</ID>
     <ID>MaxLineLength:BRouterTileDownloader.kt$BRouterTileDownloader$"Complete bbox=$normalizedBbox tileCount=${tileNames.size} downloaded=$downloaded skipped=$skipped durationMs=$durationMs"</ID>
     <ID>MaxLineLength:BRouterTileDownloader.kt$BRouterTileDownloader$"Retry tile=$tileName step=$step/$totalSteps attempt=$attempt/$MAX_DOWNLOAD_ATTEMPTS reason=${summarizeThrowable(error)}"</ID>
