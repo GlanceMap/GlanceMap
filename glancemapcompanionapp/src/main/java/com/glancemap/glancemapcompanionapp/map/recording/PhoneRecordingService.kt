@@ -696,7 +696,20 @@ internal class PhoneRecordingService :
         val (summary, bytes) =
             try {
                 withContext(Dispatchers.Default) {
-                    val summary = buildRecordedTraceSummary(finalizedState, immutablePoints)
+                    val summary =
+                        buildPhoneRecordedTraceSummary(
+                            PhoneRecordedTraceSummaryInput(
+                                state = finalizedState,
+                                points = immutablePoints,
+                                profile = profile,
+                                settings = settings,
+                                gpsActiveDurationMillis = gpsActiveDurationMillis,
+                                sessionStepCount = sessionStepCount,
+                                elevationDiagnostics = elevationFilter.diagnostics(),
+                                generalSettings = generalSettingsPreferences.load(),
+                                nowMillis = System.currentTimeMillis(),
+                            ),
+                        )
                     summary to
                         encodeRecordedTraceAsGpx(
                             title = title,
@@ -2331,98 +2344,6 @@ internal class PhoneRecordingService :
         val firstProvisionalIndex =
             points.indexOfFirst { point -> !point.trajectoryFinalized }.takeIf { it >= 0 } ?: points.size
         return canonicalDistance.distanceMeters(points, unchangedPointCount = firstProvisionalIndex)
-    }
-
-    @Suppress("LongMethod", "NestedBlockDepth")
-    private fun buildRecordedTraceSummary(
-        state: PhoneRecordingUiState,
-        points: List<RecordingPoint>,
-    ): RecordedTraceSummary {
-        val segmentLengths =
-            DoubleArray((points.size - 1).coerceAtLeast(0)) { index ->
-                recordingStepDistanceMeters(points[index], points[index + 1])
-            }
-        val cumulativeDistances = DoubleArray(points.size)
-        for (index in 1 until points.size) {
-            cumulativeDistances[index] = cumulativeDistances[index - 1] + segmentLengths[index - 1]
-        }
-        val (ascent, descent) =
-            buildRecordingElevationProfileCumulative(
-                points = points.map { RecordingElevationProfilePoint(it.elevationMeters, it.startsNewSegment) },
-                segmentLengths = segmentLengths,
-                cumulativeDistances = cumulativeDistances,
-            )
-        val now = System.currentTimeMillis()
-        val activeDurationMillis = state.session.elapsedMillis(now)
-        val totalDurationMillis = (now - (state.session.startedAtMillis ?: now)).coerceAtLeast(0L)
-        val elevationDiagnostics = elevationFilter.diagnostics()
-        val generalSettings = generalSettingsPreferences.load()
-        val calories =
-            estimateRecordingCalories(
-                points = points,
-                userWeightKg = generalSettings.userWeightKg,
-                backpackWeightKg = generalSettings.backpackWeightKg,
-                bikeWeightKg = generalSettings.bikeWeightKg,
-                activityProfile = profile.storageValue,
-            )
-        return RecordedTraceSummary(
-            activityProfile = profile.storageValue,
-            durationSeconds = activeDurationMillis / 1_000.0,
-            totalDurationSeconds = totalDurationMillis / 1_000.0,
-            distanceMeters = state.distanceMeters,
-            elevationGainMeters = ascent.lastOrNull() ?: 0.0,
-            elevationLossMeters = descent.lastOrNull() ?: 0.0,
-            currentElevationMeters = points.lastOrNull()?.elevationMeters,
-            currentSpeedMps = points.lastOrNull()?.speedMps,
-            averageSpeedMps =
-                (state.distanceMeters / (activeDurationMillis / 1_000.0)).takeIf { activeDurationMillis > 0L },
-            fastestSpeedMps = points.fastestRecordingPointSegmentSpeedMps(),
-            fastestSpeedMethod = FASTEST_SPEED_METHOD_CONTINUOUS_SEGMENT_GEOMETRY_V2,
-            gpsAccuracyMeters = points.lastOrNull()?.accuracyMeters,
-            pointCount = points.size,
-            gpsActiveDurationSeconds = gpsActiveDurationMillis / 1_000.0,
-            recordingGapCount =
-                points.count { point -> point.segmentStartReason == RecordingSegmentStartReason.GPS_GAP },
-            recordingMaxGapSeconds =
-                points.zipWithNext().maxOfOrNull { (previous, current) ->
-                    if (current.segmentStartReason == RecordingSegmentStartReason.GPS_GAP) {
-                        (current.timeMillis - previous.timeMillis).coerceAtLeast(0L) / 1_000.0
-                    } else {
-                        0.0
-                    }
-                } ?: 0.0,
-            caloriesGrossKcal = calories.grossKcal,
-            caloriesActiveKcal = calories.activeKcal,
-            caloriesRestingKcal = calories.restingKcal,
-            calorieModel = calories.model,
-            cyclingMechanicalKj = calories.cyclingMechanicalKj,
-            cyclingPowerSampleSegments = calories.cyclingPowerSampleSegments,
-            cyclingPhysicsSegments = calories.cyclingPhysicsSegments,
-            heartRateBpm = null,
-            averageHeartRateBpm = null,
-            maxHeartRateBpm = null,
-            stepCount = sessionStepCount,
-            cadenceSpm = null,
-            averageCadenceSpm =
-                if (profile != PhoneActivityProfile.BIKE) {
-                    averageWalkingCadence(sessionStepCount, activeDurationMillis)
-                } else {
-                    null
-                },
-            cadenceAverageMethod = if (profile != PhoneActivityProfile.BIKE) "active_time_steps_v1" else null,
-            maxCadenceSpm = null,
-            powerWatts = null,
-            averagePowerWatts = null,
-            maxPowerWatts = null,
-            barometricPressureHpa = elevationDiagnostics.pressure.lastFilteredPressureHpa,
-            recordingTrackSmoothingMode = settings.smoothingMode(profile),
-            recordingDistanceSource = RecordingSettings.RECORDING_SENSOR_SOURCE_PHONE_GPS,
-            recordingTrackFilterVersion = com.glancemap.trailcore.recording.RECORDING_TRACK_FILTER_VERSION,
-            recordingElevationFilterVersion = com.glancemap.trailcore.recording.RECORDING_ELEVATION_FILTER_VERSION,
-            smartElevationPressurePointCount = elevationDiagnostics.pressureDeltaCount,
-            smartElevationDemAnchorPointCount = elevationDiagnostics.demAnchorCount,
-            smartElevationGpsFallbackPointCount = elevationDiagnostics.gpsAnchorCount,
-        )
     }
 
     private fun registerRecordingSensors() {
