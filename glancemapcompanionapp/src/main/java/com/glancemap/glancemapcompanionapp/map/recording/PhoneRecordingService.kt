@@ -164,25 +164,38 @@ internal class PhoneRecordingService :
                 log = ::logEvent,
             ),
         )
+    private val guidanceLifecycle: PhoneGuidanceLifecycle =
+        PhoneGuidanceLifecycle(
+            this,
+            guidanceRuntime,
+            guidanceFeedback,
+            PhoneGuidanceLifecycleHost(
+                scope = serviceScope,
+                lock = locationLock,
+                draftStore = { guidanceDraftStore },
+                sessionLifecycle = sessionLifecycle,
+                settingsPreferences = { settingsPreferences },
+                screenIsOn = this::screenIsOn,
+                startOrRecoverLocked = { startOrRecoverLocked() },
+                registerScreenReceiver = ::registerScreenReceiver,
+                startLocationUpdates = ::startLocationUpdates,
+                configureLocationUpdates = ::configureLocationUpdates,
+                startForegroundNotification = ::startForegroundNotification,
+                updateNotification = ::updateNotification,
+                stopForeground = { flags -> stopForeground(flags) },
+                stopSelf = { stopSelf() },
+                log = ::logEvent,
+            ),
+        )
     private val vibrator get() = guidanceCues.vibrator
-    private val guidanceTuning get() = guidanceRuntime.guidanceTuning
     private var locationCallback: LocationCallback? = null
     private var guidanceRoute by guidanceRuntime::guidanceRoute
-    private var guidanceSession by guidanceRuntime::guidanceSession
-    private var guidanceProgress by guidanceRuntime::guidanceProgress
-    private var savedGuidanceProgress by guidanceRuntime::savedGuidanceProgress
-    private var guidanceOffRoute by guidanceRuntime::guidanceOffRoute
-    private var guidanceAlertTracker by guidanceRuntime::guidanceAlertTracker
     private var guidanceLastFixElapsedRealtimeMillis by guidanceRuntime::guidanceLastFixElapsedRealtimeMillis
     private var guidanceLocationExpiryJob by guidanceRuntime::guidanceLocationExpiryJob
     private var locationDeliveryIntervalMillis = 0L
     private var guidanceRequestedIntervalMillis by guidanceRuntime::guidanceRequestedIntervalMillis
     private var guidanceCadenceJob by guidanceRuntime::guidanceCadenceJob
-    private var guidanceEtaProjectionKey by guidanceRuntime::guidanceEtaProjectionKey
-    private var guidanceEtaProjection by guidanceRuntime::guidanceEtaProjection
     private val guidanceSpeech get() = guidanceCues.guidanceSpeech
-    private var guidanceVoiceAlertedInstructionKey by guidanceRuntime::guidanceVoiceAlertedInstructionKey
-    private var guidanceVoiceFailureLoggedInstructionKey by guidanceRuntime::guidanceVoiceFailureLoggedInstructionKey
 
     @Volatile private var activeLocationGeneration = 0L
     private var lastAcceptedElapsedRealtimeMillis: Long? = null
@@ -295,7 +308,7 @@ internal class PhoneRecordingService :
                     guidanceRuntime.publishGuidanceFailure(PhoneGuidanceMessage.FAILED)
                     return START_NOT_STICKY
                 }
-                serviceScope.launch { locationLock.withLock { startGuidanceLocked() } }
+                serviceScope.launch { locationLock.withLock { guidanceLifecycle.startGuidanceLocked() } }
             }
             ACTION_PAUSE -> pauseRecording()
             ACTION_RESUME -> resumeRecording()
@@ -304,12 +317,15 @@ internal class PhoneRecordingService :
                 serviceScope.launch { saveRecording(title) }
             }
             ACTION_DISCARD -> discardRecording()
-            ACTION_GUIDANCE_PAUSE -> serviceScope.launch { locationLock.withLock { pauseGuidanceLocked() } }
+            ACTION_GUIDANCE_PAUSE ->
+                serviceScope.launch { locationLock.withLock { guidanceLifecycle.pauseGuidanceLocked() } }
             ACTION_GUIDANCE_RESUME ->
                 serviceScope.launch {
                     locationLock.withLock {
-                        if (guidanceRoute == null) restoreGuidanceLocked(startForegroundIfActive = true)
-                        resumeGuidanceLocked()
+                        if (guidanceRoute == null) {
+                            guidanceLifecycle.restoreGuidanceLocked(startForegroundIfActive = true)
+                        }
+                        guidanceLifecycle.resumeGuidanceLocked()
                     }
                 }
             ACTION_GUIDANCE_RETRY ->
@@ -325,16 +341,21 @@ internal class PhoneRecordingService :
                         }
                     }
                 }
-            ACTION_GUIDANCE_STOP -> serviceScope.launch { locationLock.withLock { stopGuidanceLocked() } }
+            ACTION_GUIDANCE_STOP ->
+                serviceScope.launch { locationLock.withLock { guidanceLifecycle.stopGuidanceLocked() } }
             ACTION_GUIDANCE_ACCEPT_START_HERE ->
                 serviceScope.launch {
-                    locationLock.withLock { acceptGuidanceDecision(TrailGuidanceStartDecision.START_HERE) }
+                    locationLock.withLock {
+                        guidanceLifecycle.acceptGuidanceDecision(TrailGuidanceStartDecision.START_HERE)
+                    }
                 }
             ACTION_GUIDANCE_ACCEPT_REVERSE ->
                 serviceScope.launch {
-                    locationLock.withLock { acceptGuidanceDecision(TrailGuidanceStartDecision.REVERSE_ROUTE) }
+                    locationLock.withLock {
+                        guidanceLifecycle.acceptGuidanceDecision(TrailGuidanceStartDecision.REVERSE_ROUTE)
+                    }
                 }
-            ACTION_GUIDANCE_DISMISS_DECISION -> dismissGuidanceDecision()
+            ACTION_GUIDANCE_DISMISS_DECISION -> guidanceLifecycle.dismissGuidanceDecision()
             ACTION_RESTORE,
             null,
             ->
@@ -343,7 +364,8 @@ internal class PhoneRecordingService :
                         val recordingRecovered =
                             sessionLifecycle.state.isActive || restoreDraft(startForegroundIfActive = true)
                         val guidanceRecovered =
-                            guidanceRoute != null || restoreGuidanceLocked(startForegroundIfActive = true)
+                            guidanceRoute != null ||
+                                guidanceLifecycle.restoreGuidanceLocked(startForegroundIfActive = true)
                         if (nothingToResumeAfterRecovery(recordingRecovered, guidanceRecovered)) {
                             stopSelf(startId)
                         }
@@ -970,257 +992,6 @@ internal class PhoneRecordingService :
             "location_subscription_started generation=$oldGeneration interval_ms=$intervalMillis screen_on=$screenIsOn",
         )
         gnssMonitor.onLocationUpdatesChanged(active = true)
-    }
-
-    @Suppress(
-        "InstanceOfCheckForException",
-        "LongMethod",
-        "ReturnCount",
-        "TooGenericExceptionCaught",
-    ) // Keeps the existing failure handling, branch order, early exits unchanged.
-    private suspend fun startGuidanceLocked() {
-        if (guidanceRoute != null || PhoneGuidanceSessionStore.state.value.session != null) return
-        val preparedRoute =
-            try {
-                withContext(Dispatchers.IO) { guidanceDraftStore.loadRoute() }
-            } catch (failure: Exception) {
-                if (failure !is CancellationException) guidanceRuntime.logGuidancePersistenceFailure("load_route")
-                throw failure
-            }
-        if (preparedRoute == null || preparedRoute.points.size < 2) {
-            guidanceRuntime.publishGuidanceFailure(PhoneGuidanceMessage.FAILED)
-            if (!sessionLifecycle.state.isActive) {
-                stopForeground(Service.STOP_FOREGROUND_REMOVE)
-                stopSelf()
-            }
-            return
-        }
-        val route = preparedRoute.copy(sessionActive = true)
-        try {
-            withContext(Dispatchers.IO) { guidanceDraftStore.saveRoute(route) }
-        } catch (_: Exception) {
-            guidanceRuntime.logGuidancePersistenceFailure("save_route")
-            guidanceRuntime.publishGuidanceFailure(PhoneGuidanceMessage.FAILED)
-            if (!sessionLifecycle.state.isActive) {
-                stopForeground(Service.STOP_FOREGROUND_REMOVE)
-                stopSelf()
-            }
-            return
-        }
-        guidanceRoute = route
-        guidanceProgress =
-            try {
-                withContext(Dispatchers.IO) { guidanceDraftStore.loadProgress() }
-            } catch (failure: Exception) {
-                if (failure !is CancellationException) guidanceRuntime.logGuidancePersistenceFailure("load_progress")
-                throw failure
-            }
-        guidanceOffRoute =
-            TrailGuidanceOffRouteConfirmationState(
-                offRoute = guidanceProgress.offRoute,
-                outsideSampleCount = guidanceProgress.outsideSampleCount,
-                recoverySampleCount = guidanceProgress.recoverySampleCount,
-            )
-        guidanceSession = buildPhoneGuidanceSession(route, guidanceProgress)
-        guidanceAlertTracker = TrailGuidanceAlertTracker()
-        guidanceVoiceAlertedInstructionKey = null
-        guidanceVoiceFailureLoggedInstructionKey = null
-        guidanceLastFixElapsedRealtimeMillis = null
-        screenIsOn = getSystemService(PowerManager::class.java)?.isInteractive == true
-        val state = computeTrailGuidanceState(guidanceSession, null, guidanceTuning)
-        guidanceRuntime.updateGuidanceGpsInterval(state, null)
-        guidanceRuntime.publishGuidance(
-            PhoneGuidanceUiState(
-                session = guidanceSession,
-                guidance = state,
-                activityProfile = PhoneActivityProfile.fromStorageValue(route.activityProfile),
-                paused = false,
-                message = PhoneGuidanceMessage.ACTIVE,
-            ),
-        )
-        registerScreenReceiver()
-        startLocationUpdates()
-        guidanceRuntime.persistGuidanceProgress()
-        updateNotification()
-        logEvent("event=guidance_started")
-        if (shouldStartRecordingWithGuidance(settingsPreferences.load(), sessionLifecycle.state)) {
-            startOrRecoverLocked()
-        }
-    }
-
-    @Suppress(
-        "InstanceOfCheckForException",
-        "ReturnCount",
-        "TooGenericExceptionCaught",
-    ) // Keeps the existing failure handling, early exits unchanged.
-    private suspend fun restoreGuidanceLocked(startForegroundIfActive: Boolean): Boolean {
-        if (guidanceRoute != null) return true
-        val route =
-            try {
-                withContext(Dispatchers.IO) { guidanceDraftStore.loadRoute() }
-            } catch (failure: Exception) {
-                if (failure !is CancellationException) guidanceRuntime.logGuidancePersistenceFailure("load_route")
-                throw failure
-            } ?: return false
-        if (!route.sessionActive || route.points.size < 2 || !PhoneMapLocationContext.hasPermission(this)) return false
-        guidanceRoute = route
-        guidanceProgress =
-            try {
-                withContext(Dispatchers.IO) { guidanceDraftStore.loadProgress() }
-            } catch (failure: Exception) {
-                if (failure !is CancellationException) guidanceRuntime.logGuidancePersistenceFailure("load_progress")
-                throw failure
-            }
-        guidanceOffRoute =
-            TrailGuidanceOffRouteConfirmationState(
-                offRoute = guidanceProgress.offRoute,
-                outsideSampleCount = guidanceProgress.outsideSampleCount,
-                recoverySampleCount = guidanceProgress.recoverySampleCount,
-            )
-        guidanceSession = buildPhoneGuidanceSession(route, guidanceProgress)
-        guidanceAlertTracker = TrailGuidanceAlertTracker()
-        guidanceVoiceAlertedInstructionKey = null
-        guidanceVoiceFailureLoggedInstructionKey = null
-        guidanceLastFixElapsedRealtimeMillis = null
-        val guidance = computeTrailGuidanceState(guidanceSession, null, guidanceTuning)
-        screenIsOn = getSystemService(PowerManager::class.java)?.isInteractive == true
-        guidanceRuntime.updateGuidanceGpsInterval(guidance, null)
-        val state =
-            PhoneGuidanceUiState(
-                session = guidanceSession,
-                guidance = guidance,
-                activityProfile = PhoneActivityProfile.fromStorageValue(route.activityProfile),
-                paused = guidanceProgress.paused,
-                message = if (guidanceProgress.paused) PhoneGuidanceMessage.PAUSED else PhoneGuidanceMessage.ACTIVE,
-            )
-        guidanceRuntime.publishGuidance(state)
-        if (startForegroundIfActive) startForegroundNotification()
-        registerScreenReceiver()
-        if (!guidanceProgress.paused) startLocationUpdates() else configureLocationUpdates()
-        updateNotification()
-        logEvent("event=guidance_recovered paused=${guidanceProgress.paused}")
-        return true
-    }
-
-    private fun pauseGuidanceLocked() {
-        val current = PhoneGuidanceSessionStore.state.value
-        if (current.session == null || current.paused) return
-        guidanceProgress = guidanceProgress.copy(paused = true)
-        guidanceFeedback.cancelRepeat()
-        guidanceRuntime.persistGuidanceProgress()
-        guidanceRuntime.publishGuidance(current.copy(paused = true, message = PhoneGuidanceMessage.PAUSED))
-        configureLocationUpdates()
-        updateNotification()
-        logEvent("event=guidance_paused")
-    }
-
-    private suspend fun resumeGuidanceLocked() {
-        val current = PhoneGuidanceSessionStore.state.value
-        if (current.session == null || !current.paused) return
-        guidanceProgress = guidanceProgress.copy(paused = false)
-        guidanceRuntime.persistGuidanceProgress()
-        current.guidance?.let { guidanceRuntime.updateGuidanceGpsInterval(it, null) }
-        guidanceRuntime.publishGuidance(current.copy(paused = false, message = PhoneGuidanceMessage.ACTIVE))
-        if (current.guidance?.offRoute == true) guidanceFeedback.startOffRouteFeedback()
-        startForegroundNotification()
-        startLocationUpdates()
-        updateNotification()
-        logEvent("event=guidance_resumed")
-    }
-
-    @Suppress(
-        "InstanceOfCheckForException",
-        "TooGenericExceptionCaught",
-    ) // Keeps the existing failure handling unchanged.
-    private suspend fun stopGuidanceLocked() {
-        val wasActive = guidanceRoute != null || PhoneGuidanceSessionStore.state.value.session != null
-        guidanceCadenceJob?.cancel()
-        guidanceFeedback.cancelRepeat()
-        guidanceRoute = null
-        guidanceSession = null
-        guidanceProgress = PhoneGuidanceProgressDraft()
-        savedGuidanceProgress = null
-        guidanceOffRoute = TrailGuidanceOffRouteConfirmationState()
-        guidanceLastFixElapsedRealtimeMillis = null
-        guidanceRequestedIntervalMillis = Long.MAX_VALUE
-        guidanceAlertTracker = TrailGuidanceAlertTracker()
-        guidanceVoiceAlertedInstructionKey = null
-        guidanceVoiceFailureLoggedInstructionKey = null
-        guidanceEtaProjectionKey = null
-        guidanceEtaProjection = null
-        try {
-            withContext(Dispatchers.IO) { guidanceDraftStore.clear() }
-        } catch (failure: Exception) {
-            if (failure is CancellationException) throw failure
-            guidanceRuntime.logGuidancePersistenceFailure("clear")
-            throw failure
-        }
-        guidanceRuntime.publishGuidance(PhoneGuidanceUiState())
-        configureLocationUpdates()
-        if (!sessionLifecycle.state.isActive) stopSelf()
-        if (wasActive) logEvent("event=guidance_stopped")
-    }
-
-    @Suppress("ReturnCount") // Keeps the existing early exits unchanged.
-    private fun acceptGuidanceDecision(decision: TrailGuidanceStartDecision) {
-        val current = PhoneGuidanceSessionStore.state.value
-        val route = guidanceRoute ?: return
-        val session = guidanceSession ?: return
-        if (current.pendingDecision == null) return
-        logEvent("event=guidance_start_decision decision=${decision.name.lowercase()}")
-        guidanceProgress =
-            when (decision) {
-                TrailGuidanceStartDecision.START_HERE ->
-                    guidanceProgress.copy(
-                        startReached = true,
-                        distanceFromStartMeters =
-                            current.guidance?.distanceFromStartMeters ?: guidanceProgress.distanceFromStartMeters,
-                        stableMidRouteSampleCount = 0,
-                        dismissedDecisionKey = null,
-                    )
-                TrailGuidanceStartDecision.REVERSE_ROUTE ->
-                    guidanceProgress.copy(
-                        reversed = !session.reversed,
-                        startReached = false,
-                        paused = false,
-                        distanceFromStartMeters = null,
-                        stableMidRouteSampleCount = 0,
-                        dismissedDecisionKey = null,
-                    )
-            }
-        guidanceSession = buildPhoneGuidanceSession(route, guidanceProgress)
-        guidanceOffRoute = TrailGuidanceOffRouteConfirmationState()
-        guidanceAlertTracker = TrailGuidanceAlertTracker()
-        guidanceVoiceAlertedInstructionKey = null
-        guidanceVoiceFailureLoggedInstructionKey = null
-        guidanceRuntime.persistGuidanceProgress()
-        val state = computeTrailGuidanceState(guidanceSession, null, guidanceTuning)
-        guidanceRuntime.publishGuidance(
-            current.copy(
-                session = guidanceSession,
-                guidance = state,
-                paused = false,
-                pendingDecision = null,
-                message = PhoneGuidanceMessage.ACTIVE,
-            ),
-        )
-        guidanceRuntime.updateGuidanceGpsInterval(state, null)
-        configureLocationUpdates()
-    }
-
-    private fun dismissGuidanceDecision() {
-        serviceScope.launch {
-            locationLock.withLock {
-                val current = PhoneGuidanceSessionStore.state.value
-                val decision = current.pendingDecision ?: return@withLock
-                guidanceProgress =
-                    guidanceProgress.copy(
-                        dismissedDecisionKey = "${guidanceSession?.trackId}:${guidanceSession?.reversed}:$decision",
-                    )
-                guidanceRuntime.persistGuidanceProgress()
-                guidanceRuntime.publishGuidance(current.copy(pendingDecision = null))
-            }
-        }
     }
 
     private fun publishLocationFailure(
