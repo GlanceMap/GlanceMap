@@ -14,6 +14,7 @@ import androidx.compose.ui.platform.LocalResources
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.PhoneMapLocationContext
 import com.glancemap.glancemapcompanionapp.map.PhoneRecordingService
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -66,6 +67,7 @@ internal fun rememberPhoneGuidanceStart(phoneGuidanceState: PhoneGuidanceUiState
                 serviceStarted = true
                 onStarted()
             } catch (error: Exception) {
+                if (error is CancellationException) throw error
                 if (guidanceStartGate.isCurrent(generation)) {
                     PhoneGuidanceSessionStore.publish(PhoneGuidanceUiState(message = PhoneGuidanceMessage.FAILED))
                     Toast

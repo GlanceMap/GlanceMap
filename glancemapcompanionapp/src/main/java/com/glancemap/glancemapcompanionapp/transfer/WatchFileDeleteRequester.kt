@@ -4,6 +4,7 @@ import android.net.Uri
 import android.util.Log
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneTransferDiagnostics
 import com.glancemap.glancemapcompanionapp.transfer.datalayer.DataLayerPaths
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONObject
@@ -44,6 +45,7 @@ class WatchFileDeleteRequester(
             sendMessage(nodeId, DataLayerPaths.PATH_DELETE_FILE, payload)
             withTimeoutOrNull(REQUEST_TIMEOUT_MS) { deferred.await() }
         } catch (e: Exception) {
+            if (e is CancellationException) throw e
             Log.e(TAG, "Delete request failed for '$fileName'", e)
             PhoneTransferDiagnostics.warn("Delete", "delete request failed ${e.javaClass.simpleName}")
             null
