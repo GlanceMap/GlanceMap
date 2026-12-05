@@ -13,6 +13,7 @@
     <string name="watch_activity_sync_importing">Copiando…</string>
     <string name="watch_activity_sync_added">Añadida a Rutas</string>
     <string name="watch_activity_sync_not_arrived">No ha llegado. Selecciónala para volver a intentarlo.</string>
+    <string name="watch_activity_sync_save_failed">No se ha podido guardar en este teléfono. Selecciónala para volver a intentarlo.</string>
     <string name="watch_activity_sync_loading">Consultando al reloj…</string>
     <string name="watch_activity_sync_no_watch">Reloj no conectado</string>
     <string name="watch_activity_sync_no_answer">Tu reloj no ha respondido.</string>

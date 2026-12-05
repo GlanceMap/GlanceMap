@@ -199,7 +199,7 @@ private fun watchActivityRow(
     selected: Boolean,
     onSelect: (Boolean) -> Unit,
 ) {
-    val selectable = row.status == WatchActivityRowStatus.MISSING || row.status == WatchActivityRowStatus.FAILED
+    val selectable = row.importable
     Card(
         onClick = { onSelect(!selected) },
         enabled = selectable,
@@ -225,7 +225,7 @@ private fun watchActivityRow(
                     watchActivityDetail(row),
                     style = MaterialTheme.typography.bodySmall,
                     color =
-                        if (row.status == WatchActivityRowStatus.FAILED) {
+                        if (row.isFailed) {
                             MaterialTheme.colorScheme.error
                         } else {
                             MaterialTheme.colorScheme.onSurfaceVariant
@@ -274,6 +274,7 @@ private fun watchActivityDetail(row: WatchActivityRow): String =
         WatchActivityRowStatus.IMPORTING -> stringResource(R.string.watch_activity_sync_importing)
         WatchActivityRowStatus.ADDED -> stringResource(R.string.watch_activity_sync_added)
         WatchActivityRowStatus.FAILED -> stringResource(R.string.watch_activity_sync_not_arrived)
+        WatchActivityRowStatus.SAVE_FAILED -> stringResource(R.string.watch_activity_sync_save_failed)
         WatchActivityRowStatus.MISSING -> {
             val km = (row.entry.distanceMeters ?: 0.0) / METERS_PER_KM
             row.entry.durationSeconds?.takeIf { it > 0.0 }?.let {

@@ -4,7 +4,14 @@ The watch sends finished GPX recordings and routes to the phone over a Wear
 channel whose path carries a transfer id, the file's SHA-256 and its sanitized
 name. `WatchGpxExportListenerService` writes the stream to a temporary file in
 the GlanceMap storage folder (`watch-gpx-exports`, which follows the internal or
-SD card setting), and rejects it when the checksum does not match.
+SD card setting), and rejects it when the checksum does not match. The stored
+file name replaces characters that FAT and exFAT SD cards refuse (`: * ? " < > |
+\ /` and control characters) with `-`, because recording titles carry times such
+as `14:30`; the route keeps the original name. The stored name depends only on
+the name the watch sends, and a kept copy with the same checksum is reused, so a
+retried recording does not leave numbered duplicates. A failed receive logs
+`export failed <exception> stage=<request|receive|verify|store> storage=<INTERNAL|EXTERNAL>`
+and, for I/O errors, `reason=<errno>`, never the path or file name.
 
 A verified file is imported straight into the route library with
 `RouteLibraryRepository.importWatchRoute`. The route's export id is
@@ -50,7 +57,10 @@ lists the watch each time the Library opens; the Routes tab then shows a banner
 while recordings are missing, and **Sync with watch** in its ⋮ menu opens a
 sheet to tick which ones to import. This week's recordings start ticked and
 older ones do not. A row stays "Copying…" until its route appears, and is marked
-as not arrived after two minutes. With two or more paired watches, the sheet
+as not arrived after two minutes. When the file reaches the phone but cannot be
+saved or imported, `WatchGpxExportFailures` tells the open sheet at once and the
+row shows that it could not be saved, ready to retry; the other recordings in the
+same request carry on. A retry's timeout is not cut short by an earlier request's. With two or more paired watches, the sheet
 shows one chip per watch with what it still holds for this phone, and imports
 are asked from the watch they were listed on. The banner counts every watch,
 and a recording held by two watches counts once. Routes that came from the watch carry a

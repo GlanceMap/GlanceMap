@@ -29,7 +29,6 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import java.io.File
-import java.security.MessageDigest
 
 private const val WATCH_GPX_COPY_BUFFER_BYTES = 64 * 1024
 private const val WATCH_GPX_MIME_TYPE = "application/gpx+xml"
@@ -84,17 +83,20 @@ class WatchGpxExportListenerService : WearableListenerService() {
         }
 
         PhoneTransferDiagnostics.log(LOG, "export channel opened")
+        val request = parseChannelPath(channel.path)
         serviceScope.launch {
+            val stage = StageTracker()
             try {
-                receiveGpx(channel)
+                receiveGpx(channel, request, stage)
             } catch (cancellation: CancellationException) {
                 throw cancellation
             } catch (error: Throwable) {
                 Log.e(TAG, "Watch GPX export failed", error)
-                PhoneTransferDiagnostics.warn(LOG, "export failed ${error.javaClass.simpleName}")
+                val storage = runCatching { PhoneOfflineStorage(applicationContext).location().name }.getOrNull()
+                PhoneTransferDiagnostics.warn(LOG, watchGpxExportFailureLine(error, stage.current, storage))
+                request?.let { WatchGpxExportFailures.notifyFailed(it.sha256) }
                 showError(
-                    error.localizedMessage?.takeIf { it.isNotBlank() }
-                        ?: getString(R.string.gpx_notification_could_not_receive_gpx),
+                    watchGpxErrorMessage(error) ?: getString(R.string.gpx_notification_could_not_receive_gpx),
                 )
             }
         }
@@ -105,13 +107,18 @@ class WatchGpxExportListenerService : WearableListenerService() {
         super.onDestroy()
     }
 
-    private suspend fun receiveGpx(channel: ChannelClient.Channel) {
-        val request =
-            parseChannelPath(channel.path)
-                ?: throw IllegalArgumentException(getString(R.string.gpx_notification_invalid_gpx_export_request))
+    private suspend fun receiveGpx(
+        channel: ChannelClient.Channel,
+        request: WatchGpxExportRequest?,
+        stage: StageTracker,
+    ) {
+        if (request == null) {
+            runCatching { channelClient.close(channel) }
+            throw IllegalArgumentException(getString(R.string.gpx_notification_invalid_gpx_export_request))
+        }
+        stage.current = WatchGpxReceiveStage.RECEIVE
         val exportDir = PhoneOfflineStorage(applicationContext).watchGpxExportsDirectory().apply { mkdirs() }
         val tempFile = File(exportDir, ".${request.transferId}.part")
-        val finalFile = uniqueFile(exportDir, request.fileName)
 
         try {
             channelClient.getInputStream(channel).await().use { input ->
@@ -120,17 +127,20 @@ class WatchGpxExportListenerService : WearableListenerService() {
                 }
             }
 
-            val actualSha256 = tempFile.sha256()
+            stage.current = WatchGpxReceiveStage.VERIFY
+            val actualSha256 = tempFile.watchGpxSha256()
             if (!actualSha256.equals(request.sha256, ignoreCase = true)) {
                 tempFile.delete()
                 error(getString(R.string.gpx_notification_received_gpx_checksum_did_not_match))
             }
 
+            stage.current = WatchGpxReceiveStage.STORE
+            val finalFile = watchGpxDestination(exportDir, portableGpxFileName(request.fileName), actualSha256)
             if (!tempFile.renameTo(finalFile)) {
                 tempFile.copyTo(finalFile, overwrite = true)
                 tempFile.delete()
             }
-            importIntoRoutes(finalFile, actualSha256)
+            importIntoRoutes(finalFile, actualSha256, displayName = request.fileName)
         } finally {
             tempFile.delete()
             runCatching { channelClient.close(channel) }
@@ -142,16 +152,20 @@ class WatchGpxExportListenerService : WearableListenerService() {
     private suspend fun importIntoRoutes(
         file: File,
         sha256: String,
+        displayName: String,
     ) {
         val repository = RouteLibraryRepository(applicationContext)
         val imported =
             try {
-                repository.importWatchRoute(file, sha256)
+                repository.importWatchRoute(file, sha256, displayName)
             } catch (cancellation: CancellationException) {
                 throw cancellation
             } catch (error: Exception) {
                 Log.w(TAG, "Watch GPX kept for manual import", error)
-                PhoneTransferDiagnostics.warn(LOG, "export kept for manual import ${error.javaClass.simpleName}")
+                val reason = watchGpxFailureReason(error)?.let { " reason=$it" }.orEmpty()
+                PhoneTransferDiagnostics.warn(LOG, "export kept for manual import ${error.javaClass.simpleName}$reason")
+                // Not in Routes: the activity sheet must offer it again rather than wait.
+                WatchGpxExportFailures.notifyFailed(sha256)
                 showCompletion(file.name, file.shareUri(this), addedRoutes = 0)
                 return
             }
@@ -275,25 +289,8 @@ class WatchGpxExportListenerService : WearableListenerService() {
         }
     }
 
-    private fun uniqueFile(
-        dir: File,
-        fileName: String,
-    ): File {
-        val base = fileName.substringBeforeLast('.', fileName)
-        val extension = fileName.substringAfterLast('.', "")
-        var candidate = File(dir, fileName)
-        var index = 2
-        while (candidate.exists()) {
-            val indexedName =
-                if (extension.isBlank()) {
-                    "$base-$index"
-                } else {
-                    "$base-$index.$extension"
-                }
-            candidate = File(dir, indexedName)
-            index += 1
-        }
-        return candidate
+    private class StageTracker {
+        var current: WatchGpxReceiveStage = WatchGpxReceiveStage.REQUEST
     }
 
     private data class WatchGpxExportRequest(
@@ -358,17 +355,4 @@ private fun sanitizeGpxFileName(name: String): String {
             .trim()
             .ifBlank { "watch-track.gpx" }
     return if (clean.endsWith(".gpx", ignoreCase = true)) clean else "$clean.gpx"
-}
-
-private fun File.sha256(): String {
-    val digest = MessageDigest.getInstance("SHA-256")
-    inputStream().use { input ->
-        val buffer = ByteArray(WATCH_GPX_COPY_BUFFER_BYTES)
-        while (true) {
-            val read = input.read(buffer)
-            if (read <= 0) break
-            digest.update(buffer, 0, read)
-        }
-    }
-    return digest.digest().joinToString("") { "%02x".format(it) }
 }

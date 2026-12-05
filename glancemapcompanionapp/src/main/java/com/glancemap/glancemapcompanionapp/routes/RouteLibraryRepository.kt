@@ -186,10 +186,14 @@ class RouteLibraryRepository(
             )
         }
 
-    /** Watch files carry their checksum, so a re-sent recording or route is never stored twice. */
+    /**
+     * Watch files carry their checksum, so a re-sent recording or route is never stored twice.
+     * [displayName] names the route when the received file's name had to be adjusted for storage.
+     */
     internal suspend fun importWatchRoute(
         file: File,
         sha256: String,
+        displayName: String = file.name,
     ): WatchRouteImport =
         mutex
             .withLock {
@@ -211,7 +215,7 @@ class RouteLibraryRepository(
                     saveParsedRouteLocked(
                         destination = destination,
                         parsed = parsed,
-                        displayName = file.name,
+                        displayName = displayName,
                         isRecording = parsed.activityStatistics != null,
                         sourceExportId = watchRouteExportId(sha256),
                     )

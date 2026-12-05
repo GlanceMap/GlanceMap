@@ -134,4 +134,59 @@ class PhoneWatchActivitySyncTest {
 
         assertEquals(mapOf("a" to listOf(recent, old), "b" to listOf(newest)), watchActivityAutoImports(state))
     }
+
+    @Test
+    fun `a save failure ends the wait for that recording at once while the others carry on`() {
+        val state =
+            WatchActivitySyncUiState(
+                status = WatchActivityListStatus.READY,
+                watches = listOf(watch("a", recent, newest)),
+                requested = setOf("bb", "cc"),
+            )
+
+        val failed = state.afterSaveFailure("BB")
+
+        assertEquals(
+            listOf(WatchActivityRowStatus.IMPORTING, WatchActivityRowStatus.SAVE_FAILED),
+            failed.rows.map { it.status },
+        )
+        assertTrue(failed.rows.last().importable)
+        assertEquals(1, failed.missingCount)
+    }
+
+    @Test
+    fun `one of two recordings saved and the other refused shows both outcomes`() {
+        val state =
+            WatchActivitySyncUiState(
+                status = WatchActivityListStatus.READY,
+                watches = listOf(watch("a", recent, newest)),
+                requested = setOf("bb", "cc"),
+            ).afterSaveFailure("bb").copy(phoneShas = setOf("cc"))
+
+        assertEquals(
+            listOf(WatchActivityRowStatus.ADDED, WatchActivityRowStatus.SAVE_FAILED),
+            state.rows.map { it.status },
+        )
+        // The import timeout that follows leaves both outcomes as they are.
+        assertEquals(state, state.afterImportTimeout(setOf("bb", "cc")))
+    }
+
+    @Test
+    fun `a save failure for a recording not asked for or already added changes nothing`() {
+        val state = WatchActivitySyncUiState(requested = setOf("cc"), phoneShas = setOf("cc"))
+
+        assertEquals(state, state.afterSaveFailure("cc"))
+        assertEquals(state, state.afterSaveFailure("zz"))
+    }
+
+    @Test
+    fun `the import timeout fails only recordings still awaited`() {
+        val state = WatchActivitySyncUiState(requested = setOf("aa", "bb"), phoneShas = setOf("bb"))
+
+        val timedOut = state.afterImportTimeout(setOf("aa", "bb", "cc"))
+
+        assertEquals(setOf("bb"), timedOut.requested)
+        assertEquals(setOf("aa"), timedOut.failed)
+        assertTrue(timedOut.saveFailed.isEmpty())
+    }
 }

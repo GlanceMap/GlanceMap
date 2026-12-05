@@ -6,6 +6,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.glancemap.glancemapcompanionapp.transfer.WatchActivitySyncClient
 import com.glancemap.glancemapcompanionapp.transfer.WatchActivityWatch
+import com.glancemap.glancemapcompanionapp.transfer.WatchGpxExportFailures
 import com.glancemap.shared.transfer.WatchActivityEntry
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,7 +27,12 @@ internal enum class WatchActivityRowStatus {
     MISSING,
     IMPORTING,
     ADDED,
+
+    /** Not received within the import timeout, or the watch could not be asked. */
     FAILED,
+
+    /** Received, but the phone could not save it. */
+    SAVE_FAILED,
 }
 
 internal data class WatchActivityRow(
@@ -46,6 +52,8 @@ internal data class WatchActivitySyncUiState(
     val phoneRoutesLoaded: Boolean = false,
     val requested: Set<String> = emptySet(),
     val failed: Set<String> = emptySet(),
+    /** The failed recordings that reached the phone but could not be saved there. */
+    val saveFailed: Set<String> = emptySet(),
     val autoImport: Boolean = WatchActivityImportPreferences.DEFAULT_AUTO_IMPORT,
     val autoSinceMillis: Long = 0L,
     val sheetOpen: Boolean = false,
@@ -72,14 +80,32 @@ internal data class WatchActivitySyncUiState(
 
     private fun rowsOf(watch: WatchActivityWatch?): List<WatchActivityRow> {
         val activities = watch?.activities.orEmpty()
-        return watchActivityRows(activities, phoneShas, requested, failed)
+        return watchActivityRows(activities, phoneShas, requested, failed, saveFailed)
     }
+}
+
+/** Ends the wait for a recording the phone received but could not save; other recordings keep going. */
+internal fun WatchActivitySyncUiState.afterSaveFailure(sha256: String): WatchActivitySyncUiState {
+    val sha = sha256.lowercase()
+    if (sha !in requested || sha in phoneShas) return this
+    return copy(requested = requested - sha, failed = failed + sha, saveFailed = saveFailed + sha)
+}
+
+/** Recordings still awaited after the import timeout did not arrive; ones already added or failed stay as they are. */
+internal fun WatchActivitySyncUiState.afterImportTimeout(shas: Set<String>): WatchActivitySyncUiState {
+    val missing = shas.filter { it in requested && it !in phoneShas }.toSet()
+    if (missing.isEmpty()) return this
+    return copy(requested = requested - missing, failed = failed + missing)
 }
 
 private val WatchActivityRow.sha: String get() = entry.sha256.lowercase()
 
 internal val WatchActivityRow.importable: Boolean
-    get() = status == WatchActivityRowStatus.MISSING || status == WatchActivityRowStatus.FAILED
+    get() = status == WatchActivityRowStatus.MISSING || isFailed
+
+/** The row asks to be imported again, whether the recording never arrived or could not be saved. */
+internal val WatchActivityRow.isFailed: Boolean
+    get() = status == WatchActivityRowStatus.FAILED || status == WatchActivityRowStatus.SAVE_FAILED
 
 /**
  * What the sheet lists: recordings not on the phone, plus ones imported in this session so their
@@ -90,6 +116,7 @@ internal fun watchActivityRows(
     phoneShas: Set<String>,
     requested: Set<String>,
     failed: Set<String>,
+    saveFailed: Set<String> = emptySet(),
 ): List<WatchActivityRow> =
     activities
         .sortedByDescending(WatchActivityEntry::recordedAtEpochMillis)
@@ -99,6 +126,7 @@ internal fun watchActivityRows(
                 when {
                     sha in phoneShas -> WatchActivityRowStatus.ADDED.takeIf { sha in requested }
                     sha in requested -> WatchActivityRowStatus.IMPORTING
+                    sha in saveFailed -> WatchActivityRowStatus.SAVE_FAILED
                     sha in failed -> WatchActivityRowStatus.FAILED
                     else -> WatchActivityRowStatus.MISSING
                 } ?: return@mapNotNull null
@@ -167,6 +195,16 @@ internal class PhoneWatchActivitySyncViewModel(
         )
     val uiState: StateFlow<WatchActivitySyncUiState> = state.asStateFlow()
 
+    /** The latest request for each checksum, so an older request's timeout cannot fail a retry. */
+    private val pendingRequest = HashMap<String, Long>()
+    private var nextRequest = 0L
+
+    init {
+        viewModelScope.launch {
+            WatchGpxExportFailures.failures.collect { sha -> state.update { it.afterSaveFailure(sha) } }
+        }
+    }
+
     fun refresh() {
         if (state.value.status == WatchActivityListStatus.LOADING) return
         state.update { it.copy(status = WatchActivityListStatus.LOADING) }
@@ -207,15 +245,17 @@ internal class PhoneWatchActivitySyncViewModel(
     ) {
         val shas = entries.map { it.sha256.lowercase() }.toSet()
         if (shas.isEmpty()) return
-        state.update { it.copy(requested = it.requested + shas, failed = it.failed - shas) }
+        val request = ++nextRequest
+        shas.forEach { pendingRequest[it] = request }
+        state.update {
+            it.copy(requested = it.requested + shas, failed = it.failed - shas, saveFailed = it.saveFailed - shas)
+        }
         viewModelScope.launch {
             val sent = client.requestSend(watchId, entries.map(WatchActivityEntry::fileName))
-            if (!sent) {
-                markFailed(shas)
-                return@launch
-            }
-            delay(IMPORT_TIMEOUT_MS)
-            markFailed(shas - state.value.phoneShas)
+            if (sent) delay(IMPORT_TIMEOUT_MS)
+            val current = shas.filter { pendingRequest[it] == request }.toSet()
+            current.forEach(pendingRequest::remove)
+            state.update { it.afterImportTimeout(current) }
         }
     }
 
@@ -245,11 +285,6 @@ internal class PhoneWatchActivitySyncViewModel(
 
     private fun importAutomatically() {
         watchActivityAutoImports(state.value).forEach { (watchId, entries) -> import(watchId, entries) }
-    }
-
-    private fun markFailed(shas: Set<String>) {
-        if (shas.isEmpty()) return
-        state.update { it.copy(requested = it.requested - shas, failed = it.failed + shas) }
     }
 
     private companion object {

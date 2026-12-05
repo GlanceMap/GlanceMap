@@ -13,6 +13,7 @@
     <string name="watch_activity_sync_importing">Copie…</string>
     <string name="watch_activity_sync_added">Ajoutée aux itinéraires</string>
     <string name="watch_activity_sync_not_arrived">Non reçue. Sélectionnez-la pour réessayer.</string>
+    <string name="watch_activity_sync_save_failed">Impossible de l’enregistrer sur ce téléphone. Sélectionnez-la pour réessayer.</string>
     <string name="watch_activity_sync_loading">Interrogation de la montre…</string>
     <string name="watch_activity_sync_no_watch">Montre non connectée</string>
     <string name="watch_activity_sync_no_answer">Votre montre n’a pas répondu.</string>

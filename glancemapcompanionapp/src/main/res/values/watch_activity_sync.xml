@@ -29,6 +29,7 @@
     <string name="watch_activity_sync_importing">Copying…</string>
     <string name="watch_activity_sync_added">Added to Routes</string>
     <string name="watch_activity_sync_not_arrived">Didn\'t arrive. Select it to try again.</string>
+    <string name="watch_activity_sync_save_failed">Couldn\'t be saved on this phone. Select it to try again.</string>
     <string name="watch_activity_sync_loading">Asking your watch…</string>
     <string name="watch_activity_sync_no_watch">Watch not connected</string>
     <string name="watch_activity_sync_no_answer">Your watch didn\'t answer.</string>

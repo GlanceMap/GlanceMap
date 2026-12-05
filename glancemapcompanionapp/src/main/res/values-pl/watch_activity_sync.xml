@@ -13,6 +13,7 @@
     <string name="watch_activity_sync_importing">Kopiowanie…</string>
     <string name="watch_activity_sync_added">Dodano do tras</string>
     <string name="watch_activity_sync_not_arrived">Nie dotarło. Zaznacz, aby spróbować ponownie.</string>
+    <string name="watch_activity_sync_save_failed">Nie udało się zapisać na tym telefonie. Zaznacz, aby spróbować ponownie.</string>
     <string name="watch_activity_sync_loading">Odpytywanie zegarka…</string>
     <string name="watch_activity_sync_no_watch">Zegarek nie jest połączony</string>
     <string name="watch_activity_sync_no_answer">Zegarek nie odpowiedział.</string>
