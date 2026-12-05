@@ -1,9 +1,13 @@
-package com.glancemap.glancemapcompanionapp
+package com.glancemap.glancemapcompanionapp.transfer
 
 import android.content.Context
 import android.net.Uri
 import android.util.Log
 import android.widget.Toast
+import com.glancemap.glancemapcompanionapp.FileTransferUiState
+import com.glancemap.glancemapcompanionapp.PreparedUriSelection
+import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.prepareSelectedUrisForTransfer
 import com.glancemap.glancemapcompanionapp.refuges.GpxWaypointPoiImporter
 import com.glancemap.glancemapcompanionapp.refuges.MAX_GEOJSON_IMPORT_BYTES
 import com.glancemap.glancemapcompanionapp.refuges.RefugesGeoJsonPoiImporter

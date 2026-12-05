@@ -11,12 +11,12 @@ internal fun phoneGuidanceAdvancedSettings(
     onChange: (PhoneGuidanceFeedbackSettings) -> Unit,
 ) {
     PhoneGuidanceOptions(settings, onChange)
-    mapToolsMapsToggle(
+    MapToolsMapsToggle(
         label = stringResource(R.string.phone_guidance_screen_off_saver),
         checked = settings.screenOffSaverEnabled,
         onCheckedChange = { onChange(settings.copy(screenOffSaverEnabled = it)) },
     )
-    mapToolsMapsToggle(
+    MapToolsMapsToggle(
         label = stringResource(R.string.phone_guidance_elevation_progress),
         checked = settings.elevationProgressEnabled,
         onCheckedChange = { onChange(settings.copy(elevationProgressEnabled = it)) },

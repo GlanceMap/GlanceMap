@@ -32,7 +32,7 @@ import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 
 @Composable
-internal fun mapToolsSettingsSection(
+internal fun MapToolsSettingsSection(
     title: String,
     summary: String,
     onClick: () -> Unit,
@@ -108,7 +108,7 @@ internal fun <T> mapToolsSettingDropdown(
 }
 
 @Composable
-internal fun mapToolsMapsToggle(
+internal fun MapToolsMapsToggle(
     label: String,
     checked: Boolean,
     enabled: Boolean = true,
@@ -129,7 +129,7 @@ internal fun mapToolsMapsToggle(
 }
 
 @Composable
-internal fun mapToolsMapsQuickDisplaySettings(
+internal fun MapToolsMapsQuickDisplaySettings(
     settings: PhoneMapSettings,
     onSettingsChanged: (PhoneMapSettings) -> Unit,
     showOfflineOnlyOptions: Boolean = true,
@@ -137,35 +137,35 @@ internal fun mapToolsMapsQuickDisplaySettings(
 ) {
     HorizontalDivider()
     Text(stringResource(R.string.map_tools_maps_quick_display_heading))
-    mapToolsMapsToggle(
+    MapToolsMapsToggle(
         label = stringResource(R.string.map_tools_maps_live_elevation),
         checked = settings.liveElevationEnabled,
         onCheckedChange = { enabled -> onSettingsChanged(settings.copy(liveElevationEnabled = enabled)) },
     )
-    mapToolsMapsToggle(
+    MapToolsMapsToggle(
         label = stringResource(R.string.map_tools_maps_live_distance),
         checked = settings.liveDistanceEnabled,
         onCheckedChange = { enabled -> onSettingsChanged(settings.copy(liveDistanceEnabled = enabled)) },
     )
-    mapToolsMapsToggle(
+    MapToolsMapsToggle(
         label = stringResource(R.string.map_tools_maps_distance_measurement),
         checked = settings.distanceMeasurementEnabled,
         onCheckedChange = { enabled -> onSettingsChanged(settings.copy(distanceMeasurementEnabled = enabled)) },
     )
-    mapToolsMapsToggle(
+    MapToolsMapsToggle(
         label = stringResource(R.string.map_tools_maps_hill_shading),
         checked = settings.hillShadingEnabled,
         onCheckedChange = { enabled -> onSettingsChanged(settings.copy(hillShadingEnabled = enabled)) },
     )
     if (showOfflineOnlyOptions) {
         if (showReliefOption) {
-            mapToolsMapsToggle(
+            MapToolsMapsToggle(
                 label = stringResource(R.string.map_tools_maps_relief_overlay),
                 checked = settings.reliefOverlayEnabled,
                 onCheckedChange = { enabled -> onSettingsChanged(settings.copy(reliefOverlayEnabled = enabled)) },
             )
         }
-        mapToolsMapsToggle(
+        MapToolsMapsToggle(
             label = stringResource(R.string.map_tools_maps_night_mode),
             checked = settings.nightModeEnabled,
             onCheckedChange = { enabled -> onSettingsChanged(settings.copy(nightModeEnabled = enabled)) },

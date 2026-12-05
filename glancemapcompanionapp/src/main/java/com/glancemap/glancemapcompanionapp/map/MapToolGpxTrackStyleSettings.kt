@@ -31,7 +31,7 @@ import com.glancemap.glancemapcompanionapp.R
 import kotlin.math.roundToInt
 
 @Composable
-internal fun gpxColorModeSetting(
+internal fun GpxColorModeSetting(
     settings: PhoneMapGpxSettings,
     expanded: Boolean,
     onExpand: () -> Unit,
@@ -60,7 +60,7 @@ internal fun gpxColorModeSetting(
 }
 
 @Composable
-internal fun gpxTrackColorSetting(
+internal fun GpxTrackColorSetting(
     settings: PhoneMapGpxSettings,
     onSettingsChanged: (PhoneMapGpxSettings) -> Unit,
 ) {
@@ -100,7 +100,7 @@ internal fun gpxTrackColorSetting(
 }
 
 @Composable
-internal fun gpxTrackDirectionSetting(
+internal fun GpxTrackDirectionSetting(
     settings: PhoneMapGpxSettings,
     onSettingsChanged: (PhoneMapGpxSettings) -> Unit,
 ) {
@@ -119,7 +119,7 @@ internal fun gpxTrackDirectionSetting(
 }
 
 @Composable
-internal fun gpxTrackWidthSetting(
+internal fun GpxTrackWidthSetting(
     settings: PhoneMapGpxSettings,
     onSettingsChanged: (PhoneMapGpxSettings) -> Unit,
 ) {
@@ -144,7 +144,7 @@ internal fun gpxTrackWidthSetting(
 }
 
 @Composable
-internal fun gpxTrackOpacitySetting(
+internal fun GpxTrackOpacitySetting(
     settings: PhoneMapGpxSettings,
     onSettingsChanged: (PhoneMapGpxSettings) -> Unit,
 ) {

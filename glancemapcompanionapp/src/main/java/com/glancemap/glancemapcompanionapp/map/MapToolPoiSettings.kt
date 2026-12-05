@@ -13,34 +13,34 @@ import com.glancemap.glancemapcompanionapp.R
 import kotlin.math.roundToInt
 
 @Composable
-internal fun mapToolsPoiSettingsPanel(
+internal fun MapToolsPoiSettingsPanel(
     section: MapToolFeatureSettingsSection,
     state: MapToolsPoiState,
     actions: MapToolsPanelActions,
 ) {
     when (section) {
         MapToolFeatureSettingsSection.ROOT ->
-            mapToolPanelColumn {
-                mapToolsPoiAppearanceSettings(
+            MapToolPanelColumn {
+                MapToolsPoiAppearanceSettings(
                     settings = state.settings,
                     onSettingsChanged = actions.onPoiSettingsChanged,
                 )
                 HorizontalDivider()
-                mapToolsSettingsSection(
+                MapToolsSettingsSection(
                     title = stringResource(R.string.map_tools_poi_settings_sources_heading),
                     summary = stringResource(R.string.map_tools_poi_settings_sources_summary),
                     onClick = { actions.onFeatureSettingsSection(MapToolFeatureSettingsSection.POI_SOURCES) },
                 )
             }
 
-        MapToolFeatureSettingsSection.POI_SOURCES -> mapToolsPoiSourceSettings(state)
+        MapToolFeatureSettingsSection.POI_SOURCES -> MapToolsPoiSourceSettings(state)
         else -> Unit
     }
 }
 
 @Composable
-private fun mapToolsPoiSourceSettings(state: MapToolsPoiState) {
-    mapToolPanelColumn {
+private fun MapToolsPoiSourceSettings(state: MapToolsPoiState) {
+    MapToolPanelColumn {
         Text(stringResource(R.string.map_tools_poi_settings_sources_heading))
         if (state.sources.isEmpty()) {
             Text(stringResource(R.string.map_tools_poi_empty))
@@ -69,7 +69,7 @@ private fun mapToolsPoiSourceSettings(state: MapToolsPoiState) {
 
 @Composable
 @Suppress("LongMethod") // POI controls follow the watch's single-page order.
-private fun mapToolsPoiAppearanceSettings(
+private fun MapToolsPoiAppearanceSettings(
     settings: PhoneMapPoiSettings,
     onSettingsChanged: (PhoneMapPoiSettings) -> Unit,
 ) {
@@ -104,12 +104,12 @@ private fun mapToolsPoiAppearanceSettings(
         options = listTapOptions,
         onSelect = { enabled -> onSettingsChanged(settings.copy(poiListTapToCenterEnabled = enabled)) },
     )
-    mapToolsMapsToggle(
+    MapToolsMapsToggle(
         label = stringResource(R.string.map_tools_poi_link_gpx_waypoint_folders),
         checked = settings.linkGpxWaypointPoiFolders,
         onCheckedChange = { enabled -> onSettingsChanged(settings.copy(linkGpxWaypointPoiFolders = enabled)) },
     )
-    mapToolsMapsToggle(
+    MapToolsMapsToggle(
         label = stringResource(R.string.map_tools_poi_popup_auto_close),
         checked = settings.popupAutoCloseEnabled,
         onCheckedChange = { enabled ->
@@ -131,7 +131,7 @@ private fun mapToolsPoiAppearanceSettings(
             modifier = Modifier.fillMaxWidth(),
         )
     }
-    mapToolsMapsToggle(
+    MapToolsMapsToggle(
         label = stringResource(R.string.map_tools_tap_pin_closes_with_popup),
         checked = settings.tapPinClosesWithPopup,
         onCheckedChange = { enabled ->

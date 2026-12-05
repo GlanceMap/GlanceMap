@@ -222,37 +222,37 @@ internal fun PhoneHikeSettingsPanel(
             phoneGuidanceAdvancedSettings(settings, onChange)
             return@Column
         }
-        mapToolsMapsToggle(
+        MapToolsMapsToggle(
             label = stringResource(R.string.phone_guidance_compact_popup),
             checked = settings.compactPopupEnabled,
             onCheckedChange = { onChange(settings.copy(compactPopupEnabled = it)) },
         )
-        mapToolsMapsToggle(
+        MapToolsMapsToggle(
             label = stringResource(R.string.phone_guidance_map_progress),
             checked = settings.mapProgressEnabled,
             onCheckedChange = { onChange(settings.copy(mapProgressEnabled = it)) },
         )
-        mapToolsMapsToggle(
+        MapToolsMapsToggle(
             label = stringResource(R.string.phone_guidance_off_route_alerts),
             checked = settings.offRouteAlertsEnabled,
             onCheckedChange = { onChange(settings.copy(offRouteAlertsEnabled = it)) },
         )
-        mapToolsMapsToggle(
+        MapToolsMapsToggle(
             label = stringResource(R.string.phone_guidance_haptics),
             checked = settings.hapticsEnabled,
             onCheckedChange = { onChange(settings.copy(hapticsEnabled = it)) },
         )
-        mapToolsMapsToggle(
+        MapToolsMapsToggle(
             label = stringResource(R.string.phone_guidance_voice),
             checked = settings.voiceEnabled,
             onCheckedChange = { onChange(settings.copy(voiceEnabled = it)) },
         )
-        mapToolsSettingsSection(
+        MapToolsSettingsSection(
             title = stringResource(R.string.phone_rec_dashboard),
             summary = stringResource(R.string.phone_rec_dashboard_summary),
             onClick = { dashboard = true },
         )
-        mapToolsSettingsSection(
+        MapToolsSettingsSection(
             title = stringResource(R.string.phone_settings_advanced),
             summary = stringResource(R.string.phone_guidance_advanced_summary),
             onClick = onOpenAdvanced,

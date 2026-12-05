@@ -18,7 +18,7 @@ internal enum class QuickGuideMode {
 }
 
 @Composable
-internal fun quickGuidePageIndicator(
+internal fun QuickGuidePageIndicator(
     pageCount: Int,
     selectedPage: Int,
 ) {

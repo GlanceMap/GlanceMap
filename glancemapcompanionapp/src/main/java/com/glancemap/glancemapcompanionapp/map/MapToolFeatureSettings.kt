@@ -49,9 +49,9 @@ internal fun MapToolFeatureSettingsContent(
     actions: MapToolsPanelActions,
 ) {
     when (tool) {
-        MapTool.POI -> mapToolsPoiSettingsPanel(section, state.poi, actions)
+        MapTool.POI -> MapToolsPoiSettingsPanel(section, state.poi, actions)
         MapTool.GPX ->
-            mapToolsGpxSettingsPanel(
+            MapToolsGpxSettingsPanel(
                 section = section,
                 state = state.gpx,
                 isMetric = state.general.settings.isMetric,
@@ -78,7 +78,7 @@ internal fun MapToolFeatureSettingsContent(
                 onStorageMigrationCancelled = actions.onStorageMigrationCancelled,
                 onOpenSettingsSection = actions.onFeatureSettingsSection,
                 onOpenContentSettings = actions.onFeatureSettings,
-                compassSettingsContent = { mapToolsCompassSettings(state.maps, actions.maps) },
+                compassSettingsContent = { MapToolsCompassSettings(state.maps, actions.maps) },
             )
     }
 }
@@ -93,35 +93,35 @@ private fun mapToolsMapsSettingsPanel(
 ) {
     when (section) {
         MapToolFeatureSettingsSection.ROOT ->
-            mapToolPanelColumn {
-                mapToolsMapLocationSettings(state.settings, actions.onSettingsChanged)
-                mapToolsSettingsSection(
+            MapToolPanelColumn {
+                MapToolsMapLocationSettings(state.settings, actions.onSettingsChanged)
+                MapToolsSettingsSection(
                     title = stringResource(R.string.map_tools_maps_settings_3d_title),
                     summary = stringResource(R.string.map_tools_maps_settings_3d_summary),
                     onClick = { actions.onOpenSettingsSection(MapToolFeatureSettingsSection.MAP_3D) },
                 )
-                mapToolsSettingsSection(
+                MapToolsSettingsSection(
                     title = stringResource(R.string.map_tools_maps_settings_display_title),
                     summary = stringResource(R.string.map_tools_maps_settings_display_summary),
                     onClick = { actions.onOpenSettingsSection(MapToolFeatureSettingsSection.MAP_DISPLAY) },
                 )
-                mapToolsSettingsSection(
+                MapToolsSettingsSection(
                     title = stringResource(R.string.phone_fullscreen_mode),
                     summary = stringResource(R.string.phone_fullscreen_summary),
                     onClick = { actions.onOpenSettingsSection(MapToolFeatureSettingsSection.MAP_FULLSCREEN) },
                 )
                 HorizontalDivider()
-                mapToolsSettingsSection(
+                MapToolsSettingsSection(
                     title = stringResource(R.string.map_tools_maps_settings_online_title),
                     summary = stringResource(R.string.map_tools_maps_settings_online_summary),
                     onClick = { actions.onOpenSettingsSection(MapToolFeatureSettingsSection.MAP_ONLINE) },
                 )
-                mapToolsSettingsSection(
+                MapToolsSettingsSection(
                     title = stringResource(R.string.map_tools_maps_settings_data_title),
                     summary = stringResource(R.string.map_tools_maps_settings_data_summary),
                     onClick = { actions.onOpenSettingsSection(MapToolFeatureSettingsSection.MAP_DATA) },
                 )
-                mapToolsSettingsSection(
+                MapToolsSettingsSection(
                     title = stringResource(R.string.map_tools_maps_settings_terrain_title),
                     summary = stringResource(R.string.map_tools_maps_settings_terrain_summary),
                     onClick = { actions.onOpenSettingsSection(MapToolFeatureSettingsSection.MAP_TERRAIN) },
@@ -132,16 +132,16 @@ private fun mapToolsMapsSettingsPanel(
             mapToolsOnlineMapSettings(state.settings, actions.onSettingsChanged)
         MapToolFeatureSettingsSection.MAP_DATA -> mapToolsMapsDataSettings(state, actions)
         MapToolFeatureSettingsSection.MAP_DISPLAY ->
-            mapToolPanelColumn {
-                mapToolsMapDisplayOptions(state.settings, actions.onSettingsChanged)
+            MapToolPanelColumn {
+                MapToolsMapDisplayOptions(state.settings, actions.onSettingsChanged)
             }
         MapToolFeatureSettingsSection.MAP_FULLSCREEN ->
-            mapToolPanelColumn {
-                mapToolsMapFullscreenSettings(state.settings, actions.onSettingsChanged)
+            MapToolPanelColumn {
+                MapToolsMapFullscreenSettings(state.settings, actions.onSettingsChanged)
             }
-        MapToolFeatureSettingsSection.MAP_TERRAIN -> mapToolsMapsTerrainSettings(state, actions)
+        MapToolFeatureSettingsSection.MAP_TERRAIN -> MapToolsMapsTerrainSettings(state, actions)
         MapToolFeatureSettingsSection.MAP_3D ->
-            mapToolPanelColumn { mapToolsMap3dSettings(state.settings, terrain3dEnabled, actions.onSettingsChanged) }
+            MapToolPanelColumn { MapToolsMap3dSettings(state.settings, terrain3dEnabled, actions.onSettingsChanged) }
         else -> Unit
     }
 }
@@ -151,7 +151,7 @@ private fun mapToolsMapsDataSettings(
     state: MapToolsMapsState,
     actions: MapToolsMapsActions,
 ) {
-    mapToolPanelColumn {
+    MapToolPanelColumn {
         if (state.isLoading) mapToolsOfflineMapLoadingIndicator()
         Button(
             onClick = actions.onImportMap,
@@ -193,6 +193,6 @@ private fun mapToolsMapsDataSettings(
             }
         }
         HorizontalDivider()
-        mapToolsRoutingFolderSettings(state, actions)
+        MapToolsRoutingFolderSettings(state, actions)
     }
 }

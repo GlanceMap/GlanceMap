@@ -159,14 +159,14 @@ internal fun mapToolsSettingsMaintenance(storageMigration: PhoneOfflineStorageMi
     val partialBytes = partialFiles?.sumOf { it.length() } ?: 0L
     val partialCount = partialFiles?.size ?: 0
 
-    mapToolsSettingsSection(
+    MapToolsSettingsSection(
         title = stringResource(R.string.map_tools_settings_clear_cache),
         summary =
             cacheUsage?.let { stringResource(R.string.map_tools_settings_clear_cache_summary, size(it.bytes)) }
                 ?: stringResource(R.string.map_tools_settings_maintenance_measuring),
         onClick = { if (!busy) dialog = PhoneMaintenanceDialog.CACHE },
     )
-    mapToolsSettingsSection(
+    MapToolsSettingsSection(
         title = stringResource(R.string.map_tools_settings_clear_partial),
         summary =
             if (partialFiles == null) {
@@ -184,7 +184,7 @@ internal fun mapToolsSettingsMaintenance(storageMigration: PhoneOfflineStorageMi
             }
         },
     )
-    mapToolsSettingsSection(
+    MapToolsSettingsSection(
         title = stringResource(R.string.map_tools_settings_reset_defaults),
         summary = stringResource(R.string.map_tools_settings_reset_defaults_summary),
         onClick = {

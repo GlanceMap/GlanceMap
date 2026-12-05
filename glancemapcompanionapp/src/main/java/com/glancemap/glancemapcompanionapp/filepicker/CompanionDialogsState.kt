@@ -12,8 +12,8 @@ import androidx.compose.ui.platform.LocalContext
 import com.glancemap.glancemapcompanionapp.CompanionAdaptiveSpec
 import com.glancemap.glancemapcompanionapp.FileTransferViewModel
 import com.glancemap.glancemapcompanionapp.GeneratedPhoneFile
-import com.glancemap.glancemapcompanionapp.RefugesImportDialog
 import com.glancemap.glancemapcompanionapp.RoutingDownloadDialog
+import com.glancemap.glancemapcompanionapp.refuges.RefugesImportDialog
 
 /** Which of the companion screen's dialogs is open; any page may open one. */
 @Stable

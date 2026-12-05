@@ -24,7 +24,7 @@ internal fun phoneGpxGeneralAppearanceSettings(
 ) {
     var draft by remember(state.settings) { mutableStateOf(state.settings) }
     var chooseScope by remember { mutableStateOf(false) }
-    mapToolsGpxAppearanceSettings(draft) { draft = it }
+    MapToolsGpxAppearanceSettings(draft) { draft = it }
     Button(onClick = { chooseScope = true }, enabled = draft != state.settings, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.gpx_appearance_apply))
     }
@@ -72,7 +72,7 @@ internal fun phoneGpxAppearanceOverrideDialog(
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 Text(stringResource(R.string.gpx_appearance_inheritance_hint))
-                mapToolsGpxAppearanceSettings(effective) { next -> draft = draft.changedFrom(effective, next) }
+                MapToolsGpxAppearanceSettings(effective) { next -> draft = draft.changedFrom(effective, next) }
                 phoneGpxAppearanceResetControls(draft) { draft = it }
             }
         },

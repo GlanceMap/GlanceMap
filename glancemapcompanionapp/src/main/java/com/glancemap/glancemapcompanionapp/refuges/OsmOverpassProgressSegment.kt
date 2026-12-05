@@ -3,7 +3,7 @@ package com.glancemap.glancemapcompanionapp.refuges
 import kotlin.math.roundToInt
 
 /** A share of the 0–100 import progress bar, split further per tile and per overflow part. */
-internal data class ProgressSegment(
+internal data class OsmOverpassProgressSegment(
     val start: Double,
     val end: Double,
 ) {
@@ -15,11 +15,11 @@ internal data class ProgressSegment(
     fun split(
         index: Int,
         count: Int,
-    ): ProgressSegment {
+    ): OsmOverpassProgressSegment {
         val safeCount = count.coerceAtLeast(1)
         val span = end - start
         val childStart = start + (span * index.toDouble() / safeCount.toDouble())
         val childEnd = start + (span * (index + 1).toDouble() / safeCount.toDouble())
-        return ProgressSegment(start = childStart, end = childEnd)
+        return OsmOverpassProgressSegment(start = childStart, end = childEnd)
     }
 }

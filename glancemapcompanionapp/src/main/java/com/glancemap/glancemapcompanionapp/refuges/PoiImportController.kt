@@ -7,8 +7,8 @@ import com.glancemap.glancemapcompanionapp.FileTransferUiState
 import com.glancemap.glancemapcompanionapp.GeneratedPhoneFile
 import com.glancemap.glancemapcompanionapp.PoiImportProgressState
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.generatedFileJobBlockedMessageRes
-import com.glancemap.glancemapcompanionapp.mergedSelection
+import com.glancemap.glancemapcompanionapp.transfer.generatedFileJobBlockedMessageRes
+import com.glancemap.glancemapcompanionapp.transfer.mergedSelection
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

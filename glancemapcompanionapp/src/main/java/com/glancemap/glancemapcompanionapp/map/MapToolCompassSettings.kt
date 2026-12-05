@@ -10,7 +10,7 @@ import com.glancemap.glancemapcompanionapp.R
 
 @Composable
 @Suppress("LongMethod") // Compass controls intentionally mirror the watch settings in one panel.
-internal fun mapToolsCompassSettings(
+internal fun MapToolsCompassSettings(
     state: MapToolsMapsState,
     actions: MapToolsMapsActions,
 ) {
@@ -71,14 +71,14 @@ internal fun mapToolsCompassSettings(
     if (compass.calibrationAlertsEnabled && compassState.calibrationRecommended) {
         Text(stringResource(R.string.map_tools_maps_compass_calibration_needed))
     }
-    mapToolsMapsToggle(
+    MapToolsMapsToggle(
         label = stringResource(R.string.map_tools_maps_compass_calibration_alerts),
         checked = compass.calibrationAlertsEnabled,
         onCheckedChange = { enabled ->
             actions.onCompassSettingsChanged(compass.copy(calibrationAlertsEnabled = enabled))
         },
     )
-    mapToolsMapsToggle(
+    MapToolsMapsToggle(
         label = stringResource(R.string.map_tools_maps_compass_accuracy_display),
         checked = compass.accuracyDisplayEnabled,
         onCheckedChange = { enabled ->

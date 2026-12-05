@@ -48,8 +48,8 @@ controller it creates with its own `viewModelScope`. `FileTransferViewModel` own
 
 | Job | Controller |
 |---|---|
-| preparing picked files and handing the newest selection to the service | `TransferSelectionController` |
-| listing the selected watch's maps and coverage | `WatchInstalledMapsController` |
+| preparing picked files and handing the newest selection to the service | `transfer/TransferSelectionController` |
+| listing the selected watch's maps and coverage | `transfer/WatchInstalledMapsController` (helpers in `transfer/GeneratedFileSelection.kt` are shared by the controllers) |
 | Refuges.info / OSM POI imports | `refuges/PoiImportController` (steps in `PoiImportSteps.kt`) |
 | BRouter routing-pack downloads | `routing/RoutingDownloadController` |
 
@@ -203,3 +203,9 @@ worked on:
 - The Library panel (`PhoneLibraryPanelInputs`) still receives four view models; its content should
   get UI state and callbacks instead.
 - Hundreds of older UI composables use lowerCamelCase; rename them as their files are reworked.
+  The map tool settings files (`MapTool*Settings.kt`, `MapToolPanelColumn`, `MapToolSettingControls`)
+  and the quick guide parts are done.
+- The map picker files (`BboxMapPickerDialog`, `MapLibrePickerViews`, `MapLibreBboxPickerView`,
+  `MapLibreConfiguration`, `MapPicker*`, `RoutingTilePickerDialog`, `RoutingTileOverlay`,
+  `WatchInstalledCoverageOverlay`) and `FileTransferViewModel` with its UI state still sit in the
+  root package; the picker files should move together into one package.

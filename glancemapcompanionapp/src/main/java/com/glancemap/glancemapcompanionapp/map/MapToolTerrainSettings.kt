@@ -14,11 +14,11 @@ import com.glancemap.glancemapcompanionapp.R
 import kotlin.math.roundToInt
 
 @Composable
-internal fun mapToolsMapsTerrainSettings(
+internal fun MapToolsMapsTerrainSettings(
     state: MapToolsMapsState,
     actions: MapToolsMapsActions,
 ) {
-    mapToolPanelColumn {
+    MapToolPanelColumn {
         Text(stringResource(R.string.map_tools_maps_elevation_heading))
         Text(
             stringResource(
@@ -32,20 +32,20 @@ internal fun mapToolsMapsTerrainSettings(
         OutlinedButton(onClick = actions.onImportElevation, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.map_tools_maps_import_elevation))
         }
-        mapToolsElevationFolderSettings(state, actions)
+        MapToolsElevationFolderSettings(state, actions)
         HorizontalDivider()
-        mapToolsMapTerrainSettings(state.settings, actions.onSettingsChanged)
+        MapToolsMapTerrainSettings(state.settings, actions.onSettingsChanged)
     }
 }
 
 @Composable
-private fun mapToolsMapTerrainSettings(
+private fun MapToolsMapTerrainSettings(
     settings: PhoneMapSettings,
     onSettingsChanged: (PhoneMapSettings) -> Unit,
 ) {
     val uriHandler = LocalUriHandler.current
     Text(stringResource(R.string.map_tools_maps_terrain_heading))
-    mapToolsMapsToggle(
+    MapToolsMapsToggle(
         label = stringResource(R.string.map_tools_maps_online_elevation),
         checked = settings.onlineElevationEnabled,
         onCheckedChange = { enabled -> onSettingsChanged(settings.copy(onlineElevationEnabled = enabled)) },
@@ -71,20 +71,20 @@ private fun mapToolsMapTerrainSettings(
 }
 
 @Composable
-internal fun mapToolsMap3dSettings(
+internal fun MapToolsMap3dSettings(
     settings: PhoneMapSettings,
     terrain3dEnabled: Boolean,
     onSettingsChanged: (PhoneMapSettings) -> Unit,
 ) {
     if (terrain3dEnabled) {
-        mapToolsMapsToggle(
+        MapToolsMapsToggle(
             label = stringResource(R.string.map_tools_maps_3d_hiking_theme),
             checked = settings.terrain3dHikingThemeEnabled,
             onCheckedChange = { enabled -> onSettingsChanged(settings.copy(terrain3dHikingThemeEnabled = enabled)) },
         )
         Text(stringResource(R.string.map_tools_maps_3d_hiking_theme_summary))
     }
-    mapToolsMapsToggle(
+    MapToolsMapsToggle(
         label = stringResource(R.string.map_tools_maps_3d_elevation_colors),
         checked = settings.terrain3dElevationColorsEnabled,
         onCheckedChange = { enabled -> onSettingsChanged(settings.copy(terrain3dElevationColorsEnabled = enabled)) },

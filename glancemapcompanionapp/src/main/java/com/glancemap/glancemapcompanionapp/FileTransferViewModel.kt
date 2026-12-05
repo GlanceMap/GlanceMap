@@ -29,7 +29,10 @@ import com.glancemap.glancemapcompanionapp.refuges.RefugesRegionPresetRepository
 import com.glancemap.glancemapcompanionapp.refuges.defaultOsmPoiCategoryIds
 import com.glancemap.glancemapcompanionapp.routing.RoutingDownloadController
 import com.glancemap.glancemapcompanionapp.routing.RoutingDownloadRequest
+import com.glancemap.glancemapcompanionapp.transfer.TransferSelectionController
+import com.glancemap.glancemapcompanionapp.transfer.WatchInstalledMapsController
 import com.glancemap.glancemapcompanionapp.transfer.service.FileTransferService
+import com.glancemap.glancemapcompanionapp.transfer.watchMapsResetFor
 import com.glancemap.shared.transfer.LiveHikeSyncSettingsCodec
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers

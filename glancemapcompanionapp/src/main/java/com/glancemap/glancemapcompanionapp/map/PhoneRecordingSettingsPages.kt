@@ -14,9 +14,9 @@ internal fun phoneRecordingGeneralSettings(
 ) {
     val context = LocalContext.current
     val controls = rememberPhoneRecordingSettingsControls(general)
-    mapToolPanelColumn(verticalSpacing = 8.dp) {
+    MapToolPanelColumn(verticalSpacing = 8.dp) {
         phoneRecordingAutoPauseSetting(controls, context)
-        mapToolsMapsToggle(
+        MapToolsMapsToggle(
             label = stringResource(R.string.phone_rec_with_guidance),
             checked = controls.settings.startWithGuidance,
             onCheckedChange = { enabled ->
@@ -24,17 +24,17 @@ internal fun phoneRecordingGeneralSettings(
             },
         )
         phoneRecordingSavedActivitiesSwitch(controls)
-        mapToolsSettingsSection(
+        MapToolsSettingsSection(
             title = stringResource(R.string.phone_rec_dashboard),
             summary = stringResource(R.string.phone_rec_dashboard_summary),
             onClick = { onOpenSection(MapToolFeatureSettingsSection.GENERAL_RECORDING_DASHBOARD) },
         )
-        mapToolsSettingsSection(
+        MapToolsSettingsSection(
             title = stringResource(R.string.phone_rec_source),
             summary = stringResource(R.string.phone_rec_source_summary),
             onClick = { onOpenSection(MapToolFeatureSettingsSection.GENERAL_RECORDING_SOURCE) },
         )
-        mapToolsSettingsSection(
+        MapToolsSettingsSection(
             title = stringResource(R.string.phone_settings_advanced),
             summary = stringResource(R.string.phone_rec_advanced_summary),
             onClick = { onOpenSection(MapToolFeatureSettingsSection.GENERAL_RECORDING_ADVANCED) },
@@ -47,9 +47,9 @@ internal fun phoneRecordingGeneralSettings(
 internal fun phoneRecordingSourceSettings(general: MapToolsGeneralState) {
     val context = LocalContext.current
     val controls = rememberPhoneRecordingSettingsControls(general)
-    mapToolPanelColumn(verticalSpacing = 8.dp) {
+    MapToolPanelColumn(verticalSpacing = 8.dp) {
         phoneRecordingElevationSettings(controls, general.sensorCapabilities, context)
-        mapToolsSensorCapabilities(general.sensorCapabilities)
+        MapToolsSensorCapabilities(general.sensorCapabilities)
     }
 }
 
@@ -58,7 +58,7 @@ internal fun phoneRecordingSourceSettings(general: MapToolsGeneralState) {
 internal fun phoneRecordingAdvancedSettings(general: MapToolsGeneralState) {
     val context = LocalContext.current
     val controls = rememberPhoneRecordingSettingsControls(general)
-    mapToolPanelColumn(verticalSpacing = 8.dp) {
+    MapToolPanelColumn(verticalSpacing = 8.dp) {
         phoneRecordingSmoothingSetting(controls, context)
         phoneRecordingProgressSettings(controls, context)
     }
@@ -69,7 +69,7 @@ internal fun phoneRecordingAdvancedSettings(general: MapToolsGeneralState) {
 internal fun phoneRecordingGpsGeneralSettings(general: MapToolsGeneralState) {
     val context = LocalContext.current
     val controls = rememberPhoneRecordingSettingsControls(general)
-    mapToolPanelColumn(verticalSpacing = 8.dp) {
+    MapToolPanelColumn(verticalSpacing = 8.dp) {
         phoneRecordingGpsTimingSettings(controls, context)
         phoneGuidanceGpsTimingSettings()
     }

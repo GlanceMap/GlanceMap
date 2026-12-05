@@ -93,12 +93,12 @@ class OsmOverpassImportHelpersTest {
 
     @Test
     fun `progress segments split evenly and clamp`() {
-        val segment = ProgressSegment(start = 8.0, end = 92.0)
+        val segment = OsmOverpassProgressSegment(start = 8.0, end = 92.0)
 
-        assertEquals(ProgressSegment(start = 29.0, end = 50.0), segment.split(1, 4))
+        assertEquals(OsmOverpassProgressSegment(start = 29.0, end = 50.0), segment.split(1, 4))
         assertEquals(8, segment.percentAt(-1.0))
         assertEquals(92, segment.percentAt(2.0))
-        assertEquals(ProgressSegment(start = 8.0, end = 92.0), segment.split(0, 0))
+        assertEquals(OsmOverpassProgressSegment(start = 8.0, end = 92.0), segment.split(0, 0))
         assertEquals(0.5, interpolatePhase(0.0, 1.0, 0.5), 0.0)
         assertEquals(1.0, interpolatePhase(0.0, 1.0, 3.0), 0.0)
     }

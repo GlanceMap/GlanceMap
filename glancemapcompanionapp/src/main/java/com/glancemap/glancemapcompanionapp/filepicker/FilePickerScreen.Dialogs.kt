@@ -536,7 +536,7 @@ internal fun FilePickerQuickGuideDialog(
                         }
                         page.intro?.let { intro ->
                             when (intro) {
-                                QuickGuideIntro.WelcomeDownload -> welcomeWatchDownloadIntroText()
+                                QuickGuideIntro.WelcomeDownload -> WelcomeWatchDownloadIntroText()
                                 is QuickGuideIntro.Text -> {
                                     Text(
                                         text = stringResource(intro.textResId),
@@ -555,7 +555,7 @@ internal fun FilePickerQuickGuideDialog(
                         }
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             page.lines.forEach { line ->
-                                quickGuideLineText(line = line)
+                                QuickGuideLineText(line = line)
                             }
                         }
                     }
@@ -568,7 +568,7 @@ internal fun FilePickerQuickGuideDialog(
                     )
                 }
                 if (pages.size > 1) {
-                    quickGuidePageIndicator(
+                    QuickGuidePageIndicator(
                         pageCount = pages.size,
                         selectedPage = pageIndex,
                     )

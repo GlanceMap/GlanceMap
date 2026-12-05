@@ -61,7 +61,7 @@ an icon. `<cmt>` is read as the description when there is no `<desc>`, and the
 waypoint's own type decides its OSM tag before its free text. Re-importing a file
 replaces it and resets its switches, because its ids may have changed.
 
-The POI import dialog (`RefugesImportDialog`) owns the form state: watch, source, area
+The POI import dialog (`refuges/RefugesImportDialog`) owns the form state: watch, source, area
 method, bbox, file name and the selected types. Its parts live beside it:
 `PoiImportSelectionChips.kt` (preset chips and type or category checkboxes),
 `PoiImportProgressSection.kt` (status, progress and result), `RefugesTypePreset.kt`
@@ -82,7 +82,7 @@ writer. Its pure parts live beside it in the `refuges` package:
 - `OsmOverpassPoiTags.kt`: the tags written to the POI file;
 - `OsmOverpassRetryPolicy.kt`: which failures retry, wait for a slot or split the tile, and
   the retry messages;
-- `ProgressSegment.kt` and `OsmOverpassImportProgress.kt`: progress segments and status
+- `OsmOverpassProgressSegment.kt` and `OsmOverpassImportProgress.kt`: progress segments and status
   messages;
 - `OsmOverpassPoiImporter.Support.kt`: tile splitting, count and status parsing, and failure
   summaries.

@@ -1,4 +1,4 @@
-package com.glancemap.glancemapcompanionapp
+package com.glancemap.glancemapcompanionapp.refuges
 
 internal data class RefugesTypePreset(
     val label: String,

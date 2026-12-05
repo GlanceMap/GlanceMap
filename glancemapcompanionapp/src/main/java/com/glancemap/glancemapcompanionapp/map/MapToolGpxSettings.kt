@@ -23,7 +23,7 @@ private const val MPS_TO_MPH = 2.2369363f
 private const val MPH_TO_MPS = 1f / MPS_TO_MPH
 
 @Composable
-internal fun mapToolsGpxSettingsPanel(
+internal fun MapToolsGpxSettingsPanel(
     section: MapToolFeatureSettingsSection,
     state: MapToolsGpxState,
     isMetric: Boolean,
@@ -31,59 +31,59 @@ internal fun mapToolsGpxSettingsPanel(
 ) {
     when (section) {
         MapToolFeatureSettingsSection.ROOT ->
-            mapToolPanelColumn {
-                mapToolsSettingsSection(
+            MapToolPanelColumn {
+                MapToolsSettingsSection(
                     title = stringResource(R.string.phone_gpx_tools_settings),
                     summary = stringResource(R.string.phone_gpx_tools_summary),
                     onClick = { actions.onFeatureSettingsSection(MapToolFeatureSettingsSection.GPX_TOOLS) },
                 )
-                mapToolsSettingsSection(
+                MapToolsSettingsSection(
                     title = stringResource(R.string.map_tools_gpx_settings_appearance_heading),
                     summary = stringResource(R.string.map_tools_gpx_settings_appearance_summary),
                     onClick = { actions.onFeatureSettingsSection(MapToolFeatureSettingsSection.GPX_APPEARANCE) },
                 )
-                mapToolsGpxAnalysisSettings(
+                MapToolsGpxAnalysisSettings(
                     settings = state.settings,
                     isMetric = isMetric,
                     onSettingsChanged = actions.onGpxSettingsChanged,
                 )
-                mapToolsSettingsSection(
+                MapToolsSettingsSection(
                     title = stringResource(R.string.phone_gpx_advanced_filter),
                     summary = stringResource(R.string.phone_gpx_advanced_filter_folder_summary),
                     onClick = { actions.onFeatureSettingsSection(MapToolFeatureSettingsSection.GPX_ELEVATION_FILTER) },
                 )
                 HorizontalDivider()
-                mapToolsSettingsSection(
+                MapToolsSettingsSection(
                     title = stringResource(R.string.map_tools_gpx_settings_sources_heading),
                     summary = stringResource(R.string.map_tools_gpx_settings_sources_summary),
                     onClick = { actions.onFeatureSettingsSection(MapToolFeatureSettingsSection.GPX_SOURCES) },
                 )
             }
 
-        MapToolFeatureSettingsSection.GPX_SOURCES -> mapToolsGpxSourceSettings(state, actions)
+        MapToolFeatureSettingsSection.GPX_SOURCES -> MapToolsGpxSourceSettings(state, actions)
         MapToolFeatureSettingsSection.GPX_APPEARANCE ->
-            mapToolPanelColumn {
+            MapToolPanelColumn {
                 phoneGpxGeneralAppearanceSettings(state, actions)
             }
         MapToolFeatureSettingsSection.GPX_TOOLS ->
-            mapToolPanelColumn {
+            MapToolPanelColumn {
                 phoneGpxToolsSettings {
                     actions.onFeatureSettingsSection(MapToolFeatureSettingsSection.GPX_ROUTING_ADVANCED)
                 }
             }
-        MapToolFeatureSettingsSection.GPX_ROUTING_ADVANCED -> mapToolPanelColumn { phoneGpxAdvancedRoutingSettings() }
+        MapToolFeatureSettingsSection.GPX_ROUTING_ADVANCED -> MapToolPanelColumn { phoneGpxAdvancedRoutingSettings() }
         MapToolFeatureSettingsSection.GPX_ELEVATION_FILTER ->
-            mapToolPanelColumn { phoneGpxElevationFilterSettings(state.settings, actions.onGpxSettingsChanged) }
+            MapToolPanelColumn { phoneGpxElevationFilterSettings(state.settings, actions.onGpxSettingsChanged) }
         else -> Unit
     }
 }
 
 @Composable
-private fun mapToolsGpxSourceSettings(
+private fun MapToolsGpxSourceSettings(
     state: MapToolsGpxState,
     actions: MapToolsPanelActions,
 ) {
-    mapToolPanelColumn {
+    MapToolPanelColumn {
         Text(stringResource(R.string.map_tools_gpx_settings_sources_heading))
         ListItem(
             headlineContent = { Text(stringResource(R.string.map_tools_gpx_settings_route_library)) },
@@ -132,14 +132,14 @@ private fun mapToolsGpxSourceSettings(
 }
 
 @Composable
-internal fun mapToolsGpxAppearanceSettings(
+internal fun MapToolsGpxAppearanceSettings(
     settings: PhoneMapGpxSettings,
     onSettingsChanged: (PhoneMapGpxSettings) -> Unit,
 ) {
     var colorModeMenuExpanded by remember { mutableStateOf(false) }
 
     Text(stringResource(R.string.map_tools_gpx_settings_appearance_heading))
-    gpxColorModeSetting(
+    GpxColorModeSetting(
         settings = settings,
         expanded = colorModeMenuExpanded,
         onExpand = { colorModeMenuExpanded = true },
@@ -147,21 +147,21 @@ internal fun mapToolsGpxAppearanceSettings(
         onSettingsChanged = onSettingsChanged,
     )
     if (settings.colorMode == PhoneMapGpxColorMode.SOLID) {
-        gpxTrackColorSetting(settings, onSettingsChanged)
+        GpxTrackColorSetting(settings, onSettingsChanged)
     }
-    gpxTrackDirectionSetting(settings, onSettingsChanged)
-    gpxTrackWidthSetting(settings, onSettingsChanged)
-    gpxTrackOpacitySetting(settings, onSettingsChanged)
+    GpxTrackDirectionSetting(settings, onSettingsChanged)
+    GpxTrackWidthSetting(settings, onSettingsChanged)
+    GpxTrackOpacitySetting(settings, onSettingsChanged)
 }
 
 @Composable
 @Suppress("LongMethod") // GPX analysis controls must stay together so dependencies are visible.
-private fun mapToolsGpxAnalysisSettings(
+private fun MapToolsGpxAnalysisSettings(
     settings: PhoneMapGpxSettings,
     isMetric: Boolean,
     onSettingsChanged: (PhoneMapGpxSettings) -> Unit,
 ) {
-    mapToolsMapsToggle(
+    MapToolsMapsToggle(
         label = stringResource(R.string.map_tools_gpx_route_analyzer),
         checked = settings.inspectionEnabled,
         onCheckedChange = { enabled -> onSettingsChanged(settings.copy(inspectionEnabled = enabled)) },
@@ -199,12 +199,12 @@ private fun mapToolsGpxAnalysisSettings(
         valueRange = minDisplaySpeed..maxDisplaySpeed,
         modifier = Modifier.fillMaxWidth(),
     )
-    mapToolsMapsToggle(
+    MapToolsMapsToggle(
         label = stringResource(R.string.map_tools_gpx_stamina_adjustment),
         checked = settings.staminaAdjustmentEnabled,
         onCheckedChange = { enabled -> onSettingsChanged(settings.copy(staminaAdjustmentEnabled = enabled)) },
     )
-    mapToolsMapsToggle(
+    MapToolsMapsToggle(
         label = stringResource(R.string.map_tools_gpx_advanced_eta),
         checked = settings.advancedEtaEnabled,
         onCheckedChange = { enabled -> onSettingsChanged(settings.copy(advancedEtaEnabled = enabled)) },

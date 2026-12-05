@@ -78,7 +78,7 @@ internal fun mapToolsOnlineMapSettings(
     }
     // Row gestures outlive recompositions; the drop must see the current order state.
     val latestFinishDrag by rememberUpdatedState(finishDrag)
-    mapToolPanelColumn(verticalSpacing = onlineSourceRowSpacing) {
+    MapToolPanelColumn(verticalSpacing = onlineSourceRowSpacing) {
         Text(stringResource(R.string.map_tools_maps_settings_online_summary))
         sources.forEachIndexed { index, source ->
             key(source) {

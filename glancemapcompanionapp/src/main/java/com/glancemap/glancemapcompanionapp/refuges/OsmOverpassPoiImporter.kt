@@ -179,7 +179,7 @@ class OsmOverpassPoiImporter(
             "OSM",
             "Plan bbox=${bbox.asRefugesQueryParam()} tileCount=${tiles.size} categories=${selectedCategories.joinToString(",") { it.id }}",
         )
-        val importSegment = ProgressSegment(start = 8.0, end = 92.0)
+        val importSegment = OsmOverpassProgressSegment(start = 8.0, end = 92.0)
         var importedCount = 0
 
         tiles.forEachIndexed { index, tile ->
@@ -384,7 +384,7 @@ class OsmOverpassPoiImporter(
         totalTiles: Int,
         selectedCategories: List<OsmPoiImportCategory>,
         writer: PoiSqliteStreamingWriter,
-        segment: ProgressSegment,
+        segment: OsmOverpassProgressSegment,
         reportProgress: ((percent: Int, status: String) -> Unit)?,
         splitDepth: Int = 0,
     ): Int =
@@ -461,7 +461,7 @@ class OsmOverpassPoiImporter(
         tileIndex: Int,
         totalTiles: Int,
         selectedCategories: List<OsmPoiImportCategory>,
-        segment: ProgressSegment,
+        segment: OsmOverpassProgressSegment,
         reportProgress: ((percent: Int, status: String) -> Unit)?,
     ): List<PoiSqlitePoint> {
         var lastFailure: Throwable? = null
@@ -533,7 +533,7 @@ class OsmOverpassPoiImporter(
         tileLabel: String,
         requestLabel: String,
         selectedCategories: List<OsmPoiImportCategory>,
-        segment: ProgressSegment,
+        segment: OsmOverpassProgressSegment,
         reportProgress: ((percent: Int, status: String) -> Unit)?,
     ): List<PoiSqlitePoint> {
         throwIfCancellationRequested()
@@ -714,7 +714,7 @@ class OsmOverpassPoiImporter(
     private fun parseOverpassResponse(
         body: String,
         tileLabel: String,
-        segment: ProgressSegment,
+        segment: OsmOverpassProgressSegment,
         reportProgress: ((percent: Int, status: String) -> Unit)?,
     ): List<PoiSqlitePoint> {
         val root =

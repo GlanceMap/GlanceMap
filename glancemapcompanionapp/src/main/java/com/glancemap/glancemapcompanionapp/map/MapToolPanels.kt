@@ -331,7 +331,7 @@ internal fun mapToolsMapsPanel(
     state: MapToolsMapsState,
     actions: MapToolsMapsActions,
 ) {
-    mapToolPanelColumn {
+    MapToolPanelColumn {
         if (state.isLoading) mapToolsOfflineMapLoadingIndicator()
         val isOffline = state.source is PhoneMapSource.Offline
         val offlineMapToActivate =
@@ -525,7 +525,7 @@ private fun mapToolsPoiPanel(
     onRenameSource: (PhoneMapPoiSource) -> Unit,
     onDeleteSource: (PhoneMapPoiSource) -> Unit,
 ) {
-    mapToolPanelColumn {
+    MapToolPanelColumn {
         val enabledSources = state.sources.filter { source -> source.isReadable && source.isEnabled }
         ListItem(
             headlineContent = { Text(stringResource(R.string.map_tools_poi_global_visibility)) },
@@ -635,9 +635,9 @@ internal fun mapToolsSettingsPanel(
 ) {
     when (section) {
         MapToolFeatureSettingsSection.ROOT ->
-            mapToolPanelColumn(verticalSpacing = 4.dp) {
+            MapToolPanelColumn(verticalSpacing = 4.dp) {
                 Text(stringResource(R.string.map_tools_settings_general_heading))
-                mapToolsSettingsSection(
+                MapToolsSettingsSection(
                     title = stringResource(R.string.phone_profile_title),
                     summary =
                         stringResource(
@@ -655,28 +655,28 @@ internal fun mapToolsSettingsPanel(
                         onOpenSettingsSection(MapToolFeatureSettingsSection.GENERAL_ACTIVITY)
                     },
                 )
-                mapToolsSettingsSection(
+                MapToolsSettingsSection(
                     title = stringResource(R.string.phone_rec_settings_title),
                     summary = stringResource(R.string.map_tools_settings_recording_summary),
                     onClick = {
                         onOpenSettingsSection(MapToolFeatureSettingsSection.GENERAL_RECORDING)
                     },
                 )
-                mapToolsSettingsSection(
+                MapToolsSettingsSection(
                     title = stringResource(R.string.phone_settings_turn_by_turn),
                     summary = stringResource(R.string.phone_settings_turn_by_turn_summary),
                     onClick = {
                         onOpenSettingsSection(MapToolFeatureSettingsSection.GENERAL_TURN_BY_TURN)
                     },
                 )
-                mapToolsSettingsSection(
+                MapToolsSettingsSection(
                     title = stringResource(R.string.map_tools_settings_gps_title),
                     summary = stringResource(R.string.map_tools_settings_gps_summary),
                     onClick = {
                         onOpenSettingsSection(MapToolFeatureSettingsSection.GENERAL_GPS)
                     },
                 )
-                mapToolsSettingsSection(
+                MapToolsSettingsSection(
                     title = stringResource(R.string.map_tools_maps_compass_heading),
                     summary = stringResource(R.string.map_tools_maps_compass_summary),
                     onClick = {
@@ -688,7 +688,7 @@ internal fun mapToolsSettingsPanel(
                     modifier = Modifier.padding(top = 12.dp),
                 )
                 libraryMapTools.forEach { tool ->
-                    mapToolsSettingsSection(
+                    MapToolsSettingsSection(
                         title = stringResource(tool.titleResource(MapToolContentMode.FEATURE_SETTINGS)),
                         summary = stringResource(R.string.library_settings_summary),
                         onClick = { onOpenContentSettings(tool) },
@@ -698,7 +698,7 @@ internal fun mapToolsSettingsPanel(
                     text = stringResource(R.string.map_tools_settings_data_title),
                     modifier = Modifier.padding(top = 12.dp),
                 )
-                mapToolsSettingsSection(
+                MapToolsSettingsSection(
                     title = stringResource(R.string.map_tools_settings_download_bundle),
                     summary = stringResource(R.string.map_tools_settings_download_summary),
                     onClick = {
@@ -706,7 +706,7 @@ internal fun mapToolsSettingsPanel(
                         onOpenBundleDownload()
                     },
                 )
-                mapToolsSettingsSection(
+                MapToolsSettingsSection(
                     title = stringResource(R.string.map_tools_settings_maintenance_heading),
                     summary = stringResource(R.string.phone_settings_advanced_general_summary),
                     onClick = { onOpenSettingsSection(MapToolFeatureSettingsSection.GENERAL_ADVANCED) },
@@ -714,8 +714,8 @@ internal fun mapToolsSettingsPanel(
             }
 
         MapToolFeatureSettingsSection.GENERAL_ADVANCED ->
-            mapToolPanelColumn(verticalSpacing = 4.dp) {
-                mapToolsSettingsSection(
+            MapToolPanelColumn(verticalSpacing = 4.dp) {
+                MapToolsSettingsSection(
                     title = stringResource(R.string.map_tools_settings_storage_title),
                     summary =
                         stringResource(
@@ -730,14 +730,14 @@ internal fun mapToolsSettingsPanel(
             }
 
         MapToolFeatureSettingsSection.GENERAL_DATA ->
-            mapToolsGeneralDataSettings(
+            MapToolsGeneralDataSettings(
                 state = state,
                 onStorageChangeRequested = onStorageChangeRequested,
                 onStorageMigrationCancelled = onStorageMigrationCancelled,
             )
 
         MapToolFeatureSettingsSection.GENERAL_ACTIVITY ->
-            mapToolPanelColumn(verticalSpacing = 8.dp) {
+            MapToolPanelColumn(verticalSpacing = 8.dp) {
                 mapToolsActivitySettings(
                     settings = state.settings,
                     onSettingsChanged = onSettingsChanged,
@@ -747,9 +747,9 @@ internal fun mapToolsSettingsPanel(
         MapToolFeatureSettingsSection.GENERAL_GPS -> phoneRecordingGpsGeneralSettings(state)
 
         MapToolFeatureSettingsSection.GENERAL_COMPASS ->
-            mapToolPanelColumn { compassSettingsContent() }
+            MapToolPanelColumn { compassSettingsContent() }
 
-        else -> mapToolsActivitySettingsPages(section, state, onOpenSettingsSection)
+        else -> MapToolsActivitySettingsPages(section, state, onOpenSettingsSection)
     }
 }
 
@@ -791,7 +791,7 @@ private fun mapToolsActivitySettings(
         onValueChange = { value -> onSettingsChanged(settings.copy(backpackWeightKg = value)) },
         valueRange = MIN_PHONE_BACKPACK_WEIGHT_KG..MAX_PHONE_BACKPACK_WEIGHT_KG,
     )
-    phoneRestingEnergySetting(settings, onSettingsChanged)
+    PhoneRestingEnergySetting(settings, onSettingsChanged)
     if (settings.activityProfile == PhoneActivityProfile.BIKE) {
         Text(stringResource(R.string.map_tools_settings_bike_weight, settings.bikeWeightKg))
         Slider(
@@ -810,7 +810,7 @@ private fun mapToolsActivitySettings(
             ),
         onSelect = { isMetric -> onSettingsChanged(settings.copy(isMetric = isMetric)) },
     )
-    phoneTimeFormatSetting(settings, onSettingsChanged)
-    phoneWeatherModelSetting(settings, onSettingsChanged)
+    PhoneTimeFormatSetting(settings, onSettingsChanged)
+    PhoneWeatherModelSetting(settings, onSettingsChanged)
     phoneLanguagePicker()
 }

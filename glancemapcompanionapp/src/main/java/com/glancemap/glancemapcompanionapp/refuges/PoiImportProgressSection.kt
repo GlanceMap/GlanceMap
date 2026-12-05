@@ -1,4 +1,4 @@
-package com.glancemap.glancemapcompanionapp
+package com.glancemap.glancemapcompanionapp.refuges
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -18,6 +18,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.glancemap.glancemapcompanionapp.PoiImportProgressState
+import com.glancemap.glancemapcompanionapp.R
 
 /** Status, progress bar, percentage and result message of a running or finished POI import. */
 @Composable

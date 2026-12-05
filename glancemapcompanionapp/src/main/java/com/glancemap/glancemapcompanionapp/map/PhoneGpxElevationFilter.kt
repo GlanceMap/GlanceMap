@@ -48,7 +48,7 @@ internal fun phoneGpxElevationFilterSettings(
         onSettingsChanged(settings.copy(elevationFilter = it))
     }
     Text(stringResource(R.string.phone_gpx_advanced_filter_summary))
-    mapToolsMapsToggle(
+    MapToolsMapsToggle(
         label = stringResource(R.string.phone_gpx_filter_auto_adjust),
         checked = filter.autoAdjustPerGpx,
         onCheckedChange = { onFilter(filter.copy(autoAdjustPerGpx = it)) },

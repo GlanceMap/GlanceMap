@@ -13,10 +13,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.MapLibraryAction
+import com.glancemap.glancemapcompanionapp.map.MapToolsElevationFolderSettings
 import com.glancemap.glancemapcompanionapp.map.MapToolsMapsActions
 import com.glancemap.glancemapcompanionapp.map.MapToolsMapsState
-import com.glancemap.glancemapcompanionapp.map.mapToolsElevationFolderSettings
-import com.glancemap.glancemapcompanionapp.map.mapToolsRoutingFolderSettings
+import com.glancemap.glancemapcompanionapp.map.MapToolsRoutingFolderSettings
 
 @Composable
 internal fun libraryOfflineSections(
@@ -80,9 +80,9 @@ internal fun libraryOfflineControls(
             )
         }
         if (section == PhoneLibraryOfflineSection.ELEVATION) {
-            mapToolsElevationFolderSettings(state, mapActions, enabled = !importing)
+            MapToolsElevationFolderSettings(state, mapActions, enabled = !importing)
         } else if (section == PhoneLibraryOfflineSection.ROUTING) {
-            mapToolsRoutingFolderSettings(state, mapActions, enabled = !importing)
+            MapToolsRoutingFolderSettings(state, mapActions, enabled = !importing)
         }
     }
 }

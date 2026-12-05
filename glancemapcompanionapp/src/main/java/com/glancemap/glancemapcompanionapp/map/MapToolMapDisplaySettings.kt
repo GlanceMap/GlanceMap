@@ -11,11 +11,11 @@ import com.glancemap.glancemapcompanionapp.R
 import kotlin.math.roundToInt
 
 @Composable
-internal fun mapToolsMapFullscreenSettings(
+internal fun MapToolsMapFullscreenSettings(
     settings: PhoneMapSettings,
     onSettingsChanged: (PhoneMapSettings) -> Unit,
 ) {
-    mapToolsMapsToggle(
+    MapToolsMapsToggle(
         label = stringResource(R.string.map_tap_to_toggle_toolbar),
         checked = settings.tapToToggleToolbarEnabled,
         onCheckedChange = { enabled -> onSettingsChanged(settings.copy(tapToToggleToolbarEnabled = enabled)) },
@@ -23,7 +23,7 @@ internal fun mapToolsMapFullscreenSettings(
     Text(stringResource(R.string.map_tap_to_toggle_toolbar_summary))
     Text(stringResource(R.string.phone_fullscreen_controls_help))
     PhoneFullscreenControl.entries.forEach { control ->
-        mapToolsMapsToggle(
+        MapToolsMapsToggle(
             label = stringResource(control.labelResource()),
             checked = control in settings.fullscreenVisibleControls,
             enabled = settings.fullscreenEnabled,
@@ -48,7 +48,7 @@ private fun PhoneFullscreenControl.labelResource(): Int =
     }
 
 @Composable
-internal fun mapToolsMapLocationSettings(
+internal fun MapToolsMapLocationSettings(
     settings: PhoneMapSettings,
     onSettingsChanged: (PhoneMapSettings) -> Unit,
 ) {
@@ -75,13 +75,13 @@ internal fun mapToolsMapLocationSettings(
             },
         onSelect = { anchor -> onSettingsChanged(settings.copy(markerAnchor = anchor)) },
     )
-    mapToolsMapsToggle(
+    MapToolsMapsToggle(
         label = stringResource(R.string.map_tools_maps_auto_recenter),
         checked = settings.autoRecenterEnabled,
         onCheckedChange = { enabled -> onSettingsChanged(settings.copy(autoRecenterEnabled = enabled)) },
     )
     if (settings.autoRecenterEnabled) {
-        mapToolsMapScaleDelaySetting(
+        MapToolsMapScaleDelaySetting(
             settings = settings,
             onSettingsChanged = onSettingsChanged,
         )
@@ -90,11 +90,11 @@ internal fun mapToolsMapLocationSettings(
 
 @Composable
 @Suppress("LongMethod") // Display rows follow the watch's order.
-internal fun mapToolsMapDisplayOptions(
+internal fun MapToolsMapDisplayOptions(
     settings: PhoneMapSettings,
     onSettingsChanged: (PhoneMapSettings) -> Unit,
 ) {
-    mapToolsMapsToggle(
+    MapToolsMapsToggle(
         label = stringResource(R.string.phone_map_show_time),
         checked = settings.showTimeOnMap,
         onCheckedChange = { enabled -> onSettingsChanged(settings.copy(showTimeOnMap = enabled)) },
@@ -121,7 +121,7 @@ internal fun mapToolsMapDisplayOptions(
             },
         onSelect = { mode -> onSettingsChanged(settings.copy(northIndicatorMode = mode)) },
     )
-    mapToolsZoomButtonSettings(settings, onSettingsChanged)
+    MapToolsZoomButtonSettings(settings, onSettingsChanged)
     val labelSizes =
         listOf(
             PhoneMapLabelSize.SMALL to stringResource(R.string.phone_map_label_small),
@@ -144,7 +144,7 @@ internal fun mapToolsMapDisplayOptions(
             },
         onSelect = { style -> onSettingsChanged(settings.copy(markerStyle = style)) },
     )
-    mapToolsMapsToggle(
+    MapToolsMapsToggle(
         label = stringResource(R.string.map_tools_maps_accuracy_circle),
         checked = settings.gpsAccuracyCircleEnabled,
         onCheckedChange = { enabled -> onSettingsChanged(settings.copy(gpsAccuracyCircleEnabled = enabled)) },
@@ -152,7 +152,7 @@ internal fun mapToolsMapDisplayOptions(
 }
 
 @Composable
-private fun mapToolsZoomButtonSettings(
+private fun MapToolsZoomButtonSettings(
     settings: PhoneMapSettings,
     onSettingsChanged: (PhoneMapSettings) -> Unit,
 ) {
@@ -168,7 +168,7 @@ private fun mapToolsZoomButtonSettings(
 }
 
 @Composable
-private fun mapToolsMapScaleDelaySetting(
+private fun MapToolsMapScaleDelaySetting(
     settings: PhoneMapSettings,
     onSettingsChanged: (PhoneMapSettings) -> Unit,
 ) {

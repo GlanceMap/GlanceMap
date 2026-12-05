@@ -18,7 +18,7 @@ import kotlin.math.roundToInt
 
 /** REC and guidance pages of General settings, with their folders. */
 @Composable
-internal fun mapToolsActivitySettingsPages(
+internal fun MapToolsActivitySettingsPages(
     section: MapToolFeatureSettingsSection,
     state: MapToolsGeneralState,
     onOpenSettingsSection: (MapToolFeatureSettingsSection) -> Unit,
@@ -45,14 +45,14 @@ internal fun PhoneGeneralSettings.unitsLabelResource(): Int =
     }
 
 @Composable
-internal fun mapToolsGeneralDataSettings(
+internal fun MapToolsGeneralDataSettings(
     state: MapToolsGeneralState,
     onStorageChangeRequested: (PhoneOfflineStorageLocation) -> Unit,
     onStorageMigrationCancelled: () -> Unit,
 ) {
-    mapToolPanelColumn(verticalSpacing = 8.dp) {
+    MapToolPanelColumn(verticalSpacing = 8.dp) {
         Text(stringResource(R.string.map_tools_settings_storage_heading))
-        mapToolsStorageSetting(
+        MapToolsStorageSetting(
             state = state,
             onStorageChangeRequested = onStorageChangeRequested,
             onStorageMigrationCancelled = onStorageMigrationCancelled,
@@ -62,7 +62,7 @@ internal fun mapToolsGeneralDataSettings(
 
 /** Sensor availability list shown at the end of General settings > Recording. */
 @Composable
-internal fun mapToolsSensorCapabilities(capabilities: PhoneSensorCapabilities) {
+internal fun MapToolsSensorCapabilities(capabilities: PhoneSensorCapabilities) {
     Text(stringResource(R.string.map_tools_settings_sensors_heading))
     listOf(
         stringResource(R.string.phone_rec_sensor_gps) to capabilities.gpsAvailable,
@@ -96,7 +96,7 @@ internal fun mapToolsSensorCapabilities(capabilities: PhoneSensorCapabilities) {
 
 /** The Open-Meteo forecast model, each named with what it is best at. */
 @Composable
-internal fun phoneWeatherModelSetting(
+internal fun PhoneWeatherModelSetting(
     settings: PhoneGeneralSettings,
     onSettingsChanged: (PhoneGeneralSettings) -> Unit,
 ) {
@@ -115,7 +115,7 @@ internal fun phoneWeatherModelSetting(
 
 /** System, 24-hour or 12-hour; System names the clock style the phone currently uses. */
 @Composable
-internal fun phoneTimeFormatSetting(
+internal fun PhoneTimeFormatSetting(
     settings: PhoneGeneralSettings,
     onSettingsChanged: (PhoneGeneralSettings) -> Unit,
 ) {
@@ -143,7 +143,7 @@ internal fun phoneTimeFormatSetting(
  * Until the hiker sets their own value it follows body weight; Use estimate goes back to that.
  */
 @Composable
-internal fun phoneRestingEnergySetting(
+internal fun PhoneRestingEnergySetting(
     settings: PhoneGeneralSettings,
     onSettingsChanged: (PhoneGeneralSettings) -> Unit,
 ) {

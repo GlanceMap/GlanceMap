@@ -21,7 +21,7 @@ internal fun phoneRecordingDashboardSettings(general: MapToolsGeneralState) {
     val pages = remember(controls.profile, revision) { preferences.load(controls.profile) }
     var selectedPage by remember(controls.profile) { mutableIntStateOf(0) }
     val index = selectedPage.coerceIn(pages.indices)
-    mapToolPanelColumn {
+    MapToolPanelColumn {
         mapToolsSettingDropdown(
             text = stringResource(R.string.phone_rec_dashboard_page, index + 1, pages.size),
             options =

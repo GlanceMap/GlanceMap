@@ -14,7 +14,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 @Composable
-internal fun mapToolPanelColumn(
+internal fun MapToolPanelColumn(
     verticalSpacing: Dp = 12.dp,
     verticalPadding: Dp = 16.dp,
     content: @Composable () -> Unit,

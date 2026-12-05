@@ -177,25 +177,25 @@ internal fun phoneGpxToolsSettings(onOpenAdvanced: () -> Unit) {
         options = styles,
         onSelect = { onChange(options.copy(preset = it)) },
     )
-    mapToolsMapsToggle(
+    MapToolsMapsToggle(
         label = stringResource(R.string.phone_route_flatter),
         checked = options.useElevation,
         onCheckedChange = { onChange(options.copy(useElevation = it)) },
     )
     if (profile != PhoneActivityProfile.BIKE) {
-        mapToolsMapsToggle(
+        MapToolsMapsToggle(
             label = stringResource(R.string.phone_route_forest),
             checked = options.hike.considerForest,
             onCheckedChange = { onChange(options.copy(hike = options.hike.copy(considerForest = it))) },
         )
     }
-    mapToolsMapsToggle(
+    MapToolsMapsToggle(
         label = stringResource(R.string.phone_route_ferries),
         checked = options.allowFerries,
         onCheckedChange = { onChange(options.copy(allowFerries = it)) },
     )
     if (profile != PhoneActivityProfile.BIKE) {
-        mapToolsSettingsSection(
+        MapToolsSettingsSection(
             title = stringResource(R.string.phone_route_advanced_hike),
             summary = stringResource(R.string.phone_route_advanced_hike_summary),
             onClick = onOpenAdvanced,

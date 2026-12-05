@@ -1,6 +1,8 @@
-package com.glancemap.glancemapcompanionapp
+package com.glancemap.glancemapcompanionapp.transfer
 
 import android.net.Uri
+import com.glancemap.glancemapcompanionapp.FileTransferUiState
+import com.glancemap.glancemapcompanionapp.R
 
 /**
  * Why a job that generates files for the transfer selection (POI import, routing download) cannot start now, as a

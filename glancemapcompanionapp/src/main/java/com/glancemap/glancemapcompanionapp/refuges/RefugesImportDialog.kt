@@ -1,6 +1,6 @@
 @file:Suppress("CyclomaticComplexMethod", "LongMethod", "LongParameterList")
 
-package com.glancemap.glancemapcompanionapp
+package com.glancemap.glancemapcompanionapp.refuges
 
 import android.content.Context
 import androidx.compose.foundation.horizontalScroll
@@ -35,16 +35,29 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.glancemap.glancemapcompanionapp.BboxMapPickerDialog
+import com.glancemap.glancemapcompanionapp.CompanionAdaptiveSpec
+import com.glancemap.glancemapcompanionapp.FileTransferUiState
+import com.glancemap.glancemapcompanionapp.FileTransferViewModel
+import com.glancemap.glancemapcompanionapp.GeneratedPhoneFile
+import com.glancemap.glancemapcompanionapp.PoiImportProgressState
+import com.glancemap.glancemapcompanionapp.PoiImportSource
+import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.WatchInstalledCoverageArea
+import com.glancemap.glancemapcompanionapp.WatchInstalledCoverageKind
+import com.glancemap.glancemapcompanionapp.WatchInstalledMap
 import com.glancemap.glancemapcompanionapp.filepicker.PageScrollbar
 import com.glancemap.glancemapcompanionapp.filepicker.PoiAreaMethod
 import com.glancemap.glancemapcompanionapp.filepicker.isAutoPoiFileName
 import com.glancemap.glancemapcompanionapp.filepicker.suggestPoiImportFileName
+import com.glancemap.glancemapcompanionapp.isSelectedWatchReachable
 import com.glancemap.glancemapcompanionapp.refuges.RefugesGeoJsonPoiImporter
 import com.glancemap.glancemapcompanionapp.refuges.RefugesImportRequest
 import com.glancemap.glancemapcompanionapp.refuges.RefugesRegionPreset
 import com.glancemap.glancemapcompanionapp.refuges.buildOsmPoiCategoryPresets
 import com.glancemap.glancemapcompanionapp.refuges.defaultOsmPoiCategoryIds
 import com.glancemap.glancemapcompanionapp.refuges.osmPoiImportCategories
+import com.glancemap.glancemapcompanionapp.selectedWatchDisconnectedStatusMessage
 
 @Composable
 internal fun RefugesImportDialog(

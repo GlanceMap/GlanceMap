@@ -21,7 +21,7 @@ import androidx.compose.ui.text.style.TextAlign
 import com.glancemap.glancemapcompanionapp.R
 
 @Composable
-internal fun welcomeWatchDownloadIntroText() {
+internal fun WelcomeWatchDownloadIntroText() {
     val (text, inlineContent) =
         quickGuideInlineTextContent(
             textResId = R.string.quick_guide_welcome_download_intro,
@@ -45,19 +45,19 @@ internal fun welcomeWatchDownloadIntroText() {
 }
 
 @Composable
-internal fun quickGuideLineText(line: QuickGuideLine) {
+internal fun QuickGuideLineText(line: QuickGuideLine) {
     when (line) {
-        QuickGuideLine.StayOpen -> stayOpenGuideLineText()
-        QuickGuideLine.WelcomeSendToWatch -> welcomeSendToWatchLineText()
-        QuickGuideLine.WelcomeLiveTracking -> welcomeLiveTrackingLineText()
-        QuickGuideLine.WelcomeOffline -> welcomeOfflineLineText()
-        QuickGuideLine.BookIcon -> quickGuideBookIconLineText()
-        is QuickGuideLine.Text -> quickGuidePlainLineText(line.textResId)
+        QuickGuideLine.StayOpen -> StayOpenGuideLineText()
+        QuickGuideLine.WelcomeSendToWatch -> WelcomeSendToWatchLineText()
+        QuickGuideLine.WelcomeLiveTracking -> WelcomeLiveTrackingLineText()
+        QuickGuideLine.WelcomeOffline -> WelcomeOfflineLineText()
+        QuickGuideLine.BookIcon -> QuickGuideBookIconLineText()
+        is QuickGuideLine.Text -> QuickGuidePlainLineText(line.textResId)
     }
 }
 
 @Composable
-private fun welcomeSendToWatchLineText() {
+private fun WelcomeSendToWatchLineText() {
     val (text, inlineContent) =
         quickGuideInlineTextContent(
             textResId = R.string.quick_guide_welcome_send_to_watch,
@@ -79,7 +79,7 @@ private fun welcomeSendToWatchLineText() {
 }
 
 @Composable
-private fun welcomeLiveTrackingLineText() {
+private fun WelcomeLiveTrackingLineText() {
     val (text, inlineContent) =
         quickGuideInlineTextContent(
             textResId = R.string.quick_guide_welcome_live_tracking,
@@ -101,7 +101,7 @@ private fun welcomeLiveTrackingLineText() {
 }
 
 @Composable
-private fun welcomeOfflineLineText() {
+private fun WelcomeOfflineLineText() {
     Text(
         text = stringResource(R.string.transfer_quick_guide_offline_hint),
         modifier = Modifier.fillMaxWidth(),
@@ -112,7 +112,7 @@ private fun welcomeOfflineLineText() {
 }
 
 @Composable
-private fun quickGuidePlainLineText(
+private fun QuickGuidePlainLineText(
     @StringRes textResId: Int,
 ) {
     Text(
@@ -122,7 +122,7 @@ private fun quickGuidePlainLineText(
 }
 
 @Composable
-private fun quickGuideBookIconLineText() {
+private fun QuickGuideBookIconLineText() {
     val (text, inlineContent) =
         quickGuideInlineTextContent(
             textResId = R.string.quick_guide_welcome_book_icon,
@@ -152,7 +152,7 @@ internal fun openQuickGuideUrl(
 }
 
 @Composable
-private fun stayOpenGuideLineText() {
+private fun StayOpenGuideLineText() {
     val (text, inlineContent) =
         quickGuideInlineTextContent(
             textResId = R.string.quick_guide_stay_open,

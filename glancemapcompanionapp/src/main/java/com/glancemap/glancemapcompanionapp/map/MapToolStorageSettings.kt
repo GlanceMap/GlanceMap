@@ -11,7 +11,7 @@ import androidx.compose.ui.res.stringResource
 import com.glancemap.glancemapcompanionapp.R
 
 @Composable
-internal fun mapToolsElevationFolderSettings(
+internal fun MapToolsElevationFolderSettings(
     state: MapToolsMapsState,
     actions: MapToolsMapsActions,
     enabled: Boolean = true,
@@ -45,17 +45,17 @@ internal fun mapToolsElevationFolderSettings(
                 ),
             )
         }
-        mapToolsFolderAction(R.string.map_elevation_folder_rescan, enabled, actions.onRescanElevationFolder)
-        mapToolsFolderAction(R.string.map_elevation_folder_change, enabled, actions.onSelectElevationFolder)
-        mapToolsFolderAction(R.string.map_elevation_folder_clear, enabled, actions.onClearElevationFolder)
+        MapToolsFolderAction(R.string.map_elevation_folder_rescan, enabled, actions.onRescanElevationFolder)
+        MapToolsFolderAction(R.string.map_elevation_folder_change, enabled, actions.onSelectElevationFolder)
+        MapToolsFolderAction(R.string.map_elevation_folder_clear, enabled, actions.onClearElevationFolder)
     } else {
         Text(stringResource(R.string.map_elevation_folder_none))
-        mapToolsFolderAction(R.string.map_elevation_folder_select, enabled, actions.onSelectElevationFolder)
+        MapToolsFolderAction(R.string.map_elevation_folder_select, enabled, actions.onSelectElevationFolder)
     }
 }
 
 @Composable
-internal fun mapToolsRoutingFolderSettings(
+internal fun MapToolsRoutingFolderSettings(
     state: MapToolsMapsState,
     actions: MapToolsMapsActions,
     enabled: Boolean = true,
@@ -89,17 +89,17 @@ internal fun mapToolsRoutingFolderSettings(
                 ),
             )
         }
-        mapToolsFolderAction(R.string.map_routing_folder_rescan, enabled, actions.onRescanRoutingFolder)
-        mapToolsFolderAction(R.string.map_routing_folder_change, enabled, actions.onSelectRoutingFolder)
-        mapToolsFolderAction(R.string.map_routing_folder_clear, enabled, actions.onClearRoutingFolder)
+        MapToolsFolderAction(R.string.map_routing_folder_rescan, enabled, actions.onRescanRoutingFolder)
+        MapToolsFolderAction(R.string.map_routing_folder_change, enabled, actions.onSelectRoutingFolder)
+        MapToolsFolderAction(R.string.map_routing_folder_clear, enabled, actions.onClearRoutingFolder)
     } else {
         Text(stringResource(R.string.map_routing_folder_none))
-        mapToolsFolderAction(R.string.map_routing_folder_select, enabled, actions.onSelectRoutingFolder)
+        MapToolsFolderAction(R.string.map_routing_folder_select, enabled, actions.onSelectRoutingFolder)
     }
 }
 
 @Composable
-private fun mapToolsFolderAction(
+private fun MapToolsFolderAction(
     label: Int,
     enabled: Boolean,
     onClick: () -> Unit,
@@ -110,7 +110,7 @@ private fun mapToolsFolderAction(
 }
 
 @Composable
-internal fun mapToolsStorageSetting(
+internal fun MapToolsStorageSetting(
     state: MapToolsGeneralState,
     onStorageChangeRequested: (PhoneOfflineStorageLocation) -> Unit,
     onStorageMigrationCancelled: () -> Unit,
@@ -141,7 +141,7 @@ internal fun mapToolsStorageSetting(
             Text(stringResource(R.string.map_tools_settings_storage_move_to_glancemap))
         }
     }
-    mapToolsStorageMigrationStatus(migration)
+    MapToolsStorageMigrationStatus(migration)
     if (migration.canCancel) {
         OutlinedButton(onClick = onStorageMigrationCancelled, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.map_tools_settings_storage_cancel))
@@ -150,10 +150,10 @@ internal fun mapToolsStorageSetting(
 }
 
 @Composable
-private fun mapToolsStorageMigrationStatus(migration: PhoneOfflineStorageMigrationState) {
+private fun MapToolsStorageMigrationStatus(migration: PhoneOfflineStorageMigrationState) {
     if (migration.phase == PhoneOfflineStorageMigrationPhase.IDLE) return
     val context = LocalContext.current
-    mapToolsStorageMigrationHeadline(migration)
+    MapToolsStorageMigrationHeadline(migration)
     if (migration.totalFiles > 0 && migration.phase.showsProgress()) {
         Text(
             stringResource(
@@ -200,7 +200,7 @@ private fun mapToolsStorageMigrationStatus(migration: PhoneOfflineStorageMigrati
 
 /** Comparing existing files can take a while, so it is not labelled as moving or copying. */
 @Composable
-private fun mapToolsStorageMigrationHeadline(migration: PhoneOfflineStorageMigrationState) {
+private fun MapToolsStorageMigrationHeadline(migration: PhoneOfflineStorageMigrationState) {
     if (migration.checking) {
         Text(stringResource(R.string.map_tools_settings_storage_checking))
         Text(stringResource(R.string.map_tools_settings_storage_checking_detail))
