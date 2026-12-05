@@ -357,6 +357,7 @@
     <string name="library_poi_section_waypoints">"Waypoint GPX"</string>
     <string name="library_poi_section_files">"File POI"</string>
     <string name="library_poi_none_here">"Nessun POI qui"</string>
+    <string name="library_poi_delete_failed">"Impossibile eliminare questo POI. È di nuovo nell\'elenco."</string>
     <string name="library_poi_unnamed">"Luogo senza nome"</string>
     <string name="library_use_online_map">"Usa mappa online"</string>
     <string name="library_offline_maps">"Mappe offline"</string>

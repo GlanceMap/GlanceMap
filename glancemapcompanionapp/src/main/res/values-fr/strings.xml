@@ -593,6 +593,7 @@ Pourquoi cela serait utile :
     <string name="library_poi_section_waypoints">"Points de passage GPX"</string>
     <string name="library_poi_section_files">"Fichiers POI"</string>
     <string name="library_poi_none_here">"Aucun POI ici"</string>
+    <string name="library_poi_delete_failed">"Impossible de supprimer ce POI. Il est de retour dans la liste."</string>
     <string name="library_poi_unnamed">"Lieu sans nom"</string>
     <string name="library_use_online_map">"Utiliser une carte en ligne"</string>
     <string name="library_offline_maps">"Cartes hors ligne"</string>

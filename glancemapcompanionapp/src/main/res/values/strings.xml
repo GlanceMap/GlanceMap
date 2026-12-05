@@ -120,6 +120,7 @@
     <string name="library_poi_section_waypoints">GPX waypoints</string>
     <string name="library_poi_section_files">POI files</string>
     <string name="library_poi_none_here">No POIs here</string>
+    <string name="library_poi_delete_failed">Could not delete this POI. It is back in the list.</string>
     <string name="library_poi_unnamed">Unnamed place</string>
     <string name="library_folder_count">%1$d/%2$d</string>
     <plurals name="library_selected_count">

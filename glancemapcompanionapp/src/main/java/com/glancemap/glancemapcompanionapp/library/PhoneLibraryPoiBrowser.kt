@@ -1,5 +1,6 @@
 package com.glancemap.glancemapcompanionapp.library
 
+import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyListScope
@@ -17,6 +18,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -30,6 +32,8 @@ import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoi
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiIcon
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiSource
 import com.glancemap.glancemapcompanionapp.map.poi.phoneMapPoiCategoryIcon
+import com.glancemap.glancemapcompanionapp.map.poi.stillListedIn
+import com.glancemap.glancemapcompanionapp.map.poi.withoutRemoved
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsPanelActions
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsPanelState
 import com.glancemap.glancemapcompanionapp.refuges.PoiSqliteCategory
@@ -68,7 +72,6 @@ internal fun LazyListScope.libraryPoiDrillEntries(
         else -> {
             // One lazy row per POI, so opening a category of hundreds only composes the rows on screen,
             // and switching one POI recomposes the visible rows instead of the whole list.
-            val reload = points.reload
             items(loaded, key = { "poi-point/${it.id}" }) { poi ->
                 val row =
                     PhoneLibraryPoiPointRow(
@@ -77,7 +80,7 @@ internal fun LazyListScope.libraryPoiDrillEntries(
                         shown = source.isPoiShown(poi, listed.categoryId),
                         tapToCenterEnabled = mapState.poi.settings.poiListTapToCenterEnabled,
                     )
-                LibraryPoiPointRow(row, actions, reload) { mapActions.onShowPoi(poi) }
+                LibraryPoiPointRow(row, actions, points) { mapActions.onShowPoi(poi) }
             }
         }
     }
@@ -102,6 +105,8 @@ internal data class PhoneLibraryPoiPoints(
     val categoryId: Int?,
     val points: List<PhoneMapPoi>?,
     val reload: () -> Unit,
+    /** Takes a POI off the list at once while its delete runs, or puts it back with `false`. */
+    val setRemoved: (String, Boolean) -> Unit = { _, _ -> },
 )
 
 /** Loads the POIs of the category the POI browser has open, if it lists POIs rather than folders. */
@@ -119,11 +124,14 @@ internal fun rememberLibraryPoiPoints(
     val listed = source?.listedPoiCategory(browse.poiCategoryId)
     val fileName = source?.fileName
     var revision by remember { mutableIntStateOf(0) }
-    // Keyed on the file and category only: switching POIs or categories must not reload the list.
-    val points by produceState<List<PhoneMapPoi>?>(null, fileName, listed?.scope, source?.poiCount, revision) {
-        value = null
+    var removed by remember(fileName, listed?.scope) { mutableStateOf(emptySet<String>()) }
+    val loadKey = fileName to listed?.scope
+    // Keyed on the file and category only: switching POIs or categories must not reload the list. A reload of
+    // the same list keeps the rows on screen until it is done, so a delete does not flash the spinner.
+    val loaded by produceState<Pair<Any?, List<PhoneMapPoi>>?>(null, fileName, listed?.scope, source?.poiCount, revision) {
+        if (value?.first != loadKey) value = null
         if (fileName == null || listed == null) return@produceState
-        value =
+        val points =
             try {
                 actions.loadCategoryPois(fileName, listed.scope)
             } catch (cancelled: CancellationException) {
@@ -131,9 +139,18 @@ internal fun rememberLibraryPoiPoints(
             } catch (_: Exception) {
                 emptyList()
             }
+        removed = removed.stillListedIn(points)
+        value = loadKey to points
     }
     if (fileName == null || listed == null) return null
-    return PhoneLibraryPoiPoints(fileName, listed.categoryId, points) { revision++ }
+    val points = loaded?.takeIf { it.first == loadKey }?.second?.withoutRemoved(removed)
+    return PhoneLibraryPoiPoints(
+        fileName = fileName,
+        categoryId = listed.categoryId,
+        points = points,
+        reload = { revision++ },
+        setRemoved = { id, isRemoved -> removed = if (isRemoved) removed + id else removed - id },
+    )
 }
 
 @Composable
@@ -266,7 +283,7 @@ private data class PhoneLibraryPoiPointRow(
 private fun LibraryPoiPointRow(
     row: PhoneLibraryPoiPointRow,
     actions: PhoneLibraryActions,
-    onChanged: () -> Unit,
+    points: PhoneLibraryPoiPoints,
     onShow: () -> Unit,
 ) {
     val poi = row.poi
@@ -317,7 +334,7 @@ private fun LibraryPoiPointRow(
                     Text(it, style = MaterialTheme.typography.bodySmall)
                 }
             }
-            if (row.editable) LibraryUserPoiMenu(poi, actions, onChanged)
+            if (row.editable) LibraryUserPoiMenu(poi, actions, points)
         }
     }
 }
@@ -326,8 +343,9 @@ private fun LibraryPoiPointRow(
 private fun LibraryUserPoiMenu(
     poi: PhoneMapPoi,
     actions: PhoneLibraryActions,
-    onChanged: () -> Unit,
+    points: PhoneLibraryPoiPoints,
 ) {
+    val context = LocalContext.current
     var expanded by remember { mutableStateOf(false) }
     var renaming by rememberSaveable(poi.id) { mutableStateOf(false) }
     var deleting by rememberSaveable(poi.id) { mutableStateOf(false) }
@@ -359,7 +377,7 @@ private fun LibraryUserPoiMenu(
         LibraryRenameTextDialog(poi.label.orEmpty(), onDismiss = { renaming = false }) { name ->
             scope.launch {
                 runCatching { actions.onRenameUserPoi(poi, name) }
-                onChanged()
+                points.reload()
             }
         }
     }
@@ -372,9 +390,12 @@ private fun LibraryUserPoiMenu(
                 TextButton(
                     onClick = {
                         deleting = false
-                        scope.launch {
-                            runCatching { actions.onDeleteUserPoi(poi) }
-                            onChanged()
+                        // Gone from the list now; the file is rewritten in the background. This row leaves
+                        // composition at once, so the delete must not run in its scope.
+                        points.setRemoved(poi.id, true)
+                        actions.onDeleteUserPoi(poi) {
+                            points.setRemoved(poi.id, false)
+                            Toast.makeText(context, R.string.library_poi_delete_failed, Toast.LENGTH_LONG).show()
                         }
                     },
                     modifier = Modifier.testTag("library-poi-point-delete-confirm"),

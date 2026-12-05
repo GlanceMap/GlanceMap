@@ -166,7 +166,8 @@ internal data class PhoneLibraryActions(
     val loadCategoryPois: suspend (String, Set<Int>) -> List<PhoneMapPoi> = { _, _ -> emptyList() },
     val onPoiVisible: suspend (PhoneMapPoi, Boolean) -> Unit = { _, _ -> },
     val onRenameUserPoi: suspend (PhoneMapPoi, String) -> Unit = { _, _ -> },
-    val onDeleteUserPoi: suspend (PhoneMapPoi) -> Unit = {},
+    /** Deletes in the background; the callback runs if it failed and the POI is back. */
+    val onDeleteUserPoi: (PhoneMapPoi, onFailed: () -> Unit) -> Unit = { _, _ -> },
     val onGpxAppearance: (PhoneLibraryItem) -> Unit = {},
     val onFolderGpxAppearance: (PhoneLibraryFolder) -> Unit = {},
     val onImportOfflineFiles: (List<Uri>, PhoneLibraryOfflineSection) -> Unit = { _, _ -> },

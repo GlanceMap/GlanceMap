@@ -269,7 +269,7 @@ private fun PhoneLibraryActions.withPoiActions(phoneMapPoiViewModel: PhoneMapPoi
         onRenameUserPoi = { poi, name ->
             phoneMapPoiViewModel.renameUserPoi(poi, name)
         },
-        onDeleteUserPoi = { poi -> phoneMapPoiViewModel.deleteUserPoi(poi) },
+        onDeleteUserPoi = phoneMapPoiViewModel::deleteUserPoi,
     )
 
 /** Start on a Library GPX; [missionPlanUiState] is read when the route loads. */
