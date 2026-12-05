@@ -180,7 +180,7 @@ Suffixes say what a composable is:
 
 Checked by `scripts/quality-gate.sh` and CI:
 
-- a production Kotlin file stays under 1,000 lines (`scripts/check-code-size.py`); a file already
+- a production Kotlin file stays under 1,500 lines (`scripts/check-code-size.py`); a file already
   over it may shrink but not grow;
 - a function stays under 60 lines, has at most 5 parameters and a cyclomatic complexity under 15
   (detekt);
