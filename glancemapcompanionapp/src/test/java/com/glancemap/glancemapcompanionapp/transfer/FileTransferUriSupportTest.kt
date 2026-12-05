@@ -5,7 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class FileTransferViewModelUriSupportTest {
+class FileTransferUriSupportTest {
     @Test
     fun `recognizes geojson file names`() {
         assertTrue(isGeoJsonFileName("refuges.geojson"))

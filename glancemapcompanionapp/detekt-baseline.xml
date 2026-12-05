@@ -38,7 +38,7 @@
     <ID>LongMethod:FilePickerScreen.Sections.kt$@Composable internal fun FilePickerTransferSection( adaptive: CompanionAdaptiveSpec, uiState: FileTransferUiState, uiLocked: Boolean, isAllowedSelection: Boolean, transferSessionActive: Boolean, cancellingTransfer: Boolean, waitingForReconnect: Boolean, debugCaptureState: PhoneDebugCaptureState, onSend: () -&gt; Unit, onResume: () -&gt; Unit, onPause: () -&gt; Unit, onCancelRequested: () -&gt; Unit, )</ID>
     <ID>LongMethod:FileTransferService.kt$FileTransferService$private fun handleStatusUpdate(data: ByteArray)</ID>
     <ID>LongMethod:FileTransferService.kt$FileTransferService$private fun startBatchTransfer( fileUris: List&lt;Uri&gt;, targetNode: WatchNode, )</ID>
-    <ID>LongMethod:FileTransferViewModel.UriSupport.kt$internal suspend fun prepareSelectedUrisForTransfer( context: Context, uris: List&lt;Uri&gt;, refugesImporter: RefugesGeoJsonPoiImporter, gpxWaypointPoiImporter: GpxWaypointPoiImporter, maxGeoJsonImportBytes: Long, maxGpxWaypointImportBytes: Long, ): PreparedUriSelection</ID>
+    <ID>LongMethod:FileTransferUriSupport.kt$internal suspend fun prepareSelectedUrisForTransfer( context: Context, uris: List&lt;Uri&gt;, refugesImporter: RefugesGeoJsonPoiImporter, gpxWaypointPoiImporter: GpxWaypointPoiImporter, maxGeoJsonImportBytes: Long, maxGpxWaypointImportBytes: Long, ): PreparedUriSelection</ID>
     <ID>LongMethod:HttpTransferServer.kt$HttpTransferServer$override suspend fun transfer( context: Context, fileUri: android.net.Uri, targetNodeId: String, metadata: TransferMetadata, ackDeferred: CompletableDeferred&lt;TransferResult&gt;, awaitIfPaused: suspend () -&gt; Unit, onProgress: (Float, String) -&gt; Unit, ): TransferResult</ID>
     <ID>LongMethod:HttpTransferServer.kt$HttpTransferServer$private suspend fun handleDownload( call: io.ktor.server.application.ApplicationCall, active: ActiveDownload, )</ID>
     <ID>LongMethod:MessageClientStrategy.kt$MessageClientStrategy$override suspend fun transfer( context: Context, fileUri: Uri, targetNodeId: String, metadata: TransferMetadata, ackDeferred: CompletableDeferred&lt;TransferResult&gt;, awaitIfPaused: suspend () -&gt; Unit, onProgress: (Float, String) -&gt; Unit, ): TransferResult</ID>
@@ -60,7 +60,7 @@
     <ID>LongParameterList:FilePickerScreen.Dialogs.kt$( context: Context, viewModel: FileTransferViewModel, uiState: FileTransferUiState, uiLocked: Boolean, isLoadingPhoneStoredFiles: Boolean, isClearingPhoneStoredFiles: Boolean, onIsClearingPhoneStoredFilesChange: (Boolean) -&gt; Unit, phoneStoredFilesSummary: PhoneStoredFilesSummary, onRefreshRequested: () -&gt; Unit, onDismiss: () -&gt; Unit, coroutineScope: CoroutineScope, )</ID>
     <ID>LongParameterList:FilePickerScreen.Sections.kt$( adaptive: CompanionAdaptiveSpec, uiState: FileTransferUiState, uiLocked: Boolean, isAllowedSelection: Boolean, transferSessionActive: Boolean, cancellingTransfer: Boolean, waitingForReconnect: Boolean, debugCaptureState: PhoneDebugCaptureState, onSend: () -&gt; Unit, onResume: () -&gt; Unit, onPause: () -&gt; Unit, onCancelRequested: () -&gt; Unit, )</ID>
     <ID>LongParameterList:FilePickerScreen.Sections.kt$( context: Context, adaptive: CompanionAdaptiveSpec, uiLocked: Boolean, hasNotificationPermission: Boolean, hasBluetoothConnectPermission: Boolean, canRefreshLastRefuges: Boolean, canRefreshLastRouting: Boolean, mapDownloadSources: List&lt;ExternalDownloadSource&gt;, showMapSourcesMenu: Boolean, onShowMapSourcesMenuChange: (Boolean) -&gt; Unit, showRefugesMenu: Boolean, onShowRefugesMenuChange: (Boolean) -&gt; Unit, showRoutingMenu: Boolean, onShowRoutingMenuChange: (Boolean) -&gt; Unit, onRequestMissingPermissions: () -&gt; Unit, onShowManagePhoneFiles: () -&gt; Unit, onShowRefugesDialog: () -&gt; Unit, onShowRoutingDialog: () -&gt; Unit, onRefreshLastRefuges: () -&gt; Unit, onRefreshLastRouting: () -&gt; Unit, )</ID>
-    <ID>LongParameterList:FileTransferViewModel.UriSupport.kt$( context: Context, uris: List&lt;Uri&gt;, refugesImporter: RefugesGeoJsonPoiImporter, gpxWaypointPoiImporter: GpxWaypointPoiImporter, maxGeoJsonImportBytes: Long, maxGpxWaypointImportBytes: Long, )</ID>
+    <ID>LongParameterList:FileTransferUriSupport.kt$( context: Context, uris: List&lt;Uri&gt;, refugesImporter: RefugesGeoJsonPoiImporter, gpxWaypointPoiImporter: GpxWaypointPoiImporter, maxGeoJsonImportBytes: Long, maxGpxWaypointImportBytes: Long, )</ID>
     <ID>LongParameterList:FileTransferViewModel.kt$FileTransferViewModel$( context: Context, bbox: String, fileName: String, source: PoiImportSource, enrichWithOsm: Boolean, selectedRefugesTypeIds: Set&lt;Int&gt; = RefugesGeoJsonPoiImporter.defaultPointTypeIds(), selectedOsmCategoryIds: Set&lt;String&gt; = defaultOsmPoiCategoryIds(), appendToSelection: Boolean = true, )</ID>
     <ID>LongParameterList:OsmOverpassPoiImporter.kt$OsmOverpassPoiImporter$( bbox: BBox, tileLabel: String, requestLabel: String, selectedCategories: List&lt;OsmPoiImportCategory&gt;, segment: OsmOverpassProgressSegment, reportProgress: ((percent: Int, status: String) -&gt; Unit)?, )</ID>
     <ID>LongParameterList:OsmOverpassPoiImporter.kt$OsmOverpassPoiImporter$( tile: BBox, tileLabel: String, requestLabel: String, tileIndex: Int, totalTiles: Int, selectedCategories: List&lt;OsmPoiImportCategory&gt;, segment: OsmOverpassProgressSegment, reportProgress: ((percent: Int, status: String) -&gt; Unit)?, )</ID>
@@ -78,7 +78,7 @@
     <ID>LoopWithTooManyJumpStatements:RefugesRegionPresetRepository.kt$RefugesRegionPresetRepository$while</ID>
     <ID>LoopWithTooManyJumpStatements:TransferUtils.kt$TransferUtils$for</ID>
     <ID>LoopWithTooManyJumpStatements:WatchInstalledMapsRequester.kt$WatchInstalledMapsRequester$for</ID>
-    <ID>MatchingDeclarationName:FileTransferViewModel.UriSupport.kt$PreparedUriSelection</ID>
+    <ID>MatchingDeclarationName:FileTransferUriSupport.kt$PreparedUriSelection</ID>
     <ID>MaxLineLength:ArkluzLiveTrackingClient.kt$private fun todayForArkluz(): String</ID>
     <ID>MaxLineLength:BRouterTileDownloader.kt$BRouterTileDownloader$"Complete bbox=$normalizedBbox tileCount=${tileNames.size} downloaded=$downloaded skipped=$skipped durationMs=$durationMs"</ID>
     <ID>MaxLineLength:BRouterTileDownloader.kt$BRouterTileDownloader$"Retry tile=$tileName step=$step/$totalSteps attempt=$attempt/$MAX_DOWNLOAD_ATTEMPTS reason=${summarizeThrowable(error)}"</ID>
@@ -119,11 +119,11 @@
     <ID>MaxLineLength:RefugesGeoJsonPoiImporter.kt$RefugesGeoJsonPoiImporter$"Complete bbox=$bboxQuery file=${result.fileName} points=${result.pointCount} categories=${result.categoryCount} writeDurationMs=$writeDurationMs durationMs=$durationMs"</ID>
     <ID>MaxLineLength:RefugesGeoJsonPoiImporter.kt$RefugesGeoJsonPoiImporter$"HTTP complete bbox=$bboxQuery typePoints=$requestedTypePoints code=$code responseChars=${body.length} durationMs=$durationMs"</ID>
     <ID>MaxLineLength:RefugesRegionPresetRepository.kt$RefugesRegionPresetRepository$private fun cacheUpdatedAtKey(mode: RefugesRegionPresetMode): String</ID>
-    <ID>MaxLineLength:TransferStrategyFactory.kt$TransferStrategyFactory$fun</ID>
     <ID>MaxLineLength:TransferStrategyFactory.kt$TransferStrategyFactory$fun isMessageClientEligible(totalSizeBytes: Long): Boolean</ID>
+    <ID>MaxLineLength:TransferStrategyFactory.kt$TransferStrategyFactory$fun</ID>
     <ID>NestedBlockDepth:BRouterTileDownloader.kt$BRouterTileDownloader$private fun copyWithProgress( input: InputStream, totalBytes: Long?, onProgress: (copiedBytes: Long, fraction: Double) -&gt; Unit, writeChunk: (buffer: ByteArray, length: Int) -&gt; Unit, )</ID>
     <ID>NestedBlockDepth:BatchTransferRunner.kt$BatchTransferRunner$suspend fun runBatch( fileUris: List&lt;Uri&gt;, targetNode: WatchNode, strategyFactory: TransferStrategyFactory, )</ID>
-    <ID>NestedBlockDepth:FileTransferViewModel.UriSupport.kt$internal suspend fun prepareSelectedUrisForTransfer( context: Context, uris: List&lt;Uri&gt;, refugesImporter: RefugesGeoJsonPoiImporter, gpxWaypointPoiImporter: GpxWaypointPoiImporter, maxGeoJsonImportBytes: Long, maxGpxWaypointImportBytes: Long, ): PreparedUriSelection</ID>
+    <ID>NestedBlockDepth:FileTransferUriSupport.kt$internal suspend fun prepareSelectedUrisForTransfer( context: Context, uris: List&lt;Uri&gt;, refugesImporter: RefugesGeoJsonPoiImporter, gpxWaypointPoiImporter: GpxWaypointPoiImporter, maxGeoJsonImportBytes: Long, maxGpxWaypointImportBytes: Long, ): PreparedUriSelection</ID>
     <ID>NestedBlockDepth:OsmOverpassPoiImporter.kt$OsmOverpassPoiImporter$private fun readResponseText( stream: InputStream?, maxBytes: Int, contentLength: Long = -1L, onProgress: ((bytesRead: Long, expectedBytes: Long) -&gt; Unit)? = null, ): String</ID>
     <ID>NestedBlockDepth:TransferUtils.kt$TransferUtils$fun getWifiIpAddress(context: Context): String?</ID>
     <ID>ReturnCount:BatchTransferRunner.Support.kt$internal fun areClearlyDifferentPrivateSubnets( lhs: String, rhs: String, ): Boolean</ID>
@@ -181,7 +181,7 @@
     <ID>TooManyFunctions:FileExistenceChecker.kt$FileExistenceChecker</ID>
     <ID>TooManyFunctions:FilePickerScreen.Support.kt$com.glancemap.glancemapcompanionapp.filepicker.FilePickerScreen.Support.kt</ID>
     <ID>TooManyFunctions:FileTransferService.kt$FileTransferService : LifecycleService</ID>
-    <ID>TooManyFunctions:FileTransferViewModel.UriSupport.kt$com.glancemap.glancemapcompanionapp.FileTransferViewModel.UriSupport.kt</ID>
+    <ID>TooManyFunctions:FileTransferUriSupport.kt$com.glancemap.glancemapcompanionapp.transfer.FileTransferUriSupport.kt</ID>
     <ID>TooManyFunctions:FileTransferViewModel.kt$FileTransferViewModel : ViewModel</ID>
     <ID>TooManyFunctions:GpxWaypointPoiImporter.kt$GpxWaypointPoiImporter</ID>
     <ID>TooManyFunctions:LiveTrackingHelpers.kt$com.glancemap.glancemapcompanionapp.livetracking.LiveTrackingHelpers.kt</ID>
@@ -193,7 +193,7 @@
     <ID>UseCheckOrError:BRouterTileDownloader.kt$BRouterTileDownloader$throw IllegalStateException("Downloaded routing pack is empty: $tileName")</ID>
     <ID>UseCheckOrError:BRouterTileDownloader.kt$BRouterTileDownloader$throw lastFailure ?: IllegalStateException("Routing download failed for $tileName.")</ID>
     <ID>UseCheckOrError:BatchTransferRunner.kt$BatchTransferRunner$throw IllegalStateException("Failed to compute SHA-256 for ${item.displayName}")</ID>
-    <ID>UseCheckOrError:FileTransferViewModel.UriSupport.kt$throw IllegalStateException("Cannot read selected $kindLabel file.")</ID>
+    <ID>UseCheckOrError:FileTransferUriSupport.kt$throw IllegalStateException("Cannot read selected $kindLabel file.")</ID>
     <ID>UseCheckOrError:HttpTransferServer.kt$HttpTransferServer$throw IllegalStateException("Cannot open input stream")</ID>
     <ID>UseCheckOrError:HttpTransferServer.kt$HttpTransferServer$throw IllegalStateException("Failed to bind server port")</ID>
     <ID>UseCheckOrError:HttpTransferServer.kt$HttpTransferServer$throw IllegalStateException("HTTP server did not become reachable on $host:$port")</ID>
@@ -212,8 +212,8 @@
     <ID>UseCheckOrError:RefugesGeoJsonPoiImporter.kt$RefugesGeoJsonPoiImporter$throw IllegalStateException("No point features found in GeoJSON.")</ID>
     <ID>UseCheckOrError:RefugesGeoJsonPoiImporter.kt$RefugesGeoJsonPoiImporter$throw IllegalStateException("No previous Refuges import request found.")</ID>
     <ID>UseCheckOrError:RefugesRegionPresetRepository.kt$RefugesRegionPresetRepository$throw IllegalStateException("No Refuges presets available from API.")</ID>
-    <ID>UseRequire:FileTransferViewModel.UriSupport.kt$throw IllegalArgumentException( "$kindLabel is too large (${total / (1024 * 1024)}MB). Please use a smaller file.", )</ID>
-    <ID>UseRequire:FileTransferViewModel.UriSupport.kt$throw IllegalArgumentException( "GeoJSON is too large (${geoJsonSize / (1024 * 1024)}MB). Please use a smaller file.", )</ID>
+    <ID>UseRequire:FileTransferUriSupport.kt$throw IllegalArgumentException( "$kindLabel is too large (${total / (1024 * 1024)}MB). Please use a smaller file.", )</ID>
+    <ID>UseRequire:FileTransferUriSupport.kt$throw IllegalArgumentException( "GeoJSON is too large (${geoJsonSize / (1024 * 1024)}MB). Please use a smaller file.", )</ID>
     <ID>UseRequire:MapsforgeMapBoundsParser.kt$MapsforgeMapBoundsParser$throw IllegalArgumentException("Invalid map header size.")</ID>
     <ID>UseRequire:MapsforgeMapBoundsParser.kt$MapsforgeMapBoundsParser$throw IllegalArgumentException("Map bounding box is invalid.")</ID>
     <ID>UseRequire:MapsforgeMapBoundsParser.kt$MapsforgeMapBoundsParser$throw IllegalArgumentException("Map bounding box is outside valid lat/lon range.")</ID>
