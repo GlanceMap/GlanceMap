@@ -41,6 +41,8 @@ internal fun handlePhoneMapPoiTap(
 internal data class PhoneMapTapActions(
     val guarded: () -> Boolean,
     val storageMoveActive: () -> Boolean,
+    /** Closes an open address popup and reports whether there was one. */
+    val dismissAddressPopup: () -> Boolean,
     val clearSelection: () -> Unit,
     val checkpointAt: (PhoneMapCoordinate) -> String?,
     val weatherSelection: () -> Boolean,
@@ -64,6 +66,8 @@ internal fun handlePhoneMapTap(
 ) {
     if (actions.guarded()) return
     if (actions.storageMoveActive()) return
+    // An open address popup takes the next tap: it only closes, so every second tap opens one.
+    if (actions.dismissAddressPopup()) return
     actions.clearSelection()
     val checkpoint = actions.checkpointAt(point)
     when {

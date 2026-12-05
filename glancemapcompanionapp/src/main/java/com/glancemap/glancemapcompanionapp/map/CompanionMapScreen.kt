@@ -392,10 +392,7 @@ internal fun CompanionMapScreen(
             mapSettings = mapSettingsPreferences.save(mapSettings.copy(nightModeEnabled = false))
         }
     }
-    val poiSettingsSlot =
-        remember(poiSettingsPreferences) {
-            mutableStateOf(poiSettingsPreferences.load())
-        }
+    val poiSettingsSlot = remember(poiSettingsPreferences) { mutableStateOf(poiSettingsPreferences.load()) }
     val poiSettings by poiSettingsSlot
     val cameraStateSlot =
         rememberSaveable(stateSaver = phoneMapCameraStateSaver) {
@@ -1303,6 +1300,7 @@ internal fun CompanionMapScreen(
             PhoneMapTapActions(
                 guarded = { mapTapGuard.isLastTouchGuarded() },
                 storageMoveActive = { storageMove.isActive },
+                dismissAddressPopup = interactionState::dismissFeatureForMapTap,
                 clearSelection = interactionState::clearForMapTap,
                 checkpointAt = { tap ->
                     phoneMapCheckpointAtTap(

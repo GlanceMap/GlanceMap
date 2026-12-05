@@ -51,10 +51,18 @@ class PhoneMapTapRoutingTest {
         assertEquals(listOf("clear", "idle"), events)
     }
 
+    @Test
+    fun tapThatClosesTheAddressPopupDoesNothingElse() {
+        handlePhoneMapTap(point, actions().copy(dismissAddressPopup = { true }, routeToolsOpen = { true }))
+
+        assertEquals(emptyList<String>(), events)
+    }
+
     private fun actions() =
         PhoneMapTapActions(
             guarded = { false },
             storageMoveActive = { false },
+            dismissAddressPopup = { false },
             clearSelection = { events.add("clear") },
             checkpointAt = {
                 events.add("checkpoint-hit")
