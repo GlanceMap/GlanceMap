@@ -100,6 +100,17 @@ class LiveTrackingService : Service() {
     private val sessionStateLock = Any()
     private val recoveryLock = Any()
     private val retainedCycles = LiveTrackingRetainedCycles()
+    private val uploader =
+        LiveTrackingUploader(
+            this,
+            LiveTrackingUploaderHost(
+                networkMonitor = { networkMonitor },
+                arkluzClient = { arkluzClient },
+                retainedCycles = retainedCycles,
+                settings = { settings },
+                stopping = { isStopping },
+            ),
+        )
     private var lastStoredPosition: ArkluzLocationUpdate? = null
     private var resumeControlPending = false
     private var pauseControlPending = false
@@ -112,9 +123,6 @@ class LiveTrackingService : Service() {
 
     @Volatile private var sharedRejectedUntilElapsedMillis = 0L
     private val sharedRejectionSignal = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
-
-    @Volatile
-    private var retryNotBeforeElapsedMillis = 0L
 
     override fun onCreate() {
         super.onCreate()
@@ -353,7 +361,7 @@ class LiveTrackingService : Service() {
                 androidSpeedMetersPerSecond = fix.speedMetersPerSecond,
                 isMockLocation = location.isMockLocationForDiagnostics(),
                 gsmSignalPercent = cellularSignalMonitor.currentPercent(),
-                queueSize = diagnosticPositionQueueSize(),
+                queueSize = uploader.diagnosticPositionQueueSize(),
                 context = trackingContext(generation),
                 fixTimestampEpochMillis = fix.epochMilliseconds,
             )
@@ -626,7 +634,7 @@ class LiveTrackingService : Service() {
                 androidSpeedMetersPerSecond = fix.speedMetersPerSecond,
                 isMockLocation = location.isMockLocationForDiagnostics(),
                 gsmSignalPercent = cellularSignalMonitor.currentPercent(),
-                queueSize = diagnosticPositionQueueSize(),
+                queueSize = uploader.diagnosticPositionQueueSize(),
                 context = context,
                 fixTimestampEpochMillis = fix.epochMilliseconds,
             )
@@ -867,7 +875,7 @@ class LiveTrackingService : Service() {
                             androidSpeedMetersPerSecond = fix.speedMetersPerSecond,
                             isMockLocation = location.isMockLocationForDiagnostics(),
                             gsmSignalPercent = cellularSignalMonitor.currentPercent(),
-                            queueSize = diagnosticPositionQueueSize(),
+                            queueSize = uploader.diagnosticPositionQueueSize(),
                             context = acquisition.trackingContext(),
                             fixTimestampEpochMillis = fix.epochMilliseconds,
                         )
@@ -1255,7 +1263,7 @@ class LiveTrackingService : Service() {
         ) {
             return LiveTrackingTransmissionResult("cancelled_lifecycle", selection)
         }
-        val before = diagnosticPositionQueueSize()
+        val before = uploader.diagnosticPositionQueueSize()
         try {
             val retained = LiveTrackingPositionQueue.findById(this, pointId)
             if (retained == null) return LiveTrackingTransmissionResult("no_candidate", selection)
@@ -1322,7 +1330,7 @@ class LiveTrackingService : Service() {
             }
             attemptedUpdate = update
             val result =
-                sendTrackingUpdate(
+                uploader.sendTrackingUpdate(
                     update,
                     context,
                     liveTrackingLocationAgeMillis(
@@ -1349,10 +1357,10 @@ class LiveTrackingService : Service() {
             LiveTrackingDiagnostics.recordLiveTrackingTransmission(
                 false,
                 update.epochMilliseconds,
-                diagnosticFixAgeMillis(update.epochMilliseconds),
+                uploader.diagnosticFixAgeMillis(update.epochMilliseconds),
                 update.gsmSignalPercent,
                 before,
-                diagnosticPositionQueueSize(),
+                uploader.diagnosticPositionQueueSize(),
                 "success",
                 context,
             )
@@ -1368,7 +1376,7 @@ class LiveTrackingService : Service() {
             throw error
         } catch (error: Exception) {
             // A failed replay elsewhere must not alter signal measured at the historical point.
-            attemptedUpdate?.let { markFailedGpsTransmission(it, error) }
+            attemptedUpdate?.let { uploader.markFailedGpsTransmission(it, error) }
             attemptedUpdate?.takeIf { it.start && !sentStart }?.let { startup ->
                 orchestration.withGeneration(generation) {
                     if (canContinueLiveTrackingSend(isPaused, isStopping, false, pauseRequested) &&
@@ -1388,7 +1396,7 @@ class LiveTrackingService : Service() {
                     context = context,
                 ),
             )
-            LiveTrackingDiagnostics.recordLiveTrackingPositionQueued(diagnosticPositionQueueSize() ?: 0)
+            LiveTrackingDiagnostics.recordLiveTrackingPositionQueued(uploader.diagnosticPositionQueueSize() ?: 0)
             if (!isStopping && !isPaused) {
                 LiveTrackingSessionStore.setError("GPS stored for retry: " + error.toLiveTrackingErrorText())
                 updateNotification("GPS stored for retry")
@@ -1473,75 +1481,6 @@ class LiveTrackingService : Service() {
         }
     }
 
-    private suspend fun sendTrackingUpdate(
-        update: ArkluzLocationUpdate,
-        context: LiveTrackingDiagnosticContext? = null,
-        fixAgeMillis: Long? = diagnosticFixAgeMillis(update.epochMilliseconds),
-        canSend: () -> Boolean = { true },
-        batch: List<ArkluzLocationUpdate> = listOf(update),
-    ): ArkluzServerResult {
-        val queueSize = diagnosticPositionQueueSize()
-        if (!networkMonitor.state.value.canAttemptUpload()) {
-            LiveTrackingDiagnostics.recordLiveTrackingTransmission(
-                isCatchUp = update.isCatchUp,
-                fixTimestampEpochMillis = update.epochMilliseconds,
-                fixAgeMillis = fixAgeMillis,
-                gsmSignalPercent = update.gsmSignalPercent,
-                queueSizeBefore = queueSize,
-                queueSizeAfter = queueSize,
-                outcome = "offline_skipped",
-                context = context,
-            )
-            throw LiveTrackingOfflineException()
-        }
-        checkUploadRetryDelay()
-        recordLiveTrackingDelivery(
-            LiveTrackingDeliveryDiagnostic(
-                "http_attempt",
-                update.pointId,
-                update.epochMilliseconds,
-                context = context,
-            ),
-        )
-        if (context != null) {
-            LiveTrackingDiagnostics.recordLiveTrackingTransmission(
-                isCatchUp = update.isCatchUp,
-                fixTimestampEpochMillis = update.epochMilliseconds,
-                fixAgeMillis = fixAgeMillis,
-                gsmSignalPercent = update.gsmSignalPercent,
-                queueSizeBefore = queueSize,
-                queueSizeAfter = queueSize,
-                outcome = "attempt",
-                context = context,
-            )
-        }
-        return try {
-            arkluzClient.sendLocationBatch(batch, canSend)
-        } catch (error: ArkluzHttpException) {
-            error.retryAfterMillis?.let { delayMillis ->
-                val now = SystemClock.elapsedRealtime()
-                retryNotBeforeElapsedMillis = now + delayMillis.coerceAtMost(Long.MAX_VALUE - now)
-            }
-            throw error
-        }
-    }
-
-    private fun markFailedGpsTransmission(
-        update: ArkluzLocationUpdate,
-        error: Exception,
-    ) {
-        if (error.isArkluzTransportFailure() ||
-            (error is LiveTrackingOfflineException && networkMonitor.isDisconnected())
-        ) {
-            LiveTrackingPositionQueue.markTransmissionFailed(this, update)
-        }
-    }
-
-    private fun checkUploadRetryDelay() {
-        val retryWait = retryNotBeforeElapsedMillis - SystemClock.elapsedRealtime()
-        if (retryWait > 0L) throw ArkluzRetryDeferredException(retryWait)
-    }
-
     private fun startNetworkMonitoring() {
         if (networkMonitoringStarted) return
         networkMonitoringStarted = true
@@ -1581,7 +1520,7 @@ class LiveTrackingService : Service() {
                             replayPositions = {},
                         )
                         if (sentStart && canContinueLiveTrackingSend(isPaused, isStopping, false, pauseRequested)) {
-                            replayStoredGpsPointsLocked() > 0
+                            uploader.replayStoredGpsPointsLocked() > 0
                         } else {
                             false
                         }
@@ -1603,14 +1542,14 @@ class LiveTrackingService : Service() {
     private suspend fun awaitNetworkForRetry() {
         if (!networkMonitor.state.value.canAttemptUpload()) recordNetworkEvent("retry_waiting_for_network")
         networkMonitor.state.first { it.canAttemptUpload() }
-        val retryWait = retryNotBeforeElapsedMillis - SystemClock.elapsedRealtime()
+        val retryWait = uploader.retryNotBeforeElapsedMillis - SystemClock.elapsedRealtime()
         if (retryWait > 0L) delay(retryWait)
     }
 
     private fun recordNetworkEvent(
         event: String,
         fixTimestamp: Long? = null,
-        queueSize: Int? = diagnosticPositionQueueSize(),
+        queueSize: Int? = uploader.diagnosticPositionQueueSize(),
     ) {
         PhoneDebugCapture.log(
             "LiveTracking",
@@ -1655,99 +1594,6 @@ class LiveTrackingService : Service() {
                     )
                 }
         }
-    }
-
-    // One JSON call per batch; points are acknowledged only after the whole batch succeeded.
-    @Suppress("TooGenericExceptionCaught")
-    private suspend fun replayStoredGpsBatchLocked(
-        started: Long,
-        queueSize: Int,
-    ): Int {
-        val stored = selectArkluzReplayBatch(LiveTrackingPositionQueue.load(this), retainedCycles::canReplay)
-        if (stored.isEmpty()) return 0
-        val batch = stored.map { it.asCatchUpPoint().withCurrentAlertSettings() }
-        try {
-            sendTrackingUpdate(batch.last(), canSend = { !isStopping }, batch = batch)
-        } catch (error: Exception) {
-            recordLiveTrackingDelivery(
-                LiveTrackingDeliveryDiagnostic(
-                    "replay_batch_failed_retained",
-                    stored.first().pointId,
-                    stored.first().epochMilliseconds,
-                    count = stored.size,
-                    failure = error.toLiveTrackingFailureCode(),
-                ),
-            )
-            throw error
-        }
-        stored.forEach { LiveTrackingPositionQueue.acknowledge(this, it) }
-        LiveTrackingDiagnostics.recordLiveTrackingTransmission(
-            true,
-            batch.last().epochMilliseconds,
-            diagnosticFixAgeMillis(batch.last().epochMilliseconds),
-            batch.last().gsmSignalPercent,
-            queueSize,
-            queueSize - stored.size,
-            "success",
-        )
-        recordLiveTrackingDelivery(
-            LiveTrackingDeliveryDiagnostic(
-                "replay_pass",
-                count = stored.size,
-                durationMillis = SystemClock.elapsedRealtime() - started,
-            ),
-        )
-        LiveTrackingDiagnostics.recordLiveTrackingCatchUpReplay(diagnosticPositionQueueSize() ?: 0)
-        return stored.size
-    }
-
-    // A failed acknowledgement or request always leaves the historical point recoverable.
-    @Suppress("TooGenericExceptionCaught")
-    private suspend fun replayStoredGpsPointsLocked(): Int {
-        val started = SystemClock.elapsedRealtime()
-        val queueSize = LiveTrackingPositionQueue.count(this)
-        val next = LiveTrackingPositionQueue.firstMatching(this, retainedCycles::canReplay)
-        if (next != null && usesArkluzJsonBatch(next.trackingUrl)) return replayStoredGpsBatchLocked(started, queueSize)
-        val replayed =
-            replayOneLiveTrackingPosition(
-                listOfNotNull(next),
-                canReplay = retainedCycles::canReplay,
-                send = { stored ->
-                    val update = stored.asCatchUpPoint().withCurrentAlertSettings()
-                    try {
-                        sendTrackingUpdate(update, canSend = { !isStopping })
-                        LiveTrackingDiagnostics.recordLiveTrackingTransmission(
-                            true,
-                            update.epochMilliseconds,
-                            diagnosticFixAgeMillis(update.epochMilliseconds),
-                            update.gsmSignalPercent,
-                            queueSize,
-                            queueSize - 1,
-                            "success",
-                        )
-                    } catch (error: Exception) {
-                        recordLiveTrackingDelivery(
-                            LiveTrackingDeliveryDiagnostic(
-                                "replay_failed_retained",
-                                stored.pointId,
-                                stored.epochMilliseconds,
-                                failure = error.toLiveTrackingFailureCode(),
-                            ),
-                        )
-                        throw error
-                    }
-                },
-                acknowledge = { LiveTrackingPositionQueue.acknowledge(this, it) },
-            )
-        recordLiveTrackingDelivery(
-            LiveTrackingDeliveryDiagnostic(
-                "replay_pass",
-                count = if (replayed) 1 else 0,
-                durationMillis = SystemClock.elapsedRealtime() - started,
-            ),
-        )
-        if (replayed) LiveTrackingDiagnostics.recordLiveTrackingCatchUpReplay(diagnosticPositionQueueSize() ?: 0)
-        return if (replayed) 1 else 0
     }
 
     @SuppressLint("MissingPermission")
@@ -2120,11 +1966,11 @@ class LiveTrackingService : Service() {
 
     @Suppress("TooGenericExceptionCaught")
     private suspend fun sendPendingSessionControlLocked(update: ArkluzLocationUpdate) {
-        val updateToSend = update.withRetainedSignal().withCurrentAlertSettings()
-        val queueSizeBefore = diagnosticPositionQueueSize()
+        val updateToSend = with(uploader) { update.withRetainedSignal().withCurrentAlertSettings() }
+        val queueSizeBefore = uploader.diagnosticPositionQueueSize()
         val result =
             try {
-                sendTrackingUpdate(updateToSend, canSend = { !isStopping })
+                uploader.sendTrackingUpdate(updateToSend, canSend = { !isStopping })
             } catch (error: Throwable) {
                 LiveTrackingDiagnostics.recordLiveTrackingTransmission(
                     isCatchUp = false,
@@ -2132,7 +1978,7 @@ class LiveTrackingService : Service() {
                     fixAgeMillis = null,
                     gsmSignalPercent = updateToSend.gsmSignalPercent,
                     queueSizeBefore = queueSizeBefore,
-                    queueSizeAfter = diagnosticPositionQueueSize(),
+                    queueSizeAfter = uploader.diagnosticPositionQueueSize(),
                     outcome = if (error.isRetryableArkluzFailure()) "network_retry" else "failed",
                 )
                 throw error
@@ -2143,7 +1989,7 @@ class LiveTrackingService : Service() {
             fixAgeMillis = null,
             gsmSignalPercent = updateToSend.gsmSignalPercent,
             queueSizeBefore = queueSizeBefore,
-            queueSizeAfter = diagnosticPositionQueueSize(),
+            queueSizeAfter = uploader.diagnosticPositionQueueSize(),
             outcome = "success",
         )
         if (update.start) {
@@ -2162,15 +2008,6 @@ class LiveTrackingService : Service() {
             LiveTrackingPositionQueue.findSameFix(this@LiveTrackingService, this)
                 ?: return this
         return copy(gsmSignalPercent = retained.gsmSignalPercent)
-    }
-
-    private fun ArkluzLocationUpdate.withCurrentAlertSettings(): ArkluzLocationUpdate {
-        val activeSettings = settings ?: return this
-        return copy(
-            notificationEmails = activeSettings.notificationEmails,
-            alertEmails = activeSettings.alertEmails,
-            stuckAlarmMinutes = activeSettings.stuckAlarmMinutes,
-        )
     }
 
     private fun updateControlSyncStatus() {
@@ -2272,7 +2109,7 @@ class LiveTrackingService : Service() {
             awaitNetworkForRetry()
             val result = runCatching { sendStopConfirmation(location) }
             if (result.isSuccess) {
-                val pending = diagnosticPositionQueueSize() ?: 0
+                val pending = uploader.diagnosticPositionQueueSize() ?: 0
                 val status = if (pending > 0) "Stopped; $pending positions retained for retry" else "Stopped"
                 finishStopped(status, clearPlannedDraft = true)
                 return
@@ -2314,28 +2151,28 @@ class LiveTrackingService : Service() {
             recoverLiveTrackingPendingUploads(
                 canAttemptUpload = { networkMonitor.state.value.canAttemptUpload() },
                 flushControls = { flushPendingSessionControlsLocked() },
-                replayPositions = { replayStoredGpsPointsLocked() },
+                replayPositions = { uploader.replayStoredGpsPointsLocked() },
                 stopInstead = {
-                    val queueSizeBefore = diagnosticPositionQueueSize()
+                    val queueSizeBefore = uploader.diagnosticPositionQueueSize()
                     try {
-                        sendTrackingUpdate(update)
+                        uploader.sendTrackingUpdate(update)
                         LiveTrackingDiagnostics.recordLiveTrackingTransmission(
                             isCatchUp = false,
                             fixTimestampEpochMillis = update.epochMilliseconds,
-                            fixAgeMillis = diagnosticFixAgeMillis(update.epochMilliseconds),
+                            fixAgeMillis = uploader.diagnosticFixAgeMillis(update.epochMilliseconds),
                             gsmSignalPercent = update.gsmSignalPercent,
                             queueSizeBefore = queueSizeBefore,
-                            queueSizeAfter = diagnosticPositionQueueSize(),
+                            queueSizeAfter = uploader.diagnosticPositionQueueSize(),
                             outcome = "success",
                         )
                     } catch (error: Throwable) {
                         LiveTrackingDiagnostics.recordLiveTrackingTransmission(
                             isCatchUp = false,
                             fixTimestampEpochMillis = update.epochMilliseconds,
-                            fixAgeMillis = diagnosticFixAgeMillis(update.epochMilliseconds),
+                            fixAgeMillis = uploader.diagnosticFixAgeMillis(update.epochMilliseconds),
                             gsmSignalPercent = update.gsmSignalPercent,
                             queueSizeBefore = queueSizeBefore,
-                            queueSizeAfter = diagnosticPositionQueueSize(),
+                            queueSizeAfter = uploader.diagnosticPositionQueueSize(),
                             outcome = if (error.isRetryableArkluzFailure()) "network_retry" else "failed",
                         )
                         throw error
@@ -2383,18 +2220,6 @@ class LiveTrackingService : Service() {
     private fun updateNotification(text: String) {
         val notificationManager = getSystemService(NotificationManager::class.java)
         notificationManager.notify(NOTIFICATION_ID, notifications.buildNotification(text).build())
-    }
-
-    private fun diagnosticPositionQueueSize(): Int? =
-        if (PhoneDebugCapture.isActive()) {
-            LiveTrackingPositionQueue.count(this)
-        } else {
-            null
-        }
-
-    private fun diagnosticFixAgeMillis(epochMilliseconds: Long): Long? {
-        if (!PhoneDebugCapture.isActive() || epochMilliseconds <= 0L) return null
-        return (System.currentTimeMillis() - epochMilliseconds).takeIf { it >= 0L }
     }
 
     private fun hasLocationPermission(): Boolean =

@@ -288,11 +288,12 @@ worked on:
   test. The location subscription stays in the service; the file may stay over the size limit
   afterwards.
 - `LiveTrackingService` is being split the same way. Its cycle data types and the send/refinement
-  helpers live in `LiveTrackingCycleModels.kt`, its error texts in `LiveTrackingFailureText.kt` and its
-  notification in `LiveTrackingNotifications` (same request codes and actions), and its start and
-  alert-settings intents with their extras in `LiveTrackingServiceIntents`. Next: the uploader with the
-  stored-position replay, and the pause/resume control sending. The temporary GPS bursts and stop
-  confirmation stay in the service unless they are reworked for their own reasons.
+  helpers live in `LiveTrackingCycleModels.kt`, its error texts in `LiveTrackingFailureText.kt` and
+  its notification in `LiveTrackingNotifications` (same request codes and actions), and its start
+  and alert-settings intents with their extras in `LiveTrackingServiceIntents`. Update delivery and
+  the stored-position replay are in `LiveTrackingUploader`; the service keeps the send mutex. Next:
+  the pause/resume control sending. The temporary GPS bursts and stop confirmation stay in the
+  service unless they are reworked for their own reasons.
 - These view models still extend `AndroidViewModel` and build their own repositories:
   `LocationWeatherViewModel`, `RouteLibraryViewModel`, `MissionPlanViewModel`,
   `PhoneLibraryViewModel`, `PhoneRouteToolsViewModel`, `TrailDiscoveryViewModel`,
