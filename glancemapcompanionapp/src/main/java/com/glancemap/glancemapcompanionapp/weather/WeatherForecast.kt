@@ -209,10 +209,12 @@ internal class WeatherForecastRepository(
     }
 
     /** Cache history is supplementary; a broken local cache must never hide live weather. */
-    @Suppress("MaxLineLength")
-    suspend fun history(location: WeatherForecastLocation): List<WeatherForecast> = runStoreOperation { history(location) }.orEmpty()
+    suspend fun history(location: WeatherForecastLocation): List<WeatherForecast> {
+        val saved = runStoreOperation("history_place") { history(location) }
+        return saved.orEmpty()
+    }
 
-    suspend fun history(): List<WeatherForecast> = runStoreOperation { history() }.orEmpty()
+    suspend fun history(): List<WeatherForecast> = runStoreOperation("history_all") { history() }.orEmpty()
 
     /**
      * Loads a forecast and names its place. A name saved with this or the previous snapshot of the
@@ -238,7 +240,7 @@ internal class WeatherForecastRepository(
             } else {
                 val named = load.forecast.copy(location = load.forecast.location.copy(placeName = placeName))
                 synchronized(cache) { cache[cacheKey] = named }
-                runStoreOperation { record(named) }
+                runStoreOperation("record") { record(named) }
                 load.copy(forecast = named)
             }
         }
@@ -246,7 +248,7 @@ internal class WeatherForecastRepository(
     /** Forgets saved and in-memory forecasts; returns false when the saved history could not be deleted. */
     suspend fun clearHistory(): Boolean {
         synchronized(cache) { cache.clear() }
-        return runStoreOperation { clear() } != null
+        return runStoreOperation("clear") { clear() } != null
     }
 
     /** Waits for the place-name lookup and records how long the forecast had to wait for it. */
@@ -269,7 +271,7 @@ internal class WeatherForecastRepository(
                 onSuccess = { forecast ->
                     captureLog("event=forecast source=network duration_ms=${elapsedMillis() - startedAt}")
                     synchronized(cache) { cache[cacheKey] = forecast }
-                    runStoreOperation { record(forecast) }
+                    runStoreOperation("record") { record(forecast) }
                     WeatherForecastLoad(forecast, WeatherForecastSource.NETWORK)
                 },
                 onFailure = { error ->
@@ -286,17 +288,31 @@ internal class WeatherForecastRepository(
             )
     }
 
-    @Suppress("MaxLineLength")
-    private suspend fun persistedLatest(location: WeatherForecastLocation): WeatherForecast? = runStoreOperation { latest(location) }
+    private suspend fun persistedLatest(location: WeatherForecastLocation): WeatherForecast? {
+        val saved = runStoreOperation("latest") { latest(location) }
+        return saved
+    }
 
-    private suspend fun <T> runStoreOperation(operation: suspend WeatherForecastStore.() -> T): T? =
-        try {
-            store?.operation()
-        } catch (error: CancellationException) {
-            throw error
-        } catch (_: Exception) {
-            null
-        }
+    /** Runs [operation] on the saved snapshots and records how long it took, so a slow store shows in captures. */
+    private suspend fun <T> runStoreOperation(
+        name: String,
+        operation: suspend WeatherForecastStore.() -> T,
+    ): T? {
+        val store = store ?: return null
+        val startedAt = elapsedMillis()
+        var outcome = "ok"
+        val result =
+            try {
+                store.operation()
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                outcome = "failed"
+                null
+            }
+        captureLog("event=store op=$name outcome=$outcome duration_ms=${elapsedMillis() - startedAt}")
+        return result
+    }
 
     private fun WeatherForecast.isFresh(now: Long): Boolean = now - fetchedAtEpochMillis in 0L..FRESH_CACHE_MILLIS
 

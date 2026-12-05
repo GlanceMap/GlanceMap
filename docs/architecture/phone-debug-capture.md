@@ -63,6 +63,9 @@ line, without coordinates or place names:
   the request failed; an older forecast was shown, or none.
 - `[Weather] event=place_name_wait outcome=found|none duration_ms=…`: the weather screen waited for the place
   name lookup after the forecast arrived.
+- `[Weather] event=store op=latest|record|history_place|history_all|clear outcome=ok|failed duration_ms=…`:
+  one read or write of the saved forecasts (`WeatherForecastStore`), so a slow store shows apart from slow
+  requests.
 
 The hike screen adds `[PhoneHike] event=weather_load_started points=N refresh=…`, then
 `event=weather_loaded samples=loaded/points duration_ms=…` or `event=weather_load_failed duration_ms=… exception=…`.

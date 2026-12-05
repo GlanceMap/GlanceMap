@@ -66,6 +66,52 @@ class WeatherForecastCaptureTest {
             assertEquals("event=place_name_wait outcome=found duration_ms=400", lines.last())
         }
 
+    @Test
+    fun `every saved-forecast operation logs its duration and whether it failed`() =
+        runBlocking {
+            val store =
+                object : WeatherForecastStore {
+                    override suspend fun latest(location: WeatherForecastLocation): WeatherForecast? {
+                        clock += 30L
+                        return null
+                    }
+
+                    override suspend fun history(location: WeatherForecastLocation) = emptyList<WeatherForecast>()
+
+                    override suspend fun history(): List<WeatherForecast> = error("unreadable")
+
+                    override suspend fun record(forecast: WeatherForecast) {
+                        clock += 70L
+                    }
+
+                    override suspend fun clear() = Unit
+                }
+            val storedRepository =
+                WeatherForecastRepository(
+                    provider =
+                        object : WeatherForecastProvider {
+                            override suspend fun forecast(location: WeatherForecastLocation) = emptyForecast(location)
+                        },
+                    store = store,
+                    nowEpochMillis = { 2_000L },
+                    elapsedMillis = { clock },
+                    captureLog = { lines += it },
+                )
+
+            storedRepository.forecast(location, forceRefresh = false)
+            storedRepository.history()
+
+            assertEquals(
+                listOf(
+                    "event=store op=latest outcome=ok duration_ms=30",
+                    "event=forecast source=network duration_ms=0",
+                    "event=store op=record outcome=ok duration_ms=70",
+                    "event=store op=history_all outcome=failed duration_ms=0",
+                ),
+                lines,
+            )
+        }
+
     private fun emptyForecast(location: WeatherForecastLocation) =
         WeatherForecast(
             location = location,
