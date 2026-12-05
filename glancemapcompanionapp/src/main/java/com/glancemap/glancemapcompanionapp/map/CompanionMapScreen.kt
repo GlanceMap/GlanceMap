@@ -64,6 +64,7 @@ import com.glancemap.glancemapcompanionapp.map.storage.*
 import com.glancemap.glancemapcompanionapp.map.terrain.*
 import com.glancemap.glancemapcompanionapp.map.tools.*
 import com.glancemap.glancemapcompanionapp.map.worldwind.*
+import com.glancemap.glancemapcompanionapp.routes.MissionMapCameraEffects
 import com.glancemap.glancemapcompanionapp.routes.MissionTripMapLayer
 import com.glancemap.glancemapcompanionapp.transfer.FileTransferViewModel
 import com.glancemap.trailcore.geo.GeoPoint
@@ -1594,11 +1595,6 @@ internal fun CompanionMapScreen(
             onBaseCameraInput = onBaseCameraInput,
             onComparisonCameraInput = onComparisonCameraInput,
         )
-    // The Mission tab moves the camera only when the user picks another day, not on every recomposition.
-    LaunchedEffect(missionLayer?.focusKey) {
-        val focus = missionLayer?.focus ?: return@LaunchedEffect
-        focusActions.onMissionFocus(focus)
-    }
     PhoneOfflineBundleBackgroundEffects(
         viewModel = bundleViewModel,
         mapVisible = isVisible,
@@ -1608,6 +1604,9 @@ internal fun CompanionMapScreen(
     // The tool bar sits over the bottom of the visible map, so a centred Hike cursor stays above it.
     val hikeToolbarInsetPx =
         with(LocalDensity.current) { (if (mapToolbarVisible) LocalMapToolbarHeight.current else 0.dp).roundToPx() }
+    MissionMapCameraEffects(missionLayer, focusActions::onMissionFocus) {
+        focusActions.onMissionFollow(it, hikeToolbarInsetPx)
+    }
     PhoneHikeMapEffects(
         controller = hikeController,
         ui = hikeUi,
