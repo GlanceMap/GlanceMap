@@ -59,8 +59,25 @@ internal fun phoneHikeElevationText(
 ): String = if (metric) "${meters.roundToInt()} m" else "${(meters * 3.28084).roundToInt()} ft"
 
 /**
- * Tap or slide sideways to move the cursor; this never changes the plan. Vertical drags are left to the
- * scrolling panel.
+ * Share of a sideways finger movement the cursor follows while sliding on the graph. At 1:1 a small slip of
+ * the finger jumped the cursor (and the map, which keeps it centred) too far; at this ratio the cursor moves
+ * a fraction of the finger's travel, so it can be placed precisely.
+ */
+internal const val PHONE_HIKE_SCRUB_RATIO = 0.4f
+
+/**
+ * Where the cursor sits for a finger at [fingerX] after a slide that started at [anchorX]: the cursor starts
+ * under the finger, then moves [ratio] of the finger's travel.
+ */
+internal fun phoneHikeScrubX(
+    anchorX: Float,
+    fingerX: Float,
+    ratio: Float = PHONE_HIKE_SCRUB_RATIO,
+): Float = anchorX + (fingerX - anchorX) * ratio
+
+/**
+ * Tap to put the cursor there, or slide sideways to move it finely (see [PHONE_HIKE_SCRUB_RATIO]); this never
+ * changes the plan. Vertical drags are left to the scrolling panel.
  */
 internal fun Modifier.phoneHikeTimelineGestures(
     totalSeconds: Double,
@@ -75,10 +92,11 @@ internal fun Modifier.phoneHikeTimelineGestures(
             val down = awaitFirstDown(requireUnconsumed = false)
             val slop = awaitHorizontalTouchSlopOrCancellation(down.id) { change, _ -> change.consume() }
             if (slop != null) {
-                onInspect(toSeconds(slop.position.x))
+                val anchorX = down.position.x
+                onInspect(toSeconds(phoneHikeScrubX(anchorX, slop.position.x)))
                 horizontalDrag(slop.id) { change ->
                     change.consume()
-                    onInspect(toSeconds(change.position.x))
+                    onInspect(toSeconds(phoneHikeScrubX(anchorX, change.position.x)))
                 }
             } else if (currentEvent.changes.none { it.pressed || it.isConsumed }) {
                 onInspect(toSeconds(down.position.x))

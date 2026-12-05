@@ -5,7 +5,9 @@ walking-time projection. A checkpoint's arrival is before its own stop; a stop b
 occupies time at the same route position. The profile is a planned timeline, including while live
 guidance is active. Existing live checkpoint estimates remain separate.
 
-The whole hike fits the graph width; tap or slide on the graph only inspects. The time axis always shows
+The whole hike fits the graph width; tap or slide on the graph only inspects. A tap puts the cursor under the
+finger; a slide starts there and then moves the cursor 0.4 of the finger's travel (`PHONE_HIKE_SCRUB_RATIO`),
+so the map, which keeps the cursor centred, does not jump on a small slip. The time axis always shows
 departure at the bottom left and arrival at the bottom right, with hours between; round distances and the
 total sit just inside the top of the plot at the time the plan reaches them (`PhoneHikeGraphTick.kt`), so
 stops spread them unevenly. Hours after sunset are shaded deep navy, and a sunset during the activity gets an
