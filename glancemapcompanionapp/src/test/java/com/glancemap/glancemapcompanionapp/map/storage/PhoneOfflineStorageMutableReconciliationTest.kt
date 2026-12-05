@@ -1,6 +1,6 @@
 package com.glancemap.glancemapcompanionapp.map.storage
 
-import com.glancemap.glancemapcompanionapp.map.summary
+import com.glancemap.glancemapcompanionapp.map.layers.summary
 import com.glancemap.glancemapcompanionapp.routes.MissionPlanDay
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRoute
 import com.glancemap.glancemapcompanionapp.routes.RouteLibrarySummary

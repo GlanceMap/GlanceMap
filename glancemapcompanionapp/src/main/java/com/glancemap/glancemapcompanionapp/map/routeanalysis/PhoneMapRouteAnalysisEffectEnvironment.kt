@@ -3,12 +3,12 @@ package com.glancemap.glancemapcompanionapp.map.routeanalysis
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
-import com.glancemap.glancemapcompanionapp.map.PhoneGeneralSettings
-import com.glancemap.glancemapcompanionapp.map.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxItem
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxUiState
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.routetools.PhoneRouteToolsUiState
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 
 internal data class PhoneMapRouteAnalysisEffectEnvironment(

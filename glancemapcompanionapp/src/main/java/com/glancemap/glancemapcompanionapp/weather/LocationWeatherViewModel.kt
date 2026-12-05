@@ -5,7 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.diagnostics.CompanionJourneyDiagnostics
-import com.glancemap.glancemapcompanionapp.map.PhoneGeneralSettingsPreferences
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettingsPreferences
 import com.glancemap.glancemapcompanionapp.routes.RouteWeatherUiState
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers

@@ -1,7 +1,11 @@
 package com.glancemap.glancemapcompanionapp.map
 
+import com.glancemap.glancemapcompanionapp.map.diagnostics.PhoneMapFeatureDiagnosticInputs
+import com.glancemap.glancemapcompanionapp.map.diagnostics.phoneMapFeatureDiagnosticSummary
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxOverlay
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapRouteSegment
+import com.glancemap.glancemapcompanionapp.map.layers.summary
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPointSelectionPhase
 import com.glancemap.glancemapcompanionapp.map.routeanalysis.PhoneMapRouteAnalysis
 import com.glancemap.glancemapcompanionapp.map.routeanalysis.PhoneMapRouteAnalysisLeg

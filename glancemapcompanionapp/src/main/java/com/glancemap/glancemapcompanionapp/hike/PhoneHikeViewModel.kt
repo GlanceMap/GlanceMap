@@ -7,10 +7,6 @@ import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryItem
 import com.glancemap.glancemapcompanionapp.map.*
-import com.glancemap.glancemapcompanionapp.map.PhoneActivityProfile
-import com.glancemap.glancemapcompanionapp.map.PhoneGeneralSettingsPreferences
-import com.glancemap.glancemapcompanionapp.map.PhoneMapLocation
-import com.glancemap.glancemapcompanionapp.map.PhoneRecordingService
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxItem
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettingsPreferences
 import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceDraftStore
@@ -18,7 +14,11 @@ import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceMessage
 import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceRouteDraft
 import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceSessionStore
 import com.glancemap.glancemapcompanionapp.map.guidance.phoneGuidanceEtaConfig
+import com.glancemap.glancemapcompanionapp.map.location.PhoneMapLocation
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.fraction
+import com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingService
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettingsPreferences
 import com.glancemap.glancemapcompanionapp.routes.CompanionGpxRouteParser
 import com.glancemap.glancemapcompanionapp.routes.MissionPlanDay
 import com.glancemap.glancemapcompanionapp.routes.MissionPlanDayUi

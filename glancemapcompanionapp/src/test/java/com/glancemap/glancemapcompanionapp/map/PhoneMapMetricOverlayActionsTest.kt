@@ -1,6 +1,10 @@
 package com.glancemap.glancemapcompanionapp.map
 
 import androidx.compose.runtime.mutableStateOf
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapDistanceMeasurement
+import com.glancemap.glancemapcompanionapp.map.overlays.phoneMapMetricOverlayActions
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettings
 import kotlinx.coroutines.CoroutineScope
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

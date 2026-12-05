@@ -2,7 +2,7 @@ package com.glancemap.glancemapcompanionapp.map.search
 
 import android.content.Context
 import android.database.sqlite.SQLiteException
-import com.glancemap.glancemapcompanionapp.map.phoneMapDistanceMeters
+import com.glancemap.glancemapcompanionapp.map.measure.phoneMapDistanceMeters
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiNameIndex
 import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorage
 import kotlinx.coroutines.CancellationException

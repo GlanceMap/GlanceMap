@@ -3,12 +3,12 @@ package com.glancemap.glancemapcompanionapp.map.search
 import androidx.compose.runtime.MutableState
 import com.glancemap.glancemapcompanionapp.discovery.TrailDiscoveryQuery
 import com.glancemap.glancemapcompanionapp.discovery.TrailDiscoveryViewModel
-import com.glancemap.glancemapcompanionapp.map.PhoneGeneralSettingsPreferences
-import com.glancemap.glancemapcompanionapp.map.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.PhoneMapDiscoveryPointSlots
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiSource
 import com.glancemap.glancemapcompanionapp.map.poi.enabledFileNames
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettingsPreferences
 import com.glancemap.glancemapcompanionapp.map.tools.MapTool
 import com.glancemap.trailcore.geo.GeoPoint
 

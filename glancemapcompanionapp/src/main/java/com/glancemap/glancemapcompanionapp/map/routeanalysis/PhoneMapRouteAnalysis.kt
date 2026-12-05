@@ -1,12 +1,12 @@
 package com.glancemap.glancemapcompanionapp.map.routeanalysis
 
-import com.glancemap.glancemapcompanionapp.map.PhoneGeneralSettings
-import com.glancemap.glancemapcompanionapp.map.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxItem
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
 import com.glancemap.glancemapcompanionapp.map.gpx.toTrailPacingConfig
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
+import com.glancemap.glancemapcompanionapp.map.measure.phoneMapDistanceMeters
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.fraction
-import com.glancemap.glancemapcompanionapp.map.phoneMapDistanceMeters
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
 import com.glancemap.trailcore.profile.TrailPacingConfig
 import com.glancemap.trailcore.profile.TrailPoint
 import com.glancemap.trailcore.profile.TrailRouteProfile

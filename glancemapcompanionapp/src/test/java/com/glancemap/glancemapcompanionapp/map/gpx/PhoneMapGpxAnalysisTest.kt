@@ -1,6 +1,6 @@
 package com.glancemap.glancemapcompanionapp.map.gpx
 
-import com.glancemap.glancemapcompanionapp.map.PhoneGeneralSettings
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.profile.TrailPoint
 import org.junit.Assert.assertEquals

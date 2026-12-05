@@ -1,7 +1,7 @@
 package com.glancemap.glancemapcompanionapp.map.worldwind
 
-import com.glancemap.glancemapcompanionapp.map.PHONE_LOCATION_MARKER_HISTORICAL_ARGB
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapRouteSegment
+import com.glancemap.glancemapcompanionapp.map.overlays.PHONE_LOCATION_MARKER_HISTORICAL_ARGB
 import com.glancemap.trailcore.geo.GeoPoint
 import earth.worldwind.geom.AltitudeMode
 import earth.worldwind.geom.Position

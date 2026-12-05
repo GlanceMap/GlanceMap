@@ -4,14 +4,14 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.PhoneGeneralSettings
-import com.glancemap.glancemapcompanionapp.map.PhoneGeneralSettingsPreferences
-import com.glancemap.glancemapcompanionapp.map.PhoneMapLocation
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneGpxToolPreferences
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxItem
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
+import com.glancemap.glancemapcompanionapp.map.location.PhoneMapLocation
 import com.glancemap.glancemapcompanionapp.map.poi.PHONE_ROUTE_TOOLS_MAX_CHAIN_POINTS
 import com.glancemap.glancemapcompanionapp.map.poi.undoLastMapPoint
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettingsPreferences
 import com.glancemap.glancemapcompanionapp.routes.CompanionGpxRouteParser
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRepository
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryUiState

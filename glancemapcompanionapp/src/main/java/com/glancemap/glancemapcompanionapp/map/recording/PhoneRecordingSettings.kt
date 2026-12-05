@@ -1,7 +1,7 @@
 package com.glancemap.glancemapcompanionapp.map.recording
 
 import android.content.Context
-import com.glancemap.glancemapcompanionapp.map.PhoneActivityProfile
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
 import com.glancemap.trailcore.recording.RecordingPointSmoothingOptions
 import com.glancemap.trailcore.recording.RecordingProgressVibrationSettings
 import com.glancemap.trailcore.recording.RecordingSessionLifecycleState

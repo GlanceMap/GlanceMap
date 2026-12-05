@@ -7,9 +7,9 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
-import com.glancemap.glancemapcompanionapp.map.PhoneMapLocation
-import com.glancemap.glancemapcompanionapp.map.hasPhoneMapLocationPermission
-import com.glancemap.glancemapcompanionapp.map.phoneMapLocationPermissions
+import com.glancemap.glancemapcompanionapp.map.location.PhoneMapLocation
+import com.glancemap.glancemapcompanionapp.map.location.hasPhoneMapLocationPermission
+import com.glancemap.glancemapcompanionapp.map.location.phoneMapLocationPermissions
 import com.google.android.gms.location.CurrentLocationRequest
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority

@@ -1,10 +1,10 @@
 package com.glancemap.glancemapcompanionapp.map.mapsforge
 
 import android.os.SystemClock
-import com.glancemap.glancemapcompanionapp.map.PhoneTileFillEvent
-import com.glancemap.glancemapcompanionapp.map.PhoneTileFillTracker
+import com.glancemap.glancemapcompanionapp.map.diagnostics.PhoneTileFillEvent
+import com.glancemap.glancemapcompanionapp.map.diagnostics.PhoneTileFillTracker
+import com.glancemap.glancemapcompanionapp.map.diagnostics.phoneViewportFillDetail
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMapRendererDiagnostics
-import com.glancemap.glancemapcompanionapp.map.phoneViewportFillDetail
 import org.mapsforge.core.graphics.Canvas
 import org.mapsforge.core.graphics.GraphicFactory
 import org.mapsforge.core.model.BoundingBox

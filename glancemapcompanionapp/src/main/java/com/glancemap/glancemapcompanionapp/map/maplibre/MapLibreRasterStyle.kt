@@ -1,6 +1,6 @@
 package com.glancemap.glancemapcompanionapp.map.maplibre
 
-import com.glancemap.glancemapcompanionapp.map.OnlineMapProvider
+import com.glancemap.glancemapcompanionapp.map.render.OnlineMapProvider
 
 internal const val PHONE_MAPLIBRE_ONLINE_RASTER_LAYER_ID = "online-raster"
 

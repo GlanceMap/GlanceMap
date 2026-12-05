@@ -2,8 +2,8 @@ package com.glancemap.glancemapcompanionapp.map.guidance
 
 import android.content.Context
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.PhoneActivityProfile
 import com.glancemap.glancemapcompanionapp.map.recording.encodePhoneDashboardPages
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
 import kotlinx.coroutines.flow.MutableStateFlow
 
 internal enum class PhoneGuidanceMetric(

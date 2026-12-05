@@ -40,11 +40,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.PhoneMapCoordinate
-import com.glancemap.glancemapcompanionapp.map.PhoneMapIconTile
-import com.glancemap.glancemapcompanionapp.map.PhoneMapPopupCloseButton
-import com.glancemap.glancemapcompanionapp.map.formatPhoneMapMeasuredDistance
-import com.glancemap.glancemapcompanionapp.map.phoneMapDistanceMeters
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
+import com.glancemap.glancemapcompanionapp.map.measure.formatPhoneMapMeasuredDistance
+import com.glancemap.glancemapcompanionapp.map.measure.phoneMapDistanceMeters
+import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapIconTile
+import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPopupCloseButton
 import com.glancemap.glancemapcompanionapp.map.tools.icon
 
 @Composable

@@ -20,10 +20,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.PhoneActivityProfile
-import com.glancemap.glancemapcompanionapp.map.PhoneRecordingService
-import com.glancemap.glancemapcompanionapp.map.PhoneRecordingSessionStore
 import com.glancemap.glancemapcompanionapp.map.compass.PhoneSensorCapabilities
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsGeneralState
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsSettingDropdown
 import com.glancemap.trailcore.recording.RecordingSettings

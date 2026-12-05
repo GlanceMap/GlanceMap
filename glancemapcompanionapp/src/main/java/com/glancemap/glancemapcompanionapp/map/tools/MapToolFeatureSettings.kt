@@ -10,12 +10,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.PhoneSourceFolder
 import com.glancemap.glancemapcompanionapp.map.guidance.PhoneHikeSettingsPanel
+import com.glancemap.glancemapcompanionapp.map.layers.summary
 import com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingPanel
-import com.glancemap.glancemapcompanionapp.map.rememberPhoneSourceFolderFileCount
-import com.glancemap.glancemapcompanionapp.map.rememberPhoneSourceFolderPath
-import com.glancemap.glancemapcompanionapp.map.summary
+import com.glancemap.glancemapcompanionapp.map.source.PhoneSourceFolder
+import com.glancemap.glancemapcompanionapp.map.source.rememberPhoneSourceFolderFileCount
+import com.glancemap.glancemapcompanionapp.map.source.rememberPhoneSourceFolderPath
 
 @Suppress("CyclomaticComplexMethod") // Exhaustive title mapping keeps one branch per settings destination.
 internal fun MapToolFeatureSettingsSection.titleResource(tool: MapTool): Int =

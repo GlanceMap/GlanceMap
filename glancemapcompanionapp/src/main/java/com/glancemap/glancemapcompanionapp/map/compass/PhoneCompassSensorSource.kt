@@ -15,10 +15,10 @@ import android.view.Surface
 import android.view.WindowManager
 import androidx.core.content.ContextCompat
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
-import com.glancemap.glancemapcompanionapp.map.PhoneCompassAttitude
-import com.glancemap.glancemapcompanionapp.map.PhoneCompassOrientationSample
-import com.glancemap.glancemapcompanionapp.map.PhoneMapLocation
-import com.glancemap.glancemapcompanionapp.map.PhoneMapNorthReferenceMode
+import com.glancemap.glancemapcompanionapp.map.diagnostics.PhoneCompassAttitude
+import com.glancemap.glancemapcompanionapp.map.diagnostics.PhoneCompassOrientationSample
+import com.glancemap.glancemapcompanionapp.map.location.PhoneMapLocation
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapNorthReferenceMode
 import com.google.android.gms.location.DeviceOrientation
 import com.google.android.gms.location.DeviceOrientationListener
 import com.google.android.gms.location.DeviceOrientationRequest

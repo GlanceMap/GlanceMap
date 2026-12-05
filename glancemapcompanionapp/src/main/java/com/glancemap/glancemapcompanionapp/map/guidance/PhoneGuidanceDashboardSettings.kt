@@ -11,8 +11,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.PhoneGeneralSettingsPreferences
 import com.glancemap.glancemapcompanionapp.map.recording.removePhoneDashboardPage
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettingsPreferences
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsMapSettingPicker
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsSettingDropdown
 

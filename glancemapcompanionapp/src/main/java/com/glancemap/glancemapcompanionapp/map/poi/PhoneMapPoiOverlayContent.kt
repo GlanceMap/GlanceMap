@@ -12,10 +12,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.PhoneMapPlaceCard
-import com.glancemap.glancemapcompanionapp.map.PhoneMapPopupAction
-import com.glancemap.glancemapcompanionapp.map.PhoneMapPopupStat
-import com.glancemap.glancemapcompanionapp.map.labelResource
+import com.glancemap.glancemapcompanionapp.map.controls.labelResource
 import com.glancemap.glancemapcompanionapp.map.maplibre.MapRuntime
 import com.glancemap.glancemapcompanionapp.map.maplibre.PhoneMapLibreStyleReplayPart
 import com.glancemap.glancemapcompanionapp.map.maplibre.poiIdAt
@@ -23,6 +20,9 @@ import com.glancemap.glancemapcompanionapp.map.maplibre.recordStyleReplayPartApp
 import com.glancemap.glancemapcompanionapp.map.maplibre.renderPois
 import com.glancemap.glancemapcompanionapp.map.mapsforge.phoneMapViewportOrNull
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.labelResource
+import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPlaceCard
+import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPopupAction
+import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPopupStat
 import com.glancemap.glancemapcompanionapp.map.recording.elevationLabel
 import com.glancemap.glancemapcompanionapp.map.storage.labelResource
 import com.glancemap.trailcore.poi.PoiType

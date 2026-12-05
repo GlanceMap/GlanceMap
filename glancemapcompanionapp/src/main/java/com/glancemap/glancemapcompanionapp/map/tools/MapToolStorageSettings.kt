@@ -9,11 +9,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.PhoneRoutingFolderError
-import com.glancemap.glancemapcompanionapp.map.PhoneSourceFolder
-import com.glancemap.glancemapcompanionapp.map.labelResource
+import com.glancemap.glancemapcompanionapp.map.controls.labelResource
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.labelResource
-import com.glancemap.glancemapcompanionapp.map.rememberPhoneSourceFolderPath
+import com.glancemap.glancemapcompanionapp.map.source.PhoneRoutingFolderError
+import com.glancemap.glancemapcompanionapp.map.source.PhoneSourceFolder
+import com.glancemap.glancemapcompanionapp.map.source.rememberPhoneSourceFolderPath
 import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorageLocation
 import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorageMigrationPhase
 import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorageMigrationState

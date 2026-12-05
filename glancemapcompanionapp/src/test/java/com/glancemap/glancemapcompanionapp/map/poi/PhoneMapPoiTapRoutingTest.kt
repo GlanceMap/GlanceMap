@@ -1,7 +1,7 @@
 package com.glancemap.glancemapcompanionapp.map.poi
 
-import com.glancemap.glancemapcompanionapp.map.PhoneMapPoiTapActions
-import com.glancemap.glancemapcompanionapp.map.handlePhoneMapPoiTap
+import com.glancemap.glancemapcompanionapp.map.gestures.PhoneMapPoiTapActions
+import com.glancemap.glancemapcompanionapp.map.gestures.handlePhoneMapPoiTap
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.poi.PoiType
 import org.junit.Assert.assertEquals

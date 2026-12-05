@@ -1,7 +1,7 @@
 package com.glancemap.glancemapcompanionapp.map.search
 
-import com.glancemap.glancemapcompanionapp.map.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.mapsforge.houseNumber
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import okhttp3.HttpUrl

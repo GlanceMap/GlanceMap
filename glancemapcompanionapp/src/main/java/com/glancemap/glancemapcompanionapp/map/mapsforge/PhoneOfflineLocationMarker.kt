@@ -5,12 +5,12 @@ import android.os.SystemClock
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.toBitmap
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
-import com.glancemap.glancemapcompanionapp.map.PHONE_LOCATION_MARKER_HISTORICAL_ARGB
-import com.glancemap.glancemapcompanionapp.map.PHONE_LOCATION_MARKER_SCALE
-import com.glancemap.glancemapcompanionapp.map.PhoneMapMarkerStyle
-import com.glancemap.glancemapcompanionapp.map.PhoneMapOrientationMarker
 import com.glancemap.glancemapcompanionapp.map.compass.normalizePhoneHeadingDegrees
-import com.glancemap.glancemapcompanionapp.map.phoneLocationMarkerDrawable
+import com.glancemap.glancemapcompanionapp.map.diagnostics.PhoneMapOrientationMarker
+import com.glancemap.glancemapcompanionapp.map.overlays.PHONE_LOCATION_MARKER_HISTORICAL_ARGB
+import com.glancemap.glancemapcompanionapp.map.overlays.PHONE_LOCATION_MARKER_SCALE
+import com.glancemap.glancemapcompanionapp.map.overlays.phoneLocationMarkerDrawable
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapMarkerStyle
 import org.mapsforge.core.model.BoundingBox
 import org.mapsforge.core.model.LatLong
 import org.mapsforge.core.model.Point

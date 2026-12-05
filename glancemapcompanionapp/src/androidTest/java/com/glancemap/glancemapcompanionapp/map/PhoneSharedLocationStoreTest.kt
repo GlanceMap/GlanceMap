@@ -2,6 +2,7 @@ package com.glancemap.glancemapcompanionapp.map
 
 import android.location.Location
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.glancemap.glancemapcompanionapp.map.location.PhoneSharedLocationStore
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

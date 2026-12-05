@@ -8,8 +8,8 @@ import android.net.Uri
 import android.provider.OpenableColumns
 import android.util.Log
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
-import com.glancemap.glancemapcompanionapp.map.PhoneMapSettingsPreferences
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineDemSource
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettingsPreferences
 import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorage
 import com.glancemap.glancemapcompanionapp.map.storage.portablePhoneFileName
 import org.mapsforge.core.model.BoundingBox

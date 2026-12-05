@@ -1,10 +1,10 @@
 package com.glancemap.glancemapcompanionapp.map.routeanalysis
 
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
-import com.glancemap.glancemapcompanionapp.map.PhoneGeneralSettings
-import com.glancemap.glancemapcompanionapp.map.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxItem
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

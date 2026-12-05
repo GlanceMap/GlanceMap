@@ -1,6 +1,6 @@
 package com.glancemap.glancemapcompanionapp.map.worldwind
 
-import com.glancemap.glancemapcompanionapp.map.PhoneMapCoordinate
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.terrain.PhoneElevationRepository
 import com.glancemap.glancemapcompanionapp.map.terrain.PhoneOnlineElevationRepository
 import com.glancemap.glancemapcompanionapp.map.terrain.PhoneTerrariumTile

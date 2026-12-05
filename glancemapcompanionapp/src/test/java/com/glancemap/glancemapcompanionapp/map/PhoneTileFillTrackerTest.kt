@@ -1,5 +1,8 @@
 package com.glancemap.glancemapcompanionapp.map
 
+import com.glancemap.glancemapcompanionapp.map.diagnostics.PhoneTileFillEvent
+import com.glancemap.glancemapcompanionapp.map.diagnostics.PhoneTileFillTracker
+import com.glancemap.glancemapcompanionapp.map.diagnostics.phoneViewportFillDetail
 import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneFirstVisibleTileCoverage
 import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneMapsforgeTileCacheStats
 import org.junit.Assert.assertEquals

@@ -3,12 +3,12 @@ package com.glancemap.glancemapcompanionapp.gpxopen
 import android.content.Context
 import android.net.Uri
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryActivity
-import com.glancemap.glancemapcompanionapp.map.PhoneGeneralSettingsPreferences
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxItem
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettingsPreferences
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxTrack
 import com.glancemap.glancemapcompanionapp.map.gpx.buildPhoneMapGpxAnalysis
 import com.glancemap.glancemapcompanionapp.map.gpx.phoneGpxDisplayNameFromFileName
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettingsPreferences
 import com.glancemap.glancemapcompanionapp.refuges.GpxWaypointPoiImporter
 import com.glancemap.glancemapcompanionapp.routes.CompanionGpxRouteParser
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRepository

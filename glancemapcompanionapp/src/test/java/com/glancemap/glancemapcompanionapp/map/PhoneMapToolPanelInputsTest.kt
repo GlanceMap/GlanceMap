@@ -13,6 +13,11 @@ import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundle
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleFailure
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleUiState
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiSettings
+import com.glancemap.glancemapcompanionapp.map.render.PhoneOnlineMapSource
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettings
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSourcePreference
+import com.glancemap.glancemapcompanionapp.map.source.PhoneRoutingFolderSyncResult
 import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorageLocation
 import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorageMigrationState
 import com.glancemap.glancemapcompanionapp.map.terrain.PhoneElevationFolderSyncResult

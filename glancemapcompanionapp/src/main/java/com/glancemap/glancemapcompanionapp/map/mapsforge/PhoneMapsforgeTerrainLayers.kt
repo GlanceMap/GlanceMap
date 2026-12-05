@@ -1,9 +1,9 @@
 package com.glancemap.glancemapcompanionapp.map.mapsforge
 
 import android.content.Context
-import com.glancemap.glancemapcompanionapp.map.PhoneMapLayerMutationCoordinator
-import com.glancemap.glancemapcompanionapp.map.PhoneMapSettings
+import com.glancemap.glancemapcompanionapp.map.layers.PhoneMapLayerMutationCoordinator
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMapRendererDiagnostics
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettings
 import com.glancemap.glancemapcompanionapp.map.terrain.PHONE_DEM_UNPACKED_DIRECTORY
 import com.glancemap.glancemapcompanionapp.map.terrain.PhoneElevationRepository
 import com.glancemap.glancemapcompanionapp.map.terrain.PhoneElevationStore

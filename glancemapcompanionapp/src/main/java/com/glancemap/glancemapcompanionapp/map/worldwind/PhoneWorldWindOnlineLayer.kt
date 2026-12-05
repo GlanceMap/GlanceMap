@@ -4,8 +4,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import com.glancemap.glancemapcompanionapp.BuildConfig
-import com.glancemap.glancemapcompanionapp.map.OnlineMapProvider
-import com.glancemap.glancemapcompanionapp.map.PhoneWorldWindActivity
+import com.glancemap.glancemapcompanionapp.map.render.OnlineMapProvider
 import earth.worldwind.WorldWind
 import earth.worldwind.layer.mercator.MercatorTileFactory
 import earth.worldwind.layer.mercator.MercatorTiledImageLayer

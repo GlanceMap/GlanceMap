@@ -19,7 +19,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.PhoneClockFormat
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneClockFormat
 
 @Composable
 internal fun WeatherHistoryButton(

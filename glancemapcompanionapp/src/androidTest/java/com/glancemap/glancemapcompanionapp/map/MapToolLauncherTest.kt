@@ -19,6 +19,8 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryFilter
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryHeader
+import com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingSessionStore
+import com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingUiState
 import com.glancemap.glancemapcompanionapp.map.tools.DEFAULT_MAP_TOOL_PANEL_FRACTION
 import com.glancemap.glancemapcompanionapp.map.tools.MapTool
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolPanelMode

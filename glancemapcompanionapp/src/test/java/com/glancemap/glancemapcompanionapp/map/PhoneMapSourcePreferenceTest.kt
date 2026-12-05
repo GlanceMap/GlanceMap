@@ -1,5 +1,10 @@
 package com.glancemap.glancemapcompanionapp.map
 
+import com.glancemap.glancemapcompanionapp.map.render.PhoneOnlineMapSource
+import com.glancemap.glancemapcompanionapp.map.render.effectiveOnlineMapSource
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSourcePreference
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSourcePreferenceMode
+import com.glancemap.glancemapcompanionapp.map.settings.restoredOnline
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

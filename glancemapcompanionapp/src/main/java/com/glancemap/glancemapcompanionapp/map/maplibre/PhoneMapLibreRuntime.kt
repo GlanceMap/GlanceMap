@@ -2,8 +2,8 @@ package com.glancemap.glancemapcompanionapp.map.maplibre
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import com.glancemap.glancemapcompanionapp.map.PhoneOnlineMapSource
 import com.glancemap.glancemapcompanionapp.map.maplibre.MapLibreBasemapOpacity
+import com.glancemap.glancemapcompanionapp.map.render.PhoneOnlineMapSource
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style

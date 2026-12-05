@@ -5,9 +5,9 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import com.glancemap.glancemapcompanionapp.map.PhoneGeneralSettings
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxItem
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
 import kotlinx.coroutines.Job
 
 internal data class PhoneMapRouteAnalysisEnvironment(

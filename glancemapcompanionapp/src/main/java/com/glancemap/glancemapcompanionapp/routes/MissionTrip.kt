@@ -1,9 +1,9 @@
 package com.glancemap.glancemapcompanionapp.routes
 
-import com.glancemap.glancemapcompanionapp.map.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxOverlay
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapRouteSegment
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPointSelectionMarker
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPointSelectionMarkerKind
 import com.glancemap.trailcore.geo.GeoPoint

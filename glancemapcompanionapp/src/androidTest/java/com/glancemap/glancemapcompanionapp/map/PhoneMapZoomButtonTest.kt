@@ -19,6 +19,10 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapZoomButton
+import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapZoomButtons
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettings
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapZoomButtonsMode
 import com.glancemap.glancemapcompanionapp.map.worldwind.PhoneWorldWindTiltControl
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

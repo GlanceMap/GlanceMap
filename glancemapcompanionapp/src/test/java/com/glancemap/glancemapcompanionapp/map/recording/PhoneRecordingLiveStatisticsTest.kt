@@ -1,8 +1,7 @@
 package com.glancemap.glancemapcompanionapp.map.recording
 
-import com.glancemap.glancemapcompanionapp.map.PhoneActivityProfile
-import com.glancemap.glancemapcompanionapp.map.PhoneGeneralSettings
-import com.glancemap.glancemapcompanionapp.map.PhoneRecordingUiState
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.recording.RecordingPoint
 import com.glancemap.trailcore.recording.RecordingSessionLifecycleState

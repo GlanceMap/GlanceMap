@@ -18,7 +18,7 @@
     "app/src/main/java/com/glancemap/glancemapwearos/presentation/features/recording/TraceRecordingViewModel.kt": 3673,
     "glancemapcompanionapp/src/main/java/com/glancemap/glancemapcompanionapp/livetracking/LiveTrackingService.kt": 2695,
     "glancemapcompanionapp/src/main/java/com/glancemap/glancemapcompanionapp/map/CompanionMapScreen.kt": 2451,
-    "glancemapcompanionapp/src/main/java/com/glancemap/glancemapcompanionapp/map/PhoneRecordingService.kt": 3066,
+    "glancemapcompanionapp/src/main/java/com/glancemap/glancemapcompanionapp/map/recording/PhoneRecordingService.kt": 3066,
     "trailcore/src/main/kotlin/com/glancemap/trailcore/recording/RecordingTrackSmoothing.kt": 1667
   },
   "suppressions": {

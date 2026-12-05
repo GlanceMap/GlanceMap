@@ -1,8 +1,8 @@
 package com.glancemap.glancemapcompanionapp.map.guidance
 
-import com.glancemap.glancemapcompanionapp.map.PhoneActivityProfile
-import com.glancemap.glancemapcompanionapp.map.PhoneGeneralSettings
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.guidance.TrailGuidanceCommand
 import com.glancemap.trailcore.guidance.TrailGuidanceEtaConfig

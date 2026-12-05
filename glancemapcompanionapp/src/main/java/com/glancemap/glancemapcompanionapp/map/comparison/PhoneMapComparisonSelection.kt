@@ -1,7 +1,7 @@
 package com.glancemap.glancemapcompanionapp.map.comparison
 
-import com.glancemap.glancemapcompanionapp.map.OnlineMapProvider
-import com.glancemap.glancemapcompanionapp.map.PhoneMapRendererCatalog
+import com.glancemap.glancemapcompanionapp.map.render.OnlineMapProvider
+import com.glancemap.glancemapcompanionapp.map.render.PhoneMapRendererCatalog
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapComparisonLayer
 
 internal data class PhoneMapComparisonSelection(

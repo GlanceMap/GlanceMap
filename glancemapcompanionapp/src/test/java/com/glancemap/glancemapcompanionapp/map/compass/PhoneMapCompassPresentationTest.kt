@@ -1,9 +1,9 @@
 package com.glancemap.glancemapcompanionapp.map.compass
 
 import android.hardware.SensorManager
-import com.glancemap.glancemapcompanionapp.map.PhoneMapFollowMode
-import com.glancemap.glancemapcompanionapp.map.PhoneMapMode
-import com.glancemap.glancemapcompanionapp.map.PhoneMapOrientation
+import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapFollowMode
+import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapMode
+import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapOrientation
 import com.glancemap.glancemapcompanionapp.map.mapsforge.mapsforgeRotationDegreesFor
 import com.glancemap.glancemapcompanionapp.map.mapsforge.phoneOfflineMarkerScreenRotationDegrees
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot

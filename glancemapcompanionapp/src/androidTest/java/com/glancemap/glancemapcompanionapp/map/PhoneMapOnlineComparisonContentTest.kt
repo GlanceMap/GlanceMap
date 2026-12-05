@@ -13,7 +13,10 @@ import com.glancemap.glancemapcompanionapp.map.comparison.PhoneMapOnlineComparis
 import com.glancemap.glancemapcompanionapp.map.comparison.PhoneMapOnlineComparisonObserverInputs
 import com.glancemap.glancemapcompanionapp.map.comparison.PhoneMapOnlineComparisonSlots
 import com.glancemap.glancemapcompanionapp.map.comparison.phoneMapOnlineComparisonSlots
+import com.glancemap.glancemapcompanionapp.map.gestures.PhoneMapOnlineGestureActions
+import com.glancemap.glancemapcompanionapp.map.gestures.PhoneMapZoomHold
 import com.glancemap.glancemapcompanionapp.map.maplibre.MapRuntime
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettings
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

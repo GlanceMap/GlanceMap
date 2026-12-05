@@ -7,10 +7,10 @@ import android.util.AtomicFile
 import androidx.core.content.FileProvider
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.diagnostics.CompanionJourneyDiagnostics
-import com.glancemap.glancemapcompanionapp.map.PhoneGeneralSettingsPreferences
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettingsPreferences
 import com.glancemap.glancemapcompanionapp.map.gpx.phoneGpxDisplayNameFromFileName
 import com.glancemap.glancemapcompanionapp.map.gpx.toTrailPacingConfig
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettingsPreferences
 import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorage
 import com.glancemap.trailcore.geo.haversineDistanceMeters
 import com.glancemap.trailcore.profile.TrailPacingConfig

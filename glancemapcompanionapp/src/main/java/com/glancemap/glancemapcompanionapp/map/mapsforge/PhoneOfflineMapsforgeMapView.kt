@@ -5,7 +5,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Matrix
 import androidx.core.graphics.withMatrix
-import com.glancemap.glancemapcompanionapp.map.PhoneMapVisibleArea
+import com.glancemap.glancemapcompanionapp.map.camera.PhoneMapVisibleArea
 import org.mapsforge.core.model.BoundingBox
 import org.mapsforge.core.model.MapPosition
 import org.mapsforge.core.model.Point

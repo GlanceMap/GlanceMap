@@ -2,11 +2,6 @@ package com.glancemap.glancemapcompanionapp.map.tools
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import com.glancemap.glancemapcompanionapp.map.PhoneGeneralSettings
-import com.glancemap.glancemapcompanionapp.map.PhoneLayerPreferencesState
-import com.glancemap.glancemapcompanionapp.map.PhoneMapSettings
-import com.glancemap.glancemapcompanionapp.map.PhoneOnlineMapSource
-import com.glancemap.glancemapcompanionapp.map.PhoneRoutingFolderSyncResult
 import com.glancemap.glancemapcompanionapp.map.compass.PhoneCompassSettings
 import com.glancemap.glancemapcompanionapp.map.compass.PhoneCompassState
 import com.glancemap.glancemapcompanionapp.map.compass.PhoneSensorCapabilities
@@ -15,6 +10,7 @@ import com.glancemap.glancemapcompanionapp.map.gpx.PhoneGpxCustomizationState
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneGpxFolderError
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxItem
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
+import com.glancemap.glancemapcompanionapp.map.layers.PhoneLayerPreferencesState
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapSource
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
@@ -25,6 +21,10 @@ import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundle
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoi
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiSettings
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiSource
+import com.glancemap.glancemapcompanionapp.map.render.PhoneOnlineMapSource
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettings
+import com.glancemap.glancemapcompanionapp.map.source.PhoneRoutingFolderSyncResult
 import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorageLocation
 import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorageMigrationState
 import com.glancemap.glancemapcompanionapp.map.terrain.PhoneElevationFolderSyncResult

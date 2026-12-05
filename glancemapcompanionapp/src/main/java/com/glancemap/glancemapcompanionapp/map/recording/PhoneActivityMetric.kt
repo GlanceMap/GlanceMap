@@ -2,10 +2,9 @@ package com.glancemap.glancemapcompanionapp.map.recording
 
 import android.content.Context
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.PhoneActivityProfile
-import com.glancemap.glancemapcompanionapp.map.PhoneRecordingUiState
-import com.glancemap.glancemapcompanionapp.map.formatPhoneMapElevation
-import com.glancemap.glancemapcompanionapp.map.summary
+import com.glancemap.glancemapcompanionapp.map.layers.summary
+import com.glancemap.glancemapcompanionapp.map.measure.formatPhoneMapElevation
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
 import com.glancemap.glancemapcompanionapp.routes.RecordedActivityStatistics
 import com.glancemap.glancemapcompanionapp.routes.RouteLibrarySummary
 import java.util.Locale

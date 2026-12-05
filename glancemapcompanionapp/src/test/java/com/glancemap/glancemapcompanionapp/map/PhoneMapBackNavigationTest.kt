@@ -1,6 +1,7 @@
 package com.glancemap.glancemapcompanionapp.map
 
 import androidx.compose.runtime.mutableStateOf
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.routeanalysis.PhoneMapRouteAnalysisRequestState
 import com.glancemap.glancemapcompanionapp.map.routeanalysis.PhoneMapRouteAnalysisSlots
 import com.glancemap.glancemapcompanionapp.map.routeanalysis.PhoneMapRouteAnalysisState

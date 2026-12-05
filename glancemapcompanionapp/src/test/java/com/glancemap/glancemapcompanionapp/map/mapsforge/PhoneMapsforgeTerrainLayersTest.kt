@@ -1,6 +1,6 @@
 package com.glancemap.glancemapcompanionapp.map.mapsforge
 
-import com.glancemap.glancemapcompanionapp.map.PhoneMapSettings
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Test

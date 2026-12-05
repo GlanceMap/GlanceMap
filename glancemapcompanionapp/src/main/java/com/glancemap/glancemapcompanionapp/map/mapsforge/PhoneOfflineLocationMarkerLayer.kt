@@ -1,8 +1,8 @@
 package com.glancemap.glancemapcompanionapp.map.mapsforge
 
 import android.content.Context
-import com.glancemap.glancemapcompanionapp.map.PhoneMapLayerMutationCoordinator
-import com.glancemap.glancemapcompanionapp.map.PhoneMapMarkerStyle
+import com.glancemap.glancemapcompanionapp.map.layers.PhoneMapLayerMutationCoordinator
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapMarkerStyle
 import org.mapsforge.core.model.LatLong
 import org.mapsforge.map.layer.Layers
 

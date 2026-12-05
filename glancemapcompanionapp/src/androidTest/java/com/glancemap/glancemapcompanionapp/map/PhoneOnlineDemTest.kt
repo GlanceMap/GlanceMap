@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettingsPreferences
 import com.glancemap.glancemapcompanionapp.map.terrain.decodePhoneTerrariumPng
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

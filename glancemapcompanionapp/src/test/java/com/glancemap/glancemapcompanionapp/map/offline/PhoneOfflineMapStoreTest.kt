@@ -1,6 +1,6 @@
 package com.glancemap.glancemapcompanionapp.map.offline
 
-import com.glancemap.glancemapcompanionapp.map.PhoneMapRendererCatalog
+import com.glancemap.glancemapcompanionapp.map.render.PhoneMapRendererCatalog
 import com.glancemap.trailcore.map.MapMode
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking

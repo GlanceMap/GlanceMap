@@ -1,12 +1,12 @@
 package com.glancemap.glancemapcompanionapp.map.tools
 
-import com.glancemap.glancemapcompanionapp.map.PhoneMapCameraCommand
-import com.glancemap.glancemapcompanionapp.map.PhoneMapCoordinate
-import com.glancemap.glancemapcompanionapp.map.PhoneMapMode
-import com.glancemap.glancemapcompanionapp.map.PhoneOnlineMapSource
+import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapCameraCommand
+import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapMode
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapSource
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMapError
+import com.glancemap.glancemapcompanionapp.map.render.PhoneOnlineMapSource
 import com.glancemap.trailcore.map.MapContentVisibility
 
 /** The shared phone-map tools; each uses the same panel scaffold. */

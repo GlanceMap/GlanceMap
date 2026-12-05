@@ -6,7 +6,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceGpsTimingSettings
-import com.glancemap.glancemapcompanionapp.map.summary
+import com.glancemap.glancemapcompanionapp.map.layers.summary
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolFeatureSettingsSection
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolPanelColumn
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsGeneralState

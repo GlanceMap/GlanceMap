@@ -1,9 +1,9 @@
 package com.glancemap.glancemapcompanionapp.map.terrain
 
 import android.content.Context
-import com.glancemap.glancemapcompanionapp.map.PhoneMapCoordinate
-import com.glancemap.glancemapcompanionapp.map.PhoneMapLocation
-import com.glancemap.glancemapcompanionapp.map.phoneMapDistanceMeters
+import com.glancemap.glancemapcompanionapp.map.location.PhoneMapLocation
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
+import com.glancemap.glancemapcompanionapp.map.measure.phoneMapDistanceMeters
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch

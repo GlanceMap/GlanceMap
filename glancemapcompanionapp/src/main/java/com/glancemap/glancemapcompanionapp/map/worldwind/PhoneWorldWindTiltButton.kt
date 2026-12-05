@@ -25,8 +25,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.controls.phoneMapGlassButton
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.fraction
-import com.glancemap.glancemapcompanionapp.map.phoneMapGlassButton
 import com.glancemap.glancemapcompanionapp.map.terrain.phoneTerrain3dIcon
 
 /** The watch's presets, in degrees from straight down. Gestures can tilt further, to the maximum. */

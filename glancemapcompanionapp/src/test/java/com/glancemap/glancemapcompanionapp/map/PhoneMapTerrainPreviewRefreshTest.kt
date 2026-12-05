@@ -4,6 +4,9 @@ import androidx.compose.runtime.mutableStateOf
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapSource
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeCatalog
+import com.glancemap.glancemapcompanionapp.map.render.PhoneMapRendererCatalog
+import com.glancemap.glancemapcompanionapp.map.render.PhoneOnlineMapSource
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettings
 import com.glancemap.glancemapcompanionapp.map.terrain.PhoneMapTerrainPanelSlots
 import com.glancemap.glancemapcompanionapp.map.terrain.PhoneMapTerrainPreviewCurrentValues
 import com.glancemap.glancemapcompanionapp.map.terrain.PhoneMapTerrainPreviewInputs

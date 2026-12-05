@@ -24,7 +24,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.labelResource
+import com.glancemap.glancemapcompanionapp.map.controls.labelResource
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.labelResource
 import com.glancemap.glancemapcompanionapp.map.storage.labelResource
 import java.util.Locale

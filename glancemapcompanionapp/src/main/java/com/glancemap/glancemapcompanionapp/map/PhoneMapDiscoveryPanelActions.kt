@@ -7,6 +7,7 @@ import com.glancemap.glancemapcompanionapp.discovery.TrailDiscoveryContent
 import com.glancemap.glancemapcompanionapp.discovery.TrailDiscoveryQuery
 import com.glancemap.glancemapcompanionapp.discovery.TrailDiscoverySearchActions
 import com.glancemap.glancemapcompanionapp.discovery.TrailDiscoveryViewModel
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
 import com.glancemap.glancemapcompanionapp.map.tools.MapTool
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState

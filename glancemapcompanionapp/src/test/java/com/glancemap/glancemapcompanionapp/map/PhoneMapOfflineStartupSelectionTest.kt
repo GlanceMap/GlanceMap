@@ -2,6 +2,11 @@ package com.glancemap.glancemapcompanionapp.map
 
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapSource
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
+import com.glancemap.glancemapcompanionapp.map.render.PhoneOnlineMapSource
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSourcePreference
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSourcePreferenceMode
+import com.glancemap.glancemapcompanionapp.map.settings.resolvePhoneMapOfflineStartupSelection
+import com.glancemap.glancemapcompanionapp.map.settings.restoredOnline
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame

@@ -3,6 +3,7 @@ package com.glancemap.glancemapcompanionapp.map
 import androidx.compose.runtime.mutableStateOf
 import com.glancemap.glancemapcompanionapp.gpxopen.PhoneGpxMapFocus
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikePanKind
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

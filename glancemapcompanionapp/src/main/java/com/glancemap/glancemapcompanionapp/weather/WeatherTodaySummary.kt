@@ -25,7 +25,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.PhoneClockFormat
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneClockFormat
 import java.time.LocalDateTime
 
 /** Conditions now on the left; today's range, sunrise and sunset, and daylight left on the right. */

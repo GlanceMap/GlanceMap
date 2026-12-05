@@ -46,9 +46,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.PhoneMapCardHeader
-import com.glancemap.glancemapcompanionapp.map.PhoneMapCoordinate
-import com.glancemap.glancemapcompanionapp.map.PhoneMapIconTile
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
+import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapCardHeader
+import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapIconTile
 import com.glancemap.glancemapcompanionapp.map.tools.icon
 
 /**

@@ -22,11 +22,16 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.camera.applyPhoneMapTilt
+import com.glancemap.glancemapcompanionapp.map.layers.LayerShortcuts
 import com.glancemap.glancemapcompanionapp.map.maplibre.ensureMapLibreConfigured
 import com.glancemap.glancemapcompanionapp.map.maplibre.toMapLibreCameraUpdate
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapSource
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
+import com.glancemap.glancemapcompanionapp.map.render.PhoneMapRendererCatalog
+import com.glancemap.glancemapcompanionapp.map.render.PhoneOnlineMapSource
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettingsPreferences
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsLayerState
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapComparisonLayer
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapComparisonState

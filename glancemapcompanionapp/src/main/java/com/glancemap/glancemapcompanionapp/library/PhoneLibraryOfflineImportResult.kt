@@ -3,9 +3,9 @@ package com.glancemap.glancemapcompanionapp.library
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
-import com.glancemap.glancemapcompanionapp.map.PhoneRoutingFolderImporter
-import com.glancemap.glancemapcompanionapp.map.PhoneRoutingFolderInput
-import com.glancemap.glancemapcompanionapp.map.phoneRoutingFolderFileName
+import com.glancemap.glancemapcompanionapp.map.source.PhoneRoutingFolderImporter
+import com.glancemap.glancemapcompanionapp.map.source.PhoneRoutingFolderInput
+import com.glancemap.glancemapcompanionapp.map.source.phoneRoutingFolderFileName
 import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorage
 import com.glancemap.glancemapcompanionapp.map.terrain.PhoneElevationFolderImporter
 import com.glancemap.glancemapcompanionapp.map.terrain.PhoneElevationFolderInput

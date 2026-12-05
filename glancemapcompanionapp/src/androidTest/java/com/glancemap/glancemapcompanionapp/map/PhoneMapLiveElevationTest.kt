@@ -10,6 +10,11 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.glancemap.glancemapcompanionapp.map.location.PhoneMapLocation
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapLiveMetricsPosition
+import com.glancemap.glancemapcompanionapp.map.overlays.PhoneMapLiveElevationInputs
+import com.glancemap.glancemapcompanionapp.map.overlays.rememberPhoneMapLiveElevation
 import com.glancemap.glancemapcompanionapp.map.terrain.PhoneElevationRepository
 import com.glancemap.glancemapcompanionapp.map.terrain.PhoneOnlineElevationRepository
 import org.junit.Rule

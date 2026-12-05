@@ -23,7 +23,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.PhoneClockFormat
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneClockFormat
 import com.glancemap.glancemapcompanionapp.weather.weatherConditionText
 import com.glancemap.glancemapcompanionapp.weather.weatherRain
 import com.glancemap.glancemapcompanionapp.weather.weatherTemperature

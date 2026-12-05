@@ -1,7 +1,7 @@
 package com.glancemap.glancemapcompanionapp.map.search
 
 import androidx.compose.runtime.saveable.mapSaver
-import com.glancemap.glancemapcompanionapp.map.PhoneMapCoordinate
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
 import java.text.Normalizer
 import java.util.Locale

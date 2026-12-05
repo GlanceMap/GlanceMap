@@ -1,6 +1,7 @@
 package com.glancemap.glancemapcompanionapp.map
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.glancemap.glancemapcompanionapp.map.overlays.PHONE_LOCATION_MARKER_HISTORICAL_ARGB
 import com.glancemap.glancemapcompanionapp.map.worldwind.phoneWorldWindGpxLayer
 import com.glancemap.trailcore.geo.GeoPoint
 import earth.worldwind.render.Color

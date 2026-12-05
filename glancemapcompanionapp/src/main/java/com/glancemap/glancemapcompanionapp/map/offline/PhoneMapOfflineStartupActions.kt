@@ -1,8 +1,8 @@
 package com.glancemap.glancemapcompanionapp.map.offline
 
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
-import com.glancemap.glancemapcompanionapp.map.PhoneMapSourcePreference
-import com.glancemap.glancemapcompanionapp.map.resolvePhoneMapOfflineStartupSelection
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSourcePreference
+import com.glancemap.glancemapcompanionapp.map.settings.resolvePhoneMapOfflineStartupSelection
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapComparisonLayer
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 import java.io.IOException

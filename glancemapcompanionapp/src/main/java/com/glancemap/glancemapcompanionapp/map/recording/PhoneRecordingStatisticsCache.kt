@@ -1,6 +1,5 @@
 package com.glancemap.glancemapcompanionapp.map.recording
 
-import com.glancemap.glancemapcompanionapp.map.PhoneRecordingUiState
 import com.glancemap.trailcore.recording.fastestRecordingPointSegmentSpeedMps
 import com.glancemap.trailcore.recording.recordingHaversineMeters
 

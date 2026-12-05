@@ -2,7 +2,7 @@ package com.glancemap.glancemapcompanionapp.map.maplibre
 
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCaptureSlot
-import com.glancemap.glancemapcompanionapp.map.PhoneOnlineMapSource
+import com.glancemap.glancemapcompanionapp.map.render.PhoneOnlineMapSource
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

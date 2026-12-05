@@ -1,8 +1,8 @@
 package com.glancemap.glancemapcompanionapp.map.mapsforge
 
 import android.view.MotionEvent
-import com.glancemap.glancemapcompanionapp.map.PhoneMapScreenPoint
-import com.glancemap.glancemapcompanionapp.map.phoneMapVisibleCenterYPx
+import com.glancemap.glancemapcompanionapp.map.camera.phoneMapVisibleCenterYPx
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapScreenPoint
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapViewport
 import org.mapsforge.core.model.BoundingBox
 import org.mapsforge.core.model.LatLong

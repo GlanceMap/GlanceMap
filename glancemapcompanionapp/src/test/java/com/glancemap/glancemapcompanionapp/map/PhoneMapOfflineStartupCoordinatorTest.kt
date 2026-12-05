@@ -6,6 +6,8 @@ import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMapError
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMapFolderSyncResult
 import com.glancemap.glancemapcompanionapp.map.offline.runPhoneMapOfflineStartup
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSourcePreference
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSourcePreferenceMode
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi

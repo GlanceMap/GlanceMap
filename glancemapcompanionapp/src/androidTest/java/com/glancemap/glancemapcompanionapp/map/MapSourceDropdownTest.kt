@@ -13,6 +13,8 @@ import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapSource
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeCatalog
+import com.glancemap.glancemapcompanionapp.map.render.PhoneMapRendererCatalog
+import com.glancemap.glancemapcompanionapp.map.render.PhoneOnlineMapSource
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsMapsActions
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsMapsPanel
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsMapsState

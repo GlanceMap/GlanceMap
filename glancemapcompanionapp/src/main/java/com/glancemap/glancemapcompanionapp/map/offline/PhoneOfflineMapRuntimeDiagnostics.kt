@@ -1,8 +1,8 @@
 package com.glancemap.glancemapcompanionapp.map.offline
 
-import com.glancemap.glancemapcompanionapp.map.PhoneMapFollowMode
-import com.glancemap.glancemapcompanionapp.map.PhoneMapLocation
-import com.glancemap.glancemapcompanionapp.map.PhoneMapOrientation
+import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapFollowMode
+import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapOrientation
+import com.glancemap.glancemapcompanionapp.map.location.PhoneMapLocation
 import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneMapsforgeTileCacheStats
 import org.mapsforge.core.model.BoundingBox
 import kotlin.math.roundToInt

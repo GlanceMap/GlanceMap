@@ -1,7 +1,7 @@
 package com.glancemap.glancemapcompanionapp.map.maplibre
 
-import com.glancemap.glancemapcompanionapp.map.PhoneMapMarkerAnchor
-import com.glancemap.glancemapcompanionapp.map.PhoneMapVisibleArea
+import com.glancemap.glancemapcompanionapp.map.camera.PhoneMapVisibleArea
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapMarkerAnchor
 import org.maplibre.android.maps.MapLibreMap
 import java.util.WeakHashMap
 

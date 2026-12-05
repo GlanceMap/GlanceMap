@@ -22,6 +22,7 @@ import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapFeatureK
 import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapFeatureType
 import com.glancemap.glancemapcompanionapp.map.mapsforge.navigationTarget
 import com.glancemap.glancemapcompanionapp.map.mapsforge.rememberOfflineFeatureNavigation
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.guidance.TrailGuidanceSession
 import org.junit.Assert.assertEquals

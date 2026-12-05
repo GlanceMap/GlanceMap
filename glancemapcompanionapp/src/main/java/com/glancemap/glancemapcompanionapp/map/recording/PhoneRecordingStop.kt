@@ -22,10 +22,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.PhoneGeneralSettingsPreferences
-import com.glancemap.glancemapcompanionapp.map.PhoneRecordingService
-import com.glancemap.glancemapcompanionapp.map.PhoneRecordingSessionStore
-import com.glancemap.glancemapcompanionapp.map.PhoneRecordingUiState
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettingsPreferences
 import com.glancemap.glancemapcompanionapp.routes.RecordedActivityStatistics
 import com.glancemap.trailcore.recording.RecordingSessionPhase
 import kotlinx.coroutines.Dispatchers

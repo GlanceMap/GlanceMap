@@ -29,7 +29,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.PhoneClockFormat
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneClockFormat
 import com.glancemap.trailcore.profile.TrailWindow
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter

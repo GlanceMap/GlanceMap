@@ -2,7 +2,7 @@ package com.glancemap.glancemapcompanionapp.map.recording
 
 import android.content.Context
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.PhoneActivityProfile
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
 import com.glancemap.trailcore.recording.RecordingSettings
 import java.util.Locale
 

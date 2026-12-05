@@ -3,7 +3,7 @@ package com.glancemap.glancemapcompanionapp.map.offline
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.glancemap.glancemapcompanionapp.map.PhoneMapZoomHold
+import com.glancemap.glancemapcompanionapp.map.gestures.PhoneMapZoomHold
 import com.glancemap.glancemapcompanionapp.map.mapsforge.OfflineMapSurface
 import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapSurfaceState
 import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapsforgeCallbacks

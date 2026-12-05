@@ -33,7 +33,8 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.PhoneMapPopupDialog
+import com.glancemap.glancemapcompanionapp.map.controls.labelResource
+import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPopupDialog
 import com.glancemap.trailcore.oam.OamDownloadArea
 import com.glancemap.trailcore.oam.OamDownloadCatalog
 

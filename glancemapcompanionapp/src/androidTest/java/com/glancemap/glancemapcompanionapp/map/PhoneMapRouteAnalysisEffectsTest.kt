@@ -9,6 +9,7 @@ import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxItem
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxTrack
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxUiState
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.routeanalysis.PhoneMapRouteAnalysisEffectEnvironment
 import com.glancemap.glancemapcompanionapp.map.routeanalysis.PhoneMapRouteAnalysisEffects
 import com.glancemap.glancemapcompanionapp.map.routeanalysis.PhoneMapRouteAnalysisRequestInput
@@ -21,6 +22,7 @@ import com.glancemap.glancemapcompanionapp.map.routeanalysis.PhoneMapRouteAnalys
 import com.glancemap.glancemapcompanionapp.map.routeanalysis.computePhoneMapRouteAnalysisRequest
 import com.glancemap.glancemapcompanionapp.map.routeanalysis.savedSelection
 import com.glancemap.glancemapcompanionapp.map.routetools.PhoneRouteToolsUiState
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.profile.TrailPoint

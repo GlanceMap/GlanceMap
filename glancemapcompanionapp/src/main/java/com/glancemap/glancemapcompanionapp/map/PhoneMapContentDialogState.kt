@@ -15,6 +15,7 @@ import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxItem
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiSource
+import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPopupDialog
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 

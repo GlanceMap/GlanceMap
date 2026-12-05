@@ -1,5 +1,7 @@
 package com.glancemap.glancemapcompanionapp.map
 
+import com.glancemap.glancemapcompanionapp.map.source.PhoneMapElevationFolderActions
+import com.glancemap.glancemapcompanionapp.map.source.PhoneMapElevationFolderDependencies
 import com.glancemap.glancemapcompanionapp.map.terrain.PhoneElevationFolderError
 import com.glancemap.glancemapcompanionapp.map.terrain.PhoneElevationFolderSyncResult
 import kotlinx.coroutines.test.runTest

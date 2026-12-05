@@ -10,6 +10,8 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.glancemap.glancemapcompanionapp.filepicker.CompanionHomeArea
 import com.glancemap.glancemapcompanionapp.filepicker.RetainedMapDestination
+import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapFollowMode
+import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapMode
 import com.glancemap.glancemapcompanionapp.map.mapsforge.OfflineMapSurface
 import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapSurfaceState
 import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapsforgeCallbacks

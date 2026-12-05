@@ -4,10 +4,10 @@ import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCaptureSlot
 import com.glancemap.glancemapcompanionapp.diagnostics.phoneDebugReportSections
 import com.glancemap.glancemapcompanionapp.diagnostics.phoneDiagnosticsAdditionalSections
-import com.glancemap.glancemapcompanionapp.map.PhoneMapFollowMode
-import com.glancemap.glancemapcompanionapp.map.PhoneMapOrientation
-import com.glancemap.glancemapcompanionapp.map.PhoneMapStateDiagnostics
 import com.glancemap.glancemapcompanionapp.map.compass.PhoneCompassDiagnostics
+import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapFollowMode
+import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapOrientation
+import com.glancemap.glancemapcompanionapp.map.diagnostics.PhoneMapStateDiagnostics
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

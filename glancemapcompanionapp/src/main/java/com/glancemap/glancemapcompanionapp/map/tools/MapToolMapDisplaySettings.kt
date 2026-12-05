@@ -8,17 +8,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.MAX_PHONE_MAP_AUTO_RECENTER_DELAY_SECONDS
-import com.glancemap.glancemapcompanionapp.map.MIN_PHONE_MAP_AUTO_RECENTER_DELAY_SECONDS
-import com.glancemap.glancemapcompanionapp.map.PhoneFullscreenControl
-import com.glancemap.glancemapcompanionapp.map.PhoneMapLabelSize
-import com.glancemap.glancemapcompanionapp.map.PhoneMapMarkerAnchor
-import com.glancemap.glancemapcompanionapp.map.PhoneMapMarkerStyle
-import com.glancemap.glancemapcompanionapp.map.PhoneMapNorthIndicatorMode
-import com.glancemap.glancemapcompanionapp.map.PhoneMapSettings
-import com.glancemap.glancemapcompanionapp.map.PhoneMapZoomButtonsMode
-import com.glancemap.glancemapcompanionapp.map.labelResource
+import com.glancemap.glancemapcompanionapp.map.controls.labelResource
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.labelResource
+import com.glancemap.glancemapcompanionapp.map.settings.MAX_PHONE_MAP_AUTO_RECENTER_DELAY_SECONDS
+import com.glancemap.glancemapcompanionapp.map.settings.MIN_PHONE_MAP_AUTO_RECENTER_DELAY_SECONDS
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneFullscreenControl
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapLabelSize
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapMarkerAnchor
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapMarkerStyle
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapNorthIndicatorMode
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettings
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapZoomButtonsMode
 import com.glancemap.glancemapcompanionapp.map.storage.labelResource
 import kotlin.math.roundToInt
 

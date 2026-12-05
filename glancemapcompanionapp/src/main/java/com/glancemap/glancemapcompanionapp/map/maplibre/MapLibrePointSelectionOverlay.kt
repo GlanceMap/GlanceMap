@@ -1,6 +1,6 @@
 package com.glancemap.glancemapcompanionapp.map.maplibre
 
-import com.glancemap.glancemapcompanionapp.map.PhoneMapMeasurementPalette
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapMeasurementPalette
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPointSelectionMarker
 import com.glancemap.glancemapcompanionapp.map.poi.createPhoneMapPointSelectionMarkerBitmap
 import org.maplibre.android.maps.Style

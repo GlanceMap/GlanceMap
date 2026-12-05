@@ -12,6 +12,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.poi.PhonePoiCreationActions
 import com.glancemap.glancemapcompanionapp.map.poi.PhonePoiCreationCoordinator
 import com.glancemap.glancemapcompanionapp.map.poi.PhonePoiCreationSheet

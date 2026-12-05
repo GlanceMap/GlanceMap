@@ -1,8 +1,8 @@
 package com.glancemap.glancemapcompanionapp.library
 
-import com.glancemap.glancemapcompanionapp.map.PhoneGeneralSettings
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
 import com.glancemap.glancemapcompanionapp.map.gpx.toTrailPacingConfig
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
 import com.glancemap.glancemapcompanionapp.routes.ParsedCompanionRoute
 import com.glancemap.trailcore.profile.buildTrailRouteProfile
 

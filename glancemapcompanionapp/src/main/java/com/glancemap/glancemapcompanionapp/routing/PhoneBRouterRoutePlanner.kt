@@ -2,7 +2,7 @@ package com.glancemap.glancemapcompanionapp.routing
 
 import android.content.Context
 import android.content.res.AssetManager
-import com.glancemap.glancemapcompanionapp.map.PhoneGeneralSettingsPreferences
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettingsPreferences
 import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorage
 import com.glancemap.glancemapcompanionapp.routes.CompanionGpxRouteParser
 import com.glancemap.trailcore.routing.BRouterEngine

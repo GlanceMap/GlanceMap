@@ -5,6 +5,8 @@ import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapFeature
 import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapFeatureKind
 import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapFeatureType
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoi
+import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPlaceCardSlots
+import com.glancemap.glancemapcompanionapp.map.popups.phoneMapPlaceCardActions
 import com.glancemap.glancemapcompanionapp.map.tools.MapTool
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 import com.glancemap.trailcore.geo.GeoPoint

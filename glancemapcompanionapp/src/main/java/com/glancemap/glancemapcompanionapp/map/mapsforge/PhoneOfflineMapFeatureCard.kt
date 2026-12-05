@@ -11,12 +11,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.PhoneMapPlaceCard
-import com.glancemap.glancemapcompanionapp.map.PhoneMapPopupAction
-import com.glancemap.glancemapcompanionapp.map.PhoneMapPopupStat
-import com.glancemap.glancemapcompanionapp.map.labelResource
+import com.glancemap.glancemapcompanionapp.map.controls.labelResource
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.labelResource
 import com.glancemap.glancemapcompanionapp.map.poi.phoneMapPopupElevation
+import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPlaceCard
+import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPopupAction
+import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPopupStat
 import com.glancemap.glancemapcompanionapp.map.storage.labelResource
 import com.glancemap.glancemapcompanionapp.map.tools.icon
 

@@ -1,7 +1,7 @@
 package com.glancemap.glancemapcompanionapp.map.offline
 
-import com.glancemap.glancemapcompanionapp.map.PhoneMapMode
-import com.glancemap.glancemapcompanionapp.map.PhoneOnlineMapSource
+import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapMode
+import com.glancemap.glancemapcompanionapp.map.render.PhoneOnlineMapSource
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapComparisonLayer
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 import org.junit.Assert.assertEquals

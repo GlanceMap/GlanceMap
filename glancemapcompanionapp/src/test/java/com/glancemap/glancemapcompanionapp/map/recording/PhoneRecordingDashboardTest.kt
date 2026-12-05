@@ -1,6 +1,6 @@
 package com.glancemap.glancemapcompanionapp.map.recording
 
-import com.glancemap.glancemapcompanionapp.map.PhoneActivityProfile
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

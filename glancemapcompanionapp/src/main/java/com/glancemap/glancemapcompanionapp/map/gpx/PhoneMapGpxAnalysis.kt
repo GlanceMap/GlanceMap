@@ -1,6 +1,6 @@
 package com.glancemap.glancemapcompanionapp.map.gpx
 
-import com.glancemap.glancemapcompanionapp.map.PhoneGeneralSettings
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
 import com.glancemap.trailcore.profile.buildTrailRouteProfile
 
 internal data class PhoneMapGpxElevationSample(

@@ -2,7 +2,7 @@ package com.glancemap.glancemapcompanionapp.map.poi
 
 import android.database.sqlite.SQLiteDatabase
 import android.os.CancellationSignal
-import com.glancemap.glancemapcompanionapp.map.PhoneMapCoordinate
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.search.PHONE_MAP_SEARCH_LIMIT
 import com.glancemap.glancemapcompanionapp.map.search.PhoneMapSearchResult
 import com.glancemap.glancemapcompanionapp.map.search.isValidSearchPoint

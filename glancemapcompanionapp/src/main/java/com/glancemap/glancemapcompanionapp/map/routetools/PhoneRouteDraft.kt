@@ -1,7 +1,7 @@
 package com.glancemap.glancemapcompanionapp.map.routetools
 
+import com.glancemap.glancemapcompanionapp.map.layers.summary
 import com.glancemap.glancemapcompanionapp.map.poi.PHONE_ROUTE_TOOLS_MAX_CHAIN_POINTS
-import com.glancemap.glancemapcompanionapp.map.summary
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.profile.TrailPoint
 import com.glancemap.trailcore.routing.BRouterRoutePreset

@@ -1,12 +1,12 @@
 package com.glancemap.glancemapcompanionapp.map.guidance
 
 import android.content.Context
-import com.glancemap.glancemapcompanionapp.map.PhoneActivityProfile
-import com.glancemap.glancemapcompanionapp.map.PhoneGeneralSettings
 import com.glancemap.glancemapcompanionapp.map.gpx.DEFAULT_PHONE_BIKE_GPX_FLAT_SPEED_METERS_PER_SECOND
 import com.glancemap.glancemapcompanionapp.map.gpx.DEFAULT_PHONE_GPX_FLAT_SPEED_METERS_PER_SECOND
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneGpxElevationFilter
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
 import com.glancemap.trailcore.guidance.TrailGuidanceEtaConfig
 import com.glancemap.trailcore.guidance.TrailGuidanceMode
 import com.glancemap.trailcore.guidance.TrailGuidanceSession

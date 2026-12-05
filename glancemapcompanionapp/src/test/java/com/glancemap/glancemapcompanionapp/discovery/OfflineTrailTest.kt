@@ -1,6 +1,6 @@
 package com.glancemap.glancemapcompanionapp.discovery
 
-import com.glancemap.glancemapcompanionapp.map.PhoneMapLocation
+import com.glancemap.glancemapcompanionapp.map.location.PhoneMapLocation
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.profile.TrailPoint
 import com.google.gson.JsonParser

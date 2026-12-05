@@ -1,21 +1,21 @@
 package com.glancemap.glancemapcompanionapp.map.offline
 
-import com.glancemap.glancemapcompanionapp.map.PhoneMapCameraRenderer
-import com.glancemap.glancemapcompanionapp.map.PhoneMapCameraState
-import com.glancemap.glancemapcompanionapp.map.PhoneMapDistanceMeasurement
-import com.glancemap.glancemapcompanionapp.map.PhoneMapFollowMode
-import com.glancemap.glancemapcompanionapp.map.PhoneMapMode
-import com.glancemap.glancemapcompanionapp.map.PhoneMapSettings
+import com.glancemap.glancemapcompanionapp.map.camera.PhoneMapCameraRenderer
+import com.glancemap.glancemapcompanionapp.map.camera.PhoneMapCameraState
 import com.glancemap.glancemapcompanionapp.map.comparison.PhoneMapComparisonHandover
 import com.glancemap.glancemapcompanionapp.map.compass.PhoneMapCompassPresentation
 import com.glancemap.glancemapcompanionapp.map.compass.phoneMapCompassPresentation
+import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapFollowMode
+import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapMode
 import com.glancemap.glancemapcompanionapp.map.maplibre.GpxOverlayState
 import com.glancemap.glancemapcompanionapp.map.maplibre.MapLocationState
 import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapSurfaceState
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapDistanceMeasurement
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoi
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiSettings
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPointSelectionMarker
 import com.glancemap.glancemapcompanionapp.map.routeanalysis.PhoneMapRouteAnalysis
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettings
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 
 internal data class PhoneMapOfflineSurfaceInputs(

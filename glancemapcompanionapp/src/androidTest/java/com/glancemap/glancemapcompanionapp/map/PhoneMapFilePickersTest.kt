@@ -12,6 +12,9 @@ import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.core.app.ActivityOptionsCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.glancemap.glancemapcompanionapp.map.source.PhoneMapFilePickerHandlers
+import com.glancemap.glancemapcompanionapp.map.source.PhoneMapFilePickers
+import com.glancemap.glancemapcompanionapp.map.source.rememberPhoneMapFilePickers
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule

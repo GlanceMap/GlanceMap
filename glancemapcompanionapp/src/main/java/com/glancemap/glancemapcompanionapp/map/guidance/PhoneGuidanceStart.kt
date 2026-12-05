@@ -12,8 +12,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.PhoneMapLocationContext
-import com.glancemap.glancemapcompanionapp.map.PhoneRecordingService
+import com.glancemap.glancemapcompanionapp.map.recording.PhoneMapLocationContext
+import com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingService
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch

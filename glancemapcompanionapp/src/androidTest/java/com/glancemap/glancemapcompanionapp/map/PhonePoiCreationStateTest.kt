@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.poi.PhonePoiCreationCoordinator
 import com.glancemap.glancemapcompanionapp.map.poi.PhonePoiCreationSlots
 import com.glancemap.glancemapcompanionapp.map.poi.rememberPhonePoiCreationSlots

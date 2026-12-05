@@ -4,9 +4,9 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.util.LruCache
-import com.glancemap.glancemapcompanionapp.map.OnlineMapProvider
-import com.glancemap.glancemapcompanionapp.map.PhoneOnlineMapPreviewTile
 import com.glancemap.glancemapcompanionapp.map.maplibre.ensureMapLibreConfigured
+import com.glancemap.glancemapcompanionapp.map.online.PhoneOnlineMapPreviewTile
+import com.glancemap.glancemapcompanionapp.map.render.OnlineMapProvider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext

@@ -1,8 +1,13 @@
 package com.glancemap.glancemapcompanionapp.map
 
 import android.view.MotionEvent
+import com.glancemap.glancemapcompanionapp.map.camera.forMapMode
 import com.glancemap.glancemapcompanionapp.map.compass.PhoneMapCompassPresentation
 import com.glancemap.glancemapcompanionapp.map.compass.phoneMapCompassPresentation
+import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapFollowMode
+import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapMode
+import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapOrientation
+import com.glancemap.glancemapcompanionapp.map.gestures.PhoneMapCenteredTouchSequence
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 import org.junit.Assert.assertEquals

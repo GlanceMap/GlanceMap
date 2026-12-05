@@ -15,6 +15,15 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapMode
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapDistanceMeasurement
+import com.glancemap.glancemapcompanionapp.map.measure.moveEndpoint
+import com.glancemap.glancemapcompanionapp.map.measure.phoneMapDistanceMeasurementCard
+import com.glancemap.glancemapcompanionapp.map.overlays.PhoneMapMetricOverlayActions
+import com.glancemap.glancemapcompanionapp.map.overlays.PhoneMapMetricOverlayState
+import com.glancemap.glancemapcompanionapp.map.overlays.PhoneMapMetricOverlays
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettings
 import com.glancemap.glancemapcompanionapp.map.terrain.PhoneElevationRepository
 import com.glancemap.glancemapcompanionapp.map.terrain.PhoneOnlineElevationRepository
 import com.glancemap.glancemapcompanionapp.map.terrain.PhoneTerrariumTile

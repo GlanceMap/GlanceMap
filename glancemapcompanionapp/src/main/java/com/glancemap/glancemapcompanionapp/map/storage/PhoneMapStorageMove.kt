@@ -11,14 +11,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalResources
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.PhoneMapFileServices
-import com.glancemap.glancemapcompanionapp.map.PhoneMapFolderState
-import com.glancemap.glancemapcompanionapp.map.PhoneMapLiveMetricsPosition
 import com.glancemap.glancemapcompanionapp.map.maplibre.MapRuntime
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapLiveMetricsPosition
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapSource
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleDownloadState
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleViewModel
+import com.glancemap.glancemapcompanionapp.map.source.PhoneMapFileServices
+import com.glancemap.glancemapcompanionapp.map.source.PhoneMapFolderState
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 import com.glancemap.glancemapcompanionapp.transfer.FileTransferViewModel
 import kotlinx.coroutines.CancellationException

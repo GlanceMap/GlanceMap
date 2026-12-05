@@ -11,6 +11,10 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapSource
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
+import com.glancemap.glancemapcompanionapp.map.render.PhoneOnlineMapSource
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSourcePreferenceMode
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSourcePreferences
+import com.glancemap.glancemapcompanionapp.map.settings.resolvePhoneMapOfflineStartupSelection
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

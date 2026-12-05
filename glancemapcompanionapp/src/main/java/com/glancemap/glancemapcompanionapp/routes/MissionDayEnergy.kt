@@ -1,7 +1,7 @@
 package com.glancemap.glancemapcompanionapp.routes
 
-import com.glancemap.glancemapcompanionapp.map.PhoneGeneralSettings
-import com.glancemap.glancemapcompanionapp.map.restingKcal
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
+import com.glancemap.glancemapcompanionapp.map.settings.restingKcal
 import com.glancemap.trailcore.recording.estimatePlannedCalories
 
 /** Runs the shared recording calorie model over this day's planned GPX section. */

@@ -4,13 +4,13 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.documentfile.provider.DocumentFile
-import com.glancemap.glancemapcompanionapp.map.PHONE_ELEVATION_FOLDER_PREFERENCES
-import com.glancemap.glancemapcompanionapp.map.PHONE_SOURCE_FOLDER_URI_KEY
-import com.glancemap.glancemapcompanionapp.map.PhoneFolderSourceDiagnostics
-import com.glancemap.glancemapcompanionapp.map.diagnosticSummary
-import com.glancemap.glancemapcompanionapp.map.elapsedMillisSince
+import com.glancemap.glancemapcompanionapp.map.diagnostics.PhoneFolderSourceDiagnostics
+import com.glancemap.glancemapcompanionapp.map.diagnostics.diagnosticSummary
+import com.glancemap.glancemapcompanionapp.map.diagnostics.elapsedMillisSince
+import com.glancemap.glancemapcompanionapp.map.diagnostics.phoneFolderStorageKind
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.isUsablePhoneDemFile
-import com.glancemap.glancemapcompanionapp.map.phoneFolderStorageKind
+import com.glancemap.glancemapcompanionapp.map.source.PHONE_ELEVATION_FOLDER_PREFERENCES
+import com.glancemap.glancemapcompanionapp.map.source.PHONE_SOURCE_FOLDER_URI_KEY
 import java.io.File
 import java.io.InputStream
 

@@ -7,6 +7,7 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.poi.PhonePoiCreationActions
 import com.glancemap.glancemapcompanionapp.map.poi.PhonePoiCreationSheet
 import com.glancemap.glancemapcompanionapp.map.poi.PhonePoiCreationState

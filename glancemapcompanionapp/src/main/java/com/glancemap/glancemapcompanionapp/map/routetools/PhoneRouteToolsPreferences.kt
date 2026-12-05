@@ -1,7 +1,7 @@
 package com.glancemap.glancemapcompanionapp.map.routetools
 
 import android.content.Context
-import com.glancemap.glancemapcompanionapp.map.PhoneActivityProfile
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
 import com.glancemap.trailcore.routing.BRouterRoutePreset
 
 internal val phoneHikeRoutePresets =

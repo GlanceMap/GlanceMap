@@ -1,12 +1,12 @@
 package com.glancemap.glancemapcompanionapp.map.maplibre
 
-import com.glancemap.glancemapcompanionapp.map.PhoneMapCameraCommand
-import com.glancemap.glancemapcompanionapp.map.PhoneMapCoordinate
-import com.glancemap.glancemapcompanionapp.map.PhoneMapMarkerAnchor
+import com.glancemap.glancemapcompanionapp.map.camera.phoneMapCenterShowingTargetAt
+import com.glancemap.glancemapcompanionapp.map.camera.phoneMapVisibleCenterYPx
+import com.glancemap.glancemapcompanionapp.map.camera.phoneMapVisibleHeightPx
+import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapCameraCommand
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
-import com.glancemap.glancemapcompanionapp.map.phoneMapCenterShowingTargetAt
-import com.glancemap.glancemapcompanionapp.map.phoneMapVisibleCenterYPx
-import com.glancemap.glancemapcompanionapp.map.phoneMapVisibleHeightPx
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapMarkerAnchor
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.camera.CameraUpdate
 import org.maplibre.android.camera.CameraUpdateFactory

@@ -4,6 +4,7 @@ import com.glancemap.glancemapcompanionapp.map.maplibre.PhoneMapLibreRendererIde
 import com.glancemap.glancemapcompanionapp.map.maplibre.PhoneMapLibreRendererRole
 import com.glancemap.glancemapcompanionapp.map.maplibre.PhoneMapLibreStyleReplayPart
 import com.glancemap.glancemapcompanionapp.map.maplibre.PhoneMapLibreStyleReplayTracker
+import com.glancemap.glancemapcompanionapp.map.render.PhoneOnlineMapSource
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

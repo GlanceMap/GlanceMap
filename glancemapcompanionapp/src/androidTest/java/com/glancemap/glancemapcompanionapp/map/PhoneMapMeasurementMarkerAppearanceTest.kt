@@ -3,6 +3,7 @@ package com.glancemap.glancemapcompanionapp.map
 import android.content.res.Resources
 import android.graphics.Color
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapMeasurementPalette
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPointSelectionMarkerKind
 import com.glancemap.glancemapcompanionapp.map.poi.createPhoneMapPointSelectionMarkerBitmap
 import org.junit.Assert.assertEquals

@@ -1,10 +1,10 @@
 package com.glancemap.glancemapcompanionapp.map.worldwind
 
-import com.glancemap.glancemapcompanionapp.map.PhoneMapCameraCommand
-import com.glancemap.glancemapcompanionapp.map.PhoneMapCoordinate
-import com.glancemap.glancemapcompanionapp.map.PhoneMapFollowMode
-import com.glancemap.glancemapcompanionapp.map.PhoneMapMode
-import com.glancemap.glancemapcompanionapp.map.PhoneMapSettings
+import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapCameraCommand
+import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapFollowMode
+import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapMode
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettings
 import com.glancemap.trailcore.geo.GeoPoint
 import earth.worldwind.geom.AltitudeMode
 import earth.worldwind.geom.Angle.Companion.degrees

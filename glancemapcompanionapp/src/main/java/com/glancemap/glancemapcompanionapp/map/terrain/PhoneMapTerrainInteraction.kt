@@ -1,9 +1,9 @@
 package com.glancemap.glancemapcompanionapp.map.terrain
 
 import androidx.compose.runtime.MutableState
-import com.glancemap.glancemapcompanionapp.map.PhoneMapCameraState
-import com.glancemap.glancemapcompanionapp.map.PhoneMapCoordinate
-import com.glancemap.glancemapcompanionapp.map.PhoneMapLiveMetricsPosition
+import com.glancemap.glancemapcompanionapp.map.camera.PhoneMapCameraState
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapLiveMetricsPosition
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 import com.glancemap.glancemapcompanionapp.map.worldwind.PhoneWorldWindCallbacks

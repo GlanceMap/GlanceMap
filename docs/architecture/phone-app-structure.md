@@ -85,22 +85,29 @@ keeps only what the manifest names: `PhoneGlanceMapApp`, `MainActivityMobile` an
 A page or flow that belongs to one feature moves to that feature's package; see
 [Migration](#migration).
 
-`map` holds the map screen (`CompanionMapScreen`), camera, gestures, popups and the panels that
-tie the features together. Each map feature has its own subpackage:
+`map` holds the map screen (`CompanionMapScreen`) and the host-level actions, dialogs and panel
+inputs that tie the features together. Everything else has a subpackage:
 
 | Subpackage | Holds |
 | --- | --- |
-| `map.offline`, `map.offline.bundle` | offline map store, themes and startup; bundle downloads |
+| `map.offline`, `map.offline.bundle` | offline map store, themes and startup; bundle downloads and their service |
 | `map.mapsforge`, `map.maplibre`, `map.worldwind` | the three renderers and their layers |
+| `map.render`, `map.online` | renderer choice and surface; the online base map and its preview |
+| `map.camera`, `map.gestures` | camera position, centering and motion; touch detectors and gesture routing |
+| `map.controls`, `map.popups`, `map.overlays` | on-map buttons and notices; place popups and cards; track, route, checkpoint and location overlays |
+| `map.layers`, `map.measure`, `map.location` | layer panel and preferences; distance measuring; the phone location source |
+| `map.settings`, `map.source` | general and map settings, clock format; data folders and file pickers |
+| `map.diagnostics` | map diagnostics and telemetry for the debug capture |
 | `map.storage` | data storage move and portable file names |
 | `map.terrain` | DEM data, online elevation and relief |
 | `map.gpx`, `map.poi`, `map.search` | GPX tracks, POIs, place search |
-| `map.recording`, `map.guidance`, `map.compass` | recording UI and settings, guidance, compass |
+| `map.recording`, `map.guidance`, `map.compass` | recording service, UI and settings, guidance, compass |
 | `map.routetools`, `map.routeanalysis`, `map.comparison` | route builder, route analysis, map comparison |
 | `map.tools` | the map tool scaffold, panels and settings pages |
 
-Classes Android or R8 refer to by name stay put: `PhoneRecordingService` and
-`PhoneOfflineBundleDownloadService` remain in `map` because the manifest names them.
+Classes Android or R8 refer to by name move together with their reference: the manifest names
+`map.recording.PhoneRecordingService` and `map.offline.bundle.PhoneOfflineBundleDownloadService`, and
+`proguard-rules.pro` keep rules name the package that declares each class.
 
 ## Naming
 

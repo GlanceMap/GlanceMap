@@ -1,8 +1,8 @@
 package com.glancemap.glancemapcompanionapp.map.mapsforge
 
-import com.glancemap.glancemapcompanionapp.map.PHONE_MAP_DEFAULT_ZOOM
-import com.glancemap.glancemapcompanionapp.map.PhoneMapLayerMutationQueue
+import com.glancemap.glancemapcompanionapp.map.controls.PHONE_MAP_DEFAULT_ZOOM
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapRouteSegment
+import com.glancemap.glancemapcompanionapp.map.layers.PhoneMapLayerMutationQueue
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeConfig

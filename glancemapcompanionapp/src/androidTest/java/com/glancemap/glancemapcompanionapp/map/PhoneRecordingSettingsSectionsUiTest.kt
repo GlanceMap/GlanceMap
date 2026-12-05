@@ -8,7 +8,9 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.compass.PhoneSensorCapabilities
 import com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingPanel
+import com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingSessionStore
 import com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingSettingsState
+import com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingUiState
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsGeneralState
 import org.junit.After
 import org.junit.Rule

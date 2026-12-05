@@ -1,6 +1,6 @@
 package com.glancemap.glancemapcompanionapp.map.terrain
 
-import com.glancemap.glancemapcompanionapp.map.DEFAULT_PHONE_RELIEF_OVERLAY_OPACITY_PERCENT
+import com.glancemap.glancemapcompanionapp.map.settings.DEFAULT_PHONE_RELIEF_OVERLAY_OPACITY_PERCENT
 import org.mapsforge.core.graphics.Bitmap
 import org.mapsforge.core.graphics.Canvas
 import org.mapsforge.core.model.BoundingBox

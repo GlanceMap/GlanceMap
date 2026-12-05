@@ -1,14 +1,14 @@
 package com.glancemap.glancemapcompanionapp.map.tools
 
-import com.glancemap.glancemapcompanionapp.map.PhoneMapCoordinate
-import com.glancemap.glancemapcompanionapp.map.PhoneMapFollowMode
-import com.glancemap.glancemapcompanionapp.map.PhoneMapMode
-import com.glancemap.glancemapcompanionapp.map.PhoneMapOrientation
-import com.glancemap.glancemapcompanionapp.map.PhoneOnlineMapSource
 import com.glancemap.glancemapcompanionapp.map.comparison.closed
-import com.glancemap.glancemapcompanionapp.map.comparisonLayerOptions
+import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapFollowMode
+import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapMode
+import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapOrientation
+import com.glancemap.glancemapcompanionapp.map.layers.comparisonLayerOptions
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapSource
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
+import com.glancemap.glancemapcompanionapp.map.render.PhoneOnlineMapSource
 import com.glancemap.trailcore.map.MapContentVisibility
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

@@ -1,10 +1,10 @@
 package com.glancemap.glancemapcompanionapp.map.maplibre
 
-import com.glancemap.glancemapcompanionapp.map.OnlineMapProvider
-import com.glancemap.glancemapcompanionapp.map.PhoneMapRendererCatalog
-import com.glancemap.glancemapcompanionapp.map.PhoneOnlineMapSource
-import com.glancemap.glancemapcompanionapp.map.mapTilerSatelliteProvider
-import com.glancemap.glancemapcompanionapp.map.tracestrackTopoProvider
+import com.glancemap.glancemapcompanionapp.map.render.OnlineMapProvider
+import com.glancemap.glancemapcompanionapp.map.render.PhoneMapRendererCatalog
+import com.glancemap.glancemapcompanionapp.map.render.PhoneOnlineMapSource
+import com.glancemap.glancemapcompanionapp.map.render.mapTilerSatelliteProvider
+import com.glancemap.glancemapcompanionapp.map.render.tracestrackTopoProvider
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -30,7 +30,7 @@ class MapLibreRasterStyleTest {
         val provider =
             requireNotNull(
                 PhoneMapRendererCatalog.providerForOnlineSource(
-                    com.glancemap.glancemapcompanionapp.map.PhoneOnlineMapSource.SWISS_TOPO,
+                    com.glancemap.glancemapcompanionapp.map.render.PhoneOnlineMapSource.SWISS_TOPO,
                 ),
             )
         val style = provider.mapLibreRasterStyleJson()
@@ -63,10 +63,10 @@ class MapLibreRasterStyleTest {
                 PhoneMapRendererCatalog.mainOnlineRasterProvider,
                 PhoneMapRendererCatalog.utilityPickerRasterProvider,
                 PhoneMapRendererCatalog.providerForOnlineSource(
-                    com.glancemap.glancemapcompanionapp.map.PhoneOnlineMapSource.PLAN_IGN_V2,
+                    com.glancemap.glancemapcompanionapp.map.render.PhoneOnlineMapSource.PLAN_IGN_V2,
                 ),
                 PhoneMapRendererCatalog.providerForOnlineSource(
-                    com.glancemap.glancemapcompanionapp.map.PhoneOnlineMapSource.CYCLOSM,
+                    com.glancemap.glancemapcompanionapp.map.render.PhoneOnlineMapSource.CYCLOSM,
                 ),
                 mapTilerSatelliteProvider("placeholder-maptiler-key"),
                 tracestrackTopoProvider("placeholder-tracestrack-key"),

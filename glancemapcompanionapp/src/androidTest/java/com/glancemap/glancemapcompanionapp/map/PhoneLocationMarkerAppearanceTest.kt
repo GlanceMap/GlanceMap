@@ -10,6 +10,10 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineLocationMarker
+import com.glancemap.glancemapcompanionapp.map.overlays.phoneLocationMarkerDrawable
+import com.glancemap.glancemapcompanionapp.map.overlays.withPhoneLocationMarker
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapMarkerStyle
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame

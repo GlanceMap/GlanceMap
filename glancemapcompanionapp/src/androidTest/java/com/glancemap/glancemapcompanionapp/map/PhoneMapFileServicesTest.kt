@@ -6,6 +6,12 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneGpxFolderError
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneGpxFolderScanResult
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapPreferences
+import com.glancemap.glancemapcompanionapp.map.settings.rememberPhoneMapPreferences
+import com.glancemap.glancemapcompanionapp.map.source.PhoneMapFileServices
+import com.glancemap.glancemapcompanionapp.map.source.PhoneMapFolderState
+import com.glancemap.glancemapcompanionapp.map.source.rememberPhoneMapFileServices
+import com.glancemap.glancemapcompanionapp.map.source.rememberPhoneMapFolderState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Rule

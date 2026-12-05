@@ -1,20 +1,22 @@
 package com.glancemap.glancemapcompanionapp.map
 
 import androidx.compose.runtime.MutableState
-import com.glancemap.glancemapcompanionapp.map.PhoneMapGpxPanelActions
-import com.glancemap.glancemapcompanionapp.map.PhoneMapPoiPanelActions
 import com.glancemap.glancemapcompanionapp.map.comparison.PhoneMapComparisonRequestActions
 import com.glancemap.glancemapcompanionapp.map.comparison.requestPhoneMapComparisonSelection
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneGpxCustomizationState
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxItem
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMapError
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeConfig
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoi
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiSettings
+import com.glancemap.glancemapcompanionapp.map.render.PhoneOnlineMapSource
 import com.glancemap.glancemapcompanionapp.map.routeanalysis.PhoneMapRouteAnalysis
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettings
 import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorageLocation
 import com.glancemap.glancemapcompanionapp.map.terrain.PhoneMapTerrainPanelActions
 import com.glancemap.glancemapcompanionapp.map.tools.MapTool

@@ -1,6 +1,6 @@
 package com.glancemap.glancemapcompanionapp.map.offline
 
-import com.glancemap.glancemapcompanionapp.map.OPEN_STREET_MAP_ATTRIBUTION
+import com.glancemap.glancemapcompanionapp.map.render.OPEN_STREET_MAP_ATTRIBUTION
 import org.mapsforge.map.reader.MapFile
 
 private const val OPEN_ANDRO_MAPS_ATTRIBUTION = "<a href=\"https://www.openandromaps.org\">© OpenAndroMaps</a>"

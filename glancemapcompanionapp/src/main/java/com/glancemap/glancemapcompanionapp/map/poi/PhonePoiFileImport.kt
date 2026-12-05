@@ -4,9 +4,9 @@ import android.content.Context
 import android.net.Uri
 import android.widget.Toast
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.PhoneFolderSourceDiagnostics
-import com.glancemap.glancemapcompanionapp.map.diagnosticSummary
-import com.glancemap.glancemapcompanionapp.map.elapsedMillisSince
+import com.glancemap.glancemapcompanionapp.map.diagnostics.PhoneFolderSourceDiagnostics
+import com.glancemap.glancemapcompanionapp.map.diagnostics.diagnosticSummary
+import com.glancemap.glancemapcompanionapp.map.diagnostics.elapsedMillisSince
 import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorage
 import com.glancemap.glancemapcompanionapp.refuges.GpxWaypointPoiImporter
 import com.glancemap.glancemapcompanionapp.refuges.RefugesGeoJsonPoiImporter

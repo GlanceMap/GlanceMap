@@ -28,13 +28,13 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.controls.labelResource
 import com.glancemap.glancemapcompanionapp.map.gpx.MAX_PHONE_GPX_TRACK_OPACITY_PERCENT
 import com.glancemap.glancemapcompanionapp.map.gpx.MAX_PHONE_GPX_TRACK_WIDTH
 import com.glancemap.glancemapcompanionapp.map.gpx.MIN_PHONE_GPX_TRACK_OPACITY_PERCENT
 import com.glancemap.glancemapcompanionapp.map.gpx.MIN_PHONE_GPX_TRACK_WIDTH
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxColorMode
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
-import com.glancemap.glancemapcompanionapp.map.labelResource
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.labelResource
 import com.glancemap.glancemapcompanionapp.map.storage.labelResource
 import kotlin.math.roundToInt

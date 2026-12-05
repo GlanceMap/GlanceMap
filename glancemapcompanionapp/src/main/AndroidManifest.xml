@@ -292,7 +292,7 @@
             android:exported="false" />
 
         <service
-            android:name=".map.PhoneOfflineBundleDownloadService"
+            android:name=".map.offline.bundle.PhoneOfflineBundleDownloadService"
             android:foregroundServiceType="dataSync"
             android:exported="false" />
 
@@ -302,7 +302,7 @@
             android:exported="false" />
 
         <service
-            android:name=".map.PhoneRecordingService"
+            android:name=".map.recording.PhoneRecordingService"
             android:foregroundServiceType="location"
             android:exported="false" />
 

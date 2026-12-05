@@ -1,9 +1,15 @@
 package com.glancemap.glancemapcompanionapp.map
 
+import com.glancemap.glancemapcompanionapp.map.camera.PhoneMapCameraState
 import com.glancemap.glancemapcompanionapp.map.comparison.PhoneMapComparisonHandover
 import com.glancemap.glancemapcompanionapp.map.compass.phoneMapCompassPresentation
+import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapCameraCommand
+import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapFollowMode
+import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapMode
+import com.glancemap.glancemapcompanionapp.map.gestures.PhoneMapZoomHold
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxOverlay
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
+import com.glancemap.glancemapcompanionapp.map.location.PhoneMapLocation
 import com.glancemap.glancemapcompanionapp.map.maplibre.GpxOverlayState
 import com.glancemap.glancemapcompanionapp.map.maplibre.MapLocationState
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapOfflineCallbackActions
@@ -18,6 +24,7 @@ import com.glancemap.glancemapcompanionapp.map.offline.phoneMapOfflineBaseSurfac
 import com.glancemap.glancemapcompanionapp.map.offline.phoneMapOfflineComparisonRendererPresentation
 import com.glancemap.glancemapcompanionapp.map.offline.phoneMapOfflineComparisonSurfaceState
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiSettings
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettings
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

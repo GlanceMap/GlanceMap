@@ -1,6 +1,6 @@
 package com.glancemap.glancemapcompanionapp.map.recording
 
-import com.glancemap.glancemapcompanionapp.map.PhoneActivityProfile
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.recording.RecordingCallbackGapTracker
 import com.glancemap.trailcore.recording.RecordingDelayedDeliveryEvidence

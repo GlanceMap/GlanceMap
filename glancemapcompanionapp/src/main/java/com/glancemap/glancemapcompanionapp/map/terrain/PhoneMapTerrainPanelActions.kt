@@ -1,12 +1,12 @@
 package com.glancemap.glancemapcompanionapp.map.terrain
 
 import androidx.compose.runtime.MutableState
-import com.glancemap.glancemapcompanionapp.map.OnlineMapProvider
-import com.glancemap.glancemapcompanionapp.map.PhoneMapSettings
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapSource
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeConfig
+import com.glancemap.glancemapcompanionapp.map.render.OnlineMapProvider
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettings
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 import com.glancemap.glancemapcompanionapp.map.worldwind.PHONE_WORLDWIND_DEFAULT_TILT_DEGREES
 import com.glancemap.glancemapcompanionapp.map.worldwind.PhoneWorldWindPreview

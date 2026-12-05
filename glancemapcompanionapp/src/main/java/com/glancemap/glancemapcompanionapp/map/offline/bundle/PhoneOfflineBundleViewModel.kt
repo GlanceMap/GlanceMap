@@ -3,8 +3,6 @@ package com.glancemap.glancemapcompanionapp.map.offline.bundle
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.glancemap.glancemapcompanionapp.map.PhoneOfflineBundleDownloadClient
-import com.glancemap.glancemapcompanionapp.map.PhoneOfflineBundleDownloadRuntime
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMapStore
 import com.glancemap.glancemapcompanionapp.map.phoneMapDataSelection

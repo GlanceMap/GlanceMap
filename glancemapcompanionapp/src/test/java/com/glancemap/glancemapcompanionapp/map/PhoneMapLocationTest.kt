@@ -1,5 +1,10 @@
 package com.glancemap.glancemapcompanionapp.map
 
+import com.glancemap.glancemapcompanionapp.map.location.PhoneMapLocation
+import com.glancemap.glancemapcompanionapp.map.location.PhoneMapLocationCallbackCounts
+import com.glancemap.glancemapcompanionapp.map.location.PhoneMapLocationSubscription
+import com.glancemap.glancemapcompanionapp.map.location.PhoneMapLocationUpdateReason
+import com.glancemap.glancemapcompanionapp.map.location.toAndroidLocationMetadata
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

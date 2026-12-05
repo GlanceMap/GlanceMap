@@ -1,6 +1,6 @@
 package com.glancemap.glancemapcompanionapp.map.mapsforge
 
-import com.glancemap.glancemapcompanionapp.map.PhoneMapCoordinate
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.geo.haversineDistanceMeters
 import com.glancemap.trailcore.poi.PoiSemantics

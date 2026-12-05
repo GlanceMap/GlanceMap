@@ -1,6 +1,5 @@
 package com.glancemap.glancemapcompanionapp.map.recording
 
-import com.glancemap.glancemapcompanionapp.map.PhoneRecordingDraft
 import com.glancemap.glancemapcompanionapp.map.mapsforge.matches
 import com.glancemap.trailcore.recording.RecordingPoint
 import com.google.gson.Gson

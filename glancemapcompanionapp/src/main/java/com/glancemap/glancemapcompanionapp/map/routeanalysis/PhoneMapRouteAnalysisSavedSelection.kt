@@ -1,12 +1,12 @@
 package com.glancemap.glancemapcompanionapp.map.routeanalysis
 
 import androidx.compose.runtime.saveable.mapSaver
-import com.glancemap.glancemapcompanionapp.map.PhoneGeneralSettings
-import com.glancemap.glancemapcompanionapp.map.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxItem
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxTrack
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.fraction
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
 import java.nio.ByteBuffer
 import java.security.MessageDigest
 import java.util.Locale

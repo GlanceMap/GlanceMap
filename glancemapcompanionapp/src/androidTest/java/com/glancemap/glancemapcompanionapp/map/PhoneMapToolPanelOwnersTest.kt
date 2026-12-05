@@ -14,8 +14,12 @@ import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxUiState
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxViewModel
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeCatalog
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiSettings
+import com.glancemap.glancemapcompanionapp.map.render.PhoneMapRendererCatalog
 import com.glancemap.glancemapcompanionapp.map.routeanalysis.PhoneMapRouteAnalysisState
 import com.glancemap.glancemapcompanionapp.map.routeanalysis.rememberPhoneMapRouteAnalysisState
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettings
+import com.glancemap.glancemapcompanionapp.map.settings.rememberPhoneMapPreferences
+import com.glancemap.glancemapcompanionapp.map.source.rememberPhoneMapFileServices
 import com.glancemap.glancemapcompanionapp.map.terrain.PhoneMapTerrainPanelSlots
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 import com.glancemap.glancemapcompanionapp.map.worldwind.PhoneWorldWindPreview

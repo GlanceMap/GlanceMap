@@ -1,8 +1,8 @@
 package com.glancemap.glancemapcompanionapp.map.mapsforge
 
-import com.glancemap.glancemapcompanionapp.map.PhoneMapFollowMode
 import com.glancemap.glancemapcompanionapp.map.compass.normalizePhoneHeadingDegrees
 import com.glancemap.glancemapcompanionapp.map.compass.phoneMapBearingNeedsSync
+import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapFollowMode
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeConfig
 
 /** The exact Mapsforge readiness boundary used by the proven Wear renderer lifecycle. */

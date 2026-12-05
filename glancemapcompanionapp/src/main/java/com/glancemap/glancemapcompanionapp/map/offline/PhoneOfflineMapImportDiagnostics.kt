@@ -1,7 +1,7 @@
 package com.glancemap.glancemapcompanionapp.map.offline
 
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
-import com.glancemap.glancemapcompanionapp.map.summary
+import com.glancemap.glancemapcompanionapp.map.layers.summary
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicReference
 

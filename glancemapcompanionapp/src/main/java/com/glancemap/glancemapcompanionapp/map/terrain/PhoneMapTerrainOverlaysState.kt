@@ -3,18 +3,18 @@ package com.glancemap.glancemapcompanionapp.map.terrain
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
-import com.glancemap.glancemapcompanionapp.map.PhoneMapCommonOverlayActions
-import com.glancemap.glancemapcompanionapp.map.PhoneMapCommonOverlayState
-import com.glancemap.glancemapcompanionapp.map.PhoneMapCommonOverlays
-import com.glancemap.glancemapcompanionapp.map.PhoneMapLiveMetricsPosition
-import com.glancemap.glancemapcompanionapp.map.PhoneMapLocation
-import com.glancemap.glancemapcompanionapp.map.PhoneMapMode
-import com.glancemap.glancemapcompanionapp.map.PhoneMapNotice
-import com.glancemap.glancemapcompanionapp.map.PhoneMapSettings
-import com.glancemap.glancemapcompanionapp.map.phoneMapLiveMetrics
+import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapMode
+import com.glancemap.glancemapcompanionapp.map.controls.phoneMapLiveMetrics
+import com.glancemap.glancemapcompanionapp.map.location.PhoneMapLocation
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapLiveMetricsPosition
+import com.glancemap.glancemapcompanionapp.map.overlays.PhoneMapCommonOverlayActions
+import com.glancemap.glancemapcompanionapp.map.overlays.PhoneMapCommonOverlayState
+import com.glancemap.glancemapcompanionapp.map.overlays.PhoneMapCommonOverlays
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapSelectionOverlayActions
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapSelectionOverlayState
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapSelectionOverlays
+import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapNotice
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettings
 
 internal data class PhoneMapTerrainOverlaysState(
     val common: PhoneMapCommonOverlayState,

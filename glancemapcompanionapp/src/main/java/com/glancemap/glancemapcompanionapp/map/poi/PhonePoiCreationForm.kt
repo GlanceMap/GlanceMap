@@ -33,9 +33,9 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.PhoneMapCoordinate
-import com.glancemap.glancemapcompanionapp.map.PhoneMapPopupStat
-import com.glancemap.glancemapcompanionapp.map.PhoneMapPopupStatChips
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
+import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPopupStat
+import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPopupStatChips
 import java.util.Locale
 
 @Composable

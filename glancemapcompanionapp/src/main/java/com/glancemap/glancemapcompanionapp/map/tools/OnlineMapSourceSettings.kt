@@ -39,12 +39,12 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.PhoneMapRendererCatalog
-import com.glancemap.glancemapcompanionapp.map.PhoneMapSettings
-import com.glancemap.glancemapcompanionapp.map.PhoneOnlineMapSource
-import com.glancemap.glancemapcompanionapp.map.dropIndex
-import com.glancemap.glancemapcompanionapp.map.normalizePhoneOnlineSourceOrder
-import com.glancemap.glancemapcompanionapp.map.reorderPhoneOnlineSourceOrder
+import com.glancemap.glancemapcompanionapp.map.layers.dropIndex
+import com.glancemap.glancemapcompanionapp.map.render.PhoneMapRendererCatalog
+import com.glancemap.glancemapcompanionapp.map.render.PhoneOnlineMapSource
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettings
+import com.glancemap.glancemapcompanionapp.map.settings.normalizePhoneOnlineSourceOrder
+import com.glancemap.glancemapcompanionapp.map.settings.reorderPhoneOnlineSourceOrder
 import kotlin.math.roundToInt
 
 /** Matches the panel column spacing, so a dragged row moves by one full row pitch. */

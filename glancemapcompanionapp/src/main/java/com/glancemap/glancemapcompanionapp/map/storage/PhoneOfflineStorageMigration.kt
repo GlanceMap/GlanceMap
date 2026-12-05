@@ -3,6 +3,7 @@ package com.glancemap.glancemapcompanionapp.map.storage
 import android.content.Context
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDownloadDiagnostics
+import com.glancemap.glancemapcompanionapp.map.controls.labelResource
 import com.glancemap.glancemapcompanionapp.map.mapsforge.matches
 import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorageMigrationJournalStore.readJournal
 import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorageMigrationJournalStore.readManifest

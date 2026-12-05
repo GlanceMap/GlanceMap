@@ -12,11 +12,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.PhoneActivityProfile
-import com.glancemap.glancemapcompanionapp.map.PhoneGeneralSettings
-import com.glancemap.glancemapcompanionapp.map.PhoneMapLocation
-import com.glancemap.glancemapcompanionapp.map.PhoneMapLocationContext
-import com.glancemap.glancemapcompanionapp.map.PhoneRecordingService
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
 import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceDraftStore
 import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceMessage
@@ -24,7 +19,12 @@ import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceRouteDraft
 import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceSessionStore
 import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceUiState
 import com.glancemap.glancemapcompanionapp.map.guidance.phoneGuidanceEtaConfig
+import com.glancemap.glancemapcompanionapp.map.location.PhoneMapLocation
+import com.glancemap.glancemapcompanionapp.map.recording.PhoneMapLocationContext
+import com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingService
 import com.glancemap.glancemapcompanionapp.map.search.PhoneMapSearchResult
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRepository
 import com.glancemap.glancemapcompanionapp.routing.PhoneBRouterRoutePlanner
 import com.glancemap.trailcore.geo.GeoPoint

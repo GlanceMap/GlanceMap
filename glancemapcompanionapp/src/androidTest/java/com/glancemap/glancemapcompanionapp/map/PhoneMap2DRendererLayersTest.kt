@@ -10,6 +10,10 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapSource
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
+import com.glancemap.glancemapcompanionapp.map.render.PhoneMap2DRendererLayers
+import com.glancemap.glancemapcompanionapp.map.render.PhoneMap2DRendererSlots
+import com.glancemap.glancemapcompanionapp.map.render.PhoneMap2DRendererState
+import com.glancemap.glancemapcompanionapp.map.render.PhoneOnlineMapSource
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapComparisonLayer
 import org.junit.Assert.assertEquals
 import org.junit.Rule

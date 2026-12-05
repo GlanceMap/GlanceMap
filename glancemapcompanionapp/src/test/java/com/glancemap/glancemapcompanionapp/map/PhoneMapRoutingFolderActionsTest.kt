@@ -1,5 +1,9 @@
 package com.glancemap.glancemapcompanionapp.map
 
+import com.glancemap.glancemapcompanionapp.map.source.PhoneMapRoutingFolderActions
+import com.glancemap.glancemapcompanionapp.map.source.PhoneMapRoutingFolderDependencies
+import com.glancemap.glancemapcompanionapp.map.source.PhoneRoutingFolderError
+import com.glancemap.glancemapcompanionapp.map.source.PhoneRoutingFolderSyncResult
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test

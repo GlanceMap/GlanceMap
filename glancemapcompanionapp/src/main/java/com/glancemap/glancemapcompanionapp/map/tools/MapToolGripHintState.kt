@@ -38,7 +38,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.PhoneMapSettingsPreferences
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettingsPreferences
 
 /** The one-time hint explaining the toolbar resize grip; dismissing it hides it for good. */
 @Stable

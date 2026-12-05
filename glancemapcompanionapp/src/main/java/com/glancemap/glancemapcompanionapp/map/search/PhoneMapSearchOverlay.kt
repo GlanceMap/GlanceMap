@@ -12,9 +12,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.PhoneMapCoordinate
-import com.glancemap.glancemapcompanionapp.map.PhoneMapPlaceCard
 import com.glancemap.glancemapcompanionapp.map.mapsforge.phoneMapPlaceShortcuts
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
+import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPlaceCard
 
 @Composable
 internal fun BoxScope.PhoneMapSearchOverlay(

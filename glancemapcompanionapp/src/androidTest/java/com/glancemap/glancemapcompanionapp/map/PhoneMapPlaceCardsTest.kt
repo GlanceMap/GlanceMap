@@ -17,6 +17,13 @@ import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapFeature
 import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapFeatureKind
 import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapFeatureType
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoi
+import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPlaceCardSlots
+import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPlaceCards
+import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPlaceCardsActions
+import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPlaceCardsState
+import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPlaceOverlayInputs
+import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPlaceOverlaySlots
+import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPlaceOverlays
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.poi.PoiType

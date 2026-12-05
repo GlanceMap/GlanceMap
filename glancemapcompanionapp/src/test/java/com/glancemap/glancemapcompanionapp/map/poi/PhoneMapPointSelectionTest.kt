@@ -1,10 +1,10 @@
 package com.glancemap.glancemapcompanionapp.map.poi
 
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.PhoneGeneralSettings
-import com.glancemap.glancemapcompanionapp.map.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.comparison.closed
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
+import com.glancemap.glancemapcompanionapp.map.layers.summary
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.routetools.PhoneRouteCreationMode
 import com.glancemap.glancemapcompanionapp.map.routetools.PhoneRouteDraft
 import com.glancemap.glancemapcompanionapp.map.routetools.PhoneRouteModificationMode
@@ -20,7 +20,7 @@ import com.glancemap.glancemapcompanionapp.map.routetools.mapRouteCreationPoints
 import com.glancemap.glancemapcompanionapp.map.routetools.phoneRoutePanelAction
 import com.glancemap.glancemapcompanionapp.map.routetools.rememberedRouteMode
 import com.glancemap.glancemapcompanionapp.map.routetools.returningToStart
-import com.glancemap.glancemapcompanionapp.map.summary
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.profile.TrailPoint
 import org.junit.Assert.assertEquals

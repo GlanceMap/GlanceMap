@@ -1,7 +1,7 @@
 package com.glancemap.glancemapcompanionapp.map.offline
 
-import com.glancemap.glancemapcompanionapp.map.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.defaultPhoneMapCamera
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

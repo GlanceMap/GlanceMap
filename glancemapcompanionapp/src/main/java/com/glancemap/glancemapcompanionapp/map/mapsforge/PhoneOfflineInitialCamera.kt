@@ -1,11 +1,11 @@
 package com.glancemap.glancemapcompanionapp.map.mapsforge
 
-import com.glancemap.glancemapcompanionapp.map.PHONE_MAPLIBRE_CAMERA_TILE_SIZE_PX
-import com.glancemap.glancemapcompanionapp.map.PHONE_MAP_DEFAULT_ZOOM
+import com.glancemap.glancemapcompanionapp.map.camera.PHONE_MAPLIBRE_CAMERA_TILE_SIZE_PX
+import com.glancemap.glancemapcompanionapp.map.camera.phoneMapsforgeZoomForGroundResolution
+import com.glancemap.glancemapcompanionapp.map.camera.phoneMapsforgeZoomForMapLibreZoom
+import com.glancemap.glancemapcompanionapp.map.controls.PHONE_MAP_DEFAULT_ZOOM
+import com.glancemap.glancemapcompanionapp.map.controls.requestedZoom
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
-import com.glancemap.glancemapcompanionapp.map.phoneMapsforgeZoomForGroundResolution
-import com.glancemap.glancemapcompanionapp.map.phoneMapsforgeZoomForMapLibreZoom
-import com.glancemap.glancemapcompanionapp.map.requestedZoom
 import org.mapsforge.core.model.BoundingBox
 import org.mapsforge.core.model.LatLong
 import org.mapsforge.core.model.MapPosition

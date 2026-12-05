@@ -1,7 +1,7 @@
 package com.glancemap.glancemapcompanionapp.map.poi
 
 import androidx.compose.runtime.mutableStateOf
-import com.glancemap.glancemapcompanionapp.map.PhoneMapCoordinate
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.runBlocking

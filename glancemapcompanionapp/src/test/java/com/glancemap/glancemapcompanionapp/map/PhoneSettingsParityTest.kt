@@ -17,6 +17,10 @@ import com.glancemap.glancemapcompanionapp.map.guidance.phoneGuidancePopupVisibl
 import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneMapsforgeBaseLayerIdentity
 import com.glancemap.glancemapcompanionapp.map.mapsforge.phoneMapsforgeTileCacheId
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeCatalog
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneFullscreenControl
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapLabelSize
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettings
 import com.glancemap.trailcore.guidance.TrailGuidanceMode
 import com.glancemap.trailcore.guidance.TrailGuidanceState
 import com.glancemap.trailcore.recording.RecordingElevationProfileConfig

@@ -1,6 +1,6 @@
 package com.glancemap.glancemapcompanionapp.map.worldwind
 
-import com.glancemap.glancemapcompanionapp.map.OnlineMapProvider
+import com.glancemap.glancemapcompanionapp.map.render.OnlineMapProvider
 import okhttp3.Protocol
 import okhttp3.Request
 import okhttp3.Response

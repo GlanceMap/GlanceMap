@@ -5,6 +5,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.search.PhoneMapSearchActions
 import com.glancemap.glancemapcompanionapp.map.search.PhoneMapSearchPanel
 import com.glancemap.glancemapcompanionapp.map.search.PhoneMapSearchReply

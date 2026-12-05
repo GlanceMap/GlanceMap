@@ -6,6 +6,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.glancemap.glancemapcompanionapp.map.camera.PhoneMapStartCenterContext
+import com.glancemap.glancemapcompanionapp.map.camera.PhoneMapStartCenterEffects
+import com.glancemap.glancemapcompanionapp.map.camera.PhoneMapStartCenterInputs
+import com.glancemap.glancemapcompanionapp.map.camera.PhoneMapStartCenterMemory
+import com.glancemap.glancemapcompanionapp.map.camera.PhoneMapStartLocationInputs
+import com.glancemap.glancemapcompanionapp.map.camera.PhoneMapStartupFallback
+import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapMode
+import com.glancemap.glancemapcompanionapp.map.location.PhoneMapLocation
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

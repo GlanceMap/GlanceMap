@@ -1,8 +1,8 @@
 package com.glancemap.glancemapcompanionapp.map.offline
 
-import com.glancemap.glancemapcompanionapp.map.OnlineMapProvider
-import com.glancemap.glancemapcompanionapp.map.PhoneOnlineMapPreviewTile
-import com.glancemap.glancemapcompanionapp.map.onlineMapPreviewTile
+import com.glancemap.glancemapcompanionapp.map.online.PhoneOnlineMapPreviewTile
+import com.glancemap.glancemapcompanionapp.map.online.onlineMapPreviewTile
+import com.glancemap.glancemapcompanionapp.map.render.OnlineMapProvider
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

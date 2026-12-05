@@ -1,9 +1,9 @@
 package com.glancemap.glancemapcompanionapp.map.maplibre
 
-import com.glancemap.glancemapcompanionapp.map.PHONE_MAP_MEASUREMENT_CASING_WIDTH
-import com.glancemap.glancemapcompanionapp.map.PHONE_MAP_MEASUREMENT_LINE_WIDTH
-import com.glancemap.glancemapcompanionapp.map.PhoneMapDistanceMeasurement
-import com.glancemap.glancemapcompanionapp.map.PhoneMapMeasurementPalette
+import com.glancemap.glancemapcompanionapp.map.measure.PHONE_MAP_MEASUREMENT_CASING_WIDTH
+import com.glancemap.glancemapcompanionapp.map.measure.PHONE_MAP_MEASUREMENT_LINE_WIDTH
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapDistanceMeasurement
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapMeasurementPalette
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.layers.LineLayer
 import org.maplibre.android.style.layers.Property

@@ -13,6 +13,7 @@ import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.search.PhoneMapSearchActions
 import com.glancemap.glancemapcompanionapp.map.search.PhoneMapSearchControlState
 import com.glancemap.glancemapcompanionapp.map.search.PhoneMapSearchOverlay

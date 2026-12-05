@@ -1,5 +1,9 @@
 package com.glancemap.glancemapcompanionapp.map
 
+import com.glancemap.glancemapcompanionapp.map.gestures.PhoneMapLongPressActions
+import com.glancemap.glancemapcompanionapp.map.gestures.handlePhoneMapLongPress
+import com.glancemap.glancemapcompanionapp.map.gestures.handlePhoneMapMissionLongPress
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

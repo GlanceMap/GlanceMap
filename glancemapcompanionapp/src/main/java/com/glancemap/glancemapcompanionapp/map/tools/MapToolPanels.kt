@@ -42,18 +42,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.localization.PhoneLanguagePicker
-import com.glancemap.glancemapcompanionapp.map.MAX_PHONE_BACKPACK_WEIGHT_KG
-import com.glancemap.glancemapcompanionapp.map.MAX_PHONE_BIKE_WEIGHT_KG
-import com.glancemap.glancemapcompanionapp.map.MAX_PHONE_USER_WEIGHT_KG
-import com.glancemap.glancemapcompanionapp.map.MIN_PHONE_BACKPACK_WEIGHT_KG
-import com.glancemap.glancemapcompanionapp.map.MIN_PHONE_BIKE_WEIGHT_KG
-import com.glancemap.glancemapcompanionapp.map.MIN_PHONE_USER_WEIGHT_KG
-import com.glancemap.glancemapcompanionapp.map.MapToolsLayerPanel
-import com.glancemap.glancemapcompanionapp.map.PhoneActivityProfile
-import com.glancemap.glancemapcompanionapp.map.PhoneGeneralSettings
-import com.glancemap.glancemapcompanionapp.map.PhoneMapRendererCatalog
-import com.glancemap.glancemapcompanionapp.map.PhoneOnlineMapSource
-import com.glancemap.glancemapcompanionapp.map.mapToolsSettingsMaintenance
+import com.glancemap.glancemapcompanionapp.map.layers.MapToolsLayerPanel
+import com.glancemap.glancemapcompanionapp.map.layers.rememberPhoneLayerPreferences
+import com.glancemap.glancemapcompanionapp.map.layers.summary
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapSource
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeCatalog
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleContentsRequest
@@ -61,9 +52,18 @@ import com.glancemap.glancemapcompanionapp.map.offline.localizedLabel
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiSource
 import com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingGpsGeneralSettings
 import com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingPanel
-import com.glancemap.glancemapcompanionapp.map.rememberPhoneLayerPreferences
+import com.glancemap.glancemapcompanionapp.map.render.PhoneMapRendererCatalog
+import com.glancemap.glancemapcompanionapp.map.render.PhoneOnlineMapSource
+import com.glancemap.glancemapcompanionapp.map.settings.MAX_PHONE_BACKPACK_WEIGHT_KG
+import com.glancemap.glancemapcompanionapp.map.settings.MAX_PHONE_BIKE_WEIGHT_KG
+import com.glancemap.glancemapcompanionapp.map.settings.MAX_PHONE_USER_WEIGHT_KG
+import com.glancemap.glancemapcompanionapp.map.settings.MIN_PHONE_BACKPACK_WEIGHT_KG
+import com.glancemap.glancemapcompanionapp.map.settings.MIN_PHONE_BIKE_WEIGHT_KG
+import com.glancemap.glancemapcompanionapp.map.settings.MIN_PHONE_USER_WEIGHT_KG
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
+import com.glancemap.glancemapcompanionapp.map.settings.mapToolsSettingsMaintenance
 import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorageLocation
-import com.glancemap.glancemapcompanionapp.map.summary
 
 @Composable
 internal fun MapToolPanelContent(

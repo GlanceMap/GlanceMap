@@ -6,6 +6,13 @@ import com.glancemap.glancemapcompanionapp.map.compass.PhoneCompassSensorSource
 import com.glancemap.glancemapcompanionapp.map.compass.PhoneCompassSettings
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleViewModel
+import com.glancemap.glancemapcompanionapp.map.render.PhoneOnlineMapSource
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapPreferences
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettings
+import com.glancemap.glancemapcompanionapp.map.source.PhoneMapFilePickerHandlers
+import com.glancemap.glancemapcompanionapp.map.source.PhoneMapFilePickers
+import com.glancemap.glancemapcompanionapp.map.source.PhoneMapFileServices
+import com.glancemap.glancemapcompanionapp.map.source.PhoneMapFolderActions
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsMapsActions
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 import kotlinx.coroutines.CoroutineScope

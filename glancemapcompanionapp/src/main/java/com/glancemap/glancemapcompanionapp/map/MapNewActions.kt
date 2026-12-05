@@ -53,6 +53,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingSessionStore
 import com.glancemap.glancemapcompanionapp.map.recording.phoneRecordingActiveColor
 import com.glancemap.glancemapcompanionapp.map.recording.phoneRecordingPausedColor
 import com.glancemap.glancemapcompanionapp.map.recording.phoneRecordingPausedContentColor

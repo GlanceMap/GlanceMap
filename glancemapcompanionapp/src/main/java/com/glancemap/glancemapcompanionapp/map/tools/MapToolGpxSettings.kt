@@ -15,7 +15,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.PhoneSourceFolder
 import com.glancemap.glancemapcompanionapp.map.gpx.MAX_PHONE_GPX_DOWNHILL_VERTICAL_METERS_PER_HOUR
 import com.glancemap.glancemapcompanionapp.map.gpx.MAX_PHONE_GPX_FLAT_SPEED_METERS_PER_SECOND
 import com.glancemap.glancemapcompanionapp.map.gpx.MAX_PHONE_GPX_UPHILL_VERTICAL_METERS_PER_HOUR
@@ -28,9 +27,10 @@ import com.glancemap.glancemapcompanionapp.map.gpx.PhoneGpxGeneralAppearanceSett
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneGpxToolsSettings
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxColorMode
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
-import com.glancemap.glancemapcompanionapp.map.rememberPhoneSourceFolderFileCount
-import com.glancemap.glancemapcompanionapp.map.rememberPhoneSourceFolderPath
-import com.glancemap.glancemapcompanionapp.map.summary
+import com.glancemap.glancemapcompanionapp.map.layers.summary
+import com.glancemap.glancemapcompanionapp.map.source.PhoneSourceFolder
+import com.glancemap.glancemapcompanionapp.map.source.rememberPhoneSourceFolderFileCount
+import com.glancemap.glancemapcompanionapp.map.source.rememberPhoneSourceFolderPath
 import kotlin.math.roundToInt
 
 private const val KMPH_TO_MPS = 1f / 3.6f

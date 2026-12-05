@@ -1,11 +1,13 @@
 package com.glancemap.glancemapcompanionapp.map
 
 import androidx.compose.runtime.mutableStateOf
+import com.glancemap.glancemapcompanionapp.map.controls.phoneMapNoticeActions
 import com.glancemap.glancemapcompanionapp.map.maplibre.PhoneMapLibreErrorCategory
 import com.glancemap.glancemapcompanionapp.map.maplibre.PhoneMapLibreRenderError
 import com.glancemap.glancemapcompanionapp.map.maplibre.PhoneMapLibreRenderErrorState
 import com.glancemap.glancemapcompanionapp.map.maplibre.PhoneMapLibreRendererRole
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMapError
+import com.glancemap.glancemapcompanionapp.map.render.PhoneOnlineMapSource
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

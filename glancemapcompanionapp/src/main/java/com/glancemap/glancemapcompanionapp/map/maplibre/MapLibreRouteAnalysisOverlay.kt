@@ -1,6 +1,6 @@
 package com.glancemap.glancemapcompanionapp.map.maplibre
 
-import com.glancemap.glancemapcompanionapp.map.PhoneMapCoordinate
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.routeanalysis.PhoneMapRouteAnalysis
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.expressions.Expression
@@ -59,7 +59,7 @@ internal fun Style.renderRouteAnalysisMarkers(analysis: PhoneMapRouteAnalysis?) 
     }
 }
 
-private fun com.glancemap.glancemapcompanionapp.map.PhoneMapCoordinate.toFeature(color: String): Feature =
+private fun PhoneMapCoordinate.toFeature(color: String): Feature =
     Feature.fromGeometry(Point.fromLngLat(longitude, latitude)).also { feature ->
         feature.addStringProperty(ROUTE_ANALYSIS_COLOR_PROPERTY, color)
     }

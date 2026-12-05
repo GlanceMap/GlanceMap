@@ -1,8 +1,8 @@
 package com.glancemap.glancemapcompanionapp.map.compass
 
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
-import com.glancemap.glancemapcompanionapp.map.PhoneCompassOrientationSample
-import com.glancemap.glancemapcompanionapp.map.PhoneMapNorthReferenceMode
+import com.glancemap.glancemapcompanionapp.map.diagnostics.PhoneCompassOrientationSample
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapNorthReferenceMode
 import java.util.concurrent.atomic.AtomicReference
 
 /** Small, redacted snapshot of the companion compass path for an explicit debug capture. */

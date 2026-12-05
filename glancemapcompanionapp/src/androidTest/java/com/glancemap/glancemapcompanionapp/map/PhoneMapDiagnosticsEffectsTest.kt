@@ -9,7 +9,15 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
+import com.glancemap.glancemapcompanionapp.map.camera.PhoneMapCameraState
+import com.glancemap.glancemapcompanionapp.map.diagnostics.PhoneMapCaptureDiagnosticsState
+import com.glancemap.glancemapcompanionapp.map.diagnostics.PhoneMapDiagnosticSnapshotInputs
+import com.glancemap.glancemapcompanionapp.map.diagnostics.PhoneMapDiagnosticsEffects
+import com.glancemap.glancemapcompanionapp.map.diagnostics.PhoneMapFeatureDiagnosticInputs
+import com.glancemap.glancemapcompanionapp.map.diagnostics.PhoneMapStateDiagnostics
+import com.glancemap.glancemapcompanionapp.map.location.PhoneMapLocationSource
 import com.glancemap.glancemapcompanionapp.map.maplibre.MapRuntime
+import com.glancemap.glancemapcompanionapp.map.render.PhoneOnlineMapSource
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 import org.junit.After
 import org.junit.Assert.assertEquals

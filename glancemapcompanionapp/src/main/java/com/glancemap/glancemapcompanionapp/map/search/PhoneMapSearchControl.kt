@@ -52,9 +52,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.PHONE_MAP_SCALE_TARGET_RATIO
-import com.glancemap.glancemapcompanionapp.map.PhoneMapScaleIndicator
-import com.glancemap.glancemapcompanionapp.map.calculatePhoneMapScaleIndicator
+import com.glancemap.glancemapcompanionapp.map.controls.PHONE_MAP_SCALE_TARGET_RATIO
+import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapScaleIndicator
+import com.glancemap.glancemapcompanionapp.map.controls.calculatePhoneMapScaleIndicator
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
 
 @Composable

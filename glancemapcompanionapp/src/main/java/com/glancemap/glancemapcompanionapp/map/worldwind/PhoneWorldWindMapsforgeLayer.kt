@@ -6,7 +6,6 @@ import android.graphics.BitmapFactory
 import android.os.SystemClock
 import android.util.Log
 import com.glancemap.glancemapcompanionapp.BuildConfig
-import com.glancemap.glancemapcompanionapp.map.PhoneWorldWindActivity
 import com.glancemap.glancemapcompanionapp.map.comparison.closed
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeCatalog

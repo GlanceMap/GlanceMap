@@ -7,13 +7,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.PhoneMapNorthReferenceMode
 import com.glancemap.glancemapcompanionapp.map.compass.PhoneCompassHeadingSourceMode
 import com.glancemap.glancemapcompanionapp.map.compass.PhoneCompassPipeline
 import com.glancemap.glancemapcompanionapp.map.compass.PhoneCompassProviderMode
 import com.glancemap.glancemapcompanionapp.map.compass.PhoneCompassSettingsMode
-import com.glancemap.glancemapcompanionapp.map.labelResource
+import com.glancemap.glancemapcompanionapp.map.controls.labelResource
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.labelResource
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapNorthReferenceMode
 import com.glancemap.glancemapcompanionapp.map.storage.labelResource
 
 @Composable

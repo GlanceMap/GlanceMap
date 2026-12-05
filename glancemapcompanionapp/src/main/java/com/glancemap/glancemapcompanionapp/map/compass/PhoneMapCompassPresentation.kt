@@ -1,7 +1,7 @@
 package com.glancemap.glancemapcompanionapp.map.compass
 
-import com.glancemap.glancemapcompanionapp.map.PhoneMapMode
-import com.glancemap.glancemapcompanionapp.map.PhoneMapOrientation
+import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapMode
+import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapOrientation
 import kotlin.math.abs
 
 /** Renderer-neutral compass values; renderer adapters own their SDK-specific bearing conventions. */

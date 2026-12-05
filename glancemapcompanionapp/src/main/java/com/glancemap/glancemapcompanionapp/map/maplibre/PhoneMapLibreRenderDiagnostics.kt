@@ -5,8 +5,8 @@ import android.content.Context
 import android.os.Debug
 import android.os.SystemClock
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
-import com.glancemap.glancemapcompanionapp.map.PhoneOnlineMapSource
 import com.glancemap.glancemapcompanionapp.map.mapsforge.matches
+import com.glancemap.glancemapcompanionapp.map.render.PhoneOnlineMapSource
 import org.maplibre.android.maps.MapView
 import java.util.concurrent.atomic.AtomicLong
 

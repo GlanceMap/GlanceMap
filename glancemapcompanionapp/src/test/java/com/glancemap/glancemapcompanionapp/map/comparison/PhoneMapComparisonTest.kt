@@ -1,18 +1,18 @@
 package com.glancemap.glancemapcompanionapp.map.comparison
 
-import com.glancemap.glancemapcompanionapp.map.PHONE_MAPLIBRE_CAMERA_TILE_SIZE_PX
-import com.glancemap.glancemapcompanionapp.map.PhoneOnlineMapSource
-import com.glancemap.glancemapcompanionapp.map.comparisonLayerOptions
+import com.glancemap.glancemapcompanionapp.map.camera.PHONE_MAPLIBRE_CAMERA_TILE_SIZE_PX
+import com.glancemap.glancemapcompanionapp.map.camera.phoneGroundResolutionMetersPerPixel
+import com.glancemap.glancemapcompanionapp.map.camera.phoneMapLibreZoomForGroundResolution
+import com.glancemap.glancemapcompanionapp.map.camera.phoneMapsforgeZoomForGroundResolution
+import com.glancemap.glancemapcompanionapp.map.camera.phoneMapsforgeZoomForMapLibreZoom
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapRouteSegment
+import com.glancemap.glancemapcompanionapp.map.layers.comparisonLayerOptions
 import com.glancemap.glancemapcompanionapp.map.maplibre.phoneMapGpxFitIsStillEligible
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapSource
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMapError
-import com.glancemap.glancemapcompanionapp.map.phoneGroundResolutionMetersPerPixel
-import com.glancemap.glancemapcompanionapp.map.phoneMapLibreZoomForGroundResolution
-import com.glancemap.glancemapcompanionapp.map.phoneMapsforgeZoomForGroundResolution
-import com.glancemap.glancemapcompanionapp.map.phoneMapsforgeZoomForMapLibreZoom
+import com.glancemap.glancemapcompanionapp.map.render.PhoneOnlineMapSource
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapComparisonLayer
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapComparisonState
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState

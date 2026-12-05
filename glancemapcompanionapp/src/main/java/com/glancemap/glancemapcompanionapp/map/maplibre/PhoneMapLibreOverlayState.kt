@@ -1,9 +1,9 @@
 package com.glancemap.glancemapcompanionapp.map.maplibre
 
 import androidx.compose.runtime.Composable
-import com.glancemap.glancemapcompanionapp.map.PhoneMapDistanceMeasurement
 import com.glancemap.glancemapcompanionapp.map.comparison.phoneMapComparisonBaseGpxSegments
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapRouteSegment
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapDistanceMeasurement
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoi
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiSettings
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPointSelectionMarker

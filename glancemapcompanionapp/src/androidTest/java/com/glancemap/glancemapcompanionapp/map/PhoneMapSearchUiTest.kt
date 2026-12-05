@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
 import com.glancemap.glancemapcompanionapp.map.search.PhoneMapSearchActions
 import com.glancemap.glancemapcompanionapp.map.search.PhoneMapSearchControl
@@ -41,6 +42,7 @@ import com.glancemap.glancemapcompanionapp.map.search.PhoneMapSearchReply
 import com.glancemap.glancemapcompanionapp.map.search.PhoneMapSearchResult
 import com.glancemap.glancemapcompanionapp.map.search.PhoneMapSearchUiState
 import com.glancemap.glancemapcompanionapp.map.search.phoneMapSearchResultSaver
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettingsPreferences
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

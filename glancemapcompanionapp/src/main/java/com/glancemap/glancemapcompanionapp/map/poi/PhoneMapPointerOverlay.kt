@@ -16,9 +16,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.PhoneMapCoordinate
-import com.glancemap.glancemapcompanionapp.map.PhoneMapPopupAction
-import com.glancemap.glancemapcompanionapp.map.PhoneMapPromptCard
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
+import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPopupAction
+import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPromptCard
 import com.glancemap.glancemapcompanionapp.ui.theme.TrailGreen40
 import com.glancemap.glancemapcompanionapp.weather.WeatherMapSelectionCard
 

@@ -10,13 +10,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.glancemap.glancemapcompanionapp.map.*
-import com.glancemap.glancemapcompanionapp.map.PhoneMapRendererCatalog
-import com.glancemap.glancemapcompanionapp.map.PhoneMapSettings
-import com.glancemap.glancemapcompanionapp.map.PhoneOnlineMapSource
 import com.glancemap.glancemapcompanionapp.map.compass.PhoneSensorCapabilities
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxItem
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxTrack
+import com.glancemap.glancemapcompanionapp.map.layers.summary
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapSource
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeCatalog
@@ -24,7 +22,9 @@ import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneInstalledBund
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleHealth
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleStatus
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiSource
-import com.glancemap.glancemapcompanionapp.map.summary
+import com.glancemap.glancemapcompanionapp.map.render.PhoneMapRendererCatalog
+import com.glancemap.glancemapcompanionapp.map.render.PhoneOnlineMapSource
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettings
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsGeneralState
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsGpxState
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsLayerState

@@ -50,7 +50,7 @@ import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryItem
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryOrganization
-import com.glancemap.glancemapcompanionapp.map.PhoneMapCardHeader
+import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapCardHeader
 import com.glancemap.glancemapcompanionapp.transfer.WatchNode
 
 /** The watch row: hidden without a watch, disabled while the watch can't take files. */

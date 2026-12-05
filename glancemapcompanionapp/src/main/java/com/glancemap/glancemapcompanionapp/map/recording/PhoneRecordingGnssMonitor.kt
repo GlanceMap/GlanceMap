@@ -6,7 +6,7 @@ import android.location.LocationManager
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
-import com.glancemap.glancemapcompanionapp.map.summary
+import com.glancemap.glancemapcompanionapp.map.layers.summary
 
 /**
  * Diagnostics-only view of the phone's GNSS engine while the recording or guidance service holds

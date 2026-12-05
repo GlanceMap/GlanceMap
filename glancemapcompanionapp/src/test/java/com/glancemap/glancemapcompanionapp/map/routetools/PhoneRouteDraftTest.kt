@@ -1,6 +1,6 @@
 package com.glancemap.glancemapcompanionapp.map.routetools
 
-import com.glancemap.glancemapcompanionapp.map.summary
+import com.glancemap.glancemapcompanionapp.map.layers.summary
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.profile.TrailGuidanceHint
 import com.glancemap.trailcore.profile.TrailGuidanceHintSource

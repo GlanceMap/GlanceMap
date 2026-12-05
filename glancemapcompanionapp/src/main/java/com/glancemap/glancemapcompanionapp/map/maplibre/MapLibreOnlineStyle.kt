@@ -1,6 +1,6 @@
 package com.glancemap.glancemapcompanionapp.map.maplibre
 
-import com.glancemap.glancemapcompanionapp.map.OnlineMapProvider
+import com.glancemap.glancemapcompanionapp.map.render.OnlineMapProvider
 import com.google.gson.JsonArray
 import com.google.gson.JsonParser
 import org.maplibre.android.maps.Style

@@ -15,10 +15,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.PhoneMapPopupAction
-import com.glancemap.glancemapcompanionapp.map.PhoneMapPromptCard
-import com.glancemap.glancemapcompanionapp.map.PhoneMapResultCard
-import com.glancemap.glancemapcompanionapp.map.formatPhoneMapMeasuredDistance
+import com.glancemap.glancemapcompanionapp.map.measure.formatPhoneMapMeasuredDistance
+import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPopupAction
+import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPromptCard
+import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapResultCard
 import kotlin.math.roundToInt
 
 @Composable

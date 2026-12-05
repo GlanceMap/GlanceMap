@@ -4,8 +4,7 @@ import android.app.ActivityManager
 import android.content.Context
 import android.graphics.Bitmap
 import com.glancemap.glancemapcompanionapp.BuildConfig
-import com.glancemap.glancemapcompanionapp.map.PhoneMapLayerMutationCoordinator
-import com.glancemap.glancemapcompanionapp.map.PhoneMapSettings
+import com.glancemap.glancemapcompanionapp.map.layers.PhoneMapLayerMutationCoordinator
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMapError
@@ -18,6 +17,7 @@ import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeCatalog
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeConfig
 import com.glancemap.glancemapcompanionapp.map.offline.isPhoneOfflineMapCandidate
 import com.glancemap.glancemapcompanionapp.map.offline.opaqueDiagnosticId
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettings
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

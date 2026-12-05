@@ -4,8 +4,8 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.documentfile.provider.DocumentFile
-import com.glancemap.glancemapcompanionapp.map.PHONE_MAP_FOLDER_PREFERENCES
-import com.glancemap.glancemapcompanionapp.map.PHONE_SOURCE_FOLDER_URI_KEY
+import com.glancemap.glancemapcompanionapp.map.source.PHONE_MAP_FOLDER_PREFERENCES
+import com.glancemap.glancemapcompanionapp.map.source.PHONE_SOURCE_FOLDER_URI_KEY
 
 /**
  * Remembers one optional SAF tree as an import source. Mapsforge itself continues to read private

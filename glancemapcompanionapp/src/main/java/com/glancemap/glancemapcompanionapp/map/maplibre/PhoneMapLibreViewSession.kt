@@ -1,17 +1,17 @@
 package com.glancemap.glancemapcompanionapp.map.maplibre
 
 import android.view.View
-import com.glancemap.glancemapcompanionapp.map.OnlineMapProvider
-import com.glancemap.glancemapcompanionapp.map.PhoneMapCoordinate
-import com.glancemap.glancemapcompanionapp.map.PhoneMapDistanceMeasurement
-import com.glancemap.glancemapcompanionapp.map.PhoneMapMode
-import com.glancemap.glancemapcompanionapp.map.PhoneMapTouchDetectorCleanup
-import com.glancemap.glancemapcompanionapp.map.PhoneMapViewportTelemetry
-import com.glancemap.glancemapcompanionapp.map.PhoneMapVisibleArea
-import com.glancemap.glancemapcompanionapp.map.PhoneOnlineMapSource
+import com.glancemap.glancemapcompanionapp.map.camera.PhoneMapVisibleArea
+import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapMode
+import com.glancemap.glancemapcompanionapp.map.diagnostics.PhoneMapViewportTelemetry
+import com.glancemap.glancemapcompanionapp.map.gestures.PhoneMapTouchDetectorCleanup
 import com.glancemap.glancemapcompanionapp.map.maplibre.mapLibreOnlineStyle
 import com.glancemap.glancemapcompanionapp.map.maplibre.prepareOnlineAttribution
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapDistanceMeasurement
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
+import com.glancemap.glancemapcompanionapp.map.render.OnlineMapProvider
+import com.glancemap.glancemapcompanionapp.map.render.PhoneOnlineMapSource
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style

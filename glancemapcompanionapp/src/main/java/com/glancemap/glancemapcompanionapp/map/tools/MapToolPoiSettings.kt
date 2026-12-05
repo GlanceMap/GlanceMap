@@ -10,7 +10,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.labelResource
+import com.glancemap.glancemapcompanionapp.map.controls.labelResource
+import com.glancemap.glancemapcompanionapp.map.layers.summary
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.labelResource
 import com.glancemap.glancemapcompanionapp.map.poi.MAX_PHONE_MAP_POI_POPUP_TIMEOUT_SECONDS
 import com.glancemap.glancemapcompanionapp.map.poi.MIN_PHONE_MAP_POI_POPUP_TIMEOUT_SECONDS
@@ -18,7 +19,6 @@ import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiIconSize
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiMarkerStyle
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiSettings
 import com.glancemap.glancemapcompanionapp.map.storage.labelResource
-import com.glancemap.glancemapcompanionapp.map.summary
 import kotlin.math.roundToInt
 
 @Composable

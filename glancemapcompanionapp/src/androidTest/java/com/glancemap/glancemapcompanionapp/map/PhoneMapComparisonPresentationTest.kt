@@ -4,6 +4,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.glancemap.glancemapcompanionapp.map.camera.PhoneMapCameraState
 import com.glancemap.glancemapcompanionapp.map.comparison.PhoneMapComparisonCoordinatorSlots
 import com.glancemap.glancemapcompanionapp.map.comparison.PhoneMapComparisonCoordinatorSnapshot
 import com.glancemap.glancemapcompanionapp.map.comparison.PhoneMapComparisonHandover
@@ -13,6 +14,9 @@ import com.glancemap.glancemapcompanionapp.map.comparison.phoneMapComparisonPres
 import com.glancemap.glancemapcompanionapp.map.comparison.phoneMapComparisonSurfaceState
 import com.glancemap.glancemapcompanionapp.map.compass.PhoneCompassSensorSource
 import com.glancemap.glancemapcompanionapp.map.compass.PhoneMapCompassPresentation
+import com.glancemap.glancemapcompanionapp.map.gestures.PhoneMapOnlineGestureActions
+import com.glancemap.glancemapcompanionapp.map.gestures.PhoneMapZoomHold
+import com.glancemap.glancemapcompanionapp.map.gestures.PhoneOnlineGestureState
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapRouteSegment
 import com.glancemap.glancemapcompanionapp.map.maplibre.GpxOverlayState
@@ -20,8 +24,13 @@ import com.glancemap.glancemapcompanionapp.map.maplibre.MapLocationState
 import com.glancemap.glancemapcompanionapp.map.maplibre.MapRuntime
 import com.glancemap.glancemapcompanionapp.map.maplibre.PhoneMapLibreActiveSource
 import com.glancemap.glancemapcompanionapp.map.maplibre.PhoneMapLibreRenderErrorState
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapDistanceMeasurement
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapOfflineSurfaceInputs
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiSettings
+import com.glancemap.glancemapcompanionapp.map.render.PhoneMapRendererCatalog
+import com.glancemap.glancemapcompanionapp.map.render.PhoneOnlineMapSource
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettings
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapComparisonLayer
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 import org.junit.Assert.assertEquals

@@ -1,7 +1,7 @@
 package com.glancemap.glancemapcompanionapp.map.gpx
 
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryOrganization
-import com.glancemap.glancemapcompanionapp.map.PhoneRecordingUiState
+import com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingUiState
 import com.glancemap.glancemapcompanionapp.routes.RecordedActivityStatistics
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.profile.TrailPoint

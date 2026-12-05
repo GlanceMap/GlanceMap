@@ -1,5 +1,8 @@
 package com.glancemap.glancemapcompanionapp.map
 
+import com.glancemap.glancemapcompanionapp.map.controls.PHONE_MAP_SCALE_TARGET_RATIO
+import com.glancemap.glancemapcompanionapp.map.controls.calculatePhoneMapScaleIndicator
+import com.glancemap.glancemapcompanionapp.map.controls.phoneMapZoomForScale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

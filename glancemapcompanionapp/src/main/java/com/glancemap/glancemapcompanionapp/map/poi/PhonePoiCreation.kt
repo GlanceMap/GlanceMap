@@ -1,7 +1,7 @@
 package com.glancemap.glancemapcompanionapp.map.poi
 
 import android.net.Uri
-import com.glancemap.glancemapcompanionapp.map.PhoneMapCoordinate
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 
 internal data class PhonePoiCreationState(
     val point: PhoneMapCoordinate?,

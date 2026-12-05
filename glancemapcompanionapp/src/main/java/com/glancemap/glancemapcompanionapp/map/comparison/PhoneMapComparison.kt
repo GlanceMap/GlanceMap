@@ -1,11 +1,11 @@
 package com.glancemap.glancemapcompanionapp.map.comparison
 
-import com.glancemap.glancemapcompanionapp.map.PhoneOnlineMapSource
-import com.glancemap.glancemapcompanionapp.map.asComparisonLayer
 import com.glancemap.glancemapcompanionapp.map.compass.phoneMapBearingNeedsSync
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapRouteSegment
+import com.glancemap.glancemapcompanionapp.map.layers.asComparisonLayer
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapSource
+import com.glancemap.glancemapcompanionapp.map.render.PhoneOnlineMapSource
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapComparisonLayer
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapComparisonState
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState

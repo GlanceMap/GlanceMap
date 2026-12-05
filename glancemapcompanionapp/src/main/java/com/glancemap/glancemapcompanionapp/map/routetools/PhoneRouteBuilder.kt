@@ -43,18 +43,18 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.PhoneMapCardHeader
-import com.glancemap.glancemapcompanionapp.map.PhoneMapCardStyle
-import com.glancemap.glancemapcompanionapp.map.PhoneMapFloatingCard
-import com.glancemap.glancemapcompanionapp.map.PhoneMapPlaceActionRow
-import com.glancemap.glancemapcompanionapp.map.PhoneMapPopupAction
-import com.glancemap.glancemapcompanionapp.map.PhoneMapPopupStatColumn
 import com.glancemap.glancemapcompanionapp.map.guidance.phoneRouteStats
-import com.glancemap.glancemapcompanionapp.map.phoneMapResultCardPlacement
+import com.glancemap.glancemapcompanionapp.map.layers.summary
 import com.glancemap.glancemapcompanionapp.map.poi.PHONE_ROUTE_TOOLS_MAX_CHAIN_POINTS
 import com.glancemap.glancemapcompanionapp.map.poi.canUndoLastMapPoint
 import com.glancemap.glancemapcompanionapp.map.poi.pointSelectionPhase
-import com.glancemap.glancemapcompanionapp.map.summary
+import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapCardHeader
+import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapCardStyle
+import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapFloatingCard
+import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPlaceActionRow
+import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPopupAction
+import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPopupStatColumn
+import com.glancemap.glancemapcompanionapp.map.popups.phoneMapResultCardPlacement
 import com.glancemap.glancemapcompanionapp.map.tools.icon
 
 // Building a route on the map: a small card at the top, three buttons at the bottom, options only on request.

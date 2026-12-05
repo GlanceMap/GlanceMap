@@ -14,10 +14,10 @@ import android.view.ViewConfiguration
 import android.widget.FrameLayout
 import androidx.core.content.ContextCompat
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.PhoneMapRendererCatalog
 import com.glancemap.glancemapcompanionapp.map.maplibre.ensureMapLibreConfigured
 import com.glancemap.glancemapcompanionapp.map.maplibre.mapLibreRasterStyleJson
 import com.glancemap.glancemapcompanionapp.map.maplibre.requestLastKnownLocation
+import com.glancemap.glancemapcompanionapp.map.render.PhoneMapRendererCatalog
 import com.glancemap.glancemapcompanionapp.mappicker.RoutingTileOverlay
 import com.glancemap.glancemapcompanionapp.mappicker.WatchInstalledCoverageOverlay
 import com.glancemap.glancemapcompanionapp.transfer.WatchInstalledCoverageArea

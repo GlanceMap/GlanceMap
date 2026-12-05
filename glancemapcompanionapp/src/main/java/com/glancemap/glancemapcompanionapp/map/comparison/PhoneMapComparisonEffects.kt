@@ -1,25 +1,21 @@
 package com.glancemap.glancemapcompanionapp.map.comparison
 
 import androidx.compose.runtime.Composable
-import com.glancemap.glancemapcompanionapp.map.DriveOnlineZoomHold
-import com.glancemap.glancemapcompanionapp.map.ObserveOnlineCamera
-import com.glancemap.glancemapcompanionapp.map.ObserveOnlineLiveMapPosition
-import com.glancemap.glancemapcompanionapp.map.PhoneMapCameraRenderer
-import com.glancemap.glancemapcompanionapp.map.PhoneMapCameraState
-import com.glancemap.glancemapcompanionapp.map.PhoneMapDistanceMeasurement
-import com.glancemap.glancemapcompanionapp.map.PhoneMapLiveMetricsPosition
-import com.glancemap.glancemapcompanionapp.map.PhoneMapLocation
-import com.glancemap.glancemapcompanionapp.map.PhoneMapMode
-import com.glancemap.glancemapcompanionapp.map.PhoneMapNorthIndicatorMode
-import com.glancemap.glancemapcompanionapp.map.PhoneMapOnlineGestureActions
-import com.glancemap.glancemapcompanionapp.map.PhoneMapOnlineGestures
-import com.glancemap.glancemapcompanionapp.map.PhoneMapSettings
-import com.glancemap.glancemapcompanionapp.map.PhoneMapZoomHold
-import com.glancemap.glancemapcompanionapp.map.SynchronizeComparisonOnlineCamera
-import com.glancemap.glancemapcompanionapp.map.SynchronizeOnlineMapControls
+import com.glancemap.glancemapcompanionapp.map.camera.DriveOnlineZoomHold
+import com.glancemap.glancemapcompanionapp.map.camera.ObserveOnlineCamera
+import com.glancemap.glancemapcompanionapp.map.camera.ObserveOnlineLiveMapPosition
+import com.glancemap.glancemapcompanionapp.map.camera.PhoneMapCameraRenderer
+import com.glancemap.glancemapcompanionapp.map.camera.PhoneMapCameraState
+import com.glancemap.glancemapcompanionapp.map.camera.SynchronizeComparisonOnlineCamera
+import com.glancemap.glancemapcompanionapp.map.camera.SynchronizeOnlineMapControls
 import com.glancemap.glancemapcompanionapp.map.compass.PhoneCompassSensorSource
 import com.glancemap.glancemapcompanionapp.map.compass.PhoneMapCompassPresentation
+import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapMode
+import com.glancemap.glancemapcompanionapp.map.gestures.PhoneMapOnlineGestureActions
+import com.glancemap.glancemapcompanionapp.map.gestures.PhoneMapOnlineGestures
+import com.glancemap.glancemapcompanionapp.map.gestures.PhoneMapZoomHold
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapRouteSegment
+import com.glancemap.glancemapcompanionapp.map.location.PhoneMapLocation
 import com.glancemap.glancemapcompanionapp.map.maplibre.GpxFitCallbacks
 import com.glancemap.glancemapcompanionapp.map.maplibre.GpxFitRequest
 import com.glancemap.glancemapcompanionapp.map.maplibre.MapLocationState
@@ -28,6 +24,8 @@ import com.glancemap.glancemapcompanionapp.map.maplibre.MapViewLifecycle
 import com.glancemap.glancemapcompanionapp.map.maplibre.PhoneMapLibreComparisonOverlays
 import com.glancemap.glancemapcompanionapp.map.maplibre.PhoneMapLibreOverlayState
 import com.glancemap.glancemapcompanionapp.map.maplibre.synchronizeOnlineMapPresentation
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapDistanceMeasurement
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapLiveMetricsPosition
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapOfflineSurfaceInputs
 import com.glancemap.glancemapcompanionapp.map.poi.ObservePoiSelection
@@ -37,6 +35,8 @@ import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiSettings
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPointSelectionPhase
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapViewport
 import com.glancemap.glancemapcompanionapp.map.routeanalysis.PhoneMapRouteAnalysis
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapNorthIndicatorMode
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettings
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 import org.maplibre.android.maps.MapView
 

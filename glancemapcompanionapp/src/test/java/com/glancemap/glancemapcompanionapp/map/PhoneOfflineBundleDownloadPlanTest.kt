@@ -10,6 +10,7 @@ import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundle
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleSelection
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleStatus
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.canCancelSavedOperation
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.canResumeSameOperation
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.phoneOfflineBundleHealth
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.refreshForces
 import com.glancemap.trailcore.oam.OamDownloadCatalog

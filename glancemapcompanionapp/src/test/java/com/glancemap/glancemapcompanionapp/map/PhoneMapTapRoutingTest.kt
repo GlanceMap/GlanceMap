@@ -1,5 +1,8 @@
 package com.glancemap.glancemapcompanionapp.map
 
+import com.glancemap.glancemapcompanionapp.map.gestures.PhoneMapTapActions
+import com.glancemap.glancemapcompanionapp.map.gestures.handlePhoneMapTap
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

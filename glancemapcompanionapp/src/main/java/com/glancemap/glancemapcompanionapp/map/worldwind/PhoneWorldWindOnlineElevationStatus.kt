@@ -1,6 +1,6 @@
 package com.glancemap.glancemapcompanionapp.map.worldwind
 
-import com.glancemap.glancemapcompanionapp.map.PhoneMapCoordinate
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.terrain.PhoneOnlineElevationRepository
 import earth.worldwind.WorldWind
 import kotlinx.coroutines.CoroutineScope

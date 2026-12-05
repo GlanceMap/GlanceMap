@@ -1,6 +1,6 @@
 package com.glancemap.glancemapcompanionapp.weather
 
-import com.glancemap.glancemapcompanionapp.map.PhoneMapLocation
+import com.glancemap.glancemapcompanionapp.map.location.PhoneMapLocation
 import com.glancemap.glancemapcompanionapp.routes.RouteWeatherUiState
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope

@@ -2,6 +2,7 @@ package com.glancemap.glancemapcompanionapp.map
 
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneGpxFolderError
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneGpxFolderScanResult
+import com.glancemap.glancemapcompanionapp.map.source.PhoneMapGpxFolderActions
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
