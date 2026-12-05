@@ -99,11 +99,6 @@
     <ID>MaxLineLength:FileTransferService.kt$FileTransferService$is PhoneDataLayerEvent.MapListResult -&gt; installedMapsRequester.handleMapListResult(event.payload)</ID>
     <ID>MaxLineLength:FileTransferService.kt$FileTransferService$suspend fun requestInstalledMaps(nodeId: String): WatchInstalledMapsRequester.Result</ID>
     <ID>MaxLineLength:GpxWaypointPoiImporter.kt$GpxWaypointPoiImporter.Companion$pattern = "^(turn|continue|keep|bear|head|take|follow|arrive|destination|u[- ]?turn|roundabout|at the roundabout|tournez|continuer|prenez|suivre|arrivee|abbiegen|weiter|nehmen|ziel|svolta|continua|prendi|arrivo|gire|tome|llegada)\\b"</ID>
-    <ID>MaxLineLength:HttpTransferServer.kt$HttpTransferServer$"HTTP slow-progress detected file=$displayFileName window=${windowMs}ms bytes=$progressBytes sent=$currentSent"</ID>
-    <ID>MaxLineLength:HttpTransferServer.kt$HttpTransferServer$"HTTP stall detected file=$displayFileName idle=${idleMs}ms timeout=${stallTimeoutMs}ms sent=$currentSent"</ID>
-    <ID>MaxLineLength:HttpTransferServer.kt$HttpTransferServer$"Slow progress detected file=$displayFileName window=${windowMs}ms bytes=$progressBytes sent=$currentSent"</ID>
-    <ID>MaxLineLength:HttpTransferServer.kt$HttpTransferServer$message = "$RESULT_HTTP_SLOW_PREFIX file=$displayFileName windowMs=$windowMs progressBytes=$progressBytes sent=$currentSent"</ID>
-    <ID>MaxLineLength:HttpTransferServer.kt$HttpTransferServer$message = "$RESULT_HTTP_STALLED_PREFIX file=$displayFileName idleMs=$idleMs timeoutMs=$stallTimeoutMs sent=$currentSent"</ID>
     <ID>MaxLineLength:OsmOverpassPoiImporter.kt$OsmOverpassPoiImporter$"Complete bbox=$bboxLabel file=${result.fileName} points=${result.pointCount} categories=${result.categoryCount} durationMs=$durationMs"</ID>
     <ID>MaxLineLength:OsmOverpassPoiImporter.kt$OsmOverpassPoiImporter$"HTTP error label=$requestLabel code=$code durationMs=$durationMs detail=${sanitizeRemoteHttpDetail(responseBody)}"</ID>
     <ID>MaxLineLength:OsmOverpassPoiImporter.kt$OsmOverpassPoiImporter$"Plan bbox=${bbox.asRefugesQueryParam()} tileCount=${tiles.size} categories=${selectedCategories.joinToString(",") { it.id }}"</ID>
@@ -189,7 +184,6 @@
     <ID>TooManyFunctions:FileTransferViewModel.UriSupport.kt$com.glancemap.glancemapcompanionapp.FileTransferViewModel.UriSupport.kt</ID>
     <ID>TooManyFunctions:FileTransferViewModel.kt$FileTransferViewModel : ViewModel</ID>
     <ID>TooManyFunctions:GpxWaypointPoiImporter.kt$GpxWaypointPoiImporter</ID>
-    <ID>TooManyFunctions:HttpTransferServer.kt$HttpTransferServer : TransferStrategyAutoCloseable</ID>
     <ID>TooManyFunctions:LiveTrackingHelpers.kt$com.glancemap.glancemapcompanionapp.livetracking.LiveTrackingHelpers.kt</ID>
     <ID>TooManyFunctions:OsmOverpassPoiImporter.kt$OsmOverpassPoiImporter</ID>
     <ID>TooManyFunctions:RefugesGeoJsonPoiImporter.Support.kt$com.glancemap.glancemapcompanionapp.refuges.RefugesGeoJsonPoiImporter.Support.kt</ID>

@@ -110,6 +110,11 @@ It delegates:
 | pause, resume and cancel flags, the attempt in flight, the cancel/error outcomes | `BatchTransferControl` |
 | how often a file may retry HTTP with a fresh endpoint, and which failures qualify | `FreshHttpRetryBudget` |
 
+`HttpTransferServer` (`transfer/strategy`) serves the file to the watch. Each download response
+starts an `HttpDownloadWatchdog`, which ends the request with an `HTTP_STALLED_RETRY:` or
+`HTTP_SLOW_RETRY:` result when nothing is sent for the stall timeout (`computeHttpStallTimeoutMs`) or a
+large file moves too slowly. Its progress and diagnostics texts live in `HttpTransferProgressText.kt`.
+
 ## Standalone DEM and screen-off downloads
 
 Standalone map DEM downloads are owned by `StandaloneDemDownloadForegroundService`
