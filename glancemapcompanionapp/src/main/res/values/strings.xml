@@ -762,6 +762,7 @@
     <string name="map_tools_settings_storage_bytes_progress">%1$s / %2$s copied</string>
     <string name="map_tools_settings_storage_checking">Checking existing data…</string>
     <string name="map_tools_settings_storage_checking_detail">Files already in the destination are read once to confirm they match, so they don\'t need to be copied again. This can take a minute for large maps.</string>
+    <string name="map_tools_settings_storage_bytes_checked">%1$s / %2$s checked</string>
     <string name="map_tools_settings_storage_cancel">Cancel move</string>
     <string name="map_tools_settings_storage_cancelling">Cancelling move…</string>
     <string name="map_tools_settings_storage_cancelled">Data move cancelled</string>

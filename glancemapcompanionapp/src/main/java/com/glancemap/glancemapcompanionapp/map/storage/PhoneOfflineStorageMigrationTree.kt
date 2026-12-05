@@ -12,6 +12,7 @@ internal object PhoneOfflineStorageMigrationTree {
         root: File,
         hashCache: MutableMap<String, String> = mutableMapOf(),
         checkActive: () -> Unit = {},
+        progress: PhoneOfflineStorageCheckProgress? = null,
     ): List<PhoneOfflineStorageFile> =
         migrationDirectoryNames
             .asSequence()
@@ -22,8 +23,7 @@ internal object PhoneOfflineStorageMigrationTree {
                     relativePath = file.relativeTo(root).invariantSeparatorsPath,
                     file = file,
                     sizeBytes = file.length(),
-                    sha256 =
-                        hashCache.getOrPut(file.absolutePath) { hashPhoneOfflineStorageFile(file, checkActive) },
+                    sha256 = hashCache.getOrPut(file.absolutePath) { hashChecked(file, checkActive, progress) },
                 )
             }.sortedBy(PhoneOfflineStorageFile::relativePath)
             .toList()
@@ -32,6 +32,7 @@ internal object PhoneOfflineStorageMigrationTree {
         root: File,
         hashCache: MutableMap<String, String> = mutableMapOf(),
         checkActive: () -> Unit = {},
+        progress: PhoneOfflineStorageCheckProgress? = null,
     ): List<PhoneOfflineStorageMigrationFileEntry> =
         if (!root.exists()) {
             emptyList()
@@ -43,10 +44,7 @@ internal object PhoneOfflineStorageMigrationTree {
                     PhoneOfflineStorageMigrationFileEntry(
                         relativePath = file.relativeTo(root).invariantSeparatorsPath,
                         sizeBytes = file.length(),
-                        sha256 =
-                            hashCache.getOrPut(file.absolutePath) {
-                                hashPhoneOfflineStorageFile(file, checkActive)
-                            },
+                        sha256 = hashCache.getOrPut(file.absolutePath) { hashChecked(file, checkActive, progress) },
                     )
                 }.sortedBy(PhoneOfflineStorageMigrationFileEntry::relativePath)
                 .toList()
@@ -99,4 +97,12 @@ internal object PhoneOfflineStorageMigrationTree {
             .filterNot { entry -> entry.relativePath in stagedPaths }
             .all { entry -> matches(File(adoptionRoot, entry.relativePath), entry) }
     }
+
+    private fun hashChecked(
+        file: File,
+        checkActive: () -> Unit,
+        progress: PhoneOfflineStorageCheckProgress?,
+    ): String =
+        hashPhoneOfflineStorageFile(file, checkActive) { count -> progress?.onBytesRead(count) }
+            .also { progress?.onFileChecked() }
 }

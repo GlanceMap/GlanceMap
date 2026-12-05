@@ -12,6 +12,11 @@ journaled transaction (`GlanceMap-storage-migration.properties` in `filesDir`).
    Immutable data is reconciled file by file (keep target, copy source, replace an invalid
    target, preserve a conflict); the route library and mission plan are merged
    semantically, with recovery copies under `migration-conflicts/`.
+   Reading every file can take a minute or more when gigabytes are already on the target, so
+   the check reports its own progress (`onCheckProgress`): files and bytes read out of the
+   source's managed folders plus the whole target tree, at the start, every half second and
+   at the end. Settings shows it as "Checking existing data…" with files and bytes checked.
+   The copy progress (`onProgress`) starts only after the last check report.
 2. **Copying** — only files whose final content is not already at the same path on the
    target are written to a staging folder (`.GlanceMap-migration-<id>` next to the target
    root). Files the target already holds unchanged are *adopted*: they stay where they are

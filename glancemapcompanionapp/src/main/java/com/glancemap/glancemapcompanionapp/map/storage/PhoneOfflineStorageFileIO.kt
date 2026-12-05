@@ -57,6 +57,7 @@ private suspend fun copyStorageStream(
 internal fun hashPhoneOfflineStorageFile(
     file: File,
     checkActive: () -> Unit = {},
+    onBytesRead: (Int) -> Unit = {},
 ): String {
     val digest = MessageDigest.getInstance("SHA-256")
     FileInputStream(file).use { input ->
@@ -66,6 +67,7 @@ internal fun hashPhoneOfflineStorageFile(
             val count = input.read(buffer)
             if (count < 0) break
             digest.update(buffer, 0, count)
+            onBytesRead(count)
         }
     }
     return digest.digest().joinToString("") { byte -> "%02x".format(byte) }

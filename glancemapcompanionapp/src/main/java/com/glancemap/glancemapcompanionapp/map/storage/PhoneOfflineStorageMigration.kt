@@ -97,15 +97,20 @@ internal class PhoneOfflineStorageMigration(
 
     fun pending(): PhoneOfflineStorageMigrationJournal? = readJournal(journalFile())
 
+    /**
+     * Moves the managed data to [target]. [onCheckProgress] reports the files read while existing data is
+     * checked, before [onProgress] reports the copy.
+     */
     suspend fun move(
         target: PhoneOfflineStorageLocation,
+        onCheckProgress: suspend (PhoneOfflineStorageCheckProgress) -> Unit = {},
         onProgress: suspend (PhoneOfflineStorageMigrationProgress) -> Unit = {},
     ): PhoneOfflineStorageMigrationResult =
         mutex.withLock {
             withContext(Dispatchers.IO) {
                 var lastTelemetryAt = 0L
                 var lastPhase: PhoneOfflineStorageMigrationPhase? = null
-                moveLocked(target) { progress ->
+                moveLocked(target, onCheckProgress) { progress ->
                     val now = System.nanoTime()
                     if (progress.phase != lastPhase || now - lastTelemetryAt >= MIGRATION_TELEMETRY_INTERVAL_NANOS) {
                         PhoneDownloadDiagnostics.log(
@@ -132,6 +137,7 @@ internal class PhoneOfflineStorageMigration(
     ) // The copy/verify/switch journal is one auditable transaction boundary.
     private suspend fun moveLocked(
         target: PhoneOfflineStorageLocation,
+        onCheckProgress: suspend (PhoneOfflineStorageCheckProgress) -> Unit,
         onProgress: suspend (PhoneOfflineStorageMigrationProgress) -> Unit,
     ): PhoneOfflineStorageMigrationResult {
         val migrationContext = currentCoroutineContext()
@@ -191,8 +197,12 @@ internal class PhoneOfflineStorageMigration(
             "phase=checking source=${journal.source} target=${journal.target}",
         )
         val validityCache = mutableMapOf<String, Boolean>()
-        val sourceFiles = managedFiles(sourceRoot, hashCache, checkActive)
-        val targetFiles = allFiles(finalTargetRoot, hashCache, checkActive)
+        val checkProgress = PhoneOfflineStorageCheckProgress.of(sourceRoot, finalTargetRoot)
+        val (sourceFiles, targetFiles) =
+            withPhoneOfflineStorageCheckProgress(checkProgress, onCheckProgress) {
+                managedFiles(sourceRoot, hashCache, checkActive, checkProgress) to
+                    allFiles(finalTargetRoot, hashCache, checkActive, checkProgress)
+            }
         val reconciledFiles =
             reconcilePhoneOfflineStorageMigrationFiles(
                 sourceFiles = sourceFiles.filterNot { file -> isPhoneOfflineStorageMutableDataPath(file.relativePath) },

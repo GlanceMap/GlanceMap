@@ -141,7 +141,12 @@ internal class PhoneMapStorageMoveState(
                     state = startingState(current, target, pending)
                     if (stopOperations(dependencies, selectedOfflineMapName != null)) {
                         delay(PHONE_STORAGE_RENDER_STOP_DELAY_MS)
-                        val result = migration.move(target, ::publishProgress)
+                        val result =
+                            migration.move(
+                                target,
+                                onCheckProgress = ::publishCheckProgress,
+                                onProgress = ::publishProgress,
+                            )
                         finish(result, current, target, dependencies, selectedOfflineMapName)
                     } else {
                         state =
@@ -202,6 +207,19 @@ internal class PhoneMapStorageMoveState(
                 delay(PHONE_STORAGE_OPERATION_POLL_DELAY_MS)
             }
         } != null
+    }
+
+    private suspend fun publishCheckProgress(progress: PhoneOfflineStorageCheckProgress) {
+        withContext(Dispatchers.Main.immediate) {
+            state =
+                state.copy(
+                    checking = true,
+                    copiedFiles = progress.checkedFiles,
+                    totalFiles = progress.totalFiles,
+                    copiedBytes = progress.checkedBytes,
+                    totalBytes = progress.totalBytes,
+                )
+        }
     }
 
     private suspend fun publishProgress(progress: PhoneOfflineStorageMigrationProgress) {

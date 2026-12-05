@@ -3699,6 +3699,7 @@
 
     <string name="library_sort_offline_maps_by">Sortuj mapy offline według</string>
     <string name="map_tools_settings_storage_checking_detail">Pliki, które są już w miejscu docelowym, są odczytywane raz, aby potwierdzić, że się zgadzają, więc nie trzeba ich kopiować ponownie. W przypadku dużych map może to potrwać minutę.</string>
+    <string name="map_tools_settings_storage_bytes_checked">Sprawdzono %1$s / %2$s</string>
     <string name="home_debug_capture_compass_trace_label">Ślad kompasu</string>
     <string name="home_debug_capture_compass_trace_off">Wyłączone. Włącz, aby dodawać szczegółowe próbki kompasu, gdy mapa jest otwarta.</string>
     <string name="home_debug_capture_compass_trace_armed">Włączone. Zacznie się przy następnym zapisie.</string>

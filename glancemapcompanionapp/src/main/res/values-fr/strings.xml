@@ -2048,6 +2048,7 @@ Pourquoi cela serait utile :
     <string name="live_tracking_duration_minutes_seconds">%1$d min %2$d s</string>
     <string name="library_sort_offline_maps_by">Trier les cartes hors ligne par</string>
     <string name="map_tools_settings_storage_checking_detail">Les fichiers déjà présents dans la destination sont lus une fois pour vérifier qu’ils correspondent, afin de ne pas les recopier. Cela peut prendre une minute pour les grandes cartes.</string>
+    <string name="map_tools_settings_storage_bytes_checked">%1$s / %2$s vérifiés</string>
     <string name="home_debug_capture_compass_trace_label">Trace de la boussole</string>
     <string name="home_debug_capture_compass_trace_off">Désactivé. Activez pour ajouter des mesures détaillées de la boussole pendant que la carte est ouverte.</string>
     <string name="home_debug_capture_compass_trace_armed">Activé. Commence à la prochaine capture.</string>

@@ -3699,6 +3699,7 @@
 
     <string name="library_sort_offline_maps_by">Ordenar mapas sin conexión por</string>
     <string name="map_tools_settings_storage_checking_detail">Los archivos que ya están en el destino se leen una vez para confirmar que coinciden, así no hay que volver a copiarlos. Con mapas grandes puede tardar un minuto.</string>
+    <string name="map_tools_settings_storage_bytes_checked">%1$s / %2$s comprobados</string>
     <string name="home_debug_capture_compass_trace_label">Traza de la brújula</string>
     <string name="home_debug_capture_compass_trace_off">Desactivado. Actívalo para añadir muestras detalladas de la brújula mientras el mapa está abierto.</string>
     <string name="home_debug_capture_compass_trace_armed">Activado. Empieza con la próxima captura.</string>

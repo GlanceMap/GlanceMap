@@ -177,7 +177,11 @@ private fun MapToolsStorageMigrationStatus(migration: PhoneOfflineStorageMigrati
     if (migration.totalBytes > 0L && migration.phase.showsProgress()) {
         Text(
             stringResource(
-                R.string.map_tools_settings_storage_bytes_progress,
+                if (migration.checking) {
+                    R.string.map_tools_settings_storage_bytes_checked
+                } else {
+                    R.string.map_tools_settings_storage_bytes_progress
+                },
                 Formatter.formatFileSize(context, migration.copiedBytes),
                 Formatter.formatFileSize(context, migration.totalBytes),
             ),

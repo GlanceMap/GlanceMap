@@ -3625,6 +3625,7 @@
 
     <string name="library_sort_offline_maps_by">Ordina mappe offline per</string>
     <string name="map_tools_settings_storage_checking_detail">I file già presenti nella destinazione vengono letti una volta per verificare che corrispondano, così non serve copiarli di nuovo. Con mappe grandi può richiedere un minuto.</string>
+    <string name="map_tools_settings_storage_bytes_checked">%1$s / %2$s verificati</string>
     <string name="home_debug_capture_compass_trace_label">Traccia della bussola</string>
     <string name="home_debug_capture_compass_trace_off">Disattivato. Attivalo per aggiungere campioni dettagliati della bussola mentre la mappa è aperta.</string>
     <string name="home_debug_capture_compass_trace_armed">Attivato. Inizia con la prossima acquisizione.</string>
