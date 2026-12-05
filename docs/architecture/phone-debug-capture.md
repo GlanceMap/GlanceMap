@@ -1,0 +1,28 @@
+# Phone debug capture: process ends and crashes
+
+The phone's debug capture (`diagnostics/PhoneDebugCapture.kt`) is started by the user and survives the process
+ending. This note explains how to read a capture whose process ended while it ran.
+
+## What is written, and when
+
+- Every logged line is persisted on a background writer; section updates are persisted the same way.
+- While the map is composed and a capture runs, `PhoneMapDiagnosticsEffects` checkpoints every five seconds,
+  in the background too. That rewrites the capture file even when no new line is logged, so the file's last
+  write time is within a few seconds of when the process ended.
+- On the next launch within an hour, the capture resumes and logs
+  `[PhoneDebugCapture] event=resumed_after_process_end gap_ms=…`. `gap_ms` is measured from the file's last
+  write, not from the last line, so the process ended about `gap_ms` before the resume line. The export then
+  says `Termination: process ended during capture`.
+
+## Telling a crash from an OS kill
+
+- A Java or Kotlin exception that reaches the default handler, on any thread including coroutines on the main
+  thread, logs `[UncaughtException] class=… message=… thread=… stack=…` (24 frames) and writes the capture
+  synchronously before the previous handler runs (`installCrashCaptureHook`). No such line means the process
+  did not end through an uncaught JVM exception.
+- A native crash (for example in MapLibre) or a low-memory kill leaves no line. Android 9 and older keep no
+  exit reason, so `PhoneMemoryPressureDiagnostics` logs the memory warnings the app received:
+  `[PhoneMemory] event=trim_memory level=NAME(n)` or `event=low_memory`, with Java heap, native heap and the
+  device's available memory. `COMPLETE(80)` shortly before the end points to a low-memory kill; the kill can
+  also come with no warning, so its absence proves nothing.
+- Nothing is logged outside a capture, and no line carries a location or personal data.

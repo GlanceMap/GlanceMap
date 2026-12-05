@@ -35,6 +35,9 @@ This folder documents the watch-side architecture and major runtime flows.
 - `gpx-open-sheet.md`
   - Opening or sharing a GPX to the phone: overview, Library, watch, and Just look.
 
+- `phone-debug-capture.md`
+  - Reading a phone debug capture whose process ended: crash lines, memory warnings and the resume gap.
+
 - `phone-clock-format.md`
   - The profile's 12/24-hour time format and where displayed times use it.
 
