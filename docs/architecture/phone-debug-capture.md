@@ -49,3 +49,20 @@ bounding box, BRouter or DEM tile names, or exception messages (they can contain
 
 BRouter tile lines give the step (`step=3/12`) instead of the tile name. Overpass server status text is
 kept because it describes the server, not the user.
+
+## Weather timing
+
+Every forecast request through `WeatherForecastRepository` (route, location and mission weather) logs one
+line, without coordinates or place names:
+
+- `[Weather] event=forecast source=memory_cache|persisted_cache`: served from a fresh cache, no request.
+- `[Weather] event=forecast source=network duration_ms=…`: the Open-Meteo request and how long it took.
+- `[Weather] event=forecast source=stale_cache|failed duration_ms=… reason=timeout|dns|tls|response|unexpected`:
+  the request failed; an older forecast was shown, or none.
+- `[Weather] event=place_name_wait outcome=found|none duration_ms=…`: the weather screen waited for the place
+  name lookup after the forecast arrived.
+
+The hike screen adds `[PhoneHike] event=weather_load_started points=N refresh=…`, then
+`event=weather_loaded samples=loaded/points duration_ms=…` or `event=weather_load_failed duration_ms=… exception=…`.
+Route points are fetched two at a time, so a slow load shows as several long `network` lines or as
+`samples` lower than `points`.

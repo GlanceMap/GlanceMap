@@ -5,6 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
+import com.glancemap.glancemapcompanionapp.diagnostics.captureErrorClass
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryItem
 import com.glancemap.glancemapcompanionapp.map.*
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxItem
@@ -830,8 +831,13 @@ internal class PhoneHikeViewModel(
         mutableState.value = state.value.copy(weatherLoading = true, message = null)
         weatherJob =
             viewModelScope.launch {
+                val startedAt = System.nanoTime()
                 try {
                     val positions = phoneHikeWeatherPositions(model, plan)
+                    PhoneDebugCapture.log(
+                        "PhoneHike",
+                        "event=weather_load_started points=${positions.size} refresh=$forceRefresh",
+                    )
                     val samples =
                         fetchPhoneHikeWeatherSamples(positions) { location ->
                             weatherRepository.forecast(location, forceRefresh, requireHourlyForecast = true)
@@ -844,9 +850,18 @@ internal class PhoneHikeViewModel(
                             weather = samples,
                             message = phoneHikeWeatherLoadedMessage(samples.size, positions.size),
                         )
-                    PhoneDebugCapture.log("PhoneHike", "event=weather_loaded samples=${samples.size}")
+                    PhoneDebugCapture.log(
+                        "PhoneHike",
+                        "event=weather_loaded samples=${samples.size}/${positions.size} " +
+                            "duration_ms=${(System.nanoTime() - startedAt) / NANOS_PER_MILLI}",
+                    )
                 } catch (error: Exception) {
                     if (error is CancellationException) throw error
+                    PhoneDebugCapture.log(
+                        "PhoneHike",
+                        "event=weather_load_failed duration_ms=${(System.nanoTime() - startedAt) / NANOS_PER_MILLI} " +
+                            "exception=${captureErrorClass(error)}",
+                    )
                     if (token == weatherGeneration &&
                         state.value.data.selectedId == id
                     ) {
@@ -897,3 +912,5 @@ internal class PhoneHikeViewModel(
         }
     }
 }
+
+private const val NANOS_PER_MILLI = 1_000_000L

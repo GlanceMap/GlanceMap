@@ -1,8 +1,10 @@
 package com.glancemap.glancemapcompanionapp.weather
 
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
 import com.google.gson.annotations.SerializedName
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 
@@ -172,6 +174,8 @@ internal class WeatherForecastRepository(
     private val provider: WeatherForecastProvider,
     private val store: WeatherForecastStore? = null,
     private val nowEpochMillis: () -> Long = System::currentTimeMillis,
+    private val elapsedMillis: () -> Long = { System.nanoTime() / NANOS_PER_MILLI },
+    private val captureLog: (String) -> Unit = { line -> PhoneDebugCapture.log(WEATHER_CAPTURE_TAG, line) },
 ) {
     private val cache = mutableMapOf<WeatherForecastCacheKey, WeatherForecast>()
 
@@ -197,6 +201,7 @@ internal class WeatherForecastRepository(
                 } else {
                     WeatherForecastSource.PERSISTED_CACHE
                 }
+            captureLog("event=forecast source=${source.captureLabel}")
             return WeatherForecastLoad(forecast, source)
         } else {
             return requestForecast(location, cacheKey, persistedCached)
@@ -227,7 +232,7 @@ internal class WeatherForecastRepository(
             val load = forecast(location, forceRefresh, requireHourlyForecast = true)
             val loadedName = load.forecast.location.placeName
             if (loadedName != null) lookup?.cancel()
-            val placeName = loadedName ?: previousName ?: lookup?.await()
+            val placeName = loadedName ?: previousName ?: lookup?.let { awaitPlaceName(it) }
             if (placeName == null || placeName == loadedName) {
                 load
             } else {
@@ -244,25 +249,42 @@ internal class WeatherForecastRepository(
         return runStoreOperation { clear() } != null
     }
 
+    /** Waits for the place-name lookup and records how long the forecast had to wait for it. */
+    private suspend fun awaitPlaceName(lookup: Deferred<String?>): String? {
+        val startedAt = elapsedMillis()
+        val name = lookup.await()
+        val outcome = if (name == null) "none" else "found"
+        captureLog("event=place_name_wait outcome=$outcome duration_ms=${elapsedMillis() - startedAt}")
+        return name
+    }
+
     private suspend fun requestForecast(
         location: WeatherForecastLocation,
         cacheKey: WeatherForecastCacheKey,
         cached: WeatherForecast?,
-    ): WeatherForecastLoad =
-        runCatching { provider.forecast(location) }
+    ): WeatherForecastLoad {
+        val startedAt = elapsedMillis()
+        return runCatching { provider.forecast(location) }
             .fold(
                 onSuccess = { forecast ->
+                    captureLog("event=forecast source=network duration_ms=${elapsedMillis() - startedAt}")
                     synchronized(cache) { cache[cacheKey] = forecast }
                     runStoreOperation { record(forecast) }
                     WeatherForecastLoad(forecast, WeatherForecastSource.NETWORK)
                 },
                 onFailure = { error ->
                     if (error is CancellationException) throw error
+                    val outcome = if (cached == null) "failed" else WeatherForecastSource.STALE_CACHE.captureLabel
+                    captureLog(
+                        "event=forecast source=$outcome duration_ms=${elapsedMillis() - startedAt} " +
+                            "reason=${error.weatherDiagnosticReason()}",
+                    )
                     cached?.let { forecast ->
                         WeatherForecastLoad(forecast, WeatherForecastSource.STALE_CACHE)
                     } ?: throw error
                 },
             )
+    }
 
     @Suppress("MaxLineLength")
     private suspend fun persistedLatest(location: WeatherForecastLocation): WeatherForecast? = runStoreOperation { latest(location) }
@@ -294,10 +316,17 @@ internal class WeatherForecastRepository(
     }
 
     private companion object {
+        const val NANOS_PER_MILLI = 1_000_000L
         const val CACHE_COORDINATE_SCALE = 1_000.0
         const val FRESH_CACHE_MILLIS = 30L * 60L * 1_000L
     }
 }
+
+private const val WEATHER_CAPTURE_TAG = "Weather"
+
+/** How a forecast source appears in debug capture lines. */
+private val WeatherForecastSource.captureLabel: String
+    get() = name.lowercase()
 
 fun weatherConditionText(
     resources: android.content.res.Resources,
