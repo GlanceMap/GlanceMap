@@ -57,8 +57,8 @@ internal fun LibraryMissionRoutes(
     missions: PhoneLibraryMissions,
     searchOpen: Boolean,
     browse: PhoneLibraryBrowseState,
+    onMap: PhoneLibraryOnMapState,
     onBrowse: (PhoneLibraryBrowseState) -> Unit,
-    onClose: () -> Unit,
 ) {
     var folderId by rememberSaveable { mutableStateOf<String?>(null) }
     val routes = remember(missions.routes) { missions.routes.associateBy(RouteLibraryRoute::id) }
@@ -70,7 +70,8 @@ internal fun LibraryMissionRoutes(
     val query = browse.query.trim()
     BackHandler(enabled = folder != null) { folderId = null }
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        LibraryMissionsChip(true, onClose)
+        // The same chip row as the file list, so Missions toggles off like any other filter.
+        LibraryGpxGrouping(browse, onBrowse, onMap, missionsAvailable = true)
         if (searchOpen) LibrarySearch(browse.query) { onBrowse(browse.copy(query = it)) }
         LazyColumn(Modifier.fillMaxSize().testTag("library-mission-list")) {
             if (folder == null) {

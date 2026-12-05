@@ -106,9 +106,8 @@ internal fun LibraryPanelContent(
 ) {
     var browse by rememberSaveable(stateSaver = phoneLibraryBrowseSaver) { mutableStateOf(PhoneLibraryBrowseState()) }
     var checkpointsOpen by rememberSaveable { mutableStateOf(false) }
-    var missionsOpen by rememberSaveable { mutableStateOf(false) }
     val missions = actions.missions
-    val showMissions = missionsOpen && state.filter == PhoneLibraryFilter.GPX && missions != null
+    val showMissions = browse.missions && state.filter == PhoneLibraryFilter.GPX && missions != null
     var selectedKey by rememberSaveable { mutableStateOf<String?>(null) }
     var moveKeys by rememberSaveable { mutableStateOf<List<String>?>(null) }
     var selectedKeys by rememberSaveable { mutableStateOf<List<String>?>(null) }
@@ -154,7 +153,8 @@ internal fun LibraryPanelContent(
     }
     BackHandler(enabled = browse.folderId != null) { browse = state.organization.parentBrowse(browse) }
     BackHandler(enabled = checkpointsOpen && state.filter == PhoneLibraryFilter.POIS) { checkpointsOpen = false }
-    BackHandler(enabled = showMissions) { missionsOpen = false }
+    BackHandler(enabled = showMissions) { browse = browse.copy(missions = false) }
+    LaunchedEffect(showMissions) { if (showMissions) selectedKeys = null }
     BackHandler(enabled = selectedKeys != null) { selectedKeys = null }
     LaunchedEffect(state.filter) { selectedKeys = null }
     val selection =
@@ -179,13 +179,7 @@ internal fun LibraryPanelContent(
             PhoneLibraryBrowserActions(
                 onBrowse = { browse = it },
                 onCheckpoints = { checkpointsOpen = true },
-                onMissions =
-                    missions?.let {
-                        {
-                            selectedKeys = null
-                            missionsOpen = true
-                        }
-                    },
+                missionsAvailable = missions != null,
             ) { item ->
                 // A POI file opens like a folder, onto its categories.
                 if (item is PhoneLibraryItem.Pois) {
@@ -212,7 +206,9 @@ internal fun LibraryPanelContent(
             ) { checkpointsOpen = false }
             Box(Modifier.weight(1f)) { checkpointsContent() }
         } else if (showMissions) {
-            LibraryMissionRoutes(missions, state.searchOpen, browse, { browse = it }) { missionsOpen = false }
+            LibraryMissionRoutes(missions, state.searchOpen, browse, phoneLibraryOnMapState(state.items, mapState)) {
+                browse = it
+            }
         } else {
             LibraryBrowserWithAdd(listState, mapState, mapActions, rowActions, browser)
         }
