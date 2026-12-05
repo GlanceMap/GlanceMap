@@ -51,9 +51,6 @@ import com.google.android.gms.location.Priority
 import com.google.android.gms.tasks.CancellationTokenSource
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
@@ -64,78 +61,6 @@ import java.util.Locale
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicLong
 import kotlin.math.max
-
-internal data class PhoneRecordingUiState(
-    val session: RecordingSessionLifecycleState = RecordingSessionLifecycleState(),
-    val activityProfile: PhoneActivityProfile = PhoneActivityProfile.HIKE,
-    val points: List<RecordingPoint> = emptyList(),
-    val pointsRevision: Long = 0L,
-    val pointsBaseRevision: Long = 0L,
-    val pointsChangedFromIndex: Int = 0,
-    val segmentStartIndices: List<Int> = emptyList(),
-    val distanceMeters: Double = 0.0,
-    val latestLocation: PhoneMapLocation? = null,
-    val locationUpdatesActive: Boolean = false,
-    val locationIntervalMillis: Long? = null,
-    val settings: PhoneRecordingSettings = PhoneRecordingSettings(),
-    val message: PhoneRecordingMessage = PhoneRecordingMessage.IDLE,
-    val rejectedFixCount: Int = 0,
-) {
-    val isActive: Boolean get() = session.isActive
-}
-
-internal data class PhoneRecordingLiveSteps(
-    val generation: Long = 0L,
-    val count: Int? = null,
-)
-
-internal enum class PhoneRecordingMessage {
-    IDLE,
-    RECORDING,
-    PAUSED,
-    SAVING,
-    SAVE_FAILED,
-    SAVED,
-    PERMISSION_REQUIRED,
-    LOCATION_UNAVAILABLE,
-}
-
-/** The service owns recording state; the UI only observes it. */
-internal object PhoneRecordingSessionStore {
-    private val mutableState = MutableStateFlow(PhoneRecordingUiState())
-    val state: StateFlow<PhoneRecordingUiState> = mutableState.asStateFlow()
-    private val mutableSteps = MutableStateFlow(PhoneRecordingLiveSteps())
-    val steps: StateFlow<PhoneRecordingLiveSteps> = mutableSteps.asStateFlow()
-
-    fun publish(value: PhoneRecordingUiState) {
-        mutableState.value = value
-    }
-
-    fun publishSteps(
-        generation: Long,
-        count: Int?,
-    ) {
-        mutableSteps.value = PhoneRecordingLiveSteps(generation, count)
-    }
-}
-
-internal data class PhoneRecordingDraft(
-    val startedAtMillis: Long,
-    val pausedAtMillis: Long?,
-    val accumulatedPausedMillis: Long,
-    val paused: Boolean,
-    val autoPaused: Boolean,
-    val points: List<RecordingPoint>,
-    val lastAcceptedElapsedRealtimeMillis: Long?,
-    val distanceMeters: Double,
-    val settings: PhoneRecordingSettings,
-    val activityProfile: String? = null,
-    val recordingId: String? = null,
-    val autoPauseStartedAtElapsedRealtimeMillis: Long? = null,
-    val gpsActiveDurationMillis: Long = 0L,
-    val sessionStepCount: Int? = null,
-    val captureMetadata: RecordingCaptureMetadata? = null,
-)
 
 private fun safeRecordingId(value: String?): String =
     runCatching { UUID.fromString(value ?: "") }
@@ -2987,14 +2912,6 @@ internal class PhoneRecordingService :
         private const val AUTO_PAUSE_RADIUS_FACTOR = RecordingSettings.AUTO_PAUSE_ACCURACY_RADIUS_FACTOR
         private const val AUTO_PAUSE_RESUME_RADIUS_FACTOR = RecordingSettings.AUTO_PAUSE_ACCURACY_RESUME_FACTOR
     }
-}
-
-internal object PhoneMapLocationContext {
-    fun hasPermission(context: Context): Boolean =
-        ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) ==
-            PackageManager.PERMISSION_GRANTED ||
-            ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) ==
-            PackageManager.PERMISSION_GRANTED
 }
 
 private fun Double.formatDiagnostic(): String = String.format(Locale.US, "%.1f", this)
