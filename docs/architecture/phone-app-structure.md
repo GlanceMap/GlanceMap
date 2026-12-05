@@ -220,6 +220,23 @@ When code hits a limit, split it along the layers above: a new state owner, dest
 Group values and callbacks into `Inputs` and `Actions` classes rather than suppressing
 `LongParameterList`.
 
+The size limit stops files from growing; it is not a target. Split a file only where a
+responsibility can stand on its own, something you could name and test without the rest of the file:
+a protocol, a decision engine, a notification, a feature's state. Never cut a file just to get under
+the number:
+
+- a piece named after where it sat in the file (`...Wiring`, `...Part2`, `...Helpers`) is a sign the
+  split follows line count, not meaning;
+- a split that passes many loose values back and forth, or that makes a reader jump between files to
+  follow one flow, is worse than the long file;
+- a file already over the limit (listed in `code-size-baseline.json`) may stay over it: it must not
+  grow, and it shrinks as real responsibilities move out. Being over the limit is no reason on its
+  own to move code that touches GPS continuity, recording timing or other validated hardware
+  behaviour.
+
+A good split leaves the original file doing one thing (a service that only coordinates, a screen that
+only lays out its parts) and usually makes something testable that was not before.
+
 ## Splitting a large file, step by step
 
 1. List what the user sees in the file: each page, panel, dialog and flow.
@@ -256,18 +273,24 @@ worked on:
   (`PhoneMapFolderActions`, `PhoneMapToolHeaderActions`, `PhoneMapToolPanelActionInputs`); the
   remaining `*Actions` files serve several callers, mostly `CompanionMapScreen`, and fold in as the
   screen's state owners take them over.
+  Do not cut the screen into blocks by position just to reduce its size: the state owners come first,
+  done when feature work next touches the map, and the content moves out with them.
 - The Library panel (`PhoneLibraryPanelInputs`) still receives four view models; its content should
   get UI state and callbacks instead.
-- `PhoneRecordingService` is still over the size limit and is being split by pure moves, one part per
-  commit. The session store and draft types (`PhoneRecordingSessionStore.kt`), the saved-recording
-  summary (`PhoneRecordedTraceSummaryInput.kt`) and the recording and guidance notifications
+- `PhoneRecordingService` holds both recording and phone turn-by-turn guidance. The session store and
+  draft types (`PhoneRecordingSessionStore.kt`), the saved-recording summary
+  (`PhoneRecordedTraceSummaryInput.kt`), the recording and guidance notifications
   (`PhoneRecordingNotifications`, same request codes and channels) and the `fix_summary` counts
-  (`PhoneRecordingCounters`) have their own files; guidance
-  feedback, auto-pause and the location subscription come next.
+  (`PhoneRecordingCounters`) have their own files. Next: guidance (voice and vibration feedback, its
+  state, fix processing and lifecycle) moves to `map.guidance`, then auto-pause moves out with a unit
+  test. The location subscription stays in the service; the file may stay over the size limit
+  afterwards.
 - `LiveTrackingService` is being split the same way. Its cycle data types and the send/refinement
   helpers live in `LiveTrackingCycleModels.kt`, its error texts in `LiveTrackingFailureText.kt` and its
   notification in `LiveTrackingNotifications` (same request codes and actions), and its start and
-  alert-settings intents with their extras in `LiveTrackingServiceIntents`.
+  alert-settings intents with their extras in `LiveTrackingServiceIntents`. Next: the uploader with the
+  stored-position replay, and the pause/resume control sending. The temporary GPS bursts and stop
+  confirmation stay in the service unless they are reworked for their own reasons.
 - These view models still extend `AndroidViewModel` and build their own repositories:
   `LocationWeatherViewModel`, `RouteLibraryViewModel`, `MissionPlanViewModel`,
   `PhoneLibraryViewModel`, `PhoneRouteToolsViewModel`, `TrailDiscoveryViewModel`,
