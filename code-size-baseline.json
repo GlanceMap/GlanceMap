@@ -40,7 +40,6 @@
     "app/src/main/java/com/glancemap/glancemapwearos/presentation/features/settings/DebuggingSettingsScreen.kt": 1003,
     "app/src/main/java/com/glancemap/glancemapwearos/presentation/features/settings/SettingsViewModel.kt": 1444,
     "glancemapcompanionapp/src/main/java/com/glancemap/glancemapcompanionapp/RefugesImportDialog.kt": 1158,
-    "glancemapcompanionapp/src/main/java/com/glancemap/glancemapcompanionapp/hike/PhoneHikeViewModel.kt": 1006,
     "glancemapcompanionapp/src/main/java/com/glancemap/glancemapcompanionapp/livetracking/LiveTrackingService.kt": 2695,
     "glancemapcompanionapp/src/main/java/com/glancemap/glancemapcompanionapp/map/CompanionMapScreen.kt": 2782,
     "glancemapcompanionapp/src/main/java/com/glancemap/glancemapcompanionapp/map/PhoneRecordingService.kt": 3073,
@@ -59,10 +58,10 @@
       "TooManyFunctions": 42
     },
     "function": {
-      "ComplexCondition": 12,
-      "CyclomaticComplexMethod": 158,
+      "ComplexCondition": 11,
+      "CyclomaticComplexMethod": 157,
       "LargeClass": 15,
-      "LongMethod": 187,
+      "LongMethod": 185,
       "LongParameterList": 179,
       "NestedBlockDepth": 24,
       "TooManyFunctions": 53

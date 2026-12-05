@@ -20,9 +20,6 @@ import com.glancemap.trailcore.profile.TrailPoint
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -32,9 +29,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import java.io.File
@@ -43,56 +38,6 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 import java.util.UUID
-
-internal data class PhoneHikeCheckpointDraft(
-    val position: PhoneHikePosition,
-    val name: String,
-    val placeId: String,
-    val location: GeoPoint,
-    val checkpointId: String? = null,
-    val stopMinutes: Int = 0,
-    /** A break is a timed stop at the cursor; it is saved as a checkpoint with a stop. */
-    val isBreak: Boolean = false,
-)
-
-/** A close waiting for confirmation because phone guidance follows Today's hike; a null [routeId] closes all tabs. */
-internal data class PhoneHikePendingClose(
-    val routeId: String?,
-)
-
-internal data class PhoneHikeWeatherSample(
-    val segmentIndex: Int,
-    val fraction: Double,
-    val forecast: WeatherForecast,
-    val stale: Boolean,
-)
-
-internal data class PhoneHikeUiState(
-    val data: PhoneHikeWorkspaceData = PhoneHikeWorkspaceData(),
-    val model: PhoneHikeRouteModel? = null,
-    val ready: Boolean = false,
-    val loading: Boolean = true,
-    val weatherLoading: Boolean = false,
-    val weather: List<PhoneHikeWeatherSample> = emptyList(),
-    val message: Int? = null,
-    val pendingTodayId: String? = null,
-    val pendingClose: PhoneHikePendingClose? = null,
-    val checkpointDraft: PhoneHikeCheckpointDraft? = null,
-    val pickingCheckpoint: Boolean = false,
-    /** A short notice the map shows on top while picking, such as a tap too far from the GPX. */
-    val mapNotice: Int? = null,
-    val currentPosition: PhoneHikePosition? = null,
-    val cursorPlannedSeconds: Double? = null,
-    val currentFixElapsedMillis: Long? = null,
-    val currentDeliveryIntervalMillis: Long = 3_000L,
-    /** A one-shot camera move asked for by a user action; the map consumes it by token. */
-    val cameraRequest: PhoneHikeCameraRequest? = null,
-    val revealOnMap: Boolean = false,
-) {
-    val routeTitles: Map<String, String> get() = data.routeTitles
-    val plan: PhoneHikePlan? get() = data.selectedPlan
-    val cursor: PhoneHikePosition? get() = plan?.let { model?.position(it.cursorSegmentIndex, it.cursorFraction) }
-}
 
 /** The saved hike and disposable preview have independent identities and planning metadata. */
 @Suppress(
@@ -226,7 +171,6 @@ internal class PhoneHikeViewModel(
             }
         }
 
-    @Suppress("CyclomaticComplexMethod", "LongMethod") // Keeps the existing branch order unchanged.
     private fun prepare(
         item: PhoneLibraryItem,
         day: MissionPlanDay?,
@@ -237,48 +181,7 @@ internal class PhoneHikeViewModel(
         mutableState.value = state.value.copy(loading = true, message = null)
         viewModelScope.launch {
             guarded {
-                val draft =
-                    withContext(Dispatchers.IO) {
-                        val points =
-                            when (item) {
-                                is PhoneLibraryItem.Gpx -> {
-                                    val uri =
-                                        if (day !=
-                                            null
-                                        ) {
-                                            routes.contentUriFor(day)
-                                        } else {
-                                            routes.contentUriFor(item.route.id)
-                                        }
-                                    requireNotNull(uri)
-                                    getApplication<Application>()
-                                        .contentResolver
-                                        .openInputStream(uri)
-                                        ?.use(CompanionGpxRouteParser::parse)
-                                        ?.points ?: error("Missing route")
-                                }
-                                is PhoneLibraryItem.FolderGpx -> item.item.track.points
-                                is PhoneLibraryItem.ReceivedGpx ->
-                                    item.file
-                                        .inputStream()
-                                        .use(CompanionGpxRouteParser::parse)
-                                        .points
-                                else -> error("Unsupported route")
-                            }
-                        require(points.size >= 2)
-                        defaultDraft(
-                            item.key,
-                            if (day ==
-                                null
-                            ) {
-                                item.title
-                            } else {
-                                day.name ?: item.title
-                            },
-                            points,
-                            day?.startDistanceMeters ?: 0.0,
-                        )
-                    }
+                val draft = withContext(Dispatchers.IO) { loadDraft(item, day) }
                 if (token != generation) return@guarded
                 val route =
                     withContext(Dispatchers.Default) {
@@ -320,6 +223,35 @@ internal class PhoneHikeViewModel(
                 PhoneDebugCapture.log("PhoneHike", "event=route_preview_loaded")
             }
         }
+    }
+
+    /** Reads the GPX of [item], or only [day]'s section of it, as a guidance draft. Call on IO. */
+    private suspend fun loadDraft(
+        item: PhoneLibraryItem,
+        day: MissionPlanDay?,
+    ): PhoneGuidanceRouteDraft {
+        val points =
+            when (item) {
+                is PhoneLibraryItem.Gpx -> {
+                    val uri = if (day != null) routes.contentUriFor(day) else routes.contentUriFor(item.route.id)
+                    requireNotNull(uri)
+                    getApplication<Application>()
+                        .contentResolver
+                        .openInputStream(uri)
+                        ?.use(CompanionGpxRouteParser::parse)
+                        ?.points ?: error("Missing route")
+                }
+                is PhoneLibraryItem.FolderGpx -> item.item.track.points
+                is PhoneLibraryItem.ReceivedGpx ->
+                    item.file
+                        .inputStream()
+                        .use(CompanionGpxRouteParser::parse)
+                        .points
+                else -> error("Unsupported route")
+            }
+        require(points.size >= 2)
+        val title = if (day == null) item.title else day.name ?: item.title
+        return defaultDraft(item.key, title, points, day?.startDistanceMeters ?: 0.0)
     }
 
     private fun etaConfigFor(profile: PhoneActivityProfile): TrailGuidanceEtaConfig {
@@ -738,40 +670,30 @@ internal class PhoneHikeViewModel(
             )
     }
 
-    @Suppress("ComplexCondition", "ReturnCount") // Keeps the existing branch order, early exits unchanged.
+    @Suppress("ReturnCount") // Keeps the existing early exits unchanged.
     fun saveCheckpoint(
         name: String,
         stopMinutes: Int,
     ) {
         val draft = state.value.checkpointDraft ?: return
         val plan = state.value.plan ?: return
-        if (plan.checkpoints.any {
-                it.id != draft.checkpointId &&
-                    it.placeId == draft.placeId &&
-                    it.segmentIndex == draft.position.segmentIndex &&
-                    kotlin.math.abs(it.fraction - draft.position.fraction) < 0.0001
-            }
-        ) {
+        if (plan.repeatsCheckpoint(draft)) {
             cancelCheckpoint()
             return
         }
         val checkpoint =
-            PhoneHikeCheckpoint(
-                draft.checkpointId ?: UUID.randomUUID().toString(),
-                draft.placeId,
-                name.trim().take(100).ifBlank {
+            draft.toCheckpoint(
+                name,
+                stopMinutes,
+                newId = { UUID.randomUUID().toString() },
+                defaultName = {
                     getApplication<Application>().getString(
                         R.string.hike_checkpoint_default,
                         plan.checkpoints.size + 1,
                     )
                 },
-                draft.location.latitude,
-                draft.location.longitude,
-                draft.position.segmentIndex,
-                draft.position.fraction,
-                stopMinutes.coerceIn(0, 1_440),
             )
-        updatePlan(plan.copy(checkpoints = plan.checkpoints.filterNot { it.id == checkpoint.id } + checkpoint))
+        updatePlan(plan.withCheckpoint(checkpoint))
         cancelCheckpoint()
         PhoneDebugCapture.log("PhoneHike", "event=checkpoint_saved count=${plan.checkpoints.size + 1}")
     }
@@ -884,7 +806,6 @@ internal class PhoneHikeViewModel(
 
     @Suppress(
         "InstanceOfCheckForException",
-        "LongMethod",
         "ReturnCount",
         "TooGenericExceptionCaught",
     ) // Keeps the existing failure handling, branch order, early exits unchanged.
@@ -899,39 +820,9 @@ internal class PhoneHikeViewModel(
             viewModelScope.launch {
                 try {
                     val positions = phoneHikeWeatherPositions(model, plan)
-                    val semaphore = Semaphore(2)
                     val samples =
-                        coroutineScope {
-                            positions
-                                .map { point ->
-                                    async {
-                                        semaphore.withPermit {
-                                            try {
-                                                val result =
-                                                    weatherRepository.forecast(
-                                                        WeatherForecastLocation(
-                                                            point.coordinate.latitude,
-                                                            point.coordinate.longitude,
-                                                            point.elevationMeters,
-                                                            "Route forecast",
-                                                        ),
-                                                        forceRefresh,
-                                                        requireHourlyForecast = true,
-                                                    )
-                                                PhoneHikeWeatherSample(
-                                                    point.segmentIndex,
-                                                    point.fraction,
-                                                    result.forecast,
-                                                    result.source == WeatherForecastSource.STALE_CACHE,
-                                                )
-                                            } catch (error: Exception) {
-                                                if (error is CancellationException) throw error
-                                                null
-                                            }
-                                        }
-                                    }
-                                }.awaitAll()
-                                .filterNotNull()
+                        fetchPhoneHikeWeatherSamples(positions) { location ->
+                            weatherRepository.forecast(location, forceRefresh, requireHourlyForecast = true)
                         }
                     if (token != weatherGeneration || state.value.data.selectedId != id) return@launch
                     check(samples.isNotEmpty())
@@ -939,14 +830,7 @@ internal class PhoneHikeViewModel(
                     mutableState.value =
                         state.value.copy(
                             weather = samples,
-                            message =
-                                if (samples.size <
-                                    positions.size
-                                ) {
-                                    R.string.hike_weather_partial
-                                } else {
-                                    null
-                                },
+                            message = phoneHikeWeatherLoadedMessage(samples.size, positions.size),
                         )
                     PhoneDebugCapture.log("PhoneHike", "event=weather_loaded samples=${samples.size}")
                 } catch (error: Exception) {
@@ -1001,6 +885,3 @@ internal class PhoneHikeViewModel(
         }
     }
 }
-
-/** Today's hike is seeded once, after loading, and only while the user has not chosen one. */
-private fun PhoneHikeUiState.canSeedToday(): Boolean = ready && data.todayId == null && !data.todayChosen && !loading

@@ -26,7 +26,8 @@ Changing departure shifts the timeline against the already-loaded forecasts with
 Date and zone handling reuse the saved schedule and forecast time zone fallback.
 
 Weather is explicitly requested at the start, midpoint, finish and checkpoint positions, up to
-eight locations with at most two requests at once. Each location uses the existing 30-minute
+eight locations with at most two requests at once (`PhoneHikeWeatherSample.kt`); a location that fails is
+left out and the forecast is marked partial. Each location uses the existing 30-minute
 cache and stale fallback. The visualization uses the nearest expected route sample and nearest
 hourly forecast, as an approximation, not spatial or temporal interpolation. A missing sample,
 missing condition, or uncovered forecast time produces an uncolored region. Colored regions and
