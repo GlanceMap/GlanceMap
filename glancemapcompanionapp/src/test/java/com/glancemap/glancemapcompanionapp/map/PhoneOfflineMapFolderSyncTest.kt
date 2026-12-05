@@ -75,6 +75,20 @@ class PhoneOfflineMapFolderSyncTest {
     }
 
     @Test
+    fun aMapStoredUnderItsOriginalNameIsFoundWithoutCopyingIt() {
+        withMapStore { directory, store ->
+            // Stored before portable names, on internal storage, which accepts ':'.
+            File(directory, "Alps 14:30.map").writeText("map data")
+
+            assertEquals(
+                PhoneOfflineMapFolderSyncResult(skippedCount = 1),
+                store.synchronizeFolderMap("Alps 14:30.map") { "map data".byteInputStream() },
+            )
+            assertEquals(listOf("Alps 14:30.map"), directory.listFiles().orEmpty().map(File::getName))
+        }
+    }
+
+    @Test
     fun shortReadsAndChangesBeyondTheFirstBufferAreComparedInFull() {
         withMapStore { directory, store ->
             val old = ByteArray(DEFAULT_BUFFER_SIZE * 2 + 17) { 1 }

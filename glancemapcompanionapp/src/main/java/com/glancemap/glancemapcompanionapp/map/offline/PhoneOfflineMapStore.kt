@@ -351,6 +351,15 @@ internal class PhoneOfflineMapStore(
             }
         }
 
+    /** Stored maps a folder map may already be: a map stored before portable names may keep the source's name. */
+    private fun folderSyncCandidates(
+        sourceFileName: String,
+        storedName: String,
+    ): List<PhoneOfflineMap> =
+        discover().filter { map ->
+            map.file.name.isImportedNameFor(storedName) || map.file.name.isImportedNameFor(sourceFileName)
+        }
+
     /** Folder copies are reused only when their content matches, even if source metadata is unchanged. */
     internal fun synchronizeFolderMap(
         sourceFileName: String,
@@ -361,7 +370,7 @@ internal class PhoneOfflineMapStore(
         }
         return runCatching {
             val storedName = portableMapFileName(sourceFileName)
-            val candidates = discover().filter { map -> map.file.name.isImportedNameFor(storedName) }
+            val candidates = folderSyncCandidates(sourceFileName, storedName)
             val sourceDigest =
                 if (candidates.isEmpty()) {
                     null

@@ -72,7 +72,8 @@ FAT and exFAT SD cards refuse `: * ? " < > | \` and control characters in a file
 `portablePhoneFileName`, which turns those characters into `-`: received watch GPX files,
 imported and renamed offline maps (`Alps 14:30` is stored as `Alps 14-30.map`) and imported
 DEM tiles. Maps already stored under their original name on internal storage keep it; a
-folder sync still finds them by content.
+folder sync looks for both the portable and the original name before copying, so it skips
+those maps instead of storing a second copy.
 
 Two names can map to the same portable name (`a:b.gpx` and `a-b.gpx`). A received watch GPX is
 therefore imported into the route library straight from its private per-transfer `.part` file;
