@@ -41,14 +41,13 @@ internal fun rememberPhoneGuidanceStart(phoneGuidanceState: PhoneGuidanceUiState
         onDispose { guidanceStartGate.invalidate() }
     }
     LaunchedEffect(phoneGuidanceState.session, phoneGuidanceState.message) {
-        if (phoneGuidanceState.session != null || phoneGuidanceState.message == PhoneGuidanceMessage.FAILED) {
+        if (phoneGuidanceState.endsGuidanceStart()) {
             guidanceStartGate.completeCurrent()
             guidanceStartingKey = null
         }
     }
     return PhoneGuidanceStart(guidanceStartingKey) launch@{ key, loadRoute, onStarted ->
-        val alreadyActive =
-            phoneGuidanceState.session != null || phoneGuidanceState.message == PhoneGuidanceMessage.LOADING
+        val alreadyActive = phoneGuidanceState.isGuidanceActiveOrLoading()
         if (guidanceStartingKey != null || alreadyActive) return@launch false
         val generation = guidanceStartGate.begin(alreadyActive = alreadyActive) ?: return@launch false
         guidanceStartingKey = key
@@ -66,8 +65,9 @@ internal fun rememberPhoneGuidanceStart(phoneGuidanceState: PhoneGuidanceUiState
                 PhoneRecordingService.request(context, PhoneRecordingService.ACTION_GUIDANCE_START)
                 serviceStarted = true
                 onStarted()
+            } catch (error: CancellationException) {
+                throw error
             } catch (error: Exception) {
-                if (error is CancellationException) throw error
                 if (guidanceStartGate.isCurrent(generation)) {
                     PhoneGuidanceSessionStore.publish(PhoneGuidanceUiState(message = PhoneGuidanceMessage.FAILED))
                     Toast
@@ -84,3 +84,12 @@ internal fun rememberPhoneGuidanceStart(phoneGuidanceState: PhoneGuidanceUiState
         true
     }
 }
+
+/** A running session or a failed start ends the start in progress. */
+private fun PhoneGuidanceUiState.endsGuidanceStart(): Boolean =
+    session != null ||
+        message == PhoneGuidanceMessage.FAILED
+
+private fun PhoneGuidanceUiState.isGuidanceActiveOrLoading(): Boolean =
+    session != null ||
+        message == PhoneGuidanceMessage.LOADING

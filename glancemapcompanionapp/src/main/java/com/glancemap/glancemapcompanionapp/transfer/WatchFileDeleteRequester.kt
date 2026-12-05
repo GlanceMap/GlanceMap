@@ -44,8 +44,9 @@ class WatchFileDeleteRequester(
         return try {
             sendMessage(nodeId, DataLayerPaths.PATH_DELETE_FILE, payload)
             withTimeoutOrNull(REQUEST_TIMEOUT_MS) { deferred.await() }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
-            if (e is CancellationException) throw e
             Log.e(TAG, "Delete request failed for '$fileName'", e)
             PhoneTransferDiagnostics.warn("Delete", "delete request failed ${e.javaClass.simpleName}")
             null
