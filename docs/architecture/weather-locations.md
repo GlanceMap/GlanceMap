@@ -77,21 +77,25 @@ entry displays that exact snapshot offline, with hours and dates anchored to the
 time. Refresh is explicit and uses the saved coordinates and elevation. The existing
 limits of 12 snapshots per location and 96 overall apply.
 
-All snapshots live in one JSON file (`FileWeatherForecastStore`), which can reach several MB.
-Its reads and writes run on the IO dispatcher, never the caller's thread, and every store
-instance shares one lock and one parsed copy of the file, held softly while the file's path,
-modification time and size are unchanged. So the Hike's up to 8 points and Mission Plan's 3
-points per day each do a cache lookup and save without re-parsing the whole file; a file
-moved by the storage move or rewritten elsewhere is parsed again. Mission Plan loads a
+Each snapshot is its own JSON file in the weather folder (`FileWeatherForecastStore`), named
+`forecast_<lat>_<lon>_<elevation or n>_<fetch time>.json` after its place bucket (about 100 m)
+and fetch time. Finding a place's latest snapshot lists the folder and parses one file; saving
+writes one file and deletes those beyond the limits, oldest first. Earlier versions kept every
+snapshot in one `snapshots-v2.json` file of up to several MB, rewritten on every save; the store
+splits that file into snapshot files and deletes it the first time it finds one, including one
+brought in by a storage move. Reads and writes run on the IO dispatcher, never the caller's
+thread; every store instance shares one lock and the parsed snapshots, held softly while each
+file's modification time and size are unchanged, so a file rewritten elsewhere is parsed again.
+Each read and write logs its duration to the capture (`event=store`). Mission Plan loads a
 day's points in parallel, at most 6 weather requests at once across the plan.
 
 Leaving and reopening Weather keeps the last forecast shown (place or saved snapshot);
 opening the menu entry no longer resets it. When there is nothing to show, such as on the first
 visit after the app restarts, Weather opens the newest saved forecast as a saved snapshot.
 
-History's Clear history button asks for confirmation, then deletes the whole shared snapshot
+History's Clear history button asks for confirmation, then deletes every shared snapshot
 file and the location repository's in-memory cache. Because Mission Plan and Activity
-weather share that file, they need a fresh load before they work offline again. A displayed
+weather share those files, they need a fresh load before they work offline again. A displayed
 saved snapshot is cleared with it; a live forecast on screen stays. If deletion fails, a toast
 says so and the history is unchanged.
 
