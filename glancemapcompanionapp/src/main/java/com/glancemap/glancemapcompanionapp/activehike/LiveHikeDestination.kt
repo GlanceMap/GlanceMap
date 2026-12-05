@@ -4,13 +4,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
-import com.glancemap.glancemapcompanionapp.FileTransferViewModel
 import com.glancemap.glancemapcompanionapp.activehike.LiveHikeDashboardScreen
 import com.glancemap.glancemapcompanionapp.activehike.LiveHikeDashboardWaitingScreen
 import com.glancemap.glancemapcompanionapp.activehike.LiveWatchEndedRecording
 import com.glancemap.glancemapcompanionapp.routes.MissionPlanViewModel
 import com.glancemap.glancemapcompanionapp.routes.liveHikeWeatherContext
 import com.glancemap.glancemapcompanionapp.routes.matchesActiveHike
+import com.glancemap.glancemapcompanionapp.transfer.FileTransferViewModel
 import com.glancemap.shared.transfer.ActiveHikePhase
 
 /** The live dashboard of the hike recording on the watch, or a waiting page while none is running. */

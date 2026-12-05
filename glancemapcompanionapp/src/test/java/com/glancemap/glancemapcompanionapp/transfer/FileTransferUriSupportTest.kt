@@ -1,4 +1,4 @@
-package com.glancemap.glancemapcompanionapp
+package com.glancemap.glancemapcompanionapp.transfer
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

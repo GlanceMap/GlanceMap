@@ -3,13 +3,13 @@ package com.glancemap.glancemapcompanionapp.gpxopen
 import android.net.Uri
 import androidx.annotation.StringRes
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.WatchNode
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryActivity
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryFilter
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxAnalysis
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapRouteBounds
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRoute
 import com.glancemap.glancemapcompanionapp.routes.RouteWaypoint
+import com.glancemap.glancemapcompanionapp.transfer.WatchNode
 import com.glancemap.trailcore.profile.TrailPoint
 
 /** One GPX opened or shared from another app. Nothing is stored until the user confirms the sheet. */

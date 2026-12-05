@@ -57,13 +57,13 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.BuildConfig
-import com.glancemap.glancemapcompanionapp.CompanionAdaptiveSpec
-import com.glancemap.glancemapcompanionapp.FileTransferUiState
-import com.glancemap.glancemapcompanionapp.FileTransferViewModel
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.diagnostics.CompanionDiagnosticsEmailComposer
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCaptureState
+import com.glancemap.glancemapcompanionapp.layout.CompanionAdaptiveSpec
 import com.glancemap.glancemapcompanionapp.map.compass.PhoneCompassTrace
+import com.glancemap.glancemapcompanionapp.transfer.FileTransferUiState
+import com.glancemap.glancemapcompanionapp.transfer.FileTransferViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch

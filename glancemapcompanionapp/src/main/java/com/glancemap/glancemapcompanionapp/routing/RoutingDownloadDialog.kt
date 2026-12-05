@@ -1,6 +1,6 @@
 @file:Suppress("CyclomaticComplexMethod", "LongMethod", "LongParameterList")
 
-package com.glancemap.glancemapcompanionapp
+package com.glancemap.glancemapcompanionapp.routing
 
 import android.content.Context
 import androidx.compose.foundation.layout.*
@@ -35,9 +35,21 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.filepicker.PageScrollbar
 import com.glancemap.glancemapcompanionapp.filepicker.RoutingAreaMethod
+import com.glancemap.glancemapcompanionapp.layout.CompanionAdaptiveSpec
+import com.glancemap.glancemapcompanionapp.mappicker.RoutingTilePickerDialog
 import com.glancemap.glancemapcompanionapp.routing.BRouterTileMath
+import com.glancemap.glancemapcompanionapp.transfer.FileTransferUiState
+import com.glancemap.glancemapcompanionapp.transfer.FileTransferViewModel
+import com.glancemap.glancemapcompanionapp.transfer.GeneratedPhoneFile
+import com.glancemap.glancemapcompanionapp.transfer.RoutingDownloadProgressState
+import com.glancemap.glancemapcompanionapp.transfer.WatchInstalledCoverageArea
+import com.glancemap.glancemapcompanionapp.transfer.WatchInstalledCoverageKind
+import com.glancemap.glancemapcompanionapp.transfer.WatchInstalledMap
+import com.glancemap.glancemapcompanionapp.transfer.isSelectedWatchReachable
+import com.glancemap.glancemapcompanionapp.transfer.selectedWatchDisconnectedStatusMessage
 
 @Composable
 internal fun RoutingDownloadDialog(

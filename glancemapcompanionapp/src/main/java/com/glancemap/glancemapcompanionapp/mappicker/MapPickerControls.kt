@@ -1,4 +1,4 @@
-package com.glancemap.glancemapcompanionapp
+package com.glancemap.glancemapcompanionapp.mappicker
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable

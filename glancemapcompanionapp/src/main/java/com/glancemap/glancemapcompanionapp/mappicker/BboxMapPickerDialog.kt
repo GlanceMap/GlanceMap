@@ -1,6 +1,6 @@
 @file:Suppress("LongParameterList", "TooManyFunctions")
 
-package com.glancemap.glancemapcompanionapp
+package com.glancemap.glancemapcompanionapp.mappicker
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -39,6 +39,8 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.transfer.PoiImportSource
+import com.glancemap.glancemapcompanionapp.transfer.WatchInstalledCoverageArea
 
 private const val DEFAULT_PICKER_BBOX = "6.00,45.30,6.90,45.90"
 private const val OSM_PICKER_WARNING_AREA_DEGREES = 4.0

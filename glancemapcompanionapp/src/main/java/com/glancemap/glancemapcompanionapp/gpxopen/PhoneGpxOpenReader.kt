@@ -10,9 +10,9 @@ import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxTrack
 import com.glancemap.glancemapcompanionapp.map.gpx.buildPhoneMapGpxAnalysis
 import com.glancemap.glancemapcompanionapp.map.gpx.phoneGpxDisplayNameFromFileName
 import com.glancemap.glancemapcompanionapp.refuges.GpxWaypointPoiImporter
-import com.glancemap.glancemapcompanionapp.resolveGpxFileName
 import com.glancemap.glancemapcompanionapp.routes.CompanionGpxRouteParser
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRepository
+import com.glancemap.glancemapcompanionapp.transfer.resolveGpxFileName
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext

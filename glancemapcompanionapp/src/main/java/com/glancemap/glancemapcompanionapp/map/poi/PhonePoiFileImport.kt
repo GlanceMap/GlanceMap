@@ -8,10 +8,10 @@ import com.glancemap.glancemapcompanionapp.map.PhoneFolderSourceDiagnostics
 import com.glancemap.glancemapcompanionapp.map.diagnosticSummary
 import com.glancemap.glancemapcompanionapp.map.elapsedMillisSince
 import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorage
-import com.glancemap.glancemapcompanionapp.readTextWithLimit
 import com.glancemap.glancemapcompanionapp.refuges.GpxWaypointPoiImporter
 import com.glancemap.glancemapcompanionapp.refuges.RefugesGeoJsonPoiImporter
-import com.glancemap.glancemapcompanionapp.resolveUriDisplayName
+import com.glancemap.glancemapcompanionapp.transfer.readTextWithLimit
+import com.glancemap.glancemapcompanionapp.transfer.resolveUriDisplayName
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

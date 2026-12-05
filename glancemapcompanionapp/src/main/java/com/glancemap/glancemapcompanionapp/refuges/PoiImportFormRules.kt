@@ -1,7 +1,7 @@
 package com.glancemap.glancemapcompanionapp.refuges
 
-import com.glancemap.glancemapcompanionapp.PoiImportSource
 import com.glancemap.glancemapcompanionapp.filepicker.PoiAreaMethod
+import com.glancemap.glancemapcompanionapp.transfer.PoiImportSource
 
 /** The bbox the import uses: the selected watch map's, or the typed, picked or preset one. */
 internal fun resolvePoiImportBbox(

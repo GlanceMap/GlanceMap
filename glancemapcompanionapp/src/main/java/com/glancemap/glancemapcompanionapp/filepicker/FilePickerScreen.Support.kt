@@ -9,12 +9,12 @@ import android.text.format.Formatter
 import androidx.core.content.ContextCompat
 import androidx.documentfile.provider.DocumentFile
 import com.glancemap.glancemapcompanionapp.BuildConfig
-import com.glancemap.glancemapcompanionapp.FileTransferUiState
-import com.glancemap.glancemapcompanionapp.FileTransferViewModel
-import com.glancemap.glancemapcompanionapp.GeneratedPhoneFile
-import com.glancemap.glancemapcompanionapp.PoiImportSource
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorage
+import com.glancemap.glancemapcompanionapp.transfer.FileTransferUiState
+import com.glancemap.glancemapcompanionapp.transfer.FileTransferViewModel
+import com.glancemap.glancemapcompanionapp.transfer.GeneratedPhoneFile
+import com.glancemap.glancemapcompanionapp.transfer.PoiImportSource
 import java.io.File
 
 internal data class ExternalDownloadSource(

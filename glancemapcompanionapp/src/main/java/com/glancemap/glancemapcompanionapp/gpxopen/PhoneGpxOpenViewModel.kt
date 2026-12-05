@@ -12,8 +12,8 @@ import com.glancemap.glancemapcompanionapp.routes.CompanionGpxRouteParser
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRepository
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRoute
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryUpdates
-import com.glancemap.glancemapcompanionapp.suggestPoiCategoryNameForGpx
-import com.glancemap.glancemapcompanionapp.suggestPoiFileNameForGpxWaypoints
+import com.glancemap.glancemapcompanionapp.transfer.suggestPoiCategoryNameForGpx
+import com.glancemap.glancemapcompanionapp.transfer.suggestPoiFileNameForGpxWaypoints
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job

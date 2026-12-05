@@ -10,8 +10,6 @@ import android.os.PowerManager
 import android.util.Log
 import androidx.lifecycle.LifecycleService
 import androidx.lifecycle.lifecycleScope
-import com.glancemap.glancemapcompanionapp.FileTransferUiState
-import com.glancemap.glancemapcompanionapp.WatchNode
 import com.glancemap.glancemapcompanionapp.activehike.PhoneActiveHikeSnapshot
 import com.glancemap.glancemapcompanionapp.activehike.PhoneEndedRecording
 import com.glancemap.glancemapcompanionapp.activehike.decodePhoneActiveHikeSnapshot
@@ -20,9 +18,11 @@ import com.glancemap.glancemapcompanionapp.activehike.replaces
 import com.glancemap.glancemapcompanionapp.diagnostics.CompanionJourneyDiagnostics
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneTransferDiagnostics
 import com.glancemap.glancemapcompanionapp.transfer.FileExistenceChecker
+import com.glancemap.glancemapcompanionapp.transfer.FileTransferUiState
 import com.glancemap.glancemapcompanionapp.transfer.TransferStrategyFactory
 import com.glancemap.glancemapcompanionapp.transfer.WatchFileDeleteRequester
 import com.glancemap.glancemapcompanionapp.transfer.WatchInstalledMapsRequester
+import com.glancemap.glancemapcompanionapp.transfer.WatchNode
 import com.glancemap.glancemapcompanionapp.transfer.WatchWifiStatusChecker
 import com.glancemap.glancemapcompanionapp.transfer.datalayer.PhoneDataLayerEvent
 import com.glancemap.glancemapcompanionapp.transfer.datalayer.PhoneDataLayerRepository

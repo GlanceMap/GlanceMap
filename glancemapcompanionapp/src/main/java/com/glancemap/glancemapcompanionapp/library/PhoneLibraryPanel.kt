@@ -18,7 +18,6 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
-import com.glancemap.glancemapcompanionapp.FileTransferViewModel
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeCheckpointLibrary
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeViewModel
@@ -44,6 +43,7 @@ import com.glancemap.glancemapcompanionapp.routes.MissionPlanUiState
 import com.glancemap.glancemapcompanionapp.routes.MissionPlanViewModel
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryUiState
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryViewModel
+import com.glancemap.glancemapcompanionapp.transfer.FileTransferViewModel
 import com.glancemap.glancemapcompanionapp.transfer.rememberPhoneWatchKnown
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

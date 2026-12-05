@@ -1,8 +1,5 @@
 package com.glancemap.glancemapcompanionapp.transfer
 
-import com.glancemap.glancemapcompanionapp.WatchInstalledCoverageArea
-import com.glancemap.glancemapcompanionapp.WatchInstalledCoverageKind
-import com.glancemap.glancemapcompanionapp.WatchInstalledMap
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

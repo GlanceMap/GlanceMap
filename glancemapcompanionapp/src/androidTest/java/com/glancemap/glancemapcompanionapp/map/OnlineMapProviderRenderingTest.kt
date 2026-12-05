@@ -9,8 +9,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.glancemap.glancemapcompanionapp.ensureMapLibreConfigured
 import com.glancemap.glancemapcompanionapp.map.maplibre.MapLibreBasemapOpacity
+import com.glancemap.glancemapcompanionapp.map.maplibre.ensureMapLibreConfigured
 import com.glancemap.glancemapcompanionapp.map.maplibre.prepareOnlineAttribution
 import com.glancemap.glancemapcompanionapp.map.maplibre.renderDistanceMeasurement
 import com.glancemap.glancemapcompanionapp.map.maplibre.renderPointSelectionMarkers

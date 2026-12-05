@@ -28,7 +28,6 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.currentStateAsState
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.glancemap.glancemapcompanionapp.FileTransferViewModel
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
 import com.glancemap.glancemapcompanionapp.discovery.TrailDiscoveryQuery
@@ -57,6 +56,7 @@ import com.glancemap.glancemapcompanionapp.map.terrain.*
 import com.glancemap.glancemapcompanionapp.map.tools.*
 import com.glancemap.glancemapcompanionapp.map.worldwind.*
 import com.glancemap.glancemapcompanionapp.routes.MissionTripMapLayer
+import com.glancemap.glancemapcompanionapp.transfer.FileTransferViewModel
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.guidance.TrailGuidanceMode
 import kotlinx.coroutines.*

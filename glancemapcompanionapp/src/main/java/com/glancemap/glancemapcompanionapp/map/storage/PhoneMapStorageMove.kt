@@ -10,7 +10,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalResources
-import com.glancemap.glancemapcompanionapp.FileTransferViewModel
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.PhoneMapFileServices
 import com.glancemap.glancemapcompanionapp.map.PhoneMapFolderState
@@ -21,6 +20,7 @@ import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleDownloadState
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleViewModel
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
+import com.glancemap.glancemapcompanionapp.transfer.FileTransferViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

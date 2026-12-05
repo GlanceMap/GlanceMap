@@ -2,13 +2,13 @@ package com.glancemap.glancemapcompanionapp.refuges
 
 import android.content.Context
 import android.net.Uri
-import com.glancemap.glancemapcompanionapp.PoiImportSource
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.buildOsmEnrichTempFileName
 import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorage
-import com.glancemap.glancemapcompanionapp.queryUriSize
-import com.glancemap.glancemapcompanionapp.readGeoJsonTextWithLimit
-import com.glancemap.glancemapcompanionapp.suggestPoiFileName
+import com.glancemap.glancemapcompanionapp.transfer.PoiImportSource
+import com.glancemap.glancemapcompanionapp.transfer.buildOsmEnrichTempFileName
+import com.glancemap.glancemapcompanionapp.transfer.queryUriSize
+import com.glancemap.glancemapcompanionapp.transfer.readGeoJsonTextWithLimit
+import com.glancemap.glancemapcompanionapp.transfer.suggestPoiFileName
 import java.io.File
 
 internal typealias PoiImportProgress = (percent: Int, status: String) -> Unit

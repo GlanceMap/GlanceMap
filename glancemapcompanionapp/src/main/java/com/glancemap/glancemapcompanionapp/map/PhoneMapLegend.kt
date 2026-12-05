@@ -18,10 +18,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.glancemap.glancemapcompanionapp.CompanionAdaptiveSpec
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.filepicker.CompanionPageHeader
 import com.glancemap.glancemapcompanionapp.filepicker.SectionCard
+import com.glancemap.glancemapcompanionapp.layout.CompanionAdaptiveSpec
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeCatalog
 
 internal data class ThemeLegendLink(

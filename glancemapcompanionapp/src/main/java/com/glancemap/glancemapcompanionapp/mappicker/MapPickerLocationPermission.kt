@@ -1,4 +1,4 @@
-package com.glancemap.glancemapcompanionapp
+package com.glancemap.glancemapcompanionapp.mappicker
 
 import android.Manifest
 import android.content.Context

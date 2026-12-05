@@ -1,4 +1,4 @@
-package com.glancemap.glancemapcompanionapp
+package com.glancemap.glancemapcompanionapp.transfer
 
 import com.glancemap.glancemapcompanionapp.R
 import java.util.Locale

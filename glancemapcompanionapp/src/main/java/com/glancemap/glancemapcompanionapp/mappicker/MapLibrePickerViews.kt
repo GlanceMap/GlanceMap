@@ -1,6 +1,6 @@
 @file:Suppress("ComplexMethod", "LargeClass", "LongMethod", "MagicNumber", "TooManyFunctions")
 
-package com.glancemap.glancemapcompanionapp
+package com.glancemap.glancemapcompanionapp.mappicker
 
 import android.content.Context
 import android.graphics.Canvas
@@ -13,8 +13,14 @@ import android.view.View
 import android.view.ViewConfiguration
 import android.widget.FrameLayout
 import androidx.core.content.ContextCompat
+import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.PhoneMapRendererCatalog
+import com.glancemap.glancemapcompanionapp.map.maplibre.ensureMapLibreConfigured
 import com.glancemap.glancemapcompanionapp.map.maplibre.mapLibreRasterStyleJson
+import com.glancemap.glancemapcompanionapp.map.maplibre.requestLastKnownLocation
+import com.glancemap.glancemapcompanionapp.mappicker.RoutingTileOverlay
+import com.glancemap.glancemapcompanionapp.mappicker.WatchInstalledCoverageOverlay
+import com.glancemap.glancemapcompanionapp.transfer.WatchInstalledCoverageArea
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.MapLibreMap

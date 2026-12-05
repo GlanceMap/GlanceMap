@@ -1,7 +1,7 @@
 package com.glancemap.glancemapcompanionapp.refuges
 
-import com.glancemap.glancemapcompanionapp.PoiImportSource
 import com.glancemap.glancemapcompanionapp.filepicker.PoiAreaMethod
+import com.glancemap.glancemapcompanionapp.transfer.PoiImportSource
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

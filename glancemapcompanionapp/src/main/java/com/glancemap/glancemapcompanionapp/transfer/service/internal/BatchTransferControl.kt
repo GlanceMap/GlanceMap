@@ -1,9 +1,9 @@
 package com.glancemap.glancemapcompanionapp.transfer.service.internal
 
 import android.util.Log
-import com.glancemap.glancemapcompanionapp.FileTransferHistoryItem
-import com.glancemap.glancemapcompanionapp.FileTransferUiState
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneTransferDiagnostics
+import com.glancemap.glancemapcompanionapp.transfer.FileTransferHistoryItem
+import com.glancemap.glancemapcompanionapp.transfer.FileTransferUiState
 import com.glancemap.glancemapcompanionapp.transfer.strategy.HttpTransferServer
 import com.glancemap.glancemapcompanionapp.transfer.strategy.TransferStrategy
 import com.glancemap.glancemapcompanionapp.transfer.util.NotificationHelper

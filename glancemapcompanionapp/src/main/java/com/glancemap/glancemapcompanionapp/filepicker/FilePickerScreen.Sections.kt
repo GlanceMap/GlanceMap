@@ -47,11 +47,11 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
-import com.glancemap.glancemapcompanionapp.CompanionAdaptiveSpec
-import com.glancemap.glancemapcompanionapp.CompanionWindowClass
-import com.glancemap.glancemapcompanionapp.FileTransferUiState
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCaptureState
+import com.glancemap.glancemapcompanionapp.layout.CompanionAdaptiveSpec
+import com.glancemap.glancemapcompanionapp.layout.CompanionWindowClass
+import com.glancemap.glancemapcompanionapp.transfer.FileTransferUiState
 import com.glancemap.glancemapcompanionapp.transfer.presentation.TransferTextFormatter
 
 private const val MAPSFORGE_URL = "https://github.com/mapsforge/mapsforge"

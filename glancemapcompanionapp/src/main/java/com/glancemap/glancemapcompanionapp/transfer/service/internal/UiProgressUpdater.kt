@@ -1,7 +1,7 @@
 package com.glancemap.glancemapcompanionapp.transfer.service.internal
 
 import android.os.SystemClock
-import com.glancemap.glancemapcompanionapp.FileTransferUiState
+import com.glancemap.glancemapcompanionapp.transfer.FileTransferUiState
 import com.glancemap.glancemapcompanionapp.transfer.util.NotificationHelper
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update

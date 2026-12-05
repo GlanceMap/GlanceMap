@@ -5,8 +5,8 @@ package com.glancemap.glancemapcompanionapp.transfer.datalayer
 import android.content.Context
 import android.os.SystemClock
 import android.util.Log
-import com.glancemap.glancemapcompanionapp.WatchNode
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneTransferDiagnostics
+import com.glancemap.glancemapcompanionapp.transfer.WatchNode
 import com.google.android.gms.common.ConnectionResult
 import com.google.android.gms.common.GoogleApiAvailability
 import com.google.android.gms.wearable.CapabilityClient

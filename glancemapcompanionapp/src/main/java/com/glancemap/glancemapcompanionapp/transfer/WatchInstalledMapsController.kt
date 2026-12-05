@@ -2,14 +2,7 @@ package com.glancemap.glancemapcompanionapp.transfer
 
 import android.content.Context
 import android.widget.Toast
-import com.glancemap.glancemapcompanionapp.FileTransferUiState
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.WatchInstalledCoverageArea
-import com.glancemap.glancemapcompanionapp.WatchInstalledMap
-import com.glancemap.glancemapcompanionapp.isSelectedWatchReachable
-import com.glancemap.glancemapcompanionapp.normalizeWatchMapsStatusMessage
-import com.glancemap.glancemapcompanionapp.selectedWatchDisconnectedStatusMessage
-import com.glancemap.glancemapcompanionapp.selectedWatchTimeoutStatusMessage
 import com.glancemap.glancemapcompanionapp.transfer.WatchInstalledMapsRequester
 import com.glancemap.glancemapcompanionapp.transfer.service.FileTransferService
 import kotlinx.coroutines.CoroutineScope

@@ -48,10 +48,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.WatchNode
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryItem
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryOrganization
 import com.glancemap.glancemapcompanionapp.map.PhoneMapCardHeader
+import com.glancemap.glancemapcompanionapp.transfer.WatchNode
 
 /** The watch row: hidden without a watch, disabled while the watch can't take files. */
 internal data class PhoneGpxOpenWatch(

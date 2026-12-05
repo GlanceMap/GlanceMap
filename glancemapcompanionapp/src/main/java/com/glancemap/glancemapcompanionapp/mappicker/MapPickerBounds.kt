@@ -1,4 +1,4 @@
-package com.glancemap.glancemapcompanionapp
+package com.glancemap.glancemapcompanionapp.mappicker
 
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.geometry.LatLngBounds

@@ -1,4 +1,4 @@
-package com.glancemap.glancemapcompanionapp
+package com.glancemap.glancemapcompanionapp.transfer
 
 import android.content.Context
 import android.net.Uri

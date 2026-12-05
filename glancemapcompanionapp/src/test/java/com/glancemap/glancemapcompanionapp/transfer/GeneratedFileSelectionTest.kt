@@ -1,6 +1,5 @@
 package com.glancemap.glancemapcompanionapp.transfer
 
-import com.glancemap.glancemapcompanionapp.FileTransferUiState
 import com.glancemap.glancemapcompanionapp.R
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

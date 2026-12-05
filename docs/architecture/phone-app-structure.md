@@ -75,7 +75,10 @@ keep the same keys, so they run at the same moments as before.
 
 Code goes in the package of its feature: `map`, `library`, `routes` (missions and the route
 library), `hike`, `weather`, `activehike`, `livetracking`, `transfer`, `gpxopen`, `discovery`,
-`refuges`, `routing`, `diagnostics`.
+`refuges`, `routing`, `diagnostics`. `mappicker` holds the area pickers other features open (bbox,
+routing tiles, watch map coverage); `layout` holds the adaptive layout spec. The root package
+keeps only what the manifest names: `PhoneGlanceMapApp`, `MainActivityMobile` and
+`PrivacyPolicyActivity`.
 
 `filepicker` is the app shell: the host (`FilePickerScreen`), the drawer, the list of destinations
 (`CompanionHomeArea`), first-run sheets and the dialogs any page can open. The name is historical.
@@ -226,7 +229,3 @@ worked on:
 - Hundreds of older UI composables use lowerCamelCase; rename them as their files are reworked.
   The map tool settings files (`MapTool*Settings.kt`, `MapToolPanelColumn`, `MapToolSettingControls`)
   and the quick guide parts are done.
-- The map picker files (`BboxMapPickerDialog`, `MapLibrePickerViews`, `MapLibreBboxPickerView`,
-  `MapLibreConfiguration`, `MapPicker*`, `RoutingTilePickerDialog`, `RoutingTileOverlay`,
-  `WatchInstalledCoverageOverlay`) and `FileTransferViewModel` with its UI state still sit in the
-  root package; the picker files should move together into one package.

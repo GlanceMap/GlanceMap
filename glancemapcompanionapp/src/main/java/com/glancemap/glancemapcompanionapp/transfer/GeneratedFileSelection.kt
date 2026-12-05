@@ -1,7 +1,6 @@
 package com.glancemap.glancemapcompanionapp.transfer
 
 import android.net.Uri
-import com.glancemap.glancemapcompanionapp.FileTransferUiState
 import com.glancemap.glancemapcompanionapp.R
 
 /**

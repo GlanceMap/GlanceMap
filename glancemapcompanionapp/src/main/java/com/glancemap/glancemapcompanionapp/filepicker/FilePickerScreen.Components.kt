@@ -34,8 +34,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.glancemap.glancemapcompanionapp.FileTransferHistoryItem
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.transfer.FileTransferHistoryItem
 
 @Composable
 internal fun DownloadActionButton(

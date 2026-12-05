@@ -1,6 +1,9 @@
-package com.glancemap.glancemapcompanionapp
+package com.glancemap.glancemapcompanionapp.mappicker
 
 import android.content.Context
+import com.glancemap.glancemapcompanionapp.map.maplibre.requestLastKnownLocation
+import com.glancemap.glancemapcompanionapp.mappicker.WatchInstalledCoverageOverlay
+import com.glancemap.glancemapcompanionapp.transfer.WatchInstalledCoverageArea
 import org.maplibre.android.maps.MapLibreMap
 
 internal class MapLibreBboxPickerView(

@@ -1,4 +1,4 @@
-package com.glancemap.glancemapcompanionapp
+package com.glancemap.glancemapcompanionapp.transfer
 
 data class WatchInstalledMap(
     val fileName: String,

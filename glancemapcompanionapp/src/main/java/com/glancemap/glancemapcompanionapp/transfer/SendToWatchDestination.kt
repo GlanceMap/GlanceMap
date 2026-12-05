@@ -17,9 +17,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.glancemap.glancemapcompanionapp.CompanionAdaptiveSpec
-import com.glancemap.glancemapcompanionapp.FileTransferUiState
-import com.glancemap.glancemapcompanionapp.FileTransferViewModel
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.filepicker.CompanionPageHeader
 import com.glancemap.glancemapcompanionapp.filepicker.FilePickerDownloadSection
@@ -31,6 +28,7 @@ import com.glancemap.glancemapcompanionapp.filepicker.SectionCard
 import com.glancemap.glancemapcompanionapp.filepicker.emptyPhoneStoredFilesSummary
 import com.glancemap.glancemapcompanionapp.filepicker.loadPhoneStoredFilesSummary
 import com.glancemap.glancemapcompanionapp.filepicker.rememberMapDownloadSources
+import com.glancemap.glancemapcompanionapp.layout.CompanionAdaptiveSpec
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext

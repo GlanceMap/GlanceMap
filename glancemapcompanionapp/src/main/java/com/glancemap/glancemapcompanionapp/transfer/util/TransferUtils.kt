@@ -7,7 +7,7 @@ import android.net.Uri
 import android.os.SystemClock
 import android.provider.OpenableColumns
 import android.util.Log
-import com.glancemap.glancemapcompanionapp.isGpxMimeType
+import com.glancemap.glancemapcompanionapp.transfer.isGpxMimeType
 import com.glancemap.shared.transfer.MapsforgeThemePackage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.cancel

@@ -1,4 +1,4 @@
-package com.glancemap.glancemapcompanionapp
+package com.glancemap.glancemapcompanionapp.map.maplibre
 
 import android.Manifest
 import android.annotation.SuppressLint

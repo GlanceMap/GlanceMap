@@ -7,7 +7,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.unit.Dp
-import com.glancemap.glancemapcompanionapp.CompanionAdaptiveSpec
+import com.glancemap.glancemapcompanionapp.layout.CompanionAdaptiveSpec
 
 /** The live tracking page's parameters, as the host passes them. */
 internal class LiveTrackingScreenArgs(

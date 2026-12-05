@@ -8,7 +8,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.resolveUriDisplayName
+import com.glancemap.glancemapcompanionapp.transfer.resolveUriDisplayName
 import kotlinx.coroutines.launch
 
 internal val PLANNED_GPX_MIME_TYPES = arrayOf("application/gpx+xml", "text/xml", "*/*")

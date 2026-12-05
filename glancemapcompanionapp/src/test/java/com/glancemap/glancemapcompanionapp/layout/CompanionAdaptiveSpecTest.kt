@@ -1,4 +1,4 @@
-package com.glancemap.glancemapcompanionapp
+package com.glancemap.glancemapcompanionapp.layout
 
 import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals

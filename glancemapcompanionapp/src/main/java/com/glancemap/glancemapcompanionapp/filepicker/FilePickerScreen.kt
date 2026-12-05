@@ -28,13 +28,10 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import com.glancemap.glancemapcompanionapp.FileTransferViewModel
-import com.glancemap.glancemapcompanionapp.GeneratedPhoneFile
 import com.glancemap.glancemapcompanionapp.PrivacyPolicyActivity
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.activehike.LiveHikeDestination
 import com.glancemap.glancemapcompanionapp.activehike.watchRecRequestEffect
-import com.glancemap.glancemapcompanionapp.companionAdaptiveSpec
 import com.glancemap.glancemapcompanionapp.diagnostics.CompanionJourneyDiagnostics
 import com.glancemap.glancemapcompanionapp.gpxopen.PhoneGpxOpenHost
 import com.glancemap.glancemapcompanionapp.gpxopen.PhoneGpxOpenHostActions
@@ -52,6 +49,7 @@ import com.glancemap.glancemapcompanionapp.hike.PhoneHikeWatchTarget
 import com.glancemap.glancemapcompanionapp.hike.phoneHikeGuidanceDraft
 import com.glancemap.glancemapcompanionapp.hike.rememberPhoneHikeGpxPickState
 import com.glancemap.glancemapcompanionapp.hike.uri
+import com.glancemap.glancemapcompanionapp.layout.companionAdaptiveSpec
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryPanel
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryPanelActions
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryPanelHeader
@@ -89,6 +87,8 @@ import com.glancemap.glancemapcompanionapp.routes.rememberMissionMapLayer
 import com.glancemap.glancemapcompanionapp.routes.rememberMissionMapState
 import com.glancemap.glancemapcompanionapp.routes.toUpdate
 import com.glancemap.glancemapcompanionapp.routes.tripStages
+import com.glancemap.glancemapcompanionapp.transfer.FileTransferViewModel
+import com.glancemap.glancemapcompanionapp.transfer.GeneratedPhoneFile
 import com.glancemap.glancemapcompanionapp.transfer.PhoneWatchUsage
 import com.glancemap.glancemapcompanionapp.transfer.SendToWatchActions
 import com.glancemap.glancemapcompanionapp.transfer.SendToWatchDestination

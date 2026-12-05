@@ -3,10 +3,10 @@ package com.glancemap.glancemapcompanionapp.routing
 import android.content.Context
 import android.net.Uri
 import android.widget.Toast
-import com.glancemap.glancemapcompanionapp.FileTransferUiState
-import com.glancemap.glancemapcompanionapp.GeneratedPhoneFile
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.RoutingDownloadProgressState
+import com.glancemap.glancemapcompanionapp.transfer.FileTransferUiState
+import com.glancemap.glancemapcompanionapp.transfer.GeneratedPhoneFile
+import com.glancemap.glancemapcompanionapp.transfer.RoutingDownloadProgressState
 import com.glancemap.glancemapcompanionapp.transfer.generatedFileJobBlockedMessageRes
 import com.glancemap.glancemapcompanionapp.transfer.mergedSelection
 import kotlinx.coroutines.CancellationException

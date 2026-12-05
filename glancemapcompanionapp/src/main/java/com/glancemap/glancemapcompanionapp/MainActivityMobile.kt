@@ -39,7 +39,10 @@ import com.glancemap.glancemapcompanionapp.map.phoneMapLocationPermissions
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiViewModel
 import com.glancemap.glancemapcompanionapp.routes.MissionPlanViewModel
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryViewModel
+import com.glancemap.glancemapcompanionapp.transfer.FileTransferViewModel
+import com.glancemap.glancemapcompanionapp.transfer.GeneratedPhoneFile
 import com.glancemap.glancemapcompanionapp.transfer.WatchGpxSaveIntentContract
+import com.glancemap.glancemapcompanionapp.transfer.isGpxUri
 import com.glancemap.glancemapcompanionapp.ui.theme.GlanceMapTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext

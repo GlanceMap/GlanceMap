@@ -21,7 +21,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.unit.dp
-import com.glancemap.glancemapcompanionapp.companionAdaptiveSpec
+import com.glancemap.glancemapcompanionapp.layout.companionAdaptiveSpec
 
 /**
  * The live tracking destination: the main page (session, planned route, recorded tracks) and the setup

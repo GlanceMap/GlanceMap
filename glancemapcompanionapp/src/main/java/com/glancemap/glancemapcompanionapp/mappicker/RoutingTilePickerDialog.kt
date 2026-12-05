@@ -1,6 +1,6 @@
 @file:Suppress("LongParameterList")
 
-package com.glancemap.glancemapcompanionapp
+package com.glancemap.glancemapcompanionapp.mappicker
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -40,7 +40,17 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.mappicker.MapLibreRoutingTilePickerView
+import com.glancemap.glancemapcompanionapp.mappicker.MapPickerBounds
+import com.glancemap.glancemapcompanionapp.mappicker.MapPickerControlRow
+import com.glancemap.glancemapcompanionapp.mappicker.MapPickerCoverageLegend
+import com.glancemap.glancemapcompanionapp.mappicker.MapPickerHelpText
+import com.glancemap.glancemapcompanionapp.mappicker.MapPickerZoomControls
+import com.glancemap.glancemapcompanionapp.mappicker.NativeMapPickerUnavailableDialog
+import com.glancemap.glancemapcompanionapp.mappicker.hasNativeMapPickerGraphicsSupport
+import com.glancemap.glancemapcompanionapp.mappicker.rememberMapPickerLocationAllowed
 import com.glancemap.glancemapcompanionapp.routing.BRouterTileMath
+import com.glancemap.glancemapcompanionapp.transfer.WatchInstalledCoverageArea
 
 private const val DEFAULT_ROUTING_PICKER_BBOX = "5.00,43.00,10.00,48.00"
 

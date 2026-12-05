@@ -1,9 +1,6 @@
 package com.glancemap.glancemapcompanionapp.transfer
 
 import android.util.Log
-import com.glancemap.glancemapcompanionapp.WatchInstalledCoverageArea
-import com.glancemap.glancemapcompanionapp.WatchInstalledCoverageKind
-import com.glancemap.glancemapcompanionapp.WatchInstalledMap
 import com.glancemap.glancemapcompanionapp.transfer.datalayer.DataLayerPaths
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
