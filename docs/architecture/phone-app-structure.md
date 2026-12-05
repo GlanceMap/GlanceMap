@@ -280,7 +280,10 @@ worked on:
 - `PhoneRecordingService` holds both recording and phone turn-by-turn guidance. The session store and
   draft types (`PhoneRecordingSessionStore.kt`), the saved-recording summary
   (`PhoneRecordedTraceSummaryInput.kt`), the recording and guidance notifications
-  (`PhoneRecordingNotifications`, same request codes and channels) and the `fix_summary` counts
+  (`PhoneRecordingNotifications`, same request codes and channels; while guidance and recording
+  both run, the foreground notification shows guidance with its pause and stop, and recording has
+  its own notification, id 4204, with pause/resume and save, because Android shows at most three
+  actions per notification) and the `fix_summary` counts
   (`PhoneRecordingCounters`) have their own files, and the guidance voice and vibration output
   (`PhoneGuidanceFeedbackOutput`, `map.guidance`) with the decisions on when to give it
   (`PhoneGuidanceFeedback`, using the service's own scope and location lock). Next: guidance (its

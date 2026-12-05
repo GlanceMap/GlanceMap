@@ -12,6 +12,7 @@ import com.glancemap.glancemapcompanionapp.MainActivityMobile
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceMessage
 import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceSessionStore
+import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceUiState
 import com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingService.Companion.ACTION_GUIDANCE_PAUSE
 import com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingService.Companion.ACTION_GUIDANCE_RESUME
 import com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingService.Companion.ACTION_GUIDANCE_STOP
@@ -24,31 +25,17 @@ import com.glancemap.trailcore.recording.RecordingSessionPhase
 
 /**
  * Builds the recording and guidance notifications and their channels for [PhoneRecordingService]. Its actions still
- * target the service with the same request codes; the service keeps the notification id and posts them.
+ * target the service with the same request codes. The service's foreground notification shows guidance while it
+ * runs, otherwise recording; while both run, recording also has its own notification, so its pause and save
+ * actions stay reachable beside guidance's pause and stop (Android shows at most three actions per notification).
  */
 internal class PhoneRecordingNotifications(
     context: Context,
 ) : ContextWrapper(context) {
-    @Suppress("CyclomaticComplexMethod", "LongMethod") // Keeps the existing branch order unchanged.
     fun buildNotification(): NotificationCompat.Builder {
-        val state = PhoneRecordingSessionStore.state.value
-        val isPaused = state.session.phase == RecordingSessionPhase.PAUSED
-        val open =
-            PendingIntent.getActivity(
-                this,
-                REQUEST_OPEN,
-                Intent(this, MainActivityMobile::class.java)
-                    .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
-                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-            )
-        val pauseResume =
-            servicePendingIntent(
-                if (isPaused) ACTION_RESUME else ACTION_PAUSE,
-                if (isPaused) REQUEST_RESUME else REQUEST_PAUSE,
-            )
-        val save = servicePendingIntent(ACTION_SAVE, REQUEST_SAVE)
+        val open = openAppIntent()
         val guidanceUi = PhoneGuidanceSessionStore.state.value
-        if (guidanceUi.session != null || guidanceUi.message == PhoneGuidanceMessage.LOADING) {
+        if (guidanceUi.holdsForegroundNotification()) {
             val guidancePaused = guidanceUi.paused
             val command = guidanceUi.guidance?.nextInstruction?.command
             val guidanceText =
@@ -100,9 +87,63 @@ internal class PhoneRecordingNotifications(
                         servicePendingIntent(ACTION_GUIDANCE_STOP, REQUEST_GUIDANCE_STOP),
                     )
             }
-            if (state.session.isActive) builder.addAction(0, getString(R.string.phone_rec_save), save)
             return builder
         }
+        return buildRecordingNotification(open)
+    }
+
+    /**
+     * Posts the foreground notification under [id] and posts or removes recording's own notification beside it.
+     * Returns false when Android refused the foreground notification.
+     */
+    fun post(id: Int): Boolean {
+        val posted =
+            try {
+                getSystemService(NotificationManager::class.java).notify(id, buildNotification().build())
+                true
+            } catch (_: RuntimeException) {
+                false
+            }
+        updateSeparateRecordingNotification()
+        return posted
+    }
+
+    /** Shows recording's own notification while guidance holds the foreground one, and removes it otherwise. */
+    fun updateSeparateRecordingNotification() {
+        val manager = getSystemService(NotificationManager::class.java)
+        try {
+            val recordingActive = PhoneRecordingSessionStore.state.value.session.isActive
+            if (showsSeparateRecordingNotification(PhoneGuidanceSessionStore.state.value, recordingActive)) {
+                manager.notify(SEPARATE_RECORDING_NOTIFICATION_ID, buildRecordingNotification(openAppIntent()).build())
+            } else {
+                manager.cancel(SEPARATE_RECORDING_NOTIFICATION_ID)
+            }
+        } catch (_: RuntimeException) {
+            // Notifications refused by the platform; the foreground notification and in-app controls remain.
+        }
+    }
+
+    fun cancelSeparateRecordingNotification() {
+        getSystemService(NotificationManager::class.java).cancel(SEPARATE_RECORDING_NOTIFICATION_ID)
+    }
+
+    private fun openAppIntent(): PendingIntent =
+        PendingIntent.getActivity(
+            this,
+            REQUEST_OPEN,
+            Intent(this, MainActivityMobile::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+
+    private fun buildRecordingNotification(open: PendingIntent): NotificationCompat.Builder {
+        val isPaused = PhoneRecordingSessionStore.state.value.session.phase == RecordingSessionPhase.PAUSED
+        val pauseResume =
+            servicePendingIntent(
+                if (isPaused) ACTION_RESUME else ACTION_PAUSE,
+                if (isPaused) REQUEST_RESUME else REQUEST_PAUSE,
+            )
+        val save = servicePendingIntent(ACTION_SAVE, REQUEST_SAVE)
         return NotificationCompat
             .Builder(this, CHANNEL_ID)
             .setSmallIcon(R.mipmap.ic_launcher_companionapp_foreground)
@@ -176,5 +217,20 @@ internal class PhoneRecordingNotifications(
         private const val REQUEST_GUIDANCE_PAUSE = 4220
         private const val REQUEST_GUIDANCE_RESUME = 4221
         private const val REQUEST_GUIDANCE_STOP = 4222
+
+        /** Next to the service's own notification id, 4203. */
+        private const val SEPARATE_RECORDING_NOTIFICATION_ID = 4204
     }
 }
+
+/** Guidance, once started or while its route loads, takes the service's foreground notification over recording. */
+internal fun PhoneGuidanceUiState.holdsForegroundNotification(): Boolean {
+    val loadingRoute = message == PhoneGuidanceMessage.LOADING
+    return session != null || loadingRoute
+}
+
+/** Recording gets its own notification only while guidance holds the foreground one. */
+internal fun showsSeparateRecordingNotification(
+    guidance: PhoneGuidanceUiState,
+    recordingActive: Boolean,
+): Boolean = recordingActive && guidance.holdsForegroundNotification()

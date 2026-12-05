@@ -2,7 +2,6 @@ package com.glancemap.glancemapcompanionapp.map.recording
 
 import android.Manifest
 import android.annotation.SuppressLint
-import android.app.NotificationManager
 import android.app.Service
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -338,6 +337,7 @@ internal class PhoneRecordingService :
         autoPauseCadenceJob?.cancel()
         locationBatchQueue.close()
         serviceScope.cancel()
+        notifications.cancelSeparateRecordingNotification()
         PhoneDebugCapture.log(TAG, "event=service_destroyed")
         super.onDestroy()
     }
@@ -2404,6 +2404,7 @@ internal class PhoneRecordingService :
             }
         return try {
             ServiceCompat.startForeground(this, NOTIFICATION_ID, notifications.buildNotification().build(), type)
+            notifications.updateSeparateRecordingNotification()
             true
         } catch (_: RuntimeException) {
             logEvent("foreground_start_failed category=platform_or_permission")
@@ -2413,12 +2414,7 @@ internal class PhoneRecordingService :
     }
 
     private fun updateNotification() {
-        try {
-            getSystemService(NotificationManager::class.java)
-                .notify(NOTIFICATION_ID, notifications.buildNotification().build())
-        } catch (_: RuntimeException) {
-            logEvent("notification_update_failed category=platform_or_permission")
-        }
+        if (!notifications.post(NOTIFICATION_ID)) logEvent("notification_update_failed category=platform_or_permission")
     }
 
     private fun updateNotificationIfActive(state: PhoneRecordingUiState) {
