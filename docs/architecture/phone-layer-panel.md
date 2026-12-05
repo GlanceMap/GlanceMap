@@ -47,7 +47,9 @@ From top to bottom (`PhoneLayerPanel.kt`):
    theme sheet. There is no chevron, so neither action looks like the row's only one. Offline file names are shown readable
    (`phoneOfflineMapFriendlyName`: "CapeVerde_oam.osm.map" becomes "Cape Verde").
 
-The Layers header keeps the title on the left and the legend and settings buttons on the right.
+The Layers header keeps the title on the left and the full-screen, legend and settings buttons on the right.
+The full-screen button (the watch's full-screen icon, with an "A" beside it while auto mode is on) closes the
+panel and enters full screen; see "Full screen" below.
 3. **Compare two maps**: starts comparison. On an offline base it starts on the same map
    with another theme; otherwise on the most recent other map.
 
@@ -146,6 +148,18 @@ its dashed guide starting there. The picked start never switches back to GPS on 
 returns: its row stays with **Pick point** (pick again) and **Use GPS**. GPS acquisition is unchanged; only
 the origin handed to live routing and live distance changes. The picked start survives rotation but not
 leaving the map screen. The 3D terrain view keeps the GPS origin.
+
+## Full screen
+
+`PhoneMapFullscreenState` (`map/controls/PhoneMapFullscreen.kt`) follows the watch's map focus mode. Full
+screen hides the toolbar and every map control (menu, search bar with its scale, compass/north, zoom, centre
+button, time and live metrics) except the map attribution, unless the user keeps a control in Maps settings >
+Display > Fullscreen mode (none are kept by default; stored under `fullscreen_visible_controls_v2` because the
+earlier default kept them all). A FullscreenExit button at the bottom-right corner leaves it; a map tap also
+restores the controls, as before. It shares the screen's hidden-toolbar slot with "Tap map to hide toolbar".
+**Auto mode** (off by default, 1-20 s, default 5 s, as on the watch) enters full screen after the map was left
+untouched for the delay, while the map is shown with no tool panel, launcher or search open; every touch on the
+map restarts the timer.
 
 ## Constraint: `CompanionMapScreen` size
 

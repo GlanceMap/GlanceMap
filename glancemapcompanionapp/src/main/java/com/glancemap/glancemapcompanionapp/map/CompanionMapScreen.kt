@@ -352,9 +352,12 @@ internal fun CompanionMapScreen(
     var routingDataVersion by folderState.routingVersion
     val offlineThemeConfigSlot = remember(offlineThemePreferences) { mutableStateOf(offlineThemePreferences.load()) }
     var offlineThemeConfig by offlineThemeConfigSlot
-    val mapToolbarHiddenSlot = rememberSaveable(mapSettings.fullscreenEnabled) { mutableStateOf(false) }
+    val mapToolbarHiddenSlot = rememberSaveable { mutableStateOf(false) }
     var mapToolbarHidden by mapToolbarHiddenSlot
-    val mapToolbarVisible = !mapSettings.fullscreenEnabled || !mapToolbarHidden
+    val mapToolbarVisible = !mapToolbarHidden
+    val fullscreen = rememberPhoneMapFullscreenState(mapToolbarHiddenSlot, mapUiStateSlot)
+    val mapIdleForFullscreen = mapActive && mapUiState.toolPanel.mode == MapToolPanelMode.CLOSED && !searchOpen
+    PhoneMapFullscreenAutoTimer(fullscreen, mapSettings, mapIdleForFullscreen && !mapUiState.toolLauncherExpanded)
     val comparisonThemeConfigSlot =
         remember(offlineThemePreferences) {
             mutableStateOf(offlineThemePreferences.loadComparison())
@@ -1788,6 +1791,7 @@ internal fun CompanionMapScreen(
             onCycleMapMode = onMapModePressed,
             onToggleAutoRecenter = onToggleAutoRecenter,
             onModeButtonBounds = mapTapGuard::updateGuardedBounds,
+            onExitFullscreen = fullscreen::exit,
         )
     val commonOverlayActions =
         PhoneMapCommonOverlayActions(
@@ -1842,6 +1846,7 @@ internal fun CompanionMapScreen(
                         libraryHeaderContent = libraryHeaderContent,
                         onMapLegend = navigation.onMapLegend,
                         onRouteToolSettings = routeToolsActions.onOpenSettings,
+                        onEnterFullscreen = fullscreen::enter,
                     ),
             )
         },
@@ -2107,7 +2112,8 @@ internal fun CompanionMapScreen(
                     Modifier
                         .fillMaxSize()
                         .onSizeChanged { hikeMapViewport = it }
-                        .observePhoneMapTouchDowns(mapTapGuard),
+                        .observePhoneMapTouchDowns(mapTapGuard)
+                        .observePhoneMapFullscreenTouches(fullscreen),
             ) {
                 PhoneMap2DRendererLayers(
                     state =

@@ -76,6 +76,7 @@ internal data class PhoneMapControlsActions(
     val onCycleMapMode: () -> Unit,
     val onToggleAutoRecenter: () -> Unit,
     val onModeButtonBounds: (Rect?) -> Unit,
+    val onExitFullscreen: () -> Unit = {},
 )
 
 @Composable
@@ -125,6 +126,7 @@ internal fun MapControls(
                         .onGloballyPositioned { coordinates -> actions.onModeButtonBounds(coordinates.boundsInRoot()) },
             )
         }
+        if (fullscreen) PhoneMapFullscreenExitButton(actions.onExitFullscreen)
     }
 }
 

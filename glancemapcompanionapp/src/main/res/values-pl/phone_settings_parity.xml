@@ -50,7 +50,6 @@
     <string name="phone_settings_disabled">Niedostępne</string>
     <string name="phone_poi_list_tap_show">Pokaż na mapie</string>
     <string name="phone_fullscreen_mode">Tryb pełnoekranowy</string>
-    <string name="phone_fullscreen_summary">Wybierz widoczne przyciski</string>
     <string name="phone_gpx_tools_settings">Tworzenie GPX</string>
     <string name="phone_gpx_tools_summary">Domyślne ustawienia tworzenia tras</string>
     <string name="phone_gpx_advanced_filter">Filtr zaawansowany</string>

@@ -19,6 +19,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapFullscreenHeaderButton
 import com.glancemap.glancemapcompanionapp.map.layers.asComparisonLayer
 import com.glancemap.glancemapcompanionapp.map.layers.comparisonLayerLabel
 import com.glancemap.glancemapcompanionapp.map.layers.summary
@@ -43,6 +44,7 @@ internal data class PhoneMapToolHeaderActions(
     val libraryHeaderContent: @Composable () -> Unit,
     val onMapLegend: (List<PhoneMapLegendView>) -> Unit,
     val onRouteToolSettings: () -> Unit,
+    val onEnterFullscreen: () -> Unit = {},
 )
 
 @Composable
@@ -60,7 +62,11 @@ internal fun PhoneMapToolHeader(
             if (contentMode == MapToolContentMode.MAIN) actions.libraryHeaderContent()
         }
 
-        MapTool.LAYER -> PhoneMapLegendHeader(state.layer, resources, actions.onMapLegend)
+        MapTool.LAYER -> {
+            // Full screen sits left of Legend, with an "A" while auto mode is on.
+            PhoneMapFullscreenHeaderButton(state.maps.settings.fullscreenAutoEnabled, actions.onEnterFullscreen)
+            PhoneMapLegendHeader(state.layer, resources, actions.onMapLegend)
+        }
 
         MapTool.GPX_TOOLS ->
             IconButton(onClick = actions.onRouteToolSettings) {

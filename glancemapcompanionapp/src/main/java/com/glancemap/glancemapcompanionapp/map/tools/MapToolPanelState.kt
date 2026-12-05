@@ -41,7 +41,6 @@ internal enum class MapToolFeatureSettingsSection {
     MAP_DATA,
     MAP_ONLINE,
     MAP_DISPLAY,
-    MAP_FULLSCREEN,
     MAP_TERRAIN,
     MAP_3D,
     GPX_SOURCES,
@@ -195,7 +194,6 @@ internal data class MapToolPanelState(
                 MapToolFeatureSettingsSection.MAP_DATA,
                 MapToolFeatureSettingsSection.MAP_ONLINE,
                 MapToolFeatureSettingsSection.MAP_DISPLAY,
-                MapToolFeatureSettingsSection.MAP_FULLSCREEN,
                 MapToolFeatureSettingsSection.MAP_TERRAIN,
                 MapToolFeatureSettingsSection.MAP_3D,
             )

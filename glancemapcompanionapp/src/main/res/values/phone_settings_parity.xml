@@ -50,7 +50,6 @@
     <string name="phone_settings_disabled">Disabled</string>
     <string name="phone_poi_list_tap_show">Show on map</string>
     <string name="phone_fullscreen_mode">Fullscreen mode</string>
-    <string name="phone_fullscreen_summary">Choose visible controls</string>
     <string name="phone_gpx_tools_settings">GPX creation</string>
     <string name="phone_gpx_tools_summary">Route creation defaults</string>
     <string name="phone_gpx_advanced_filter">Advanced Filter</string>

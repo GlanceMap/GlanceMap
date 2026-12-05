@@ -50,7 +50,6 @@
     <string name="phone_settings_disabled">Disabilitato</string>
     <string name="phone_poi_list_tap_show">Mostra sulla mappa</string>
     <string name="phone_fullscreen_mode">Modalità schermo intero</string>
-    <string name="phone_fullscreen_summary">Scegli i controlli visibili</string>
     <string name="phone_gpx_tools_settings">Creazione GPX</string>
     <string name="phone_gpx_tools_summary">Impostazioni predefinite per la creazione di percorsi</string>
     <string name="phone_gpx_advanced_filter">Filtro avanzato</string>
