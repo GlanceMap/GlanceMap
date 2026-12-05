@@ -22,8 +22,7 @@ import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
-import com.glancemap.glancemapcompanionapp.MainActivityMobile
-import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.*
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
 import com.glancemap.glancemapcompanionapp.map.location.PhoneSharedLocationStore
 import com.google.android.gms.location.FusedLocationProviderClient
@@ -2687,12 +2686,3 @@ class LiveTrackingService : Service() {
         }
     }
 }
-
-private fun Throwable.toLiveTrackingErrorText(): String = toArkluzFailureDetail()
-
-@Suppress("NewApi")
-private fun Location.isMockLocationForDiagnostics(): Boolean? =
-    when {
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> isMock
-        else -> null
-    }
