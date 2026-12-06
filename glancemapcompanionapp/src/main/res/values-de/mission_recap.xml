@@ -388,4 +388,5 @@
     <string name="mission_tab_night_moved">Nacht %1$d verschoben · Tag %1$d jetzt %2$s</string>
     <string name="mission_tab_undo">Rückgängig</string>
     <string name="mission_tab_done">Fertig</string>
+    <string name="trip_rebalance_split">Aufteilung für den Ausgleich</string>
 </resources>

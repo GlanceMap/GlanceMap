@@ -274,7 +274,7 @@ class MissionPlanViewModel internal constructor(
     }
 
     /** Evenly re-spreads the linked stages that are not done yet; done days and booked nights stay fixed. */
-    fun rebalanceRemainingDays() {
+    fun rebalanceRemainingDays(split: MissionStageSplit) {
         val state = _uiState.value
         val adventureId = state.selectedAdventureId ?: return
         val routeIds =
@@ -288,7 +288,7 @@ class MissionPlanViewModel internal constructor(
                     routeIds
                         .mapNotNull { id -> routeLibraryRepository.routeDetails(id)?.let { id to it.profile } }
                         .toMap()
-                missionPlanRepository.rebalanceRemaining(adventureId, profiles)
+                missionPlanRepository.rebalanceRemaining(adventureId, profiles, split)
             }
         }
     }

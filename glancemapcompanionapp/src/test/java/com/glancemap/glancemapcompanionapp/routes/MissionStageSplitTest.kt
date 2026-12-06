@@ -63,6 +63,35 @@ class MissionStageSplitTest {
         }
 
     @Test
+    fun `rebalancing with a split chosen in the trip overview applies it and saves it on the adventure`() =
+        runBlocking {
+            val repository = MissionPlanRepository(temporaryFolder.root, "Legacy")
+            val fiveDays = adventure.copy(endDate = "2026-11-05")
+            val created = repository.saveAdventure(null, fiveDays)
+            val id = requireNotNull(created.selectedAdventureId)
+            val ids = created.days.map { it.id }
+            repository.planStages(id, "route", ids, listOf(1_000.0, 2_500.0, 4_000.0, 5_400.0), 6_000.0)
+            repository.editDay(ids[0]) { it.toUpdate().copy(completed = true) }
+            val before = repository.editDay(ids[2]) { it.toUpdate().copy(booking = MissionBooking.BOOKED) }
+
+            val profiles = mapOf("route" to profile)
+            val rebalanced = repository.rebalanceRemaining(id, profiles, MissionStageSplit.ELEVATION_GAIN)
+
+            assertEquals(
+                listOf(1_000.0, 2_000.0, 4_000.0, 5_000.0, 6_000.0),
+                rebalanced.days.map { it.endDistanceMeters },
+            )
+            assertEquals(before.days[0], rebalanced.days[0])
+            assertEquals(MissionStageSplit.ELEVATION_GAIN, rebalanced.selectedAdventure?.stageSplit)
+            val reopened = MissionPlanRepository(temporaryFolder.root, "Legacy").load()
+            assertEquals(MissionStageSplit.ELEVATION_GAIN, reopened.selectedAdventure?.stageSplit)
+
+            val backToTime = repository.rebalanceRemaining(id, profiles, MissionStageSplit.WALKING_TIME)
+            assertEquals(MissionStageSplit.WALKING_TIME, backToTime.selectedAdventure?.stageSplit)
+            assertEquals(fiveDays.name, backToTime.selectedAdventure?.name)
+        }
+
+    @Test
     fun `the initial elevation split uses distance if the GPX has no ascent`() =
         runBlocking {
             val repository = MissionPlanRepository(temporaryFolder.root, "Legacy")

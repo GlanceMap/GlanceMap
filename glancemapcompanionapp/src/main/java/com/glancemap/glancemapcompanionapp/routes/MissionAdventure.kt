@@ -69,6 +69,12 @@ data class MissionAdventure(
     }
 }
 
+/** The adventure with [split] as its stage split; like a save, it stores the default as absent. */
+internal fun MissionAdventure.withStageSplit(split: MissionStageSplit): MissionAdventure {
+    val saved = split.takeUnless { it == MissionStageSplit.WALKING_TIME }
+    return copy(savedStageSplit = saved)
+}
+
 data class MissionAdventureUpdate(
     val name: String,
     val startDate: String,

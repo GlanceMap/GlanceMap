@@ -108,4 +108,5 @@
     <string name="mission_tab_night_moved">Nuit %1$d déplacée · Jour %1$d désormais %2$s</string>
     <string name="mission_tab_undo">Annuler</string>
     <string name="mission_tab_done">Terminé</string>
+    <string name="trip_rebalance_split">Répartition du rééquilibrage</string>
 </resources>

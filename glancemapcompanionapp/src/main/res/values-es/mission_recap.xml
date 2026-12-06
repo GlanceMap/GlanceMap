@@ -199,4 +199,5 @@
     <string name="mission_tab_night_moved">Noche %1$d movida · Día %1$d ahora %2$s</string>
     <string name="mission_tab_undo">Deshacer</string>
     <string name="mission_tab_done">Listo</string>
+    <string name="trip_rebalance_split">Reparto para reequilibrar</string>
 </resources>
