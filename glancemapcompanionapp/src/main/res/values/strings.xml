@@ -29,6 +29,8 @@
     <string name="library_offline_maps_hint">Works without signal</string>
     <string name="library_route_summary_optional_elevation">%1$.1f km · ↑%2$s ↓%3$s m</string>
     <string name="library_route_summary">%1$.1f km · ↑%2$d ↓%3$d m</string>
+    <string name="library_route_distance" translatable="false">%1$.1f km</string>
+    <string name="library_route_elevation" translatable="false">%1$d m</string>
     <string name="library_kind_summary">%1$s · %2$s</string>
     <string name="library_route_estimated_time">~%1$s</string>
     <string name="library_offline_areas">Offline areas</string>
