@@ -28,6 +28,42 @@ class ActiveHikeDashboardTest {
     }
 
     @Test
+    fun `values for metrics off the dashboard round trip and an empty value means not available`() {
+        val allMetrics =
+            snapshot.copy(
+                dashboard =
+                    snapshot.dashboard?.copy(
+                        recordingValues =
+                            snapshot.dashboard!!.recordingValues +
+                                mapOf(
+                                    "calories" to ActiveHikeMetricValue(412.5),
+                                    "current_elevation" to ActiveHikeMetricValue(1_840.0),
+                                    "power" to ActiveHikeMetricValue(null),
+                                ),
+                    ),
+            )
+
+        val decoded = ActiveHikeSnapshotCodec.decode(ActiveHikeSnapshotCodec.encode(allMetrics))
+        val values = decoded?.dashboard?.recordingValues.orEmpty()
+
+        assertEquals(allMetrics, decoded)
+        assertEquals(412.5, values["calories"]?.value)
+        assertNull(values["power"]?.value)
+    }
+
+    @Test
+    fun `an older watch line with values for its dashboard tiles only still decodes`() {
+        val payload =
+            String(ActiveHikeSnapshotCodec.encode(snapshot))
+                .replace(Regex("dash_values=[^\\n]*"), "dash_values=distance:4820.0:0")
+                .toByteArray()
+
+        val values = ActiveHikeSnapshotCodec.decode(payload)?.dashboard?.recordingValues
+
+        assertEquals(mapOf("distance" to ActiveHikeMetricValue(4_820.0)), values)
+    }
+
+    @Test
     fun `a snapshot from an older watch app has no dashboard`() {
         val decoded = ActiveHikeSnapshotCodec.decode(ActiveHikeSnapshotCodec.encode(snapshot.copy(dashboard = null)))
 

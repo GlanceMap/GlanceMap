@@ -29,13 +29,20 @@ older phones, which ignore unknown keys, keep working (`ActiveHikeDashboard.kt`)
   pages: metric ids in slot order, four per page, for the watch's current Hike or Bike profile.
 - `dash_recording` is `RUNNING` or `PAUSED` while a recording runs, also during navigation, and
   `dash_profile` is that recording's activity profile.
-- `dash_values` holds the raw value behind each recording tile (metres, seconds, m/s with pace
-  tiles carrying their speed, bpm, steps, cadence, watts, hPa, kcal) and its Bluetooth mark. It
+- `dash_values` holds the raw value of every recording metric the watch records for the profile,
+  not only its dashboard tiles (metres, seconds, m/s with pace ids carrying their speed, bpm,
+  steps, cadence, watts, hPa, kcal), with its Bluetooth mark. The dashboard's ids come first. It
   comes from the watch's own dashboard calculation (`recordingMetricPhoneValue`), and a value is
-  empty whenever the watch tile shows "--". Turn-by-turn tiles use the snapshot's route fields.
+  empty whenever the watch would show "--". Turn-by-turn tiles use the snapshot's route fields.
 
 A malformed dashboard is dropped on its own and the rest of the snapshot is kept. The phone skips
 ids it does not know, so a newer watch can add metrics.
+
+The phone's live recording view is not limited to the watch's dashboard layout: it shows the
+dashboard's tiles first, in the watch's order, then every other metric that has a value, four per
+page (`liveRecordingMetricPages`). A missing or empty value means "not available". Watch builds
+before this change send values for their dashboard tiles only, so the phone shows just those, and
+older phones look up only their dashboard ids, so the extra values are ignored.
 
 ## Delivery semantics
 
