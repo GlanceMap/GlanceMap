@@ -2,6 +2,7 @@
 set -euo pipefail
 
 python3 scripts/check-code-size.py
+python3 scripts/check-viewmodel-factories.py
 
 ./gradlew \
   ktlintCheck \

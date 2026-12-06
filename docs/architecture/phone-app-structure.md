@@ -317,6 +317,8 @@ worked on:
   `PhoneLibraryItemSource`), `PhoneGpxOpenViewModel`, `PhoneWatchActivitySyncViewModel`,
   `PhoneRouteToolsViewModel`, `MissionLibraryViewModel` (updates files through `MissionLibraryUpdater`) and
   `MissionPlanViewModel`; none is on `AndroidViewModel` any more. Every creation site passes the model's
-  `Factory`: the default factory can no longer build them and fails at runtime, not at compile time. Tests
+  `Factory`: the default factory can no longer build them and fails at runtime, not at compile time.
+  `scripts/check-viewmodel-factories.py`, run by the quality gate and CI, fails on a `viewModel()` call
+  that creates a view model with constructor parameters without `factory =`. Tests
   use `InMemorySharedPreferences` for preference classes that take a `SharedPreferences`, and create models
   through a `ViewModelStore` they clear afterwards, so no model keeps following app-wide flows.
