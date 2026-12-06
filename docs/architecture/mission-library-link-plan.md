@@ -155,6 +155,20 @@ The user's answers to the proposal's open questions:
 - **Organization writes.** Mission sync and the Library screen both write `PhoneLibraryOrganization`.
   `PhoneLibraryOrganizationStore.update` reads, changes and saves as one locked step. The Library screen uses it
   and follows the saved organization, so neither writer overwrites the other's folders.
+- **Retry-safe writes.** Each sync step saves the link as soon as its files are on disk: folders, then day files,
+  then hidden sources, then the POI file. A new day file's route id is saved before its GPX is written, with an empty
+  content key that marks it unfiled. A POI file name is claimed the same way. If a later step fails, the next sync
+  rewrites and files those same files instead of writing second copies. Day GPX and POI files are written to a
+  temporary file and moved into place, so a failed write never damages the file it replaces.
+- **POI file names.** A new mission POI file is named after the mission. Each candidate is compared with the POI
+  folder as a finished file name, ignoring case, so a mission called "Alps.poi" gets "Alps (2).poi" beside the
+  user's Alps.poi. Only the file the link names is ever rewritten.
+- **Days that become none.** A linked mission keeps syncing after its last routed day goes, so the old day files
+  and nights leave the Library and the map, and its full GPX shows again. Missions never linked still wait for
+  their first routed day.
+- **Mission days as inputs.** The Load GPX pickers list every Library GPX, mission day files included. A day file is
+  its mission's output, rewritten on edits and deleted with its day. So when a plan picks one, it gets a copy of
+  its own, named "<mission folder> – <day>", and plans from that.
 - **Mission deletes.** The popup records its choices with `MissionLibraryViewModel.chooseDeletion`. They apply once
   the plan no longer lists the mission. Missions deleted without choices keep their folders, and the link is dropped.
 

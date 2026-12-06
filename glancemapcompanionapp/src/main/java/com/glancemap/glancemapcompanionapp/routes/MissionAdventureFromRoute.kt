@@ -5,6 +5,7 @@ import com.glancemap.glancemapcompanionapp.hike.missionSource
 import com.glancemap.glancemapcompanionapp.hike.phoneHikeGpxFile
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryItem
 import java.time.LocalDate
+import java.util.UUID
 
 internal const val MISSING_GPX = "This GPX is no longer in your library. Import it again or choose another route."
 
@@ -77,6 +78,25 @@ internal suspend fun RouteLibraryRepository.routeIdFor(source: MissionRouteSourc
         is MissionRouteSource.File ->
             requireNotNull(importRoute(source.uri, sourceExportId = source.sourceExportId).selectedRouteId)
     }
+
+/**
+ * The route a plan cuts its days from. A day GPX a mission wrote is that mission's output: the mission rewrites it
+ * on every edit and deletes it with the day. So a plan that picks one of [missionDayFiles] gets its own copy, and
+ * later edits or deletes in the first mission leave the second one's route alone.
+ */
+internal suspend fun RouteLibraryRepository.missionInputRouteId(
+    routeId: String,
+    missionDayFiles: Set<String>,
+    copyName: (RouteLibraryRoute) -> String,
+): String {
+    if (routeId !in missionDayFiles) return routeId
+    val route = load().routes.firstOrNull { it.id == routeId }
+    val bytes = routeMapBytes(routeId)
+    require(route != null && bytes != null) { MISSING_GPX }
+    val copyId = UUID.randomUUID().toString()
+    saveGpxRoute(copyName(route), bytes, replace = RouteLibraryReplacement(copyId))
+    return copyId
+}
 
 /** One GPX for the whole selected adventure, split across its hiking days by the saved preference. */
 internal suspend fun MissionPlanRepository.planSelectedAdventureRoute(

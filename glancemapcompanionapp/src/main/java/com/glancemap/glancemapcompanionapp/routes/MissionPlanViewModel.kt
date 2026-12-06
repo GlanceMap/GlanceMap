@@ -12,6 +12,7 @@ import com.glancemap.glancemapcompanionapp.diagnostics.CompanionJourneyDiagnosti
 import com.glancemap.glancemapcompanionapp.diagnostics.MissionDayUpdateDiagnosticFields
 import com.glancemap.glancemapcompanionapp.diagnostics.MissionDayWeatherDiagnosticSummary
 import com.glancemap.glancemapcompanionapp.diagnostics.MissionPlanMutationOperation
+import com.glancemap.glancemapcompanionapp.library.PhoneLibraryOrganizationStore
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettingsPreferences
 import com.glancemap.glancemapcompanionapp.weather.FileWeatherForecastStore
@@ -45,7 +46,7 @@ class MissionPlanViewModel internal constructor(
     private val deps: MissionPlanDependencies,
 ) : ViewModel() {
     private val missionPlanRepository = deps.missionPlans
-    private val routeLibraryRepository = deps.routes
+    private val routeLibraryRepository = deps.routes.library
     private val weatherForecastRepository = deps.weather
     private val io = deps.io
     private val mutationMutex = Mutex()
@@ -130,7 +131,9 @@ class MissionPlanViewModel internal constructor(
         routeId: String,
     ) {
         viewModelScope.launch {
-            mutate(MissionPlanMutationOperation.ASSIGN_ROUTE) { missionPlanRepository.assignRoute(dayId, routeId) }
+            mutate(MissionPlanMutationOperation.ASSIGN_ROUTE) {
+                missionPlanRepository.assignRoute(dayId, planInput(routeId))
+            }
         }
     }
 
@@ -148,7 +151,7 @@ class MissionPlanViewModel internal constructor(
     ) {
         viewModelScope.launch {
             mutate(MissionPlanMutationOperation.ASSIGN_ROUTE) {
-                missionPlanRepository.assignRoute(dayId, routeLibraryRepository.routeIdFor(source))
+                missionPlanRepository.assignRoute(dayId, planInput(routeLibraryRepository.routeIdFor(source)))
             }
             onAssigned()
         }
@@ -206,7 +209,7 @@ class MissionPlanViewModel internal constructor(
         viewModelScope.launch {
             var created: MissionAdventure? = null
             mutate(MissionPlanMutationOperation.UPDATE_ADVENTURE) {
-                val routeId = routeLibraryRepository.routeIdFor(source)
+                val routeId = planInput(routeLibraryRepository.routeIdFor(source))
                 val details = requireNotNull(routeLibraryRepository.routeDetails(routeId)) { MISSING_GPX }
                 val adventureId = missionPlanRepository.saveAdventure(null, update).selectedAdventureId
                 missionPlanRepository.planSelectedAdventureRoute(routeId, details).also { index ->
@@ -224,7 +227,7 @@ class MissionPlanViewModel internal constructor(
         viewModelScope.launch {
             var planned = false
             mutate(MissionPlanMutationOperation.UPDATE_SEGMENT) {
-                val routeId = route()
+                val routeId = planInput(route())
                 val details = requireNotNull(routeLibraryRepository.routeDetails(routeId)) { MISSING_GPX }
                 val index = missionPlanRepository.planSelectedAdventureRoute(routeId, details)
                 planned = true
@@ -233,6 +236,9 @@ class MissionPlanViewModel internal constructor(
             if (planned) onPlanned()
         }
     }
+
+    /** The route a plan uses for [routeId]: a copy when it is a day GPX another mission wrote. */
+    private suspend fun planInput(routeId: String): String = withContext(io) { deps.routes.planInput(routeId) }
 
     /** Where [point] falls on the day's GPX, within the arrivals the day can be ticked at; null when unknown. */
     @Suppress("TooGenericExceptionCaught", "SwallowedException") // An unreadable GPX reads as "no position".
@@ -762,12 +768,19 @@ class MissionPlanViewModel internal constructor(
 /** What [MissionPlanViewModel] reads or changes outside itself. */
 internal class MissionPlanDependencies(
     val missionPlans: MissionPlanRepository,
-    val routes: RouteLibraryRepository,
+    val routes: MissionPlanRoutes,
     val weather: WeatherForecastRepository,
     /** Read again for each plan update, so unit and profile changes apply. */
     val loadGeneralSettings: () -> PhoneGeneralSettings,
     val texts: MissionPlanTexts,
     val io: CoroutineDispatcher = Dispatchers.IO,
+)
+
+/** The Library routes a plan reads, and [planInput], the route it cuts its days from for a picked one. */
+internal class MissionPlanRoutes(
+    val library: RouteLibraryRepository,
+    /** See [missionInputRouteId]: a day GPX another mission wrote is copied first. */
+    val planInput: suspend (String) -> String = { it },
 )
 
 /** The mission plan's messages. */
@@ -777,10 +790,11 @@ internal class MissionPlanTexts(
     val weatherSamplesUnavailable: (unavailable: Int, total: Int) -> String,
 )
 
-internal fun missionPlanDependencies(application: Application): MissionPlanDependencies =
-    MissionPlanDependencies(
+internal fun missionPlanDependencies(application: Application): MissionPlanDependencies {
+    val routes = RouteLibraryRepository(application)
+    return MissionPlanDependencies(
         missionPlans = MissionPlanRepository(application),
-        routes = RouteLibraryRepository(application),
+        routes = MissionPlanRoutes(routes, missionInputRoute(application, routes)),
         weather =
             WeatherForecastRepository(
                 provider = OpenMeteoWeatherForecastProvider(),
@@ -799,6 +813,23 @@ internal fun missionPlanDependencies(application: Application): MissionPlanDepen
                 },
             ),
     )
+}
+
+/** Copies a day GPX that a mission wrote before another plan uses it, named after the mission folder it is in. */
+private fun missionInputRoute(
+    application: Application,
+    routes: RouteLibraryRepository,
+): suspend (String) -> String =
+    { routeId ->
+        // Unreadable links also stop the mission sync, so no day file is rewritten or deleted meanwhile.
+        val links = runCatching { MissionLibraryLinkStore(application).load() }.getOrDefault(emptyMap())
+        val dayFiles = links.values.flatMapTo(HashSet()) { link -> link.days.values.map { it.routeId } }
+        routes.missionInputRouteId(routeId, dayFiles) { route ->
+            val organization = PhoneLibraryOrganizationStore(application).load()
+            val folder = organization.entries[missionRouteKey(route.id)]?.folderId?.let(organization::folder)
+            listOfNotNull(folder?.name, route.displayName).joinToString(" – ")
+        }
+    }
 
 /** Weather requests one mission plan runs at once, across all its days. */
 private const val MAX_PARALLEL_WEATHER_REQUESTS = 6

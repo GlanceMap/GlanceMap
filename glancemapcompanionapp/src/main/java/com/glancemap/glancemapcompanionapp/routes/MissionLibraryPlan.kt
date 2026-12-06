@@ -5,6 +5,7 @@ import com.glancemap.glancemapcompanionapp.library.PhoneLibraryOrganization
 import com.glancemap.glancemapcompanionapp.library.preset
 import com.glancemap.glancemapcompanionapp.library.renameFolder
 import com.glancemap.glancemapcompanionapp.map.gpx.phoneGpxDisplayNameFromFileName
+import com.glancemap.glancemapcompanionapp.map.poi.phoneMapPoiFileName
 
 /** Shown names of the files a mission writes, in the current language. */
 internal data class MissionLibraryNames(
@@ -105,6 +106,43 @@ internal fun uniqueMissionFolderName(
         }.first { it.lowercase() !in names }
 }
 
+/**
+ * The name of a new mission POI file: the mission name, or "Name (2)", "Name (3)"… Each candidate is compared as
+ * the finished file name, after the clean-up [phoneMapPoiFileName] applies, so a mission called "Alps.poi" or
+ * "ALPS" never lands on the user's Alps.poi. [fallback] names a mission whose name leaves nothing usable.
+ */
+internal fun missionPoiFileName(
+    missionName: String,
+    existingFileNames: Collection<String>,
+    fallback: String,
+): String {
+    val taken = existingFileNames.mapTo(HashSet()) { it.lowercase() }
+    val base =
+        missionName
+            .replace('/', '-')
+            .replace('\\', '-')
+            .withoutPoiExtension()
+            .ifBlank { fallback }
+    return generateSequence(1) { it + 1 }
+        .map { number -> missionPoiCandidate(base, number) ?: checkNotNull(missionPoiCandidate(fallback, number)) }
+        .first { it.lowercase() !in taken }
+}
+
+private fun missionPoiCandidate(
+    base: String,
+    number: Int,
+): String? {
+    val suffix = if (number == 1) "" else " ($number)"
+    val name = base.trim().take(MAX_LIBRARY_FOLDER_NAME_LENGTH - suffix.length).trimEnd() + suffix
+    return runCatching { phoneMapPoiFileName(name) }.getOrNull()
+}
+
+private fun String.withoutPoiExtension(): String {
+    var name = trim()
+    while (name.endsWith(POI_EXTENSION, ignoreCase = true)) name = name.dropLast(POI_EXTENSION.length).trimEnd()
+    return name
+}
+
 /** Whether [name] is one the mission gave from [base], so a renamed mission may rename the folder too. */
 internal fun String.isMissionFolderNameFor(base: String): Boolean {
     val wanted = base.trim()
@@ -142,3 +180,4 @@ internal fun PhoneLibraryOrganization.withMissionFolder(
 }
 
 private const val MAX_LIBRARY_FOLDER_NAME_LENGTH = 80
+private const val POI_EXTENSION = ".poi"

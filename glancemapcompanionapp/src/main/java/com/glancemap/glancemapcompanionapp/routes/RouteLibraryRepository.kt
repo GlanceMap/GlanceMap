@@ -263,17 +263,28 @@ class RouteLibraryRepository(
             val id = replace?.routeId ?: UUID.randomUUID().toString()
             val destination = File(routesDirectory, "$id.gpx")
             replace?.let { CompanionGpxRouteParser.parse(gpxBytes.inputStream()) }
-            destination.writeBytes(gpxBytes)
+            // Written beside the route and moved into place once complete, so a failed write never leaves a
+            // half-written GPX, nor destroys the one a replacement was meant to update.
+            val temporary = File(routesDirectory, ".$id.gpx.part")
             val parsed =
-                runCatching {
-                    destination.inputStream().use(CompanionGpxRouteParser::parse)
-                }.getOrElse { error ->
-                    destination.delete()
-                    throw IllegalArgumentException(
-                        error.message
-                            ?: appContext.getString(R.string.route_library_could_not_read_the_generated_gpx_route),
-                        error,
-                    )
+                try {
+                    temporary.writeBytes(gpxBytes)
+                    val parsed =
+                        runCatching {
+                            temporary.inputStream().use(CompanionGpxRouteParser::parse)
+                        }.getOrElse { error ->
+                            throw IllegalArgumentException(
+                                error.message
+                                    ?: appContext.getString(
+                                        R.string.route_library_could_not_read_the_generated_gpx_route,
+                                    ),
+                                error,
+                            )
+                        }
+                    check(temporary.renameTo(destination)) { "Could not save the GPX route." }
+                    parsed
+                } finally {
+                    temporary.delete()
                 }
             val saved =
                 saveParsedRouteLocked(

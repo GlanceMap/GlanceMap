@@ -48,7 +48,14 @@ internal data class MissionLibraryDayFile(
     /** What the file was cut from; a day whose key changed gets its GPX rewritten. */
     @field:SerializedName("contentKey")
     val contentKey: String,
-)
+) {
+    /** Its id was saved before its GPX was written and filed; the next sync rewrites and files it. */
+    val isUnfiled: Boolean
+        get() = contentKey == UNFILED_DAY_CONTENT_KEY
+}
+
+/** The content key of a day file whose id is reserved but whose GPX may not be written or filed yet. */
+internal const val UNFILED_DAY_CONTENT_KEY = ""
 
 /** Mission links in their own preferences file, so the mission plan's format and its edits stay unchanged. */
 internal class MissionLibraryLinkStore(

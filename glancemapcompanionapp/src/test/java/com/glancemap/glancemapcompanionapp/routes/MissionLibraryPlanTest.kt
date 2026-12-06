@@ -141,6 +141,42 @@ class MissionLibraryPlanTest {
         return written.entries.associate { (dayId, file) -> file.routeId to "Day ${order.indexOf(dayId) + 1}" }
     }
 
+    @Test
+    fun aMissionPoiFileNeverTakesTheNameOfAnExistingPoiFile() {
+        val existing = listOf("Alps.poi", "Lakes (2).poi")
+
+        assertEquals("Alps (2).poi", missionPoiFileName("Alps", existing, "Nights"))
+        assertEquals("Alps (2).poi", missionPoiFileName("Alps.poi", existing, "Nights"))
+        assertEquals("ALPS (2).poi", missionPoiFileName("ALPS.POI", existing, "Nights"))
+        assertEquals("Alps (2).poi", missionPoiFileName("  Alps  ", existing, "Nights"))
+        assertEquals("Lakes.poi", missionPoiFileName("Lakes", existing, "Nights"))
+        assertEquals("Ecrins - north.poi", missionPoiFileName("Ecrins / north", existing, "Nights"))
+    }
+
+    @Test
+    fun aMissionNamedOnlyAfterTheExtensionUsesTheFallback() {
+        assertEquals("Nights.poi", missionPoiFileName(".poi", emptyList(), "Nights"))
+        assertEquals("Nights (2).poi", missionPoiFileName("  ", listOf("nights.poi"), "Nights"))
+    }
+
+    @Test
+    fun aReservedDayFileIsRewrittenWhenWrittenAndCreatedAgainWhenNot() {
+        val wanted = missionLibraryWantedDays(listOf(day("a", 1, end = 5.0), day("b", 2, start = 5.0)), names)
+        val written =
+            mapOf(
+                "a" to MissionLibraryDayFile("route-a", UNFILED_DAY_CONTENT_KEY),
+                "b" to MissionLibraryDayFile("route-b", UNFILED_DAY_CONTENT_KEY),
+            )
+
+        // Only route-a reached the Library before the earlier sync stopped.
+        val changes = missionLibraryDayChanges(wanted, written, mapOf("route-a" to "Day 1"))
+
+        assertTrue(written.getValue("a").isUnfiled)
+        assertEquals(listOf("a" to "route-a"), changes.rewrite.map { (want, id) -> want.day.id to id })
+        assertEquals(listOf("b"), changes.create.map { it.day.id })
+        assertTrue(changes.delete.isEmpty())
+    }
+
     private fun day(
         id: String,
         number: Int,
