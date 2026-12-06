@@ -251,7 +251,10 @@ internal class PhoneMapPoiViewModel(
             val startedAtNanos = System.nanoTime()
             val deleted =
                 deletePoiOptimistically(
-                    hide = { _uiState.value = _uiState.value.copy(pois = _uiState.value.pois.filterNot { it.id == poi.id }) },
+                    hide = {
+                        val state = _uiState.value
+                        _uiState.value = state.copy(pois = state.pois.filterNot { it.id == poi.id })
+                    },
                     delete = { withContext(Dispatchers.IO) { userPoiStore.delete(id) } },
                     restore = { refreshSourcesNow() },
                 )

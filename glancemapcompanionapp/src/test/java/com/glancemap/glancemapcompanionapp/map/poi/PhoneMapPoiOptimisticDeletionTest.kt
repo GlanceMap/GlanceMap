@@ -1,5 +1,7 @@
 package com.glancemap.glancemapcompanionapp.map.poi
 
+import com.glancemap.trailcore.geo.GeoPoint
+import com.glancemap.trailcore.poi.PoiType
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -7,8 +9,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
-import com.glancemap.trailcore.geo.GeoPoint
-import com.glancemap.trailcore.poi.PoiType
 
 class PhoneMapPoiOptimisticDeletionTest {
     private val events = mutableListOf<String>()

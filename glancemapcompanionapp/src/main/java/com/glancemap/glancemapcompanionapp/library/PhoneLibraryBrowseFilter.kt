@@ -19,8 +19,10 @@ internal fun browsePhoneLibraryItems(
 }
 
 /** A Routes filter chip is on: the list shows every matching route directly, whatever folder holds it. */
-internal fun PhoneLibraryBrowseState.filtersRoutes(category: PhoneLibraryFilter): Boolean =
-    category == PhoneLibraryFilter.GPX && (onMapOnly || kind != null || activity != null)
+internal fun PhoneLibraryBrowseState.filtersRoutes(category: PhoneLibraryFilter): Boolean {
+    if (category != PhoneLibraryFilter.GPX) return false
+    return onMapOnly || kind != null || activity != null
+}
 
 /** The open folder only; a search also reaches into its subfolders, and a Routes filter into every folder. */
 private fun PhoneLibraryOrganization.inBrowseFolder(

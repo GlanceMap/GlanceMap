@@ -280,7 +280,8 @@ class RouteLibraryRepository(
         saved: RouteLibraryUiState,
     ): RouteLibraryUiState {
         val index = readIndex()
-        val updated = index.copy(routes = index.routes.map { if (it.id == id) it.copy(createdInApp = createdInApp) else it })
+        val updated =
+            index.copy(routes = index.routes.map { if (it.id == id) it.copy(createdInApp = createdInApp) else it })
         writeIndex(updated)
         return saved.copy(routes = saved.routes.map { if (it.id == id) it.copy(createdInApp = createdInApp) else it })
     }
@@ -519,7 +520,8 @@ class RouteLibraryRepository(
                 routes =
                     index.routes.map { route ->
                         if (route.createdInApp != null) return@map route
-                        val header = File(routesDirectory, route.storedFileName).takeIf(File::isFile)?.let(::gpxHeaderText)
+                        val file = File(routesDirectory, route.storedFileName)
+                        val header = file.takeIf(File::isFile)?.let(::gpxHeaderText)
                         route.copy(createdInApp = route.looksCreatedInApp(header.orEmpty()))
                     },
             )
@@ -723,11 +725,15 @@ internal fun gpxHeaderRecordedDurationSeconds(header: String): Double? =
         ?.toDoubleOrNull()
         ?.takeIf { it.isFinite() && it > 0.0 }
 
-private val gpxAppCreatorPattern = Regex("""<gpx\b[^>]*\bcreator\s*=\s*["'](?:GlanceMap|BRouter)""", RegexOption.IGNORE_CASE)
+private val gpxAppCreatorPattern =
+    Regex("""<gpx\b[^>]*\bcreator\s*=\s*["'](?:GlanceMap|BRouter)""", RegexOption.IGNORE_CASE)
 
 /**
  * For routes indexed before their origin was stored: a plain route (not a recording, not from the watch or a
  * published trail) written by GlanceMap's route tools or BRouter was made in the app.
  */
 internal fun RouteLibraryRoute.looksCreatedInApp(gpxHeader: String): Boolean =
-    !isRecording && sourceExportId == null && publishedTrailId == null && gpxAppCreatorPattern.containsMatchIn(gpxHeader)
+    !isRecording &&
+        sourceExportId == null &&
+        publishedTrailId == null &&
+        gpxAppCreatorPattern.containsMatchIn(gpxHeader)

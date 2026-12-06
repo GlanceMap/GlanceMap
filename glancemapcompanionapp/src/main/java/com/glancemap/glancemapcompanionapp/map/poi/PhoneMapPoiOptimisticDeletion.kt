@@ -25,8 +25,10 @@ internal suspend fun deletePoiOptimistically(
 }
 
 /** The loaded POIs without those the user has just deleted, so they vanish before the file is rewritten. */
-internal fun List<PhoneMapPoi>.withoutRemoved(removedIds: Set<String>): List<PhoneMapPoi> =
-    if (removedIds.isEmpty()) this else filterNot { it.id in removedIds }
+internal fun List<PhoneMapPoi>.withoutRemoved(removedIds: Set<String>): List<PhoneMapPoi> {
+    if (removedIds.isEmpty()) return this
+    return filterNot { it.id in removedIds }
+}
 
 /**
  * Removed ids still worth hiding after a reload: once a reload no longer lists one, its delete is on disk and

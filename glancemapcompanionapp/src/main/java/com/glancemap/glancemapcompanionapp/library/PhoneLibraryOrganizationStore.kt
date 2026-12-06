@@ -17,8 +17,10 @@ internal class PhoneLibraryOrganizationStore(
     private val gson = Gson()
 
     /** Preset folders get their name in the current language; their saved name is never shown. */
-    private fun PhoneLibraryOrganization.localized(): PhoneLibraryOrganization =
-        withPresetFolders { resources.getString(it.label) }
+    private fun PhoneLibraryOrganization.localized(): PhoneLibraryOrganization {
+        val names = { preset: PhoneLibraryPresetFolder -> resources.getString(preset.label) }
+        return withPresetFolders(names)
+    }
 
     fun load(): PhoneLibraryOrganization {
         val json = preferences.getString("organization", null) ?: return PhoneLibraryOrganization().localized()

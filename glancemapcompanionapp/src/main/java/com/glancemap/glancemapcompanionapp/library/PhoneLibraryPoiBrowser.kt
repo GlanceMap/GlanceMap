@@ -1,6 +1,5 @@
 package com.glancemap.glancemapcompanionapp.library
 
-import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyListScope
@@ -18,7 +17,6 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -128,7 +126,13 @@ internal fun rememberLibraryPoiPoints(
     val loadKey = fileName to listed?.scope
     // Keyed on the file and category only: switching POIs or categories must not reload the list. A reload of
     // the same list keeps the rows on screen until it is done, so a delete does not flash the spinner.
-    val loaded by produceState<Pair<Any?, List<PhoneMapPoi>>?>(null, fileName, listed?.scope, source?.poiCount, revision) {
+    val loaded by produceState<Pair<Any?, List<PhoneMapPoi>>?>(
+        null,
+        fileName,
+        listed?.scope,
+        source?.poiCount,
+        revision,
+    ) {
         if (value?.first != loadKey) value = null
         if (fileName == null || listed == null) return@produceState
         val points =
@@ -345,7 +349,6 @@ private fun LibraryUserPoiMenu(
     actions: PhoneLibraryActions,
     points: PhoneLibraryPoiPoints,
 ) {
-    val context = LocalContext.current
     var expanded by remember { mutableStateOf(false) }
     var renaming by rememberSaveable(poi.id) { mutableStateOf(false) }
     var deleting by rememberSaveable(poi.id) { mutableStateOf(false) }
@@ -381,62 +384,7 @@ private fun LibraryUserPoiMenu(
             }
         }
     }
-    if (deleting) {
-        AlertDialog(
-            onDismissRequest = { deleting = false },
-            title = { Text(stringResource(R.string.map_content_delete_title)) },
-            text = { Text(stringResource(R.string.map_content_delete_message, poi.label.orEmpty())) },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        deleting = false
-                        // Gone from the list now; the file is rewritten in the background. This row leaves
-                        // composition at once, so the delete must not run in its scope.
-                        points.setRemoved(poi.id, true)
-                        actions.onDeleteUserPoi(poi) {
-                            points.setRemoved(poi.id, false)
-                            Toast.makeText(context, R.string.library_poi_delete_failed, Toast.LENGTH_LONG).show()
-                        }
-                    },
-                    modifier = Modifier.testTag("library-poi-point-delete-confirm"),
-                ) { Text(stringResource(R.string.map_content_action_delete)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { deleting = false }) { Text(stringResource(R.string.common_action_cancel)) }
-            },
-        )
-    }
-}
-
-@Composable
-private fun LibraryRenameTextDialog(
-    initial: String,
-    onDismiss: () -> Unit,
-    onRename: (String) -> Unit,
-) {
-    var name by rememberSaveable { mutableStateOf(initial) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.map_content_rename_title)) },
-        text = {
-            OutlinedTextField(
-                name,
-                onValueChange = { name = it.take(80) },
-                singleLine = true,
-                modifier = Modifier.testTag("library-poi-point-rename-name"),
-            )
-        },
-        confirmButton = {
-            TextButton(
-                onClick = {
-                    onRename(name.trim())
-                    onDismiss()
-                },
-                enabled = name.isNotBlank(),
-            ) { Text(stringResource(R.string.common_action_save)) }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_action_cancel)) } },
-    )
+    if (deleting) LibraryUserPoiDeleteDialog(poi, actions, points) { deleting = false }
 }
 
 /** A POI file's ⋮: organise it like a route, or rename and delete the file. */

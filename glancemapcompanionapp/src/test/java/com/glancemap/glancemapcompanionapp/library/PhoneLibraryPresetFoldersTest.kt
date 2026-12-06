@@ -66,7 +66,8 @@ class PhoneLibraryPresetFoldersTest {
             assertThrows(IllegalArgumentException::class.java) { organization.renameFolder(preset.id, "Mine") }
             assertThrows(IllegalArgumentException::class.java) { organization.deleteFolder(preset.id) }
         }
-        val saved = Gson().fromJson("""{"folders":[{"id":"trip","name":"Trip"}]}""", PhoneLibraryOrganization::class.java)
+        val json = """{"folders":[{"id":"trip","name":"Trip"}]}"""
+        val saved = Gson().fromJson(json, PhoneLibraryOrganization::class.java)
         val loaded = validatePhoneLibraryOrganization(saved)
         assertTrue(PhoneLibraryPresetFolder.entries.all { loaded.folder(it.id) != null })
         assertTrue(loaded.folder("trip") != null)
