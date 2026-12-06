@@ -6,8 +6,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
@@ -41,15 +43,11 @@ internal fun WeatherDestination(
     val controller = weatherViewModel.controller
     val weatherState by controller.state.collectAsStateWithLifecycle()
     var weatherHistoryVersion by remember { mutableIntStateOf(0) }
-    val savedForecasts = savedWeatherForecasts(weatherViewModel, weatherState, weatherHistoryVersion)
+    var searching by rememberSaveable { mutableStateOf(false) }
     val currentWeatherRequest =
-        rememberCurrentWeatherRequest { granted ->
-            if (granted) {
-                controller.current()
-            } else {
-                controller.locationDenied()
-            }
-        }
+        rememberCurrentWeatherRequest { granted -> if (granted) controller.current() else controller.locationDenied() }
+    val savedForecasts =
+        savedWeatherForecasts(weatherViewModel, weatherState, weatherHistoryVersion, currentWeatherRequest)
     LifecycleStartEffect(weatherViewModel) {
         onStopOrDispose { controller.cancel() }
     }
@@ -65,14 +63,17 @@ internal fun WeatherDestination(
                 isSavedSnapshot = weatherState.isSavedSnapshot,
                 savedForecasts = savedForecasts,
                 weather = weatherState.weather,
+                source = if (searching) WeatherSource.SEARCH else weatherState.source,
             ),
         onBack = onBack,
-        onChooseSource = { source ->
-            when (source) {
-                WeatherSource.HERE -> currentWeatherRequest()
-                WeatherSource.MAP -> onPickOnMap()
-            }
-        },
+        sourceControls =
+            weatherSourceControls(weatherViewModel, weatherState, searching, { searching = it }) { source ->
+                when (source) {
+                    WeatherSource.HERE -> currentWeatherRequest()
+                    WeatherSource.MAP -> onPickOnMap()
+                    WeatherSource.SEARCH -> Unit
+                }
+            },
         historyActions =
             WeatherHistoryActions(
                 onOpen = { forecast -> controller.showSaved(forecast) },
@@ -88,40 +89,90 @@ internal fun WeatherDestination(
             if (location == null) {
                 currentWeatherRequest()
             } else {
-                controller.load(location, forceRefresh)
+                controller.load(location, forceRefresh, weatherState.source ?: WeatherSource.MAP)
             }
         },
     )
 }
 
-/** The saved forecasts, newest first; with nothing else to show, the newest one opens. */
+/**
+ * The source chips' actions: Search toggles its field, the other sources close it and run [onSource]. A picked
+ * place loads as a Search place.
+ */
+@Composable
+private fun weatherSourceControls(
+    weatherViewModel: LocationWeatherViewModel,
+    weatherState: LocationWeatherState,
+    searching: Boolean,
+    onSearching: (Boolean) -> Unit,
+    onSource: (WeatherSource) -> Unit,
+): WeatherSourceControls {
+    val remembered by produceState<WeatherSourceChoice?>(null) { value = weatherViewModel.rememberedSource() }
+    val search = weatherViewModel.placeSearch
+    return WeatherSourceControls(
+        onChoose = { source ->
+            val open = source == WeatherSource.SEARCH && !searching
+            onSearching(open)
+            if (!open) search.cancel()
+            onSource(source)
+        },
+        searchContent = {
+            if (searching) {
+                WeatherPlaceSearch(
+                    search = search,
+                    online = remember { weatherViewModel.isOnlineSearchEnabled() },
+                    bias = weatherSearchBias(weatherState.location, remembered?.location),
+                ) { place ->
+                    onSearching(false)
+                    search.cancel()
+                    weatherViewModel.controller.load(place, source = WeatherSource.SEARCH)
+                }
+            }
+        },
+    )
+}
+
+/**
+ * The saved forecasts, newest first. With nothing else to show (first visit, or after the app restarted) the
+ * page opens on the last source used, a remembered Map or Search place included, else the newest saved forecast.
+ */
 @Composable
 private fun savedWeatherForecasts(
     weatherViewModel: LocationWeatherViewModel,
     weatherState: LocationWeatherState,
     historyVersion: Int,
+    onHere: () -> Unit,
 ): List<WeatherForecast> {
-    val savedForecasts by produceState(
-        emptyList<WeatherForecast>(),
+    val savedForecasts by produceState<List<WeatherForecast>?>(
+        null,
         weatherState.weather.forecast,
         historyVersion,
     ) {
         value = weatherViewModel.savedForecasts()
     }
-    // Reopening Weather keeps what it last showed; with nothing to show (first visit,
-    // or after the app restarted) it opens the newest saved forecast.
     val showsNothing =
         !weatherState.isLocating &&
             weatherState.location == null &&
             weatherState.weather.forecast == null &&
             weatherState.weather.message == null
+    // Once per page visit, after the saved forecasts have loaded, so a later Clear does not reopen one.
+    var started by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(savedForecasts, showsNothing) {
-        val newest = savedForecasts.firstOrNull()
-        if (showsNothing && newest != null) {
-            weatherViewModel.controller.showSaved(newest)
+        val saved = savedForecasts ?: return@LaunchedEffect
+        if (started || !showsNothing) {
+            started = true
+            return@LaunchedEffect
+        }
+        started = true
+        val controller = weatherViewModel.controller
+        when (val startup = weatherStartup(weatherViewModel.rememberedSource(), saved.firstOrNull())) {
+            WeatherStartup.Here -> onHere()
+            is WeatherStartup.Place -> controller.load(startup.location, source = startup.source)
+            is WeatherStartup.Saved -> controller.showSaved(startup.forecast)
+            WeatherStartup.Nothing -> Unit
         }
     }
-    return savedForecasts
+    return savedForecasts.orEmpty()
 }
 
 private suspend fun clearSavedForecasts(

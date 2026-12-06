@@ -5,6 +5,8 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.diagnostics.CompanionJourneyDiagnostics
+import com.glancemap.glancemapcompanionapp.map.search.PhoneMapSearchController
+import com.glancemap.glancemapcompanionapp.map.search.PhoneMapSearchRepository
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettingsPreferences
 import com.glancemap.glancemapcompanionapp.routes.RouteWeatherUiState
 import kotlinx.coroutines.CancellationException
@@ -22,6 +24,15 @@ internal class LocationWeatherViewModel(
 
     private val generalSettings = PhoneGeneralSettingsPreferences(application)
     private val placeNames = WeatherPlaceNameLookup()
+    private val sourcePreferences = WeatherSourcePreferences(application)
+
+    /** The map screen's place search, run here for the Weather page's Search source. */
+    val placeSearch = PhoneMapSearchController(viewModelScope, PhoneMapSearchRepository(application)::search)
+
+    /** Whether online place search is allowed; with it off, Search can only say so. */
+    fun isOnlineSearchEnabled(): Boolean = generalSettings.isOnlineSearchEnabled()
+
+    suspend fun rememberedSource(): WeatherSourceChoice? = withContext(Dispatchers.IO) { sourcePreferences.load() }
 
     suspend fun savedForecasts(): List<WeatherForecast> = withContext(Dispatchers.IO) { repository.history() }
 
@@ -63,5 +74,6 @@ internal class LocationWeatherViewModel(
                 application.getString(
                     R.string.route_library_weather_forecast_is_unavailable_check_your_connection,
                 ),
+            onChosen = sourcePreferences::save,
         )
 }

@@ -197,4 +197,7 @@
     <string name="weather_model_meteoswiss">MeteoSchweiz</string>
     <string name="weather_model_meteoswiss_hint">detailliert in der Schweiz</string>
     <string name="weather_data_by_open_meteo_model">Wetterdaten von Open-Meteo.com · %1$s</string>
+    <string name="weather_source_search">Suche</string>
+    <string name="weather_search_hint">Ort oder Stadt</string>
+    <string name="weather_search_online_off">Die Online-Suche ist aus. Schalte sie in den Einstellungen ein, um Orte zu finden.</string>
 </resources>

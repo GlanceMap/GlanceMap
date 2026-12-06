@@ -98,7 +98,7 @@ class RouteWeatherScreenTest {
                 RouteWeatherScreen(
                     state = RouteWeatherScreenState("Lakeside", weather.value),
                     onBack = { back++ },
-                    onChooseSource = { if (it == WeatherSource.MAP) choose++ },
+                    sourceControls = WeatherSourceControls(onChoose = { if (it == WeatherSource.MAP) choose++ }),
                     onLoadWeather = {
                         refresh = it
                         weather.value = weather.value.copy(isLoading = true)
@@ -132,12 +132,14 @@ class RouteWeatherScreenTest {
                 RouteWeatherScreen(
                     RouteWeatherScreenState(null, RouteWeatherUiState()),
                     onBack = {},
-                    onChooseSource = { source ->
-                        when (source) {
-                            WeatherSource.HERE -> current++
-                            WeatherSource.MAP -> selected++
-                        }
-                    },
+                    sourceControls =
+                        WeatherSourceControls(onChoose = { source ->
+                            when (source) {
+                                WeatherSource.HERE -> current++
+                                WeatherSource.MAP -> selected++
+                                WeatherSource.SEARCH -> Unit
+                            }
+                        }),
                     onLoadWeather = {},
                 )
             }
@@ -167,7 +169,7 @@ class RouteWeatherScreenTest {
                         ),
                     ),
                     {},
-                    {},
+                    WeatherSourceControls(onChoose = {}),
                     { refresh = it },
                 )
             }
@@ -193,7 +195,7 @@ class RouteWeatherScreenTest {
                         ),
                     ),
                     {},
-                    {},
+                    WeatherSourceControls(onChoose = {}),
                     {},
                 )
             }
@@ -223,7 +225,7 @@ class RouteWeatherScreenTest {
                             savedForecasts = listOf(snapshot),
                         ),
                     onBack = {},
-                    onChooseSource = {},
+                    sourceControls = WeatherSourceControls(onChoose = {}),
                     onLoadWeather = {},
                     historyActions = WeatherHistoryActions(onOpen = { selected.value = it }),
                 )
@@ -251,7 +253,7 @@ class RouteWeatherScreenTest {
                             savedForecasts = listOf(testForecast()),
                         ),
                     onBack = {},
-                    onChooseSource = {},
+                    sourceControls = WeatherSourceControls(onChoose = {}),
                     onLoadWeather = {},
                     historyActions = WeatherHistoryActions(onClear = { cleared++ }),
                 )

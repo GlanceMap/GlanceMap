@@ -1,12 +1,18 @@
 # Weather locations
 
-The companion Weather page has two sources: the explicitly requested current location (Here)
-and a map-selected point (Map). Route weather lives in the Activity (`todays-hike-weather.md`),
+The companion Weather page has three sources: the explicitly requested current location (Here),
+a map-selected point (Map) and a typed place (Search). Route weather lives in the Activity (`todays-hike-weather.md`),
 which forecasts several route points for the planned arrival at each; the Weather page's former
 Route source, which forecast one route point from now, was removed. Choose on map opens the retained
 main map: tap/long-press a point, choose a POI or search result, or use the map centre.
 Selection returns to Weather and loads that point. Cancel returns without replacing the
 previous weather target. The forecast page needs no imported route.
+
+Search opens a field under the source chips. It runs the map screen's own place search
+(`PhoneMapSearchController` over `PhoneMapSearchRepository`, the same Photon/BAN lookup and live
+typing pause) in `LocationWeatherViewModel`, without downloaded POI files, ranked around the shown
+or remembered weather point. It follows the general Online search setting; with it off, the field
+says so. Picking a result loads its forecast under the result's name.
 
 `LocationWeatherController` owns the Weather page forecast. It does not write Mission Plan,
 Activity or Live Hike weather. Debug capture logs `event=weather` requests and outcomes
@@ -90,8 +96,11 @@ Each read and write logs its duration to the capture (`event=store`). Mission Pl
 day's points in parallel, at most 6 weather requests at once across the plan.
 
 Leaving and reopening Weather keeps the last forecast shown (place or saved snapshot);
-opening the menu entry no longer resets it. When there is nothing to show, such as on the first
-visit after the app restarts, Weather opens the newest saved forecast as a saved snapshot.
+opening the menu entry no longer resets it. The last source used is saved
+(`WeatherSourcePreferences`: Here alone, or Map/Search with the point and its label). When there is
+nothing to show, such as on the first visit after the app restarts, Weather opens on that source:
+Here asks for the current location again, Map and Search reload their place. Without a saved
+source it opens the newest saved forecast as a saved snapshot, as before.
 
 History's Clear history button asks for confirmation, then deletes every shared snapshot
 file and the location repository's in-memory cache. Because Mission Plan and Activity

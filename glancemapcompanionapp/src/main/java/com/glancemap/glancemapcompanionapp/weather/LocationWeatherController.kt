@@ -15,6 +15,8 @@ internal data class LocationWeatherState(
     val isLocating: Boolean = false,
     val weather: RouteWeatherUiState = RouteWeatherUiState(),
     val isSavedSnapshot: Boolean = false,
+    /** Where the shown place came from; null before a choice and for a saved snapshot. */
+    val source: WeatherSource? = null,
 )
 
 /** Explicit location forecasts have independent state from route, mission and live-hike weather. */
@@ -24,18 +26,28 @@ internal class LocationWeatherController(
     private val currentLocation: suspend () -> WeatherForecastLocation?,
     private val locationUnavailable: String,
     private val forecastUnavailable: String,
+    /** Called with each place the user picks, so the next start opens on it. */
+    private val onChosen: (WeatherSourceChoice) -> Unit = {},
 ) {
     private val mutableState = MutableStateFlow(LocationWeatherState())
     val state = mutableState.asStateFlow()
     private var job: Job? = null
     private var generation = 0L
 
-    fun current() = request(null, false)
+    fun current() {
+        onChosen(WeatherSourceChoice(WeatherSource.HERE))
+        request(null, false, WeatherSource.HERE)
+    }
 
+    /** A place picked on the map unless [source] says otherwise, such as a searched place. */
     fun load(
         location: WeatherForecastLocation,
         forceRefresh: Boolean = false,
-    ) = request(location, forceRefresh)
+        source: WeatherSource = WeatherSource.MAP,
+    ) {
+        if (source != WeatherSource.HERE) onChosen(WeatherSourceChoice(source, location))
+        request(location, forceRefresh, source)
+    }
 
     fun showSaved(forecast: WeatherForecast) {
         cancel()
@@ -55,7 +67,11 @@ internal class LocationWeatherController(
 
     fun locationDenied() {
         cancel()
-        mutableState.value = LocationWeatherState(weather = RouteWeatherUiState(message = locationUnavailable))
+        mutableState.value =
+            LocationWeatherState(
+                weather = RouteWeatherUiState(message = locationUnavailable),
+                source = WeatherSource.HERE,
+            )
     }
 
     fun clear() {
@@ -66,6 +82,7 @@ internal class LocationWeatherController(
     private fun request(
         location: WeatherForecastLocation?,
         forceRefresh: Boolean,
+        source: WeatherSource,
     ) {
         cancel()
         val requestGeneration = generation
@@ -76,6 +93,7 @@ internal class LocationWeatherController(
                 isLocating = location == null,
                 weather = (previous?.weather ?: RouteWeatherUiState()).copy(isLoading = true, message = null),
                 isSavedSnapshot = previous?.isSavedSnapshot == true,
+                source = source,
             )
         job =
             scope.launch {
@@ -88,7 +106,7 @@ internal class LocationWeatherController(
                     target to forecast(target, forceRefresh)
                 }.onSuccess { (target, weather) ->
                     if (generation == requestGeneration) {
-                        mutableState.value = LocationWeatherState(target, weather = weather)
+                        mutableState.value = LocationWeatherState(target, weather = weather, source = source)
                     }
                 }.onFailure { error ->
                     if (error is CancellationException) throw error

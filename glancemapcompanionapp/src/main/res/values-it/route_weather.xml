@@ -59,6 +59,9 @@
     <string name="weather_source_here">Qui</string>
 
     <string name="weather_source_map">Mappa</string>
+    <string name="weather_source_search">Cerca</string>
+    <string name="weather_search_hint">Città o luogo</string>
+    <string name="weather_search_online_off">La ricerca online è disattivata. Attivala nelle Impostazioni per trovare luoghi.</string>
 
 
     <string name="route_weather_history">Cronologia</string>

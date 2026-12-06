@@ -131,4 +131,7 @@
     <string name="weather_model_meteoswiss">MeteoSwiss</string>
     <string name="weather_model_meteoswiss_hint">szczegółowy w Szwajcarii</string>
     <string name="weather_data_by_open_meteo_model">Dane pogodowe: Open-Meteo.com · %1$s</string>
+    <string name="weather_source_search">Szukaj</string>
+    <string name="weather_search_hint">Miejscowość lub miejsce</string>
+    <string name="weather_search_online_off">Wyszukiwanie online jest wyłączone. Włącz je w Ustawieniach, aby znaleźć miejsca.</string>
 </resources>

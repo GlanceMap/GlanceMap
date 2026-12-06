@@ -34,6 +34,9 @@
     <string name="route_weather_night">Night</string>
     <string name="weather_source_here">Here</string>
     <string name="weather_source_map">Map</string>
+    <string name="weather_source_search">Search</string>
+    <string name="weather_search_hint">Town or place</string>
+    <string name="weather_search_online_off">Online search is off. Turn it on in Settings to find places.</string>
     <string name="route_weather_days">Days</string>
     <string name="route_weather_next_hours">Next hours</string>
     <string name="route_weather_details_now">Details now</string>

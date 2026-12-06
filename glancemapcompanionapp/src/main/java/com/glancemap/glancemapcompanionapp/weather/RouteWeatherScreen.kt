@@ -15,6 +15,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
@@ -40,7 +41,7 @@ import com.glancemap.glancemapcompanionapp.map.settings.PhoneClockFormat
 internal fun RouteWeatherScreen(
     state: RouteWeatherScreenState,
     onBack: () -> Unit,
-    onChooseSource: (WeatherSource) -> Unit,
+    sourceControls: WeatherSourceControls,
     onLoadWeather: (Boolean) -> Unit,
     historyActions: WeatherHistoryActions = WeatherHistoryActions(),
 ) {
@@ -67,7 +68,8 @@ internal fun RouteWeatherScreen(
                 Icon(Icons.Default.Refresh, stringResource(R.string.briefing_refresh_weather))
             }
         }
-        WeatherSourceRow(weatherSource(state), onChooseSource)
+        WeatherSourceRow(state.source, sourceControls.onChoose)
+        sourceControls.searchContent()
         WeatherPlaceAndStatus(state)
         Column(
             modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
@@ -83,16 +85,13 @@ internal fun RouteWeatherScreen(
 }
 
 /** Route weather lives in the Activity, which times each point to the planned arrival. */
-internal enum class WeatherSource { HERE, MAP }
+internal enum class WeatherSource { HERE, MAP, SEARCH }
 
-@Composable
-private fun weatherSource(state: RouteWeatherScreenState): WeatherSource? =
-    when {
-        state.isSavedSnapshot -> null
-        state.placeLabel == null -> null
-        state.placeLabel == stringResource(R.string.weather_current_location) -> WeatherSource.HERE
-        else -> WeatherSource.MAP
-    }
+/** What the source chips do, and what Search shows under them while it is open. */
+internal data class WeatherSourceControls(
+    val onChoose: (WeatherSource) -> Unit,
+    val searchContent: @Composable () -> Unit = {},
+)
 
 @Composable
 private fun WeatherSourceRow(
@@ -114,6 +113,12 @@ private fun WeatherSourceRow(
             R.string.weather_source_map,
             Icons.Default.Place,
             { onChooseSource(WeatherSource.MAP) },
+        )
+        WeatherSourceChip(
+            selected == WeatherSource.SEARCH,
+            R.string.weather_source_search,
+            Icons.Default.Search,
+            { onChooseSource(WeatherSource.SEARCH) },
         )
     }
 }

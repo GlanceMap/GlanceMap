@@ -23,6 +23,8 @@ internal data class RouteWeatherScreenState(
     val isLocating: Boolean = false,
     val isSavedSnapshot: Boolean = false,
     val savedForecasts: List<WeatherForecast> = emptyList(),
+    /** The highlighted source chip: the shown place's source, or Search while searching. */
+    val source: WeatherSource? = null,
 )
 
 internal fun weatherTime(value: String?): LocalDateTime? =
