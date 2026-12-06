@@ -133,6 +133,8 @@ Classes Android or R8 refer to by name move together with their reference: the m
   detekt enforces this when a file has one public type (`MatchingDeclarationName`).
 - No dotted file names (`FilePickerScreen.Dialogs.kt`). Split by feature instead.
 - Tests mirror the file they test: `PhoneMapZoomHoldTest.kt` for `PhoneMapZoomHold.kt`.
+  Unit tests (`src/test`) and on-device tests (`src/androidTest`) also sit in the package of the code they
+  test, so `map/poi` tests are under `map/poi`. A test that drives the whole map screen stays in `map`.
 
 ### Prefixes
 
