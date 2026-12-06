@@ -441,6 +441,7 @@ fun MissionPlanScreen(
     deleteAdventures?.let { doomed ->
         MissionDeleteAdventuresDialog(
             count = doomed.size,
+            adventureIds = doomed,
             onDismiss = { deleteAdventures = null },
             onDelete = {
                 onDeleteAdventures(doomed)

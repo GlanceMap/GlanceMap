@@ -69,3 +69,12 @@ them. Tapping a file chip from the mission list leaves it and turns that filter 
 A route's ⋯ menu starts with Open in activity screen. It opens the route on the
 activity (hike) screen as Today's hike, the same as the details' Preview on map, and
 does not start turn-by-turn; the activity screen's own button starts guidance later.
+
+## Mission folders
+
+Each mission with a routed day gets an ordinary top-level route folder named after it,
+holding one GPX per hiking day ("Day N", plus the day's name), and a POI folder with
+its nights. The link is one-way: mission edits rewrite these files, and Library edits
+never flow back. The map shows the day files instead of the full GPX they are cut
+from, which stays in the Library. See `mission-library-link-plan.md` for the rules
+and their implementation.

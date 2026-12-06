@@ -7,6 +7,8 @@ import com.google.gson.JsonParseException
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.io.IOException
 
 internal class PhoneLibraryOrganizationStore(
@@ -41,6 +43,19 @@ internal class PhoneLibraryOrganizationStore(
         }
     }
 
+    /**
+     * Reads, changes and saves the organization as one step. The Library screen and mission sync both write it,
+     * so each change starts from the saved state instead of a copy that another writer has since replaced.
+     */
+    suspend fun update(change: (PhoneLibraryOrganization) -> PhoneLibraryOrganization): PhoneLibraryOrganization =
+        writeLock.withLock {
+            val current = load()
+            val next = change(current)
+            if (next == current) return@withLock current
+            save(next)
+            load()
+        }
+
     val changes =
         callbackFlow {
             fun publish() {
@@ -55,4 +70,8 @@ internal class PhoneLibraryOrganizationStore(
             publish()
             awaitClose { preferences.unregisterOnSharedPreferenceChangeListener(listener) }
         }.distinctUntilChanged()
+
+    private companion object {
+        val writeLock = Mutex()
+    }
 }

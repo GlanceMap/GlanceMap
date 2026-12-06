@@ -150,13 +150,26 @@ internal fun MissionDeleteAdventuresDialog(
     count: Int,
     onDismiss: () -> Unit,
     onDelete: () -> Unit,
+    adventureIds: Set<String> = emptySet(),
 ) {
+    val libraryChoices = rememberMissionLibraryDeleteChoices(adventureIds)
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(pluralStringResource(R.plurals.adventure_delete_many_title, count, count)) },
-        text = { Text(stringResource(R.string.adventure_delete_many_message)) },
+        text = {
+            Column {
+                Text(stringResource(R.string.adventure_delete_many_message))
+                MissionLibraryDeleteOptions(libraryChoices)
+            }
+        },
         confirmButton = {
-            TextButton(onClick = onDelete, modifier = Modifier.testTag("adventure-delete-many-confirm")) {
+            TextButton(
+                onClick = {
+                    libraryChoices.confirm()
+                    onDelete()
+                },
+                modifier = Modifier.testTag("adventure-delete-many-confirm"),
+            ) {
                 Text(stringResource(R.string.adventure_delete), color = MaterialTheme.colorScheme.error)
             }
         },

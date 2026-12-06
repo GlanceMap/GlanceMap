@@ -185,4 +185,12 @@
     <string name="adventure_stage_split_hint">Usa Reequilibrar los días restantes en el mapa de la misión para aplicar esta opción a las paradas que se pueden mover.</string>
     <plurals name="adventure_day_count"><item quantity="one">%1$d día</item><item quantity="many">%1$d días</item><item quantity="other">%1$d días</item></plurals>
     <plurals name="adventure_hiker_count"><item quantity="one">%1$d excursionista</item><item quantity="many">%1$d excursionistas</item><item quantity="other">%1$d excursionistas</item></plurals>
+    <string name="mission_library_day">Día %1$d</string>
+    <string name="mission_library_day_named">Día %1$d – %2$s</string>
+    <string name="mission_library_night">Noche %1$d</string>
+    <string name="mission_library_nights_category">Noches</string>
+    <string name="mission_library_delete_route_folder">Eliminar también la carpeta de rutas «%1$s» (%2$d GPX)</string>
+    <string name="mission_library_delete_route_folders">Eliminar también sus carpetas de rutas (%1$d GPX)</string>
+    <string name="mission_library_delete_poi_folder">Eliminar también la carpeta de POI «%1$s»</string>
+    <string name="mission_library_delete_poi_folders">Eliminar también sus carpetas de POI</string>
 </resources>

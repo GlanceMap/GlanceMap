@@ -146,4 +146,12 @@
     <string name="adventure_stage_split_hint">Utilisez Rééquilibrer les jours restants sur la carte de la mission pour appliquer ce choix aux arrêts déplaçables.</string>
     <plurals name="adventure_day_count"><item quantity="one">%1$d jour</item><item quantity="many">%1$d jours</item><item quantity="other">%1$d jours</item></plurals>
     <plurals name="adventure_hiker_count"><item quantity="one">%1$d randonneur</item><item quantity="many">%1$d randonneurs</item><item quantity="other">%1$d randonneurs</item></plurals>
+    <string name="mission_library_day">Jour %1$d</string>
+    <string name="mission_library_day_named">Jour %1$d – %2$s</string>
+    <string name="mission_library_night">Nuit %1$d</string>
+    <string name="mission_library_nights_category">Nuits</string>
+    <string name="mission_library_delete_route_folder">Supprimer aussi le dossier d’itinéraires « %1$s » (%2$d GPX)</string>
+    <string name="mission_library_delete_route_folders">Supprimer aussi leurs dossiers d’itinéraires (%1$d GPX)</string>
+    <string name="mission_library_delete_poi_folder">Supprimer aussi le dossier de POI « %1$s »</string>
+    <string name="mission_library_delete_poi_folders">Supprimer aussi leurs dossiers de POI</string>
 </resources>

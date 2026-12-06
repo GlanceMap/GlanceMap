@@ -185,4 +185,12 @@
     <string name="adventure_stage_split_hint">Usa Riequilibra i giorni rimanenti sulla mappa della missione per applicare questa scelta alle soste spostabili.</string>
     <plurals name="adventure_day_count"><item quantity="one">%1$d giorno</item><item quantity="many">%1$d giorni</item><item quantity="other">%1$d giorni</item></plurals>
     <plurals name="adventure_hiker_count"><item quantity="one">%1$d escursionista</item><item quantity="many">%1$d escursionisti</item><item quantity="other">%1$d escursionisti</item></plurals>
+    <string name="mission_library_day">Giorno %1$d</string>
+    <string name="mission_library_day_named">Giorno %1$d – %2$s</string>
+    <string name="mission_library_night">Notte %1$d</string>
+    <string name="mission_library_nights_category">Notti</string>
+    <string name="mission_library_delete_route_folder">Elimina anche la cartella dei percorsi «%1$s» (%2$d GPX)</string>
+    <string name="mission_library_delete_route_folders">Elimina anche le loro cartelle dei percorsi (%1$d GPX)</string>
+    <string name="mission_library_delete_poi_folder">Elimina anche la cartella dei POI «%1$s»</string>
+    <string name="mission_library_delete_poi_folders">Elimina anche le loro cartelle dei POI</string>
 </resources>

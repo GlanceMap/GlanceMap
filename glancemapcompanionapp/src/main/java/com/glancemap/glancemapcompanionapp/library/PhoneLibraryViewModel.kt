@@ -57,6 +57,14 @@ internal class PhoneLibraryViewModel(
 
     init {
         viewModelScope.launch { RouteLibraryUpdates.changes.collect { refresh() } }
+        // Mission sync files its folders from outside this screen; follow the saved organization once loaded.
+        viewModelScope.launch {
+            organizationStore.changes.collect { organization ->
+                organizationMutex.withLock {
+                    if (state.value.organizationReady) state.value = state.value.copy(organization = organization)
+                }
+            }
+        }
         viewModelScope.launch {
             organizationMutex.withLock {
                 try {
@@ -98,8 +106,7 @@ internal class PhoneLibraryViewModel(
             organizationMutex.withLock {
                 if (!state.value.organizationReady) return@withLock
                 try {
-                    val next = update(state.value.organization)
-                    withContext(Dispatchers.IO) { organizationStore.save(next) }
+                    val next = withContext(Dispatchers.IO) { organizationStore.update(update) }
                     state.value = state.value.copy(organization = next, message = null)
                 } catch (_: IOException) {
                     organizationError(R.string.library_organization_save_error)
