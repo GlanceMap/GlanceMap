@@ -104,7 +104,7 @@ data class RouteLibraryUiState(
 @Suppress("TooManyFunctions")
 class RouteLibraryRepository(
     context: Context,
-) {
+) : RouteLibrarySource {
     private val appContext = context.applicationContext
     private val gson = Gson()
 
@@ -118,7 +118,7 @@ class RouteLibraryRepository(
     private val gpxSettingsPreferences = PhoneMapGpxSettingsPreferences(appContext)
     private val generalSettingsPreferences = PhoneGeneralSettingsPreferences(appContext)
 
-    suspend fun load(): RouteLibraryUiState =
+    override suspend fun load(): RouteLibraryUiState =
         mutex.withLock {
             val index = readIndexWithRecordingMetadata()
             val routes = index.routes.filter { route -> File(routesDirectory, route.storedFileName).isFile }
@@ -130,10 +130,10 @@ class RouteLibraryRepository(
             )
         }
 
-    suspend fun importRoute(
+    override suspend fun importRoute(
         uri: Uri,
-        isRecording: Boolean = false,
-        sourceExportId: String? = null,
+        isRecording: Boolean,
+        sourceExportId: String?,
     ): RouteLibraryUiState = importRoute(uri, displayNameFor(uri), isRecording, sourceExportId)
 
     /** Adds a GPX opened from another app; [select] false keeps the selection, so the track stays hidden. */
@@ -331,7 +331,7 @@ class RouteLibraryRepository(
             }
         }
 
-    suspend fun selectRoute(routeId: String): RouteLibraryUiState =
+    override suspend fun selectRoute(routeId: String): RouteLibraryUiState =
         mutex.withLock {
             val index = readIndex()
             val selectedRouteId = routeId.takeIf { id -> index.routes.any { it.id == id } }
@@ -344,7 +344,7 @@ class RouteLibraryRepository(
             )
         }
 
-    suspend fun renameRoute(
+    override suspend fun renameRoute(
         routeId: String,
         newTitle: String,
     ): RouteLibraryUiState =
@@ -374,7 +374,7 @@ class RouteLibraryRepository(
             )
         }
 
-    suspend fun deleteRoute(routeId: String): RouteLibraryUiState =
+    override suspend fun deleteRoute(routeId: String): RouteLibraryUiState =
         mutex.withLock {
             val index = readIndex()
             val route =
@@ -397,14 +397,14 @@ class RouteLibraryRepository(
             )
         }
 
-    fun contentUriFor(routeId: String): Uri? {
+    override fun contentUriFor(routeId: String): Uri? {
         val route = readIndex().routes.firstOrNull { it.id == routeId } ?: return null
         val file = File(routesDirectory, route.storedFileName)
         return file.takeIf(File::isFile)?.let(::contentUriForFile)
     }
 
     /** Returns the source GPX for a full day, or a disposable GPX export for a route segment. */
-    suspend fun contentUriFor(day: MissionPlanDay): Uri? =
+    override suspend fun contentUriFor(day: MissionPlanDay): Uri? =
         mutex.withLock {
             if (day.isRestDay || day.routeId == null) return@withLock null
             val route = readIndex().routes.firstOrNull { it.id == day.routeId } ?: return@withLock null
@@ -453,7 +453,7 @@ class RouteLibraryRepository(
             file.inputStream().use(CompanionGpxRouteParser::readBoundedGpx)
         }
 
-    suspend fun routeDetails(routeId: String): RouteLibraryRouteDetails? =
+    override suspend fun routeDetails(routeId: String): RouteLibraryRouteDetails? =
         mutex.withLock {
             val route = readIndex().routes.firstOrNull { it.id == routeId } ?: return@withLock null
             val file = File(routesDirectory, route.storedFileName)

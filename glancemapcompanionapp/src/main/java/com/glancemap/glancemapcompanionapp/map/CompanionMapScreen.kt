@@ -157,7 +157,7 @@ internal fun CompanionMapScreen(
     val recordingState by PhoneRecordingSessionStore.state.collectAsStateWithLifecycle()
     val guidanceState by PhoneGuidanceSessionStore.state.collectAsStateWithLifecycle()
     val recordingSettings by PhoneRecordingSettingsState.state.collectAsStateWithLifecycle()
-    val discoveryViewModel: TrailDiscoveryViewModel = viewModel()
+    val discoveryViewModel: TrailDiscoveryViewModel = viewModel(factory = TrailDiscoveryViewModel.Factory)
     val discoverySaveState by discoveryViewModel.saveState.collectAsStateWithLifecycle()
     val discoveryMapSelection by discoveryViewModel.mapSelection.state.collectAsStateWithLifecycle()
     val discoveryOpenSlot = rememberSaveable { mutableStateOf(initialDiscoveryRequest != null) }
@@ -175,7 +175,7 @@ internal fun CompanionMapScreen(
     LaunchedEffect(discoverySaveState.revision) {
         if (discoverySaveState.revision > 0) onRouteSaved()
     }
-    val searchViewModel: PhoneMapSearchViewModel = viewModel()
+    val searchViewModel: PhoneMapSearchViewModel = viewModel(factory = PhoneMapSearchViewModel.Factory)
     val searchState by searchViewModel.controller.state.collectAsStateWithLifecycle()
     val onlinePlaceSearchEnabledSlot =
         remember(generalSettingsPreferences) {

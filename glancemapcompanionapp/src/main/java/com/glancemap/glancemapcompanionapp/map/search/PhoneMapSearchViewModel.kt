@@ -1,12 +1,22 @@
 package com.glancemap.glancemapcompanionapp.map.search
 
-import android.app.Application
-import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 
 internal class PhoneMapSearchViewModel(
-    application: Application,
-) : AndroidViewModel(application) {
-    private val repository = PhoneMapSearchRepository(application)
-    val controller = PhoneMapSearchController(viewModelScope, repository::search)
+    search: suspend (PhoneMapSearchRequest, (PhoneMapSearchReply) -> Unit) -> PhoneMapSearchReply,
+) : ViewModel() {
+    val controller = PhoneMapSearchController(viewModelScope, search)
+
+    companion object {
+        val Factory =
+            viewModelFactory {
+                initializer {
+                    PhoneMapSearchViewModel(PhoneMapSearchRepository(checkNotNull(this[APPLICATION_KEY]))::search)
+                }
+            }
+    }
 }

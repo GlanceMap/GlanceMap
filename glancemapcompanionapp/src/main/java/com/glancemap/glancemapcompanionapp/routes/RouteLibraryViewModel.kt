@@ -1,12 +1,15 @@
 package com.glancemap.glancemapcompanionapp.routes
 
-import android.app.Application
-import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.diagnostics.CompanionJourneyDiagnostics
 import com.glancemap.glancemapcompanionapp.weather.WeatherForecast
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -25,10 +28,12 @@ data class RouteWeatherUiState(
 )
 
 @Suppress("TooManyFunctions") // Splitting this type is a separate refactor; lint cleanup keeps it intact.
-class RouteLibraryViewModel(
-    application: Application,
-) : AndroidViewModel(application) {
-    private val repository = RouteLibraryRepository(application)
+class RouteLibraryViewModel internal constructor(
+    deps: RouteLibraryDependencies,
+) : ViewModel() {
+    private val repository = deps.repository
+    private val text = deps.text
+    private val io = deps.io
     private val _uiState = MutableStateFlow(RouteLibraryUiState())
     val uiState: StateFlow<RouteLibraryUiState> = _uiState.asStateFlow()
     private val _selectedRouteDetails = MutableStateFlow<RouteLibraryRouteDetails?>(null)
@@ -44,13 +49,13 @@ class RouteLibraryViewModel(
             _uiState.value = _uiState.value.copy(isLoading = true, message = null)
             publishRouteState(
                 runCatching {
-                    withContext(Dispatchers.IO) { repository.load() }
+                    withContext(io) { repository.load() }
                 }.onFailure { if (it is CancellationException) throw it }.getOrElse { error ->
                     RouteLibraryUiState(
                         isLoading = false,
                         message =
                             error.message
-                                ?: getApplication<android.app.Application>().getString(
+                                ?: text(
                                     R.string.route_library_could_not_load_routes,
                                 ),
                     )
@@ -70,7 +75,7 @@ class RouteLibraryViewModel(
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isImporting = true, message = null)
             val result =
-                runCatching { withContext(Dispatchers.IO) { repository.importRoute(uri, isRecording, sourceExportId) } }
+                runCatching { withContext(io) { repository.importRoute(uri, isRecording, sourceExportId) } }
             result.onFailure { error ->
                 if (error !is CancellationException) CompanionJourneyDiagnostics.routeImportFailed()
             }
@@ -81,7 +86,7 @@ class RouteLibraryViewModel(
                             isImporting = false,
                             message =
                                 error.message
-                                    ?: getApplication<android.app.Application>().getString(
+                                    ?: text(
                                         R.string.route_library_could_not_import_the_gpx_route,
                                     ),
                         )
@@ -94,12 +99,12 @@ class RouteLibraryViewModel(
         viewModelScope.launch {
             publishRouteState(
                 runCatching {
-                    withContext(Dispatchers.IO) { repository.selectRoute(routeId) }
+                    withContext(io) { repository.selectRoute(routeId) }
                 }.onFailure { if (it is CancellationException) throw it }.getOrElse { error ->
                     _uiState.value.copy(
                         message =
                             error.message
-                                ?: getApplication<android.app.Application>().getString(
+                                ?: text(
                                     R.string.route_library_could_not_select_the_route,
                                 ),
                     )
@@ -112,11 +117,11 @@ class RouteLibraryViewModel(
         routeId: String,
         newTitle: String,
     ) {
-        publishRouteState(withContext(Dispatchers.IO) { repository.renameRoute(routeId, newTitle) })
+        publishRouteState(withContext(io) { repository.renameRoute(routeId, newTitle) })
     }
 
     suspend fun deleteRoute(routeId: String) {
-        publishRouteState(withContext(Dispatchers.IO) { repository.deleteRoute(routeId) })
+        publishRouteState(withContext(io) { repository.deleteRoute(routeId) })
     }
 
     fun selectedRouteContentUri(): android.net.Uri? {
@@ -127,7 +132,7 @@ class RouteLibraryViewModel(
     fun contentUriFor(routeId: String): android.net.Uri? = repository.contentUriFor(routeId)
 
     suspend fun contentUriFor(day: MissionPlanDay): android.net.Uri? =
-        withContext(Dispatchers.IO) {
+        withContext(io) {
             repository.contentUriFor(day)
         }
 
@@ -142,11 +147,31 @@ class RouteLibraryViewModel(
         viewModelScope.launch {
             val details =
                 runCatching {
-                    withContext(Dispatchers.IO) { repository.routeDetails(routeId) }
+                    withContext(io) { repository.routeDetails(routeId) }
                 }.onFailure { if (it is CancellationException) throw it }.getOrNull()
             if (_uiState.value.selectedRouteId == routeId) {
                 _selectedRouteDetails.value = details
             }
         }
     }
+
+    companion object {
+        val Factory =
+            viewModelFactory {
+                initializer {
+                    val application = checkNotNull(this[APPLICATION_KEY])
+                    RouteLibraryViewModel(
+                        RouteLibraryDependencies(RouteLibraryRepository(application), application::getString),
+                    )
+                }
+            }
+    }
 }
+
+/** What [RouteLibraryViewModel] reads outside itself; tests pass an in-memory library and a test dispatcher. */
+internal class RouteLibraryDependencies(
+    val repository: RouteLibrarySource,
+    /** A string resource, as the app shows it. */
+    val text: (Int) -> String,
+    val io: CoroutineDispatcher = Dispatchers.IO,
+)

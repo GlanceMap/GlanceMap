@@ -132,7 +132,8 @@ internal fun FilePickerScreen(
     val liveHikeSyncEnabled by viewModel.liveHikeSyncEnabled.collectAsState()
     val routeLibraryUiState by routeLibraryViewModel.uiState.collectAsState()
     val phoneMapPoiUiState by phoneMapPoiViewModel.uiState.collectAsState()
-    val locationWeatherViewModel: LocationWeatherViewModel = composeViewModel()
+    val locationWeatherViewModel: LocationWeatherViewModel =
+        composeViewModel(factory = LocationWeatherViewModel.Factory)
     val missionPlanUiState by missionPlanViewModel.uiState.collectAsState()
     // The adventure open as the Hike panel's Mission tab, while that tab is selected.
     val missionTabId by remember(hikeController) {

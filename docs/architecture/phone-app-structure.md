@@ -309,9 +309,9 @@ worked on:
   session fields, which the owners read and write through their `...Host` classes. The temporary
   GPS bursts and stop confirmation stay in the service unless they are reworked for their own
   reasons.
-- These view models still extend `AndroidViewModel` and build their own repositories:
-  `LocationWeatherViewModel`, `RouteLibraryViewModel`, `MissionPlanViewModel`,
-  `PhoneLibraryViewModel`, `PhoneRouteToolsViewModel`, `TrailDiscoveryViewModel`,
-  `PhoneGpxOpenViewModel`, the watch activity sync view model, and the map view models
-  (`PhoneMapSearchViewModel`, `PhoneMapPoiViewModel`, `PhoneMapGpxViewModel`,
-  `PhoneOfflineBundleViewModel`). Each moves to injected dependencies and a factory when next worked on.
+- View models are moving to injected dependencies and a factory in batches. Done: `PhoneHikeViewModel`,
+  `PhoneMapSearchViewModel`, `LocationWeatherViewModel`, `RouteLibraryViewModel` (reads the library
+  through `RouteLibrarySource`) and `TrailDiscoveryViewModel`. Still on `AndroidViewModel`:
+  `MissionPlanViewModel`, `PhoneLibraryViewModel`, `PhoneRouteToolsViewModel`, `PhoneGpxOpenViewModel`,
+  the watch activity sync view model, `PhoneMapPoiViewModel`, `PhoneMapGpxViewModel` and
+  `PhoneOfflineBundleViewModel`.

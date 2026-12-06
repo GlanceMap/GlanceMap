@@ -78,7 +78,8 @@ class MainActivityMobile : ComponentActivity() {
                     color = MaterialTheme.colorScheme.background,
                 ) {
                     val vm: FileTransferViewModel = viewModel()
-                    val routeLibraryViewModel: RouteLibraryViewModel = viewModel()
+                    val routeLibraryViewModel: RouteLibraryViewModel =
+                        viewModel(factory = RouteLibraryViewModel.Factory)
                     val missionPlanViewModel: MissionPlanViewModel = viewModel()
                     val phoneMapPoiViewModel: PhoneMapPoiViewModel = viewModel()
                     val gpxOpenViewModel: PhoneGpxOpenViewModel = viewModel()

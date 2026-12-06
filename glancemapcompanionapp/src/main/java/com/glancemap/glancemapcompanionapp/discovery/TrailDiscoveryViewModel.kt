@@ -1,13 +1,12 @@
 package com.glancemap.glancemapcompanionapp.discovery
 
-import android.app.Application
-import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewModelScope
-import com.glancemap.glancemapcompanionapp.BuildConfig
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRepository
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -35,17 +34,18 @@ internal data class OnlineTrailDetailState(
 )
 
 internal class TrailDiscoveryViewModel(
-    application: Application,
-) : AndroidViewModel(application) {
-    private val preferences = RouteSourcePreferences(application)
+    deps: TrailDiscoveryDependencies,
+) : ViewModel() {
+    private val preferences = deps.sourceSettings
+    private val repositoryFor = deps.repositoryFor
+    private val offline = deps.offline
+    private val text = deps.text
+    private val io = deps.io
     private val mutableSettings = MutableStateFlow(preferences.load())
     val settings = mutableSettings.asStateFlow()
-    private val http = TrailDiscoveryHttp()
-    private var repository = repository(settings.value)
+    private var repository = repositoryFor(settings.value)
     val controller = TrailDiscoveryController(viewModelScope) { query, enabled -> repository.discover(query, enabled) }
     val mapSelection = TrailMapSelectionController(viewModelScope) { trail -> repository.detail(trail) }
-    private val library = RouteLibraryRepository(application)
-    private val offlineStore = OfflinePublishedTrailStore(application.filesDir)
     private val mutableSave = MutableStateFlow(DiscoveredTrailSaveState())
     val saveState = mutableSave.asStateFlow()
     private val mutableOffline = MutableStateFlow(OfflineTrailsUiState())
@@ -89,7 +89,7 @@ internal class TrailDiscoveryViewModel(
         val saved = preferences.save(next)
         mutableSettings.value = saved
         if (saved.overpassUrl != previous.overpassUrl || saved.geotrekRegistry != previous.geotrekRegistry) {
-            repository = repository(saved)
+            repository = repositoryFor(saved)
         }
         controller.state.value.query
             ?.let { controller.submit(it, saved.enabled) }
@@ -100,14 +100,14 @@ internal class TrailDiscoveryViewModel(
         viewModelScope.launch {
             mutableOffline.value = mutableOffline.value.copy(loading = true, message = null)
             try {
-                publishOffline(withContext(Dispatchers.IO) { offlineStore.load() })
+                publishOffline(withContext(io) { offline.load() })
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
                 mutableOffline.value =
                     mutableOffline.value.copy(
                         loading = false,
-                        message = getApplication<Application>().getString(R.string.discovery_offline_failed),
+                        message = text(R.string.discovery_offline_failed),
                     )
             }
         }
@@ -121,9 +121,8 @@ internal class TrailDiscoveryViewModel(
             viewModelScope.launch {
                 try {
                     val trail =
-                        withContext(Dispatchers.IO) {
-                            val points =
-                                record.libraryRouteId?.let { library.routeDetails(it)?.profile?.points }.orEmpty()
+                        withContext(io) {
+                            val points = record.libraryRouteId?.let { offline.routePoints(it) }.orEmpty()
                             record.trail.copy(geometry = points, geometryComplete = points.size >= 2)
                         }
                     mutableOffline.value =
@@ -132,7 +131,7 @@ internal class TrailDiscoveryViewModel(
                             selectedTrail = trail,
                             message =
                                 if (record.libraryRouteId != null && trail.geometry.isEmpty()) {
-                                    getApplication<Application>().getString(R.string.discovery_offline_geometry_missing)
+                                    text(R.string.discovery_offline_geometry_missing)
                                 } else {
                                     null
                                 },
@@ -144,9 +143,7 @@ internal class TrailDiscoveryViewModel(
                         mutableOffline.value.copy(
                             loading = false,
                             selectedTrail = record.trail,
-                            message =
-                                getApplication<Application>()
-                                    .getString(R.string.discovery_offline_geometry_missing),
+                            message = text(R.string.discovery_offline_geometry_missing),
                         )
                 }
             }
@@ -159,8 +156,8 @@ internal class TrailDiscoveryViewModel(
         viewModelScope.launch {
             try {
                 val records =
-                    withContext(Dispatchers.IO) {
-                        downloadPublishedTrail(trail, library, offlineStore)
+                    withContext(io) {
+                        offline.download(trail)
                     }
                 publishOffline(records)
                 mutableSave.value =
@@ -175,7 +172,7 @@ internal class TrailDiscoveryViewModel(
                 mutableSave.value =
                     mutableSave.value.copy(
                         saving = false,
-                        message = getApplication<Application>().getString(R.string.discovery_download_failed),
+                        message = text(R.string.discovery_download_failed),
                     )
             }
         }
@@ -186,29 +183,10 @@ internal class TrailDiscoveryViewModel(
         mutableSave.value = mutableSave.value.copy(savedTrailIds = records.map { it.trail.id }.toSet())
     }
 
-    private fun repository(settings: RouteSourceSettings): TrailDiscoveryRepository {
-        val geotrek = runCatching { parseGeotrekRegistry(settings.geotrekRegistry) }.getOrDefault(emptyList())
-        return TrailDiscoveryRepository(
-            listOf(
-                WaymarkedPublishedTrailProvider(http),
-                OsmPublishedTrailProvider(settings.overpassUrl, http),
-                UnavailableTrailProvider(
-                    TrailProvider.WANDERER,
-                    "No approved instance configured. Wanderer catalogues and content rights are per server; " +
-                        "global search is unavailable.",
-                ),
-                DatatourismePublishedTrailProvider(BuildConfig.DATATOURISME_API_KEY, http),
-            ) +
-                if (geotrek.isEmpty()) {
-                    listOf(
-                        UnavailableTrailProvider(
-                            TrailProvider.GEOTREK,
-                            "Add a public Geotrek instance and its licence in Route Sources.",
-                        ),
-                    )
-                } else {
-                    geotrek.map { GeotrekPublishedTrailProvider(it, http) }
-                },
-        )
+    companion object {
+        val Factory =
+            viewModelFactory {
+                initializer { TrailDiscoveryViewModel(trailDiscoveryDependencies(checkNotNull(this[APPLICATION_KEY]))) }
+            }
     }
 }
