@@ -169,7 +169,7 @@ class RouteWeatherScreenTest {
                         ),
                     ),
                     {},
-                    {},
+                    WeatherSourceControls(onChoose = {}),
                     { refresh = it },
                 )
             }
@@ -195,7 +195,7 @@ class RouteWeatherScreenTest {
                         ),
                     ),
                     {},
-                    {},
+                    WeatherSourceControls(onChoose = {}),
                     {},
                 )
             }
