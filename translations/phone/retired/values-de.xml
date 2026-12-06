@@ -40,4 +40,6 @@
     <plurals name="day_sheet_meals"><item quantity="one">Mahlzeiten · %1$d Wanderer</item><item quantity="other">Mahlzeiten · %1$d Wanderer</item></plurals>
     <string name="recap_burn_per_person">Brennen / Person</string>
     <string name="recap_energy_hint">Burn-Schätzungen verwenden Ihr Profilgewicht, Pack und das geplante Tempo.</string>
+    <string name="library_mission_day">Tag %1$d · %2$s</string>
+    <string name="library_mission_night">Nacht %1$d</string>
 </resources>

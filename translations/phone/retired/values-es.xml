@@ -40,4 +40,6 @@
     <plurals name="day_sheet_meals"><item quantity="one">Comidas · %1$d excursionista</item><item quantity="other">Comidas · %1$d excursionistas</item><item quantity="many">Comidas · %1$d excursionistas</item></plurals>
     <string name="recap_burn_per_person">Quema / persona</string>
     <string name="recap_energy_hint">Las estimaciones de quemados usan su peso de perfil, el paquete y el ritmo previsto.</string>
+    <string name="library_mission_day">Día %1$d · %2$s</string>
+    <string name="library_mission_night">Noche %1$d</string>
 </resources>
