@@ -312,8 +312,8 @@ worked on:
 - View models are moving to injected dependencies and a factory in batches. Done: `PhoneHikeViewModel`,
   `PhoneMapSearchViewModel`, `LocationWeatherViewModel`, `RouteLibraryViewModel` (reads the library
   through `RouteLibrarySource`), `TrailDiscoveryViewModel`, `PhoneMapGpxViewModel`,
-  `PhoneMapPoiViewModel` (reads POI files through `PhoneMapPoiFiles`) and `PhoneOfflineBundleViewModel`
-  (steers downloads through `PhoneOfflineBundleDownloads`). Tests use `InMemorySharedPreferences` for
-  preference classes that take a `SharedPreferences`. Still on `AndroidViewModel`: `MissionPlanViewModel`,
-  `PhoneLibraryViewModel`, `PhoneRouteToolsViewModel`, `PhoneGpxOpenViewModel` and the watch activity
-  sync view model.
+  `PhoneMapPoiViewModel` (reads POI files through `PhoneMapPoiFiles`), `PhoneOfflineBundleViewModel`
+  (steers downloads through `PhoneOfflineBundleDownloads`), `PhoneLibraryViewModel` (scans files through
+  `PhoneLibraryItemSource`), `PhoneGpxOpenViewModel` and `PhoneWatchActivitySyncViewModel`. Tests use
+  `InMemorySharedPreferences` for preference classes that take a `SharedPreferences`. Still on
+  `AndroidViewModel`: `MissionPlanViewModel`, `MissionLibraryViewModel` and `PhoneRouteToolsViewModel`.

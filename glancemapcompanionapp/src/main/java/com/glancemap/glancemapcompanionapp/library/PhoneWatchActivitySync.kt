@@ -2,8 +2,12 @@ package com.glancemap.glancemapcompanionapp.library
 
 import android.app.Application
 import android.content.Context
-import androidx.lifecycle.AndroidViewModel
+import android.content.SharedPreferences
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import com.glancemap.glancemapcompanionapp.transfer.WatchActivitySyncClient
 import com.glancemap.glancemapcompanionapp.transfer.WatchActivityWatch
 import com.glancemap.glancemapcompanionapp.transfer.WatchGpxExportFailures
@@ -154,9 +158,11 @@ internal fun watchActivityAutoImports(state: WatchActivitySyncUiState): Map<Stri
 
 /** The automatic import switch, and since when it has been on. */
 internal class WatchActivityImportPreferences(
-    context: Context,
+    private val prefs: SharedPreferences,
 ) {
-    private val prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    constructor(context: Context) : this(
+        context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE),
+    )
 
     val autoImport: Boolean get() = prefs.getBoolean(KEY_AUTO, DEFAULT_AUTO_IMPORT)
 
@@ -182,10 +188,9 @@ internal class WatchActivityImportPreferences(
 
 /** Lists every paired watch's recordings for the Library and asks each watch to send the chosen ones. */
 internal class PhoneWatchActivitySyncViewModel(
-    application: Application,
-) : AndroidViewModel(application) {
-    private val client = WatchActivitySyncClient(application)
-    private val preferences = WatchActivityImportPreferences(application)
+    private val deps: PhoneWatchActivitySyncDependencies,
+) : ViewModel() {
+    private val preferences = deps.preferences
     private val state =
         MutableStateFlow(
             WatchActivitySyncUiState(
@@ -209,14 +214,14 @@ internal class PhoneWatchActivitySyncViewModel(
         if (state.value.status == WatchActivityListStatus.LOADING) return
         state.update { it.copy(status = WatchActivityListStatus.LOADING) }
         viewModelScope.launch {
-            val result = client.list(autoImport = state.value.autoImport)
+            val result = deps.list(state.value.autoImport)
             state.update { current ->
                 when (result) {
                     is WatchActivitySyncClient.ListResult.Success ->
                         current.copy(
                             status = WatchActivityListStatus.READY,
                             watches = result.watches,
-                            listedAtMillis = System.currentTimeMillis(),
+                            listedAtMillis = deps.currentTimeMillis(),
                         )
                     WatchActivitySyncClient.ListResult.NoWatch ->
                         current.copy(status = WatchActivityListStatus.NO_WATCH)
@@ -251,7 +256,7 @@ internal class PhoneWatchActivitySyncViewModel(
             it.copy(requested = it.requested + shas, failed = it.failed - shas, saveFailed = it.saveFailed - shas)
         }
         viewModelScope.launch {
-            val sent = client.requestSend(watchId, entries.map(WatchActivityEntry::fileName))
+            val sent = deps.requestSend(watchId, entries.map(WatchActivityEntry::fileName))
             if (sent) delay(IMPORT_TIMEOUT_MS)
             val current = shas.filter { pendingRequest[it] == request }.toSet()
             current.forEach(pendingRequest::remove)
@@ -287,8 +292,35 @@ internal class PhoneWatchActivitySyncViewModel(
         watchActivityAutoImports(state.value).forEach { (watchId, entries) -> import(watchId, entries) }
     }
 
-    private companion object {
+    companion object {
         // Long recordings can take a while over Bluetooth before the import shows up.
-        const val IMPORT_TIMEOUT_MS = 120_000L
+        private const val IMPORT_TIMEOUT_MS = 120_000L
+
+        val Factory =
+            viewModelFactory {
+                initializer {
+                    val application = checkNotNull(this[APPLICATION_KEY])
+                    PhoneWatchActivitySyncViewModel(phoneWatchActivitySyncDependencies(application))
+                }
+            }
     }
+}
+
+/** What [PhoneWatchActivitySyncViewModel] reads or changes outside itself; tests pass stand-ins. */
+internal class PhoneWatchActivitySyncDependencies(
+    /** Lists every reachable watch's recordings, telling each watch whether automatic import is on. */
+    val list: suspend (autoImport: Boolean) -> WatchActivitySyncClient.ListResult,
+    /** Asks a watch to send these recordings; false when it could not be asked. */
+    val requestSend: suspend (watchId: String, fileNames: List<String>) -> Boolean,
+    val preferences: WatchActivityImportPreferences,
+    val currentTimeMillis: () -> Long = System::currentTimeMillis,
+)
+
+internal fun phoneWatchActivitySyncDependencies(application: Application): PhoneWatchActivitySyncDependencies {
+    val client = WatchActivitySyncClient(application)
+    return PhoneWatchActivitySyncDependencies(
+        list = { autoImport -> client.list(autoImport = autoImport) },
+        requestSend = client::requestSend,
+        preferences = WatchActivityImportPreferences(application),
+    )
 }

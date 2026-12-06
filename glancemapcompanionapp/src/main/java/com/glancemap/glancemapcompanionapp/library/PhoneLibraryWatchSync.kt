@@ -61,7 +61,7 @@ internal fun rememberPhoneLibraryWatchSync(
     routes: RouteLibraryUiState,
 ): PhoneLibraryWatchSync? {
     if (!enabled) return null
-    val model: PhoneWatchActivitySyncViewModel = viewModel()
+    val model: PhoneWatchActivitySyncViewModel = viewModel(factory = PhoneWatchActivitySyncViewModel.Factory)
     val shas = remember(routes.routes) { routes.routes.mapNotNullTo(HashSet()) { it.watchSha256 } }
     LaunchedEffect(model, shas, routes.isLoading) { model.setPhoneRoutes(shas, loaded = !routes.isLoading) }
     val state by model.uiState.collectAsStateWithLifecycle()
