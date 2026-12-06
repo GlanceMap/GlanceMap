@@ -294,6 +294,7 @@ internal class WeatherForecastRepository(
     }
 
     /** Runs [operation] on the saved snapshots and records how long it took, so a slow store shows in captures. */
+    @Suppress("TooGenericExceptionCaught") // Any store failure must leave live weather usable; its class is logged.
     private suspend fun <T> runStoreOperation(
         name: String,
         operation: suspend WeatherForecastStore.() -> T,
@@ -301,16 +302,19 @@ internal class WeatherForecastRepository(
         val store = store ?: return null
         val startedAt = elapsedMillis()
         var outcome = "ok"
+        // The class only: messages can carry file paths.
+        var failure = ""
         val result =
             try {
                 store.operation()
             } catch (error: CancellationException) {
                 throw error
-            } catch (_: Exception) {
+            } catch (error: Exception) {
                 outcome = "failed"
+                failure = " error=${error.javaClass.simpleName.ifEmpty { "unknown" }}"
                 null
             }
-        captureLog("event=store op=$name outcome=$outcome duration_ms=${elapsedMillis() - startedAt}")
+        captureLog("event=store op=$name outcome=$outcome duration_ms=${elapsedMillis() - startedAt}$failure")
         return result
     }
 

@@ -295,10 +295,7 @@ internal fun PhoneRecordingQuickControl(
                     modifier = Modifier.weight(1f).height(48.dp),
                     enabled = !busy,
                     onClick = {
-                        PhoneRecordingService.request(
-                            context,
-                            if (paused) PhoneRecordingService.ACTION_RESUME else PhoneRecordingService.ACTION_PAUSE,
-                        )
+                        requestPhoneRecordingPauseOrResume(context, paused, PhoneRecordingPauseSource.BUTTON)
                     },
                 ) {
                     Icon(

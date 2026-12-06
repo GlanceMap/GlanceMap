@@ -171,7 +171,10 @@ internal class PhoneRecordingNotifications(
         PendingIntent.getService(
             this,
             requestCode,
-            Intent(this, PhoneRecordingService::class.java).setAction(action),
+            // Only a pause reads the source; it tells the diagnostics the notification paused the recording.
+            Intent(this, PhoneRecordingService::class.java)
+                .setAction(action)
+                .putExtra(EXTRA_PHONE_RECORDING_PAUSE_SOURCE, PhoneRecordingPauseSource.NOTIFICATION.value),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
 

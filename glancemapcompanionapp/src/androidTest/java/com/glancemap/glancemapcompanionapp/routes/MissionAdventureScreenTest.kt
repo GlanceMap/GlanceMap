@@ -201,7 +201,7 @@ class MissionAdventureScreenTest {
             GlanceMapTheme {
                 MissionPlanScreen(
                     uiState = state.value,
-                    routes = emptyList(),
+                    gpxLibrary = MissionGpxLibrary(),
                     onBack = {},
                     onSaveAdventure = { _, update -> onSave(update) },
                     onSelectAdventure = {},

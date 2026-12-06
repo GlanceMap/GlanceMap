@@ -1,6 +1,9 @@
 package com.glancemap.glancemapcompanionapp.routes
 
 import android.net.Uri
+import com.glancemap.glancemapcompanionapp.hike.missionSource
+import com.glancemap.glancemapcompanionapp.hike.phoneHikeGpxFile
+import com.glancemap.glancemapcompanionapp.library.PhoneLibraryItem
 import java.time.LocalDate
 
 internal const val MISSING_GPX = "This GPX is no longer in your library. Import it again or choose another route."
@@ -36,11 +39,36 @@ internal sealed interface MissionRouteSource {
     ) : MissionRouteSource
 }
 
-/** What the New adventure popup needs to load a GPX: the Library's routes and a way to save a file into it. */
+/** What the New adventure popup needs to load a GPX: the Library's GPX and a way to save a file into it. */
 internal class MissionAdventureGpxPick(
-    val routes: List<RouteLibraryRoute>,
-    val onImport: (Uri, (RouteLibraryRoute?) -> Unit) -> Unit,
+    val choices: List<PhoneLibraryItem>,
+    val onImport: (MissionRouteSource, (RouteLibraryRoute?) -> Unit) -> Unit,
 )
+
+/**
+ * The GPX the mission screen works with: the saved [routes] its days point at, and the [choices] its Load GPX
+ * pickers offer, which are every GPX the Library lists, in root, user, preset and mission folders alike.
+ */
+internal data class MissionGpxLibrary(
+    val routes: List<RouteLibraryRoute> = emptyList(),
+    val choices: List<PhoneLibraryItem> = routes.map(PhoneLibraryItem::Gpx),
+)
+
+/**
+ * The Library GPX a mission day can use: saved routes, and map-folder GPX (phone recordings among them) or files
+ * received from the watch, which are saved to the Library when picked. Items listed only for the map are left out.
+ */
+internal fun missionGpxChoices(libraryGpx: List<PhoneLibraryItem>): List<PhoneLibraryItem> {
+    val usable = { item: PhoneLibraryItem -> item is PhoneLibraryItem.Gpx || phoneHikeGpxFile(item.key) != null }
+    return libraryGpx.filter(usable)
+}
+
+/** The route source for a GPX picked from [missionGpxChoices]; null for anything a mission cannot use. */
+internal fun PhoneLibraryItem.missionRouteSource(): MissionRouteSource? =
+    when (this) {
+        is PhoneLibraryItem.Gpx -> MissionRouteSource.Library(route.id)
+        else -> phoneHikeGpxFile(key)?.missionSource()
+    }
 
 /** The Library route for [source], saving a GPX file into the Library first, as Save does in the Library. */
 internal suspend fun RouteLibraryRepository.routeIdFor(source: MissionRouteSource): String =

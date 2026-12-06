@@ -10,8 +10,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxItem
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxViewModel
 import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorage
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRoute
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryUiState
@@ -31,15 +34,9 @@ internal fun phoneLibraryGpxPickerItems(
     return items.filter { it.filter == PhoneLibraryFilter.GPX }
 }
 
-/** Picks a GPX from the Library: saved routes, folder GPX and files received from the watch. */
+/** The GPX files received from the watch, listed once while the caller is shown. */
 @Composable
-internal fun PhoneLibraryGpxPicker(
-    state: RouteLibraryUiState,
-    gpxItems: List<PhoneMapGpxItem>,
-    onPick: (PhoneLibraryItem) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    var query by rememberSaveable { mutableStateOf("") }
+internal fun rememberReceivedPhoneLibraryGpx(): List<PhoneLibraryItem.ReceivedGpx> {
     val context = LocalContext.current
     val received by produceState(emptyList<PhoneLibraryItem.ReceivedGpx>()) {
         value =
@@ -49,6 +46,32 @@ internal fun PhoneLibraryGpxPicker(
                 }.getOrDefault(emptyList())
             }
     }
+    return received
+}
+
+/**
+ * Every GPX the Library's GPX list shows, whichever folder it is filed in: saved routes, map-folder GPX (phone
+ * recordings among them) and files received from the watch. Reads the map's shared GPX state, so nothing is
+ * scanned again.
+ */
+@Composable
+internal fun rememberPhoneLibraryGpxItems(routes: List<RouteLibraryRoute>): List<PhoneLibraryItem> {
+    val gpxModel: PhoneMapGpxViewModel = viewModel(factory = PhoneMapGpxViewModel.Factory)
+    val gpxState by gpxModel.uiState.collectAsStateWithLifecycle()
+    val received = rememberReceivedPhoneLibraryGpx()
+    return remember(routes, gpxState.items, received) { phoneLibraryGpxPickerItems(routes, gpxState.items, received) }
+}
+
+/** Picks a GPX from the Library: saved routes, folder GPX and files received from the watch. */
+@Composable
+internal fun PhoneLibraryGpxPicker(
+    state: RouteLibraryUiState,
+    gpxItems: List<PhoneMapGpxItem>,
+    onPick: (PhoneLibraryItem) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var query by rememberSaveable { mutableStateOf("") }
+    val received = rememberReceivedPhoneLibraryGpx()
     val all =
         remember(state.routes, gpxItems, received) { phoneLibraryGpxPickerItems(state.routes, gpxItems, received) }
     val items = filterPhoneLibraryItems(all, PhoneLibraryFilter.GPX, query)

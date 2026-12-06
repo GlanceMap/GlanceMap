@@ -196,6 +196,10 @@ recording session and shows the recap with Save, Discard and Cancel. Save writes
 the GPX to the Library (disabled until two points exist), Discard asks for
 confirmation before deleting the session, and Cancel resumes only a session that
 the prompt itself paused. No second recap is shown after saving.
+A manual pause logs `session_paused source=button|notification|stop_prompt`; auto-pause logs
+`session_auto_paused` instead. As on the watch, GPS keeps running through an auto-pause, and through a manual
+pause while auto-pause is on, so moving again can resume the recording; a manual pause with auto-pause off stops
+GPS (`location_subscription_stopped reason=inactive_or_permission`).
 
 Phone auto-pause confirms a stop from GPS stillness: accurate fixes within the
 stop radius of the last track point and below the stop speed. The regular window

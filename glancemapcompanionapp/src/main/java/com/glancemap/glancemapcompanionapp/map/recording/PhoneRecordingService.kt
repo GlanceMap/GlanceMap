@@ -310,7 +310,7 @@ internal class PhoneRecordingService :
                 }
                 serviceScope.launch { locationLock.withLock { guidanceLifecycle.startGuidanceLocked() } }
             }
-            ACTION_PAUSE -> pauseRecording()
+            ACTION_PAUSE -> pauseRecording(intent.phoneRecordingPauseSource())
             ACTION_RESUME -> resumeRecording()
             ACTION_SAVE -> {
                 val title = intent.getStringExtra(EXTRA_RECORDING_TITLE)
@@ -634,11 +634,11 @@ internal class PhoneRecordingService :
         }
     }
 
-    private fun pauseRecording() {
-        serviceScope.launch { locationLock.withLock { pauseRecordingLocked() } }
+    private fun pauseRecording(source: PhoneRecordingPauseSource) {
+        serviceScope.launch { locationLock.withLock { pauseRecordingLocked(source) } }
     }
 
-    private suspend fun pauseRecordingLocked() {
+    private suspend fun pauseRecordingLocked(source: PhoneRecordingPauseSource) {
         if (!sessionLifecycle.state.acceptsFixes) return
         refreshTerminalLocation()
         val current = PhoneRecordingSessionStore.state.value
@@ -656,7 +656,7 @@ internal class PhoneRecordingService :
         if (canMonitorAutoResume(state)) scheduleAutoPauseCadenceChange()
         updateNotification()
         persistDraftNow()
-        logEvent("session_paused generation=${state.generation}")
+        logEvent("session_paused generation=${state.generation} source=${source.value}")
     }
 
     private fun resumeRecording() {

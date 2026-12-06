@@ -65,9 +65,17 @@ line, without coordinates or place names:
   name lookup after the forecast arrived.
 - `[Weather] event=store op=latest|record|history_place|history_all|clear outcome=ok|failed duration_ms=…`:
   one read or write of the saved forecasts (`WeatherForecastStore`), so a slow store shows apart from slow
-  requests.
+  requests. A failure adds `error=<exception class>`, never its message, which can hold a file path.
 
 The hike screen adds `[PhoneHike] event=weather_load_started points=N refresh=…`, then
 `event=weather_loaded samples=loaded/points duration_ms=…` or `event=weather_load_failed duration_ms=… exception=…`.
 Route points are fetched two at a time, so a slow load shows as several long `network` lines or as
 `samples` lower than `points`.
+
+## Map GPX loading
+
+`[PhoneMapGpx] event=gpx_load_started|gpx_load_completed` counts the Route Library and GPX-folder sources the map
+reads. A completed load with `skipped_sources` above zero adds `skipped=<kind><index>:<reason>`, for example
+`folder7:no_track:IllegalArgumentException`: `route` or `folder`, the source's position in that load, and
+`unavailable`, `read_error`, `too_large`, `no_track` (a GPX without a track or route of two points, such as
+waypoints only) or `parse_error`, with the exception class. File names and paths are never logged.

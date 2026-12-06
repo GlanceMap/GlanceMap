@@ -49,12 +49,17 @@ internal data class PhoneMapGpxLoadCounts(
     val folderTracks: Int = 0,
     val skippedSources: Int = 0,
     val points: Int = 0,
+    /** Each skipped source as `kind<index>:<reason>`, without its name or path. */
+    val skipped: List<String> = emptyList(),
 )
 
 private data class PhoneMapGpxLoadResult(
     val items: List<PhoneMapGpxItem>,
     val counts: PhoneMapGpxLoadCounts,
 )
+
+/** Keeps the load line short when many files fail together. */
+private const val MAX_LOGGED_SKIPS = 8
 
 internal fun phoneMapGpxLoadDiagnosticLine(
     event: PhoneMapGpxLoadDiagnosticEvent,
@@ -81,6 +86,9 @@ internal fun phoneMapGpxLoadDiagnosticLine(
         append("event=${event.value} generation=$generation duration_ms=${durationMillis.coerceAtLeast(0L)} ")
         append("outcome=$outcome route_tracks=${counts.routeTracks} folder_tracks=${counts.folderTracks} ")
         append("skipped_sources=${counts.skippedSources} points=${counts.points}")
+        if (counts.skipped.isNotEmpty()) {
+            append(" skipped=${counts.skipped.take(MAX_LOGGED_SKIPS).joinToString(",")}")
+        }
         stale?.let { append(" stale=$it") }
     }
 }
@@ -213,28 +221,28 @@ internal class PhoneMapGpxViewModel(
         withContext(io) {
             var routeCount = 0
             var folderCount = 0
-            var skippedCount = 0
+            val skipped = mutableListOf<String>()
             val items =
                 buildList {
-                    routeSources.forEach { source ->
+                    routeSources.forEachIndexed { index, source ->
                         // Stop a superseded load between files so it does not compete with its replacement.
                         ensureActive()
                         val item = routeLibraryGpxItem(source)
                         if (item == null) {
-                            skippedCount += 1
+                            skipped += "route$index:${PhoneGpxSkipReason.UNAVAILABLE.value}"
                         } else {
                             routeCount += 1
                             add(item)
                         }
                     }
-                    folderSources.forEach { source ->
+                    folderSources.forEachIndexed { index, source ->
                         ensureActive()
-                        val item = folderGpxItem(source)
-                        if (item == null) {
-                            skippedCount += 1
+                        val load = folderGpxItem(source)
+                        if (load.item == null) {
+                            skipped += "folder$index:${load.skipReason}"
                         } else {
                             folderCount += 1
-                            add(item)
+                            add(load.item)
                         }
                     }
                 }
@@ -244,8 +252,9 @@ internal class PhoneMapGpxViewModel(
                     PhoneMapGpxLoadCounts(
                         routeTracks = routeCount,
                         folderTracks = folderCount,
-                        skippedSources = skippedCount,
+                        skippedSources = skipped.size,
                         points = items.sumOf { item -> item.track.points.size },
+                        skipped = skipped,
                     ),
             )
         }
@@ -332,9 +341,9 @@ internal class PhoneMapGpxViewModel(
             )
         }
 
-    private fun folderGpxItem(source: PhoneGpxFolderFile): PhoneMapGpxItem? {
+    private fun folderGpxItem(source: PhoneGpxFolderFile): PhoneGpxFolderTrackLoad {
         val cache = contentCache
-        return phoneGpxFolderTrackItem(source, cache, openFolderFile)
+        return phoneGpxFolderTrackLoad(source, cache, openFolderFile)
     }
 
     companion object {
@@ -372,23 +381,67 @@ internal fun phoneGpxFolderTrackItem(
     source: PhoneGpxFolderFile,
     cache: PhoneGpxContentCache? = null,
     openInputStream: (PhoneGpxFolderFile) -> java.io.InputStream?,
-): PhoneMapGpxItem? =
-    runCatching {
-        val input = openInputStream(source) ?: return null
-        val parsed =
-            input.use { stream ->
-                if (cache == null) {
-                    CompanionGpxRouteParser.parse(stream)
-                } else {
-                    cache.parse(CompanionGpxRouteParser.readBoundedGpx(stream))
-                }
+): PhoneMapGpxItem? = phoneGpxFolderTrackLoad(source, cache, openInputStream).item
+
+/** Why a GPX source was left off the map, for diagnostics that never name the user's file. */
+internal enum class PhoneGpxSkipReason(
+    val value: String,
+) {
+    UNAVAILABLE("unavailable"),
+    READ_ERROR("read_error"),
+    TOO_LARGE("too_large"),
+
+    /** Valid GPX without a track or route of two points, such as a file of waypoints only. */
+    NO_TRACK("no_track"),
+    PARSE_ERROR("parse_error"),
+}
+
+/** A folder GPX on the map, or why it was skipped: a reason and the exception's class, never its message. */
+internal data class PhoneGpxFolderTrackLoad(
+    val item: PhoneMapGpxItem?,
+    val skipReason: String? = null,
+)
+
+/** Like [phoneGpxFolderTrackItem], also saying why a file was skipped. */
+internal fun phoneGpxFolderTrackLoad(
+    source: PhoneGpxFolderFile,
+    cache: PhoneGpxContentCache? = null,
+    openInputStream: (PhoneGpxFolderFile) -> java.io.InputStream?,
+): PhoneGpxFolderTrackLoad {
+    var bytesRead = false
+    val result =
+        runCatching {
+            openInputStream(source)?.use { stream ->
+                val bytes = CompanionGpxRouteParser.readBoundedGpx(stream)
+                bytesRead = true
+                val parsed = cache?.parse(bytes) ?: CompanionGpxRouteParser.parse(bytes.inputStream())
+                PhoneMapGpxItem(
+                    id = source.id,
+                    displayName = phoneGpxDisplayNameFromFileName(source.displayName),
+                    track = PhoneMapGpxTrack(source.id, parsed.points),
+                    enabled = false,
+                    isEditable = source.isWritable,
+                    activityStatistics = parsed.activityStatistics,
+                )
             }
-        PhoneMapGpxItem(
-            id = source.id,
-            displayName = phoneGpxDisplayNameFromFileName(source.displayName),
-            track = PhoneMapGpxTrack(source.id, parsed.points),
-            enabled = false,
-            isEditable = source.isWritable,
-            activityStatistics = parsed.activityStatistics,
-        )
-    }.getOrNull()
+        }
+    val failure = result.exceptionOrNull()
+    val reason =
+        when (failure) {
+            null -> if (result.getOrNull() == null) PhoneGpxSkipReason.UNAVAILABLE.value else null
+            else -> "${phoneGpxSkipReason(failure, bytesRead).value}:${failure.javaClass.simpleName}"
+        }
+    return PhoneGpxFolderTrackLoad(result.getOrNull(), reason)
+}
+
+private fun phoneGpxSkipReason(
+    failure: Throwable,
+    bytesRead: Boolean,
+): PhoneGpxSkipReason =
+    when (failure) {
+        is java.io.IOException, is SecurityException -> PhoneGpxSkipReason.READ_ERROR
+        is NumberFormatException -> PhoneGpxSkipReason.PARSE_ERROR
+        // The size check runs while reading; the parser's two-point check runs after.
+        is IllegalArgumentException -> if (bytesRead) PhoneGpxSkipReason.NO_TRACK else PhoneGpxSkipReason.TOO_LARGE
+        else -> PhoneGpxSkipReason.PARSE_ERROR
+    }

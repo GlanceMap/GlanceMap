@@ -78,7 +78,7 @@ class MissionAdventureListTest {
             GlanceMapTheme {
                 MissionPlanScreen(
                     uiState = state,
-                    routes = emptyList(),
+                    gpxLibrary = MissionGpxLibrary(),
                     onBack = {},
                     onSaveAdventure = { _, _ -> },
                     onSelectAdventure = {},

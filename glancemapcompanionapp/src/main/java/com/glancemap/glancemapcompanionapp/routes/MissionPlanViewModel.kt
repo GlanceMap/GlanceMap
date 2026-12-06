@@ -138,13 +138,19 @@ class MissionPlanViewModel internal constructor(
         dayId: String,
         uri: Uri,
         onImported: () -> Unit,
+    ) = assignDayRoute(dayId, MissionRouteSource.File(uri), onImported)
+
+    /** Uses a GPX picked from the Library for one day; a Library file is saved as a route first. */
+    internal fun assignDayRoute(
+        dayId: String,
+        source: MissionRouteSource,
+        onAssigned: () -> Unit,
     ) {
         viewModelScope.launch {
             mutate(MissionPlanMutationOperation.ASSIGN_ROUTE) {
-                val imported = routeLibraryRepository.importRoute(uri)
-                missionPlanRepository.assignRoute(dayId, requireNotNull(imported.selectedRouteId))
+                missionPlanRepository.assignRoute(dayId, routeLibraryRepository.routeIdFor(source))
             }
-            onImported()
+            onAssigned()
         }
     }
 
@@ -154,6 +160,12 @@ class MissionPlanViewModel internal constructor(
         onPlanned: () -> Unit,
     ) = planAdventureRoute({ routeId }, onPlanned)
 
+    /** Uses one GPX picked from the Library for the whole adventure; a Library file is saved as a route first. */
+    internal fun planAdventureRoute(
+        source: MissionRouteSource,
+        onPlanned: () -> Unit,
+    ) = planAdventureRoute({ routeLibraryRepository.routeIdFor(source) }, onPlanned)
+
     /** Imports a GPX file and uses it for the whole adventure. */
     fun importAdventureRoute(
         uri: Uri,
@@ -161,16 +173,16 @@ class MissionPlanViewModel internal constructor(
     ) = planAdventureRoute({ requireNotNull(routeLibraryRepository.importRoute(uri).selectedRouteId) }, onPlanned)
 
     /** Saves a GPX file into the Library for a new adventure; [onImported] gets its route, or null on failure. */
-    fun importLibraryRoute(
-        uri: Uri,
+    internal fun importLibraryRoute(
+        source: MissionRouteSource,
         onImported: (RouteLibraryRoute?) -> Unit,
     ) {
         viewModelScope.launch {
             val route =
                 runCatching {
                     withContext(io) {
-                        val library = routeLibraryRepository.importRoute(uri)
-                        library.routes.firstOrNull { it.id == library.selectedRouteId }
+                        val routeId = routeLibraryRepository.routeIdFor(source)
+                        routeLibraryRepository.load().routes.firstOrNull { it.id == routeId }
                     }
                 }.onFailure { if (it is CancellationException) throw it }
                     .getOrNull()
