@@ -30,7 +30,11 @@ internal class WatchActiveHikePublisher(
     // Locked while used: a state change can start a send before the previous one has finished.
     private val statisticsCache = RecordingDashboardStatisticsCache()
 
-    /** [recording] fills the phone's copy of the recording dashboard, also during navigation. */
+    /**
+     * [recording] fills the phone's copy of the recording dashboard, also during navigation. It must be the
+     * view model's full `uiState`, as a phone request's reply uses: `recordingPresentationState` drops heart
+     * rate, pressure and the other sensor readings, so pushes and replies would alternate on the phone.
+     */
     fun publish(
         snapshot: ActiveHikeSnapshot,
         recording: TraceRecordingUiState?,

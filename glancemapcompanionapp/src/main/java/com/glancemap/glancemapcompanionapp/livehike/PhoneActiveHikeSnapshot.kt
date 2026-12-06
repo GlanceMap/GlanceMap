@@ -12,6 +12,8 @@ data class PhoneActiveHikeSnapshot(
      * calculated them, so this, not the snapshot's time, says whether the watch is still answering.
      */
     val receivedAtEpochMillis: Long = snapshot.recordedAtEpochMillis,
+    /** Recording metrics with a reading earlier in this recording: see [keepingRecordingMetricsOf]. */
+    val recordingMetricIds: Set<String> = emptySet(),
 )
 
 /** The last update of a recording the watch stopped, kept on Live Watch until it is cleared. */
@@ -48,6 +50,26 @@ internal fun endedRecordingAfter(
             stopped -> PhoneEndedRecording(current, incoming.receivedAtEpochMillis)
         else -> ended
     }
+}
+
+/**
+ * Keeps the tile of every recording metric that had a reading earlier in the same recording, so the
+ * Live Watch pages do not lose a tile, and shift the others, when one update has no reading for it
+ * (a sensor reading that lapsed for a moment). The tile then shows no value, as on the watch.
+ */
+internal fun PhoneActiveHikeSnapshot.keepingRecordingMetricsOf(
+    current: PhoneActiveHikeSnapshot?,
+): PhoneActiveHikeSnapshot {
+    val dashboard =
+        snapshot.dashboard?.takeIf { snapshot.hasRecording() } ?: return copy(recordingMetricIds = emptySet())
+    val received = dashboard.recordingValues.filterValues { it.value != null }.keys
+    val sameRecording =
+        current != null &&
+            current.sourceNodeId == sourceNodeId &&
+            current.snapshot.hasRecording() &&
+            current.snapshot.dashboard?.activityProfile == dashboard.activityProfile
+    val earlier = if (sameRecording) current.recordingMetricIds else emptySet()
+    return copy(recordingMetricIds = earlier + received)
 }
 
 /**

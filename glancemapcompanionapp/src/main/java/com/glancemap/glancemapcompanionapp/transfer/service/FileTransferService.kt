@@ -18,6 +18,7 @@ import com.glancemap.glancemapcompanionapp.livehike.PhoneActiveHikeSnapshot
 import com.glancemap.glancemapcompanionapp.livehike.PhoneEndedRecording
 import com.glancemap.glancemapcompanionapp.livehike.decodePhoneActiveHikeSnapshot
 import com.glancemap.glancemapcompanionapp.livehike.endedRecordingAfter
+import com.glancemap.glancemapcompanionapp.livehike.keepingRecordingMetricsOf
 import com.glancemap.glancemapcompanionapp.livehike.replaces
 import com.glancemap.glancemapcompanionapp.transfer.FileExistenceChecker
 import com.glancemap.glancemapcompanionapp.transfer.FileTransferUiState
@@ -667,7 +668,7 @@ class FileTransferService : LifecycleService() {
             val current = _activeHikeSnapshot.value
             if (incoming.replaces(current)) {
                 _endedRecording.value = endedRecordingAfter(current, incoming, _endedRecording.value)
-                _activeHikeSnapshot.value = incoming
+                _activeHikeSnapshot.value = incoming.keepingRecordingMetricsOf(current)
                 CompanionJourneyDiagnostics.activeHikeSnapshotAccepted(incoming.snapshot)
             }
         }

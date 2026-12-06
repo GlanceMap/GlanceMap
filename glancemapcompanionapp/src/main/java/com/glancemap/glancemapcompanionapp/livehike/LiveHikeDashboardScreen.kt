@@ -150,10 +150,10 @@ private fun ColumnScope.LiveWatchSession(
                 pages =
                     watchRecordingPages(
                         context,
-                        dashboard.recordingPages,
+                        dashboard,
                         values,
-                        dashboard.activityProfile,
                         isMetric,
+                        update.recordingMetricIds,
                     ),
                 // Below navigation only the first page shows until asked, to keep the screen short.
                 collapsible = navigating,
@@ -207,10 +207,10 @@ private fun ColumnScope.EndedRecordingSection(
             pages =
                 watchRecordingPages(
                     context,
-                    dashboard.recordingPages,
+                    dashboard,
                     dashboard.recordingValues,
-                    dashboard.activityProfile,
                     isMetric,
+                    ended.last.recordingMetricIds,
                 ),
             collapsible = collapsible,
         )
