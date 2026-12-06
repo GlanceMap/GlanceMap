@@ -99,7 +99,9 @@ internal fun phoneRecordingStopAction(recording: PhoneRecordingUiState): () -> U
     return {
         if (canStop && !showRecap) {
             promptPausedRecording = recording.session.phase == RecordingSessionPhase.RECORDING
-            if (promptPausedRecording) PhoneRecordingService.request(context, PhoneRecordingService.ACTION_PAUSE)
+            if (promptPausedRecording) {
+                requestPhoneRecordingPauseOrResume(context, paused = false, PhoneRecordingPauseSource.STOP_PROMPT)
+            }
             showRecap = true
         }
     }

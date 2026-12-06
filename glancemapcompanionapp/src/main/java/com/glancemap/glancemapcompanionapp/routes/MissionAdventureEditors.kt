@@ -34,6 +34,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.hike.phoneHikeMissionSuggestedDays
+import com.glancemap.glancemapcompanionapp.library.PhoneLibraryItem
 import com.glancemap.glancemapcompanionapp.weather.WeatherForecastLocation
 import java.time.Instant
 import java.time.LocalDate
@@ -82,15 +83,19 @@ internal fun MissionAdventureEditor(
         route = picked
         setDays(phoneHikeMissionSuggestedDays(picked.summary.estimatedDurationSeconds).coerceIn(dayRange))
     }
+    // A saved route is used as it is; a GPX file, from storage or the Library's folders, is saved first.
+    val loadSource = { source: MissionRouteSource ->
+        if (gpxPick != null) {
+            importing = true
+            gpxPick.onImport(source) { imported ->
+                importing = false
+                imported?.let(useRoute)
+            }
+        }
+    }
     val importLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-            if (uri != null && gpxPick != null) {
-                importing = true
-                gpxPick.onImport(uri) { imported ->
-                    importing = false
-                    imported?.let(useRoute)
-                }
-            }
+            if (uri != null) loadSource(MissionRouteSource.File(uri))
         }
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -205,10 +210,10 @@ internal fun MissionAdventureEditor(
     if (pickingRoute && gpxPick != null) {
         MissionRoutePicker(
             title = stringResource(R.string.adventure_load_route),
-            routes = gpxPick.routes,
-            onPick = { id ->
+            choices = gpxPick.choices,
+            onPick = { item ->
                 pickingRoute = false
-                gpxPick.routes.firstOrNull { it.id == id }?.let(useRoute)
+                if (item is PhoneLibraryItem.Gpx) useRoute(item.route) else item.missionRouteSource()?.let(loadSource)
             },
             onImport = {
                 pickingRoute = false

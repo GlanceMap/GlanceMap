@@ -78,3 +78,11 @@ its nights. The link is one-way: mission edits rewrite these files, and Library 
 never flow back. The map shows the day files instead of the full GPX they are cut
 from, which stays in the Library. See `mission-library-link-plan.md` for the rules
 and their implementation.
+
+## Loading a GPX into a mission
+
+Mission Plan's Load GPX pickers (a day, the whole adventure, and the New adventure popup) list the same GPX as
+the Library's GPX list, whichever folder they are filed in: saved routes, GPX-folder files (phone recordings
+among them) and files received from the watch. They read the map's shared GPX state, so opening a picker scans
+nothing again. A picked file that is not yet a saved route is saved to the Library first, as Save does there
+(`MissionRouteSource.File`); a received file keeps its export id, so the Library lists it once.

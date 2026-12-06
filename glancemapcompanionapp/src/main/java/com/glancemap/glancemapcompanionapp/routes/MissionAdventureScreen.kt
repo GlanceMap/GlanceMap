@@ -66,14 +66,14 @@ import com.glancemap.glancemapcompanionapp.library.libraryItemSummary
     "CyclomaticComplexMethod",
 ) // This screen wires the adventure list, day editor, and existing route dialogs.
 @Composable
-fun MissionPlanScreen(
+internal fun MissionPlanScreen(
     uiState: MissionPlanUiState,
-    routes: List<RouteLibraryRoute>,
+    gpxLibrary: MissionGpxLibrary,
     onBack: () -> Unit,
     onSaveAdventure: (String?, MissionAdventureUpdate) -> Unit,
     onSelectAdventure: (String) -> Unit,
     onAddBlankDay: (Boolean) -> Unit,
-    onAssignRoute: (String, String) -> Unit,
+    onAssignRoute: (String, MissionRouteSource) -> Unit,
     onImportRoute: (String, Uri) -> Unit,
     onCreateRoute: (String) -> Unit,
     onSetToday: (MissionPlanDayUi) -> Unit,
@@ -83,7 +83,7 @@ fun MissionPlanScreen(
     onLoadDayWeather: (String, Boolean) -> Unit,
     onRetry: () -> Unit,
     /** Uses one library GPX for every hiking day of the open adventure; the host then shows it on the map. */
-    onPlanAdventureRoute: (String) -> Unit = {},
+    onPlanAdventureRoute: (MissionRouteSource) -> Unit = {},
     onImportAdventureRoute: (Uri) -> Unit = {},
     /** A GPX chosen elsewhere (the map's route tools) that is waiting for its adventure. */
     pendingRouteId: String? = null,
@@ -110,10 +110,11 @@ fun MissionPlanScreen(
     /** Creates a new adventure and splits the GPX loaded in its popup across its days. */
     onCreateAdventureWithRoute: (MissionAdventureUpdate, String) -> Unit = { _, _ -> },
     /** Saves a GPX file into the Library from the New adventure popup; the callback gets its route or null. */
-    onImportGpx: (Uri, (RouteLibraryRoute?) -> Unit) -> Unit = { _, done -> done(null) },
+    onImportGpx: (MissionRouteSource, (RouteLibraryRoute?) -> Unit) -> Unit = { _, done -> done(null) },
     /** Leaves Mission Plan straight for the map, with the side menu closed. */
     onClose: (() -> Unit)? = null,
 ) {
+    val routes = gpxLibrary.routes
     var showAdventures by rememberSaveable {
         mutableStateOf(showAdventureList ?: (uiState.selectedAdventureId == null))
     }
@@ -384,7 +385,7 @@ fun MissionPlanScreen(
             onDismiss = onPendingRouteConsumed,
             onConfirm = {
                 onPendingRouteConsumed()
-                onPlanAdventureRoute(routeWaiting.id)
+                onPlanAdventureRoute(MissionRouteSource.Library(routeWaiting.id))
             },
         )
     }
@@ -401,10 +402,10 @@ fun MissionPlanScreen(
     if (pickAdventureRoute && adventure != null) {
         MissionRoutePicker(
             title = stringResource(R.string.adventure_load_route),
-            routes = routes,
-            onPick = {
+            choices = gpxLibrary.choices,
+            onPick = { item ->
                 pickAdventureRoute = false
-                onPlanAdventureRoute(it)
+                item.missionRouteSource()?.let(onPlanAdventureRoute)
             },
             onImport = {
                 pickAdventureRoute = false
@@ -479,15 +480,15 @@ fun MissionPlanScreen(
                 showAdventures = false
                 editAdventure = false
             },
-            gpxPick = MissionAdventureGpxPick(routes, onImportGpx).takeIf { adventureToEdit == null },
+            gpxPick = MissionAdventureGpxPick(gpxLibrary.choices, onImportGpx).takeIf { adventureToEdit == null },
         )
     }
     routeDayId?.let { id ->
         MissionRoutePicker(
             title = stringResource(R.string.adventure_choose_route),
-            routes = routes,
-            onPick = {
-                onAssignRoute(id, it)
+            choices = gpxLibrary.choices,
+            onPick = { item ->
+                item.missionRouteSource()?.let { onAssignRoute(id, it) }
                 routeDayId = null
             },
             onImport = {
@@ -560,8 +561,8 @@ private fun MissionAdventure.adventureSchedule(dayCount: Int): String =
 @Composable
 internal fun MissionRoutePicker(
     title: String,
-    routes: List<RouteLibraryRoute>,
-    onPick: (String) -> Unit,
+    choices: List<PhoneLibraryItem>,
+    onPick: (PhoneLibraryItem) -> Unit,
     onImport: () -> Unit,
     onCreate: (() -> Unit)?,
     onDismiss: () -> Unit,
@@ -579,15 +580,15 @@ internal fun MissionRoutePicker(
                         OutlinedButton(onClick = create) { Text(stringResource(R.string.adventure_create_route)) }
                     }
                 }
-                if (routes.isNotEmpty()) {
+                if (choices.isNotEmpty()) {
                     Text(
                         stringResource(R.string.adventure_library_routes),
                         style = MaterialTheme.typography.labelMedium,
                     )
                 }
                 LazyColumn(Modifier.heightIn(max = 360.dp)) {
-                    items(routes, key = RouteLibraryRoute::id) { route ->
-                        MissionRoutePickerRow(route) { onPick(route.id) }
+                    items(choices, key = PhoneLibraryItem::key) { item ->
+                        MissionRoutePickerRow(item) { onPick(item) }
                     }
                 }
             }
@@ -717,27 +718,32 @@ private val RECAP_ROW_SPACING = 0.dp
 /** Name, then the same distance, climb, descent and time line as the route's Library row. */
 @Composable
 private fun MissionRoutePickerRow(
-    route: RouteLibraryRoute,
+    item: PhoneLibraryItem,
     onPick: () -> Unit,
 ) {
-    val item = PhoneLibraryItem.Gpx(route)
+    val recording =
+        when (item) {
+            is PhoneLibraryItem.Gpx -> item.route.isRecording
+            is PhoneLibraryItem.FolderGpx -> item.item.isRecording
+            else -> false
+        }
     Row(
         Modifier
             .fillMaxWidth()
             .clickable(onClick = onPick)
             .padding(vertical = 8.dp)
-            .testTag("mission-route-${route.id}"),
+            .testTag("mission-route-${(item as? PhoneLibraryItem.Gpx)?.route?.id ?: item.key}"),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Icon(
-            if (route.isRecording) Icons.Default.Timeline else Icons.Default.Route,
+            if (recording) Icons.Default.Timeline else Icons.Default.Route,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.primary,
         )
         Column(Modifier.weight(1f)) {
             Text(
-                route.displayName,
+                item.title,
                 style = MaterialTheme.typography.bodyLarge,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

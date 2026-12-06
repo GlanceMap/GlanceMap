@@ -52,6 +52,7 @@ import com.glancemap.glancemapcompanionapp.library.PhoneLibraryPanel
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryPanelActions
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryPanelHeader
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryPanelInputs
+import com.glancemap.glancemapcompanionapp.library.rememberPhoneLibraryGpxItems
 import com.glancemap.glancemapcompanionapp.library.rememberPhoneLibraryPanelState
 import com.glancemap.glancemapcompanionapp.library.rememberPhoneLibraryWatchSync
 import com.glancemap.glancemapcompanionapp.library.routeSortFacts
@@ -75,6 +76,7 @@ import com.glancemap.glancemapcompanionapp.map.tools.MapTool
 import com.glancemap.glancemapcompanionapp.routes.MissionAdventure
 import com.glancemap.glancemapcompanionapp.routes.MissionAdventureShareExporter
 import com.glancemap.glancemapcompanionapp.routes.MissionArrivalPickHost
+import com.glancemap.glancemapcompanionapp.routes.MissionGpxLibrary
 import com.glancemap.glancemapcompanionapp.routes.MissionMapPickEffects
 import com.glancemap.glancemapcompanionapp.routes.MissionPlanScreen
 import com.glancemap.glancemapcompanionapp.routes.MissionPlanViewModel
@@ -83,6 +85,7 @@ import com.glancemap.glancemapcompanionapp.routes.MissionTab
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryViewModel
 import com.glancemap.glancemapcompanionapp.routes.completedAt
 import com.glancemap.glancemapcompanionapp.routes.missionAdventureUpdateForRoute
+import com.glancemap.glancemapcompanionapp.routes.missionGpxChoices
 import com.glancemap.glancemapcompanionapp.routes.movableNightAt
 import com.glancemap.glancemapcompanionapp.routes.rememberMissionMapLayer
 import com.glancemap.glancemapcompanionapp.routes.rememberMissionMapState
@@ -782,14 +785,23 @@ internal fun FilePickerScreen(
                     }
 
                     CompanionHomeArea.MISSION_PLAN -> {
+                        val libraryGpx = rememberPhoneLibraryGpxItems(routeLibraryUiState.routes)
+                        val missionGpx =
+                            remember(routeLibraryUiState.routes, libraryGpx) {
+                                MissionGpxLibrary(routeLibraryUiState.routes, missionGpxChoices(libraryGpx))
+                            }
                         MissionPlanScreen(
                             uiState = missionPlanUiState,
-                            routes = routeLibraryUiState.routes,
+                            gpxLibrary = missionGpx,
                             onBack = returnToMapMenu,
                             onSaveAdventure = missionPlanViewModel::saveAdventure,
                             onSelectAdventure = missionPlanViewModel::selectAdventure,
                             onAddBlankDay = missionPlanViewModel::addBlankDay,
-                            onAssignRoute = missionPlanViewModel::assignRoute,
+                            onAssignRoute = { dayId, source ->
+                                missionPlanViewModel.assignDayRoute(dayId, source) {
+                                    if (source is MissionRouteSource.File) routeLibraryViewModel.refresh()
+                                }
+                            },
                             onImportRoute = { dayId, uri ->
                                 missionPlanViewModel.importDayRoute(dayId, uri, routeLibraryViewModel::refresh)
                             },
@@ -812,7 +824,11 @@ internal fun FilePickerScreen(
                             onLoadDayWeather = missionPlanViewModel::loadDayWeather,
                             onRetry = missionPlanViewModel::refresh,
                             // The adventure stays on screen; "Plan on map" opens it on the map when wanted.
-                            onPlanAdventureRoute = { routeId -> missionPlanViewModel.planAdventureRoute(routeId) {} },
+                            onPlanAdventureRoute = { source ->
+                                missionPlanViewModel.planAdventureRoute(source) {
+                                    if (source is MissionRouteSource.File) routeLibraryViewModel.refresh()
+                                }
+                            },
                             onImportAdventureRoute = { uri ->
                                 missionPlanViewModel.importAdventureRoute(uri, routeLibraryViewModel::refresh)
                             },
@@ -859,8 +875,8 @@ internal fun FilePickerScreen(
                                     update,
                                 ) {}
                             },
-                            onImportGpx = { uri, done ->
-                                missionPlanViewModel.importLibraryRoute(uri) { route ->
+                            onImportGpx = { source, done ->
+                                missionPlanViewModel.importLibraryRoute(source) { route ->
                                     routeLibraryViewModel.refresh()
                                     done(route)
                                 }

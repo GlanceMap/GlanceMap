@@ -23,12 +23,13 @@ import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapFullscreenHeader
 import com.glancemap.glancemapcompanionapp.map.layers.asComparisonLayer
 import com.glancemap.glancemapcompanionapp.map.layers.comparisonLayerLabel
 import com.glancemap.glancemapcompanionapp.map.layers.summary
-import com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingService
+import com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingPauseSource
 import com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingSessionStore
 import com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingSettingsPreferences
 import com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingSettingsState
 import com.glancemap.glancemapcompanionapp.map.recording.phoneRecordingStopAction
 import com.glancemap.glancemapcompanionapp.map.recording.rememberPhoneRecordingStartAction
+import com.glancemap.glancemapcompanionapp.map.recording.requestPhoneRecordingPauseOrResume
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
 import com.glancemap.glancemapcompanionapp.map.tools.MapTool
@@ -160,10 +161,7 @@ internal fun PhoneRecordingHeaderActions(
         if (!active) {
             start()
         } else {
-            PhoneRecordingService.request(
-                context,
-                if (paused) PhoneRecordingService.ACTION_RESUME else PhoneRecordingService.ACTION_PAUSE,
-            )
+            requestPhoneRecordingPauseOrResume(context, paused, PhoneRecordingPauseSource.BUTTON)
         }
     }) {
         Icon(

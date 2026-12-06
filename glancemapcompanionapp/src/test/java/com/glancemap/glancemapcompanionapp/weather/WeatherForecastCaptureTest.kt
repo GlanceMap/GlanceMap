@@ -106,7 +106,7 @@ class WeatherForecastCaptureTest {
                     "event=store op=latest outcome=ok duration_ms=30",
                     "event=forecast source=network duration_ms=0",
                     "event=store op=record outcome=ok duration_ms=70",
-                    "event=store op=history_all outcome=failed duration_ms=0",
+                    "event=store op=history_all outcome=failed duration_ms=0 error=IllegalStateException",
                 ),
                 lines,
             )
