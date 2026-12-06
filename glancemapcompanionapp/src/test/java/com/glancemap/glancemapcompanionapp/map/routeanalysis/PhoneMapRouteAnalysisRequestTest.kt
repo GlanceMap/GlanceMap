@@ -9,7 +9,7 @@ import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.geo.haversineDistanceMeters
 import com.glancemap.trailcore.profile.TrailPoint
 import kotlinx.coroutines.CoroutineStart
-import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -54,15 +54,17 @@ class PhoneMapRouteAnalysisRequestTest {
             runRequest()
             assertNull(published)
 
+            // Start inside an already-cancelled job so the request always takes the cancelled path.
+            // Cancelling after launch raced the tiny computation on Dispatchers.Default, which could
+            // finish before cancellation and reach the callback (flaky on fast CI runners).
             var callbackReached = false
-            val cancelled =
-                launch(start = CoroutineStart.UNDISPATCHED) {
-                    runPhoneMapRouteAnalysisRequest(request, System.nanoTime(), { true }) {
-                        callbackReached = true
-                        true
-                    }
+            val cancelledParent = Job().apply { cancel() }
+            launch(cancelledParent, start = CoroutineStart.UNDISPATCHED) {
+                runPhoneMapRouteAnalysisRequest(request, System.nanoTime(), { true }) {
+                    callbackReached = true
+                    true
                 }
-            cancelled.cancelAndJoin()
+            }.join()
             assertFalse(callbackReached)
         }
 
