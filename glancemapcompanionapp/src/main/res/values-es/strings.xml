@@ -3696,7 +3696,7 @@
 
     <string name="whats_new_title">Lo nuevo</string>
 
-    <string name="whats_new_watch_section_title">Ver app</string>
+    <string name="whats_new_watch_section_title">Aplicación del reloj</string>
 
     <string name="library_sort_offline_maps_by">Ordenar mapas sin conexión por</string>
     <string name="map_tools_settings_storage_checking_detail">Los archivos que ya están en el destino se leen una vez para confirmar que coinciden, así no hay que volver a copiarlos. Con mapas grandes puede tardar un minuto.</string>

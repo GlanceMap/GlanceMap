@@ -3622,7 +3622,7 @@
 
     <string name="whats_new_title">Cosa c\'è di nuovo</string>
 
-    <string name="whats_new_watch_section_title">Guarda l\'app</string>
+    <string name="whats_new_watch_section_title">App per orologio</string>
 
     <string name="library_sort_offline_maps_by">Ordina mappe offline per</string>
     <string name="map_tools_settings_storage_checking_detail">I file già presenti nella destinazione vengono letti una volta per verificare che corrispondano, così non serve copiarli di nuovo. Con mappe grandi può richiedere un minuto.</string>
