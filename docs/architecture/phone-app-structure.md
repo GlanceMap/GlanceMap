@@ -72,10 +72,11 @@ Effects (`LaunchedEffect`, `DisposableEffect`) move together with the state they
 keep the same keys, so they run at the same moments as before.
 
 Pages read flows with `collectAsStateWithLifecycle()`, which stops collecting while the app is in the
-background. The map host (`CompanionMapScreen`, `map`), the app shell (`FilePickerScreen`), recording,
-guidance, live tracking and the hike screens keep `collectAsState()`: their effects react to guidance,
-recording or location changes and must see them while the screen is off. Moving one of them over is a
-behaviour change and needs a phone check with the screen off.
+background. A few places keep `collectAsState()` because an effect does work when the value changes and
+must not miss a change made while the app is in the background: the map host (`CompanionMapScreen`), the
+app shell (`FilePickerScreen`: seeding today's hike, refreshing POIs after an import, bringing the map
+forward for a bundle request) and `LiveTrackingScreen` (clearing the plan draft once tracking stops).
+Before moving one of them over, check every effect its value reaches, including in child composables.
 
 A view model is a plain `ViewModel` that receives what it reads or starts (stores, repositories,
 settings loaders, string lookups, service requests, the IO and Default dispatchers) in its

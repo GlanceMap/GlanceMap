@@ -10,7 +10,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -18,6 +17,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.glancemap.glancemapcompanionapp.BuildConfig
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
@@ -548,7 +548,7 @@ internal fun recordLiveTrackingEvent(
 @Composable
 internal fun LiveTrackingDiagnosticsPanel() {
     if (!BuildConfig.DEBUG) return
-    val events by LiveTrackingDiagnostics.events.collectAsState()
+    val events by LiveTrackingDiagnostics.events.collectAsStateWithLifecycle()
     var expanded by remember { mutableStateOf(false) }
 
     TrackingPanel(title = stringResource(R.string.live_tracking_diagnostics_title)) {

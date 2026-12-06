@@ -12,12 +12,12 @@ import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapFullscreenHeaderButton
 import com.glancemap.glancemapcompanionapp.map.layers.asComparisonLayer
@@ -140,8 +140,8 @@ internal fun PhoneRecordingHeaderActions(
     onSettingsChanged: (PhoneGeneralSettings) -> Unit,
 ) {
     val context = LocalContext.current
-    val recording by PhoneRecordingSessionStore.state.collectAsState()
-    val recordingSettings by PhoneRecordingSettingsState.state.collectAsState()
+    val recording by PhoneRecordingSessionStore.state.collectAsStateWithLifecycle()
+    val recordingSettings by PhoneRecordingSettingsState.state.collectAsStateWithLifecycle()
     val preferences = remember(context) { PhoneRecordingSettingsPreferences(context) }
     val start =
         rememberPhoneRecordingStartAction { granted ->

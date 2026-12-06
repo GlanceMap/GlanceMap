@@ -11,7 +11,6 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -19,6 +18,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.compass.PhoneSensorCapabilities
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
@@ -65,8 +65,8 @@ internal data class PhoneRecordingSettingsControls(
 @Composable
 internal fun rememberPhoneRecordingSettingsControls(general: MapToolsGeneralState): PhoneRecordingSettingsControls {
     val context = LocalContext.current
-    val recording by PhoneRecordingSessionStore.state.collectAsState()
-    val settings by PhoneRecordingSettingsState.state.collectAsState()
+    val recording by PhoneRecordingSessionStore.state.collectAsStateWithLifecycle()
+    val settings by PhoneRecordingSettingsState.state.collectAsStateWithLifecycle()
     val preferences = remember(context) { PhoneRecordingSettingsPreferences(context) }
 
     LaunchedEffect(context) {

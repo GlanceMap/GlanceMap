@@ -5,12 +5,12 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeGpxFile
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeMissionDayDone
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeMissionRequest
@@ -45,7 +45,7 @@ internal fun PhoneHikeTodayTab(
     inputs: PhoneHikeTodayInputs,
     callbacks: PhoneHikeTabCallbacks,
 ) {
-    val hike by hikeController.state.collectAsState()
+    val hike by hikeController.state.collectAsStateWithLifecycle()
     var planningMission by remember { mutableStateOf(false) }
     val libraryState = inputs.libraryState
     val missionPlanUiState = inputs.missionPlanUiState
@@ -76,7 +76,7 @@ private fun rememberTodayHikeSources(
     libraryState: RouteLibraryUiState,
     missionPlanUiState: MissionPlanUiState,
 ): TodayHikeSources {
-    val hike by hikeController.state.collectAsState()
+    val hike by hikeController.state.collectAsStateWithLifecycle()
     val watchTarget =
         remember(hike.model, libraryState.routes, missionPlanUiState.days) {
             hike.model?.let { model ->

@@ -21,6 +21,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceMessage
@@ -49,8 +50,8 @@ internal fun PhoneHikeWorkspace(
     routeActions: PhoneHikeRouteActions = PhoneHikeRouteActions(),
     footer: @Composable () -> Unit = {},
 ) {
-    val ui by controller.state.collectAsState()
-    val guidance by PhoneGuidanceSessionStore.state.collectAsState()
+    val ui by controller.state.collectAsStateWithLifecycle()
+    val guidance by PhoneGuidanceSessionStore.state.collectAsStateWithLifecycle()
     val lifecycle = LocalLifecycleOwner.current
     var nowMillis by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var nowElapsedMillis by remember { mutableLongStateOf(SystemClock.elapsedRealtime()) }
@@ -438,7 +439,7 @@ internal fun PhoneHikeCheckpointLibrary(
     onInspectNight: (MissionLibraryCheckpoint) -> Unit,
     onOpenHike: () -> Unit,
 ) {
-    val ui by controller.state.collectAsState()
+    val ui by controller.state.collectAsStateWithLifecycle()
     val plans = (listOfNotNull(ui.data.todayPlan) + ui.data.plans).groupBy { it.routeId }
     Column(
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(12.dp),

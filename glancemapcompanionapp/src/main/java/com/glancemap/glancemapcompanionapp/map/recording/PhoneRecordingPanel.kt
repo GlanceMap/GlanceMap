@@ -33,7 +33,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -49,6 +48,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.settings.MAX_PHONE_BACKPACK_WEIGHT_KG
 import com.glancemap.glancemapcompanionapp.map.settings.MAX_PHONE_BIKE_WEIGHT_KG
@@ -99,7 +99,7 @@ internal fun PhoneRecordingPanel(
     onGeneralSettingsChanged: (PhoneGeneralSettings) -> Unit,
 ) {
     val context = LocalContext.current
-    val recording by PhoneRecordingSessionStore.state.collectAsState()
+    val recording by PhoneRecordingSessionStore.state.collectAsStateWithLifecycle()
     val controls = rememberPhoneRecordingSettingsControls(general)
     var nowMillis by remember { mutableStateOf(System.currentTimeMillis()) }
     var activitySettingsExpanded by rememberSaveable { mutableStateOf(false) }
@@ -252,7 +252,7 @@ internal fun PhoneRecordingQuickControl(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    val recording by PhoneRecordingSessionStore.state.collectAsState()
+    val recording by PhoneRecordingSessionStore.state.collectAsStateWithLifecycle()
     val stopRecording = phoneRecordingStopAction(recording)
     val active =
         recording.session.phase == RecordingSessionPhase.RECORDING ||

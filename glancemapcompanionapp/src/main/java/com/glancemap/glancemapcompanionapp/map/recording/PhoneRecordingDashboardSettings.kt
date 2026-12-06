@@ -3,13 +3,13 @@ package com.glancemap.glancemapcompanionapp.map.recording
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolPanelColumn
@@ -22,7 +22,7 @@ internal fun PhoneRecordingDashboardSettings(general: MapToolsGeneralState) {
     val controls = rememberPhoneRecordingSettingsControls(general)
     val context = LocalContext.current
     val preferences = remember(context) { PhoneRecordingDashboardPreferences(context) }
-    val revision by PhoneRecordingDashboardChanges.revision.collectAsState()
+    val revision by PhoneRecordingDashboardChanges.revision.collectAsStateWithLifecycle()
     val pages = remember(controls.profile, revision) { preferences.load(controls.profile) }
     var selectedPage by remember(controls.profile) { mutableIntStateOf(0) }
     val index = selectedPage.coerceIn(pages.indices)

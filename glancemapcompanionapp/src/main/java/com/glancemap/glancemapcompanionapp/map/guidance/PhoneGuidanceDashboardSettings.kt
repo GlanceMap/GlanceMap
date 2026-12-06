@@ -3,13 +3,13 @@ package com.glancemap.glancemapcompanionapp.map.guidance
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.recording.removePhoneDashboardPage
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettingsPreferences
@@ -21,7 +21,7 @@ internal fun PhoneGuidanceDashboardSettings() {
     val context = LocalContext.current
     val preferences = remember(context) { PhoneGuidanceDashboardPreferences(context) }
     val profile = remember(context) { PhoneGeneralSettingsPreferences(context).load().activityProfile }
-    val revision by PhoneGuidanceDashboardChanges.revision.collectAsState()
+    val revision by PhoneGuidanceDashboardChanges.revision.collectAsStateWithLifecycle()
     val pages = remember(profile, revision) { preferences.load(profile) }
     var selectedPage by remember { mutableIntStateOf(0) }
     val index = selectedPage.coerceIn(pages.indices)

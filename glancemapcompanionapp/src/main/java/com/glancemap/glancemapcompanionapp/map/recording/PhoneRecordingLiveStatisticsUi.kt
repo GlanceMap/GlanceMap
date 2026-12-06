@@ -15,7 +15,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -27,6 +26,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
@@ -67,7 +67,7 @@ internal fun PhoneRecordingLiveStatisticsGrid(
                 }
         }
     }
-    val steps by PhoneRecordingSessionStore.steps.collectAsState()
+    val steps by PhoneRecordingSessionStore.steps.collectAsStateWithLifecycle()
     val stepCount = steps.count.takeIf { steps.generation == recording.session.generation }
     val statistics = phoneRecordingLiveStatistics(recording, track, nowMillis, stepCount)
     val context = LocalContext.current
@@ -94,7 +94,7 @@ private fun PhoneRecordingDashboardGrid(
 ) {
     val context = LocalContext.current
     val dashboardPreferences = remember(context) { PhoneRecordingDashboardPreferences(context) }
-    val dashboardRevision by PhoneRecordingDashboardChanges.revision.collectAsState()
+    val dashboardRevision by PhoneRecordingDashboardChanges.revision.collectAsStateWithLifecycle()
     val pages = remember(profile, dashboardRevision) { dashboardPreferences.load(profile) }
     val metricsByLabel = metrics.associateBy { it.label }
     var selectedPage by remember(profile) { mutableIntStateOf(-1) }

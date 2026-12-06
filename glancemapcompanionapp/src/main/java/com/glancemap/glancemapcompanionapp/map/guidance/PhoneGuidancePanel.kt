@@ -32,7 +32,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -47,6 +46,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.layers.summary
 import com.glancemap.glancemapcompanionapp.map.recording.PhoneMapLocationContext
@@ -66,7 +66,7 @@ import com.glancemap.trailcore.guidance.message
 @Suppress("CyclomaticComplexMethod", "LongMethod")
 internal fun PhoneGuidancePanel() {
     val context = LocalContext.current
-    val ui by PhoneGuidanceSessionStore.state.collectAsState()
+    val ui by PhoneGuidanceSessionStore.state.collectAsStateWithLifecycle()
     val metric = remember(context) { PhoneGeneralSettingsPreferences(context).load().isMetric }
     val locationPermissionLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
@@ -301,7 +301,7 @@ internal fun PhoneGuidanceQuickControl(
     onExpandedChange: (Boolean) -> Unit,
 ) {
     val context = LocalContext.current
-    val ui by PhoneGuidanceSessionStore.state.collectAsState()
+    val ui by PhoneGuidanceSessionStore.state.collectAsStateWithLifecycle()
     val metric = remember(context) { PhoneGeneralSettingsPreferences(context).load().isMetric }
     val visible = ui.session != null
     val guidance = ui.guidance
@@ -310,7 +310,7 @@ internal fun PhoneGuidanceQuickControl(
         if (!visible) onExpandedChange(false)
     }
     if (!visible) return
-    val revision by PhoneGuidanceFeedbackChanges.revision.collectAsState()
+    val revision by PhoneGuidanceFeedbackChanges.revision.collectAsStateWithLifecycle()
     val settings = remember(context, revision) { PhoneGuidanceFeedbackPreferences(context).load() }
     if (!phoneGuidancePopupVisible(settings, ui)) {
         if (settings.mapProgressEnabled) PhoneGuidanceMapProgress(ui, metric)

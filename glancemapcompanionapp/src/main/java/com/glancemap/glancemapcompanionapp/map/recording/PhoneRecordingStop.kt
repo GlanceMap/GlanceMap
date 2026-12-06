@@ -9,7 +9,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -21,6 +20,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettingsPreferences
 import com.glancemap.glancemapcompanionapp.routes.RecordedActivityStatistics
@@ -115,7 +115,7 @@ private fun PhoneRecordingStopRecapDialog(
     val context = LocalContext.current
     val settings = remember(context) { PhoneGeneralSettingsPreferences(context).load() }
     val stoppedAtMillis = remember(recording.session.generation) { System.currentTimeMillis() }
-    val steps by PhoneRecordingSessionStore.steps.collectAsState()
+    val steps by PhoneRecordingSessionStore.steps.collectAsStateWithLifecycle()
     val stepCount = steps.count.takeIf { steps.generation == recording.session.generation }
     // The prompt pauses recording, so the recap reflects the track at the moment Stop was pressed.
     val statistics by produceState<RecordedActivityStatistics?>(null, recording.pointsRevision, settings) {

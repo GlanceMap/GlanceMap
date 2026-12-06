@@ -4,12 +4,12 @@ import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.Stable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryGpxPicker
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryItem
@@ -69,7 +69,7 @@ internal fun PhoneHikeGpxPickerHost(
 ) {
     if (picker.show) {
         val gpxModel: PhoneMapGpxViewModel = viewModel()
-        val gpxState by gpxModel.uiState.collectAsState()
+        val gpxState by gpxModel.uiState.collectAsStateWithLifecycle()
         PhoneLibraryGpxPicker(
             state = routeLibraryUiState,
             gpxItems = gpxState.items,

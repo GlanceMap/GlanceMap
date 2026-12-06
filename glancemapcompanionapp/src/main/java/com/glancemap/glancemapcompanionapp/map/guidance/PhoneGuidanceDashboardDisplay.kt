@@ -8,13 +8,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.measure.formatPhoneMapElevation
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
@@ -31,7 +31,7 @@ internal fun PhoneGuidanceDashboardDisplay(
     profile: PhoneActivityProfile,
 ) {
     val preferences = remember(context) { PhoneGuidanceDashboardPreferences(context) }
-    val revision by PhoneGuidanceDashboardChanges.revision.collectAsState()
+    val revision by PhoneGuidanceDashboardChanges.revision.collectAsStateWithLifecycle()
     val pages = remember(profile, revision) { preferences.load(profile) }
     var selectedPage by remember { mutableIntStateOf(0) }
     val index = selectedPage.coerceIn(pages.indices)

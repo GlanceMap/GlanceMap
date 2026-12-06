@@ -33,7 +33,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
@@ -52,6 +51,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingSessionStore
 import com.glancemap.glancemapcompanionapp.map.recording.phoneRecordingActiveColor
@@ -122,7 +122,7 @@ internal fun MapNewActionStrip(
     startRecording: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val recording by PhoneRecordingSessionStore.state.collectAsState()
+    val recording by PhoneRecordingSessionStore.state.collectAsStateWithLifecycle()
     val choose: (() -> Unit) -> Unit = { action ->
         actions.onToggleLauncher()
         action()
