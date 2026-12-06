@@ -1,6 +1,7 @@
 package com.glancemap.glancemapcompanionapp.map.gpx
 
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryOrganization
+import com.glancemap.glancemapcompanionapp.library.PhoneLibraryRouteSortFacts
 import com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingUiState
 import com.glancemap.glancemapcompanionapp.routes.RecordedActivityStatistics
 import com.glancemap.trailcore.geo.GeoPoint
@@ -29,6 +30,8 @@ internal data class PhoneMapGpxItem(
     val isRecording: Boolean = false,
     val libraryKey: String = "gpx/$id",
     val activityStatistics: RecordedActivityStatistics? = null,
+    /** Lets an unmoved route take its preset folder's appearance; null keeps the saved placement only. */
+    val sortFacts: PhoneLibraryRouteSortFacts? = null,
 ) {
     init {
         require(id.isNotBlank())
@@ -74,6 +77,7 @@ internal data class PhoneMapGpxSource(
     val displayName: String,
     val isRecording: Boolean = false,
     val libraryKey: String = "gpx/$id",
+    val sortFacts: PhoneLibraryRouteSortFacts? = null,
 ) {
     init {
         require(id.isNotBlank())
@@ -129,12 +133,13 @@ internal fun List<PhoneMapGpxOverlay>.withAppearance(
     generalSettings: PhoneMapGpxSettings,
     organization: PhoneLibraryOrganization,
 ): List<PhoneMapGpxOverlay> {
-    val keysById = items.associate { it.id to it.libraryKey }
+    val itemsById = items.associateBy(PhoneMapGpxItem::id)
     return map { overlay ->
-        val key = keysById[overlay.id] ?: "gpx/${overlay.id}"
+        val item = itemsById[overlay.id]
+        val key = item?.libraryKey ?: "gpx/${overlay.id}"
         val settings =
             customization
-                .settingsForFile(key, generalSettings, organization)
+                .settingsForFile(key, generalSettings, organization, item?.sortFacts)
                 .takeIf { it != generalSettings }
         if (overlay.settings == settings) overlay else overlay.copy(settings = settings)
     }

@@ -196,6 +196,13 @@ internal const val PHONE_GPX_SETTINGS_PREFERENCES_NAME = "phone_gpx_settings"
 internal const val PHONE_GPX_CUSTOMIZATION_KEY = "appearance_customization"
 
 internal const val DEFAULT_PHONE_GPX_TRACK_COLOR_ARGB: Int = 0xFFFF00FF.toInt()
+internal const val PHONE_GPX_BLUE_ARGB: Int = 0xFF0000FF.toInt()
+internal const val PHONE_GPX_ORANGE_ARGB: Int = 0xFFFFA500.toInt()
+internal const val PHONE_GPX_RED_ARGB: Int = 0xFFFF0000.toInt()
+
+/** The solid track colours the appearance editors offer, in the order they are shown. */
+internal val PHONE_GPX_COLOR_PALETTE_ARGB: List<Int> =
+    listOf(DEFAULT_PHONE_GPX_TRACK_COLOR_ARGB, PHONE_GPX_BLUE_ARGB, PHONE_GPX_ORANGE_ARGB, PHONE_GPX_RED_ARGB)
 internal const val DEFAULT_PHONE_GPX_TRACK_WIDTH = 8f
 internal const val DEFAULT_PHONE_GPX_TRACK_OPACITY_PERCENT = 70
 internal const val MIN_PHONE_GPX_TRACK_WIDTH = 1f

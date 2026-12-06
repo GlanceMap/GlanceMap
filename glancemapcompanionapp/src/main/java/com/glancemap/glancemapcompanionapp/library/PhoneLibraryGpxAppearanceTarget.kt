@@ -7,10 +7,12 @@ import com.glancemap.glancemapcompanionapp.map.gpx.PhoneGpxAppearanceOverrideDia
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsGpxState
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsPanelActions
 
+/** [parentId] is the folder it inherits from: a file's shown folder, including its preset, or a folder's parent. */
 internal data class PhoneLibraryGpxAppearanceTarget(
     val key: String,
     val title: String,
     val isFolder: Boolean,
+    val parentId: String?,
 )
 
 @Composable
@@ -22,15 +24,14 @@ internal fun LibraryGpxAppearanceDialog(
     onDismiss: () -> Unit,
 ) {
     val customization = state.customization
-    val parentId =
-        if (target.isFolder) organization.folder(target.key)?.parentId else organization.entries[target.key]?.folderId
     val overrides = if (target.isFolder) customization.folderStyles else customization.fileStyles
+    val current = if (target.isFolder) customization.folderStyle(target.key) else overrides[target.key]
     PhoneGpxAppearanceOverrideDialog(
         title = target.title,
         state =
             PhoneGpxAppearanceEditState(
-                customization.settingsForFolder(parentId, state.settings, organization),
-                overrides[target.key] ?: PhoneGpxAppearanceOverride(),
+                customization.settingsForFolder(target.parentId, state.settings, organization),
+                current ?: PhoneGpxAppearanceOverride(),
             ),
         onSave = { style ->
             val next = overrides + (target.key to style)

@@ -63,12 +63,7 @@ internal data class PhoneLibraryOrganization(
     fun entry(item: PhoneLibraryItem): PhoneLibraryEntryOrganization {
         val entry = storedEntry(item)
         val activity = entry.activity ?: item.defaultActivity()
-        val folderId =
-            if (entry.hasChosenFolder) {
-                entry.folderId
-            } else {
-                item.presetRouteFolder(activity)?.id?.takeIf { folder(it) != null }
-            }
+        val folderId = folderIdForFile(item.organizationKey(), item.routeSortFacts())
         return entry.copy(activity = activity, folderId = folderId)
     }
 
@@ -197,12 +192,10 @@ internal fun PhoneLibraryItem.organizationKey(): String =
     }
 
 /** Recordings carry their profile (`gmap:activityProfile`); everything else defaults to Hike. */
-internal fun PhoneLibraryItem.defaultActivity(): PhoneLibraryActivity =
-    if (this is PhoneLibraryItem.Gpx && route.activityProfile.equals("BIKE", ignoreCase = true)) {
-        PhoneLibraryActivity.BIKE
-    } else {
-        PhoneLibraryActivity.HIKE
-    }
+internal fun PhoneLibraryItem.defaultActivity(): PhoneLibraryActivity {
+    val facts = routeSortFacts() ?: return PhoneLibraryActivity.HIKE
+    return facts.defaultActivity
+}
 
 internal fun PhoneLibraryItem.gpxKind(): PhoneLibraryGpxKind? =
     when (this) {

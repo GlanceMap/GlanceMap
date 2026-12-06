@@ -162,9 +162,17 @@ private fun LibraryFolderMenu(
             Icon(Icons.Filled.MoreVert, stringResource(R.string.library_folder_options))
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            if (folder.category == PhoneLibraryFilter.GPX) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.gpx_appearance_customize)) },
+                    onClick = {
+                        expanded = false
+                        actions.onFolderGpxAppearance(folder)
+                    },
+                )
+            }
             if (folder.preset != null) {
-                // Routes sort into preset folders without a saved folder, so folder appearance would not reach
-                // them; presets keep only this note until appearance follows automatic sorting.
+                // Presets keep their appearance choice; rename and delete give way to this note.
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.library_preset_folder_fixed)) },
                     enabled = false,
@@ -186,15 +194,6 @@ private fun LibraryUserFolderMenuItems(
     onClose: () -> Unit,
 ) {
     val folder = row.folder
-    if (folder.category == PhoneLibraryFilter.GPX) {
-        DropdownMenuItem(
-            text = { Text(stringResource(R.string.gpx_appearance_customize)) },
-            onClick = {
-                onClose()
-                actions.onFolderGpxAppearance(folder)
-            },
-        )
-    }
     DropdownMenuItem(
         text = { Text(stringResource(R.string.map_content_action_rename)) },
         enabled = actions.organization.enabled,
