@@ -43,7 +43,7 @@ class PhoneMapDiscoveryPanelIntegrationTest {
         compose.setContent {
             MaterialTheme {
                 PhoneMapDiscoveryPanel(
-                    viewModel = viewModel<TrailDiscoveryViewModel>(),
+                    viewModel = viewModel<TrailDiscoveryViewModel>(factory = TrailDiscoveryViewModel.Factory),
                     camera = defaultPhoneMapCamera,
                     slots =
                         PhoneMapDiscoveryPanelSlots(

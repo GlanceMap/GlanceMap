@@ -103,7 +103,7 @@ internal fun MissionLibraryHost(
     pois: PhoneMapPoiViewModel,
 ) {
     val library: MissionLibraryViewModel = viewModel()
-    val gpx: PhoneMapGpxViewModel = viewModel()
+    val gpx: PhoneMapGpxViewModel = viewModel(factory = PhoneMapGpxViewModel.Factory)
     LaunchedEffect(missions, library) { missions.uiState.collect(library::onMissionState) }
     LaunchedEffect(library, gpx, pois) {
         library.mapChanges.collect { change ->

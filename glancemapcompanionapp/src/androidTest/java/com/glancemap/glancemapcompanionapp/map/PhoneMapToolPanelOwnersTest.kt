@@ -62,7 +62,7 @@ class PhoneMapToolPanelOwnersTest {
                         offlineTheme = remember { mutableStateOf(PhoneOfflineThemeCatalog.defaultConfig) },
                         terrainVersion = remember { mutableStateOf(0L) },
                         terrain = terrain,
-                        gpxViewModel = viewModel<PhoneMapGpxViewModel>(),
+                        gpxViewModel = viewModel<PhoneMapGpxViewModel>(factory = PhoneMapGpxViewModel.Factory),
                         gpxUi = remember { mutableStateOf(PhoneMapGpxUiState()) },
                         gpxSettings = remember { mutableStateOf(PhoneMapGpxSettings()) },
                         routeAnalysis = analysis,
