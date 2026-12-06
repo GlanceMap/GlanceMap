@@ -12,15 +12,20 @@ import kotlinx.coroutines.sync.withLock
 import java.io.IOException
 
 internal class PhoneLibraryOrganizationStore(
-    context: Context,
+    private val preferences: SharedPreferences,
+    /** A preset folder's name in the current language, from its string resource. */
+    private val presetName: (Int) -> String,
 ) {
-    private val preferences = context.getSharedPreferences("phone_library_organization", Context.MODE_PRIVATE)
-    private val resources = context.resources
+    constructor(context: Context) : this(
+        context.getSharedPreferences("phone_library_organization", Context.MODE_PRIVATE),
+        context.resources::getString,
+    )
+
     private val gson = Gson()
 
     /** Preset folders get their name in the current language; their saved name is never shown. */
     private fun PhoneLibraryOrganization.localized(): PhoneLibraryOrganization {
-        val names = { preset: PhoneLibraryPresetFolder -> resources.getString(preset.label) }
+        val names = { preset: PhoneLibraryPresetFolder -> presetName(preset.label) }
         return withPresetFolders(names)
     }
 

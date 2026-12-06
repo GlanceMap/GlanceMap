@@ -42,7 +42,7 @@ internal fun PhoneGpxOpenHost(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val model: PhoneGpxOpenViewModel = viewModel()
-    val libraryModel: PhoneLibraryViewModel = viewModel()
+    val libraryModel: PhoneLibraryViewModel = viewModel(factory = PhoneLibraryViewModel.Factory)
     val gpxModel: PhoneMapGpxViewModel = viewModel(factory = PhoneMapGpxViewModel.Factory)
     val state by model.uiState.collectAsStateWithLifecycle()
     val library by libraryModel.uiState.collectAsStateWithLifecycle()

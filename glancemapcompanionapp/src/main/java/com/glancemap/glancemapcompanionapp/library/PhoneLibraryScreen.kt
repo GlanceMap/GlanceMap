@@ -36,7 +36,7 @@ internal fun PhoneLibraryScreen(
     searchOpen: Boolean = false,
     checkpointsContent: @Composable () -> Unit = {},
 ) {
-    val model: PhoneLibraryViewModel = viewModel()
+    val model: PhoneLibraryViewModel = viewModel(factory = PhoneLibraryViewModel.Factory)
     val local by model.uiState.collectAsStateWithLifecycle()
     val sourceItems =
         remember(routes.routes, local.items, mapState.gpx.items, mapState.poi.sources, mapState.maps.offlineMaps) {

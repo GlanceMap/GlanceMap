@@ -2,18 +2,16 @@ package com.glancemap.glancemapcompanionapp.library
 
 import android.app.Application
 import android.net.Uri
-import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMapStore
-import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleStore
-import com.glancemap.glancemapcompanionapp.map.offline.bundle.phoneOfflineBundleHealth
-import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorage
-import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorageLocation
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryUpdates
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -22,12 +20,6 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.IOException
 import java.util.UUID
-
-/**
- * Elevation archives are decompressed on the CPU during the integrity check; four workers shorten
- * the first scan on current phones without taking every core from the UI.
- */
-private const val OFFLINE_DATA_CHECK_PARALLELISM = 4
 
 internal data class PhoneLibraryLocalState(
     val items: List<PhoneLibraryItem> = emptyList(),
@@ -39,20 +31,20 @@ internal data class PhoneLibraryLocalState(
 )
 
 internal class PhoneLibraryViewModel(
-    application: Application,
-) : AndroidViewModel(application) {
-    private val storage = PhoneOfflineStorage(application)
-    private val maps = PhoneOfflineMapStore(application)
-    private val bundles = PhoneOfflineBundleStore(application)
+    deps: PhoneLibraryDependencies,
+) : ViewModel() {
+    private val items = deps.items
+    private val importOfflineFiles = deps.importOfflineFiles
+    private val text = deps.text
+    private val importResultText = deps.importResultText
+    private val io = deps.io
     private val state = MutableStateFlow(PhoneLibraryLocalState())
     val uiState = state.asStateFlow()
     private var refreshJob: Job? = null
 
     // One scan at a time: a cancelled scan stops at its next file, and the next one reuses its checks.
     private val scanMutex = Mutex()
-    private val offlineChecks =
-        PhoneOfflineDataCheckCache(java.io.File(application.noBackupFilesDir, "phone-offline-data-checks.json"))
-    private val organizationStore = PhoneLibraryOrganizationStore(application)
+    private val organizationStore = deps.organizationStore
     private val organizationMutex = Mutex()
 
     init {
@@ -68,7 +60,7 @@ internal class PhoneLibraryViewModel(
         viewModelScope.launch {
             organizationMutex.withLock {
                 try {
-                    val organization = withContext(Dispatchers.IO) { organizationStore.load() }
+                    val organization = withContext(io) { organizationStore.load() }
                     state.value = state.value.copy(organization = organization, organizationReady = true)
                 } catch (_: IOException) {
                     organizationError(R.string.library_organization_load_error)
@@ -106,7 +98,7 @@ internal class PhoneLibraryViewModel(
             organizationMutex.withLock {
                 if (!state.value.organizationReady) return@withLock
                 try {
-                    val next = withContext(Dispatchers.IO) { organizationStore.update(update) }
+                    val next = withContext(io) { organizationStore.update(update) }
                     state.value = state.value.copy(organization = next, message = null)
                 } catch (_: IOException) {
                     organizationError(R.string.library_organization_save_error)
@@ -120,7 +112,7 @@ internal class PhoneLibraryViewModel(
     }
 
     private fun organizationError(message: Int) {
-        state.value = state.value.copy(message = getApplication<Application>().getString(message))
+        state.value = state.value.copy(message = text(message))
     }
 
     fun importOfflineFiles(
@@ -133,22 +125,17 @@ internal class PhoneLibraryViewModel(
         viewModelScope.launch {
             try {
                 val result =
-                    withContext(Dispatchers.IO) {
-                        importPhoneLibraryOfflineFiles(getApplication(), uris, section)
+                    withContext(io) {
+                        importOfflineFiles(uris, section)
                     }
                 onDataChanged()
                 state.value =
                     state.value.copy(
                         message =
                             if (result.hasError) {
-                                getApplication<Application>().getString(R.string.library_offline_import_error)
+                                text(R.string.library_offline_import_error)
                             } else {
-                                getApplication<Application>().getString(
-                                    R.string.library_offline_import_result,
-                                    result.added,
-                                    result.reused,
-                                    result.invalid,
-                                )
+                                importResultText(result.added, result.reused, result.invalid)
                             },
                     )
                 refresh()
@@ -162,70 +149,6 @@ internal class PhoneLibraryViewModel(
         }
     }
 
-    @Suppress("LongMethod") // Keeps the existing branch order unchanged.
-    private suspend fun loadItems(scan: Job?): List<PhoneLibraryItem> {
-        val installed = bundles.list()
-        // Check new or changed files together first; the listing below then reads cached results.
-        offlineChecks.checkUncached(
-            phoneLibraryOfflineDataFiles(storage.elevationDirectory(), storage.routingDirectory()),
-            parallelism = OFFLINE_DATA_CHECK_PARALLELISM,
-        ) { file, section ->
-            scan?.ensureActive()
-            checkPhoneLibraryOfflineFile(file, section)
-        }
-        val root = storage.activeRoot().absolutePath
-        val internalRoot = getApplication<Application>().filesDir.absolutePath
-        val location =
-            if (root == internalRoot || root.startsWith(internalRoot + java.io.File.separator)) {
-                PhoneOfflineStorageLocation.INTERNAL
-            } else {
-                PhoneOfflineStorageLocation.EXTERNAL
-            }
-        val data =
-            discoverPhoneLibraryOfflineData(
-                storage.elevationDirectory(),
-                storage.routingDirectory(),
-                installed,
-                location,
-            ) { file, section ->
-                scan?.ensureActive()
-                offlineChecks.isUsable(file) { checkPhoneLibraryOfflineFile(it, section) }
-            }
-        offlineChecks.save(data.mapTo(HashSet()) { it.file.absolutePath })
-        val verified = data.associate { it.file.absolutePath to it.isUsable }
-        val areas =
-            installed.map { bundle ->
-                val health =
-                    phoneOfflineBundleHealth(
-                        getApplication(),
-                        maps,
-                        bundle,
-                        bundles.findRecovery(bundle.areaId),
-                        verified,
-                    )
-                PhoneLibraryItem.Bundle(
-                    bundle,
-                    health,
-                    maps.findValidBundleMap(bundle.mapFileName),
-                    phoneLibraryBundleCapabilities(bundle, health, data),
-                )
-            }
-        return receivedPhoneLibraryFiles(storage.watchGpxExportsDirectory()) +
-            maps.discover().map { map ->
-                val previous =
-                    state.value.items
-                        .filterIsInstance<PhoneLibraryItem.OfflineMap>()
-                        .firstOrNull { it.map.rendererIdentity == map.rendererIdentity }
-                val bounds = previous?.coverage?.bounds ?: readLibraryMapBounds(map)
-                PhoneLibraryItem.OfflineMap(
-                    map,
-                    map.file.length(),
-                    phoneLibraryMapCoverage(bounds, data).copy(fileStamp = phoneLibraryMapFileStamp(map.file)),
-                )
-            } + areas +
-            data
-    }
-
     fun refresh() {
         refreshJob?.cancel()
         refreshJob =
@@ -234,11 +157,11 @@ internal class PhoneLibraryViewModel(
                 try {
                     val items =
                         scanMutex.withLock {
-                            withContext(Dispatchers.IO) {
+                            withContext(io) {
                                 try {
-                                    loadItems(coroutineContext[Job])
+                                    items.load({ state.value.items }, coroutineContext[Job])
                                 } finally {
-                                    offlineChecks.save()
+                                    items.saveChecks()
                                 }
                             }
                         }
@@ -255,7 +178,36 @@ internal class PhoneLibraryViewModel(
         state.value =
             state.value.copy(
                 isLoading = false,
-                message = getApplication<Application>().getString(message),
+                message = text(message),
             )
     }
+
+    companion object {
+        val Factory =
+            viewModelFactory {
+                initializer { PhoneLibraryViewModel(phoneLibraryDependencies(checkNotNull(this[APPLICATION_KEY]))) }
+            }
+    }
 }
+
+/** What [PhoneLibraryViewModel] reads or changes outside itself; tests pass in-memory stand-ins. */
+internal class PhoneLibraryDependencies(
+    val organizationStore: PhoneLibraryOrganizationStore,
+    val items: PhoneLibraryItemSource,
+    val importOfflineFiles: (List<Uri>, PhoneLibraryOfflineSection) -> PhoneLibraryOfflineImportResult,
+    val text: (Int) -> String,
+    /** The import summary: files added, reused and invalid. */
+    val importResultText: (added: Int, reused: Int, invalid: Int) -> String,
+    val io: CoroutineDispatcher = Dispatchers.IO,
+)
+
+internal fun phoneLibraryDependencies(application: Application): PhoneLibraryDependencies =
+    PhoneLibraryDependencies(
+        organizationStore = PhoneLibraryOrganizationStore(application),
+        items = PhoneLibraryItemsLoader(application),
+        importOfflineFiles = { uris, section -> importPhoneLibraryOfflineFiles(application, uris, section) },
+        text = application::getString,
+        importResultText = { added, reused, invalid ->
+            application.getString(R.string.library_offline_import_result, added, reused, invalid)
+        },
+    )
