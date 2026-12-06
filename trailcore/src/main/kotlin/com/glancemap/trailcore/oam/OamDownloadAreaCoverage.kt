@@ -1,4 +1,4 @@
-package com.glancemap.glancemapwearos.presentation.features.download
+package com.glancemap.trailcore.oam
 
 import kotlin.math.cos
 
@@ -104,7 +104,7 @@ internal object OamDownloadCoverageCatalog {
     }
 }
 
-internal fun OamDownloadCatalog.areasForLocation(
+fun OamDownloadCatalog.areasForLocation(
     latitude: Double,
     longitude: Double,
 ): List<OamDownloadArea> =

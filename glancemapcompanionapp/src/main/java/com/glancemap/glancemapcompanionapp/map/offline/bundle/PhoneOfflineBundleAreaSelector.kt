@@ -9,6 +9,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
@@ -29,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.trailcore.oam.OamDownloadArea
 import com.glancemap.trailcore.oam.OamDownloadCatalog
+import com.glancemap.trailcore.oam.areasForLocation
 
 @Suppress(
     "CyclomaticComplexMethod",
@@ -72,6 +74,7 @@ internal fun PhoneOfflineBundleAreaSelector(
     )
     LazyColumn(modifier = Modifier.heightIn(max = listMaxHeight)) {
         if (!showingAreaResults) {
+            phoneOfflineBundleSuggestedGroup(selectorState, onAreaSelected)
             val (countryFolders, regionFolders) =
                 areaFolders.partition { (folder, _) -> folder in PHONE_BUNDLE_COUNTRY_FOLDERS }
             phoneOfflineBundleFolderGroup(
@@ -161,6 +164,49 @@ internal fun PhoneOfflineBundleAreaSelector(
     }
 }
 
+/**
+ * The areas covering the user's location, smallest first, above the folders, like the watch's suggested
+ * bundles. Nothing shows without a location, so the manual list stays as it was.
+ */
+private fun LazyListScope.phoneOfflineBundleSuggestedGroup(
+    selectorState: PhoneOfflineBundleSelectorState,
+    onAreaSelected: (String) -> Unit,
+) {
+    if (selectorState.suggestedAreas.isEmpty()) return
+    item(key = "suggested-label") {
+        Text(text = stringResource(R.string.map_bundle_suggested_for_location), modifier = Modifier.fillMaxWidth())
+    }
+    items(selectorState.suggestedAreas, key = { "suggested-${it.id}" }) { area ->
+        ListItem(
+            headlineContent = { Text(area.region) },
+            supportingContent = {
+                Text(stringResource(R.string.map_bundle_area_sizes, area.mapSizeLabel, area.poiSizeLabel))
+            },
+            leadingContent = { Icon(imageVector = Icons.Filled.MyLocation, contentDescription = null) },
+            trailingContent = {
+                if (area.id == selectorState.selectedAreaId) {
+                    Icon(
+                        imageVector = Icons.Filled.Check,
+                        contentDescription = stringResource(R.string.map_bundle_area_selected),
+                    )
+                }
+            },
+            modifier = Modifier.fillMaxWidth().clickable { onAreaSelected(area.id) },
+        )
+    }
+}
+
+/** The bundle areas covering a location, or none when the location is unknown. */
+internal fun phoneOfflineBundleSuggestedAreas(
+    latitude: Double?,
+    longitude: Double?,
+): List<OamDownloadArea> =
+    if (latitude == null || longitude == null) {
+        emptyList()
+    } else {
+        OamDownloadCatalog.areasForLocation(latitude, longitude)
+    }
+
 private fun LazyListScope.phoneOfflineBundleFolderGroup(
     label: String,
     folders: List<Pair<String, List<OamDownloadArea>>>,
@@ -201,4 +247,6 @@ internal data class PhoneOfflineBundleSelectorState(
     val selectedAreaFolder: String?,
     val installedAreaIds: Set<String>,
     val statusByAreaId: Map<String, PhoneOfflineBundleHealth>,
+    /** The areas covering the user's location, shown first; empty without a location. */
+    val suggestedAreas: List<OamDownloadArea> = emptyList(),
 )

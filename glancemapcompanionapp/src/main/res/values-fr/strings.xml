@@ -376,6 +376,7 @@ Pourquoi cela serait utile :
     <string name="map_bundle_area_selected">"Sélectionné"</string>
     <string name="map_bundle_countries">"Pays"</string>
     <string name="map_bundle_regions">"Régions"</string>
+    <string name="map_bundle_suggested_for_location">"Suggestions pour votre position"</string>
     <string name="map_bundle_back_to_folders">"Toutes les régions"</string>
     <string name="map_bundle_action_download">"Télécharger un pack"</string>
     <string name="map_bundle_action_pause">"Pause"</string>

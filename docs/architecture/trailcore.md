@@ -24,6 +24,15 @@ estimate as the timeline. Gaps between GPX points longer than 300 s are split so
 segment cap does not distort sparse routed GPX. `plannedDayEnergyKcal` adds a 24-hour resting
 baseline for food planning. The recording model itself is unchanged.
 
+`com.glancemap.trailcore.oam` holds the OpenAndroMaps bundle catalog (`OamDownloadCatalog`) and,
+since change 12, its coverage lookup (`OamDownloadAreaCoverage.kt`): bundled, simplified OAM clip
+polygons and `OamDownloadCatalog.areasForLocation`, which returns at most three areas whose polygon
+contains a coordinate, smallest first, and none for an invalid coordinate. It moved unchanged from
+the watch's download feature. The watch's nearby-bundle suggestion calls it as before, and the
+phone's offline bundle dialog uses it to list the areas covering the map's current location above
+the country and region folders. Without a location fix or permission the phone shows no
+suggestion, and its manual list is unchanged.
+
 The watch guidance layer adapts its Mapsforge `LatLong` values at its boundary and delegates
 geometry calculations to `:trailcore`. The companion uses the profile layer while importing its
 private GPX route library. The phone library also calculates profiles for selected-folder and received

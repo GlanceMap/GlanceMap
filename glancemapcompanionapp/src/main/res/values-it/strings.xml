@@ -140,6 +140,7 @@
     <string name="map_bundle_area_selected">"Selezionato"</string>
     <string name="map_bundle_countries">"Paesi"</string>
     <string name="map_bundle_regions">"Regioni"</string>
+    <string name="map_bundle_suggested_for_location">"Suggerimenti per la tua posizione"</string>
     <string name="map_bundle_back_to_folders">"Tutte le regioni"</string>
     <string name="map_bundle_action_download">"Scarica pacchetto"</string>
     <string name="map_bundle_action_pause">"Pausa"</string>

@@ -864,6 +864,7 @@
     <string name="map_bundle_area_selected">Selected</string>
     <string name="map_bundle_countries">Countries</string>
     <string name="map_bundle_regions">Regions</string>
+    <string name="map_bundle_suggested_for_location">Suggested for your location</string>
     <string name="map_bundle_folder_area_count">%1$d areas</string>
     <string name="map_bundle_folder_area_count_selected">%1$d areas · selected</string>
     <string name="map_bundle_back_to_folders">All regions</string>

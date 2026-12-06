@@ -61,6 +61,7 @@ internal fun PhoneOfflineBundleDialog(
     initialDemSource: PhoneOfflineDemSource = PhoneOfflineDemSource.DEFAULT,
     initialAreaId: String? = null,
     initialIncludeRouting: Boolean = true,
+    suggestedAreas: List<OamDownloadArea> = emptyList(),
 ) {
     var query by remember { mutableStateOf("") }
     var selectedAreaId by remember(initialAreaId) { mutableStateOf(initialAreaId) }
@@ -127,6 +128,7 @@ internal fun PhoneOfflineBundleDialog(
             selectedAreaFolder = selectedAreaFolder,
             installedAreaIds = uiState.installedAreaIds,
             statusByAreaId = uiState.statusByAreaId,
+            suggestedAreas = suggestedAreas,
         )
 
     if (showingBundleContent && canEditBundleContents) {
