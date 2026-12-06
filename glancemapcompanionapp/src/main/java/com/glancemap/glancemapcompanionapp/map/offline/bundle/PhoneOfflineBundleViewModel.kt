@@ -1,13 +1,17 @@
 package com.glancemap.glancemapcompanionapp.map.offline.bundle
 
 import android.app.Application
-import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMapStore
 import com.glancemap.glancemapcompanionapp.map.phoneMapDataSelection
 import com.glancemap.trailcore.oam.OamDownloadCatalog
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -65,17 +69,18 @@ internal data class PhoneOfflineBundleUiState(
 /** Keeps the temporary bundle dialog independent of the companion map renderer and storage UI. */
 @Suppress("TooManyFunctions") // Splitting this type is a separate refactor; lint cleanup keeps it intact.
 internal class PhoneOfflineBundleViewModel(
-    application: Application,
-) : AndroidViewModel(application) {
-    private val bundleStore = PhoneOfflineBundleStore(application)
-    private val mapStore = PhoneOfflineMapStore(application)
-    private val downloader = PhoneOfflineBundleDownloader(application, bundleStore = bundleStore)
-    private val downloadClient = PhoneOfflineBundleDownloadClient(application)
+    deps: PhoneOfflineBundleDependencies,
+) : ViewModel() {
+    private val installed = deps.installed
+    private val checkBundleUpdates = deps.checkUpdates
+    private val downloadClient = deps.downloads
+    private val downloadState = deps.downloadState
+    private val io = deps.io
     private val _uiState = MutableStateFlow(PhoneOfflineBundleUiState())
     val uiState: StateFlow<PhoneOfflineBundleUiState> = _uiState.asStateFlow()
 
     init {
-        PhoneOfflineBundleDownloadRuntime.state
+        downloadState
             .onEach(::handleDownloadState)
             .launchIn(viewModelScope)
         refreshInstalledBundles()
@@ -94,7 +99,7 @@ internal class PhoneOfflineBundleViewModel(
         source: PhoneOfflineDemSource,
     ): Boolean {
         if ((!includeElevation && !includeRouting) || downloadClient.hasSavedOperation()) return false
-        val existing = bundleStore.list().firstOrNull { it.mapFileName == map.displayName }
+        val existing = installed.list().firstOrNull { it.mapFileName == map.displayName }
         downloadClient.start(phoneMapDataSelection(map, existing, includeElevation, includeRouting, source))
         return true
     }
@@ -116,12 +121,12 @@ internal class PhoneOfflineBundleViewModel(
     fun refreshInstalledBundles() {
         viewModelScope.launch {
             val statuses =
-                withContext(Dispatchers.IO) {
+                withContext(io) {
                     bundleStatuses()
                 }
             _uiState.value =
                 _uiState.value.copy(
-                    installedBundles = bundleStore.list(),
+                    installedBundles = installed.list(),
                     installedAreaIds = statuses.completeAreaIds(),
                     statusByAreaId = statuses,
                 )
@@ -132,8 +137,8 @@ internal class PhoneOfflineBundleViewModel(
         if (isDownloadActive() || _uiState.value.isCheckingUpdates) return
         viewModelScope.launch {
             val bundles =
-                withContext(Dispatchers.IO) {
-                    bundleStore.list()
+                withContext(io) {
+                    installed.list()
                 }
             _uiState.update {
                 it.copy(
@@ -144,7 +149,7 @@ internal class PhoneOfflineBundleViewModel(
             }
             val checks =
                 bundles.map { bundle ->
-                    runCatching { downloader.checkBundleUpdates(bundle) }
+                    runCatching { checkBundleUpdates(bundle) }
                         .onFailure { if (it is CancellationException) throw it }
                         .getOrElse {
                             PhoneOfflineBundleUpdateCheck(
@@ -217,8 +222,17 @@ internal class PhoneOfflineBundleViewModel(
         super.onCleared()
     }
 
+    companion object {
+        val Factory =
+            viewModelFactory {
+                initializer {
+                    PhoneOfflineBundleViewModel(phoneOfflineBundleDependencies(checkNotNull(this[APPLICATION_KEY])))
+                }
+            }
+    }
+
     private fun isDownloadActive(): Boolean =
-        PhoneOfflineBundleDownloadRuntime.state.value is
+        downloadState.value is
             PhoneOfflineBundleDownloadState.Downloading
 
     fun consumeFinishedInBackground() {
@@ -254,18 +268,10 @@ internal class PhoneOfflineBundleViewModel(
 
     private fun bundleStatuses(): Map<String, PhoneOfflineBundleHealth> {
         val statuses =
-            bundleStore
+            installed
                 .list()
-                .associate { bundle ->
-                    bundle.areaId to
-                        phoneOfflineBundleHealth(
-                            context = getApplication(),
-                            mapStore = mapStore,
-                            bundle = bundle,
-                            recovery = bundleStore.findRecovery(bundle.areaId),
-                        )
-                }
-        return bundleStore.recoveries().fold(statuses) { result, recovery ->
+                .associate { bundle -> bundle.areaId to installed.health(bundle) }
+        return installed.recoveries().fold(statuses) { result, recovery ->
             if (recovery.areaId in result) {
                 result
             } else {
@@ -287,6 +293,45 @@ internal class PhoneOfflineBundleViewModel(
             }
         }
     }
+}
+
+/** What [PhoneOfflineBundleViewModel] reads or starts outside itself; tests pass in-memory stand-ins. */
+internal class PhoneOfflineBundleDependencies(
+    val installed: PhoneOfflineBundleInstalled,
+    val downloads: PhoneOfflineBundleDownloads,
+    val checkUpdates: suspend (PhoneInstalledBundle) -> PhoneOfflineBundleUpdateCheck,
+    val downloadState: StateFlow<PhoneOfflineBundleDownloadState> = PhoneOfflineBundleDownloadRuntime.state,
+    val io: CoroutineDispatcher = Dispatchers.IO,
+)
+
+/** The installed bundles, the interrupted ones waiting for recovery, and how complete each bundle is. */
+internal class PhoneOfflineBundleInstalled(
+    val list: () -> List<PhoneInstalledBundle>,
+    val recoveries: () -> List<PhoneOfflineBundleRecovery>,
+    val health: (PhoneInstalledBundle) -> PhoneOfflineBundleHealth,
+)
+
+internal fun phoneOfflineBundleDependencies(application: Application): PhoneOfflineBundleDependencies {
+    val bundleStore = PhoneOfflineBundleStore(application)
+    val mapStore = PhoneOfflineMapStore(application)
+    val downloader = PhoneOfflineBundleDownloader(application, bundleStore = bundleStore)
+    return PhoneOfflineBundleDependencies(
+        installed =
+            PhoneOfflineBundleInstalled(
+                list = bundleStore::list,
+                recoveries = bundleStore::recoveries,
+                health = { bundle ->
+                    phoneOfflineBundleHealth(
+                        context = application,
+                        mapStore = mapStore,
+                        bundle = bundle,
+                        recovery = bundleStore.findRecovery(bundle.areaId),
+                    )
+                },
+            ),
+        downloads = PhoneOfflineBundleDownloadClient(application),
+        checkUpdates = downloader::checkBundleUpdates,
+    )
 }
 
 internal fun PhoneOfflineBundleDownloadState.canCancelSavedOperation(): Boolean =

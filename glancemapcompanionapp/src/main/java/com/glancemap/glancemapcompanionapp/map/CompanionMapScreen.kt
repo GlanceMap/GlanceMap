@@ -149,7 +149,7 @@ internal fun CompanionMapScreen(
     val mapSettingsPreferences = preferences.map
     val mapSourcePreferences = preferences.source
     val poiSettingsPreferences = preferences.poi
-    val bundleViewModel: PhoneOfflineBundleViewModel = viewModel()
+    val bundleViewModel: PhoneOfflineBundleViewModel = viewModel(factory = PhoneOfflineBundleViewModel.Factory)
     val bundleUiState by bundleViewModel.uiState.collectAsStateWithLifecycle()
     val fileTransferViewModel: FileTransferViewModel = viewModel()
     val gpxViewModel: PhoneMapGpxViewModel = viewModel(factory = PhoneMapGpxViewModel.Factory)

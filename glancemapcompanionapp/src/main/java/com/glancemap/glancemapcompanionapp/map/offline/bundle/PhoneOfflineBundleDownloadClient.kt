@@ -47,7 +47,7 @@ internal object PhoneOfflineBundleDownloadRuntime {
 
 internal class PhoneOfflineBundleDownloadClient(
     context: Context,
-) {
+) : PhoneOfflineBundleDownloads {
     private val applicationContext = context.applicationContext
     private val operationStore = PhoneOfflineBundleOperationStore(applicationContext)
 
@@ -55,13 +55,13 @@ internal class PhoneOfflineBundleDownloadClient(
         PhoneOfflineBundleDownloadRuntime.initialize(operationStore.load(), applicationContext)
     }
 
-    fun start(selection: PhoneOfflineBundleSelection) {
+    override fun start(selection: PhoneOfflineBundleSelection) {
         start(listOf(selection))
     }
 
-    fun start(
+    override fun start(
         selections: List<PhoneOfflineBundleSelection>,
-        refreshForces: List<PhoneOfflineBundleRefreshForces> = emptyList(),
+        refreshForces: List<PhoneOfflineBundleRefreshForces>,
     ) {
         if (selections.isEmpty() || PhoneOfflineBundleDownloadRuntime.state.value.isRunning()) return
         val normalizedForces =
@@ -83,7 +83,7 @@ internal class PhoneOfflineBundleDownloadClient(
         PhoneOfflineBundleDownloadService.start(applicationContext)
     }
 
-    fun pausedSelection(): PhoneOfflineBundleSelection? =
+    override fun pausedSelection(): PhoneOfflineBundleSelection? =
         operationStore
             .load()
             ?.takeIf {
@@ -92,7 +92,7 @@ internal class PhoneOfflineBundleDownloadClient(
             }?.currentSelection()
 
     @Suppress("ReturnCount") // Keeps the existing early exits unchanged.
-    fun updatePausedSelection(selection: PhoneOfflineBundleSelection): PhoneOfflineBundleSelection? {
+    override fun updatePausedSelection(selection: PhoneOfflineBundleSelection): PhoneOfflineBundleSelection? {
         val operation = operationStore.load() ?: return null
         val updated = operation.withUpdatedCurrentSelection(selection)
         if (updated == operation) return null
@@ -100,15 +100,15 @@ internal class PhoneOfflineBundleDownloadClient(
         return updated.currentSelection()
     }
 
-    fun hasSavedOperation(): Boolean = operationStore.load() != null
+    override fun hasSavedOperation(): Boolean = operationStore.load() != null
 
-    fun pause() = PhoneOfflineBundleDownloadService.requestPause(applicationContext)
+    override fun pause() = PhoneOfflineBundleDownloadService.requestPause(applicationContext)
 
-    fun stop() = PhoneOfflineBundleDownloadService.requestStop(applicationContext)
+    override fun stop() = PhoneOfflineBundleDownloadService.requestStop(applicationContext)
 
-    fun cancel() = PhoneOfflineBundleDownloadService.requestCancel(applicationContext)
+    override fun cancel() = PhoneOfflineBundleDownloadService.requestCancel(applicationContext)
 
-    fun resume() {
+    override fun resume() {
         val operation = operationStore.load() ?: return
         if (operation.currentSelection()?.canDownload != true) return
         val resumed = operation.copy(status = PhoneOfflineBundleOperationStatus.RUNNING)
@@ -117,7 +117,7 @@ internal class PhoneOfflineBundleDownloadClient(
         PhoneOfflineBundleDownloadService.start(applicationContext)
     }
 
-    fun resumeIfNeeded() {
+    override fun resumeIfNeeded() {
         if (operationStore.load()?.status == PhoneOfflineBundleOperationStatus.RUNNING) {
             PhoneOfflineBundleDownloadService.start(applicationContext)
         }
