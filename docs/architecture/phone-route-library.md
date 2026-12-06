@@ -35,9 +35,22 @@ Moving a route sets `folderChosen` on its entry, and that choice wins over autom
 sorting from then on, including a move back to the root. Entries saved before
 auto-sorting count as chosen only when they already held a folder.
 
-Folder appearance (colour and width) still follows saved placement only, so preset
-folders do not offer it yet: a route sorted into them automatically would not pick
-it up.
+## Preset folder appearance
+
+Preset folders offer Customize appearance like user folders; only rename and delete
+are blocked. Until the user saves an appearance, each draws its routes in its own
+colour from the track palette (`PHONE_GPX_COLOR_PALETTE_ARGB`): Activity Hike orange,
+Activity Bike blue, My creation red. These defaults are computed, not saved
+(`PhoneGpxCustomizationState.folderStyle`), so existing installs get them too. A saved
+folder style replaces the default completely, so resetting its colour to inherit
+shows the general colour and does not bring the default back. Applying a general
+change to all saves the defaults first, so a new general colour also reaches them.
+
+The map resolves a route's folder with `PhoneLibraryOrganization.folderIdForFile`.
+Route library tracks carry `PhoneLibraryRouteSortFacts` (recording, recorded
+activity, made in the app), so a route sorted into a preset automatically takes that
+folder's appearance, just as the Library shows it. Tracks without facts, such as
+files from a chosen GPX folder, follow saved placement only.
 
 ## Filter chips
 

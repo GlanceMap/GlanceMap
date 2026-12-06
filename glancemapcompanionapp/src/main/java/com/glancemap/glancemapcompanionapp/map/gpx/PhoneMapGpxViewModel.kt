@@ -323,6 +323,7 @@ internal class PhoneMapGpxViewModel(
                 enabled = false,
                 isRecording = source.isRecording,
                 libraryKey = source.libraryKey,
+                sortFacts = source.sortFacts,
             )
         }
 

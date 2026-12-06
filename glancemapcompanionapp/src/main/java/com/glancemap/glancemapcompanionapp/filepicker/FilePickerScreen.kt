@@ -54,6 +54,7 @@ import com.glancemap.glancemapcompanionapp.library.PhoneLibraryPanelHeader
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryPanelInputs
 import com.glancemap.glancemapcompanionapp.library.rememberPhoneLibraryPanelState
 import com.glancemap.glancemapcompanionapp.library.rememberPhoneLibraryWatchSync
+import com.glancemap.glancemapcompanionapp.library.routeSortFacts
 import com.glancemap.glancemapcompanionapp.livehike.LiveHikeDestination
 import com.glancemap.glancemapcompanionapp.livehike.WatchRecRequestEffect
 import com.glancemap.glancemapcompanionapp.livetracking.LiveTrackingScreen
@@ -547,6 +548,7 @@ internal fun FilePickerScreen(
                                             route.sourceExportId?.let {
                                                 "export/$it"
                                             } ?: "gpx/${route.id}",
+                                        sortFacts = route.routeSortFacts(),
                                     )
                                 },
                             initiallyEnabledGpxId = routeLibraryUiState.selectedRouteId,

@@ -33,6 +33,7 @@ import com.glancemap.glancemapcompanionapp.map.gpx.MAX_PHONE_GPX_TRACK_OPACITY_P
 import com.glancemap.glancemapcompanionapp.map.gpx.MAX_PHONE_GPX_TRACK_WIDTH
 import com.glancemap.glancemapcompanionapp.map.gpx.MIN_PHONE_GPX_TRACK_OPACITY_PERCENT
 import com.glancemap.glancemapcompanionapp.map.gpx.MIN_PHONE_GPX_TRACK_WIDTH
+import com.glancemap.glancemapcompanionapp.map.gpx.PHONE_GPX_COLOR_PALETTE_ARGB
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxColorMode
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.labelResource
@@ -179,10 +180,4 @@ private fun PhoneMapGpxColorMode.labelResource(): Int =
         PhoneMapGpxColorMode.ELEVATION -> R.string.map_tools_gpx_color_mode_elevation
     }
 
-private val GPX_COLOR_PALETTE =
-    listOf(
-        Color.Magenta,
-        Color.Blue,
-        Color(0xFFFFA500),
-        Color.Red,
-    )
+private val GPX_COLOR_PALETTE = PHONE_GPX_COLOR_PALETTE_ARGB.map { Color(it) }

@@ -116,10 +116,11 @@ internal fun LibraryPanelContent(
         actions.copy(
             onGpxAppearance = { item ->
                 selectedKey = null
-                appearanceTarget = PhoneLibraryGpxAppearanceTarget(item.organizationKey(), item.title, false)
+                val folderId = state.organization.entry(item).folderId
+                appearanceTarget = PhoneLibraryGpxAppearanceTarget(item.organizationKey(), item.title, false, folderId)
             },
             onFolderGpxAppearance = { folder ->
-                appearanceTarget = PhoneLibraryGpxAppearanceTarget(folder.id, folder.name, true)
+                appearanceTarget = PhoneLibraryGpxAppearanceTarget(folder.id, folder.name, true, folder.parentId)
             },
         )
     val addingActions =
