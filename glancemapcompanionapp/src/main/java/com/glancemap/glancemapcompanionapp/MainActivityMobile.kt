@@ -82,7 +82,7 @@ class MainActivityMobile : ComponentActivity() {
                     val routeLibraryViewModel: RouteLibraryViewModel =
                         viewModel(factory = RouteLibraryViewModel.Factory)
                     val missionPlanViewModel: MissionPlanViewModel = viewModel()
-                    val phoneMapPoiViewModel: PhoneMapPoiViewModel = viewModel()
+                    val phoneMapPoiViewModel: PhoneMapPoiViewModel = viewModel(factory = PhoneMapPoiViewModel.Factory)
                     val gpxOpenViewModel: PhoneGpxOpenViewModel = viewModel()
                     MissionLibraryHost(missionPlanViewModel, phoneMapPoiViewModel)
 

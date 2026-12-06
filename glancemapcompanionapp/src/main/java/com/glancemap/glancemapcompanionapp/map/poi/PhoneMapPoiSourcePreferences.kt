@@ -9,10 +9,11 @@ import java.io.File
 /** Persists the POI folders a user has hidden while new folders remain visible by default. */
 @Suppress("TooManyFunctions") // Source, category and point visibility share one preference store.
 internal class PhoneMapPoiSourceVisibilityPreferences(
-    context: Context,
+    private val preferences: SharedPreferences,
 ) {
-    private val preferences =
-        context.applicationContext.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
+    constructor(context: Context) : this(
+        context.applicationContext.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE),
+    )
 
     fun disabledFileNames(): Set<String> = preferences.getStringSet(KEY_DISABLED_FILE_NAMES, emptySet()).orEmpty()
 

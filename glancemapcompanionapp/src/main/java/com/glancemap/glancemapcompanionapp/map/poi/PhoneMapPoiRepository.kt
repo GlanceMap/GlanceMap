@@ -28,17 +28,17 @@ internal data class PhoneMapPoiQueryResult(
 /** Reads the companion's canonical locally-imported POI files without involving the watch. */
 internal class PhoneMapPoiRepository(
     private val poiDirectoryProvider: () -> File,
-) {
+) : PhoneMapPoiFiles {
     constructor(directory: File) : this({ directory })
 
     constructor(context: Context) : this({ PhoneOfflineStorage(context).poiDirectory() })
 
-    suspend fun queryViewport(
+    override suspend fun queryViewport(
         viewport: PhoneMapViewport,
         limit: Int,
-        enabledSourceFileNames: Set<String>? = null,
-        disabledCategoryIds: Map<String, Set<Int>> = emptyMap(),
-        oneByOne: PhoneMapPoiOneByOne = PhoneMapPoiOneByOne(),
+        enabledSourceFileNames: Set<String>?,
+        disabledCategoryIds: Map<String, Set<Int>>,
+        oneByOne: PhoneMapPoiOneByOne,
     ): PhoneMapPoiQueryResult =
         withContext(Dispatchers.IO) {
             if (viewport.zoom < MINIMUM_POI_ZOOM || limit <= 0) return@withContext PhoneMapPoiQueryResult()
@@ -86,21 +86,20 @@ internal class PhoneMapPoiRepository(
             PhoneMapPoiQueryResult(pois, queriedSources, failedSources)
         }
 
-    suspend fun sources(
-        disabledSourceFileNames: Set<String> = emptySet(),
-        disabledCategoryIds: Map<String, Set<Int>> = emptyMap(),
-        oneByOne: PhoneMapPoiOneByOne = PhoneMapPoiOneByOne(),
+    override suspend fun sources(
+        disabledSourceFileNames: Set<String>,
+        disabledCategoryIds: Map<String, Set<Int>>,
+        oneByOne: PhoneMapPoiOneByOne,
     ): List<PhoneMapPoiSource> =
         withContext(Dispatchers.IO) {
             poiSourceFiles().map { file -> readSource(file, disabledSourceFileNames, disabledCategoryIds, oneByOne) }
         }
 
-    /** Re-reads one POI file, so an edit to it does not rescan every region file; `null` once it is gone. */
-    suspend fun source(
+    override suspend fun source(
         fileName: String,
-        disabledSourceFileNames: Set<String> = emptySet(),
-        disabledCategoryIds: Map<String, Set<Int>> = emptyMap(),
-        oneByOne: PhoneMapPoiOneByOne = PhoneMapPoiOneByOne(),
+        disabledSourceFileNames: Set<String>,
+        disabledCategoryIds: Map<String, Set<Int>>,
+        oneByOne: PhoneMapPoiOneByOne,
     ): PhoneMapPoiSource? =
         withContext(Dispatchers.IO) {
             managedPoiFile(fileName)
@@ -108,8 +107,7 @@ internal class PhoneMapPoiRepository(
                 ?.let { readSource(it, disabledSourceFileNames, disabledCategoryIds, oneByOne) }
         }
 
-    /** The categories one POI is filed under, to count it once it is switched on its own. */
-    suspend fun poiCategoryIds(
+    override suspend fun poiCategoryIds(
         fileName: String,
         poiId: Long,
     ): Set<Int> =
@@ -117,8 +115,7 @@ internal class PhoneMapPoiRepository(
             readPoiSqlitePoiCategories(managedPoiFile(fileName), setOf(poiId))[poiId].orEmpty()
         }
 
-    /** POIs in a category and its sub-categories, for the Library's category list. */
-    suspend fun categoryPois(
+    override suspend fun categoryPois(
         fileName: String,
         categoryIds: Set<Int>,
         limit: Int,
@@ -128,7 +125,7 @@ internal class PhoneMapPoiRepository(
             readPoiSqliteCategoryPoints(file, categoryIds, limit).mapNotNull { it.toPhoneMapPoi(file.name) }
         }
 
-    suspend fun renameSource(
+    override suspend fun renameSource(
         fileName: String,
         newName: String,
     ): String =
@@ -142,7 +139,7 @@ internal class PhoneMapPoiRepository(
             target.name
         }
 
-    suspend fun deleteSource(fileName: String) {
+    override suspend fun deleteSource(fileName: String) {
         withContext(Dispatchers.IO) {
             val source = managedPoiFile(fileName)
             require(!source.exists() || source.delete()) { "The POI source could not be deleted." }

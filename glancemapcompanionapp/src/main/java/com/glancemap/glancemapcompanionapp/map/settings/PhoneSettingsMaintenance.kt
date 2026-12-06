@@ -145,7 +145,8 @@ internal fun mapToolsSettingsMaintenance(storageMigration: PhoneOfflineStorageMi
     val context = LocalContext.current
     val gpxViewModel: PhoneMapGpxViewModel = viewModel(factory = PhoneMapGpxViewModel.Factory)
     val activity = context.findActivity() as ComponentActivity
-    val poiViewModel: PhoneMapPoiViewModel = viewModel(viewModelStoreOwner = activity)
+    val poiViewModel: PhoneMapPoiViewModel =
+        viewModel(viewModelStoreOwner = activity, factory = PhoneMapPoiViewModel.Factory)
     val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     val recording by PhoneRecordingSessionStore.state.collectAsStateWithLifecycle()

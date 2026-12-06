@@ -1,11 +1,15 @@
 package com.glancemap.glancemapcompanionapp.map.poi
 
 import android.app.Application
-import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
 import com.glancemap.glancemapcompanionapp.map.gpx.resetVisibility
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -89,11 +93,12 @@ private fun Map<Long, Set<Int>>.filedUnder(categoryIds: Set<Int>): Set<Long> =
 /** Owns cancellable, debounced phone POI viewport queries outside the MapLibre composable. */
 @Suppress("TooManyFunctions") // One entry point per Library/map POI action, sharing the source state.
 internal class PhoneMapPoiViewModel(
-    application: Application,
-) : AndroidViewModel(application) {
-    private val repository = PhoneMapPoiRepository(application)
-    private val sourceVisibility = PhoneMapPoiSourceVisibilityPreferences(application)
-    private val userPoiStore = PhoneMapUserPoiStore(application)
+    deps: PhoneMapPoiDependencies,
+) : ViewModel() {
+    private val repository = deps.files
+    private val sourceVisibility = deps.sourceVisibility
+    private val userPoiStore = deps.userPois
+    private val io = deps.io
     private val _uiState = MutableStateFlow(PhoneMapPoiUiState())
     val uiState: StateFlow<PhoneMapPoiUiState> = _uiState.asStateFlow()
 
@@ -233,7 +238,7 @@ internal class PhoneMapPoiViewModel(
         name: String,
     ) {
         val id = poi.storedId() ?: return
-        withContext(Dispatchers.IO) { userPoiStore.rename(id, name) }
+        withContext(io) { userPoiStore.rename(id, name) }
         refreshSourceNow(poi.sourceId)
     }
 
@@ -255,7 +260,7 @@ internal class PhoneMapPoiViewModel(
                         val state = _uiState.value
                         _uiState.value = state.copy(pois = state.pois.filterNot { it.id == poi.id })
                     },
-                    delete = { withContext(Dispatchers.IO) { userPoiStore.delete(id) } },
+                    delete = { withContext(io) { userPoiStore.delete(id) } },
                     restore = { refreshSourcesNow() },
                 )
             val storedAtNanos = System.nanoTime()
@@ -422,9 +427,37 @@ internal class PhoneMapPoiViewModel(
         )
     }
 
-    private companion object {
+    companion object {
         private const val MAXIMUM_POI_RESULTS = 180
         private const val MAXIMUM_CATEGORY_POIS = 300
         private const val QUERY_DEBOUNCE_MILLIS = 200L
+
+        val Factory =
+            viewModelFactory {
+                initializer { PhoneMapPoiViewModel(phoneMapPoiDependencies(checkNotNull(this[APPLICATION_KEY]))) }
+            }
     }
+}
+
+/** What [PhoneMapPoiViewModel] reads or changes outside itself; tests pass in-memory stand-ins. */
+internal class PhoneMapPoiDependencies(
+    val files: PhoneMapPoiFiles,
+    val sourceVisibility: PhoneMapPoiSourceVisibilityPreferences,
+    val userPois: PhoneMapUserPoiEdits,
+    val io: CoroutineDispatcher = Dispatchers.IO,
+)
+
+/** Renames and deletes in the file of places the user saved. */
+internal class PhoneMapUserPoiEdits(
+    val rename: (sourceId: Long, name: String) -> Unit,
+    val delete: (sourceId: Long) -> Unit,
+)
+
+internal fun phoneMapPoiDependencies(application: Application): PhoneMapPoiDependencies {
+    val userPoiStore = PhoneMapUserPoiStore(application)
+    return PhoneMapPoiDependencies(
+        files = PhoneMapPoiRepository(application),
+        sourceVisibility = PhoneMapPoiSourceVisibilityPreferences(application),
+        userPois = PhoneMapUserPoiEdits(rename = userPoiStore::rename, delete = userPoiStore::delete),
+    )
 }
