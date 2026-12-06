@@ -56,6 +56,26 @@ class WatchActiveHikeDashboardTest {
     }
 
     @Test
+    fun `a running recording sends every metric the watch records, not only the dashboard tiles`() {
+        val values = withRecording(recording).dashboard?.recordingValues.orEmpty()
+
+        assertEquals(settings.recordingSlots, values.keys.take(settings.recordingSlots.size))
+        assertTrue(SettingsRepository.RECORDING_METRIC_CALORIES in values)
+        assertTrue(SettingsRepository.RECORDING_METRIC_CURRENT_ELEVATION in values)
+        assertTrue(SettingsRepository.RECORDING_METRIC_MAX_HEART_RATE in values)
+    }
+
+    @Test
+    fun `a bike recording leaves out the metrics a bike dashboard cannot show`() {
+        val ids = phoneRecordingMetricIds(emptyList(), SettingsRepository.ACTIVITY_PROFILE_BIKE)
+
+        assertFalse(SettingsRepository.RECORDING_METRIC_STEPS in ids)
+        assertFalse(SettingsRepository.RECORDING_METRIC_CURRENT_PACE in ids)
+        assertTrue(SettingsRepository.RECORDING_METRIC_POWER in ids)
+        assertTrue(SettingsRepository.RECORDING_METRIC_CALORIES in ids)
+    }
+
+    @Test
     fun `a paused recording is reported as paused`() {
         val paused = recording.copy(paused = true, pausedAtMillis = NOW)
 

@@ -22,8 +22,8 @@ internal data class WatchDashboardTile(
 private const val NO_VALUE = "—"
 
 /**
- * The watch's recording dashboard pages, tile for tile. Ids the phone does not know (from a newer
- * watch app) are left out; a page left empty that way is dropped.
+ * Every recording metric the watch reports, as pages of tiles: see [liveRecordingMetricPages]. Ids the
+ * phone does not know (from a newer watch app) are left out.
  */
 internal fun watchRecordingPages(
     context: Context,
@@ -33,7 +33,55 @@ internal fun watchRecordingPages(
     isMetric: Boolean,
 ): List<List<WatchDashboardTile>> {
     val format = WatchTileFormat(context, isMetric, activityProfile == PhoneActivityProfile.BIKE.storageValue)
-    return dashboardPages(pages) { id -> format.recordingTile(id, values[id]) }
+    return dashboardPages(liveRecordingMetricPages(pages, values)) { id -> format.recordingTile(id, values[id]) }
+}
+
+/** The recording metric ids the phone has a tile for, in the order extra metrics are listed. */
+internal val PHONE_RECORDING_METRIC_IDS =
+    listOf(
+        "distance",
+        "total_time",
+        "duration",
+        "elevation_gain",
+        "elevation_loss",
+        "current_elevation",
+        "current_speed",
+        "average_speed",
+        "max_speed",
+        "current_pace",
+        "average_pace",
+        "max_pace",
+        "heart_rate",
+        "max_heart_rate",
+        "steps",
+        "cadence",
+        "average_cadence",
+        "max_cadence",
+        "power",
+        "average_power",
+        "max_power",
+        "barometric_pressure",
+        "calories",
+        "active_calories",
+        "resting_calories",
+    )
+
+private const val LIVE_RECORDING_PAGE_SIZE = 4
+
+/**
+ * All the recording metrics to show, not only the watch dashboard's tiles: the dashboard's ids first, in
+ * the watch's order (shown even without a reading, as on the watch), then every other metric the watch
+ * sent a value for. An older watch sends values for its dashboard tiles only, so it shows just those.
+ */
+internal fun liveRecordingMetricPages(
+    pages: List<List<String>>,
+    values: Map<String, ActiveHikeMetricValue>,
+): List<List<String>> {
+    val extra = PHONE_RECORDING_METRIC_IDS.filter { id -> values[id]?.value != null }
+    return (pages.flatten() + extra)
+        .distinct()
+        .filter { id -> id in PHONE_RECORDING_METRIC_IDS }
+        .chunked(LIVE_RECORDING_PAGE_SIZE)
 }
 
 /** The watch's turn-by-turn dashboard pages, from the route values every snapshot carries. */
