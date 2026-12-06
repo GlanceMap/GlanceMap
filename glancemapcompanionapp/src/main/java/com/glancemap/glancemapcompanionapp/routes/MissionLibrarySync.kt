@@ -23,7 +23,7 @@ import java.util.UUID
  */
 internal class MissionLibrarySync(
     context: Context,
-) {
+) : MissionLibraryUpdater {
     private val app = context.applicationContext
     private val routes = RouteLibraryRepository(app)
     private val organizations = PhoneLibraryOrganizationStore(app)
@@ -39,7 +39,7 @@ internal class MissionLibrarySync(
     private val details = mutableMapOf<String, RouteLibraryRouteDetails?>()
 
     /** Brings every mission that has a routed day up to date and returns what the map should change. */
-    suspend fun sync(
+    override suspend fun sync(
         adventures: List<MissionAdventure>,
         days: List<MissionPlanDay>,
     ): MissionLibraryMapChanges {
@@ -68,7 +68,7 @@ internal class MissionLibrarySync(
     }
 
     /** Drops the links of deleted missions, deleting the folders [choices] ask for, and their linked files. */
-    suspend fun release(
+    override suspend fun release(
         adventureIds: Set<String>,
         choices: Map<String, MissionLibraryDeletion>,
     ): MissionLibraryMapChanges {
@@ -95,7 +95,7 @@ internal class MissionLibrarySync(
     }
 
     /** The folders each linked mission still has, for its delete popup. */
-    fun folders(): Map<String, MissionLibraryFolders> {
+    override fun folders(): Map<String, MissionLibraryFolders> {
         val organization = organizations.load()
         return links.load().mapValues { (_, link) -> link.folders(organization) }
     }

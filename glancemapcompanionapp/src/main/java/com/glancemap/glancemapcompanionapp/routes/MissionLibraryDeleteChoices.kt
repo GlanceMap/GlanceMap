@@ -37,7 +37,7 @@ internal class MissionLibraryDeleteChoices(
 
 @Composable
 internal fun rememberMissionLibraryDeleteChoices(adventureIds: Set<String>): MissionLibraryDeleteChoices {
-    val library: MissionLibraryViewModel = viewModel()
+    val library: MissionLibraryViewModel = viewModel(factory = MissionLibraryViewModel.Factory)
     val folders by library.folders.collectAsStateWithLifecycle()
     val linked = adventureIds.mapNotNull(folders::get)
     return remember(adventureIds, linked) { MissionLibraryDeleteChoices(adventureIds, linked, library) }

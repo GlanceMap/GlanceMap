@@ -1,15 +1,18 @@
 package com.glancemap.glancemapcompanionapp.routes
 
-import android.app.Application
 import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxViewModel
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiViewModel
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -27,14 +30,32 @@ internal data class MissionLibraryInput(
     val days: List<MissionPlanDay>,
 )
 
+/** The Library files and folders that follow the missions; [MissionLibrarySync] keeps them on disk. */
+internal interface MissionLibraryUpdater {
+    /** Creates or updates each mission's folders and day files; returns what the map should show or hide. */
+    suspend fun sync(
+        adventures: List<MissionAdventure>,
+        days: List<MissionPlanDay>,
+    ): MissionLibraryMapChanges
+
+    /** Drops deleted missions' links, deleting what [choices] ask for; returns what the map should change. */
+    suspend fun release(
+        adventureIds: Set<String>,
+        choices: Map<String, MissionLibraryDeletion>,
+    ): MissionLibraryMapChanges
+
+    /** Each linked mission's folders. */
+    fun folders(): Map<String, MissionLibraryFolders>
+}
+
 /**
  * Owns the one-way link from missions to the Library. It follows the mission plan, keeps each mission's
  * folders and day files current, and on a mission delete applies the popup's choices.
  */
 internal class MissionLibraryViewModel(
-    application: Application,
-) : AndroidViewModel(application) {
-    private val sync = MissionLibrarySync(application)
+    private val sync: MissionLibraryUpdater,
+    private val io: CoroutineDispatcher = Dispatchers.IO,
+) : ViewModel() {
     private val input = MutableStateFlow<MissionLibraryInput?>(null)
     private val pendingDeletions = ConcurrentHashMap<String, MissionLibraryDeletion>()
     private val mapChangeQueue = Channel<MissionLibraryMapChanges>(Channel.UNLIMITED)
@@ -70,13 +91,13 @@ internal class MissionLibraryViewModel(
         knownAdventureIds = ids
         try {
             val changes =
-                withContext(Dispatchers.IO) {
+                withContext(io) {
                     val choices = deleted.associateWith { pendingDeletions.remove(it) ?: MissionLibraryDeletion() }
                     val released = if (deleted.isEmpty()) MissionLibraryMapChanges() else sync.release(deleted, choices)
                     released + sync.sync(missions.adventures, missions.days)
                 }
             if (changes != MissionLibraryMapChanges()) mapChangeQueue.send(changes)
-            folderState.value = withContext(Dispatchers.IO) { sync.folders() }
+            folderState.value = withContext(io) { sync.folders() }
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (failure: IllegalStateException) {
@@ -88,8 +109,13 @@ internal class MissionLibraryViewModel(
         }
     }
 
-    private companion object {
-        const val TAG = "MissionLibrary"
+    companion object {
+        private const val TAG = "MissionLibrary"
+
+        val Factory =
+            viewModelFactory {
+                initializer { MissionLibraryViewModel(MissionLibrarySync(checkNotNull(this[APPLICATION_KEY]))) }
+            }
     }
 }
 
@@ -102,7 +128,7 @@ internal fun MissionLibraryHost(
     missions: MissionPlanViewModel,
     pois: PhoneMapPoiViewModel,
 ) {
-    val library: MissionLibraryViewModel = viewModel()
+    val library: MissionLibraryViewModel = viewModel(factory = MissionLibraryViewModel.Factory)
     val gpx: PhoneMapGpxViewModel = viewModel(factory = PhoneMapGpxViewModel.Factory)
     LaunchedEffect(missions, library) { missions.uiState.collect(library::onMissionState) }
     LaunchedEffect(library, gpx, pois) {
