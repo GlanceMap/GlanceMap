@@ -1,10 +1,14 @@
 package com.glancemap.glancemapcompanionapp.gpxopen
 
 import android.app.Application
+import android.content.Context
 import android.net.Uri
 import android.os.SystemClock
-import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiSourceVisibilityPreferences
 import com.glancemap.glancemapcompanionapp.map.poi.phonePoiImportFileName
 import com.glancemap.glancemapcompanionapp.refuges.GpxWaypointPoiImporter
@@ -15,6 +19,7 @@ import com.glancemap.glancemapcompanionapp.routes.RouteLibraryUpdates
 import com.glancemap.glancemapcompanionapp.transfer.suggestPoiCategoryNameForGpx
 import com.glancemap.glancemapcompanionapp.transfer.suggestPoiFileNameForGpxWaypoints
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -38,11 +43,9 @@ internal data class PhoneGpxOpenUiState(
 /** Opened GPX files, from the sheet to the map preview. Lives with the activity, so rotation keeps it. */
 @Suppress("TooManyFunctions") // One state holder for the sheet, the preview and their shared files.
 internal class PhoneGpxOpenViewModel(
-    application: Application,
-) : AndroidViewModel(application) {
-    private val repository = RouteLibraryRepository(application)
-    private val reader = PhoneGpxOpenReader(application, repository)
-    private val preferences = PhoneGpxOpenPreferences(application)
+    private val deps: PhoneGpxOpenDependencies,
+) : ViewModel() {
+    private val preferences = deps.preferences
     private val state = MutableStateFlow(PhoneGpxOpenUiState())
     val uiState = state.asStateFlow()
     private var openJob: Job? = null
@@ -53,7 +56,7 @@ internal class PhoneGpxOpenViewModel(
         state.update { it.copy(sheet = PhoneGpxOpenSheet.Loading, preview = emptyList()) }
         openJob =
             viewModelScope.launch {
-                val files = uris.distinct().mapNotNull { reader.read(it) }
+                val files = uris.distinct().mapNotNull { deps.read(it) }
                 showSheet(files, unreadableCount = uris.distinct().size - files.size)
             }
     }
@@ -156,7 +159,7 @@ internal class PhoneGpxOpenViewModel(
         showPois: Boolean = false,
     ) {
         val focus =
-            PhoneGpxMapFocus(SystemClock.elapsedRealtimeNanos(), files.mapBounds(), showTracks, showPois)
+            PhoneGpxMapFocus(deps.elapsedRealtimeNanos(), files.mapBounds(), showTracks, showPois)
         state.update { it.copy(focus = focus) }
     }
 
@@ -175,45 +178,20 @@ internal class PhoneGpxOpenViewModel(
         val imports = files.toImport(choices.saveCopy)
         imports.forEach { file ->
             val route =
-                attempt { repository.importOpenedRoute(file.uri, file.displayName, select = choices.showOnMap) }
+                attempt { deps.importRoute(file.uri, file.displayName, choices.showOnMap) }
             if (route == null) failed += 1 else routes += route
         }
         val poiSources = if (choices.savePois) imports else emptyList()
         (poiSources + files.filterNot(PhoneGpxOpenFile::hasTrack)).filter { it.poiCount > 0 }.forEach { file ->
-            val name = attempt { importPois(file) }
+            val name = attempt { deps.importPois(file) }
             if (name == null) failed += 1 else poiFileNames += name
         }
         return PhoneGpxOpenResult(files, choices, plan, routes, poiFileNames, failed)
     }
 
-    /** A track's waypoints stay linked to it; a GPX of places becomes a POI file of its own. */
-    private suspend fun importPois(file: PhoneGpxOpenFile): String? {
-        val context = getApplication<Application>()
-        val bytes =
-            context.contentResolver.openInputStream(file.uri)?.use(CompanionGpxRouteParser::readBoundedGpx)
-                ?: return null
-        val importer = GpxWaypointPoiImporter(context)
-        val text = bytes.decodeToString()
-        val imported =
-            if (file.hasTrack) {
-                importer
-                    .importWaypointsFromGpxText(
-                        gpxText = text,
-                        fileNameInput = suggestPoiFileNameForGpxWaypoints(file.fileName),
-                        categoryNameInput = suggestPoiCategoryNameForGpx(file.fileName),
-                        linkedGpxFileName = file.fileName,
-                    ).poiResult
-            } else {
-                importer.importGpxAsPoiFile(text, phonePoiImportFileName(file.fileName))
-            }
-        // A replaced POI file starts again from "shown", as imports from the POIs tab do.
-        imported?.let { PhoneMapPoiSourceVisibilityPreferences(context).remove(it.fileName) }
-        return imported?.fileName
-    }
-
     @Suppress("TooGenericExceptionCaught") // One failed file must not lose the others.
     private suspend fun <T> attempt(block: suspend () -> T): T? =
-        withContext(Dispatchers.IO) {
+        withContext(deps.io) {
             try {
                 block()
             } catch (cancelled: CancellationException) {
@@ -222,4 +200,62 @@ internal class PhoneGpxOpenViewModel(
                 null
             }
         }
+
+    companion object {
+        val Factory =
+            viewModelFactory {
+                initializer { PhoneGpxOpenViewModel(phoneGpxOpenDependencies(checkNotNull(this[APPLICATION_KEY]))) }
+            }
+    }
+}
+
+/** What [PhoneGpxOpenViewModel] reads or changes outside itself. */
+internal class PhoneGpxOpenDependencies(
+    val read: suspend (Uri) -> PhoneGpxOpenFile?,
+    /** Copies an opened route into the Library, selecting it on the map when asked. */
+    val importRoute: suspend (uri: Uri, displayName: String, select: Boolean) -> RouteLibraryRoute,
+    /** The POI file name the opened file's waypoints were saved to, or null when nothing was saved. */
+    val importPois: suspend (PhoneGpxOpenFile) -> String?,
+    val preferences: PhoneGpxOpenPreferences,
+    val elapsedRealtimeNanos: () -> Long,
+    val io: CoroutineDispatcher = Dispatchers.IO,
+)
+
+internal fun phoneGpxOpenDependencies(application: Application): PhoneGpxOpenDependencies {
+    val repository = RouteLibraryRepository(application)
+    val reader = PhoneGpxOpenReader(application, repository)
+    return PhoneGpxOpenDependencies(
+        read = reader::read,
+        importRoute = { uri, displayName, select -> repository.importOpenedRoute(uri, displayName, select = select) },
+        importPois = { file -> importPhoneGpxOpenPois(application, file) },
+        preferences = PhoneGpxOpenPreferences(application),
+        elapsedRealtimeNanos = SystemClock::elapsedRealtimeNanos,
+    )
+}
+
+/** A track's waypoints stay linked to it; a GPX of places becomes a POI file of its own. */
+private suspend fun importPhoneGpxOpenPois(
+    context: Context,
+    file: PhoneGpxOpenFile,
+): String? {
+    val bytes =
+        context.contentResolver.openInputStream(file.uri)?.use(CompanionGpxRouteParser::readBoundedGpx)
+            ?: return null
+    val importer = GpxWaypointPoiImporter(context)
+    val text = bytes.decodeToString()
+    val imported =
+        if (file.hasTrack) {
+            importer
+                .importWaypointsFromGpxText(
+                    gpxText = text,
+                    fileNameInput = suggestPoiFileNameForGpxWaypoints(file.fileName),
+                    categoryNameInput = suggestPoiCategoryNameForGpx(file.fileName),
+                    linkedGpxFileName = file.fileName,
+                ).poiResult
+        } else {
+            importer.importGpxAsPoiFile(text, phonePoiImportFileName(file.fileName))
+        }
+    // A replaced POI file starts again from "shown", as imports from the POIs tab do.
+    imported?.let { PhoneMapPoiSourceVisibilityPreferences(context).remove(it.fileName) }
+    return imported?.fileName
 }

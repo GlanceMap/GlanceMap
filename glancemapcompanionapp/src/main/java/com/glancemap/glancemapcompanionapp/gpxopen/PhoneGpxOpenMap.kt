@@ -31,7 +31,7 @@ internal fun PhoneGpxOpenFocusEffect(
     viewport: IntSize,
     onFocus: (PhoneGpxMapFocus, Pair<PhoneMapCoordinate, Double>?) -> Unit,
 ) {
-    val model: PhoneGpxOpenViewModel = viewModel()
+    val model: PhoneGpxOpenViewModel = viewModel(factory = PhoneGpxOpenViewModel.Factory)
     val state by model.uiState.collectAsStateWithLifecycle()
     val density = LocalDensity.current.density.toDouble()
     val currentOnFocus by rememberUpdatedState(onFocus)
@@ -53,7 +53,7 @@ internal fun BoxScope.PhoneGpxOpenPreviewCard(
     visible: Boolean,
     isMetric: Boolean,
 ) {
-    val model: PhoneGpxOpenViewModel = viewModel()
+    val model: PhoneGpxOpenViewModel = viewModel(factory = PhoneGpxOpenViewModel.Factory)
     val state by model.uiState.collectAsStateWithLifecycle()
     val files = state.preview
     if (!visible || files.isEmpty() || state.sheet != null) return

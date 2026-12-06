@@ -199,7 +199,7 @@ internal fun FilePickerScreen(
         onRequest = viewModel::requestActiveHikeSnapshot,
     )
     var libraryMapTool by rememberSaveable { mutableStateOf<MapTool?>(null) }
-    val gpxOpenModel: PhoneGpxOpenViewModel = composeViewModel()
+    val gpxOpenModel: PhoneGpxOpenViewModel = composeViewModel(factory = PhoneGpxOpenViewModel.Factory)
     val gpxOpenState by gpxOpenModel.uiState.collectAsState()
     val mapPois =
         remember(phoneMapPoiUiState.pois, gpxOpenState.preview) {

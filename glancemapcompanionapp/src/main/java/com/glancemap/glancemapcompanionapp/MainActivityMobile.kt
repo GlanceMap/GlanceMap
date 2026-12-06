@@ -83,7 +83,7 @@ class MainActivityMobile : ComponentActivity() {
                         viewModel(factory = RouteLibraryViewModel.Factory)
                     val missionPlanViewModel: MissionPlanViewModel = viewModel()
                     val phoneMapPoiViewModel: PhoneMapPoiViewModel = viewModel(factory = PhoneMapPoiViewModel.Factory)
-                    val gpxOpenViewModel: PhoneGpxOpenViewModel = viewModel()
+                    val gpxOpenViewModel: PhoneGpxOpenViewModel = viewModel(factory = PhoneGpxOpenViewModel.Factory)
                     MissionLibraryHost(missionPlanViewModel, phoneMapPoiViewModel)
 
                     LaunchedEffect(incomingIntentToken) {
