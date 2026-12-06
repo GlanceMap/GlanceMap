@@ -3,6 +3,7 @@ package com.glancemap.glancemapwearos.presentation.features.navigate.activehike
 import com.glancemap.glancemapwearos.data.repository.SettingsRepository
 import com.glancemap.glancemapwearos.presentation.features.recording.TraceRecordingUiState
 import com.glancemap.glancemapwearos.presentation.features.recording.dashboard.RecordingDashboardStatisticsCache
+import com.glancemap.glancemapwearos.presentation.features.recording.toRecordingPresentationState
 import com.glancemap.shared.transfer.ActiveHikePhase
 import com.glancemap.shared.transfer.ActiveHikeRecordingState
 import com.glancemap.shared.transfer.ActiveHikeSnapshot
@@ -63,6 +64,21 @@ class WatchActiveHikeDashboardTest {
         assertTrue(SettingsRepository.RECORDING_METRIC_CALORIES in values)
         assertTrue(SettingsRepository.RECORDING_METRIC_CURRENT_ELEVATION in values)
         assertTrue(SettingsRepository.RECORDING_METRIC_MAX_HEART_RATE in values)
+    }
+
+    @Test
+    fun `the recording's sensor readings reach the phone, which the presentation state would drop`() {
+        val withSensors = recording.copy(heartRateBpm = 62, barometricPressureHpa = 1_016.3)
+
+        val values = withRecording(withSensors).dashboard?.recordingValues.orEmpty()
+        val presented = withRecording(withSensors.toRecordingPresentationState()).dashboard?.recordingValues.orEmpty()
+
+        assertEquals(62.0, values[SettingsRepository.RECORDING_METRIC_HEART_RATE]?.value)
+        assertEquals(62.0, values[SettingsRepository.RECORDING_METRIC_MAX_HEART_RATE]?.value)
+        assertEquals(1_016.3, values[SettingsRepository.RECORDING_METRIC_BAROMETRIC_PRESSURE]?.value)
+        // Why the publisher sends the view model's full uiState, as a request's reply does.
+        assertNull(presented[SettingsRepository.RECORDING_METRIC_HEART_RATE]?.value)
+        assertNull(presented[SettingsRepository.RECORDING_METRIC_BAROMETRIC_PRESSURE]?.value)
     }
 
     @Test

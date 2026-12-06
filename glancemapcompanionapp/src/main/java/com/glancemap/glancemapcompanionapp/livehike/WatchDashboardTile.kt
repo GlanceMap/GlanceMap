@@ -6,6 +6,7 @@ import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.measure.formatPhoneMapElevation
 import com.glancemap.glancemapcompanionapp.map.recording.ActivityMetricFormatter
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
+import com.glancemap.shared.transfer.ActiveHikeDashboard
 import com.glancemap.shared.transfer.ActiveHikeMetricValue
 import com.glancemap.shared.transfer.ActiveHikeRecordingState
 import com.glancemap.shared.transfer.ActiveHikeSnapshot
@@ -27,13 +28,16 @@ private const val NO_VALUE = "—"
  */
 internal fun watchRecordingPages(
     context: Context,
-    pages: List<List<String>>,
+    dashboard: ActiveHikeDashboard,
     values: Map<String, ActiveHikeMetricValue>,
-    activityProfile: String?,
     isMetric: Boolean,
+    keptIds: Set<String>,
 ): List<List<WatchDashboardTile>> {
-    val format = WatchTileFormat(context, isMetric, activityProfile == PhoneActivityProfile.BIKE.storageValue)
-    return dashboardPages(liveRecordingMetricPages(pages, values)) { id -> format.recordingTile(id, values[id]) }
+    val bike = dashboard.activityProfile == PhoneActivityProfile.BIKE.storageValue
+    val format = WatchTileFormat(context, isMetric, bike)
+    return dashboardPages(liveRecordingMetricPages(dashboard.recordingPages, values, keptIds)) { id ->
+        format.recordingTile(id, values[id])
+    }
 }
 
 /** The recording metric ids the phone has a tile for, in the order extra metrics are listed. */
@@ -71,13 +75,15 @@ private const val LIVE_RECORDING_PAGE_SIZE = 4
 /**
  * All the recording metrics to show, not only the watch dashboard's tiles: the dashboard's ids first, in
  * the watch's order (shown even without a reading, as on the watch), then every other metric the watch
- * sent a value for. An older watch sends values for its dashboard tiles only, so it shows just those.
+ * sent a value for, now or earlier in the recording ([keptIds]), so a tile stays in place when a reading
+ * lapses. An older watch sends values for its dashboard tiles only, so it shows just those.
  */
 internal fun liveRecordingMetricPages(
     pages: List<List<String>>,
     values: Map<String, ActiveHikeMetricValue>,
+    keptIds: Set<String> = emptySet(),
 ): List<List<String>> {
-    val extra = PHONE_RECORDING_METRIC_IDS.filter { id -> values[id]?.value != null }
+    val extra = PHONE_RECORDING_METRIC_IDS.filter { id -> values[id]?.value != null || id in keptIds }
     return (pages.flatten() + extra)
         .distinct()
         .filter { id -> id in PHONE_RECORDING_METRIC_IDS }

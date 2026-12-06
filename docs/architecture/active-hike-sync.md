@@ -34,13 +34,21 @@ older phones, which ignore unknown keys, keep working (`ActiveHikeDashboard.kt`)
   steps, cadence, watts, hPa, kcal), with its Bluetooth mark. The dashboard's ids come first. It
   comes from the watch's own dashboard calculation (`recordingMetricPhoneValue`), and a value is
   empty whenever the watch would show "--". Turn-by-turn tiles use the snapshot's route fields.
+  Both senders build it from the recording view model's full `uiState`: the map screen's push and
+  the listener's reply to a phone request. `recordingPresentationState` drops heart rate, pressure,
+  steps, cadence, power and Bluetooth speed/distance, so a push built from it alternated on the
+  phone with the request replies and those tiles came and went.
 
 A malformed dashboard is dropped on its own and the rest of the snapshot is kept. The phone skips
 ids it does not know, so a newer watch can add metrics.
 
 The phone's live recording view is not limited to the watch's dashboard layout: it shows the
 dashboard's tiles first, in the watch's order, then every other metric that has a value, four per
-page (`liveRecordingMetricPages`). A missing or empty value means "not available". Watch builds
+page (`liveRecordingMetricPages`). A missing or empty value means "not available". A metric that
+had a value earlier in the same recording from the same watch keeps its tile, showing "—" as the
+watch does, so a lapsed sensor reading does not remove a tile and shift the pages
+(`keepingRecordingMetricsOf`, kept on each accepted update). A new recording, another watch or
+another profile starts again from the metrics it reports. Watch builds
 before this change send values for their dashboard tiles only, so the phone shows just those, and
 older phones look up only their dashboard ids, so the extra values are ignored.
 

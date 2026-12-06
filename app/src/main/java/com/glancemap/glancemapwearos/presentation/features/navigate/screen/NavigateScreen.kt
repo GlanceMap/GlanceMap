@@ -886,7 +886,7 @@ fun NavigateScreen(
                         pausedRouteTitle = turnByTurnGuidanceSession?.trackTitle,
                     )
                 } else if (traceRecordingState.active) {
-                    traceRecordingState.toActiveHikeSnapshot()
+                    traceRecordingViewModel.uiState.value.toActiveHikeSnapshot()
                 } else {
                     guidanceRuntime.state.toActiveHikeSnapshot(
                         routeId = null,
@@ -894,7 +894,7 @@ fun NavigateScreen(
                         pausedRouteTitle = null,
                     )
                 },
-                recording = traceRecordingState,
+                recording = traceRecordingViewModel.uiState.value,
             )
         }
 
