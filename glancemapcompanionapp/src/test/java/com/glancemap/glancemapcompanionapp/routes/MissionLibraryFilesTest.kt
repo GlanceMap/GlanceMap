@@ -77,8 +77,8 @@ class MissionLibraryFilesTest {
     fun aFolderTheUserAlreadyDeletedIsNotOfferedNorDeleted() {
         val withoutRoutes = organization.copy(folders = organization.folders.filterNot { it.id == "routes" })
 
-        assertEquals(MissionLibraryFolders(null, 0, "Tour"), link.folders(withoutRoutes))
-        assertEquals(MissionLibraryFolders("Tour", 2, "Tour"), link.folders(organization))
+        assertEquals(MissionLibraryFolders(null, 0, "Tour", poiFolderId = "pois"), link.folders(withoutRoutes))
+        assertEquals(MissionLibraryFolders("Tour", 2, "Tour", "routes", "pois"), link.folders(organization))
         val removal = missionLibraryRemoval(link, MissionLibraryDeletion(routeFolder = true), withoutRoutes)
         assertTrue(removal.routeIds.isEmpty() && removal.folderIds.isEmpty())
     }

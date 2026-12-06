@@ -9,7 +9,6 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.SaveableStateHolder
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -18,6 +17,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeCheckpointLibrary
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeViewModel
@@ -37,11 +37,9 @@ import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiViewModel
 import com.glancemap.glancemapcompanionapp.map.tools.MapTool
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsPanelActions
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsPanelState
-import com.glancemap.glancemapcompanionapp.routes.MissionAdventure
-import com.glancemap.glancemapcompanionapp.routes.MissionLibraryCheckpoint
+import com.glancemap.glancemapcompanionapp.routes.MissionLibraryViewModel
 import com.glancemap.glancemapcompanionapp.routes.MissionPlanUiState
 import com.glancemap.glancemapcompanionapp.routes.MissionPlanViewModel
-import com.glancemap.glancemapcompanionapp.routes.RouteLibraryUiState
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryViewModel
 import com.glancemap.glancemapcompanionapp.transfer.FileTransferViewModel
 import com.glancemap.glancemapcompanionapp.transfer.rememberPhoneWatchKnown
@@ -93,11 +91,6 @@ internal data class PhoneLibraryPanelInputs(
 
 /** Where the Library page leads outside the map panel. */
 internal data class PhoneLibraryPanelActions(
-    /** Selects the adventure first when another one is open, then runs the action. */
-    val openFromLibraryMission: (String, () -> Unit) -> Unit,
-    val openMissionOnMap: (MissionAdventure, String?) -> Unit,
-    /** Centres the map on that day's night stop. */
-    val onFocusNight: (dayId: String) -> Unit,
     val onSendToWatch: () -> Unit,
 )
 
@@ -136,6 +129,8 @@ internal fun PhoneLibraryPanel(
 ) {
     val routeLibraryUiState by inputs.routeLibraryViewModel.uiState.collectAsStateWithLifecycle()
     val missionPlanUiState by inputs.missionPlanViewModel.uiState.collectAsStateWithLifecycle()
+    val missionLibrary: MissionLibraryViewModel = viewModel(factory = MissionLibraryViewModel.Factory)
+    val missionFolders by missionLibrary.folders.collectAsStateWithLifecycle()
     val uiState by inputs.viewModel.uiState.collectAsStateWithLifecycle()
     val scope =
         PhoneLibraryPanelScope(
@@ -160,7 +155,11 @@ internal fun PhoneLibraryPanel(
                 watchEnabled = inputs.watchEnabled,
             )
         PhoneLibraryScreen(
-            checkpointsContent = { scope.LibraryCheckpoints(missionPlanUiState, routeLibraryUiState) },
+            checkpointsContent = { missionPoiFolders ->
+                PhoneHikeCheckpointLibrary(inputs.hikeController, missionPoiFolders) {
+                    mapActions.onOpenTool(MapTool.HIKE)
+                }
+            },
             routes = routeLibraryUiState,
             mapState = mapState,
             mapActions = mapActions,
@@ -168,7 +167,7 @@ internal fun PhoneLibraryPanel(
             searchOpen = library.searchOpen,
             actions =
                 scope
-                    .libraryActions(missionPlanUiState, routeLibraryUiState, watchKnown)
+                    .libraryActions(PhoneLibraryMissions(missionPlanUiState.adventures, missionFolders), watchKnown)
                     .withPoiActions(inputs.phoneMapPoiViewModel)
                     .withGuidance(scope) { missionPlanUiState },
         )
@@ -176,39 +175,8 @@ internal fun PhoneLibraryPanel(
     inputs.watchSync?.let { PhoneWatchActivitySyncHost(it) }
 }
 
-@Composable
-private fun PhoneLibraryPanelScope.LibraryCheckpoints(
-    missionPlanUiState: MissionPlanUiState,
-    routeLibraryUiState: RouteLibraryUiState,
-) {
-    val missions = missionPlanUiState.adventures
-    val days = missionPlanUiState.libraryDays
-    val routes = routeLibraryUiState.routes
-    val checkpoints by produceState<List<MissionLibraryCheckpoint>?>(
-        null,
-        missions,
-        days,
-        routes,
-    ) {
-        value = null
-        value = inputs.missionPlanViewModel.libraryCheckpoints(missions, days, routes)
-    }
-    PhoneHikeCheckpointLibrary(
-        inputs.hikeController,
-        checkpoints,
-        onInspectNight = { night ->
-            actions.openFromLibraryMission(night.adventure.id) {
-                actions.openMissionOnMap(night.adventure, night.day.id)
-                actions.onFocusNight(night.day.id)
-                mapActions.onOpenTool(MapTool.HIKE)
-            }
-        },
-    ) { mapActions.onOpenTool(MapTool.HIKE) }
-}
-
 private fun PhoneLibraryPanelScope.libraryActions(
-    missionPlanUiState: MissionPlanUiState,
-    routeLibraryUiState: RouteLibraryUiState,
+    missions: PhoneLibraryMissions,
     watchKnown: Boolean,
 ): PhoneLibraryActions {
     val hikeController = inputs.hikeController
@@ -216,17 +184,7 @@ private fun PhoneLibraryPanelScope.libraryActions(
     return PhoneLibraryActions(
         headerMenu = library.headerMenu,
         watchSync = inputs.watchSync,
-        missions =
-            PhoneLibraryMissions(
-                missionPlanUiState.adventures,
-                missionPlanUiState.libraryDays,
-                routeLibraryUiState.routes,
-            ) { day, route ->
-                actions.openFromLibraryMission(requireNotNull(day.adventureId)) {
-                    hikeController.openMissionDay(day, route)
-                    mapActions.onOpenTool(MapTool.HIKE)
-                }
-            },
+        missions = missions,
         onPreviewGpx = { item ->
             hikeController.openFromLibrary(item)
             mapActions.onOpenTool(MapTool.HIKE)

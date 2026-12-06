@@ -47,6 +47,9 @@ re-read, the place comes back and a message says so.
 
 My creation is always listed at the top of the tab, with an empty row that
 opens Add POI, unless a search, a folder or a section chip narrows the list.
+The Checkpoints chip lists, first, the POI folder each mission made (its nights),
+drawn with the ordinary `LibraryFolderRow`, so it shows, hides and opens like any
+other folder, then the checkpoints saved on hike plans.
 Next to Checkpoints, a GPX waypoints chip lists only the `*__waypoints.poi`
 files. List rows use the same coloured badge as the map marker for the POI's
 icon; category rows use the icon their name maps to.

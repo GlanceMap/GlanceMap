@@ -61,8 +61,12 @@ folder, whichever folder is open, and folder rows step aside. A search keeps its
 rule: the open folder and its subfolders.
 
 Missions is a toggle chip like the others (`PhoneLibraryBrowseState.missions`); it
-swaps the file list for the missions' day routes and keeps the same chip row above
-them. Tapping a file chip from the mission list leaves it and turns that filter on.
+swaps the file list for the route folder each mission made (see
+`mission-library-link-plan.md`) and keeps the same chip row above them. Those rows are
+the ordinary `LibraryFolderRow`: same icon, count, show-on-map checkbox and menu, and
+tapping one opens the folder in the file list, where Back returns to the Routes list.
+A folder the user deleted is not listed. Tapping a file chip from the mission list
+leaves it and turns that filter on.
 
 ## Route menu
 
