@@ -116,7 +116,7 @@ match. Its explicit list excludes non-translatable color, theme, and capability
 files. Update the list and its coverage test if another source file is added:
 
 ```regex
-^glancemapcompanionapp/src/main/res/values/(?P<component>bundle_background|gpx_open|hike|library_missions|live_route|live_watch|map_address_search|map_feature_numbers|map_layer_picker|map_layer_status|map_online_settings|map_perspective|map_search|map_toolbar|mission_adventures|mission_recap|mission_stages|phone_settings_parity|poi_creation|recording_activity|recording_stop|route_builder|route_discovery|route_preview|route_weather|strings|strings_brouter_online|terrain_3d|terrain_preview|watch_activity_sync)\.xml$
+^glancemapcompanionapp/src/main/res/values/(?P<component>bundle_background|gpx_open|hike|library_folders|library_missions|live_route|live_watch|map_address_search|map_feature_numbers|map_fullscreen|map_layer_picker|map_layer_status|map_online_settings|map_perspective|map_search|map_toolbar|mission_adventures|mission_recap|mission_stages|phone_settings_parity|poi_creation|recording_activity|recording_stop|route_builder|route_discovery|route_preview|route_weather|strings|strings_brouter_online|terrain_3d|terrain_preview|watch_activity_sync)\.xml$
 ```
 
 | Discovery setting | Prepared value |
