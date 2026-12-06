@@ -2078,4 +2078,140 @@ Pourquoi cela serait utile :
     <string name="hike_stops_column_arrive">Arrivée</string>
     <string name="hike_stops_column_distance">Distance</string>
     <string name="hike_stops_column_climb">Dénivelé</string>
+    <string-array name="whats_new_1_3_0_phone">
+        <item>Ajout d’un écran Nouveautés avec l’historique des versions et des suggestions de fonctionnalités.</item>
+        <item>Ajout de l’envoi de thèmes Mapsforge personnalisés vers la montre.</item>
+        <item>Ajout de contrôles d’intégrité pour les transferts de fichiers entre montre et téléphone.</item>
+        <item>Amélioration des notifications pour les fichiers et diagnostics reçus de la montre.</item>
+    </string-array>
+    <string-array name="whats_new_1_3_0_watch">
+        <item>Ajout du français, de l’allemand, de l’espagnol, de l’italien et du polonais, avec choix de la langue.</item>
+        <item>Ajout de commandes de carte en plein écran et d’un raccourci de recentrage automatique.</item>
+        <item>Ajout d’un relief 3D expérimental et d’un thème randonnée.</item>
+        <item>Prise en charge des thèmes Mapsforge personnalisés envoyés depuis le téléphone.</item>
+        <item>Amélioration de la continuité de l’enregistrement, de la gestion des pertes GPS et de la reprise des capteurs.</item>
+        <item>Amélioration du téléchargement et de l’extraction des cartes hors ligne.</item>
+    </string-array>
+    <string-array name="whats_new_1_2_3_phone">
+        <item>Meilleure précision GPS du suivi en direct, surtout avec des intervalles de mise à jour longs.</item>
+        <item>Suivi en direct plus fiable lorsque le réseau est faible ou indisponible.</item>
+        <item>Meilleure reprise du démarrage, de la pause, de la reprise et de l’arrêt après une perte de connexion ou un redémarrage de l’app ou du service.</item>
+    </string-array>
+    <string-array name="whats_new_1_2_3_watch">
+        <item>Démarrage, affichage et navigation de la carte plus rapides.</item>
+        <item>Meilleur comportement de la boussole après le réveil et en cas d’interférences magnétiques.</item>
+        <item>Rotation de la boussole et réponse de la navigation plus fluides.</item>
+        <item>La position de la carte est conservée au retour du menu.</item>
+        <item>Meilleures performances des POI, des GPX et de l’enregistrement.</item>
+        <item>Messages plus clairs au démarrage, pour la position et en l’absence de carte active.</item>
+        <item>Compatibilité avec les anciennes montres Wear OS sous Android 9 et 10.</item>
+    </string-array>
+    <string-array name="whats_new_1_2_2_phone">
+        <item>Suivi en direct, démarrage du GPS et indication du signal plus fiables.</item>
+        <item>Meilleurs transferts entre montre et téléphone, suivi de progression et reconnexions.</item>
+        <item>Moins d’activité en arrière-plan quand l’écran est éteint.</item>
+        <item>Améliorations de la stabilité et des performances.</item>
+    </string-array>
+    <string-array name="whats_new_1_2_2_watch">
+        <item>Boussole et guidage virage par virage plus fiables, y compris après une pause.</item>
+        <item>Enregistrement plus fluide, distance et vitesse plus cohérentes.</item>
+        <item>Zoom par pincement, actions par appui long sur la carte et progression de l’itinéraire plus claire.</item>
+        <item>Meilleure gestion du relief et profils d’altitude affichant votre position.</item>
+        <item>Transferts entre montre et téléphone et chargement des cartes et GPX plus fiables.</item>
+        <item>Améliorations de la stabilité et des performances.</item>
+    </string-array>
+    <string-array name="whats_new_1_2_1_phone">
+        <item>Amélioration de l’import GPX et du nommage des transferts.</item>
+        <item>Suivi en direct plus fiable.</item>
+        <item>Amélioration du transfert et de l’import des GPX.</item>
+    </string-array>
+    <string-array name="whats_new_1_2_1_watch">
+        <item>Meilleure autonomie pendant la navigation et l’enregistrement.</item>
+        <item>La pause automatique est désormais activée par défaut.</item>
+        <item>Gestion plus efficace du GPS et de la boussole.</item>
+        <item>Meilleur comportement écran éteint ou montre inactive.</item>
+        <item>Enregistrement de trace, distance et altitude plus fiables.</item>
+        <item>Meilleure reprise du GPS et bascule sur le GPS de la montre quand le téléphone se déconnecte.</item>
+        <item>Meilleure reprise du téléchargement et de l’extraction des cartes hors ligne.</item>
+        <item>Amélioration du zoom, de la stabilité de l’ombrage du relief, du guidage virage par virage et des commandes rotatives.</item>
+    </string-array>
+    <string-array name="whats_new_1_2_0_phone">
+        <item>Ajout de la pause et de la reprise du suivi en direct.</item>
+        <item>Démarrage du suivi en direct plus fiable.</item>
+        <item>Alertes d’absence de mouvement plus claires.</item>
+        <item>Correction des noms de fichiers GPX avec accents.</item>
+        <item>Amélioration de la première configuration.</item>
+    </string-array>
+    <string-array name="whats_new_1_2_0_watch">
+        <item>Ajout de l’enregistrement d’activités.</item>
+        <item>Ajout du guidage virage par virage.</item>
+        <item>Prise en charge des capteurs externes, dont les ceintures cardio et les capteurs Stryd.</item>
+        <item>Ajout des profils d’activité Randonnée et Vélo.</item>
+        <item>Meilleur comportement du GPS pendant l’enregistrement et la navigation.</item>
+        <item>Meilleures performances et carte plus réactive.</item>
+        <item>Meilleure autonomie, surtout pendant les longs enregistrements et les sessions de navigation.</item>
+        <item>Amélioration de la disposition de l’interface.</item>
+    </string-array>
+    <string-array name="whats_new_1_1_3_phone">
+        <item>Ajout de la pause et de la reprise du suivi en direct.</item>
+        <item>Démarrage du suivi en direct plus fiable.</item>
+        <item>Alertes d’absence de mouvement plus claires.</item>
+        <item>Correction des noms de fichiers GPX avec accents.</item>
+        <item>Amélioration de la première configuration.</item>
+    </string-array>
+    <string-array name="whats_new_1_1_3_watch">
+        <item>Création d’activités enregistrées directement depuis la montre.</item>
+        <item>Création d’un guidage virage par virage directement depuis la montre.</item>
+        <item>Prise en charge des capteurs externes, dont les ceintures cardio et les capteurs Stryd.</item>
+        <item>Ajout des profils d’activité Randonnée et Vélo.</item>
+        <item>Meilleur comportement du GPS pendant l’enregistrement et la navigation.</item>
+        <item>Meilleures performances et carte plus réactive.</item>
+        <item>Meilleure autonomie, surtout pendant les longs enregistrements et les sessions de navigation.</item>
+        <item>Amélioration de la disposition de l’interface.</item>
+    </string-array>
+    <string-array name="whats_new_1_1_2_phone">
+        <item>Réorganisation de l’écran de suivi en direct.</item>
+        <item>Mise à jour du guide rapide.</item>
+        <item>Mise à jour du sélecteur de carte pour les POI et le calcul d’itinéraire.</item>
+    </string-array>
+    <string-array name="whats_new_1_1_2_watch">
+        <item>Ajout d’une option de flèches de direction sur les traces GPX.</item>
+        <item>Prise en charge du bouton retour sur les montres compatibles.</item>
+        <item>Position du marqueur de position réglable.</item>
+        <item>Nouvelles icônes, réglages et navigation des POI.</item>
+        <item>Ajout de données d’altitude de meilleure qualité.</item>
+        <item>Ajout de l’export de traces GPX de la montre vers le téléphone.</item>
+        <item>Mise à jour des packs de téléchargement avec les POI de Refuges.info et navigation améliorée dans les packs.</item>
+        <item>Ajout de guides rapides pour les POI, les GPX et les cartes, ainsi que des améliorations de l’autonomie, de la stabilité et des performances.</item>
+    </string-array>
+    <string-array name="whats_new_1_1_0_phone">
+        <item>Ajout d’un nouvel écran principal.</item>
+        <item>Ajout du suivi en direct par Arkluz.</item>
+        <item>Amélioration du sélecteur de carte et des tuiles pour les POI et le calcul d’itinéraire, et correction de bugs des POI.</item>
+    </string-array>
+    <string-array name="whats_new_1_1_0_watch">
+        <item>Correction du bouton d’annulation du téléchargement et d’autres petits problèmes.</item>
+        <item>Ajout du téléchargement direct des packs depuis la montre.</item>
+        <item>Ajout d’un nouvel écran d’accueil.</item>
+        <item>Correction de problèmes de marqueur et de création de POI, et meilleure stabilité générale.</item>
+    </string-array>
+    <string-array name="whats_new_1_0_5_phone">
+        <item>Ajout de la sélection de zone de carte et de tuiles pour les POI et le calcul d’itinéraire.</item>
+        <item>Transferts Wi-Fi plus stables.</item>
+    </string-array>
+    <string-array name="whats_new_1_0_5_watch">
+        <item>Correction de problèmes de boussole sur les montres Samsung.</item>
+        <item>Correction des niveaux de zoom sur les grandes cartes.</item>
+        <item>Correction de problèmes de cache des thèmes.</item>
+        <item>Correction de la mise en page sur les petits écrans.</item>
+        <item>Ajout du thème OS Map.</item>
+        <item>Ajout d’un raccourci vers le thème mode nuit.</item>
+    </string-array>
+    <string-array name="whats_new_1_0_4_phone">
+        <item>Ajout de nouvelles explications sur les cartes et les GPX.</item>
+        <item>Correction du défilement de l’application compagnon et mise à jour du guide rapide.</item>
+    </string-array>
+    <string-array name="whats_new_1_0_4_watch">
+        <item>Correction du téléchargement des données d’altitude (DEM) dans certaines zones.</item>
+    </string-array>
 </resources>
