@@ -2077,4 +2077,5 @@ Pourquoi cela serait utile :
     <string name="hike_stops_column_distance">Distance</string>
     <string name="hike_stops_column_climb">Dénivelé</string>
     <string name="map_tools_settings_storage_bytes_checked">%1$s / %2$s vérifiés</string>
+    <string name="library_poi_delete_failed">"Impossible de supprimer ce POI. Il est de retour dans la liste."</string>
 </resources>

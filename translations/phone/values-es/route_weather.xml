@@ -131,4 +131,7 @@
     <string name="weather_model_meteoswiss">MeteoSwiss</string>
     <string name="weather_model_meteoswiss_hint">detallado en Suiza</string>
     <string name="weather_data_by_open_meteo_model">Datos meteorológicos de Open-Meteo.com · %1$s</string>
+    <string name="weather_source_search">Buscar</string>
+    <string name="weather_search_hint">Ciudad o lugar</string>
+    <string name="weather_search_online_off">La búsqueda en línea está desactivada. Actívala en Ajustes para encontrar lugares.</string>
 </resources>

@@ -6962,4 +6962,5 @@
     <string name="hike_stops_column_distance">Entfernung</string>
     <string name="hike_stops_column_climb">Aufstieg</string>
     <string name="map_tools_settings_storage_bytes_checked">%1$s / %2$s geprüft</string>
+    <string name="library_poi_delete_failed">"Dieser POI konnte nicht gelöscht werden. Er ist wieder in der Liste."</string>
 </resources>
