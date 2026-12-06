@@ -309,4 +309,12 @@
     <string name="adventure_stage_split_hint">Verwenden Sie auf der Missionskarte „Restliche Tage ausgleichen“, um diese Auswahl auf verschiebbare Stopps anzuwenden.</string>
     <plurals name="adventure_day_count"><item quantity="one">%1$d Tag</item><item quantity="other">%1$d Tage</item></plurals>
     <plurals name="adventure_hiker_count"><item quantity="one">%1$d Wanderer</item><item quantity="other">%1$d Wanderer</item></plurals>
+    <string name="mission_library_day">Tag %1$d</string>
+    <string name="mission_library_day_named">Tag %1$d – %2$s</string>
+    <string name="mission_library_night">Nacht %1$d</string>
+    <string name="mission_library_nights_category">Nächte</string>
+    <string name="mission_library_delete_route_folder">Auch den Routenordner „%1$s“ löschen (%2$d GPX)</string>
+    <string name="mission_library_delete_route_folders">Auch ihre Routenordner löschen (%1$d GPX)</string>
+    <string name="mission_library_delete_poi_folder">Auch den POI-Ordner „%1$s“ löschen</string>
+    <string name="mission_library_delete_poi_folders">Auch ihre POI-Ordner löschen</string>
 </resources>

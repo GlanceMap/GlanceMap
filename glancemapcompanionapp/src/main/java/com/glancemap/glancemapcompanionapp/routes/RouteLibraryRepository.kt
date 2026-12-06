@@ -57,6 +57,12 @@ data class RouteLibraryRoute(
     val createdInApp: Boolean? = null,
 )
 
+/** A Library route saved under a fixed id, as mission day files are; [select] also makes it the selection. */
+internal data class RouteLibraryReplacement(
+    val routeId: String,
+    val select: Boolean = false,
+)
+
 data class RouteLibrarySummary(
     @field:SerializedName(value = "distanceMeters", alternate = ["a"])
     val distanceMeters: Double,
@@ -229,12 +235,17 @@ class RouteLibraryRepository(
         output: BRouterRouteOutput,
     ): RouteLibraryUiState = saveGpxRoute(output.title, output.gpxBytes, createdInApp = true)
 
-    /** Shared GPX import/index flow for generated and discovered routes. */
+    /**
+     * Shared GPX import/index flow for generated and discovered routes. [replace] saves under a fixed id: a new
+     * route, or an existing one rewritten in place so its map visibility and Library placement survive. Its bytes
+     * are read before anything is written, so a broken GPX never replaces a good file.
+     */
     internal suspend fun saveGpxRoute(
         displayName: String,
         gpxBytes: ByteArray,
         publishedTrailId: String? = null,
         createdInApp: Boolean = false,
+        replace: RouteLibraryReplacement? = null,
     ): RouteLibraryUiState =
         mutex.withLock {
             val index = readIndex()
@@ -249,8 +260,9 @@ class RouteLibraryRepository(
                 return@withLock RouteLibraryUiState(index.routes, existing.id, isLoading = false)
             }
             routesDirectory.mkdirs()
-            val id = UUID.randomUUID().toString()
+            val id = replace?.routeId ?: UUID.randomUUID().toString()
             val destination = File(routesDirectory, "$id.gpx")
+            replace?.let { CompanionGpxRouteParser.parse(gpxBytes.inputStream()) }
             destination.writeBytes(gpxBytes)
             val parsed =
                 runCatching {
@@ -269,6 +281,7 @@ class RouteLibraryRepository(
                     parsed = parsed,
                     displayName = displayName,
                     publishedTrailId = publishedTrailId,
+                    select = replace?.select ?: true,
                 )
             markCreationOriginLocked(id, createdInApp, saved)
         }

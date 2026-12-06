@@ -1,6 +1,8 @@
 # Plan: Mission ↔ Library link (changes 9 and 9b)
 
-Status: proposal for review. No code yet. Based on trailcore `bc660ef10`: `routes/RouteLibraryRepository`,
+Status: implemented on `claude/feat-library-batch-621dd1`. The user answered the open questions (see
+"Decisions" at the end); "Implementation notes" lists where the code differs from this proposal and why.
+Originally based on trailcore `bc660ef10`: `routes/RouteLibraryRepository`,
 `library/PhoneLibraryOrganization` and `PhoneLibraryPresetFolder`, `routes/MissionAdventure` and `MissionPlan`,
 `map/poi/PhoneMapPoiRepository`.
 
@@ -117,7 +119,46 @@ When a linked mission is deleted:
 - Rename a day file in the Library, edit the mission, and check that the name is restored (one-way link).
 - Delete the mission with each combination of popup choices.
 
-## Open questions for the user
+## Decisions
+
+The user's answers to the proposal's open questions:
+
+1. **Library edits are overwritten.** A later mission edit rewrites a day's GPX and restores its name even if the
+   user changed it in the Library. The link is strictly one-way.
+2. **The POI folder holds only the mission's own points.** The route's GPX waypoints keep today's behaviour and
+   appear in their own folder, not in the mission folder.
+3. **One-day missions get folders too**, as soon as a day has a route.
+4. **The delete popup starts with both choices unchecked**, so the folders are kept by default.
+5. **Day files stay on the phone** until the user sends them; nothing goes to the watch automatically.
+6. **A mission built from several GPX files gets one route folder.**
+
+## Implementation notes
+
+- **Where the link lives.** Links are stored in their own preferences file (`MissionLibraryLinkStore`, keyed by
+  mission id), not as a field on `MissionAdventure`. A field would be copied when a mission is duplicated, so two
+  missions would share and overwrite the same files. With a separate store, a duplicate starts unlinked and gets
+  folders of its own. This also keeps the mission plan's JSON and `MissionPlanRepository` unchanged. A missing
+  link means the mission is unlinked. Links that cannot be read stop the sync instead of filing every mission again.
+- **Who runs the sync.** `MissionLibraryViewModel` follows `MissionPlanViewModel.uiState` (every mission and
+  every day, once loaded), so every save path triggers it without changing the plan's repository or ViewModel.
+  Those already carry class-level complexity suppressions. Only the newest plan is synced after a running sync,
+  and each day file carries a content key (source route, stretch, day number), so only changed days are
+  rewritten. `MissionLibraryHost`, at the activity level, applies the resulting map changes through
+  `PhoneMapGpxViewModel.setVisible` and rereads POI files through `PhoneMapPoiViewModel.refresh`.
+- **Rewriting in place.** `RouteLibraryRepository.saveGpxRoute` takes a `RouteLibraryReplacement`. It saves under
+  a fixed id without selecting the route, and it parses the new GPX before writing, so a broken export never
+  replaces a good file.
+- **Planned breaks have no place.** The plan stores them as minutes per day (`breakMinutes`), with no location,
+  so the POI file holds the nights only: each overnight day's finish, named after its stop or "Night N".
+- **A folder the user deleted.** The mission stops filling it and does not recreate it, so the user's delete
+  wins. A day file deleted on its own is recreated on the next mission edit.
+- **Organization writes.** Mission sync and the Library screen both write `PhoneLibraryOrganization`.
+  `PhoneLibraryOrganizationStore.update` reads, changes and saves as one locked step. The Library screen uses it
+  and follows the saved organization, so neither writer overwrites the other's folders.
+- **Mission deletes.** The popup records its choices with `MissionLibraryViewModel.chooseDeletion`. They apply once
+  the plan no longer lists the mission. Missions deleted without choices keep their folders, and the link is dropped.
+
+## Open questions for the user (answered above)
 
 1. When a day's GPX is renamed or edited in the Library, should a later mission edit overwrite it (the proposal:
    yes, one-way), or skip days the user touched?

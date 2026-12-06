@@ -37,6 +37,7 @@ import com.glancemap.glancemapcompanionapp.map.location.phoneMapLocationPermissi
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundlePopupRequests
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiViewModel
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettingsPreferences
+import com.glancemap.glancemapcompanionapp.routes.MissionLibraryHost
 import com.glancemap.glancemapcompanionapp.routes.MissionPlanViewModel
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryViewModel
 import com.glancemap.glancemapcompanionapp.transfer.FileTransferViewModel
@@ -83,6 +84,7 @@ class MainActivityMobile : ComponentActivity() {
                     val missionPlanViewModel: MissionPlanViewModel = viewModel()
                     val phoneMapPoiViewModel: PhoneMapPoiViewModel = viewModel()
                     val gpxOpenViewModel: PhoneGpxOpenViewModel = viewModel()
+                    MissionLibraryHost(missionPlanViewModel, phoneMapPoiViewModel)
 
                     LaunchedEffect(incomingIntentToken) {
                         val uris = incomingUris

@@ -1,0 +1,115 @@
+package com.glancemap.glancemapcompanionapp.routes
+
+import android.app.Application
+import android.util.Log
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxViewModel
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiViewModel
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.util.concurrent.ConcurrentHashMap
+
+/** The missions as the Library sync needs them: every mission and every day, once they have loaded. */
+internal data class MissionLibraryInput(
+    val adventures: List<MissionAdventure>,
+    val days: List<MissionPlanDay>,
+)
+
+/**
+ * Owns the one-way link from missions to the Library. It follows the mission plan, keeps each mission's
+ * folders and day files current, and on a mission delete applies the popup's choices.
+ */
+internal class MissionLibraryViewModel(
+    application: Application,
+) : AndroidViewModel(application) {
+    private val sync = MissionLibrarySync(application)
+    private val input = MutableStateFlow<MissionLibraryInput?>(null)
+    private val pendingDeletions = ConcurrentHashMap<String, MissionLibraryDeletion>()
+    private val mapChangeQueue = Channel<MissionLibraryMapChanges>(Channel.UNLIMITED)
+    private val folderState = MutableStateFlow<Map<String, MissionLibraryFolders>>(emptyMap())
+    private var knownAdventureIds: Set<String>? = null
+
+    /** GPX to show or hide and POI files to reread, kept until the map host collects them. */
+    val mapChanges = mapChangeQueue.receiveAsFlow()
+
+    /** Each linked mission's folders, for its delete popup. */
+    val folders: StateFlow<Map<String, MissionLibraryFolders>> = folderState.asStateFlow()
+
+    init {
+        // A state flow keeps only the newest plan, so a burst of edits leads to one sync after the running one.
+        viewModelScope.launch { input.filterNotNull().collect(::apply) }
+    }
+
+    fun onMissionState(state: MissionPlanUiState) {
+        if (!state.isLoading) input.value = MissionLibraryInput(state.adventures, state.libraryDays)
+    }
+
+    /** Records the delete popup's choices; they apply once the mission plan no longer lists these missions. */
+    fun chooseDeletion(
+        adventureIds: Set<String>,
+        choice: MissionLibraryDeletion,
+    ) {
+        adventureIds.forEach { pendingDeletions[it] = choice }
+    }
+
+    private suspend fun apply(missions: MissionLibraryInput) {
+        val ids = missions.adventures.mapTo(HashSet(), MissionAdventure::id)
+        val deleted = knownAdventureIds.orEmpty() - ids
+        knownAdventureIds = ids
+        try {
+            val changes =
+                withContext(Dispatchers.IO) {
+                    val choices = deleted.associateWith { pendingDeletions.remove(it) ?: MissionLibraryDeletion() }
+                    val released = if (deleted.isEmpty()) MissionLibraryMapChanges() else sync.release(deleted, choices)
+                    released + sync.sync(missions.adventures, missions.days)
+                }
+            if (changes != MissionLibraryMapChanges()) mapChangeQueue.send(changes)
+            folderState.value = withContext(Dispatchers.IO) { sync.folders() }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (failure: IllegalStateException) {
+            Log.w(TAG, "Could not update the mission Library files", failure)
+        } catch (failure: IllegalArgumentException) {
+            Log.w(TAG, "Could not update the mission Library files", failure)
+        } catch (failure: java.io.IOException) {
+            Log.w(TAG, "Could not update the mission Library files", failure)
+        }
+    }
+
+    private companion object {
+        const val TAG = "MissionLibrary"
+    }
+}
+
+/**
+ * Runs the mission Library link for the whole app: it feeds the mission plan to [MissionLibraryViewModel] and
+ * applies its map changes, so the day files show on the map and the full GPX they come from is hidden.
+ */
+@Composable
+internal fun MissionLibraryHost(
+    missions: MissionPlanViewModel,
+    pois: PhoneMapPoiViewModel,
+) {
+    val library: MissionLibraryViewModel = viewModel()
+    val gpx: PhoneMapGpxViewModel = viewModel()
+    LaunchedEffect(missions, library) { missions.uiState.collect(library::onMissionState) }
+    LaunchedEffect(library, gpx, pois) {
+        library.mapChanges.collect { change ->
+            if (change.hide.isNotEmpty()) gpx.setVisible(change.hide, visible = false)
+            if (change.show.isNotEmpty()) gpx.setVisible(change.show, visible = true)
+            if (change.poiChanged) pois.refresh()
+        }
+    }
+}

@@ -187,4 +187,12 @@
     <string name="adventure_stage_split_hint">Użyj opcji Wyrównaj pozostałe dni na mapie misji, aby zastosować ten wybór do przesuwalnych postojów.</string>
     <plurals name="adventure_day_count"><item quantity="one">%1$d dzień</item><item quantity="few">%1$d dni</item><item quantity="many">%1$d dni</item><item quantity="other">%1$d dnia</item></plurals>
     <plurals name="adventure_hiker_count"><item quantity="one">%1$d turysta</item><item quantity="few">%1$d turystów</item><item quantity="many">%1$d turystów</item><item quantity="other">%1$d turysty</item></plurals>
+    <string name="mission_library_day">Dzień %1$d</string>
+    <string name="mission_library_day_named">Dzień %1$d – %2$s</string>
+    <string name="mission_library_night">Noc %1$d</string>
+    <string name="mission_library_nights_category">Noclegi</string>
+    <string name="mission_library_delete_route_folder">Usuń też folder tras „%1$s” (%2$d GPX)</string>
+    <string name="mission_library_delete_route_folders">Usuń też ich foldery tras (%1$d GPX)</string>
+    <string name="mission_library_delete_poi_folder">Usuń też folder POI „%1$s”</string>
+    <string name="mission_library_delete_poi_folders">Usuń też ich foldery POI</string>
 </resources>

@@ -120,12 +120,21 @@ internal fun MissionDeleteAdventureDialog(
     onDismiss: () -> Unit,
     onDelete: () -> Unit,
 ) {
+    val libraryChoices = rememberMissionLibraryDeleteChoices(setOf(adventure.id))
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.adventure_delete_title, adventure.name)) },
-        text = { Text(stringResource(R.string.adventure_delete_message)) },
+        text = {
+            Column {
+                Text(stringResource(R.string.adventure_delete_message))
+                MissionLibraryDeleteOptions(libraryChoices)
+            }
+        },
         confirmButton = {
-            TextButton(onClick = onDelete) {
+            TextButton(onClick = {
+                libraryChoices.confirm()
+                onDelete()
+            }) {
                 Text(stringResource(R.string.adventure_delete), color = MaterialTheme.colorScheme.error)
             }
         },
