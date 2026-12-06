@@ -68,7 +68,7 @@ internal fun PhoneHikeGpxPickerHost(
     routeLibraryUiState: RouteLibraryUiState,
 ) {
     if (picker.show) {
-        val gpxModel: PhoneMapGpxViewModel = viewModel()
+        val gpxModel: PhoneMapGpxViewModel = viewModel(factory = PhoneMapGpxViewModel.Factory)
         val gpxState by gpxModel.uiState.collectAsStateWithLifecycle()
         PhoneLibraryGpxPicker(
             state = routeLibraryUiState,

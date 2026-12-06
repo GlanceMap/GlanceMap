@@ -143,7 +143,7 @@ private fun resetPhoneSettings(context: Context) {
 @Suppress("LongMethod", "CyclomaticComplexMethod") // Three confirmations share busy state and guards.
 internal fun mapToolsSettingsMaintenance(storageMigration: PhoneOfflineStorageMigrationState) {
     val context = LocalContext.current
-    val gpxViewModel: PhoneMapGpxViewModel = viewModel()
+    val gpxViewModel: PhoneMapGpxViewModel = viewModel(factory = PhoneMapGpxViewModel.Factory)
     val activity = context.findActivity() as ComponentActivity
     val poiViewModel: PhoneMapPoiViewModel = viewModel(viewModelStoreOwner = activity)
     val resources = LocalResources.current

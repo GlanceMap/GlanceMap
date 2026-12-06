@@ -43,7 +43,7 @@ internal fun PhoneGpxOpenHost(
     val scope = rememberCoroutineScope()
     val model: PhoneGpxOpenViewModel = viewModel()
     val libraryModel: PhoneLibraryViewModel = viewModel()
-    val gpxModel: PhoneMapGpxViewModel = viewModel()
+    val gpxModel: PhoneMapGpxViewModel = viewModel(factory = PhoneMapGpxViewModel.Factory)
     val state by model.uiState.collectAsStateWithLifecycle()
     val library by libraryModel.uiState.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }

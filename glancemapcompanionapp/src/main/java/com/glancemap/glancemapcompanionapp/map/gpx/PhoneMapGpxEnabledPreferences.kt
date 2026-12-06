@@ -1,6 +1,7 @@
 package com.glancemap.glancemapcompanionapp.map.gpx
 
 import android.content.Context
+import android.content.SharedPreferences
 
 /**
  * The GPX tracks the user turned on, kept across app sessions.
@@ -46,10 +47,11 @@ internal fun PhoneMapGpxEnabledState.withVisibility(
 }
 
 internal class PhoneMapGpxEnabledPreferences(
-    context: Context,
+    private val preferences: SharedPreferences,
 ) {
-    private val preferences =
-        context.applicationContext.getSharedPreferences(PHONE_GPX_SETTINGS_PREFERENCES_NAME, Context.MODE_PRIVATE)
+    constructor(context: Context) : this(
+        context.applicationContext.getSharedPreferences(PHONE_GPX_SETTINGS_PREFERENCES_NAME, Context.MODE_PRIVATE),
+    )
 
     fun load(): PhoneMapGpxEnabledState =
         PhoneMapGpxEnabledState(

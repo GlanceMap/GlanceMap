@@ -1,12 +1,16 @@
 package com.glancemap.glancemapcompanionapp.map.gpx
 
 import android.app.Application
-import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
 import com.glancemap.glancemapcompanionapp.routes.CompanionGpxRouteParser
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRepository
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
@@ -84,12 +88,13 @@ internal fun phoneMapGpxLoadDiagnosticLine(
 /** Loads Route Library and direct SAF-folder GPXs into one independently visible map list. */
 @Suppress("TooManyFunctions") // Loading, visibility and reset share the same GPX state.
 internal class PhoneMapGpxViewModel(
-    application: Application,
-) : AndroidViewModel(application) {
-    private val repository = RouteLibraryRepository(application)
-    private val folderSource = PhoneGpxFolderSource(application)
+    deps: PhoneMapGpxDependencies,
+) : ViewModel() {
+    private val routeMapBytes = deps.routeMapBytes
+    private val openFolderFile = deps.openFolderFile
     private val contentCache = PhoneGpxContentCache()
-    private val enabledPreferences = PhoneMapGpxEnabledPreferences(application)
+    private val enabledPreferences = deps.enabledPreferences
+    private val io = deps.io
     private var enabledState = enabledPreferences.load()
     private val _uiState = MutableStateFlow(PhoneMapGpxUiState(savedEnabledIds = enabledState.enabledIds))
     val uiState: StateFlow<PhoneMapGpxUiState> = _uiState.asStateFlow()
@@ -205,7 +210,7 @@ internal class PhoneMapGpxViewModel(
         routeSources: List<PhoneMapGpxSource>,
         folderSources: List<PhoneGpxFolderFile>,
     ): PhoneMapGpxLoadResult =
-        withContext(Dispatchers.IO) {
+        withContext(io) {
             var routeCount = 0
             var folderCount = 0
             var skippedCount = 0
@@ -314,7 +319,7 @@ internal class PhoneMapGpxViewModel(
     }
 
     private suspend fun routeLibraryGpxItem(source: PhoneMapGpxSource): PhoneMapGpxItem? =
-        repository.routeMapBytes(source.id)?.let { bytes ->
+        routeMapBytes(source.id)?.let { bytes ->
             val points = contentCache.parse(bytes).points
             PhoneMapGpxItem(
                 id = source.id,
@@ -328,14 +333,38 @@ internal class PhoneMapGpxViewModel(
         }
 
     private fun folderGpxItem(source: PhoneGpxFolderFile): PhoneMapGpxItem? {
-        val inputStream = folderSource::openInputStream
-        return phoneGpxFolderTrackItem(source, contentCache, inputStream)
+        val cache = contentCache
+        return phoneGpxFolderTrackItem(source, cache, openFolderFile)
     }
 
-    private companion object {
-        const val TAG = "PhoneMapGpx"
-        const val NANOS_PER_MILLISECOND = 1_000_000L
+    companion object {
+        private const val TAG = "PhoneMapGpx"
+        private const val NANOS_PER_MILLISECOND = 1_000_000L
+
+        val Factory =
+            viewModelFactory {
+                initializer { PhoneMapGpxViewModel(phoneMapGpxDependencies(checkNotNull(this[APPLICATION_KEY]))) }
+            }
     }
+}
+
+/** What [PhoneMapGpxViewModel] reads outside itself; tests pass in-memory sources and a test dispatcher. */
+internal class PhoneMapGpxDependencies(
+    /** The map copy of a Route Library GPX, or null when the route is gone. */
+    val routeMapBytes: suspend (routeId: String) -> ByteArray?,
+    val openFolderFile: (PhoneGpxFolderFile) -> java.io.InputStream?,
+    val enabledPreferences: PhoneMapGpxEnabledPreferences,
+    val io: CoroutineDispatcher = Dispatchers.IO,
+)
+
+internal fun phoneMapGpxDependencies(application: Application): PhoneMapGpxDependencies {
+    val repository = RouteLibraryRepository(application)
+    val folderSource = PhoneGpxFolderSource(application)
+    return PhoneMapGpxDependencies(
+        routeMapBytes = repository::routeMapBytes,
+        openFolderFile = folderSource::openInputStream,
+        enabledPreferences = PhoneMapGpxEnabledPreferences(application),
+    )
 }
 
 /** A malformed or unavailable folder document is omitted without interrupting other GPX sources. */

@@ -152,7 +152,7 @@ internal fun CompanionMapScreen(
     val bundleViewModel: PhoneOfflineBundleViewModel = viewModel()
     val bundleUiState by bundleViewModel.uiState.collectAsStateWithLifecycle()
     val fileTransferViewModel: FileTransferViewModel = viewModel()
-    val gpxViewModel: PhoneMapGpxViewModel = viewModel()
+    val gpxViewModel: PhoneMapGpxViewModel = viewModel(factory = PhoneMapGpxViewModel.Factory)
     val routeToolsViewModel: PhoneRouteToolsViewModel = viewModel()
     val recordingState by PhoneRecordingSessionStore.state.collectAsStateWithLifecycle()
     val guidanceState by PhoneGuidanceSessionStore.state.collectAsStateWithLifecycle()
