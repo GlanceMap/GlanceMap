@@ -2,13 +2,17 @@ package com.glancemap.glancemapcompanionapp.routes
 
 import android.app.Application
 import android.net.Uri
-import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.diagnostics.CompanionJourneyDiagnostics
 import com.glancemap.glancemapcompanionapp.diagnostics.MissionDayUpdateDiagnosticFields
 import com.glancemap.glancemapcompanionapp.diagnostics.MissionDayWeatherDiagnosticSummary
 import com.glancemap.glancemapcompanionapp.diagnostics.MissionPlanMutationOperation
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettingsPreferences
 import com.glancemap.glancemapcompanionapp.weather.FileWeatherForecastStore
 import com.glancemap.glancemapcompanionapp.weather.OpenMeteoWeatherForecastProvider
@@ -17,6 +21,7 @@ import com.glancemap.glancemapcompanionapp.weather.WeatherForecastRepository
 import com.glancemap.glancemapcompanionapp.weather.WeatherForecastSource
 import com.glancemap.trailcore.geo.GeoPoint
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -36,16 +41,13 @@ import java.util.UUID
     "TooManyFunctions",
     "LargeClass",
 ) // Splitting this type is a separate refactor; lint cleanup keeps it intact.
-class MissionPlanViewModel(
-    application: Application,
-) : AndroidViewModel(application) {
-    private val missionPlanRepository = MissionPlanRepository(application)
-    private val routeLibraryRepository = RouteLibraryRepository(application)
-    private val weatherForecastRepository =
-        WeatherForecastRepository(
-            provider = OpenMeteoWeatherForecastProvider(),
-            store = FileWeatherForecastStore(application),
-        )
+class MissionPlanViewModel internal constructor(
+    private val deps: MissionPlanDependencies,
+) : ViewModel() {
+    private val missionPlanRepository = deps.missionPlans
+    private val routeLibraryRepository = deps.routes
+    private val weatherForecastRepository = deps.weather
+    private val io = deps.io
     private val mutationMutex = Mutex()
     private val weatherRequests = Semaphore(MAX_PARALLEL_WEATHER_REQUESTS)
     private val routeDetailsCache = mutableMapOf<RouteLibraryRoute, RouteLibraryRouteDetails>()
@@ -166,7 +168,7 @@ class MissionPlanViewModel(
         viewModelScope.launch {
             val route =
                 runCatching {
-                    withContext(Dispatchers.IO) {
+                    withContext(io) {
                         val library = routeLibraryRepository.importRoute(uri)
                         library.routes.firstOrNull { it.id == library.selectedRouteId }
                     }
@@ -176,8 +178,7 @@ class MissionPlanViewModel(
                 _uiState.value =
                     _uiState.value.copy(
                         message =
-                            getApplication<android.app.Application>()
-                                .getString(R.string.route_library_could_not_import_the_gpx_route),
+                            text(R.string.route_library_could_not_import_the_gpx_route),
                     )
             }
             onImported(route)
@@ -234,7 +235,7 @@ class MissionPlanViewModel(
             if (range == null || routeId == null) {
                 null
             } else {
-                withContext(Dispatchers.IO) { routeLibraryRepository.routeDetails(routeId) }
+                withContext(io) { routeLibraryRepository.routeDetails(routeId) }
                     ?.profile
                     ?.arrivalNear(point, range)
             }
@@ -373,7 +374,7 @@ class MissionPlanViewModel(
                 weather =
                     MissionDayWeatherUiState(
                         message =
-                            getApplication<android.app.Application>().getString(
+                            text(
                                 R.string.mission_plan_add_a_date_to_this_day_before,
                             ),
                     ),
@@ -398,7 +399,7 @@ class MissionPlanViewModel(
             )
             val samples =
                 runCatching {
-                    withContext(Dispatchers.IO) {
+                    withContext(io) {
                         val targets =
                             if (day.isRestDay) {
                                 day.weatherLocation
@@ -420,7 +421,7 @@ class MissionPlanViewModel(
                             }
                         if (targets.isEmpty()) {
                             error(
-                                getApplication<android.app.Application>().getString(
+                                text(
                                     R.string.mission_plan_this_gpx_day_has_no_route_distance,
                                 ),
                             )
@@ -442,7 +443,7 @@ class MissionPlanViewModel(
                                 planKey = day.weatherKey(),
                                 plannedStartTime = day.plannedStartTime,
                                 message =
-                                    getApplication<android.app.Application>().getString(
+                                    text(
                                         R.string.mission_plan_day_weather_is_unavailable_check_your_connection,
                                     ),
                             ),
@@ -472,15 +473,11 @@ class MissionPlanViewModel(
                             when {
                                 unavailableCount == 0 -> null
                                 unavailableCount == samples.size ->
-                                    getApplication<android.app.Application>().getString(
+                                    text(
                                         R.string.mission_plan_day_weather_is_unavailable_check_your_connection,
                                     )
                                 else ->
-                                    getApplication<android.app.Application>().getString(
-                                        R.string.mission_plan_value_of_value_weather_samples_could_not,
-                                        unavailableCount,
-                                        samples.size,
-                                    )
+                                    deps.texts.weatherSamplesUnavailable(unavailableCount, samples.size)
                             },
                     ),
             )
@@ -507,7 +504,7 @@ class MissionPlanViewModel(
             _uiState.value = _uiState.value.copy(isPreparingTransfer = true, message = null)
             val transferUri =
                 runCatching {
-                    withContext(Dispatchers.IO) { routeLibraryRepository.contentUriFor(day) }
+                    withContext(io) { routeLibraryRepository.contentUriFor(day) }
                 }.onFailure { error ->
                     if (error is CancellationException) throw error
                 }.getOrNull()
@@ -516,7 +513,7 @@ class MissionPlanViewModel(
                     isPreparingTransfer = false,
                     message =
                         if (transferUri == null) {
-                            getApplication<android.app.Application>().getString(
+                            text(
                                 R.string.mission_plan_could_not_prepare_this_day_s_gpx,
                             )
                         } else {
@@ -536,7 +533,7 @@ class MissionPlanViewModel(
             _uiState.value = _uiState.value.copy(message = null)
             val index =
                 runCatching {
-                    withContext(Dispatchers.IO) { operation() }
+                    withContext(io) { operation() }
                 }.getOrElse { error ->
                     if (error is CancellationException) throw error
                     CompanionJourneyDiagnostics.missionPlanMutationFailed(diagnosticOperation)
@@ -545,7 +542,7 @@ class MissionPlanViewModel(
                             isLoading = false,
                             message =
                                 error.message
-                                    ?: getApplication<android.app.Application>().getString(
+                                    ?: text(
                                         R.string.mission_plan_could_not_update_the_mission_plan,
                                     ),
                         )
@@ -559,7 +556,7 @@ class MissionPlanViewModel(
     private suspend fun updateFromRepository() {
         val index =
             runCatching {
-                withContext(Dispatchers.IO) { missionPlanRepository.load() }
+                withContext(io) { missionPlanRepository.load() }
             }.getOrElse { error ->
                 if (error is CancellationException) throw error
                 _uiState.value =
@@ -567,7 +564,7 @@ class MissionPlanViewModel(
                         isLoading = false,
                         message =
                             error.message
-                                ?: getApplication<android.app.Application>().getString(
+                                ?: text(
                                     R.string.mission_plan_could_not_load_the_mission_plan,
                                 ),
                     )
@@ -579,7 +576,7 @@ class MissionPlanViewModel(
     private suspend fun publish(index: MissionPlanRepository.MissionPlanIndex) {
         val routeState =
             runCatching {
-                withContext(Dispatchers.IO) { routeLibraryRepository.load() }
+                withContext(io) { routeLibraryRepository.load() }
             }.getOrElse { error ->
                 if (error is CancellationException) throw error
                 _uiState.value =
@@ -587,14 +584,14 @@ class MissionPlanViewModel(
                         isLoading = false,
                         message =
                             error.message
-                                ?: getApplication<android.app.Application>().getString(
+                                ?: text(
                                     R.string.mission_plan_could_not_load_routes_for_this_mission,
                                 ),
                     )
                 return
             }
         routeDetailsCache.keys.retainAll(routeState.routes.toSet())
-        val general = withContext(Dispatchers.IO) { PhoneGeneralSettingsPreferences(getApplication()).load() }
+        val general = withContext(io) { deps.loadGeneralSettings() }
         val routesById = routeState.routes.associateBy(RouteLibraryRoute::id)
         val planDays =
             index.days
@@ -679,7 +676,7 @@ class MissionPlanViewModel(
     ) // Keep the planning visible when a GPX is missing or malformed.
     private suspend fun routeDetailsOrNull(route: RouteLibraryRoute): RouteLibraryRouteDetails? =
         try {
-            routeDetailsCache[route] ?: withContext(Dispatchers.IO) { routeLibraryRepository.routeDetails(route.id) }
+            routeDetailsCache[route] ?: withContext(io) { routeLibraryRepository.routeDetails(route.id) }
                 ?.also { routeDetailsCache[route] = it }
         } catch (cancellation: CancellationException) {
             throw cancellation
@@ -716,7 +713,7 @@ class MissionPlanViewModel(
             MissionDayWeatherSampleUi(
                 target = target,
                 message =
-                    getApplication<android.app.Application>().getString(
+                    text(
                         R.string.map_tools_settings_sensor_unavailable,
                     ),
             )
@@ -739,7 +736,57 @@ class MissionPlanViewModel(
                 weatherByDayId = _uiState.value.weatherByDayId + (dayId to weather),
             )
     }
+
+    private fun text(resource: Int): String = deps.texts.text(resource)
+
+    companion object {
+        val Factory =
+            viewModelFactory {
+                initializer { MissionPlanViewModel(missionPlanDependencies(checkNotNull(this[APPLICATION_KEY]))) }
+            }
+    }
 }
+
+/** What [MissionPlanViewModel] reads or changes outside itself. */
+internal class MissionPlanDependencies(
+    val missionPlans: MissionPlanRepository,
+    val routes: RouteLibraryRepository,
+    val weather: WeatherForecastRepository,
+    /** Read again for each plan update, so unit and profile changes apply. */
+    val loadGeneralSettings: () -> PhoneGeneralSettings,
+    val texts: MissionPlanTexts,
+    val io: CoroutineDispatcher = Dispatchers.IO,
+)
+
+/** The mission plan's messages. */
+internal class MissionPlanTexts(
+    val text: (Int) -> String,
+    /** "n of m weather samples could not load". */
+    val weatherSamplesUnavailable: (unavailable: Int, total: Int) -> String,
+)
+
+internal fun missionPlanDependencies(application: Application): MissionPlanDependencies =
+    MissionPlanDependencies(
+        missionPlans = MissionPlanRepository(application),
+        routes = RouteLibraryRepository(application),
+        weather =
+            WeatherForecastRepository(
+                provider = OpenMeteoWeatherForecastProvider(),
+                store = FileWeatherForecastStore(application),
+            ),
+        loadGeneralSettings = { PhoneGeneralSettingsPreferences(application).load() },
+        texts =
+            MissionPlanTexts(
+                text = application::getString,
+                weatherSamplesUnavailable = { unavailable, total ->
+                    application.getString(
+                        R.string.mission_plan_value_of_value_weather_samples_could_not,
+                        unavailable,
+                        total,
+                    )
+                },
+            ),
+    )
 
 /** Weather requests one mission plan runs at once, across all its days. */
 private const val MAX_PARALLEL_WEATHER_REQUESTS = 6

@@ -314,6 +314,9 @@ worked on:
   through `RouteLibrarySource`), `TrailDiscoveryViewModel`, `PhoneMapGpxViewModel`,
   `PhoneMapPoiViewModel` (reads POI files through `PhoneMapPoiFiles`), `PhoneOfflineBundleViewModel`
   (steers downloads through `PhoneOfflineBundleDownloads`), `PhoneLibraryViewModel` (scans files through
-  `PhoneLibraryItemSource`), `PhoneGpxOpenViewModel` and `PhoneWatchActivitySyncViewModel`. Tests use
-  `InMemorySharedPreferences` for preference classes that take a `SharedPreferences`. Still on
-  `AndroidViewModel`: `MissionPlanViewModel`, `MissionLibraryViewModel` and `PhoneRouteToolsViewModel`.
+  `PhoneLibraryItemSource`), `PhoneGpxOpenViewModel`, `PhoneWatchActivitySyncViewModel`,
+  `PhoneRouteToolsViewModel`, `MissionLibraryViewModel` (updates files through `MissionLibraryUpdater`) and
+  `MissionPlanViewModel`; none is on `AndroidViewModel` any more. Every creation site passes the model's
+  `Factory`: the default factory can no longer build them and fails at runtime, not at compile time. Tests
+  use `InMemorySharedPreferences` for preference classes that take a `SharedPreferences`, and create models
+  through a `ViewModelStore` they clear afterwards, so no model keeps following app-wide flows.
