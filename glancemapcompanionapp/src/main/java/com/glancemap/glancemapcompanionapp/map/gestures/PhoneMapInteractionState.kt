@@ -3,6 +3,7 @@ package com.glancemap.glancemapcompanionapp.map.gestures
 import android.os.SystemClock
 import androidx.compose.runtime.MutableState
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
+import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapFullscreenTapRestore
 import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneMapIdleTap
 import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapFeature
 import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapFeatureQuery
@@ -30,6 +31,8 @@ internal data class PhoneMapInteractionSlots(
 
 internal class PhoneMapInteractionState(
     private val slots: PhoneMapInteractionSlots,
+    /** Full screen's tap restore: while the controls are hidden, only a tap that opens no popup restores them. */
+    private val hiddenControlsTap: PhoneMapFullscreenTapRestore? = null,
 ) {
     fun clearForMapTap() {
         slots.idleTap.value = null
@@ -58,6 +61,7 @@ internal class PhoneMapInteractionState(
         slots.feature.value = null
         slots.pin.value = null
         slots.selectedPoi.value = poi
+        hiddenControlsTap?.popupOpened()
     }
 
     fun handleIdleTap(
@@ -67,11 +71,15 @@ internal class PhoneMapInteractionState(
         ui: MutableState<PhoneMapUiState>,
         nowMillis: () -> Long = SystemClock::uptimeMillis,
     ) {
-        if (togglesToolbar) {
+        // With the controls hidden, the tap restores them only once it is known to open no popup.
+        val deferred = togglesToolbar && toolbarHidden.value && hiddenControlsTap != null
+        val toggles = togglesToolbar && !deferred
+        if (deferred) hiddenControlsTap?.deferRestore()
+        if (toggles) {
             toolbarHidden.value = !toolbarHidden.value
             if (toolbarHidden.value) ui.value = ui.value.copy(toolLauncherExpanded = false)
         }
-        slots.idleTap.value = PhoneMapIdleTap(point, nowMillis(), togglesToolbar)
+        slots.idleTap.value = PhoneMapIdleTap(point, nowMillis(), toggles)
     }
 
     fun identifyFeature(
@@ -85,20 +93,27 @@ internal class PhoneMapInteractionState(
         slots.idleTap.value = null
         if (tap != null && tap.matches(query, nowMillis())) {
             slots.featureJob.value?.cancel()
+            val restoreTap = hiddenControlsTap?.lookupStarted()
             slots.featureJob.value =
                 scope.launch {
-                    val startedAtNanos = System.nanoTime()
-                    val feature = identify(query)
-                    PhoneDebugCapture.log(
-                        "PhoneMapFeature",
-                        "event=map_feature_identify found=${feature != null} " +
-                            "kind=${feature?.kind?.name?.lowercase() ?: "none"} zoom=${query.zoom} " +
-                            "durationMs=${(System.nanoTime() - startedAtNanos) / NANOS_PER_MILLISECOND}",
-                    )
-                    if (feature != null && slots.selectedPoi.value == null) {
-                        slots.feature.value = feature
-                        slots.pin.value = PhoneMapCoordinate(feature.location.latitude, feature.location.longitude)
-                        if (tap.toggledToolbar) onRestoreToolbar()
+                    try {
+                        val startedAtNanos = System.nanoTime()
+                        val feature = identify(query)
+                        PhoneDebugCapture.log(
+                            "PhoneMapFeature",
+                            "event=map_feature_identify found=${feature != null} " +
+                                "kind=${feature?.kind?.name?.lowercase() ?: "none"} zoom=${query.zoom} " +
+                                "durationMs=${(System.nanoTime() - startedAtNanos) / NANOS_PER_MILLISECOND}",
+                        )
+                        if (feature != null && slots.selectedPoi.value == null) {
+                            slots.feature.value = feature
+                            slots.pin.value = PhoneMapCoordinate(feature.location.latitude, feature.location.longitude)
+                            hiddenControlsTap?.popupOpened()
+                            if (tap.toggledToolbar) onRestoreToolbar()
+                        }
+                    } finally {
+                        // No popup from this lookup: a tap waiting on it restores the hidden controls now.
+                        hiddenControlsTap?.lookupFinished(restoreTap)
                     }
                 }
         }

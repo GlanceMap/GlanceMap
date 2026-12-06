@@ -358,7 +358,7 @@ internal fun CompanionMapScreen(
     val mapToolbarVisible = !mapToolbarHidden
     val fullscreen = rememberPhoneMapFullscreenState(mapToolbarHiddenSlot, mapUiStateSlot)
     val mapIdleForFullscreen = mapActive && mapUiState.toolPanel.mode == MapToolPanelMode.CLOSED && !searchOpen
-    PhoneMapFullscreenAutoTimer(fullscreen, mapSettings, mapIdleForFullscreen && !mapUiState.toolLauncherExpanded)
+    PhoneMapFullscreenEffects(fullscreen, mapSettings, mapIdleForFullscreen && !mapUiState.toolLauncherExpanded)
     val comparisonThemeConfigSlot =
         remember(offlineThemePreferences) {
             mutableStateOf(offlineThemePreferences.loadComparison())
@@ -455,6 +455,7 @@ internal fun CompanionMapScreen(
                     idleMapTapSlot,
                     mapFeatureJobSlot,
                 ),
+                fullscreen.tapRestore,
             )
         }
     val poiCreationActiveSlot = rememberSaveable { mutableStateOf(false) }
@@ -1781,6 +1782,7 @@ internal fun CompanionMapScreen(
             showModeControl = true,
             toolbarVisible = mapToolbarVisible,
             gpsRingState = gpsRingState,
+            fullscreen = fullscreen,
         )
     val mapControlsActions =
         PhoneMapControlsActions(
@@ -1790,7 +1792,6 @@ internal fun CompanionMapScreen(
             onCycleMapMode = onMapModePressed,
             onToggleAutoRecenter = onToggleAutoRecenter,
             onModeButtonBounds = mapTapGuard::updateGuardedBounds,
-            onExitFullscreen = fullscreen::exit,
         )
     val commonOverlayActions =
         PhoneMapCommonOverlayActions(
@@ -1845,7 +1846,7 @@ internal fun CompanionMapScreen(
                         libraryHeaderContent = libraryHeaderContent,
                         onMapLegend = navigation.onMapLegend,
                         onRouteToolSettings = routeToolsActions.onOpenSettings,
-                        onEnterFullscreen = fullscreen::enter,
+                        onEnterFullscreen = fullscreen::enterFromLayers,
                     ),
             )
         },

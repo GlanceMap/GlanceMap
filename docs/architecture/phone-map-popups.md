@@ -19,7 +19,9 @@ status bar, so they clear the menu, search and compass row and end above the zoo
 of the bottom edge (plus the navigation bar) so they never cover the toolbar or the mode button.
 The compact Add POI prompt instead sits below the top controls and leaves the zoom controls clear.
 Fullscreen mode hides the toolbar on a map tap. Controls left out of its visible list hide with the
-toolbar, and a map tap always restores them. Every control stays visible by default.
+toolbar. While they are hidden, a map tap that opens a popup shows only that popup and the controls stay
+hidden; a tap on an empty spot restores them once no popup came from it (`PhoneMapFullscreenTapRestore`, see
+"Full screen" in `phone-layer-panel.md`).
 `CompanionMapScreen` is at the JVM method-size limit, so new map-screen behaviour must go in helpers
 or separate composables rather than its body.
 The optional map clock sits at the lower left above the toolbar. It is off by default and uses

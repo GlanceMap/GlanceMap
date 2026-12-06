@@ -1,14 +1,8 @@
 package com.glancemap.glancemapcompanionapp.map.controls
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Fullscreen
-import androidx.compose.material.icons.filled.FullscreenExit
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -19,19 +13,19 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettings
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
@@ -40,32 +34,51 @@ import kotlinx.coroutines.delay
 /**
  * Full screen hides every map control except the attribution, like the watch's map focus mode. It shares the
  * screen's hidden-toolbar slot with "Tap map to hide toolbar". Entering closes the open tool panel; the exit
- * button at the bottom-right corner (or a map tap) leaves it. Auto mode enters it after the map was left
- * untouched for the chosen delay.
+ * button just right of the centre button (or a map tap on an empty spot) leaves it. Auto mode enters it after the
+ * map was left untouched for the chosen delay.
  */
 @Stable
 internal class PhoneMapFullscreenState(
     private val hidden: MutableState<Boolean>,
     private val ui: MutableState<PhoneMapUiState>,
+    private val enteredFromLayers: MutableState<Boolean> = mutableStateOf(false),
 ) {
-    /** Bumped by every touch on the map, so the auto-mode timer restarts. */
+    /** Bumped by every touch on the map, so the auto-mode timer and the exit button's fade restart. */
     var interaction by mutableLongStateOf(0L)
         private set
 
+    /** Holds back a map tap's restore of the controls until it is known to open no popup. */
+    val tapRestore = PhoneMapFullscreenTapRestore(::exit)
+
     val active: Boolean get() = hidden.value
+
+    /** The exit button fades after a while, except when full screen was turned on from the Layers panel. */
+    val exitButtonFades: Boolean get() = !enteredFromLayers.value
 
     fun enter() {
         ui.value = ui.value.closeTool().copy(toolLauncherExpanded = false)
         hidden.value = true
     }
 
+    /** The Layers panel's full-screen button: its exit button stays fully visible. */
+    fun enterFromLayers() {
+        enter()
+        enteredFromLayers.value = true
+    }
+
     fun exit() {
         hidden.value = false
+        enteredFromLayers.value = false
         interaction++
     }
 
     fun touched() {
         interaction++
+    }
+
+    /** Controls shown by any other path (such as "Tap map to hide toolbar") end the Layers session too. */
+    fun forgetLayersEntryWhenShown() {
+        if (!hidden.value) enteredFromLayers.value = false
     }
 }
 
@@ -80,9 +93,12 @@ internal fun phoneMapFullscreenAutoDelaySeconds(
 internal fun rememberPhoneMapFullscreenState(
     hidden: MutableState<Boolean>,
     ui: MutableState<PhoneMapUiState>,
-): PhoneMapFullscreenState = remember(hidden, ui) { PhoneMapFullscreenState(hidden, ui) }
+): PhoneMapFullscreenState {
+    val enteredFromLayers = rememberSaveable { mutableStateOf(false) }
+    return remember(hidden, ui, enteredFromLayers) { PhoneMapFullscreenState(hidden, ui, enteredFromLayers) }
+}
 
-/** Watches every touch on the map, without consuming it, to restart the auto-mode timer. */
+/** Watches every touch on the map, without consuming it, to restart the auto-mode timer and the exit fade. */
 internal fun Modifier.observePhoneMapFullscreenTouches(state: PhoneMapFullscreenState): Modifier =
     pointerInput(state) {
         awaitPointerEventScope {
@@ -93,9 +109,12 @@ internal fun Modifier.observePhoneMapFullscreenTouches(state: PhoneMapFullscreen
         }
     }
 
-/** Enters full screen once the map has been left untouched for the auto-mode delay. */
+/**
+ * Runs full screen's effects: auto mode enters it once the map has been left untouched for its delay, and a
+ * map tap's restore of the controls waits for its popup window.
+ */
 @Composable
-internal fun PhoneMapFullscreenAutoTimer(
+internal fun PhoneMapFullscreenEffects(
     state: PhoneMapFullscreenState,
     settings: PhoneMapSettings,
     mapIdle: Boolean,
@@ -108,26 +127,8 @@ internal fun PhoneMapFullscreenAutoTimer(
             latestState.enter()
         }
     }
-}
-
-/** The watch's full-screen exit icon, in the bottom-right corner while full screen is on. */
-@Composable
-internal fun BoxScope.PhoneMapFullscreenExitButton(onExit: () -> Unit) {
-    IconButton(
-        onClick = onExit,
-        modifier =
-            Modifier
-                .align(Alignment.BottomEnd)
-                .navigationBarsPadding()
-                .padding(end = 12.dp, bottom = 12.dp)
-                .background(Color.Black.copy(alpha = 0.45f), CircleShape),
-    ) {
-        Icon(
-            imageVector = Icons.Filled.FullscreenExit,
-            contentDescription = stringResource(R.string.map_fullscreen_exit),
-            tint = Color.White,
-        )
-    }
+    LaunchedEffect(state.active) { state.forgetLayersEntryWhenShown() }
+    PhoneMapFullscreenTapRestoreEffect(state.tapRestore)
 }
 
 /** The Layers header's full-screen button, the watch's full-screen icon with an "A" while auto mode is on. */
