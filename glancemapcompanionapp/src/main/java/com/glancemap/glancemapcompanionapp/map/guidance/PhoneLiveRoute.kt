@@ -46,7 +46,6 @@ import kotlin.coroutines.coroutineContext
 private const val LIVE_ROUTE_SETTLE_MS = 150L
 private const val LIVE_ROUTE_ONLINE_SETTLE_MS = 2_000L - LIVE_ROUTE_SETTLE_MS
 private const val LIVE_ROUTE_ORIGIN_CHANGE_METERS = 15.0
-internal const val LIVE_ROUTE_TARGET_GAP_METERS = 100.0
 
 internal data class PhoneLiveRouteInputs(
     val enabled: Boolean,
