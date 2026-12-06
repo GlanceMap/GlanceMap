@@ -121,6 +121,9 @@
 
 
     <string name="weather_source_map">Karte</string>
+    <string name="weather_source_search">Suche</string>
+    <string name="weather_search_hint">Ort oder Stadt</string>
+    <string name="weather_search_online_off">Die Online-Suche ist aus. Schalte sie in den Einstellungen ein, um Orte zu finden.</string>
 
 
 

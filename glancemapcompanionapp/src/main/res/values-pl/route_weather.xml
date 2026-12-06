@@ -59,6 +59,9 @@
     <string name="weather_source_here">Tutaj</string>
 
     <string name="weather_source_map">Mapa</string>
+    <string name="weather_source_search">Szukaj</string>
+    <string name="weather_search_hint">Miejscowość lub miejsce</string>
+    <string name="weather_search_online_off">Wyszukiwanie online jest wyłączone. Włącz je w Ustawieniach, aby znaleźć miejsca.</string>
 
 
     <string name="route_weather_history">Historia</string>

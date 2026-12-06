@@ -28,6 +28,9 @@
     <string name="route_weather_night">"Nuit"</string>
     <string name="weather_source_here">"Ici"</string>
     <string name="weather_source_map">"Carte"</string>
+    <string name="weather_source_search">"Recherche"</string>
+    <string name="weather_search_hint">"Ville ou lieu"</string>
+    <string name="weather_search_online_off">"La recherche en ligne est désactivée. Activez-la dans les réglages pour trouver des lieux."</string>
     <string name="route_weather_history">Historique</string>
     <string name="route_weather_forecast_days">Jours de prévision</string>
     <string name="route_weather_clear_history">Effacer l’historique</string>
