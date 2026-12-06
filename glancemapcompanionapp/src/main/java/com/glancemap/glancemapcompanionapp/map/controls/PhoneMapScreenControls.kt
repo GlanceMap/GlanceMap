@@ -35,7 +35,10 @@ import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.compass.phoneMapNorthIndicatorRotationDegrees
 import com.glancemap.glancemapcompanionapp.map.gestures.PhoneMapZoomHold
+import com.glancemap.glancemapcompanionapp.map.location.LocalPhoneMapPickedStart
 import com.glancemap.glancemapcompanionapp.map.location.PhoneMapLocation
+import com.glancemap.glancemapcompanionapp.map.location.PhoneMapStartControl
+import com.glancemap.glancemapcompanionapp.map.location.liveDistanceControl
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapLiveMetricsPosition
 import com.glancemap.glancemapcompanionapp.map.measure.formatPhoneMapElevation
@@ -44,6 +47,7 @@ import com.glancemap.glancemapcompanionapp.map.measure.phoneMapLiveDistanceMeter
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
 import com.glancemap.glancemapcompanionapp.map.overlays.PhoneGpsRingState
 import com.glancemap.glancemapcompanionapp.map.overlays.PhoneMapLiveMetricChips
+import com.glancemap.glancemapcompanionapp.map.overlays.PhoneMapStartPointPill
 import com.glancemap.glancemapcompanionapp.map.recording.elevationLabel
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneFullscreenControl
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettings
@@ -72,6 +76,7 @@ internal data class PhoneMapControlsActions(
     val onCycleMapMode: () -> Unit,
     val onToggleAutoRecenter: () -> Unit,
     val onModeButtonBounds: (Rect?) -> Unit,
+    val onExitFullscreen: () -> Unit = {},
 )
 
 @Composable
@@ -121,6 +126,7 @@ internal fun MapControls(
                         .onGloballyPositioned { coordinates -> actions.onModeButtonBounds(coordinates.boundsInRoot()) },
             )
         }
+        if (fullscreen) PhoneMapFullscreenExitButton(actions.onExitFullscreen)
     }
 }
 
@@ -203,10 +209,13 @@ internal fun BoxScope.phoneMapLiveMetrics(
     val hiddenByFullscreen =
         !mapSettings.showsInFullscreen(PhoneFullscreenControl.METRICS, LocalMapFullscreenActive.current)
     if (hiddenByFullscreen || !mapMode.isDetachedFromLocation || position == null) return
+    // A start picked on the map replaces the GPS origin until the user changes it.
+    val pickedStart = LocalPhoneMapPickedStart.current
+    val metricsPosition = pickedStart?.liveMetricsPosition(position) ?: position
     val liveDistance =
         if (mapSettings.liveDistanceEnabled) {
             phoneMapLiveDistanceMeters(
-                position = position,
+                position = metricsPosition,
                 fallbackOrigin = location?.let { user -> PhoneMapCoordinate(user.latitude, user.longitude) },
             )
         } else {
@@ -216,12 +225,16 @@ internal fun BoxScope.phoneMapLiveMetrics(
     val liveDistanceEnabled = mapSettings.liveDistanceEnabled
     if (!liveElevationEnabled && !liveDistanceEnabled) return
 
-    if (liveDistanceEnabled) PhoneMapLiveDistanceGuide(position)
+    if (liveDistanceEnabled) PhoneMapLiveDistanceGuide(metricsPosition)
+    val startControl = pickedStart.liveDistanceControl(liveDistanceEnabled, gpsAvailable = liveDistance != null)
     PhoneMapLiveMetricChips(
         elevation = formatPhoneMapElevation(elevationMeters ?: Double.NaN, isMetric).takeIf { liveElevationEnabled },
-        distance = liveDistance?.let { formatPhoneMapMeasuredDistance(it, isMetric) },
+        distance =
+            formatPhoneMapMeasuredDistance(liveDistance ?: Double.NaN, isMetric)
+                .takeIf { liveDistance != null || startControl != PhoneMapStartControl.NONE },
         elevationLabel = stringResource(R.string.map_popup_stat_elevation),
         distanceLabel = stringResource(R.string.map_popup_stat_distance),
+        below = pickedStart?.let { { PhoneMapStartPointPill(it, startControl) } },
     )
 }
 

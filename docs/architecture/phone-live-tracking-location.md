@@ -9,6 +9,9 @@ This changes request ownership, not a guaranteed hardware GPS fix count. Validat
 Pending start, pause, and resume controls signal the retry worker when they are queued or restored.
 The worker keeps the existing 30-second retry delay while controls are pending and waits without
 periodic queue reads once they are delivered. Network recovery and stop handling remain unchanged.
+`LiveTrackingControlSender` queues and sends these controls and shows their sync status;
+`LiveTrackingRecoveryRunner` owns the network watch, the upload recovery job and this retry worker.
+The service keeps the send mutex and the stop confirmation.
 
 The position queue migrates the existing preferences array into an atomic journal snapshot on
 first use. The old preferences remain as a recovery reference; once the journal exists it is

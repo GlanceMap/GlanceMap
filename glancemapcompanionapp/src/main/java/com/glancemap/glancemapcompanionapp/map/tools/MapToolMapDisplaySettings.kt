@@ -2,6 +2,7 @@ package com.glancemap.glancemapcompanionapp.map.tools
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -11,7 +12,9 @@ import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.controls.labelResource
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.labelResource
 import com.glancemap.glancemapcompanionapp.map.settings.MAX_PHONE_MAP_AUTO_RECENTER_DELAY_SECONDS
+import com.glancemap.glancemapcompanionapp.map.settings.MAX_PHONE_MAP_FULLSCREEN_AUTO_DELAY_SECONDS
 import com.glancemap.glancemapcompanionapp.map.settings.MIN_PHONE_MAP_AUTO_RECENTER_DELAY_SECONDS
+import com.glancemap.glancemapcompanionapp.map.settings.MIN_PHONE_MAP_FULLSCREEN_AUTO_DELAY_SECONDS
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneFullscreenControl
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapLabelSize
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapMarkerAnchor
@@ -27,6 +30,14 @@ internal fun MapToolsMapFullscreenSettings(
     settings: PhoneMapSettings,
     onSettingsChanged: (PhoneMapSettings) -> Unit,
 ) {
+    Text(stringResource(R.string.phone_fullscreen_mode), style = MaterialTheme.typography.titleSmall)
+    MapToolsMapsToggle(
+        label = stringResource(R.string.phone_fullscreen_auto_mode),
+        checked = settings.fullscreenAutoEnabled,
+        onCheckedChange = { enabled -> onSettingsChanged(settings.copy(fullscreenAutoEnabled = enabled)) },
+    )
+    Text(stringResource(R.string.phone_fullscreen_auto_mode_summary))
+    if (settings.fullscreenAutoEnabled) MapToolsFullscreenAutoDelaySetting(settings, onSettingsChanged)
     MapToolsMapsToggle(
         label = stringResource(R.string.map_tap_to_toggle_toolbar),
         checked = settings.tapToToggleToolbarEnabled,
@@ -38,7 +49,6 @@ internal fun MapToolsMapFullscreenSettings(
         MapToolsMapsToggle(
             label = stringResource(control.labelResource()),
             checked = control in settings.fullscreenVisibleControls,
-            enabled = settings.fullscreenEnabled,
             onCheckedChange = { visible ->
                 val controls = settings.fullscreenVisibleControls
                 onSettingsChanged(
@@ -57,7 +67,27 @@ private fun PhoneFullscreenControl.labelResource(): Int =
         PhoneFullscreenControl.MODE -> R.string.phone_fullscreen_mode_button
         PhoneFullscreenControl.TIME -> R.string.phone_fullscreen_time
         PhoneFullscreenControl.METRICS -> R.string.phone_fullscreen_metrics
+        PhoneFullscreenControl.SEARCH -> R.string.phone_fullscreen_search
     }
+
+/** The watch's auto-mode delay: full screen opens after this many seconds without touching the map. */
+@Composable
+private fun MapToolsFullscreenAutoDelaySetting(
+    settings: PhoneMapSettings,
+    onSettingsChanged: (PhoneMapSettings) -> Unit,
+) {
+    Text(stringResource(R.string.phone_fullscreen_auto_delay, settings.fullscreenAutoDelaySeconds))
+    Slider(
+        value = settings.fullscreenAutoDelaySeconds.toFloat(),
+        onValueChange = { value -> onSettingsChanged(settings.copy(fullscreenAutoDelaySeconds = value.roundToInt())) },
+        valueRange =
+            MIN_PHONE_MAP_FULLSCREEN_AUTO_DELAY_SECONDS
+                .toFloat()
+                .rangeTo(MAX_PHONE_MAP_FULLSCREEN_AUTO_DELAY_SECONDS.toFloat()),
+        steps = MAX_PHONE_MAP_FULLSCREEN_AUTO_DELAY_SECONDS - MIN_PHONE_MAP_FULLSCREEN_AUTO_DELAY_SECONDS - 1,
+        modifier = Modifier.fillMaxWidth(),
+    )
+}
 
 @Composable
 internal fun MapToolsMapLocationSettings(

@@ -60,8 +60,10 @@
 
 
 
-    <string name="map_live_route_waiting_for_gps">Warten auf Ihren GPS Standort…</string>
-
-
-
+    <string name="map_live_route_waiting_for_gps">Warte auf GPS</string>
+    <string name="map_start_point_pick">Punkt wählen</string>
+    <string name="map_start_point_picking">Tippe auf die Karte, um den Start zu setzen</string>
+    <string name="map_start_point_cancel">Abbrechen</string>
+    <string name="map_start_point_picked">Start: gewählter Punkt</string>
+    <string name="map_start_point_use_gps">GPS verwenden</string>
 </resources>

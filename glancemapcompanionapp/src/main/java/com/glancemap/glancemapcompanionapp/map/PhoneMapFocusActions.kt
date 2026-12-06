@@ -19,6 +19,12 @@ internal class PhoneMapFocusActions(
         ui.value = ui.value.requestSearchTarget(point, bearingDegrees)
     }
 
+    /** Keeps a dragged Mission night in the middle of the visible map at the user's zoom. */
+    fun onMissionFollow(
+        point: PhoneMapCoordinate,
+        bottomInsetPx: Int,
+    ) = onHikePan(point, PhoneHikePanKind.FOLLOW, bottomInsetPx)
+
     fun onGpxOpen(
         focus: PhoneGpxMapFocus,
         camera: Pair<PhoneMapCoordinate, Double>?,

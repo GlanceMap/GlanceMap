@@ -31,7 +31,9 @@ internal fun List<PhoneMapRouteSegment>.toPhoneMapGpxRenderSegments(
     if (!settings.directionArrowsEnabled) return trackSegments
 
     return trackSegments +
-        filterNot(PhoneMapRouteSegment::isGap).flatMap { segment -> segment.toDirectionArrowSegments() }
+        filterNot(PhoneMapRouteSegment::isGap).flatMap { segment ->
+            segment.toDirectionArrowSegments(settings.trackWidth)
+        }
 }
 
 private fun PhoneMapRouteSegment.toElevationRenderSegments(): List<PhoneMapGpxRenderSegment> {
@@ -66,7 +68,7 @@ private fun PhoneMapRouteSegment.toElevationRenderSegments(): List<PhoneMapGpxRe
     return result
 }
 
-private fun PhoneMapRouteSegment.toDirectionArrowSegments(): List<PhoneMapGpxRenderSegment> =
+private fun PhoneMapRouteSegment.toDirectionArrowSegments(trackWidth: Float): List<PhoneMapGpxRenderSegment> =
     if (points.size < 2) {
         emptyList()
     } else {
@@ -75,7 +77,7 @@ private fun PhoneMapRouteSegment.toDirectionArrowSegments(): List<PhoneMapGpxRen
         if (totalDistance < DIRECTION_ARROW_FIRST_DISTANCE_METERS) {
             emptyList()
         } else {
-            buildDirectionArrowSegments(points, cumulative, totalDistance)
+            buildDirectionArrowSegments(points, cumulative, totalDistance, directionArrowLengthMeters(trackWidth))
         }
     }
 
@@ -83,6 +85,7 @@ private fun buildDirectionArrowSegments(
     points: List<GeoPoint>,
     cumulative: List<Double>,
     totalDistance: Double,
+    armLengthMeters: Double,
 ): List<PhoneMapGpxRenderSegment> {
     val arrows = mutableListOf<PhoneMapGpxRenderSegment>()
     var distance = DIRECTION_ARROW_FIRST_DISTANCE_METERS
@@ -105,14 +108,14 @@ private fun buildDirectionArrowSegments(
             destination(
                 center,
                 heading + 180.0 - DIRECTION_ARROW_ARM_ANGLE_DEGREES,
-                DIRECTION_ARROW_ARM_LENGTH_METERS,
+                armLengthMeters,
             )
-        val tip = destination(center, heading, DIRECTION_ARROW_TIP_LENGTH_METERS)
+        val tip = destination(center, heading, armLengthMeters)
         val rightBase =
             destination(
                 center,
                 heading + 180.0 + DIRECTION_ARROW_ARM_ANGLE_DEGREES,
-                DIRECTION_ARROW_ARM_LENGTH_METERS,
+                armLengthMeters,
             )
         arrows +=
             PhoneMapGpxRenderSegment(
@@ -209,14 +212,18 @@ private const val DIRECTION_ARROW_SPACING_METERS = 180.0
 private const val DIRECTION_ARROW_FIRST_DISTANCE_METERS = 90.0
 private const val DIRECTION_ARROW_HEADING_SAMPLE_METERS = 12.0
 
-// A small chevron (about 9 m long and 6 m wide) that sits on the line; the earlier 20 m one dwarfed the track
-// when zoomed in.
-private const val DIRECTION_ARROW_ARM_LENGTH_METERS = 5.0
-private const val DIRECTION_ARROW_TIP_LENGTH_METERS = 5.0
+/**
+ * Arm (and tip) length of the chevron, in metres, for a track drawn [trackWidth] wide: arrows follow the line
+ * width, so a thin line gets small arrows. The default 8-wide track gets 3.6 m arms (about 6.4 m long and
+ * 4.6 m wide); the earlier fixed 5 m chevron looked too large on thin lines.
+ */
+internal fun directionArrowLengthMeters(trackWidth: Float): Double = trackWidth * DIRECTION_ARROW_METERS_PER_TRACK_WIDTH
+
+private const val DIRECTION_ARROW_METERS_PER_TRACK_WIDTH = 0.45
 
 /** Arrows at the full track width merge into blobs on a thick selected stage. */
 internal const val DIRECTION_ARROW_WIDTH_SCALE = 0.3f
 private const val DIRECTION_ARROW_ARM_ANGLE_DEGREES = 40.0
 private const val MAX_DIRECTION_ARROWS_PER_SEGMENT = 36
-private const val DIRECTION_ARROW_COLOR_ARGB = 0xFF000000.toInt()
+internal const val DIRECTION_ARROW_COLOR_ARGB = 0xFFFFFFFF.toInt()
 internal const val PHONE_MAP_GPX_GAP_COLOR_ARGB = 0xFF9E9E9E.toInt()

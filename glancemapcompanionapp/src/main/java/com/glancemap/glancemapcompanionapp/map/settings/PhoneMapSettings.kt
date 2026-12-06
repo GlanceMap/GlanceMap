@@ -123,7 +123,7 @@ internal enum class PhoneMapLabelSize(
     }
 }
 
-/** Map controls the user can keep visible in fullscreen mode. */
+/** Map controls the user can keep visible in fullscreen mode; like the watch, none are kept by default. */
 internal enum class PhoneFullscreenControl {
     MENU,
     ZOOM,
@@ -131,6 +131,7 @@ internal enum class PhoneFullscreenControl {
     MODE,
     TIME,
     METRICS,
+    SEARCH,
 }
 
 /** Phone-side equivalent of the watch Maps settings that both phone renderers can honor. */
@@ -142,7 +143,9 @@ internal data class PhoneMapSettings(
     val markerStyle: PhoneMapMarkerStyle = PhoneMapMarkerStyle.DOT,
     val zoomButtonsMode: PhoneMapZoomButtonsMode = PhoneMapZoomButtonsMode.BOTH,
     val tapToToggleToolbarEnabled: Boolean = false,
-    val fullscreenVisibleControls: Set<PhoneFullscreenControl> = PhoneFullscreenControl.entries.toSet(),
+    val fullscreenVisibleControls: Set<PhoneFullscreenControl> = emptySet(),
+    val fullscreenAutoEnabled: Boolean = false,
+    val fullscreenAutoDelaySeconds: Int = DEFAULT_PHONE_MAP_FULLSCREEN_AUTO_DELAY_SECONDS,
     val mapLabelSize: PhoneMapLabelSize = PhoneMapLabelSize.DEFAULT,
     val showTimeOnMap: Boolean = false,
     val mapTime24Hour: Boolean = true,
@@ -168,8 +171,6 @@ internal data class PhoneMapSettings(
     val hiddenOnlineSources: Set<PhoneOnlineMapSource> = emptySet(),
     val onlineSourceOrder: List<PhoneOnlineMapSource> = PhoneOnlineMapSource.entries,
 ) {
-    val fullscreenEnabled: Boolean get() = tapToToggleToolbarEnabled
-
     /** A tap hides or restores the controls; it always restores controls that are hidden. */
     fun tapTogglesFullscreen(controlsHidden: Boolean): Boolean = tapToToggleToolbarEnabled || controlsHidden
 
@@ -188,6 +189,11 @@ internal data class PhoneMapSettings(
         val orderedFarthestOut = maxOf(farthestOut, closestIn)
         val orderedClosestIn = minOf(farthestOut, closestIn)
         return copy(
+            fullscreenAutoDelaySeconds =
+                fullscreenAutoDelaySeconds.coerceIn(
+                    MIN_PHONE_MAP_FULLSCREEN_AUTO_DELAY_SECONDS,
+                    MAX_PHONE_MAP_FULLSCREEN_AUTO_DELAY_SECONDS,
+                ),
             autoRecenterDelaySeconds =
                 autoRecenterDelaySeconds.coerceIn(
                     MIN_PHONE_MAP_AUTO_RECENTER_DELAY_SECONDS,
@@ -288,9 +294,16 @@ internal class PhoneMapSettingsPreferences(
                     ),
                 tapToToggleToolbarEnabled = preferences.getBoolean(KEY_TAP_TO_TOGGLE_TOOLBAR_ENABLED, false),
                 fullscreenVisibleControls =
-                    preferences.getStringSet(KEY_FULLSCREEN_CONTROLS, null)?.let { saved ->
-                        PhoneFullscreenControl.entries.filterTo(mutableSetOf()) { it.name in saved }
-                    } ?: PhoneFullscreenControl.entries.toSet(),
+                    preferences
+                        .getStringSet(KEY_FULLSCREEN_CONTROLS, null)
+                        ?.let { saved -> PhoneFullscreenControl.entries.filterTo(mutableSetOf()) { it.name in saved } }
+                        .orEmpty(),
+                fullscreenAutoEnabled = preferences.getBoolean(KEY_FULLSCREEN_AUTO_ENABLED, false),
+                fullscreenAutoDelaySeconds =
+                    preferences.getInt(
+                        KEY_FULLSCREEN_AUTO_DELAY_SECONDS,
+                        DEFAULT_PHONE_MAP_FULLSCREEN_AUTO_DELAY_SECONDS,
+                    ),
                 mapLabelSize = PhoneMapLabelSize.fromStorageValue(preferences.getString(KEY_MAP_LABEL_SIZE, null)),
                 gpsAccuracyCircleEnabled = preferences.getBoolean(KEY_GPS_ACCURACY_CIRCLE_ENABLED, false),
                 showTimeOnMap = preferences.getBoolean(KEY_SHOW_TIME_ON_MAP, false),
@@ -367,6 +380,8 @@ internal class PhoneMapSettingsPreferences(
             .putString(KEY_ZOOM_BUTTONS_MODE, normalized.zoomButtonsMode.storageValue)
             .putBoolean(KEY_TAP_TO_TOGGLE_TOOLBAR_ENABLED, normalized.tapToToggleToolbarEnabled)
             .putStringSet(KEY_FULLSCREEN_CONTROLS, normalized.fullscreenVisibleControls.map { it.name }.toSet())
+            .putBoolean(KEY_FULLSCREEN_AUTO_ENABLED, normalized.fullscreenAutoEnabled)
+            .putInt(KEY_FULLSCREEN_AUTO_DELAY_SECONDS, normalized.fullscreenAutoDelaySeconds)
             .putString(KEY_MAP_LABEL_SIZE, normalized.mapLabelSize.storageValue)
             .putBoolean(KEY_SHOW_TIME_ON_MAP, normalized.showTimeOnMap)
             .putBoolean(KEY_MAP_TIME_24_HOUR, normalized.mapTime24Hour)
@@ -423,7 +438,11 @@ internal class PhoneMapSettingsPreferences(
         const val KEY_MARKER_STYLE = "marker_style"
         const val KEY_ZOOM_BUTTONS_MODE = "zoom_buttons_mode"
         const val KEY_TAP_TO_TOGGLE_TOOLBAR_ENABLED = "tap_to_toggle_toolbar_enabled"
-        const val KEY_FULLSCREEN_CONTROLS = "fullscreen_visible_controls"
+
+        // A new key: the earlier default kept every control, but full screen now keeps none unless chosen.
+        const val KEY_FULLSCREEN_CONTROLS = "fullscreen_visible_controls_v2"
+        const val KEY_FULLSCREEN_AUTO_ENABLED = "fullscreen_auto_enabled"
+        const val KEY_FULLSCREEN_AUTO_DELAY_SECONDS = "fullscreen_auto_delay_seconds"
         const val KEY_MAP_LABEL_SIZE = "map_label_size"
         const val KEY_SHOW_TIME_ON_MAP = "show_time_on_map"
         const val KEY_MAP_TIME_24_HOUR = "map_time_24_hour"
@@ -457,6 +476,11 @@ private fun nearestPhoneMapScaleStep(value: Int): Int =
         ?: DEFAULT_PHONE_MAP_ZOOM_DEFAULT_SCALE_METERS
 
 internal const val DEFAULT_PHONE_MAP_AUTO_RECENTER_DELAY_SECONDS = 5
+
+// The watch's full-screen auto mode range and default.
+internal const val DEFAULT_PHONE_MAP_FULLSCREEN_AUTO_DELAY_SECONDS = 5
+internal const val MIN_PHONE_MAP_FULLSCREEN_AUTO_DELAY_SECONDS = 1
+internal const val MAX_PHONE_MAP_FULLSCREEN_AUTO_DELAY_SECONDS = 20
 internal const val DEFAULT_PHONE_RELIEF_OVERLAY_OPACITY_PERCENT = 100
 internal const val MIN_PHONE_MAP_AUTO_RECENTER_DELAY_SECONDS = 1
 internal const val MAX_PHONE_MAP_AUTO_RECENTER_DELAY_SECONDS = 30

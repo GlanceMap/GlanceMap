@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_fullscreen_enter">Apri a schermo intero</string>
+    <string name="map_fullscreen_enter_auto">Apri a schermo intero (modalità automatica attiva)</string>
+    <string name="map_fullscreen_exit">Esci da schermo intero</string>
+    <string name="phone_fullscreen_auto_mode">Modalità automatica</string>
+    <string name="phone_fullscreen_auto_mode_summary">Passa a schermo intero quando la mappa non viene toccata.</string>
+    <string name="phone_fullscreen_auto_delay">Ritardo: %1$d s</string>
+    <string name="phone_fullscreen_search">Mostra ricerca e scala</string>
+</resources>

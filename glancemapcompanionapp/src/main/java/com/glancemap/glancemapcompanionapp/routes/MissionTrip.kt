@@ -25,10 +25,12 @@ internal data class MissionTripMapLayer(
     /** Where to move the camera, and a token that changes when the user picks another day. */
     val focus: PhoneMapCoordinate? = null,
     val focusKey: String? = null,
+    /** The night being dragged on the trip profile; the map keeps it centred, like the Hike cursor. */
+    val follow: PhoneMapCoordinate? = null,
 ) {
     val markers: List<PhoneMapPointSelectionMarker> get() = dayMarkers.map { it.second }
 
-    /** The same layer with one night drawn where it is being dragged to; the GPX overlays stay as they are. */
+    /** The same layer with one night drawn, and followed, where it is being dragged to; the GPX overlays stay. */
     fun withNightAt(preview: MissionNightPreview?): MissionTripMapLayer =
         if (preview == null) {
             this
@@ -38,6 +40,7 @@ internal data class MissionTripMapLayer(
                     dayMarkers.map { (dayId, marker) ->
                         dayId to if (dayId == preview.dayId) marker.copy(point = preview.point) else marker
                     },
+                follow = preview.point,
             )
         }
 }

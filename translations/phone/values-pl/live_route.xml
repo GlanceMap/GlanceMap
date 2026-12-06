@@ -30,6 +30,6 @@
 
     <string name="map_live_route_unlock">Odblokuj trasę</string>
 
-    <string name="map_live_route_waiting_for_gps">Czekam na twój GPS lokation…</string>
+    <string name="map_live_route_waiting_for_gps">Czekam na GPS</string>
 
 </resources>

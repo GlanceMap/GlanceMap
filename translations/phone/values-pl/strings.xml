@@ -3695,7 +3695,7 @@
 
     <string name="whats_new_title">Co nowego</string>
 
-    <string name="whats_new_watch_section_title">Oglądaj aplikację</string>
+    <string name="whats_new_watch_section_title">Aplikacja na zegarek</string>
 
     <string name="library_sort_offline_maps_by">Sortuj mapy offline według</string>
     <string name="map_tools_settings_storage_checking_detail">Pliki, które są już w miejscu docelowym, są odczytywane raz, aby potwierdzić, że się zgadzają, więc nie trzeba ich kopiować ponownie. W przypadku dużych map może to potrwać minutę.</string>

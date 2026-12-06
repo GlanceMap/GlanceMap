@@ -24,8 +24,10 @@ import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.library.libraryCompactDuration
 import com.glancemap.glancemapcompanionapp.map.layers.summary
+import com.glancemap.glancemapcompanionapp.map.location.PhoneMapPickedStartState
 import com.glancemap.glancemapcompanionapp.map.measure.formatPhoneMapElevation
 import com.glancemap.glancemapcompanionapp.map.measure.formatPhoneMapMeasuredDistance
+import com.glancemap.glancemapcompanionapp.map.overlays.PhoneMapStartPointRow
 import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPlaceActionRow
 import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPopupAction
 import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPopupStat
@@ -48,6 +50,7 @@ internal fun BoxScope.PhoneLiveRouteCard(
     isMetric: Boolean,
     onClose: () -> Unit,
     saveScope: CoroutineScope,
+    startPoint: PhoneMapPickedStartState? = null,
 ) {
     val saveAction = rememberLiveRouteSaveAction(state?.preview, saveScope)
     if (state == null) return
@@ -70,6 +73,9 @@ internal fun BoxScope.PhoneLiveRouteCard(
                 liveRegion = LiveRegionMode.Polite
             },
         content = {
+            val waitingForGps = state.status == R.string.map_live_route_waiting_for_gps
+            // "Waiting GPS" sits in one row with Pick point; a picked start keeps its row until changed.
+            startPoint?.let { PhoneMapStartPointRow(it, it.control(gpsAvailable = !waitingForGps)) }
             if (preview != null && state.preview == null) {
                 LiveRouteCalculating()
                 PhoneMapPlaceActionRow(
@@ -87,10 +93,16 @@ internal fun BoxScope.PhoneLiveRouteCard(
             } else if (state.isCalculating) {
                 LiveRouteCalculating()
             } else {
-                state.status?.let { Text(stringResource(it), style = MaterialTheme.typography.bodyMedium) }
+                // The start-point row already says "Waiting GPS".
+                LiveRouteStatus(state.status.takeUnless { waitingForGps && startPoint != null })
             }
         },
     )
+}
+
+@Composable
+private fun LiveRouteStatus(status: Int?) {
+    status?.let { Text(stringResource(it), style = MaterialTheme.typography.bodyMedium) }
 }
 
 /**

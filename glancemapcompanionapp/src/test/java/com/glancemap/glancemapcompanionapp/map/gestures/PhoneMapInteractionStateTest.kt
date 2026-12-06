@@ -156,6 +156,20 @@ class PhoneMapInteractionStateTest {
             previous.cancel()
         }
 
+    @Test
+    fun openAddressPopupIsOnlyClosedByTheNextTapAndTheTapAfterCanOpenItAgain() {
+        val fixture = Fixture()
+        fixture.feature.value = feature
+        fixture.pin.value = point
+
+        assertTrue(fixture.state.dismissFeatureForMapTap())
+        assertNull(fixture.feature.value)
+        assertNull(fixture.pin.value)
+        assertNull(fixture.checkpoint.value)
+
+        assertFalse(fixture.state.dismissFeatureForMapTap())
+    }
+
     private class Fixture {
         val selectedPoi = mutableStateOf<PhoneMapPoi?>(null)
         val feature = mutableStateOf<PhoneOfflineMapFeature?>(null)

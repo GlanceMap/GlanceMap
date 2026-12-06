@@ -286,17 +286,26 @@ worked on:
   actions per notification) and the `fix_summary` counts
   (`PhoneRecordingCounters`) have their own files, and the guidance voice and vibration output
   (`PhoneGuidanceFeedbackOutput`, `map.guidance`) with the decisions on when to give it
-  (`PhoneGuidanceFeedback`, using the service's own scope and location lock). Next: guidance (its
-  state, fix processing and lifecycle) moves to `map.guidance`, then auto-pause moves out with a unit
+  (`PhoneGuidanceFeedback`, using the service's own scope and location lock), and guidance's state
+  with its publishing, location expiry and progress saving (`PhoneGuidanceRuntime`, `map.guidance`;
+  the service's guidance fields delegate to it), and the handling of each guidance fix: start and
+  reverse decisions, progress, ETA, turn alerts and the next GPS interval
+  (`PhoneGuidanceFixProcessor`, still called under the location lock before recording sees the fix).
+  The guidance lifecycle (start, restore, pause, resume, stop and the start-here/reverse decisions)
+  is `PhoneGuidanceLifecycle`; callers still hold the location lock. Recording and guidance stay in
+  one foreground service sharing one location subscription. Next: auto-pause moves out with a unit
   test. The location subscription stays in the service; the file may stay over the size limit
   afterwards.
 - `LiveTrackingService` is being split the same way. Its cycle data types and the send/refinement
   helpers live in `LiveTrackingCycleModels.kt`, its error texts in `LiveTrackingFailureText.kt` and
   its notification in `LiveTrackingNotifications` (same request codes and actions), and its start
   and alert-settings intents with their extras in `LiveTrackingServiceIntents`. Update delivery and
-  the stored-position replay are in `LiveTrackingUploader`; the service keeps the send mutex. Next:
-  the pause/resume control sending. The temporary GPS bursts and stop confirmation stay in the
-  service unless they are reworked for their own reasons.
+  the stored-position replay are in `LiveTrackingUploader`, the pause/resume/start control queueing
+  and sending in `LiveTrackingControlSender`, and the network watch with the upload recovery and
+  control-retry jobs in `LiveTrackingRecoveryRunner`; the service keeps the send mutex and its
+  session fields, which the owners read and write through their `...Host` classes. The temporary
+  GPS bursts and stop confirmation stay in the service unless they are reworked for their own
+  reasons.
 - These view models still extend `AndroidViewModel` and build their own repositories:
   `LocationWeatherViewModel`, `RouteLibraryViewModel`, `MissionPlanViewModel`,
   `PhoneLibraryViewModel`, `PhoneRouteToolsViewModel`, `TrailDiscoveryViewModel`,
