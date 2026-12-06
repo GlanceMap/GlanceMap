@@ -60,7 +60,8 @@ class PhoneLibraryFolderTest {
                 .move(other, "kept")
                 .classify(track, PhoneLibraryActivity.BIKE)
         val deleted = organization.deleteFolder("trip")
-        assertEquals(listOf("kept"), deleted.folders.map(PhoneLibraryFolder::id))
+        // Preset folders always stay; only the user's own folder tree goes.
+        assertEquals(listOf("kept"), deleted.folders.filter { it.preset == null }.map(PhoneLibraryFolder::id))
         assertNull(deleted.entry(track).folderId)
         assertEquals(PhoneLibraryActivity.BIKE, deleted.entry(track).activity)
         assertEquals("kept", deleted.entry(other).folderId)

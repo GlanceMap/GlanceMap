@@ -754,6 +754,7 @@
     <string name="library_picker_empty">No hay archivos de GPX. Añada un GPX a su Biblioteca primero.</string>
 
     <string name="library_poi_none_here">No POIs aquí</string>
+    <string name="library_poi_delete_failed">No se pudo eliminar este POI. Ha vuelto a la lista.</string>
 
     <string name="library_poi_section_files">POI archivos</string>
 

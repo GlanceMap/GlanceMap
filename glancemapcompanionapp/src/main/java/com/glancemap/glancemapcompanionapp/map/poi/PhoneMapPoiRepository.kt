@@ -92,24 +92,20 @@ internal class PhoneMapPoiRepository(
         oneByOne: PhoneMapPoiOneByOne = PhoneMapPoiOneByOne(),
     ): List<PhoneMapPoiSource> =
         withContext(Dispatchers.IO) {
-            poiSourceFiles().map { file ->
-                val isReadable = isPhoneMapPoiFileValid(file)
-                PhoneMapPoiSource(
-                    fileName = file.name,
-                    isReadable = isReadable,
-                    isEnabled = file.name !in disabledSourceFileNames,
-                    poiCount = file.takeIf { isReadable }?.let(::readPoiPointCount),
-                    categories =
-                        if (isReadable) {
-                            runCatching { readPoiSqliteCategories(file) }.getOrDefault(emptyList())
-                        } else {
-                            emptyList()
-                        },
-                    disabledCategoryIds = disabledCategoryIds[file.name].orEmpty(),
-                    hiddenPois = filedPois(file, isReadable, oneByOne.hidden[file.name].orEmpty()),
-                    shownPois = filedPois(file, isReadable, oneByOne.shown[file.name].orEmpty()),
-                )
-            }
+            poiSourceFiles().map { file -> readSource(file, disabledSourceFileNames, disabledCategoryIds, oneByOne) }
+        }
+
+    /** Re-reads one POI file, so an edit to it does not rescan every region file; `null` once it is gone. */
+    suspend fun source(
+        fileName: String,
+        disabledSourceFileNames: Set<String> = emptySet(),
+        disabledCategoryIds: Map<String, Set<Int>> = emptyMap(),
+        oneByOne: PhoneMapPoiOneByOne = PhoneMapPoiOneByOne(),
+    ): PhoneMapPoiSource? =
+        withContext(Dispatchers.IO) {
+            managedPoiFile(fileName)
+                .takeIf(File::isFile)
+                ?.let { readSource(it, disabledSourceFileNames, disabledCategoryIds, oneByOne) }
         }
 
     /** The categories one POI is filed under, to count it once it is switched on its own. */
@@ -152,22 +148,6 @@ internal class PhoneMapPoiRepository(
             require(!source.exists() || source.delete()) { "The POI source could not be deleted." }
         }
     }
-
-    private fun readPoiPointCount(file: File): Int? =
-        runCatching {
-            val database = SQLiteDatabase.openDatabase(file.absolutePath, null, SQLiteDatabase.OPEN_READONLY)
-            try {
-                database.rawQuery("SELECT COUNT(*) FROM poi_index", null).use { cursor ->
-                    if (cursor.moveToFirst()) {
-                        cursor.getLong(0).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
-                    } else {
-                        0
-                    }
-                }
-            } finally {
-                database.close()
-            }
-        }.getOrNull()
 
     private fun poiSourceFiles(): List<File> =
         poiDirectoryProvider()
@@ -261,3 +241,43 @@ private fun filedPois(
         }
     return ids.associateWith { filed[it].orEmpty() }
 }
+
+private fun readSource(
+    file: File,
+    disabledSourceFileNames: Set<String>,
+    disabledCategoryIds: Map<String, Set<Int>>,
+    oneByOne: PhoneMapPoiOneByOne,
+): PhoneMapPoiSource {
+    val isReadable = isPhoneMapPoiFileValid(file)
+    return PhoneMapPoiSource(
+        fileName = file.name,
+        isReadable = isReadable,
+        isEnabled = file.name !in disabledSourceFileNames,
+        poiCount = file.takeIf { isReadable }?.let(::readPoiPointCount),
+        categories =
+            if (isReadable) {
+                runCatching { readPoiSqliteCategories(file) }.getOrDefault(emptyList())
+            } else {
+                emptyList()
+            },
+        disabledCategoryIds = disabledCategoryIds[file.name].orEmpty(),
+        hiddenPois = filedPois(file, isReadable, oneByOne.hidden[file.name].orEmpty()),
+        shownPois = filedPois(file, isReadable, oneByOne.shown[file.name].orEmpty()),
+    )
+}
+
+private fun readPoiPointCount(file: File): Int? =
+    runCatching {
+        val database = SQLiteDatabase.openDatabase(file.absolutePath, null, SQLiteDatabase.OPEN_READONLY)
+        try {
+            database.rawQuery("SELECT COUNT(*) FROM poi_index", null).use { cursor ->
+                if (cursor.moveToFirst()) {
+                    cursor.getLong(0).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+                } else {
+                    0
+                }
+            }
+        } finally {
+            database.close()
+        }
+    }.getOrNull()

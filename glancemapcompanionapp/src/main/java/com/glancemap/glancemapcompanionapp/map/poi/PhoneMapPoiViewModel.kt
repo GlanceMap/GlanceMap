@@ -234,13 +234,38 @@ internal class PhoneMapPoiViewModel(
     ) {
         val id = poi.storedId() ?: return
         withContext(Dispatchers.IO) { userPoiStore.rename(id, name) }
-        refreshSourcesNow()
+        refreshSourceNow(poi.sourceId)
     }
 
-    suspend fun deleteUserPoi(poi: PhoneMapPoi) {
+    /**
+     * Takes a saved place off the map at once and deletes it in the view model's scope, so closing the
+     * Library row does not cancel it. Only its own file is re-read afterwards; rescanning every region
+     * file and clearing all markers made each delete feel slow. [onFailed] runs once the place is back.
+     */
+    fun deleteUserPoi(
+        poi: PhoneMapPoi,
+        onFailed: () -> Unit,
+    ) {
         val id = poi.storedId() ?: return
-        withContext(Dispatchers.IO) { userPoiStore.delete(id) }
-        refreshSourcesNow()
+        viewModelScope.launch {
+            val startedAtNanos = System.nanoTime()
+            val deleted =
+                deletePoiOptimistically(
+                    hide = {
+                        val state = _uiState.value
+                        _uiState.value = state.copy(pois = state.pois.filterNot { it.id == poi.id })
+                    },
+                    delete = { withContext(Dispatchers.IO) { userPoiStore.delete(id) } },
+                    restore = { refreshSourcesNow() },
+                )
+            val storedAtNanos = System.nanoTime()
+            if (deleted) refreshSourceNow(poi.sourceId) else onFailed()
+            PhoneDebugCapture.log(
+                "PhoneMapPoi",
+                "event=user_poi_delete deleted=$deleted store_ms=${(storedAtNanos - startedAtNanos) / 1_000_000L} " +
+                    "refresh_ms=${(System.nanoTime() - storedAtNanos) / 1_000_000L}",
+            )
+        }
     }
 
     suspend fun renameSource(
@@ -289,6 +314,30 @@ internal class PhoneMapPoiViewModel(
             )
         if (generation != sourceRefreshGeneration) return
         _uiState.value = _uiState.value.copy(pois = emptyList(), sources = sources)
+        if (poiVisible) currentViewport?.let(::query)
+    }
+
+    /** Re-reads one edited POI file and keeps the other sources and the markers on screen as they are. */
+    private suspend fun refreshSourceNow(fileName: String) {
+        val generation = ++sourceRefreshGeneration
+        queryJob?.cancel()
+        requestId += 1L
+        val source =
+            repository.source(
+                fileName,
+                sourceVisibility.disabledFileNames(),
+                sourceVisibility.disabledCategoryIds(),
+                PhoneMapPoiOneByOne(sourceVisibility.hiddenPoiIds(), sourceVisibility.shownPoiIds()),
+            )
+        if (generation != sourceRefreshGeneration) return
+        val state = _uiState.value
+        val sources =
+            if (source == null) {
+                state.sources.filterNot { it.fileName == fileName }
+            } else {
+                state.sources.map { if (it.fileName == fileName) source else it }
+            }
+        _uiState.value = state.copy(sources = sources)
         if (poiVisible) currentViewport?.let(::query)
     }
 

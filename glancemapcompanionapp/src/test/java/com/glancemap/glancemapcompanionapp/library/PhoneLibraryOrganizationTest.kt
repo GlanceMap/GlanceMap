@@ -75,7 +75,7 @@ class PhoneLibraryOrganizationTest {
     }
 
     @Test
-    fun onMapFilterListsShownRoutesFromEveryFolderBelowTheOpenOne() {
+    fun onMapFilterListsShownRoutesFromEveryFolder() {
         val shown = route("shown", "Shown route")
         val nested = route("nested", "Nested route")
         val hidden = route("hidden", "Hidden route")
@@ -92,8 +92,9 @@ class PhoneLibraryOrganizationTest {
             listOf(shown, nested),
             browsePhoneLibraryItems(items, PhoneLibraryFilter.GPX, root, organization, onMap),
         )
+        // A filter chip lists matches from every folder, whichever folder is open.
         assertEquals(
-            listOf(nested),
+            listOf(shown, nested),
             browsePhoneLibraryItems(items, PhoneLibraryFilter.GPX, root.copy(folderId = "trip"), organization, onMap),
         )
         assertEquals(

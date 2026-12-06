@@ -52,6 +52,9 @@ data class RouteLibraryRoute(
     // Recorded `gmap:activityProfile`; blank once checked and absent, null when not yet read.
     @field:SerializedName("activityProfile")
     val activityProfile: String? = null,
+    // Drawn or generated in the app, so the Library files it under My creation; null when not yet checked.
+    @field:SerializedName("createdInApp")
+    val createdInApp: Boolean? = null,
 )
 
 data class RouteLibrarySummary(
@@ -224,13 +227,14 @@ class RouteLibraryRepository(
 
     suspend fun saveGeneratedRoute(
         output: BRouterRouteOutput,
-    ): RouteLibraryUiState = saveGpxRoute(output.title, output.gpxBytes)
+    ): RouteLibraryUiState = saveGpxRoute(output.title, output.gpxBytes, createdInApp = true)
 
     /** Shared GPX import/index flow for generated and discovered routes. */
     internal suspend fun saveGpxRoute(
         displayName: String,
         gpxBytes: ByteArray,
         publishedTrailId: String? = null,
+        createdInApp: Boolean = false,
     ): RouteLibraryUiState =
         mutex.withLock {
             val index = readIndex()
@@ -259,13 +263,28 @@ class RouteLibraryRepository(
                         error,
                     )
                 }
-            saveParsedRouteLocked(
-                destination = destination,
-                parsed = parsed,
-                displayName = displayName,
-                publishedTrailId = publishedTrailId,
-            )
+            val saved =
+                saveParsedRouteLocked(
+                    destination = destination,
+                    parsed = parsed,
+                    displayName = displayName,
+                    publishedTrailId = publishedTrailId,
+                )
+            markCreationOriginLocked(id, createdInApp, saved)
         }
+
+    /** Records where a new route came from; if this write is lost, the next load reads it from the GPX header. */
+    private fun markCreationOriginLocked(
+        id: String,
+        createdInApp: Boolean,
+        saved: RouteLibraryUiState,
+    ): RouteLibraryUiState {
+        val index = readIndex()
+        val updated =
+            index.copy(routes = index.routes.map { if (it.id == id) it.copy(createdInApp = createdInApp) else it })
+        writeIndex(updated)
+        return saved.copy(routes = saved.routes.map { if (it.id == id) it.copy(createdInApp = createdInApp) else it })
+    }
 
     /** Writes a completed phone recording into the managed Library as one retryable operation. */
     @Suppress("TooGenericExceptionCaught") // Delete the unindexed file after any retryable save failure.
@@ -463,9 +482,12 @@ class RouteLibraryRepository(
             )
         }
 
-    /** Fills the activity profile and recorded time once for recordings indexed before they were stored. */
+    /**
+     * Fills the activity profile and recorded time once for recordings indexed before they were stored, and
+     * whether each route was made in the app, for routes indexed before that was stored.
+     */
     private fun readIndexWithRecordingMetadata(): RouteLibraryIndex {
-        val index = readIndex()
+        val index = readIndexWithCreationOrigin()
         if (index.routes.none(RouteLibraryRoute::needsRecordingMetadata)) return index
         val updated =
             index.copy(
@@ -484,6 +506,23 @@ class RouteLibraryRepository(
                                             ?: gpxHeaderRecordedDurationSeconds(header) ?: 0.0,
                                 ),
                         )
+                    },
+            )
+        runCatching { writeIndex(updated) }
+        return updated
+    }
+
+    private fun readIndexWithCreationOrigin(): RouteLibraryIndex {
+        val index = readIndex()
+        if (index.routes.none { it.createdInApp == null }) return index
+        val updated =
+            index.copy(
+                routes =
+                    index.routes.map { route ->
+                        if (route.createdInApp != null) return@map route
+                        val file = File(routesDirectory, route.storedFileName)
+                        val header = file.takeIf(File::isFile)?.let(::gpxHeaderText)
+                        route.copy(createdInApp = route.looksCreatedInApp(header.orEmpty()))
                     },
             )
         runCatching { writeIndex(updated) }
@@ -685,3 +724,16 @@ internal fun gpxHeaderRecordedDurationSeconds(header: String): Double? =
         ?.get(1)
         ?.toDoubleOrNull()
         ?.takeIf { it.isFinite() && it > 0.0 }
+
+private val gpxAppCreatorPattern =
+    Regex("""<gpx\b[^>]*\bcreator\s*=\s*["'](?:GlanceMap|BRouter)""", RegexOption.IGNORE_CASE)
+
+/**
+ * For routes indexed before their origin was stored: a plain route (not a recording, not from the watch or a
+ * published trail) written by GlanceMap's route tools or BRouter was made in the app.
+ */
+internal fun RouteLibraryRoute.looksCreatedInApp(gpxHeader: String): Boolean =
+    !isRecording &&
+        sourceExportId == null &&
+        publishedTrailId == null &&
+        gpxAppCreatorPattern.containsMatchIn(gpxHeader)

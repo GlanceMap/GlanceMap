@@ -1,5 +1,6 @@
 package com.glancemap.glancemapcompanionapp.library
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -46,33 +47,43 @@ internal fun LibraryCreateFolderDialog(
     )
 }
 
+/** The Routes tab's filter chips; [missionsAvailable] adds the Missions chip, always last. */
 @Composable
 internal fun LibraryGpxGrouping(
     browse: PhoneLibraryBrowseState,
     onBrowse: (PhoneLibraryBrowseState) -> Unit,
     onMap: PhoneLibraryOnMapState,
-    onMissions: (() -> Unit)? = null,
+    missionsAvailable: Boolean = false,
 ) {
     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        onMissions?.let { LibraryMissionsChip(false, it) }
-        LibraryOnMapChip(onMap, selected = browse.onMapOnly) { onBrowse(browse.copy(onMapOnly = !browse.onMapOnly)) }
-        PhoneLibraryGpxKind.entries.forEach { kind ->
-            FilterChip(
-                selected = browse.kind == kind,
-                modifier = Modifier.testTag("library-kind-${kind.name}"),
-                onClick = { onBrowse(browse.copy(kind = kind.takeUnless { browse.kind == it })) },
-                label = { Text(stringResource(kind.label), modifier = Modifier.compactFilterLabel()) },
-            )
-        }
-        PhoneLibraryActivity.entries.forEach { activity ->
-            FilterChip(
-                selected = browse.activity == activity,
-                modifier = Modifier.testTag("library-activity-${activity.name}"),
-                onClick = { onBrowse(browse.copy(activity = activity.takeUnless { browse.activity == it })) },
-                label = { Text(stringResource(activity.label), modifier = Modifier.compactFilterLabel()) },
-            )
+        phoneLibraryGpxChips(missionsAvailable).forEach { chip ->
+            val selected = browse.isSelected(chip)
+            val onClick = { onBrowse(browse.toggled(chip)) }
+            when (chip) {
+                PhoneLibraryGpxChip.OnMap -> LibraryOnMapChip(onMap, selected, onClick)
+                PhoneLibraryGpxChip.Missions -> LibraryMissionsChip(selected, onClick)
+                is PhoneLibraryGpxChip.Kind ->
+                    LibraryFilterChip(selected, chip.kind.label, "library-kind-${chip.kind.name}", onClick)
+                is PhoneLibraryGpxChip.Activity ->
+                    LibraryFilterChip(selected, chip.activity.label, "library-activity-${chip.activity.name}", onClick)
+            }
         }
     }
+}
+
+@Composable
+private fun LibraryFilterChip(
+    selected: Boolean,
+    @StringRes label: Int,
+    tag: String,
+    onClick: () -> Unit,
+) {
+    FilterChip(
+        selected = selected,
+        modifier = Modifier.testTag(tag),
+        onClick = onClick,
+        label = { Text(stringResource(label), modifier = Modifier.compactFilterLabel()) },
+    )
 }
 
 private fun Modifier.compactFilterLabel(): Modifier =

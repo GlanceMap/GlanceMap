@@ -37,6 +37,13 @@ leaves it on and its next tap hides the category rather than undoing the hide.
 A category's POIs (at most 300) are loaded above the Library's lazy list and
 each one is its own lazy row, so opening a large category only composes the
 rows on screen; a POI's switch flips at once and settles on the saved state.
+Deleting a place in My creation takes it off the list and the map at once; the
+file is rewritten in `PhoneMapPoiViewModel`'s scope, since the row leaves
+composition straight away. Only `my-places.poi` is re-read afterwards, and the
+other sources and markers stay as they are: rescanning every region file and
+clearing all markers is what made each delete slow. A reload of the same
+category keeps its rows until it is done. If the write fails, every source is
+re-read, the place comes back and a message says so.
 
 My creation is always listed at the top of the tab, with an empty row that
 opens Add POI, unless a search, a folder or a section chip narrows the list.

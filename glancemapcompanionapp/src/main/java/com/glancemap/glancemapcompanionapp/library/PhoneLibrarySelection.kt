@@ -95,7 +95,8 @@ internal fun LibraryFolderHeader(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-        if (folder.category == PhoneLibraryFilter.GPX) {
+        // Not on presets: their routes sort in without a saved folder, so folder appearance would not reach them.
+        if (folder.category == PhoneLibraryFilter.GPX && folder.preset == null) {
             IconButton(
                 onClick = { actions.onFolderGpxAppearance(folder) },
                 modifier = Modifier.testTag("library-folder-appearance"),

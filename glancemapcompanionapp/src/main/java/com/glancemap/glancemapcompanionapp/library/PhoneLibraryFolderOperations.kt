@@ -25,6 +25,7 @@ internal fun PhoneLibraryOrganization.renameFolder(
     name: String,
 ): PhoneLibraryOrganization {
     val current = requireNotNull(folder(id))
+    require(current.preset == null) { "Preset folders keep their name." }
     val trimmed = name.trim()
     copy(folders = folders.filterNot { it.id == id }).requireFolderName(trimmed, current.parentId, current.category)
     return copy(folders = folders.map { if (it.id == id) it.copy(name = trimmed) else it })
@@ -32,6 +33,7 @@ internal fun PhoneLibraryOrganization.renameFolder(
 
 /** Entries must leave the folder too, because saved entries may only reference existing folders. */
 internal fun PhoneLibraryOrganization.deleteFolder(id: String): PhoneLibraryOrganization {
+    require(folder(id)?.preset == null) { "Preset folders cannot be deleted." }
     val removed = folderTree(id)
     return copy(
         folders = folders.filterNot { it.id in removed },

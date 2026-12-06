@@ -13,12 +13,20 @@ internal class PhoneLibraryOrganizationStore(
     context: Context,
 ) {
     private val preferences = context.getSharedPreferences("phone_library_organization", Context.MODE_PRIVATE)
+    private val resources = context.resources
     private val gson = Gson()
 
+    /** Preset folders get their name in the current language; their saved name is never shown. */
+    private fun PhoneLibraryOrganization.localized(): PhoneLibraryOrganization {
+        val names = { preset: PhoneLibraryPresetFolder -> resources.getString(preset.label) }
+        return withPresetFolders(names)
+    }
+
     fun load(): PhoneLibraryOrganization {
-        val json = preferences.getString("organization", null) ?: return PhoneLibraryOrganization()
+        val json = preferences.getString("organization", null) ?: return PhoneLibraryOrganization().localized()
         return try {
             validatePhoneLibraryOrganization(requireNotNull(gson.fromJson(json, PhoneLibraryOrganization::class.java)))
+                .localized()
         } catch (failure: JsonParseException) {
             throw IOException("Could not read Library organization", failure)
         } catch (failure: IllegalArgumentException) {
@@ -39,7 +47,7 @@ internal class PhoneLibraryOrganizationStore(
                 try {
                     trySend(load())
                 } catch (_: IOException) {
-                    trySend(PhoneLibraryOrganization())
+                    trySend(PhoneLibraryOrganization().localized())
                 }
             }
             val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> publish() }

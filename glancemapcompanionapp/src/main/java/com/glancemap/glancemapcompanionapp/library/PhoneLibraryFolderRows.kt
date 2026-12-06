@@ -4,7 +4,10 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.DirectionsBike
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.Hiking
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -37,9 +40,9 @@ internal fun LazyListScope.libraryFolderEntries(
                 it.category == state.filter &&
                     it.parentId == browse.folderId &&
                     browse.query.isBlank() &&
-                    // The on-map filter lists routes from every folder, so folder rows step aside.
-                    !(browse.onMapOnly && state.filter == PhoneLibraryFilter.GPX)
-            }.sortedBy { it.name }
+                    // A Routes filter lists routes from every folder, so folder rows step aside.
+                    !browse.filtersRoutes(state.filter)
+            }.sortedWith(compareBy<PhoneLibraryFolder>({ it.preset?.ordinal ?: Int.MAX_VALUE }, { it.name }))
     val regionPoiNames = phoneLibraryRegionPoiNames(browser.allItems)
     val deleteEnabled = !state.isImporting && !actions.guidanceActive && actions.guidanceStartingKey == null
     items(folders, key = { "folder/${it.id}" }) { folder ->
@@ -79,7 +82,7 @@ internal fun LibraryFolderRow(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Icon(Icons.Filled.Folder, contentDescription = null)
+            LibraryFolderIcon(folder)
             Column(Modifier.weight(1f)) {
                 Text(folder.name, style = MaterialTheme.typography.titleMedium)
                 val shown = libraryFolderVisibilityTargets(row.items, state).map { it.second }
@@ -100,6 +103,29 @@ internal fun LibraryFolderRow(
         LibraryFolderRenameDialog(folder, { actions.organization.onRenameFolder(folder.id, it) }) { renaming = false }
     }
     if (deleting) LibraryFolderDeleteDialog(row, mapActions, actions) { deleting = false }
+}
+
+/** A folder, with the activity drawn on the preset activity folders. */
+@Composable
+private fun LibraryFolderIcon(folder: PhoneLibraryFolder) {
+    val badge =
+        when (folder.preset) {
+            PhoneLibraryPresetFolder.ACTIVITY_HIKE -> Icons.Filled.Hiking
+            PhoneLibraryPresetFolder.ACTIVITY_BIKE -> Icons.AutoMirrored.Filled.DirectionsBike
+            PhoneLibraryPresetFolder.MY_CREATION -> Icons.Filled.Edit
+            null -> null
+        }
+    Box(Modifier.size(24.dp)) {
+        Icon(Icons.Filled.Folder, contentDescription = null)
+        if (badge != null) {
+            Icon(
+                badge,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.surface,
+                modifier = Modifier.size(12.dp).align(Alignment.Center).offset(y = 1.dp),
+            )
+        }
+    }
 }
 
 @Composable
@@ -136,35 +162,57 @@ private fun LibraryFolderMenu(
             Icon(Icons.Filled.MoreVert, stringResource(R.string.library_folder_options))
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            if (folder.category == PhoneLibraryFilter.GPX) {
+            if (folder.preset != null) {
+                // Routes sort into preset folders without a saved folder, so folder appearance would not reach
+                // them; presets keep only this note until appearance follows automatic sorting.
                 DropdownMenuItem(
-                    text = { Text(stringResource(R.string.gpx_appearance_customize)) },
-                    onClick = {
-                        expanded = false
-                        actions.onFolderGpxAppearance(folder)
-                    },
+                    text = { Text(stringResource(R.string.library_preset_folder_fixed)) },
+                    enabled = false,
+                    onClick = {},
                 )
+            } else {
+                LibraryUserFolderMenuItems(row, actions, onRename, onDelete) { expanded = false }
             }
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.map_content_action_rename)) },
-                enabled = actions.organization.enabled,
-                modifier = Modifier.testTag("library-folder-rename"),
-                onClick = {
-                    expanded = false
-                    onRename()
-                },
-            )
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.map_content_action_delete)) },
-                enabled = actions.organization.enabled && row.deleteEnabled,
-                modifier = Modifier.testTag("library-folder-delete"),
-                onClick = {
-                    expanded = false
-                    onDelete()
-                },
-            )
         }
     }
+}
+
+@Composable
+private fun LibraryUserFolderMenuItems(
+    row: PhoneLibraryFolderRowState,
+    actions: PhoneLibraryActions,
+    onRename: () -> Unit,
+    onDelete: () -> Unit,
+    onClose: () -> Unit,
+) {
+    val folder = row.folder
+    if (folder.category == PhoneLibraryFilter.GPX) {
+        DropdownMenuItem(
+            text = { Text(stringResource(R.string.gpx_appearance_customize)) },
+            onClick = {
+                onClose()
+                actions.onFolderGpxAppearance(folder)
+            },
+        )
+    }
+    DropdownMenuItem(
+        text = { Text(stringResource(R.string.map_content_action_rename)) },
+        enabled = actions.organization.enabled,
+        modifier = Modifier.testTag("library-folder-rename"),
+        onClick = {
+            onClose()
+            onRename()
+        },
+    )
+    DropdownMenuItem(
+        text = { Text(stringResource(R.string.map_content_action_delete)) },
+        enabled = actions.organization.enabled && row.deleteEnabled,
+        modifier = Modifier.testTag("library-folder-delete"),
+        onClick = {
+            onClose()
+            onDelete()
+        },
+    )
 }
 
 @Composable
