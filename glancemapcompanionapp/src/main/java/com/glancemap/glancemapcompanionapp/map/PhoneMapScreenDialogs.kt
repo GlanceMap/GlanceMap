@@ -2,11 +2,14 @@ package com.glancemap.glancemapcompanionapp.map
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.remember
+import com.glancemap.glancemapcompanionapp.map.location.PhoneMapLocation
 import com.glancemap.glancemapcompanionapp.map.offline.OfflineThemeSelector
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeConfig
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleDialog
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleUiState
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleViewModel
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.phoneOfflineBundleSuggestedAreas
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapPreferences
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettings
 
@@ -26,6 +29,8 @@ internal data class PhoneMapScreenDialogInputs(
     val slots: PhoneMapScreenDialogSlots,
     val bundles: PhoneOfflineBundleViewModel,
     val bundleUiState: PhoneOfflineBundleUiState,
+    /** The map's current location, used to suggest the bundle covering it; null without a fix or permission. */
+    val location: PhoneMapLocation? = null,
 )
 
 /** The dialogs the map opens over its page: the offline map theme and the map data download. */
@@ -54,6 +59,9 @@ private fun PhoneMapBundleDownloadDialog(inputs: PhoneMapScreenDialogInputs) {
     val slots = inputs.slots
     val bundles = inputs.bundles
     val areaId = slots.bundleAreaId.value
+    val latitude = inputs.location?.latitude
+    val longitude = inputs.location?.longitude
+    val suggestedAreas = remember(latitude, longitude) { phoneOfflineBundleSuggestedAreas(latitude, longitude) }
     PhoneOfflineBundleDialog(
         uiState = inputs.bundleUiState,
         onDismiss = {
@@ -77,5 +85,6 @@ private fun PhoneMapBundleDownloadDialog(inputs: PhoneMapScreenDialogInputs) {
         initialDemSource = slots.mapSettings.value.demSource,
         initialAreaId = areaId,
         initialIncludeRouting = areaId == null,
+        suggestedAreas = suggestedAreas,
     )
 }

@@ -2437,6 +2437,7 @@ internal fun CompanionMapScreen(
                 ),
             bundles = bundleViewModel,
             bundleUiState = bundleUiState,
+            location = mapLocation,
         ),
     )
 }
