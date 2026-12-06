@@ -19,6 +19,7 @@ import com.glancemap.glancemapcompanionapp.map.search.PhoneMapSearchControlState
 import com.glancemap.glancemapcompanionapp.map.search.PhoneMapSearchOverlay
 import com.glancemap.glancemapcompanionapp.map.search.PhoneMapSearchResult
 import com.glancemap.glancemapcompanionapp.map.search.PhoneMapSearchResultCard
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneFullscreenControl
 
 internal data class PhoneMapCommonOverlayState(
     val controls: PhoneMapControlsState,
@@ -65,7 +66,12 @@ internal fun BoxScope.PhoneMapCommonOverlays(
                 .statusBarsPadding()
                 .padding(start = 8.dp, end = 8.dp, top = 2.dp),
     )
-    PhoneMapSearchOverlay(state.search, actions.search, state.visible)
+    val controls = state.controls
+    // Full screen hides the search bar and its scale, unless kept or a search is open.
+    val searchKept = controls.mapSettings.showsInFullscreen(PhoneFullscreenControl.SEARCH, !controls.toolbarVisible)
+    if (state.search.expanded || searchKept) {
+        PhoneMapSearchOverlay(state.search, actions.search, state.visible)
+    }
     PhoneOfflineBundleBackgroundButton(
         download = state.download,
         visible = !state.search.expanded,

@@ -64,6 +64,7 @@ import com.glancemap.glancemapcompanionapp.map.storage.*
 import com.glancemap.glancemapcompanionapp.map.terrain.*
 import com.glancemap.glancemapcompanionapp.map.tools.*
 import com.glancemap.glancemapcompanionapp.map.worldwind.*
+import com.glancemap.glancemapcompanionapp.routes.MissionMapCameraEffects
 import com.glancemap.glancemapcompanionapp.routes.MissionTripMapLayer
 import com.glancemap.glancemapcompanionapp.transfer.FileTransferViewModel
 import com.glancemap.trailcore.geo.GeoPoint
@@ -230,10 +231,7 @@ internal fun CompanionMapScreen(
             mutableStateOf(initialTool?.let { initialState.openToolPage(it, initialToolSettings) } ?: initialState)
         }
     var mapUiState by mapUiStateSlot
-    val mapSettingsSlot =
-        remember(mapSettingsPreferences) {
-            mutableStateOf(mapSettingsPreferences.load())
-        }
+    val mapSettingsSlot = remember(mapSettingsPreferences) { mutableStateOf(mapSettingsPreferences.load()) }
     var mapSettings by mapSettingsSlot
     val terrainPreviewSlot = remember { mutableStateOf<PhoneWorldWindPreview?>(null) }
     var terrainPreview by terrainPreviewSlot
@@ -306,10 +304,7 @@ internal fun CompanionMapScreen(
             }
         }
     }
-    val mapSourcePreferenceSlot =
-        remember(mapSourcePreferences) {
-            mutableStateOf(mapSourcePreferences.load())
-        }
+    val mapSourcePreferenceSlot = remember(mapSourcePreferences) { mutableStateOf(mapSourcePreferences.load()) }
     var mapSourcePreference by mapSourcePreferenceSlot
     val selectedOnlineSource =
         effectiveOnlineMapSource(
@@ -320,15 +315,9 @@ internal fun CompanionMapScreen(
         PhoneMapRendererCatalog.providerForOnlineSource(selectedOnlineSource)
             ?: PhoneMapRendererCatalog.mainOnlineRasterProvider
     val onlineGestureStateSlot = remember { mutableStateOf(PhoneOnlineGestureState()) }
-    val generalSettingsSlot =
-        remember(generalSettingsPreferences) {
-            mutableStateOf(generalSettingsPreferences.load())
-        }
+    val generalSettingsSlot = remember(generalSettingsPreferences) { mutableStateOf(generalSettingsPreferences.load()) }
     var generalSettings by generalSettingsSlot
-    val compassSettingsSlot =
-        remember(compassSettingsPreferences) {
-            mutableStateOf(compassSettingsPreferences.load())
-        }
+    val compassSettingsSlot = remember(compassSettingsPreferences) { mutableStateOf(compassSettingsPreferences.load()) }
     var compassSettings by compassSettingsSlot
     val distanceMeasurementSlot =
         rememberSaveable(stateSaver = phoneMapDistanceMeasurementSaver) {
@@ -362,14 +351,14 @@ internal fun CompanionMapScreen(
     var hasSelectedRoutingFolder by folderState.routingSelected
     var routingFolderSync by folderState.routingSync
     var routingDataVersion by folderState.routingVersion
-    val offlineThemeConfigSlot =
-        remember(offlineThemePreferences) {
-            mutableStateOf(offlineThemePreferences.load())
-        }
+    val offlineThemeConfigSlot = remember(offlineThemePreferences) { mutableStateOf(offlineThemePreferences.load()) }
     var offlineThemeConfig by offlineThemeConfigSlot
-    val mapToolbarHiddenSlot = rememberSaveable(mapSettings.fullscreenEnabled) { mutableStateOf(false) }
+    val mapToolbarHiddenSlot = rememberSaveable { mutableStateOf(false) }
     var mapToolbarHidden by mapToolbarHiddenSlot
-    val mapToolbarVisible = !mapSettings.fullscreenEnabled || !mapToolbarHidden
+    val mapToolbarVisible = !mapToolbarHidden
+    val fullscreen = rememberPhoneMapFullscreenState(mapToolbarHiddenSlot, mapUiStateSlot)
+    val mapIdleForFullscreen = mapActive && mapUiState.toolPanel.mode == MapToolPanelMode.CLOSED && !searchOpen
+    PhoneMapFullscreenAutoTimer(fullscreen, mapSettings, mapIdleForFullscreen && !mapUiState.toolLauncherExpanded)
     val comparisonThemeConfigSlot =
         remember(offlineThemePreferences) {
             mutableStateOf(offlineThemePreferences.loadComparison())
@@ -392,10 +381,7 @@ internal fun CompanionMapScreen(
             mapSettings = mapSettingsPreferences.save(mapSettings.copy(nightModeEnabled = false))
         }
     }
-    val poiSettingsSlot =
-        remember(poiSettingsPreferences) {
-            mutableStateOf(poiSettingsPreferences.load())
-        }
+    val poiSettingsSlot = remember(poiSettingsPreferences) { mutableStateOf(poiSettingsPreferences.load()) }
     val poiSettings by poiSettingsSlot
     val cameraStateSlot =
         rememberSaveable(stateSaver = phoneMapCameraStateSaver) {
@@ -417,6 +403,10 @@ internal fun CompanionMapScreen(
     var hasElevationData by hasElevationDataSlot
     val liveMapPositionSlot = remember { mutableStateOf<PhoneMapLiveMetricsPosition?>(null) }
     var liveMapPosition by liveMapPositionSlot
+    val pickedStart = rememberPhoneMapPickedStartState()
+    pickedStart.screenPointOf = { point ->
+        phoneMapScreenPoint(cameraState.camera, hikeMapViewport.width, hikeMapViewport.height, point)
+    }
     val showOfflineThemeSelectorSlot = remember { mutableStateOf(false) }
     val showOfflineBundleDownloadSlot = rememberSaveable { mutableStateOf(false) }
     var showOfflineBundleDownload by showOfflineBundleDownloadSlot
@@ -755,7 +745,10 @@ internal fun CompanionMapScreen(
                             !mapSettings.distanceMeasurementEnabled ||
                                 layerPreferences.state.measureHintSeen
                         ),
-                location = mapLocation.takeIf { locationState.hasPermission && locationMarkerFresh },
+                location =
+                    pickedStart.liveRouteLocation(
+                        mapLocation.takeIf { locationState.hasPermission && locationMarkerFresh },
+                    ),
                 target = liveMapPosition?.target.takeIf { mapUiState.mapMode.isDetachedFromLocation },
                 routingDataVersion = routingDataVersion,
                 gpx = gpxSettings,
@@ -1303,6 +1296,8 @@ internal fun CompanionMapScreen(
             PhoneMapTapActions(
                 guarded = { mapTapGuard.isLastTouchGuarded() },
                 storageMoveActive = { storageMove.isActive },
+                pickStartPoint = pickedStart::pickAt,
+                dismissAddressPopup = interactionState::dismissFeatureForMapTap,
                 clearSelection = interactionState::clearForMapTap,
                 checkpointAt = { tap ->
                     phoneMapCheckpointAtTap(
@@ -1600,11 +1595,6 @@ internal fun CompanionMapScreen(
             onBaseCameraInput = onBaseCameraInput,
             onComparisonCameraInput = onComparisonCameraInput,
         )
-    // The Mission tab moves the camera only when the user picks another day, not on every recomposition.
-    LaunchedEffect(missionLayer?.focusKey) {
-        val focus = missionLayer?.focus ?: return@LaunchedEffect
-        focusActions.onMissionFocus(focus)
-    }
     PhoneOfflineBundleBackgroundEffects(
         viewModel = bundleViewModel,
         mapVisible = isVisible,
@@ -1614,6 +1604,9 @@ internal fun CompanionMapScreen(
     // The tool bar sits over the bottom of the visible map, so a centred Hike cursor stays above it.
     val hikeToolbarInsetPx =
         with(LocalDensity.current) { (if (mapToolbarVisible) LocalMapToolbarHeight.current else 0.dp).roundToPx() }
+    MissionMapCameraEffects(missionLayer, focusActions::onMissionFocus) {
+        focusActions.onMissionFollow(it, hikeToolbarInsetPx)
+    }
     PhoneHikeMapEffects(
         controller = hikeController,
         ui = hikeUi,
@@ -1797,6 +1790,7 @@ internal fun CompanionMapScreen(
             onCycleMapMode = onMapModePressed,
             onToggleAutoRecenter = onToggleAutoRecenter,
             onModeButtonBounds = mapTapGuard::updateGuardedBounds,
+            onExitFullscreen = fullscreen::exit,
         )
     val commonOverlayActions =
         PhoneMapCommonOverlayActions(
@@ -1851,6 +1845,7 @@ internal fun CompanionMapScreen(
                         libraryHeaderContent = libraryHeaderContent,
                         onMapLegend = navigation.onMapLegend,
                         onRouteToolSettings = routeToolsActions.onOpenSettings,
+                        onEnterFullscreen = fullscreen::enter,
                     ),
             )
         },
@@ -2116,7 +2111,8 @@ internal fun CompanionMapScreen(
                     Modifier
                         .fillMaxSize()
                         .onSizeChanged { hikeMapViewport = it }
-                        .observePhoneMapTouchDowns(mapTapGuard),
+                        .observePhoneMapTouchDowns(mapTapGuard)
+                        .observePhoneMapFullscreenTouches(fullscreen),
             ) {
                 PhoneMap2DRendererLayers(
                     state =
@@ -2272,6 +2268,7 @@ internal fun CompanionMapScreen(
                             hikeMessage = hikeUi.mapNotice,
                             hikeController = hikeController,
                             dialogs = contentDialogs,
+                            pickedStart = pickedStart,
                         ),
                     slots =
                         PhoneMap2DInfoOverlaySlots(

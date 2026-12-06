@@ -184,6 +184,8 @@ route files.
   The drop snaps to 50 m, keeps both days at least 500 m long, and saves on release through the
   normal day-edit path, so the next day's start follows and a planned stay is flagged for review.
   The two days' lengths preview while dragging; climb, time and burn update after the save.
+  While a night is dragged the map keeps the dragged point centred at the user's zoom, like the
+  Hike cursor (at most one camera move every 120 ms; `MissionMapCameraEffects`).
   **Undo night move** restores the previous finish. Days with their own GPX have no handle.
 - A long trip's profile can be zoomed with a pinch or the zoom buttons (down to a 2 km window); one
   finger pans when it does not grab a night, and a day picked elsewhere slides into view.

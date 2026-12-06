@@ -3,6 +3,7 @@ package com.glancemap.glancemapcompanionapp.map.gpx
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
 import com.glancemap.trailcore.geo.GeoPoint
+import com.glancemap.trailcore.geo.haversineDistanceMeters
 import com.glancemap.trailcore.profile.TrailPoint
 import com.glancemap.trailcore.profile.buildTrailRouteProfile
 import org.junit.Assert.assertEquals
@@ -81,11 +82,33 @@ class PhoneMapGpxSettingsTest {
 
         assertTrue(rendered.any { segment -> segment.colorArgb == 0xFFD9E3EA.toInt() })
         assertTrue(rendered.any { segment -> segment.colorArgb == 0xFFFF8A3C.toInt() })
-        assertTrue(rendered.any { segment -> segment.colorArgb == 0xFF000000.toInt() })
+        assertTrue(rendered.any { segment -> segment.colorArgb == 0xFFFFFFFF.toInt() })
         // Arrows are drawn thinner than the track so they stay readable on a thick line.
-        val (arrows, track) = rendered.partition { segment -> segment.colorArgb == 0xFF000000.toInt() }
+        val (arrows, track) = rendered.partition { segment -> segment.colorArgb == 0xFFFFFFFF.toInt() }
         assertTrue(arrows.all { it.widthScale == DIRECTION_ARROW_WIDTH_SCALE })
         assertTrue(track.all { it.widthScale == 1f })
+    }
+
+    @Test
+    fun directionArrowsAreWhiteAndScaleWithTheDrawnTrackWidth() {
+        val segment = PhoneMapRouteSegment(points = listOf(GeoPoint(46.0, 6.0), GeoPoint(46.0, 6.01)))
+
+        fun arrowLengthMeters(trackWidth: Float): Double {
+            val arrow =
+                listOf(segment)
+                    .toPhoneMapGpxRenderSegments(
+                        PhoneMapGpxSettings(trackWidth = trackWidth, directionArrowsEnabled = true),
+                    ).first { it.colorArgb == DIRECTION_ARROW_COLOR_ARGB }
+            return haversineDistanceMeters(arrow.points.first(), arrow.points[1])
+        }
+
+        assertEquals(0xFFFFFFFF.toInt(), DIRECTION_ARROW_COLOR_ARGB)
+        val thin = arrowLengthMeters(2f)
+        val default = arrowLengthMeters(DEFAULT_PHONE_GPX_TRACK_WIDTH)
+        assertTrue(thin < default)
+        assertEquals(4.0, default / thin, 0.05)
+        // The default track gets a smaller chevron than the earlier fixed 5 m arms.
+        assertTrue(directionArrowLengthMeters(DEFAULT_PHONE_GPX_TRACK_WIDTH) < 5.0)
     }
 
     @Test

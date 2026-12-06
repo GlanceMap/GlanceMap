@@ -23,7 +23,6 @@ internal fun MapToolFeatureSettingsSection.titleResource(tool: MapTool): Int =
         MapToolFeatureSettingsSection.MAP_DATA -> R.string.map_tools_maps_settings_data_title
         MapToolFeatureSettingsSection.MAP_ONLINE -> R.string.map_tools_maps_settings_online_title
         MapToolFeatureSettingsSection.MAP_DISPLAY -> R.string.map_tools_maps_settings_display_title
-        MapToolFeatureSettingsSection.MAP_FULLSCREEN -> R.string.phone_fullscreen_mode
         MapToolFeatureSettingsSection.MAP_TERRAIN -> R.string.map_tools_maps_settings_terrain_title
         MapToolFeatureSettingsSection.MAP_3D -> R.string.map_tools_maps_settings_3d_title
         MapToolFeatureSettingsSection.GPX_SOURCES -> R.string.map_tools_gpx_settings_sources_heading
@@ -111,11 +110,6 @@ private fun mapToolsMapsSettingsPanel(
                     summary = stringResource(R.string.map_tools_maps_settings_display_summary),
                     onClick = { actions.onOpenSettingsSection(MapToolFeatureSettingsSection.MAP_DISPLAY) },
                 )
-                MapToolsSettingsSection(
-                    title = stringResource(R.string.phone_fullscreen_mode),
-                    summary = stringResource(R.string.phone_fullscreen_summary),
-                    onClick = { actions.onOpenSettingsSection(MapToolFeatureSettingsSection.MAP_FULLSCREEN) },
-                )
                 HorizontalDivider()
                 MapToolsSettingsSection(
                     title = stringResource(R.string.map_tools_maps_settings_online_title),
@@ -140,9 +134,8 @@ private fun mapToolsMapsSettingsPanel(
         MapToolFeatureSettingsSection.MAP_DISPLAY ->
             MapToolPanelColumn {
                 MapToolsMapDisplayOptions(state.settings, actions.onSettingsChanged)
-            }
-        MapToolFeatureSettingsSection.MAP_FULLSCREEN ->
-            MapToolPanelColumn {
+                // Full screen lives in Display, with the watch's auto mode and kept controls.
+                HorizontalDivider()
                 MapToolsMapFullscreenSettings(state.settings, actions.onSettingsChanged)
             }
         MapToolFeatureSettingsSection.MAP_TERRAIN -> MapToolsMapsTerrainSettings(state, actions)

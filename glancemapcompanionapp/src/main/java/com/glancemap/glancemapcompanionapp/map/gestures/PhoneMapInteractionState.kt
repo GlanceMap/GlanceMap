@@ -39,6 +39,13 @@ internal class PhoneMapInteractionState(
         slots.checkpoint.value = null
     }
 
+    /** Closes an open address popup for a map tap; the caller then skips every other tap action. */
+    fun dismissFeatureForMapTap(): Boolean {
+        if (slots.feature.value == null) return false
+        clearForMapTap()
+        return true
+    }
+
     fun clearForSourceChange() {
         slots.featureJob.value?.cancel()
         slots.feature.value = null

@@ -13,6 +13,7 @@ import com.glancemap.glancemapcompanionapp.map.controls.phoneMapNoticeActions
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxUiState
 import com.glancemap.glancemapcompanionapp.map.guidance.PhoneLiveRouteUi
 import com.glancemap.glancemapcompanionapp.map.location.PhoneMapLocation
+import com.glancemap.glancemapcompanionapp.map.location.PhoneMapPickedStartState
 import com.glancemap.glancemapcompanionapp.map.maplibre.PhoneMapLibreRenderError
 import com.glancemap.glancemapcompanionapp.map.maplibre.PhoneMapLibreRenderErrorState
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapDistanceMeasurement
@@ -41,6 +42,7 @@ internal data class PhoneMap2DInfoOverlayInputs(
     val hikeMessage: Int?,
     val hikeController: PhoneHikeViewModel?,
     val dialogs: PhoneMapContentDialogState,
+    val pickedStart: PhoneMapPickedStartState? = null,
 )
 
 internal data class PhoneMap2DInfoOverlaySlots(
@@ -122,6 +124,7 @@ internal fun phoneMap2DInfoOverlayState(
                 livePosition = slots.livePosition.value,
                 mapMode = slots.ui.value.mapMode,
                 mapSettings = slots.mapSettings.value,
+                pickedStart = inputs.pickedStart,
             ),
         notices =
             PhoneMapNoticeState(

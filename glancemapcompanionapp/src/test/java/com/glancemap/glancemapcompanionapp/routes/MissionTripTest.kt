@@ -1,5 +1,6 @@
 package com.glancemap.glancemapcompanionapp.routes
 
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.overlays.withDirectionArrows
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPointSelectionMarkerKind
 import com.glancemap.trailcore.geo.GeoPoint
@@ -89,6 +90,25 @@ class MissionTripTest {
         assertEquals(layer.markers[1], moved.markers[1])
         assertTrue(moved.overlays === layer.overlays)
         assertTrue(layer.withNightAt(null) === layer)
+    }
+
+    @Test
+    fun theMapFollowsADraggedNightAndStopsFollowingWhenNoNightIsDragged() {
+        val layer = state.tripStages().tripMapLayer(selectedDayId = "d1")
+        val dragged = PhoneMapCoordinate(45.5, 6.11)
+
+        assertNull(layer.follow)
+        assertEquals(dragged, layer.withNightAt(MissionNightPreview("d1", dragged)).follow)
+        // Following does not move the per-day focus, so picking a day still works as before.
+        assertEquals(layer.focusKey, layer.withNightAt(MissionNightPreview("d1", dragged)).focusKey)
+        assertNull(layer.withNightAt(null).follow)
+    }
+
+    @Test
+    fun followMovesAreThrottledToTheHikeCursorPace() {
+        assertEquals(120L, missionNightFollowDelayMillis(lastMoveAtMillis = 1_000L, nowMillis = 1_000L))
+        assertEquals(40L, missionNightFollowDelayMillis(lastMoveAtMillis = 1_000L, nowMillis = 1_080L))
+        assertEquals(0L, missionNightFollowDelayMillis(lastMoveAtMillis = 1_000L, nowMillis = 1_500L))
     }
 
     @Test

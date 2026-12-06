@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_fullscreen_enter">Enter full screen</string>
+    <string name="map_fullscreen_enter_auto">Enter full screen (auto mode on)</string>
+    <string name="map_fullscreen_exit">Exit full screen</string>
+    <string name="phone_fullscreen_auto_mode">Auto mode</string>
+    <string name="phone_fullscreen_auto_mode_summary">Enters full screen after the map is left untouched.</string>
+    <string name="phone_fullscreen_auto_delay">Delay: %1$d s</string>
+    <string name="phone_fullscreen_search">Show search and scale</string>
+    <string name="map_fullscreen_auto_badge" translatable="false">A</string>
+</resources>

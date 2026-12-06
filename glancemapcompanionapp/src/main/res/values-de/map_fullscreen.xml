@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_fullscreen_enter">Vollbild öffnen</string>
+    <string name="map_fullscreen_enter_auto">Vollbild öffnen (Automodus an)</string>
+    <string name="map_fullscreen_exit">Vollbild verlassen</string>
+    <string name="phone_fullscreen_auto_mode">Automodus</string>
+    <string name="phone_fullscreen_auto_mode_summary">Öffnet das Vollbild, wenn die Karte nicht berührt wird.</string>
+    <string name="phone_fullscreen_auto_delay">Verzögerung: %1$d s</string>
+    <string name="phone_fullscreen_search">Suche und Maßstab anzeigen</string>
+</resources>

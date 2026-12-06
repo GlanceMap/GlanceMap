@@ -24,6 +24,9 @@ the new route has been created successfully. Online (MapLibre raster) maps are n
    feature query is honoured only when it matches that idle tap: within 1.5 s and
    within the tolerance. Tool modes therefore keep their existing tap behaviour.
    `PhoneMapInteractionState.kt` owns this matching lookup and the screen's existing selection slots.
+   While a place card is open, the next map tap only closes it: `handlePhoneMapTap` returns before
+   any tool, checkpoint or toolbar handling and records no idle tap, so that tap identifies nothing.
+   The tap after that identifies again, so every second tap opens a card.
 4. The lookup runs on `Dispatchers.IO`. It opens its own `MapFile`, so it never shares
    the renderer's file across a map swap, reads `readNamedItems` for the tiles that
    cover the tolerance at the current zoom, and closes the file. Only items the map
