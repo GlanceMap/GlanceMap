@@ -1,6 +1,7 @@
 package com.glancemap.glancemapcompanionapp.map.settings
 
 import android.content.Context
+import android.content.SharedPreferences
 import android.text.format.DateFormat
 import com.glancemap.glancemapcompanionapp.weather.WeatherForecastModel
 import com.glancemap.glancemapcompanionapp.weather.WeatherForecastModelSelection
@@ -43,10 +44,14 @@ internal data class PhoneGeneralSettings(
 }
 
 internal class PhoneGeneralSettingsPreferences(
-    context: Context,
+    private val preferences: SharedPreferences,
+    /** Whether the phone itself shows 24-hour time. */
+    private val phoneUses24HourFormat: () -> Boolean,
 ) {
-    private val appContext = context.applicationContext
-    private val preferences = appContext.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
+    constructor(context: Context) : this(
+        context.applicationContext.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE),
+        { DateFormat.is24HourFormat(context.applicationContext) },
+    )
 
     /**
      * Loading also refreshes [PhoneClockFormat], which picks up a change to the phone's own setting, and
@@ -55,7 +60,7 @@ internal class PhoneGeneralSettingsPreferences(
     fun load(): PhoneGeneralSettings = readSettings().also(::applyFormats)
 
     private fun applyFormats(settings: PhoneGeneralSettings) {
-        PhoneClockFormat.apply(settings.timeFormat, DateFormat.is24HourFormat(appContext))
+        PhoneClockFormat.apply(settings.timeFormat, phoneUses24HourFormat())
         WeatherUnits.apply(settings.isMetric)
         WeatherForecastModelSelection.apply(settings.weatherModel)
     }

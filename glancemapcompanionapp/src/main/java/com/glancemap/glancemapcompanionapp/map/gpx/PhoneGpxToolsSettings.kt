@@ -1,6 +1,7 @@
 package com.glancemap.glancemapcompanionapp.map.gpx
 
 import android.content.Context
+import android.content.SharedPreferences
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -96,10 +97,11 @@ internal fun PhoneGpxToolOptions.effectiveHike(): BRouterHikeProfileParams =
 
 /** Route creation defaults. Hike and bike keep separate styles. */
 internal class PhoneGpxToolPreferences(
-    context: Context,
+    private val preferences: SharedPreferences,
 ) {
-    private val preferences =
-        context.applicationContext.getSharedPreferences(PHONE_ROUTE_TOOLS_PREFERENCES_NAME, Context.MODE_PRIVATE)
+    constructor(context: Context) : this(
+        context.applicationContext.getSharedPreferences(PHONE_ROUTE_TOOLS_PREFERENCES_NAME, Context.MODE_PRIVATE),
+    )
 
     fun load(profile: PhoneActivityProfile): PhoneGpxToolOptions {
         val styles = phoneGpxToolStyles(profile).map { it.first }

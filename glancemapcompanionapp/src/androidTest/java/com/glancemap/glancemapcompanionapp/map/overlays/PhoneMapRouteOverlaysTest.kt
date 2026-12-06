@@ -30,6 +30,7 @@ import com.glancemap.glancemapcompanionapp.map.routeanalysis.PhoneMapRouteAnalys
 import com.glancemap.glancemapcompanionapp.map.routeanalysis.rememberPhoneMapRouteAnalysisState
 import com.glancemap.glancemapcompanionapp.map.routetools.PhoneRouteToolsUiState
 import com.glancemap.glancemapcompanionapp.map.routetools.PhoneRouteToolsViewModel
+import com.glancemap.glancemapcompanionapp.map.routetools.phoneRouteToolsDependencies
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettings
 import com.glancemap.glancemapcompanionapp.map.settings.rememberPhoneMapPreferences
@@ -51,7 +52,7 @@ class PhoneMapRouteOverlaysTest {
         val locationMessage = mutableStateOf<Int?>(null)
         compose.setContent {
             val context = LocalContext.current
-            val viewModel = remember { PhoneRouteToolsViewModel(compose.activity.application) }
+            val viewModel = remember { PhoneRouteToolsViewModel(phoneRouteToolsDependencies(compose.activity.application)) }
             val services = rememberPhoneMapFileServices(context)
             val preferences = rememberPhoneMapPreferences(context)
             val scope = rememberCoroutineScope()
@@ -120,7 +121,7 @@ class PhoneMapRouteOverlaysTest {
         var offlineError by mutableStateOf<PhoneOfflineMapError?>(null)
         var locationMessage by mutableStateOf<Int?>(null)
         compose.setContent {
-            val viewModel = remember { PhoneRouteToolsViewModel(compose.activity.application) }
+            val viewModel = remember { PhoneRouteToolsViewModel(phoneRouteToolsDependencies(compose.activity.application)) }
             MaterialTheme {
                 Box(Modifier.fillMaxSize()) {
                     PhoneMapRouteOverlays(
@@ -170,7 +171,7 @@ class PhoneMapRouteOverlaysTest {
         var selecting by mutableStateOf(false)
         val events = mutableListOf<String>()
         compose.setContent {
-            val viewModel = remember { PhoneRouteToolsViewModel(compose.activity.application) }
+            val viewModel = remember { PhoneRouteToolsViewModel(phoneRouteToolsDependencies(compose.activity.application)) }
             MaterialTheme {
                 Box(Modifier.fillMaxSize()) {
                     PhoneMapRouteOverlays(

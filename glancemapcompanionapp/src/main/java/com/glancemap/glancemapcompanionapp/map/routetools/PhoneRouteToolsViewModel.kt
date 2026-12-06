@@ -1,8 +1,11 @@
 package com.glancemap.glancemapcompanionapp.map.routetools
 
 import android.app.Application
-import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.brouter.PhoneBRouterRoutePlanner
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneGpxToolPreferences
@@ -22,6 +25,7 @@ import com.glancemap.trailcore.profile.TrailPoint
 import com.glancemap.trailcore.routing.BRouterRouteOutput
 import com.glancemap.trailcore.routing.BRouterRouteRequest
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -83,13 +87,12 @@ internal data class PhoneRouteToolsUiState(
     "LargeClass",
 ) // Creation, modification, and draft state transitions share one view-model boundary.
 internal class PhoneRouteToolsViewModel(
-    application: Application,
-) : AndroidViewModel(application) {
-    private val planner = PhoneBRouterRoutePlanner(application)
-    private val repository = RouteLibraryRepository(application)
-    private val generalSettings = PhoneGeneralSettingsPreferences(application)
-    private val preferences = PhoneRouteToolsPreferences(application)
-    private val gpxToolPreferences = PhoneGpxToolPreferences(application)
+    private val deps: PhoneRouteToolsDependencies,
+) : ViewModel() {
+    private val generalSettings = deps.settings.general
+    private val preferences = deps.settings.routeTools
+    private val gpxToolPreferences = deps.settings.gpxTools
+    private val io = deps.io
     private val _uiState = MutableStateFlow(PhoneRouteToolsUiState())
     val uiState: StateFlow<PhoneRouteToolsUiState> = _uiState.asStateFlow()
     private var gpxSettings = PhoneMapGpxSettings()
@@ -237,8 +240,8 @@ internal class PhoneRouteToolsViewModel(
 
     /** Reads the section back from its GPX, which can carry turn hints that the plain points do not. */
     private suspend fun routeLeg(leg: PhoneRouteLeg): List<TrailPoint> =
-        withContext(Dispatchers.IO) {
-            val output = planner.createRoute(routeRequest(leg.origin, leg.destination, options = leg.options))
+        withContext(io) {
+            val output = deps.createRoute(routeRequest(leg.origin, leg.destination, options = leg.options))
             runCatching {
                 output.gpxBytes
                     .inputStream()
@@ -248,7 +251,7 @@ internal class PhoneRouteToolsViewModel(
                 .also { points -> require(points.size >= 2) { text(R.string.map_route_tools_preview_empty) } }
         }
 
-    private fun text(resource: Int): String = getApplication<Application>().getString(resource)
+    private fun text(resource: Int): String = deps.texts.text(resource)
 
     fun updateCoordinates(
         latitude: String,
@@ -423,7 +426,7 @@ internal class PhoneRouteToolsViewModel(
             )
         viewModelScope.launch {
             val result =
-                runCatching { withContext(Dispatchers.IO) { createAndSave(state, currentLocation, draftPoints) } }
+                runCatching { withContext(io) { createAndSave(state, currentLocation, draftPoints) } }
                     .onFailure { if (it is CancellationException) throw it }
             result
                 .onSuccess { saved ->
@@ -431,10 +434,10 @@ internal class PhoneRouteToolsViewModel(
                     _uiState.value =
                         PhoneRouteToolsUiState(
                             message =
-                                getApplication<Application>().getString(
+                                deps.texts.textWith(
                                     R.string.route_tools_route_saved_value,
                                     saved.selectedRoute?.displayName
-                                        ?: getApplication<Application>().getString(R.string.route_tools_new_gpx),
+                                        ?: text(R.string.route_tools_new_gpx),
                                 ),
                             savedRouteId = saved.selectedRouteId,
                         )
@@ -445,7 +448,7 @@ internal class PhoneRouteToolsViewModel(
                             isRouting = false,
                             message =
                                 error.message
-                                    ?: getApplication<Application>().getString(
+                                    ?: text(
                                         R.string.route_tools_could_not_create_route,
                                     ),
                         )
@@ -458,7 +461,7 @@ internal class PhoneRouteToolsViewModel(
         currentLocation: PhoneMapLocation?,
     ): String? =
         runCatching {
-            val text: (Int) -> String = getApplication<Application>()::getString
+            val text: (Int) -> String = deps.texts.text
             when (state.mode) {
                 PhoneRouteCreationMode.CURRENT_TO_DESTINATION -> {
                     requireNotNull(state.origin) {
@@ -510,7 +513,7 @@ internal class PhoneRouteToolsViewModel(
         }.exceptionOrNull()?.message
 
     private fun validateModification(state: PhoneRouteToolsUiState) {
-        val text: (Int) -> String = getApplication<Application>()::getString
+        val text: (Int) -> String = deps.texts.text
         val route = selectedEditableRoute(state)
         require(route.track.points.size >= 2) {
             text(R.string.route_tools_the_selected_gpx_has_no_editable_route)
@@ -577,7 +580,7 @@ internal class PhoneRouteToolsViewModel(
                 -> newRouteOutput(checkNotNull(draftPoints))
 
                 PhoneRouteCreationMode.COORDINATES ->
-                    planner.createRoute(
+                    deps.createRoute(
                         routeRequest(
                             origin = requireNotNull(currentLocation).toGeoPoint(),
                             destination = state.coordinatesDestination(),
@@ -594,16 +597,16 @@ internal class PhoneRouteToolsViewModel(
                 PhoneRouteCreationMode.MODIFY_ROUTE -> createModifiedRoute(state)
                 null ->
                     error(
-                        getApplication<Application>().getString(R.string.route_tools_choose_a_route_type_first),
+                        text(R.string.route_tools_choose_a_route_type_first),
                     )
             }
-        return repository.saveGeneratedRoute(generated)
+        return deps.saveGeneratedRoute(generated)
     }
 
     private fun newRouteOutput(points: List<TrailPoint>): BRouterRouteOutput {
         val now = Date()
         val date = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(now)
-        val title = getApplication<Application>().getString(R.string.route_builder_new_route_name, date)
+        val title = deps.texts.textWith(R.string.route_builder_new_route_name, date)
         return BRouterRouteOutput(
             fileName = "route-${now.time}.gpx",
             title = title,
@@ -621,7 +624,7 @@ internal class PhoneRouteToolsViewModel(
 
                 PhoneRouteModificationMode.REPLACE_SECTION_A_TO_B -> {
                     val output =
-                        planner.createRoute(
+                        deps.createRoute(
                             routeRequest(
                                 origin = routePoint(route, requireNotNull(state.pointA)),
                                 destination = routePoint(route, requireNotNull(state.pointB)),
@@ -673,7 +676,7 @@ internal class PhoneRouteToolsViewModel(
         if (distance <= ROUTE_ENDPOINT_SNAP_THRESHOLD_METERS) {
             return trimPhoneRouteStart(original, target)
         }
-        val routed = planner.createRoute(routeRequest(origin = target, destination = nearestPoint))
+        val routed = deps.createRoute(routeRequest(origin = target, destination = nearestPoint))
         return mergePhoneRoutePoints(routed.points, original.drop(nearestIndex))
     }
 
@@ -688,7 +691,7 @@ internal class PhoneRouteToolsViewModel(
         if (distance <= ROUTE_ENDPOINT_SNAP_THRESHOLD_METERS) {
             return trimPhoneRouteEnd(original, target)
         }
-        val routed = planner.createRoute(routeRequest(origin = nearestPoint, destination = target))
+        val routed = deps.createRoute(routeRequest(origin = nearestPoint, destination = target))
         return mergePhoneRoutePoints(original.take(nearestIndex + 1), routed.points)
     }
 
@@ -705,20 +708,20 @@ internal class PhoneRouteToolsViewModel(
                 .filter { index -> index > anchorIndex }
                 .minByOrNull { index -> haversineDistanceMeters(original[index].location, bend) }
                 ?: error(
-                    getApplication<Application>().getString(R.string.route_tools_pick_a_route_point_before_the_end),
+                    text(R.string.route_tools_pick_a_route_point_before_the_end),
                 )
         require(rejoinIndex > anchorIndex) {
-            getApplication<Application>().getString(R.string.route_tools_pick_a_route_point_before_the_end)
+            text(R.string.route_tools_pick_a_route_point_before_the_end)
         }
         val firstLeg =
-            planner.createRoute(
+            deps.createRoute(
                 routeRequest(
                     origin = original[anchorIndex].location,
                     destination = bend,
                 ),
             )
         val secondLeg =
-            planner.createRoute(
+            deps.createRoute(
                 routeRequest(
                     origin = bend,
                     destination = original[rejoinIndex].location,
@@ -765,7 +768,7 @@ internal class PhoneRouteToolsViewModel(
         state.editableRoutes
             .firstOrNull { route -> route.id == state.selectedRouteId && route.isEditable }
             ?: error(
-                getApplication<Application>().getString(R.string.route_tools_choose_an_editable_gpx_route),
+                text(R.string.route_tools_choose_an_editable_gpx_route),
             )
 
     private fun requireNearRoute(
@@ -775,10 +778,10 @@ internal class PhoneRouteToolsViewModel(
         val distance =
             route.track.points.minOfOrNull { point -> haversineDistanceMeters(point.location, target) }
                 ?: error(
-                    getApplication<Application>().getString(R.string.route_tools_the_selected_gpx_has_no_route_points),
+                    text(R.string.route_tools_the_selected_gpx_has_no_route_points),
                 )
         require(distance <= ROUTE_POINT_MATCH_THRESHOLD_METERS) {
-            getApplication<Application>().getString(R.string.route_tools_move_the_selected_point_closer_to_the)
+            text(R.string.route_tools_move_the_selected_point_closer_to_the)
         }
     }
 
@@ -791,7 +794,7 @@ internal class PhoneRouteToolsViewModel(
             nearestPhoneRoutePointIndex(route.track.points, first) !=
                 nearestPhoneRoutePointIndex(route.track.points, second),
         ) {
-            getApplication<Application>().getString(R.string.route_tools_select_two_different_points_on_the_route)
+            text(R.string.route_tools_select_two_different_points_on_the_route)
         }
     }
 
@@ -804,10 +807,10 @@ internal class PhoneRouteToolsViewModel(
         val latitude = coordinateLatitude.trim().toDoubleOrNull()
         val longitude = coordinateLongitude.trim().toDoubleOrNull()
         require(latitude != null && latitude.isFinite() && latitude in -90.0..90.0) {
-            getApplication<Application>().getString(R.string.route_tools_enter_a_valid_latitude_between_90_and)
+            text(R.string.route_tools_enter_a_valid_latitude_between_90_and)
         }
         require(longitude != null && longitude.isFinite() && longitude in -180.0..180.0) {
-            getApplication<Application>().getString(R.string.route_tools_enter_a_valid_longitude_between_180_and)
+            text(R.string.route_tools_enter_a_valid_longitude_between_180_and)
         }
         return GeoPoint(latitude = latitude, longitude = longitude)
     }
@@ -823,9 +826,61 @@ internal class PhoneRouteToolsViewModel(
 
     private fun PhoneMapLocation.toGeoPoint(): GeoPoint = GeoPoint(latitude = latitude, longitude = longitude)
 
-    private companion object {
-        const val MIN_CHAIN_POINTS = 2
-        const val ROUTE_POINT_MATCH_THRESHOLD_METERS = 250.0
-        const val ROUTE_ENDPOINT_SNAP_THRESHOLD_METERS = 60.0
+    companion object {
+        private const val MIN_CHAIN_POINTS = 2
+        private const val ROUTE_POINT_MATCH_THRESHOLD_METERS = 250.0
+        private const val ROUTE_ENDPOINT_SNAP_THRESHOLD_METERS = 60.0
+
+        val Factory =
+            viewModelFactory {
+                initializer {
+                    PhoneRouteToolsViewModel(phoneRouteToolsDependencies(checkNotNull(this[APPLICATION_KEY])))
+                }
+            }
     }
+}
+
+/** What [PhoneRouteToolsViewModel] reads or changes outside itself; tests pass stand-ins. */
+internal class PhoneRouteToolsDependencies(
+    /** Routes one request with BRouter, online or from the offline segments. */
+    val createRoute: suspend (BRouterRouteRequest) -> BRouterRouteOutput,
+    /** Saves a finished route into the route library. */
+    val saveGeneratedRoute: suspend (BRouterRouteOutput) -> RouteLibraryUiState,
+    val settings: PhoneRouteToolsSettings,
+    val texts: PhoneRouteToolsTexts,
+    val io: CoroutineDispatcher = Dispatchers.IO,
+)
+
+/** The saved choices the route tools read and change. */
+internal class PhoneRouteToolsSettings(
+    val general: PhoneGeneralSettingsPreferences,
+    val routeTools: PhoneRouteToolsPreferences,
+    val gpxTools: PhoneGpxToolPreferences,
+)
+
+/** The route tools' messages and names. */
+internal class PhoneRouteToolsTexts(
+    val text: (Int) -> String,
+    /** A string resource with one text argument. */
+    val textWith: (Int, String) -> String,
+)
+
+internal fun phoneRouteToolsDependencies(application: Application): PhoneRouteToolsDependencies {
+    val planner = PhoneBRouterRoutePlanner(application)
+    val repository = RouteLibraryRepository(application)
+    return PhoneRouteToolsDependencies(
+        createRoute = planner::createRoute,
+        saveGeneratedRoute = repository::saveGeneratedRoute,
+        settings =
+            PhoneRouteToolsSettings(
+                general = PhoneGeneralSettingsPreferences(application),
+                routeTools = PhoneRouteToolsPreferences(application),
+                gpxTools = PhoneGpxToolPreferences(application),
+            ),
+        texts =
+            PhoneRouteToolsTexts(
+                text = application::getString,
+                textWith = { id, value -> application.getString(id, value) },
+            ),
+    )
 }

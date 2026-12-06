@@ -1,6 +1,7 @@
 package com.glancemap.glancemapcompanionapp.map.routetools
 
 import android.content.Context
+import android.content.SharedPreferences
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
 import com.glancemap.trailcore.routing.BRouterRoutePreset
 
@@ -28,10 +29,11 @@ internal fun phoneRoutePresets(profile: PhoneActivityProfile): List<BRouterRoute
 
 /** The route builder's last mode and routing choices. Hike and bike keep separate styles. */
 internal class PhoneRouteToolsPreferences(
-    context: Context,
+    private val preferences: SharedPreferences,
 ) {
-    private val preferences =
-        context.applicationContext.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
+    constructor(context: Context) : this(
+        context.applicationContext.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE),
+    )
 
     fun loadMode(): PhoneRouteCreationMode = rememberedRouteMode(preferences.getString(KEY_MODE, null))
 
