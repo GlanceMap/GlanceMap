@@ -1,5 +1,6 @@
 package com.glancemap.glancemapcompanionapp.hike
 
+import com.glancemap.glancemapcompanionapp.routes.MissionPlanDay
 import com.glancemap.glancemapcompanionapp.routes.MissionPlanUiState
 import com.glancemap.glancemapcompanionapp.routes.MissionRouteSource
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryUiState
@@ -7,7 +8,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 
-/** The Send to Watch icon and the Plan as a mission chip, set by the screen that knows the Library. */
+/** Send to Watch, Plan as a mission and the mission-day actions, set by the screen that knows the Library. */
 internal class PhoneHikeRouteActions(
     val sendToWatch: PhoneHikeSendToWatchState = PhoneHikeSendToWatchState.HIDDEN,
     val onSendToWatch: () -> Unit = {},
@@ -17,6 +18,8 @@ internal class PhoneHikeRouteActions(
     val onMissionOverview: (() -> Unit)? = null,
     /** On a mission day: ticks it done, or back to not done; null elsewhere. */
     val missionDayDone: PhoneHikeMissionDayDone? = null,
+    /** The mission day this tab shows, named with its date in the line above the header; null elsewhere. */
+    val missionDay: MissionPlanDay? = null,
 )
 
 /** The Done button at the bottom of a mission day's activity. */

@@ -183,6 +183,7 @@
     <string name="hike_plan_mission_per_day">Circa %1$s e %2$s al giorno</string>
     <string name="hike_plan_mission_create">Crea</string>
     <string name="hike_tabs_options">Opzioni schede</string>
+    <string name="hike_activity_options">Opzioni attività</string>
     <string name="hike_add_cursor_hint">Cursore a %1$s · scorri il profilo per spostarlo</string>
     <string name="hike_mission_all_days">Tutti i giorni</string>
 </resources>

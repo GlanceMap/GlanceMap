@@ -357,6 +357,7 @@
     <string name="hike_plan_mission_per_day">Etwa %1$s und %2$s pro Tag</string>
     <string name="hike_plan_mission_create">Erstellen</string>
     <string name="hike_tabs_options">Tab-Optionen</string>
+    <string name="hike_activity_options">Aktivitätsoptionen</string>
     <string name="hike_add_cursor_hint">Cursor bei %1$s · Höhenprofil verschieben, um ihn zu bewegen</string>
     <string name="hike_mission_all_days">Alle Tage</string>
 </resources>

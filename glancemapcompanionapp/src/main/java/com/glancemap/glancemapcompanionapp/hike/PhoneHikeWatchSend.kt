@@ -7,6 +7,16 @@ import com.glancemap.glancemapcompanionapp.routes.MissionRouteSource
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRoute
 import kotlin.math.abs
 
+/** The Activity's Send to Watch button. */
+internal enum class PhoneHikeSendToWatchState {
+    /** The watch is off, or the tab does not show a Library GPX. */
+    HIDDEN,
+    READY,
+
+    /** A mission day is being cut from its GPX for the watch. */
+    PREPARING,
+}
+
 /** What the watch receives for the open activity: a whole Library GPX, or the mission [day] cut from it. */
 internal data class PhoneHikeWatchTarget(
     val routeId: String,

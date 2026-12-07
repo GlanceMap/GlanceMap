@@ -146,5 +146,6 @@ private fun todayHikeRouteActions(
                     }
                 }
             },
+        missionDay = missionDay,
     )
 }

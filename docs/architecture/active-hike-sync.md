@@ -204,8 +204,9 @@ route files.
   **Undo night move** restores the previous finish. Days with their own GPX have no handle.
 - A long trip's profile can be zoomed with a pinch or the zoom buttons (down to a 2 km window); one
   finger pans when it does not grab a night, and a day picked elsewhere slides into view.
-- A mission day opened in its own tab shows **All days** at the top and bottom, which reopens the
-  Mission tab even after it was closed, and **Done** at the bottom. Done opens the Mission tab on
+- A mission day opened in its own tab shows **All days** at the top, on one slim line with the day's
+  number and date (`PhoneHikeMissionDayLine`), and at the bottom, which reopens the Mission tab even
+  after it was closed, and **Done** at the bottom. Done opens the Mission tab on
   that day with the same "day done" dialog; on a done day the button sets it back to not done.
 - The same night can be moved from the map: a long-press on its moon (within the checkpoint
   tap reach) selects it and draws it in the selection colour, then a tap on the track drops it

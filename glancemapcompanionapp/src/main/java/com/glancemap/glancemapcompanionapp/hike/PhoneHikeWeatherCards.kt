@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AcUnit
 import androidx.compose.material.icons.filled.Air
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.Thunderstorm
 import androidx.compose.material.icons.filled.WaterDrop
@@ -92,6 +93,32 @@ internal fun PhoneHikeWeatherAlertsCard(
     }
 }
 
+/**
+ * The weather warnings and Find best start on one row under the start slider, so neither takes a full row; with no
+ * warning, Find best start stands alone. [onBestStart] is null before any forecast is loaded.
+ */
+@Composable
+internal fun PhoneHikeWeatherAlertsRow(
+    summary: PhoneHikeWeatherSummary?,
+    zone: ZoneId,
+    distance: @Composable (Double) -> String,
+    onBestStart: (() -> Unit)?,
+) {
+    if (summary?.alerts.isNullOrEmpty() && onBestStart == null) return
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        if (summary != null && summary.alerts.isNotEmpty()) {
+            Box(Modifier.weight(1f)) { PhoneHikeWeatherAlertsCard(summary, zone, distance) }
+        }
+        onBestStart?.let { onClick ->
+            TextButton(onClick = onClick, modifier = Modifier.testTag("hike-best-start-button")) {
+                Icon(Icons.Default.AutoAwesome, null, Modifier.size(16.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(stringResource(R.string.hike_best_start), maxLines = 1)
+            }
+        }
+    }
+}
+
 @Composable
 private fun AlertLine(
     alert: PhoneHikeWeatherAlert,
@@ -140,13 +167,17 @@ private fun AlertLine(
     }
 }
 
-/** What the cursor points at, in two short lines: where and when, then the forecast there. */
+/**
+ * What the cursor points at, in two short lines: where and when, then the forecast there; [trailing] (Add) ends the
+ * line, so acting at the cursor needs no scrolling away from the profile.
+ */
 @Composable
 internal fun PhoneHikeCursorWeatherCard(
     positionLabel: String,
     forecast: WeatherHourlyOutlook?,
     emptyMessage: String,
     emptyAction: Pair<String, () -> Unit>?,
+    trailing: @Composable () -> Unit = {},
 ) {
     Row(
         Modifier.fillMaxWidth().testTag("hike-inspection-weather"),
@@ -176,6 +207,7 @@ internal fun PhoneHikeCursorWeatherCard(
             )
         }
         if (forecast == null) emptyAction?.let { (label, action) -> TextButton(onClick = action) { Text(label) } }
+        trailing()
     }
 }
 
