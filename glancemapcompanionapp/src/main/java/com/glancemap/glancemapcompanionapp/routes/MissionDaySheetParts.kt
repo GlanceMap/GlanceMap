@@ -1,14 +1,21 @@
 package com.glancemap.glancemapcompanionapp.routes
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Notes
 import androidx.compose.material.icons.filled.EditNote
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Terrain
-import androidx.compose.material.icons.filled.Today
+import androidx.compose.material.icons.filled.Watch
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -17,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -25,26 +33,68 @@ import com.glancemap.glancemapcompanionapp.R
 import java.util.Locale
 import kotlin.math.roundToInt
 
+/**
+ * The end of the day sheet: the note's first line, when there is one, then Notes, Open in Activity and Today's
+ * activity, then Send day to Watch on a hiking day with its GPX while the watch is used.
+ */
 @Composable
-internal fun MissionSheetActionRow(
+internal fun MissionSheetBottom(
+    day: MissionPlanDay,
     hasRoute: Boolean,
     selected: Boolean,
     actions: MissionDaySheetActions,
 ) {
-    Row(Modifier.fillMaxWidth()) {
-        MissionSheetAction(Icons.Default.EditNote, stringResource(R.string.day_sheet_notes), actions.onDetails)
-        if (hasRoute) {
-            MissionSheetAction(
-                Icons.Default.Terrain,
-                stringResource(R.string.mission_plan_elevation_weather_profile),
-                actions.onOpenHike,
-            )
-            MissionSheetAction(
-                Icons.Default.Today,
-                stringResource(if (selected) R.string.mission_plan_today_2 else R.string.mission_plan_set_today),
-                actions.onSetToday,
-                enabled = !selected,
-            )
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        day.notes?.lineSequence()?.firstOrNull(String::isNotBlank)?.let { line ->
+            Row(
+                Modifier.fillMaxWidth().clickable(onClick = actions.onDetails).testTag("day-sheet-note"),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    Icons.AutoMirrored.Filled.Notes,
+                    null,
+                    Modifier.size(16.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    line.trim(),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(start = 8.dp),
+                )
+            }
+        }
+        Row(Modifier.fillMaxWidth()) {
+            MissionSheetAction(Icons.Default.EditNote, stringResource(R.string.day_sheet_notes), actions.onDetails)
+            if (hasRoute) {
+                MissionSheetAction(
+                    Icons.Default.Terrain,
+                    stringResource(R.string.day_sheet_open_activity),
+                    actions.onOpenHike,
+                )
+                MissionSheetAction(
+                    Icons.Default.Star,
+                    stringResource(if (selected) R.string.mission_plan_today_2 else R.string.hike_today_badge),
+                    actions.onSetToday,
+                    enabled = !selected,
+                )
+            }
+        }
+        actions.onSendToWatch?.takeIf { hasRoute && !day.isRestDay }?.let { send ->
+            FilledTonalButton(
+                onClick = send,
+                enabled = !actions.preparingTransfer,
+                modifier = Modifier.fillMaxWidth().testTag("day-sheet-send-to-watch"),
+            ) {
+                if (actions.preparingTransfer) {
+                    CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                } else {
+                    Icon(Icons.Default.Watch, null, Modifier.size(18.dp))
+                }
+                Text(stringResource(R.string.day_sheet_send_to_watch), Modifier.padding(start = 8.dp))
+            }
         }
     }
 }
@@ -83,9 +133,3 @@ internal fun MissionStopReviewWarning(day: MissionPlanDay) {
 
 /** Rounds to the nearest 10 kcal: the estimate is not more precise than that. */
 internal fun Double.toKcalText(): String = "%,d".format(Locale.getDefault(), (this / 10.0).roundToInt() * 10)
-
-@Composable
-internal fun Double.kcalOrDash(): String {
-    val kcal = takeIf { it > 0.0 } ?: return "—"
-    return stringResource(R.string.recap_kcal, kcal.toKcalText())
-}

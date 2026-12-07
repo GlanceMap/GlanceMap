@@ -827,10 +827,8 @@ Pourquoi cela serait utile :
     <string name="mission_plan_route_value">Itinéraire : %1$s</string>
     <string name="mission_plan_overnight_value">Nuit : %1$s</string>
     <string name="mission_plan_view_journey">Voir le parcours</string>
-    <string name="mission_plan_elevation_weather_profile">Profil d’altitude et météo</string>
     <string name="mission_plan_edit_day">Modifier le jour</string>
     <string name="mission_plan_today_2">Aujourd’hui</string>
-    <string name="mission_plan_set_today">Définir comme aujourd’hui</string>
     <string name="mission_plan_move_up">Déplacer vers le haut</string>
     <string name="mission_plan_move_down">Déplacer vers le bas</string>
     <string name="mission_plan_remove">Supprimer</string>

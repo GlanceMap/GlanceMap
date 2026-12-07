@@ -79,6 +79,36 @@
     <string name="day_sheet_energy_info_title">Energia per questo giorno</string>
     <string name="day_sheet_energy_info">Escursione è il consumo della camminata, calcolato da peso corporeo, zaino e ritmo previsto. Riposo copre il resto della giornata, in base al peso corporeo o all\'energia a riposo impostata nel profilo. Il totale è il cibo da pianificare.</string>
     <string name="day_sheet_meals_tap_hint">Tocca un pasto per alternare Da portare · Fornito · No. Tieni premuto per cancellare.</string>
+    <string name="day_sheet_open_activity">Apri in Attività</string>
+    <string name="day_sheet_send_to_watch">Invia il giorno all’orologio</string>
+    <string name="day_sheet_food_info">Pianificazione pasti</string>
+    <string name="day_sheet_night_change">Cambia pernottamento</string>
+    <string name="day_weather_tap_to_load">Previsioni · tocca per caricare</string>
+    <string name="day_weather_from">Previsioni dal %1$s</string>
+    <string name="day_weather_add_date">Aggiungi una data per le previsioni</string>
+    <string name="day_weather_wet_from">%1$s dalle %2$s</string>
+    <string name="recap_kcal_per_hiker">≈ %1$s kcal / escursionista</string>
+    <string name="recap_to_plan">%1$s da pianificare</string>
+    <plurals name="recap_meal_count">
+        <item quantity="one">%1$d pasto</item>
+        <item quantity="many">%1$d pasti</item>
+        <item quantity="other">%1$d pasti</item>
+    </plurals>
+    <plurals name="recap_night_count">
+        <item quantity="one">%1$d notte</item>
+        <item quantity="many">%1$d notti</item>
+        <item quantity="other">%1$d notti</item>
+    </plurals>
+    <plurals name="recap_meals_to_pack_count">
+        <item quantity="one">%1$d pasto da portare</item>
+        <item quantity="many">%1$d pasti da portare</item>
+        <item quantity="other">%1$d pasti da portare</item>
+    </plurals>
+    <plurals name="recap_nights_to_book_count">
+        <item quantity="one">%1$d notte da prenotare</item>
+        <item quantity="many">%1$d notti da prenotare</item>
+        <item quantity="other">%1$d notti da prenotare</item>
+    </plurals>
     <string name="day_sheet_meal_to_plan">Da pianificare</string>
     <string name="day_sheet_night">Notte</string>
     <string name="day_sheet_night_other">Altro</string>
@@ -116,7 +146,6 @@
 
     <string name="day_sheet_remove_day">Rimuovi il giorno</string>
 
-    <string name="day_sheet_up_down">Su / giù</string>
 
 
     <string name="mission_tab_badge">Avventura Avventura</string>
@@ -153,7 +182,6 @@
 
     <string name="recap_dinner_short">D</string>
 
-    <string name="recap_distance">Distanza</string>
 
     <string name="recap_kcal">≈ %1$s kcal</string>
 
@@ -163,25 +191,19 @@
 
     <string name="recap_meal_state">%1$s: %2$s</string>
 
-    <string name="recap_meals_to_pack">Pasti per la confezione</string>
 
 
     <string name="recap_night_to_book">%1$s · prenotare</string>
     <string name="recap_night_to_plan">Notte da pianificare</string>
-    <string name="recap_food_per_hiker">Cibo / escursionista</string>
     <string name="recap_food_info_title">Energia per il viaggio</string>
 
-    <string name="recap_nights_to_book">Notti da prenotare</string>
 
     <string name="recap_plan_on_map">Pianifica sulla mappa</string>
 
     <string name="recap_update_weather">Aggiornamento del tempo</string>
 
-    <string name="recap_walking">Camminare a piedi</string>
 
-    <string name="recap_weather_not_loaded">Toccare Aggiornamento meteo ogni volta che hai una connessione.</string>
 
-    <string name="recap_weather_saved">Tempo salvato %1$s</string>
 
     <string name="trip_gap_warning">Il giorno successivo GPX inizia %1$s da dove finisce questo giorno.</string>
 

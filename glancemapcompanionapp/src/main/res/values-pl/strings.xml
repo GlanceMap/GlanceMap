@@ -2296,7 +2296,6 @@
 
     <string name="mission_plan_edit_day_value">"Edytuj dzień %1$d"</string>
 
-    <string name="mission_plan_elevation_weather_profile">"Profil wzrostu i pogody"</string>
 
     <string name="mission_plan_end_km_optional">"Koniec (km, opcjonalnie)"</string>
 
@@ -2359,7 +2358,6 @@
 
     <string name="mission_plan_route_value">"Droga: %1$s"</string>
 
-    <string name="mission_plan_set_today">"Ustaw dzisiaj"</string>
 
     <string name="mission_plan_start_km">"Początek (km)"</string>
 

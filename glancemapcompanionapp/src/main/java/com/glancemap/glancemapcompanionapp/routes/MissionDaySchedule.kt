@@ -1,14 +1,19 @@
 package com.glancemap.glancemapcompanionapp.routes
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.LocalCafe
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -19,26 +24,23 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.hike.PhoneHikeTimeSpan
+import com.glancemap.glancemapcompanionapp.hike.PhoneHikeTimeSpanLabels
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneClockFormat
-import com.glancemap.trailcore.profile.TrailWindow
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import kotlin.math.roundToInt
 
 /**
- * The day's timing and numbers at the top of its sheet, as two plain rows: start, breaks and arrival, then
- * distance, up and down, and walking time. The start and breaks are underlined and open their editor; the
- * start is also what the Hike panel opens the day with.
+ * The day's timing and numbers at the top of its sheet: start, walking time with breaks, and arrival as one span
+ * like the Activity's, the breaks as a chip beside it, then distance, up and down on one small line. The start and
+ * the breaks open their editor; the start is also what the Hike panel opens the day with.
  */
 @Composable
 internal fun MissionDaySchedule(
@@ -51,26 +53,30 @@ internal fun MissionDaySchedule(
     val breaks = day.breakMinutes ?: 0
     val briefing = routeDay.briefing
     val arrival = day.plannedStartTime?.missionArrivalTime(briefing.estimatedDurationSeconds, breaks)
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row {
-            MissionScheduleCell(
-                stringResource(R.string.day_schedule_start),
-                day.plannedStartTime?.let(PhoneClockFormat::displayLocalTime)
-                    ?: stringResource(R.string.day_schedule_set),
-                Modifier.testTag("day-schedule-start"),
-            ) { pickStart = true }
-            MissionScheduleCell(
-                stringResource(R.string.day_schedule_breaks),
-                breaks.toBreakText(),
-                Modifier.testTag("day-schedule-breaks"),
-            ) { pickBreaks = true }
-            MissionScheduleCell(
-                stringResource(R.string.day_schedule_arrive),
-                arrival?.let { "≈ ${PhoneClockFormat.displayLocalTime(it)}" } ?: "—",
-                Modifier.testTag("day-schedule-arrive"),
+    val withBreaksSeconds = briefing.estimatedDurationSeconds + breaks * SECONDS_PER_MINUTE
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            PhoneHikeTimeSpan(
+                PhoneHikeTimeSpanLabels(
+                    departure =
+                        day.plannedStartTime?.let(PhoneClockFormat::displayLocalTime)
+                            ?: stringResource(R.string.day_schedule_set),
+                    duration = withBreaksSeconds.toMissionPlanDuration(),
+                    finish = arrival?.let { "≈ ${PhoneClockFormat.displayLocalTime(it)}" } ?: "—",
+                ),
+                onDeparture = { pickStart = true },
+                onArrival = null,
             )
+            Spacer(Modifier.weight(1f))
+            BreaksChip(breaks) { pickBreaks = true }
         }
-        MissionDayNumbers(briefing)
+        Text(
+            "${briefing.distanceMeters.toMissionPlanDistance()} · " +
+                "↑${briefing.ascentMeters.roundToInt()} ↓${briefing.descentMeters.roundToInt()} m",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.testTag("day-schedule-numbers"),
+        )
     }
     if (pickStart) {
         MissionTimeDialog(
@@ -95,48 +101,25 @@ internal fun MissionDaySchedule(
     }
 }
 
-/** Distance, up and down, and walking time as the second row. */
+/** "+ Breaks" while there are none, else their length; opens the breaks editor either way. */
 @Composable
-private fun MissionDayNumbers(briefing: TrailWindow) {
-    Row {
-        MissionScheduleCell(stringResource(R.string.recap_distance), briefing.distanceMeters.toMissionPlanDistance())
-        MissionScheduleCell(
-            stringResource(R.string.day_sheet_up_down),
-            "↑${briefing.ascentMeters.roundToInt()} ↓${briefing.descentMeters.roundToInt()}",
-        )
-        MissionScheduleCell(
-            stringResource(R.string.recap_walking),
-            briefing.estimatedDurationSeconds.toMissionPlanDuration(),
-        )
-    }
-}
-
-/** One label and value, a third of the row wide; with [onClick] the value is underlined and opens its editor. */
-@Composable
-internal fun RowScope.MissionScheduleCell(
-    label: String,
-    value: String,
-    modifier: Modifier = Modifier,
-    onClick: (() -> Unit)? = null,
+private fun BreaksChip(
+    minutes: Int,
+    onClick: () -> Unit,
 ) {
-    val tappable =
-        onClick?.let {
-            Modifier
-                .clickable(onClickLabel = label, onClick = it)
-                .semantics { contentDescription = "$label: $value" }
-        } ?: Modifier
-    Column(modifier.weight(1f).then(tappable)) {
-        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(
-            value,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Medium,
-            color = if (onClick != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-            textDecoration = if (onClick != null) TextDecoration.Underline else null,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-    }
+    AssistChip(
+        onClick = onClick,
+        label = {
+            Text(
+                if (minutes > 0) minutes.toBreakText() else stringResource(R.string.day_schedule_breaks),
+                maxLines = 1,
+            )
+        },
+        leadingIcon = {
+            Icon(if (minutes > 0) Icons.Default.LocalCafe else Icons.Default.Add, null, Modifier.size(16.dp))
+        },
+        modifier = Modifier.testTag("day-schedule-breaks"),
+    )
 }
 
 /** Picks a local time of day, returned as `HH:mm`. */
@@ -208,3 +191,4 @@ internal fun Int.toBreakText(): String =
 private val MISSION_TIME_FORMAT = DateTimeFormatter.ofPattern("HH:mm")
 private val BREAK_CHOICES_MINUTES = listOf(0, 15, 30, 45, 60, 90, 120, 180)
 private const val MINUTES_PER_HOUR = 60
+private const val SECONDS_PER_MINUTE = 60.0

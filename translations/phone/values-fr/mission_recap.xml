@@ -1,14 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="recap_day_number">Jour %1$d</string>
-    <string name="recap_distance">Distance</string>
-    <string name="recap_walking">Marche</string>
-    <string name="recap_meals_to_pack">Repas à emporter</string>
-    <string name="recap_nights_to_book">Nuits à réserver</string>
     <string name="recap_meal_breakdown">À emporter · Petit-déjeuner %1$d · Déjeuner %2$d · Dîner %3$d · Fournis %4$d</string>
     <string name="recap_update_weather">Actualiser la météo</string>
-    <string name="recap_weather_saved">Météo enregistrée %1$s</string>
-    <string name="recap_weather_not_loaded">Touchez « Actualiser la météo » dès que vous avez une connexion.</string>
     <string name="recap_kcal">≈ %1$s kcal</string>
     <string name="recap_breakfast_short">P</string>
     <string name="recap_lunch_short">D</string>
@@ -16,7 +10,6 @@
     <string name="recap_meal_state">%1$s : %2$s</string>
     <string name="recap_night_to_book">%1$s · à réserver</string>
     <string name="recap_night_to_plan">Nuit à prévoir</string>
-    <string name="recap_food_per_hiker">Nourriture / randonneur</string>
     <string name="recap_food_info_title">Énergie pour le séjour</string>
     <string name="adventure_menu">Actions de l’aventure</string>
     <string name="adventure_duplicate">Dupliquer comme scénario</string>
@@ -68,7 +61,6 @@
     <string name="trip_rebalance_message">Répartit à nouveau régulièrement les jours non terminés. Les jours terminés et les nuits réservées restent à leur place. Les autres nuits peuvent être déplacées et seront signalées pour vérification.</string>
     <string name="trip_rebalance_confirm">Rééquilibrer</string>
     <string name="day_sheet_more">Autres actions pour ce jour</string>
-    <string name="day_sheet_up_down">Haut / bas</string>
     <string name="day_sheet_previous_day">Jour précédent</string>
     <string name="day_sheet_next_day">Jour suivant</string>
     <string name="day_schedule_start">Départ</string>
@@ -88,6 +80,36 @@
     <string name="day_sheet_energy_info_title">Énergie de la journée</string>
     <string name="day_sheet_energy_info">Randonnée correspond à la dépense de la marche, calculée à partir de votre poids, de votre sac et de l’allure prévue. Repos couvre le reste de la journée, à partir de votre poids ou de l’énergie au repos définie dans votre profil. Le total indique la nourriture à prévoir.</string>
     <string name="day_sheet_meals_tap_hint">Touchez un repas pour alterner entre À emporter · Fourni · Non. Appui long pour effacer.</string>
+    <string name="day_sheet_open_activity">Ouvrir dans Activité</string>
+    <string name="day_sheet_send_to_watch">Envoyer le jour vers la montre</string>
+    <string name="day_sheet_food_info">Planification des repas</string>
+    <string name="day_sheet_night_change">Changer la nuit</string>
+    <string name="day_weather_tap_to_load">Prévisions · touchez pour charger</string>
+    <string name="day_weather_from">Prévisions à partir du %1$s</string>
+    <string name="day_weather_add_date">Ajoutez une date pour les prévisions</string>
+    <string name="day_weather_wet_from">%1$s dès %2$s</string>
+    <string name="recap_kcal_per_hiker">≈ %1$s kcal / randonneur</string>
+    <string name="recap_to_plan">%1$s à prévoir</string>
+    <plurals name="recap_meal_count">
+        <item quantity="one">%1$d repas</item>
+        <item quantity="many">%1$d repas</item>
+        <item quantity="other">%1$d repas</item>
+    </plurals>
+    <plurals name="recap_night_count">
+        <item quantity="one">%1$d nuit</item>
+        <item quantity="many">%1$d nuits</item>
+        <item quantity="other">%1$d nuits</item>
+    </plurals>
+    <plurals name="recap_meals_to_pack_count">
+        <item quantity="one">%1$d repas à emporter</item>
+        <item quantity="many">%1$d repas à emporter</item>
+        <item quantity="other">%1$d repas à emporter</item>
+    </plurals>
+    <plurals name="recap_nights_to_book_count">
+        <item quantity="one">%1$d nuit à réserver</item>
+        <item quantity="many">%1$d nuits à réserver</item>
+        <item quantity="other">%1$d nuits à réserver</item>
+    </plurals>
     <string name="day_sheet_meal_to_plan">À prévoir</string>
     <string name="day_sheet_night">Nuit</string>
     <string name="day_sheet_night_other">Autre</string>

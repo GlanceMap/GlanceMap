@@ -855,6 +855,13 @@ internal fun FilePickerScreen(
                                 libraryMapTool = MapTool.HIKE
                                 activeHomeArea = CompanionHomeArea.MAP
                             },
+                            // Same as the Activity's Send to Watch on that day: the day is cut from its GPX first.
+                            onSendDayToWatch =
+                                if (watchEnabled) {
+                                    { day -> day.routeId?.let { sendHikeRouteToWatch(PhoneHikeWatchTarget(it, day)) } }
+                                } else {
+                                    null
+                                },
                             onMarkDayDone = { dayId ->
                                 missionPlanUiState.selectedAdventure?.let { openMissionOnMap(it, dayId) }
                                 missionMap.arrivalPick.begin(dayId)

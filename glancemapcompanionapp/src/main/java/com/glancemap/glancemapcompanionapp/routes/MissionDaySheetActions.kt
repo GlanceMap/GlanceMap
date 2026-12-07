@@ -24,6 +24,10 @@ data class MissionDaySheetActions(
     val onNextDay: (() -> Unit)? = null,
     /** Day off on a hiking day with a GPX: inserts a day off here and moves the stages back one day. */
     val onMakeDayOff: (() -> Unit)? = null,
+    /** Sends this day's part of the GPX to the watch, as the Activity's Send to Watch does; null with no watch. */
+    val onSendToWatch: (() -> Unit)? = null,
+    /** True while a day is being cut from its GPX for the watch. */
+    val preparingTransfer: Boolean = false,
 )
 
 /** What one day's sheet shows; swiping swaps the whole page for the day before or after. */
@@ -34,6 +38,15 @@ internal data class MissionDaySheetPage(
     val weatherLocation: WeatherForecastLocation?,
     val selected: Boolean,
 )
+
+/** Whether the day has a place to forecast: its GPX section, or for a day off the place it is spent. */
+internal fun MissionDaySheetPage.hasWeatherLocation(): Boolean {
+    val place = if (day.isRestDay) weatherLocation else routeDay
+    return place != null
+}
+
+/** The forecast can load: a place, and a date within the forecast's reach. */
+internal fun MissionDaySheetPage.canLoadWeather(): Boolean = day.hasForecastDate() && hasWeatherLocation()
 
 internal fun MissionPlanDayUpdate.withMeal(
     mealIndex: Int,

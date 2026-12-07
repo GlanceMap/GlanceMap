@@ -151,6 +151,32 @@
     <string name="day_sheet_energy_info_title">Energie für diesen Tag</string>
     <string name="day_sheet_energy_info">Wandern ist der Verbrauch beim Gehen, berechnet aus Körpergewicht, Rucksack und geplantem Tempo. Ruhe deckt den Rest des Tages ab, aus dem Körpergewicht oder der in Ihrem Profil festgelegten Ruheenergie. Die Summe ist das, wofür Sie Verpflegung planen.</string>
     <string name="day_sheet_meals_tap_hint">Tippen Sie auf eine Mahlzeit, um zwischen Mitnehmen · Vorgesehen · Nein zu wechseln. Lange drücken zum Löschen.</string>
+    <string name="day_sheet_open_activity">In Aktivität öffnen</string>
+    <string name="day_sheet_send_to_watch">Tag an die Uhr senden</string>
+    <string name="day_sheet_food_info">Essensplanung</string>
+    <string name="day_sheet_night_change">Übernachtung ändern</string>
+    <string name="day_weather_tap_to_load">Vorhersage · zum Laden tippen</string>
+    <string name="day_weather_from">Vorhersage ab %1$s</string>
+    <string name="day_weather_add_date">Datum für die Vorhersage hinzufügen</string>
+    <string name="day_weather_wet_from">%1$s ab %2$s</string>
+    <string name="recap_kcal_per_hiker">≈ %1$s kcal / Person</string>
+    <string name="recap_to_plan">%1$s zu planen</string>
+    <plurals name="recap_meal_count">
+        <item quantity="one">%1$d Mahlzeit</item>
+        <item quantity="other">%1$d Mahlzeiten</item>
+    </plurals>
+    <plurals name="recap_night_count">
+        <item quantity="one">%1$d Nacht</item>
+        <item quantity="other">%1$d Nächte</item>
+    </plurals>
+    <plurals name="recap_meals_to_pack_count">
+        <item quantity="one">%1$d Mahlzeit einzupacken</item>
+        <item quantity="other">%1$d Mahlzeiten einzupacken</item>
+    </plurals>
+    <plurals name="recap_nights_to_book_count">
+        <item quantity="one">%1$d Nacht zu buchen</item>
+        <item quantity="other">%1$d Nächte zu buchen</item>
+    </plurals>
     <string name="day_sheet_meal_to_plan">Zu planen</string>
     <string name="day_sheet_night">Nacht</string>
     <string name="day_sheet_night_other">Andere</string>
@@ -221,7 +247,6 @@
 
 
 
-    <string name="day_sheet_up_down">Aufwärts/Abwärts</string>
 
 
 
@@ -302,7 +327,6 @@
 
 
 
-    <string name="recap_distance">Entfernung</string>
 
 
 
@@ -324,7 +348,6 @@
 
 
 
-    <string name="recap_meals_to_pack">Mahlzeiten zum Verpacken</string>
 
 
 
@@ -333,12 +356,10 @@
 
     <string name="recap_night_to_book">%1$s · zum Buch</string>
     <string name="recap_night_to_plan">Nacht zu planen</string>
-    <string name="recap_food_per_hiker">Verpflegung / Wanderer</string>
     <string name="recap_food_info_title">Energie für die Tour</string>
 
 
 
-    <string name="recap_nights_to_book">Nächte zum Buch</string>
 
 
 
@@ -350,15 +371,12 @@
 
 
 
-    <string name="recap_walking">Wandern</string>
 
 
 
-    <string name="recap_weather_not_loaded">Tippen Sie auf Wetteraktualisierung, wenn Sie eine Verbindung haben.</string>
 
 
 
-    <string name="recap_weather_saved">Wetter gerettet %1$s</string>
 
 
 
