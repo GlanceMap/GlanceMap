@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 
 /** Zoom levels per second once a held zoom button reaches full speed. */
-internal const val PHONE_MAP_ZOOM_HOLD_LEVELS_PER_SECOND = 3.0
+internal const val PHONE_MAP_ZOOM_HOLD_LEVELS_PER_SECOND = 4.0
 
 /** A hold starts at this share of full speed, so the first frames stay controllable. */
 internal const val PHONE_MAP_ZOOM_HOLD_START_SPEED_FRACTION = 0.4
