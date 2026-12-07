@@ -100,6 +100,7 @@ internal fun MissionTripDoneControls(
     if (confirmRebalance) {
         MissionRebalanceDialog(
             split = split,
+            onSelectSplit = null,
             onDismiss = { confirmRebalance = false },
             onConfirm = {
                 onRebalance(split)
@@ -109,9 +110,41 @@ internal fun MissionTripDoneControls(
     }
 }
 
+/**
+ * The trip plan's Rebalance, to the right of + Day off. The overview keeps its split picker beside the button;
+ * here the picker sits in the confirmation, starting from the trip's saved split.
+ */
+@Composable
+internal fun MissionPlanRebalanceButton(
+    uiState: MissionPlanUiState,
+    onRebalance: (MissionStageSplit) -> Unit,
+) {
+    if (!uiState.planDays.canRebalanceRemainingStages()) return
+    var confirming by remember { mutableStateOf(false) }
+    val savedSplit = uiState.selectedAdventure?.stageSplit ?: MissionStageSplit.WALKING_TIME
+    var split by remember(uiState.selectedAdventureId, savedSplit) { mutableStateOf(savedSplit) }
+    TextButton(
+        onClick = { confirming = true },
+        modifier = Modifier.testTag("mission-plan-rebalance"),
+    ) { Text(stringResource(R.string.trip_rebalance_short)) }
+    if (confirming) {
+        MissionRebalanceDialog(
+            split = split,
+            onSelectSplit = { split = it },
+            onDismiss = { confirming = false },
+            onConfirm = {
+                onRebalance(split)
+                confirming = false
+            },
+        )
+    }
+}
+
+/** Confirms a rebalance; with [onSelectSplit] the split is picked here rather than shown. */
 @Composable
 private fun MissionRebalanceDialog(
     split: MissionStageSplit,
+    onSelectSplit: ((MissionStageSplit) -> Unit)?,
     onDismiss: () -> Unit,
     onConfirm: () -> Unit,
 ) {
@@ -120,7 +153,15 @@ private fun MissionRebalanceDialog(
         title = { Text(stringResource(R.string.trip_rebalance)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.adventure_stage_split_selected, stringResource(split.labelRes())))
+                if (onSelectSplit == null) {
+                    Text(stringResource(R.string.adventure_stage_split_selected, stringResource(split.labelRes())))
+                } else {
+                    MissionStageSplitPicker(
+                        split = split,
+                        onSelect = onSelectSplit,
+                        label = R.string.trip_rebalance_split,
+                    )
+                }
                 Text(stringResource(R.string.trip_rebalance_message))
             }
         },

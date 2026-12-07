@@ -38,12 +38,13 @@ internal fun Modifier.tripProfileGestures(
             onDragCancel = interaction::dragCancel,
             onHorizontalDrag = { change, amountPx ->
                 if (interaction.dragBy(amountPx / size.width)) change.consume()
+                if (interaction.drag != null) interaction.edge.track(change.position.x / size.width)
             },
         )
     }
 
 /** Two fingers spreading or pinching on the profile; one finger is left to taps, night drags and panning. */
-private suspend fun PointerInputScope.detectProfilePinch(onZoom: (centroidX: Float, zoom: Float) -> Unit) {
+internal suspend fun PointerInputScope.detectProfilePinch(onZoom: (centroidX: Float, zoom: Float) -> Unit) {
     awaitEachGesture {
         awaitFirstDown(requireUnconsumed = false)
         do {

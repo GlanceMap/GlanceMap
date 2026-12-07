@@ -102,6 +102,20 @@ class PhoneHikeMapTest {
         )
     }
 
+    @Test
+    fun startRequestAlwaysPansToTheGpxStart() {
+        val start = PhoneHikeCameraRequest(3L, PhoneHikeCameraTarget.START)
+        val ui = todayUi(inspecting = true).let { it.copy(currentPosition = it.model?.position(0, .5)) }
+        val expected = PhoneHikeCameraAction.Pan(requireNotNull(ui.model?.atDistance(0.0)).coordinate)
+
+        // Even while following the hiker on the route, inspecting, or guiding this route.
+        assertEquals(expected, phoneHikeCameraAction(start, ui, followingLocation = true, guidanceFollowsModel = true))
+        assertEquals(
+            PhoneHikeCameraAction.None,
+            phoneHikeCameraAction(start, PhoneHikeUiState(), followingLocation = false, guidanceFollowsModel = false),
+        )
+    }
+
     private val routeRequest = PhoneHikeCameraRequest(1L, PhoneHikeCameraTarget.ROUTE)
 
     private fun todayUi(inspecting: Boolean = false): PhoneHikeUiState {

@@ -3,6 +3,7 @@ package com.glancemap.glancemapcompanionapp.library
 import com.glancemap.glancemapcompanionapp.routes.MissionAdventure
 import com.glancemap.glancemapcompanionapp.routes.MissionLibraryFolders
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class PhoneLibraryMissionsTest {
@@ -39,6 +40,13 @@ class PhoneLibraryMissionsTest {
             listOf("croatia-pois", "alps-pois"),
             missions.libraryFolders(organization, PhoneLibraryFilter.POIS).map(PhoneLibraryFolder::id),
         )
+    }
+
+    @Test
+    fun aMissionFolderFindsTheMissionThatMadeIt() {
+        assertEquals("croatia", missions.adventureFor("croatia-routes")?.id)
+        assertEquals("alps", missions.adventureFor("alps-pois")?.id)
+        assertNull(missions.adventureFor("mine"))
     }
 
     @Test

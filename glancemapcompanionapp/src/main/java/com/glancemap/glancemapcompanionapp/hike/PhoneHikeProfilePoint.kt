@@ -1,11 +1,5 @@
 package com.glancemap.glancemapcompanionapp.hike
 
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.awaitHorizontalTouchSlopOrCancellation
-import androidx.compose.foundation.gestures.horizontalDrag
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.pointer.pointerInput
 import kotlin.math.roundToInt
 
 /** Horizontal padding of the timeline graph, shared by drawing and touch mapping. */
@@ -64,42 +58,3 @@ internal fun phoneHikeElevationText(
  * a fraction of the finger's travel, so it can be placed precisely.
  */
 internal const val PHONE_HIKE_SCRUB_RATIO = 0.4f
-
-/**
- * Where the cursor sits for a finger at [fingerX] after a slide that started at [anchorX]: the cursor starts
- * under the finger, then moves [ratio] of the finger's travel.
- */
-internal fun phoneHikeScrubX(
-    anchorX: Float,
-    fingerX: Float,
-    ratio: Float = PHONE_HIKE_SCRUB_RATIO,
-): Float = anchorX + (fingerX - anchorX) * ratio
-
-/**
- * Tap to put the cursor there, or slide sideways to move it finely (see [PHONE_HIKE_SCRUB_RATIO]); this never
- * changes the plan. Vertical drags are left to the scrolling panel.
- */
-internal fun Modifier.phoneHikeTimelineGestures(
-    totalSeconds: Double,
-    onInspect: (Double) -> Unit,
-): Modifier =
-    pointerInput(totalSeconds) {
-        val inset = PHONE_HIKE_GRAPH_INSET_DP * density
-        val toSeconds = { x: Float ->
-            ((x - inset) / (size.width - 2 * inset).coerceAtLeast(1f)).coerceIn(0f, 1f) * totalSeconds
-        }
-        awaitEachGesture {
-            val down = awaitFirstDown(requireUnconsumed = false)
-            val slop = awaitHorizontalTouchSlopOrCancellation(down.id) { change, _ -> change.consume() }
-            if (slop != null) {
-                val anchorX = down.position.x
-                onInspect(toSeconds(phoneHikeScrubX(anchorX, slop.position.x)))
-                horizontalDrag(slop.id) { change ->
-                    change.consume()
-                    onInspect(toSeconds(phoneHikeScrubX(anchorX, change.position.x)))
-                }
-            } else if (currentEvent.changes.none { it.pressed || it.isConsumed }) {
-                onInspect(toSeconds(down.position.x))
-            }
-        }
-    }

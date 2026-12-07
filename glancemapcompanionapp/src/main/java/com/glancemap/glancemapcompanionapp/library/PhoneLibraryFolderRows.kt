@@ -151,6 +151,7 @@ private fun LibraryFolderMenu(
             Icon(Icons.Filled.MoreVert, stringResource(R.string.library_folder_options))
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            LibraryFolderOpenMissionItem(folder.id, actions) { expanded = false }
             if (folder.category == PhoneLibraryFilter.GPX) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.gpx_appearance_customize)) },

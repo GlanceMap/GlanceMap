@@ -199,4 +199,5 @@
     <string name="mission_tab_undo">Annulla</string>
     <string name="mission_tab_done">Fine</string>
     <string name="trip_rebalance_split">Ripartizione per il ribilanciamento</string>
+    <string name="trip_rebalance_short">Ribilancia</string>
 </resources>

@@ -108,6 +108,7 @@ internal fun MissionTripProfile(
     }
     // A day picked from the chips or the map slides into view at the current zoom.
     LaunchedEffect(selectedDayId, profile) { interaction.reveal(profile, selectedDayId) }
+    ProfileEdgeAutoScrollEffect(interaction.edge)
     val description = stringResource(R.string.mission_tab_profile_description)
     val text = rememberTextMeasurer()
     val colors =
@@ -121,9 +122,7 @@ internal fun MissionTripProfile(
     val dragLine = MaterialTheme.colorScheme.onSurface
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         val zoomable = total > MIN_ZOOMABLE_METERS
-        if (handles.isNotEmpty() || zoomable || nights.onUndo != null) {
-            MissionTripProfileHeader(interaction, handles.isNotEmpty(), total.takeIf { zoomable }, nights.onUndo)
-        }
+        MissionTripProfileHeader(interaction, handles.isNotEmpty(), total.takeIf { zoomable }, nights.onUndo)
         Canvas(
             Modifier
                 .fillMaxWidth()
@@ -152,7 +151,7 @@ internal class MissionNightEditing(
     val onUndo: (() -> Unit)? = null,
 )
 
-/** The row above the profile: the drag hint, then undo and the zoom buttons when they apply. */
+/** The row above the profile: the drag hint, then undo and the zoom buttons when they apply; none, no row. */
 @Composable
 private fun MissionTripProfileHeader(
     interaction: TripProfileInteraction,
@@ -161,6 +160,7 @@ private fun MissionTripProfileHeader(
     zoomableMeters: Double?,
     onUndo: (() -> Unit)?,
 ) {
+    if (!hasNights && zoomableMeters == null && onUndo == null) return
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.weight(1f)) { if (hasNights) MissionNightDragLabel(interaction.drag) }
         onUndo?.let { undo ->

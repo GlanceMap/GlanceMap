@@ -35,7 +35,8 @@ internal fun phoneHikeMapMarkers(ui: PhoneHikeUiState): List<PhoneMapPointSelect
 
 private const val PHONE_HIKE_FOLLOW_INTERVAL_MS = 120L
 
-internal enum class PhoneHikeCameraTarget { ROUTE, RETURN_TO_LIVE }
+/** [START] is a tap on the tab already selected: it always pans to the GPX's first point. */
+internal enum class PhoneHikeCameraTarget { ROUTE, RETURN_TO_LIVE, START }
 
 internal data class PhoneHikeCameraRequest(
     val token: Long,
@@ -70,6 +71,18 @@ internal fun phoneHikeCameraAction(
     ui: PhoneHikeUiState,
     followingLocation: Boolean,
     guidanceFollowsModel: Boolean,
+): PhoneHikeCameraAction =
+    when (request.target) {
+        PhoneHikeCameraTarget.RETURN_TO_LIVE -> PhoneHikeCameraAction.ReturnToLive
+        PhoneHikeCameraTarget.START ->
+            ui.model?.atDistance(0.0)?.let { PhoneHikeCameraAction.Pan(it.coordinate) } ?: PhoneHikeCameraAction.None
+        PhoneHikeCameraTarget.ROUTE -> phoneHikeRouteCameraAction(ui, followingLocation, guidanceFollowsModel)
+    }
+
+private fun phoneHikeRouteCameraAction(
+    ui: PhoneHikeUiState,
+    followingLocation: Boolean,
+    guidanceFollowsModel: Boolean,
 ): PhoneHikeCameraAction {
     val inspecting = ui.plan?.inspecting == true
     val hikerAlreadyShown =
@@ -78,14 +91,10 @@ internal fun phoneHikeCameraAction(
     val point =
         (ui.cursor.takeIf { inspecting } ?: ui.currentPosition ?: ui.model?.atDistance(0.0))
             ?.takeUnless { ui.model == null || hikerAlreadyShown }
-    return when {
-        request.target == PhoneHikeCameraTarget.RETURN_TO_LIVE -> PhoneHikeCameraAction.ReturnToLive
-        point == null -> PhoneHikeCameraAction.None
-        else ->
-            PhoneHikeCameraAction.Pan(
-                point.coordinate,
-                if (inspecting) PhoneHikePanKind.CURSOR else PhoneHikePanKind.ROUTE,
-            )
+    return if (point == null) {
+        PhoneHikeCameraAction.None
+    } else {
+        PhoneHikeCameraAction.Pan(point.coordinate, if (inspecting) PhoneHikePanKind.CURSOR else PhoneHikePanKind.ROUTE)
     }
 }
 

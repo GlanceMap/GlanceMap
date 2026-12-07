@@ -107,6 +107,8 @@ internal fun MissionPlanScreen(
     onMarkDayDone: ((String) -> Unit)? = null,
     /** Inserts a day off before a hiking day, moving the stages back; the callback gets the new day's id. */
     onInsertDayOff: (String, (String) -> Unit) -> Unit = { _, _ -> },
+    /** Re-spreads the trip's days that are not done yet with the chosen split. */
+    onRebalance: ((MissionStageSplit) -> Unit)? = null,
     /** Creates a new adventure and splits the GPX loaded in its popup across its days. */
     onCreateAdventureWithRoute: (MissionAdventureUpdate, String) -> Unit = { _, _ -> },
     /** Saves a GPX file into the Library from the New adventure popup; the callback gets its route or null. */
@@ -294,16 +296,7 @@ internal fun MissionPlanScreen(
                         )
                     }
                 }
-                item {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TextButton(
-                            onClick = { onAddBlankDay(false) },
-                        ) { Text(stringResource(R.string.adventure_add_hike)) }
-                        TextButton(
-                            onClick = { onAddBlankDay(true) },
-                        ) { Text(stringResource(R.string.adventure_add_rest)) }
-                    }
-                }
+                item { MissionPlanAddDayRow(uiState, onAddBlankDay, onRebalance) }
             }
         }
     }
@@ -756,5 +749,23 @@ private fun MissionRoutePickerRow(
                 overflow = TextOverflow.Ellipsis,
             )
         }
+    }
+}
+
+/** Below the days: add a hiking day or a day off, and to their right rebalance the days left. */
+@Composable
+private fun MissionPlanAddDayRow(
+    uiState: MissionPlanUiState,
+    onAddBlankDay: (Boolean) -> Unit,
+    onRebalance: ((MissionStageSplit) -> Unit)?,
+) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        TextButton(
+            onClick = { onAddBlankDay(false) },
+        ) { Text(stringResource(R.string.adventure_add_hike)) }
+        TextButton(
+            onClick = { onAddBlankDay(true) },
+        ) { Text(stringResource(R.string.adventure_add_rest)) }
+        onRebalance?.let { MissionPlanRebalanceButton(uiState, it) }
     }
 }

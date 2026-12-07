@@ -13,11 +13,13 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -25,6 +27,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.testTag
@@ -37,6 +40,8 @@ import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneClockFormat
+import com.glancemap.glancemapcompanionapp.routes.MissionProfileWindow
+import com.glancemap.glancemapcompanionapp.routes.ProfileEdgeAutoScrollEffect
 import com.glancemap.glancemapcompanionapp.weather.weatherTemperature
 import java.time.Instant
 import java.time.ZoneId
@@ -123,6 +128,11 @@ internal fun PhoneHikeGraph(
     val elevations = remember(points) { points.mapNotNull { it.elevation?.takeIf(Double::isFinite) } }
     val distanceTicks = phoneHikeDistanceTicks(inputs.model, timeline, inputs.metric)
     val colors = GraphColors(MaterialTheme.colorScheme)
+    val zoom = remember(timeline.totalSeconds) { PhoneHikeGraphZoom(timeline.totalSeconds) }
+    zoom.onInspect = { latestInspect(it) }
+    LaunchedEffect(zoom, inputs.selectedSeconds) { zoom.reveal(inputs.selectedSeconds) }
+    ProfileEdgeAutoScrollEffect(zoom.edge)
+    PhoneHikeGraphZoomButtons(zoom, inputs.selectedSeconds, timeline.totalSeconds)
     Box(
         Modifier
             .fillMaxWidth()
@@ -136,10 +146,11 @@ internal fun PhoneHikeGraph(
                     latestInspect(value.toDouble().coerceIn(0.0, timeline.totalSeconds))
                     true
                 }
-            }.phoneHikeTimelineGestures(timeline.totalSeconds) { latestInspect(it) },
+            }.phoneHikeTimelineGestures(zoom),
     ) {
-        Canvas(Modifier.fillMaxSize()) {
-            drawGraph(inputs, GraphShape(runs, elevations, checkpoints, checkpointLabels, distanceTicks), colors)
+        Canvas(Modifier.fillMaxSize().clipToBounds()) {
+            val shape = GraphShape(runs, elevations, checkpoints, checkpointLabels, distanceTicks)
+            drawGraph(inputs.visibleIn(zoom.window), shape.visibleIn(zoom.window, timeline), colors, zoom.window)
         }
         if (elevations.isEmpty()) {
             Text(
@@ -159,7 +170,7 @@ private fun checkpointLabel(checkpoint: PhoneHikeCheckpoint): String =
         checkpoint.name.take(18)
     }
 
-private class GraphShape(
+internal class GraphShape(
     val runs: List<List<PhoneHikeProfilePoint>>,
     val elevations: List<Double>,
     val checkpoints: List<Pair<PhoneHikeCheckpoint, PhoneHikePosition>>,
@@ -171,6 +182,7 @@ private fun DrawScope.drawGraph(
     inputs: PhoneHikeGraphInputs,
     shape: GraphShape,
     colors: GraphColors,
+    window: MissionProfileWindow,
 ) {
     val timeline = inputs.timeline
     val paints = GraphPaints(density, colors.label)
@@ -187,16 +199,18 @@ private fun DrawScope.drawGraph(
             top = plotTop,
             bottom = plotBottom,
             x = { seconds ->
-                inset + (size.width - 2 * inset) * (seconds / timeline.totalSeconds.coerceAtLeast(1.0)).toFloat()
+                inset + (size.width - 2 * inset) * window.fractionOf(seconds).toFloat()
             },
             elevationY = { elevation ->
                 profileTop + (plotBottom - profileTop) * (1.0 - (elevation - minimum) / span).toFloat()
             },
             elevationRange = minimum.takeIf { shape.elevations.isNotEmpty() }?.rangeTo(maximum),
         )
-    drawPhoneHikeSky(inputs.bands, inputs.weather, frame, colors.night)
-    drawPhoneHikeSunsetLine(inputs.departure, inputs.sunset, timeline.totalSeconds, frame, SunsetColor)
-    drawProfile(shape.runs, frame, colors.profile)
+    clipRect(left = frame.left, right = frame.right) {
+        drawPhoneHikeSky(inputs.bands, inputs.weather, frame, colors.night)
+        drawPhoneHikeSunsetLine(inputs.departure, inputs.sunset, timeline.totalSeconds, frame, SunsetColor)
+        drawProfile(shape.runs, frame, colors.profile)
+    }
     drawPhoneHikeDistanceAxis(shape.distanceTicks, frame, paints.label, colors.label)
     drawLine(colors.label.copy(alpha = .5f), Offset(frame.left, plotBottom), Offset(frame.right, plotBottom))
     inputs.weather?.let { chart -> drawFreezingLabel(chart, frame, inputs.metric, paints) }
@@ -208,8 +222,8 @@ private fun DrawScope.drawGraph(
     }
     drawCheckpoints(shape, frame, timeline, colors, paints)
     drawHourRow(inputs, frame, paints)
-    drawTimeAxis(inputs, frame, paints, colors.label)
-    drawCursor(inputs, frame, colors, paints)
+    drawTimeAxis(inputs, frame, paints, colors.label, window)
+    if (inputs.selectedSeconds in window.startMeters..window.endMeters) drawCursor(inputs, frame, colors, paints)
     inputs.current?.let { drawLivePosition(timeline.secondsAt(it), timeline, frame, colors) }
 }
 
@@ -312,24 +326,27 @@ private fun DrawScope.drawFreezingLabel(
     paints.label.color = previous
 }
 
+/** Zoomed in, the corners show the clock at the window's edges rather than departure and arrival. */
 private fun DrawScope.drawTimeAxis(
     inputs: PhoneHikeGraphInputs,
     frame: PhoneHikeChartFrame,
     paints: GraphPaints,
     tickColor: Color,
+    window: MissionProfileWindow,
 ) {
     val departure = inputs.departure ?: return
     val baseline = size.height - 6.dp.toPx()
-    val finish = departure.plusSeconds(inputs.timeline.totalSeconds.toLong())
+    val first = departure.plusSeconds(window.startMeters.toLong())
+    val finish = departure.plusSeconds(window.endMeters.toLong())
     val taken =
         drawPhoneHikeTimeAnchors(
-            departure.atZone(inputs.zone).format(graphClock),
+            first.atZone(inputs.zone).format(graphClock),
             finish.atZone(inputs.zone).format(graphClock),
             frame,
             baseline,
             paints.label,
         ).toMutableList()
-    inputs.sunset?.takeIf { it.isAfter(departure) && it.isBefore(finish) }?.let { sunset ->
+    inputs.sunset?.takeIf { it.isAfter(first) && it.isBefore(finish) }?.let { sunset ->
         val x = frame.x((sunset.epochSecond - departure.epochSecond).toDouble())
         val text = sunset.atZone(inputs.zone).format(graphClock)
         val width = 12.dp.toPx() + paints.label.measureText(text)

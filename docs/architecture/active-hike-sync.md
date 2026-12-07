@@ -201,9 +201,14 @@ route files.
   The two days' lengths preview while dragging; climb, time and burn update after the save.
   While a night is dragged the map keeps the dragged point centred at the user's zoom, like the
   Hike cursor (at most one camera move every 120 ms; `MissionMapCameraEffects`).
-  **Undo night move** restores the previous finish. Days with their own GPX have no handle.
+  **Undo night move** restores the previous finish, one move at a time, back through the last 20 moves,
+  whether the night was dragged on the profile or moved by tapping the map
+  (`MissionNightUndoHistory`). Ticking a day done, rebalancing or switching trip clears that
+  history. Days with their own GPX have no handle.
 - A long trip's profile can be zoomed with a pinch or the zoom buttons (down to a 2 km window); one
-  finger pans when it does not grab a night, and a day picked elsewhere slides into view.
+  finger pans when it does not grab a night, and a day picked elsewhere slides into view. Holding a
+  dragged night in the outer 12% of the zoomed profile pans the view that way and carries the night
+  with it (`ProfileEdgeAutoScroll`).
 - A mission day opened in its own tab shows **All days** at the top and bottom, which reopens the
   Mission tab even after it was closed, and **Done** at the bottom. Done opens the Mission tab on
   that day with the same "day done" dialog; on a done day the button sets it back to not done.

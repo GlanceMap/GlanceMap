@@ -19,6 +19,9 @@ internal class TripProfileInteraction(
         private set
     private var panning = false
 
+    /** Holding a dragged night near an edge pans the zoomed view, and the night with it. */
+    val edge = ProfileEdgeAutoScroll().also { it.onScroll = ::autoScroll }
+
     var profile: List<MissionTripProfileStage> = emptyList()
     var handles: List<MissionNightHandle> = emptyList()
     var selectedDayId: String? = null
@@ -39,6 +42,7 @@ internal class TripProfileInteraction(
     ) {
         if (drag != null) show(null)
         panning = false
+        edge.stop()
         window = window.zoomedBy(zoom, window.metersAt(fraction), totalMeters)
     }
 
@@ -101,6 +105,16 @@ internal class TripProfileInteraction(
     fun dragCancel() {
         show(null)
         panning = false
+        edge.stop()
+    }
+
+    /** Slides the view by [windows] widths and moves the held night as far, so it stays under the finger. */
+    private fun autoScroll(windows: Double) {
+        val current = drag ?: return
+        val before = window.startMeters
+        window = window.pannedBy(windows * window.lengthMeters, totalMeters)
+        val moved = window.startMeters - before
+        if (moved != 0.0) show(current.copy(draggedTripMeters = current.draggedTripMeters + moved))
     }
 
     // The map follows the 50 m snapped target, not every pixel of the finger, and hears when the drag ends.

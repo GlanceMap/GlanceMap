@@ -200,4 +200,5 @@
     <string name="mission_tab_undo">Cofnij</string>
     <string name="mission_tab_done">Gotowe</string>
     <string name="trip_rebalance_split">Podział przy wyrównaniu</string>
+    <string name="trip_rebalance_short">Rozłóż ponownie</string>
 </resources>

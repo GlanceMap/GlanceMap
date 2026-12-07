@@ -108,6 +108,12 @@ internal fun MissionMapPickEffects(
         hikeController = hikeController,
         locate = missionPlanViewModel::arrivalNear,
         onMove = { dayId, gpxEndMeters ->
+            // Recorded like a drag, so Undo puts a night moved from the map back too.
+            missionPlanViewModel.uiState.value
+                .tripStages()
+                .nightHandles()
+                .firstOrNull { it.dayId == dayId }
+                ?.let { state.nightPick.undo.record(MissionNightUndo(dayId, it.gpxEndMeters)) }
             missionPlanViewModel.changeDay(dayId) { day -> day.toUpdate().copy(endDistanceMeters = gpxEndMeters) }
         },
         onOffTrack = {

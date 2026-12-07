@@ -193,6 +193,10 @@ private fun PhoneLibraryPanelScope.libraryActions(
             hikeController.openNewTab(item)
             mapActions.onOpenTool(MapTool.HIKE)
         },
+        onOpenMission = { adventure ->
+            hikeController.openMission(adventure.id, adventure.name)
+            mapActions.onOpenTool(MapTool.HIKE)
+        },
         onRefresh = {
             routeLibraryViewModel.refresh()
             inputs.phoneMapPoiViewModel.refresh()

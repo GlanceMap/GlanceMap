@@ -36,6 +36,9 @@ internal class MissionNightMapPickState {
     var reachMeters by mutableStateOf(0.0)
         private set
 
+    /** Night moves, dragged on the trip profile or tapped on the map, for the trip tab's undo. */
+    val undo = MissionNightUndoHistory()
+
     /** Bumped to wait for another tap after one that missed the track. */
     var attempt by mutableIntStateOf(0)
         private set

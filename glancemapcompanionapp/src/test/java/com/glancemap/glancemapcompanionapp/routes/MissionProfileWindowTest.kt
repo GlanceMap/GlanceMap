@@ -61,4 +61,11 @@ class MissionProfileWindowTest {
         assertEquals(25_000.0, window.metersAt(0.5f), 0.0)
         assertEquals(30_000.0, window.metersAt(2f), 0.0)
     }
+
+    @Test
+    fun aCustomMinimumLimitsTheZoomInstead() {
+        val deep = MissionProfileWindow.whole(total, minimumLength = 600.0).zoomedBy(1_000.0, 50_000.0, total)
+        assertEquals(600.0, deep.lengthMeters, 0.001)
+        assertEquals(600.0, deep.pannedBy(10_000.0, total).lengthMeters, 0.001)
+    }
 }

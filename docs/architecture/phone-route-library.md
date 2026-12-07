@@ -82,6 +82,8 @@ its nights. The link is one-way: mission edits rewrite these files, and Library 
 never flow back. The map shows the day files instead of the full GPX they are cut
 from, which stays in the Library. See `mission-library-link-plan.md` for the rules
 and their implementation.
+Both folders' menus also offer Open in Activity, which opens the mission as Activity's mission tab
+(`PhoneHikeViewModel.openMission`), the same as opening it from the mission plan.
 
 ## Loading a GPX into a mission
 

@@ -108,4 +108,5 @@
     <string name="mission_tab_undo">Annuler</string>
     <string name="mission_tab_done">Terminé</string>
     <string name="trip_rebalance_split">Répartition du rééquilibrage</string>
+    <string name="trip_rebalance_short">Rééquilibrer</string>
 </resources>

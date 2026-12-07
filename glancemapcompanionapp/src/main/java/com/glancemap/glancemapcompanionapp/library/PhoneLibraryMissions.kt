@@ -5,7 +5,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -44,6 +48,33 @@ internal fun PhoneLibraryMissions.libraryFolders(
                     )
             }
         }.distinctBy(PhoneLibraryFolder::id)
+
+/** The mission that made [folderId], as its route folder or its POI folder. */
+internal fun PhoneLibraryMissions.adventureFor(folderId: String): MissionAdventure? =
+    adventures.firstOrNull { adventure ->
+        val linked = folders[adventure.id]
+        linked != null && (linked.routeFolderId == folderId || linked.poiFolderId == folderId)
+    }
+
+/** On a folder a mission made: opens that mission in Activity, as Open in Activity does for a route. */
+@Composable
+internal fun LibraryFolderOpenMissionItem(
+    folderId: String,
+    actions: PhoneLibraryActions,
+    onClose: () -> Unit,
+) {
+    val open = actions.onOpenMission ?: return
+    val adventure = actions.missions?.adventureFor(folderId) ?: return
+    DropdownMenuItem(
+        text = { Text(stringResource(R.string.library_open_in_activity)) },
+        leadingIcon = { Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null) },
+        onClick = {
+            onClose()
+            open(adventure)
+        },
+        modifier = Modifier.testTag("library-folder-open-activity"),
+    )
+}
 
 /** The missions' POI folders above the checkpoints; [rows] draws them as ordinary Library folder rows. */
 @Immutable

@@ -63,11 +63,12 @@ internal fun MissionTripPanel(
     nightPick: MissionNightMapPickState? = null,
 ) {
     val adventure = uiState.adventures.firstOrNull { it.id == missionAdventureId }
-    // The last dragged night, offered for undo until another night moves or the tab closes.
-    var undo by remember(missionAdventureId) { mutableStateOf<MissionNightUndo?>(null) }
-    // A night moved before a day was ticked as done must not be undone underneath that tick.
+    // The moved nights, dragged here or tapped on the map, undone one at a time, newest first.
+    val undo = nightPick?.undo ?: remember(missionAdventureId) { MissionNightUndoHistory() }
+    // A night moved before a day was ticked as done must not be undone underneath that tick; another trip
+    // starts with no history.
     val doneDays = uiState.planDays.count(MissionPlanDay::completed)
-    LaunchedEffect(doneDays) { undo = null }
+    LaunchedEffect(missionAdventureId, doneDays) { undo.keepFor(missionAdventureId to doneDays) }
     Box(Modifier.fillMaxSize()) {
         Column(
             Modifier
@@ -93,16 +94,17 @@ internal fun MissionTripPanel(
                         actions,
                         arrivalPick,
                         nightPick,
-                        onNightMoved = { undo = it },
+                        onNightMoved = undo::record,
                         onUndoNight =
-                            undo?.let { moved ->
+                            undo.last?.let {
                                 {
-                                    actions.onMoveNight(moved.dayId, moved.previousGpxEndMeters)
-                                    undo = null
+                                    undo.pop()?.let { moved ->
+                                        actions.onMoveNight(moved.dayId, moved.previousGpxEndMeters)
+                                    }
                                 }
                             },
                         onRebalance = { split ->
-                            undo = null
+                            undo.clear()
                             actions.onRebalance(split)
                         },
                     )
@@ -110,12 +112,6 @@ internal fun MissionTripPanel(
         }
     }
 }
-
-/** A dropped night: what to restore on undo. */
-private class MissionNightUndo(
-    val dayId: String,
-    val previousGpxEndMeters: Double,
-)
 
 @Suppress("LongParameterList") // The tab reads the host's plan, selection and "day done" state as they are.
 @Composable

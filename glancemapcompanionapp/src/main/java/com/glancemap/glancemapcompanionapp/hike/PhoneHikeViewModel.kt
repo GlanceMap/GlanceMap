@@ -315,7 +315,12 @@ internal class PhoneHikeViewModel(
 
     fun selectToday() {
         val data = state.value.data.selectToday()
-        if (data == state.value.data) return
+        if (data == state.value.data) {
+            // The tab is already selected: tapping its title again centres the map on the GPX start.
+            val request = PhoneHikeCameraRequest(++cameraToken, PhoneHikeCameraTarget.START)
+            mutableState.value = state.value.copy(revealOnMap = true, cameraRequest = request)
+            return
+        }
         ++generation
         updateData(data)
         mutableState.value = state.value.copy(revealOnMap = true)
@@ -324,7 +329,12 @@ internal class PhoneHikeViewModel(
 
     fun selectPreviewTab(routeId: String) {
         val data = state.value.data.selectPreviewTab(routeId)
-        if (data === state.value.data) return
+        if (data == state.value.data) {
+            // The tab is already selected: tapping its title again centres the map on the GPX start.
+            val request = PhoneHikeCameraRequest(++cameraToken, PhoneHikeCameraTarget.START)
+            mutableState.value = state.value.copy(revealOnMap = true, cameraRequest = request)
+            return
+        }
         ++generation
         updateData(data)
         mutableState.value = state.value.copy(revealOnMap = true)
