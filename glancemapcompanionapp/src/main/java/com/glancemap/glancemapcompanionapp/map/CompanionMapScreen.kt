@@ -1610,7 +1610,7 @@ internal fun CompanionMapScreen(
     PhoneHikeMapEffects(
         controller = hikeController,
         ui = hikeUi,
-        location = mapLocation,
+        location = PhoneHikeLocation(mapLocation, markerTrustExpectedIntervalMillis),
         visible = mapUiState.contentVisibility.gpxTracks && hikeTrackEnabled && !settingsPage,
         followingLocation = !mapUiState.mapMode.isDetachedFromLocation,
         onPan = { point, kind -> focusActions.onHikePan(point, kind, hikeToolbarInsetPx) },

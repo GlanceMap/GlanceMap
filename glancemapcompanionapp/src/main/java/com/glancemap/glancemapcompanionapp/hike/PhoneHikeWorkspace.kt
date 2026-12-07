@@ -27,7 +27,6 @@ import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceMessage
 import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidancePanel
 import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceSessionStore
-import com.glancemap.glancemapcompanionapp.map.guidance.isPhoneGuidanceFixFresh
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneClockFormat
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettingsPreferences
@@ -75,7 +74,7 @@ internal fun PhoneHikeWorkspace(
     val guidanceMatches = controller.matchesGuidance(model)
     val current =
         ui.currentPosition.takeIf {
-            isPhoneGuidanceFixFresh(ui.currentFixElapsedMillis, nowElapsedMillis, ui.currentDeliveryIntervalMillis) &&
+            isPhoneHikeFixFresh(ui.currentFixElapsedMillis, nowElapsedMillis, ui.currentExpectedIntervalMillis) &&
                 (
                     !guidanceMatches ||
                         !guidance.paused &&
@@ -282,7 +281,7 @@ internal fun PhoneHikeWorkspace(
             val lastFixAgeMillis = ui.currentFixElapsedMillis?.let { nowElapsedMillis - it }
             val progress =
                 current?.let { PhoneHikeStopsProgress(it, fresh = true) }
-                    ?: ui.currentPosition?.takeIf { live }?.let {
+                    ?: ui.currentPosition?.let {
                         PhoneHikeStopsProgress(
                             it,
                             fresh = false,

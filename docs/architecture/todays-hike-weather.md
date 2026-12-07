@@ -53,9 +53,11 @@ puts arrival, distance and the gain and loss from the row above in fixed columns
 With a position on the route, or while live guidance follows it, a next-stop card sits above the list: the
 next stop (the finish included) in large type with distance, walking time, gain and loss and arrival. A "You"
 row sits before that stop with the distance so far, and passed stops are muted. The card always has three
-lines, so the layout does not move as the fix comes and goes. When the fix is too old for guidance
-(`isPhoneGuidanceFixFresh`), the card and the row turn grey and keep the last fix's values, marked "~", with the
-fix's age and time. With no position at all, the card says it is waiting for one. This replaces the "Next: …"
+lines, so the layout does not move as the fix comes and goes. A fix is fresh by the map location marker's rule
+for the map's expected GPS interval (`isPhoneHikeFixFresh`, `phoneMapMarkerFreshnessMaxAgeMillis`: three
+intervals, 10 to 30 s), so the card does not blink between two normal fixes. Older, the card and the row turn
+grey and keep the last fix's values, marked "~", with the fix's age and time, with or without phone navigation;
+they leave only when the position leaves the route. With no position at all, the card says it is waiting for one. This replaces the "Next: …"
 line and the long "estimate needs a fresh position" note.
 
 ## Tabs
