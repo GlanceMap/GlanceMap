@@ -385,7 +385,6 @@
     <string name="mission_tab_edit_plan">Gesamten Plan bearbeiten</string>
     <string name="mission_tab_zoom_in">Profil vergrößern</string>
     <string name="mission_tab_zoom_out">Profil verkleinern</string>
-    <string name="mission_tab_night_moved">Nacht %1$d verschoben · Tag %1$d jetzt %2$s</string>
     <string name="mission_tab_undo">Rückgängig</string>
     <string name="mission_tab_done">Fertig</string>
 </resources>

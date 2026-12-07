@@ -26,7 +26,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Snackbar
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -47,7 +46,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
-import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
 /**
@@ -65,17 +63,11 @@ internal fun MissionTripPanel(
     nightPick: MissionNightMapPickState? = null,
 ) {
     val adventure = uiState.adventures.firstOrNull { it.id == missionAdventureId }
-    // The last dragged night, offered for undo for a few seconds after the drop.
+    // The last dragged night, offered for undo until another night moves or the tab closes.
     var undo by remember(missionAdventureId) { mutableStateOf<MissionNightUndo?>(null) }
     // A night moved before a day was ticked as done must not be undone underneath that tick.
     val doneDays = uiState.planDays.count(MissionPlanDay::completed)
     LaunchedEffect(doneDays) { undo = null }
-    LaunchedEffect(undo) {
-        if (undo != null) {
-            delay(UNDO_VISIBLE_MILLIS)
-            undo = null
-        }
-    }
     Box(Modifier.fillMaxSize()) {
         Column(
             Modifier
@@ -102,6 +94,13 @@ internal fun MissionTripPanel(
                         arrivalPick,
                         nightPick,
                         onNightMoved = { undo = it },
+                        onUndoNight =
+                            undo?.let { moved ->
+                                {
+                                    actions.onMoveNight(moved.dayId, moved.previousGpxEndMeters)
+                                    undo = null
+                                }
+                            },
                         onRebalance = {
                             undo = null
                             actions.onRebalance()
@@ -109,21 +108,13 @@ internal fun MissionTripPanel(
                     )
             }
         }
-        undo?.let { moved ->
-            MissionNightUndoSnackbar(moved, Modifier.align(Alignment.BottomCenter)) {
-                actions.onMoveNight(moved.dayId, moved.previousGpxEndMeters)
-                undo = null
-            }
-        }
     }
 }
 
-/** A dropped night: what to restore on undo, and the day's new length for the message. */
+/** A dropped night: what to restore on undo. */
 private class MissionNightUndo(
     val dayId: String,
-    val dayNumber: Int,
     val previousGpxEndMeters: Double,
-    val newDayMeters: Double,
 )
 
 @Suppress("LongParameterList") // The tab reads the host's plan, selection and "day done" state as they are.
@@ -135,6 +126,7 @@ private fun MissionTripContent(
     arrivalPick: MissionArrivalPickState?,
     nightPick: MissionNightMapPickState?,
     onNightMoved: (MissionNightUndo) -> Unit,
+    onUndoNight: (() -> Unit)?,
     onRebalance: () -> Unit,
 ) {
     val stages = uiState.tripStages()
@@ -159,37 +151,14 @@ private fun MissionTripContent(
         )
     }
     selected?.let { MissionTripSelectedDay(it, uiState.weatherFor(it.day)) }
-    MissionTripActionProfile(stages, selected?.day?.id, actions) { drag ->
+    MissionTripActionProfile(stages, selected?.day?.id, actions, onUndoNight) { drag ->
         onNightMoved(
-            MissionNightUndo(drag.handle.dayId, drag.handle.dayNumber, drag.handle.gpxEndMeters, drag.dayMeters),
+            MissionNightUndo(drag.handle.dayId, drag.handle.gpxEndMeters),
         )
     }
     uiState.message?.let { Text(it, color = MaterialTheme.colorScheme.error) }
     MissionTripControls(selected, actions)
     MissionTripDoneControls(selected, uiState, onRebalance)
-}
-
-/** "Night 2 moved · Day 2 now 14.2 km" with Undo, over the bottom of the panel. */
-@Composable
-private fun MissionNightUndoSnackbar(
-    moved: MissionNightUndo,
-    modifier: Modifier,
-    onUndo: () -> Unit,
-) {
-    Snackbar(
-        modifier = modifier.padding(12.dp).testTag("mission-undo-night"),
-        action = {
-            TextButton(onClick = onUndo) { Text(stringResource(R.string.mission_tab_undo)) }
-        },
-    ) {
-        Text(
-            stringResource(
-                R.string.mission_tab_night_moved,
-                moved.dayNumber,
-                moved.newDayMeters.toMissionPlanDistance(),
-            ),
-        )
-    }
 }
 
 /** The trip profile, wired to the host: tap selects a day, a dragged night previews on the map and saves on drop. */
@@ -198,23 +167,27 @@ private fun MissionTripActionProfile(
     stages: List<MissionTripStage>,
     selectedDayId: String?,
     actions: MissionTripActions,
+    onUndoNight: (() -> Unit)?,
     onMoved: (MissionNightDrag) -> Unit,
 ) {
     MissionTripProfile(
         stages,
         selectedDayId,
         actions.onSelectDay,
-        onMoveNight = { drag ->
-            onMoved(drag)
-            actions.onMoveNight(drag.handle.dayId, drag.handle.gpxEndAt(drag.targetTripMeters))
-        },
-        onDragNight = { drag ->
-            actions.onPreviewNight(
-                drag?.let { current ->
-                    stages.nightPreviewPoint(current)?.let { MissionNightPreview(current.handle.dayId, it) }
-                },
-            )
-        },
+        MissionNightEditing(
+            onMove = { drag ->
+                onMoved(drag)
+                actions.onMoveNight(drag.handle.dayId, drag.handle.gpxEndAt(drag.targetTripMeters))
+            },
+            onDrag = { drag ->
+                actions.onPreviewNight(
+                    drag?.let { current ->
+                        stages.nightPreviewPoint(current)?.let { MissionNightPreview(current.handle.dayId, it) }
+                    },
+                )
+            },
+            onUndo = onUndoNight,
+        ),
     )
 }
 
@@ -367,6 +340,3 @@ private fun MissionTripStage.chipDetail(): String =
     }
 
 private val DAY_CHIP_WIDTH = 72.dp
-
-/** How long Undo stays up after a night is dropped. */
-private const val UNDO_VISIBLE_MILLIS = 6_000L

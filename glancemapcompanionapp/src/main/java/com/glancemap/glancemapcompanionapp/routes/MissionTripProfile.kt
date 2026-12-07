@@ -7,6 +7,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Undo
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,6 +32,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 
@@ -45,6 +51,7 @@ internal fun List<MissionTripStage>.tripProfile(): List<MissionTripProfileStage>
             endMeters = offset,
             points = profile.points.map { (start + it.distanceFromDayStartMeters) to it.elevationMeters },
             completed = stage.day.completed,
+            dayNumber = stage.day.dayNumber,
         )
     }
 }
@@ -82,8 +89,7 @@ internal fun MissionTripProfile(
     stages: List<MissionTripStage>,
     selectedDayId: String?,
     onSelectDay: (String) -> Unit,
-    onMoveNight: (MissionNightDrag) -> Unit,
-    onDragNight: (MissionNightDrag?) -> Unit = {},
+    nights: MissionNightEditing,
 ) {
     val profile = remember(stages) { stages.tripProfile() }
     if (profile.isEmpty()) return
@@ -96,28 +102,27 @@ internal fun MissionTripProfile(
         interaction.handles = handles
         interaction.selectedDayId = selectedDayId
         interaction.onSelectDay = onSelectDay
-        interaction.onMoveNight = onMoveNight
-        interaction.onDragNight = onDragNight
+        interaction.onMoveNight = nights.onMove
+        interaction.onDragNight = nights.onDrag
         interaction.onGrab = { haptics.performHapticFeedback(HapticFeedbackType.LongPress) }
     }
     // A day picked from the chips or the map slides into view at the current zoom.
     LaunchedEffect(selectedDayId, profile) { interaction.reveal(profile, selectedDayId) }
     val description = stringResource(R.string.mission_tab_profile_description)
-    val colors = TripProfileColors(MaterialTheme.colorScheme.outlineVariant, MaterialTheme.colorScheme.surface)
+    val text = rememberTextMeasurer()
+    val colors =
+        TripProfileColors(
+            baseline = MaterialTheme.colorScheme.outlineVariant,
+            marker = MaterialTheme.colorScheme.surface,
+            label = MaterialTheme.colorScheme.onSurfaceVariant,
+            selectedLabel = MaterialTheme.colorScheme.onSurface,
+            labelStyle = MaterialTheme.typography.labelSmall,
+        )
     val dragLine = MaterialTheme.colorScheme.onSurface
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         val zoomable = total > MIN_ZOOMABLE_METERS
-        if (handles.isNotEmpty() || zoomable) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.weight(1f)) { if (handles.isNotEmpty()) MissionNightDragLabel(interaction.drag) }
-                if (zoomable) {
-                    MissionProfileZoomButtons(
-                        canZoomOut = interaction.window.isZoomed(total),
-                        onZoomOut = { interaction.zoomBy(1.0 / ZOOM_STEP) },
-                        onZoomIn = { interaction.zoomBy(ZOOM_STEP) },
-                    )
-                }
-            }
+        if (handles.isNotEmpty() || zoomable || nights.onUndo != null) {
+            MissionTripProfileHeader(interaction, handles.isNotEmpty(), total.takeIf { zoomable }, nights.onUndo)
         }
         Canvas(
             Modifier
@@ -130,8 +135,45 @@ internal fun MissionTripProfile(
         ) {
             val window = interaction.window
             val drag = interaction.drag
+            drawElevationGuides(profile, window, colors, text)
             drawTripProfile(profile, window, selectedDayId, colors, drag?.handle?.dayId)
+            drawSelectedHighPoint(profile, window, selectedDayId, colors, text)
             drawNightHandles(profile, window, drag, colors, dragLine)
+        }
+        MissionTripDayLabels(profile, interaction.window, selectedDayId, colors, text)
+    }
+}
+
+/** What a night's dot does: [onMove] on release, [onDrag] while it moves; [onUndo] puts the last move back. */
+internal class MissionNightEditing(
+    val onMove: (MissionNightDrag) -> Unit,
+    val onDrag: (MissionNightDrag?) -> Unit = {},
+    /** Null when there is nothing to undo. */
+    val onUndo: (() -> Unit)? = null,
+)
+
+/** The row above the profile: the drag hint, then undo and the zoom buttons when they apply. */
+@Composable
+private fun MissionTripProfileHeader(
+    interaction: TripProfileInteraction,
+    hasNights: Boolean,
+    /** The trip length when it is long enough to zoom; null hides the zoom buttons. */
+    zoomableMeters: Double?,
+    onUndo: (() -> Unit)?,
+) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.weight(1f)) { if (hasNights) MissionNightDragLabel(interaction.drag) }
+        onUndo?.let { undo ->
+            IconButton(onClick = undo, modifier = Modifier.testTag("mission-undo-night")) {
+                Icon(Icons.AutoMirrored.Filled.Undo, stringResource(R.string.mission_tab_undo))
+            }
+        }
+        zoomableMeters?.let { total ->
+            MissionProfileZoomButtons(
+                canZoomOut = interaction.window.isZoomed(total),
+                onZoomOut = { interaction.zoomBy(1.0 / ZOOM_STEP) },
+                onZoomIn = { interaction.zoomBy(ZOOM_STEP) },
+            )
         }
     }
 }
@@ -157,13 +199,16 @@ private fun MissionNightDragLabel(drag: MissionNightDrag?) {
     )
 }
 
-private class TripProfileColors(
+internal class TripProfileColors(
     val baseline: Color,
     val marker: Color,
+    val label: Color,
+    val selectedLabel: Color,
+    val labelStyle: TextStyle,
 )
 
 /** Maps trip distance and elevation to canvas pixels; shared by the lines, the night dots and the drag preview. */
-private class TripProfileScale(
+internal class TripProfileScale(
     scope: DrawScope,
     profile: List<MissionTripProfileStage>,
     private val window: MissionProfileWindow,
@@ -172,7 +217,7 @@ private class TripProfileScale(
     private val low = elevations.minOrNull() ?: 0.0
     private val span = ((elevations.maxOrNull() ?: 0.0) - low).takeIf { it > 0.0 } ?: 1.0
     private val width = scope.size.width
-    private val top = with(scope) { SELECTED_MARKER_RADIUS.toPx() } + 2f
+    private val top = with(scope) { (SELECTED_MARKER_RADIUS + HIGH_POINT_LABEL_SPACE).toPx() }
     private val chartHeight = scope.size.height - top - 2f
 
     fun x(tripMeters: Double) = (window.fractionOf(tripMeters) * width).toFloat()
@@ -257,7 +302,10 @@ private fun DrawScope.drawNightHandles(
     drawNightMoon(centre, SELECTED_MARKER_RADIUS.toPx(), color, colors.marker)
 }
 
-private val PROFILE_HEIGHT = 96.dp
+private val PROFILE_HEIGHT = 112.dp
+
+/** Above the line: the high point's triangle and altitude. */
+private val HIGH_POINT_LABEL_SPACE = 18.dp
 private val PROFILE_STROKE = 2.5.dp
 private val MARKER_RADIUS = 7.dp
 private val SELECTED_MARKER_RADIUS = 9.dp

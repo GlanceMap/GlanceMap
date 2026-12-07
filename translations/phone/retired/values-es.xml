@@ -41,4 +41,5 @@
     <string name="recap_burn_per_person">Quema / persona</string>
     <string name="recap_energy_hint">Las estimaciones de quemados usan su peso de perfil, el paquete y el ritmo previsto.</string>
     <string name="map_live_route_target_gap">La ruta termina a %1$s del marcador.</string>
+    <string name="mission_tab_night_moved">Noche %1$d movida · Día %1$d ahora %2$s</string>
 </resources>

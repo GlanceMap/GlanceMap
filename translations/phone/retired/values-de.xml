@@ -41,4 +41,5 @@
     <string name="recap_burn_per_person">Brennen / Person</string>
     <string name="recap_energy_hint">Burn-Schätzungen verwenden Ihr Profilgewicht, Pack und das geplante Tempo.</string>
     <string name="map_live_route_target_gap">Die Route endet %1$s von der Markierung entfernt.</string>
+    <string name="mission_tab_night_moved">Nacht %1$d verschoben · Tag %1$d jetzt %2$s</string>
 </resources>
