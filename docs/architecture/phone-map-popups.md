@@ -136,6 +136,12 @@ menu, search and compass row. Every top-aligned card reports its bottom edge to
 `PhoneMapTopOverlays`, and the chips slide just below the lowest open one (8 dp gap), then back
 when it closes. A short card that ends above the chips' resting place does not move them.
 `PhoneMapLiveElevationInputs.kt` owns the live elevation sampling effect used by these chips.
+While a phone diagnostics capture runs, each live elevation reading logs
+`[LiveElevation] event=live_elevation` with its source (`offline_dem`, or `online_dem` when the offline DEM has
+nothing), its outcome (`found`, `none`, or `cancelled` when the map moved on before it finished), how long it
+waited, and for an empty online reading the wait before that point is asked again
+(`PhoneMapLiveElevationCapture.kt`). The line has no coordinates; online tile downloads keep their own
+`tile_read` and `tile_decode` lines.
 
 ## Live routing
 
