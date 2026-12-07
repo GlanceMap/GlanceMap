@@ -101,10 +101,6 @@
         <item quantity="one">%1$d route missing</item>
         <item quantity="other">%1$d routes missing</item>
     </plurals>
-    <plurals name="adventure_items_to_plan">
-        <item quantity="one">%1$d meal or night to plan</item>
-        <item quantity="other">%1$d meals or nights to plan</item>
-    </plurals>
     <string name="adventure_location_needed">Choose a weather location</string>
     <string name="adventure_weather_date_needed">Add dates for weather</string>
     <string name="adventure_forecast_later">Forecast available closer to departure</string>

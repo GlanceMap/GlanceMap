@@ -15,25 +15,29 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Hiking
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Weekend
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -68,8 +72,7 @@ internal fun MissionDaySheet(
 ) {
     val day = page.day
     val weatherDay = if (day.isRestDay) day.copy(weatherLocation = page.weatherLocation) else day
-    val hasWeatherLocation = if (day.isRestDay) page.weatherLocation != null else page.routeDay != null
-    val canLoadWeather = day.hasForecastDate() && hasWeatherLocation
+    val canLoadWeather = page.canLoadWeather()
     LaunchedEffect(day.id, weatherDay.weatherKey(), day.plannedDate, day.plannedStartTime) {
         if (page.weather == null && canLoadWeather) actions.onLoadWeather(false)
     }
@@ -128,13 +131,26 @@ private fun MissionDaySheetContent(
             .padding(bottom = 12.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        MissionDaySheetHeader(day, routeDay, dayCount, actions)
-        // Right under the title: the day type decides what the rest of the sheet shows.
-        MissionDayTypeToggle(day, actions)
-        if (!day.isRestDay && routeDay != null) MissionDaySchedule(day, routeDay, actions.onUpdate)
-        if (!day.isRestDay && routeDay == null) {
-            OutlinedButton(onClick = actions.onChooseRoute, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.adventure_choose_route))
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            MissionDaySheetHeader(day, routeDay, dayCount, actions)
+            // Right under the title: the day type decides what the rest of the sheet shows.
+            MissionDayTypeChip(day, actions)
+        }
+        // The plan of the day, then its forecast just under it on a line that never changes height.
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (!day.isRestDay && routeDay != null) MissionDaySchedule(day, routeDay, actions.onUpdate)
+            if (!day.isRestDay && routeDay == null) {
+                OutlinedButton(onClick = actions.onChooseRoute, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.adventure_choose_route))
+                }
+            }
+            if (page.hasWeatherLocation()) {
+                MissionDayWeatherLine(
+                    day = day,
+                    weather = page.weather,
+                    onLoad = actions.onLoadWeather.takeIf { page.canLoadWeather() },
+                    onOpen = actions.onOpenHike.takeIf { routeDay != null && !day.isRestDay },
+                )
             }
         }
         MissionMealTiles(
@@ -145,14 +161,8 @@ private fun MissionDaySheetContent(
             onUpdate = actions.onUpdate,
         )
         MissionNightTiles(day, actions)
-        day.notes?.let { notes ->
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(stringResource(R.string.day_sheet_notes), style = MaterialTheme.typography.titleSmall)
-                Text(notes, style = MaterialTheme.typography.bodyMedium)
-            }
-        }
         HorizontalDivider()
-        MissionSheetActionRow(routeDay != null, page.selected, actions)
+        MissionSheetBottom(day, routeDay != null, page.selected, actions)
     }
 }
 
@@ -170,8 +180,9 @@ private fun MissionDaySheetHeader(
             modifier = Modifier.testTag("day-sheet-previous"),
         ) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(R.string.day_sheet_previous_day)) }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            // The tab and the trip overview already name the route; only a name the hiker gave the day stays.
             Text(day.dayTitle(), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-            (day.name ?: routeDay?.route?.displayName)?.let {
+            day.customName(routeDay)?.let {
                 Text(it, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             MissionStopReviewWarning(day)
@@ -236,27 +247,49 @@ private fun MissionDaySheetMenu(
     }
 }
 
+/** "Hiking day ▾" or "Day off ▾" as one small chip; its menu switches the day's type. */
 @Composable
-private fun MissionDayTypeToggle(
+private fun MissionDayTypeChip(
     day: MissionPlanDay,
     actions: MissionDaySheetActions,
 ) {
     // A hiking day with its GPX section keeps that section: the day off is inserted and the stages move back.
     val makeDayOff = actions.onMakeDayOff?.takeIf { !day.isRestDay && day.routeId != null }
     val options = listOf(false to R.string.adventure_hiking_day, true to R.string.adventure_day_off)
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-        options.forEachIndexed { position, (rest, label) ->
-            SegmentedButton(
-                selected = day.isRestDay == rest,
-                onClick = {
-                    when {
-                        day.isRestDay == rest -> Unit
-                        rest && makeDayOff != null -> makeDayOff()
-                        else -> actions.onUpdate { it.toUpdate().copy(isRestDay = rest) }
-                    }
-                },
-                shape = SegmentedButtonDefaults.itemShape(position, options.size),
-            ) { Text(stringResource(label)) }
+    var open by remember { mutableStateOf(false) }
+    Box {
+        FilterChip(
+            selected = true,
+            onClick = { open = true },
+            label = {
+                Text(stringResource(if (day.isRestDay) R.string.adventure_day_off else R.string.adventure_hiking_day))
+            },
+            leadingIcon = {
+                Icon(
+                    if (day.isRestDay) Icons.Default.Weekend else Icons.Default.Hiking,
+                    null,
+                    Modifier.size(FilterChipDefaults.IconSize),
+                )
+            },
+            trailingIcon = { Icon(Icons.Default.ArrowDropDown, null) },
+            modifier = Modifier.testTag("day-sheet-type"),
+        )
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            options.forEach { (rest, label) ->
+                DropdownMenuItem(
+                    text = { Text(stringResource(label)) },
+                    trailingIcon = { if (day.isRestDay == rest) Icon(Icons.Default.Check, null) },
+                    onClick = {
+                        open = false
+                        when {
+                            day.isRestDay == rest -> Unit
+                            rest && makeDayOff != null -> makeDayOff()
+                            else -> actions.onUpdate { it.toUpdate().copy(isRestDay = rest) }
+                        }
+                    },
+                    modifier = Modifier.testTag("day-sheet-type-${if (rest) "off" else "hike"}"),
+                )
+            }
         }
     }
 }

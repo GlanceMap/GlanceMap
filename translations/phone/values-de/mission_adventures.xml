@@ -201,10 +201,6 @@
         <item quantity="one">%1$d Route fehlt</item>
         <item quantity="other">%1$d Routen fehlen</item>
     </plurals>
-    <plurals name="adventure_items_to_plan">
-        <item quantity="one">%1$d Mahlzeit oder Nacht zu planen</item>
-        <item quantity="other">%1$d Mahlzeiten oder Nächte zu planen</item>
-    </plurals>
 
 
 

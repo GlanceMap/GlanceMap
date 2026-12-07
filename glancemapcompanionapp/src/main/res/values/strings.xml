@@ -1426,10 +1426,8 @@
     <string name="mission_plan_start_value">"Start %1$s"</string>
     <string name="mission_plan_overnight_value">"Overnight: %1$s"</string>
     <string name="mission_plan_view_journey">"View journey"</string>
-    <string name="mission_plan_elevation_weather_profile">"Elevation &amp; weather profile"</string>
     <string name="mission_plan_edit_day">"Edit day"</string>
     <string name="mission_plan_today_2">"Today"</string>
-    <string name="mission_plan_set_today">"Set today"</string>
     <string name="mission_plan_move_up">"Move up"</string>
     <string name="mission_plan_move_down">"Move down"</string>
     <string name="mission_plan_remove">"Remove"</string>

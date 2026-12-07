@@ -14,15 +14,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Route
 import androidx.compose.material.icons.filled.Timeline
 import androidx.compose.material.icons.filled.UploadFile
@@ -103,6 +100,8 @@ internal fun MissionPlanScreen(
     onOpenOnMap: ((MissionAdventure, String?) -> Unit)? = null,
     /** Opens one day in the map's Hike panel. */
     onOpenDayHike: (MissionPlanDayUi) -> Unit = {},
+    /** Sends one hiking day's part of its GPX to the watch; null while the watch is not used. */
+    onSendDayToWatch: ((MissionPlanDay) -> Unit)? = null,
     /** Ticks a day as done on the map, where the hiker can point at their real stop. */
     onMarkDayDone: ((String) -> Unit)? = null,
     /** Inserts a day off before a hiking day, moving the stages back; the callback gets the new day's id. */
@@ -197,10 +196,13 @@ internal fun MissionPlanScreen(
                             requireNotNull(adventure).adventureSchedule(uiState.planDays.size),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                 }
                 if (!listVisible) {
+                    MissionTripWeatherButton(uiState, onLoadAllWeather)
                     MissionAdventureMenu(
                         onEdit = {
                             adventureToEdit = adventure
@@ -270,24 +272,27 @@ internal fun MissionPlanScreen(
                             )
                         }
                         requireNotNull(adventure).notes?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-                        MissionRecapActions(
-                            uiState = uiState,
-                            onUpdateWeather = onLoadAllWeather,
+                        MissionAdventureSummary(
+                            totals = totals,
                             onPlanOnMap = onOpenOnMap?.let { open -> { open(adventure, null) } },
+                            onOpenToPlan = uiState.firstDayToPlan()?.let { first -> { sheetDayId = first.id } },
                         )
-                        MissionAdventureSummary(totals)
                         MissionTripProgressLine(uiState)
                     }
                 }
+                val mainRouteId = uiState.planDays.mainRouteId()
                 items(uiState.planDays, key = MissionPlanDay::id) { day ->
                     MissionDayDragRow(day, uiState.planDays, dragState, rowSpacingPx, onMoveDay) { displayed, lifted ->
                         MissionDayRow(
-                            day = displayed,
-                            routeDay = uiState.days.firstOrNull { it.day.id == day.id },
-                            weather = uiState.weatherFor(day),
-                            weatherLocation = uiState.restLocations[day.id],
-                            restDayKcal = uiState.restDayKcal,
-                            selected = day.id == uiState.selectedDayId,
+                            row =
+                                MissionDayRowInfo(
+                                    day = displayed,
+                                    routeDay = uiState.days.firstOrNull { it.day.id == day.id },
+                                    weather = uiState.weatherFor(day),
+                                    weatherLocation = uiState.restLocations[day.id],
+                                    restDayKcal = uiState.restDayKcal,
+                                    mainRouteId = mainRouteId,
+                                ),
                             // A long-press that lifts a day off must not also open its sheet on release.
                             onOpen = { if (dragState.draggedDayId == null) sheetDayId = day.id },
                             lifted = lifted,
@@ -362,6 +367,8 @@ internal fun MissionPlanScreen(
                             showTripLonger = true
                         }
                     },
+                    onSendToWatch = onSendDayToWatch?.let { send -> { send(day) } },
+                    preparingTransfer = uiState.isPreparingTransfer,
                 ),
         )
     }
@@ -546,17 +553,6 @@ internal fun MissionPlanScreen(
     }
 }
 
-/** One line under the title: "27 Nov – 4 Dec · 8 days · 1 hiker". */
-@Composable
-private fun MissionAdventure.adventureSchedule(dayCount: Int): String =
-    listOfNotNull(
-        listOfNotNull(startDate?.missionPlanDateLabel(), endDate?.missionPlanDateLabel())
-            .joinToString(" – ")
-            .takeIf(String::isNotEmpty),
-        pluralStringResource(R.plurals.adventure_day_count, dayCount, dayCount),
-        pluralStringResource(R.plurals.adventure_hiker_count, people, people),
-    ).joinToString(" · ")
-
 @Suppress("LongParameterList") // One picker serves a single day and the whole adventure.
 @Composable
 internal fun MissionRoutePicker(
@@ -671,42 +667,6 @@ private fun MissionUseRouteDialog(
         confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(R.string.common_action_continue)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_action_cancel)) } },
     )
-}
-
-@Composable
-private fun MissionRecapActions(
-    uiState: MissionPlanUiState,
-    onUpdateWeather: () -> Unit,
-    onPlanOnMap: (() -> Unit)?,
-) {
-    val weather = uiState.weatherByDayId.values
-    val loading = weather.any(MissionDayWeatherUiState::isLoading)
-    val savedAt = weather.flatMap { it.samples }.mapNotNull { it.forecast?.fetchedAtEpochMillis }.maxOrNull()
-    val canUpdate = uiState.planDays.any { it.hasForecastDate() }
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = onUpdateWeather, enabled = canUpdate && !loading, modifier = Modifier.weight(1f)) {
-                if (loading) {
-                    CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                } else {
-                    Icon(Icons.Default.CloudDownload, contentDescription = null)
-                }
-                Text(stringResource(R.string.recap_update_weather), Modifier.padding(start = 8.dp))
-            }
-            onPlanOnMap?.let { plan ->
-                OutlinedButton(onClick = plan, modifier = Modifier.weight(1f)) {
-                    Icon(Icons.Default.Map, contentDescription = null)
-                    Text(stringResource(R.string.recap_plan_on_map), Modifier.padding(start = 8.dp))
-                }
-            }
-        }
-        Text(
-            savedAt?.let { stringResource(R.string.recap_weather_saved, it.toMissionWeatherUpdatedText()) }
-                ?: stringResource(R.string.recap_weather_not_loaded),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
 }
 
 /**

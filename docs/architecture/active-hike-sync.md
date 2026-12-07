@@ -151,8 +151,10 @@ route by ID and can optionally bound it by start and end route distances. This s
 separate GPX for every day and multiple days drawn from one long GPX, without copying the original
 route files.
 
-- Selecting **Set today** selects the corresponding route in the companion library and opens that
-  day as Today's activity, so its Send to Watch button sends that day.
+- Selecting **Today's activity** in the day sheet selects the corresponding route in the companion
+  library and opens that day as Today's activity, so its Send to Watch button sends that day. The
+  day sheet's own **Send day to Watch** (shown while the watch is used) sends the same cut of the
+  GPX directly, through the same path as the Activity's button.
 - Day distance, ascent, descent, and estimated duration are calculated from the shared trail
   profile over the saved distance range.
 - The adventure's **Split GPX by** preference is used when loading one GPX for the whole trip.
@@ -170,15 +172,26 @@ route files.
   companion cache immediately before transfer; it is not added to the route library.
 - The watch receives a normal GPX through the existing transfer flow. No watch navigation logic or
   watch-to-phone contract changes are required for this milestone.
-- The adventure recap opens with the trip's totals as two plain rows matching the day sheet:
-  distance, up/down and walking time, then food per hiker (tap for hiking + resting), meals to pack
-  (tap for the meal split) and nights to book, with one amber line for what is still missing.
-- It then lists one plain row per day, separated by dividers (stats, saved weather, meals, night,
-  the day's food energy per hiker). A day name that is only a GPX timestamp (such as "26 11:20")
-  is hidden in favour of the route's name. Tapping a row opens a bottom sheet for meals, lodging,
-  booking, start time and day actions.
-  **Update weather** refreshes every day that has a date in forecast range and a weather location;
-  it is user-triggered and is the recap's only bulk network action.
+- The adventure recap's header keeps ← (back to the trip list) and ✕ (closes Mission Plan), with
+  the dates, days and hikers on one line ("7 – 9 Dec · 3 days · 1 hiker"). **Update weather** is the
+  header's weather icon, like the Activity header: a cloud with ↻ and when the forecasts were
+  fetched (red when an older saved forecast stands in), a spinner while any day loads. It refreshes
+  every day that has a date in forecast range and a weather location; it is user-triggered and is
+  the recap's only bulk network action.
+- Under the title, the trip's totals are one small line (distance, up/down, walking time), then a
+  row of chips: **Plan on map**; an amber to-plan chip (routes missing, meals and nights to plan,
+  nights to book) that opens the first day with something missing; food per hiker (tap for hiking +
+  resting); and meals to pack (tap for the meal split). A chip with nothing to count is hidden.
+  Every day's unplanned night counts toward "to plan", the last day's included.
+- It then lists one plain row per day, separated by dividers: the day with a fixed-size weather
+  badge (worst sky and temperature range from the saved forecast, "—" without one; the list loads
+  nothing itself), a name, stats, meals, night and the day's food energy per hiker. The name line
+  shows a name the hiker gave the day, "Day off", a route still to choose, or the GPX's title only
+  when the day uses another GPX than the trip's main one (the GPX shared by most hiking days). A
+  day name that is only a GPX timestamp (such as "26 11:20") is ignored. The row of the day dated
+  today (local date; not Today's activity ★) is tinted, has a **Today** chip and adds its planned
+  start → arrival; with no day dated today, no row is marked. Tapping a row opens a bottom
+  sheet for meals, lodging, booking, start time and day actions.
 - Only days off can be reordered: long-press and drag one between hiking days (screen readers get
   move earlier / later actions). Hiking days keep the GPX order, and moving a day off keeps linked
   stages linked; dates follow the new slot.
@@ -247,8 +260,23 @@ route files.
   hiker in the Food header; tapping it shows "hiking + resting". The trip total adds each routed
   hiking day's need and a resting day's need per day off. Both are estimates for food planning.
 - The day sheet opens at full height, so swiping between days of different lengths never resizes it.
-- The day sheet's top is two plain rows: start, breaks and arrival (start and breaks underlined and
-  tappable), then distance, up/down and walking time. Meals are three tiles: a tap moves a meal to
-  the next choice (Pack, Provided, Not) and a long-press sets it back to "to plan". The night is
-  five one-tap tiles (bivouac, refuge, campsite, other, none) with the place's name typed in place
-  (saved shortly after typing stops) and, for bookable places, the booking.
+- The day sheet's title is the day and its date (the tab and overview name the route; a name the
+  hiker gave the day stays under it, its GPX's title does not), with a
+  small **Hiking day ▾ / Day off ▾** chip under it whose menu switches the type. The schedule is the
+  Activity's time span: start (tappable), walking time with breaks, and arrival, with a breaks chip
+  beside it ("+ Breaks" or their length) and distance and up/down on one small line under it.
+- Under it, the day's forecast is one line of fixed height (`MissionDayWeatherLine`), so loading,
+  refreshing or editing never moves the sheet: the worst condition, the temperature range, then rain
+  and gusts, or one warning in their place (wet weather and when it starts, gusts of 50 km/h or more,
+  or a feels-like at or below 0 °C, as in the Activity), then when it was fetched (red if older
+  saved) and refresh. A refresh keeps the values with a spinner; while the day reloads after an edit
+  of its date, start or section, the last values stay, greyed. Without a forecast it says "tap to
+  load", "Forecast from <date>" beyond the forecast's reach, or asks for a date. Tapping the line
+  opens the day in the Activity. Opening a day still loads its forecast when none is held, using a
+  fresh forecast saved nearby before any request (`MissionDayWeatherSummary.kt` folds the samples).
+- Meals are three tiles: a tap moves a meal to the next choice (Pack, Provided, Not) and a
+  long-press sets it back to "to plan"; the (i) next to the energy explains this. The night, once
+  chosen, is one row with its type, place and booking; its pencil reopens the five one-tap tiles
+  (bivouac, refuge, campsite, other, none) with the place's name typed in place (saved shortly after
+  typing stops) and, for bookable places, the booking. The bottom shows the note's first line, then
+  Notes, Open in Activity and Today's activity, then Send day to Watch.

@@ -113,12 +113,6 @@
         <item quantity="many">Brakuje %1$d tras</item>
         <item quantity="other">Brakuje %1$d trasy</item>
     </plurals>
-    <plurals name="adventure_items_to_plan">
-        <item quantity="one">%1$d posiłek lub nocleg do zaplanowania</item>
-        <item quantity="few">%1$d posiłki lub noclegi do zaplanowania</item>
-        <item quantity="many">%1$d posiłków lub noclegów do zaplanowania</item>
-        <item quantity="other">%1$d posiłku lub noclegu do zaplanowania</item>
-    </plurals>
 
     <string name="adventure_meals_per_person">Posiłki · na osobę</string>
 

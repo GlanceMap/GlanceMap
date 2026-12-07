@@ -112,11 +112,6 @@
         <item quantity="many">Mancano %1$d percorsi</item>
         <item quantity="other">Mancano %1$d percorsi</item>
     </plurals>
-    <plurals name="adventure_items_to_plan">
-        <item quantity="one">%1$d pasto o notte da pianificare</item>
-        <item quantity="many">%1$d pasti o notti da pianificare</item>
-        <item quantity="other">%1$d pasti o notti da pianificare</item>
-    </plurals>
 
     <string name="adventure_meals_per_person">Pasti · per persona</string>
 

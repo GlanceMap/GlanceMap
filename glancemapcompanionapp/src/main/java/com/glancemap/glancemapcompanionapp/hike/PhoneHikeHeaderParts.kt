@@ -49,14 +49,14 @@ internal data class PhoneHikeTimeSpanLabels(
 private val SPAN_SHAPE = RoundedCornerShape(8.dp)
 
 /**
- * Departure, walking time and arrival as one outlined span. Departure and arrival stay separate tap targets;
- * the walking time between them only shows how far apart they are.
+ * Departure, walking time and arrival as one outlined span. Departure and arrival stay separate tap targets
+ * (arrival only with [onArrival]); the walking time between them only shows how far apart they are.
  */
 @Composable
 internal fun PhoneHikeTimeSpan(
     labels: PhoneHikeTimeSpanLabels,
     onDeparture: () -> Unit,
-    onArrival: () -> Unit,
+    onArrival: (() -> Unit)?,
 ) {
     Row(
         Modifier
@@ -92,7 +92,7 @@ private fun SpanTime(
     time: String,
     description: String,
     tag: String,
-    onClick: () -> Unit,
+    onClick: (() -> Unit)?,
 ) {
     Text(
         time,
@@ -100,7 +100,7 @@ private fun SpanTime(
         maxLines = 1,
         modifier =
             Modifier
-                .clickable(onClick = onClick)
+                .clickable(enabled = onClick != null) { onClick?.invoke() }
                 .padding(horizontal = 10.dp, vertical = 8.dp)
                 .testTag(tag)
                 .clearAndSetSemantics { contentDescription = description },

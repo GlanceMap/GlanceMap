@@ -81,3 +81,12 @@ internal fun MissionOvernight.isBookable(): Boolean = this in BOOKABLE_STAYS
 internal fun String.looksLikeTimestamp(): Boolean = TIMESTAMP_NAME.matches(trim())
 
 private val TIMESTAMP_NAME = Regex("[0-9][0-9\\s:./-]*")
+
+/**
+ * The name the hiker gave the day, or null when there is none or it only repeats its GPX's title or a GPX
+ * timestamp; the overview names the route on its own.
+ */
+internal fun MissionPlanDay.customName(routeDay: MissionPlanDayUi?): String? {
+    val typed = name?.trim()
+    return typed?.takeUnless { it.isEmpty() || it.looksLikeTimestamp() || it == routeDay?.route?.displayName }
+}

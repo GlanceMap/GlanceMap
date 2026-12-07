@@ -147,12 +147,18 @@ data class MissionAdventureTotals(
     val lunches: Int,
     val dinners: Int,
     val providedMeals: Int,
-    val unplannedItems: Int,
+    /** Breakfasts, lunches and dinners not planned yet, over all days. */
+    val unplannedMeals: Int,
+    /** Days whose night is not planned yet, the last day's included. */
+    val unplannedNights: Int,
     val unbookedNights: Int,
     val missingRoutes: Int,
 ) {
     val packedMeals: Int
         get() = breakfasts + lunches + dinners
+
+    val unplannedItems: Int
+        get() = unplannedMeals + unplannedNights
 }
 
 internal fun MissionPlanUiState.adventureTotals(): MissionAdventureTotals {
@@ -174,17 +180,8 @@ internal fun MissionPlanUiState.adventureTotals(): MissionAdventureTotals {
         lunches = portions[1],
         dinners = portions[2],
         providedMeals = planDays.sumOf { it.meals.count { meal -> meal == MissionMeal.PROVIDED } } * people,
-        unplannedItems =
-            planDays.sumOf { day ->
-                day.meals.count { it == MissionMeal.UNPLANNED } +
-                    if (
-                        day.accommodation == MissionOvernight.UNPLANNED
-                    ) {
-                        1
-                    } else {
-                        0
-                    }
-            },
+        unplannedMeals = planDays.sumOf { day -> day.meals.count { it == MissionMeal.UNPLANNED } },
+        unplannedNights = planDays.count { it.accommodation == MissionOvernight.UNPLANNED },
         unbookedNights =
             planDays.count {
                 it.booking == MissionBooking.TO_BOOK &&
@@ -197,6 +194,22 @@ internal fun MissionPlanUiState.adventureTotals(): MissionAdventureTotals {
             },
         missingRoutes = plannedHikes.size - hikes.size,
     )
+}
+
+/**
+ * The first day the overview's to-plan chip opens: a hiking day without its GPX, a meal or night not planned,
+ * or a stay still to book; the same things the chip counts.
+ */
+internal fun MissionPlanUiState.firstDayToPlan(): MissionPlanDay? {
+    val routed = days.mapTo(HashSet()) { it.day.id }
+    return planDays.firstOrNull { day ->
+        val routeMissing = !day.isRestDay && day.id !in routed
+        val toBook = day.booking == MissionBooking.TO_BOOK && day.accommodation.isBookable()
+        routeMissing ||
+            toBook ||
+            day.accommodation == MissionOvernight.UNPLANNED ||
+            MissionMeal.UNPLANNED in day.meals
+    }
 }
 
 internal const val MISSION_DEFAULT_START_TIME = "08:00"
