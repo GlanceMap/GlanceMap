@@ -52,10 +52,10 @@ This folder documents the watch-side architecture and major runtime flows.
 
 - `phone-route-library.md`
   - The Library's Routes tab: preset folders, their colours and automatic sorting, filter chips, the route
-    menu, and mission folders.
+    menu, and trip folders.
 
-- `mission-library-link-plan.md`
-  - Missions to Library: day GPX and night POI folders, the one-way sync, the delete popup and the map rule.
+- `trip-library-link-plan.md`
+  - Trips to Library: day GPX and night POI folders, the one-way sync, the delete popup and the map rule.
 
 - `phone-map-popups.md`
   - The four phone map popup standards: place, prompt, result and notice cards.

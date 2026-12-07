@@ -54,7 +54,7 @@ kept because it describes the server, not the user.
 
 ## Weather timing
 
-Every forecast request through `WeatherForecastRepository` (route, location and mission weather) logs one
+Every forecast request through `WeatherForecastRepository` (route, location and trip weather) logs one
 line, without coordinates or place names:
 
 - `[Weather] event=forecast source=memory_cache|persisted_cache`: served from a fresh cache, no request.

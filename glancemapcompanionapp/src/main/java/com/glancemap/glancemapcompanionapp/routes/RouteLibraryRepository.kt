@@ -57,7 +57,7 @@ data class RouteLibraryRoute(
     val createdInApp: Boolean? = null,
 )
 
-/** A Library route saved under a fixed id, as mission day files are; [select] also makes it the selection. */
+/** A Library route saved under a fixed id, as trip day files are; [select] also makes it the selection. */
 internal data class RouteLibraryReplacement(
     val routeId: String,
     val select: Boolean = false,
@@ -428,7 +428,7 @@ class RouteLibraryRepository(
     }
 
     /** Returns the source GPX for a full day, or a disposable GPX export for a route segment. */
-    override suspend fun contentUriFor(day: MissionPlanDay): Uri? =
+    override suspend fun contentUriFor(day: TripPlanDay): Uri? =
         mutex.withLock {
             if (day.isRestDay || day.routeId == null) return@withLock null
             val route = readIndex().routes.firstOrNull { it.id == day.routeId } ?: return@withLock null
@@ -447,10 +447,10 @@ class RouteLibraryRepository(
                 return@withLock contentUriForFile(sourceFile)
             }
             val exportDirectory =
-                File(appContext.cacheDir, MISSION_PLAN_EXPORT_DIRECTORY).apply(File::mkdirs)
-            val exportFile = File(exportDirectory, "mission-day-${day.id}.gpx")
+                File(appContext.cacheDir, TRIP_PLAN_EXPORT_DIRECTORY).apply(File::mkdirs)
+            val exportFile = File(exportDirectory, "trip-day-${day.id}.gpx")
             exportFile.writeText(
-                MissionPlanGpxExporter.export(
+                TripPlanGpxExporter.export(
                     day = day,
                     routeTitle = route.displayName,
                     parsedRoute = parsedRoute,
@@ -694,7 +694,7 @@ class RouteLibraryRepository(
     private companion object {
         val libraryMutex = Mutex()
         const val INDEX_FILE_NAME = "routes.json"
-        const val MISSION_PLAN_EXPORT_DIRECTORY = "mission-plan-exports"
+        const val TRIP_PLAN_EXPORT_DIRECTORY = "trip-plan-exports"
         const val NEXT_WINDOW_SECONDS = 30.0 * 60.0
     }
 }

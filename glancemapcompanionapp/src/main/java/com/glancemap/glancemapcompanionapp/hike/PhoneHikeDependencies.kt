@@ -10,9 +10,9 @@ import com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingService
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettingsPreferences
 import com.glancemap.glancemapcompanionapp.routes.CompanionGpxRouteParser
-import com.glancemap.glancemapcompanionapp.routes.MissionPlanDay
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRepository
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRoute
+import com.glancemap.glancemapcompanionapp.routes.TripPlanDay
 import com.glancemap.glancemapcompanionapp.weather.FileWeatherForecastStore
 import com.glancemap.glancemapcompanionapp.weather.OpenMeteoWeatherForecastProvider
 import com.glancemap.glancemapcompanionapp.weather.WeatherForecastRepository
@@ -36,8 +36,8 @@ internal class PhoneHikeDependencies(
 
 internal class PhoneHikeRouteSource(
     val loadLibraryRoutes: suspend () -> List<RouteLibraryRoute>,
-    /** The points of a library route's GPX, or only of [MissionPlanDay]'s section of it. Called on IO. */
-    val readLibraryRoutePoints: suspend (routeId: String, day: MissionPlanDay?) -> List<TrailPoint>,
+    /** The points of a library route's GPX, or only of [TripPlanDay]'s section of it. Called on IO. */
+    val readLibraryRoutePoints: suspend (routeId: String, day: TripPlanDay?) -> List<TrailPoint>,
     val loadGuidanceDraft: () -> PhoneGuidanceRouteDraft?,
 )
 

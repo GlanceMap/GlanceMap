@@ -23,16 +23,16 @@ import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 
 /**
- * The end of the plan: on a mission day, All days and Done; then Send to Watch, with Plan as a mission beside it on a
+ * The end of the plan: on a trip day, All days and Done; then Send to Watch, with Plan as a trip beside it on a
  * whole GPX. They come once planning is finished, so they stay out of the header.
  */
 @Composable
 internal fun PhoneHikeBottomActions(
     actions: PhoneHikeRouteActions,
-    missionRoute: PhoneHikeMissionRoute,
+    tripRoute: PhoneHikeTripRoute,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        actions.onMissionOverview?.let { PhoneHikeMissionDayBar(it, actions.missionDayDone) }
+        actions.onTripOverview?.let { PhoneHikeTripDayBar(it, actions.tripDayDone) }
         Row(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -41,13 +41,13 @@ internal fun PhoneHikeBottomActions(
             if (actions.sendToWatch != PhoneHikeSendToWatchState.HIDDEN) {
                 SendToWatchButton(actions.sendToWatch, actions.onSendToWatch, Modifier.weight(1f))
             }
-            // A mission day already belongs to a mission; its All days button sits above.
-            if (actions.onMissionOverview == null) PhoneHikePlanMissionChip(missionRoute, actions.onPlanMission)
+            // A trip day already belongs to a trip; its All days button sits above.
+            if (actions.onTripOverview == null) PhoneHikePlanTripChip(tripRoute, actions.onPlanTrip)
         }
     }
 }
 
-/** Sends what the tab shows to the watch: the whole GPX, or the mission day cut from it. */
+/** Sends what the tab shows to the watch: the whole GPX, or the trip day cut from it. */
 @Composable
 private fun SendToWatchButton(
     state: PhoneHikeSendToWatchState,

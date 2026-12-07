@@ -59,7 +59,7 @@ import com.glancemap.glancemapcompanionapp.map.recording.phoneRecordingPausedCon
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettingsPreferences
 import com.glancemap.glancemapcompanionapp.routes.LiveHikeWeatherContext
-import com.glancemap.glancemapcompanionapp.routes.MissionDayWeatherSampleUi
+import com.glancemap.glancemapcompanionapp.routes.TripDayWeatherSampleUi
 import com.glancemap.glancemapcompanionapp.routes.labelResource
 import com.glancemap.glancemapcompanionapp.weather.weatherConditionText
 import com.glancemap.glancemapcompanionapp.weather.weatherWind
@@ -549,7 +549,7 @@ private fun LiveHikeWeatherCard(
             when {
                 weather == null -> {
                     Text(
-                        text = textResources.getString(R.string.live_hike_no_selected_mission_plan_day_matches_this),
+                        text = textResources.getString(R.string.live_hike_no_selected_trip_plan_day_matches_this),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.bodySmall,
                     )
@@ -559,7 +559,7 @@ private fun LiveHikeWeatherCard(
                     Text(
                         text =
                             textResources.getString(
-                                R.string.live_hike_add_a_date_to_value_in_mission,
+                                R.string.live_hike_add_a_date_to_value_in_trip,
                                 weather.dayName,
                             ),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -569,7 +569,7 @@ private fun LiveHikeWeatherCard(
 
                 weather.plannedStartTime == null -> {
                     Text(
-                        text = textResources.getString(R.string.live_hike_add_a_planned_start_time_in_mission),
+                        text = textResources.getString(R.string.live_hike_add_a_planned_start_time_in_trip),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.bodySmall,
                     )
@@ -582,7 +582,7 @@ private fun LiveHikeWeatherCard(
 
                 weather.isLoading -> {
                     Text(
-                        text = textResources.getString(R.string.mission_profile_loading_planned_weather),
+                        text = textResources.getString(R.string.trip_profile_loading_planned_weather),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.bodySmall,
                     )
@@ -645,13 +645,13 @@ private fun LiveHikeWeatherCard(
                         Text(
                             text =
                                 textResources.getString(
-                                    R.string.mission_plan_updated_value,
+                                    R.string.trip_plan_updated_value,
                                     updatedAt.toLiveDateTimeText(),
                                 ) +
-                                    if (weather.samples.any(MissionDayWeatherSampleUi::isStale)) {
-                                        textResources.getString(R.string.mission_plan_cached_unable_to_update)
-                                    } else if (weather.samples.any(MissionDayWeatherSampleUi::isCached)) {
-                                        textResources.getString(R.string.mission_plan_cached)
+                                    if (weather.samples.any(TripDayWeatherSampleUi::isStale)) {
+                                        textResources.getString(R.string.trip_plan_cached_unable_to_update)
+                                    } else if (weather.samples.any(TripDayWeatherSampleUi::isCached)) {
+                                        textResources.getString(R.string.trip_plan_cached)
                                     } else {
                                         ""
                                     },
@@ -671,7 +671,7 @@ private fun LiveHikeWeatherCard(
 }
 
 @Composable
-private fun LiveHikeWeatherSampleRow(sample: MissionDayWeatherSampleUi) {
+private fun LiveHikeWeatherSampleRow(sample: TripDayWeatherSampleUi) {
     val textResources = LocalResources.current
     val scheduled = sample.scheduledOutlook
     val daily = sample.dailyOutlook
@@ -694,10 +694,10 @@ private fun LiveHikeWeatherSampleRow(sample: MissionDayWeatherSampleUi) {
                     listOfNotNull(
                         scheduled.temperatureCelsius?.let { value -> "${value.roundToInt()}°C" },
                         scheduled.precipitationProbabilityPercent?.let { value ->
-                            textResources.getString(R.string.mission_plan_rain_value, value.roundToInt())
+                            textResources.getString(R.string.trip_plan_rain_value, value.roundToInt())
                         },
                         scheduled.windGustKilometersPerHour?.let { value ->
-                            textResources.getString(R.string.mission_plan_gusts_value, weatherWind(value))
+                            textResources.getString(R.string.trip_plan_gusts_value, weatherWind(value))
                         },
                     )
                 if (metrics.isNotEmpty()) {
@@ -713,7 +713,7 @@ private fun LiveHikeWeatherSampleRow(sample: MissionDayWeatherSampleUi) {
                 Text(
                     text =
                         textResources.getString(
-                            R.string.mission_profile_daily_outlook_value,
+                            R.string.trip_profile_daily_outlook_value,
                             weatherConditionText(textResources, daily.weatherCode),
                         ),
                     style = MaterialTheme.typography.bodyMedium,
@@ -725,7 +725,7 @@ private fun LiveHikeWeatherSampleRow(sample: MissionDayWeatherSampleUi) {
                     text =
                         sample.message
                             ?: textResources.getString(
-                                R.string.mission_profile_forecast_unavailable_at_this_gpx_location,
+                                R.string.trip_profile_forecast_unavailable_at_this_gpx_location,
                             ),
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodySmall,
@@ -736,9 +736,9 @@ private fun LiveHikeWeatherSampleRow(sample: MissionDayWeatherSampleUi) {
 }
 
 private fun nearestWeatherSample(
-    samples: List<MissionDayWeatherSampleUi>,
+    samples: List<TripDayWeatherSampleUi>,
     snapshot: ActiveHikeSnapshot,
-): MissionDayWeatherSampleUi? {
+): TripDayWeatherSampleUi? {
     val routeDistance = samples.maxOfOrNull { sample -> sample.target.distanceFromDayStartMeters } ?: return null
     val activeDistance = snapshot.progressFraction?.times(routeDistance) ?: return samples.firstOrNull()
     return samples.minByOrNull { sample -> abs(sample.target.distanceFromDayStartMeters - activeDistance) }

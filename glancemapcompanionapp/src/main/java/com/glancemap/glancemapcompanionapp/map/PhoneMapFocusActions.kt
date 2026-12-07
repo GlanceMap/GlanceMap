@@ -14,13 +14,13 @@ internal class PhoneMapFocusActions(
     private val onBaseCameraInput: () -> Unit,
     private val onComparisonCameraInput: () -> Unit,
 ) {
-    fun onMissionFocus(point: PhoneMapCoordinate) {
+    fun onTripFocus(point: PhoneMapCoordinate) {
         claimCamera()
         ui.value = ui.value.requestSearchTarget(point, bearingDegrees)
     }
 
-    /** Keeps a dragged Mission night in the middle of the visible map at the user's zoom. */
-    fun onMissionFollow(
+    /** Keeps a dragged Trip night in the middle of the visible map at the user's zoom. */
+    fun onTripFollow(
         point: PhoneMapCoordinate,
         bottomInsetPx: Int,
     ) = onHikePan(point, PhoneHikePanKind.FOLLOW, bottomInsetPx)

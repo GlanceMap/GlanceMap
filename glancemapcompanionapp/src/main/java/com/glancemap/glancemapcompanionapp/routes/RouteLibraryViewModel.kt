@@ -131,7 +131,7 @@ class RouteLibraryViewModel internal constructor(
 
     fun contentUriFor(routeId: String): android.net.Uri? = repository.contentUriFor(routeId)
 
-    suspend fun contentUriFor(day: MissionPlanDay): android.net.Uri? =
+    suspend fun contentUriFor(day: TripPlanDay): android.net.Uri? =
         withContext(io) {
             repository.contentUriFor(day)
         }

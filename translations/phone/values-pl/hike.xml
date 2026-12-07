@@ -174,16 +174,16 @@
 
     <string name="hike_weather_visibility">%1$s</string>
 
-    <string name="hike_plan_mission">Zaplanuj jako misję</string>
-    <string name="hike_plan_mission_name">Nazwa</string>
-    <string name="hike_plan_mission_days">Dni wędrówki</string>
-    <string name="hike_plan_mission_fewer_days">Mniej dni</string>
-    <string name="hike_plan_mission_more_days">Więcej dni</string>
-    <string name="hike_plan_mission_start">Data rozpoczęcia</string>
-    <string name="hike_plan_mission_per_day">Około %1$s i %2$s dziennie</string>
-    <string name="hike_plan_mission_create">Utwórz</string>
+    <string name="hike_plan_trip">Zaplanuj jako wyprawę</string>
+    <string name="hike_plan_trip_name">Nazwa</string>
+    <string name="hike_plan_trip_days">Dni wędrówki</string>
+    <string name="hike_plan_trip_fewer_days">Mniej dni</string>
+    <string name="hike_plan_trip_more_days">Więcej dni</string>
+    <string name="hike_plan_trip_start">Data rozpoczęcia</string>
+    <string name="hike_plan_trip_per_day">Około %1$s i %2$s dziennie</string>
+    <string name="hike_plan_trip_create">Utwórz</string>
     <string name="hike_tabs_options">Opcje kart</string>
     <string name="hike_activity_options">Opcje aktywności</string>
     <string name="hike_add_cursor_hint">Kursor na %1$s · przesuń profil, aby go przenieść</string>
-    <string name="hike_mission_all_days">Wszystkie dni</string>
+    <string name="hike_trip_all_days">Wszystkie dni</string>
 </resources>

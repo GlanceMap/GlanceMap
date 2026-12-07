@@ -78,7 +78,7 @@ internal class PhoneOfflineStorage(
 
     fun routesDirectory(): File = directory("route-library")
 
-    fun missionPlanDirectory(): File = directory("mission-plan")
+    fun tripPlanDirectory(): File = directory("trip-plan")
 
     fun weatherDirectory(): File = directory("weather-forecasts")
 
@@ -130,7 +130,7 @@ internal val PHONE_OFFLINE_MANAGED_DIRECTORY_NAMES =
         "routing-segments",
         "brouter",
         "route-library",
-        "mission-plan",
+        "trip-plan",
         "weather-forecasts",
         "watch-gpx-exports",
     )

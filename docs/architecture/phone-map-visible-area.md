@@ -86,7 +86,7 @@ keep the same visible-area, lifecycle, and comparison handover contracts describ
 `PhoneMapRendererSurface.kt` connects the online base and comparison surfaces to screen-owned
 renderer and error state.
 `PhoneMapOnlineGestureActions.kt` wires the same pan, rotation and scale observers for both online renderers.
-`PhoneMapFocusActions.kt` coordinates Mission, opened GPX and Hike camera requests with the existing
+`PhoneMapFocusActions.kt` coordinates Trip, opened GPX and Hike camera requests with the existing
 base/comparison ownership and visible-map inset.
 `PhoneMapSourceLifecycle.kt` holds the screen's location and compass lifecycle wiring and marker
 freshness timer. `PhoneMapThemeSelector.kt` contains the offline-theme selector, while

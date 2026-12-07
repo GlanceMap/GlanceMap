@@ -158,8 +158,8 @@ class CompanionNavigationDrawerTest {
         composeRule.onNodeWithText(composeRule.activity.getString(R.string.library_title)).assertDoesNotExist()
         assertEquals(listOf("debug", "guide", "legal"), utilities)
         composeRule.onNodeWithText(composeRule.activity.getString(R.string.menu_today_hike)).assertDoesNotExist()
-        composeRule.onNodeWithText(composeRule.activity.getString(R.string.menu_mission_plan)).performClick()
-        assertEquals(CompanionHomeArea.MISSION_PLAN, selected)
+        composeRule.onNodeWithText(composeRule.activity.getString(R.string.menu_trip_plan)).performClick()
+        assertEquals(CompanionHomeArea.TRIP_PLAN, selected)
         composeRule.runOnUiThread { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
         composeRule.waitForIdle()
         composeRule.runOnIdle {

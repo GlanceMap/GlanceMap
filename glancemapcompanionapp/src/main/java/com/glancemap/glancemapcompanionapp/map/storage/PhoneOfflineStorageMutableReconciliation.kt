@@ -3,9 +3,9 @@
 package com.glancemap.glancemapcompanionapp.map.storage
 
 import com.glancemap.glancemapcompanionapp.routes.CompanionGpxRouteParser
-import com.glancemap.glancemapcompanionapp.routes.MissionAdventure
-import com.glancemap.glancemapcompanionapp.routes.MissionPlanDay
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRoute
+import com.glancemap.glancemapcompanionapp.routes.Trip
+import com.glancemap.glancemapcompanionapp.routes.TripPlanDay
 import com.google.gson.Gson
 import com.google.gson.annotations.SerializedName
 import java.io.File
@@ -31,11 +31,11 @@ internal data class PhoneOfflineStorageMutableReconciliation(
     val targetOnlyRouteCount: Int = 0,
     val orphanedRoutesDropped: Int = 0,
     val selectedRouteId: String? = null,
-    val missionSourcePresent: Boolean = false,
-    val missionTargetPresent: Boolean = false,
-    val missionIdentical: Boolean = false,
-    val missionConflictPreserved: Boolean = false,
-    val missionActiveSourceChosen: Boolean = false,
+    val tripSourcePresent: Boolean = false,
+    val tripTargetPresent: Boolean = false,
+    val tripIdentical: Boolean = false,
+    val tripConflictPreserved: Boolean = false,
+    val tripActiveSourceChosen: Boolean = false,
 )
 
 /**
@@ -53,9 +53,9 @@ internal fun reconcilePhoneOfflineMutableData(
     val gson = Gson()
     val recovery = RecoveryFiles(sourceFiles, targetFiles, sourceLocation, targetLocation, migrationId)
     val routeResult = reconcileRouteLibrary(sourceFiles, targetFiles, gson, recovery)
-    val missionResult = reconcileMissionPlan(sourceFiles, targetFiles, recovery)
+    val tripResult = reconcileTripPlan(sourceFiles, targetFiles, recovery)
     return PhoneOfflineStorageMutableReconciliation(
-        files = routeResult.files + missionResult.files + recovery.files,
+        files = routeResult.files + tripResult.files + recovery.files,
         sourceRouteCount = routeResult.sourceRouteCount,
         targetRouteCount = routeResult.targetRouteCount,
         mergedRouteCount = routeResult.mergedRouteCount,
@@ -63,11 +63,11 @@ internal fun reconcilePhoneOfflineMutableData(
         targetOnlyRouteCount = routeResult.targetOnlyRouteCount,
         orphanedRoutesDropped = routeResult.orphanedRoutesDropped,
         selectedRouteId = routeResult.selectedRouteId,
-        missionSourcePresent = missionResult.sourcePresent,
-        missionTargetPresent = missionResult.targetPresent,
-        missionIdentical = missionResult.identical,
-        missionConflictPreserved = missionResult.conflictPreserved,
-        missionActiveSourceChosen = missionResult.activeSourceChosen,
+        tripSourcePresent = tripResult.sourcePresent,
+        tripTargetPresent = tripResult.targetPresent,
+        tripIdentical = tripResult.identical,
+        tripConflictPreserved = tripResult.conflictPreserved,
+        tripActiveSourceChosen = tripResult.activeSourceChosen,
     )
 }
 
@@ -76,15 +76,15 @@ private data class RouteLibraryStorageIndex(
     val selectedRouteId: String? = null,
 )
 
-private data class MissionPlanStorageIndex(
+private data class TripPlanStorageIndex(
     @field:SerializedName(value = "days", alternate = ["a"])
-    val days: List<MissionPlanDay> = emptyList(),
+    val days: List<TripPlanDay> = emptyList(),
     @field:SerializedName(value = "selectedDayId", alternate = ["b"])
     val selectedDayId: String? = null,
-    @field:SerializedName(value = "adventures", alternate = ["c"])
-    val adventures: List<MissionAdventure>? = null,
-    @field:SerializedName(value = "selectedAdventureId", alternate = ["d"])
-    val selectedAdventureId: String? = null,
+    @field:SerializedName(value = "trips", alternate = ["c"])
+    val trips: List<Trip>? = null,
+    @field:SerializedName(value = "selectedTripId", alternate = ["d"])
+    val selectedTripId: String? = null,
 )
 
 private data class ParsedRouteLibraryIndex(
@@ -96,16 +96,16 @@ private data class ParsedRouteLibraryIndex(
         get() = record != null
 }
 
-private data class ParsedMissionPlanIndex(
+private data class ParsedTripPlanIndex(
     val record: PhoneOfflineStorageFile?,
-    val index: MissionPlanStorageIndex?,
+    val index: TripPlanStorageIndex?,
     val valid: Boolean,
 ) {
     val present: Boolean
         get() = record != null
 
     val hasPlan: Boolean
-        get() = valid && (index?.days?.isNotEmpty() == true || index?.adventures?.isNotEmpty() == true)
+        get() = valid && (index?.days?.isNotEmpty() == true || index?.trips?.isNotEmpty() == true)
 }
 
 private data class RouteCandidate(
@@ -124,7 +124,7 @@ private data class RouteLibraryReconciliation(
     val selectedRouteId: String?,
 )
 
-private data class MissionPlanReconciliation(
+private data class TripPlanReconciliation(
     val files: List<PhoneOfflineStorageSemanticFile>,
     val sourcePresent: Boolean,
     val targetPresent: Boolean,
@@ -291,13 +291,13 @@ private fun reconcileLegacyRouteFiles(
 }
 
 @Suppress("LongMethod", "CyclomaticComplexMethod")
-private fun reconcileMissionPlan(
+private fun reconcileTripPlan(
     sourceFiles: List<PhoneOfflineStorageFile>,
     targetFiles: List<PhoneOfflineStorageFile>,
     recovery: RecoveryFiles,
-): MissionPlanReconciliation {
-    val source = parseMissionPlanIndex(sourceFiles.missionPlanFile())
-    val target = parseMissionPlanIndex(targetFiles.missionPlanFile())
+): TripPlanReconciliation {
+    val source = parseTripPlanIndex(sourceFiles.tripPlanFile())
+    val target = parseTripPlanIndex(targetFiles.tripPlanFile())
     val identical = source.valid && target.valid && source.index == target.index
     val files = mutableListOf<PhoneOfflineStorageSemanticFile>()
     val activeSourceChosen: Boolean
@@ -307,9 +307,9 @@ private fun reconcileMissionPlan(
             activeSourceChosen = true
             activeFile = source.record
             if (!target.hasPlan || !identical) {
-                if (target.record != null && target.hasPlan) recovery.add(target.record, "MISSION_PLAN", "target")
-                if (target.record != null && !target.valid) recovery.add(target.record, "MISSION_PLAN", "target")
-                if (target.record == null || !target.hasPlan) recovery.add(source.record, "MISSION_PLAN", "source")
+                if (target.record != null && target.hasPlan) recovery.add(target.record, "TRIP_PLAN", "target")
+                if (target.record != null && !target.valid) recovery.add(target.record, "TRIP_PLAN", "target")
+                if (target.record == null || !target.hasPlan) recovery.add(source.record, "TRIP_PLAN", "source")
             }
         }
         !source.valid && !target.present -> {
@@ -319,23 +319,23 @@ private fun reconcileMissionPlan(
         source.valid -> {
             activeSourceChosen = false
             activeFile = null
-            if (target.hasPlan) recovery.add(target.record, "MISSION_PLAN", "target")
-            if (target.record != null && !target.valid) recovery.add(target.record, "MISSION_PLAN", "target")
+            if (target.hasPlan) recovery.add(target.record, "TRIP_PLAN", "target")
+            if (target.record != null && !target.valid) recovery.add(target.record, "TRIP_PLAN", "target")
         }
         target.hasPlan -> {
             activeSourceChosen = false
             activeFile = target.record
-            recovery.add(source.record, "MISSION_PLAN", "source")
+            recovery.add(source.record, "TRIP_PLAN", "source")
         }
         target.valid -> {
             activeSourceChosen = false
             activeFile = null
-            recovery.add(source.record, "MISSION_PLAN", "source")
+            recovery.add(source.record, "TRIP_PLAN", "source")
         }
         target.record != null -> {
             activeSourceChosen = false
             activeFile = target.record
-            recovery.add(source.record, "MISSION_PLAN", "source")
+            recovery.add(source.record, "TRIP_PLAN", "source")
         }
         source.record != null -> {
             activeSourceChosen = true
@@ -349,7 +349,7 @@ private fun reconcileMissionPlan(
     if (activeFile != null) {
         files +=
             PhoneOfflineStorageSemanticFile(
-                relativePath = "mission-plan/mission-plan.json",
+                relativePath = "trip-plan/trip-plan.json",
                 source = activeFile,
                 decision =
                     if (activeSourceChosen) {
@@ -360,17 +360,17 @@ private fun reconcileMissionPlan(
             )
     }
     if (source.record != null && !source.valid && activeFile != source.record) {
-        recovery.add(source.record, "MISSION_PLAN", "source")
+        recovery.add(source.record, "TRIP_PLAN", "source")
     }
     if (target.record != null && !target.valid && activeFile != target.record) {
-        recovery.add(target.record, "MISSION_PLAN", "target")
+        recovery.add(target.record, "TRIP_PLAN", "target")
     }
-    return MissionPlanReconciliation(
+    return TripPlanReconciliation(
         files = files,
         sourcePresent = source.present,
         targetPresent = target.present,
         identical = identical,
-        conflictPreserved = recovery.addedMissionPlanConflict,
+        conflictPreserved = recovery.addedTripPlanConflict,
         activeSourceChosen = activeSourceChosen,
     )
 }
@@ -383,7 +383,7 @@ private class RecoveryFiles(
     private val migrationId: String,
 ) {
     val files = mutableListOf<PhoneOfflineStorageSemanticFile>()
-    var addedMissionPlanConflict: Boolean = false
+    var addedTripPlanConflict: Boolean = false
         private set
     private val knownRecoveryKeys =
         (sourceFiles + targetFiles)
@@ -399,7 +399,7 @@ private class RecoveryFiles(
     ) {
         if (file == null) return
         val recoveryKey = "$dataType:${file.sha256}"
-        if (!addedKeys.add(recoveryKey) && dataType == "MISSION_PLAN") return
+        if (!addedKeys.add(recoveryKey) && dataType == "TRIP_PLAN") return
         if (knownRecoveryKeys.any { (_, hash) -> hash == file.sha256 }) return
         val safeId =
             migrationId
@@ -419,7 +419,7 @@ private class RecoveryFiles(
                 source = file,
                 decision = PhoneOfflineStorageReconciliationDecision.COPY_SOURCE,
             )
-        if (dataType == "MISSION_PLAN") {
+        if (dataType == "TRIP_PLAN") {
             files +=
                 PhoneOfflineStorageSemanticFile(
                     relativePath = metadataPath,
@@ -434,7 +434,7 @@ private class RecoveryFiles(
                     decision = PhoneOfflineStorageReconciliationDecision.COPY_SOURCE,
                 )
         }
-        if (dataType == "MISSION_PLAN") addedMissionPlanConflict = true
+        if (dataType == "TRIP_PLAN") addedTripPlanConflict = true
     }
 }
 
@@ -456,14 +456,14 @@ private fun parseRouteLibraryIndex(
         }.getOrDefault(ParsedRouteLibraryIndex(record, null, false))
     }
 
-private fun parseMissionPlanIndex(record: PhoneOfflineStorageFile?): ParsedMissionPlanIndex =
+private fun parseTripPlanIndex(record: PhoneOfflineStorageFile?): ParsedTripPlanIndex =
     if (record == null) {
-        ParsedMissionPlanIndex(record = null, index = null, valid = true)
+        ParsedTripPlanIndex(record = null, index = null, valid = true)
     } else {
         runCatching {
             val index =
                 record.file.reader().use { reader ->
-                    Gson().fromJson(reader, MissionPlanStorageIndex::class.java)
+                    Gson().fromJson(reader, TripPlanStorageIndex::class.java)
                 }
             requireNotNull(index)
             require(
@@ -473,13 +473,13 @@ private fun parseMissionPlanIndex(record: PhoneOfflineStorageFile?): ParsedMissi
                 },
             )
             require(
-                index.adventures.orEmpty().all { adventure ->
-                    adventure.copy()
+                index.trips.orEmpty().all { trip ->
+                    trip.copy()
                     true
                 },
             )
-            ParsedMissionPlanIndex(record, index, true)
-        }.getOrDefault(ParsedMissionPlanIndex(record, null, false))
+            ParsedTripPlanIndex(record, index, true)
+        }.getOrDefault(ParsedTripPlanIndex(record, null, false))
     }
 
 private fun validRouteCandidates(
@@ -530,7 +530,7 @@ private fun storageFileKey(file: PhoneOfflineStorageFile): String = "${file.rela
 internal fun isPhoneOfflineStorageMutableDataPath(relativePath: String): Boolean =
     when {
         relativePath.startsWith("route-library/") -> true
-        relativePath.startsWith("mission-plan/") -> true
+        relativePath.startsWith("trip-plan/") -> true
         else -> false
     }
 
@@ -538,11 +538,11 @@ private fun isRouteIndexFile(file: PhoneOfflineStorageFile): Boolean = file.rela
 
 private fun List<PhoneOfflineStorageFile>.routeIndexFile(): PhoneOfflineStorageFile? = firstOrNull(::isRouteIndexFile)
 
-private fun isMissionFile(
+private fun isTripFile(
     file: PhoneOfflineStorageFile,
-): Boolean = file.relativePath == "mission-plan/mission-plan.json"
+): Boolean = file.relativePath == "trip-plan/trip-plan.json"
 
-private fun List<PhoneOfflineStorageFile>.missionPlanFile(): PhoneOfflineStorageFile? = firstOrNull(::isMissionFile)
+private fun List<PhoneOfflineStorageFile>.tripPlanFile(): PhoneOfflineStorageFile? = firstOrNull(::isTripFile)
 
 private fun List<PhoneOfflineStorageFile>.routeLibraryFiles(): List<PhoneOfflineStorageFile> =
     filter { file ->

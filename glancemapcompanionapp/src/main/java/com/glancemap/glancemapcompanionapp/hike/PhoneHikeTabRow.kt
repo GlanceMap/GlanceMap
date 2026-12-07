@@ -57,13 +57,13 @@ internal fun PhoneHikeTabRow(
     val data = ui.data
     val ids = data.openRouteIds
     val list = rememberLazyListState()
-    val missionTitle = data.missionTitle?.takeIf { data.missionAdventureId != null }
-    // The Mission tab, when open, is the first item of the row.
-    val leading = if (missionTitle == null) 0 else 1
+    val tripTitle = data.tripTitle?.takeIf { data.tripId != null }
+    // The Trip tab, when open, is the first item of the row.
+    val leading = if (tripTitle == null) 0 else 1
     val routeIndex = ids.indexOf(data.selectedId)
     val selectedIndex =
         when {
-            data.missionSelected -> 0
+            data.tripSelected -> 0
             routeIndex < 0 -> routeIndex
             else -> routeIndex + leading
         }
@@ -71,7 +71,7 @@ internal fun PhoneHikeTabRow(
         if (selectedIndex >= 0) list.animateScrollToItem(selectedIndex)
     }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        if (ids.isEmpty() && missionTitle == null) {
+        if (ids.isEmpty() && tripTitle == null) {
             Text(
                 stringResource(R.string.hike_no_tabs),
                 modifier = Modifier.weight(1f),
@@ -84,13 +84,13 @@ internal fun PhoneHikeTabRow(
                 modifier = Modifier.weight(1f).testTag("hike-tabs"),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                if (missionTitle != null) {
-                    item(key = "mission") {
+                if (tripTitle != null) {
+                    item(key = "trip") {
                         HikeTab(
-                            TabInfo(missionTitle, today = false, selected = data.missionSelected, mission = true),
-                            onSelect = controller::selectMission,
-                            onClose = controller::closeMission,
-                            tag = "hike-mission-tab",
+                            TabInfo(tripTitle, today = false, selected = data.tripSelected, trip = true),
+                            onSelect = controller::selectTrip,
+                            onClose = controller::closeTrip,
+                            tag = "hike-trip-tab",
                         )
                     }
                 }
@@ -114,7 +114,7 @@ private data class TabInfo(
     val title: String,
     val today: Boolean,
     val selected: Boolean,
-    val mission: Boolean = false,
+    val trip: Boolean = false,
 )
 
 @Composable
@@ -142,11 +142,11 @@ private fun HikeTab(
                         )
                     }
                 }
-                info.mission -> {
+                info.trip -> {
                     {
                         Icon(
                             Icons.Default.DateRange,
-                            stringResource(R.string.mission_tab_badge),
+                            stringResource(R.string.trip_tab_badge),
                             Modifier.size(16.dp),
                         )
                     }

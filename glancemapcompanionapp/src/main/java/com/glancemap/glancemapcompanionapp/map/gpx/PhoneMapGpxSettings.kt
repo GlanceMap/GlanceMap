@@ -223,7 +223,7 @@ internal const val MIN_PHONE_GPX_VERTICAL_METERS_PER_HOUR = 1f
 internal const val MAX_PHONE_GPX_UPHILL_VERTICAL_METERS_PER_HOUR = 2_000f
 internal const val MAX_PHONE_GPX_DOWNHILL_VERTICAL_METERS_PER_HOUR = 3_000f
 
-/** Converts the phone controls to the shared profile model used by Route Library and mission planning. */
+/** Converts the phone controls to the shared profile model used by Route Library and trip planning. */
 internal fun PhoneMapGpxSettings.toTrailPacingConfig(
     points: List<TrailPoint>,
     generalSettings: PhoneGeneralSettings = PhoneGeneralSettings(),

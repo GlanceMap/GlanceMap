@@ -19,9 +19,9 @@ import com.glancemap.glancemapcompanionapp.map.location.PhoneMapLocation
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.fraction
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
 import com.glancemap.glancemapcompanionapp.routes.CompanionGpxRouteParser
-import com.glancemap.glancemapcompanionapp.routes.MissionPlanDay
-import com.glancemap.glancemapcompanionapp.routes.MissionPlanDayUi
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRoute
+import com.glancemap.glancemapcompanionapp.routes.TripPlanDay
+import com.glancemap.glancemapcompanionapp.routes.TripPlanDayUi
 import com.glancemap.glancemapcompanionapp.weather.*
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.guidance.TrailGuidanceEtaConfig
@@ -137,7 +137,7 @@ internal class PhoneHikeViewModel(
 
     fun seedToday(
         routeId: String,
-        day: MissionPlanDayUi? = null,
+        day: TripPlanDayUi? = null,
     ) {
         if (!state.value.canSeedToday()) return
         viewModelScope.launch {
@@ -160,13 +160,13 @@ internal class PhoneHikeViewModel(
 
     fun openNewTab(item: PhoneLibraryItem) = prepare(item, null, today = false)
 
-    fun setMissionDay(day: MissionPlanDayUi) = prepare(PhoneLibraryItem.Gpx(day.route), day.day, today = true)
+    fun setTripDay(day: TripPlanDayUi) = prepare(PhoneLibraryItem.Gpx(day.route), day.day, today = true)
 
-    /** Opens a mission stage in its own tab, cut to its GPX section, without changing Today's hike. */
-    fun openMissionDay(day: MissionPlanDayUi) = openMissionDay(day.day, day.route)
+    /** Opens a trip stage in its own tab, cut to its GPX section, without changing Today's hike. */
+    fun openTripDay(day: TripPlanDayUi) = openTripDay(day.day, day.route)
 
-    fun openMissionDay(
-        day: MissionPlanDay,
+    fun openTripDay(
+        day: TripPlanDay,
         route: RouteLibraryRoute,
     ) = prepare(PhoneLibraryItem.Gpx(route), day, today = false)
 
@@ -180,7 +180,7 @@ internal class PhoneHikeViewModel(
 
     private fun prepare(
         item: PhoneLibraryItem,
-        day: MissionPlanDay?,
+        day: TripPlanDay?,
         today: Boolean,
     ) {
         if (!state.value.ready) return
@@ -211,7 +211,7 @@ internal class PhoneHikeViewModel(
                 val data = state.value.data
                 updateData(data.openTab(route.id, route.title))
                 mutableState.value = state.value.copy(revealOnMap = true)
-                // A mission day brings its planned date and start, whether it opens as Today's hike or in a tab.
+                // A trip day brings its planned date and start, whether it opens as Today's hike or in a tab.
                 // Its checkpoints and breaks stay; a day with no start time keeps the one set here. Any other
                 // route, recordings included, starts now unless it already has a start today or later.
                 val plan = data.plan(route.id)
@@ -235,7 +235,7 @@ internal class PhoneHikeViewModel(
     /** Reads the GPX of [item], or only [day]'s section of it, as a guidance draft. Call on IO. */
     private suspend fun loadDraft(
         item: PhoneLibraryItem,
-        day: MissionPlanDay?,
+        day: TripPlanDay?,
     ): PhoneGuidanceRouteDraft {
         val points =
             when (item) {
@@ -331,17 +331,17 @@ internal class PhoneHikeViewModel(
         viewModelScope.launch { guarded { showSelected(frameCamera = true) } }
     }
 
-    /** Opens an adventure as the Mission tab; its content comes from the Mission Plan state, not a route model. */
-    fun openMission(
-        adventureId: String,
+    /** Opens a trip as the Trip tab; its content comes from the Trip Plan state, not a route model. */
+    fun openTrip(
+        tripId: String,
         title: String,
-    ) = changeMissionTab { it.openMission(adventureId, title) }
+    ) = changeTripTab { it.openTrip(tripId, title) }
 
-    fun selectMission() = changeMissionTab(PhoneHikeWorkspaceData::selectMission)
+    fun selectTrip() = changeTripTab(PhoneHikeWorkspaceData::selectTrip)
 
-    fun closeMission() = changeMissionTab(PhoneHikeWorkspaceData::closeMission)
+    fun closeTrip() = changeTripTab(PhoneHikeWorkspaceData::closeTrip)
 
-    private fun changeMissionTab(change: (PhoneHikeWorkspaceData) -> PhoneHikeWorkspaceData) {
+    private fun changeTripTab(change: (PhoneHikeWorkspaceData) -> PhoneHikeWorkspaceData) {
         if (!state.value.ready) return
         val data = change(state.value.data)
         if (data == state.value.data) return
@@ -615,7 +615,7 @@ internal class PhoneHikeViewModel(
     }
 
     /**
-     * Borrows the map's checkpoint pick for another panel (the Mission tab): the next tapped point goes to
+     * Borrows the map's checkpoint pick for another panel (the Trip tab): the next tapped point goes to
      * [onPicked] instead of becoming a checkpoint.
      */
     fun pickMapPoint(onPicked: (GeoPoint) -> Unit) {

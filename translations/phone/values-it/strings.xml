@@ -7,7 +7,7 @@
     <string name="briefing_choose_an_imported_gpx_route_to_load">Scegli un percorso GPX importato per caricarne le previsioni.</string>
     <string name="briefing_choose_another_route">Scegli un altro percorso</string>
     <string name="briefing_feels_value">percepita %1$s</string>
-    <string name="briefing_forecasts_are_available_without_a_mission_plan">Le previsioni sono disponibili anche senza un piano escursionistico.</string>
+    <string name="briefing_forecasts_are_available_without_a_trip_plan">Le previsioni sono disponibili anche senza un piano escursionistico.</string>
     <string name="briefing_freezing_value_m">gelo a %1$d m</string>
     <string name="briefing_load_a_forecast_for_this_route_weather">Carica le previsioni per questo percorso. Il meteo è un’informazione di contesto, non una valutazione di sicurezza.</string>
     <string name="briefing_next_hour_value">Prossima ora • %1$s</string>
@@ -222,8 +222,8 @@
     <string name="map_content_action_delete">"Elimina"</string>
     <string name="map_content_rename_title">"Rinomina"</string>
     <string name="map_content_delete_title">"Elimina"</string>
-    <string name="mission_plan_start_value">"Partenza %1$s"</string>
-    <string name="mission_plan_start">"PARTENZA"</string>
+    <string name="trip_plan_start_value">"Partenza %1$s"</string>
+    <string name="trip_plan_start">"PARTENZA"</string>
     <string name="live_hike_recording">"Registrazione"</string>
     <string name="live_hike_on_route">"Sul percorso"</string>
     <string name="live_hike_waiting_for_gps">"In attesa del GPS"</string>
@@ -255,16 +255,16 @@
     <string name="refuges_osm_category_peaks">"Cime"</string>
     <string name="refuges_osm_category_camping">"Campeggio"</string>
     <string name="refuges_osm_category_viewpoints">"Belvedere"</string>
-    <string name="mission_timeline_start">"Avvia"</string>
-    <string name="mission_timeline_finish">"Arrivo"</string>
+    <string name="trip_timeline_start">"Avvia"</string>
+    <string name="trip_timeline_finish">"Arrivo"</string>
     <string name="dem_standard_title">"Terreno standard"</string>
     <string name="dem_standard_short">"Standard"</string>
     <string name="dem_standard_detail">"File più piccoli, adatti alla maggior parte delle mappe"</string>
     <string name="dem_detailed_title">"Terreno dettagliato"</string>
     <string name="dem_detailed_short">"Dettagliato"</string>
     <string name="dem_detailed_detail">"Rilievi più nitidi, file molto più grandi"</string>
-    <string name="mission_weather_start">"Avvia"</string>
-    <string name="mission_weather_finish">"Arrivo"</string>
+    <string name="trip_weather_start">"Avvia"</string>
+    <string name="trip_weather_finish">"Arrivo"</string>
     <string name="gpx_notification_expanded">"%1$s\n%2$s"</string>
     <string name="compass_label_google_fused_default">"Google Fused (predefinito)"</string>
     <string name="compass_label_automatic_recommended">"Automatico (consigliato)"</string>
@@ -764,9 +764,9 @@
 
 
 
-    <string name="live_hike_add_a_date_to_value_in_mission">"Aggiungi una data a %1$s nel Piano Missione prima di caricare le sue previsioni."</string>
+    <string name="live_hike_add_a_date_to_value_in_trip">"Aggiungi una data a %1$s nel Piano di viaggio prima di caricare le sue previsioni."</string>
 
-    <string name="live_hike_add_a_planned_start_time_in_mission">"Aggiungi un tempo di inizio previsto nel Piano Missione per allineare il tempo con le GPX posizioni."</string>
+    <string name="live_hike_add_a_planned_start_time_in_trip">"Aggiungi un tempo di inizio previsto nel Piano di viaggio per allineare il tempo con le GPX posizioni."</string>
 
     <string name="live_hike_altitude">Altitudine</string>
 
@@ -796,7 +796,7 @@
     <string name="live_hike_no_active_hike">Niente in corso sull’orologio</string>
 
 
-    <string name="live_hike_no_selected_mission_plan_day_matches_this">"Nessun giorno selezionato Mission Plan corrisponde a questa rotta dell'orologio."</string>
+    <string name="live_hike_no_selected_trip_plan_day_matches_this">"Nessun giorno selezionato del Piano di viaggio corrisponde a questa rotta dell'orologio."</string>
 
     <string name="live_hike_off_route_check_the_watch">"Off route — controllare l'orologio"</string>
 
@@ -2161,7 +2161,7 @@
 
     <string name="menu_live_hike_sync">Ricevi dall’orologio</string>
 
-    <string name="menu_mission_plan">Piano di missione</string>
+    <string name="menu_trip_plan">Piano di viaggio</string>
 
     <string name="menu_title">731 GlanceMap</string>
 
@@ -2171,193 +2171,193 @@
 
     <string name="menu_watch_off_hint">Attiva per inviare file e seguire l’orologio in diretta.</string>
 
-    <string name="mission_plan_add_a_date_in_edit_day_to">"Aggiungi una data in Modifica giorno per caricare una previsione per questa escursione prevista."</string>
+    <string name="trip_plan_add_a_date_in_edit_day_to">"Aggiungi una data in Modifica giorno per caricare una previsione per questa escursione prevista."</string>
 
-    <string name="mission_plan_add_a_date_to_this_day_before">"Aggiungi una data a questo giorno prima di caricare le sue previsioni pianificate."</string>
+    <string name="trip_plan_add_a_date_to_this_day_before">"Aggiungi una data a questo giorno prima di caricare le sue previsioni pianificate."</string>
 
-    <string name="mission_plan_add_a_day">"ADD A GIORNO"</string>
+    <string name="trip_plan_add_a_day">"ADD A GIORNO"</string>
 
-    <string name="mission_plan_add_a_route_below_for_each_hiking">"Aggiungi un percorso sottostante per ogni giornata escursionistica, oppure aggiungi lo stesso lungo GPX più di una volta e imposta la gamma per ogni giorno."</string>
+    <string name="trip_plan_add_a_route_below_for_each_hiking">"Aggiungi un percorso sottostante per ogni giornata escursionistica, oppure aggiungi lo stesso lungo GPX più di una volta e imposta la gamma per ogni giorno."</string>
 
-    <string name="mission_plan_aligns_hourly_weather_to_the_gpx_start">"Allinea il tempo orario al GPX inizio, metàpoint, e finire."</string>
+    <string name="trip_plan_aligns_hourly_weather_to_the_gpx_start">"Allinea il tempo orario al GPX inizio, metàpoint, e finire."</string>
 
-    <string name="mission_plan_around_value">"Intorno al %1$s"</string>
+    <string name="trip_plan_around_value">"Intorno al %1$s"</string>
 
-    <string name="mission_plan_cached">" • cache"</string>
+    <string name="trip_plan_cached">" • cache"</string>
 
-    <string name="mission_plan_cached_unable_to_update">" • cache, non in grado di aggiornare"</string>
+    <string name="trip_plan_cached_unable_to_update">" • cache, non in grado di aggiornare"</string>
 
-    <string name="mission_plan_climb">"CLIMBRO"</string>
+    <string name="trip_plan_climb">"CLIMBRO"</string>
 
-    <string name="mission_plan_could_not_load_routes_for_this_mission">"Non poteva caricare le rotte per questo piano di missione."</string>
+    <string name="trip_plan_could_not_load_routes_for_this_trip">"Non poteva caricare le rotte per questo piano di viaggio."</string>
 
-    <string name="mission_plan_could_not_load_the_mission_plan">"Non poteva caricare il piano di missione."</string>
+    <string name="trip_plan_could_not_load_the_trip_plan">"Non poteva caricare il piano di viaggio."</string>
 
-    <string name="mission_plan_could_not_prepare_this_day_s_gpx">"Non poteva preparare il GPX di questo giorno per il trasferimento."</string>
+    <string name="trip_plan_could_not_prepare_this_day_s_gpx">"Non poteva preparare il GPX di questo giorno per il trasferimento."</string>
 
-    <string name="mission_plan_could_not_update_the_mission_plan">"Non è possibile aggiornare il piano di missione."</string>
+    <string name="trip_plan_could_not_update_the_trip_plan">"Non è possibile aggiornare il piano di viaggio."</string>
 
-    <string name="mission_plan_daily_outlook">"Prospettive giornaliere"</string>
+    <string name="trip_plan_daily_outlook">"Prospettive giornaliere"</string>
 
-    <string name="mission_plan_date_yyyy_mm_dd_optional">"Data (YYYY-MM-DD, opzionale)"</string>
+    <string name="trip_plan_date_yyyy_mm_dd_optional">"Data (YYYY-MM-DD, opzionale)"</string>
 
-    <string name="mission_plan_day_name_optional">"Nome giorno (opzionale)"</string>
+    <string name="trip_plan_day_name_optional">"Nome giorno (opzionale)"</string>
 
-    <string name="mission_plan_day_range">"Gamma diurna"</string>
+    <string name="trip_plan_day_range">"Gamma diurna"</string>
 
-    <string name="mission_plan_day_value_journey">"Giorno %1$d viaggio"</string>
+    <string name="trip_plan_day_value_journey">"Giorno %1$d viaggio"</string>
 
-    <string name="mission_plan_day_value_weather">"Giorno %1$d tempo"</string>
+    <string name="trip_plan_day_value_weather">"Giorno %1$d tempo"</string>
 
-    <string name="mission_plan_day_valuevalue">"GIORNO %1$d%2$s"</string>
+    <string name="trip_plan_day_valuevalue">"GIORNO %1$d%2$s"</string>
 
-    <string name="mission_plan_day_weather">"Tempo diurno"</string>
+    <string name="trip_plan_day_weather">"Tempo diurno"</string>
 
-    <string name="mission_plan_day_weather_is_unavailable_check_your_connection">"Il tempo diurno non è disponibile. Controlla la connessione e riprovare."</string>
+    <string name="trip_plan_day_weather_is_unavailable_check_your_connection">"Il tempo diurno non è disponibile. Controlla la connessione e riprovare."</string>
 
-    <string name="mission_plan_days">"GIORNI"</string>
+    <string name="trip_plan_days">"GIORNI"</string>
 
-    <string name="mission_plan_edit_day">"Modifica del giorno"</string>
+    <string name="trip_plan_edit_day">"Modifica del giorno"</string>
 
-    <string name="mission_plan_edit_day_value">"Modifica giorno %1$d"</string>
+    <string name="trip_plan_edit_day_value">"Modifica giorno %1$d"</string>
 
 
-    <string name="mission_plan_end_km_optional">"Fine (km, opzionale)"</string>
+    <string name="trip_plan_end_km_optional">"Fine (km, opzionale)"</string>
 
-    <string name="mission_plan_enter_a_valid_non_negative_start_distance">"Inserisci una distanza di partenza non negativa valida."</string>
+    <string name="trip_plan_enter_a_valid_non_negative_start_distance">"Inserisci una distanza di partenza non negativa valida."</string>
 
-    <string name="mission_plan_finish">"FINI"</string>
+    <string name="trip_plan_finish">"FINI"</string>
 
-    <string name="mission_plan_forecast_unavailable">"Previsione non disponibile"</string>
+    <string name="trip_plan_forecast_unavailable">"Previsione non disponibile"</string>
 
-    <string name="mission_plan_from_gpx_route_distance_elevation_and_waypoints">In base a distanza, dislivello e waypoint del percorso GPX. Non deduce le condizioni del sentiero né i pericoli.</string>
+    <string name="trip_plan_from_gpx_route_distance_elevation_and_waypoints">In base a distanza, dislivello e waypoint del percorso GPX. Non deduce le condizioni del sentiero né i pericoli.</string>
 
-    <string name="mission_plan_gpx_start_midpoint_and_finish">"GPX inizio, metàpoint, e finire"</string>
+    <string name="trip_plan_gpx_start_midpoint_and_finish">"GPX inizio, metàpoint, e finire"</string>
 
-    <string name="mission_plan_gpx_waypoint">"GPX WAYPOINT"</string>
+    <string name="trip_plan_gpx_waypoint">"GPX WAYPOINT"</string>
 
 
-    <string name="mission_plan_high_value">"alto %1$s"</string>
+    <string name="trip_plan_high_value">"alto %1$s"</string>
 
-    <string name="mission_plan_import_a_gpx_route_first_you_can">Importa prima un percorso GPX. Poi potrai creare un giorno dall\'intero percorso o solo da un tratto.</string>
+    <string name="trip_plan_import_a_gpx_route_first_you_can">Importa prima un percorso GPX. Poi potrai creare un giorno dall\'intero percorso o solo da un tratto.</string>
 
-    <string name="mission_plan_import_gpx_routes_first_then_add_each">"Importare GPX percorsi prima, poi aggiungere ciascuno al vostro piano."</string>
+    <string name="trip_plan_import_gpx_routes_first_then_add_each">"Importare GPX percorsi prima, poi aggiungere ciascuno al vostro piano."</string>
 
-    <string name="mission_plan_load_forecasts">"Previsioni del carico"</string>
+    <string name="trip_plan_load_forecasts">"Previsioni del carico"</string>
 
-    <string name="mission_plan_load_forecasts_when_you_are_ready_they">"Caricare le previsioni quando sei pronto. Rimangono disponibili dalla cache locale quando offline."</string>
+    <string name="trip_plan_load_forecasts_when_you_are_ready_they">"Caricare le previsioni quando sei pronto. Rimangono disponibili dalla cache locale quando offline."</string>
 
-    <string name="mission_plan_loading_day_weather">"Tempo di caricamento…"</string>
+    <string name="trip_plan_loading_day_weather">"Tempo di caricamento…"</string>
 
-    <string name="mission_plan_loading_three_route_forecasts">"Caricamento di tre previsioni di rotta…"</string>
+    <string name="trip_plan_loading_three_route_forecasts">"Caricamento di tre previsioni di rotta…"</string>
 
-    <string name="mission_plan_low_value">"basso %1$s"</string>
+    <string name="trip_plan_low_value">"basso %1$s"</string>
 
-    <string name="mission_plan_move_down">"Muoversi!"</string>
+    <string name="trip_plan_move_down">"Muoversi!"</string>
 
-    <string name="mission_plan_move_up">"Muovetevi!"</string>
+    <string name="trip_plan_move_up">"Muovetevi!"</string>
 
-    <string name="mission_plan_name_date_start_time_overnight_and_notes">"Nome, data, inizio, pernottamento e note in diretta con questa missione. "</string>
+    <string name="trip_plan_name_date_start_time_overnight_and_notes">"Nome, data, inizio, pernottamento e note in diretta con questo viaggio. "</string>
 
-    <string name="mission_plan_no_forecast_is_available_for_value_at">"Nessuna previsione è disponibile per %1$s in questa posizione."</string>
+    <string name="trip_plan_no_forecast_is_available_for_value_at">"Nessuna previsione è disponibile per %1$s in questa posizione."</string>
 
-    <string name="mission_plan_notes_optional">"Note (opzionale)"</string>
+    <string name="trip_plan_notes_optional">"Note (opzionale)"</string>
 
-    <string name="mission_plan_open_route_library">"Libreria di percorsi aperti"</string>
+    <string name="trip_plan_open_route_library">"Libreria di percorsi aperti"</string>
 
-    <string name="mission_plan_overnight_optional">"Pernottamento (opzionale)"</string>
+    <string name="trip_plan_overnight_optional">"Pernottamento (opzionale)"</string>
 
-    <string name="mission_plan_overnight_value">"Pernottamento: %1$s"</string>
+    <string name="trip_plan_overnight_value">"Pernottamento: %1$s"</string>
 
-    <string name="mission_plan_plan_each_hiking_day_without_copying_gpx">Pianifica ogni giorno di escursione senza copiare i file GPX</string>
+    <string name="trip_plan_plan_each_hiking_day_without_copying_gpx">Pianifica ogni giorno di escursione senza copiare i file GPX</string>
 
-    <string name="mission_plan_planned_start_hh_mm_optional">"Inizio pianificato (HH:mm, opzionale)"</string>
+    <string name="trip_plan_planned_start_hh_mm_optional">"Inizio pianificato (HH:mm, opzionale)"</string>
 
-    <string name="mission_plan_planned_time">"tempo previsto"</string>
+    <string name="trip_plan_planned_time">"tempo previsto"</string>
 
-    <string name="mission_plan_rain_value">"pioggia %1$d%%"</string>
+    <string name="trip_plan_rain_value">"pioggia %1$d%%"</string>
 
-    <string name="mission_plan_remove">"Rimuovi"</string>
+    <string name="trip_plan_remove">"Rimuovi"</string>
 
-    <string name="mission_plan_route_range">"Campo di rotta • %1$s – %2$s"</string>
+    <string name="trip_plan_route_range">"Campo di rotta • %1$s – %2$s"</string>
 
-    <string name="mission_plan_route_value">"Percorso: %1$s"</string>
+    <string name="trip_plan_route_value">"Percorso: %1$s"</string>
 
 
-    <string name="mission_plan_start_km">"Inizio (km)"</string>
+    <string name="trip_plan_start_km">"Inizio (km)"</string>
 
-    <string name="mission_plan_the_end_must_be_after_the_start">"La fine deve essere dopo l'inizio."</string>
+    <string name="trip_plan_the_end_must_be_after_the_start">"La fine deve essere dopo l'inizio."</string>
 
-    <string name="mission_plan_the_end_must_be_within_this_gpx">"La fine deve essere entro questo GPX."</string>
+    <string name="trip_plan_the_end_must_be_within_this_gpx">"La fine deve essere entro questo GPX."</string>
 
-    <string name="mission_plan_this_day_s_gpx_is_no_longer">"Il GPX di questo giorno non è più disponibile."</string>
+    <string name="trip_plan_this_day_s_gpx_is_no_longer">"Il GPX di questo giorno non è più disponibile."</string>
 
-    <string name="mission_plan_this_gpx_day_has_no_route_distance">"Questo GPX giorno non ha distanza di percorso per il campione."</string>
+    <string name="trip_plan_this_gpx_day_has_no_route_distance">"Questo GPX giorno non ha distanza di percorso per il campione."</string>
 
-    <string name="mission_plan_to_use_the_rest_of_this_gpx">"per usare il resto di questo GPX (%1$s)."</string>
+    <string name="trip_plan_to_use_the_rest_of_this_gpx">"per usare il resto di questo GPX (%1$s)."</string>
 
-    <string name="mission_plan_today">" • TODIO"</string>
+    <string name="trip_plan_today">" • TODIO"</string>
 
-    <string name="mission_plan_today_2">"Oggi"</string>
+    <string name="trip_plan_today_2">"Oggi"</string>
 
-    <string name="mission_plan_try_again">"Prova ancora"</string>
+    <string name="trip_plan_try_again">"Prova ancora"</string>
 
-    <string name="mission_plan_update">"Aggiornamento"</string>
+    <string name="trip_plan_update">"Aggiornamento"</string>
 
-    <string name="mission_plan_updated_value">"Aggiornato %1$s"</string>
+    <string name="trip_plan_updated_value">"Aggiornato %1$s"</string>
 
-    <string name="mission_plan_use_a_24_hour_start_time_like">"Utilizzare un 24 ore di inizio orario come 07:30."</string>
+    <string name="trip_plan_use_a_24_hour_start_time_like">"Utilizzare un 24 ore di inizio orario come 07:30."</string>
 
-    <string name="mission_plan_use_a_calendar_date_like_2026_08">"Utilizzare una data del calendario come 2026-08-12."</string>
+    <string name="trip_plan_use_a_calendar_date_like_2026_08">"Utilizzare una data del calendario come 2026-08-12."</string>
 
-    <string name="mission_plan_value_of_value_weather_samples_could_not">"%1$d di %2$d campioni di tempo non poteva essere caricato."</string>
+    <string name="trip_plan_value_of_value_weather_samples_could_not">"%1$d di %2$d campioni di tempo non poteva essere caricato."</string>
 
-    <string name="mission_plan_view_day_weather">"Vedi il meteo"</string>
+    <string name="trip_plan_view_day_weather">"Vedi il meteo"</string>
 
-    <string name="mission_plan_view_journey">"Vedi il viaggio"</string>
+    <string name="trip_plan_view_journey">"Vedi il viaggio"</string>
 
-    <string name="mission_plan_visibility_value">"visibilità %1$s"</string>
+    <string name="trip_plan_visibility_value">"visibilità %1$s"</string>
 
-    <string name="mission_plan_weather_is_planning_context_not_a_safety">"Il tempo è il contesto di pianificazione, non una decisione di sicurezza. Dati da Open-Meteo.com."</string>
+    <string name="trip_plan_weather_is_planning_context_not_a_safety">"Il tempo è il contesto di pianificazione, non una decisione di sicurezza. Dati da Open-Meteo.com."</string>
 
-    <string name="mission_plan_your_mission_starts_here">"La tua missione inizia qui"</string>
+    <string name="trip_plan_your_trip_starts_here">"Il tuo viaggio inizia qui"</string>
 
-    <string name="mission_profile_add_a_date_and_planned_start_time">"Aggiungi una data e pianificato l'orario di inizio, quindi caricare il tempo di Giorno per posizionare il tempo sulla linea temporale."</string>
+    <string name="trip_profile_add_a_date_and_planned_start_time">"Aggiungi una data e pianificato l'orario di inizio, quindi caricare il tempo di Giorno per posizionare il tempo sulla linea temporale."</string>
 
-    <string name="mission_profile_daily_outlook_value">"Prospettive giornaliere • %1$s"</string>
+    <string name="trip_profile_daily_outlook_value">"Prospettive giornaliere • %1$s"</string>
 
-    <string name="mission_profile_day_value_plan_profile">"Giorno %1$d profilo piano"</string>
+    <string name="trip_profile_day_value_plan_profile">"Giorno %1$d profilo piano"</string>
 
-    <string name="mission_profile_elevation_comes_from_the_gpx_weather_is">L\'altitudine proviene dal GPX. Il meteo viene mostrato solo nei campioni preparati di partenza, metà percorso e arrivo del GPX: tra questi non viene inventato alcun meteo.</string>
+    <string name="trip_profile_elevation_comes_from_the_gpx_weather_is">L\'altitudine proviene dal GPX. Il meteo viene mostrato solo nei campioni preparati di partenza, metà percorso e arrivo del GPX: tra questi non viene inventato alcun meteo.</string>
 
-    <string name="mission_profile_elevation_distance_planned_time">"ELEVAZIONE • DISTENZA • TEMPO DI LAVORO"</string>
+    <string name="trip_profile_elevation_distance_planned_time">"ELEVAZIONE • DISTENZA • TEMPO DI LAVORO"</string>
 
-    <string name="mission_profile_finish_value">"Finitura • %1$s"</string>
+    <string name="trip_profile_finish_value">"Finitura • %1$s"</string>
 
-    <string name="mission_profile_forecast_unavailable_at_this_gpx_location">"Previsione non disponibile in questa posizione GPX."</string>
+    <string name="trip_profile_forecast_unavailable_at_this_gpx_location">"Previsione non disponibile in questa posizione GPX."</string>
 
-    <string name="mission_profile_load_day_weather_to_add_start_midpoint">"Caricare il tempo di Giorno per aggiungere inizio, metàpoint, e finire le condizioni a questo profilo."</string>
+    <string name="trip_profile_load_day_weather_to_add_start_midpoint">"Caricare il tempo di Giorno per aggiungere inizio, metàpoint, e finire le condizioni a questo profilo."</string>
 
-    <string name="mission_profile_loading_planned_weather">"Caricamento in corso del tempo…"</string>
+    <string name="trip_profile_loading_planned_weather">"Caricamento in corso del tempo…"</string>
 
-    <string name="mission_profile_planned_time_unavailable">"tempo previsto non disponibile"</string>
+    <string name="trip_profile_planned_time_unavailable">"tempo previsto non disponibile"</string>
 
-    <string name="mission_profile_start_0_km">"Avviare • 0 km"</string>
+    <string name="trip_profile_start_0_km">"Avviare • 0 km"</string>
 
-    <string name="mission_profile_the_gpx_has_insufficient_elevation_values_so">"Il GPX ha valori di elevazione insufficienti, quindi vengono mostrati solo i marcatori di distanza e di tempo."</string>
+    <string name="trip_profile_the_gpx_has_insufficient_elevation_values_so">"Il GPX ha valori di elevazione insufficienti, quindi vengono mostrati solo i marcatori di distanza e di tempo."</string>
 
-    <string name="mission_profile_this_gpx_day_does_not_contain_enough">Questo giorno GPX non contiene abbastanza punti per un profilo altimetrico.</string>
+    <string name="trip_profile_this_gpx_day_does_not_contain_enough">Questo giorno GPX non contiene abbastanza punti per un profilo altimetrico.</string>
 
-    <string name="mission_profile_value_value_m_scroll_sideways_to_inspect">"%1$d–%2$d m • scorrimento lateralmente per ispezionare il percorso"</string>
+    <string name="trip_profile_value_value_m_scroll_sideways_to_inspect">"%1$d–%2$d m • scorrimento lateralmente per ispezionare il percorso"</string>
 
-    <string name="mission_profile_weather_markers">"MERCANTILI"</string>
+    <string name="trip_profile_weather_markers">"MERCANTILI"</string>
 
-    <string name="mission_timeline_ascent">%1$d m di ascesa</string>
+    <string name="trip_timeline_ascent">%1$d m di ascesa</string>
 
-    <string name="mission_timeline_climb">"Salite!"</string>
+    <string name="trip_timeline_climb">"Salite!"</string>
 
-    <plurals name="mission_unavailable_days"><item quantity="one">%1$d giorno salvato non è disponibile perché il suo percorso GPX non può essere letto. Importa di nuovo il percorso corrispondente prima di inviare quel giorno all\'orologio.</item><item quantity="other">%1$d giorni salvati non sono disponibili perché il loro percorso GPX non può essere letto. Importa di nuovo il percorso corrispondente prima di inviare quei giorni all\'orologio.</item><item quantity="many">%1$d giorni salvati non sono disponibili perché il loro percorso GPX non può essere letto. Importa di nuovo il percorso corrispondente prima di inviare quei giorni all\'orologio.</item></plurals>
-    <string name="mission_weather_midpoint">"Midpoi"</string>
+    <plurals name="trip_unavailable_days"><item quantity="one">%1$d giorno salvato non è disponibile perché il suo percorso GPX non può essere letto. Importa di nuovo il percorso corrispondente prima di inviare quel giorno all\'orologio.</item><item quantity="other">%1$d giorni salvati non sono disponibili perché il loro percorso GPX non può essere letto. Importa di nuovo il percorso corrispondente prima di inviare quei giorni all\'orologio.</item><item quantity="many">%1$d giorni salvati non sono disponibili perché il loro percorso GPX non può essere letto. Importa di nuovo il percorso corrispondente prima di inviare quei giorni all\'orologio.</item></plurals>
+    <string name="trip_weather_midpoint">"Midpoi"</string>
 
     <string name="offline_bundle_a_map_is_required_for_a_phone">"Una mappa è necessaria per un pacchetto telefonico."</string>
 
@@ -3632,7 +3632,7 @@
     <string name="phone_welcome_side_menu">Menu laterale</string>
     <string name="phone_welcome_menu">Tocca il menu in alto a sinistra per gli strumenti dell’orologio, la pianificazione, il Tracciamento dal vivo e le impostazioni.</string>
     <string name="phone_welcome_open_map">Apri mappa</string>
-    <string name="mission_plan_gusts_value">raffiche %1$s</string>
+    <string name="trip_plan_gusts_value">raffiche %1$s</string>
     <string name="hike_time_zone_short">Fuso orario</string>
     <string name="hike_next_stop">Prossima sosta</string>
     <string name="hike_next_stop_gps_weak">Prossima sosta · GPS debole, ultima posizione %1$s fa</string>

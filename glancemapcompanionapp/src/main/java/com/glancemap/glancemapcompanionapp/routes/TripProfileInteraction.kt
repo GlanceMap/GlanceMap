@@ -13,18 +13,18 @@ import androidx.compose.runtime.setValue
 internal class TripProfileInteraction(
     private val totalMeters: Double,
 ) {
-    var window by mutableStateOf(MissionProfileWindow.whole(totalMeters))
+    var window by mutableStateOf(TripProfileWindow.whole(totalMeters))
         private set
-    var drag by mutableStateOf<MissionNightDrag?>(null)
+    var drag by mutableStateOf<TripNightDrag?>(null)
         private set
     private var panning = false
 
-    var profile: List<MissionTripProfileStage> = emptyList()
-    var handles: List<MissionNightHandle> = emptyList()
+    var profile: List<TripOverviewProfileStage> = emptyList()
+    var handles: List<TripNightHandle> = emptyList()
     var selectedDayId: String? = null
     var onSelectDay: (String) -> Unit = {}
-    var onMoveNight: (MissionNightDrag) -> Unit = {}
-    var onDragNight: (MissionNightDrag?) -> Unit = {}
+    var onMoveNight: (TripNightDrag) -> Unit = {}
+    var onDragNight: (TripNightDrag?) -> Unit = {}
     var onGrab: () -> Unit = {}
 
     fun tap(fraction: Float) {
@@ -54,7 +54,7 @@ internal class TripProfileInteraction(
     }
 
     fun reveal(
-        stages: List<MissionTripProfileStage>,
+        stages: List<TripOverviewProfileStage>,
         dayId: String?,
     ) {
         stages.firstOrNull { it.dayId == dayId }?.let { stage ->
@@ -70,7 +70,7 @@ internal class TripProfileInteraction(
         val handle = handles.grabbedAt(window.metersAt(fraction), reachFraction * window.lengthMeters)
         if (handle != null) {
             onGrab()
-            show(MissionNightDrag(handle, handle.tripMeters))
+            show(TripNightDrag(handle, handle.tripMeters))
         } else {
             panning = window.isZoomed(totalMeters)
         }
@@ -94,7 +94,7 @@ internal class TripProfileInteraction(
     }
 
     fun dragEnd() {
-        drag?.takeIf(MissionNightDrag::moved)?.let(onMoveNight)
+        drag?.takeIf(TripNightDrag::moved)?.let(onMoveNight)
         dragCancel()
     }
 
@@ -104,7 +104,7 @@ internal class TripProfileInteraction(
     }
 
     // The map follows the 50 m snapped target, not every pixel of the finger, and hears when the drag ends.
-    private fun show(next: MissionNightDrag?) {
+    private fun show(next: TripNightDrag?) {
         if (next?.targetTripMeters != drag?.targetTripMeters) onDragNight(next)
         drag = next
     }

@@ -8,11 +8,11 @@ import org.junit.Test
 
 class PhoneLibraryGpxChipsTest {
     @Test
-    fun counterChipComesFirstAndMissionsLast() {
-        val chips = phoneLibraryGpxChips(missionsAvailable = true)
+    fun counterChipComesFirstAndTripsLast() {
+        val chips = phoneLibraryGpxChips(tripsAvailable = true)
 
         assertEquals(PhoneLibraryGpxChip.OnMap, chips.first())
-        assertEquals(PhoneLibraryGpxChip.Missions, chips.last())
+        assertEquals(PhoneLibraryGpxChip.Trips, chips.last())
         assertEquals(
             listOf(
                 PhoneLibraryGpxChip.OnMap,
@@ -20,20 +20,20 @@ class PhoneLibraryGpxChipsTest {
                 PhoneLibraryGpxChip.Kind(PhoneLibraryGpxKind.RECORDING),
                 PhoneLibraryGpxChip.Activity(PhoneLibraryActivity.HIKE),
                 PhoneLibraryGpxChip.Activity(PhoneLibraryActivity.BIKE),
-                PhoneLibraryGpxChip.Missions,
+                PhoneLibraryGpxChip.Trips,
             ),
             chips,
         )
-        assertFalse(PhoneLibraryGpxChip.Missions in phoneLibraryGpxChips(missionsAvailable = false))
+        assertFalse(PhoneLibraryGpxChip.Trips in phoneLibraryGpxChips(tripsAvailable = false))
     }
 
     @Test
-    fun missionsTogglesOnAndOffLikeTheOtherChips() {
-        val on = PhoneLibraryBrowseState().toggled(PhoneLibraryGpxChip.Missions)
-        assertTrue(on.isSelected(PhoneLibraryGpxChip.Missions))
+    fun tripsTogglesOnAndOffLikeTheOtherChips() {
+        val on = PhoneLibraryBrowseState().toggled(PhoneLibraryGpxChip.Trips)
+        assertTrue(on.isSelected(PhoneLibraryGpxChip.Trips))
 
-        val off = on.toggled(PhoneLibraryGpxChip.Missions)
-        assertFalse(off.isSelected(PhoneLibraryGpxChip.Missions))
+        val off = on.toggled(PhoneLibraryGpxChip.Trips)
+        assertFalse(off.isSelected(PhoneLibraryGpxChip.Trips))
         assertEquals(PhoneLibraryBrowseState(), off)
     }
 
@@ -52,16 +52,16 @@ class PhoneLibraryGpxChipsTest {
     }
 
     @Test
-    fun aFileChipLeavesTheMissionListAndTurnsItsFilterOn() {
+    fun aFileChipLeavesTheTripListAndTurnsItsFilterOn() {
         val hike = PhoneLibraryGpxChip.Activity(PhoneLibraryActivity.HIKE)
-        // Hike was already on before Missions; the mission list shows it off, and tapping it shows hikes.
-        val inMissions = PhoneLibraryBrowseState(activity = PhoneLibraryActivity.HIKE, missions = true)
-        assertFalse(inMissions.isSelected(hike))
+        // Hike was already on before Trips; the trip list shows it off, and tapping it shows hikes.
+        val inTrips = PhoneLibraryBrowseState(activity = PhoneLibraryActivity.HIKE, trips = true)
+        assertFalse(inTrips.isSelected(hike))
 
-        val tapped = inMissions.toggled(hike)
-        assertFalse(tapped.missions)
+        val tapped = inTrips.toggled(hike)
+        assertFalse(tapped.trips)
         assertEquals(PhoneLibraryActivity.HIKE, tapped.activity)
-        assertNull(PhoneLibraryBrowseState(missions = true).toggled(PhoneLibraryGpxChip.OnMap).kind)
-        assertTrue(PhoneLibraryBrowseState(missions = true).toggled(PhoneLibraryGpxChip.OnMap).onMapOnly)
+        assertNull(PhoneLibraryBrowseState(trips = true).toggled(PhoneLibraryGpxChip.OnMap).kind)
+        assertTrue(PhoneLibraryBrowseState(trips = true).toggled(PhoneLibraryGpxChip.OnMap).onMapOnly)
     }
 }

@@ -1,9 +1,9 @@
 package com.glancemap.glancemapcompanionapp.map.storage
 
 import com.glancemap.glancemapcompanionapp.map.layers.summary
-import com.glancemap.glancemapcompanionapp.routes.MissionPlanDay
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRoute
 import com.glancemap.glancemapcompanionapp.routes.RouteLibrarySummary
+import com.glancemap.glancemapcompanionapp.routes.TripPlanDay
 import com.glancemap.glancemapcompanionapp.testsupport.englishCompanionText
 import com.google.gson.Gson
 import kotlinx.coroutines.runBlocking
@@ -98,21 +98,21 @@ class PhoneOfflineStorageMutableReconciliationTest {
     }
 
     @Test
-    fun missionPlanUsesSourceAndPreservesDifferentTarget() {
-        withMissionRoots(
-            sourcePlan = missionPlanIndex("source"),
-            targetPlan = missionPlanIndex("target"),
+    fun tripPlanUsesSourceAndPreservesDifferentTarget() {
+        withTripRoots(
+            sourcePlan = tripPlanIndex("source"),
+            targetPlan = tripPlanIndex("target"),
         ) { source, target ->
             val result = reconcile(source, target)
             val active =
-                result.files.first { file -> file.relativePath == "mission-plan/mission-plan.json" }
+                result.files.first { file -> file.relativePath == "trip-plan/trip-plan.json" }
             val recovery =
                 result.files.first { file ->
-                    file.relativePath.contains("migration-conflicts/mission-plan/") && file.source != null
+                    file.relativePath.contains("migration-conflicts/trip-plan/") && file.source != null
                 }
 
             val activeName =
-                parseMissionPlan(active.source!!.file.readText())
+                parseTripPlan(active.source!!.file.readText())
                     .days
                     .single()
                     .name
@@ -121,7 +121,7 @@ class PhoneOfflineStorageMutableReconciliationTest {
                 recovery.source!!
                     .file
                     .readText()
-                    .let(::parseMissionPlan)
+                    .let(::parseTripPlan)
                     .days
                     .single()
                     .name
@@ -129,60 +129,60 @@ class PhoneOfflineStorageMutableReconciliationTest {
                 "target",
                 recoveredName,
             )
-            assertTrue(result.missionConflictPreserved)
+            assertTrue(result.tripConflictPreserved)
         }
     }
 
     @Test
-    fun sourceWithoutMissionPlanClearsTargetAndPreservesIt() {
-        withMissionRoots(
+    fun sourceWithoutTripPlanClearsTargetAndPreservesIt() {
+        withTripRoots(
             sourcePlan = null,
-            targetPlan = missionPlanIndex("old target"),
+            targetPlan = tripPlanIndex("old target"),
         ) { source, target ->
             val result = reconcile(source, target)
 
-            assertFalse(result.files.any { file -> file.relativePath == "mission-plan/mission-plan.json" })
+            assertFalse(result.files.any { file -> file.relativePath == "trip-plan/trip-plan.json" })
             assertTrue(
                 result.files.any { file ->
-                    val isMissionRecovery =
-                        file.relativePath.contains("migration-conflicts/mission-plan/")
+                    val isTripRecovery =
+                        file.relativePath.contains("migration-conflicts/trip-plan/")
                     val containsPlan =
                         file.source
                             ?.file
                             ?.readText()
                             ?.contains("old target") == true
-                    isMissionRecovery && containsPlan
+                    isTripRecovery && containsPlan
                 },
             )
         }
     }
 
     @Test
-    fun identicalMissionPlansDoNotCreateConflictCopy() {
-        withMissionRoots(
-            sourcePlan = missionPlanIndex("same"),
-            targetPlan = missionPlanIndex("same"),
+    fun identicalTripPlansDoNotCreateConflictCopy() {
+        withTripRoots(
+            sourcePlan = tripPlanIndex("same"),
+            targetPlan = tripPlanIndex("same"),
         ) { source, target ->
             val result = reconcile(source, target)
 
-            assertFalse(result.missionConflictPreserved)
+            assertFalse(result.tripConflictPreserved)
             assertFalse(
                 result.files.any { file ->
-                    file.relativePath.startsWith("migration-conflicts/mission-plan/")
+                    file.relativePath.startsWith("migration-conflicts/trip-plan/")
                 },
             )
         }
     }
 
     @Test
-    fun storageRoundTripMergesRoutesAndKeepsOldMissionRecoverable() =
+    fun storageRoundTripMergesRoutesAndKeepsOldTripRecoverable() =
         runBlocking {
             val root = createTempDirectory(prefix = "phone-storage-mutable-round-trip-").toFile()
             try {
                 val sd = File(root, "sd")
                 val internal = File(root, "internal")
                 writeRouteLibrary(sd, listOf(route("a", "A"), route("b", "B")), selectedRouteId = "a")
-                writeMissionPlan(sd, missionPlanIndex("V1"))
+                writeTripPlan(sd, tripPlanIndex("V1"))
 
                 val first =
                     PhoneOfflineStorageMigration(sd, internal, File(root, "first.properties"), text)
@@ -201,7 +201,7 @@ class PhoneOfflineStorageMutableReconciliationTest {
                         .routes
                         .map(RouteLibraryRoute::id),
                 )
-                writeMissionPlan(internal, missionPlanIndex("V2"))
+                writeTripPlan(internal, tripPlanIndex("V2"))
                 assertEquals(
                     listOf("a", "b", "c"),
                     routeIndex(reconcile(internal, sd)).routes.map(RouteLibraryRoute::id),
@@ -220,13 +220,13 @@ class PhoneOfflineStorageMutableReconciliationTest {
                 }
                 assertEquals(
                     "V2",
-                    parseMissionPlan(File(sd, "mission-plan/mission-plan.json").readText())
+                    parseTripPlan(File(sd, "trip-plan/trip-plan.json").readText())
                         .days
                         .single()
                         .name,
                 )
                 assertTrue(
-                    File(sd, "migration-conflicts/mission-plan")
+                    File(sd, "migration-conflicts/trip-plan")
                         .walkTopDown()
                         .filter(File::isFile)
                         .any { file -> file.readText().contains("V1") },
@@ -271,17 +271,17 @@ class PhoneOfflineStorageMutableReconciliationTest {
         }
     }
 
-    private fun withMissionRoots(
-        sourcePlan: MissionPlanTestIndex?,
-        targetPlan: MissionPlanTestIndex?,
+    private fun withTripRoots(
+        sourcePlan: TripPlanTestIndex?,
+        targetPlan: TripPlanTestIndex?,
         block: (File, File) -> Unit,
     ) {
-        val root = createTempDirectory(prefix = "phone-storage-mission-").toFile()
+        val root = createTempDirectory(prefix = "phone-storage-trip-").toFile()
         try {
             val source = File(root, "source")
             val target = File(root, "target")
-            sourcePlan?.let { plan -> writeMissionPlan(source, plan) }
-            targetPlan?.let { plan -> writeMissionPlan(target, plan) }
+            sourcePlan?.let { plan -> writeTripPlan(source, plan) }
+            targetPlan?.let { plan -> writeTripPlan(target, plan) }
             block(source, target)
         } finally {
             root.deleteRecursively()
@@ -306,11 +306,11 @@ class PhoneOfflineStorageMutableReconciliationTest {
         )
     }
 
-    private fun writeMissionPlan(
+    private fun writeTripPlan(
         root: File,
-        plan: MissionPlanTestIndex,
+        plan: TripPlanTestIndex,
     ) {
-        File(root, "mission-plan/mission-plan.json").apply {
+        File(root, "trip-plan/trip-plan.json").apply {
             parentFile!!.mkdirs()
             writeText(Gson().toJson(plan))
         }
@@ -329,11 +329,11 @@ class PhoneOfflineStorageMutableReconciliationTest {
             metadataTitle = "Embedded $id",
         )
 
-    private fun missionPlanIndex(name: String): MissionPlanTestIndex =
-        MissionPlanTestIndex(
+    private fun tripPlanIndex(name: String): TripPlanTestIndex =
+        TripPlanTestIndex(
             days =
                 listOf(
-                    MissionPlanDay(
+                    TripPlanDay(
                         id = "day-$name",
                         dayNumber = 1,
                         routeId = "a",
@@ -349,9 +349,9 @@ class PhoneOfflineStorageMutableReconciliationTest {
         return Gson().fromJson(json, RouteLibraryTestIndex::class.java)
     }
 
-    private fun parseMissionPlan(
+    private fun parseTripPlan(
         text: String,
-    ): MissionPlanTestIndex = Gson().fromJson(text, MissionPlanTestIndex::class.java)
+    ): TripPlanTestIndex = Gson().fromJson(text, TripPlanTestIndex::class.java)
 
     private fun readRouteIndex(
         file: File,
@@ -395,8 +395,8 @@ class PhoneOfflineStorageMutableReconciliationTest {
         val selectedRouteId: String? = null,
     )
 
-    private data class MissionPlanTestIndex(
-        val days: List<MissionPlanDay> = emptyList(),
+    private data class TripPlanTestIndex(
+        val days: List<TripPlanDay> = emptyList(),
         val selectedDayId: String? = null,
     )
 

@@ -12,7 +12,7 @@ departure at the bottom left and arrival at the bottom right, with hours between
 total sit just inside the top of the plot at the time the plan reaches them (`PhoneHikeGraphTick.kt`), so
 stops spread them unevenly. Hours after sunset are shaded deep navy, and a sunset during the activity gets an
 orange full-height line with its time in orange on the axis. A route opened from the Library (recordings included) starts now when it has no
-start or one on a day already over; a start later today or on a future day is kept, and a mission day keeps
+start or one on a day already over; a start later today or on a future day is kept, and a trip day keeps
 its planned date and start (`phoneHikePlanStartingNow`). The start moves from one
 control, the handle under the graph (slide, or the arrows for 15-minute steps; saved on release). The pace
 follows a per-plan Hike/Bike choice, kept with the plan. "Arrive by" works the start back from the planned
@@ -31,11 +31,11 @@ Weather is explicitly requested at the start, midpoint, finish and checkpoint po
 eight locations with at most two requests at once (`PhoneHikeWeatherSample.kt`); a location that fails is
 left out and the forecast is marked partial. Each location uses the existing 30-minute
 cache and stale fallback. When a tab's route shows and it has no forecasts yet, the forecasts already saved
-near those locations fill it without any request (`savedPhoneHikeWeatherSamples`), so a mission day whose weather
+near those locations fill it without any request (`savedPhoneHikeWeatherSamples`), so a trip day whose weather
 was downloaded in its plan shows it as soon as it opens; older than 30 minutes, they show as stale. "Near" is
 `WeatherForecastRepository.savedNear`: within 250 m and, when both heights are known, 30 m of height
-(`SAVED_NEAR_MAX_METERS`, `SAVED_NEAR_MAX_ELEVATION_METERS`), because a mission day samples the nearest GPX point
-and the Activity a point between two. A mission day opened in its plan likewise uses a fresh forecast saved nearby,
+(`SAVED_NEAR_MAX_METERS`, `SAVED_NEAR_MAX_ELEVATION_METERS`), because a trip day samples the nearest GPX point
+and the Activity a point between two. A trip day opened in its plan likewise uses a fresh forecast saved nearby,
 from the Activity say, before asking the network; its refresh button always asks. The visualization uses the nearest expected route sample and nearest
 hourly forecast, as an approximation, not spatial or temporal interpolation. A missing sample,
 missing condition, or uncovered forecast time produces an uncolored region. Colored regions and
@@ -74,7 +74,7 @@ Every GPX tab gets the same header and chip, whatever the GPX's source: a Librar
 in storage, or one received from the watch. The tab key tells them apart (`phoneHikeGpxFile` reads `gpx/folder:` and
 `received/` keys), so the Activity does not need the Library list.
 
-The Activity is laid out so the half-open panel reaches the profile: a mission day's slim **All days** line, one
+The Activity is laid out so the half-open panel reaches the profile: a trip day's slim **All days** line, one
 header row (departure, walking time and arrival; the weather button; the phone-navigation icon; a three-dot menu),
 the cursor line with **Add** at its end, then the graph. **Add** adds a checkpoint or break at the cursor, or a
 checkpoint on the map, right above the profile used to place it (`PhoneHikeStopAdd.kt`). The route numbers
@@ -82,9 +82,9 @@ checkpoint on the map, right above the profile used to place it (`PhoneHikeStopA
 start under the start slider. The three-dot menu (`PhoneHikeActivityMenu.kt`) holds Make this Today's activity, on a
 previewed route, and the Hike / Bike pacing with its pace.
 
-**Send to Watch** is a button at the bottom of every GPX activity tab, beside Plan as a mission, while the watch is
-enabled; it shows a spinner while a mission day is cut for the watch (`PhoneHikeBottomActions.kt`). It sends
-what the tab shows: the whole GPX, the planned mission day cut from it, or the folder or received file itself
+**Send to Watch** is a button at the bottom of every GPX activity tab, beside Plan as a trip, while the watch is
+enabled; it shows a spinner while a trip day is cut for the watch (`PhoneHikeBottomActions.kt`). It sends
+what the tab shows: the whole GPX, the planned trip day cut from it, or the folder or received file itself
 (`PhoneHikeWatchSend.kt`). A day is recognised by its route, start and length. The old briefing card that held this button is gone: live progress is in the
 guidance card, and watch progress is on its own screen.
 
@@ -92,15 +92,15 @@ guidance card, and watch progress is on its own screen.
 another route is guided or being prepared, whose guidance card then shows its own Pause and Stop
 (`PhoneHikePlanHeader.kt`, `phoneHikeStartState`).
 
-**Plan as a mission** is a small chip at the bottom of a tab showing a whole GPX, after Send to Watch. A folder or received GPX is
-saved to the Library first, as Save does there, because a mission's days point at Library routes; a received copy
-keeps its export id, so the Library lists it once. On a mission day the bottom shows **All days** and **Done** instead;
-All days opens that adventure's Mission tab with all its days. The Plan as a mission
+**Plan as a trip** is a small chip at the bottom of a tab showing a whole GPX, after Send to Watch. A folder or received GPX is
+saved to the Library first, as Save does there, because a trip's days point at Library routes; a received copy
+keeps its export id, so the Library lists it once. On a trip day the bottom shows **All days** and **Done** instead;
+All days opens that trip's Trip tab with all its days. The Plan as a trip
 dialog asks for the name (the route title), the hiking days (about seven planned hours each to start, 1 to 30),
 the start date (the activity's date), and how to split the GPX (estimated walking time by default, distance,
-or elevation gain). Create adds a one-hiker adventure with those dated days and the activity's start time to
-Mission Plan, then splits the GPX using the saved preference, just as when loading one GPX for a whole adventure
-(`MissionPlanViewModel.createAdventureFromRoute`), then opens its Mission tab. A failure is shown under the chip.
+or elevation gain). Create adds a one-hiker trip with those dated days and the activity's start time to
+Trip Plan, then splits the GPX using the saved preference, just as when loading one GPX for a whole trip
+(`TripPlanViewModel.createTripFromRoute`), then opens its Trip tab. A failure is shown under the chip.
 
 The weather icon shows when the loaded forecasts were fetched (the oldest of them) as a clock time under the cloud,
 with the weekday added when it is not today, and in the error colour when an older saved forecast is shown; the

@@ -56,15 +56,15 @@ cache.
 MapLibre retains prepared features for unchanged overlays for the life of a style; the full source
 is still submitted on each overlay update.
 
-The phone's Routes Library shows a Missions section with a folder for each mission with an
+The phone's Routes Library shows a Trips section with a folder for each trip with an
 available hiking GPX. Days link to their existing GPX source and distance range. Opening a day uses
-the existing mission-stage GPX path and opens a Hike tab. The library does not copy the source GPX.
+the existing trip-stage GPX path and opens a Hike tab. The library does not copy the source GPX.
 
-The POI Library's Checkpoints section also shows overnight stops from missions. An overnight
+The POI Library's Checkpoints section also shows overnight stops from trips. An overnight
 appears when its hiking day has an accommodation selected or a saved legacy stay name, and the
 planner has no outstanding stop review. Suggested splits, days without hiking GPX, and days
 marked as having no stay are omitted. Checkpoint coordinates come from the planned stage finish
-used by the Mission map. Reviewing an edited stay, moving a stage finish, or deleting a mission
+used by the Trip map. Reviewing an edited stay, moving a stage finish, or deleting a trip
 updates the library without writing POIs. Reusing a night starts a checkpoint draft in the open hike.
 
 ## Ownership Rules

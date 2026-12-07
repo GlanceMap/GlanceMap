@@ -34,7 +34,7 @@ internal fun PhoneLibraryScreen(
     actions: PhoneLibraryActions,
     filter: PhoneLibraryFilter,
     searchOpen: Boolean = false,
-    checkpointsContent: @Composable (PhoneLibraryMissionPoiFolders) -> Unit = {},
+    checkpointsContent: @Composable (PhoneLibraryTripPoiFolders) -> Unit = {},
 ) {
     val model: PhoneLibraryViewModel = viewModel(factory = PhoneLibraryViewModel.Factory)
     val local by model.uiState.collectAsStateWithLifecycle()
@@ -102,12 +102,12 @@ internal fun LibraryPanelContent(
     mapState: MapToolsPanelState,
     mapActions: MapToolsPanelActions,
     actions: PhoneLibraryActions,
-    checkpointsContent: @Composable (PhoneLibraryMissionPoiFolders) -> Unit = {},
+    checkpointsContent: @Composable (PhoneLibraryTripPoiFolders) -> Unit = {},
 ) {
     var browse by rememberSaveable(stateSaver = phoneLibraryBrowseSaver) { mutableStateOf(PhoneLibraryBrowseState()) }
     var checkpointsOpen by rememberSaveable { mutableStateOf(false) }
-    val missions = actions.missions
-    val showMissions = browse.missions && state.filter == PhoneLibraryFilter.GPX && missions != null
+    val trips = actions.trips
+    val showTrips = browse.trips && state.filter == PhoneLibraryFilter.GPX && trips != null
     var selectedKey by rememberSaveable { mutableStateOf<String?>(null) }
     var moveKeys by rememberSaveable { mutableStateOf<List<String>?>(null) }
     var selectedKeys by rememberSaveable { mutableStateOf<List<String>?>(null) }
@@ -154,8 +154,8 @@ internal fun LibraryPanelContent(
     }
     BackHandler(enabled = browse.folderId != null) { browse = state.organization.parentBrowse(browse) }
     BackHandler(enabled = checkpointsOpen && state.filter == PhoneLibraryFilter.POIS) { checkpointsOpen = false }
-    BackHandler(enabled = showMissions) { browse = browse.copy(missions = false) }
-    LaunchedEffect(showMissions) { if (showMissions) selectedKeys = null }
+    BackHandler(enabled = showTrips) { browse = browse.copy(trips = false) }
+    LaunchedEffect(showTrips) { if (showTrips) selectedKeys = null }
     BackHandler(enabled = selectedKeys != null) { selectedKeys = null }
     LaunchedEffect(state.filter) { selectedKeys = null }
     val selection =
@@ -180,7 +180,7 @@ internal fun LibraryPanelContent(
             PhoneLibraryBrowserActions(
                 onBrowse = { browse = it },
                 onCheckpoints = { checkpointsOpen = true },
-                missionsAvailable = missions != null,
+                tripsAvailable = trips != null,
             ) { item ->
                 // A POI file opens like a folder, onto its categories.
                 if (item is PhoneLibraryItem.Pois) {
@@ -196,7 +196,7 @@ internal fun LibraryPanelContent(
         )
     val listState = state.copy(items = visible)
     val folderHost = PhoneLibraryFolderRowHost(state, mapState, mapActions, rowActions)
-    val menuState = listState.takeIf { !showMissions && libraryListMenuShown(it.filter) }
+    val menuState = listState.takeIf { !showTrips && libraryListMenuShown(it.filter) }
     PublishLibraryListMenu(menuState, mapState, mapActions, actions, browser)
     Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
         if (checkpointsOpen && state.filter == PhoneLibraryFilter.POIS) {
@@ -206,15 +206,15 @@ internal fun LibraryPanelContent(
                 section = browse.poiSection,
                 onSection = { browse = browse.copy(poiSection = it) },
             ) { checkpointsOpen = false }
-            // A mission's POI folder opens like any other folder; Back returns to the POIs list.
-            val missionFolders =
-                phoneLibraryMissionPoiFolders(missions, folderHost) { folder ->
+            // A trip's POI folder opens like any other folder; Back returns to the POIs list.
+            val tripFolders =
+                phoneLibraryTripPoiFolders(trips, folderHost) { folder ->
                     checkpointsOpen = false
                     browse = PhoneLibraryBrowseState(folderId = folder.id, offlineSection = browse.offlineSection)
                 }
-            Box(Modifier.weight(1f)) { checkpointsContent(missionFolders) }
-        } else if (showMissions) {
-            LibraryMissionRoutes(missions, folderHost, browse) { browse = it }
+            Box(Modifier.weight(1f)) { checkpointsContent(tripFolders) }
+        } else if (showTrips) {
+            LibraryTripRoutes(trips, folderHost, browse) { browse = it }
         } else {
             LibraryBrowserWithAdd(listState, mapState, mapActions, rowActions, browser)
         }

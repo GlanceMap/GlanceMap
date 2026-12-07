@@ -28,7 +28,7 @@ internal data class PhoneMapPointSelectionMarker(
     /** Text drawn on the marker where its kind shows one, such as a checkpoint's route number. */
     val label: String? = null,
     val isDraggedMeasurementEndpoint: Boolean = false,
-    /** Replaces the kind's colour, such as a mission night drawn in its day's stage colour. */
+    /** Replaces the kind's colour, such as a trip night drawn in its day's stage colour. */
     val colorArgb: Int? = null,
 )
 
@@ -41,7 +41,7 @@ internal enum class PhoneMapPointSelectionMarkerKind(
     HIKE_INSPECTION(label = "◆", colorArgb = 0xFF7C3AED.toInt()),
     CHECKPOINT(label = "⚑", colorArgb = 0xFF15803D.toInt()),
 
-    /** A mission night stop: a crescent moon in a ring, as on the trip profile. */
+    /** A trip night stop: a crescent moon in a ring, as on the trip profile. */
     NIGHT(label = "", colorArgb = 0xFF15803D.toInt()),
     POINT_A(label = "A", colorArgb = TrailGreen40.toArgb()),
     POINT_B(label = "B", colorArgb = TrailGreen40.toArgb()),

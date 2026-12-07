@@ -21,7 +21,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.library.PhoneLibraryMissionPoiFolders
+import com.glancemap.glancemapcompanionapp.library.PhoneLibraryTripPoiFolders
 import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceMessage
 import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidancePanel
 import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceSessionStore
@@ -146,7 +146,7 @@ internal fun PhoneHikeWorkspace(
                     selected.elevationMeters?.let { hikeElevation(it, metric) },
                 ).joinToString("  ·  ")
             val cursorForecast = arrival?.let { lookup.at(selected, it, zone) }?.outlook
-            routeActions.onMissionOverview?.let { PhoneHikeMissionDayLine(routeActions.missionDay?.dayTitle(), it) }
+            routeActions.onTripOverview?.let { PhoneHikeTripDayLine(routeActions.tripDay?.dayTitle(), it) }
             val sunset = summary?.sunset
             val issue =
                 phoneHikeScheduleIssue(savedDeparture, finish, Instant.ofEpochMilli(nowMillis), zone, ui.weather)
@@ -332,7 +332,7 @@ internal fun PhoneHikeWorkspace(
                 onAttribution = { runCatching { uriHandler.openUri("https://open-meteo.com/") } },
             )
             if (!ui.data.previewSelected) PhoneGuidancePanel()
-            PhoneHikeBottomActions(routeActions, phoneHikeMissionRoute(model, timeline, departure, zone, metric))
+            PhoneHikeBottomActions(routeActions, phoneHikeTripRoute(model, timeline, departure, zone, metric))
             footer()
             if (bestStartOpen) {
                 PhoneHikeBestStartDialog(
@@ -412,7 +412,7 @@ internal fun PhoneHikeWorkspace(
 @Composable
 internal fun PhoneHikeCheckpointLibrary(
     controller: PhoneHikeViewModel,
-    missionFolders: PhoneLibraryMissionPoiFolders,
+    tripFolders: PhoneLibraryTripPoiFolders,
     onOpenHike: () -> Unit,
 ) {
     val ui by controller.state.collectAsStateWithLifecycle()
@@ -422,11 +422,11 @@ internal fun PhoneHikeCheckpointLibrary(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(stringResource(R.string.hike_checkpoints), style = MaterialTheme.typography.titleMedium)
-        if (missionFolders.isEmpty && plans.values.flatten().all { it.checkpoints.isEmpty() }) {
+        if (tripFolders.isEmpty && plans.values.flatten().all { it.checkpoints.isEmpty() }) {
             Text(stringResource(R.string.hike_no_checkpoints))
         }
-        // Each mission's nights sit in its POI folder, shown and toggled like any other Library folder.
-        missionFolders.rows()
+        // Each trip's nights sit in its POI folder, shown and toggled like any other Library folder.
+        tripFolders.rows()
         plans.forEach { (routeId, entries) ->
             val checkpoints = entries.flatMap { it.checkpoints }.distinctBy { it.id }
             if (checkpoints.isNotEmpty()) {
