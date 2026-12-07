@@ -48,7 +48,6 @@
 
 
 
-    <string name="map_live_route_target_gap">Die Route endet %1$s von der Markierung entfernt.</string>
 
 
 
@@ -64,4 +63,7 @@
 
 
 
+    <string name="map_live_route_start_over">Neu beginnen</string>
+    <string name="map_start_point_source_point">Punkt</string>
+    <string name="map_start_point_source_gps">GPS</string>
 </resources>

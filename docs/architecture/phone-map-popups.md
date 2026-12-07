@@ -164,7 +164,12 @@ clears that consent. Other local routing errors stay local.
 
 The active route is drawn through the map's GPX overlay. The result card shows distance,
 ascent, descent, and estimated time in one row. Estimated time uses the phone pacing settings.
-The next row has Lock route and Save route. Locking holds the exact preview and pauses new
-calculations while the user pans, zooms or recenters. Unlocking resumes routing to the pointer.
-Turning Live Routing off clears the lock. The card flags a gap of 100 m or more between the
-route's endpoint and the original target. Save route stores the preview's GPX in the Route Library.
+Once a route exists, the card has exactly two rows, the stats and one row of controls
+(`PhoneLiveRouteActions.kt`), so it keeps one height while routes are found. The controls are a Point | GPS
+start switch, a lock icon, a start-over icon and Save route. While the next route is found, the
+start-over arrow spins as the loading sign and lock and save are off; there is no status line. Locking
+holds the exact preview and pauses new calculations while the user pans, zooms or recenters. Unlocking
+resumes routing to the pointer. Start over drops the lock and any picked start, so routing restarts from
+GPS to the pointer. Turning Live Routing off clears the lock. The card does not flag a gap between the
+route's endpoint and the pointer; the drawn line shows it. Save route stores the preview's GPX in the
+Route Library.

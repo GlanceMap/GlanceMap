@@ -28,7 +28,6 @@ import com.glancemap.glancemapcompanionapp.map.location.PhoneMapPickedStartState
 import com.glancemap.glancemapcompanionapp.map.measure.formatPhoneMapElevation
 import com.glancemap.glancemapcompanionapp.map.measure.formatPhoneMapMeasuredDistance
 import com.glancemap.glancemapcompanionapp.map.overlays.PhoneMapStartPointRow
-import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPlaceActionRow
 import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPopupAction
 import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPopupStat
 import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapResultCard
@@ -52,10 +51,10 @@ internal fun BoxScope.PhoneLiveRouteCard(
     saveScope: CoroutineScope,
     startPoint: PhoneMapPickedStartState? = null,
 ) {
-    val saveAction = rememberLiveRouteSaveAction(state?.preview, saveScope)
-    if (state == null) return
     // While the next route is found, the last one stays with its buttons off, so the card keeps its place.
-    val preview = state.preview ?: state.previousPreview
+    val preview = state?.preview ?: state?.previousPreview
+    val saveAction = rememberLiveRouteSaveAction(preview, saveScope)
+    if (state == null) return
     val title = stringResource(R.string.map_layer_live_routing)
     PhoneMapResultCard(
         title = title,
@@ -74,27 +73,18 @@ internal fun BoxScope.PhoneLiveRouteCard(
             },
         content = {
             val waitingForGps = state.status == R.string.map_live_route_waiting_for_gps
-            // "Waiting GPS" sits in one row with Pick point; a picked start keeps its row until changed.
-            startPoint?.let { PhoneMapStartPointRow(it, it.control(gpsAvailable = !waitingForGps)) }
-            if (preview != null && state.preview == null) {
-                LiveRouteCalculating()
-                PhoneMapPlaceActionRow(
-                    actions = listOf(PhoneMapPopupAction(stringResource(R.string.map_live_route_lock), {}, false)),
-                    primary = PhoneMapPopupAction(stringResource(R.string.map_live_route_save), {}, false),
-                )
-            } else if (preview != null) {
-                LiveRouteEndpointWarning(preview.targetGapMeters, isMetric)
-                val lockLabel = if (state.isLocked) R.string.map_live_route_unlock else R.string.map_live_route_lock
-                val lockAction =
-                    state.toggleLock?.let {
-                        PhoneMapPopupAction(label = stringResource(lockLabel), onClick = it)
-                    }
-                PhoneMapPlaceActionRow(actions = listOfNotNull(lockAction), primary = saveAction)
-            } else if (state.isCalculating) {
-                LiveRouteCalculating()
+            if (preview != null) {
+                // Stats and one row of controls in every state, so the card never changes height.
+                LiveRouteActionRow(state, startPoint, saveAction, calculating = state.preview == null)
             } else {
-                // The start-point row already says "Waiting GPS".
-                LiveRouteStatus(state.status.takeUnless { waitingForGps && startPoint != null })
+                // "Waiting GPS" sits in one row with Pick point; a picked start keeps its row until changed.
+                startPoint?.let { PhoneMapStartPointRow(it, it.control(gpsAvailable = !waitingForGps)) }
+                if (state.isCalculating) {
+                    LiveRouteCalculating()
+                } else {
+                    // The start-point row already says "Waiting GPS".
+                    LiveRouteStatus(state.status.takeUnless { waitingForGps && startPoint != null })
+                }
             }
         },
     )
@@ -194,23 +184,5 @@ private fun LiveRouteCalculating() {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
         Text(stringResource(R.string.map_live_route_calculating), style = MaterialTheme.typography.bodyMedium)
-    }
-}
-
-@Composable
-private fun LiveRouteEndpointWarning(
-    gapMeters: Double,
-    isMetric: Boolean,
-) {
-    if (gapMeters >= LIVE_ROUTE_TARGET_GAP_METERS) {
-        Text(
-            text =
-                stringResource(
-                    R.string.map_live_route_target_gap,
-                    formatPhoneMapMeasuredDistance(gapMeters, isMetric),
-                ),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }

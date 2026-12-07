@@ -24,7 +24,6 @@
 
     <string name="map_live_route_saving">Risparmio …</string>
 
-    <string name="map_live_route_target_gap">Il percorso termina a %1$s dal puntatore.</string>
 
     <string name="map_live_route_title">Strada del live %1$s</string>
 
@@ -36,4 +35,7 @@
     <string name="map_start_point_cancel">Annulla</string>
     <string name="map_start_point_picked">Partenza: punto scelto</string>
     <string name="map_start_point_use_gps">Usa GPS</string>
+    <string name="map_live_route_start_over">Ricomincia</string>
+    <string name="map_start_point_source_point">Punto</string>
+    <string name="map_start_point_source_gps">GPS</string>
 </resources>

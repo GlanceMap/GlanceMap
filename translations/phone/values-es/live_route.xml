@@ -24,7 +24,6 @@
 
     <string name="map_live_route_saving">Salvación…</string>
 
-    <string name="map_live_route_target_gap">La ruta termina a %1$s del marcador.</string>
 
     <string name="map_live_route_title">Ruta en vivo %1$s</string>
 
@@ -32,4 +31,7 @@
 
     <string name="map_live_route_waiting_for_gps">Esperando GPS</string>
 
+    <string name="map_live_route_start_over">Empezar de nuevo</string>
+    <string name="map_start_point_source_point">Punto</string>
+    <string name="map_start_point_source_gps">GPS</string>
 </resources>

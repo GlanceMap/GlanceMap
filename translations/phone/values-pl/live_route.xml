@@ -24,7 +24,6 @@
 
     <string name="map_live_route_saving">Oszczędność …</string>
 
-    <string name="map_live_route_target_gap">Trasa kończy się %1$s od wskaźnika.</string>
 
     <string name="map_live_route_title">Trasa na żywo %1$s</string>
 
@@ -32,4 +31,7 @@
 
     <string name="map_live_route_waiting_for_gps">Czekam na GPS</string>
 
+    <string name="map_live_route_start_over">Zacznij od nowa</string>
+    <string name="map_start_point_source_point">Punkt</string>
+    <string name="map_start_point_source_gps">GPS</string>
 </resources>

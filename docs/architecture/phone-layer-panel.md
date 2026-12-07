@@ -145,7 +145,9 @@ in the same row, and live distance shows the same row under its chips (`PhoneMap
 After Pick point, the next map tap becomes the start (`PhoneMapPickedStartState.pickAt`, checked first in
 `handlePhoneMapTap`). Live routing then starts from that point and live distance measures from it, with
 its dashed guide starting there. The picked start never switches back to GPS on its own, even when a fix
-returns: its row stays with **Pick point** (pick again) and **Use GPS**. GPS acquisition is unchanged; only
+returns: its row stays with **Pick point** (pick again) and **Use GPS**. Once a route shows, the live route
+card folds these into its **Point | GPS** switch; while picking, its control row shows the picking hint and
+Cancel instead. GPS acquisition is unchanged; only
 the origin handed to live routing and live distance changes. The picked start survives rotation but not
 leaving the map screen. The 3D terrain view keeps the GPS origin.
 
