@@ -7,7 +7,7 @@
     <string name="map_live_route_calculating">Finding a route to the pointer…</string>
     <string name="map_live_route_download_packs">Download routing data for this area in the Library.</string>
     <string name="map_live_route_enable_online_fallback">Enable online fallback</string>
-    <string name="map_live_route_online_fallback_description">Routing packs are missing here. Online fallback sends your location and pointer to BRouter while this preview is open.</string>
+    <string name="map_live_route_online_fallback_description">Routing packs are missing here. Online fallback sends your location and pointer to BRouter wherever packs are missing. You can turn it off in GPX creation settings.</string>
     <string name="map_live_route_save">Save route</string>
     <string name="map_live_route_lock">Lock route</string>
     <string name="map_live_route_unlock">Unlock route</string>

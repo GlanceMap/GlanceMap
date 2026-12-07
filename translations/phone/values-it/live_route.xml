@@ -10,11 +10,11 @@
 
     <string name="map_live_route_download_packs">Scarica i dati di routing per questa area nella Biblioteca.</string>
 
-    <string name="map_live_route_enable_online_fallback">Attivare il ricaduta online</string>
+    <string name="map_live_route_enable_online_fallback">Attiva il fallback online</string>
 
     <string name="map_live_route_lock">Bloccare la rotta</string>
 
-    <string name="map_live_route_online_fallback_description">Qui mancano i pacchetti di routing. Finché questa anteprima è aperta, il fallback online invia la tua posizione e il puntatore a BRouter.</string>
+    <string name="map_live_route_online_fallback_description">Qui mancano i pacchetti di routing. Il fallback online invia la tua posizione e il puntatore a BRouter dove mancano i pacchetti. Puoi disattivarlo nelle impostazioni Creazione GPX.</string>
 
     <string name="map_live_route_retry_save">Salvare fallita · Retry</string>
 

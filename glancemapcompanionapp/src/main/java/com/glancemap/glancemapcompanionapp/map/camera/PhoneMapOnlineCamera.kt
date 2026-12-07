@@ -129,6 +129,11 @@ internal fun ObserveOnlineLiveMapPosition(
                         currentLocation?.let { user ->
                             PhoneMapCoordinate(user.latitude, user.longitude)
                         },
+                    metersPerScreenPixel =
+                        runCatching {
+                            activeMap.projection.getMetersPerPixelAtLatitude(target.latitude) /
+                                activeMapView.pixelRatio
+                        }.getOrNull(),
                 ),
             )
             if (markerAnchorChanged) {

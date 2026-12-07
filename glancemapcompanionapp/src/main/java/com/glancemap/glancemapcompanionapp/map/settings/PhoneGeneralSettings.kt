@@ -92,6 +92,13 @@ internal class PhoneGeneralSettingsPreferences(
         preferences.edit().putBoolean(KEY_ONLINE_ROUTING_ENABLED, enabled).apply()
     }
 
+    /** Live routing may ask BRouter online where routing packs are missing; off until the user turns it on. */
+    fun isLiveRouteOnlineFallbackEnabled(): Boolean = preferences.getBoolean(KEY_LIVE_ROUTE_ONLINE_FALLBACK, false)
+
+    fun setLiveRouteOnlineFallbackEnabled(enabled: Boolean) {
+        preferences.edit().putBoolean(KEY_LIVE_ROUTE_ONLINE_FALLBACK, enabled).apply()
+    }
+
     fun save(settings: PhoneGeneralSettings): PhoneGeneralSettings {
         val normalized = settings.normalized()
         preferences
@@ -121,6 +128,7 @@ internal class PhoneGeneralSettingsPreferences(
         const val KEY_RESTING_KCAL = "resting_kcal_per_day"
         const val KEY_ONLINE_SEARCH_ENABLED = "online_search_enabled"
         const val KEY_ONLINE_ROUTING_ENABLED = "online_routing_enabled"
+        const val KEY_LIVE_ROUTE_ONLINE_FALLBACK = "live_route_online_fallback_enabled"
     }
 }
 

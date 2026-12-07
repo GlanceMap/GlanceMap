@@ -13,8 +13,11 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import kotlin.math.PI
+import kotlin.math.ceil
+import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.ln
+import kotlin.math.log2
 import kotlin.math.tan
 
 internal const val PHONE_ONLINE_DEM_TILE_URL =
@@ -23,6 +26,7 @@ internal const val PHONE_ONLINE_DEM_ATTRIBUTION_URL =
     "https://github.com/tilezen/joerd/blob/master/docs/attribution.md"
 internal const val PHONE_ONLINE_DEM_TILE_SIZE = 256
 private const val ONLINE_DEM_READING_ZOOM = 14
+private const val ONLINE_DEM_EARTH_CIRCUMFERENCE_METERS = 40_075_016.686
 private const val ONLINE_DEM_MERCATOR_LIMIT = 85.05112878
 private const val ONLINE_DEM_CACHE_ENTRIES = 32
 private const val ONLINE_DEM_PARALLEL_LOADS = 4
@@ -75,6 +79,25 @@ internal fun phoneOnlineDemPoint(
         pixelX = (worldX - tileX) * PHONE_ONLINE_DEM_TILE_SIZE - 0.5,
         pixelY = (worldY - tileY) * PHONE_ONLINE_DEM_TILE_SIZE - 0.5,
     )
+}
+
+/**
+ * The coarsest online DEM zoom whose pixels are no larger than one screen pixel at [latitude], so a zoomed-out
+ * map reads its centre from a few large tiles instead of downloading a new detailed tile at every step. Hiking
+ * scales still read the detailed tiles, and so does a map that does not know its scale.
+ */
+internal fun phoneOnlineDemReadingZoom(
+    latitude: Double,
+    metersPerScreenPixel: Double?,
+): Int {
+    val zoomZeroPixelMeters =
+        ONLINE_DEM_EARTH_CIRCUMFERENCE_METERS * cos(latitude * PI / 180.0) / PHONE_ONLINE_DEM_TILE_SIZE
+    val ratio = zoomZeroPixelMeters / (metersPerScreenPixel ?: return ONLINE_DEM_READING_ZOOM)
+    return if (ratio.isFinite() && ratio > 0.0) {
+        ceil(log2(ratio)).toInt().coerceIn(0, ONLINE_DEM_READING_ZOOM)
+    } else {
+        ONLINE_DEM_READING_ZOOM
+    }
 }
 
 internal fun phoneTerrariumElevation(argb: Int): Double? {

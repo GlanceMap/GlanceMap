@@ -54,6 +54,20 @@ class PhoneMapLiveElevationCaptureTest {
     }
 
     @Test
+    fun `an online reading logs the DEM zoom it read`() =
+        runBlocking {
+            phoneMapLiveElevationReading(PhoneMapLiveElevationSource.ONLINE_DEM, sink, demZoom = 9) {
+                clock += 40L
+                812.0
+            }
+
+            assertEquals(
+                "event=live_elevation source=online_dem outcome=found wait_ms=40 dem_zoom=9",
+                lines.single(),
+            )
+        }
+
+    @Test
     fun `nothing is logged without a capture`() =
         runBlocking {
             active = false

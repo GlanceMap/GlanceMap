@@ -202,6 +202,7 @@ internal fun PhoneGpxToolsSettings(onOpenAdvanced: () -> Unit) {
         checked = options.allowFerries,
         onCheckedChange = { onChange(options.copy(allowFerries = it)) },
     )
+    PhoneLiveRouteOnlineFallbackToggle()
     if (profile != PhoneActivityProfile.BIKE) {
         MapToolsSettingsSection(
             title = stringResource(R.string.phone_route_advanced_hike),
@@ -261,5 +262,21 @@ private fun <T> PhoneRouteOptionPicker(
         selectedLabel = labelled.firstOrNull { it.first == selected }?.second ?: selected.toString(),
         options = labelled,
         onSelect = onSelect,
+    )
+}
+
+/** GPX creation > Live routing online fallback, also turned on from the live routing card. */
+@Composable
+private fun PhoneLiveRouteOnlineFallbackToggle() {
+    val context = LocalContext.current
+    val preferences = remember(context) { PhoneGeneralSettingsPreferences(context) }
+    var enabled by remember(preferences) { mutableStateOf(preferences.isLiveRouteOnlineFallbackEnabled()) }
+    MapToolsMapsToggle(
+        label = stringResource(R.string.phone_route_live_online_fallback),
+        checked = enabled,
+        onCheckedChange = {
+            enabled = it
+            preferences.setLiveRouteOnlineFallbackEnabled(it)
+        },
     )
 }

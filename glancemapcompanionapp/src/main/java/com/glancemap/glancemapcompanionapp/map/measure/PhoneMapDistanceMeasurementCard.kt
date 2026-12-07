@@ -6,6 +6,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import com.glancemap.glancemapcompanionapp.R
@@ -13,9 +14,10 @@ import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPopupStat
 import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapResultCard
 import com.glancemap.glancemapcompanionapp.map.terrain.PhoneElevationRepository
 import com.glancemap.glancemapcompanionapp.map.terrain.PhoneOnlineElevationRepository
-import com.glancemap.glancemapcompanionapp.map.terrain.phoneMapElevationAt
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Composable
@@ -63,23 +65,30 @@ private fun phoneMapMeasurementElevations(
     var elevations by remember(measurement, terrainDataVersion, local, online) {
         mutableStateOf<Pair<Double?, Double?>?>(null)
     }
+    // Outlives each reading, so dragging an end point within its tile does not restart that tile's download.
+    val loadScope = rememberCoroutineScope()
+    val loads = remember(online, loadScope) { online?.let { PhoneMapMeasurementElevationLoads(loadScope, it) } }
     LaunchedEffect(measurement, terrainDataVersion, local, online) {
-        elevations =
+        val localElevations =
             withContext(Dispatchers.IO) {
                 val first = local.elevationAt(measurement.first.latitude, measurement.first.longitude)
                 ensureActive()
                 val second = local.elevationAt(measurement.second.latitude, measurement.second.longitude)
                 first to second
             }
-        val localElevations = elevations
-        if (localElevations?.first == null && online != null) {
-            val first = phoneMapElevationAt(measurement.first, local, online)
-            elevations = first to localElevations?.second
-        }
-        ensureActive()
-        if (localElevations?.second == null && online != null) {
-            val second = phoneMapElevationAt(measurement.second, local, online)
-            elevations = elevations?.first to second
+        elevations = localElevations
+        val onlineLoads = loads ?: return@LaunchedEffect
+        val firstOnline = measurement.first.takeIf { localElevations.first == null }
+        val secondOnline = measurement.second.takeIf { localElevations.second == null }
+        onlineLoads.keep(listOfNotNull(firstOnline, secondOnline))
+        // Both end points load together; neither waits for the other's download.
+        coroutineScope {
+            firstOnline?.let { point ->
+                launch { onlineLoads.elevationAt(point).let { elevations = it to elevations?.second } }
+            }
+            secondOnline?.let { point ->
+                launch { onlineLoads.elevationAt(point).let { elevations = elevations?.first to it } }
+            }
         }
     }
     return elevations

@@ -14,10 +14,13 @@ import com.glancemap.glancemapcompanionapp.map.measure.phoneMapDistanceMeters
 import com.glancemap.glancemapcompanionapp.map.terrain.PHONE_MAP_LIVE_ELEVATION_RESAMPLE_DISTANCE_METERS
 import com.glancemap.glancemapcompanionapp.map.terrain.PHONE_ONLINE_DEM_FAILURE_RETRY_MS
 import com.glancemap.glancemapcompanionapp.map.terrain.PhoneElevationRepository
+import com.glancemap.glancemapcompanionapp.map.terrain.PhoneOnlineDemTileId
 import com.glancemap.glancemapcompanionapp.map.terrain.PhoneOnlineElevationRepository
-import com.glancemap.glancemapcompanionapp.map.terrain.phoneMapElevationAt
 import com.glancemap.glancemapcompanionapp.map.terrain.phoneMapElevationTargetIsCurrent
 import com.glancemap.glancemapcompanionapp.map.terrain.phoneMapLiveElevation
+import com.glancemap.glancemapcompanionapp.map.terrain.phoneOnlineDemPoint
+import com.glancemap.glancemapcompanionapp.map.terrain.phoneOnlineDemReadingZoom
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -61,12 +64,13 @@ internal fun rememberPhoneMapLiveElevation(
         }
 
         var lastElevationSampleTarget: PhoneMapCoordinate? = null
-        var onlineElevationJob: Job? = null
+        val onlineReads = PhoneMapLiveOnlineElevationReads(this, onlineElevationRepository)
         var lastDemElevation: Double? = null
         while (isActive) {
             val target = currentLiveMapPosition?.target
+            val metersPerScreenPixel = currentLiveMapPosition?.metersPerScreenPixel
             if (target == null) {
-                onlineElevationJob?.cancel()
+                onlineReads.cancel()
                 liveMapElevation = null
                 lastElevationSampleTarget = null
                 lastDemElevation = null
@@ -84,7 +88,7 @@ internal fun rememberPhoneMapLiveElevation(
                 previousTarget == null ||
                     movedMeters >= PHONE_MAP_LIVE_ELEVATION_RESAMPLE_DISTANCE_METERS
             if (shouldResampleElevation) {
-                onlineElevationJob?.cancel()
+                onlineReads.moveTo(target, metersPerScreenPixel)
                 liveMapElevation = null
                 val sampledElevation =
                     phoneMapLiveElevationReading(PhoneMapLiveElevationSource.OFFLINE_DEM) {
@@ -98,23 +102,18 @@ internal fun rememberPhoneMapLiveElevation(
                 }
                 lastElevationSampleTarget = target
                 if (sampledElevation == null && inputs.onlineElevationEnabled) {
-                    onlineElevationJob =
-                        launch {
-                            val onlineElevation =
-                                phoneMapLiveElevationReading(PhoneMapLiveElevationSource.ONLINE_DEM) {
-                                    phoneMapElevationAt(target, elevationRepository, onlineElevationRepository)
-                                }
+                    onlineReads.read(target, metersPerScreenPixel) { onlineElevation ->
+                        if (phoneMapElevationTargetIsCurrent(target, currentLiveMapPosition?.target)) {
+                            lastDemElevation = onlineElevation
+                            liveMapElevation = phoneMapLiveElevation(onlineElevation, target, currentMapLocation)
+                        }
+                        if (onlineElevation == null) {
+                            delay(PHONE_ONLINE_DEM_FAILURE_RETRY_MS)
                             if (phoneMapElevationTargetIsCurrent(target, currentLiveMapPosition?.target)) {
-                                lastDemElevation = onlineElevation
-                                liveMapElevation = phoneMapLiveElevation(onlineElevation, target, currentMapLocation)
-                            }
-                            if (onlineElevation == null) {
-                                delay(PHONE_ONLINE_DEM_FAILURE_RETRY_MS)
-                                if (phoneMapElevationTargetIsCurrent(target, currentLiveMapPosition?.target)) {
-                                    lastElevationSampleTarget = null
-                                }
+                                lastElevationSampleTarget = null
                             }
                         }
+                    }
                 }
             }
             if (phoneMapElevationTargetIsCurrent(lastElevationSampleTarget ?: target, currentLiveMapPosition?.target)) {
@@ -124,4 +123,57 @@ internal fun rememberPhoneMapLiveElevation(
         }
     }
     return liveMapElevation
+}
+
+/**
+ * The online readings in flight for the live elevation chip. A centre that moves on but stays on the same
+ * online DEM tile leaves them running, so the download finishes into the tile cache and the newer reading
+ * finds it there instead of starting again; a centre on another tile cancels them.
+ */
+internal class PhoneMapLiveOnlineElevationReads(
+    private val scope: CoroutineScope,
+    private val repository: PhoneOnlineElevationRepository,
+) {
+    private val jobs = mutableListOf<Job>()
+    private var tile: PhoneOnlineDemTileId? = null
+
+    fun cancel() {
+        jobs.forEach(Job::cancel)
+        jobs.clear()
+        tile = null
+    }
+
+    /** Cancels the readings in flight unless [target] reads the same tile. */
+    fun moveTo(
+        target: PhoneMapCoordinate,
+        metersPerScreenPixel: Double?,
+    ) {
+        jobs.removeAll { !it.isActive }
+        if (tileFor(target, metersPerScreenPixel) != tile) cancel()
+    }
+
+    fun read(
+        target: PhoneMapCoordinate,
+        metersPerScreenPixel: Double?,
+        onResult: suspend (Double?) -> Unit,
+    ) {
+        val zoom = phoneOnlineDemReadingZoom(target.latitude, metersPerScreenPixel)
+        tile = phoneOnlineDemPoint(target, zoom)?.tile
+        jobs +=
+            scope.launch {
+                val elevation =
+                    phoneMapLiveElevationReading(PhoneMapLiveElevationSource.ONLINE_DEM, demZoom = zoom) {
+                        repository.elevationAt(target, zoom)
+                    }
+                onResult(elevation)
+            }
+    }
+
+    private fun tileFor(
+        target: PhoneMapCoordinate,
+        metersPerScreenPixel: Double?,
+    ): PhoneOnlineDemTileId? {
+        val zoom = phoneOnlineDemReadingZoom(target.latitude, metersPerScreenPixel)
+        return phoneOnlineDemPoint(target, zoom)?.tile
+    }
 }

@@ -60,6 +60,8 @@ internal data class PhoneMapLiveMetricsPosition(
     val userScreenPoint: PhoneMapScreenPoint?,
     /** Geographic origin represented by the rendered location marker. */
     val origin: PhoneMapCoordinate? = null,
+    /** Ground distance of one screen pixel at the target, when the renderer knows it. */
+    val metersPerScreenPixel: Double? = null,
 )
 
 /** Keeps live-distance calculations anchored to the location marker, like the watch renderer. */

@@ -24,6 +24,31 @@ class PhoneOnlineElevationTest {
     val temporaryFolder = TemporaryFolder()
 
     @Test
+    fun readingZoomIsTheCoarsestWhosePixelsFitOneScreenPixel() {
+        // At 45° a zoom-0 DEM pixel spans about 110.7 km.
+        assertEquals(14, phoneOnlineDemReadingZoom(45.0, 2.0))
+        assertEquals(14, phoneOnlineDemReadingZoom(45.0, 13.5))
+        assertEquals(13, phoneOnlineDemReadingZoom(45.0, 14.0))
+        assertEquals(5, phoneOnlineDemReadingZoom(45.0, 5_000.0))
+        assertEquals(0, phoneOnlineDemReadingZoom(45.0, 500_000.0))
+        listOf(13.5, 14.0, 300.0, 5_000.0).forEach { screenPixel ->
+            val zoom = phoneOnlineDemReadingZoom(45.0, screenPixel)
+            val demPixel = 40_075_016.686 * kotlin.math.cos(Math.toRadians(45.0)) / 256 / (1 shl zoom)
+            assertTrue(demPixel <= screenPixel || zoom == 14)
+            assertTrue(zoom == 0 || demPixel * 2 > screenPixel)
+        }
+    }
+
+    @Test
+    fun readingZoomKeepsDetailedTilesWithoutAUsableScale() {
+        assertEquals(14, phoneOnlineDemReadingZoom(45.0, null))
+        assertEquals(14, phoneOnlineDemReadingZoom(45.0, 0.0))
+        assertEquals(14, phoneOnlineDemReadingZoom(45.0, -3.0))
+        assertEquals(14, phoneOnlineDemReadingZoom(45.0, Double.NaN))
+        assertEquals(14, phoneOnlineDemReadingZoom(Double.NaN, 100.0))
+    }
+
+    @Test
     fun terrariumDecodesDocumentedValueSeaLevelNegativeAndVoids() {
         assertEquals(2523.265625, phoneTerrariumElevation(0xff89db44.toInt())!!, 0.000001)
         assertEquals(0.0, phoneTerrariumElevation(0xff800000.toInt())!!, 0.0)

@@ -10,11 +10,11 @@
 
     <string name="map_live_route_download_packs">Descarga datos de enrutamiento para esta área en la Biblioteca.</string>
 
-    <string name="map_live_route_enable_online_fallback">Activar el retroceso en línea</string>
+    <string name="map_live_route_enable_online_fallback">Activar la alternativa en línea</string>
 
     <string name="map_live_route_lock">Ruta de bloqueo</string>
 
-    <string name="map_live_route_online_fallback_description">Aquí faltan paquetes de enrutamiento. Mientras esta vista previa esté abierta, la alternativa en línea envía tu ubicación y el marcador a BRouter.</string>
+    <string name="map_live_route_online_fallback_description">Aquí faltan paquetes de enrutamiento. La alternativa en línea envía tu ubicación y el marcador a BRouter donde faltan paquetes. Puedes desactivarla en los ajustes de Creación de GPX.</string>
 
     <string name="map_live_route_retry_save">Guardar fallido · Retry</string>
 

@@ -28,7 +28,7 @@
 
 
 
-    <string name="map_live_route_online_fallback_description">Hier fehlen Routing-Pakete. Solange diese Vorschau geöffnet ist, sendet der Online-Fallback deinen Standort und die Markierung an BRouter.</string>
+    <string name="map_live_route_online_fallback_description">Hier fehlen Routing-Pakete. Der Online-Fallback sendet deinen Standort und die Markierung an BRouter, wo Pakete fehlen. Du kannst ihn in den Einstellungen zur GPX-Erstellung ausschalten.</string>
 
 
 

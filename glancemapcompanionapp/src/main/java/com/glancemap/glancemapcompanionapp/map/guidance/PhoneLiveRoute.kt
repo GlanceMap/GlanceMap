@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -102,8 +103,9 @@ internal fun rememberPhoneLiveRoute(inputs: PhoneLiveRouteInputs): PhoneLiveRout
     val active = inputs.enabled && inputs.visible
     WarmUpPhoneLiveRoute(planner, active, inputs.general.liveRoutePreset())
     if (!active) return null
-    val onlineAllowed = remember(context) { PhoneGeneralSettingsPreferences(context).isOnlineRoutingEnabled() }
-    var onlineFallbackEnabled by remember { mutableStateOf(false) }
+    // Read each time the preview opens, so a change in GPX creation settings applies to the next preview.
+    val fallback = remember(context) { PhoneLiveRouteOnlineFallback(PhoneGeneralSettingsPreferences(context)) }
+    val onlineFallbackEnabled = fallback.enabled
     val request = inputs.routeRequest()
     val currentRequest by rememberUpdatedState(lock.activeRequest(request))
     var calculation by remember(planner, inputs.routingDataVersion, inputs.gpx, inputs.general, onlineFallbackEnabled) {
@@ -116,7 +118,7 @@ internal fun rememberPhoneLiveRoute(inputs: PhoneLiveRouteInputs): PhoneLiveRout
         collectPhoneLiveRoutePreviews(
             snapshotFlow { currentRequest },
             route = { routeRequest ->
-                calculatePhoneLiveRoutePreview(context, planner, routeRequest, inputs, onlineFallbackEnabled)
+                calculatePhoneLiveRoutePreview(context, planner, routeRequest, inputs, fallback.active)
             },
             onCalculation = { result ->
                 calculation = result
@@ -128,8 +130,7 @@ internal fun rememberPhoneLiveRoute(inputs: PhoneLiveRouteInputs): PhoneLiveRout
     val preview = lock.displayedPreview(current?.preview)
     val offerFallback =
         preview == null &&
-            onlineAllowed &&
-            !onlineFallbackEnabled &&
+            fallback.canOffer &&
             current?.error == R.string.map_live_route_download_packs
     val status =
         when {
@@ -144,12 +145,37 @@ internal fun rememberPhoneLiveRoute(inputs: PhoneLiveRouteInputs): PhoneLiveRout
     return PhoneLiveRouteUi(
         preview = preview,
         status = status,
-        enableOnlineFallback = if (offerFallback) ({ onlineFallbackEnabled = true }) else null,
+        enableOnlineFallback = if (offerFallback) fallback::enable else null,
         isLocked = lock.preview != null,
         toggleLock = preview?.let { route -> { lock = lock.toggle(route) } },
         isCalculating = isCalculating,
         previousPreview = lastRoute.takeIf { isCalculating },
     )
+}
+
+/**
+ * The saved live routing online fallback, read when the preview opens. It only goes online while Online routing
+ * is on in Route Tools; the card offers to turn it on, which saves it for later previews.
+ */
+@Stable
+internal class PhoneLiveRouteOnlineFallback(
+    private val preferences: PhoneGeneralSettingsPreferences,
+) {
+    private val onlineRoutingAllowed = preferences.isOnlineRoutingEnabled()
+
+    var enabled by mutableStateOf(preferences.isLiveRouteOnlineFallbackEnabled())
+        private set
+
+    /** A calculation may ask BRouter online where packs are missing. */
+    val active: Boolean get() = onlineRoutingAllowed && enabled
+
+    /** The card may offer to turn it on. */
+    val canOffer: Boolean get() = onlineRoutingAllowed && !enabled
+
+    fun enable() {
+        preferences.setLiveRouteOnlineFallbackEnabled(true)
+        enabled = true
+    }
 }
 
 /**

@@ -10,11 +10,11 @@
 
     <string name="map_live_route_download_packs">Pobierz dane dotyczące trasy w bibliotece.</string>
 
-    <string name="map_live_route_enable_online_fallback">Włącz zanik online</string>
+    <string name="map_live_route_enable_online_fallback">Włącz tryb awaryjny online</string>
 
     <string name="map_live_route_lock">Trasa blokady</string>
 
-    <string name="map_live_route_online_fallback_description">Brak tu pakietów routingu. Gdy ten podgląd jest otwarty, tryb awaryjny online wysyła Twoją lokalizację i wskaźnik do BRouter.</string>
+    <string name="map_live_route_online_fallback_description">Brak tu pakietów routingu. Tryb awaryjny online wysyła Twoją lokalizację i wskaźnik do BRouter tam, gdzie brakuje pakietów. Możesz go wyłączyć w ustawieniach Tworzenie GPX.</string>
 
     <string name="map_live_route_retry_save">Zapisz nieudany · Retry</string>
 
