@@ -209,7 +209,7 @@ dependencies {
         exclude(group = "com.caverock", module = "androidsvg-aar")
     }
     // JVM counterpart of Android's built-in JSON classes for draft checkpoint regression tests.
-    testImplementation("org.json:json:20240303")
+    testImplementation("org.json:json:20260814")
     implementation(platform(libs.compose.bom))
 
     // Compose / Wear
