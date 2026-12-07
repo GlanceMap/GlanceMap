@@ -12,24 +12,6 @@ class MissionLibraryTest {
     private val second = first.copy(id = "two", dayNumber = 2)
 
     @Test
-    fun `mission folders list available hiking stages in day order`() {
-        val days =
-            listOf(
-                second.copy(plannedStartTime = "08:30"),
-                first.copy(id = "rest", dayNumber = 3, isRestDay = true, routeId = null),
-                first.copy(id = "missing", dayNumber = 4, routeId = "deleted"),
-                first,
-                first.copy(id = "other", adventureId = "other"),
-            )
-
-        val adventures = listOf(MissionAdventure("mission", "Hut Circuit", defaultStartTime = "07:00"))
-        val stages = missionLibraryStages(days, adventures, setOf("route")).getValue("mission")
-
-        assertEquals(listOf("one", "two"), stages.map(MissionPlanDay::id))
-        assertEquals(listOf("07:00", "08:30"), stages.map(MissionPlanDay::plannedStartTime))
-    }
-
-    @Test
     fun `confirmed mission nights omit suggestions and stops awaiting review`() {
         val confirmed = second.copy(overnightType = MissionOvernight.BIVOUAC)
         val days =

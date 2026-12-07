@@ -49,4 +49,6 @@
     <string name="live_tracking_diagnostics_hide">Hide (%1$d)</string>
     <string name="live_tracking_diagnostics_show">Show (%1$d)</string>
     <string name="live_tracking_diagnostics_title">Debug-Diagnostik</string>
+    <string name="library_mission_day">Tag %1$d · %2$s</string>
+    <string name="library_mission_night">Nacht %1$d</string>
 </resources>

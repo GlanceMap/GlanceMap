@@ -24,13 +24,13 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.library.PhoneLibraryMissionPoiFolders
 import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceMessage
 import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidancePanel
 import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceSessionStore
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneClockFormat
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettingsPreferences
-import com.glancemap.glancemapcompanionapp.routes.MissionLibraryCheckpoint
 import com.glancemap.trailcore.geo.GeoPoint
 import kotlinx.coroutines.delay
 import java.time.Instant
@@ -434,8 +434,7 @@ internal fun PhoneHikeWorkspace(
 @Composable
 internal fun PhoneHikeCheckpointLibrary(
     controller: PhoneHikeViewModel,
-    missionCheckpoints: List<MissionLibraryCheckpoint>?,
-    onInspectNight: (MissionLibraryCheckpoint) -> Unit,
+    missionFolders: PhoneLibraryMissionPoiFolders,
     onOpenHike: () -> Unit,
 ) {
     val ui by controller.state.collectAsStateWithLifecycle()
@@ -445,10 +444,11 @@ internal fun PhoneHikeCheckpointLibrary(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(stringResource(R.string.hike_checkpoints), style = MaterialTheme.typography.titleMedium)
-        if (missionCheckpoints?.isEmpty() == true && plans.values.flatten().all { it.checkpoints.isEmpty() }) {
+        if (missionFolders.isEmpty && plans.values.flatten().all { it.checkpoints.isEmpty() }) {
             Text(stringResource(R.string.hike_no_checkpoints))
         }
-        MissionCheckpointRows(missionCheckpoints.orEmpty(), ui.model != null, controller, onInspectNight, onOpenHike)
+        // Each mission's nights sit in its POI folder, shown and toggled like any other Library folder.
+        missionFolders.rows()
         plans.forEach { (routeId, entries) ->
             val checkpoints = entries.flatMap { it.checkpoints }.distinctBy { it.id }
             if (checkpoints.isNotEmpty()) {
@@ -476,33 +476,6 @@ internal fun PhoneHikeCheckpointLibrary(
                     },
                 )
             }
-        }
-    }
-}
-
-@Composable
-private fun MissionCheckpointRows(
-    checkpoints: List<MissionLibraryCheckpoint>,
-    canReuse: Boolean,
-    controller: PhoneHikeViewModel,
-    onInspectNight: (MissionLibraryCheckpoint) -> Unit,
-    onOpenHike: () -> Unit,
-) {
-    checkpoints.groupBy(MissionLibraryCheckpoint::adventure).forEach { (mission, nights) ->
-        Text(mission.name, style = MaterialTheme.typography.titleSmall)
-        nights.forEach { night ->
-            val name =
-                night.day.overnight?.takeIf(String::isNotBlank)
-                    ?: stringResource(R.string.library_mission_night, night.day.dayNumber)
-            CheckpointLibraryRow(
-                name,
-                onInspect = { onInspectNight(night) },
-                canReuse = canReuse,
-                onReuse = {
-                    controller.checkpointAt(night.point, name, "mission-night/${night.day.id}", requireOnRoute = false)
-                    onOpenHike()
-                },
-            )
         }
     }
 }

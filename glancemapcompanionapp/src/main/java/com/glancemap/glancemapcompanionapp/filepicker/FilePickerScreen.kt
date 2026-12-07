@@ -211,12 +211,8 @@ internal fun FilePickerScreen(
     val openMissionOnMap: (MissionAdventure, String?) -> Unit = { adventure, dayId ->
         hikeController.openMission(adventure.id, adventure.name)
         missionMap.tabDayId = dayId
-        missionMap.libraryNightFocus = null
         libraryMapTool = MapTool.HIKE
         activeHomeArea = CompanionHomeArea.MAP
-    }
-    val openFromLibraryMission: (String, () -> Unit) -> Unit = { id, open ->
-        if (missionPlanUiState.selectedAdventureId == id) open() else missionPlanViewModel.selectAdventure(id, open)
     }
     val sendHikeRouteToWatch: (PhoneHikeWatchTarget) -> Unit = { target ->
         val send = { uri: Uri? ->
@@ -648,11 +644,6 @@ internal fun FilePickerScreen(
                                         ),
                                     actions =
                                         PhoneLibraryPanelActions(
-                                            openFromLibraryMission = openFromLibraryMission,
-                                            openMissionOnMap = openMissionOnMap,
-                                            onFocusNight = { dayId ->
-                                                missionMap.libraryNightFocus = dayId to "library-night/${System.nanoTime()}"
-                                            },
                                             onSendToWatch = { activeHomeArea = CompanionHomeArea.SEND_TO_WATCH },
                                         ),
                                 )

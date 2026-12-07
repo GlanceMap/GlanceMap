@@ -49,4 +49,6 @@
     <string name="live_tracking_diagnostics_hide">Escondido (%1$d)</string>
     <string name="live_tracking_diagnostics_show">Mostrar (%1$d)</string>
     <string name="live_tracking_diagnostics_title">Diagnósticos de depuración</string>
+    <string name="library_mission_day">Día %1$d · %2$s</string>
+    <string name="library_mission_night">Noche %1$d</string>
 </resources>

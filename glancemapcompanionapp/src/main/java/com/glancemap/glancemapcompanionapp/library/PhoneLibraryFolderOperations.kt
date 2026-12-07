@@ -101,3 +101,18 @@ internal fun phoneLibraryFolderToggleState(visible: List<Boolean>): ToggleableSt
         visible.none { it } -> ToggleableState.Off
         else -> ToggleableState.Indeterminate
     }
+
+/** Each folder with the items it holds among [allItems], as its row shows and toggles them. */
+internal fun phoneLibraryFolderRows(
+    folders: List<PhoneLibraryFolder>,
+    state: PhoneLibraryListState,
+    allItems: List<PhoneLibraryItem>,
+    actions: PhoneLibraryActions,
+): List<PhoneLibraryFolderRowState> {
+    val regionPoiNames = phoneLibraryRegionPoiNames(allItems)
+    val deleteEnabled = !state.isImporting && !actions.guidanceActive && actions.guidanceStartingKey == null
+    return folders.map { folder ->
+        val items = state.organization.folderItems(folder.id, allItems)
+        PhoneLibraryFolderRowState(folder, items, regionPoiNames, deleteEnabled)
+    }
+}

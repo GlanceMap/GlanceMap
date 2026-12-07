@@ -34,7 +34,7 @@ internal fun PhoneLibraryScreen(
     actions: PhoneLibraryActions,
     filter: PhoneLibraryFilter,
     searchOpen: Boolean = false,
-    checkpointsContent: @Composable () -> Unit = {},
+    checkpointsContent: @Composable (PhoneLibraryMissionPoiFolders) -> Unit = {},
 ) {
     val model: PhoneLibraryViewModel = viewModel(factory = PhoneLibraryViewModel.Factory)
     val local by model.uiState.collectAsStateWithLifecycle()
@@ -102,7 +102,7 @@ internal fun LibraryPanelContent(
     mapState: MapToolsPanelState,
     mapActions: MapToolsPanelActions,
     actions: PhoneLibraryActions,
-    checkpointsContent: @Composable () -> Unit = {},
+    checkpointsContent: @Composable (PhoneLibraryMissionPoiFolders) -> Unit = {},
 ) {
     var browse by rememberSaveable(stateSaver = phoneLibraryBrowseSaver) { mutableStateOf(PhoneLibraryBrowseState()) }
     var checkpointsOpen by rememberSaveable { mutableStateOf(false) }
@@ -195,6 +195,7 @@ internal fun LibraryPanelContent(
             onSort = sort.onSort,
         )
     val listState = state.copy(items = visible)
+    val folderHost = PhoneLibraryFolderRowHost(state, mapState, mapActions, rowActions)
     val menuState = listState.takeIf { !showMissions && libraryListMenuShown(it.filter) }
     PublishLibraryListMenu(menuState, mapState, mapActions, actions, browser)
     Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
@@ -205,11 +206,15 @@ internal fun LibraryPanelContent(
                 section = browse.poiSection,
                 onSection = { browse = browse.copy(poiSection = it) },
             ) { checkpointsOpen = false }
-            Box(Modifier.weight(1f)) { checkpointsContent() }
+            // A mission's POI folder opens like any other folder; Back returns to the POIs list.
+            val missionFolders =
+                phoneLibraryMissionPoiFolders(missions, folderHost) { folder ->
+                    checkpointsOpen = false
+                    browse = PhoneLibraryBrowseState(folderId = folder.id, offlineSection = browse.offlineSection)
+                }
+            Box(Modifier.weight(1f)) { checkpointsContent(missionFolders) }
         } else if (showMissions) {
-            LibraryMissionRoutes(missions, state.searchOpen, browse, phoneLibraryOnMapState(state.items, mapState)) {
-                browse = it
-            }
+            LibraryMissionRoutes(missions, folderHost, browse) { browse = it }
         } else {
             LibraryBrowserWithAdd(listState, mapState, mapActions, rowActions, browser)
         }

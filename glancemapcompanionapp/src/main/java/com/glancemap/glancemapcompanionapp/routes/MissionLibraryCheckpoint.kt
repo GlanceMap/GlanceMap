@@ -1,26 +1,6 @@
 package com.glancemap.glancemapcompanionapp.routes
 
-import com.glancemap.trailcore.geo.GeoPoint
-
-internal data class MissionLibraryCheckpoint(
-    val adventure: MissionAdventure,
-    val day: MissionPlanDay,
-    val point: GeoPoint,
-)
-
-internal fun missionLibraryStages(
-    days: List<MissionPlanDay>,
-    adventures: List<MissionAdventure>,
-    availableRouteIds: Set<String>,
-): Map<String, List<MissionPlanDay>> {
-    val adventuresById = adventures.associateBy(MissionAdventure::id)
-    return days
-        .filter { !it.isRestDay && it.adventureId != null && it.routeId in availableRouteIds }
-        .sortedBy(MissionPlanDay::dayNumber)
-        .groupBy { requireNotNull(it.adventureId) }
-        .mapValues { (id, stages) -> stages.withDefaultStartTime(adventuresById[id]) }
-}
-
+/** The days whose finish is a confirmed night, as the mission POI file lists them. */
 internal fun missionLibraryNightDays(days: List<MissionPlanDay>): List<MissionPlanDay> =
     days
         .filter {

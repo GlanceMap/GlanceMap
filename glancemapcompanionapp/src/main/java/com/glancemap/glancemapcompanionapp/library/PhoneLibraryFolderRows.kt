@@ -43,20 +43,9 @@ internal fun LazyListScope.libraryFolderEntries(
                     // A Routes filter lists routes from every folder, so folder rows step aside.
                     !browse.filtersRoutes(state.filter)
             }.sortedWith(compareBy<PhoneLibraryFolder>({ it.preset?.ordinal ?: Int.MAX_VALUE }, { it.name }))
-    val regionPoiNames = phoneLibraryRegionPoiNames(browser.allItems)
-    val deleteEnabled = !state.isImporting && !actions.guidanceActive && actions.guidanceStartingKey == null
-    items(folders, key = { "folder/${it.id}" }) { folder ->
-        LibraryFolderRow(
-            PhoneLibraryFolderRowState(
-                folder,
-                state.organization.folderItems(folder.id, browser.allItems),
-                regionPoiNames,
-                deleteEnabled,
-            ),
-            mapState,
-            mapActions,
-            actions,
-        ) { browser.navigation.onBrowse(browse.copy(folderId = folder.id, query = "")) }
+    val rows = phoneLibraryFolderRows(folders, state, browser.allItems, actions)
+    libraryFolderRows(rows, PhoneLibraryFolderRowHost(state, mapState, mapActions, actions)) { folder ->
+        browser.navigation.onBrowse(browse.copy(folderId = folder.id, query = ""))
     }
 }
 

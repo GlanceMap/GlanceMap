@@ -13,7 +13,7 @@ internal sealed interface PhoneLibraryGpxChip {
         val activity: PhoneLibraryActivity,
     ) : PhoneLibraryGpxChip
 
-    /** Lists mission days instead of files; drawn last, and only where missions exist. */
+    /** Lists the missions' route folders instead of files; drawn last, and only where missions exist. */
     data object Missions : PhoneLibraryGpxChip
 }
 

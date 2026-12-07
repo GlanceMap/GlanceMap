@@ -49,4 +49,6 @@
     <string name="live_tracking_diagnostics_hide">Nascondi (%1$d)</string>
     <string name="live_tracking_diagnostics_show">Mostra (%1$d)</string>
     <string name="live_tracking_diagnostics_title">Diagnostica del debito</string>
+    <string name="library_mission_day">Giorno %1$d · %2$s</string>
+    <string name="library_mission_night">Notte %1$d</string>
 </resources>

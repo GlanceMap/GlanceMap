@@ -43,9 +43,6 @@ internal class MissionMapState(
 ) {
     var tabDayId by tabDayIdState
 
-    /** The day whose night the map centres on, with a key so the same night can be focused again. */
-    var libraryNightFocus by mutableStateOf<Pair<String, String>?>(null)
-
     // A night dragged on the trip profile moves its moon on the map live. After a drop the preview stays until
     // the saved plan redraws the days, so the moon does not jump back to its old place in between.
     var nightPreview by mutableStateOf<MissionNightPreview?>(null)
@@ -81,17 +78,9 @@ internal fun rememberMissionMapLayer(
             missionPlanUiState.days,
             missionPlanUiState.planDays,
             state.tabDayId,
-            state.libraryNightFocus,
         ) {
             missionTabId?.takeIf { it == missionPlanUiState.selectedAdventureId }?.let {
-                val layer = missionPlanUiState.tripStages().tripMapLayer(state.tabDayId)
-                val nightFocus = state.libraryNightFocus
-                val marker = layer.dayMarkers.firstOrNull { (dayId, _) -> dayId == nightFocus?.first }?.second
-                if (nightFocus != null && marker != null) {
-                    layer.copy(focus = marker.point, focusKey = nightFocus.second)
-                } else {
-                    layer
-                }
+                missionPlanUiState.tripStages().tripMapLayer(state.tabDayId)
             }
         }
     LaunchedEffect(missionPlanUiState.days, missionPlanUiState.message) {
@@ -154,10 +143,7 @@ internal fun MissionTab(
         selectedDayId = state.tabDayId,
         actions =
             MissionTripActions(
-                onSelectDay = {
-                    state.libraryNightFocus = null
-                    state.tabDayId = it
-                },
+                onSelectDay = { state.tabDayId = it },
                 onOpenDay = hikeController::openMissionDay,
                 onMoveNight = { dayId, gpxEndMeters ->
                     state.nightMoveSaving = true

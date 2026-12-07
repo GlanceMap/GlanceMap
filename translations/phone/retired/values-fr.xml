@@ -53,4 +53,6 @@
     <string name="live_tracking_diagnostics_show">Afficher (%1$d)</string>
     <string name="live_tracking_diagnostics_hide">Masquer (%1$d)</string>
     <string name="live_tracking_diagnostics_empty">Aucune requête Arkluz enregistrée pour le moment.</string>
+    <string name="library_mission_day">Jour %1$d · %2$s</string>
+    <string name="library_mission_night">Nuit %1$d</string>
 </resources>

@@ -33,11 +33,16 @@ internal data class MissionLibraryMapChanges(
         )
 }
 
-/** A mission's folders as its delete popup offers them; a folder the user deleted is not offered. */
+/**
+ * A mission's folders as its delete popup offers them and the Library lists them; a folder the user deleted is
+ * not offered.
+ */
 internal data class MissionLibraryFolders(
     val routeFolderName: String? = null,
     val routeFileCount: Int = 0,
     val poiFolderName: String? = null,
+    val routeFolderId: String? = null,
+    val poiFolderId: String? = null,
 )
 
 /**
@@ -72,7 +77,8 @@ internal fun MissionLibraryLink.folders(organization: PhoneLibraryOrganization):
         routeFolder?.let { folder ->
             days.values.count { organization.entries[missionRouteKey(it.routeId)]?.folderId == folder.id }
         } ?: 0
-    return MissionLibraryFolders(routeFolder?.name, routeFiles, poiFolderId?.let(organization::folder)?.name)
+    val poiFolder = poiFolderId?.let(organization::folder)
+    return MissionLibraryFolders(routeFolder?.name, routeFiles, poiFolder?.name, routeFolder?.id, poiFolder?.id)
 }
 
 /** A night's finish as a POI, named after its overnight stop, or "Night N" when the plan names none. */
