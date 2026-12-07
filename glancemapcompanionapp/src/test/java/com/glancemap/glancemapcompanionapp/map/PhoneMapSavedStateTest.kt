@@ -238,16 +238,6 @@ class PhoneMapSavedStateTest {
         assertEquals(custom, switched.toolPanel)
     }
 
-    @Test
-    fun contextualLegendsKeepBothViewsAndOnlineSourcesAcrossRecreation() {
-        val views =
-            listOf(
-                PhoneMapLegendView("Base", "Elevate · Hiking", "elevate"),
-                PhoneMapLegendView("Comparison", "OpenStreetMap", null),
-            )
-        assertEquals(views, phoneMapLegendViewsSaver.restore(save(phoneMapLegendViewsSaver, views)))
-    }
-
     private fun <T> save(
         saver: Saver<T, Any>,
         state: T,

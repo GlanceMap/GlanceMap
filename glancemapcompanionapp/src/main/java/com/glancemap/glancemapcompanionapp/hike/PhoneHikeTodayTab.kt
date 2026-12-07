@@ -44,6 +44,8 @@ internal fun PhoneHikeTodayTab(
     start: PhoneHikeStartAction,
     inputs: PhoneHikeTodayInputs,
     callbacks: PhoneHikeTabCallbacks,
+    /** With no activity open: opens Mission Plan to plan a multi-day hike. */
+    onPlanMultiDayHike: (() -> Unit)? = null,
 ) {
     val hike by hikeController.state.collectAsStateWithLifecycle()
     var planningMission by remember { mutableStateOf(false) }
@@ -53,7 +55,7 @@ internal fun PhoneHikeTodayTab(
     PhoneHikeWorkspace(
         hikeController,
         start,
-        todayHikeRouteActions(sources, inputs, callbacks) { source, request ->
+        todayHikeRouteActions(sources, inputs, callbacks, onPlanMultiDayHike) { source, request ->
             planningMission = true
             callbacks.onPlanMission(source, request, hike.plan?.startTime)
         },
@@ -113,6 +115,7 @@ private fun todayHikeRouteActions(
     sources: TodayHikeSources,
     inputs: PhoneHikeTodayInputs,
     callbacks: PhoneHikeTabCallbacks,
+    onPlanMultiDayHike: (() -> Unit)?,
     onPlanMission: (MissionRouteSource, PhoneHikeMissionRequest) -> Unit,
 ): PhoneHikeRouteActions {
     val watchTarget = sources.watchTarget
@@ -146,5 +149,6 @@ private fun todayHikeRouteActions(
                     }
                 }
             },
+        onPlanMultiDayHike = onPlanMultiDayHike,
     )
 }

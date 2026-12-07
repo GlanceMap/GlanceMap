@@ -12,7 +12,6 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
@@ -24,14 +23,12 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.library.PhoneLibraryMissionPoiFolders
 import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceMessage
 import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidancePanel
 import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceSessionStore
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneClockFormat
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettingsPreferences
-import com.glancemap.trailcore.geo.GeoPoint
 import kotlinx.coroutines.delay
 import java.time.Instant
 import java.time.LocalDate
@@ -358,14 +355,12 @@ internal fun PhoneHikeWorkspace(
             footer()
             if (bestStartOpen) {
                 PhoneHikeBestStartDialog(
-                    timeline,
-                    lookup,
-                    zone,
+                    PhoneHikeBestStartInputs(timeline, lookup, zone, departure),
                     onPick = { controller.shiftDeparture(it, zone) },
                 ) { bestStartOpen = false }
             }
         } else if (!ui.loading) {
-            Text(stringResource(R.string.hike_choose_route), style = MaterialTheme.typography.bodyMedium)
+            PhoneHikeEmptyState(routeActions.onPlanMultiDayHike)
             if (!ui.data.previewSelected) PhoneGuidancePanel()
             footer()
         }
@@ -428,68 +423,6 @@ internal fun PhoneHikeWorkspace(
                 ) { Text(stringResource(R.string.common_action_cancel)) }
             },
         )
-    }
-}
-
-@Composable
-internal fun PhoneHikeCheckpointLibrary(
-    controller: PhoneHikeViewModel,
-    missionFolders: PhoneLibraryMissionPoiFolders,
-    onOpenHike: () -> Unit,
-) {
-    val ui by controller.state.collectAsStateWithLifecycle()
-    val plans = (listOfNotNull(ui.data.todayPlan) + ui.data.plans).groupBy { it.routeId }
-    Column(
-        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(12.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Text(stringResource(R.string.hike_checkpoints), style = MaterialTheme.typography.titleMedium)
-        if (missionFolders.isEmpty && plans.values.flatten().all { it.checkpoints.isEmpty() }) {
-            Text(stringResource(R.string.hike_no_checkpoints))
-        }
-        // Each mission's nights sit in its POI folder, shown and toggled like any other Library folder.
-        missionFolders.rows()
-        plans.forEach { (routeId, entries) ->
-            val checkpoints = entries.flatMap { it.checkpoints }.distinctBy { it.id }
-            if (checkpoints.isNotEmpty()) {
-                Text(
-                    ui.routeTitles[routeId].orEmpty(),
-                    style = MaterialTheme.typography.titleSmall,
-                )
-            }
-            checkpoints.forEach { checkpoint ->
-                CheckpointLibraryRow(
-                    checkpoint.name,
-                    onInspect = {
-                        controller.inspectCheckpoint(routeId, checkpoint)
-                        onOpenHike()
-                    },
-                    canReuse = ui.model != null,
-                    onReuse = {
-                        controller.checkpointAt(
-                            GeoPoint(checkpoint.latitude, checkpoint.longitude),
-                            checkpoint.name,
-                            checkpoint.placeId,
-                            requireOnRoute = false,
-                        )
-                        onOpenHike()
-                    },
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun CheckpointLibraryRow(
-    name: String,
-    onInspect: () -> Unit,
-    canReuse: Boolean,
-    onReuse: () -> Unit,
-) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        TextButton(onClick = onInspect, modifier = Modifier.weight(1f)) { Text(name) }
-        if (canReuse) TextButton(onClick = onReuse) { Text(stringResource(R.string.hike_reuse_checkpoint)) }
     }
 }
 

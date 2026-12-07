@@ -4,11 +4,6 @@ import com.glancemap.glancemapcompanionapp.map.tools.MapTool
 
 internal data class MapNavigationActions(
     val onOpenSettings: (MapTool) -> Unit = {},
-    val onMapLegend: (List<PhoneMapLegendView>) -> Unit = {},
-)
-
-internal data class PhoneMapLegendView(
-    val label: String,
-    val sourceLabel: String,
-    val themeId: String?,
+    /** Opens the Map legend quick guide from the legend in the Layers panel. */
+    val onOpenLegendGuide: () -> Unit = {},
 )

@@ -61,15 +61,11 @@ import com.glancemap.glancemapcompanionapp.livehike.WatchRecRequestEffect
 import com.glancemap.glancemapcompanionapp.livetracking.LiveTrackingScreen
 import com.glancemap.glancemapcompanionapp.map.CompanionMapScreen
 import com.glancemap.glancemapcompanionapp.map.MapNavigationActions
-import com.glancemap.glancemapcompanionapp.map.PhoneMapLegendView
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSource
 import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceMessage
 import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceSessionStore
 import com.glancemap.glancemapcompanionapp.map.guidance.rememberPhoneGuidanceStart
-import com.glancemap.glancemapcompanionapp.map.layers.PhoneMapLegendDestination
-import com.glancemap.glancemapcompanionapp.map.layers.rememberPhoneMapLegendState
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundlePopupRequests
-import com.glancemap.glancemapcompanionapp.map.phoneMapLegendViewsSaver
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiViewModel
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneSettingsCloseRequest
 import com.glancemap.glancemapcompanionapp.map.tools.MapTool
@@ -243,9 +239,6 @@ internal fun FilePickerScreen(
     val library = rememberPhoneLibraryPanelState()
     val libraryWatchSync = rememberPhoneLibraryWatchSync(watchEnabled, routeLibraryUiState)
     val mapSaveableState = rememberSaveableStateHolder()
-    var mapLegendViews by rememberSaveable(stateSaver = phoneMapLegendViewsSaver) {
-        mutableStateOf(emptyList<PhoneMapLegendView>())
-    }
     var contentSettingsTool by rememberSaveable { mutableStateOf(MapTool.SETTINGS) }
     var settingsReturnToGeneral by rememberSaveable { mutableStateOf(false) }
     val gpxPicker = rememberPhoneHikeGpxPickState()
@@ -269,7 +262,6 @@ internal fun FilePickerScreen(
     BackHandler(enabled = activeHomeArea != CompanionHomeArea.MAP) {
         when (activeHomeArea) {
             CompanionHomeArea.SETTINGS -> returnFromSettings()
-            CompanionHomeArea.MAP_LEGEND -> activeHomeArea = CompanionHomeArea.MAP
             else -> returnToMapMenu()
         }
     }
@@ -304,7 +296,6 @@ internal fun FilePickerScreen(
         handledLiveTrackingToken = openLiveTrackingToken
     }
 
-    val mapLegend = rememberPhoneMapLegendState()
     // --- Permission Handling ---
     var hasNotificationPermission by remember {
         mutableStateOf(
@@ -364,7 +355,6 @@ internal fun FilePickerScreen(
             CompanionHomeArea.HOME,
             CompanionHomeArea.LIVE_HIKE,
             CompanionHomeArea.MAP,
-            CompanionHomeArea.MAP_LEGEND,
             CompanionHomeArea.MISSION_PLAN,
             CompanionHomeArea.ROUTES,
             CompanionHomeArea.ROUTE_WEATHER,
@@ -724,6 +714,10 @@ internal fun FilePickerScreen(
                                                 }
                                             },
                                         ),
+                                    onPlanMultiDayHike = {
+                                        missionPlanShowList = true
+                                        activeHomeArea = CompanionHomeArea.MISSION_PLAN
+                                    },
                                 )
                             },
                             navigation =
@@ -732,10 +726,7 @@ internal fun FilePickerScreen(
                                         contentSettingsTool = tool
                                         settingsReturnToGeneral = true
                                     },
-                                    onMapLegend = { views ->
-                                        mapLegendViews = views
-                                        activeHomeArea = CompanionHomeArea.MAP_LEGEND
-                                    },
+                                    onOpenLegendGuide = { dialogs.openGuide(QuickGuideMode.MAP_LEGEND) },
                                 ),
                         )
                     }
@@ -860,6 +851,7 @@ internal fun FilePickerScreen(
                                 missionMap.arrivalPick.begin(dayId)
                             },
                             onInsertDayOff = missionPlanViewModel::insertDayOff,
+                            onRebalance = missionPlanViewModel::rebalanceRemainingDays,
                             onCreateAdventureWithRoute = { update, routeId ->
                                 missionPlanViewModel.createAdventureFromRoute(
                                     MissionRouteSource.Library(routeId),
@@ -906,18 +898,6 @@ internal fun FilePickerScreen(
                     CompanionHomeArea.ROUTES,
                     CompanionHomeArea.DISCOVER_ROUTES,
                     -> Unit
-
-                    CompanionHomeArea.MAP_LEGEND -> {
-                        PhoneMapLegendDestination(
-                            adaptive = adaptive,
-                            legend = mapLegend,
-                            mapLegendViews = mapLegendViews,
-                            onOpenHelp = {
-                                dialogs.openGuide(QuickGuideMode.MAP_LEGEND)
-                            },
-                            onBack = { activeHomeArea = CompanionHomeArea.MAP },
-                        )
-                    }
 
                     CompanionHomeArea.SEND_TO_WATCH -> {
                         SendToWatchDestination(

@@ -164,7 +164,7 @@ class PhoneMapToolPanelActionInputsTest {
                     saveMapSettings = { it },
                     mapSettings = mutableStateOf(PhoneMapSettings()),
                     settingsPage = settingsPage,
-                    onOpenSettings = { openedSettings.add(it) },
+                    navigation = MapNavigationActions(onOpenSettings = { openedSettings.add(it) }),
                     saveGeneralSettings = { it },
                     generalSettings = mutableStateOf(PhoneGeneralSettings()),
                     openBundleDownload = {},

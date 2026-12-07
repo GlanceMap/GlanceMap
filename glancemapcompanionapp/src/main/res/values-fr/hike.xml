@@ -78,12 +78,15 @@
     <string name="hike_share_sunset">Coucher du soleil %1$s</string>
     <string name="hike_best_start">Trouver le meilleur départ</string>
     <string name="hike_best_start_title">Meilleures heures de départ</string>
-    <string name="hike_best_start_intro">Meilleure heure de départ pour chaque jour selon les prévisions chargées, en privilégiant le temps sec et calme. Touchez une heure pour l’utiliser.</string>
+    <string name="hike_best_start_intro">Meilleure heure de départ pour chaque jour selon les prévisions chargées, classée selon vos préférences. Touchez une heure pour l’utiliser.</string>
     <string name="hike_best_start_none">Les prévisions chargées ne couvrent pas les prochains jours. Actualisez la météo et réessayez.</string>
     <string name="hike_best_start_dry">Sec</string>
     <string name="hike_best_start_rain">%1$s de pluie</string>
     <string name="hike_best_start_gusts">rafales %1$s</string>
-    <string name="hike_best_start_warnings">%1$d avertissements</string>
+    <plurals name="hike_best_start_warnings">
+        <item quantity="one">%1$d avertissement</item>
+        <item quantity="other">%1$d avertissements</item>
+    </plurals>
     <string name="hike_best_start_dark">se termine après le coucher du soleil</string>
     <string name="hike_today_badge">Activité du jour</string>
     <string name="hike_settings_title">Paramètres de l’activité</string>
@@ -98,4 +101,26 @@
     <string name="hike_tabs_options">Options des onglets</string>
     <string name="hike_add_cursor_hint">Curseur à %1$s · faites glisser le profil pour le déplacer</string>
     <string name="hike_mission_all_days">Tous les jours</string>
+    <string name="hike_best_start_preferences">Préférences</string>
+    <string name="hike_best_start_settings_title">Meilleur départ</string>
+    <string name="hike_best_start_settings_intro">« Trouver le meilleur départ » garde la meilleure heure de chaque jour dans cette plage et classe les jours selon ce qui compte le plus pour vous.</string>
+    <string name="hike_best_start_earliest">Départ au plus tôt</string>
+    <string name="hike_best_start_latest">Départ au plus tard</string>
+    <string name="hike_best_start_sunrise">Lever du soleil</string>
+    <string name="hike_best_start_from">Dès %1$s</string>
+    <string name="hike_best_start_daylight">Lumière du jour</string>
+    <string name="hike_best_start_daylight_only">Marcher de jour uniquement</string>
+    <string name="hike_best_start_dark_start">Autoriser un départ de nuit</string>
+    <string name="hike_best_start_daylight_ignore">Ignorer la lumière du jour</string>
+    <string name="hike_best_start_priority">Le plus important</string>
+    <string name="hike_best_start_balanced">Équilibré</string>
+    <string name="hike_best_start_stay_dry">Rester au sec</string>
+    <string name="hike_best_start_avoid_wind">Éviter le vent</string>
+    <string name="hike_best_start_avoid_cold">Éviter le froid</string>
+    <string name="hike_best_start_avoid_heat">Éviter la chaleur</string>
+    <string name="hike_best_start_days_label">Jours à examiner</string>
+    <plurals name="hike_best_start_days">
+        <item quantity="one">%1$d jour</item>
+        <item quantity="other">%1$d jours</item>
+    </plurals>
 </resources>

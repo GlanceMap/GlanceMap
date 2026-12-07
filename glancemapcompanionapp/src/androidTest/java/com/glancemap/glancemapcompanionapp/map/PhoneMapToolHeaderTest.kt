@@ -8,6 +8,9 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.library.libraryTestMapState
+import com.glancemap.glancemapcompanionapp.map.layers.PhoneMapLegendPanel
+import com.glancemap.glancemapcompanionapp.map.layers.PhoneMapLegendView
+import com.glancemap.glancemapcompanionapp.map.layers.phoneMapLegendViews
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
 import com.glancemap.glancemapcompanionapp.map.tools.MapTool
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolContentMode
@@ -27,44 +30,60 @@ class PhoneMapToolHeaderTest {
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 
     @Test
-    fun legendIncludesOnlineBaseAndOfflineComparisonTheme() {
+    fun legendButtonOpensTheLegendInThePanel() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
-        val initial = libraryTestMapState(context)
-        val offlineMap = PhoneOfflineMap(File("hiking.map"), "fixture")
-        val state =
-            initial.copy(
-                layer =
-                    initial.layer.copy(
-                        comparison = PhoneMapComparisonState(layer = PhoneMapComparisonLayer.Offline(offlineMap)),
-                    ),
-            )
-        var shown: List<PhoneMapLegendView>? = null
+        var opened = 0
         composeRule.setContent {
             PhoneMapToolHeader(
                 tool = MapTool.LAYER,
-                state = state,
+                state = libraryTestMapState(context),
                 contentMode = MapToolContentMode.MAIN,
-                resources = context.resources,
                 actions =
                     PhoneMapToolHeaderActions(
                         onGeneralSettingsChanged = {},
                         hikeHeaderAction = {},
                         libraryHeaderContent = {},
-                        onMapLegend = { shown = it },
+                        onMapLegend = { opened++ },
                         onRouteToolSettings = {},
                     ),
             )
         }
 
         composeRule.onNodeWithContentDescription(context.getString(R.string.map_legend_title)).performClick()
+        composeRule.runOnIdle { assertEquals(1, opened) }
+    }
+
+    @Test
+    fun legendPanelGuideIconOpensTheLegendGuide() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        var opened = 0
+        composeRule.setContent { PhoneMapLegendPanel(libraryTestMapState(context).layer) { opened++ } }
+
+        composeRule
+            .onNodeWithContentDescription(context.getString(R.string.common_quick_guide_content_description))
+            .performClick()
+        composeRule.runOnIdle { assertEquals(1, opened) }
+    }
+
+    @Test
+    fun legendIncludesOnlineBaseAndOfflineComparisonTheme() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val initial = libraryTestMapState(context)
+        val offlineMap = PhoneOfflineMap(File("hiking.map"), "fixture")
+        val layer =
+            initial.layer.copy(
+                comparison = PhoneMapComparisonState(layer = PhoneMapComparisonLayer.Offline(offlineMap)),
+            )
+        var views: List<PhoneMapLegendView> = emptyList()
+        composeRule.setContent { views = phoneMapLegendViews(layer) }
+
         composeRule.runOnIdle {
-            val views = requireNotNull(shown)
             assertEquals(2, views.size)
             assertEquals(context.getString(R.string.map_layer_base_source), views[0].label)
             assertNull(views[0].themeId)
             assertTrue(views[0].sourceLabel.isNotBlank())
             assertEquals(context.getString(R.string.map_layer_comparison), views[1].label)
-            assertEquals(state.layer.comparisonThemeConfig.themeId, views[1].themeId)
+            assertEquals(layer.comparisonThemeConfig.themeId, views[1].themeId)
             assertTrue(views[1].sourceLabel.isNotBlank())
         }
     }

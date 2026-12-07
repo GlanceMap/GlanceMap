@@ -1,6 +1,5 @@
 package com.glancemap.glancemapcompanionapp.map
 
-import android.content.res.Resources
 import android.widget.Toast
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.DirectionsBike
@@ -20,9 +19,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapFullscreenHeaderButton
-import com.glancemap.glancemapcompanionapp.map.layers.asComparisonLayer
-import com.glancemap.glancemapcompanionapp.map.layers.comparisonLayerLabel
-import com.glancemap.glancemapcompanionapp.map.layers.summary
 import com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingPauseSource
 import com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingSessionStore
 import com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingSettingsPreferences
@@ -34,16 +30,15 @@ import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
 import com.glancemap.glancemapcompanionapp.map.tools.MapTool
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolContentMode
-import com.glancemap.glancemapcompanionapp.map.tools.MapToolsLayerState
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsPanelState
-import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapComparisonLayer
 import com.glancemap.trailcore.recording.RecordingSessionPhase
 
 internal data class PhoneMapToolHeaderActions(
     val onGeneralSettingsChanged: (PhoneGeneralSettings) -> Unit,
     val hikeHeaderAction: @Composable () -> Unit,
     val libraryHeaderContent: @Composable () -> Unit,
-    val onMapLegend: (List<PhoneMapLegendView>) -> Unit,
+    /** Opens the legend inside the Layers panel. */
+    val onMapLegend: () -> Unit,
     val onRouteToolSettings: () -> Unit,
     val onEnterFullscreen: () -> Unit = {},
 )
@@ -53,7 +48,6 @@ internal fun PhoneMapToolHeader(
     tool: MapTool,
     state: MapToolsPanelState,
     contentMode: MapToolContentMode,
-    resources: Resources,
     actions: PhoneMapToolHeaderActions,
 ) {
     when (tool) {
@@ -66,7 +60,7 @@ internal fun PhoneMapToolHeader(
         MapTool.LAYER -> {
             // Full screen sits left of Legend, with an "A" while auto mode is on.
             PhoneMapFullscreenHeaderButton(state.maps.settings.fullscreenAutoEnabled, actions.onEnterFullscreen)
-            PhoneMapLegendHeader(state.layer, resources, actions.onMapLegend)
+            PhoneMapLegendHeader(actions.onMapLegend)
         }
 
         MapTool.GPX_TOOLS ->
@@ -82,52 +76,8 @@ internal fun PhoneMapToolHeader(
 }
 
 @Composable
-private fun PhoneMapLegendHeader(
-    layer: MapToolsLayerState,
-    resources: Resources,
-    onMapLegend: (List<PhoneMapLegendView>) -> Unit,
-) {
-    val baseLabel = stringResource(R.string.map_layer_base_source)
-    val comparisonLabel = stringResource(R.string.map_layer_comparison)
-    val base = layer.base.asComparisonLayer(layer.baseOnlineSource)
-    val baseSourceLabel = comparisonLayerLabel(base)
-    val comparisonSourceLabel = layer.comparison.layer?.let { comparisonLayerLabel(it) }
-    val views =
-        buildList {
-            add(
-                PhoneMapLegendView(
-                    label = baseLabel,
-                    sourceLabel =
-                        if (base is PhoneMapComparisonLayer.Offline) {
-                            layer.baseThemeConfig.summary(resources::getString)
-                        } else {
-                            baseSourceLabel
-                        },
-                    themeId =
-                        layer.baseThemeConfig.themeId.takeIf {
-                            base is PhoneMapComparisonLayer.Offline
-                        },
-                ),
-            )
-            layer.comparison.layer?.let { comparison ->
-                add(
-                    PhoneMapLegendView(
-                        label = comparisonLabel,
-                        sourceLabel =
-                            if (comparison is PhoneMapComparisonLayer.Offline) {
-                                layer.comparisonThemeConfig.summary(resources::getString)
-                            } else {
-                                comparisonSourceLabel.orEmpty()
-                            },
-                        themeId =
-                            layer.comparisonThemeConfig.themeId.takeIf {
-                                comparison is PhoneMapComparisonLayer.Offline
-                            },
-                    ),
-                )
-            }
-        }
-    IconButton(onClick = { onMapLegend(views) }) {
+private fun PhoneMapLegendHeader(onMapLegend: () -> Unit) {
+    IconButton(onClick = onMapLegend) {
         Icon(
             painter = painterResource(R.drawable.ic_map_legend),
             contentDescription = stringResource(R.string.map_legend_title),

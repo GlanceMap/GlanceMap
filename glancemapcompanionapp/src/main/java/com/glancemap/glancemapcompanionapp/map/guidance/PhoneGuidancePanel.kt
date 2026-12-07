@@ -208,6 +208,8 @@ internal fun PhoneGuidancePanel() {
 @Suppress("LongMethod") // The rows follow the watch's order.
 internal fun PhoneHikeSettingsPanel(
     advanced: Boolean = false,
+    /** Shows the Best start row; null where best start does not apply (General settings). */
+    onOpenBestStart: (() -> Unit)? = null,
     onOpenAdvanced: () -> Unit = {},
 ) {
     val context = LocalContext.current
@@ -261,11 +263,7 @@ internal fun PhoneHikeSettingsPanel(
             summary = stringResource(R.string.phone_rec_dashboard_summary),
             onClick = { dashboard = true },
         )
-        MapToolsSettingsSection(
-            title = stringResource(R.string.phone_settings_advanced),
-            summary = stringResource(R.string.phone_guidance_advanced_summary),
-            onClick = onOpenAdvanced,
-        )
+        PhoneHikeSettingsLinks(onOpenBestStart, onOpenAdvanced)
     }
 }
 

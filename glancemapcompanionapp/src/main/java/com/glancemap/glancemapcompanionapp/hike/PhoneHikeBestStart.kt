@@ -1,17 +1,28 @@
 package com.glancemap.glancemapcompanionapp.hike
 
+import java.time.Duration
 import java.time.Instant
+import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
+import kotlin.math.abs
 
-/** Candidate starts are tried from this local time of day. */
-private val FIRST_START: LocalTime = LocalTime.of(5, 0)
+/** With no fixed earliest start, candidates are tried from this time and kept from sunrise on. */
+private val SEARCH_FIRST_START: LocalTime = LocalTime.of(3, 0)
 
-/** Candidate starts are tried up to this local time of day. */
-private val LAST_START: LocalTime = LocalTime.of(15, 0)
+/** "From sunrise" without a known sunrise falls back to this earliest start. */
+private val NO_SUNRISE_FIRST_START: LocalTime = LocalTime.of(5, 0)
 private const val CANDIDATE_STEP_MINUTES = 30L
 private const val MIN_FORECAST_COVERAGE = 0.8
+
+/** The plan the best starts are searched for; [departure] breaks ties toward the planned time of day. */
+internal class PhoneHikeBestStartInputs(
+    val timeline: PhoneHikeTimeline,
+    val lookup: PhoneHikeForecastLookup,
+    val zone: ZoneId,
+    val departure: Instant?,
+)
 
 /** A start worth suggesting: the best one found for its day, with the numbers shown next to it. */
 internal data class PhoneHikeStartOption(
@@ -22,76 +33,156 @@ internal data class PhoneHikeStartOption(
     val rainMillimeters: Double,
     val maxGustKilometersPerHour: Double?,
     val alerts: List<PhoneHikeWeatherAlert>,
+    val minFeelsCelsius: Double? = null,
+    val maxFeelsCelsius: Double? = null,
+)
+
+/** What one start's hike would meet, read from the loaded forecast. */
+internal data class PhoneHikeStartWeather(
+    val rainMillimeters: Double,
+    val maxGustKilometersPerHour: Double?,
+    val alerts: List<PhoneHikeWeatherAlert>,
+    val minFeelsCelsius: Double? = null,
+    val maxFeelsCelsius: Double? = null,
 )
 
 /**
- * Tries a start every half hour between 05:00 and 15:00 local time for [days] days from [from] and returns the
- * best start of each day, best first. It reads only the already loaded forecasts through the same lookup as the
- * graph. Starts whose hike is mostly outside the forecast are skipped.
+ * Tries a start every half hour inside the [settings] start window for [PhoneHikeBestStartSettings.days] days from
+ * [from] and returns the best start of each day, best first. It reads only the already loaded forecasts through the
+ * same lookup as the graph. Starts whose hike is mostly outside the forecast are skipped, and so are starts before
+ * sunrise unless the settings allow a dark start. Equal scores keep the start closest to the planned departure's
+ * time of day, else the earliest.
  */
 internal fun phoneHikeBestStarts(
-    timeline: PhoneHikeTimeline,
-    lookup: PhoneHikeForecastLookup,
-    zone: ZoneId,
+    inputs: PhoneHikeBestStartInputs,
     from: Instant,
-    days: Int = 3,
+    settings: PhoneHikeBestStartSettings = PhoneHikeBestStartSettings(),
 ): List<PhoneHikeStartOption> {
+    val zone = inputs.zone
+    val preferred = inputs.departure?.atZone(zone)?.toLocalTime()
     val firstDay = from.atZone(zone).toLocalDate()
-    return (0 until days)
+    val closeness = { option: PhoneHikeStartOption ->
+        preferred?.let { abs(Duration.between(it, option.start.atZone(zone).toLocalTime()).toMinutes()) } ?: 0L
+    }
+    return (0 until settings.days)
         .mapNotNull { offset ->
-            val day = firstDay.plusDays(offset.toLong())
-            generateSequence(day.atTime(FIRST_START)) { it.plusMinutes(CANDIDATE_STEP_MINUTES) }
-                .takeWhile { !it.toLocalTime().isAfter(LAST_START) && it.toLocalDate() == day }
-                .map { it.atZone(zone).toInstant() }
+            candidateStarts(firstDay.plusDays(offset.toLong()), zone, settings)
                 .filter { it.isAfter(from) }
-                .mapNotNull { startOption(timeline, lookup, zone, it) }
-                .minByOrNull(PhoneHikeStartOption::score)
+                .mapNotNull { startOption(inputs, it, settings) }
+                .minWithOrNull(compareBy(PhoneHikeStartOption::score).thenBy(closeness))
         }.sortedBy(PhoneHikeStartOption::score)
 }
 
-private fun startOption(
-    timeline: PhoneHikeTimeline,
-    lookup: PhoneHikeForecastLookup,
+private fun candidateStarts(
+    day: LocalDate,
     zone: ZoneId,
+    settings: PhoneHikeBestStartSettings,
+): Sequence<Instant> {
+    val first = settings.earliestHour?.let { LocalTime.of(it, 0) } ?: SEARCH_FIRST_START
+    val last = LocalTime.of(settings.latestHour, 0)
+    return generateSequence(day.atTime(first)) { it.plusMinutes(CANDIDATE_STEP_MINUTES) }
+        .takeWhile { !it.toLocalTime().isAfter(last) && it.toLocalDate() == day }
+        .map { it.atZone(zone).toInstant() }
+}
+
+private fun startOption(
+    inputs: PhoneHikeBestStartInputs,
     start: Instant,
+    settings: PhoneHikeBestStartSettings,
 ): PhoneHikeStartOption? {
-    val steps = phoneHikeWeatherSteps(timeline, lookup, start, zone)
+    val timeline = inputs.timeline
+    val steps = phoneHikeWeatherSteps(timeline, inputs.lookup, start, inputs.zone)
     val covered = steps.count { it.outlook != null }
-    val summary = phoneHikeWeatherSummary(timeline, lookup, start, zone)
-    if (steps.isEmpty() || summary == null || covered < steps.size * MIN_FORECAST_COVERAGE) return null
+    val summary = phoneHikeWeatherSummary(timeline, inputs.lookup, start, inputs.zone)
+    val usable =
+        summary != null &&
+            steps.isNotEmpty() &&
+            covered >= steps.size * MIN_FORECAST_COVERAGE &&
+            startsInWindow(start, summary.sunrise, inputs.zone, settings)
+    if (!usable || summary == null) return null
     val hoursPerStep = timeline.totalSeconds / steps.size / 3_600.0
-    val rain = steps.sumOf { (it.outlook?.precipitationMillimeters ?: 0.0) * hoursPerStep }
-    val gust = steps.mapNotNull { it.outlook?.windGustKilometersPerHour }.maxOrNull()
+    val feels = steps.mapNotNull { it.outlook?.apparentTemperatureCelsius }
+    val weather =
+        PhoneHikeStartWeather(
+            rainMillimeters = steps.sumOf { (it.outlook?.precipitationMillimeters ?: 0.0) * hoursPerStep },
+            maxGustKilometersPerHour = steps.mapNotNull { it.outlook?.windGustKilometersPerHour }.maxOrNull(),
+            alerts = summary.alerts,
+            minFeelsCelsius = feels.minOrNull(),
+            maxFeelsCelsius = feels.maxOrNull(),
+        )
     return PhoneHikeStartOption(
-        start,
-        start.plusSeconds(timeline.totalSeconds.toLong()),
-        phoneHikeStartScore(rain, gust, summary.alerts),
-        rain,
-        gust,
-        summary.alerts,
+        start = start,
+        finish = start.plusSeconds(timeline.totalSeconds.toLong()),
+        score = phoneHikeStartScore(weather, settings.priority.weights, settings.daylight),
+        rainMillimeters = weather.rainMillimeters,
+        maxGustKilometersPerHour = weather.maxGustKilometersPerHour,
+        alerts = weather.alerts,
+        minFeelsCelsius = weather.minFeelsCelsius,
+        maxFeelsCelsius = weather.maxFeelsCelsius,
     )
 }
 
 /**
- * Ranks a start: rain counts most, then each warning the plan would show, then wind above a light breeze.
- * A storm or a finish after sunset outweighs a slightly drier alternative.
+ * "From sunrise" and "Hike in daylight only" both keep starts from sunrise on. Without a known sunrise, "From
+ * sunrise" falls back to 05:00 and daylight only keeps the start.
  */
+private fun startsInWindow(
+    start: Instant,
+    sunrise: Instant?,
+    zone: ZoneId,
+    settings: PhoneHikeBestStartSettings,
+): Boolean {
+    val afterSunrise = sunrise?.let { !start.isBefore(it) }
+    val fromSunrise = settings.earliestHour == null
+    val daylightOnly = settings.daylight == PhoneHikeDaylightRule.DAYLIGHT_ONLY
+    return when {
+        afterSunrise != null -> afterSunrise || (!fromSunrise && !daylightOnly)
+        fromSunrise -> !start.atZone(zone).toLocalTime().isBefore(NO_SUNRISE_FIRST_START)
+        else -> true
+    }
+}
+
+/** Ranks a start with today's Balanced weights; kept for callers that score without preferences. */
 internal fun phoneHikeStartScore(
     rainMillimeters: Double,
     maxGustKilometersPerHour: Double?,
     alerts: List<PhoneHikeWeatherAlert>,
-): Double =
-    rainMillimeters * 10.0 +
-        ((maxGustKilometersPerHour ?: 0.0) - 20.0).coerceAtLeast(0.0) * 0.2 +
-        alerts.sumOf { alert ->
-            when (alert) {
-                is PhoneHikeWeatherAlert.Wet -> {
-                    val minutes = ChronoUnit.MINUTES.between(alert.start, alert.end).coerceAtLeast(10)
-                    minutes / 10.0 * if (alert.condition == PhoneHikeCondition.STORM) 4.0 else 1.0
-                }
-                is PhoneHikeWeatherAlert.Gusts -> 6.0
-                is PhoneHikeWeatherAlert.Cold -> 3.0
-                is PhoneHikeWeatherAlert.AfterSunset -> 25.0
-                is PhoneHikeWeatherAlert.LowDaylight -> 5.0
-            }
+): Double = phoneHikeStartScore(PhoneHikeStartWeather(rainMillimeters, maxGustKilometersPerHour, alerts))
+
+/**
+ * Ranks a start, lower is better. With the Balanced weights rain counts most, then each warning the plan would show,
+ * then wind above a light breeze; a storm or a finish after sunset outweighs a slightly drier alternative. The other
+ * priorities weigh rain, wind or the feels-like temperature more, and [daylight] IGNORE drops the sunset warnings.
+ */
+internal fun phoneHikeStartScore(
+    weather: PhoneHikeStartWeather,
+    weights: PhoneHikeStartWeights = PhoneHikeStartWeights(),
+    daylight: PhoneHikeDaylightRule = PhoneHikeDaylightRule.DAYLIGHT_ONLY,
+): Double {
+    val gust = weather.maxGustKilometersPerHour ?: 0.0
+    val cold = weights.coldBelowCelsius?.let { limit -> weather.minFeelsCelsius?.let { limit - it } } ?: 0.0
+    val heat = weights.heatAboveCelsius?.let { limit -> weather.maxFeelsCelsius?.let { it - limit } } ?: 0.0
+    return weather.rainMillimeters * weights.rainPerMillimeter +
+        (gust - weights.gustFromKmh).coerceAtLeast(0.0) * weights.perGustKmh +
+        (cold.coerceAtLeast(0.0) + heat.coerceAtLeast(0.0)) * weights.perDegree +
+        weather.alerts.sumOf { alertScore(it, weights, daylight) }
+}
+
+private fun alertScore(
+    alert: PhoneHikeWeatherAlert,
+    weights: PhoneHikeStartWeights,
+    daylight: PhoneHikeDaylightRule,
+): Double {
+    val countsDaylight = daylight != PhoneHikeDaylightRule.IGNORE
+    return when (alert) {
+        is PhoneHikeWeatherAlert.Wet -> {
+            val minutes = ChronoUnit.MINUTES.between(alert.start, alert.end).coerceAtLeast(10)
+            val storm = if (alert.condition == PhoneHikeCondition.STORM) 4.0 else 1.0
+            minutes / 10.0 * storm * weights.wetAlertFactor
         }
+        is PhoneHikeWeatherAlert.Gusts -> weights.gustAlert
+        is PhoneHikeWeatherAlert.Cold -> weights.coldAlert
+        is PhoneHikeWeatherAlert.AfterSunset -> if (countsDaylight) 25.0 else 0.0
+        is PhoneHikeWeatherAlert.LowDaylight -> if (countsDaylight) 5.0 else 0.0
+    }
+}

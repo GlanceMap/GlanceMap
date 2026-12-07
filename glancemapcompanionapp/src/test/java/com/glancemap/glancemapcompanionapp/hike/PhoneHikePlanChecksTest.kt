@@ -11,6 +11,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.ZoneId
 
 class PhoneHikePlanChecksTest {
@@ -78,7 +79,12 @@ class PhoneHikePlanChecksTest {
     fun bestStartPicksTheDryWindowOfEachDayAndRanksDryDaysFirst() {
         // Day 1 is dry only from 11:00; day 2 is dry all day.
         val lookup = PhoneHikeForecastLookup(model, plan, samples(dry = 11..23))
-        val options = phoneHikeBestStarts(timeline, lookup, zone, Instant.parse("2026-11-14T04:00:00Z"), days = 2)
+        val options =
+            phoneHikeBestStarts(
+                PhoneHikeBestStartInputs(timeline, lookup, zone, null),
+                Instant.parse("2026-11-14T04:00:00Z"),
+                PhoneHikeBestStartSettings(days = 2),
+            )
         assertEquals(2, options.size)
         // Both days have a dry window, so the earlier day comes first.
         val firstDay = options.first()
@@ -87,8 +93,92 @@ class PhoneHikePlanChecksTest {
         assertEquals(0.0, firstDay.rainMillimeters, 0.001)
         val wetScore = phoneHikeStartScore(2.0, 10.0, emptyList())
         assertTrue(wetScore > firstDay.score)
-        assertTrue(phoneHikeBestStarts(timeline, lookup, zone, Instant.parse("2026-12-01T04:00:00Z")).isEmpty())
+        assertTrue(phoneHikeBestStarts(inputs(lookup), Instant.parse("2026-12-01T04:00:00Z")).isEmpty())
     }
+
+    @Test
+    fun bestStartNeverSuggestsADarkStartByDefaultAndKeepsTheEarliestTie() {
+        val lookup = PhoneHikeForecastLookup(model, plan, samples(dry = 0..23))
+        val from = Instant.parse("2026-11-14T02:00:00Z")
+        val options = phoneHikeBestStarts(inputs(lookup), from, PhoneHikeBestStartSettings(days = 2))
+        assertEquals(2, options.size)
+        // The fixture's sun rises at 06:00; every hour is dry and calm, so the first start after sunrise wins.
+        options.forEach { assertEquals(6, it.start.atZone(zone).hour) }
+    }
+
+    @Test
+    fun bestStartFollowsTheStartWindowDaylightRuleAndPlannedTime() {
+        val lookup = PhoneHikeForecastLookup(model, plan, samples(dry = 0..23))
+        val from = Instant.parse("2026-11-14T02:00:00Z")
+        val alpine = PhoneHikeBestStartSettings(earliestHour = 4, daylight = PhoneHikeDaylightRule.DARK_START, days = 1)
+        assertEquals(
+            4,
+            phoneHikeBestStarts(inputs(lookup), from, alpine)
+                .single()
+                .start
+                .atZone(zone)
+                .hour,
+        )
+        // A fixed earliest start still waits for sunrise while hiking in daylight only.
+        val daylight = alpine.copy(daylight = PhoneHikeDaylightRule.DAYLIGHT_ONLY)
+        assertEquals(
+            6,
+            phoneHikeBestStarts(inputs(lookup), from, daylight)
+                .single()
+                .start
+                .atZone(zone)
+                .hour,
+        )
+        val nine = LocalTime.of(9, 0)
+        val planned = phoneHikeBestStarts(inputs(lookup, at(9)), from, PhoneHikeBestStartSettings(days = 1))
+        assertEquals(
+            nine,
+            planned
+                .single()
+                .start
+                .atZone(zone)
+                .toLocalTime(),
+        )
+        val early = PhoneHikeBestStartSettings(latestHour = 9, days = 1)
+        val late = phoneHikeBestStarts(inputs(lookup, at(14)), from, early)
+        assertEquals(
+            nine,
+            late
+                .single()
+                .start
+                .atZone(zone)
+                .toLocalTime(),
+        )
+    }
+
+    @Test
+    fun priorityWeightsChangeWhatCountsAgainstAStart() {
+        val cold = PhoneHikeStartWeather(0.0, 10.0, emptyList(), minFeelsCelsius = -5.0, maxFeelsCelsius = 2.0)
+        val mild = cold.copy(minFeelsCelsius = 4.0)
+        assertEquals(phoneHikeStartScore(cold), phoneHikeStartScore(mild), 0.0)
+        val avoidCold = PhoneHikeStartPriority.AVOID_COLD.weights
+        assertTrue(phoneHikeStartScore(cold, avoidCold) > phoneHikeStartScore(mild, avoidCold))
+        val hot = cold.copy(maxFeelsCelsius = 30.0)
+        assertTrue(phoneHikeStartScore(hot, PhoneHikeStartPriority.AVOID_HEAT.weights) > 0.0)
+        val wet = PhoneHikeStartWeather(1.0, null, emptyList())
+        assertTrue(
+            phoneHikeStartScore(wet, PhoneHikeStartPriority.STAY_DRY.weights) > phoneHikeStartScore(wet),
+        )
+        val windy = PhoneHikeStartWeather(0.0, 18.0, emptyList())
+        assertEquals(0.0, phoneHikeStartScore(windy), 0.0)
+        assertTrue(phoneHikeStartScore(windy, PhoneHikeStartPriority.AVOID_WIND.weights) > 0.0)
+        val dark = PhoneHikeStartWeather(0.0, null, listOf(PhoneHikeWeatherAlert.AfterSunset(Instant.EPOCH)))
+        assertEquals(25.0, phoneHikeStartScore(dark), 0.0)
+        assertEquals(0.0, phoneHikeStartScore(dark, daylight = PhoneHikeDaylightRule.IGNORE), 0.0)
+    }
+
+    private fun inputs(
+        lookup: PhoneHikeForecastLookup,
+        departure: Instant? = null,
+    ) = PhoneHikeBestStartInputs(timeline, lookup, zone, departure)
+
+    /** A departure at [hour] UTC on the fixture's first day. */
+    private fun at(hour: Int): Instant = Instant.parse("2026-11-14T%02d:00:00Z".format(hour))
 
     /** Two days of hourly forecasts; on the first day hours outside [dry] rain, the second day is dry. */
     private fun samples(

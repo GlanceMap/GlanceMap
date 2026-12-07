@@ -6,24 +6,22 @@ import android.net.Uri
 import android.util.Log
 import android.widget.Toast
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.UnfoldMore
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.filepicker.CompanionPageHeader
-import com.glancemap.glancemapcompanionapp.filepicker.SectionCard
-import com.glancemap.glancemapcompanionapp.layout.CompanionAdaptiveSpec
-import com.glancemap.glancemapcompanionapp.map.PhoneMapLegendView
-import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeCatalog
+
+/** One map on screen, as the legend names it: base or comparison, its source and its offline theme. */
+internal data class PhoneMapLegendView(
+    val label: String,
+    val sourceLabel: String,
+    val themeId: String?,
+)
 
 internal data class ThemeLegendLink(
     val label: String,
@@ -35,7 +33,7 @@ internal data class ThemeLegendSource(
     val links: List<ThemeLegendLink>,
 )
 
-/** The legend sources and what the Map legend screen has selected, kept while the home screen lives. */
+/** The legend sources and the theme picked by hand while the Layers panel shows the legend. */
 @Stable
 internal class PhoneMapLegendState(
     val sources: List<ThemeLegendSource>,
@@ -137,77 +135,8 @@ private fun phoneThemeLegendSources(labels: ThemeLegendLabels): List<ThemeLegend
         )
     }
 
-/** The Map legend home area: the theme of each map on screen, or a theme picked by hand, and its links. */
 @Composable
-internal fun PhoneMapLegendDestination(
-    adaptive: CompanionAdaptiveSpec,
-    legend: PhoneMapLegendState,
-    mapLegendViews: List<PhoneMapLegendView>,
-    onOpenHelp: () -> Unit,
-    onBack: () -> Unit,
-) {
-    val context = LocalContext.current
-    val mapViews =
-        mapLegendViews.map { view ->
-            val themeLabel = view.themeId?.let { PhoneOfflineThemeCatalog.themeFor(it).label }
-            view.label to
-                ThemeLegendSource(
-                    label = view.sourceLabel,
-                    links =
-                        legend.sources
-                            .firstOrNull { it.label == themeLabel }
-                            ?.links
-                            .orEmpty(),
-                )
-        }
-    val scrollState = rememberScrollState()
-    var selectedViewIndex by rememberSaveable(mapViews) { mutableIntStateOf(0) }
-    val effectiveThemeLegend = mapViews.getOrNull(selectedViewIndex)?.second ?: legend.selected
-
-    Column(
-        modifier = Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.spacedBy(adaptive.sectionGap),
-    ) {
-        CompanionPageHeader(
-            adaptive = adaptive,
-            title = stringResource(R.string.map_legend_title),
-            onBack = onBack,
-            onOpenHelp = onOpenHelp,
-        )
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-                    .verticalScroll(scrollState),
-            verticalArrangement = Arrangement.spacedBy(adaptive.sectionGap),
-        ) {
-            SectionCard(
-                title = stringResource(R.string.map_legend_theme_label),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    val intro =
-                        if (mapViews.isEmpty()) R.string.map_legend_intro else R.string.map_legend_selected_map_intro
-                    Text(text = stringResource(intro), style = MaterialTheme.typography.bodySmall)
-                    if (mapViews.isNotEmpty()) {
-                        MapLegendViewPicker(mapViews, selectedViewIndex) { selectedViewIndex = it }
-                        Text(effectiveThemeLegend.label, style = MaterialTheme.typography.titleSmall)
-                    } else {
-                        MapLegendThemeDropdown(legend)
-                    }
-                    MapLegendLinks(effectiveThemeLegend) { openCompanionUrl(context, it) }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun MapLegendViewPicker(
+internal fun MapLegendViewPicker(
     mapViews: List<Pair<String, ThemeLegendSource>>,
     selectedIndex: Int,
     onSelect: (Int) -> Unit,
@@ -225,7 +154,7 @@ private fun MapLegendViewPicker(
 }
 
 @Composable
-private fun MapLegendThemeDropdown(legend: PhoneMapLegendState) {
+internal fun MapLegendThemeDropdown(legend: PhoneMapLegendState) {
     Box(modifier = Modifier.fillMaxWidth()) {
         OutlinedButton(
             onClick = { legend.menuOpen = true },
@@ -260,7 +189,7 @@ private fun MapLegendThemeDropdown(legend: PhoneMapLegendState) {
 }
 
 @Composable
-private fun MapLegendLinks(
+internal fun MapLegendLinks(
     legend: ThemeLegendSource,
     onOpenLink: (String) -> Unit,
 ) {
@@ -282,7 +211,7 @@ private fun MapLegendLinks(
     }
 }
 
-private fun openCompanionUrl(
+internal fun openCompanionUrl(
     context: Context,
     url: String,
 ) {

@@ -19,7 +19,6 @@ import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettings
 import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorageLocation
 import com.glancemap.glancemapcompanionapp.map.terrain.PhoneMapTerrainPanelActions
-import com.glancemap.glancemapcompanionapp.map.tools.MapTool
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsMapsActions
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsPanelActions
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapComparisonLayer
@@ -45,7 +44,7 @@ internal data class PhoneMapToolPanelActionInputs(
     val saveMapSettings: (PhoneMapSettings) -> PhoneMapSettings,
     val mapSettings: MutableState<PhoneMapSettings>,
     val settingsPage: Boolean,
-    val onOpenSettings: (MapTool) -> Unit,
+    val navigation: MapNavigationActions,
     val saveGeneralSettings: (PhoneGeneralSettings) -> PhoneGeneralSettings,
     val generalSettings: MutableState<PhoneGeneralSettings>,
     val openBundleDownload: () -> Unit,
@@ -86,7 +85,7 @@ internal fun phoneMapToolPanelActions(inputs: PhoneMapToolPanelActionInputs): Ma
         onLayerMapSettingsChanged = { settings -> inputs.mapSettings.value = inputs.saveMapSettings(settings) },
         onFeatureSettings = { tool ->
             if (inputs.settingsPage) {
-                inputs.onOpenSettings(tool)
+                inputs.navigation.onOpenSettings(tool)
             } else {
                 inputs.ui.value = inputs.ui.value.openContentSettings(tool)
             }
@@ -101,6 +100,7 @@ internal fun phoneMapToolPanelActions(inputs: PhoneMapToolPanelActionInputs): Ma
         },
         onGeneralSettingsChanged = { settings -> inputs.generalSettings.value = inputs.saveGeneralSettings(settings) },
         onOpenBundleDownload = inputs.openBundleDownload,
+        onOpenLegendGuide = inputs.navigation.onOpenLegendGuide,
         onStorageChangeRequested = inputs.onStorageChangeRequested,
         onStorageMigrationCancelled = inputs.onStorageMigrationCancelled,
     )

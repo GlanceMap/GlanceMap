@@ -10,7 +10,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.guidance.PhoneHikeSettingsPanel
+import com.glancemap.glancemapcompanionapp.map.guidance.PhoneHikeSettingsPages
+import com.glancemap.glancemapcompanionapp.map.layers.PhoneMapLegendPanel
 import com.glancemap.glancemapcompanionapp.map.layers.summary
 import com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingPanel
 import com.glancemap.glancemapcompanionapp.map.source.PhoneSourceFolder
@@ -23,6 +24,7 @@ internal fun MapToolFeatureSettingsSection.titleResource(tool: MapTool): Int =
         MapToolFeatureSettingsSection.MAP_DATA -> R.string.map_tools_maps_settings_data_title
         MapToolFeatureSettingsSection.MAP_ONLINE -> R.string.map_tools_maps_settings_online_title
         MapToolFeatureSettingsSection.MAP_DISPLAY -> R.string.map_tools_maps_settings_display_title
+        MapToolFeatureSettingsSection.MAP_LEGEND -> R.string.map_legend_title
         MapToolFeatureSettingsSection.MAP_TERRAIN -> R.string.map_tools_maps_settings_terrain_title
         MapToolFeatureSettingsSection.MAP_3D -> R.string.map_tools_maps_settings_3d_title
         MapToolFeatureSettingsSection.GPX_SOURCES -> R.string.map_tools_gpx_settings_sources_heading
@@ -37,11 +39,13 @@ internal fun MapToolFeatureSettingsSection.titleResource(tool: MapTool): Int =
         MapToolFeatureSettingsSection.GENERAL_RECORDING_ADVANCED -> R.string.phone_settings_advanced
         MapToolFeatureSettingsSection.GENERAL_ADVANCED -> R.string.phone_settings_advanced
         MapToolFeatureSettingsSection.GUIDANCE_ADVANCED -> R.string.phone_settings_advanced
+        MapToolFeatureSettingsSection.HIKE_BEST_START -> R.string.hike_best_start_settings_title
         MapToolFeatureSettingsSection.GPX_ELEVATION_FILTER -> R.string.phone_gpx_advanced_filter
         MapToolFeatureSettingsSection.GPX_ROUTING_ADVANCED -> R.string.phone_route_advanced_hike
-        MapToolFeatureSettingsSection.GENERAL_TURN_BY_TURN -> R.string.phone_settings_turn_by_turn
+        MapToolFeatureSettingsSection.GENERAL_TURN_BY_TURN -> R.string.hike_settings_title
         MapToolFeatureSettingsSection.GENERAL_GPS -> R.string.map_tools_settings_gps_title
         MapToolFeatureSettingsSection.GENERAL_COMPASS -> R.string.map_tools_maps_compass_heading
+        MapToolFeatureSettingsSection.GENERAL_WEATHER -> R.string.menu_route_weather
         MapToolFeatureSettingsSection.ROOT -> tool.titleResource(MapToolContentMode.FEATURE_SETTINGS)
     }
 
@@ -53,6 +57,10 @@ internal fun MapToolFeatureSettingsContent(
     state: MapToolsPanelState,
     actions: MapToolsPanelActions,
 ) {
+    if (section == MapToolFeatureSettingsSection.MAP_LEGEND) {
+        PhoneMapLegendPanel(state.layer, actions.onOpenLegendGuide)
+        return
+    }
     when (tool) {
         MapTool.POI -> MapToolsPoiSettingsPanel(section, state.poi, actions)
         MapTool.GPX ->
@@ -65,11 +73,7 @@ internal fun MapToolFeatureSettingsContent(
         MapTool.MAPS, MapTool.LAYER ->
             mapToolsMapsSettingsPanel(section, state.maps, actions.maps, state.layer.terrain3dEnabled)
         MapTool.REC -> PhoneRecordingPanel(state.general, actions.onGeneralSettingsChanged)
-        MapTool.HIKE ->
-            PhoneHikeSettingsPanel(
-                advanced = section == MapToolFeatureSettingsSection.GUIDANCE_ADVANCED,
-                onOpenAdvanced = { actions.onFeatureSettingsSection(MapToolFeatureSettingsSection.GUIDANCE_ADVANCED) },
-            )
+        MapTool.HIKE -> PhoneHikeSettingsPages(section, actions.onFeatureSettingsSection)
         MapTool.GPX_TOOLS,
         MapTool.LIBRARY,
         -> Unit

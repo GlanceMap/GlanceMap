@@ -17,6 +17,8 @@ internal class PhoneHikeRouteActions(
     val onMissionOverview: (() -> Unit)? = null,
     /** On a mission day: ticks it done, or back to not done; null elsewhere. */
     val missionDayDone: PhoneHikeMissionDayDone? = null,
+    /** With no activity open: opens Mission Plan to plan a multi-day hike; null hides the button. */
+    val onPlanMultiDayHike: (() -> Unit)? = null,
 )
 
 /** The Done button at the bottom of a mission day's activity. */

@@ -72,7 +72,7 @@
 
 
 
-    <string name="hike_best_start_intro">Bester Start eines jeden Tages aus der geladenen Prognose, trockenste und ruhigste erste. Tippen Sie auf einen, um es zu verwenden.</string>
+    <string name="hike_best_start_intro">Bester Start jedes Tages laut geladener Vorhersage, nach deinen Vorlieben sortiert. Tippe auf einen, um ihn zu übernehmen.</string>
 
 
 
@@ -88,7 +88,10 @@
 
 
 
-    <string name="hike_best_start_warnings">%1$d Warnungen</string>
+    <plurals name="hike_best_start_warnings">
+        <item quantity="one">%1$d Warnung</item>
+        <item quantity="other">%1$d Warnungen</item>
+    </plurals>
 
 
 
@@ -359,4 +362,26 @@
     <string name="hike_tabs_options">Tab-Optionen</string>
     <string name="hike_add_cursor_hint">Cursor bei %1$s · Höhenprofil verschieben, um ihn zu bewegen</string>
     <string name="hike_mission_all_days">Alle Tage</string>
+    <string name="hike_best_start_preferences">Vorlieben</string>
+    <string name="hike_best_start_settings_title">Bester Start</string>
+    <string name="hike_best_start_settings_intro">„Bester Start finden“ wählt pro Tag den besten Start in diesem Zeitfenster und sortiert die Tage nach dem, was dir am wichtigsten ist.</string>
+    <string name="hike_best_start_earliest">Frühester Start</string>
+    <string name="hike_best_start_latest">Spätester Start</string>
+    <string name="hike_best_start_sunrise">Sonnenaufgang</string>
+    <string name="hike_best_start_from">Ab %1$s</string>
+    <string name="hike_best_start_daylight">Tageslicht</string>
+    <string name="hike_best_start_daylight_only">Nur bei Tageslicht</string>
+    <string name="hike_best_start_dark_start">Start im Dunkeln erlauben</string>
+    <string name="hike_best_start_daylight_ignore">Tageslicht ignorieren</string>
+    <string name="hike_best_start_priority">Am wichtigsten</string>
+    <string name="hike_best_start_balanced">Ausgewogen</string>
+    <string name="hike_best_start_stay_dry">Trocken bleiben</string>
+    <string name="hike_best_start_avoid_wind">Wind meiden</string>
+    <string name="hike_best_start_avoid_cold">Kälte meiden</string>
+    <string name="hike_best_start_avoid_heat">Hitze meiden</string>
+    <string name="hike_best_start_days_label">Zu prüfende Tage</string>
+    <plurals name="hike_best_start_days">
+        <item quantity="one">%1$d Tag</item>
+        <item quantity="other">%1$d Tage</item>
+    </plurals>
 </resources>
