@@ -242,6 +242,7 @@ route files.
   phone profile (General settings, under body and pack weight). The day sheet shows that total per
   hiker in the Food header; tapping it shows "hiking + resting". The trip total adds each routed
   hiking day's need and a resting day's need per day off. Both are estimates for food planning.
+- The day sheet opens at full height, so swiping between days of different lengths never resizes it.
 - The day sheet's top is two plain rows: start, breaks and arrival (start and breaks underlined and
   tappable), then distance, up/down and walking time. Meals are three tiles: a tap moves a meal to
   the next choice (Pack, Provided, Not) and a long-press sets it back to "to plan". The night is

@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -70,7 +69,11 @@ internal fun WatchActivitySheetContent(sync: PhoneLibraryWatchSync) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).navigationBarsPadding()) {
         WatchActivitySheetHeader(state, sync.onRefresh)
         if (state.watches.size > 1) WatchActivityWatchChips(state, sync.onSelectWatch)
-        LazyColumn(Modifier.fillMaxWidth().heightIn(max = 420.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        // The list takes what the sheet has left, so the auto-import toggle and the buttons are never cut off.
+        LazyColumn(
+            Modifier.fillMaxWidth().weight(1f, fill = false),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
             watchActivityRows(rows, state.listedAtMillis, selected) { sha, on ->
                 selected = if (on) selected + sha else selected - sha
             }

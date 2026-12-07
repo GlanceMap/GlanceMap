@@ -57,7 +57,8 @@ people's watches nearby never appear. A recording counts as on the phone when
 a route has the export id `watch:<sha256>`. `PhoneWatchActivitySyncViewModel`
 lists the watch each time the Library opens; the Routes tab then shows a banner
 while recordings are missing, and **Sync with watch** in its ⋮ menu opens a
-sheet to tick which ones to import. This week's recordings start ticked and
+sheet to tick which ones to import. The list takes the height the sheet has left, so the
+automatic import toggle and the Cancel/Import buttons always show. This week's recordings start ticked and
 older ones do not. A row stays "Copying…" until its route appears, and is marked
 as not arrived after two minutes. When the file reaches the phone but cannot be
 saved or imported, `WatchGpxExportFailures` tells the open sheet at once and the

@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -86,8 +87,9 @@ internal fun MissionDaySheet(
                 val exit = slideOutHorizontally { width -> if (forward) -width else width } + fadeOut()
                 enter togetherWith exit
             },
+            // Full height, so days of different lengths never resize the sheet.
             modifier =
-                Modifier.pointerInput(Unit) {
+                Modifier.fillMaxHeight().pointerInput(Unit) {
                     var dragged = 0f
                     detectHorizontalDragGestures(
                         onDragStart = { dragged = 0f },

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -102,10 +103,13 @@ internal fun PhoneGpxOpenBottomSheet(
         containerColor = MaterialTheme.colorScheme.surface,
         modifier = Modifier.testTag("gpx-open-sheet"),
     ) {
-        when (sheet) {
-            PhoneGpxOpenSheet.Loading -> LoadingContent()
-            PhoneGpxOpenSheet.Unreadable -> UnreadableContent(actions.onDismiss)
-            is PhoneGpxOpenSheet.Ready -> ReadyContent(sheet, state, actions)
+        // Full height in every state, so the sheet never grows or shrinks (and flickers) while it is open.
+        Column(Modifier.fillMaxHeight()) {
+            when (sheet) {
+                PhoneGpxOpenSheet.Loading -> LoadingContent()
+                PhoneGpxOpenSheet.Unreadable -> UnreadableContent(actions.onDismiss)
+                is PhoneGpxOpenSheet.Ready -> ReadyContent(sheet, state, actions)
+            }
         }
     }
 }
@@ -149,7 +153,7 @@ private fun ColumnScope.ReadyContent(
     val plan = phoneGpxOpenPlan(sheet.files.allInLibrary, state.choices, state.watch.isReady)
     Column(
         Modifier
-            .weight(1f, fill = false)
+            .weight(1f)
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
