@@ -1,0 +1,16 @@
+<resources>
+    <string name="stage_plan_across_days">"Planifier sur plusieurs jours"</string>
+    <string name="stage_day_date">"Jour %1$d · %2$s"</string>
+    <string name="stage_review_stay">"Arrivée modifiée · vérifiez le lieu et la réservation pour cette nuit."</string>
+    <string name="stage_reviewed_stay">"J’ai vérifié ce lieu et cette réservation"</string>
+    <string name="stage_change_arrival">"Déplacer cette nuit sur la carte"</string>
+    <string name="trip_day_off_added_title">Le séjour dure un jour de plus</string>
+    <string name="trip_day_off_added_message">Ce jour est désormais un jour de repos. Les étapes suivantes ont été décalées d’un jour : vérifiez les dates des nuits que vous avez réservées.</string>
+    <string name="trip_remove_day_title">Supprimer le jour %1$d ?</string>
+    <string name="trip_remove_day_shorter">Le séjour durera un jour de moins.</string>
+    <string name="trip_remove_day_give">Ajouter ses %1$s au jour %2$d</string>
+    <string name="trip_remove_day_split">Le répartir entre le jour %1$d et le jour %2$d</string>
+    <string name="trip_remove_day_shorten">Le supprimer et raccourcir le séjour</string>
+    <string name="trip_night_pick_hint">Nuit %1$d sélectionnée · touchez la trace là où elle doit aller.</string>
+    <string name="trip_night_pick_off_track">Touchez la trace de cette nuit pour l’y déplacer.</string>
+</resources>

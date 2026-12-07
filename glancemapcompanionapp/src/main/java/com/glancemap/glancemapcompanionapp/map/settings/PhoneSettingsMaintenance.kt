@@ -62,7 +62,7 @@ private val phoneResettableSettingsStores =
     )
 
 /** Cache folders whose files may still be read by a transfer or another app through a share URI. */
-private val phoneCacheDirectoriesInUse = setOf("incoming-transfer", "route-sharing", "mission-plan-exports")
+private val phoneCacheDirectoriesInUse = setOf("incoming-transfer", "route-sharing", "trip-plan-exports")
 
 /** Partial files younger than this may belong to a write still in progress (watch GPX export, import). */
 private const val PHONE_PARTIAL_FILE_MIN_AGE_MILLIS = 2 * 60 * 1000L

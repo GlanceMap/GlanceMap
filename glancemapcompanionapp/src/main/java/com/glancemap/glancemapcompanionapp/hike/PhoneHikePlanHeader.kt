@@ -82,7 +82,7 @@ internal enum class PhoneHikeSendToWatchState {
     HIDDEN,
     READY,
 
-    /** A mission day is being cut from its GPX for the watch. */
+    /** A trip day is being cut from its GPX for the watch. */
     PREPARING,
 }
 
@@ -222,7 +222,7 @@ private fun StartButton(
     }
 }
 
-/** Sends what the tab shows to the watch: the whole GPX, or the mission day cut from it. */
+/** Sends what the tab shows to the watch: the whole GPX, or the trip day cut from it. */
 @Composable
 private fun SendToWatchButton(
     state: PhoneHikeSendToWatchState,

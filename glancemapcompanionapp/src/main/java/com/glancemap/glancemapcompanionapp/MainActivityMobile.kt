@@ -37,9 +37,9 @@ import com.glancemap.glancemapcompanionapp.map.location.phoneMapLocationPermissi
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundlePopupRequests
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiViewModel
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettingsPreferences
-import com.glancemap.glancemapcompanionapp.routes.MissionLibraryHost
-import com.glancemap.glancemapcompanionapp.routes.MissionPlanViewModel
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryViewModel
+import com.glancemap.glancemapcompanionapp.routes.TripLibraryHost
+import com.glancemap.glancemapcompanionapp.routes.TripPlanViewModel
 import com.glancemap.glancemapcompanionapp.transfer.FileTransferViewModel
 import com.glancemap.glancemapcompanionapp.transfer.GeneratedPhoneFile
 import com.glancemap.glancemapcompanionapp.transfer.WatchGpxSaveIntentContract
@@ -81,10 +81,10 @@ class MainActivityMobile : ComponentActivity() {
                     val vm: FileTransferViewModel = viewModel()
                     val routeLibraryViewModel: RouteLibraryViewModel =
                         viewModel(factory = RouteLibraryViewModel.Factory)
-                    val missionPlanViewModel: MissionPlanViewModel = viewModel(factory = MissionPlanViewModel.Factory)
+                    val tripPlanViewModel: TripPlanViewModel = viewModel(factory = TripPlanViewModel.Factory)
                     val phoneMapPoiViewModel: PhoneMapPoiViewModel = viewModel(factory = PhoneMapPoiViewModel.Factory)
                     val gpxOpenViewModel: PhoneGpxOpenViewModel = viewModel(factory = PhoneGpxOpenViewModel.Factory)
-                    MissionLibraryHost(missionPlanViewModel, phoneMapPoiViewModel)
+                    TripLibraryHost(tripPlanViewModel, phoneMapPoiViewModel)
 
                     LaunchedEffect(incomingIntentToken) {
                         val uris = incomingUris
@@ -106,7 +106,7 @@ class MainActivityMobile : ComponentActivity() {
                         FilePickerScreen(
                             viewModel = vm,
                             routeLibraryViewModel = routeLibraryViewModel,
-                            missionPlanViewModel = missionPlanViewModel,
+                            tripPlanViewModel = tripPlanViewModel,
                             phoneMapPoiViewModel = phoneMapPoiViewModel,
                             openSendToWatchToken = openSendToWatchToken,
                             openLiveTrackingToken = openLiveTrackingToken,

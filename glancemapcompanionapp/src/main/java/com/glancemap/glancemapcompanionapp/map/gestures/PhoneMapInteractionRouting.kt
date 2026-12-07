@@ -97,7 +97,7 @@ internal data class PhoneMapLongPressActions(
     val weatherSelection: () -> Boolean,
     val checkpointPicking: () -> Boolean,
     val discoveryPicking: () -> Boolean,
-    val missionTakesPress: (PhoneMapCoordinate) -> Boolean,
+    val tripTakesPress: (PhoneMapCoordinate) -> Boolean,
     val routeAnalysisAvailable: () -> Boolean,
     val selectWeather: (PhoneMapCoordinate) -> Unit,
     val selectCheckpointPoint: (PhoneMapCoordinate) -> Unit,
@@ -105,18 +105,18 @@ internal data class PhoneMapLongPressActions(
     val analyzeRoute: (PhoneMapCoordinate) -> Unit,
 )
 
-internal fun handlePhoneMapMissionLongPress(
+internal fun handlePhoneMapTripLongPress(
     point: PhoneMapCoordinate,
     camera: PhoneMapCameraSnapshot,
     tolerancePx: Float,
-    missionAvailable: Boolean,
-    onMissionLongPress: (PhoneMapCoordinate, Double) -> Boolean,
+    tripAvailable: Boolean,
+    onTripLongPress: (PhoneMapCoordinate, Double) -> Boolean,
 ): Boolean {
     val reachMeters =
         camera.groundResolutionMetersPerPixel
             ?.takeIf { it > 0.0 && it.isFinite() }
             ?.let { it * tolerancePx }
-    return missionAvailable && reachMeters != null && onMissionLongPress(point, reachMeters)
+    return tripAvailable && reachMeters != null && onTripLongPress(point, reachMeters)
 }
 
 internal fun handlePhoneMapLongPress(
@@ -127,7 +127,7 @@ internal fun handlePhoneMapLongPress(
         actions.selectWeather(point)
         return
     }
-    if (actions.checkpointPicking() || actions.discoveryPicking() || actions.missionTakesPress(point)) {
+    if (actions.checkpointPicking() || actions.discoveryPicking() || actions.tripTakesPress(point)) {
         if (actions.checkpointPicking()) {
             actions.selectCheckpointPoint(point)
         } else if (actions.discoveryPicking()) {

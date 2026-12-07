@@ -126,7 +126,7 @@ water, or hazard conditions.
 ## Companion Weather Context
 
 The companion loads route weather through a provider-neutral `WeatherForecastProvider` boundary;
-the first provider is Open-Meteo. Route weather is shown in the Activity and Mission Plan (see
+the first provider is Open-Meteo. Route weather is shown in the Activity and Trip Plan (see
 `todays-hike-weather.md`); the Weather page itself covers Here and map-selected points only.
 
 - A forecast request is always explicit: the companion makes no background weather requests.
@@ -144,9 +144,9 @@ the first provider is Open-Meteo. Route weather is shown in the Activity and Mis
   commercial distribution, confirm the provider's terms or arrange a suitable commercial service
   without changing the companion's provider boundary.
 
-## Companion Mission Plan
+## Companion Trip Plan
 
-The companion can store one local, multi-day mission plan. Each day references an imported GPX
+The companion can store one local, multi-day trip plan. Each day references an imported GPX
 route by ID and can optionally bound it by start and end route distances. This supports both a
 separate GPX for every day and multiple days drawn from one long GPX, without copying the original
 route files.
@@ -155,22 +155,22 @@ route files.
   day as Today's activity, so its Send to Watch button sends that day.
 - Day distance, ascent, descent, and estimated duration are calculated from the shared trail
   profile over the saved distance range.
-- The adventure's **Split GPX by** preference is used when loading one GPX for the whole trip.
-  It aims for equal estimated walking time (the default for new and older adventures), distance,
+- The trip's **Split GPX by** preference is used when loading one GPX for the whole trip.
+  It aims for equal estimated walking time (the default for new and older trips), distance,
   or elevation gain across hiking days and skips days off. Initial boundaries use GPX points.
   Elevation gain falls back to distance when there is no ascent. Editing the preference
   preserves the current stops until the hiker chooses to rebalance.
-- The New adventure popup can load one GPX (from the Library or phone storage, saved to the Library
+- The New trip popup can load one GPX (from the Library or phone storage, saved to the Library
   on pick). Its days counter sits beside Start and End and starts at about seven hours of walking a
   day; **Split equally by** (Time / Distance / Climb) shows only once a GPX is loaded. Create saves
-  the adventure and splits that GPX across its hiking days. Drawing a new GPX stays on the overview.
-- **Breaks per day** is the adventure's default break. New hiking days start with it; changing it
+  the trip and splits that GPX across its hiking days. Drawing a new GPX stays on the overview.
+- **Breaks per day** is the trip's default break. New hiking days start with it; changing it
   moves the hiking days still on the previous default, and a day given its own breaks keeps them.
 - A full-route day sends the original GPX. A bounded day is exported as a disposable GPX in the
   companion cache immediately before transfer; it is not added to the route library.
 - The watch receives a normal GPX through the existing transfer flow. No watch navigation logic or
   watch-to-phone contract changes are required for this milestone.
-- The adventure recap opens with the trip's totals as two plain rows matching the day sheet:
+- The trip recap opens with the trip's totals as two plain rows matching the day sheet:
   distance, up/down and walking time, then food per hiker (tap for hiking + resting), meals to pack
   (tap for the meal split) and nights to book, with one amber line for what is still missing.
 - It then lists one plain row per day, separated by dividers (stats, saved weather, meals, night,
@@ -182,15 +182,15 @@ route files.
 - Only days off can be reordered: long-press and drag one between hiking days (screen readers get
   move earlier / later actions). Hiking days keep the GPX order, and moving a day off keeps linked
   stages linked; dates follow the new slot.
-- The adventure ⋮ menu edits, duplicates or deletes the adventure. **Duplicate as scenario** copies
-  the adventure and its days under new IDs (linked stages get a new group, so the copy edits
-  independently) and can drop meals/nights/bookings or notes. Delete removes the adventure and its
+- The trip ⋮ menu edits, duplicates or deletes the trip. **Duplicate as scenario** copies
+  the trip and its days under new IDs (linked stages get a new group, so the copy edits
+  independently) and can drop meals/nights/bookings or notes. Delete removes the trip and its
   days only. Both keep GPX files in the route library.
-- **Plan on map** opens the adventure as a Mission tab in the map's Hike panel. The hike workspace
-  stores only the adventure ID, its title and whether the tab is selected; while it is selected no
+- **Plan on map** opens the trip as a Trip tab in the map's Hike panel. The hike workspace
+  stores only the trip ID, its title and whether the tab is selected; while it is selected no
   single route is selected, so the single-route overlay, plan and guidance camera stay out of the
   way. Today's activity and phone guidance are not changed by opening or closing it.
-- The Mission tab's content comes from the Mission Plan state: one coloured map overlay per hiking
+- The Trip tab's content comes from the Trip Plan state: one coloured map overlay per hiking
   day (its GPX section, at most 1,500 points), a numbered marker at each day's finish, day chips and
   the whole trip's elevation profile. Picking a day moves the map camera once. **Open Day N** opens
   that day in its own hike tab, cut to its GPX section, without making it Today's activity.
@@ -200,19 +200,19 @@ route files.
   normal day-edit path, so the next day's start follows and a planned stay is flagged for review.
   The two days' lengths preview while dragging; climb, time and burn update after the save.
   While a night is dragged the map keeps the dragged point centred at the user's zoom, like the
-  Hike cursor (at most one camera move every 120 ms; `MissionMapCameraEffects`).
+  Hike cursor (at most one camera move every 120 ms; `TripMapCameraEffects`).
   **Undo night move** restores the previous finish. Days with their own GPX have no handle.
 - A long trip's profile can be zoomed with a pinch or the zoom buttons (down to a 2 km window); one
   finger pans when it does not grab a night, and a day picked elsewhere slides into view.
-- A mission day opened in its own tab shows **All days** at the top and bottom, which reopens the
-  Mission tab even after it was closed, and **Done** at the bottom. Done opens the Mission tab on
+- A trip day opened in its own tab shows **All days** at the top and bottom, which reopens the
+  Trip tab even after it was closed, and **Done** at the bottom. Done opens the Trip tab on
   that day with the same "day done" dialog; on a done day the button sets it back to not done.
 - The same night can be moved from the map: a long-press on its moon (within the checkpoint
   tap reach) selects it and draws it in the selection colour, then a tap on the track drops it
   there. The tap is placed on the GPX between the same limits as the arrival slider (both days at
   least 500 m long) and saved through the normal day-edit path; a tap more than 150 m (or the
   long-press reach, if larger) off that stretch asks again. Back or Cancel ends the move.
-- A long-press on a Mission tab day chip removes that day. For a linked stage the dialog asks where
+- A long-press on a Trip tab day chip removes that day. For a linked stage the dialog asks where
   its stretch goes: to the day before, to the day after, or split at the middle between both;
   the first or last stage can also be removed so the trip covers less of the GPX. A done neighbour
   never takes the stretch. Linked stages stay linked, a neighbour whose night moved is flagged
@@ -220,7 +220,7 @@ route files.
 - On a hiking day with its GPX section, **Day off** in the day sheet inserts a new day off in that
   slot and moves that stage and every later day back one day, so no trail is lost and the trip is
   one day longer; a dialog says so. A hiking day without a GPX just changes type.
-- A hiking day can be ticked as done (Mission tab, or the day sheet's menu). The tick is a
+- A hiking day can be ticked as done (Trip tab, or the day sheet's menu). The tick is a
   `completed` flag on the day; no recording is needed and the day keeps showing its plan. When the
   hiker stopped before or after the planned stop, the dialog's arrival slider corrects the day's
   finish (50 m steps). A linked next stage starts there and absorbs the difference; later nights do
@@ -230,10 +230,10 @@ route files.
   recap and the tab show done versus remaining hiking days and distance.
 - **Rebalance remaining days** is available when at least two linked, unfinished stages can
   move between fixed stops, including before the hike starts. Above it, at the bottom of the trip
-  overview (Mission tab), a **Rebalancing split** picker offers the same choices as the creation
-  popup (walking time, distance, elevation gain), starting from the adventure's saved split. After
+  overview (Trip tab), a **Rebalancing split** picker offers the same choices as the creation
+  popup (walking time, distance, elevation gain), starting from the trip's saved split. After
   confirmation, rebalance uses the chosen split within each adjustable section and saves it as the
-  adventure's split preference in the same write. Completed days and booked
+  trip's split preference in the same write. Completed days and booked
   nights stay fixed, including a day off booked at the previous day's stop. Other moved
   nights with a planned stay are flagged for review. A section with no increase in the chosen
   metric is split by distance. Rebalance normally snaps stops to 50 m. An elevation split can

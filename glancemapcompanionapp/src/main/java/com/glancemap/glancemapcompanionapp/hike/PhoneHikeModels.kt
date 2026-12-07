@@ -104,17 +104,17 @@ internal data class PhoneHikeWorkspaceData(
      * seeds it automatically. Missing in older workspace files, where it reads as false.
      */
     val todayChosen: Boolean = false,
-    /** The adventure open as the Mission tab. Missing in older workspace files, where it reads as null. */
-    val missionAdventureId: String? = null,
-    val missionTitle: String? = null,
-    /** True while the Mission tab is selected; no single route is selected then. */
-    val missionSelected: Boolean = false,
+    /** The trip open as the Trip tab. Missing in older workspace files, where it reads as null. */
+    val tripId: String? = null,
+    val tripTitle: String? = null,
+    /** True while the Trip tab is selected; no single route is selected then. */
+    val tripSelected: Boolean = false,
 ) {
     /** Legacy [previewId] is folded into the tab list on load; it is always null afterwards. */
     val selectedId: String?
         get() =
             when {
-                missionSelected -> null
+                tripSelected -> null
                 previewSelected -> selectedPreviewTabId ?: previewId
                 else -> todayId
             }
@@ -131,7 +131,7 @@ internal data class PhoneHikeWorkspaceData(
 
     fun selectPreviewTab(routeId: String): PhoneHikeWorkspaceData =
         if (previewTabs.any { it.routeId == routeId }) {
-            copy(previewSelected = true, selectedPreviewTabId = routeId, missionSelected = false)
+            copy(previewSelected = true, selectedPreviewTabId = routeId, tripSelected = false)
         } else {
             this
         }
@@ -144,7 +144,7 @@ internal data class PhoneHikeWorkspaceData(
             previewSelected = false,
             selectedPreviewTabId = null,
             todayPlan = incoming,
-            missionSelected = false,
+            tripSelected = false,
         )
     }
 

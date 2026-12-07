@@ -1,8 +1,8 @@
 package com.glancemap.glancemapcompanionapp.hike
 
-import com.glancemap.glancemapcompanionapp.routes.MissionPlanDay
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRoute
 import com.glancemap.glancemapcompanionapp.routes.RouteLibrarySummary
+import com.glancemap.glancemapcompanionapp.routes.TripPlanDay
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -77,7 +77,7 @@ class PhoneHikeWatchSendTest {
         number: Int,
         startMeters: Double,
         endMeters: Double?,
-    ) = MissionPlanDay(
+    ) = TripPlanDay(
         id = id,
         dayNumber = number,
         routeId = "loop",

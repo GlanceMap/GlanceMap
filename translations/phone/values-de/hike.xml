@@ -348,15 +348,15 @@
 
 
 
-    <string name="hike_plan_mission">Als Mission planen</string>
-    <string name="hike_plan_mission_name">Name</string>
-    <string name="hike_plan_mission_days">Wandertage</string>
-    <string name="hike_plan_mission_fewer_days">Weniger Tage</string>
-    <string name="hike_plan_mission_more_days">Mehr Tage</string>
-    <string name="hike_plan_mission_start">Startdatum</string>
-    <string name="hike_plan_mission_per_day">Etwa %1$s und %2$s pro Tag</string>
-    <string name="hike_plan_mission_create">Erstellen</string>
+    <string name="hike_plan_trip">Als Tour planen</string>
+    <string name="hike_plan_trip_name">Name</string>
+    <string name="hike_plan_trip_days">Wandertage</string>
+    <string name="hike_plan_trip_fewer_days">Weniger Tage</string>
+    <string name="hike_plan_trip_more_days">Mehr Tage</string>
+    <string name="hike_plan_trip_start">Startdatum</string>
+    <string name="hike_plan_trip_per_day">Etwa %1$s und %2$s pro Tag</string>
+    <string name="hike_plan_trip_create">Erstellen</string>
     <string name="hike_tabs_options">Tab-Optionen</string>
     <string name="hike_add_cursor_hint">Cursor bei %1$s · Höhenprofil verschieben, um ihn zu bewegen</string>
-    <string name="hike_mission_all_days">Alle Tage</string>
+    <string name="hike_trip_all_days">Alle Tage</string>
 </resources>

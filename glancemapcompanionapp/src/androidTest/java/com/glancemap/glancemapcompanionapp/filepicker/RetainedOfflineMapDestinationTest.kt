@@ -74,7 +74,7 @@ class RetainedOfflineMapDestinationTest {
         composeRule.waitForIdle()
         val initial = requireNotNull(findMap(composeRule.activity.window.decorView))
 
-        composeRule.runOnIdle { area.value = CompanionHomeArea.MISSION_PLAN }
+        composeRule.runOnIdle { area.value = CompanionHomeArea.TRIP_PLAN }
         composeRule.waitForIdle()
         val attemptsBeforeHiddenUpdate = attempts.get()
         composeRule.runOnIdle { state.value = state.value.copy(cameraOverride = latest) }

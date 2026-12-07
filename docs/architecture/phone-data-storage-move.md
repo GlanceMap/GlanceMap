@@ -1,7 +1,7 @@
 # Phone data storage move
 
 Settings › Advanced › Data storage moves the phone's managed data (maps, POI, elevation,
-routing, BRouter profiles, route library, mission plan, weather, watch GPX exports) between
+routing, BRouter profiles, route library, trip plan, weather, watch GPX exports) between
 "Internal storage / GlanceMap" (`filesDir/GlanceMap`) and "SD card / GlanceMap" (the app's
 folder on the removable volume). `PhoneOfflineStorageMigration` runs the move as one
 journaled transaction (`GlanceMap-storage-migration.properties` in `filesDir`).
@@ -10,7 +10,7 @@ journaled transaction (`GlanceMap-storage-migration.properties` in `filesDir`).
 
 1. **Checking** — every managed file on both sides is fingerprinted (size and SHA-256).
    Immutable data is reconciled file by file (keep target, copy source, replace an invalid
-   target, preserve a conflict); the route library and mission plan are merged
+   target, preserve a conflict); the route library and trip plan are merged
    semantically, with recovery copies under `migration-conflicts/`.
    Reading every file can take a minute or more when gigabytes are already on the target, so
    the check reports its own progress (`onCheckProgress`): files and bytes read out of the
@@ -98,7 +98,7 @@ All in `glancemapcompanionapp/.../map`:
   staged bytes, deletes the source data, backup and manifest).
 - `PhoneOfflineStorageMigrationModel.kt` — phases, progress, state, results and the journal type.
 
-Semantic merging of the route library and mission plan stays in
+Semantic merging of the route library and trip plan stays in
 `PhoneOfflineStorageMutableReconciliation.kt`, and per-file source/target rules in
 `PhoneOfflineStorageReconciliation.kt`.
 

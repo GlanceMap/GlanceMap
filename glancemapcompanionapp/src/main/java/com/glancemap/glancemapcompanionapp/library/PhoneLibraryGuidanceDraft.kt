@@ -8,8 +8,8 @@ import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceRouteDraft
 import com.glancemap.glancemapcompanionapp.map.guidance.phoneGuidanceEtaConfig
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettingsPreferences
 import com.glancemap.glancemapcompanionapp.routes.CompanionGpxRouteParser
-import com.glancemap.glancemapcompanionapp.routes.MissionPlanDayUi
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryViewModel
+import com.glancemap.glancemapcompanionapp.routes.TripPlanDayUi
 import com.glancemap.trailcore.profile.TrailPoint
 
 /** The route a Library item gives guidance: its title, its points and how far along the GPX it starts. */
@@ -20,14 +20,14 @@ private data class PhoneLibraryGuidanceRoute(
 )
 
 /**
- * Reads a Library item's track for guidance. A GPX that is the selected mission day's route starts where that
+ * Reads a Library item's track for guidance. A GPX that is the selected trip day's route starts where that
  * day starts. Runs on the IO dispatcher.
  */
 internal suspend fun phoneLibraryGuidanceDraft(
     item: PhoneLibraryItem,
     context: Context,
     resources: Resources,
-    selectedDay: MissionPlanDayUi?,
+    selectedDay: TripPlanDayUi?,
     routeLibraryViewModel: RouteLibraryViewModel,
 ): PhoneGuidanceRouteDraft {
     val route = phoneLibraryGuidanceRoute(item, context, resources, selectedDay, routeLibraryViewModel)
@@ -50,14 +50,14 @@ private suspend fun phoneLibraryGuidanceRoute(
     item: PhoneLibraryItem,
     context: Context,
     resources: Resources,
-    selectedDay: MissionPlanDayUi?,
+    selectedDay: TripPlanDayUi?,
     routeLibraryViewModel: RouteLibraryViewModel,
 ): PhoneLibraryGuidanceRoute =
     when (item) {
         is PhoneLibraryItem.Gpx -> {
-            val missionDay = selectedDay?.takeIf { it.route.id == item.route.id }
+            val tripDay = selectedDay?.takeIf { it.route.id == item.route.id }
             val uri =
-                missionDay?.let { selected -> routeLibraryViewModel.contentUriFor(selected.day) }
+                tripDay?.let { selected -> routeLibraryViewModel.contentUriFor(selected.day) }
                     ?: routeLibraryViewModel.contentUriFor(item.route.id)
             val parsed =
                 uri?.let { source ->
@@ -68,7 +68,7 @@ private suspend fun phoneLibraryGuidanceRoute(
             PhoneLibraryGuidanceRoute(
                 item.route.displayName,
                 parsed.points,
-                missionDay?.day?.startDistanceMeters ?: 0.0,
+                tripDay?.day?.startDistanceMeters ?: 0.0,
             )
         }
         is PhoneLibraryItem.FolderGpx ->

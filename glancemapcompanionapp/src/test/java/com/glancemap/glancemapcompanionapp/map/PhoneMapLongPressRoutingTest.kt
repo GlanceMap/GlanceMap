@@ -2,7 +2,7 @@ package com.glancemap.glancemapcompanionapp.map
 
 import com.glancemap.glancemapcompanionapp.map.gestures.PhoneMapLongPressActions
 import com.glancemap.glancemapcompanionapp.map.gestures.handlePhoneMapLongPress
-import com.glancemap.glancemapcompanionapp.map.gestures.handlePhoneMapMissionLongPress
+import com.glancemap.glancemapcompanionapp.map.gestures.handlePhoneMapTripLongPress
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -14,14 +14,14 @@ class PhoneMapLongPressRoutingTest {
     private val events = mutableListOf<String>()
 
     @Test
-    fun missionHitUsesTheCameraResolutionAndCheckpointTolerance() {
+    fun tripHitUsesTheCameraResolutionAndCheckpointTolerance() {
         var observed: Pair<PhoneMapCoordinate, Double>? = null
         val result =
-            handlePhoneMapMissionLongPress(
+            handlePhoneMapTripLongPress(
                 point = point,
                 camera = defaultPhoneMapCamera.copy(groundResolutionMetersPerPixel = 2.5),
                 tolerancePx = 28f,
-                missionAvailable = true,
+                tripAvailable = true,
             ) { selected, reach ->
                 observed = selected to reach
                 true
@@ -32,25 +32,25 @@ class PhoneMapLongPressRoutingTest {
     }
 
     @Test
-    fun missionHitSkipsMissingResolutionAndUnavailableMission() {
+    fun tripHitSkipsMissingResolutionAndUnavailableTrip() {
         var calls = 0
         assertFalse(
-            handlePhoneMapMissionLongPress(
+            handlePhoneMapTripLongPress(
                 point,
                 defaultPhoneMapCamera.copy(groundResolutionMetersPerPixel = null),
                 28f,
-                missionAvailable = true,
+                tripAvailable = true,
             ) { _, _ ->
                 calls++
                 true
             },
         )
         assertFalse(
-            handlePhoneMapMissionLongPress(
+            handlePhoneMapTripLongPress(
                 point,
                 defaultPhoneMapCamera.copy(groundResolutionMetersPerPixel = 2.0),
                 28f,
-                missionAvailable = false,
+                tripAvailable = false,
             ) { _, _ ->
                 calls++
                 true
@@ -60,7 +60,7 @@ class PhoneMapLongPressRoutingTest {
     }
 
     @Test
-    fun weatherHasPriorityOverPointPickingAndMission() {
+    fun weatherHasPriorityOverPointPickingAndTrip() {
         val actions = actions().copy(weatherSelection = { true }, checkpointPicking = { true })
 
         handlePhoneMapLongPress(point, actions)
@@ -69,7 +69,7 @@ class PhoneMapLongPressRoutingTest {
     }
 
     @Test
-    fun checkpointAndDiscoveryPickingPreventMissionHitTesting() {
+    fun checkpointAndDiscoveryPickingPreventTripHitTesting() {
         handlePhoneMapLongPress(point, actions().copy(checkpointPicking = { true }, discoveryPicking = { true }))
         handlePhoneMapLongPress(point, actions().copy(discoveryPicking = { true }))
 
@@ -77,28 +77,28 @@ class PhoneMapLongPressRoutingTest {
     }
 
     @Test
-    fun missionConsumesPressBeforeRouteAnalysis() {
+    fun tripConsumesPressBeforeRouteAnalysis() {
         handlePhoneMapLongPress(
             point,
             actions().copy(
-                missionTakesPress = {
-                    events.add("mission")
+                tripTakesPress = {
+                    events.add("trip")
                     true
                 },
             ),
         )
 
-        assertEquals(listOf("mission"), events)
+        assertEquals(listOf("trip"), events)
     }
 
     @Test
-    fun missionSideEffectCanStartDiscoveryPickingBeforeTheHandledPressReturns() {
+    fun tripSideEffectCanStartDiscoveryPickingBeforeTheHandledPressReturns() {
         var picking = false
         val actions =
             actions().copy(
                 discoveryPicking = { picking },
-                missionTakesPress = {
-                    events.add("mission")
+                tripTakesPress = {
+                    events.add("trip")
                     picking = true
                     true
                 },
@@ -106,7 +106,7 @@ class PhoneMapLongPressRoutingTest {
 
         handlePhoneMapLongPress(point, actions)
 
-        assertEquals(listOf("mission", "discovery"), events)
+        assertEquals(listOf("trip", "discovery"), events)
     }
 
     @Test
@@ -114,7 +114,7 @@ class PhoneMapLongPressRoutingTest {
         handlePhoneMapLongPress(point, actions())
         handlePhoneMapLongPress(point, actions().copy(routeAnalysisAvailable = { false }))
 
-        assertEquals(listOf("mission-check", "route", "mission-check"), events)
+        assertEquals(listOf("trip-check", "route", "trip-check"), events)
     }
 
     private fun actions() =
@@ -122,8 +122,8 @@ class PhoneMapLongPressRoutingTest {
             weatherSelection = { false },
             checkpointPicking = { false },
             discoveryPicking = { false },
-            missionTakesPress = {
-                events.add("mission-check")
+            tripTakesPress = {
+                events.add("trip-check")
                 false
             },
             routeAnalysisAvailable = { true },

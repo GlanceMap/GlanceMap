@@ -19,7 +19,7 @@ internal data class LocationWeatherState(
     val source: WeatherSource? = null,
 )
 
-/** Explicit location forecasts have independent state from route, mission and live-hike weather. */
+/** Explicit location forecasts have independent state from route, trip and live-hike weather. */
 internal class LocationWeatherController(
     private val scope: CoroutineScope,
     private val forecast: suspend (WeatherForecastLocation, Boolean) -> RouteWeatherUiState,

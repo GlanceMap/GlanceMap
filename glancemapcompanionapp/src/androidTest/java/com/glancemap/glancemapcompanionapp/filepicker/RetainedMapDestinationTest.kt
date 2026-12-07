@@ -67,7 +67,7 @@ class RetainedMapDestinationTest {
         composeRule.runOnIdle { assertTrue("The page column must let map gestures through", touches > 0) }
 
         repeat(3) {
-            listOf(CompanionHomeArea.MISSION_PLAN, CompanionHomeArea.SEND_TO_WATCH).forEach { destination ->
+            listOf(CompanionHomeArea.TRIP_PLAN, CompanionHomeArea.SEND_TO_WATCH).forEach { destination ->
                 navigate(destination)
                 composeRule.onNodeWithTag("retained-map").assertIsNotDisplayed()
                 composeRule.runOnIdle {
@@ -92,7 +92,7 @@ class RetainedMapDestinationTest {
         area.value = CompanionHomeArea.MAP
         setContent()
         composeRule.waitUntil(timeoutMillis = 5_000) { styleLoads.get() == 1 }
-        navigate(CompanionHomeArea.MISSION_PLAN)
+        navigate(CompanionHomeArea.TRIP_PLAN)
         composeRule.runOnUiThread { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
         composeRule.waitForIdle()
         composeRule.runOnIdle {
@@ -146,7 +146,7 @@ class RetainedMapDestinationTest {
             composeRule.activity.application.onTrimMemory(ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL)
         }
         composeRule.runOnIdle { assertEquals(0, destructions) }
-        navigate(CompanionHomeArea.MISSION_PLAN)
+        navigate(CompanionHomeArea.TRIP_PLAN)
         composeRule.runOnIdle {
             composeRule.activity.application.onTrimMemory(ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN)
         }

@@ -198,9 +198,9 @@ private fun WeatherStatusLine(
     val updatedText = updated.format(PhoneClockFormat.withDate(UPDATED_DATE_PREFIX))
     val parts =
         listOfNotNull(
-            stringResource(R.string.mission_plan_updated_value, updatedText),
+            stringResource(R.string.trip_plan_updated_value, updatedText),
             when {
-                isSavedSnapshot -> stringResource(R.string.adventure_saved_forecast)
+                isSavedSnapshot -> stringResource(R.string.trip_saved_forecast)
                 isCached -> stringResource(R.string.route_weather_cached)
                 else -> null
             },

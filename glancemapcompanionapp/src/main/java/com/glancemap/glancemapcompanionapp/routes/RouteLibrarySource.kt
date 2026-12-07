@@ -24,7 +24,7 @@ interface RouteLibrarySource {
     fun contentUriFor(routeId: String): Uri?
 
     /** The source GPX for a full day, or a disposable GPX export for a route segment. */
-    suspend fun contentUriFor(day: MissionPlanDay): Uri?
+    suspend fun contentUriFor(day: TripPlanDay): Uri?
 
     suspend fun routeDetails(routeId: String): RouteLibraryRouteDetails?
 }

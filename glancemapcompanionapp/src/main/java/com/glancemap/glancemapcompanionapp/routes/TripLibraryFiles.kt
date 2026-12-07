@@ -1,0 +1,135 @@
+package com.glancemap.glancemapcompanionapp.routes
+
+import com.glancemap.glancemapcompanionapp.library.PhoneLibraryEntryOrganization
+import com.glancemap.glancemapcompanionapp.library.PhoneLibraryOrganization
+import com.glancemap.glancemapcompanionapp.refuges.PoiSqlitePoint
+import com.glancemap.trailcore.geo.GeoPoint
+
+/** What deleting a trip also deletes; both start unchecked, so the Library keeps its folders by default. */
+internal data class TripLibraryDeletion(
+    val routeFolder: Boolean = false,
+    val poiFolder: Boolean = false,
+)
+
+internal data class TripLibraryRemoval(
+    val routeIds: Set<String> = emptySet(),
+    val poiFileName: String? = null,
+    val folderIds: Set<String> = emptySet(),
+)
+
+/** Map changes a sync or a trip delete asks for: shown and hidden GPX ids, and whether files changed. */
+internal data class TripLibraryMapChanges(
+    val show: Set<String> = emptySet(),
+    val hide: Set<String> = emptySet(),
+    val routesChanged: Boolean = false,
+    val poiChanged: Boolean = false,
+) {
+    operator fun plus(other: TripLibraryMapChanges): TripLibraryMapChanges =
+        TripLibraryMapChanges(
+            show = show + other.show,
+            hide = hide + other.hide,
+            routesChanged = routesChanged || other.routesChanged,
+            poiChanged = poiChanged || other.poiChanged,
+        )
+}
+
+/**
+ * A trip's folders as its delete popup offers them and the Library lists them; a folder the user deleted is
+ * not offered.
+ */
+internal data class TripLibraryFolders(
+    val routeFolderName: String? = null,
+    val routeFileCount: Int = 0,
+    val poiFolderName: String? = null,
+    val routeFolderId: String? = null,
+    val poiFolderId: String? = null,
+)
+
+/**
+ * The files a trip delete removes. Only checked folders the user still has are deleted, and only the linked
+ * files still in them: a file the user moved out of a folder stays.
+ */
+internal fun tripLibraryRemoval(
+    link: TripLibraryLink,
+    choice: TripLibraryDeletion,
+    organization: PhoneLibraryOrganization,
+): TripLibraryRemoval {
+    val routeFolder = link.routeFolderId?.takeIf { choice.routeFolder && organization.folder(it) != null }
+    val poiFolder = link.poiFolderId?.takeIf { choice.poiFolder && organization.folder(it) != null }
+    val routeIds =
+        if (routeFolder == null) {
+            emptySet()
+        } else {
+            link.days.values
+                .map(TripLibraryDayFile::routeId)
+                .filterTo(LinkedHashSet()) { organization.entries[tripRouteKey(it)]?.folderId == routeFolder }
+        }
+    val poiFile =
+        link.poiFileName?.takeIf {
+            poiFolder != null && organization.entries[tripPoiKey(it)]?.folderId == poiFolder
+        }
+    return TripLibraryRemoval(routeIds, poiFile, setOfNotNull(routeFolder, poiFolder))
+}
+
+internal fun TripLibraryLink.folders(organization: PhoneLibraryOrganization): TripLibraryFolders {
+    val routeFolder = routeFolderId?.let(organization::folder)
+    val routeFiles =
+        routeFolder?.let { folder ->
+            days.values.count { organization.entries[tripRouteKey(it.routeId)]?.folderId == folder.id }
+        } ?: 0
+    val poiFolder = poiFolderId?.let(organization::folder)
+    return TripLibraryFolders(routeFolder?.name, routeFiles, poiFolder?.name, routeFolder?.id, poiFolder?.id)
+}
+
+/** A night's finish as a POI, named after its overnight stop, or "Night N" when the plan names none. */
+internal fun tripNightPoint(
+    day: TripPlanDay,
+    finish: GeoPoint,
+    names: TripLibraryNames,
+): PoiSqlitePoint {
+    val name = day.overnight?.trim()?.takeIf(String::isNotEmpty) ?: names.night(day.dayNumber)
+    val tourism =
+        when (day.overnightType) {
+            TripOvernight.REFUGE -> "alpine_hut"
+            TripOvernight.CAMPSITE, TripOvernight.BIVOUAC -> "camp_site"
+            else -> "information"
+        }
+    return PoiSqlitePoint(
+        lat = finish.latitude,
+        lon = finish.longitude,
+        categoryName = names.nightsCategory,
+        tags = linkedMapOf("name" to name, "tourism" to tourism),
+    )
+}
+
+internal fun List<PoiSqlitePoint>.tripPoiContentKey(): String {
+    val parts = map { "${it.lat},${it.lon},${it.tags["name"]},${it.tags["tourism"]}" }
+    return parts.joinToString(";")
+}
+
+/** Full GPX files the map shows again: no remaining trip still cuts its days from them. */
+internal fun tripSourcesToShow(
+    released: Collection<String>,
+    remaining: Collection<TripLibraryLink>,
+): Set<String> {
+    val stillUsed = remaining.flatMapTo(HashSet(), TripLibraryLink::sourceRouteIds)
+    return released.filterTo(LinkedHashSet()) { it !in stillUsed }
+}
+
+internal fun tripRouteKey(routeId: String): String = "gpx/$routeId"
+
+internal fun tripPoiKey(fileName: String): String = "poi/$fileName"
+
+/** Files the trip writes sit in its folder as a chosen place, so they never sort into a preset folder. */
+internal fun PhoneLibraryOrganization.withTripEntries(
+    keys: List<String>,
+    folderId: String,
+): PhoneLibraryOrganization =
+    copy(
+        entries =
+            entries +
+                keys.map { key ->
+                    val entry = entries[key] ?: PhoneLibraryEntryOrganization()
+                    key to entry.copy(folderId = folderId, folderChosen = true)
+                },
+    )

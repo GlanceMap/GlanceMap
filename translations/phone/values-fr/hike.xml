@@ -87,15 +87,15 @@
     <string name="hike_best_start_dark">se termine après le coucher du soleil</string>
     <string name="hike_today_badge">Activité du jour</string>
     <string name="hike_settings_title">Paramètres de l’activité</string>
-    <string name="hike_plan_mission">Planifier en mission</string>
-    <string name="hike_plan_mission_name">Nom</string>
-    <string name="hike_plan_mission_days">Jours de marche</string>
-    <string name="hike_plan_mission_fewer_days">Moins de jours</string>
-    <string name="hike_plan_mission_more_days">Plus de jours</string>
-    <string name="hike_plan_mission_start">Date de début</string>
-    <string name="hike_plan_mission_per_day">Environ %1$s et %2$s par jour</string>
-    <string name="hike_plan_mission_create">Créer</string>
+    <string name="hike_plan_trip">Planifier en séjour</string>
+    <string name="hike_plan_trip_name">Nom</string>
+    <string name="hike_plan_trip_days">Jours de marche</string>
+    <string name="hike_plan_trip_fewer_days">Moins de jours</string>
+    <string name="hike_plan_trip_more_days">Plus de jours</string>
+    <string name="hike_plan_trip_start">Date de début</string>
+    <string name="hike_plan_trip_per_day">Environ %1$s et %2$s par jour</string>
+    <string name="hike_plan_trip_create">Créer</string>
     <string name="hike_tabs_options">Options des onglets</string>
     <string name="hike_add_cursor_hint">Curseur à %1$s · faites glisser le profil pour le déplacer</string>
-    <string name="hike_mission_all_days">Tous les jours</string>
+    <string name="hike_trip_all_days">Tous les jours</string>
 </resources>

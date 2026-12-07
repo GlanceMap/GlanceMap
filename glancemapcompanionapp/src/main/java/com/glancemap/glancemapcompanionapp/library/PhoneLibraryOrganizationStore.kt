@@ -49,7 +49,7 @@ internal class PhoneLibraryOrganizationStore(
     }
 
     /**
-     * Reads, changes and saves the organization as one step. The Library screen and mission sync both write it,
+     * Reads, changes and saves the organization as one step. The Library screen and trip sync both write it,
      * so each change starts from the saved state instead of a copy that another writer has since replaced.
      */
     suspend fun update(change: (PhoneLibraryOrganization) -> PhoneLibraryOrganization): PhoneLibraryOrganization =

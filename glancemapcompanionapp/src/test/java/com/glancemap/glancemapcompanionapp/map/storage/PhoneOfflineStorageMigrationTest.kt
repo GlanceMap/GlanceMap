@@ -33,9 +33,9 @@ class PhoneOfflineStorageMigrationTest {
                     parentFile!!.mkdirs()
                     writeText("routes")
                 }
-                File(source, "mission-plan/mission-plan.json").apply {
+                File(source, "trip-plan/trip-plan.json").apply {
                     parentFile!!.mkdirs()
-                    writeText("mission")
+                    writeText("trip")
                 }
                 File(source, "weather-forecasts/snapshots-v2.json").apply {
                     parentFile!!.mkdirs()
@@ -58,12 +58,12 @@ class PhoneOfflineStorageMigrationTest {
                 )
                 assertEquals("poi", File(target, "refuges-poi/my-places.poi").readText())
                 assertEquals("routes", File(target, "route-library/routes.json").readText())
-                assertEquals("mission", File(target, "mission-plan/mission-plan.json").readText())
+                assertEquals("trip", File(target, "trip-plan/trip-plan.json").readText())
                 assertEquals("weather", File(target, "weather-forecasts/snapshots-v2.json").readText())
                 assertEquals("gpx", File(target, "watch-gpx-exports/from-watch.gpx").readText())
                 assertFalse(File(source, "maps").exists())
                 assertFalse(File(source, "refuges-poi").exists())
-                assertFalse(File(source, "mission-plan").exists())
+                assertFalse(File(source, "trip-plan").exists())
                 assertFalse(File(source, "weather-forecasts").exists())
                 assertFalse(File(source, "watch-gpx-exports").exists())
                 assertFalse(journal.exists())
