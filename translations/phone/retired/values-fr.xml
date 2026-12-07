@@ -44,4 +44,9 @@
     </plurals>
     <string name="recap_burn_per_person">Dépense / personne</string>
     <string name="recap_energy_hint">Les estimations de dépense utilisent le poids de votre profil, votre sac et l’allure prévue.</string>
+    <string name="live_tracking_diagnostics_title">Diagnostics de débogage</string>
+    <string name="live_tracking_diagnostics_description">Historique local expurgé des données sensibles. Il est effacé à l’arrêt du processus de l’application.</string>
+    <string name="live_tracking_diagnostics_show">Afficher (%1$d)</string>
+    <string name="live_tracking_diagnostics_hide">Masquer (%1$d)</string>
+    <string name="live_tracking_diagnostics_empty">Aucune requête Arkluz enregistrée pour le moment.</string>
 </resources>

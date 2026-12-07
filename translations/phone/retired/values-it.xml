@@ -40,4 +40,9 @@
     <plurals name="day_sheet_meals"><item quantity="one">Pasti · %1$d escursioni</item><item quantity="other">Pasti · %1$d escursioni</item><item quantity="many">Pasti · %1$d escursioni</item></plurals>
     <string name="recap_burn_per_person">Bruciare / persona</string>
     <string name="recap_energy_hint">Le stime di masterizzazione utilizzano il peso del tuo profilo, il pacchetto e il ritmo pianificato.</string>
+    <string name="live_tracking_diagnostics_description">Storia locale e riformulata. È chiaro quando il processo di app si ferma.</string>
+    <string name="live_tracking_diagnostics_empty">Non sono ancora state registrate Arkluz richieste.</string>
+    <string name="live_tracking_diagnostics_hide">Nascondi (%1$d)</string>
+    <string name="live_tracking_diagnostics_show">Mostra (%1$d)</string>
+    <string name="live_tracking_diagnostics_title">Diagnostica del debito</string>
 </resources>

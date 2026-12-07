@@ -935,15 +935,10 @@
 
     <string name="live_tracking_deleting_recorded_tracks">"Cancellare tracce registrate"</string>
 
-    <string name="live_tracking_diagnostics_description">Storia locale e riformulata. È chiaro quando il processo di app si ferma.</string>
 
-    <string name="live_tracking_diagnostics_empty">Non sono ancora state registrate Arkluz richieste.</string>
 
-    <string name="live_tracking_diagnostics_hide">Nascondi (%1$d)</string>
 
-    <string name="live_tracking_diagnostics_show">Mostra (%1$d)</string>
 
-    <string name="live_tracking_diagnostics_title">Diagnostica del debito</string>
 
     <string name="live_tracking_download_cancelled">"Scarica cancellata"</string>
 

@@ -40,4 +40,9 @@
     <plurals name="day_sheet_meals"><item quantity="one">Posiłki · %1$d turysta</item><item quantity="few">Posiłki · %1$d turyści</item><item quantity="many">Posiłki · %1$d turyści</item><item quantity="other">Posiłki · %1$d turyści</item></plurals>
     <string name="recap_burn_per_person">Płomień / osoba</string>
     <string name="recap_energy_hint">Według szacunków Burn użyj swojego profilu, pakietu i zaplanowanego tempa.</string>
+    <string name="live_tracking_diagnostics_description">Lokalna, zredagowana historia. Jest ona oczyszczona, gdy proces aplikacji się kończy.</string>
+    <string name="live_tracking_diagnostics_empty">Nie zarejestrowano jeszcze Arkluz wniosków.</string>
+    <string name="live_tracking_diagnostics_hide">Ukryj (%1$d)</string>
+    <string name="live_tracking_diagnostics_show">Pokaż (%1$d)</string>
+    <string name="live_tracking_diagnostics_title">Diagnostyka debugowania</string>
 </resources>

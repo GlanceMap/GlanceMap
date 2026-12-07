@@ -1511,23 +1511,18 @@
 
 
 
-    <string name="live_tracking_diagnostics_description">Lokale, gekürzte Geschichte. Sie wird gelöscht, wenn der App-Prozess aufhört.</string>
 
 
 
-    <string name="live_tracking_diagnostics_empty">Arkluz Anträge wurden noch registriert.</string>
 
 
 
-    <string name="live_tracking_diagnostics_hide">Hide (%1$d)</string>
 
 
 
-    <string name="live_tracking_diagnostics_show">Show (%1$d)</string>
 
 
 
-    <string name="live_tracking_diagnostics_title">Debug-Diagnostik</string>
 
 
 
