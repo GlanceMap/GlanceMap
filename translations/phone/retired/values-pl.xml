@@ -44,4 +44,9 @@
     <string name="mission_tab_night_moved">Noc %1$d przeniesiona · Dzień %1$d teraz %2$s</string>
     <string name="poi_creation_name_hint">Opcjonalnie. Pozostaw puste, aby użyć nazwy „Punkt”.</string>
     <string name="poi_creation_saved_in_library">Zaoszczędzony w bibliotece POI.</string>
+    <string name="live_tracking_diagnostics_description">Lokalna, zredagowana historia. Jest ona oczyszczona, gdy proces aplikacji się kończy.</string>
+    <string name="live_tracking_diagnostics_empty">Nie zarejestrowano jeszcze Arkluz wniosków.</string>
+    <string name="live_tracking_diagnostics_hide">Ukryj (%1$d)</string>
+    <string name="live_tracking_diagnostics_show">Pokaż (%1$d)</string>
+    <string name="live_tracking_diagnostics_title">Diagnostyka debugowania</string>
 </resources>

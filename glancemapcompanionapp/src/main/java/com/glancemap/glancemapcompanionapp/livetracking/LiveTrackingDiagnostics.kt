@@ -2,24 +2,7 @@
 
 package com.glancemap.glancemapcompanionapp.livetracking
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.glancemap.glancemapcompanionapp.BuildConfig
-import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -545,65 +528,6 @@ internal fun recordLiveTrackingEvent(
     )
 }
 
-@Composable
-internal fun LiveTrackingDiagnosticsPanel() {
-    if (!BuildConfig.DEBUG) return
-    val events by LiveTrackingDiagnostics.events.collectAsStateWithLifecycle()
-    var expanded by remember { mutableStateOf(false) }
-
-    TrackingPanel(title = stringResource(R.string.live_tracking_diagnostics_title)) {
-        Text(
-            text = stringResource(R.string.live_tracking_diagnostics_description),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Button(
-                onClick = { expanded = !expanded },
-                modifier = Modifier.weight(1f),
-            ) {
-                Text(
-                    stringResource(
-                        if (expanded) {
-                            R.string.live_tracking_diagnostics_hide
-                        } else {
-                            R.string.live_tracking_diagnostics_show
-                        },
-                        events.size,
-                    ),
-                )
-            }
-            OutlinedButton(
-                onClick = LiveTrackingDiagnostics::clear,
-                enabled = events.isNotEmpty(),
-                modifier = Modifier.weight(1f),
-            ) {
-                Text(stringResource(R.string.common_action_clear))
-            }
-        }
-        if (expanded) {
-            if (events.isEmpty()) {
-                Text(
-                    text = stringResource(R.string.live_tracking_diagnostics_empty),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            } else {
-                events.takeLast(MAX_VISIBLE_EVENTS).asReversed().forEach { event ->
-                    Text(
-                        text = event.toDisplayText(),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-        }
-    }
-}
-
 internal fun LiveTrackingDiagnosticEvent.toDisplayText(): String {
     val request = request
     val flags =
@@ -682,5 +606,4 @@ private fun LiveTrackingDiagnosticResult.toDisplayText(httpCode: Int?): String =
         LiveTrackingDiagnosticResult.QUALITY_REJECTED -> "Rejected GPS fix"
     }
 
-private const val MAX_VISIBLE_EVENTS = 30
 private const val LIVE_TRACKING_CAPTURE_TAG = "LiveTracking"

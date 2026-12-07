@@ -44,4 +44,9 @@
     <string name="mission_tab_night_moved">Notte %1$d spostata · Giorno %1$d ora %2$s</string>
     <string name="poi_creation_name_hint">Facoltativo. Lascia vuoto per usare «Punto».</string>
     <string name="poi_creation_saved_in_library">Salvata nella tua libreria POI.</string>
+    <string name="live_tracking_diagnostics_description">Storia locale e riformulata. È chiaro quando il processo di app si ferma.</string>
+    <string name="live_tracking_diagnostics_empty">Non sono ancora state registrate Arkluz richieste.</string>
+    <string name="live_tracking_diagnostics_hide">Nascondi (%1$d)</string>
+    <string name="live_tracking_diagnostics_show">Mostra (%1$d)</string>
+    <string name="live_tracking_diagnostics_title">Diagnostica del debito</string>
 </resources>

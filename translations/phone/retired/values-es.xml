@@ -44,4 +44,9 @@
     <string name="mission_tab_night_moved">Noche %1$d movida · Día %1$d ahora %2$s</string>
     <string name="poi_creation_name_hint">Opcional. Déjalo vacío para usar «Punto».</string>
     <string name="poi_creation_saved_in_library">Guardado en su biblioteca POI.</string>
+    <string name="live_tracking_diagnostics_description">Historia local y recreada. Se aclara cuando el proceso de aplicación se detiene.</string>
+    <string name="live_tracking_diagnostics_empty">No Arkluz solicitudes registradas todavía.</string>
+    <string name="live_tracking_diagnostics_hide">Escondido (%1$d)</string>
+    <string name="live_tracking_diagnostics_show">Mostrar (%1$d)</string>
+    <string name="live_tracking_diagnostics_title">Diagnósticos de depuración</string>
 </resources>

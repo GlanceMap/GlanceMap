@@ -48,4 +48,9 @@
     <string name="mission_tab_night_moved">Nuit %1$d déplacée · Jour %1$d désormais %2$s</string>
     <string name="poi_creation_name_hint">"Facultatif. Laissez vide pour utiliser Point."</string>
     <string name="poi_creation_saved_in_library">"Enregistré dans votre bibliothèque POI."</string>
+    <string name="live_tracking_diagnostics_title">Diagnostics de débogage</string>
+    <string name="live_tracking_diagnostics_description">Historique local expurgé des données sensibles. Il est effacé à l’arrêt du processus de l’application.</string>
+    <string name="live_tracking_diagnostics_show">Afficher (%1$d)</string>
+    <string name="live_tracking_diagnostics_hide">Masquer (%1$d)</string>
+    <string name="live_tracking_diagnostics_empty">Aucune requête Arkluz enregistrée pour le moment.</string>
 </resources>

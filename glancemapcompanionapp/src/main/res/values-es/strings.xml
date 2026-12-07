@@ -994,15 +994,10 @@
 
     <string name="live_tracking_deleting_recorded_tracks">"Eliminar las pistas grabadas"</string>
 
-    <string name="live_tracking_diagnostics_description">Historia local y recreada. Se aclara cuando el proceso de aplicación se detiene.</string>
 
-    <string name="live_tracking_diagnostics_empty">No Arkluz solicitudes registradas todavía.</string>
 
-    <string name="live_tracking_diagnostics_hide">Escondido (%1$d)</string>
 
-    <string name="live_tracking_diagnostics_show">Mostrar (%1$d)</string>
 
-    <string name="live_tracking_diagnostics_title">Diagnósticos de depuración</string>
 
     <string name="live_tracking_download_cancelled">"Descarga cancelada"</string>
 

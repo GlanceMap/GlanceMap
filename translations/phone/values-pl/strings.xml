@@ -993,15 +993,10 @@
 
     <string name="live_tracking_deleting_recorded_tracks">"Usuwanie nagranych utworów"</string>
 
-    <string name="live_tracking_diagnostics_description">Lokalna, zredagowana historia. Jest ona oczyszczona, gdy proces aplikacji się kończy.</string>
 
-    <string name="live_tracking_diagnostics_empty">Nie zarejestrowano jeszcze Arkluz wniosków.</string>
 
-    <string name="live_tracking_diagnostics_hide">Ukryj (%1$d)</string>
 
-    <string name="live_tracking_diagnostics_show">Pokaż (%1$d)</string>
 
-    <string name="live_tracking_diagnostics_title">Diagnostyka debugowania</string>
 
     <string name="live_tracking_download_cancelled">"Pobieranie anulowane"</string>
 
