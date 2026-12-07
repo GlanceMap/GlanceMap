@@ -182,7 +182,10 @@ if (releaseArtifactTaskRequested && !hasReleaseSigning) {
 
 android {
     namespace = "com.glancemap.glancemapcompanionapp"
-    compileSdk = 37
+    // Compose 1.13 (BOM 2026.12) needs API 37.1 to compile against; the apps still run on older versions.
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         applicationId = "com.glancemap.glancemapwearos"
