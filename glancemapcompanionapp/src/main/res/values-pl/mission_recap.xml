@@ -197,7 +197,6 @@
     <string name="mission_tab_edit_plan">Edytuj cały plan</string>
     <string name="mission_tab_zoom_in">Powiększ profil</string>
     <string name="mission_tab_zoom_out">Pomniejsz profil</string>
-    <string name="mission_tab_night_moved">Noc %1$d przeniesiona · Dzień %1$d teraz %2$s</string>
     <string name="mission_tab_undo">Cofnij</string>
     <string name="mission_tab_done">Gotowe</string>
 </resources>

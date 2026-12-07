@@ -61,6 +61,8 @@ internal data class MissionTripProfileStage(
     val points: List<Pair<Double, Double?>>,
     /** A day ticked as done is drawn faded. */
     val completed: Boolean = false,
+    /** The plan's day number, shown under the day's stretch of the profile. */
+    val dayNumber: Int = 0,
 )
 
 /** What the Mission tab can do; the host owns navigation, the stage planner and the hike tabs. */

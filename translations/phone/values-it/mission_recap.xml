@@ -196,7 +196,6 @@
     <string name="mission_tab_edit_plan">Modifica il piano completo</string>
     <string name="mission_tab_zoom_in">Ingrandisci il profilo</string>
     <string name="mission_tab_zoom_out">Riduci il profilo</string>
-    <string name="mission_tab_night_moved">Notte %1$d spostata · Giorno %1$d ora %2$s</string>
     <string name="mission_tab_undo">Annulla</string>
     <string name="mission_tab_done">Fine</string>
 </resources>
