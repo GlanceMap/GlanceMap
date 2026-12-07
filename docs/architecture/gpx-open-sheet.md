@@ -2,7 +2,9 @@
 
 A GPX opened or shared from another app opens a bottom sheet (`gpxopen` package) instead
 of going straight to Send to Watch. Other file types, such as `.map`, and mixed shares
-still go to Send to Watch.
+still go to Send to Watch. The sheet opens at full height in every state (loading, unreadable,
+ready), so it never grows or flickers while open; the options scroll and the action row stays at
+the bottom.
 
 ## Flow
 
