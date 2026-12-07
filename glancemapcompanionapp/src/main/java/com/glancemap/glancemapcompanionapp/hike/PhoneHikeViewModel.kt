@@ -71,6 +71,7 @@ internal class PhoneHikeViewModel(
     private var weatherJob: Job? = null
     private var checkpointJob: Job? = null
     private var latestLocation: PhoneMapLocation? = null
+    private var latestIntervalMillis = PHONE_HIKE_DEFAULT_GPS_INTERVAL_MILLIS
     private var lastGuidanceKey: String? = null
     private var guidanceRouteId: String? = null
     private var cameraToken = 0L
@@ -750,16 +751,19 @@ internal class PhoneHikeViewModel(
         mutableState.value = state.value.copy(revealOnMap = false)
     }
 
-    fun updateLocation(location: PhoneMapLocation?) {
+    fun updateLocation(
+        location: PhoneMapLocation?,
+        expectedIntervalMillis: Long = latestIntervalMillis,
+    ) {
         latestLocation = location
+        latestIntervalMillis = expectedIntervalMillis
         locationJob?.cancel()
         val model = state.value.model ?: return
         val guidance = PhoneGuidanceSessionStore.state.value
-        val interval = guidance.guidance?.alertGpsDeliveryIntervalMs ?: 3_000L
         mutableState.value =
             state.value.copy(
                 currentFixElapsedMillis = location?.fixElapsedRealtimeMillis,
-                currentDeliveryIntervalMillis = interval,
+                currentExpectedIntervalMillis = expectedIntervalMillis,
             )
         locationJob =
             viewModelScope.launch {

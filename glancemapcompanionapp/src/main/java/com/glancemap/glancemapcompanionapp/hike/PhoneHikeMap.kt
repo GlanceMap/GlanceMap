@@ -89,12 +89,18 @@ internal fun phoneHikeCameraAction(
     }
 }
 
+/** The map's location and the GPS interval it expects, so the Activity calls a fix fresh exactly when the map does. */
+internal data class PhoneHikeLocation(
+    val fix: PhoneMapLocation?,
+    val expectedIntervalMillis: Long,
+)
+
 @Composable
 @Suppress("LongParameterList")
 internal fun PhoneHikeMapEffects(
     controller: PhoneHikeViewModel?,
     ui: PhoneHikeUiState,
-    location: PhoneMapLocation?,
+    location: PhoneHikeLocation,
     visible: Boolean,
     followingLocation: Boolean,
     onPan: (PhoneMapCoordinate, PhoneHikePanKind) -> Unit,
@@ -105,7 +111,7 @@ internal fun PhoneHikeMapEffects(
     val latestPan by rememberUpdatedState(onPan)
     val latestReturn by rememberUpdatedState(onReturnToLive)
     var lastPanAt by remember { mutableLongStateOf(0L) }
-    LaunchedEffect(controller, location) { controller?.updateLocation(location) }
+    LaunchedEffect(controller, location) { controller?.updateLocation(location.fix, location.expectedIntervalMillis) }
     // A request waits while the map is hidden (a route opened from the Library frames once the map shows) and is
     // consumed in the view model, so recomposition or returning to the map never replays it.
     val request = ui.cameraRequest

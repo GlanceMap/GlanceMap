@@ -36,7 +36,8 @@ internal data class PhoneHikeUiState(
     val currentPosition: PhoneHikePosition? = null,
     val cursorPlannedSeconds: Double? = null,
     val currentFixElapsedMillis: Long? = null,
-    val currentDeliveryIntervalMillis: Long = 3_000L,
+    /** The map's expected GPS interval; a fix is fresh by the map marker's rule for it. */
+    val currentExpectedIntervalMillis: Long = PHONE_HIKE_DEFAULT_GPS_INTERVAL_MILLIS,
     /** A one-shot camera move asked for by a user action; the map consumes it by token. */
     val cameraRequest: PhoneHikeCameraRequest? = null,
     val revealOnMap: Boolean = false,
@@ -48,3 +49,6 @@ internal data class PhoneHikeUiState(
 
 /** Today's hike is seeded once, after loading, and only while the user has not chosen one. */
 internal fun PhoneHikeUiState.canSeedToday(): Boolean = ready && data.todayId == null && !data.todayChosen && !loading
+
+/** The map's own fallback when it knows no GPS interval yet. */
+internal const val PHONE_HIKE_DEFAULT_GPS_INTERVAL_MILLIS = 10_000L

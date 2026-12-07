@@ -1,5 +1,6 @@
 package com.glancemap.glancemapcompanionapp.hike
 
+import com.glancemap.glancemapcompanionapp.map.location.phoneMapMarkerFreshnessMaxAgeMillis
 import java.time.Instant
 
 /** A stop counts as ahead once it is more than this far past the position, as the old "Next:" line did. */
@@ -8,13 +9,27 @@ private const val STOP_AHEAD_METERS = 1.0
 /** Where the user is on the route, for the Stops next-stop card and its "You" row. */
 internal data class PhoneHikeStopsProgress(
     val position: PhoneHikePosition,
-    /** False when the fix is too old for guidance: the values come from the last fix. */
+    /** False when the map would call the fix stale: the values come from the last fix. */
     val fresh: Boolean,
     /** Age of the last fix in seconds, shown while it is not fresh. */
     val fixAgeSeconds: Double? = null,
     /** Wall-clock time of the last fix, shown on the "You" row while it is not fresh. */
     val fixTime: Instant? = null,
 )
+
+/**
+ * The map location marker's freshness rule (`phoneMapMarkerFreshnessMaxAgeMillis`: three expected intervals,
+ * 10 to 30 s), so the Stops card and the map agree and the card does not blink between two normal fixes.
+ */
+internal fun isPhoneHikeFixFresh(
+    fixElapsedRealtimeMillis: Long?,
+    nowElapsedRealtimeMillis: Long,
+    expectedIntervalMillis: Long,
+): Boolean =
+    fixElapsedRealtimeMillis != null &&
+        fixElapsedRealtimeMillis > 0L &&
+        nowElapsedRealtimeMillis - fixElapsedRealtimeMillis in
+        0L..phoneMapMarkerFreshnessMaxAgeMillis(expectedIntervalMillis)
 
 /** Height gained and lost between two route positions. */
 internal data class PhoneHikeClimb(
