@@ -90,6 +90,20 @@ private fun LibraryCompactDetails(
 ) {
     val item = row.item
     val status = libraryItemStatus(item, visibility, gpxLoading)
+    val routeStats = if (status == null) item.libraryRouteStats() else null
+    if (routeStats != null) {
+        // Routes: two fixed lines, so distance, time, ascent and descent always sit in the same place.
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            LibraryRouteStatsLines(
+                stats = routeStats,
+                activityIcon = visibility?.let { item.icon(row.organization) },
+                spokenSummary = libraryItemSummary(item),
+                modifier = Modifier.weight(1f, fill = false),
+            )
+            LibraryFromWatchIcon(item)
+        }
+        return
+    }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         if (visibility != null) {
             Icon(
@@ -107,13 +121,18 @@ private fun LibraryCompactDetails(
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f, fill = false),
         )
-        if (status == null && item is PhoneLibraryItem.Gpx && item.route.isFromWatch) {
-            Icon(
-                Icons.Filled.Watch,
-                contentDescription = stringResource(R.string.watch_activity_sync_from_watch),
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(14.dp).testTag("library-from-watch-${item.key}"),
-            )
-        }
+        if (status == null) LibraryFromWatchIcon(item)
+    }
+}
+
+@Composable
+private fun LibraryFromWatchIcon(item: PhoneLibraryItem) {
+    if (item is PhoneLibraryItem.Gpx && item.route.isFromWatch) {
+        Icon(
+            Icons.Filled.Watch,
+            contentDescription = stringResource(R.string.watch_activity_sync_from_watch),
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(14.dp).testTag("library-from-watch-${item.key}"),
+        )
     }
 }
