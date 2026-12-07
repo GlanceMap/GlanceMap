@@ -87,8 +87,10 @@ internal fun rememberPhoneMapLiveElevation(
                 onlineElevationJob?.cancel()
                 liveMapElevation = null
                 val sampledElevation =
-                    withContext(Dispatchers.IO) {
-                        elevationRepository.elevationAt(target.latitude, target.longitude)
+                    phoneMapLiveElevationReading(PhoneMapLiveElevationSource.OFFLINE_DEM) {
+                        withContext(Dispatchers.IO) {
+                            elevationRepository.elevationAt(target.latitude, target.longitude)
+                        }
                     }
                 lastDemElevation = sampledElevation
                 if (phoneMapElevationTargetIsCurrent(target, currentLiveMapPosition?.target)) {
@@ -99,7 +101,9 @@ internal fun rememberPhoneMapLiveElevation(
                     onlineElevationJob =
                         launch {
                             val onlineElevation =
-                                phoneMapElevationAt(target, elevationRepository, onlineElevationRepository)
+                                phoneMapLiveElevationReading(PhoneMapLiveElevationSource.ONLINE_DEM) {
+                                    phoneMapElevationAt(target, elevationRepository, onlineElevationRepository)
+                                }
                             if (phoneMapElevationTargetIsCurrent(target, currentLiveMapPosition?.target)) {
                                 lastDemElevation = onlineElevation
                                 liveMapElevation = phoneMapLiveElevation(onlineElevation, target, currentMapLocation)
