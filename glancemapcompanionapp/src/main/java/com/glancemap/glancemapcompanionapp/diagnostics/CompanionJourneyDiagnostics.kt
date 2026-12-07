@@ -5,7 +5,7 @@ import com.glancemap.glancemapcompanionapp.weather.weatherDiagnosticReason
 import com.glancemap.shared.transfer.ActiveHikePhase
 import com.glancemap.shared.transfer.ActiveHikeSnapshot
 
-internal data class MissionDayUpdateDiagnosticFields(
+internal data class TripDayUpdateDiagnosticFields(
     val includesName: Boolean,
     val includesDate: Boolean,
     val includesStartTime: Boolean,
@@ -14,7 +14,7 @@ internal data class MissionDayUpdateDiagnosticFields(
     val includesSegment: Boolean,
 )
 
-internal data class MissionDayWeatherDiagnosticSummary(
+internal data class TripDayWeatherDiagnosticSummary(
     val unavailableSampleCount: Int,
     val sampleCount: Int,
     val includesNetwork: Boolean,
@@ -27,7 +27,7 @@ internal data class MissionDayWeatherDiagnosticSummary(
  * Redacted, local-only diagnostics for the companion's route-planning journey.
  *
  * This writes only while [PhoneDebugCapture] is explicitly active. It never records GPX text,
- * coordinates, dates, times, route/watch identifiers, mission text, forecast values, or live
+ * coordinates, dates, times, route/watch identifiers, trip text, forecast values, or live
  * distance, altitude, pace, and ETA values.
  */
 @Suppress("TooManyFunctions")
@@ -75,48 +75,48 @@ internal object CompanionJourneyDiagnostics {
         log("event=weather outcome=failed reason=${error.weatherDiagnosticReason()}")
     }
 
-    fun missionPlanMutationStarted(operation: MissionPlanMutationOperation) {
-        log("event=mission_plan operation=${operation.label} outcome=started")
+    fun tripPlanMutationStarted(operation: TripPlanMutationOperation) {
+        log("event=trip_plan operation=${operation.label} outcome=started")
     }
 
-    fun missionPlanMutationSucceeded(
-        operation: MissionPlanMutationOperation,
+    fun tripPlanMutationSucceeded(
+        operation: TripPlanMutationOperation,
         dayCount: Int,
     ) {
         log(
-            "event=mission_plan operation=${operation.label} outcome=success " +
-                "days=${missionDayCountBucket(dayCount)}",
+            "event=trip_plan operation=${operation.label} outcome=success " +
+                "days=${tripDayCountBucket(dayCount)}",
         )
     }
 
-    fun missionPlanMutationFailed(operation: MissionPlanMutationOperation) {
-        log("event=mission_plan operation=${operation.label} outcome=failed")
+    fun tripPlanMutationFailed(operation: TripPlanMutationOperation) {
+        log("event=trip_plan operation=${operation.label} outcome=failed")
     }
 
-    fun missionDayUpdateRequested(fields: MissionDayUpdateDiagnosticFields) {
+    fun tripDayUpdateRequested(fields: TripDayUpdateDiagnosticFields) {
         log(
-            "event=mission_day_update outcome=requested name=${fields.includesName} " +
+            "event=trip_day_update outcome=requested name=${fields.includesName} " +
                 "date=${fields.includesDate} start_time=${fields.includesStartTime} " +
                 "overnight=${fields.includesOvernight} notes=${fields.includesNotes} " +
                 "segment=${fields.includesSegment}",
         )
     }
 
-    fun missionDayWeatherBlockedWithoutDate() {
-        log("event=mission_day_weather outcome=blocked reason=missing_date")
+    fun tripDayWeatherBlockedWithoutDate() {
+        log("event=trip_day_weather outcome=blocked reason=missing_date")
     }
 
-    fun missionDayWeatherRequested(
+    fun tripDayWeatherRequested(
         forceRefresh: Boolean,
         hasStartTime: Boolean,
     ) {
         log(
-            "event=mission_day_weather outcome=requested refresh=$forceRefresh " +
+            "event=trip_day_weather outcome=requested refresh=$forceRefresh " +
                 "start_time=$hasStartTime",
         )
     }
 
-    fun missionDayWeatherCompleted(summary: MissionDayWeatherDiagnosticSummary) {
+    fun tripDayWeatherCompleted(summary: TripDayWeatherDiagnosticSummary) {
         val outcome =
             when {
                 summary.unavailableSampleCount <= 0 -> "ready"
@@ -124,22 +124,22 @@ internal object CompanionJourneyDiagnostics {
                 else -> "partial"
             }
         log(
-            "event=mission_day_weather outcome=$outcome network=${summary.includesNetwork} " +
+            "event=trip_day_weather outcome=$outcome network=${summary.includesNetwork} " +
                 "cache=${summary.includesCache} stale_cache=${summary.includesStaleCache} " +
                 "scheduled=${summary.hasScheduledOutlook}",
         )
     }
 
-    fun missionDayWeatherFailed() {
-        log("event=mission_day_weather outcome=failed")
+    fun tripDayWeatherFailed() {
+        log("event=trip_day_weather outcome=failed")
     }
 
-    fun missionDayTransferRequested() {
-        log("event=mission_day_transfer outcome=requested")
+    fun tripDayTransferRequested() {
+        log("event=trip_day_transfer outcome=requested")
     }
 
-    fun missionDayTransferPrepared(success: Boolean) {
-        log("event=mission_day_transfer outcome=${if (success) "success" else "failed"}")
+    fun tripDayTransferPrepared(success: Boolean) {
+        log("event=trip_day_transfer outcome=${if (success) "success" else "failed"}")
     }
 
     fun liveHikeDashboardOpened(snapshot: ActiveHikeSnapshot?) {
@@ -231,7 +231,7 @@ internal object CompanionJourneyDiagnostics {
             else -> "26_plus"
         }
 
-    private fun missionDayCountBucket(count: Int): String =
+    private fun tripDayCountBucket(count: Int): String =
         when {
             count <= 0 -> "0"
             count == 1 -> "1"
@@ -240,11 +240,11 @@ internal object CompanionJourneyDiagnostics {
         }
 }
 
-internal enum class MissionPlanMutationOperation(
+internal enum class TripPlanMutationOperation(
     val label: String,
 ) {
-    UPDATE_ADVENTURE("update_adventure"),
-    SELECT_ADVENTURE("select_adventure"),
+    UPDATE_TRIP("update_trip"),
+    SELECT_TRIP("select_trip"),
     ASSIGN_ROUTE("assign_route"),
     ADD_DAY("add_day"),
     SELECT_DAY("select_day"),
@@ -252,6 +252,6 @@ internal enum class MissionPlanMutationOperation(
     UPDATE_SEGMENT("update_segment"),
     REORDER_DAY("reorder_day"),
     REMOVE_DAY("remove_day"),
-    DUPLICATE_ADVENTURE("duplicate_adventure"),
-    DELETE_ADVENTURE("delete_adventure"),
+    DUPLICATE_TRIP("duplicate_trip"),
+    DELETE_TRIP("delete_trip"),
 }

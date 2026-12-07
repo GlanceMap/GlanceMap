@@ -55,17 +55,17 @@ files from a chosen GPX folder, follow saved placement only.
 ## Filter chips
 
 The chips read, left to right: the on-map counter, Planned, Recorded, Hike, Bike and,
-where missions exist, Missions. Each one toggles. While any file chip is on (on map,
+where trips exist, Trips. Each one toggles. While any file chip is on (on map,
 planned/recorded or hike/bike), the list shows every matching route from every
 folder, whichever folder is open, and folder rows step aside. A search keeps its own
 rule: the open folder and its subfolders.
 
-Missions is a toggle chip like the others (`PhoneLibraryBrowseState.missions`); it
-swaps the file list for the route folder each mission made (see
-`mission-library-link-plan.md`) and keeps the same chip row above them. Those rows are
+Trips is a toggle chip like the others (`PhoneLibraryBrowseState.trips`); it
+swaps the file list for the route folder each trip made (see
+`trip-library-link-plan.md`) and keeps the same chip row above them. Those rows are
 the ordinary `LibraryFolderRow`: same icon, count, show-on-map checkbox and menu, and
 tapping one opens the folder in the file list, where Back returns to the Routes list.
-A folder the user deleted is not listed. Tapping a file chip from the mission list
+A folder the user deleted is not listed. Tapping a file chip from the trip list
 leaves it and turns that filter on.
 
 ## Route menu
@@ -74,21 +74,21 @@ A route's ⋯ menu starts with Open in activity screen. It opens the route on th
 activity (hike) screen as Today's hike, the same as the details' Preview on map, and
 does not start turn-by-turn; the activity screen's own button starts guidance later.
 
-## Mission folders
+## Trip folders
 
-Each mission with a routed day gets an ordinary top-level route folder named after it,
+Each trip with a routed day gets an ordinary top-level route folder named after it,
 holding one GPX per hiking day ("Day N", plus the day's name), and a POI folder with
-its nights. The link is one-way: mission edits rewrite these files, and Library edits
+its nights. The link is one-way: trip edits rewrite these files, and Library edits
 never flow back. The map shows the day files instead of the full GPX they are cut
-from, which stays in the Library. See `mission-library-link-plan.md` for the rules
+from, which stays in the Library. See `trip-library-link-plan.md` for the rules
 and their implementation.
-Both folders' menus also offer Open in Activity, which opens the mission as Activity's mission tab
-(`PhoneHikeViewModel.openMission`), the same as opening it from the mission plan.
+Both folders' menus also offer Open in Activity, which opens the trip as Activity's trip tab
+(`PhoneHikeViewModel.openTrip`), the same as opening it from the trip plan.
 
-## Loading a GPX into a mission
+## Loading a GPX into a trip
 
-Mission Plan's Load GPX pickers (a day, the whole adventure, and the New adventure popup) list the same GPX as
+Trip Plan's Load GPX pickers (a day, the whole trip, and the New trip popup) list the same GPX as
 the Library's GPX list, whichever folder they are filed in: saved routes, GPX-folder files (phone recordings
 among them) and files received from the watch. They read the map's shared GPX state, so opening a picker scans
 nothing again. A picked file that is not yet a saved route is saved to the Library first, as Save does there
-(`MissionRouteSource.File`); a received file keeps its export id, so the Library lists it once.
+(`TripRouteSource.File`); a received file keeps its export id, so the Library lists it once.

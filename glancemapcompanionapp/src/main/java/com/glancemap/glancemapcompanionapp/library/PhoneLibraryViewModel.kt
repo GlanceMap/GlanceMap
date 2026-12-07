@@ -49,7 +49,7 @@ internal class PhoneLibraryViewModel(
 
     init {
         viewModelScope.launch { RouteLibraryUpdates.changes.collect { refresh() } }
-        // Mission sync files its folders from outside this screen; follow the saved organization once loaded.
+        // Trip sync files its folders from outside this screen; follow the saved organization once loaded.
         viewModelScope.launch {
             organizationStore.changes.collect { organization ->
                 organizationMutex.withLock {

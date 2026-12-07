@@ -10,21 +10,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Flag
-import androidx.compose.material.icons.filled.LocalCafe
-import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.MyLocation
-import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Straighten
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -33,7 +26,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -64,11 +56,8 @@ internal class PhoneHikeStopsState(
     val progress: PhoneHikeStopsProgress? get() = live?.progress
 }
 
-internal enum class PhoneHikeStopAdd { CHECKPOINT, BREAK, CHECKPOINT_ON_MAP }
-
 internal class PhoneHikeStopsActions(
     val onInspect: (Double) -> Unit,
-    val onAdd: (PhoneHikeStopAdd) -> Unit,
     val onEdit: (PhoneHikeCheckpoint) -> Unit,
     val onDelete: (String) -> Unit,
     val onReturnToLive: () -> Unit,
@@ -79,15 +68,13 @@ internal class PhoneHikeStopsActions(
  * The plan as one list: start, checkpoints and breaks in route order, finish. Each row shows the arrival, the
  * distance, the gain and loss from the row above, a planned stop and the forecast on arrival; tapping it moves the
  * graph cursor there. With a position on the route, a fixed-height card names the next stop and a "You" row sits
- * before it; an old fix greys both instead of changing the layout. The header adds a checkpoint or break at the
- * cursor (or on the map), shares the plan, and measures between two stops.
+ * before it; an old fix greys both instead of changing the layout. The header shares the plan and measures between
+ * two stops; stops are added from the cursor line above the profile ([PhoneHikeAddStopButton]).
  */
 @Composable
 internal fun PhoneHikeStopsSection(
     state: PhoneHikeStopsState,
     actions: PhoneHikeStopsActions,
-    /** Distance where "at the cursor" adds a stop, so the menu can say where that is and how to move it. */
-    cursorDistance: String? = null,
 ) {
     var comparing by rememberSaveable { mutableStateOf(false) }
     var compared by rememberSaveable { mutableStateOf(emptyList<Double>()) }
@@ -109,7 +96,6 @@ internal fun PhoneHikeStopsSection(
                 }
             }
             HeaderIcon(Icons.Default.Share, R.string.hike_share_plan, false, actions.onShare)
-            AddMenu(cursorDistance, actions)
         }
         if (state.live != null) NextStopCard(state)
         if (comparing && compared.size < 2) {
@@ -306,52 +292,5 @@ private fun HeaderIcon(
             Modifier.size(20.dp),
             tint = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
         )
-    }
-}
-
-@Composable
-private fun AddMenu(
-    cursorDistance: String?,
-    actions: PhoneHikeStopsActions,
-) {
-    var open by remember { mutableStateOf(false) }
-    val choose = { action: () -> Unit ->
-        open = false
-        action()
-    }
-    Box {
-        FilledTonalButton(onClick = { open = true }, modifier = Modifier.testTag("hike-stops-add")) {
-            Icon(Icons.Default.Add, null, Modifier.size(18.dp))
-            Spacer(Modifier.width(4.dp))
-            Text(stringResource(R.string.hike_stops_add))
-        }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            // The cursor lives on the profile graph, so the menu says once where it is and how to move it.
-            cursorDistance?.let {
-                Text(
-                    stringResource(R.string.hike_add_cursor_hint, it),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp).testTag("hike-add-cursor-hint"),
-                )
-                HorizontalDivider()
-            }
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.hike_add_checkpoint_here)) },
-                leadingIcon = { Icon(Icons.Default.Place, null) },
-                onClick = { choose { actions.onAdd(PhoneHikeStopAdd.CHECKPOINT) } },
-            )
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.hike_add_break_here)) },
-                leadingIcon = { Icon(Icons.Default.LocalCafe, null) },
-                onClick = { choose { actions.onAdd(PhoneHikeStopAdd.BREAK) } },
-                modifier = Modifier.testTag("hike-add-break"),
-            )
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.hike_checkpoint_map)) },
-                leadingIcon = { Icon(Icons.Default.Map, null) },
-                onClick = { choose { actions.onAdd(PhoneHikeStopAdd.CHECKPOINT_ON_MAP) } },
-            )
-        }
     }
 }

@@ -406,5 +406,5 @@ fun weatherConditionText(
         80, 81, 82 -> resources.getString(R.string.weather_condition_rain_showers)
         85, 86 -> resources.getString(R.string.weather_condition_snow_showers)
         95, 96, 99 -> resources.getString(R.string.weather_condition_thunderstorm)
-        else -> resources.getString(R.string.mission_plan_forecast_unavailable)
+        else -> resources.getString(R.string.trip_plan_forecast_unavailable)
     }

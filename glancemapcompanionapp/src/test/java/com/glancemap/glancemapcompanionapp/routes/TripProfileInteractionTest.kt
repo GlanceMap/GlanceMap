@@ -7,7 +7,7 @@ import org.junit.Test
 class TripProfileInteractionTest {
     private val total = 100_000.0
     private val night =
-        MissionNightHandle(
+        TripNightHandle(
             dayId = "d1",
             dayNumber = 1,
             nextDayNumber = 2,

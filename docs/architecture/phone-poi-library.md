@@ -50,7 +50,7 @@ leaves the other markers on screen, so the new place appears without a rescan.
 
 My creation is always listed at the top of the tab, with an empty row that
 opens Add POI, unless a search, a folder or a section chip narrows the list.
-The Checkpoints chip lists, first, the POI folder each mission made (its nights),
+The Checkpoints chip lists, first, the POI folder each trip made (its nights),
 drawn with the ordinary `LibraryFolderRow`, so it shows, hides and opens like any
 other folder, then one folder per route with saved checkpoints
 (`PhoneHikeCheckpointFolder.kt`), drawn like the other folder rows with a flag on the folder icon and

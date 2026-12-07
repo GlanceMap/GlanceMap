@@ -26,7 +26,7 @@ internal enum class CompanionHomeArea(
     DISCOVER_ROUTES(R.string.discovery_title, Icons.Filled.Route),
     SEND_TO_WATCH(R.string.transfer_title_send_to_watch, Icons.AutoMirrored.Filled.SendToMobile),
     LIVE_HIKE(R.string.menu_live_hike, Icons.Filled.SpatialTracking),
-    MISSION_PLAN(R.string.menu_mission_plan, Icons.Filled.CalendarMonth),
+    TRIP_PLAN(R.string.menu_trip_plan, Icons.Filled.CalendarMonth),
     ROUTE_WEATHER(R.string.menu_route_weather, Icons.Filled.WbCloudy),
     LIVE_TRACKING(R.string.live_tracking_title, Icons.Filled.SpatialTracking),
     SETTINGS(R.string.map_tool_settings_title, Icons.Filled.Settings),
@@ -46,7 +46,7 @@ internal val companionMenuSections =
     listOf(
         CompanionMenuSection(
             R.string.menu_section_plan,
-            listOf(CompanionHomeArea.MISSION_PLAN, CompanionHomeArea.ROUTE_WEATHER),
+            listOf(CompanionHomeArea.TRIP_PLAN, CompanionHomeArea.ROUTE_WEATHER),
         ),
         CompanionMenuSection(R.string.menu_section_share, listOf(CompanionHomeArea.LIVE_TRACKING)),
     )

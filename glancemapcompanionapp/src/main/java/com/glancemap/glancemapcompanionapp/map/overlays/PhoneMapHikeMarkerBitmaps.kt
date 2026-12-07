@@ -90,7 +90,7 @@ internal fun createPhoneMapProfileCursorBitmap(
 }
 
 /**
- * A mission night stop, matching the moon on the trip profile: a white disc ringed in the day's colour
+ * A trip night stop, matching the moon on the trip profile: a white disc ringed in the day's colour
  * with a crescent moon inside. Centred on the stage's finish.
  */
 internal fun createPhoneMapNightMoonBitmap(

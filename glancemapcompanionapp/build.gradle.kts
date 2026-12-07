@@ -182,7 +182,10 @@ if (releaseArtifactTaskRequested && !hasReleaseSigning) {
 
 android {
     namespace = "com.glancemap.glancemapcompanionapp"
-    compileSdk = 37
+    // Compose 1.13 (BOM 2026.12) needs API 37.1 to compile against; the apps still run on older versions.
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         applicationId = "com.glancemap.glancemapwearos"
@@ -331,7 +334,7 @@ dependencies {
     // Native map picker
     implementation(libs.maplibre.android)
     implementation(libs.okhttp)
-    implementation("earth.worldwind:worldwind:2.1.1") {
+    implementation("earth.worldwind:worldwind:2.2.0") {
         // Mapsforge already supplies the identical AndroidSVG 1.4 classes.
         exclude(group = "com.caverock", module = "androidsvg-aar")
     }

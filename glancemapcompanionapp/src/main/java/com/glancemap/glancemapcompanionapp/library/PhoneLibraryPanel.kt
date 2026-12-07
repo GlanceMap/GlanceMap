@@ -27,8 +27,8 @@ import com.glancemap.glancemapcompanionapp.library.PhoneLibraryHeader
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryHeaderActions
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryHeaderMenuSlot
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryItem
-import com.glancemap.glancemapcompanionapp.library.PhoneLibraryMissions
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryScreen
+import com.glancemap.glancemapcompanionapp.library.PhoneLibraryTrips
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryWatchSync
 import com.glancemap.glancemapcompanionapp.library.PhoneWatchActivitySyncHost
 import com.glancemap.glancemapcompanionapp.map.MapLibraryAction
@@ -37,10 +37,10 @@ import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiViewModel
 import com.glancemap.glancemapcompanionapp.map.tools.MapTool
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsPanelActions
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsPanelState
-import com.glancemap.glancemapcompanionapp.routes.MissionLibraryViewModel
-import com.glancemap.glancemapcompanionapp.routes.MissionPlanUiState
-import com.glancemap.glancemapcompanionapp.routes.MissionPlanViewModel
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryViewModel
+import com.glancemap.glancemapcompanionapp.routes.TripLibraryViewModel
+import com.glancemap.glancemapcompanionapp.routes.TripPlanUiState
+import com.glancemap.glancemapcompanionapp.routes.TripPlanViewModel
 import com.glancemap.glancemapcompanionapp.transfer.FileTransferViewModel
 import com.glancemap.glancemapcompanionapp.transfer.rememberPhoneWatchKnown
 import kotlinx.coroutines.CoroutineScope
@@ -78,7 +78,7 @@ internal fun rememberPhoneLibraryPanelState(): PhoneLibraryPanelState {
 internal data class PhoneLibraryPanelInputs(
     val viewModel: FileTransferViewModel,
     val routeLibraryViewModel: RouteLibraryViewModel,
-    val missionPlanViewModel: MissionPlanViewModel,
+    val tripPlanViewModel: TripPlanViewModel,
     val phoneMapPoiViewModel: PhoneMapPoiViewModel,
     val hikeController: PhoneHikeViewModel,
     val watchSync: PhoneLibraryWatchSync?,
@@ -128,9 +128,9 @@ internal fun PhoneLibraryPanel(
     actions: PhoneLibraryPanelActions,
 ) {
     val routeLibraryUiState by inputs.routeLibraryViewModel.uiState.collectAsStateWithLifecycle()
-    val missionPlanUiState by inputs.missionPlanViewModel.uiState.collectAsStateWithLifecycle()
-    val missionLibrary: MissionLibraryViewModel = viewModel(factory = MissionLibraryViewModel.Factory)
-    val missionFolders by missionLibrary.folders.collectAsStateWithLifecycle()
+    val tripPlanUiState by inputs.tripPlanViewModel.uiState.collectAsStateWithLifecycle()
+    val tripLibrary: TripLibraryViewModel = viewModel(factory = TripLibraryViewModel.Factory)
+    val tripFolders by tripLibrary.folders.collectAsStateWithLifecycle()
     val uiState by inputs.viewModel.uiState.collectAsStateWithLifecycle()
     val scope =
         PhoneLibraryPanelScope(
@@ -155,8 +155,8 @@ internal fun PhoneLibraryPanel(
                 watchEnabled = inputs.watchEnabled,
             )
         PhoneLibraryScreen(
-            checkpointsContent = { missionPoiFolders ->
-                PhoneHikeCheckpointLibrary(inputs.hikeController, missionPoiFolders) {
+            checkpointsContent = { tripPoiFolders ->
+                PhoneHikeCheckpointLibrary(inputs.hikeController, tripPoiFolders) {
                     mapActions.onOpenTool(MapTool.HIKE)
                 }
             },
@@ -167,16 +167,16 @@ internal fun PhoneLibraryPanel(
             searchOpen = library.searchOpen,
             actions =
                 scope
-                    .libraryActions(PhoneLibraryMissions(missionPlanUiState.adventures, missionFolders), watchKnown)
+                    .libraryActions(PhoneLibraryTrips(tripPlanUiState.trips, tripFolders), watchKnown)
                     .withPoiActions(inputs.phoneMapPoiViewModel)
-                    .withGuidance(scope) { missionPlanUiState },
+                    .withGuidance(scope) { tripPlanUiState },
         )
     }
     inputs.watchSync?.let { PhoneWatchActivitySyncHost(it) }
 }
 
 private fun PhoneLibraryPanelScope.libraryActions(
-    missions: PhoneLibraryMissions,
+    trips: PhoneLibraryTrips,
     watchKnown: Boolean,
 ): PhoneLibraryActions {
     val hikeController = inputs.hikeController
@@ -184,7 +184,7 @@ private fun PhoneLibraryPanelScope.libraryActions(
     return PhoneLibraryActions(
         headerMenu = library.headerMenu,
         watchSync = inputs.watchSync,
-        missions = missions,
+        trips = trips,
         onPreviewGpx = { item ->
             hikeController.openFromLibrary(item)
             mapActions.onOpenTool(MapTool.HIKE)
@@ -193,8 +193,8 @@ private fun PhoneLibraryPanelScope.libraryActions(
             hikeController.openNewTab(item)
             mapActions.onOpenTool(MapTool.HIKE)
         },
-        onOpenMission = { adventure ->
-            hikeController.openMission(adventure.id, adventure.name)
+        onOpenTrip = { trip ->
+            hikeController.openTrip(trip.id, trip.name)
             mapActions.onOpenTool(MapTool.HIKE)
         },
         onRefresh = {
@@ -234,10 +234,10 @@ private fun PhoneLibraryActions.withPoiActions(phoneMapPoiViewModel: PhoneMapPoi
         onDeleteUserPoi = phoneMapPoiViewModel::deleteUserPoi,
     )
 
-/** Start on a Library GPX; [missionPlanUiState] is read when the route loads. */
+/** Start on a Library GPX; [tripPlanUiState] is read when the route loads. */
 private fun PhoneLibraryActions.withGuidance(
     scope: PhoneLibraryPanelScope,
-    missionPlanUiState: () -> MissionPlanUiState,
+    tripPlanUiState: () -> TripPlanUiState,
 ): PhoneLibraryActions {
     val inputs = scope.inputs
     return copy(
@@ -250,7 +250,7 @@ private fun PhoneLibraryActions.withGuidance(
                         item = item,
                         context = scope.context,
                         resources = scope.resources,
-                        selectedDay = missionPlanUiState().selectedDay,
+                        selectedDay = tripPlanUiState().selectedDay,
                         routeLibraryViewModel = inputs.routeLibraryViewModel,
                     )
                 }) {

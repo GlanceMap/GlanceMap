@@ -29,9 +29,9 @@ From the outside in:
 |---|---|---|---|
 | Host | Shows one destination at a time, owns what several pages share (current destination, drawer), connects pages | `FilePickerScreen` (the app shell), `CompanionMapScreen` (the map and its tool panel) | Contain a page's UI, a feature's state, or IO |
 | Destination | Connects one full page to its view model and state owner, and turns its callbacks into navigation | `WeatherDestination`, `SendToWatchDestination` | Draw much UI itself |
-| Screen, panel, sheet, dialog | Draws UI from the state and callbacks it is given | `MissionPlanScreen`, `PhoneLibraryPanel`, `ManagePhoneFilesDialog` | Read a view model it was not given, start navigation itself |
-| State owner | Holds the UI state of one feature that must outlive one drawing: menus, scroll positions, a pick in progress | `SendToWatchState`, `MissionMapState`, `CompanionDialogsState` | Do IO or business logic |
-| View model, controller | Loads and saves data, runs long work, survives rotation | `FileTransferViewModel`, `MissionPlanViewModel`, `LocationWeatherController` | Know about layout or Compose |
+| Screen, panel, sheet, dialog | Draws UI from the state and callbacks it is given | `TripPlanScreen`, `PhoneLibraryPanel`, `ManagePhoneFilesDialog` | Read a view model it was not given, start navigation itself |
+| State owner | Holds the UI state of one feature that must outlive one drawing: menus, scroll positions, a pick in progress | `SendToWatchState`, `TripMapState`, `CompanionDialogsState` | Do IO or business logic |
+| View model, controller | Loads and saves data, runs long work, survives rotation | `FileTransferViewModel`, `TripPlanViewModel`, `LocationWeatherController` | Know about layout or Compose |
 | Repository, store, preferences | Reads and writes data | `RouteLibraryRepository`, `PhoneGuidanceSessionStore`, `PhoneGeneralSettingsPreferences` | Know about the UI |
 
 Only a `Destination`, or a map tool panel acting as one, is given view models. Everything below it
@@ -88,7 +88,7 @@ example; no Hilt.
 
 ## Packages
 
-Code goes in the package of its feature: `map`, `library`, `routes` (missions and the route
+Code goes in the package of its feature: `map`, `library`, `routes` (trips and the route
 library), `hike` (planning a hike on the phone), `livehike` (following a hike the watch is recording),
 `weather`, `livetracking`, `transfer` (`transfer.files` for file details, copying and checksums),
 `gpxopen`, `discovery`, `refuges`, `brouter` (BRouter routing tiles and route planning),
@@ -143,7 +143,7 @@ Classes Android or R8 refer to by name move together with their reference: the m
 |---|---|---|
 | `Phone` | phone-side types whose plain name would be ambiguous with the watch app or the shared modules | `PhoneMapCameraState`, `PhoneGuidanceRouteDraft` |
 | `Companion` | the app shell only: host, drawer, destinations, app-wide layout and dialogs | `CompanionHomeArea`, `CompanionNavigationDrawer`, `CompanionDialogsState` |
-| A domain noun | types that only exist on the phone and already carry their domain | `MissionPlanViewModel`, `RouteLibraryUiState`, `LocationWeatherController` |
+| A domain noun | types that only exist on the phone and already carry their domain | `TripPlanViewModel`, `RouteLibraryUiState`, `LocationWeatherController` |
 
 Do not add a prefix that only repeats the package name.
 
@@ -157,7 +157,7 @@ renaming hundreds of files would conflict with every open branch. Do not rename 
 Composables follow the [Compose API guidelines](https://developer.android.com/develop/ui/compose/api-guidelines):
 
 - A composable that draws UI or runs effects and returns `Unit` is a PascalCase noun:
-  `WeatherDestination()`, `CompanionPageHeader()`, `MissionMapPickEffects()`. detekt's `FunctionNaming`
+  `WeatherDestination()`, `CompanionPageHeader()`, `TripMapPickEffects()`. detekt's `FunctionNaming`
   check skips `@Composable` functions for this reason; every other function stays lowerCamelCase.
 - A composable that returns a value is lowerCamelCase. One that only remembers something is
   `rememberXxx()` and returns it.
@@ -178,7 +178,7 @@ Suffixes say what a composable is:
 | `Destination` | one full page as the host shows it: connects a screen to its view model and state owner |
 | `Screen` | the UI of a full page, from state and callbacks |
 | `Panel` | content of the map's tool panel (Library, Hike, Layers) |
-| `Tab` | one tab inside a panel or page (`MissionTab`, `PhoneHikeTodayTab`) |
+| `Tab` | one tab inside a panel or page (`TripTab`, `PhoneHikeTodayTab`) |
 | `Sheet`, `Dialog` | a bottom sheet or a dialog |
 | `Host` | shows a flow's sheets and dialogs over whatever page is open (`PhoneGpxOpenHost`); call it beside the page column, not inside it, since a full-screen layout in the column takes the height pages give their content with `weight(1f)` |
 | `Section`, `Card`, `Header`, `Row`, `Button` | parts of a page |
@@ -269,7 +269,7 @@ Code written before this guide does not all follow it yet. Known gaps, to fix wh
 worked on:
 
 - `FilePickerScreen` is still one long function with a file-level complexity suppression. The current
-  destination, the open map tool, the drawer and the pending mission route choices are loose
+  destination, the open map tool, the drawer and the pending trip route choices are loose
   variables in it; one navigation owner should hold them, leaving the host a thin router.
 - `FilePickerDialogs.kt` still holds the long dialogs (debug capture, manage phone files,
   quick guide, What's new) under one file-level complexity suppression. Their smaller parts have
@@ -326,8 +326,8 @@ worked on:
   `PhoneMapPoiViewModel` (reads POI files through `PhoneMapPoiFiles`), `PhoneOfflineBundleViewModel`
   (steers downloads through `PhoneOfflineBundleDownloads`), `PhoneLibraryViewModel` (scans files through
   `PhoneLibraryItemSource`), `PhoneGpxOpenViewModel`, `PhoneWatchActivitySyncViewModel`,
-  `PhoneRouteToolsViewModel`, `MissionLibraryViewModel` (updates files through `MissionLibraryUpdater`) and
-  `MissionPlanViewModel`; none is on `AndroidViewModel` any more. Every creation site passes the model's
+  `PhoneRouteToolsViewModel`, `TripLibraryViewModel` (updates files through `TripLibraryUpdater`) and
+  `TripPlanViewModel`; none is on `AndroidViewModel` any more. Every creation site passes the model's
   `Factory`: the default factory can no longer build them and fails at runtime, not at compile time.
   `scripts/check-viewmodel-factories.py`, run by the quality gate and CI, fails on a `viewModel()` call
   that creates a view model with constructor parameters without `factory =`. Tests

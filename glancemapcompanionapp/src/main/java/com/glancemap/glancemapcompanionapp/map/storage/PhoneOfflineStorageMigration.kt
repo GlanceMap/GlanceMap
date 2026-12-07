@@ -864,10 +864,10 @@ private fun logMutableReconciliation(mutableReconciliation: PhoneOfflineStorageM
     )
     PhoneDownloadDiagnostics.log(
         "StorageMigration",
-        "MissionPlan sourcePresent=${mutableReconciliation.missionSourcePresent} " +
-            "targetPresent=${mutableReconciliation.missionTargetPresent} " +
-            "identical=${mutableReconciliation.missionIdentical} " +
-            "conflictPreserved=${mutableReconciliation.missionConflictPreserved} " +
-            "activeSourceChosen=${mutableReconciliation.missionActiveSourceChosen}",
+        "TripPlan sourcePresent=${mutableReconciliation.tripSourcePresent} " +
+            "targetPresent=${mutableReconciliation.tripTargetPresent} " +
+            "identical=${mutableReconciliation.tripIdentical} " +
+            "conflictPreserved=${mutableReconciliation.tripConflictPreserved} " +
+            "activeSourceChosen=${mutableReconciliation.tripActiveSourceChosen}",
     )
 }

@@ -43,7 +43,7 @@ internal val phoneLibraryBrowseSaver =
                 it.poiCategoryId?.toString().orEmpty(),
                 it.poiSection?.name.orEmpty(),
                 if (it.onMapOnly) "1" else "",
-                if (it.missions) "1" else "",
+                if (it.trips) "1" else "",
             )
         },
         restore = {
@@ -64,7 +64,7 @@ internal val phoneLibraryBrowseSaver =
                 poiCategoryId = it.getOrNull(6)?.toIntOrNull(),
                 poiSection = PhoneLibraryPoiSection.entries.firstOrNull { section -> section.name == it.getOrNull(7) },
                 onMapOnly = it.getOrNull(8) == "1",
-                missions = it.getOrNull(9) == "1",
+                trips = it.getOrNull(9) == "1",
             )
         },
     )
@@ -84,7 +84,7 @@ internal data class PhoneLibraryBrowserPresentation(
 internal data class PhoneLibraryBrowserActions(
     val onBrowse: (PhoneLibraryBrowseState) -> Unit,
     val onCheckpoints: () -> Unit,
-    val missionsAvailable: Boolean = false,
+    val tripsAvailable: Boolean = false,
     val onDetails: (PhoneLibraryItem) -> Unit,
 )
 
@@ -203,7 +203,7 @@ private fun LazyListScope.libraryBrowserHeaderEntries(
                 browse,
                 navigation.onBrowse,
                 phoneLibraryOnMapState(browser.allItems, mapState),
-                navigation.missionsAvailable,
+                navigation.tripsAvailable,
             )
         }
     }

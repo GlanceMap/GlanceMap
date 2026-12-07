@@ -157,7 +157,7 @@ internal fun PhoneTimeFormatSetting(
 }
 
 /**
- * Resting energy for a whole day, used with the walk's active energy for each Mission Plan day's food need.
+ * Resting energy for a whole day, used with the walk's active energy for each Trip Plan day's food need.
  * Until the hiker sets their own value it follows body weight; Use estimate goes back to that.
  */
 @Composable

@@ -57,14 +57,14 @@
 -keep class com.glancemap.glancemapcompanionapp.hike.PhoneHikePlan { *; }
 -keep class com.glancemap.glancemapcompanionapp.hike.PhoneHikeWorkspaceData { *; }
 
-# Adventure plans use Gson reflection; preserve both storage readers and nested metadata.
--keep class com.glancemap.glancemapcompanionapp.routes.MissionPlanRepository$MissionPlanIndex { *; }
--keep class com.glancemap.glancemapcompanionapp.routes.SavedMissionPlanIndex { *; }
--keep class com.glancemap.glancemapcompanionapp.map.storage.MissionPlanStorageIndex { *; }
--keep class com.glancemap.glancemapcompanionapp.routes.MissionPlanDay { *; }
--keep class com.glancemap.glancemapcompanionapp.routes.MissionAdventure { *; }
--keep enum com.glancemap.glancemapcompanionapp.routes.MissionMeal { *; }
--keep enum com.glancemap.glancemapcompanionapp.routes.MissionOvernight { *; }
--keep enum com.glancemap.glancemapcompanionapp.routes.MissionBooking { *; }
--keep enum com.glancemap.glancemapcompanionapp.routes.MissionStageSplit { *; }
+# Trip plans use Gson reflection; preserve both storage readers and nested metadata.
+-keep class com.glancemap.glancemapcompanionapp.routes.TripPlanRepository$TripPlanIndex { *; }
+-keep class com.glancemap.glancemapcompanionapp.routes.SavedTripPlanIndex { *; }
+-keep class com.glancemap.glancemapcompanionapp.map.storage.TripPlanStorageIndex { *; }
+-keep class com.glancemap.glancemapcompanionapp.routes.TripPlanDay { *; }
+-keep class com.glancemap.glancemapcompanionapp.routes.Trip { *; }
+-keep enum com.glancemap.glancemapcompanionapp.routes.TripMeal { *; }
+-keep enum com.glancemap.glancemapcompanionapp.routes.TripOvernight { *; }
+-keep enum com.glancemap.glancemapcompanionapp.routes.TripBooking { *; }
+-keep enum com.glancemap.glancemapcompanionapp.routes.TripStageSplit { *; }
 -keep class com.glancemap.glancemapcompanionapp.weather.WeatherForecastLocation { *; }

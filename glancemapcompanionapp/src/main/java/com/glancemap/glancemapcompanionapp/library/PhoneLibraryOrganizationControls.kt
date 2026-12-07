@@ -47,21 +47,21 @@ internal fun LibraryCreateFolderDialog(
     )
 }
 
-/** The Routes tab's filter chips; [missionsAvailable] adds the Missions chip, always last. */
+/** The Routes tab's filter chips; [tripsAvailable] adds the Trips chip, always last. */
 @Composable
 internal fun LibraryGpxGrouping(
     browse: PhoneLibraryBrowseState,
     onBrowse: (PhoneLibraryBrowseState) -> Unit,
     onMap: PhoneLibraryOnMapState,
-    missionsAvailable: Boolean = false,
+    tripsAvailable: Boolean = false,
 ) {
     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        phoneLibraryGpxChips(missionsAvailable).forEach { chip ->
+        phoneLibraryGpxChips(tripsAvailable).forEach { chip ->
             val selected = browse.isSelected(chip)
             val onClick = { onBrowse(browse.toggled(chip)) }
             when (chip) {
                 PhoneLibraryGpxChip.OnMap -> LibraryOnMapChip(onMap, selected, onClick)
-                PhoneLibraryGpxChip.Missions -> LibraryMissionsChip(selected, onClick)
+                PhoneLibraryGpxChip.Trips -> LibraryTripsChip(selected, onClick)
                 is PhoneLibraryGpxChip.Kind ->
                     LibraryFilterChip(selected, chip.kind.label, "library-kind-${chip.kind.name}", onClick)
                 is PhoneLibraryGpxChip.Activity ->

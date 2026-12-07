@@ -33,7 +33,7 @@ internal data class PhoneMapTrackOverlayInputs(
     val discoveredPreview: PublishedTrail?,
     val recording: PhoneRecordingUiState,
     val hike: PhoneHikeRouteModel?,
-    val missionOverlays: List<PhoneMapGpxOverlay>?,
+    val tripOverlays: List<PhoneMapGpxOverlay>?,
     /** GPX files opened with Just look; shown even while the tracks layer is off. */
     val openedFiles: List<PhoneGpxOpenFile> = emptyList(),
 )
@@ -83,10 +83,10 @@ internal fun rememberPhoneMapTrackOverlays(inputs: PhoneMapTrackOverlayInputs): 
                 PhoneMapGpxOverlay("hike/${model.route.id}", model.route.title, model.mapSegments)
             }
         }
-    // Mission stages bring their own colours and widths, but direction arrows follow the GPX settings.
-    val missionOverlays =
-        remember(inputs.missionOverlays, inputs.settings.directionArrowsEnabled) {
-            inputs.missionOverlays.orEmpty().withDirectionArrows(inputs.settings.directionArrowsEnabled)
+    // Trip stages bring their own colours and widths, but direction arrows follow the GPX settings.
+    val tripOverlays =
+        remember(inputs.tripOverlays, inputs.settings.directionArrowsEnabled) {
+            inputs.tripOverlays.orEmpty().withDirectionArrows(inputs.settings.directionArrowsEnabled)
         }
     val overlays =
         remember(
@@ -95,7 +95,7 @@ internal fun rememberPhoneMapTrackOverlays(inputs: PhoneMapTrackOverlayInputs): 
             hikeOverlay,
             temporaryOverlays,
             inputs.showTracks,
-            missionOverlays,
+            tripOverlays,
         ) {
             if (!inputs.showTracks && temporaryOverlays.isNotEmpty()) {
                 temporaryOverlays
@@ -106,7 +106,7 @@ internal fun rememberPhoneMapTrackOverlays(inputs: PhoneMapTrackOverlayInputs): 
                         ?.trackId
                         ?.removePrefix("gpx/")
                 savedOverlays.filterNot { hikeOverlay != null && it.id == hikeTrackId } +
-                    listOfNotNull(recordingOverlay, hikeOverlay) + temporaryOverlays + missionOverlays
+                    listOfNotNull(recordingOverlay, hikeOverlay) + temporaryOverlays + tripOverlays
             }
         }
     return PhoneMapTrackOverlays(savedGeometry, fitSegments, overlays, temporaryOverlays.isNotEmpty())

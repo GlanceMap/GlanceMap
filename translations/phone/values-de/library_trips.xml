@@ -1,0 +1,5 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="library_trips">Touren</string>
+    <string name="library_no_trip_routes">GPX-Etappen aus Ihren Touren erscheinen hier.</string>
+</resources>

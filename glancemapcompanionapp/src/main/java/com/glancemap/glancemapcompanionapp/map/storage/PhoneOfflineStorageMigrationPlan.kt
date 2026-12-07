@@ -72,7 +72,7 @@ internal fun phoneOfflineStorageMigrationDecisionCounts(
     )
 
 /**
- * Combines the file-by-file reconciliation with the merged route library and mission plan into
+ * Combines the file-by-file reconciliation with the merged route library and trip plan into
  * the final tree, and marks the files the target already holds unchanged as adopted.
  */
 internal fun phoneOfflineStorageMigrationPlan(

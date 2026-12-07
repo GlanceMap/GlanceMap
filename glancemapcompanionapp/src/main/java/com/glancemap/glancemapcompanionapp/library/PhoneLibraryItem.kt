@@ -12,7 +12,7 @@ import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoi
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiSource
 import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorageLocation
 import com.glancemap.glancemapcompanionapp.map.tools.MapTool
-import com.glancemap.glancemapcompanionapp.routes.MissionAdventure
+import com.glancemap.glancemapcompanionapp.routes.Trip
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRoute
 import org.mapsforge.core.model.BoundingBox
 import java.io.File
@@ -180,10 +180,10 @@ internal data class PhoneLibraryActions(
     val onPreviewGpx: ((PhoneLibraryItem) -> Unit)? = null,
     val onOpenGpxInNewHikeTab: ((PhoneLibraryItem) -> Unit)? = null,
     /** Opens a trip as Activity's trip tab, from a folder the trip made. */
-    val onOpenMission: ((MissionAdventure) -> Unit)? = null,
+    val onOpenTrip: ((Trip) -> Unit)? = null,
     val onRenameRoute: suspend (String, String) -> Unit = { _, _ -> },
     val onDeleteRoute: suspend (String) -> Unit = {},
-    val missions: PhoneLibraryMissions? = null,
+    val trips: PhoneLibraryTrips? = null,
 )
 
 internal fun phoneLibraryItems(

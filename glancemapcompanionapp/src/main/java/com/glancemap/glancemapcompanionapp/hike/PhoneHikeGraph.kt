@@ -40,7 +40,7 @@ import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneClockFormat
-import com.glancemap.glancemapcompanionapp.routes.MissionProfileWindow
+import com.glancemap.glancemapcompanionapp.routes.TripProfileWindow
 import com.glancemap.glancemapcompanionapp.routes.ProfileEdgeAutoScrollEffect
 import com.glancemap.glancemapcompanionapp.weather.weatherTemperature
 import java.time.Instant
@@ -182,7 +182,7 @@ private fun DrawScope.drawGraph(
     inputs: PhoneHikeGraphInputs,
     shape: GraphShape,
     colors: GraphColors,
-    window: MissionProfileWindow,
+    window: TripProfileWindow,
 ) {
     val timeline = inputs.timeline
     val paints = GraphPaints(density, colors.label)
@@ -332,7 +332,7 @@ private fun DrawScope.drawTimeAxis(
     frame: PhoneHikeChartFrame,
     paints: GraphPaints,
     tickColor: Color,
-    window: MissionProfileWindow,
+    window: TripProfileWindow,
 ) {
     val departure = inputs.departure ?: return
     val baseline = size.height - 6.dp.toPx()

@@ -169,8 +169,8 @@ internal data class PhoneLibraryBrowseState(
     val poiSection: PhoneLibraryPoiSection? = null,
     /** Routes tab: list only routes shown on the map, from every folder below the open one. */
     val onMapOnly: Boolean = false,
-    /** Routes tab: the Missions chip is on, so the missions' route folders are listed instead of files. */
-    val missions: Boolean = false,
+    /** Routes tab: the Trips chip is on, so the trips' route folders are listed instead of files. */
+    val trips: Boolean = false,
 )
 
 internal data class PhoneLibraryOrganizationActions(

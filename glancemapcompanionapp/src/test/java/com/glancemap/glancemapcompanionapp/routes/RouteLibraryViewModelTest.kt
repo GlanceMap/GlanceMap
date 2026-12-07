@@ -124,7 +124,7 @@ class RouteLibraryViewModelTest {
 
         override fun contentUriFor(routeId: String): Uri? = null
 
-        override suspend fun contentUriFor(day: MissionPlanDay): Uri? = null
+        override suspend fun contentUriFor(day: TripPlanDay): Uri? = null
 
         override suspend fun routeDetails(routeId: String): RouteLibraryRouteDetails? {
             detailRequests += routeId

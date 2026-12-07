@@ -24,13 +24,13 @@ class PhoneMapFocusActionsTest {
     }
 
     @Test
-    fun missionAndGpxWithCameraClaimOwnerBeforeIssuingCommand() {
+    fun tripAndGpxWithCameraClaimOwnerBeforeIssuingCommand() {
         val f = Fixture(comparisonOwns = true)
         val point = PhoneMapCoordinate(46.0, 6.0)
-        f.actions.onMissionFocus(point)
+        f.actions.onTripFocus(point)
         assertEquals(listOf("comparison:true"), f.events)
-        val missionCommand = requireNotNull(f.ui.value.cameraCommand)
-        assertEquals(point, missionCommand.target)
+        val tripCommand = requireNotNull(f.ui.value.cameraCommand)
+        assertEquals(point, tripCommand.target)
         f.events.clear()
         f.fitted.value = false
         f.actions.onGpxOpen(PhoneGpxMapFocus(token = 2), point to 11.0)

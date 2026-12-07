@@ -15,8 +15,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
-import com.glancemap.glancemapcompanionapp.routes.MissionProfileWindow
-import com.glancemap.glancemapcompanionapp.routes.MissionProfileZoomButtons
+import com.glancemap.glancemapcompanionapp.routes.TripProfileWindow
+import com.glancemap.glancemapcompanionapp.routes.TripProfileZoomButtons
 import com.glancemap.glancemapcompanionapp.routes.ProfileEdgeAutoScroll
 import com.glancemap.glancemapcompanionapp.routes.detectProfilePinch
 
@@ -30,7 +30,7 @@ import com.glancemap.glancemapcompanionapp.routes.detectProfilePinch
 internal class PhoneHikeGraphZoom(
     private val totalSeconds: Double,
 ) {
-    var window by mutableStateOf(MissionProfileWindow.whole(totalSeconds, MIN_WINDOW_SECONDS))
+    var window by mutableStateOf(TripProfileWindow.whole(totalSeconds, MIN_WINDOW_SECONDS))
         private set
     val edge = ProfileEdgeAutoScroll().also { it.onScroll = ::autoScroll }
     var onInspect: (Double) -> Unit = {}
@@ -145,7 +145,7 @@ internal fun PhoneHikeGraphZoomButtons(
         horizontalArrangement = Arrangement.End,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        MissionProfileZoomButtons(
+        TripProfileZoomButtons(
             canZoomOut = zoom.window.isZoomed(totalSeconds),
             onZoomOut = { zoom.zoomBy(1.0 / PHONE_HIKE_ZOOM_STEP, cursorSeconds) },
             onZoomIn = { zoom.zoomBy(PHONE_HIKE_ZOOM_STEP, cursorSeconds) },
@@ -159,14 +159,14 @@ private const val MIN_ZOOMABLE_SECONDS = 1_800.0
 private const val PHONE_HIKE_ZOOM_STEP = 2.0
 
 /** Zoomed in, only the hour marks inside [window]; the others would pile up against the plot's edges. */
-internal fun PhoneHikeGraphInputs.visibleIn(window: MissionProfileWindow): PhoneHikeGraphInputs {
+internal fun PhoneHikeGraphInputs.visibleIn(window: TripProfileWindow): PhoneHikeGraphInputs {
     val range = window.startMeters..window.endMeters
     return copy(marks = marks.filter { it.seconds in range })
 }
 
 /** Zoomed in, only the checkpoints and distance marks inside [window], for the same reason. */
 internal fun GraphShape.visibleIn(
-    window: MissionProfileWindow,
+    window: TripProfileWindow,
     timeline: PhoneHikeTimeline,
 ): GraphShape {
     val range = window.startMeters..window.endMeters

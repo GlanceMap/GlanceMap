@@ -73,7 +73,10 @@ if (releaseArtifactTaskRequested && !hasReleaseSigning) {
 
 android {
     namespace = "com.glancemap.glancemapwearos"
-    compileSdk = 37
+    // Compose 1.13 (BOM 2026.12) needs API 37.1 to compile against; the apps still run on older versions.
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         applicationId = "com.glancemap.glancemapwearos"
@@ -204,12 +207,12 @@ kotlin {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
-    implementation("earth.worldwind:worldwind:2.1.1") {
+    implementation("earth.worldwind:worldwind:2.2.0") {
         // Mapsforge provides the same AndroidSVG classes.
         exclude(group = "com.caverock", module = "androidsvg-aar")
     }
     // JVM counterpart of Android's built-in JSON classes for draft checkpoint regression tests.
-    testImplementation("org.json:json:20240303")
+    testImplementation("org.json:json:20260814")
     implementation(platform(libs.compose.bom))
 
     // Compose / Wear

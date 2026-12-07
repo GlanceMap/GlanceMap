@@ -21,7 +21,7 @@ BCP = re.compile(r"b\+[a-z]{2,3}(?:\+[A-Z][a-z]{3})?(?:\+(?:[A-Z]{2}|\d{3}))?(?:
 ALIASES = {"iw": "he", "in": "id", "ji": "yi"}
 SYMBOLS = ("•", "…", "→", "↑", "↓", "▲", "▼", "▾", "▸", "▽", "±", "°")
 # Plurals whose "one" text names no count; it also covers 0 in some locales (phone: one-day hike).
-TITLE_PLURALS = {"download_bundle_status_installed", "download_bundle_status_refreshed", "adventure_load_route_message"}
+TITLE_PLURALS = {"download_bundle_status_installed", "download_bundle_status_refreshed", "trip_load_route_message"}
 TOOLS = "{http://schemas.android.com/tools}"
 
 

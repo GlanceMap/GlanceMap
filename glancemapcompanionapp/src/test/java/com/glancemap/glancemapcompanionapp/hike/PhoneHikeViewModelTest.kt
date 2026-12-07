@@ -3,9 +3,9 @@ package com.glancemap.glancemapcompanionapp.hike
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
-import com.glancemap.glancemapcompanionapp.routes.MissionPlanDay
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRoute
 import com.glancemap.glancemapcompanionapp.routes.RouteLibrarySummary
+import com.glancemap.glancemapcompanionapp.routes.TripPlanDay
 import com.glancemap.glancemapcompanionapp.weather.WeatherForecast
 import com.glancemap.glancemapcompanionapp.weather.WeatherForecastLocation
 import com.glancemap.glancemapcompanionapp.weather.WeatherForecastProvider
@@ -40,7 +40,7 @@ class PhoneHikeViewModelTest {
             importedAtMillis = 1L,
             summary = RouteLibrarySummary(1_100.0, 0.0, 0.0, 900.0, 0, 1_100.0, 0.0),
         )
-    private val routeReads = mutableListOf<Pair<String, MissionPlanDay?>>()
+    private val routeReads = mutableListOf<Pair<String, TripPlanDay?>>()
     private val forecastRequests = mutableListOf<WeatherForecastLocation>()
 
     @Before

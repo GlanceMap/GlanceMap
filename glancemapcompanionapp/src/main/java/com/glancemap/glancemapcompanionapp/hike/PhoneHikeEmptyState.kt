@@ -24,7 +24,7 @@ internal fun PhoneHikeEmptyState(onPlanMultiDayHike: (() -> Unit)?) {
     if (onPlanMultiDayHike != null) {
         OutlinedButton(onClick = onPlanMultiDayHike) {
             Icon(Icons.Filled.CalendarMonth, contentDescription = null, modifier = Modifier.size(18.dp))
-            Text(stringResource(R.string.adventure_empty_title), modifier = Modifier.padding(start = 8.dp))
+            Text(stringResource(R.string.trip_empty_title), modifier = Modifier.padding(start = 8.dp))
         }
     }
 }

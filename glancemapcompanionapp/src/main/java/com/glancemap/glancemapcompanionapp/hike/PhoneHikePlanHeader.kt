@@ -10,17 +10,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.DirectionsBike
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Cloud
-import androidx.compose.material.icons.filled.Hiking
 import androidx.compose.material.icons.filled.Navigation
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material.icons.filled.Watch
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
@@ -28,10 +22,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -41,18 +31,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
 
 internal data class PhoneHikeHeaderInfo(
     val departureLabel: String?,
     val finishLabel: String,
     /** Walking time shown between departure and arrival. */
     val durationLabel: String,
-    /** Distance, climb, descent and time to sunset, each with its icon, on one small line. */
-    val stats: List<PhoneHikeStat>,
-    val activity: PhoneActivityProfile,
-    /** Flat pace of the chosen activity, shown in the Hike / Bike menu. */
-    val pace: String = "",
     val weatherLoaded: Boolean,
     val weatherLoading: Boolean,
     /** When the loaded forecasts were fetched, as a clock time under the weather icon. */
@@ -62,7 +46,6 @@ internal data class PhoneHikeHeaderInfo(
     /** Route title for the navigation icon's description, and whether that icon shows. */
     val routeTitle: String = "",
     val start: PhoneHikeStartState = PhoneHikeStartState.HIDDEN,
-    val sendToWatch: PhoneHikeSendToWatchState = PhoneHikeSendToWatchState.HIDDEN,
 )
 
 /** The Activity header's navigation icon, which starts phone navigation like Start on a Library GPX. */
@@ -76,67 +59,50 @@ internal enum class PhoneHikeStartState {
     STARTING,
 }
 
-/** The Activity header's Send to Watch icon. */
-internal enum class PhoneHikeSendToWatchState {
-    /** The watch is off, or the tab does not show a Library GPX. */
-    HIDDEN,
-    READY,
-
-    /** A mission day is being cut from its GPX for the watch. */
-    PREPARING,
-}
-
 internal class PhoneHikeHeaderActions(
     val onDeparture: () -> Unit,
     val onArrival: () -> Unit,
     /** Loads route weather; true forces a refresh of saved forecasts. */
     val onWeather: (Boolean) -> Unit,
-    val onActivity: (PhoneActivityProfile) -> Unit,
     val onStart: () -> Unit = {},
-    val onSendToWatch: () -> Unit = {},
 )
 
 /**
- * One row with departure, walking time and arrival (either time can be set; the other follows), the pacing menu,
- * and the route-weather button, then one small line of route numbers ending with the phone-navigation and Send to
- * Watch icons. The tab above already names the route.
+ * One row: departure, walking time and arrival (either time can be set; the other follows), then the route-weather
+ * button, the phone-navigation icon and the activity's three-dot [menu]. The tab above already names the route; the
+ * route numbers sit under the profile and Send to Watch at the bottom, so the half-open panel reaches the graph.
  */
 @Composable
 internal fun PhoneHikePlanHeader(
     info: PhoneHikeHeaderInfo,
     actions: PhoneHikeHeaderActions,
+    menu: @Composable () -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (info.departureLabel == null) {
-                FilledTonalButton(
-                    onClick = actions.onDeparture,
-                    modifier = Modifier.weight(1f).testTag("hike-departure"),
-                ) {
-                    Icon(Icons.Default.Schedule, null, Modifier.size(18.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        stringResource(R.string.hike_set_departure_cta),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            } else {
-                PhoneHikeTimeSpan(
-                    PhoneHikeTimeSpanLabels(info.departureLabel, info.durationLabel, info.finishLabel),
-                    onDeparture = actions.onDeparture,
-                    onArrival = actions.onArrival,
+    Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (info.departureLabel == null) {
+            FilledTonalButton(
+                onClick = actions.onDeparture,
+                modifier = Modifier.weight(1f).testTag("hike-departure"),
+            ) {
+                Icon(Icons.Default.Schedule, null, Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    stringResource(R.string.hike_set_departure_cta),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
-                Spacer(Modifier.weight(1f))
             }
-            ActivityMenu(info.activity, info.pace, actions.onActivity)
-            WeatherButton(info, actions.onWeather)
+        } else {
+            PhoneHikeTimeSpan(
+                PhoneHikeTimeSpanLabels(info.departureLabel, info.durationLabel, info.finishLabel),
+                onDeparture = actions.onDeparture,
+                onArrival = actions.onArrival,
+            )
+            Spacer(Modifier.weight(1f))
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.weight(1f)) { PhoneHikeStatsLine(info.stats) }
-            StartButton(info, actions.onStart)
-            SendToWatchButton(info.sendToWatch, actions.onSendToWatch)
-        }
+        WeatherButton(info, actions.onWeather)
+        StartButton(info, actions.onStart)
+        menu()
     }
 }
 
@@ -218,73 +184,6 @@ private fun StartButton(
             CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
         } else {
             Icon(Icons.Default.Navigation, contentDescription = null, modifier = Modifier.size(20.dp))
-        }
-    }
-}
-
-/** Sends what the tab shows to the watch: the whole GPX, or the mission day cut from it. */
-@Composable
-private fun SendToWatchButton(
-    state: PhoneHikeSendToWatchState,
-    onSendToWatch: () -> Unit,
-) {
-    if (state == PhoneHikeSendToWatchState.HIDDEN) return
-    val preparing = state == PhoneHikeSendToWatchState.PREPARING
-    val description = stringResource(R.string.transfer_title_send_to_watch)
-    FilledTonalIconButton(
-        onClick = onSendToWatch,
-        enabled = !preparing,
-        modifier = Modifier.size(40.dp).testTag("hike-send-to-watch").semantics { contentDescription = description },
-    ) {
-        if (preparing) {
-            CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-        } else {
-            Icon(Icons.Default.Watch, contentDescription = null, modifier = Modifier.size(20.dp))
-        }
-    }
-}
-
-/** The pacing the times are based on, as one icon that opens a Hike / Bike choice. */
-@Composable
-private fun ActivityMenu(
-    activity: PhoneActivityProfile,
-    pace: String,
-    onActivity: (PhoneActivityProfile) -> Unit,
-) {
-    var open by remember { mutableStateOf(false) }
-    val icon = { profile: PhoneActivityProfile ->
-        if (profile == PhoneActivityProfile.BIKE) Icons.AutoMirrored.Filled.DirectionsBike else Icons.Default.Hiking
-    }
-    val label = { profile: PhoneActivityProfile ->
-        if (profile == PhoneActivityProfile.BIKE) R.string.hike_activity_bike else R.string.hike_activity_hike
-    }
-    Box {
-        IconButton(onClick = { open = true }, modifier = Modifier.size(40.dp).testTag("hike-activity")) {
-            Icon(icon(activity), stringResource(label(activity)))
-        }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            PhoneActivityProfile.entries.forEach { profile ->
-                DropdownMenuItem(
-                    text = {
-                        val name = stringResource(label(profile))
-                        // Only the chosen activity's pace is known; the menu replaces it in the header line.
-                        Text(
-                            if (profile == activity && pace.isNotEmpty()) {
-                                stringResource(R.string.hike_activity_with_pace, name, pace)
-                            } else {
-                                name
-                            },
-                        )
-                    },
-                    leadingIcon = { Icon(icon(profile), null) },
-                    trailingIcon = { if (profile == activity) Icon(Icons.Default.Check, null) },
-                    onClick = {
-                        open = false
-                        onActivity(profile)
-                    },
-                    modifier = Modifier.testTag("hike-activity-${profile.storageValue}"),
-                )
-            }
         }
     }
 }

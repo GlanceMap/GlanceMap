@@ -238,7 +238,7 @@ class PhoneGuidanceTest {
     fun preparedSessionKeepsHintsSegmentsOffsetAndReverseDirection() {
         val route =
             PhoneGuidanceRouteDraft(
-                trackId = "mission-day-2",
+                trackId = "trip-day-2",
                 trackTitle = "Alpine traverse — Day 2",
                 points =
                     listOf(
@@ -260,7 +260,7 @@ class PhoneGuidanceTest {
         val session = buildPhoneGuidanceSession(route, PhoneGuidanceProgressDraft(reversed = true, startReached = true))
 
         assertFalse(route.sessionActive)
-        assertEquals("mission-day-2", session.trackId)
+        assertEquals("trip-day-2", session.trackId)
         assertEquals(4_200.0, session.routeOffsetMeters, 0.0)
         assertTrue(session.reversed)
         assertEquals(route.points.last().location, session.trackPoints.first().location)

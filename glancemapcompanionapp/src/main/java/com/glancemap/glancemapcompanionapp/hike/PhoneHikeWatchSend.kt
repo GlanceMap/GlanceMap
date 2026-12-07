@@ -2,15 +2,25 @@ package com.glancemap.glancemapcompanionapp.hike
 
 import android.net.Uri
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryItem
-import com.glancemap.glancemapcompanionapp.routes.MissionPlanDay
-import com.glancemap.glancemapcompanionapp.routes.MissionRouteSource
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRoute
+import com.glancemap.glancemapcompanionapp.routes.TripPlanDay
+import com.glancemap.glancemapcompanionapp.routes.TripRouteSource
 import kotlin.math.abs
 
-/** What the watch receives for the open activity: a whole Library GPX, or the mission [day] cut from it. */
+/** The Activity's Send to Watch button. */
+internal enum class PhoneHikeSendToWatchState {
+    /** The watch is off, or the tab does not show a Library GPX. */
+    HIDDEN,
+    READY,
+
+    /** A trip day is being cut from its GPX for the watch. */
+    PREPARING,
+}
+
+/** What the watch receives for the open activity: a whole Library GPX, or the trip [day] cut from it. */
 internal data class PhoneHikeWatchTarget(
     val routeId: String,
-    val day: MissionPlanDay? = null,
+    val day: TripPlanDay? = null,
 )
 
 /** The part of the Library GPX that an activity tab shows. */
@@ -26,13 +36,13 @@ internal fun PhoneHikeRouteModel.tabSection(): PhoneHikeTabSection {
 }
 
 /**
- * The GPX to send for the open activity, or null when it is not a Library GPX or its mission day is not in the
- * selected adventure. A first day and its whole GPX start at the same place, so the length tells them apart.
+ * The GPX to send for the open activity, or null when it is not a Library GPX or its trip day is not in the
+ * selected trip. A first day and its whole GPX start at the same place, so the length tells them apart.
  */
 internal fun phoneHikeWatchTarget(
     section: PhoneHikeTabSection,
     routes: List<RouteLibraryRoute>,
-    days: List<MissionPlanDay>,
+    days: List<TripPlanDay>,
 ): PhoneHikeWatchTarget? {
     val route = routes.firstOrNull { "gpx/${it.id}" == section.trackId } ?: return null
     val total = route.summary.distanceMeters
@@ -80,13 +90,13 @@ internal fun PhoneHikeGpxFile.uri(): Uri =
     }
 
 /** Saved to the Library first; a received copy keeps its export id, so the Library lists it once, as after Save. */
-internal fun PhoneHikeGpxFile.missionSource(): MissionRouteSource.File =
+internal fun PhoneHikeGpxFile.tripSource(): TripRouteSource.File =
     when (this) {
-        is PhoneHikeGpxFile.Folder -> MissionRouteSource.File(uri())
+        is PhoneHikeGpxFile.Folder -> TripRouteSource.File(uri())
         is PhoneHikeGpxFile.Received -> {
             val file = java.io.File(path)
             val received = PhoneLibraryItem.ReceivedGpx(file, file.length(), file.lastModified())
-            MissionRouteSource.File(uri(), received.exportId)
+            TripRouteSource.File(uri(), received.exportId)
         }
     }
 

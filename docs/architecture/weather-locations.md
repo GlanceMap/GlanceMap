@@ -14,7 +14,7 @@ typing pause) in `LocationWeatherViewModel`, without downloaded POI files, ranke
 or remembered weather point. It follows the general Online search setting; with it off, the field
 says so. Picking a result loads its forecast under the result's name.
 
-`LocationWeatherController` owns the Weather page forecast. It does not write Mission Plan,
+`LocationWeatherController` owns the Weather page forecast. It does not write Trip Plan,
 Activity or Live Hike weather. Debug capture logs `event=weather` requests and outcomes
 (source or failure reason only). Changing
 locations clears the old forecast immediately; refreshing the same location keeps its
@@ -56,7 +56,7 @@ row. Choose on map uses the compact top prompt, clear of the pointer and the bot
 
 Weather text follows General settings > Units. Forecasts are always requested and saved in metric
 (°C, km/h, mm, cm, m); only the shown text is converted (`WeatherUnits.kt`) on the Weather page,
-in the Hike planner and in Mission Plan. Warnings and thresholds keep comparing the metric values,
+in the Hike planner and in Trip Plan. Warnings and thresholds keep comparing the metric values,
 so a gust warning means the same in both unit systems. `PhoneGeneralSettingsPreferences` publishes
 the units at app start and on every save, like the clock format.
 
@@ -98,7 +98,7 @@ splits that file into snapshot files and deletes it the first time it finds one,
 brought in by a storage move. Reads and writes run on the IO dispatcher, never the caller's
 thread; every store instance shares one lock and the parsed snapshots, held softly while each
 file's modification time and size are unchanged, so a file rewritten elsewhere is parsed again.
-Each read and write logs its duration to the capture (`event=store`). Mission Plan loads a
+Each read and write logs its duration to the capture (`event=store`). Trip Plan loads a
 day's points in parallel, at most 6 weather requests at once across the plan.
 
 Leaving and reopening Weather keeps the last forecast shown (place or saved snapshot);
@@ -109,7 +109,7 @@ Here asks for the current location again, Map and Search reload their place. Wit
 source it opens the newest saved forecast as a saved snapshot, as before.
 
 History's Clear history button asks for confirmation, then deletes every shared snapshot
-file and the location repository's in-memory cache. Because Mission Plan and Activity
+file and the location repository's in-memory cache. Because Trip Plan and Activity
 weather share those files, they need a fresh load before they work offline again. A displayed
 saved snapshot is cleared with it; a live forecast on screen stays. If deletion fails, a toast
 says so and the history is unchanged.

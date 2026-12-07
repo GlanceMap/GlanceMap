@@ -40,7 +40,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.library.PhoneLibraryMissionPoiFolders
+import com.glancemap.glancemapcompanionapp.library.PhoneLibraryTripPoiFolders
 import com.glancemap.glancemapcompanionapp.library.libraryRowBorder
 import com.glancemap.glancemapcompanionapp.library.libraryRowColors
 import com.glancemap.trailcore.geo.GeoPoint
@@ -75,7 +75,7 @@ internal fun phoneHikeCheckpointFolders(
 @Composable
 internal fun PhoneHikeCheckpointLibrary(
     controller: PhoneHikeViewModel,
-    missionFolders: PhoneLibraryMissionPoiFolders,
+    tripFolders: PhoneLibraryTripPoiFolders,
     onOpenHike: () -> Unit,
 ) {
     val ui by controller.state.collectAsStateWithLifecycle()
@@ -88,9 +88,9 @@ internal fun PhoneHikeCheckpointLibrary(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         if (open == null) {
-            if (missionFolders.isEmpty && folders.isEmpty()) Text(stringResource(R.string.hike_no_checkpoints))
+            if (tripFolders.isEmpty && folders.isEmpty()) Text(stringResource(R.string.hike_no_checkpoints))
             // Each trip's nights sit in its POI folder, shown and toggled like any other Library folder.
-            missionFolders.rows()
+            tripFolders.rows()
             folders.forEach { folder ->
                 CheckpointFolderRow(routeTitle(ui, folder.routeId), folder.checkpoints.size) {
                     openRouteId = folder.routeId

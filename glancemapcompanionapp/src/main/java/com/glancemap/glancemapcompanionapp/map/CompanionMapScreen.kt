@@ -64,8 +64,8 @@ import com.glancemap.glancemapcompanionapp.map.storage.*
 import com.glancemap.glancemapcompanionapp.map.terrain.*
 import com.glancemap.glancemapcompanionapp.map.tools.*
 import com.glancemap.glancemapcompanionapp.map.worldwind.*
-import com.glancemap.glancemapcompanionapp.routes.MissionMapCameraEffects
-import com.glancemap.glancemapcompanionapp.routes.MissionTripMapLayer
+import com.glancemap.glancemapcompanionapp.routes.TripMapCameraEffects
+import com.glancemap.glancemapcompanionapp.routes.TripOverviewMapLayer
 import com.glancemap.glancemapcompanionapp.transfer.FileTransferViewModel
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.guidance.TrailGuidanceMode
@@ -107,9 +107,9 @@ internal fun CompanionMapScreen(
     hikeHeaderAction: @Composable () -> Unit = {},
     libraryContent: @Composable (MapToolsPanelState, MapToolsPanelActions) -> Unit = { _, _ -> },
     libraryHeaderContent: @Composable () -> Unit = {},
-    missionLayer: MissionTripMapLayer? = null,
-    /** A long-press that may land on a mission night's moon; true when the Mission tab took it. */
-    onMissionLongPress: (point: PhoneMapCoordinate, reachMeters: Double) -> Boolean = { _, _ -> false },
+    tripLayer: TripOverviewMapLayer? = null,
+    /** A long-press that may land on a trip night's moon; true when the Trip tab took it. */
+    onTripLongPress: (point: PhoneMapCoordinate, reachMeters: Double) -> Boolean = { _, _ -> false },
 ) {
     val context = LocalContext.current
     val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
@@ -503,7 +503,7 @@ internal fun CompanionMapScreen(
                     emptyList()
                 }
             } +
-            missionLayer
+            tripLayer
                 ?.markers
                 .orEmpty()
                 .takeIf { mapUiState.contentVisibility.gpxTracks }
@@ -546,7 +546,7 @@ internal fun CompanionMapScreen(
                     },
                 recording = recordingState,
                 hike = hikeUi.model.takeIf { hikeTrackEnabled },
-                missionOverlays = missionLayer?.overlays,
+                tripOverlays = tripLayer?.overlays,
                 openedFiles = openedGpxFiles,
             ),
         )
@@ -928,7 +928,7 @@ internal fun CompanionMapScreen(
             gpxViewModel.synchronize(gpxSources, gpxFolderScan.files, initiallyEnabledGpxId)
         }
     }
-    // A previous map session's saved route must never be attached to a newly requested mission day.
+    // A previous map session's saved route must never be attached to a newly requested trip day.
     val initialPlannedSavedRouteId = remember(onPlannedRouteFinished != null) { routeToolsState.savedRouteId }
     LaunchedEffect(routeToolsState.savedRouteId) {
         val isPreviousPlannedResult =
@@ -1374,14 +1374,14 @@ internal fun CompanionMapScreen(
                 weatherSelection = { weatherPointSelection },
                 checkpointPicking = { hikeUi.pickingCheckpoint },
                 discoveryPicking = { discoveryPickingPoint },
-                missionTakesPress = { press ->
+                tripTakesPress = { press ->
                     // A moon is grabbed within the same finger reach as a checkpoint callout.
-                    handlePhoneMapMissionLongPress(
+                    handlePhoneMapTripLongPress(
                         press,
                         mapCamera,
                         checkpointTapTolerancePx,
-                        missionLayer != null,
-                        onMissionLongPress,
+                        tripLayer != null,
+                        onTripLongPress,
                     )
                 },
                 routeAnalysisAvailable = routeAnalysisAvailable,
@@ -1603,8 +1603,8 @@ internal fun CompanionMapScreen(
     // The tool bar sits over the bottom of the visible map, so a centred Hike cursor stays above it.
     val hikeToolbarInsetPx =
         with(LocalDensity.current) { (if (mapToolbarVisible) LocalMapToolbarHeight.current else 0.dp).roundToPx() }
-    MissionMapCameraEffects(missionLayer, focusActions::onMissionFocus) {
-        focusActions.onMissionFollow(it, hikeToolbarInsetPx)
+    TripMapCameraEffects(tripLayer, focusActions::onTripFocus) {
+        focusActions.onTripFollow(it, hikeToolbarInsetPx)
     }
     PhoneHikeMapEffects(
         controller = hikeController,
