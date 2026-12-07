@@ -1,6 +1,7 @@
 package com.glancemap.glancemapcompanionapp.routes
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -65,14 +66,20 @@ internal fun MissionDayDoneButton(
     }
 }
 
-/** A gap before the next day, and the optional rebalance of the days that are left. */
+/**
+ * A gap before the next day, and at the bottom of the trip overview the rebalance of the days that are left:
+ * the same split choice as when the mission was created, then the button that applies it.
+ */
 @Composable
 internal fun MissionTripDoneControls(
     selected: MissionTripStage?,
     uiState: MissionPlanUiState,
-    onRebalance: () -> Unit,
+    onRebalance: (MissionStageSplit) -> Unit,
 ) {
     var confirmRebalance by remember { mutableStateOf(false) }
+    val savedSplit = uiState.selectedAdventure?.stageSplit ?: MissionStageSplit.WALKING_TIME
+    // Starts from the adventure's saved split and follows it when the plan changes it elsewhere.
+    var split by remember(uiState.selectedAdventureId, savedSplit) { mutableStateOf(savedSplit) }
     val day = selected?.day?.takeIf { !it.isRestDay && selected.ui != null }
     day?.let { uiState.gapToNextDayMeters(it.id) }?.let { gap ->
         Text(
@@ -82,6 +89,9 @@ internal fun MissionTripDoneControls(
         )
     }
     if (uiState.planDays.canRebalanceRemainingStages()) {
+        Box(Modifier.testTag("mission-rebalance-split")) {
+            MissionStageSplitPicker(split = split, onSelect = { split = it }, label = R.string.trip_rebalance_split)
+        }
         OutlinedButton(
             onClick = { confirmRebalance = true },
             modifier = Modifier.testTag("mission-rebalance"),
@@ -89,10 +99,10 @@ internal fun MissionTripDoneControls(
     }
     if (confirmRebalance) {
         MissionRebalanceDialog(
-            split = uiState.selectedAdventure?.stageSplit ?: MissionStageSplit.WALKING_TIME,
+            split = split,
             onDismiss = { confirmRebalance = false },
             onConfirm = {
-                onRebalance()
+                onRebalance(split)
                 confirmRebalance = false
             },
         )

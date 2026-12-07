@@ -101,9 +101,9 @@ internal fun MissionTripPanel(
                                     undo = null
                                 }
                             },
-                        onRebalance = {
+                        onRebalance = { split ->
                             undo = null
-                            actions.onRebalance()
+                            actions.onRebalance(split)
                         },
                     )
             }
@@ -127,7 +127,7 @@ private fun MissionTripContent(
     nightPick: MissionNightMapPickState?,
     onNightMoved: (MissionNightUndo) -> Unit,
     onUndoNight: (() -> Unit)?,
-    onRebalance: () -> Unit,
+    onRebalance: (MissionStageSplit) -> Unit,
 ) {
     val stages = uiState.tripStages()
     val selected = stages.firstOrNull { it.day.id == selectedDayId } ?: stages.firstOrNull()

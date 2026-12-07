@@ -76,7 +76,8 @@ internal data class MissionTripActions(
     /** Starts ticking a day as done; the host asks where the hiker really stopped. */
     val onMarkDone: (dayId: String) -> Unit,
     val onReopenDay: (dayId: String) -> Unit,
-    val onRebalance: () -> Unit,
+    /** Rebalances the days not done yet with the chosen split, which the adventure keeps. */
+    val onRebalance: (MissionStageSplit) -> Unit,
     /** Removes a day; a linked stage's stretch goes to its neighbours or off the trip. */
     val onRemoveDay: (dayId: String, mode: MissionDayRemoval) -> Unit = { _, _ -> },
     /** Back to the Mission Plan tab, where the whole adventure is edited. */

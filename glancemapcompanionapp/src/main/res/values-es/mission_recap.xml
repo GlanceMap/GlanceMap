@@ -198,4 +198,5 @@
     <string name="mission_tab_zoom_out">Reducir el perfil</string>
     <string name="mission_tab_undo">Deshacer</string>
     <string name="mission_tab_done">Listo</string>
+    <string name="trip_rebalance_split">Reparto para reequilibrar</string>
 </resources>

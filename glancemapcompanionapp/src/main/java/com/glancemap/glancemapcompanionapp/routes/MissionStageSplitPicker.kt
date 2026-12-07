@@ -1,5 +1,6 @@
 package com.glancemap.glancemapcompanionapp.routes
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -29,12 +30,13 @@ internal fun MissionStageSplitPicker(
     split: MissionStageSplit,
     onSelect: (MissionStageSplit) -> Unit,
     showRebalanceHint: Boolean = false,
+    @StringRes label: Int = R.string.adventure_stage_split,
 ) {
     var expanded by remember { mutableStateOf(false) }
     val value = stringResource(split.labelRes())
     val description = stringResource(R.string.adventure_stage_split_selected, value)
     Column {
-        Text(stringResource(R.string.adventure_stage_split), style = MaterialTheme.typography.labelSmall)
+        Text(stringResource(label), style = MaterialTheme.typography.labelSmall)
         Box {
             OutlinedButton(
                 onClick = { expanded = true },

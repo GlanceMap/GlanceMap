@@ -191,21 +191,30 @@ internal class MissionPlanRepository private constructor(
             writeIndex(current.copy(days = days, selectedAdventureId = adventureId))
         }
 
-    /** Reapplies the adventure's split preference, keeping done days and booked nights fixed. */
+    /**
+     * Reapplies [split], or the adventure's saved split when it is null, keeping done days and booked nights fixed.
+     * A chosen [split] is saved on the adventure in the same write, so its editor shows it next time.
+     */
     suspend fun rebalanceRemaining(
         adventureId: String,
         profiles: Map<String, TrailRouteProfile>,
+        split: MissionStageSplit? = null,
     ): MissionPlanIndex =
         mutex.withLock {
             val current = readIndex()
-            val split =
-                current.adventures.firstOrNull { it.id == adventureId }?.stageSplit ?: MissionStageSplit.WALKING_TIME
+            val adventures =
+                if (split == null) {
+                    current.adventures
+                } else {
+                    current.adventures.map { if (it.id == adventureId) it.withStageSplit(split) else it }
+                }
+            val chosen = adventures.firstOrNull { it.id == adventureId }?.stageSplit ?: MissionStageSplit.WALKING_TIME
             val days =
                 current.days
-                    .rebalancedRemainingStages(adventureId, split, profiles::get)
+                    .rebalancedRemainingStages(adventureId, chosen, profiles::get)
                     .reviewMovedRestStays(current.days)
             days.validateStageLinks()
-            writeIndex(current.copy(days = days))
+            writeIndex(current.copy(adventures = adventures, days = days))
         }
 
     suspend fun selectDay(dayId: String): MissionPlanIndex =

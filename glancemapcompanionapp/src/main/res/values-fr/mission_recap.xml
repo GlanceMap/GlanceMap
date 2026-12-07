@@ -107,4 +107,5 @@
     <string name="mission_tab_zoom_out">Dézoomer le profil</string>
     <string name="mission_tab_undo">Annuler</string>
     <string name="mission_tab_done">Terminé</string>
+    <string name="trip_rebalance_split">Répartition du rééquilibrage</string>
 </resources>

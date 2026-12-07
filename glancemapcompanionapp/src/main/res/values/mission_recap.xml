@@ -70,6 +70,7 @@
     <string name="trip_progress">Done %1$d of %2$d hiking days · %3$s left</string>
     <string name="trip_gap_warning">The next day’s GPX starts %1$s from where this day ends.</string>
     <string name="trip_rebalance">Rebalance remaining days</string>
+    <string name="trip_rebalance_split">Rebalancing split</string>
     <string name="trip_rebalance_message">Spreads the days that are not done yet evenly again. Done days and booked nights stay where they are. Other nights can move and will be flagged for review.</string>
     <string name="trip_rebalance_confirm">Rebalance</string>
     <string name="day_sheet_more">More day actions</string>

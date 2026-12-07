@@ -199,4 +199,5 @@
     <string name="mission_tab_zoom_out">Pomniejsz profil</string>
     <string name="mission_tab_undo">Cofnij</string>
     <string name="mission_tab_done">Gotowe</string>
+    <string name="trip_rebalance_split">Podział przy wyrównaniu</string>
 </resources>
