@@ -331,7 +331,7 @@ dependencies {
     // Native map picker
     implementation(libs.maplibre.android)
     implementation(libs.okhttp)
-    implementation("earth.worldwind:worldwind:2.1.1") {
+    implementation("earth.worldwind:worldwind:2.2.0") {
         // Mapsforge already supplies the identical AndroidSVG 1.4 classes.
         exclude(group = "com.caverock", module = "androidsvg-aar")
     }
