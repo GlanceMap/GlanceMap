@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -67,6 +68,8 @@ internal data class PhoneMapControlsState(
     val tiltControl: PhoneWorldWindTiltControl? = null,
     val zoomHold: PhoneMapZoomHold? = null,
     val gpsRingState: PhoneGpsRingState = PhoneGpsRingState.GOOD,
+    /** Full screen's state, for its exit button; null where full screen cannot be entered. */
+    val fullscreen: PhoneMapFullscreenState? = null,
 )
 
 internal data class PhoneMapControlsActions(
@@ -76,7 +79,6 @@ internal data class PhoneMapControlsActions(
     val onCycleMapMode: () -> Unit,
     val onToggleAutoRecenter: () -> Unit,
     val onModeButtonBounds: (Rect?) -> Unit,
-    val onExitFullscreen: () -> Unit = {},
 )
 
 @Composable
@@ -88,6 +90,13 @@ internal fun MapControls(
     val fullscreen = !state.toolbarVisible
     val toolbarHeight = if (state.toolbarVisible) LocalMapToolbarHeight.current else 0.dp
     Box(modifier = Modifier.fillMaxSize()) {
+        // The centre button and full screen's exit button share one bottom anchor;
+        // with the toolbar hidden it clears the navigation bar itself.
+        val bottomCenter =
+            Modifier
+                .align(Alignment.BottomCenter)
+                .then(if (fullscreen) Modifier.navigationBarsPadding() else Modifier)
+                .padding(bottom = toolbarHeight + 8.dp)
         if (mapSettings.showTimeOnMap && mapSettings.showsInFullscreen(PhoneFullscreenControl.TIME, fullscreen)) {
             PhoneMapClock(
                 use24Hour = mapSettings.mapTime24Hour,
@@ -120,13 +129,17 @@ internal fun MapControls(
                 onToggleAutoRecenter = actions.onToggleAutoRecenter,
                 gpsRingState = state.gpsRingState,
                 modifier =
-                    Modifier
-                        .align(Alignment.BottomCenter)
-                        .padding(bottom = toolbarHeight + 8.dp)
+                    bottomCenter
                         .onGloballyPositioned { coordinates -> actions.onModeButtonBounds(coordinates.boundsInRoot()) },
             )
         }
-        if (fullscreen) PhoneMapFullscreenExitButton(actions.onExitFullscreen)
+        if (fullscreen) {
+            PhoneMapFullscreenExitButton(
+                state = state.fullscreen,
+                onExit = { state.fullscreen?.exit() },
+                modifier = bottomCenter,
+            )
+        }
     }
 }
 

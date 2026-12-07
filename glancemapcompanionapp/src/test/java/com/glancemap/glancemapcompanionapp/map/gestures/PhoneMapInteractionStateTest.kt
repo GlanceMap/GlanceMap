@@ -1,6 +1,7 @@
 package com.glancemap.glancemapcompanionapp.map.gestures
 
 import androidx.compose.runtime.mutableStateOf
+import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapFullscreenTapRestore
 import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneMapIdleTap
 import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapFeature
 import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapFeatureKind
@@ -170,13 +171,88 @@ class PhoneMapInteractionStateTest {
         assertFalse(fixture.state.dismissFeatureForMapTap())
     }
 
-    private class Fixture {
+    @Test
+    fun inFullScreenATapWaitsBeforeRestoringTheControlsAndAPoiCardKeepsThemHidden() {
+        val fixture = Fixture(withFullscreen = true)
+        val hidden = mutableStateOf(true)
+        val ui = mutableStateOf(PhoneMapUiState())
+
+        fixture.state.handleIdleTap(point, true, hidden, ui) { 123L }
+
+        assertTrue(hidden.value)
+        assertEquals(PhoneMapIdleTap(point, 123L, toggledToolbar = false), fixture.idle.value)
+        val tap = requireNotNull(fixture.restore.pendingTap)
+
+        fixture.state.selectPoi(PhoneMapPoi("poi", "source", GeoPoint(46.0, 6.0), PoiType.GENERIC, "POI", null))
+        fixture.restore.windowElapsed(tap)
+
+        assertEquals(0, fixture.restores)
+    }
+
+    @Test
+    fun inFullScreenAFeatureTapShowsOnlyThePopup() =
+        runTest {
+            val fixture = Fixture(withFullscreen = true)
+            val hidden = mutableStateOf(true)
+            fixture.state.handleIdleTap(point, true, hidden, mutableStateOf(PhoneMapUiState())) { 100L }
+            val tap = requireNotNull(fixture.restore.pendingTap)
+            var toolbarRestores = 0
+
+            fixture.state.identifyFeature(this, query, { toolbarRestores++ }, { 101L }) { feature }
+            fixture.restore.windowElapsed(tap)
+            runCurrent()
+
+            assertEquals(feature, fixture.feature.value)
+            assertEquals(0, toolbarRestores)
+            assertEquals(0, fixture.restores)
+        }
+
+    @Test
+    fun inFullScreenAnEmptyOfflineTapRestoresTheControlsOnceTheLookupFindsNothing() =
+        runTest {
+            val fixture = Fixture(withFullscreen = true)
+            val pending = CompletableDeferred<PhoneOfflineMapFeature?>()
+            fixture.state.handleIdleTap(point, true, mutableStateOf(true), mutableStateOf(PhoneMapUiState())) { 100L }
+            val tap = requireNotNull(fixture.restore.pendingTap)
+
+            fixture.state.identifyFeature(this, query, {}, { 101L }) { pending.await() }
+            runCurrent()
+            fixture.restore.windowElapsed(tap)
+            assertEquals(0, fixture.restores)
+
+            pending.complete(null)
+            runCurrent()
+
+            assertNull(fixture.feature.value)
+            assertEquals(1, fixture.restores)
+        }
+
+    @Test
+    fun withControlsShownTheTapStillHidesThemAtOnce() {
+        val fixture = Fixture(withFullscreen = true)
+        val hidden = mutableStateOf(false)
+
+        fixture.state.handleIdleTap(point, true, hidden, mutableStateOf(PhoneMapUiState())) { 123L }
+
+        assertTrue(hidden.value)
+        assertNull(fixture.restore.pendingTap)
+    }
+
+    private class Fixture(
+        withFullscreen: Boolean = false,
+    ) {
+        var restores = 0
+        val restore = PhoneMapFullscreenTapRestore { restores++ }
         val selectedPoi = mutableStateOf<PhoneMapPoi?>(null)
         val feature = mutableStateOf<PhoneOfflineMapFeature?>(null)
         val checkpoint = mutableStateOf<String?>("checkpoint")
         val pin = mutableStateOf<PhoneMapCoordinate?>(null)
         val idle = mutableStateOf<PhoneMapIdleTap?>(null)
         val job = mutableStateOf<Job?>(null)
-        val state = PhoneMapInteractionState(PhoneMapInteractionSlots(selectedPoi, feature, checkpoint, pin, idle, job))
+        val state =
+            PhoneMapInteractionState(
+                PhoneMapInteractionSlots(selectedPoi, feature, checkpoint, pin, idle, job),
+                restore.takeIf { withFullscreen },
+            )
     }
 }

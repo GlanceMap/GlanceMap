@@ -157,8 +157,16 @@ leaving the map screen. The 3D terrain view keeps the GPS origin.
 screen hides the toolbar and every map control (menu, search bar with its scale, compass/north, zoom, centre
 button, time and live metrics) except the map attribution, unless the user keeps a control in Maps settings >
 Display > Fullscreen mode (none are kept by default; stored under `fullscreen_visible_controls_v2` because the
-earlier default kept them all). A FullscreenExit button at the bottom-right corner leaves it; a map tap also
-restores the controls, as before. It shares the screen's hidden-toolbar slot with "Tap map to hide toolbar".
+earlier default kept them all). A FullscreenExit button just right of the centre (locate) button leaves it; both
+share one bottom anchor that clears the navigation bar while the toolbar is hidden. Like the watch's map focus exit,
+the button starts as a white icon on a dark disc and, after 3 s without a touch on the map, fades over 250 ms to a
+softly shadowed white icon at 60 % (`PhoneMapFullscreenExitButton.kt`); every map touch brings the disc back and
+restarts the delay. When full screen is turned on from the Layers panel's button the exit button never fades.
+A map tap on an empty spot also restores the controls, as before, but a tap that opens a popup (an offline map
+feature, a POI or any other map popup) shows only the popup and keeps the controls hidden
+(`PhoneMapFullscreenTapRestore`): the tap reaches the screen before its popup, so the restore waits for the double-tap
+timeout plus 100 ms, and for the offline feature lookup when one is running. It shares the screen's hidden-toolbar
+slot with "Tap map to hide toolbar".
 **Auto mode** (off by default, 1-20 s, default 5 s, as on the watch) enters full screen after the map was left
 untouched for the delay, while the map is shown with no tool panel, launcher or search open; every touch on the
 map restarts the timer.
