@@ -19,6 +19,7 @@ import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPopupAction
 import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPromptCard
+import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPromptPosition
 import com.glancemap.glancemapcompanionapp.ui.theme.TrailGreen40
 import com.glancemap.glancemapcompanionapp.weather.WeatherMapSelectionCard
 
@@ -77,7 +78,7 @@ internal fun BoxScope.PhoneMapPointerOverlay(
             title = stringResource(R.string.map_poi_add_title),
             hint = stringResource(R.string.map_poi_tap_to_add_compact),
             onCancel = onCancelPoi,
-            compactTop = true,
+            position = PhoneMapPromptPosition.TOP_FULL_WIDTH,
             primaryAction =
                 PhoneMapPopupAction(
                     label = stringResource(R.string.map_poi_use_pointer),

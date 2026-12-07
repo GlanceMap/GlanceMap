@@ -17,7 +17,9 @@ Result and notice cards start 72 dp below the status bar, like place cards, so t
 Place cards use 14 dp corners, sit 6 dp from the screen edges and start 72 dp below the
 status bar, so they clear the menu, search and compass row and end above the zoom buttons. Bottom prompt cards keep 120 dp clear
 of the bottom edge (plus the navigation bar) so they never cover the toolbar or the mode button.
-The compact Add POI prompt instead sits below the top controls and leaves the zoom controls clear.
+Prompts pick one of three places (`PhoneMapPromptPosition`): above the toolbar; small below the top controls
+(weather point, measure); or full width below them like result cards (Add POI), with the close button in the
+header, the hint on its own line so it is never cut, and one wide primary button.
 Fullscreen mode hides the toolbar on a map tap. Controls left out of its visible list hide with the
 toolbar, and a map tap always restores them. Every control stays visible by default.
 `CompanionMapScreen` is at the JVM method-size limit, so new map-screen behaviour must go in helpers
@@ -74,10 +76,12 @@ controls, so it covers a measurement until dismissed.
 ## Add POI
 
 The Add POI chooser (pick on map, type coordinates, from a file), the coordinate form and
-the name step are one modal floating card in the same shell, placed like the prompt card
-above the toolbar: the shared header (icon tile, bold title, hint, round close button),
-tonal choice rows with the icon tile, and the filled primary plus outlined secondary action
-row. A tap outside or Back closes it unless a save is running. Picking on the map then
+the name step are one modal floating card in the same shell, 72 dp below the top controls where
+the Add POI prompt sits, so the whole flow stays in one place: the compact shared header (icon tile,
+bold title, hint, round close button), tonal choice rows with the icon tile, and an outlined secondary
+plus filled primary action row. The name step shows the point's coordinates in its header instead of
+latitude and longitude chips, labels the field "Name (optional)", and offers **Change location** then
+**Save**. A tap outside or Back closes it unless a save is running. Picking on the map then
 hands over to the prompt card.
 `PhonePoiCreationCoordinator.kt` manages the screen's existing form state, guarded dismissal and
 background save; the map screen retains the saved map-picking flag and owns camera movement and

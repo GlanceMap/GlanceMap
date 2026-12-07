@@ -34,9 +34,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
-import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPopupStat
-import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPopupStatChips
-import java.util.Locale
 
 @Composable
 internal fun PhonePoiCoordinateForm(
@@ -113,20 +110,11 @@ internal fun PhonePoiReview(
     actions: PhonePoiCreationActions,
     onChangeLocation: () -> Unit,
 ) {
-    val point = state.point ?: return
-    val latitude = stringResource(R.string.map_route_tools_latitude)
-    val longitude = stringResource(R.string.map_route_tools_longitude)
-    PhoneMapPopupStatChips(
-        listOf(
-            PhoneMapPopupStat(latitude, "%.5f".format(Locale.ROOT, point.latitude)),
-            PhoneMapPopupStat(longitude, "%.5f".format(Locale.ROOT, point.longitude)),
-        ),
-    )
+    if (state.point == null) return
     OutlinedTextField(
         value = state.name,
         onValueChange = actions.onNameChanged,
-        label = { Text(stringResource(R.string.map_poi_name_hint)) },
-        supportingText = { Text(stringResource(R.string.poi_creation_name_hint)) },
+        label = { Text(stringResource(R.string.map_poi_name_optional)) },
         modifier = Modifier.fillMaxWidth().testTag("poi-name"),
         singleLine = true,
         enabled = !state.saving,
@@ -156,14 +144,14 @@ internal fun PhonePoiReview(
     )
 }
 
-/** The map popups' action row: a filled primary and an outlined secondary, side by side. */
+/** The map popups' action row: an outlined secondary, then the filled primary last, side by side. */
 @Composable
 private fun PhonePoiCreationButtons(
     primary: @Composable (Modifier) -> Unit,
     secondary: @Composable (Modifier) -> Unit,
 ) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        primary(Modifier.weight(1f).height(44.dp))
         secondary(Modifier.weight(1f).height(44.dp))
+        primary(Modifier.weight(1f).height(44.dp))
     }
 }

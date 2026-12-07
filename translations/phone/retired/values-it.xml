@@ -42,4 +42,6 @@
     <string name="recap_energy_hint">Le stime di masterizzazione utilizzano il peso del tuo profilo, il pacchetto e il ritmo pianificato.</string>
     <string name="map_live_route_target_gap">Il percorso termina a %1$s dal puntatore.</string>
     <string name="mission_tab_night_moved">Notte %1$d spostata · Giorno %1$d ora %2$s</string>
+    <string name="poi_creation_name_hint">Facoltativo. Lascia vuoto per usare «Punto».</string>
+    <string name="poi_creation_saved_in_library">Salvata nella tua libreria POI.</string>
 </resources>

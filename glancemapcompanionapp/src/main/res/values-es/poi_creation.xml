@@ -22,14 +22,13 @@
 
     <string name="poi_creation_longitude_range">Entre 180 y 180</string>
 
-    <string name="poi_creation_name_hint">Opcional. Déjalo vacío para usar «Punto».</string>
 
     <string name="poi_creation_pick_map_hint">Toca un punto o coloca el marcador central.</string>
 
-    <string name="poi_creation_saved_in_library">Guardado en su biblioteca POI.</string>
 
     <string name="poi_creation_type_coordinates">Coordenadas tipo</string>
 
     <string name="poi_creation_use_location">Use esta ubicación</string>
 
+    <string name="map_poi_name_optional">Nombre (opcional)</string>
 </resources>

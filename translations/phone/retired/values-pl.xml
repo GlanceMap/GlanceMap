@@ -42,4 +42,6 @@
     <string name="recap_energy_hint">Według szacunków Burn użyj swojego profilu, pakietu i zaplanowanego tempa.</string>
     <string name="map_live_route_target_gap">Trasa kończy się %1$s od wskaźnika.</string>
     <string name="mission_tab_night_moved">Noc %1$d przeniesiona · Dzień %1$d teraz %2$s</string>
+    <string name="poi_creation_name_hint">Opcjonalnie. Pozostaw puste, aby użyć nazwy „Punkt”.</string>
+    <string name="poi_creation_saved_in_library">Zaoszczędzony w bibliotece POI.</string>
 </resources>
