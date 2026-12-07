@@ -12,8 +12,8 @@ import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoi
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiSource
 import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorageLocation
 import com.glancemap.glancemapcompanionapp.map.tools.MapTool
-import com.glancemap.glancemapcompanionapp.routes.Trip
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRoute
+import com.glancemap.glancemapcompanionapp.routes.Trip
 import org.mapsforge.core.model.BoundingBox
 import java.io.File
 

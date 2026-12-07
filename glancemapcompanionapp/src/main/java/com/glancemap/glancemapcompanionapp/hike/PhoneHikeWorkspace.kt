@@ -143,7 +143,7 @@ internal fun PhoneHikeWorkspace(
                     selected.elevationMeters?.let { hikeElevation(it, metric) },
                 ).joinToString("  ·  ")
             val cursorForecast = arrival?.let { lookup.at(selected, it, zone) }?.outlook
-            routeActions.onTripOverview?.let { PhoneHikeTripDayLine(routeActions.tripDay?.dayTitle(), it) }
+            routeActions.tripDay?.let { PhoneHikeTripDayLine(it.day.dayTitle(), it.onOverview) }
             val sunset = summary?.sunset
             val issue =
                 phoneHikeScheduleIssue(savedDeparture, finish, Instant.ofEpochMilli(nowMillis), zone, ui.weather)

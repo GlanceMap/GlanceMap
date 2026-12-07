@@ -14,14 +14,18 @@ internal class PhoneHikeRouteActions(
     val onSendToWatch: () -> Unit = {},
     /** Turns this GPX into a new trip; null on a trip day, which already belongs to one. */
     val onPlanTrip: ((PhoneHikeTripRequest) -> Unit)? = null,
-    /** On a trip day: back to the Trip tab with all its days, in place of Plan as a trip. */
-    val onTripOverview: (() -> Unit)? = null,
+    /** On a trip day: the day and the way back to its trip, in place of Plan as a trip; null elsewhere. */
+    val tripDay: PhoneHikeTripDayLink? = null,
     /** On a trip day: ticks it done, or back to not done; null elsewhere. */
     val tripDayDone: PhoneHikeTripDayDone? = null,
-    /** The trip day this tab shows, named with its date in the line above the header; null elsewhere. */
-    val tripDay: TripPlanDay? = null,
     /** With no activity open: opens Trip Plan to plan a multi-day hike; null hides the button. */
     val onPlanMultiDayHike: (() -> Unit)? = null,
+)
+
+/** The trip day a tab shows, named with its date above the header, and back to the Trip tab with all its days. */
+internal class PhoneHikeTripDayLink(
+    val day: TripPlanDay,
+    val onOverview: () -> Unit,
 )
 
 /** The Done button at the bottom of a trip day's activity. */

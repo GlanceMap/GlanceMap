@@ -32,7 +32,7 @@ internal fun PhoneHikeBottomActions(
     tripRoute: PhoneHikeTripRoute,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        actions.onTripOverview?.let { PhoneHikeTripDayBar(it, actions.tripDayDone) }
+        actions.tripDay?.let { PhoneHikeTripDayBar(it.onOverview, actions.tripDayDone) }
         Row(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -42,7 +42,7 @@ internal fun PhoneHikeBottomActions(
                 SendToWatchButton(actions.sendToWatch, actions.onSendToWatch, Modifier.weight(1f))
             }
             // A trip day already belongs to a trip; its All days button sits above.
-            if (actions.onTripOverview == null) PhoneHikePlanTripChip(tripRoute, actions.onPlanTrip)
+            if (actions.tripDay == null) PhoneHikePlanTripChip(tripRoute, actions.onPlanTrip)
         }
     }
 }

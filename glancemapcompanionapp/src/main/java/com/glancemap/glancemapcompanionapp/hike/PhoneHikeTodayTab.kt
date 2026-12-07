@@ -138,7 +138,10 @@ private fun todayHikeRouteActions(
             sources.tripSource?.let { source ->
                 { request -> onPlanTrip(source(), request) }
             },
-        onTripOverview = tripDay?.tripId?.let { id -> { callbacks.onTripOverview(id) } },
+        tripDay =
+            tripDay?.let { day ->
+                day.tripId?.let { id -> PhoneHikeTripDayLink(day) { callbacks.onTripOverview(id) } }
+            },
         tripDayDone =
             tripDay?.takeUnless { it.isRestDay }?.let { day ->
                 val tripId = day.tripId
@@ -149,7 +152,6 @@ private fun todayHikeRouteActions(
                     }
                 }
             },
-        tripDay = tripDay,
         onPlanMultiDayHike = onPlanMultiDayHike,
     )
 }

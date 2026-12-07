@@ -15,9 +15,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
+import com.glancemap.glancemapcompanionapp.routes.ProfileEdgeAutoScroll
 import com.glancemap.glancemapcompanionapp.routes.TripProfileWindow
 import com.glancemap.glancemapcompanionapp.routes.TripProfileZoomButtons
-import com.glancemap.glancemapcompanionapp.routes.ProfileEdgeAutoScroll
 import com.glancemap.glancemapcompanionapp.routes.detectProfilePinch
 
 /**
