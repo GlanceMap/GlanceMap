@@ -17,6 +17,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -109,23 +110,42 @@ internal fun BoxScope.PhoneMapPromptCard(
     onCancel: () -> Unit,
     primaryAction: PhoneMapPopupAction? = null,
     icon: ImageVector = Icons.Filled.TouchApp,
-    compactTop: Boolean = false,
+    position: PhoneMapPromptPosition = PhoneMapPromptPosition.BOTTOM,
 ) {
     val placement =
-        if (compactTop) {
-            Modifier.phoneMapTopCardPlacement().padding(top = 60.dp, end = 56.dp)
-        } else {
-            Modifier.phoneMapBottomCardPlacement()
+        when (position) {
+            PhoneMapPromptPosition.BOTTOM -> Modifier.phoneMapBottomCardPlacement()
+            PhoneMapPromptPosition.TOP_COMPACT ->
+                Modifier.phoneMapTopCardPlacement().padding(top = 60.dp, end = 56.dp)
+            PhoneMapPromptPosition.TOP_FULL_WIDTH -> Modifier.phoneMapResultCardPlacement()
+        }
+    val top = position != PhoneMapPromptPosition.BOTTOM
+    // The small top prompt stays tight; the full-width one is a little roomier; the bottom one keeps its size.
+    val spacing =
+        when (position) {
+            PhoneMapPromptPosition.TOP_COMPACT -> 4
+            PhoneMapPromptPosition.TOP_FULL_WIDTH -> 8
+            PhoneMapPromptPosition.BOTTOM -> 14
+        }
+    val padding =
+        when (position) {
+            PhoneMapPromptPosition.TOP_COMPACT -> 8
+            PhoneMapPromptPosition.TOP_FULL_WIDTH -> 12
+            PhoneMapPromptPosition.BOTTOM -> 16
         }
     PhoneMapFloatingCard(
-        alignment = if (compactTop) Alignment.TopCenter else Alignment.BottomCenter,
+        alignment = if (top) Alignment.TopCenter else Alignment.BottomCenter,
         modifier = placement.testTag("map-prompt-card"),
         style =
             PhoneMapCardStyle(
-                verticalSpacing = if (compactTop) 4 else 14,
-                contentPadding = if (compactTop) 8 else 16,
+                verticalSpacing = spacing,
+                contentPadding = padding,
             ),
     ) {
+        if (position == PhoneMapPromptPosition.TOP_FULL_WIDTH) {
+            PhoneMapCompactPromptContent(title, hint, icon, onCancel, primaryAction)
+            return@PhoneMapFloatingCard
+        }
         PhoneMapCardHeader(icon = icon, title = title, subtitle = hint, onDismiss = null)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             primaryAction?.let { action ->
@@ -139,6 +159,29 @@ internal fun BoxScope.PhoneMapPromptCard(
                 Text(stringResource(R.string.common_action_cancel))
             }
         }
+    }
+}
+
+/** Where a map prompt sits: above the toolbar, small under the top controls, or full width below them. */
+internal enum class PhoneMapPromptPosition { BOTTOM, TOP_COMPACT, TOP_FULL_WIDTH }
+
+/** The full-width top prompt: icon, title and close in one row, the hint below in full, then one wide action. */
+@Composable
+private fun PhoneMapCompactPromptContent(
+    title: String,
+    hint: String,
+    icon: ImageVector,
+    onCancel: () -> Unit,
+    primaryAction: PhoneMapPopupAction?,
+) {
+    PhoneMapCardHeader(icon = icon, title = title, subtitle = null, onDismiss = onCancel, compact = true)
+    Text(hint, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    primaryAction?.let { action ->
+        Button(
+            onClick = action.onClick,
+            enabled = action.enabled,
+            modifier = Modifier.fillMaxWidth().height(COMPACT_PROMPT_BUTTON_HEIGHT),
+        ) { Text(action.label) }
     }
 }
 
@@ -284,3 +327,4 @@ private val PHONE_MAP_BOTTOM_CARD_CLEARANCE = 120.dp
 /** Keeps place and result cards below the top row of map controls (menu, search and compass). */
 private val PHONE_MAP_TOP_CONTROLS_CLEARANCE = 72.dp
 private const val NOTICE_TILE_SIZE = 36
+private val COMPACT_PROMPT_BUTTON_HEIGHT = 40.dp

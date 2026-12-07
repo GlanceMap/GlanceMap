@@ -6,6 +6,7 @@ import androidx.compose.ui.res.stringResource
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPopupAction
 import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPromptCard
+import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPromptPosition
 
 /** Asks for the weather point in the compact top card, keeping the map and the pointer clear. */
 @Composable
@@ -18,6 +19,6 @@ internal fun BoxScope.WeatherMapSelectionCard(
         hint = stringResource(R.string.weather_choose_location_hint),
         onCancel = onCancel,
         primaryAction = PhoneMapPopupAction(stringResource(R.string.discovery_use_center), onUseCenter),
-        compactTop = true,
+        position = PhoneMapPromptPosition.TOP_COMPACT,
     )
 }

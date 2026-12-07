@@ -50,6 +50,7 @@ import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapCardHeader
 import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapIconTile
 import com.glancemap.glancemapcompanionapp.map.tools.icon
+import java.util.Locale
 
 /**
  * Add POI as a map popup card (see docs/architecture/phone-map-popups.md): the shared card shell
@@ -76,8 +77,8 @@ internal fun PhonePoiCreationSheet(
                 .clickable(remember { MutableInteractionSource() }, indication = null, onClick = dismiss)
                 .imePadding(),
         ) {
-            PhonePoiCreationCard(Modifier.align(Alignment.BottomCenter)) {
-                PhonePoiCreationHeader(step, if (state.saving) null else actions.onDismiss)
+            PhonePoiCreationCard(Modifier.align(Alignment.TopCenter)) {
+                PhonePoiCreationHeader(step, state.point, if (state.saving) null else actions.onDismiss)
                 when (step) {
                     PhonePoiCreationStep.LOCATION ->
                         PhonePoiLocationChoices(actions) { step = PhonePoiCreationStep.COORDINATES }
@@ -97,7 +98,10 @@ internal fun PhonePoiCreationSheet(
     }
 }
 
-/** The map popup shell: a 20 dp rounded floating card, 12 dp from the edges, at most 560 dp wide. */
+/**
+ * The map popup shell: a 20 dp rounded floating card, 12 dp from the edges, at most 560 dp wide, below the
+ * top map controls where the Add POI prompt that picks the point sits, so the flow keeps one place.
+ */
 @Composable
 private fun PhonePoiCreationCard(
     modifier: Modifier,
@@ -108,7 +112,7 @@ private fun PhonePoiCreationCard(
             modifier
                 .statusBarsPadding()
                 .navigationBarsPadding()
-                .padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = POI_CREATION_BOTTOM_CLEARANCE)
+                .padding(start = 12.dp, end = 12.dp, top = POI_CREATION_TOP_CLEARANCE, bottom = 12.dp)
                 .widthIn(max = 560.dp)
                 .fillMaxWidth()
                 // Taps inside the card must not reach the dismissing backdrop.
@@ -119,8 +123,8 @@ private fun PhonePoiCreationCard(
         shadowElevation = 6.dp,
     ) {
         Column(
-            modifier = Modifier.verticalScroll(rememberScrollState()).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            modifier = Modifier.verticalScroll(rememberScrollState()).padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
             content = content,
         )
     }
@@ -129,8 +133,15 @@ private fun PhonePoiCreationCard(
 @Composable
 private fun PhonePoiCreationHeader(
     step: PhonePoiCreationStep,
+    point: PhoneMapCoordinate?,
     onDismiss: (() -> Unit)?,
 ) {
+    // Naming the point: its coordinates on one line replace the separate latitude and longitude chips.
+    if (step == PhonePoiCreationStep.REVIEW && point != null) {
+        val title = stringResource(R.string.map_poi_add_title)
+        PhoneMapCardHeader(Icons.Filled.Place, title, point.poiLabel(), onDismiss, compact = true)
+        return
+    }
     val (icon, title, subtitle) =
         when (step) {
             PhonePoiCreationStep.LOCATION ->
@@ -142,10 +153,12 @@ private fun PhonePoiCreationHeader(
                     R.string.poi_creation_coordinates_hint,
                 )
             PhonePoiCreationStep.REVIEW ->
-                Triple(Icons.Filled.Place, R.string.map_poi_add_title, R.string.poi_creation_saved_in_library)
+                Triple(Icons.Filled.Place, R.string.map_poi_add_title, R.string.poi_creation_choose_location)
         }
-    PhoneMapCardHeader(icon, stringResource(title), stringResource(subtitle), onDismiss)
+    PhoneMapCardHeader(icon, stringResource(title), stringResource(subtitle), onDismiss, compact = true)
 }
+
+private fun PhoneMapCoordinate.poiLabel(): String = "%.5f, %.5f".format(Locale.ROOT, latitude, longitude)
 
 @Composable
 private fun PhonePoiLocationChoices(
@@ -215,6 +228,6 @@ private fun PhonePoiLocationChoice(
     }
 }
 
-/** Keeps the card clear of the map toolbar and mode button, as the map prompt card does. */
-private val POI_CREATION_BOTTOM_CLEARANCE = 120.dp
+/** Below the menu, search and compass row, where the map's top cards sit. */
+private val POI_CREATION_TOP_CLEARANCE = 72.dp
 private const val CHOICE_TILE_SIZE = 40

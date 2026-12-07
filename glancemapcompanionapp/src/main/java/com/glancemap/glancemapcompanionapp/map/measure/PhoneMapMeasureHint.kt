@@ -10,6 +10,7 @@ import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.layers.rememberPhoneLayerPreferences
 import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPopupAction
 import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPromptCard
+import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPromptPosition
 import com.glancemap.glancemapcompanionapp.map.tools.icon
 
 /** Reads and saves "hint seen" in the Layers preferences, so the map screen needs no new state for it. */
@@ -58,6 +59,6 @@ internal fun BoxScope.PhoneMapMeasureHint(
                 onClick = onHintSeen,
             ),
         icon = Icons.Filled.Straighten,
-        compactTop = true,
+        position = PhoneMapPromptPosition.TOP_COMPACT,
     )
 }

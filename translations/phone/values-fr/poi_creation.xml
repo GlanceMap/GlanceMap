@@ -14,11 +14,10 @@
     <string name="poi_creation_use_location">"Utiliser cette position"</string>
     <string name="poi_creation_latitude_range">"Entre −90 et 90"</string>
     <string name="poi_creation_longitude_range">"Entre −180 et 180"</string>
-    <string name="poi_creation_name_hint">"Facultatif. Laissez vide pour utiliser Point."</string>
-    <string name="poi_creation_saved_in_library">"Enregistré dans votre bibliothèque POI."</string>
     <plurals name="poi_creation_file_imported_count">
         <item quantity="one">"%2$d lieu de %1$s ajouté à vos fichiers POI."</item>
         <item quantity="many">"%2$d lieux de %1$s ajoutés à vos fichiers POI."</item>
         <item quantity="other">"%2$d lieux de %1$s ajoutés à vos fichiers POI."</item>
     </plurals>
+    <string name="map_poi_name_optional">Nom (facultatif)</string>
 </resources>

@@ -40,4 +40,6 @@
     <plurals name="day_sheet_meals"><item quantity="one">Mahlzeiten · %1$d Wanderer</item><item quantity="other">Mahlzeiten · %1$d Wanderer</item></plurals>
     <string name="recap_burn_per_person">Brennen / Person</string>
     <string name="recap_energy_hint">Burn-Schätzungen verwenden Ihr Profilgewicht, Pack und das geplante Tempo.</string>
+    <string name="poi_creation_name_hint">Optional. Leer lassen, um „Punkt“ zu verwenden.</string>
+    <string name="poi_creation_saved_in_library">In Ihrer POI-Bibliothek gespeichert.</string>
 </resources>

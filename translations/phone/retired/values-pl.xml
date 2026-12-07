@@ -40,4 +40,6 @@
     <plurals name="day_sheet_meals"><item quantity="one">Posiłki · %1$d turysta</item><item quantity="few">Posiłki · %1$d turyści</item><item quantity="many">Posiłki · %1$d turyści</item><item quantity="other">Posiłki · %1$d turyści</item></plurals>
     <string name="recap_burn_per_person">Płomień / osoba</string>
     <string name="recap_energy_hint">Według szacunków Burn użyj swojego profilu, pakietu i zaplanowanego tempa.</string>
+    <string name="poi_creation_name_hint">Opcjonalnie. Pozostaw puste, aby użyć nazwy „Punkt”.</string>
+    <string name="poi_creation_saved_in_library">Zaoszczędzony w bibliotece POI.</string>
 </resources>

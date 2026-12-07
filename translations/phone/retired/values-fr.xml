@@ -44,4 +44,6 @@
     </plurals>
     <string name="recap_burn_per_person">Dépense / personne</string>
     <string name="recap_energy_hint">Les estimations de dépense utilisent le poids de votre profil, votre sac et l’allure prévue.</string>
+    <string name="poi_creation_name_hint">"Facultatif. Laissez vide pour utiliser Point."</string>
+    <string name="poi_creation_saved_in_library">"Enregistré dans votre bibliothèque POI."</string>
 </resources>

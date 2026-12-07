@@ -40,4 +40,6 @@
     <plurals name="day_sheet_meals"><item quantity="one">Pasti · %1$d escursioni</item><item quantity="other">Pasti · %1$d escursioni</item><item quantity="many">Pasti · %1$d escursioni</item></plurals>
     <string name="recap_burn_per_person">Bruciare / persona</string>
     <string name="recap_energy_hint">Le stime di masterizzazione utilizzano il peso del tuo profilo, il pacchetto e il ritmo pianificato.</string>
+    <string name="poi_creation_name_hint">Facoltativo. Lascia vuoto per usare «Punto».</string>
+    <string name="poi_creation_saved_in_library">Salvata nella tua libreria POI.</string>
 </resources>
