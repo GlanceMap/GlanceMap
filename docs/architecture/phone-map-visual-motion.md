@@ -27,7 +27,7 @@ While a phone debug capture runs, `PhoneMapMotion event=marker_motion_summary` r
 
 ## Zoom buttons
 
-A tap on + or − zooms one level. Holding a button past the system long-press delay zooms continuously instead of repeating whole levels: the map that owns camera commands (the online base map, or the comparison map while it owns commands over an offline base) changes zoom by a fraction every frame, like a pinch. The speed starts at 40% of 3 levels per second and reaches full speed after 400 ms; a late frame advances at most 50 ms. Before this, a hold sent a one-level command every 120 ms through the map screen state, which the offline map applied as instant jumps and the online map as animations that restarted before they ended. The 3D view does not apply holds, so its buttons still repeat whole levels. The feel on a device, especially the Galaxy S8, still needs checking.
+A tap on + or − zooms one level. Holding a button past the system long-press delay zooms continuously instead of repeating whole levels: the map that owns camera commands (the online base map, or the comparison map while it owns commands over an offline base) changes zoom by a fraction every frame, like a pinch. The speed starts at 40% of 4 levels per second and reaches full speed after 400 ms; a late frame advances at most 50 ms. Before this, a hold sent a one-level command every 120 ms through the map screen state, which the offline map applied as instant jumps and the online map as animations that restarted before they ended. The 3D view does not apply holds, so its buttons still repeat whole levels. The feel on a device, especially the Galaxy S8, still needs checking.
 
 ## GPS ring on the map mode button
 
