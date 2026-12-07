@@ -42,6 +42,7 @@
     <string name="hike_pace_mph">%1$.1f mph</string>
     <string name="hike_tabs_menu">Open an activity</string>
     <string name="hike_tabs_options">Tab options</string>
+    <string name="hike_activity_options">Activity options</string>
     <string name="hike_open_as_today">Open as Today’s activity…</string>
     <string name="hike_open_new_tab">Open in a new tab…</string>
     <string name="hike_close_all_tabs">Close all tabs</string>

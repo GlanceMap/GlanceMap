@@ -1,10 +1,12 @@
 package com.glancemap.glancemapcompanionapp.hike
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -40,6 +42,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.routes.MissionStageSplit
@@ -81,15 +84,44 @@ internal fun phoneHikeMissionSuggestedDays(walkingSeconds: Double): Int {
 }
 
 /**
- * At the top of a mission day's activity: back to the Mission tab with all its days, which reopens it even after
- * the hiker closed it.
+ * At the top of a mission day's activity, one slim line: back to the Mission tab with all its days (which reopens it
+ * even after the hiker closed it), then which day this is and its date, as the Mission tab names it.
  */
 @Composable
-internal fun PhoneHikeMissionBackLink(onOverview: () -> Unit) {
-    TextButton(onClick = onOverview, modifier = Modifier.testTag("hike-mission-back")) {
-        Icon(Icons.AutoMirrored.Filled.ArrowBack, null, Modifier.size(18.dp))
-        Spacer(Modifier.width(6.dp))
-        Text(stringResource(R.string.hike_mission_all_days))
+internal fun PhoneHikeMissionDayLine(
+    dayTitle: String?,
+    onOverview: () -> Unit,
+) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 36.dp)
+            .clickable(onClick = onOverview)
+            .testTag("hike-mission-back"),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Icon(
+            Icons.AutoMirrored.Filled.ArrowBack,
+            null,
+            Modifier.size(16.dp),
+            tint = MaterialTheme.colorScheme.primary,
+        )
+        Text(
+            stringResource(R.string.hike_mission_all_days),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary,
+            maxLines = 1,
+        )
+        dayTitle?.let {
+            Text(
+                "· $it",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }
 

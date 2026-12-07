@@ -96,6 +96,7 @@
     <string name="hike_plan_mission_per_day">Environ %1$s et %2$s par jour</string>
     <string name="hike_plan_mission_create">Créer</string>
     <string name="hike_tabs_options">Options des onglets</string>
+    <string name="hike_activity_options">Options de l’activité</string>
     <string name="hike_add_cursor_hint">Curseur à %1$s · faites glisser le profil pour le déplacer</string>
     <string name="hike_mission_all_days">Tous les jours</string>
 </resources>

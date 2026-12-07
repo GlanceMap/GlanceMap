@@ -42,7 +42,7 @@ missing condition, or uncovered forecast time produces an uncolored region. Colo
 condition-change markers are approximate and do not imply a precise boundary. The textual weather
 and freshness state remain available. The warnings card flags the first wet stretch, gusts of at least 50 km/h, feels-like
 temperatures at or below 0 °C, a finish after sunset, and a finish with under 60 minutes of daylight
-left (`PhoneHikeWeatherAlerts.kt`). The header's daylight left is counted to sunset from the finish, or from
+left (`PhoneHikeWeatherAlerts.kt`). The route numbers' daylight left is counted to sunset from the finish, or from
 sunrise when the hike finishes before it, and is hidden after sunset (`phoneHikeDaylightMinutes`). "Find best start" scores a start every 30 minutes between 05:00 and
 15:00 for three days from the already loaded forecasts and lists the best of each day
 (`PhoneHikeBestStart.kt`); it makes no request. The Stops list shows start, checkpoints, breaks and finish
@@ -74,21 +74,28 @@ Every GPX tab gets the same header and chip, whatever the GPX's source: a Librar
 in storage, or one received from the watch. The tab key tells them apart (`phoneHikeGpxFile` reads `gpx/folder:` and
 `received/` keys), so the Activity does not need the Library list.
 
-**Send to Watch** is an icon at the end of the route numbers line of every GPX activity tab, while the watch is
-enabled; it shows a spinner while a mission day is cut for the watch. It sends
+The Activity is laid out so the half-open panel reaches the profile: a mission day's slim **All days** line, one
+header row (departure, walking time and arrival; the weather button; the phone-navigation icon; a three-dot menu),
+the cursor line with **Add** at its end, then the graph. **Add** adds a checkpoint or break at the cursor, or a
+checkpoint on the map, right above the profile used to place it (`PhoneHikeStopAdd.kt`). The route numbers
+(distance, climb, descent, daylight left) sit under the graph, and the weather warnings share one row with Find best
+start under the start slider. The three-dot menu (`PhoneHikeActivityMenu.kt`) holds Make this Today's activity, on a
+previewed route, and the Hike / Bike pacing with its pace.
+
+**Send to Watch** is a button at the bottom of every GPX activity tab, beside Plan as a mission, while the watch is
+enabled; it shows a spinner while a mission day is cut for the watch (`PhoneHikeBottomActions.kt`). It sends
 what the tab shows: the whole GPX, the planned mission day cut from it, or the folder or received file itself
 (`PhoneHikeWatchSend.kt`). A day is recognised by its route, start and length. The old briefing card that held this button is gone: live progress is in the
 guidance card, and watch progress is on its own screen.
 
-**Start phone navigation** is a navigation icon just before Send to Watch on the route numbers line, so the
-header holds both actions and no full-width button rows are left. It hides while this route is guided, and while
+**Start phone navigation** is a navigation icon in the header row, before the three-dot menu. It hides while this route is guided, and while
 another route is guided or being prepared, whose guidance card then shows its own Pause and Stop
 (`PhoneHikePlanHeader.kt`, `phoneHikeStartState`).
 
-**Plan as a mission** is a small chip at the bottom of a tab showing a whole GPX. A folder or received GPX is
+**Plan as a mission** is a small chip at the bottom of a tab showing a whole GPX, after Send to Watch. A folder or received GPX is
 saved to the Library first, as Save does there, because a mission's days point at Library routes; a received copy
-keeps its export id, so the Library lists it once. On a mission day the chip is **Mission overview** instead, which
-opens that adventure's Mission tab with all its days. The Plan as a mission
+keeps its export id, so the Library lists it once. On a mission day the bottom shows **All days** and **Done** instead;
+All days opens that adventure's Mission tab with all its days. The Plan as a mission
 dialog asks for the name (the route title), the hiking days (about seven planned hours each to start, 1 to 30),
 the start date (the activity's date), and how to split the GPX (estimated walking time by default, distance,
 or elevation gain). Create adds a one-hiker adventure with those dated days and the activity's start time to

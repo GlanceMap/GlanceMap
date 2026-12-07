@@ -6,9 +6,6 @@ import android.os.SystemClock
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -31,6 +28,7 @@ import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceSessionStor
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneClockFormat
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettingsPreferences
+import com.glancemap.glancemapcompanionapp.routes.dayTitle
 import com.glancemap.trailcore.geo.GeoPoint
 import kotlinx.coroutines.delay
 import java.time.Instant
@@ -148,18 +146,7 @@ internal fun PhoneHikeWorkspace(
                     selected.elevationMeters?.let { hikeElevation(it, metric) },
                 ).joinToString("  ·  ")
             val cursorForecast = arrival?.let { lookup.at(selected, it, zone) }?.outlook
-            if (ui.data.previewSelected) {
-                FilledTonalButton(
-                    onClick = controller::requestUseForToday,
-                    enabled = ui.ready,
-                    modifier = Modifier.fillMaxWidth().testTag("hike-make-today"),
-                ) {
-                    Icon(Icons.Default.Star, null, Modifier.size(18.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.hike_use_today))
-                }
-            }
-            routeActions.onMissionOverview?.let { PhoneHikeMissionBackLink(it) }
+            routeActions.onMissionOverview?.let { PhoneHikeMissionDayLine(routeActions.missionDay?.dayTitle(), it) }
             val sunset = summary?.sunset
             val issue =
                 phoneHikeScheduleIssue(savedDeparture, finish, Instant.ofEpochMilli(nowMillis), zone, ui.weather)
@@ -168,21 +155,12 @@ internal fun PhoneHikeWorkspace(
                     departureLabel = departure?.let { hikeClockLabel(it, zone, LocalDate.now(zone)) },
                     finishLabel = finish?.let { hikeClockLabel(it, zone, departure.atZone(zone).toLocalDate()) } ?: "—",
                     durationLabel = hikeDuration(timeline.totalSeconds),
-                    stats =
-                        phoneHikeHeaderStats(
-                            model,
-                            metric,
-                            phoneHikeDaylightMinutes(finish, summary?.sunrise, sunset),
-                        ),
-                    activity = PhoneActivityProfile.fromStorageValue(model.route.etaConfig.activityProfile),
-                    pace = hikePace(model.route.etaConfig.flatSpeedMps, metric),
                     weatherLoaded = ui.weather.isNotEmpty(),
                     weatherLoading = ui.weatherLoading,
                     weatherUpdatedLabel = phoneHikeWeatherUpdatedLabel(ui.weather, zone),
                     weatherStale = ui.weather.any { it.stale },
                     routeTitle = model.route.title,
                     start = phoneHikeStartState(start, model.route, guidanceMatches, guidance),
-                    sendToWatch = routeActions.sendToWatch,
                 ),
                 PhoneHikeHeaderActions(
                     onDeparture = {
@@ -194,16 +172,26 @@ internal fun PhoneHikeWorkspace(
                         scheduleOpen = true
                     },
                     onWeather = controller::loadWeather,
-                    onActivity = controller::setActivity,
                     onStart = { start?.onStart?.invoke(model.route) },
-                    onSendToWatch = routeActions.onSendToWatch,
                 ),
-            )
+            ) {
+                PhoneHikeActivityMenu(
+                    activity = PhoneActivityProfile.fromStorageValue(model.route.etaConfig.activityProfile),
+                    pace = hikePace(model.route.etaConfig.flatSpeedMps, metric),
+                    makeToday = ui.ready.takeIf { ui.data.previewSelected },
+                    onMakeToday = controller::requestUseForToday,
+                    onActivity = controller::setActivity,
+                )
+            }
             if (issue != null && shiftSeconds == null) {
                 PhoneHikeScheduleIssueBanner(issue) { day ->
                     controller.saveSchedule(day.toString(), plan.startTime ?: "08:00", plan.zoneId)
                 }
             }
+            // Same position the add actions use: the profile cursor, else the live fix, else the start.
+            val addDistance =
+                ((if (plan.inspecting) ui.cursor else ui.currentPosition) ?: model.atDistance(0.0))
+                    ?.let { hikeDistance(it.distanceMeters, metric) }
             PhoneHikeCursorWeatherCard(
                 positionLabel = positionLabel,
                 forecast = cursorForecast,
@@ -220,7 +208,15 @@ internal fun PhoneHikeWorkspace(
                     } else {
                         null
                     },
-            )
+            ) {
+                PhoneHikeAddStopButton(addDistance) { add ->
+                    when (add) {
+                        PhoneHikeStopAdd.CHECKPOINT -> controller.beginCheckpoint()
+                        PhoneHikeStopAdd.BREAK -> controller.beginBreak()
+                        PhoneHikeStopAdd.CHECKPOINT_ON_MAP -> controller.pickCheckpointOnMap()
+                    }
+                }
+            }
             PhoneHikeGraph(
                 PhoneHikeGraphInputs(
                     model,
@@ -237,6 +233,9 @@ internal fun PhoneHikeWorkspace(
                     sunset,
                 ),
                 controller::inspectPlannedTime,
+            )
+            PhoneHikeStatsLine(
+                phoneHikeHeaderStats(model, metric, phoneHikeDaylightMinutes(finish, summary?.sunrise, sunset)),
             )
             if (savedDeparture != null && departure != null && finish != null) {
                 PhoneHikeStartHandle(
@@ -264,14 +263,12 @@ internal fun PhoneHikeWorkspace(
                         ),
                 )
             }
-            summary?.let { PhoneHikeWeatherAlertsCard(it, zone) { meters -> hikeDistance(meters, metric) } }
-            if (ui.weather.isNotEmpty()) {
-                TextButton(onClick = { bestStartOpen = true }, modifier = Modifier.testTag("hike-best-start-button")) {
-                    Icon(Icons.Default.AutoAwesome, null, Modifier.size(16.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.hike_best_start))
-                }
-            }
+            PhoneHikeWeatherAlertsRow(
+                summary,
+                zone,
+                distance = { meters -> hikeDistance(meters, metric) },
+                onBestStart = { bestStartOpen = true }.takeIf { ui.weather.isNotEmpty() },
+            )
             if (ui.pickingCheckpoint) {
                 Text(stringResource(R.string.hike_pick_map_hint), style = MaterialTheme.typography.bodySmall)
                 TextButton(
@@ -308,13 +305,6 @@ internal fun PhoneHikeWorkspace(
                 ),
                 PhoneHikeStopsActions(
                     onInspect = controller::inspectPlannedTime,
-                    onAdd = { add ->
-                        when (add) {
-                            PhoneHikeStopAdd.CHECKPOINT -> controller.beginCheckpoint()
-                            PhoneHikeStopAdd.BREAK -> controller.beginBreak()
-                            PhoneHikeStopAdd.CHECKPOINT_ON_MAP -> controller.pickCheckpointOnMap()
-                        }
-                    },
                     onEdit = controller::editCheckpoint,
                     onDelete = controller::deleteCheckpoint,
                     onReturnToLive = controller::returnToLive,
@@ -335,10 +325,6 @@ internal fun PhoneHikeWorkspace(
                         )
                     },
                 ),
-                // Same position the add actions use: the profile cursor, else the live fix, else the start.
-                cursorDistance =
-                    ((if (plan.inspecting) ui.cursor else ui.currentPosition) ?: model.atDistance(0.0))
-                        ?.let { hikeDistance(it.distanceMeters, metric) },
             )
             PhoneHikeWeatherFooter(
                 samples = ui.weather,
@@ -346,15 +332,7 @@ internal fun PhoneHikeWorkspace(
                 onAttribution = { runCatching { uriHandler.openUri("https://open-meteo.com/") } },
             )
             if (!ui.data.previewSelected) PhoneGuidancePanel()
-            val overview = routeActions.onMissionOverview
-            if (overview != null) {
-                PhoneHikeMissionDayBar(overview, routeActions.missionDayDone)
-            } else {
-                PhoneHikePlanMissionChip(
-                    phoneHikeMissionRoute(model, timeline, departure, zone, metric),
-                    routeActions.onPlanMission,
-                )
-            }
+            PhoneHikeBottomActions(routeActions, phoneHikeMissionRoute(model, timeline, departure, zone, metric))
             footer()
             if (bestStartOpen) {
                 PhoneHikeBestStartDialog(
