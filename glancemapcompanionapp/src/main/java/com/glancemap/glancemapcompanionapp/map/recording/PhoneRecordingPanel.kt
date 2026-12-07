@@ -27,7 +27,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -50,19 +49,12 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.settings.MAX_PHONE_BACKPACK_WEIGHT_KG
-import com.glancemap.glancemapcompanionapp.map.settings.MAX_PHONE_BIKE_WEIGHT_KG
-import com.glancemap.glancemapcompanionapp.map.settings.MAX_PHONE_USER_WEIGHT_KG
-import com.glancemap.glancemapcompanionapp.map.settings.MIN_PHONE_BACKPACK_WEIGHT_KG
-import com.glancemap.glancemapcompanionapp.map.settings.MIN_PHONE_BIKE_WEIGHT_KG
-import com.glancemap.glancemapcompanionapp.map.settings.MIN_PHONE_USER_WEIGHT_KG
-import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsGeneralState
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsSettingDropdown
+import com.glancemap.glancemapcompanionapp.map.tools.PhoneWeightSettings
 import com.glancemap.trailcore.recording.RecordingSessionPhase
 import kotlinx.coroutines.delay
-import kotlin.math.roundToInt
 
 internal val phoneRecordingActiveColor = Color(0xFFD32F2F)
 internal val phoneRecordingPausedColor = Color(0xFFFFD54F)
@@ -158,35 +150,7 @@ internal fun PhoneRecordingPanel(
                 onSelect = { isMetric -> onGeneralSettingsChanged(general.settings.copy(isMetric = isMetric)) },
             )
             Text(stringResource(R.string.phone_rec_weights_title))
-            Text(stringResource(R.string.phone_rec_user_weight, general.settings.userWeightKg.roundToInt()))
-            Slider(
-                value = general.settings.userWeightKg,
-                onValueChange = { value -> onGeneralSettingsChanged(general.settings.copy(userWeightKg = value)) },
-                valueRange = MIN_PHONE_USER_WEIGHT_KG..MAX_PHONE_USER_WEIGHT_KG,
-            )
-            Text(
-                stringResource(
-                    if (profile == PhoneActivityProfile.BIKE) {
-                        R.string.phone_rec_luggage_weight
-                    } else {
-                        R.string.phone_rec_backpack_weight
-                    },
-                    general.settings.backpackWeightKg.roundToInt(),
-                ),
-            )
-            Slider(
-                value = general.settings.backpackWeightKg,
-                onValueChange = { value -> onGeneralSettingsChanged(general.settings.copy(backpackWeightKg = value)) },
-                valueRange = MIN_PHONE_BACKPACK_WEIGHT_KG..MAX_PHONE_BACKPACK_WEIGHT_KG,
-            )
-            if (profile == PhoneActivityProfile.BIKE) {
-                Text(stringResource(R.string.phone_rec_bike_weight, general.settings.bikeWeightKg.roundToInt()))
-                Slider(
-                    value = general.settings.bikeWeightKg,
-                    onValueChange = { value -> onGeneralSettingsChanged(general.settings.copy(bikeWeightKg = value)) },
-                    valueRange = MIN_PHONE_BIKE_WEIGHT_KG..MAX_PHONE_BIKE_WEIGHT_KG,
-                )
-            }
+            PhoneWeightSettings(general.settings, onGeneralSettingsChanged, profile)
             PhoneRecordingSavedActivitiesSwitch(controls)
         }
         PhoneRecordingFeedbackSettings(controls, context)

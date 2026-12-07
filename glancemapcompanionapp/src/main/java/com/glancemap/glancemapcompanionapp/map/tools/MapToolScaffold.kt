@@ -15,6 +15,7 @@ import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Route
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Today
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.UnfoldLess
 import androidx.compose.material.icons.filled.UnfoldMore
 import androidx.compose.material3.HorizontalDivider
@@ -90,6 +91,8 @@ internal data class MapToolScaffoldActions(
     val onBack: () -> Unit,
     val onClose: () -> Unit,
     val onFeatureSettings: () -> Unit,
+    /** Opens General settings from a panel's own settings pages. */
+    val onOpenGeneralSettings: () -> Unit = {},
     /** Closes after dragging the handle fully down, restoring the sizing from before the drag. */
     val onDragClose: ((MapToolPanelState) -> Unit)? = null,
 )
@@ -420,7 +423,7 @@ private fun MapToolPanelHeader(
                 MapToolHeaderTitle(
                     state = state,
                     tool = tool,
-                    onFeatureSettings = actions.onFeatureSettings,
+                    actions = actions,
                     headerContent = { currentTool -> if (!compactRecording) headerContent(currentTool) },
                 )
                 val nextSizeDescription = mapToolNextSizeDescription(state)
@@ -472,7 +475,7 @@ private fun mapToolNextSizeDescription(state: MapToolPanelState): String =
 private fun RowScope.MapToolHeaderTitle(
     state: MapToolPanelState,
     tool: MapTool,
-    onFeatureSettings: () -> Unit,
+    actions: MapToolScaffoldActions,
     headerContent: @Composable (MapTool) -> Unit,
 ) {
     Row(
@@ -508,10 +511,21 @@ private fun RowScope.MapToolHeaderTitle(
         if (!state.hasFeatureSettingsBack &&
             tool in setOf(MapTool.POI, MapTool.GPX, MapTool.MAPS, MapTool.LAYER, MapTool.HIKE)
         ) {
-            IconButton(onClick = onFeatureSettings) {
+            IconButton(onClick = actions.onFeatureSettings) {
                 Icon(
                     imageVector = Icons.Filled.Settings,
                     contentDescription = stringResource(R.string.map_tool_action_settings_content_description),
+                )
+            }
+        }
+        if (state.showsGeneralSettingsShortcut()) {
+            IconButton(
+                onClick = actions.onOpenGeneralSettings,
+                modifier = Modifier.testTag("general-settings-shortcut"),
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Tune,
+                    contentDescription = stringResource(R.string.map_tool_action_general_settings_content_description),
                 )
             }
         }

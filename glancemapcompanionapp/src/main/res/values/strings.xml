@@ -428,9 +428,6 @@
     <string name="phone_rec_imperial_units">Imperial units</string>
     <string name="phone_rec_weights">Weights: user %1$d kg · pack %2$d kg · bike %3$d kg</string>
     <string name="phone_rec_weights_title">Activity weights</string>
-    <string name="phone_rec_user_weight">Body weight: %1$d kg</string>
-    <string name="phone_rec_backpack_weight">Pack weight: %1$d kg</string>
-    <string name="phone_rec_bike_weight">Bike weight: %1$d kg</string>
     <string name="phone_rec_gps_best_trace">Best trace</string>
     <string name="phone_rec_gps_balanced">Balanced</string>
     <string name="phone_rec_gps_long_battery">Long battery</string>
@@ -499,6 +496,7 @@
     <string name="map_tool_size_full_screen">Panel size: full screen</string>
     <string name="map_tool_size_percent">Panel size: %1$d%%</string>
     <string name="map_tool_action_settings_content_description">Open map tool settings</string>
+    <string name="map_tool_action_general_settings_content_description">Open General settings</string>
     <string name="map_layer_base_source">Base map</string>
     <string name="map_layer_select_source">Comparison layer</string>
     <string name="map_layer_none">None</string>
@@ -684,10 +682,10 @@
     <string name="map_route_analyzer_a_to_end">A → E</string>
     <string name="map_route_analyzer_a_to_b">A → B</string>
     <string name="map_route_analyzer_b_to_end">B → E</string>
-    <string name="map_tools_gpx_flat_speed">Flat speed: %1$.1f %2$s</string>
+    <string name="map_tools_gpx_flat_speed">Flat speed</string>
     <string name="map_tools_gpx_advanced_eta">Advanced ETA</string>
-    <string name="map_tools_gpx_uphill_rate">Uphill rate: %1$d m/h</string>
-    <string name="map_tools_gpx_downhill_rate">Downhill rate: %1$d m/h</string>
+    <string name="map_tools_gpx_uphill_rate">Uphill rate</string>
+    <string name="map_tools_gpx_downhill_rate">Downhill rate</string>
     <string name="map_tools_gpx_stamina_adjustment">Long route adjustment</string>
     <string name="map_tools_gpx_color_mode_solid">Solid color</string>
     <string name="map_tools_gpx_color_mode_elevation">Elevation</string>
@@ -783,12 +781,16 @@
     <string name="map_tools_settings_activity_summary">%1$s · weights and routing inputs</string>
     <string name="map_tools_settings_activity_hike">Hike</string>
     <string name="map_tools_settings_activity_bike">Bike</string>
-    <string name="map_tools_settings_body_weight">Body weight: %1$.1f kg</string>
-    <string name="map_tools_settings_backpack_weight">Backpack weight: %1$.1f kg</string>
-    <string name="map_tools_settings_resting_kcal">Resting energy: %1$,d kcal / day</string>
-    <string name="map_tools_settings_resting_kcal_auto">Resting energy: ≈ %1$,d kcal / day (from body weight)</string>
+    <string name="map_tools_settings_body_weight">Body weight</string>
+    <string name="map_tools_settings_backpack_weight">Backpack weight</string>
+    <string name="map_tools_settings_resting_kcal">Resting energy</string>
+    <string name="map_tools_settings_resting_kcal_auto">Estimated from your body weight</string>
     <string name="map_tools_settings_resting_kcal_reset">Use the estimate from body weight</string>
-    <string name="map_tools_settings_bike_weight">Bike weight: %1$.1f kg</string>
+    <string name="map_tools_settings_resting_kcal_unit">kcal/day</string>
+    <string name="map_tools_number_decrease">Decrease %1$s</string>
+    <string name="map_tools_number_increase">Increase %1$s</string>
+    <string name="map_tools_number_range">Enter a value from %1$s to %2$s %3$s</string>
+    <string name="map_tools_settings_bike_weight">Bike weight</string>
     <string name="map_tools_settings_sensors_heading">Sensor capabilities</string>
     <string name="map_tools_settings_sensor_available">Available</string>
     <string name="map_tools_settings_sensor_unavailable">Unavailable</string>
@@ -942,6 +944,8 @@
     <string name="map_popup_clear">Clear</string>
     <string name="map_popup_search_result">Search result</string>
     <string name="map_checkpoint_number">Checkpoint %1$d</string>
+    <string name="map_checkpoint_altitude">alt. %1$s</string>
+    <string name="map_checkpoint_place_details">Place details</string>
     <string name="map_checkpoint_distance">Distance</string>
     <string name="map_checkpoint_climb">Climb</string>
     <string name="map_checkpoint_climb_value">↑ %1$s ↓ %2$s</string>
@@ -2083,6 +2087,7 @@
     <string name="hike_close_tab">Close activity tab</string>
     <string name="hike_checkpoint">Checkpoint</string>
     <string name="hike_checkpoints">Checkpoints</string>
+    <plurals name="hike_checkpoint_count"><item quantity="one">%1$d checkpoint</item><item quantity="other">%1$d checkpoints</item></plurals>
     <string name="hike_checkpoint_default">Checkpoint %1$d</string>
     <string name="hike_add_checkpoint">Add checkpoint</string>
     <string name="hike_checkpoint_name">Name</string>
@@ -2108,7 +2113,7 @@
     <string name="hike_replace_today_title">Stop phone guidance?</string>
     <string name="hike_replace_today_message">Phone guidance follows the current Today’s activity and will stop. That activity stays open in a tab. REC and watch guidance continue separately.</string>
     <string name="hike_replace_today">Make Today’s activity</string>
-    <string name="hike_choose_route">No activity open. Tap a GPX in the Library, or use + above, to open one.</string>
+    <string name="hike_choose_route">Tap a GPX in the Library, or use + above, to open one.</string>
     <string name="hike_route_details">Route actions and details</string>
     <string name="hike_next_stop">Next stop</string>
     <string name="hike_next_stop_gps_weak">Next stop · GPS weak, last fix %1$s ago</string>

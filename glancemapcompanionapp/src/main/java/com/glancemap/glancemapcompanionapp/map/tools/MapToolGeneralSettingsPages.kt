@@ -3,7 +3,6 @@ package com.glancemap.glancemapcompanionapp.map.tools
 import android.text.format.DateFormat
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.ListItem
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -13,6 +12,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.hike.PhoneHikeBestStartSettingsPage
 import com.glancemap.glancemapcompanionapp.map.compass.PhoneSensorCapabilities
 import com.glancemap.glancemapcompanionapp.map.guidance.PhoneHikeSettingsPanel
 import com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingAdvancedSettings
@@ -25,6 +25,7 @@ import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneTimeFormat
 import com.glancemap.glancemapcompanionapp.map.settings.estimatedRestingKcal
 import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorageLocation
+import com.glancemap.glancemapcompanionapp.weather.PhoneWeatherSettingsContent
 import com.glancemap.glancemapcompanionapp.weather.WeatherForecastModel
 import kotlin.math.roundToInt
 
@@ -34,6 +35,7 @@ internal fun MapToolsActivitySettingsPages(
     section: MapToolFeatureSettingsSection,
     state: MapToolsGeneralState,
     onOpenSettingsSection: (MapToolFeatureSettingsSection) -> Unit,
+    onSettingsChanged: (PhoneGeneralSettings) -> Unit,
 ) {
     when (section) {
         MapToolFeatureSettingsSection.GENERAL_RECORDING -> PhoneRecordingGeneralSettings(state, onOpenSettingsSection)
@@ -41,11 +43,15 @@ internal fun MapToolsActivitySettingsPages(
         MapToolFeatureSettingsSection.GENERAL_RECORDING_SOURCE -> PhoneRecordingSourceSettings(state)
         MapToolFeatureSettingsSection.GENERAL_RECORDING_ADVANCED -> PhoneRecordingAdvancedSettings(state)
         MapToolFeatureSettingsSection.GENERAL_TURN_BY_TURN ->
-            PhoneHikeSettingsPanel {
+            PhoneHikeSettingsPanel(
+                onOpenBestStart = { onOpenSettingsSection(MapToolFeatureSettingsSection.HIKE_BEST_START) },
+            ) {
                 onOpenSettingsSection(MapToolFeatureSettingsSection.GUIDANCE_ADVANCED)
             }
         MapToolFeatureSettingsSection.GUIDANCE_ADVANCED -> PhoneHikeSettingsPanel(advanced = true)
-        else -> Unit
+        MapToolFeatureSettingsSection.HIKE_BEST_START -> PhoneHikeBestStartSettingsPage()
+        MapToolFeatureSettingsSection.GENERAL_WEATHER ->
+            MapToolPanelColumn { PhoneWeatherSettingsContent(state.settings, onSettingsChanged) } else -> Unit
     }
 }
 
@@ -161,20 +167,17 @@ internal fun PhoneRestingEnergySetting(
 ) {
     val estimate = settings.estimatedRestingKcal().roundToInt()
     val own = settings.restingKcalPerDay
-    Text(
-        if (own == null) {
-            stringResource(R.string.map_tools_settings_resting_kcal_auto, estimate)
-        } else {
-            stringResource(R.string.map_tools_settings_resting_kcal, own)
-        },
-    )
-    Slider(
+    PhoneNumberSetting(
+        label = stringResource(R.string.map_tools_settings_resting_kcal),
         value = (own ?: estimate).toFloat(),
-        onValueChange = { value ->
-            val rounded = (value / RESTING_KCAL_STEP).roundToInt() * RESTING_KCAL_STEP
-            onSettingsChanged(settings.copy(restingKcalPerDay = rounded))
-        },
-        valueRange = MIN_PHONE_RESTING_KCAL.toFloat()..MAX_PHONE_RESTING_KCAL.toFloat(),
+        spec =
+            PhoneNumberSpec(
+                unit = stringResource(R.string.map_tools_settings_resting_kcal_unit),
+                step = RESTING_KCAL_STEP,
+                range = MIN_PHONE_RESTING_KCAL.toFloat()..MAX_PHONE_RESTING_KCAL.toFloat(),
+                hint = if (own == null) stringResource(R.string.map_tools_settings_resting_kcal_auto) else null,
+            ),
+        onChange = { kcal -> onSettingsChanged(settings.copy(restingKcalPerDay = kcal.roundToInt())) },
         modifier = Modifier.testTag("settings-resting-kcal"),
     )
     if (own != null) {
@@ -184,4 +187,19 @@ internal fun PhoneRestingEnergySetting(
     }
 }
 
-private const val RESTING_KCAL_STEP = 50
+private const val RESTING_KCAL_STEP = 50f
+
+/** The last rows of the General root's first group: Compass, then Weather. */
+@Composable
+internal fun MapToolsCompassAndWeatherRows(onOpenSettingsSection: (MapToolFeatureSettingsSection) -> Unit) {
+    MapToolsSettingsSection(
+        title = stringResource(R.string.map_tools_maps_compass_heading),
+        summary = stringResource(R.string.map_tools_maps_compass_summary),
+        onClick = { onOpenSettingsSection(MapToolFeatureSettingsSection.GENERAL_COMPASS) },
+    )
+    MapToolsSettingsSection(
+        title = stringResource(R.string.menu_route_weather),
+        summary = stringResource(R.string.weather_settings_summary),
+        onClick = { onOpenSettingsSection(MapToolFeatureSettingsSection.GENERAL_WEATHER) },
+    )
+}

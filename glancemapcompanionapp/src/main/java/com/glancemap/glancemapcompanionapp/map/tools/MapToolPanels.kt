@@ -24,7 +24,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -54,12 +53,6 @@ import com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingGpsGenera
 import com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingPanel
 import com.glancemap.glancemapcompanionapp.map.render.PhoneMapRendererCatalog
 import com.glancemap.glancemapcompanionapp.map.render.PhoneOnlineMapSource
-import com.glancemap.glancemapcompanionapp.map.settings.MAX_PHONE_BACKPACK_WEIGHT_KG
-import com.glancemap.glancemapcompanionapp.map.settings.MAX_PHONE_BIKE_WEIGHT_KG
-import com.glancemap.glancemapcompanionapp.map.settings.MAX_PHONE_USER_WEIGHT_KG
-import com.glancemap.glancemapcompanionapp.map.settings.MIN_PHONE_BACKPACK_WEIGHT_KG
-import com.glancemap.glancemapcompanionapp.map.settings.MIN_PHONE_BIKE_WEIGHT_KG
-import com.glancemap.glancemapcompanionapp.map.settings.MIN_PHONE_USER_WEIGHT_KG
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
 import com.glancemap.glancemapcompanionapp.map.settings.mapToolsSettingsMaintenance
@@ -491,7 +484,7 @@ internal fun mapToolsSettingsPanel(
                     },
                 )
                 MapToolsSettingsSection(
-                    title = stringResource(R.string.phone_settings_turn_by_turn),
+                    title = stringResource(R.string.hike_settings_title),
                     summary = stringResource(R.string.phone_settings_turn_by_turn_summary),
                     onClick = {
                         onOpenSettingsSection(MapToolFeatureSettingsSection.GENERAL_TURN_BY_TURN)
@@ -504,13 +497,7 @@ internal fun mapToolsSettingsPanel(
                         onOpenSettingsSection(MapToolFeatureSettingsSection.GENERAL_GPS)
                     },
                 )
-                MapToolsSettingsSection(
-                    title = stringResource(R.string.map_tools_maps_compass_heading),
-                    summary = stringResource(R.string.map_tools_maps_compass_summary),
-                    onClick = {
-                        onOpenSettingsSection(MapToolFeatureSettingsSection.GENERAL_COMPASS)
-                    },
-                )
+                MapToolsCompassAndWeatherRows(onOpenSettingsSection)
                 Text(
                     text = stringResource(R.string.map_tools_settings_library_heading),
                     modifier = Modifier.padding(top = 12.dp),
@@ -577,7 +564,7 @@ internal fun mapToolsSettingsPanel(
         MapToolFeatureSettingsSection.GENERAL_COMPASS ->
             MapToolPanelColumn { compassSettingsContent() }
 
-        else -> MapToolsActivitySettingsPages(section, state, onOpenSettingsSection)
+        else -> MapToolsActivitySettingsPages(section, state, onOpenSettingsSection, onSettingsChanged)
     }
 }
 
@@ -597,37 +584,8 @@ private fun MapToolsActivitySettings(
         options = activityOptions,
         onSelect = { profile -> onSettingsChanged(settings.copy(activityProfile = profile)) },
     )
-    Text(stringResource(R.string.map_tools_settings_body_weight, settings.userWeightKg))
-    Slider(
-        value = settings.userWeightKg,
-        onValueChange = { value -> onSettingsChanged(settings.copy(userWeightKg = value)) },
-        valueRange = MIN_PHONE_USER_WEIGHT_KG..MAX_PHONE_USER_WEIGHT_KG,
-    )
-    // Same carried weight as the watch: "Backpack" for hiking, "Luggage" for cycling.
-    Text(
-        stringResource(
-            if (settings.activityProfile == PhoneActivityProfile.BIKE) {
-                R.string.map_tools_settings_luggage_weight
-            } else {
-                R.string.map_tools_settings_backpack_weight
-            },
-            settings.backpackWeightKg,
-        ),
-    )
-    Slider(
-        value = settings.backpackWeightKg,
-        onValueChange = { value -> onSettingsChanged(settings.copy(backpackWeightKg = value)) },
-        valueRange = MIN_PHONE_BACKPACK_WEIGHT_KG..MAX_PHONE_BACKPACK_WEIGHT_KG,
-    )
+    PhoneWeightSettings(settings, onSettingsChanged)
     PhoneRestingEnergySetting(settings, onSettingsChanged)
-    if (settings.activityProfile == PhoneActivityProfile.BIKE) {
-        Text(stringResource(R.string.map_tools_settings_bike_weight, settings.bikeWeightKg))
-        Slider(
-            value = settings.bikeWeightKg,
-            onValueChange = { value -> onSettingsChanged(settings.copy(bikeWeightKg = value)) },
-            valueRange = MIN_PHONE_BIKE_WEIGHT_KG..MAX_PHONE_BIKE_WEIGHT_KG,
-        )
-    }
     MapToolsMapSettingPicker(
         label = stringResource(R.string.map_tools_settings_units),
         selectedLabel = stringResource(settings.unitsLabelResource()),
@@ -639,6 +597,5 @@ private fun MapToolsActivitySettings(
         onSelect = { isMetric -> onSettingsChanged(settings.copy(isMetric = isMetric)) },
     )
     PhoneTimeFormatSetting(settings, onSettingsChanged)
-    PhoneWeatherModelSetting(settings, onSettingsChanged)
     PhoneLanguagePicker()
 }

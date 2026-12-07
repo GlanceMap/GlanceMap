@@ -133,6 +133,20 @@ class MapToolPanelStateTest {
     }
 
     @Test
+    fun layerLegendOpensInsideTheLayersPanelAndBackReturnsToLayers() {
+        val layers = PhoneMapUiState().selectTool(MapTool.LAYER)
+        val legend = layers.showMapLegend()
+        assertEquals(MapTool.LAYER, legend.toolPanel.activeTool)
+        assertEquals(layers.toolPanel.mode, legend.toolPanel.mode)
+        assertEquals(MapToolContentMode.FEATURE_SETTINGS, legend.toolPanel.contentMode)
+        assertEquals(MapToolFeatureSettingsSection.MAP_LEGEND, legend.toolPanel.featureSettingsSection)
+        assertEquals(layers.toolPanel, legend.toolPanel.back())
+        // Only Layers owns the legend.
+        val maps = PhoneMapUiState().selectTool(MapTool.MAPS)
+        assertEquals(maps, maps.showMapLegend())
+    }
+
+    @Test
     fun switchingToolsFromAFullPanelKeepsItFull() {
         val full = MapToolPanelState().select(MapTool.MAPS).expand()
 
@@ -395,6 +409,17 @@ class MapToolPanelStateTest {
         assertEquals(MapToolFeatureSettingsSection.GUIDANCE_ADVANCED, hikeAdvanced.featureSettingsSection)
         assertEquals(hikeSettings, hikeAdvanced.back())
 
+        val weather = settings.showFeatureSettingsSection(MapToolFeatureSettingsSection.GENERAL_WEATHER)
+        assertEquals(MapToolFeatureSettingsSection.GENERAL_WEATHER, weather.featureSettingsSection)
+        assertEquals(settings, weather.back())
+
+        // Best start opens from the Activity gear and from General's Activity settings; Back returns to each.
+        val hikeBestStart = hikeSettings.showFeatureSettingsSection(MapToolFeatureSettingsSection.HIKE_BEST_START)
+        assertEquals(MapToolFeatureSettingsSection.HIKE_BEST_START, hikeBestStart.featureSettingsSection)
+        assertEquals(hikeSettings, hikeBestStart.back())
+        val generalBestStart = settings.showFeatureSettingsSection(MapToolFeatureSettingsSection.HIKE_BEST_START)
+        assertEquals(MapToolFeatureSettingsSection.GENERAL_TURN_BY_TURN, generalBestStart.back().featureSettingsSection)
+
         val gpxSettings = MapToolPanelState().select(MapTool.GPX).showFeatureSettings()
         val creation = gpxSettings.showFeatureSettingsSection(MapToolFeatureSettingsSection.GPX_TOOLS)
         val routing = creation.showFeatureSettingsSection(MapToolFeatureSettingsSection.GPX_ROUTING_ADVANCED)
@@ -600,5 +625,25 @@ class MapToolPanelStateTest {
         assertFalse(options.contains(PhoneMapComparisonLayer.Online(PhoneOnlineMapSource.CYCLOSM)))
         assertTrue(options.contains(PhoneMapComparisonLayer.Online(PhoneOnlineMapSource.TRACESTRACK_TOPO)))
         assertTrue(options.contains(PhoneMapComparisonLayer.Online(PhoneOnlineMapSource.SATELLITE)))
+    }
+
+    @Test
+    fun panelSettingsPagesShowTheGeneralSettingsShortcut() {
+        val layers = PhoneMapUiState().selectTool(MapTool.LAYER)
+        val hike = PhoneMapUiState().selectTool(MapTool.HIKE)
+
+        assertFalse(layers.toolPanel.showsGeneralSettingsShortcut())
+        assertTrue(layers.showFeatureSettings().toolPanel.showsGeneralSettingsShortcut())
+        assertTrue(hike.showFeatureSettings().toolPanel.showsGeneralSettingsShortcut())
+        assertFalse(layers.showMapLegend().toolPanel.showsGeneralSettingsShortcut())
+
+        val general = hike.showFeatureSettings().openToolPage(MapTool.SETTINGS, featureSettings = false)
+        assertEquals(MapTool.SETTINGS, general.toolPanel.activeTool)
+        val generalSection =
+            general.copy(
+                toolPanel =
+                    general.toolPanel.showFeatureSettingsSection(MapToolFeatureSettingsSection.HIKE_BEST_START),
+            )
+        assertFalse(generalSection.toolPanel.showsGeneralSettingsShortcut())
     }
 }

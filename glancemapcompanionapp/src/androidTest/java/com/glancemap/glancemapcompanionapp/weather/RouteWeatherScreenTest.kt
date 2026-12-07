@@ -124,6 +124,23 @@ class RouteWeatherScreenTest {
     }
 
     @Test
+    fun headerGearOpensTheWeatherSettingsSheet() {
+        compose.setContent {
+            MaterialTheme {
+                RouteWeatherScreen(
+                    state = RouteWeatherScreenState("Lakeside", RouteWeatherUiState(forecast = testForecast())),
+                    onBack = {},
+                    sourceControls = WeatherSourceControls(onChoose = {}),
+                    onLoadWeather = {},
+                )
+            }
+        }
+        compose.onNodeWithContentDescription("Weather settings").performClick()
+        compose.onNodeWithText("Weather settings").assertIsDisplayed()
+        compose.onNodeWithText("Weather forecast", substring = true).assertIsDisplayed()
+    }
+
+    @Test
     fun weatherOffersHereAndMapOnly() {
         var current = 0
         var selected = 0
@@ -281,7 +298,7 @@ class RouteWeatherScreenTest {
             }
         }
         compose.onNodeWithText("Use map centre").performClick()
-        compose.onNodeWithText("Cancel").performClick()
+        compose.onNodeWithContentDescription("Close").performClick()
         compose.runOnIdle {
             assertEquals(1, selected)
             assertEquals(1, cancelled)

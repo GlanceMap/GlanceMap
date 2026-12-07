@@ -101,4 +101,7 @@
     <string name="weather_source_search">"Recherche"</string>
     <string name="weather_search_hint">"Ville ou lieu"</string>
     <string name="weather_search_online_off">"La recherche en ligne est désactivée. Activez-la dans les réglages pour trouver des lieux."</string>
+    <string name="weather_settings_title">Paramètres météo</string>
+    <string name="weather_settings_summary">Modèle de prévision</string>
+    <string name="weather_settings_intro">Les prévisions viennent d’Open-Meteo. Choisissez le modèle adapté à votre région ; Automatique complète les heures ou valeurs manquantes. Les unités suivent votre profil.</string>
 </resources>

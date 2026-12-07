@@ -41,6 +41,7 @@ internal enum class MapToolFeatureSettingsSection {
     MAP_DATA,
     MAP_ONLINE,
     MAP_DISPLAY,
+    MAP_LEGEND,
     MAP_TERRAIN,
     MAP_3D,
     GPX_SOURCES,
@@ -55,11 +56,13 @@ internal enum class MapToolFeatureSettingsSection {
     GENERAL_RECORDING_ADVANCED,
     GENERAL_ADVANCED,
     GUIDANCE_ADVANCED,
+    HIKE_BEST_START,
     GPX_ELEVATION_FILTER,
     GPX_ROUTING_ADVANCED,
     GENERAL_TURN_BY_TURN,
     GENERAL_GPS,
     GENERAL_COMPASS,
+    GENERAL_WEATHER,
 }
 
 /** Pure panel navigation state, deliberately separate from map renderer and content state. */
@@ -170,7 +173,7 @@ internal data class MapToolPanelState(
             MapTool.MAPS -> section in mapFeatureSettingsSections
             MapTool.GPX -> section in gpxFeatureSettingsSections
             MapTool.POI -> section in poiFeatureSettingsSections
-            MapTool.LAYER -> section == MapToolFeatureSettingsSection.MAP_DISPLAY
+            MapTool.LAYER -> section in layerFeatureSettingsSections
             MapTool.HIKE -> section in hikeFeatureSettingsSections
             MapTool.LIBRARY,
             MapTool.REC,
@@ -183,10 +186,13 @@ internal data class MapToolPanelState(
         val featureSettingsTools =
             setOf(MapTool.POI, MapTool.GPX, MapTool.MAPS, MapTool.LAYER, MapTool.HIKE, MapTool.SETTINGS)
         val libraryContentSettingsTools = setOf(MapTool.GPX, MapTool.POI, MapTool.MAPS)
+        val layerFeatureSettingsSections =
+            setOf(MapToolFeatureSettingsSection.MAP_DISPLAY, MapToolFeatureSettingsSection.MAP_LEGEND)
         val hikeFeatureSettingsSections =
             setOf(
                 MapToolFeatureSettingsSection.ROOT,
                 MapToolFeatureSettingsSection.GUIDANCE_ADVANCED,
+                MapToolFeatureSettingsSection.HIKE_BEST_START,
             )
         val mapFeatureSettingsSections =
             setOf(
@@ -222,12 +228,23 @@ internal data class MapToolPanelState(
                 MapToolFeatureSettingsSection.GENERAL_RECORDING_ADVANCED,
                 MapToolFeatureSettingsSection.GENERAL_ADVANCED,
                 MapToolFeatureSettingsSection.GUIDANCE_ADVANCED,
+                MapToolFeatureSettingsSection.HIKE_BEST_START,
                 MapToolFeatureSettingsSection.GENERAL_TURN_BY_TURN,
                 MapToolFeatureSettingsSection.GENERAL_GPS,
                 MapToolFeatureSettingsSection.GENERAL_COMPASS,
+                MapToolFeatureSettingsSection.GENERAL_WEATHER,
             )
     }
 }
+
+/**
+ * A panel's own settings pages (Library, Layers, Activity and the other tool settings) show a shortcut to
+ * General settings, as the watch does. General settings itself and the Layers legend do not.
+ */
+internal fun MapToolPanelState.showsGeneralSettingsShortcut(): Boolean =
+    contentMode == MapToolContentMode.FEATURE_SETTINGS &&
+        activeTool != MapTool.SETTINGS &&
+        featureSettingsSection != MapToolFeatureSettingsSection.MAP_LEGEND
 
 /** Back from a feature-settings page: parent folder, settings root, then the panel or map. */
 private fun MapToolPanelState.featureSettingsBack(): MapToolPanelState =
@@ -252,8 +269,9 @@ private fun MapToolPanelState.parentSettingsSection(): MapToolFeatureSettingsSec
         -> MapToolFeatureSettingsSection.GENERAL_RECORDING
         MapToolFeatureSettingsSection.GENERAL_DATA -> MapToolFeatureSettingsSection.GENERAL_ADVANCED
         MapToolFeatureSettingsSection.GPX_ROUTING_ADVANCED -> MapToolFeatureSettingsSection.GPX_TOOLS
-        MapToolFeatureSettingsSection.GUIDANCE_ADVANCED ->
-            MapToolFeatureSettingsSection.GENERAL_TURN_BY_TURN.takeIf { settingsTool == MapTool.SETTINGS }
+        MapToolFeatureSettingsSection.GUIDANCE_ADVANCED,
+        MapToolFeatureSettingsSection.HIKE_BEST_START,
+        -> MapToolFeatureSettingsSection.GENERAL_TURN_BY_TURN.takeIf { settingsTool == MapTool.SETTINGS }
         else -> null
     }
 
@@ -330,6 +348,12 @@ internal data class PhoneMapUiState(
     fun collapseTool(): PhoneMapUiState = copy(toolPanel = toolPanel.collapse())
 
     fun closeTool(): PhoneMapUiState = copy(toolPanel = toolPanel.close())
+
+    /** The Layers header legend button: the legend opens inside the Layers panel. */
+    fun showMapLegend(): PhoneMapUiState {
+        val legend = toolPanel.showFeatureSettingsSection(MapToolFeatureSettingsSection.MAP_LEGEND)
+        return copy(toolPanel = legend)
+    }
 
     /**
      * Back from a settings page's root. A content page opened from General settings (Maps,

@@ -200,4 +200,7 @@
     <string name="weather_source_search">Suche</string>
     <string name="weather_search_hint">Ort oder Stadt</string>
     <string name="weather_search_online_off">Die Online-Suche ist aus. Schalte sie in den Einstellungen ein, um Orte zu finden.</string>
+    <string name="weather_settings_title">Wettereinstellungen</string>
+    <string name="weather_settings_summary">Vorhersagemodell</string>
+    <string name="weather_settings_intro">Vorhersagen kommen von Open-Meteo. Wähle das Modell, das zu deiner Gegend passt; Automatisch ergänzt fehlende Stunden oder Werte. Die Einheiten folgen deinem Benutzerprofil.</string>
 </resources>

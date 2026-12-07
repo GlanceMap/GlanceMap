@@ -19,7 +19,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -40,6 +39,7 @@ import com.glancemap.glancemapcompanionapp.map.compass.*
 import com.glancemap.glancemapcompanionapp.map.controls.*
 import com.glancemap.glancemapcompanionapp.map.diagnostics.*
 import com.glancemap.glancemapcompanionapp.map.gestures.*
+import com.glancemap.glancemapcompanionapp.map.gestures.rememberCheckpointPick
 import com.glancemap.glancemapcompanionapp.map.gpx.*
 import com.glancemap.glancemapcompanionapp.map.guidance.*
 import com.glancemap.glancemapcompanionapp.map.layers.*
@@ -85,7 +85,7 @@ internal fun CompanionMapScreen(
     onPoiSourceVisibilityChanged: (String, Boolean) -> Unit,
     onRenamePoiSource: suspend (String, String) -> String,
     onDeletePoiSource: suspend (String) -> Unit,
-    onPoiDataChanged: () -> Unit,
+    onPoiDataChanged: (changedFileName: String?) -> Unit,
     onRenameRoute: suspend (String, String) -> Unit,
     onDeleteRoute: suspend (String) -> Unit,
     onRouteSaved: () -> Unit,
@@ -112,7 +112,6 @@ internal fun CompanionMapScreen(
     onMissionLongPress: (point: PhoneMapCoordinate, reachMeters: Double) -> Boolean = { _, _ -> false },
 ) {
     val context = LocalContext.current
-    val migrationTextResources = LocalResources.current
     val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
     val mapActive = isVisible && lifecycleState.isAtLeast(Lifecycle.State.RESUMED)
     val coroutineScope = rememberCoroutineScope()
@@ -231,6 +230,7 @@ internal fun CompanionMapScreen(
             mutableStateOf(initialTool?.let { initialState.openToolPage(it, initialToolSettings) } ?: initialState)
         }
     var mapUiState by mapUiStateSlot
+    val hikeRouteOnMap = mapUiState.contentVisibility.gpxTracks && hikeTrackEnabled
     val mapSettingsSlot = remember(mapSettingsPreferences) { mutableStateOf(mapSettingsPreferences.load()) }
     var mapSettings by mapSettingsSlot
     val terrainPreviewSlot = remember { mutableStateOf<PhoneWorldWindPreview?>(null) }
@@ -315,7 +315,7 @@ internal fun CompanionMapScreen(
         PhoneMapRendererCatalog.providerForOnlineSource(selectedOnlineSource)
             ?: PhoneMapRendererCatalog.mainOnlineRasterProvider
     val onlineGestureStateSlot = remember { mutableStateOf(PhoneOnlineGestureState()) }
-    val generalSettingsSlot = remember(generalSettingsPreferences) { mutableStateOf(generalSettingsPreferences.load()) }
+    val generalSettingsSlot = rememberPhoneGeneralSettingsSlot(generalSettingsPreferences)
     var generalSettings by generalSettingsSlot
     val compassSettingsSlot = remember(compassSettingsPreferences) { mutableStateOf(compassSettingsPreferences.load()) }
     var compassSettings by compassSettingsSlot
@@ -482,7 +482,7 @@ internal fun CompanionMapScreen(
     }
     val onMeasurementDragChanged: (Int?) -> Unit = { draggedMeasurementEndpoint = it }
     val pointSelectionMarkers =
-        phoneMapPointSelectionMarkers(poiCreationPoint, routeToolsState) +
+        phoneMapPointSelectionMarkers(poiCreationPoint, routeToolsState) + pickedStart.markers(mapSettings) +
             phoneMapDistanceMeasurementMarkers(distanceMeasurement, draggedMeasurementEndpoint) +
             listOfNotNull(
                 (
@@ -497,9 +497,7 @@ internal fun CompanionMapScreen(
                 },
             ) +
             remember(hikeUi.model, hikeUi.plan, mapUiState.contentVisibility.gpxTracks, hikeTrackEnabled) {
-                if (mapUiState.contentVisibility.gpxTracks &&
-                    hikeTrackEnabled
-                ) {
+                if (hikeRouteOnMap) {
                     phoneHikeMapMarkers(hikeUi)
                 } else {
                     emptyList()
@@ -915,7 +913,7 @@ internal fun CompanionMapScreen(
             hasElevationData = withContext(Dispatchers.IO) { elevationStore.hasData() }
             terrainDataVersion += 1L
             elevationRepository.invalidate()
-            onPoiDataChanged()
+            onPoiDataChanged(null)
         }
     }
     LaunchedEffect(
@@ -1027,7 +1025,7 @@ internal fun CompanionMapScreen(
                 ),
             operations = PhoneMapStorageOperations(context, bundleViewModel, fileTransferViewModel),
             onDataChanged = {
-                onPoiDataChanged()
+                onPoiDataChanged(null)
                 onRouteSaved()
             },
             switchToOffline = switchToOfflineMap,
@@ -1291,6 +1289,7 @@ internal fun CompanionMapScreen(
             )
         }
     }
+    val checkpointPick = rememberCheckpointPick(hikeController, hikeUi, mapUiState.source, mapSettings)
     val onMapTap: (PhoneMapCoordinate) -> Unit = { point ->
         handlePhoneMapTap(
             point,
@@ -1315,7 +1314,7 @@ internal fun CompanionMapScreen(
                 poiCreation = { poiCreationActive },
                 routeToolsOpen = { routeToolsState.isOpen },
                 selectWeather = { onWeatherPointSelected(it, null) },
-                selectCheckpointPoint = { hikeController?.checkpointAt(GeoPoint(it.latitude, it.longitude)) },
+                selectCheckpointPoint = checkpointPick::tap,
                 selectDiscoveryPoint = onSelectDiscoveryPoint,
                 selectPoiPoint = onSelectPoiPoint,
                 selectRoutePoint = onSelectRoutePoint,
@@ -1335,6 +1334,7 @@ internal fun CompanionMapScreen(
         )
     }
     val onMapFeatureTap: (PhoneOfflineMapFeatureQuery) -> Unit = { query ->
+        checkpointPick.featureTap(query)
         interactionState.identifyFeature(
             scope = coroutineScope,
             query = query,
@@ -1350,12 +1350,10 @@ internal fun CompanionMapScreen(
                 discoveryPicking = { discoveryPickingPoint },
                 poiCreation = { poiCreationActive },
                 selectWeather = onWeatherPointSelected,
-                selectCheckpoint = { point, label, id ->
-                    hikeController?.checkpointAt(point, label, id, requireOnRoute = false)
-                },
+                selectCheckpoint = checkpointPick::pickPoi,
                 selectDiscovery = onSelectDiscoveryPoint,
                 selectPoiPoint = onSelectPoiPoint,
-                showPoi = interactionState::selectPoi,
+                showPoi = { interactionState.showPoi(it, hikeUi.plan?.checkpoints.orEmpty()) },
             ),
         )
     }
@@ -1730,7 +1728,7 @@ internal fun CompanionMapScreen(
         PhonePoiCreationCoordinator(
             slots = poiCreationSlots,
             create = { point, name -> userPoiStore.create(point.latitude, point.longitude, name) },
-            onCreated = onPoiDataChanged,
+            onCreated = { onPoiDataChanged(PhoneMapUserPoiStore.USER_POI_FILE_NAME) },
             onCoordinatesSelected = { point ->
                 hasFittedGpxOverlay = true
                 if (comparisonOwnsFollowAndCommands) {
@@ -1762,7 +1760,7 @@ internal fun CompanionMapScreen(
                     onDismiss = poiCreation::dismiss,
                     onImportFile = { uri ->
                         poiCreationDialogVisible = false
-                        coroutineScope.launchPhonePoiFileImport(context, uri, onPoiDataChanged)
+                        coroutineScope.launchPhonePoiFileImport(context, uri) { onPoiDataChanged(null) }
                     },
                 ),
         )
@@ -1836,7 +1834,6 @@ internal fun CompanionMapScreen(
                 tool = tool,
                 state = toolsState,
                 contentMode = mapUiState.toolPanel.contentMode,
-                resources = migrationTextResources,
                 actions =
                     PhoneMapToolHeaderActions(
                         onGeneralSettingsChanged = { settings ->
@@ -1844,7 +1841,7 @@ internal fun CompanionMapScreen(
                         },
                         hikeHeaderAction = hikeHeaderAction,
                         libraryHeaderContent = libraryHeaderContent,
-                        onMapLegend = navigation.onMapLegend,
+                        onMapLegend = { mapUiState = mapUiState.showMapLegend() },
                         onRouteToolSettings = routeToolsActions.onOpenSettings,
                         onEnterFullscreen = fullscreen::enterFromLayers,
                     ),
@@ -1988,7 +1985,7 @@ internal fun CompanionMapScreen(
                     cameraState = cameraState,
                     gpx = gpxOverlayState,
                     routeAnalysis = routeAnalysis,
-                    pointSelectionMarkers = pointSelectionMarkers,
+                    pointSelectionMarkers = gpxOverlayState.endpointMarkers + pointSelectionMarkers,
                     distanceMeasurement = distanceMeasurement,
                     pois = pois,
                     poiSettings = poiSettings,
@@ -2237,6 +2234,7 @@ internal fun CompanionMapScreen(
                             isMetric = generalSettings.isMetric,
                             hikeController = hikeController,
                             hike = hikeUi,
+                            routeOnMap = hikeRouteOnMap,
                             camera = mapCamera,
                             viewport = { hikeMapViewport },
                         ),
@@ -2249,7 +2247,7 @@ internal fun CompanionMapScreen(
                                     poiNameInputSlot,
                                     mapUiStateSlot,
                                 ),
-                            checkpoint = selectedCheckpointIdSlot,
+                            checkpoint = interactionState.checkpointSelection,
                         ),
                     navigate = navigateToOfflineFeature,
                     selectPoint = onSelectPoiPoint,
@@ -2400,7 +2398,7 @@ internal fun CompanionMapScreen(
                             saveMapSettings = mapSettingsPreferences::save,
                             mapSettings = mapSettingsSlot,
                             settingsPage = settingsPage,
-                            onOpenSettings = navigation.onOpenSettings,
+                            navigation = navigation,
                             saveGeneralSettings = generalSettingsPreferences::save,
                             generalSettings = generalSettingsSlot,
                             openBundleDownload = {

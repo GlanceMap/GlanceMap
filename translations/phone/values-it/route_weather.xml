@@ -134,4 +134,7 @@
     <string name="weather_source_search">Cerca</string>
     <string name="weather_search_hint">Città o luogo</string>
     <string name="weather_search_online_off">La ricerca online è disattivata. Attivala nelle Impostazioni per trovare luoghi.</string>
+    <string name="weather_settings_title">Impostazioni meteo</string>
+    <string name="weather_settings_summary">Modello di previsione</string>
+    <string name="weather_settings_intro">Le previsioni provengono da Open-Meteo. Scegli il modello adatto alla tua zona; Automatico completa ore o valori mancanti. Le unità seguono il tuo profilo.</string>
 </resources>

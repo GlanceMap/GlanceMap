@@ -465,8 +465,9 @@
     <string name="hike_checkpoint_route_time">Los tiempos siguen el GPX, excluyendo cualquier desvío a un lugar cercano.</string>
 
     <string name="hike_checkpoints">Checkpoints</string>
+    <plurals name="hike_checkpoint_count"><item quantity="one">%1$d checkpoint</item><item quantity="other">%1$d checkpoints</item></plurals>
 
-    <string name="hike_choose_route">No hay actividad abierta. Pulse un GPX en la Biblioteca, o utilice + arriba, para abrir uno.</string>
+    <string name="hike_choose_route">Pulse un GPX en la Biblioteca, o utilice + arriba, para abrir una.</string>
 
     <string name="hike_close_tab">Cerrar ficha de actividad</string>
 
@@ -1312,6 +1313,8 @@
     <string name="map_checkpoint_eta">ETA</string>
 
     <string name="map_checkpoint_number">Checkpoint %1$d</string>
+    <string name="map_checkpoint_altitude">alt. %1$s</string>
+    <string name="map_checkpoint_place_details">Detalles del lugar</string>
 
     <string name="map_checkpoint_off_route_hint">Distancia en vivo y retorno de ETA cuando vuelvas a la GPX.</string>
 
@@ -1875,6 +1878,7 @@
     <string name="map_tool_action_expand_content_description">Ampliar el panel de herramientas de mapa</string>
 
     <string name="map_tool_action_settings_content_description">Configuración de la herramienta Abrir mapa</string>
+    <string name="map_tool_action_general_settings_content_description">Abrir los ajustes generales</string>
 
     <string name="map_tool_action_split_size">Restaurar el tamaño del panel (%1$d%%)</string>
 
@@ -1908,11 +1912,11 @@
 
     <string name="map_tool_size_percent">Tamaño del panel: %1$d%%</string>
 
-    <string name="map_tools_gpx_downhill_rate">Tasa de descenso: %1$d m/h</string>
+    <string name="map_tools_gpx_downhill_rate">Ritmo de bajada</string>
 
     <string name="map_tools_gpx_empty">No hay archivos GPX disponibles.</string>
 
-    <string name="map_tools_gpx_flat_speed">Velocidad plana: %1$.1f %2$s</string>
+    <string name="map_tools_gpx_flat_speed">Velocidad en llano</string>
 
 
 
@@ -1959,7 +1963,7 @@
 
     <string name="map_tools_gpx_track_width_value">Ancho de pista: %1$d dp</string>
 
-    <string name="map_tools_gpx_uphill_rate">Tasa de subida: %1$d m/h</string>
+    <string name="map_tools_gpx_uphill_rate">Ritmo de subida</string>
 
 
     <string name="map_tools_maps_active_heading">Mapa activo</string>
@@ -2088,14 +2092,18 @@
 
     <string name="map_tools_settings_activity_summary">%1$s · pesos y entradas de enrutamiento</string>
 
-    <string name="map_tools_settings_backpack_weight">Peso de la mochila: %1$.1f kg</string>
-    <string name="map_tools_settings_resting_kcal">Energía en reposo: %1$,d kcal / día</string>
-    <string name="map_tools_settings_resting_kcal_auto">Energía en reposo: ≈ %1$,d kcal / día (según el peso)</string>
+    <string name="map_tools_settings_backpack_weight">Peso de la mochila</string>
+    <string name="map_tools_settings_resting_kcal">Energía en reposo</string>
+    <string name="map_tools_settings_resting_kcal_auto">Estimada según el peso</string>
     <string name="map_tools_settings_resting_kcal_reset">Usar la estimación según el peso</string>
+    <string name="map_tools_settings_resting_kcal_unit">kcal/día</string>
+    <string name="map_tools_number_decrease">Reducir (%1$s)</string>
+    <string name="map_tools_number_increase">Aumentar (%1$s)</string>
+    <string name="map_tools_number_range">Introduce un valor entre %1$s y %2$s %3$s</string>
 
-    <string name="map_tools_settings_bike_weight">Peso de bicicleta: %1$.1f kg</string>
+    <string name="map_tools_settings_bike_weight">Peso de la bicicleta</string>
 
-    <string name="map_tools_settings_body_weight">Peso corporal: %1$.1f kg</string>
+    <string name="map_tools_settings_body_weight">Peso corporal</string>
 
     <string name="map_tools_settings_clear_cache">Cacheta limpia</string>
 
@@ -2771,9 +2779,7 @@
 
     <string name="phone_rec_auto_pause">Autopágina para %1$s</string>
 
-    <string name="phone_rec_backpack_weight">Peso del paquete: %1$d kg</string>
 
-    <string name="phone_rec_bike_weight">Peso de bicicleta: %1$d kg</string>
 
     <string name="phone_rec_discard_message">Este registro y su borrador de recuperación serán eliminados.</string>
 
@@ -2875,7 +2881,6 @@
 
     <string name="phone_rec_time_format">%1$02d:%2$02d:%3$02d</string>
 
-    <string name="phone_rec_user_weight">Peso corporal: %1$d kg</string>
 
     <string name="phone_rec_vibration_every_distance">Cada %1$s</string>
 

@@ -134,4 +134,7 @@
     <string name="weather_model_meteoswiss">MeteoSwiss</string>
     <string name="weather_model_meteoswiss_hint">detallado en Suiza</string>
     <string name="weather_data_by_open_meteo_model">Datos meteorológicos de Open-Meteo.com · %1$s</string>
+    <string name="weather_settings_title">Ajustes del tiempo</string>
+    <string name="weather_settings_summary">Modelo de previsión</string>
+    <string name="weather_settings_intro">Las previsiones vienen de Open-Meteo. Elige el modelo que mejor se adapte a tu zona; Automático completa las horas o valores que falten. Las unidades siguen tu perfil.</string>
 </resources>

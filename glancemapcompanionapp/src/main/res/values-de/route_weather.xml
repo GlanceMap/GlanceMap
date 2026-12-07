@@ -200,4 +200,7 @@
     <string name="weather_model_meteoswiss">MeteoSchweiz</string>
     <string name="weather_model_meteoswiss_hint">detailliert in der Schweiz</string>
     <string name="weather_data_by_open_meteo_model">Wetterdaten von Open-Meteo.com · %1$s</string>
+    <string name="weather_settings_title">Wettereinstellungen</string>
+    <string name="weather_settings_summary">Vorhersagemodell</string>
+    <string name="weather_settings_intro">Vorhersagen kommen von Open-Meteo. Wähle das Modell, das zu deiner Gegend passt; Automatisch ergänzt fehlende Stunden oder Werte. Die Einheiten folgen deinem Benutzerprofil.</string>
 </resources>

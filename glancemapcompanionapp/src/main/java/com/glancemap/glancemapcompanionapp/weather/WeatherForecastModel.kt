@@ -1,6 +1,9 @@
 package com.glancemap.glancemapcompanionapp.weather
 
 import androidx.annotation.StringRes
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import com.glancemap.glancemapcompanionapp.R
 
 /**
@@ -48,8 +51,8 @@ internal enum class WeatherForecastModel(
 
 /** The chosen model, published by General settings like the clock format so providers need no context. */
 internal object WeatherForecastModelSelection {
-    @Volatile
-    var current: WeatherForecastModel = WeatherForecastModel.AUTOMATIC
+    /** Snapshot state, so screens holding a copy of General settings can follow a change made elsewhere. */
+    var current: WeatherForecastModel by mutableStateOf(WeatherForecastModel.AUTOMATIC)
         private set
 
     fun apply(model: WeatherForecastModel) {

@@ -209,6 +209,17 @@ Suffixes say what a composable is:
 - A function that builds a value from others is named after the value: `libraryGuidanceDraft()`,
   not `buildDraft()`.
 
+## Settings controls
+
+- A number whose exact value matters (speeds, vertical rates, weights, resting energy) uses
+  `PhoneNumberSetting` in `map/tools/PhoneNumberSetting.kt` (rules in `PhoneNumberSpec.kt`): − and + move one step, and the value can be
+  typed (dot or comma). A valid value in range saves as it is typed; out-of-range text shows the allowed
+  range and leaves the saved value alone. Keep sliders for visual settings judged by eye (opacity,
+  line width, label size).
+- A tool panel's own settings pages (Library, Layers, Activity and the other tools) show a General
+  settings icon in the panel header, so General is one tap away from any settings page, as on the watch.
+  `MapToolPanelState.showsGeneralSettingsShortcut()` decides where it shows.
+
 ## Limits
 
 Checked by `scripts/quality-gate.sh` and CI:

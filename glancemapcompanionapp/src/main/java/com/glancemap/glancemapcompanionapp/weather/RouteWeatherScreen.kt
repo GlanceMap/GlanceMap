@@ -16,6 +16,7 @@ import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
@@ -26,6 +27,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -45,6 +50,7 @@ internal fun RouteWeatherScreen(
     onLoadWeather: (Boolean) -> Unit,
     historyActions: WeatherHistoryActions = WeatherHistoryActions(),
 ) {
+    var settingsOpen by rememberSaveable { mutableStateOf(false) }
     Column(modifier = Modifier.fillMaxSize()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) {
@@ -58,6 +64,9 @@ internal fun RouteWeatherScreen(
                 modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.titleLarge,
             )
+            IconButton(onClick = { settingsOpen = true }) {
+                Icon(Icons.Default.Settings, stringResource(R.string.weather_settings_title))
+            }
             if (state.savedForecasts.isNotEmpty()) {
                 WeatherHistoryButton(state.savedForecasts, historyActions)
             }
@@ -80,6 +89,12 @@ internal fun RouteWeatherScreen(
                 RouteWeatherForecastContent(forecast, state.isSavedSnapshot)
             }
             WeatherAttribution(state.weather.forecast?.model)
+        }
+    }
+    if (settingsOpen) {
+        // A new model reloads the shown place; a saved snapshot or an empty page stays as it is.
+        WeatherSettingsSheet(onDismiss = { settingsOpen = false }) {
+            if (state.placeLabel != null && !state.isSavedSnapshot) onLoadWeather(true)
         }
     }
 }

@@ -101,4 +101,7 @@
     <string name="weather_model_meteoswiss">MeteoSwiss</string>
     <string name="weather_model_meteoswiss_hint">detailed in Switzerland</string>
     <string name="weather_data_by_open_meteo_model">Weather data by Open-Meteo.com · %1$s</string>
+    <string name="weather_settings_title">Weather settings</string>
+    <string name="weather_settings_summary">Forecast model</string>
+    <string name="weather_settings_intro">Forecasts come from Open-Meteo. Pick the model that suits your area; Automatic fills any hours or values it lacks. Units follow your user profile.</string>
 </resources>

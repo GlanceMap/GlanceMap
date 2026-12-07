@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -15,11 +14,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.gpx.MAX_PHONE_GPX_DOWNHILL_VERTICAL_METERS_PER_HOUR
-import com.glancemap.glancemapcompanionapp.map.gpx.MAX_PHONE_GPX_FLAT_SPEED_METERS_PER_SECOND
-import com.glancemap.glancemapcompanionapp.map.gpx.MAX_PHONE_GPX_UPHILL_VERTICAL_METERS_PER_HOUR
-import com.glancemap.glancemapcompanionapp.map.gpx.MIN_PHONE_GPX_FLAT_SPEED_METERS_PER_SECOND
-import com.glancemap.glancemapcompanionapp.map.gpx.MIN_PHONE_GPX_VERTICAL_METERS_PER_HOUR
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneGpxAdvancedRoutingSettings
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneGpxElevationFilterSettings
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneGpxFolderError
@@ -31,12 +25,6 @@ import com.glancemap.glancemapcompanionapp.map.layers.summary
 import com.glancemap.glancemapcompanionapp.map.source.PhoneSourceFolder
 import com.glancemap.glancemapcompanionapp.map.source.rememberPhoneSourceFolderFileCount
 import com.glancemap.glancemapcompanionapp.map.source.rememberPhoneSourceFolderPath
-import kotlin.math.roundToInt
-
-private const val KMPH_TO_MPS = 1f / 3.6f
-private const val MPS_TO_KMPH = 3.6f
-private const val MPS_TO_MPH = 2.2369363f
-private const val MPH_TO_MPS = 1f / MPS_TO_MPH
 
 @Composable
 internal fun MapToolsGpxSettingsPanel(
@@ -182,39 +170,7 @@ private fun MapToolsGpxAnalysisSettings(
         checked = settings.inspectionEnabled,
         onCheckedChange = { enabled -> onSettingsChanged(settings.copy(inspectionEnabled = enabled)) },
     )
-    val minDisplaySpeed =
-        if (isMetric) {
-            MIN_PHONE_GPX_FLAT_SPEED_METERS_PER_SECOND * MPS_TO_KMPH
-        } else {
-            MIN_PHONE_GPX_FLAT_SPEED_METERS_PER_SECOND * MPS_TO_MPH
-        }
-    val maxDisplaySpeed =
-        if (isMetric) {
-            MAX_PHONE_GPX_FLAT_SPEED_METERS_PER_SECOND * MPS_TO_KMPH
-        } else {
-            MAX_PHONE_GPX_FLAT_SPEED_METERS_PER_SECOND * MPS_TO_MPH
-        }
-    val displaySpeed =
-        if (isMetric) {
-            settings.flatSpeedMetersPerSecond * MPS_TO_KMPH
-        } else {
-            settings.flatSpeedMetersPerSecond * MPS_TO_MPH
-        }.coerceIn(minDisplaySpeed, maxDisplaySpeed)
-    val displayUnit = if (isMetric) "km/h" else "mph"
-    Text(stringResource(R.string.map_tools_gpx_flat_speed, displaySpeed, displayUnit))
-    Slider(
-        value = displaySpeed,
-        onValueChange = { rawValue ->
-            val displayValue =
-                (rawValue / 0.1f).roundToInt() *
-                    0.1f
-                        .coerceIn(minDisplaySpeed, maxDisplaySpeed)
-            val speedMps = if (isMetric) displayValue * KMPH_TO_MPS else displayValue * MPH_TO_MPS
-            onSettingsChanged(settings.copy(flatSpeedMetersPerSecond = speedMps))
-        },
-        valueRange = minDisplaySpeed..maxDisplaySpeed,
-        modifier = Modifier.fillMaxWidth(),
-    )
+    PhoneFlatSpeedSetting(settings, isMetric, onSettingsChanged)
     MapToolsMapsToggle(
         label = stringResource(R.string.map_tools_gpx_stamina_adjustment),
         checked = settings.staminaAdjustmentEnabled,
@@ -225,36 +181,7 @@ private fun MapToolsGpxAnalysisSettings(
         checked = settings.advancedEtaEnabled,
         onCheckedChange = { enabled -> onSettingsChanged(settings.copy(advancedEtaEnabled = enabled)) },
     )
-    if (settings.advancedEtaEnabled) {
-        Text(
-            stringResource(
-                R.string.map_tools_gpx_uphill_rate,
-                settings.uphillVerticalMetersPerHour.roundToInt(),
-            ),
-        )
-        Slider(
-            value = settings.uphillVerticalMetersPerHour,
-            onValueChange = { value ->
-                onSettingsChanged(settings.copy(uphillVerticalMetersPerHour = value))
-            },
-            valueRange = MIN_PHONE_GPX_VERTICAL_METERS_PER_HOUR..MAX_PHONE_GPX_UPHILL_VERTICAL_METERS_PER_HOUR,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Text(
-            stringResource(
-                R.string.map_tools_gpx_downhill_rate,
-                settings.downhillVerticalMetersPerHour.roundToInt(),
-            ),
-        )
-        Slider(
-            value = settings.downhillVerticalMetersPerHour,
-            onValueChange = { value ->
-                onSettingsChanged(settings.copy(downhillVerticalMetersPerHour = value))
-            },
-            valueRange = MIN_PHONE_GPX_VERTICAL_METERS_PER_HOUR..MAX_PHONE_GPX_DOWNHILL_VERTICAL_METERS_PER_HOUR,
-            modifier = Modifier.fillMaxWidth(),
-        )
-    }
+    if (settings.advancedEtaEnabled) PhoneVerticalRateSettings(settings, onSettingsChanged)
 }
 
 private fun PhoneGpxFolderError.messageResource(): Int =

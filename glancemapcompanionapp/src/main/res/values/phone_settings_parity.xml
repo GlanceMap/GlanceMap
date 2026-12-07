@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="phone_settings_turn_by_turn">Turn-by-turn settings</string>
-    <string name="phone_settings_turn_by_turn_summary">Voice and vibration alerts</string>
+    <string name="phone_settings_turn_by_turn_summary">Voice and vibration alerts, best start</string>
     <string name="phone_rec_distance_vibration">Distance vibration</string>
     <string name="phone_rec_time_vibration">Time vibration</string>
     <string name="phone_rec_with_guidance">REC with guidance</string>
@@ -23,6 +23,7 @@
     <string name="phone_guidance_metric_value">%1$s: %2$s</string>
     <string name="phone_guidance_progress_value">%1$d%%</string>
     <string name="phone_map_show_time">Show time on map</string>
+    <string name="phone_map_offline_feature_tap">Tap offline map features for details</string>
     <string name="phone_map_time_format">Time format</string>
     <string name="phone_map_time_24">24-hour</string>
     <string name="phone_map_time_12">12-hour</string>
@@ -96,6 +97,7 @@
     <string name="phone_route_flatter">Flatter routes</string>
     <string name="phone_route_forest">Prefer forest paths</string>
     <string name="phone_route_ferries">Allow ferries</string>
+    <string name="phone_route_live_online_fallback">Live routing online fallback</string>
     <string name="phone_route_advanced_hike">Advanced hike routing</string>
     <string name="phone_route_marked">Marked hiking routes</string>
     <string name="phone_route_paths">Path preference</string>
@@ -129,8 +131,7 @@
     <string name="phone_rec_source">Source</string>
     <string name="phone_rec_source_summary">GPS, DEM &amp; sensors</string>
     <string name="phone_rec_advanced_summary">Smoothing, progress vibration</string>
-    <string name="map_tools_settings_luggage_weight">Luggage weight: %1$.1f kg</string>
-    <string name="phone_rec_luggage_weight">Luggage weight: %1$d kg</string>
+    <string name="map_tools_settings_luggage_weight">Luggage weight</string>
     <string name="phone_settings_advanced_general_summary">Storage, cache and reset</string>
     <string name="phone_guidance_advanced_summary">Route start, turn alerts, off-route, screen-off saver</string>
     <string name="phone_gpx_advanced_filter_folder_summary">Ascent and descent filter</string>

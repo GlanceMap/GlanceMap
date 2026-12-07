@@ -988,6 +988,7 @@ Pourquoi cela serait utile :
     <string name="hike_close_tab">Fermer l’onglet d’activité</string>
     <string name="hike_checkpoint">Étape</string>
     <string name="hike_checkpoints">Étapes</string>
+    <plurals name="hike_checkpoint_count"><item quantity="one">%1$d étape</item><item quantity="other">%1$d étapes</item></plurals>
     <string name="hike_checkpoint_default">Étape %1$d</string>
     <string name="hike_add_checkpoint">Ajouter une étape</string>
     <string name="hike_checkpoint_name">Nom</string>
@@ -1012,7 +1013,7 @@ Pourquoi cela serait utile :
     <string name="hike_replace_today_title">Arrêter le guidage du téléphone ?</string>
     <string name="hike_replace_today_message">Le guidage du téléphone suit l’activité du jour actuelle et s’arrêtera. Cette activité restera ouverte dans un onglet. REC et le guidage de la montre continueront séparément.</string>
     <string name="hike_replace_today">Utiliser comme activité du jour</string>
-    <string name="hike_choose_route">Aucune activité ouverte. Touchez un GPX dans la bibliothèque ou utilisez + ci-dessus pour en ouvrir un.</string>
+    <string name="hike_choose_route">Touchez un GPX dans la bibliothèque ou utilisez + ci-dessus pour en ouvrir une.</string>
     <string name="hike_route_details">Actions et détails de l’itinéraire</string>
     <string name="hike_checkpoint_leg">%1$s → %2$s · %3$s · %4$s</string>
     <string name="hike_times_estimated">Les temps de marche utilisent les paramètres d’allure de votre GPX. Les pauses prévues influent sur l’heure d’arrivée et la météo.</string>
@@ -1240,6 +1241,7 @@ Pourquoi cela serait utile :
     <string name="map_tool_size_full_screen">Taille du panneau : plein écran</string>
     <string name="map_tool_size_percent">Taille du panneau : %1$d%%</string>
     <string name="map_tool_action_settings_content_description">Ouvrir les paramètres des outils de la carte</string>
+    <string name="map_tool_action_general_settings_content_description">Ouvrir les paramètres généraux</string>
     <string name="map_source_capability">Altitude : %1$s · Itinéraire : %2$s</string>
     <string name="map_source_capability_available">disponible</string>
     <string name="map_source_capability_missing">indisponible</string>
@@ -1412,6 +1414,8 @@ Pourquoi cela serait utile :
     <string name="map_popup_clear">Effacer</string>
     <string name="map_popup_search_result">Résultat de recherche</string>
     <string name="map_checkpoint_number">Étape %1$d</string>
+    <string name="map_checkpoint_altitude">alt. %1$s</string>
+    <string name="map_checkpoint_place_details">Détails du lieu</string>
     <string name="map_checkpoint_distance">Distance</string>
     <string name="map_checkpoint_climb">Montée</string>
     <string name="map_checkpoint_climb_value">↑ %1$s ↓ %2$s</string>
@@ -1471,9 +1475,9 @@ Pourquoi cela serait utile :
     <string name="map_tools_gpx_settings_folder_permission_lost">L’accès au dossier GPX est indisponible. Sélectionnez-le à nouveau.</string>
     <string name="map_tools_gpx_settings_folder_scan_failed">Impossible d’analyser le dossier GPX.</string>
     <string name="map_tools_gpx_settings_analysis_heading">Analyse GPX et heure d’arrivée estimée</string>
-    <string name="map_tools_gpx_flat_speed">Vitesse sur terrain plat : %1$.1f %2$s</string>
-    <string name="map_tools_gpx_uphill_rate">Vitesse de montée : %1$d m/h</string>
-    <string name="map_tools_gpx_downhill_rate">Vitesse de descente : %1$d m/h</string>
+    <string name="map_tools_gpx_flat_speed">Vitesse sur terrain plat</string>
+    <string name="map_tools_gpx_uphill_rate">Vitesse de montée</string>
+    <string name="map_tools_gpx_downhill_rate">Vitesse de descente</string>
     <string name="map_tools_gpx_stamina_adjustment">Ajustement de l’endurance sur les longs itinéraires</string>
     <string name="map_tools_gpx_track_color">Couleur de la trace</string>
     <string name="map_tools_gpx_track_width_value">Largeur de la trace : %1$d dp</string>
@@ -1547,12 +1551,16 @@ Pourquoi cela serait utile :
     <string name="map_tools_settings_switch_to_metric">Passer aux unités métriques</string>
     <string name="map_tools_settings_activity_profile">Profil d’activité</string>
     <string name="map_tools_settings_activity_summary">%1$s · poids et paramètres de calcul d’itinéraire</string>
-    <string name="map_tools_settings_body_weight">Poids : %1$.1f kg</string>
-    <string name="map_tools_settings_backpack_weight">Poids du sac à dos : %1$.1f kg</string>
-    <string name="map_tools_settings_resting_kcal">Énergie au repos : %1$,d kcal / jour</string>
-    <string name="map_tools_settings_resting_kcal_auto">Énergie au repos : ≈ %1$,d kcal / jour (selon le poids)</string>
+    <string name="map_tools_settings_body_weight">Poids</string>
+    <string name="map_tools_settings_backpack_weight">Poids du sac à dos</string>
+    <string name="map_tools_settings_resting_kcal">Énergie au repos</string>
+    <string name="map_tools_settings_resting_kcal_auto">Estimée d\'après le poids</string>
     <string name="map_tools_settings_resting_kcal_reset">Utiliser l’estimation selon le poids</string>
-    <string name="map_tools_settings_bike_weight">Poids du vélo : %1$.1f kg</string>
+    <string name="map_tools_settings_resting_kcal_unit">kcal/jour</string>
+    <string name="map_tools_number_decrease">Diminuer (%1$s)</string>
+    <string name="map_tools_number_increase">Augmenter (%1$s)</string>
+    <string name="map_tools_number_range">Saisissez une valeur entre %1$s et %2$s %3$s</string>
+    <string name="map_tools_settings_bike_weight">Poids du vélo</string>
     <string name="map_tools_settings_sensors_heading">Capacités des capteurs</string>
     <string name="map_tools_settings_sensor_available">Disponible</string>
     <string name="phone_rec_save">Enregistrer l’activité</string>
@@ -1597,9 +1605,6 @@ Pourquoi cela serait utile :
     <string name="phone_rec_imperial_units">Unités impériales</string>
     <string name="phone_rec_weights">Poids : utilisateur %1$d kg · sac %2$d kg · vélo %3$d kg</string>
     <string name="phone_rec_weights_title">Poids pour l’activité</string>
-    <string name="phone_rec_user_weight">Poids : %1$d kg</string>
-    <string name="phone_rec_backpack_weight">Poids du sac : %1$d kg</string>
-    <string name="phone_rec_bike_weight">Poids du vélo : %1$d kg</string>
     <string name="phone_rec_elevation_auto">Automatique</string>
     <string name="phone_rec_elevation_dem">MNT local</string>
     <string name="phone_rec_elevation_gps">Altitude GPS</string>

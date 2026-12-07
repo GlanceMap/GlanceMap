@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="phone_settings_turn_by_turn">Ustawienia nawigacji zakręt po zakręcie</string>
-    <string name="phone_settings_turn_by_turn_summary">Komunikaty głosowe i wibracje</string>
+    <string name="phone_settings_turn_by_turn_summary">Komunikaty głosowe i wibracje, najlepsze wyjście</string>
     <string name="phone_rec_distance_vibration">Wibracja co dystans</string>
     <string name="phone_rec_time_vibration">Wibracja co czas</string>
     <string name="phone_rec_with_guidance">REC z prowadzeniem</string>
@@ -23,6 +23,7 @@
     <string name="phone_guidance_metric_value">%1$s: %2$s</string>
     <string name="phone_guidance_progress_value">%1$d%%</string>
     <string name="phone_map_show_time">Pokaż godzinę na mapie</string>
+    <string name="phone_map_offline_feature_tap">Dotknij elementów mapy offline, aby zobaczyć szczegóły</string>
     <string name="phone_map_time_format">Format godziny</string>
     <string name="phone_map_time_24">24-godzinny</string>
     <string name="phone_map_time_12">12-godzinny</string>
@@ -96,6 +97,7 @@
     <string name="phone_route_flatter">Bardziej płaskie trasy</string>
     <string name="phone_route_forest">Preferuj leśne ścieżki</string>
     <string name="phone_route_ferries">Zezwalaj na promy</string>
+    <string name="phone_route_live_online_fallback">Tryb awaryjny online dla wyznaczania trasy na żywo</string>
     <string name="phone_route_advanced_hike">Zaawansowane wyznaczanie tras pieszych</string>
     <string name="phone_route_marked">Oznakowane szlaki turystyczne</string>
     <string name="phone_route_paths">Preferencja ścieżek</string>
@@ -121,8 +123,7 @@
     <string name="phone_rec_source">Źródło</string>
     <string name="phone_rec_source_summary">GPS, DEM i czujniki</string>
     <string name="phone_rec_advanced_summary">Wygładzanie, wibracje postępu</string>
-    <string name="map_tools_settings_luggage_weight">Waga bagażu: %1$.1f kg</string>
-    <string name="phone_rec_luggage_weight">Waga bagażu: %1$d kg</string>
+    <string name="map_tools_settings_luggage_weight">Waga bagażu</string>
     <string name="phone_settings_advanced_general_summary">Pamięć, pamięć podręczna i resetowanie</string>
     <string name="phone_guidance_advanced_summary">Początek trasy, ostrzeżenia o zakrętach, zejście z trasy, oszczędzanie przy wyłączonym ekranie</string>
     <string name="phone_gpx_advanced_filter_folder_summary">Filtr podejść i zejść</string>

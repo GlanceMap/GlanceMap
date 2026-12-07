@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="phone_settings_turn_by_turn">Ajustes de giro a giro</string>
-    <string name="phone_settings_turn_by_turn_summary">Avisos por voz y vibración</string>
+    <string name="phone_settings_turn_by_turn_summary">Avisos por voz y vibración, mejor salida</string>
     <string name="phone_rec_distance_vibration">Vibración por distancia</string>
     <string name="phone_rec_time_vibration">Vibración por tiempo</string>
     <string name="phone_rec_with_guidance">REC con guiado</string>
@@ -23,6 +23,7 @@
     <string name="phone_guidance_metric_value">%1$s: %2$s</string>
     <string name="phone_guidance_progress_value">%1$d %%</string>
     <string name="phone_map_show_time">Mostrar la hora en el mapa</string>
+    <string name="phone_map_offline_feature_tap">Tocar elementos del mapa sin conexión para ver detalles</string>
     <string name="phone_map_time_format">Formato de hora</string>
     <string name="phone_map_time_24">24 horas</string>
     <string name="phone_map_time_12">12 horas</string>
@@ -96,6 +97,7 @@
     <string name="phone_route_flatter">Rutas más llanas</string>
     <string name="phone_route_forest">Preferir caminos forestales</string>
     <string name="phone_route_ferries">Permitir ferris</string>
+    <string name="phone_route_live_online_fallback">Alternativa en línea para la ruta en vivo</string>
     <string name="phone_route_advanced_hike">Rutas de senderismo avanzadas</string>
     <string name="phone_route_marked">Rutas de senderismo señalizadas</string>
     <string name="phone_route_paths">Preferencia de caminos</string>
@@ -121,8 +123,7 @@
     <string name="phone_rec_source">Fuente</string>
     <string name="phone_rec_source_summary">GPS, DEM y sensores</string>
     <string name="phone_rec_advanced_summary">Suavizado, vibración de progreso</string>
-    <string name="map_tools_settings_luggage_weight">Peso del equipaje: %1$.1f kg</string>
-    <string name="phone_rec_luggage_weight">Peso del equipaje: %1$d kg</string>
+    <string name="map_tools_settings_luggage_weight">Peso del equipaje</string>
     <string name="phone_settings_advanced_general_summary">Almacenamiento, caché y restablecimiento</string>
     <string name="phone_guidance_advanced_summary">Inicio de ruta, avisos de giro, fuera de ruta, ahorro con pantalla apagada</string>
     <string name="phone_gpx_advanced_filter_folder_summary">Filtro de ascenso y descenso</string>

@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="phone_settings_turn_by_turn">Paramètres de guidage virage par virage</string>
-    <string name="phone_settings_turn_by_turn_summary">Alertes vocales et vibrations</string>
+    <string name="phone_settings_turn_by_turn_summary">Alertes vocales et vibrations, meilleur départ</string>
     <string name="phone_rec_distance_vibration">Vibration à la distance</string>
     <string name="phone_rec_time_vibration">Vibration au temps</string>
     <string name="phone_rec_with_guidance">REC avec guidage</string>
@@ -23,6 +23,7 @@
     <string name="phone_guidance_metric_value">%1$s : %2$s</string>
     <string name="phone_guidance_progress_value">%1$d %%</string>
     <string name="phone_map_show_time">Afficher l’heure sur la carte</string>
+    <string name="phone_map_offline_feature_tap">Toucher les éléments de la carte hors ligne pour les détails</string>
     <string name="phone_map_time_format">Format de l’heure</string>
     <string name="phone_map_time_24">24 heures</string>
     <string name="phone_map_time_12">12 heures</string>
@@ -96,6 +97,7 @@
     <string name="phone_route_flatter">Itinéraires plus plats</string>
     <string name="phone_route_forest">Privilégier les chemins forestiers</string>
     <string name="phone_route_ferries">Autoriser les ferries</string>
+    <string name="phone_route_live_online_fallback">Calcul en ligne de secours pour l’itinéraire en direct</string>
     <string name="phone_route_advanced_hike">Calcul avancé d’itinéraires de randonnée</string>
     <string name="phone_route_marked">Itinéraires de randonnée balisés</string>
     <string name="phone_route_paths">Préférence de chemins</string>
@@ -121,8 +123,7 @@
     <string name="phone_rec_source">Source</string>
     <string name="phone_rec_source_summary">GPS, MNT et capteurs</string>
     <string name="phone_rec_advanced_summary">Lissage, vibration de progression</string>
-    <string name="map_tools_settings_luggage_weight">Poids des bagages : %1$.1f kg</string>
-    <string name="phone_rec_luggage_weight">Poids des bagages : %1$d kg</string>
+    <string name="map_tools_settings_luggage_weight">Poids des bagages</string>
     <string name="phone_settings_advanced_general_summary">Stockage, cache et réinitialisation</string>
     <string name="phone_guidance_advanced_summary">Départ d’itinéraire, alertes de virage, hors itinéraire, économie écran éteint</string>
     <string name="phone_gpx_advanced_filter_folder_summary">Filtre de dénivelé positif et négatif</string>

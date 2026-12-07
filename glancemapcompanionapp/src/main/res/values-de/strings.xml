@@ -706,10 +706,11 @@
 
 
     <string name="hike_checkpoints">Checkpoints</string>
+    <plurals name="hike_checkpoint_count"><item quantity="one">%1$d Checkpoint</item><item quantity="other">%1$d Checkpoints</item></plurals>
 
 
 
-    <string name="hike_choose_route">Keine Aktivität geöffnet. Tippe in der Bibliothek auf ein GPX oder verwende + oben, um eine zu öffnen.</string>
+    <string name="hike_choose_route">Tippe in der Bibliothek auf ein GPX oder verwende + oben, um eine zu öffnen.</string>
 
 
 
@@ -2153,6 +2154,8 @@
 
 
     <string name="map_checkpoint_number">Checkpoint %1$d</string>
+    <string name="map_checkpoint_altitude">Höhe %1$s</string>
+    <string name="map_checkpoint_place_details">Ortsdetails</string>
 
 
 
@@ -3312,6 +3315,7 @@
 
 
     <string name="map_tool_action_settings_content_description">Open Map Tool Einstellungen</string>
+    <string name="map_tool_action_general_settings_content_description">Allgemeine Einstellungen öffnen</string>
 
 
 
@@ -3373,7 +3377,7 @@
 
 
 
-    <string name="map_tools_gpx_downhill_rate">Gefällegeschwindigkeit: %1$d m/h</string>
+    <string name="map_tools_gpx_downhill_rate">Abstiegsrate</string>
 
 
 
@@ -3381,7 +3385,7 @@
 
 
 
-    <string name="map_tools_gpx_flat_speed">Flat-Geschwindigkeit: %1$.1f %2$s</string>
+    <string name="map_tools_gpx_flat_speed">Geschwindigkeit in der Ebene</string>
 
 
 
@@ -3478,7 +3482,7 @@
 
 
 
-    <string name="map_tools_gpx_uphill_rate">Steigung: %1$d m/h</string>
+    <string name="map_tools_gpx_uphill_rate">Aufstiegsrate</string>
 
 
 
@@ -3741,18 +3745,22 @@
 
 
 
-    <string name="map_tools_settings_backpack_weight">Rucksackgewicht: %1$.1f kg</string>
-    <string name="map_tools_settings_resting_kcal">Ruheenergie: %1$,d kcal / Tag</string>
-    <string name="map_tools_settings_resting_kcal_auto">Ruheenergie: ≈ %1$,d kcal / Tag (aus dem Körpergewicht)</string>
+    <string name="map_tools_settings_backpack_weight">Rucksackgewicht</string>
+    <string name="map_tools_settings_resting_kcal">Ruheenergie</string>
+    <string name="map_tools_settings_resting_kcal_auto">Aus dem Körpergewicht geschätzt</string>
     <string name="map_tools_settings_resting_kcal_reset">Schätzung aus dem Körpergewicht verwenden</string>
+    <string name="map_tools_settings_resting_kcal_unit">kcal/Tag</string>
+    <string name="map_tools_number_decrease">%1$s verringern</string>
+    <string name="map_tools_number_increase">%1$s erhöhen</string>
+    <string name="map_tools_number_range">Wert von %1$s bis %2$s %3$s eingeben</string>
 
 
 
-    <string name="map_tools_settings_bike_weight">Fahrradgewicht: %1$.1f kg</string>
+    <string name="map_tools_settings_bike_weight">Fahrradgewicht</string>
 
 
 
-    <string name="map_tools_settings_body_weight">Körpergewicht: %1$.1f kg</string>
+    <string name="map_tools_settings_body_weight">Körpergewicht</string>
 
 
 
@@ -5080,11 +5088,9 @@
 
 
 
-    <string name="phone_rec_backpack_weight">Packungsgewicht: %1$d kg</string>
 
 
 
-    <string name="phone_rec_bike_weight">Fahrradgewicht: %1$d kg</string>
 
 
 
@@ -5288,7 +5294,6 @@
 
 
 
-    <string name="phone_rec_user_weight">Körpergewicht: %1$d kg</string>
 
 
 

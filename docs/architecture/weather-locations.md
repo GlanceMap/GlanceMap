@@ -60,7 +60,13 @@ in the Hike planner and in Mission Plan. Warnings and thresholds keep comparing 
 so a gust warning means the same in both unit systems. `PhoneGeneralSettingsPreferences` publishes
 the units at app start and on every save, like the clock format.
 
-The same settings page has a Weather forecast choice (`WeatherForecastModel`): Automatic, ECMWF
+General settings > Weather (`GENERAL_WEATHER`, `PhoneWeatherSettingsContent`) has the Weather forecast choice
+(`WeatherForecastModel`), which used to sit in User profile. The gear left of History on the Weather page opens
+the same settings in a bottom sheet (`WeatherSettingsSheet`); it saves only the model over the stored General
+settings and, when the model changes, reloads the shown place (not a History snapshot). The model is published as
+snapshot state (`WeatherForecastModelSelection`), and the map's copy of General settings follows it
+(`rememberPhoneGeneralSettingsSlot`), so a later General change on the map never saves the old model back. The
+choices: Automatic, ECMWF
 (`ecmwf_ifs`), Météo-France (`meteofrance_seamless`), DWD ICON (`dwd_icon_seamless`) and
 MeteoSwiss (`meteoswiss_icon_seamless`), all from Open-Meteo, so nothing new is sent and the
 privacy policy is unchanged. Automatic sends no `models` parameter. Any other choice asks for

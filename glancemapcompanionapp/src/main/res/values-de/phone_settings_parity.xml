@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="phone_settings_turn_by_turn">Abbiegehinweise</string>
-    <string name="phone_settings_turn_by_turn_summary">Sprach- und Vibrationshinweise</string>
+    <string name="phone_settings_turn_by_turn_summary">Sprach- und Vibrationshinweise, bester Start</string>
     <string name="phone_rec_distance_vibration">Vibration nach Distanz</string>
     <string name="phone_rec_time_vibration">Vibration nach Zeit</string>
     <string name="phone_rec_with_guidance">REC mit Führung</string>
@@ -23,6 +23,7 @@
     <string name="phone_guidance_metric_value">%1$s: %2$s</string>
     <string name="phone_guidance_progress_value">%1$d %%</string>
     <string name="phone_map_show_time">Uhrzeit auf der Karte anzeigen</string>
+    <string name="phone_map_offline_feature_tap">Kartenelemente der Offline-Karte antippen für Details</string>
     <string name="phone_map_time_format">Zeitformat</string>
     <string name="phone_map_time_24">24 Stunden</string>
     <string name="phone_map_time_12">12 Stunden</string>
@@ -96,6 +97,7 @@
     <string name="phone_route_flatter">Flachere Routen</string>
     <string name="phone_route_forest">Waldwege bevorzugen</string>
     <string name="phone_route_ferries">Fähren erlauben</string>
+    <string name="phone_route_live_online_fallback">Online-Fallback für Live-Routing</string>
     <string name="phone_route_advanced_hike">Erweitertes Wander-Routing</string>
     <string name="phone_route_marked">Markierte Wanderwege</string>
     <string name="phone_route_paths">Pfadpräferenz</string>
@@ -121,8 +123,7 @@
     <string name="phone_rec_source">Quelle</string>
     <string name="phone_rec_source_summary">GPS, DEM &amp; Sensoren</string>
     <string name="phone_rec_advanced_summary">Glättung, Fortschrittsvibration</string>
-    <string name="map_tools_settings_luggage_weight">Gepäckgewicht: %1$.1f kg</string>
-    <string name="phone_rec_luggage_weight">Gepäckgewicht: %1$d kg</string>
+    <string name="map_tools_settings_luggage_weight">Gepäckgewicht</string>
     <string name="phone_settings_advanced_general_summary">Speicher, Cache und Zurücksetzen</string>
     <string name="phone_guidance_advanced_summary">Routenstart, Abbiegehinweise, Routenabweichung, Bildschirm-aus-Sparmodus</string>
     <string name="phone_gpx_advanced_filter_folder_summary">Filter für Aufstieg und Abstieg</string>

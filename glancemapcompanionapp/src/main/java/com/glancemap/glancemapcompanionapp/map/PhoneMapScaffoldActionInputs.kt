@@ -42,5 +42,8 @@ internal fun phoneMapScaffoldActions(inputs: PhoneMapScaffoldActionInputs): MapT
             if (inputs.settingsPage) inputs.onOpenMenu()
         },
         onFeatureSettings = { inputs.ui.value = inputs.ui.value.showFeatureSettings() },
+        onOpenGeneralSettings = {
+            inputs.ui.value = inputs.ui.value.openToolPage(MapTool.SETTINGS, featureSettings = false)
+        },
         onDragClose = { beforeDrag -> inputs.ui.value = inputs.ui.value.closeToolAfterDrag(beforeDrag) },
     )
