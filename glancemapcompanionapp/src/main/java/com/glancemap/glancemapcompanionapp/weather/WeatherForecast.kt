@@ -7,6 +7,9 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.hypot
 
 data class WeatherForecastLocation(
     @field:SerializedName(value = "latitude", alternate = ["a"])
@@ -186,7 +189,7 @@ internal class WeatherForecastRepository(
     ): WeatherForecastLoad {
         val cacheKey = WeatherForecastCacheKey.from(location)
         val memoryCached = synchronized(cache) { cache[cacheKey] }
-        val persistedCached = memoryCached ?: persistedLatest(location)
+        val persistedCached = memoryCached ?: runStoreOperation("latest") { latest(location) }
         val freshCached =
             persistedCached?.takeIf { forecast ->
                 forecast.isFresh(nowEpochMillis()) && forecast.model == provider.requestedModel
@@ -206,6 +209,33 @@ internal class WeatherForecastRepository(
         } else {
             return requestForecast(location, cacheKey, persistedCached)
         }
+    }
+
+    /**
+     * The newest saved forecast with hourly data for a point near [location], without any request; null when
+     * none is saved. Trip days and the Activity sample one day at slightly different points (the nearest GPX
+     * point, or a point between two), so a point within [SAVED_NEAR_MAX_METERS] and
+     * [SAVED_NEAR_MAX_ELEVATION_METERS] stands for the same forecast. Fresh is a cache hit, older is stale.
+     */
+    suspend fun savedNear(location: WeatherForecastLocation): WeatherForecastLoad? {
+        val memory = synchronized(cache) { cache[WeatherForecastCacheKey.from(location)] }
+        val forecast =
+            memory?.takeIf { it.hourly.isNotEmpty() && it.model == provider.requestedModel }
+                ?: history()
+                    .filter { saved ->
+                        saved.hourly.isNotEmpty() &&
+                            saved.model == provider.requestedModel &&
+                            saved.location.isNear(location)
+                    }.maxByOrNull(WeatherForecast::fetchedAtEpochMillis)
+                ?: return null
+        val source =
+            when {
+                !forecast.isFresh(nowEpochMillis()) -> WeatherForecastSource.STALE_CACHE
+                forecast === memory -> WeatherForecastSource.MEMORY_CACHE
+                else -> WeatherForecastSource.PERSISTED_CACHE
+            }
+        captureLog("event=forecast_saved_near source=${source.captureLabel}")
+        return WeatherForecastLoad(forecast, source)
     }
 
     /** Cache history is supplementary; a broken local cache must never hide live weather. */
@@ -228,7 +258,7 @@ internal class WeatherForecastRepository(
     ): WeatherForecastLoad =
         coroutineScope {
             val cacheKey = WeatherForecastCacheKey.from(location)
-            val previous = synchronized(cache) { cache[cacheKey] } ?: persistedLatest(location)
+            val previous = synchronized(cache) { cache[cacheKey] } ?: runStoreOperation("latest") { latest(location) }
             val previousName = previous?.location?.placeName
             val lookup = if (previousName == null) async { lookupName() } else null
             val load = forecast(location, forceRefresh, requireHourlyForecast = true)
@@ -288,11 +318,6 @@ internal class WeatherForecastRepository(
             )
     }
 
-    private suspend fun persistedLatest(location: WeatherForecastLocation): WeatherForecast? {
-        val saved = runStoreOperation("latest") { latest(location) }
-        return saved
-    }
-
     /** Runs [operation] on the saved snapshots and records how long it took, so a slow store shows in captures. */
     @Suppress("TooGenericExceptionCaught") // Any store failure must leave live weather usable; its class is logged.
     private suspend fun <T> runStoreOperation(
@@ -343,6 +368,23 @@ internal class WeatherForecastRepository(
 }
 
 private const val WEATHER_CAPTURE_TAG = "Weather"
+
+/** How far apart two route points may be and still share a saved forecast; well inside one forecast cell. */
+internal const val SAVED_NEAR_MAX_METERS = 250.0
+
+/** How far apart in height they may be: Open-Meteo corrects temperature for the point's elevation. */
+internal const val SAVED_NEAR_MAX_ELEVATION_METERS = 30.0
+
+private const val EARTH_RADIUS_METERS = 6_371_000.0
+
+/** At most [SAVED_NEAR_MAX_METERS] apart and, with both heights known, [SAVED_NEAR_MAX_ELEVATION_METERS] in height. */
+internal fun WeatherForecastLocation.isNear(other: WeatherForecastLocation): Boolean {
+    val meanLatitude = Math.toRadians((latitude + other.latitude) / 2.0)
+    val north = Math.toRadians(other.latitude - latitude) * EARTH_RADIUS_METERS
+    val east = Math.toRadians(other.longitude - longitude) * EARTH_RADIUS_METERS * cos(meanLatitude)
+    val heightGap = elevationMeters?.let { own -> other.elevationMeters?.let { abs(it - own) } } ?: 0.0
+    return hypot(north, east) <= SAVED_NEAR_MAX_METERS && heightGap <= SAVED_NEAR_MAX_ELEVATION_METERS
+}
 
 /** How a forecast source appears in debug capture lines. */
 private val WeatherForecastSource.captureLabel: String

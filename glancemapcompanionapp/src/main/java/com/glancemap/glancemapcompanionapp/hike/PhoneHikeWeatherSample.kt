@@ -41,21 +41,7 @@ internal suspend fun fetchPhoneHikeWeatherSamples(
                 async {
                     semaphore.withPermit {
                         try {
-                            val result =
-                                forecast(
-                                    WeatherForecastLocation(
-                                        point.coordinate.latitude,
-                                        point.coordinate.longitude,
-                                        point.elevationMeters,
-                                        "Route forecast",
-                                    ),
-                                )
-                            PhoneHikeWeatherSample(
-                                point.segmentIndex,
-                                point.fraction,
-                                result.forecast,
-                                result.source == WeatherForecastSource.STALE_CACHE,
-                            )
+                            point.weatherSample(forecast(point.weatherLocation()))
                         } catch (error: Exception) {
                             if (error is CancellationException) throw error
                             null
@@ -65,6 +51,28 @@ internal suspend fun fetchPhoneHikeWeatherSamples(
             }.awaitAll()
             .filterNotNull()
     }
+}
+
+/**
+ * The forecasts already saved for [positions], read without any request, so a trip day whose weather was
+ * downloaded shows it as soon as it opens. Positions with nothing saved nearby are left out.
+ */
+internal suspend fun savedPhoneHikeWeatherSamples(
+    positions: List<PhoneHikePosition>,
+    saved: suspend (WeatherForecastLocation) -> WeatherForecastLoad?,
+): List<PhoneHikeWeatherSample> {
+    val samples = positions.mapNotNull { point -> saved(point.weatherLocation())?.let(point::weatherSample) }
+    return samples
+}
+
+private fun PhoneHikePosition.weatherLocation(): WeatherForecastLocation {
+    val label = "Route forecast"
+    return WeatherForecastLocation(coordinate.latitude, coordinate.longitude, elevationMeters, label)
+}
+
+private fun PhoneHikePosition.weatherSample(load: WeatherForecastLoad): PhoneHikeWeatherSample {
+    val stale = load.source == WeatherForecastSource.STALE_CACHE
+    return PhoneHikeWeatherSample(segmentIndex, fraction, load.forecast, stale)
 }
 
 /** The notice shown once route forecasts load: some positions without a forecast make it partial. */

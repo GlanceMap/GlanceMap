@@ -496,6 +496,27 @@ internal class PhoneHikeViewModel(
             )
         framePending = false
         updateLocation(latestLocation)
+        showSavedWeather(id, model)
+    }
+
+    /** Shows the forecasts already saved along the route (a trip's download, say), without any request. */
+    private fun showSavedWeather(
+        id: String?,
+        model: PhoneHikeRouteModel?,
+    ) {
+        if (id == null || model == null || forecasts[id] != null) return
+        val plan = state.value.plan ?: return
+        val token = weatherGeneration
+        weatherJob =
+            viewModelScope.launch {
+                val positions = phoneHikeWeatherPositions(model, plan)
+                val samples = savedPhoneHikeWeatherSamples(positions, weatherRepository::savedNear)
+                PhoneDebugCapture.log("PhoneHike", "event=weather_saved samples=${samples.size}/${positions.size}")
+                val current = token == weatherGeneration && state.value.data.selectedId == id
+                if (samples.isEmpty() || !current) return@launch
+                forecasts[id] = samples
+                mutableState.value = state.value.copy(weather = samples)
+            }
     }
 
     @Suppress("ReturnCount") // Keeps the existing early exits unchanged.

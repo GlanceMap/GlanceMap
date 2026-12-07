@@ -708,12 +708,15 @@ class MissionPlanViewModel internal constructor(
         forceRefresh: Boolean,
     ): MissionDayWeatherSampleUi =
         try {
+            // A fresh forecast saved for a point this close (the Activity's, say) is the same weather: no request.
             val result =
-                weatherForecastRepository.forecast(
-                    location = target.location,
-                    forceRefresh = forceRefresh,
-                    requireHourlyForecast = true,
-                )
+                (if (forceRefresh) null else weatherForecastRepository.savedNear(target.location))
+                    ?.takeUnless { saved -> saved.source == WeatherForecastSource.STALE_CACHE }
+                    ?: weatherForecastRepository.forecast(
+                        location = target.location,
+                        forceRefresh = forceRefresh,
+                        requireHourlyForecast = true,
+                    )
             val scheduledTime = target.plannedDateTime(day)
             MissionDayWeatherSampleUi(
                 target = target,

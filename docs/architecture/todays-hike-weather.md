@@ -30,7 +30,13 @@ Date and zone handling reuse the saved schedule and forecast time zone fallback.
 Weather is explicitly requested at the start, midpoint, finish and checkpoint positions, up to
 eight locations with at most two requests at once (`PhoneHikeWeatherSample.kt`); a location that fails is
 left out and the forecast is marked partial. Each location uses the existing 30-minute
-cache and stale fallback. The visualization uses the nearest expected route sample and nearest
+cache and stale fallback. When a tab's route shows and it has no forecasts yet, the forecasts already saved
+near those locations fill it without any request (`savedPhoneHikeWeatherSamples`), so a mission day whose weather
+was downloaded in its plan shows it as soon as it opens; older than 30 minutes, they show as stale. "Near" is
+`WeatherForecastRepository.savedNear`: within 250 m and, when both heights are known, 30 m of height
+(`SAVED_NEAR_MAX_METERS`, `SAVED_NEAR_MAX_ELEVATION_METERS`), because a mission day samples the nearest GPX point
+and the Activity a point between two. A mission day opened in its plan likewise uses a fresh forecast saved nearby,
+from the Activity say, before asking the network; its refresh button always asks. The visualization uses the nearest expected route sample and nearest
 hourly forecast, as an approximation, not spatial or temporal interpolation. A missing sample,
 missing condition, or uncovered forecast time produces an uncolored region. Colored regions and
 condition-change markers are approximate and do not imply a precise boundary. The textual weather
