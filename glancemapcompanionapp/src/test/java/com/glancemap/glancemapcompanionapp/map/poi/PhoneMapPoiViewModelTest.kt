@@ -92,6 +92,37 @@ class PhoneMapPoiViewModelTest {
             assertTrue(files.queriedSources.isEmpty())
         }
 
+    @Test
+    fun aCreatedPlaceRereadsOnlyItsOwnFileAndKeepsTheSourceOrder() =
+        runTest(dispatcher) {
+            val viewModel = viewModel()
+            advanceUntilIdle()
+
+            files.fileNames += PhoneMapUserPoiStore.USER_POI_FILE_NAME
+            viewModel.refresh(PhoneMapUserPoiStore.USER_POI_FILE_NAME)
+            advanceUntilIdle()
+
+            assertEquals(1, files.sourcesReads)
+            assertEquals(
+                listOf("alps.poi", "jura.poi", PhoneMapUserPoiStore.USER_POI_FILE_NAME),
+                viewModel.uiState.value.sources
+                    .map { it.fileName },
+            )
+        }
+
+    @Test
+    fun aRereadSourceIsReplacedOrRemovedInPlace() {
+        val alps = PhoneMapPoiSource("alps.poi", isReadable = true, isEnabled = true)
+        val jura = PhoneMapPoiSource("jura.poi", isReadable = true, isEnabled = true)
+
+        assertEquals(
+            listOf(alps, jura.copy(isEnabled = false)),
+            listOf(alps, jura).withSource("jura.poi", jura.copy(isEnabled = false)),
+        )
+        assertEquals(listOf(jura), listOf(alps, jura).withSource("alps.poi", null))
+        assertEquals(listOf(alps, jura), listOf(jura).withSource("alps.poi", alps))
+    }
+
     private fun viewModel() =
         PhoneMapPoiViewModel(
             PhoneMapPoiDependencies(
@@ -103,9 +134,11 @@ class PhoneMapPoiViewModelTest {
         )
 
     private class FakePoiFiles(
-        private val fileNames: List<String>,
+        initialFileNames: List<String>,
     ) : PhoneMapPoiFiles {
+        val fileNames = initialFileNames.toMutableList()
         var lastDisabled: Set<String>? = null
+        var sourcesReads = 0
         val queriedSources = mutableListOf<Set<String>?>()
 
         override suspend fun queryViewport(
@@ -125,6 +158,7 @@ class PhoneMapPoiViewModelTest {
             oneByOne: PhoneMapPoiOneByOne,
         ): List<PhoneMapPoiSource> {
             lastDisabled = disabledSourceFileNames
+            sourcesReads += 1
             return fileNames.map { name ->
                 PhoneMapPoiSource(name, isReadable = true, isEnabled = name !in disabledSourceFileNames)
             }
@@ -135,7 +169,10 @@ class PhoneMapPoiViewModelTest {
             disabledSourceFileNames: Set<String>,
             disabledCategoryIds: Map<String, Set<Int>>,
             oneByOne: PhoneMapPoiOneByOne,
-        ): PhoneMapPoiSource? = sources(disabledSourceFileNames, disabledCategoryIds, oneByOne).firstOrNull()
+        ): PhoneMapPoiSource? =
+            fileName.takeIf { it in fileNames }?.let { name ->
+                PhoneMapPoiSource(name, isReadable = true, isEnabled = name !in disabledSourceFileNames)
+            }
 
         override suspend fun poiCategoryIds(
             fileName: String,

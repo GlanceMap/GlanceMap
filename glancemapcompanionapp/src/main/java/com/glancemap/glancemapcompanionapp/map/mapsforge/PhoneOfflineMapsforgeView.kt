@@ -713,10 +713,11 @@ internal class PhoneOfflineMapsforgeView(
             }
         snapshot?.let { camera ->
             val liveMapPosition =
-                mapView.phoneLiveMapPositionOrNull(
-                    markerLatLong = locationMarkerLayer.latestPosition ?: locationMarkerLayer.marker?.latLong,
-                    location = currentLocation,
-                )
+                mapView
+                    .phoneLiveMapPositionOrNull(
+                        markerLatLong = locationMarkerLayer.latestPosition ?: locationMarkerLayer.marker?.latLong,
+                        location = currentLocation,
+                    )?.copy(metersPerScreenPixel = camera.groundResolutionMetersPerPixel)
             post {
                 if (!disposed) {
                     if (!renderActive) return@post
@@ -826,7 +827,7 @@ internal class PhoneOfflineMapsforgeView(
         toleranceMeters: Double,
     ) {
         val state = latestState?.takeIf { it.isInteractive && renderer.isBaseLayerReady } ?: return
-        if (disposed || !renderActive) return
+        if (disposed || !renderActive || !state.mapSettings.offlineFeatureTapEnabled) return
         callbacks.onMapFeatureTap(
             PhoneOfflineMapFeatureQuery(
                 mapFile = state.map.file,

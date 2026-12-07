@@ -225,5 +225,5 @@ private const val DIRECTION_ARROW_METERS_PER_TRACK_WIDTH = 0.45
 internal const val DIRECTION_ARROW_WIDTH_SCALE = 0.3f
 private const val DIRECTION_ARROW_ARM_ANGLE_DEGREES = 40.0
 private const val MAX_DIRECTION_ARROWS_PER_SEGMENT = 36
-internal const val DIRECTION_ARROW_COLOR_ARGB = 0xFFFFFFFF.toInt()
+internal const val DIRECTION_ARROW_COLOR_ARGB = 0xFF000000.toInt()
 internal const val PHONE_MAP_GPX_GAP_COLOR_ARGB = 0xFF9E9E9E.toInt()

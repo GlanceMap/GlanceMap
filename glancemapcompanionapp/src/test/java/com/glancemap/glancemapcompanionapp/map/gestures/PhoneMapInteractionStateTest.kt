@@ -1,6 +1,7 @@
 package com.glancemap.glancemapcompanionapp.map.gestures
 
 import androidx.compose.runtime.mutableStateOf
+import com.glancemap.glancemapcompanionapp.hike.PhoneHikeCheckpoint
 import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapFullscreenTapRestore
 import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneMapIdleTap
 import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapFeature
@@ -237,6 +238,54 @@ class PhoneMapInteractionStateTest {
         assertTrue(hidden.value)
         assertNull(fixture.restore.pendingTap)
     }
+
+    @Test
+    fun aPoiTappedWithItsCheckpointFlagJoinsTheCallout() {
+        val fixture = Fixture()
+        val poi = PhoneMapPoi("7", "views.poi", GeoPoint(46.1, 6.1), PoiType.VIEWPOINT, "Belvedere", null)
+
+        fixture.state.showPoi(poi, listOf(checkpointAt(46.0, 6.0, placeId = "poi/views.poi/7")))
+
+        assertNull(fixture.selectedPoi.value)
+        assertEquals(poi, fixture.state.checkpointSelection.currentPoi)
+    }
+
+    @Test
+    fun aPoiNextToTheOpenFlagJoinsItButAFarOneOpensItsOwnCard() {
+        val near = PhoneMapPoi("1", "source", GeoPoint(46.0001, 6.0), PoiType.GENERIC, "Near", null)
+        val far = PhoneMapPoi("2", "source", GeoPoint(46.01, 6.0), PoiType.GENERIC, "Far", null)
+        val checkpoints = listOf(checkpointAt(46.0, 6.0, placeId = "elsewhere"))
+
+        val nearFixture = Fixture()
+        nearFixture.state.showPoi(near, checkpoints)
+        assertEquals(near, nearFixture.state.checkpointSelection.currentPoi)
+
+        val farFixture = Fixture()
+        farFixture.state.showPoi(far, checkpoints)
+        assertEquals(far, farFixture.selectedPoi.value)
+        assertNull(farFixture.state.checkpointSelection.currentPoi)
+    }
+
+    @Test
+    fun withNoFlagOpenAPoiOpensItsOwnCardAndAFoldedPoiLeavesWithItsFlag() {
+        val fixture = Fixture()
+        val poi = PhoneMapPoi("7", "views.poi", GeoPoint(46.0, 6.0), PoiType.VIEWPOINT, "Belvedere", null)
+        val checkpoints = listOf(checkpointAt(46.0, 6.0, placeId = "poi/views.poi/7"))
+        fixture.state.showPoi(poi, checkpoints)
+
+        fixture.checkpoint.value = "another"
+        assertNull(fixture.state.checkpointSelection.currentPoi)
+
+        fixture.checkpoint.value = null
+        fixture.state.showPoi(poi, checkpoints)
+        assertEquals(poi, fixture.selectedPoi.value)
+    }
+
+    private fun checkpointAt(
+        latitude: Double,
+        longitude: Double,
+        placeId: String,
+    ) = PhoneHikeCheckpoint("checkpoint", placeId, "Checkpoint", latitude, longitude, segmentIndex = 0, fraction = 0.5)
 
     private class Fixture(
         withFullscreen: Boolean = false,

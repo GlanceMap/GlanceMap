@@ -17,6 +17,7 @@ import com.glancemap.glancemapcompanionapp.map.defaultPhoneMapCamera
 import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapFeature
 import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapFeatureKind
 import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapFeatureType
+import com.glancemap.glancemapcompanionapp.map.overlays.PhoneMapCheckpointSelection
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoi
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 import com.glancemap.trailcore.geo.GeoPoint
@@ -57,7 +58,7 @@ class PhoneMapPlaceCardsTest {
                         mutableStateOf(""),
                         mutableStateOf(PhoneMapUiState()),
                     ),
-                checkpoint = checkpoint,
+                checkpoint = PhoneMapCheckpointSelection(checkpoint),
             )
         composeRule.setContent {
             Box(Modifier.fillMaxSize()) {

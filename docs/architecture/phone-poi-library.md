@@ -44,12 +44,19 @@ other sources and markers stay as they are: rescanning every region file and
 clearing all markers is what made each delete slow. A reload of the same
 category keeps its rows until it is done. If the write fails, every source is
 re-read, the place comes back and a message says so.
+Creating a place on the map works the same way: `refresh(changedFileName)` re-reads
+only `my-places.poi` (adding it in name order when it is the first place) and
+leaves the other markers on screen, so the new place appears without a rescan.
 
 My creation is always listed at the top of the tab, with an empty row that
 opens Add POI, unless a search, a folder or a section chip narrows the list.
 The Checkpoints chip lists, first, the POI folder each mission made (its nights),
 drawn with the ordinary `LibraryFolderRow`, so it shows, hides and opens like any
-other folder, then the checkpoints saved on hike plans.
+other folder, then one folder per route with saved checkpoints
+(`PhoneHikeCheckpointFolder.kt`), drawn like the other folder rows with a flag on the folder icon and
+a checkpoint count. Opening one lists its checkpoints in route order, each as a POI-style row with
+the map flag's badge and "Checkpoint n"; a row opens it in the Activity, and the pin button reuses
+it on the route open there.
 Next to Checkpoints, a GPX waypoints chip lists only the `*__waypoints.poi`
 files. List rows use the same coloured badge as the map marker for the POI's
 icon; category rows use the icon their name maps to.

@@ -10,6 +10,7 @@ import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxOverlay
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapRouteSegment
+import com.glancemap.glancemapcompanionapp.map.gpx.phoneMapGpxEndpointMarkers
 import com.glancemap.glancemapcompanionapp.map.maplibre.fitGpxTrackBounds
 import com.glancemap.glancemapcompanionapp.map.maplibre.phoneMapGpxFitIsStillEligible
 import com.glancemap.glancemapcompanionapp.map.maplibre.phoneMapHillshadeOpacity
@@ -29,6 +30,8 @@ internal data class GpxOverlayState(
     val segments: List<PhoneMapRouteSegment>,
     val isVisible: Boolean,
     val settings: PhoneMapGpxSettings,
+    /** S and E markers at the drawn tracks' ends; empty while tracks are hidden. */
+    val endpointMarkers: List<PhoneMapPointSelectionMarker> = emptyList(),
 )
 
 internal data class GpxFitCallbacks(
@@ -198,10 +201,17 @@ internal fun rememberGpxOverlayState(
         val overlays =
             gpxOverlays.filterNot { it.id == PHONE_ROUTE_TOOLS_PREVIEW_OVERLAY_ID } +
                 listOfNotNull(routePreview)
+        val isVisible = showTracks || routePreview != null
         GpxOverlayState(
             overlays = overlays,
             segments = overlays.flatMap(PhoneMapGpxOverlay::segments),
-            isVisible = showTracks || routePreview != null,
+            isVisible = isVisible,
             settings = settings,
+            endpointMarkers =
+                if (isVisible) {
+                    phoneMapGpxEndpointMarkers(overlays, skippedIds = setOf(PHONE_ROUTE_TOOLS_PREVIEW_OVERLAY_ID))
+                } else {
+                    emptyList()
+                },
         )
     }

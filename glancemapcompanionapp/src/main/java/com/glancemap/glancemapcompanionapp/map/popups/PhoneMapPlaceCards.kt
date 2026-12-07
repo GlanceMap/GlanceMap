@@ -16,8 +16,11 @@ import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
 import com.glancemap.glancemapcompanionapp.map.overlays.PhoneMapCheckpointOverlay
 import com.glancemap.glancemapcompanionapp.map.overlays.PhoneMapCheckpointOverlayState
+import com.glancemap.glancemapcompanionapp.map.overlays.PhoneMapCheckpointPlace
+import com.glancemap.glancemapcompanionapp.map.overlays.PhoneMapCheckpointSelection
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoi
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiDetailsCard
+import com.glancemap.glancemapcompanionapp.map.poi.labelResource
 import com.glancemap.glancemapcompanionapp.map.tools.MapTool
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 
@@ -51,11 +54,16 @@ internal data class PhoneMapPlaceOverlayInputs(
     val hike: PhoneHikeUiState,
     val camera: PhoneMapCameraSnapshot,
     val viewport: () -> IntSize,
-)
+    /** Whether the Activity's route is drawn on the map; its checkpoints are only offered then. */
+    val routeOnMap: Boolean = true,
+) {
+    /** "Use as checkpoint" only where it visibly adds a flag: a route is loaded and shown on this map. */
+    val checkpointsAvailable: Boolean get() = hike.model != null && routeOnMap
+}
 
 internal data class PhoneMapPlaceOverlaySlots(
     val cards: PhoneMapPlaceCardSlots,
-    val checkpoint: MutableState<String?>,
+    val checkpoint: PhoneMapCheckpointSelection,
 )
 
 @Composable
@@ -72,11 +80,18 @@ internal fun BoxScope.PhoneMapPlaceOverlays(
                 feature = slots.cards.feature.value,
                 isMetric = inputs.isMetric,
                 hikeController = inputs.hikeController,
-                hikeAvailable = inputs.hike.model != null,
+                hikeAvailable = inputs.checkpointsAvailable,
             ),
         actions = phoneMapPlaceCardActions(slots.cards, navigate, selectPoint),
     )
-    slots.checkpoint.value?.let { checkpointId ->
+    slots.checkpoint.id.value?.let { checkpointId ->
+        val place =
+            slots.checkpoint.currentPoi?.let { poi ->
+                PhoneMapCheckpointPlace(poi.label, poi.type.labelResource()) {
+                    slots.checkpoint.id.value = null
+                    slots.cards.selectedPoi.value = poi
+                }
+            }
         PhoneMapCheckpointOverlay(
             state =
                 PhoneMapCheckpointOverlayState(
@@ -86,7 +101,8 @@ internal fun BoxScope.PhoneMapPlaceOverlays(
                     viewport = inputs.viewport(),
                     isMetric = inputs.isMetric,
                 ),
-            onDismiss = { slots.checkpoint.value = null },
+            place = place,
+            onDismiss = { slots.checkpoint.id.value = null },
         )
     }
 }

@@ -11,6 +11,9 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapLiveMetricsPosition
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapScreenPoint
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPointSelectionMarker
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPointSelectionMarkerKind
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettings
 
 /**
  * A start point the user picked on the map while GPS is unavailable. Live routing and live distance use it
@@ -103,6 +106,20 @@ internal fun rememberPhoneMapPickedStartState(): PhoneMapPickedStartState =
                 },
             ),
     ) { PhoneMapPickedStartState() }
+
+/** An S pin on the picked start while live distance or live routing starts from it, so the tap can be checked. */
+internal fun PhoneMapPickedStartState.markers(settings: PhoneMapSettings): List<PhoneMapPointSelectionMarker> {
+    val inUse = settings.liveDistanceEnabled || settings.liveRoutingEnabled
+    return listOfNotNull(phoneMapPickedStartMarker(point, inUse))
+}
+
+internal fun phoneMapPickedStartMarker(
+    point: PhoneMapCoordinate?,
+    inUse: Boolean,
+): PhoneMapPointSelectionMarker? {
+    val start = point?.takeIf { inUse } ?: return null
+    return PhoneMapPointSelectionMarker(PhoneMapPointSelectionMarkerKind.TRACK_START, start)
+}
 
 /** The map screen's picked start, for the live-distance chips; null outside the 2D map. */
 internal val LocalPhoneMapPickedStart = staticCompositionLocalOf<PhoneMapPickedStartState?> { null }

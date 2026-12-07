@@ -8,6 +8,9 @@ current location and start phone turn-by-turn guidance. It uses the configured o
 offline BRouter source and activity profile, reports routing failures with download guidance,
 and asks before replacing an active guidance session. The existing session continues until
 the new route has been created successfully. Online (MapLibre raster) maps are not covered: their tiles carry no data.
+Display settings has a "Tap offline map features for details" switch, on by default
+(`PhoneMapSettings.offlineFeatureTapEnabled`). Turned off, `PhoneOfflineMapsforgeView` publishes no feature query,
+so a tap does everything else it did (closing a card, tools, toolbar toggle) but opens no place card.
 
 ## Flow
 

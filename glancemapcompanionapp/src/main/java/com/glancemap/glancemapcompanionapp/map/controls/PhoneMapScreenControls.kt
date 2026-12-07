@@ -138,6 +138,7 @@ internal fun MapControls(
                 state = state.fullscreen,
                 onExit = { state.fullscreen?.exit() },
                 modifier = bottomCenter,
+                autoEnabled = mapSettings.fullscreenAutoEnabled,
             )
         }
     }

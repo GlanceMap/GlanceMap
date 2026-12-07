@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.util.Locale
 
 internal data class PhoneMapPoiUiState(
     val pois: List<PhoneMapPoi> = emptyList(),
@@ -81,6 +82,20 @@ private data class PhoneMapPoiQueryFilter(
     val oneByOne: PhoneMapPoiOneByOne,
 )
 
+/**
+ * Replaces, removes or adds the re-read source [fileName]. A new file, such as the first saved place, is
+ * added in the same name order the repository lists sources in.
+ */
+internal fun List<PhoneMapPoiSource>.withSource(
+    fileName: String,
+    source: PhoneMapPoiSource?,
+): List<PhoneMapPoiSource> =
+    when {
+        source == null -> filterNot { it.fileName == fileName }
+        any { it.fileName == fileName } -> map { if (it.fileName == fileName) source else it }
+        else -> (this + source).sortedBy { it.fileName.lowercase(Locale.ROOT) }
+    }
+
 /** The POIs filed under any of the given categories. */
 private fun Map<Long, Set<Int>>.filedUnder(categoryIds: Set<Int>): Set<Long> =
     filterValues { filed ->
@@ -129,8 +144,16 @@ internal class PhoneMapPoiViewModel(
         }
     }
 
-    fun refresh() {
-        refreshSources()
+    /**
+     * Re-reads the POI files after they changed on disk. Given [changedFileName], only that file is re-read and
+     * the other markers stay on screen, so a newly created place shows at once; otherwise every file is rescanned.
+     */
+    fun refresh(changedFileName: String? = null) {
+        if (changedFileName == null) {
+            refreshSources()
+        } else {
+            viewModelScope.launch { refreshSourceNow(changedFileName) }
+        }
     }
 
     fun setSourceVisible(
@@ -336,13 +359,7 @@ internal class PhoneMapPoiViewModel(
             )
         if (generation != sourceRefreshGeneration) return
         val state = _uiState.value
-        val sources =
-            if (source == null) {
-                state.sources.filterNot { it.fileName == fileName }
-            } else {
-                state.sources.map { if (it.fileName == fileName) source else it }
-            }
-        _uiState.value = state.copy(sources = sources)
+        _uiState.value = state.copy(sources = state.sources.withSource(fileName, source))
         if (poiVisible) currentViewport?.let(::query)
     }
 

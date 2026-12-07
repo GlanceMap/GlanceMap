@@ -53,6 +53,10 @@ connects their actions to the existing dialog, hike and analysis state.
   pill buttons with an icon and a short label (Navigate, Save), the filled primary
   action last (Checkpoint). Short labels keep their full screen-reader label ("Navigate
   to this place"). A POI description adds at most two lines between the rows.
+  Checkpoint is offered only while the Activity has a route loaded and that route is
+  drawn on this map (GPX tracks shown and its track switched on,
+  `PhoneMapPlaceOverlayInputs.checkpointsAvailable`), the same rule as its flags, so it never
+  adds a checkpoint to a route you cannot see.
   Tapped offline map features and search results share the same Navigate and Save
   shortcuts (`phoneMapPlaceShortcuts`): Navigate routes from your location to the place
   (`PhoneMapNavigationTarget`), Save opens POI creation there with its name filled in.
@@ -112,6 +116,11 @@ around the ring during a drag. MapLibre and Mapsforge use the same light and dar
 and draw the thin connector over a contrasting casing. The existing 36 dp grab
 radius and two-finger gesture also apply to the smaller markers.
 
+The card's A and B heights come from the offline DEM first. End points without an offline height are
+read from the online DEM together, so neither waits for the other's download, and without asking the offline
+DEM again. `PhoneMapMeasurementElevationLoads` keeps each end point's tile download running while that point
+is dragged within its tile, and cancels a tile no end point needs any more.
+
 A measurement stays on the map until the card's Clear button is tapped. A single tap on
 the map leaves it in place and does nothing else (no toolbar toggle, POI or feature
 selection) while it is shown. Turning Measure off, starting route tools or adding a POI
@@ -142,11 +151,19 @@ menu, search and compass row. Every top-aligned card reports its bottom edge to
 `PhoneMapTopOverlays`, and the chips slide just below the lowest open one (8 dp gap), then back
 when it closes. A short card that ends above the chips' resting place does not move them.
 `PhoneMapLiveElevationInputs.kt` owns the live elevation sampling effect used by these chips.
+When the offline DEM has nothing, the online reading picks its DEM zoom from the map scale
+(`phoneOnlineDemReadingZoom`): the coarsest zoom whose pixels are no larger than one screen pixel at the
+pointer, capped at the detailed zoom 14. Hiking scales therefore read zoom 14 as before, while a zoomed-out
+map reads a few large tiles that cover the whole view instead of downloading a new detailed tile at every
+step. The 3D view does not report a scale and keeps zoom 14. `PhoneMapLiveOnlineElevationReads` keeps an
+online reading running when the pointer moves on within the same tile, so its download finishes into the
+tile cache that the newer reading uses; moving to another tile cancels it. The online reading does not ask
+the offline DEM a second time.
 While a phone diagnostics capture runs, each live elevation reading logs
 `[LiveElevation] event=live_elevation` with its source (`offline_dem`, or `online_dem` when the offline DEM has
 nothing), its outcome (`found`, `none`, or `cancelled` when the map moved on before it finished), how long it
-waited, and for an empty online reading the wait before that point is asked again
-(`PhoneMapLiveElevationCapture.kt`). The line has no coordinates; online tile downloads keep their own
+waited, for an online reading the DEM zoom it read (`dem_zoom`), and for an empty online reading the wait
+before that point is asked again (`PhoneMapLiveElevationCapture.kt`). The line has no coordinates; online tile downloads keep their own
 `tile_read` and `tile_decode` lines.
 
 ## Live routing
@@ -168,11 +185,13 @@ current follow mode. Active recording or guidance supplies fixes at its own cade
 the existing interval-based freshness window. GPS movements under 15 m reuse the current
 origin for that target. Leaving the map, turning GPS off, opening a competing map
 tool, starting a storage move, or changing the target cancels the old request. The preview
-tries installed routing packs for every target. When packs are missing and Online routing is
-enabled in Route Tools, the card offers online fallback for the current preview session.
-After the user opts in, a missing pack extends the settle time to 2 seconds before
-the app sends the current GPS fix and pointer coordinates to BRouter. Closing the preview
-clears that consent. Other local routing errors stay local.
+tries installed routing packs for every target. Online fallback is a saved setting, off by default,
+in GPX creation settings (`PhoneGeneralSettingsPreferences.isLiveRouteOnlineFallbackEnabled`). When
+packs are missing, Online routing is enabled in Route Tools and the setting is off, the card explains
+what fallback sends and offers to enable it; the button turns the setting on and keeps it on. While it
+is on, a missing pack extends the settle time to 2 seconds before the app sends the current GPS fix
+and pointer coordinates to BRouter, without asking again. Turning the setting off brings the offer
+back. Other local routing errors stay local.
 
 The active route is drawn through the map's GPX overlay. The result card shows distance,
 ascent, descent, and estimated time in one row. Estimated time uses the phone pacing settings.
@@ -185,3 +204,9 @@ resumes routing to the pointer. Start over drops the lock and any picked start, 
 GPS to the pointer. Turning Live Routing off clears the lock. The card does not flag a gap between the
 route's endpoint and the pointer; the drawn line shows it. Save route stores the preview's GPX in the
 Route Library.
+
+Every drawn GPX track, the live route preview included, has a green S marker on its first point and a red
+E marker on its last, as on the watch (`PhoneMapGpxEndpoints.kt`). The live recording and the route tools
+preview, which has its own A, B and destination markers, get none. A start picked on the map shows the same
+S marker while live distance or live routing is on, so the user can check where the tap landed. These
+markers go under the other selection markers.

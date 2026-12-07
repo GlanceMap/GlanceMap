@@ -23,6 +23,7 @@ internal data class PhoneMapCheckpointOverlayState(
 @Composable
 internal fun BoxScope.PhoneMapCheckpointOverlay(
     state: PhoneMapCheckpointOverlayState,
+    place: PhoneMapCheckpointPlace?,
     onDismiss: () -> Unit,
 ) {
     val model = state.hike.model
@@ -53,7 +54,11 @@ internal fun BoxScope.PhoneMapCheckpointOverlay(
             callout = callout,
             anchor = anchor,
             isMetric = state.isMetric,
-            departure = plan?.departureInstant(zone)?.atZone(plan.zoneId?.let(ZoneId::of) ?: zone),
+            extras =
+                PhoneMapCheckpointCalloutExtras(
+                    departure = plan?.departureInstant(zone)?.atZone(plan.zoneId?.let(ZoneId::of) ?: zone),
+                    place = place,
+                ),
             onDismiss = onDismiss,
         )
     }

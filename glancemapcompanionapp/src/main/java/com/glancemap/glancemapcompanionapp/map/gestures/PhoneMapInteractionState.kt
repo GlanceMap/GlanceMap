@@ -3,6 +3,7 @@ package com.glancemap.glancemapcompanionapp.map.gestures
 import android.os.SystemClock
 import androidx.compose.runtime.MutableState
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
+import com.glancemap.glancemapcompanionapp.hike.PhoneHikeCheckpoint
 import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapFullscreenTapRestore
 import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneMapIdleTap
 import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapFeature
@@ -10,6 +11,9 @@ import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapFeatureQ
 import com.glancemap.glancemapcompanionapp.map.mapsforge.identifyPhoneOfflineMapFeature
 import com.glancemap.glancemapcompanionapp.map.mapsforge.matches
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
+import com.glancemap.glancemapcompanionapp.map.overlays.PhoneMapCheckpointPoi
+import com.glancemap.glancemapcompanionapp.map.overlays.PhoneMapCheckpointSelection
+import com.glancemap.glancemapcompanionapp.map.overlays.holds
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoi
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 import kotlinx.coroutines.CoroutineScope
@@ -34,6 +38,9 @@ internal class PhoneMapInteractionState(
     /** Full screen's tap restore: while the controls are hidden, only a tap that opens no popup restores them. */
     private val hiddenControlsTap: PhoneMapFullscreenTapRestore? = null,
 ) {
+    /** The open checkpoint callout and the POI folded into it. */
+    val checkpointSelection = PhoneMapCheckpointSelection(slots.checkpoint)
+
     fun clearForMapTap() {
         slots.idleTap.value = null
         slots.featureJob.value?.cancel()
@@ -54,6 +61,23 @@ internal class PhoneMapInteractionState(
         slots.feature.value = null
         slots.pin.value = null
         slots.checkpoint.value = null
+    }
+
+    /**
+     * A POI marker tap. When it lands with the flag of an open checkpoint that is this POI's place or next to
+     * it (the offline map reports the marker just after the flag's map tap), the POI joins that callout
+     * instead of opening a second popup.
+     */
+    fun showPoi(
+        poi: PhoneMapPoi,
+        checkpoints: List<PhoneHikeCheckpoint>,
+    ) {
+        val checkpoint = checkpoints.firstOrNull { it.id == slots.checkpoint.value }
+        if (checkpoint != null && checkpoint.holds(poi)) {
+            checkpointSelection.poi.value = PhoneMapCheckpointPoi(checkpoint.id, poi)
+        } else {
+            selectPoi(poi)
+        }
     }
 
     fun selectPoi(poi: PhoneMapPoi) {

@@ -19,6 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -44,6 +45,12 @@ import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import kotlin.math.roundToInt
 
+/** What the callout shows besides the live stats: the plan's departure and a POI folded into it. */
+internal data class PhoneMapCheckpointCalloutExtras(
+    val departure: ZonedDateTime?,
+    val place: PhoneMapCheckpointPlace?,
+)
+
 /**
  * The stat callout over a tapped checkpoint flag (design option 2). It sits above the flag, or
  * below it when the flag is too close to the top, and stays inside the map view.
@@ -53,7 +60,7 @@ internal fun BoxScope.PhoneMapCheckpointCallout(
     callout: PhoneHikeCheckpointCallout,
     anchor: PhoneMapScreenPoint,
     isMetric: Boolean,
-    departure: ZonedDateTime?,
+    extras: PhoneMapCheckpointCalloutExtras,
     onDismiss: () -> Unit,
 ) {
     val tailColor = MaterialTheme.colorScheme.surface
@@ -66,7 +73,7 @@ internal fun BoxScope.PhoneMapCheckpointCallout(
                 color = MaterialTheme.colorScheme.surface,
                 shadowElevation = 6.dp,
             ) {
-                PhoneMapCheckpointCalloutContent(callout, isMetric, departure, onDismiss)
+                PhoneMapCheckpointCalloutContent(callout, isMetric, extras, onDismiss)
             }
             Canvas(modifier = Modifier.size(TAIL_WIDTH.dp, TAIL_HEIGHT.dp)) {
                 val tail =
@@ -138,11 +145,14 @@ internal fun phoneMapCalloutPlacement(
 private fun PhoneMapCheckpointCalloutContent(
     callout: PhoneHikeCheckpointCallout,
     isMetric: Boolean,
-    departure: ZonedDateTime?,
+    extras: PhoneMapCheckpointCalloutExtras,
     onDismiss: () -> Unit,
 ) {
-    val elevation = callout.elevationMeters?.let { checkpointElevation(it, isMetric) }
-    Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    val elevation =
+        callout.elevationMeters?.let {
+            stringResource(R.string.map_checkpoint_altitude, checkpointElevation(it, isMetric))
+        }
+    Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row {
             Box(
                 modifier =
@@ -150,7 +160,7 @@ private fun PhoneMapCheckpointCalloutContent(
                         .size(32.dp)
                         .clip(RoundedCornerShape(10.dp))
                         .background(MaterialTheme.colorScheme.primaryContainer),
-                contentAlignment = androidx.compose.ui.Alignment.Center,
+                contentAlignment = Alignment.Center,
             ) {
                 androidx.compose.material3.Icon(
                     imageVector = Icons.Filled.Flag,
@@ -188,8 +198,9 @@ private fun PhoneMapCheckpointCalloutContent(
                         ),
                     style = MaterialTheme.typography.bodyMedium,
                 )
-            PhoneHikeCheckpointCalloutState.OFF_ROUTE -> CheckpointOffRoute(callout, departure)
+            PhoneHikeCheckpointCalloutState.OFF_ROUTE -> CheckpointOffRoute(callout, extras.departure)
         }
+        extras.place?.let { CheckpointPlaceRow(it) }
     }
 }
 
@@ -205,25 +216,21 @@ private fun CheckpointAheadTiles(
             value = Instant.now()
         }
     }
+    // One unit for both numbers keeps the climb inside a quarter of the card: "↑6 ↓0 m".
     val climb =
         if (callout.ascentMeters != null && callout.descentMeters != null) {
-            stringResource(
-                R.string.map_checkpoint_climb_value,
-                checkpointElevation(callout.ascentMeters, isMetric),
-                checkpointElevation(callout.descentMeters, isMetric),
-            )
+            val descent = checkpointElevation(callout.descentMeters, isMetric)
+            "↑${elevationNumber(callout.ascentMeters, isMetric)} ↓$descent"
         } else {
             "—"
         }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             CheckpointTile(
                 stringResource(R.string.map_checkpoint_distance),
                 checkpointDistance(callout.distanceMeters, isMetric),
             )
             CheckpointTile(stringResource(R.string.map_checkpoint_climb), climb)
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             CheckpointTile(stringResource(R.string.map_checkpoint_time), checkpointDuration(seconds))
             CheckpointTile(
                 label = stringResource(R.string.map_checkpoint_eta),
@@ -277,66 +284,36 @@ private fun androidx.compose.foundation.layout.RowScope.CheckpointTile(
     value: String,
     highlighted: Boolean = false,
 ) {
-    val container =
-        if (highlighted) {
-            MaterialTheme.colorScheme.primaryContainer
-        } else {
-            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-        }
+    val container = if (highlighted) MaterialTheme.colorScheme.primaryContainer else Color.Transparent
     val content: Color =
         if (highlighted) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
     Column(
         modifier =
             Modifier
                 .weight(1f)
-                .clip(RoundedCornerShape(12.dp))
+                .clip(RoundedCornerShape(10.dp))
                 .background(container)
                 .semantics(mergeDescendants = true) {}
-                .padding(horizontal = 10.dp, vertical = 8.dp),
+                .padding(horizontal = 2.dp, vertical = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(text = label, style = MaterialTheme.typography.labelSmall, color = content.copy(alpha = 0.75f))
         Text(
             text = value,
-            style = MaterialTheme.typography.titleSmall,
+            style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.Bold,
             color = content,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = content.copy(alpha = 0.75f),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
-
-@Composable
-private fun checkpointDistance(
-    meters: Double,
-    isMetric: Boolean,
-): String =
-    stringResource(
-        if (isMetric) R.string.hike_distance_km else R.string.hike_distance_mi,
-        meters / if (isMetric) METERS_PER_KILOMETER else METERS_PER_MILE,
-    )
-
-@Composable
-private fun checkpointElevation(
-    meters: Double,
-    isMetric: Boolean,
-): String =
-    stringResource(
-        if (isMetric) R.string.hike_elevation_m else R.string.hike_elevation_ft,
-        (meters * if (isMetric) 1.0 else FEET_PER_METER).roundToInt(),
-    )
-
-@Composable
-private fun checkpointDuration(seconds: Double): String {
-    val minutes = (seconds.coerceAtLeast(0.0) / 60.0).roundToInt()
-    return if (minutes < 60) {
-        stringResource(R.string.hike_duration_min, minutes)
-    } else {
-        stringResource(R.string.hike_duration_hours, minutes / 60, minutes % 60)
-    }
-}
-
-private fun Double.roundToLong(): Long = kotlin.math.round(this).toLong()
 
 private val CLOCK_FORMAT: DateTimeFormatter get() = PhoneClockFormat.time
 private const val CALLOUT_WIDTH = 264
@@ -347,6 +324,3 @@ private const val EDGE_MARGIN = 12
 /** Room between the flag's centre and the tail tip, so the 16 dp flag stays visible. */
 private const val FLAG_CLEARANCE = 18
 private const val ETA_REFRESH_MILLIS = 30_000L
-private const val METERS_PER_KILOMETER = 1_000.0
-private const val METERS_PER_MILE = 1_609.344
-private const val FEET_PER_METER = 3.28084

@@ -44,4 +44,24 @@ class PhoneMapLayerStatusTest {
             ),
         )
     }
+
+    @Test
+    fun liveToolsShowAnActiveLayerOnEitherBaseMap() {
+        listOf(
+            PhoneMapSettings(liveElevationEnabled = true),
+            PhoneMapSettings(liveDistanceEnabled = true),
+            PhoneMapSettings(liveRoutingEnabled = true),
+            PhoneMapSettings(distanceMeasurementEnabled = true),
+        ).forEach { settings ->
+            listOf(false, true).forEach { offline ->
+                assertTrue(settings.hasActiveMapLayer(offline, hasElevationData = false, comparisonActive = false))
+            }
+        }
+    }
+
+    @Test
+    fun nightModeAndTiltDoNotShowTheDot() {
+        val settings = PhoneMapSettings(nightModeEnabled = true, tiltedViewEnabled = true)
+        assertFalse(settings.hasActiveMapLayer(offlineBase = false, hasElevationData = true, comparisonActive = false))
+    }
 }

@@ -154,6 +154,11 @@ internal fun MapToolsMapDisplayOptions(
             onSelect = { onSettingsChanged(settings.copy(mapTime24Hour = it)) },
         )
     }
+    MapToolsMapsToggle(
+        label = stringResource(R.string.phone_map_offline_feature_tap),
+        checked = settings.offlineFeatureTapEnabled,
+        onCheckedChange = { enabled -> onSettingsChanged(settings.copy(offlineFeatureTapEnabled = enabled)) },
+    )
     MapToolsMapSettingPicker(
         label = stringResource(R.string.map_tools_maps_north_indicator),
         selectedLabel = stringResource(settings.northIndicatorMode.labelResource()),

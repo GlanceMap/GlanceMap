@@ -5,6 +5,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -54,6 +56,12 @@ internal class PhoneMapFullscreenState(
 
     /** The exit button fades after a while, except when full screen was turned on from the Layers panel. */
     val exitButtonFades: Boolean get() = !enteredFromLayers.value
+
+    /**
+     * Whether the exit button fades now. Never while auto mode is on: it brings full screen back by itself, so
+     * the way out has to stay easy to find.
+     */
+    fun exitButtonFades(autoEnabled: Boolean): Boolean = exitButtonFades && !autoEnabled
 
     fun enter() {
         ui.value = ui.value.closeTool().copy(toolLauncherExpanded = false)
@@ -131,14 +139,23 @@ internal fun PhoneMapFullscreenEffects(
     PhoneMapFullscreenTapRestoreEffect(state.tapRestore)
 }
 
-/** The Layers header's full-screen button, the watch's full-screen icon with an "A" while auto mode is on. */
+/**
+ * The Layers header's full-screen button, the watch's full-screen icon. While auto mode is on it sits on a tinted
+ * disc with an "A", like an active toggle, so it reads as on at a glance.
+ */
 @Composable
 internal fun PhoneMapFullscreenHeaderButton(
     autoEnabled: Boolean,
     onEnter: () -> Unit,
 ) {
     val label = stringResource(if (autoEnabled) R.string.map_fullscreen_enter_auto else R.string.map_fullscreen_enter)
-    IconButton(onClick = onEnter, modifier = Modifier.semantics { contentDescription = label }) {
+    val colors =
+        if (autoEnabled) IconButtonDefaults.filledTonalIconButtonColors() else IconButtonDefaults.iconButtonColors()
+    IconButton(
+        onClick = onEnter,
+        colors = colors,
+        modifier = Modifier.semantics { contentDescription = label }.testTag("map-fullscreen-header"),
+    ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(imageVector = Icons.Filled.Fullscreen, contentDescription = null)
             if (autoEnabled) {

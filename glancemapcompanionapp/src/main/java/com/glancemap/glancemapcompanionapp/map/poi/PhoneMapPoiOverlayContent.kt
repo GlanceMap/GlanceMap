@@ -171,7 +171,7 @@ internal fun phoneMapPopupElevation(
 
 private const val METERS_TO_FEET = 3.28084
 
-private fun PoiType.labelResource(): Int =
+internal fun PoiType.labelResource(): Int =
     when (this) {
         PoiType.PEAK -> R.string.map_poi_type_peak
         PoiType.WATER -> R.string.map_poi_type_water

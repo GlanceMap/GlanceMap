@@ -71,6 +71,16 @@ class PhoneMapFullscreenTest {
     }
 
     @Test
+    fun exitButtonNeverFadesWhileAutoModeIsOn() {
+        val state = PhoneMapFullscreenState(mutableStateOf(false), mutableStateOf(PhoneMapUiState()))
+
+        state.enter()
+
+        assertTrue(state.exitButtonFades(autoEnabled = false))
+        assertFalse(state.exitButtonFades(autoEnabled = true))
+    }
+
+    @Test
     fun controlsShownWithoutExitEndTheLayersSession() {
         val hidden = mutableStateOf(false)
         val state = PhoneMapFullscreenState(hidden, mutableStateOf(PhoneMapUiState()))

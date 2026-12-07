@@ -82,15 +82,15 @@ class PhoneMapGpxSettingsTest {
 
         assertTrue(rendered.any { segment -> segment.colorArgb == 0xFFD9E3EA.toInt() })
         assertTrue(rendered.any { segment -> segment.colorArgb == 0xFFFF8A3C.toInt() })
-        assertTrue(rendered.any { segment -> segment.colorArgb == 0xFFFFFFFF.toInt() })
+        assertTrue(rendered.any { segment -> segment.colorArgb == 0xFF000000.toInt() })
         // Arrows are drawn thinner than the track so they stay readable on a thick line.
-        val (arrows, track) = rendered.partition { segment -> segment.colorArgb == 0xFFFFFFFF.toInt() }
+        val (arrows, track) = rendered.partition { segment -> segment.colorArgb == 0xFF000000.toInt() }
         assertTrue(arrows.all { it.widthScale == DIRECTION_ARROW_WIDTH_SCALE })
         assertTrue(track.all { it.widthScale == 1f })
     }
 
     @Test
-    fun directionArrowsAreWhiteAndScaleWithTheDrawnTrackWidth() {
+    fun directionArrowsAreBlackAndScaleWithTheDrawnTrackWidth() {
         val segment = PhoneMapRouteSegment(points = listOf(GeoPoint(46.0, 6.0), GeoPoint(46.0, 6.01)))
 
         fun arrowLengthMeters(trackWidth: Float): Double {
@@ -102,7 +102,7 @@ class PhoneMapGpxSettingsTest {
             return haversineDistanceMeters(arrow.points.first(), arrow.points[1])
         }
 
-        assertEquals(0xFFFFFFFF.toInt(), DIRECTION_ARROW_COLOR_ARGB)
+        assertEquals(0xFF000000.toInt(), DIRECTION_ARROW_COLOR_ARGB)
         val thin = arrowLengthMeters(2f)
         val default = arrowLengthMeters(DEFAULT_PHONE_GPX_TRACK_WIDTH)
         assertTrue(thin < default)

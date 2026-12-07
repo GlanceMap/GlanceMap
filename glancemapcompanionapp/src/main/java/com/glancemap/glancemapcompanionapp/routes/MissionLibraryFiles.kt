@@ -87,9 +87,11 @@ internal fun missionNightPoint(
     finish: GeoPoint,
     names: MissionLibraryNames,
 ): PoiSqlitePoint {
-    val name = day.overnight?.trim()?.takeIf(String::isNotEmpty) ?: names.night(day.dayNumber)
+    // A moved night awaiting review may no longer be at its old stay, so it shows as a plain night until then.
+    val stay = day.takeUnless(MissionPlanDay::stopReviewRequired)
+    val name = stay?.overnight?.trim()?.takeIf(String::isNotEmpty) ?: names.night(day.dayNumber)
     val tourism =
-        when (day.overnightType) {
+        when (stay?.overnightType) {
             MissionOvernight.REFUGE -> "alpine_hut"
             MissionOvernight.CAMPSITE, MissionOvernight.BIVOUAC -> "camp_site"
             else -> "information"

@@ -148,6 +148,8 @@ internal data class PhoneMapSettings(
     val fullscreenAutoDelaySeconds: Int = DEFAULT_PHONE_MAP_FULLSCREEN_AUTO_DELAY_SECONDS,
     val mapLabelSize: PhoneMapLabelSize = PhoneMapLabelSize.DEFAULT,
     val showTimeOnMap: Boolean = false,
+    /** A plain tap on a road, trail, peak or other named feature of an offline map opens its place card. */
+    val offlineFeatureTapEnabled: Boolean = true,
     val mapTime24Hour: Boolean = true,
     val gpsAccuracyCircleEnabled: Boolean = false,
     val zoomDefaultScaleMeters: Int = DEFAULT_PHONE_MAP_ZOOM_DEFAULT_SCALE_METERS,
@@ -252,8 +254,13 @@ internal class PhoneMapSettingsPreferences(
     private val preferences =
         context.applicationContext.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
 
-    @Suppress("LongMethod") // Preference keys are kept in one migration-safe read/write boundary.
     fun load(): PhoneMapSettings {
+        val offlineFeatureTapEnabled = preferences.getBoolean(KEY_OFFLINE_FEATURE_TAP_ENABLED, true)
+        return loadStored().copy(offlineFeatureTapEnabled = offlineFeatureTapEnabled)
+    }
+
+    @Suppress("LongMethod") // Preference keys are kept in one migration-safe read/write boundary.
+    private fun loadStored(): PhoneMapSettings {
         val savedHiddenOnlineSourceNames =
             preferences
                 .getStringSet(
@@ -384,6 +391,7 @@ internal class PhoneMapSettingsPreferences(
             .putInt(KEY_FULLSCREEN_AUTO_DELAY_SECONDS, normalized.fullscreenAutoDelaySeconds)
             .putString(KEY_MAP_LABEL_SIZE, normalized.mapLabelSize.storageValue)
             .putBoolean(KEY_SHOW_TIME_ON_MAP, normalized.showTimeOnMap)
+            .putBoolean(KEY_OFFLINE_FEATURE_TAP_ENABLED, normalized.offlineFeatureTapEnabled)
             .putBoolean(KEY_MAP_TIME_24_HOUR, normalized.mapTime24Hour)
             .putBoolean(KEY_GPS_ACCURACY_CIRCLE_ENABLED, normalized.gpsAccuracyCircleEnabled)
             .putInt(KEY_ZOOM_DEFAULT_SCALE_METERS, normalized.zoomDefaultScaleMeters)
@@ -445,6 +453,7 @@ internal class PhoneMapSettingsPreferences(
         const val KEY_FULLSCREEN_AUTO_DELAY_SECONDS = "fullscreen_auto_delay_seconds"
         const val KEY_MAP_LABEL_SIZE = "map_label_size"
         const val KEY_SHOW_TIME_ON_MAP = "show_time_on_map"
+        const val KEY_OFFLINE_FEATURE_TAP_ENABLED = "offline_feature_tap_enabled"
         const val KEY_MAP_TIME_24_HOUR = "map_time_24_hour"
         const val KEY_GPS_ACCURACY_CIRCLE_ENABLED = "gps_accuracy_circle_enabled"
         const val KEY_ZOOM_DEFAULT_SCALE_METERS = "zoom_default_scale_meters"

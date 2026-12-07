@@ -56,6 +56,10 @@ internal enum class PhoneMapPointSelectionMarkerKind(
 
     /** The map feature a tap identified, drawn as a pin whose tip marks the spot. */
     SELECTED_PLACE(label = "", colorArgb = 0xFF2D6A4F.toInt()),
+
+    /** A GPX track's first and last point, in the watch's green S and red E. */
+    TRACK_START(label = "S", colorArgb = 0xFF4CAF50.toInt()),
+    TRACK_END(label = "E", colorArgb = 0xFFF44336.toInt()),
 }
 
 internal enum class PhoneMapPointSelectionPhase {
