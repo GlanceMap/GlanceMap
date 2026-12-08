@@ -147,4 +147,36 @@
     <string name="phone_poi_folder_permission_lost">La cartella POI non è più leggibile. Selezionala di nuovo.</string>
     <string name="phone_poi_folder_scan_result">Aggiunti o aggiornati: %1$d · Non leggibili: %2$d</string>
     <plurals name="phone_folder_poi_file_count"><item quantity="one">%1$d file POI</item><item quantity="many">%1$d file POI</item><item quantity="other">%1$d file POI</item></plurals>
+    <string name="phone_sensor_capabilities_summary">%1$d di %2$d disponibili</string>
+    <string name="phone_ext_sensors_heading">Sensori esterni</string>
+    <string name="phone_ext_sensors_hint">Collega una fascia cardio Bluetooth. Si connette durante la registrazione e le fornisce la frequenza cardiaca.</string>
+    <string name="phone_ext_scan">Cerca sensori</string>
+    <string name="phone_ext_stop_scan">Interrompi ricerca</string>
+    <string name="phone_ext_allow_bluetooth">Consenti Bluetooth</string>
+    <string name="phone_ext_allow_bluetooth_summary">Necessario per trovare i sensori</string>
+    <string name="phone_ext_status_idle">Fasce cardio e sensori</string>
+    <string name="phone_ext_status_scanning">Ricerca di dispositivi Bluetooth vicini</string>
+    <string name="phone_ext_status_unavailable">Bluetooth non disponibile</string>
+    <string name="phone_ext_status_off">Attiva il Bluetooth</string>
+    <string name="phone_ext_status_permission">Autorizzazione necessaria</string>
+    <string name="phone_ext_status_failed">Ricerca non riuscita, riprova</string>
+    <string name="phone_ext_searching">Ricerca di sensori vicini…</string>
+    <string name="phone_ext_no_devices">Nessun dispositivo trovato.</string>
+    <string name="phone_ext_heart_strap">Fascia cardio</string>
+    <string name="phone_ext_connected">Connessa</string>
+    <string name="phone_ext_connecting">Connessione</string>
+    <string name="phone_ext_not_connected">Si connette durante la registrazione</string>
+    <string name="phone_ext_battery">Batteria %1$d%%</string>
+    <string name="phone_ext_forget">Dimentica</string>
+    <string name="phone_ext_forget_title">Dimenticare questo sensore?</string>
+    <string name="phone_ext_forget_message">%1$s non si connetterà più durante la registrazione.</string>
+    <string name="phone_ext_unsupported">%1$s non è ancora supportato sul telefono</string>
+    <string name="phone_ext_unsupported_detail">Il telefono registra la frequenza cardiaca da una fascia cardio Bluetooth. I pod da corsa e i sensori bici funzionano sull’orologio.</string>
+    <string name="phone_ext_unnamed_device">Dispositivo Bluetooth %1$s</string>
+    <string name="phone_ext_kind_heart_rate">Frequenza cardiaca</string>
+    <string name="phone_ext_kind_run_pod">Pod da corsa</string>
+    <string name="phone_ext_kind_cycling_speed_cadence">Velocità/cadenza bici</string>
+    <string name="phone_ext_kind_cycling_power">Potenza bici</string>
+    <string name="phone_ext_kind_unknown">Sensore sconosciuto</string>
+    <string name="phone_ext_signal">%1$d dBm</string>
 </resources>

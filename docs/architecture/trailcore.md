@@ -24,6 +24,12 @@ estimate as the timeline. Gaps between GPX points longer than 300 s are split so
 segment cap does not distort sparse routed GPX. `plannedDayEnergyKcal` adds a 24-hour resting
 baseline for food planning. The recording model itself is unchanged.
 
+`com.glancemap.trailcore.recording.RecordingHeartRateStatistics` is the time-weighted heart-rate
+average over active, per-source windows (each sample holds until the next or at most 15 s). It moved
+unchanged from the watch, which keeps typealiases in its recording package and its JSON draft codec;
+the phone uses it for its Bluetooth strap
+(see [recording sensor pipeline](recording-sensor-pipeline.md#phone-heart-rate-strap)).
+
 `com.glancemap.trailcore.oam` holds the OpenAndroMaps bundle catalog (`OamDownloadCatalog`) and,
 since change 12, its coverage lookup (`OamDownloadAreaCoverage.kt`): bundled, simplified OAM clip
 polygons and `OamDownloadCatalog.areasForLocation`, which returns at most three areas whose polygon

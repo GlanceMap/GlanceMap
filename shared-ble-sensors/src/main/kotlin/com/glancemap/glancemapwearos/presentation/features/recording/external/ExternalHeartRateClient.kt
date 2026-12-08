@@ -1,7 +1,6 @@
 package com.glancemap.glancemapwearos.presentation.features.recording.external
 
 import android.content.Context
-import com.glancemap.glancemapwearos.core.service.diagnostics.DebugTelemetry
 import java.util.UUID
 
 class ExternalHeartRateClient(
@@ -64,10 +63,10 @@ class ExternalHeartRateClient(
         if (characteristicUuid != HEART_RATE_MEASUREMENT_UUID) return
         val bpm = decodeHeartRateMeasurement(value) ?: return
         onHeartRate(bpm, System.currentTimeMillis())
-        if (DebugTelemetry.isEnabled()) {
+        if (ExternalSensorLogger.isEnabled()) {
             telemetrySampleCount += 1
             if (shouldLogExternalSensorSample(telemetrySampleCount)) {
-                DebugTelemetry.log(
+                ExternalSensorLogger.log(
                     "ExternalHeartRate",
                     "event=sample count=$telemetrySampleCount bpm=$bpm",
                 )
@@ -82,7 +81,7 @@ class ExternalHeartRateClient(
         if (characteristicUuid != BATTERY_LEVEL_UUID) return
         val batteryLevelPercent = decodeBatteryLevel(value) ?: return
         ExternalSensorConnectionStatus.updateBattery(address, batteryLevelPercent)
-        DebugTelemetry.log("ExternalHeartRate", "event=battery levelPercent=$batteryLevelPercent")
+        ExternalSensorLogger.log("ExternalHeartRate", "event=battery levelPercent=$batteryLevelPercent")
     }
 
     companion object {

@@ -58,7 +58,9 @@ internal fun phoneRecordingLiveStatistics(
     track: RecordedActivityStatistics,
     nowMillis: Long,
     stepCount: Int? = null,
+    heartRate: PhoneRecordingLiveHeartRate = PhoneExternalHeartRate.live.value,
 ): RecordedActivityStatistics {
+    val strap = heartRate.takeIf { it.generation == recording.session.generation }
     val start = recording.session.startedAtMillis ?: return track
     val activeSeconds = recording.session.elapsedMillis(nowMillis) / 1_000.0
     return track.copy(
@@ -73,5 +75,7 @@ internal fun phoneRecordingLiveStatistics(
             } else {
                 null
             },
+        averageHeartRateBpm = strap?.averageBpm,
+        maxHeartRateBpm = strap?.maxBpm,
     )
 }

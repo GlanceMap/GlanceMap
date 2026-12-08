@@ -147,4 +147,36 @@
     <string name="phone_poi_folder_permission_lost">Le dossier des POI n’est plus lisible. Choisissez-le à nouveau.</string>
     <string name="phone_poi_folder_scan_result">Ajoutés ou mis à jour : %1$d · Illisibles : %2$d</string>
     <plurals name="phone_folder_poi_file_count"><item quantity="one">%1$d fichier POI</item><item quantity="many">%1$d fichiers POI</item><item quantity="other">%1$d fichiers POI</item></plurals>
+    <string name="phone_sensor_capabilities_summary">%1$d sur %2$d disponibles</string>
+    <string name="phone_ext_sensors_heading">Capteurs externes</string>
+    <string name="phone_ext_sensors_hint">Associez une ceinture cardiaque Bluetooth. Elle se connecte pendant l’enregistrement et lui fournit la fréquence cardiaque.</string>
+    <string name="phone_ext_scan">Rechercher des capteurs</string>
+    <string name="phone_ext_stop_scan">Arrêter la recherche</string>
+    <string name="phone_ext_allow_bluetooth">Autoriser le Bluetooth</string>
+    <string name="phone_ext_allow_bluetooth_summary">Nécessaire pour trouver les capteurs</string>
+    <string name="phone_ext_status_idle">Ceintures et capteurs</string>
+    <string name="phone_ext_status_scanning">Recherche d’appareils Bluetooth à proximité</string>
+    <string name="phone_ext_status_unavailable">Bluetooth indisponible</string>
+    <string name="phone_ext_status_off">Activez le Bluetooth</string>
+    <string name="phone_ext_status_permission">Autorisation nécessaire</string>
+    <string name="phone_ext_status_failed">Échec de la recherche, réessayez</string>
+    <string name="phone_ext_searching">Recherche de capteurs à proximité…</string>
+    <string name="phone_ext_no_devices">Aucun appareil trouvé pour l’instant.</string>
+    <string name="phone_ext_heart_strap">Ceinture cardiaque</string>
+    <string name="phone_ext_connected">Connectée</string>
+    <string name="phone_ext_connecting">Connexion</string>
+    <string name="phone_ext_not_connected">Se connecte pendant l’enregistrement</string>
+    <string name="phone_ext_battery">Batterie %1$d %%</string>
+    <string name="phone_ext_forget">Oublier</string>
+    <string name="phone_ext_forget_title">Oublier ce capteur ?</string>
+    <string name="phone_ext_forget_message">%1$s ne se connectera plus pendant l’enregistrement.</string>
+    <string name="phone_ext_unsupported">%1$s n’est pas encore pris en charge sur le téléphone</string>
+    <string name="phone_ext_unsupported_detail">Le téléphone enregistre la fréquence cardiaque d’une ceinture Bluetooth. Les capteurs de course et de vélo fonctionnent sur la montre.</string>
+    <string name="phone_ext_unnamed_device">Appareil Bluetooth %1$s</string>
+    <string name="phone_ext_kind_heart_rate">Fréquence cardiaque</string>
+    <string name="phone_ext_kind_run_pod">Capteur de course</string>
+    <string name="phone_ext_kind_cycling_speed_cadence">Vitesse/cadence vélo</string>
+    <string name="phone_ext_kind_cycling_power">Puissance vélo</string>
+    <string name="phone_ext_kind_unknown">Capteur inconnu</string>
+    <string name="phone_ext_signal">%1$d dBm</string>
 </resources>

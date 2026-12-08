@@ -56,11 +56,6 @@ import java.util.UUID
 import java.util.concurrent.atomic.AtomicLong
 import kotlin.math.max
 
-private fun safeRecordingId(value: String?): String =
-    runCatching { UUID.fromString(value ?: "") }
-        .getOrElse { UUID.randomUUID() }
-        .toString()
-
 private data class PhoneRecordingLocationBatch(
     val generation: Long,
     val intervalMillis: Long,
@@ -1199,6 +1194,7 @@ internal class PhoneRecordingService :
                     elevationMeters = elevation.elevationMeters,
                     elevationSource = elevation.elevationSource,
                     barometricPressureHpa = elevationFilter.diagnostics().pressure.lastFilteredPressureHpa,
+                    heartRateBpm = PhoneExternalHeartRate.freshBpm(current.session.generation, timeMillis),
                     startsNewSegment = startsNewSegment,
                     segmentStartReason = segmentReason,
                 ).withSegmentTransitionDistance(previous = priorPoint, activityProfile = profileId)

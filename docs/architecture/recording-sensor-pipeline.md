@@ -177,3 +177,38 @@ Recording location decisions and location-setting updates run on the main
 recording dispatcher alongside manual pause and sensor state updates. A GPS
 point awaiting elevation is discarded if pause, resume, save or session reset
 changed the recording generation before its result could be committed.
+
+## Phone heart-rate strap
+
+Phones have no heart-rate sensor, so the companion's only heart-rate source is a Bluetooth
+chest strap linked in General settings > REC settings > Source > External sensors. That section
+scans for 10 seconds, lists heart-rate straps first and links one strap; devices that advertise no
+known service may still be linked, as on the watch. Run pods and cycling sensors are listed but not
+linkable on the phone: feeding their cadence, speed or distance into the phone recording would change
+its validated distance and cadence calculations. Android 12+ asks for Nearby devices
+(`BLUETOOTH_SCAN` with `neverForLocation`, `BLUETOOTH_CONNECT`); Android 8–11 scans with
+`ACCESS_FINE_LOCATION` and the install-time `BLUETOOTH`/`BLUETOOTH_ADMIN` permissions, and needs
+location turned on to see scan results.
+
+The GATT client, reconnect policy, connection status and heart-rate/battery decoding are compiled into
+both apps from `shared-ble-sensors/src/main/kotlin`, keeping the watch's package. Each app supplies an
+`ExternalSensorLogger` for its own diagnostics (`DebugTelemetry` on the watch, `PhoneDebugCapture` on
+the phone); the watch's Bluetooth behavior is unchanged.
+
+`PhoneExternalHeartRate` is application-owned and follows the session that `PhoneRecordingService`
+publishes. The strap is connected while the session is RECORDING (and while the Source page is open, so
+the hiker can see it connect and read its battery) and disconnected on pause, save or Forget, matching
+the watch's strap bridge. There is no new foreground-service type: the connection lives in the process
+that the location foreground service keeps alive. Readings use their receipt time.
+
+Readings go only to `PhoneRecordingHeartRateTracker`, which uses the shared time-weighted
+`RecordingHeartRateStatistics` (moved to `:trailcore`) with the strap as its single source. A pause or
+save closes the window at the session's pause time; readings outside RECORDING are ignored; a new
+generation starts empty. A GPS point carries the latest reading when it is within 15 seconds of the
+fix time, otherwise none. The saved summary takes average, maximum and covered seconds from the
+tracker and the last point's reading as current heart rate; the live dashboard's Average/Max tiles
+read the same figures. Heart rate does not feed calories, distance, elevation, GPS or auto-pause.
+The tracker is not part of the recording draft: after the process is killed and the draft restored,
+the average restarts from the recovery point, and `heartRateCoveredSeconds` in the GPX shows how much
+of the activity it covers. Pairing, live readings, reconnects and screen-off delivery need a real
+phone and strap.

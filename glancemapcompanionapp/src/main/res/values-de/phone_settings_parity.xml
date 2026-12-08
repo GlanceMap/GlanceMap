@@ -147,4 +147,36 @@
     <string name="phone_poi_folder_permission_lost">Der POI-Ordner kann nicht mehr gelesen werden. Wähle ihn erneut aus.</string>
     <string name="phone_poi_folder_scan_result">Hinzugefügt oder aktualisiert: %1$d · Nicht lesbar: %2$d</string>
     <plurals name="phone_folder_poi_file_count"><item quantity="one">%1$d POI-Datei</item><item quantity="other">%1$d POI-Dateien</item></plurals>
+    <string name="phone_sensor_capabilities_summary">%1$d von %2$d verfügbar</string>
+    <string name="phone_ext_sensors_heading">Externe Sensoren</string>
+    <string name="phone_ext_sensors_hint">Verbinde einen Bluetooth-Herzfrequenz-Brustgurt. Er verbindet sich während der Aufzeichnung und liefert ihr die Herzfrequenz.</string>
+    <string name="phone_ext_scan">Sensoren suchen</string>
+    <string name="phone_ext_stop_scan">Suche beenden</string>
+    <string name="phone_ext_allow_bluetooth">Bluetooth erlauben</string>
+    <string name="phone_ext_allow_bluetooth_summary">Nötig, um Sensoren zu finden</string>
+    <string name="phone_ext_status_idle">Brustgurte und Sensoren</string>
+    <string name="phone_ext_status_scanning">Suche nach Bluetooth-Geräten in der Nähe</string>
+    <string name="phone_ext_status_unavailable">Bluetooth nicht verfügbar</string>
+    <string name="phone_ext_status_off">Bluetooth einschalten</string>
+    <string name="phone_ext_status_permission">Berechtigung erforderlich</string>
+    <string name="phone_ext_status_failed">Suche fehlgeschlagen, bitte erneut versuchen</string>
+    <string name="phone_ext_searching">Suche nach Sensoren in der Nähe…</string>
+    <string name="phone_ext_no_devices">Noch keine Geräte gefunden.</string>
+    <string name="phone_ext_heart_strap">Brustgurt</string>
+    <string name="phone_ext_connected">Verbunden</string>
+    <string name="phone_ext_connecting">Verbinde</string>
+    <string name="phone_ext_not_connected">Verbindet sich während der Aufzeichnung</string>
+    <string name="phone_ext_battery">Akku %1$d%%</string>
+    <string name="phone_ext_forget">Entfernen</string>
+    <string name="phone_ext_forget_title">Diesen Sensor entfernen?</string>
+    <string name="phone_ext_forget_message">%1$s verbindet sich während der Aufzeichnung nicht mehr.</string>
+    <string name="phone_ext_unsupported">%1$s wird auf dem Telefon noch nicht unterstützt</string>
+    <string name="phone_ext_unsupported_detail">Das Telefon zeichnet die Herzfrequenz von einem Bluetooth-Brustgurt auf. Laufsensoren und Radsensoren funktionieren auf der Uhr.</string>
+    <string name="phone_ext_unnamed_device">Bluetooth-Gerät %1$s</string>
+    <string name="phone_ext_kind_heart_rate">Herzfrequenz</string>
+    <string name="phone_ext_kind_run_pod">Laufsensor</string>
+    <string name="phone_ext_kind_cycling_speed_cadence">Rad-Geschwindigkeit/Trittfrequenz</string>
+    <string name="phone_ext_kind_cycling_power">Radleistung</string>
+    <string name="phone_ext_kind_unknown">Unbekannter Sensor</string>
+    <string name="phone_ext_signal">%1$d dBm</string>
 </resources>

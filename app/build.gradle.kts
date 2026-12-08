@@ -194,6 +194,7 @@ android {
     sourceSets {
         getByName("main") {
             kotlin.directories.add(rootProject.file("shared-map-motion/src/main/kotlin").absolutePath)
+            kotlin.directories.add(rootProject.file("shared-ble-sensors/src/main/kotlin").absolutePath)
             assets {
                 directories.add(rootProject.file("shared-theme-assets").absolutePath)
             }

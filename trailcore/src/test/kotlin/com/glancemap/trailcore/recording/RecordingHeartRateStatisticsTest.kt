@@ -1,4 +1,4 @@
-package com.glancemap.glancemapwearos.presentation.features.recording
+package com.glancemap.trailcore.recording
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
