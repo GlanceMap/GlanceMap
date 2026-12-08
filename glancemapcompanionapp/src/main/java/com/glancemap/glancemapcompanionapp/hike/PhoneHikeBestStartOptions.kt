@@ -26,7 +26,7 @@ import java.time.format.DateTimeFormatter
 
 private val startHour: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
 
-/** The Best start page of the Activity settings, saved as soon as a choice changes. */
+/** The Best start page of the TBT settings, saved as soon as a choice changes. */
 @Composable
 internal fun PhoneHikeBestStartSettingsPage() {
     val context = LocalContext.current
@@ -85,7 +85,7 @@ internal fun PhoneHikeBestStartOptions(
     )
 }
 
-/** The Best start row's summary in the Activity settings, such as "From sunrise · Balanced · 3 days". */
+/** The Best start row's summary in the TBT settings, such as "From sunrise · Balanced · 3 days". */
 @Composable
 internal fun phoneHikeBestStartSummary(settings: PhoneHikeBestStartSettings): String {
     val from = settings.earliestHour?.let(::hourLabel) ?: stringResource(R.string.hike_best_start_sunrise)

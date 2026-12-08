@@ -726,6 +726,6 @@ private fun TripPlanAddDayRow(
         TextButton(
             onClick = { onAddBlankDay(true) },
         ) { Text(stringResource(R.string.trip_add_rest)) }
-        onRebalance?.let { TripPlanRebalanceButton(uiState, it) }
+        onRebalance?.let { TripRebalanceButton(uiState, it, Modifier.testTag("trip-plan-rebalance")) }
     }
 }

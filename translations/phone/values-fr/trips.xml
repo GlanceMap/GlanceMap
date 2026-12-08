@@ -95,7 +95,7 @@
     <string name="trip_rest_weather_location">La météo utilise le lieu d’arrivée du jour de randonnée précédent, ou un lieu de votre choix.</string>
     <string name="trip_custom_weather_location">Utiliser un autre lieu pour la météo</string>
     <string name="trip_coordinates_invalid">Saisissez une latitude valide (−90 à 90) et une longitude valide (−180 à 180).</string>
-    <string name="trip_empty_title">Planifier une randonnée sur plusieurs jours</string>
+    <string name="trip_empty_title">Planifier un séjour de plusieurs jours</string>
     <string name="trip_open_on_map">Ouvrir sur la carte</string>
     <string name="trip_edit_details">Modifier les détails</string>
     <string name="trip_share">Partager le programme</string>

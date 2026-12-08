@@ -15,12 +15,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.EditCalendar
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
-import androidx.compose.material3.Button
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -45,6 +43,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.routes.TripDayFinishButton
 import com.glancemap.glancemapcompanionapp.routes.TripStageSplit
 import com.glancemap.glancemapcompanionapp.routes.TripStageSplitPicker
 import java.time.Instant
@@ -125,7 +124,7 @@ internal fun PhoneHikeTripDayLine(
     }
 }
 
-/** At the bottom of a trip day's activity: all days, and Done (or back to not done). */
+/** At the bottom of a trip day's activity: all days, and Finish day (Day N done once finished). */
 @Composable
 internal fun PhoneHikeTripDayBar(
     onOverview: () -> Unit,
@@ -138,17 +137,13 @@ internal fun PhoneHikeTripDayBar(
             Text(stringResource(R.string.hike_trip_all_days), maxLines = 1)
         }
         done?.let {
-            val label = if (it.completed) R.string.day_done_reopen else R.string.trip_tab_done
-            val modifier = Modifier.weight(1f).testTag("hike-trip-day-done")
-            if (it.completed) {
-                OutlinedButton(onClick = it.onToggle, modifier = modifier) { Text(stringResource(label), maxLines = 1) }
-            } else {
-                Button(onClick = it.onToggle, modifier = modifier) {
-                    Icon(Icons.Default.Check, null, Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text(stringResource(label), maxLines = 1)
-                }
-            }
+            TripDayFinishButton(
+                dayNumber = it.dayNumber,
+                completed = it.completed,
+                onClick = it.onToggle,
+                modifier = Modifier.weight(1f).testTag("hike-trip-day-done"),
+                prominent = true,
+            )
         }
     }
 }

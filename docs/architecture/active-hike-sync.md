@@ -224,8 +224,9 @@ route files.
   with it (`ProfileEdgeAutoScroll`).
 - A trip day opened in its own tab shows **All days** at the top, on one slim line with the day's
   number and date (`PhoneHikeTripDayLine`), and at the bottom, which reopens the Trip tab even
-  after it was closed, and **Done** at the bottom. Done opens the Trip tab on
-  that day with the same "day done" dialog; on a done day the button sets it back to not done.
+  after it was closed, and **Finish day** at the bottom. Finish day opens the Trip tab on
+  that day with the same "day done" dialog. A done day shows a tonal **Day N done** instead, and a
+  tap on it sets the day back to not done (`TripDayFinishButton`, shared with the Trip tab).
 - The same night can be moved from the map: a long-press on its moon (within the checkpoint
   tap reach) selects it and draws it in the selection colour, then a tap on the track drops it
   there. The tap is placed on the GPX between the same limits as the arrival slider (both days at
@@ -239,7 +240,9 @@ route files.
 - On a hiking day with its GPX section, **Day off** in the day sheet inserts a new day off in that
   slot and moves that stage and every later day back one day, so no trail is lost and the trip is
   one day longer; a dialog says so. A hiking day without a GPX just changes type.
-- A hiking day can be ticked as done (Trip tab, or the day sheet's menu). The tick is a
+- A hiking day can be ticked as done (Trip tab's **Finish day** beside **Open Day N**, or the day
+  sheet's menu). Under them, one row holds **Trip Plan**, named and drawn as in the menu, which opens
+  the Trip Plan screen, and **Rebalance**. The tick is a
   `completed` flag on the day; no recording is needed and the day keeps showing its plan. When the
   hiker stopped before or after the planned stop, the dialog's arrival slider corrects the day's
   finish (50 m steps). A linked next stage starts there and absorbs the difference; later nights do
@@ -248,10 +251,10 @@ route files.
 - A done day's night can no longer be dragged, and it is drawn faded on the map and profile. The
   recap and the tab show done versus remaining hiking days and distance.
 - **Rebalance remaining days** is available when at least two linked, unfinished stages can
-  move between fixed stops, including before the hike starts. Above it, at the bottom of the trip
-  overview (Trip tab), a **Rebalancing split** picker offers the same choices as the creation
-  popup (walking time, distance, elevation gain), starting from the trip's saved split. After
-  confirmation, rebalance uses the chosen split within each adjustable section and saves it as the
+  move between fixed stops, including before the hike starts, from the trip overview (Trip tab)
+  and the Trip Plan screen alike. Its confirmation holds a **Rebalancing split** picker with the
+  same choices as the creation popup (walking time, distance, elevation gain), starting from the
+  trip's saved split. After confirmation, rebalance uses the chosen split within each adjustable section and saves it as the
   trip's split preference in the same write. Completed days and booked
   nights stay fixed, including a day off booked at the previous day's stop. Other moved
   nights with a planned stay are flagged for review. A section with no increase in the chosen

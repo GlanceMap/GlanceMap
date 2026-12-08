@@ -18,7 +18,7 @@ internal class PhoneHikeRouteActions(
     val tripDay: PhoneHikeTripDayLink? = null,
     /** On a trip day: ticks it done, or back to not done; null elsewhere. */
     val tripDayDone: PhoneHikeTripDayDone? = null,
-    /** With no activity open: opens Trip Plan to plan a multi-day hike; null hides the button. */
+    /** With no activity open: opens Trip Plan to plan a multi-day trip; null hides the button. */
     val onPlanMultiDayHike: (() -> Unit)? = null,
 )
 
@@ -28,9 +28,10 @@ internal class PhoneHikeTripDayLink(
     val onOverview: () -> Unit,
 )
 
-/** The Done button at the bottom of a trip day's activity. */
+/** The Finish day button at the bottom of a trip day's activity, Day N done once the day is finished. */
 internal class PhoneHikeTripDayDone(
     val completed: Boolean,
+    val dayNumber: Int,
     val onToggle: () -> Unit,
 )
 

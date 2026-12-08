@@ -19,7 +19,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -27,7 +26,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -154,7 +152,8 @@ private fun TripOverviewContent(
     }
     uiState.message?.let { Text(it, color = MaterialTheme.colorScheme.error) }
     TripOverviewControls(selected, actions)
-    TripOverviewDoneControls(selected, uiState, onRebalance)
+    TripOverviewGapWarning(selected, uiState)
+    TripOverviewPlanRow(uiState, actions.onOpenPlan, onRebalance)
 }
 
 /** The trip profile, wired to the host: tap selects a day, a dragged night previews on the map and saves on drop. */
@@ -294,35 +293,29 @@ private fun TripOverviewSelectedDay(
     }
 }
 
-/** Open the selected day and tick it as done side by side, with the way back to the full plan underneath. */
+/** Open the selected day and finish it side by side; Trip Plan and Rebalance follow underneath. */
 @Composable
 private fun TripOverviewControls(
     selected: TripOverviewStage?,
     actions: TripOverviewActions,
 ) {
-    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        selected?.ui?.let { ui ->
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
+    selected?.ui?.let { ui ->
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Button(
+                onClick = { actions.onOpenDay(ui) },
+                modifier = Modifier.weight(1f).testTag("trip-open-day"),
             ) {
-                Button(
-                    onClick = { actions.onOpenDay(ui) },
-                    modifier = Modifier.weight(1f).testTag("trip-open-day"),
-                ) {
-                    Icon(Icons.Default.PlayArrow, contentDescription = null, Modifier.size(18.dp))
-                    Text(
-                        stringResource(R.string.trip_tab_open_day, ui.day.dayNumber),
-                        Modifier.padding(start = 6.dp),
-                    )
-                }
-                TripDayDoneButton(selected.day, actions.onMarkDone, actions.onReopenDay)
+                Icon(Icons.Default.PlayArrow, contentDescription = null, Modifier.size(18.dp))
+                Text(
+                    stringResource(R.string.trip_tab_open_day, ui.day.dayNumber),
+                    Modifier.padding(start = 6.dp),
+                )
             }
-        }
-        TextButton(onClick = actions.onOpenPlan, modifier = Modifier.testTag("trip-edit-plan")) {
-            Icon(Icons.Default.EditNote, contentDescription = null, Modifier.size(18.dp))
-            Text(stringResource(R.string.trip_tab_edit_plan), Modifier.padding(start = 6.dp))
+            TripDayDoneButton(selected.day, actions.onMarkDone, actions.onReopenDay)
         }
     }
 }

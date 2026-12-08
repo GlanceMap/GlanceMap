@@ -215,11 +215,13 @@
 
     <string name="trip_rebalance_message">Se extienden los días que no se hacen todavía uniformemente de nuevo. Se hacen días y noches reservadas se quedan donde están. Otras noches se pueden mover y se marcarán para su revisión.</string>
 
-    <string name="trip_tab_edit_plan">Editar el plan completo</string>
     <string name="trip_tab_zoom_in">Ampliar el perfil</string>
     <string name="trip_tab_zoom_out">Reducir el perfil</string>
     <string name="trip_tab_undo">Deshacer</string>
-    <string name="trip_tab_done">Listo</string>
+    <string name="trip_day_finish">Terminar el día</string>
+    <string name="trip_day_finish_description">Terminar el día %1$d</string>
+    <string name="trip_day_finished">Día %1$d hecho</string>
+    <string name="trip_day_finished_description">Día %1$d hecho. Toca para marcarlo como no hecho.</string>
     <string name="trip_rebalance_split">Reparto para reequilibrar</string>
     <string name="trip_rebalance_short">Reequilibrar</string>
 </resources>

@@ -3,11 +3,18 @@ package com.glancemap.glancemapcompanionapp.routes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.SportsScore
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -18,11 +25,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 
@@ -43,43 +52,67 @@ internal fun TripOverviewProgressLine(uiState: TripPlanUiState) {
     )
 }
 
-/** Ticks a hiking day as done, or un-ticks it; the host asks where the hiker really stopped. */
+/** The trip overview's Finish day for the selected hiking day; the host asks where the hiker really stopped. */
 @Composable
 internal fun TripDayDoneButton(
     day: TripPlanDay,
     onMarkDone: (dayId: String) -> Unit,
     onReopenDay: (dayId: String) -> Unit,
 ) {
-    val description = stringResource(R.string.day_done_mark, day.dayNumber)
-    OutlinedButton(
+    TripDayFinishButton(
+        dayNumber = day.dayNumber,
+        completed = day.completed,
         onClick = { if (day.completed) onReopenDay(day.id) else onMarkDone(day.id) },
-        modifier =
-            Modifier.testTag("trip-day-done").semantics {
-                if (!day.completed) contentDescription = description
-            },
-    ) {
-        if (!day.completed) Icon(Icons.Default.Check, contentDescription = null, Modifier.size(18.dp))
-        Text(
-            stringResource(if (day.completed) R.string.day_done_reopen else R.string.trip_tab_done),
-            Modifier.padding(start = if (day.completed) 0.dp else 6.dp),
-        )
-    }
+        modifier = Modifier.testTag("trip-day-done"),
+    )
 }
 
 /**
- * A gap before the next day, and at the bottom of the trip overview the rebalance of the days that are left:
- * the same split choice as when the trip was created, then the button that applies it.
+ * "Finish day" with a finish flag until the day is done, then a tonal "Day N done" that reopens the day on tap.
+ * [prominent] fills the Finish day button where it is the main action, as at the bottom of a trip day's activity.
  */
 @Composable
-internal fun TripOverviewDoneControls(
+internal fun TripDayFinishButton(
+    dayNumber: Int,
+    completed: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    prominent: Boolean = false,
+) {
+    val description =
+        if (completed) {
+            stringResource(R.string.trip_day_finished_description, dayNumber)
+        } else {
+            stringResource(R.string.trip_day_finish_description, dayNumber)
+        }
+    val label =
+        if (completed) {
+            stringResource(R.string.trip_day_finished, dayNumber)
+        } else {
+            stringResource(R.string.trip_day_finish)
+        }
+    val described = modifier.semantics { contentDescription = description }
+    val content: @Composable RowScope.() -> Unit = {
+        Icon(
+            if (completed) Icons.Default.CheckCircle else Icons.Default.SportsScore,
+            contentDescription = null,
+            Modifier.size(18.dp),
+        )
+        Text(label, Modifier.padding(start = 6.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+    when {
+        completed -> FilledTonalButton(onClick = onClick, modifier = described, content = content)
+        prominent -> Button(onClick = onClick, modifier = described, content = content)
+        else -> OutlinedButton(onClick = onClick, modifier = described, content = content)
+    }
+}
+
+/** A gap between the selected day's end and the next day's start, after a day finished somewhere else. */
+@Composable
+internal fun TripOverviewGapWarning(
     selected: TripOverviewStage?,
     uiState: TripPlanUiState,
-    onRebalance: (TripStageSplit) -> Unit,
 ) {
-    var confirmRebalance by remember { mutableStateOf(false) }
-    val savedSplit = uiState.selectedTrip?.stageSplit ?: TripStageSplit.WALKING_TIME
-    // Starts from the trip's saved split and follows it when the plan changes it elsewhere.
-    var split by remember(uiState.selectedTripId, savedSplit) { mutableStateOf(savedSplit) }
     val day = selected?.day?.takeIf { !it.isRestDay && selected.ui != null }
     day?.let { uiState.gapToNextDayMeters(it.id) }?.let { gap ->
         Text(
@@ -88,45 +121,46 @@ internal fun TripOverviewDoneControls(
             color = MaterialTheme.colorScheme.error,
         )
     }
-    if (uiState.planDays.canRebalanceRemainingStages()) {
-        Box(Modifier.testTag("trip-rebalance-split")) {
-            TripStageSplitPicker(split = split, onSelect = { split = it }, label = R.string.trip_rebalance_split)
+}
+
+/** The trip overview's last row: the Trip Plan screen, named and drawn as in the menu, and Rebalance beside it. */
+@Composable
+internal fun TripOverviewPlanRow(
+    uiState: TripPlanUiState,
+    onOpenPlan: () -> Unit,
+    onRebalance: (TripStageSplit) -> Unit,
+) {
+    Row(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        TextButton(onClick = onOpenPlan, modifier = Modifier.testTag("trip-edit-plan")) {
+            Icon(Icons.Default.CalendarMonth, contentDescription = null, Modifier.size(18.dp))
+            Text(stringResource(R.string.menu_trip_plan), Modifier.padding(start = 6.dp), maxLines = 1)
         }
-        OutlinedButton(
-            onClick = { confirmRebalance = true },
-            modifier = Modifier.testTag("trip-rebalance"),
-        ) { Text(stringResource(R.string.trip_rebalance)) }
-    }
-    if (confirmRebalance) {
-        TripRebalanceDialog(
-            split = split,
-            onSelectSplit = null,
-            onDismiss = { confirmRebalance = false },
-            onConfirm = {
-                onRebalance(split)
-                confirmRebalance = false
-            },
-        )
+        TripRebalanceButton(uiState, onRebalance, Modifier.testTag("trip-rebalance"))
     }
 }
 
 /**
- * The trip plan's Rebalance, to the right of + Day off. The overview keeps its split picker beside the button;
- * here the picker sits in the confirmation, starting from the trip's saved split.
+ * Rebalance of the days that are left, in the trip plan beside + Day off and in the trip overview beside
+ * Trip Plan. The split is picked in the confirmation, starting from the trip's saved split.
  */
 @Composable
-internal fun TripPlanRebalanceButton(
+internal fun TripRebalanceButton(
     uiState: TripPlanUiState,
     onRebalance: (TripStageSplit) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     if (!uiState.planDays.canRebalanceRemainingStages()) return
     var confirming by remember { mutableStateOf(false) }
     val savedSplit = uiState.selectedTrip?.stageSplit ?: TripStageSplit.WALKING_TIME
+    // Starts from the trip's saved split and follows it when the plan changes it elsewhere.
     var split by remember(uiState.selectedTripId, savedSplit) { mutableStateOf(savedSplit) }
-    TextButton(
-        onClick = { confirming = true },
-        modifier = Modifier.testTag("trip-plan-rebalance"),
-    ) { Text(stringResource(R.string.trip_rebalance_short)) }
+    TextButton(onClick = { confirming = true }, modifier = modifier) {
+        Text(stringResource(R.string.trip_rebalance_short))
+    }
     if (confirming) {
         TripRebalanceDialog(
             split = split,
@@ -140,11 +174,11 @@ internal fun TripPlanRebalanceButton(
     }
 }
 
-/** Confirms a rebalance; with [onSelectSplit] the split is picked here rather than shown. */
+/** Confirms a rebalance, with the split picked here. */
 @Composable
 private fun TripRebalanceDialog(
     split: TripStageSplit,
-    onSelectSplit: ((TripStageSplit) -> Unit)?,
+    onSelectSplit: (TripStageSplit) -> Unit,
     onDismiss: () -> Unit,
     onConfirm: () -> Unit,
 ) {
@@ -153,14 +187,8 @@ private fun TripRebalanceDialog(
         title = { Text(stringResource(R.string.trip_rebalance)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (onSelectSplit == null) {
-                    Text(stringResource(R.string.trip_stage_split_selected, stringResource(split.labelRes())))
-                } else {
-                    TripStageSplitPicker(
-                        split = split,
-                        onSelect = onSelectSplit,
-                        label = R.string.trip_rebalance_split,
-                    )
+                Box(Modifier.testTag("trip-rebalance-split")) {
+                    TripStageSplitPicker(split = split, onSelect = onSelectSplit, label = R.string.trip_rebalance_split)
                 }
                 Text(stringResource(R.string.trip_rebalance_message))
             }

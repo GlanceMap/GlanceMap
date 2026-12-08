@@ -33,13 +33,15 @@
     <string name="trip_tab_day_off_short">Off</string>
     <string name="trip_tab_night">Night: %1$s</string>
     <string name="trip_tab_open_day">Open Day %1$d</string>
-    <string name="trip_tab_edit_plan">Edit full plan</string>
     <string name="trip_tab_zoom_in">Zoom in on the profile</string>
     <string name="trip_tab_zoom_out">Zoom out on the profile</string>
     <string name="trip_tab_drag_hint">Drag a night’s dot sideways to move it.</string>
     <string name="trip_tab_drag_preview">Day %1$d: %2$s · Day %3$d: %4$s</string>
     <string name="trip_tab_undo">Undo</string>
-    <string name="trip_tab_done">Done</string>
+    <string name="trip_day_finish">Finish day</string>
+    <string name="trip_day_finish_description">Finish Day %1$d</string>
+    <string name="trip_day_finished">Day %1$d done</string>
+    <string name="trip_day_finished_description">Day %1$d done. Tap to mark it not done.</string>
     <string name="trip_tab_profile_description">Elevation profile of the whole trip, coloured per day. Tap a day to select it. Drag a night’s dot to change where a day ends.</string>
     <string name="trip_tab_day_done_short">D%1$d ✓</string>
     <string name="day_done_badge">Done</string>

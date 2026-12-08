@@ -400,11 +400,13 @@
 
 
 
-    <string name="trip_tab_edit_plan">Gesamten Plan bearbeiten</string>
     <string name="trip_tab_zoom_in">Profil vergrößern</string>
     <string name="trip_tab_zoom_out">Profil verkleinern</string>
     <string name="trip_tab_undo">Rückgängig</string>
-    <string name="trip_tab_done">Fertig</string>
+    <string name="trip_day_finish">Tag abschließen</string>
+    <string name="trip_day_finish_description">Tag %1$d abschließen</string>
+    <string name="trip_day_finished">Tag %1$d erledigt</string>
+    <string name="trip_day_finished_description">Tag %1$d erledigt. Tippen, um ihn wieder als offen zu markieren.</string>
     <string name="trip_rebalance_split">Aufteilung für den Ausgleich</string>
     <string name="trip_rebalance_short">Neu verteilen</string>
 </resources>

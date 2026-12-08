@@ -215,11 +215,13 @@
 
     <string name="trip_rebalance_message">Diffonde i giorni che non sono ancora fatti ancora in modo uniforme. Giorni e notti prenotate rimangono dove sono. Altre notti possono muoversi e saranno contrassegnati per la revisione.</string>
 
-    <string name="trip_tab_edit_plan">Modifica il piano completo</string>
     <string name="trip_tab_zoom_in">Ingrandisci il profilo</string>
     <string name="trip_tab_zoom_out">Riduci il profilo</string>
     <string name="trip_tab_undo">Annulla</string>
-    <string name="trip_tab_done">Fine</string>
+    <string name="trip_day_finish">Concludi la giornata</string>
+    <string name="trip_day_finish_description">Concludi il giorno %1$d</string>
+    <string name="trip_day_finished">Giorno %1$d fatto</string>
+    <string name="trip_day_finished_description">Giorno %1$d fatto. Tocca per segnarlo come non fatto.</string>
     <string name="trip_rebalance_split">Ripartizione per il ribilanciamento</string>
     <string name="trip_rebalance_short">Ribilancia</string>
 </resources>

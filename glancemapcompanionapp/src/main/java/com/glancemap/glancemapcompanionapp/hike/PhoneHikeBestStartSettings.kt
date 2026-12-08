@@ -43,7 +43,7 @@ internal data class PhoneHikeStartWeights(
     val perDegree: Double = 1.5,
 )
 
-/** The hiker's idea of a good start, set once in the Activity settings and used by Find best start. */
+/** The hiker's idea of a good start, set once in the TBT settings and used by Find best start. */
 internal data class PhoneHikeBestStartSettings(
     /** Earliest start hour, local time; null starts at sunrise. */
     val earliestHour: Int? = null,
@@ -90,6 +90,11 @@ internal class PhoneHikeBestStartPreferences(
             .putString(KEY_PRIORITY, settings.priority.name)
             .putInt(KEY_DAYS, settings.days)
             .apply()
+    }
+
+    /** Settings' Reset to defaults: the store holds nothing else. */
+    fun reset() {
+        preferences.edit().clear().commit()
     }
 
     private companion object {

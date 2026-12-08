@@ -44,7 +44,7 @@ internal fun PhoneHikeTodayTab(
     start: PhoneHikeStartAction,
     inputs: PhoneHikeTodayInputs,
     callbacks: PhoneHikeTabCallbacks,
-    /** With no activity open: opens Trip Plan to plan a multi-day hike. */
+    /** With no activity open: opens Trip Plan to plan a multi-day trip. */
     onPlanMultiDayHike: (() -> Unit)? = null,
 ) {
     val hike by hikeController.state.collectAsStateWithLifecycle()
@@ -145,7 +145,7 @@ private fun todayHikeRouteActions(
         tripDayDone =
             tripDay?.takeUnless { it.isRestDay }?.let { day ->
                 val tripId = day.tripId
-                PhoneHikeTripDayDone(day.completed) {
+                PhoneHikeTripDayDone(day.completed, day.dayNumber) {
                     when {
                         day.completed -> callbacks.onReopenTripDay(day.id)
                         tripId != null -> callbacks.onTripDayDone(tripId, day.id)

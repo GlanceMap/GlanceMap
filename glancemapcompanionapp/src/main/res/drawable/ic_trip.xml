@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A trip: a route from a start to an end with an overnight stop between. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M3.5,19.5C7.5,19.5 6.2,12 9.3,12M14.7,12C17.8,12 16.5,4.5 20.5,4.5"
+        android:strokeWidth="1.8"
+        android:strokeColor="#FF000000"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M1.25,19.5a2.25,2.25 0,1 0,4.5 0a2.25,2.25 0,1 0,-4.5 0zM18.25,4.5a2.25,2.25 0,1 0,4.5 0a2.25,2.25 0,1 0,-4.5 0z" />
+    <path
+        android:fillColor="#FF000000"
+        android:fillType="evenOdd"
+        android:pathData="M9.4,12a2.6,2.6 0,1 0,5.2 0a2.6,2.6 0,1 0,-5.2 0zM10.8,12a1.2,1.2 0,1 0,2.4 0a1.2,1.2 0,1 0,-2.4 0z" />
+</vector>

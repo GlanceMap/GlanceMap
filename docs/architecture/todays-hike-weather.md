@@ -53,8 +53,8 @@ hiker's start window for up to three days from the already loaded forecasts and 
 (`PhoneHikeBestStart.kt`); it makes no request.
 
 **Best start preferences** (`PhoneHikeBestStartSettings.kt`, saved in `phone_hike_best_start`) live on a Best start
-page of the Activity settings (`MapToolFeatureSettingsSection.HIKE_BEST_START`, whose row sums them up, such as
-"From sunrise · Balanced · 3 days"). The same page opens from General settings → Activity settings (the guidance
+page of the TBT settings (`MapToolFeatureSettingsSection.HIKE_BEST_START`, whose row sums them up, such as
+"From sunrise · Balanced · 3 days"). The same page opens from General settings → TBT settings (the guidance
 page, `GENERAL_TURN_BY_TURN`), whose Back returns there, and the dialog's Preferences button edits them in place and reruns the search:
 
 - **Earliest start**: sunrise (default; 05:00 when the forecast has no sunrise) or a fixed hour, 03:00 to 10:00.
@@ -119,7 +119,7 @@ another route is guided or being prepared, whose guidance card then shows its ow
 (`PhoneHikePlanHeader.kt`, `phoneHikeStartState`).
 
 With no activity open, the header says so and the panel only explains how to open a GPX (the Library, or +),
-then offers **Plan a multi-day hike**, which opens Trip Plan on its trip list to start a trip there
+then offers **Plan a multi-day trip**, which opens Trip Plan on its trip list to start a trip there
 (`PhoneHikeEmptyState.kt`, `PhoneHikeTodayTab(onPlanMultiDayHike)`).
 
 **Plan as a trip** is a small chip at the bottom of a tab showing a whole GPX, after Send to Watch. A folder or received GPX is

@@ -111,7 +111,7 @@
     <string name="trip_latitude">Latitude</string>
     <string name="trip_longitude">Longitude</string>
     <string name="trip_coordinates_invalid">Enter a valid latitude (−90 to 90) and longitude (−180 to 180).</string>
-    <string name="trip_empty_title">Plan a multi-day hike</string>
+    <string name="trip_empty_title">Plan a multi-day trip</string>
     <string name="trip_open_on_map">Open on map</string>
     <string name="trip_edit_details">Edit details</string>
     <string name="trip_share">Share plan</string>

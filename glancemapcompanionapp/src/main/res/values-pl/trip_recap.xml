@@ -220,11 +220,13 @@
 
     <string name="trip_rebalance_message">Rozprzestrzenia dni, które nie są zrobione jeszcze równomiernie ponownie. Dni wykonane i zarezerwowane noce pobyt, gdzie są. Inne noce mogą się poruszać i będą oznaczone do przeglądu.</string>
 
-    <string name="trip_tab_edit_plan">Edytuj cały plan</string>
     <string name="trip_tab_zoom_in">Powiększ profil</string>
     <string name="trip_tab_zoom_out">Pomniejsz profil</string>
     <string name="trip_tab_undo">Cofnij</string>
-    <string name="trip_tab_done">Gotowe</string>
+    <string name="trip_day_finish">Zakończ dzień</string>
+    <string name="trip_day_finish_description">Zakończ dzień %1$d</string>
+    <string name="trip_day_finished">Dzień %1$d ukończony</string>
+    <string name="trip_day_finished_description">Dzień %1$d ukończony. Dotknij, aby oznaczyć jako nieukończony.</string>
     <string name="trip_rebalance_split">Podział przy wyrównaniu</string>
     <string name="trip_rebalance_short">Rozłóż ponownie</string>
 </resources>
