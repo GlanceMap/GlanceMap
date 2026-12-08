@@ -148,7 +148,7 @@ private fun PhoneForgetStrapDialog(
                 PhoneExternalHeartRate.forget()
             }) { Text(stringResource(R.string.phone_ext_forget)) }
         },
-        dismissButton = { TextButton(onClick = onDone) { Text(stringResource(R.string.phone_rec_cancel)) } },
+        dismissButton = { TextButton(onClick = onDone) { Text(stringResource(R.string.common_action_cancel)) } },
     )
 }
 
