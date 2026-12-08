@@ -348,22 +348,15 @@ internal fun FilePickerQuickGuideDialog(
     var showLiveTrackingPrivacyDialog by rememberSaveable { mutableStateOf(false) }
     var showLiveTrackingContactDialog by rememberSaveable { mutableStateOf(false) }
     val page = pages[pageIndex]
-    val isWelcomePage = mode == QuickGuideMode.GENERAL
     val dialogTitle = stringResource(quickGuideDialogTitleResId(mode))
-    val showBodyTitle = !isWelcomePage && pages.size > 1
+    val showBodyTitle = pages.size > 1
     val titleHeight =
         when {
-            isWelcomePage -> 88.dp
             mode == QuickGuideMode.LIVE_TRACKING -> 88.dp
             pages.size > 1 -> 72.dp
             else -> 48.dp
         }
-    val bodyMaxHeight =
-        if (isWelcomePage) {
-            adaptive.quickGuideDialogMaxHeight.coerceAtMost(360.dp)
-        } else {
-            adaptive.quickGuideDialogMaxHeight
-        }
+    val bodyMaxHeight = adaptive.quickGuideDialogMaxHeight
     val bodyScrollState = rememberScrollState()
     val density = LocalDensity.current
     val pageSwipeThresholdPx = with(density) { QUICK_GUIDE_PAGE_SWIPE_THRESHOLD_DP.dp.toPx() }
@@ -406,60 +399,46 @@ internal fun FilePickerQuickGuideDialog(
                     Modifier
                         .fillMaxWidth()
                         .heightIn(min = titleHeight),
-                contentAlignment =
-                    if (isWelcomePage) {
-                        Alignment.Center
-                    } else {
-                        Alignment.TopStart
-                    },
+                contentAlignment = Alignment.TopStart,
             ) {
-                if (isWelcomePage) {
-                    Text(
-                        text = stringResource(page.titleResId),
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Row(
                         modifier = Modifier.fillMaxWidth(),
-                        style = MaterialTheme.typography.headlineSmall,
-                        textAlign = TextAlign.Center,
-                    )
-                } else {
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                text = dialogTitle,
-                                modifier = Modifier.weight(1f),
-                                maxLines = 2,
-                            )
-                            if (mode == QuickGuideMode.LIVE_TRACKING) {
-                                IconButton(onClick = { showLiveTrackingPrivacyDialog = true }) {
-                                    Icon(
-                                        imageVector = Icons.Filled.Gavel,
-                                        contentDescription = stringResource(R.string.settings_privacy_policy_title),
-                                    )
-                                }
-                                IconButton(onClick = { showLiveTrackingContactDialog = true }) {
-                                    Icon(
-                                        imageVector = Icons.Filled.ContactMail,
-                                        contentDescription =
-                                            stringResource(
-                                                R.string.settings_contact_contributions_title,
-                                            ),
-                                    )
-                                }
+                        Text(
+                            text = dialogTitle,
+                            modifier = Modifier.weight(1f),
+                            maxLines = 2,
+                        )
+                        if (mode == QuickGuideMode.LIVE_TRACKING) {
+                            IconButton(onClick = { showLiveTrackingPrivacyDialog = true }) {
+                                Icon(
+                                    imageVector = Icons.Filled.Gavel,
+                                    contentDescription = stringResource(R.string.settings_privacy_policy_title),
+                                )
+                            }
+                            IconButton(onClick = { showLiveTrackingContactDialog = true }) {
+                                Icon(
+                                    imageVector = Icons.Filled.ContactMail,
+                                    contentDescription =
+                                        stringResource(
+                                            R.string.settings_contact_contributions_title,
+                                        ),
+                                )
                             }
                         }
-                        if (pages.size > 1 && mode != QuickGuideMode.LIVE_TRACKING) {
-                            Text(
-                                stringResource(R.string.quick_guide_step, pageIndex + 1, pages.size),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
+                    }
+                    if (pages.size > 1 && mode != QuickGuideMode.LIVE_TRACKING) {
+                        Text(
+                            stringResource(R.string.quick_guide_step, pageIndex + 1, pages.size),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                 }
             }
@@ -471,7 +450,7 @@ internal fun FilePickerQuickGuideDialog(
                         .then(pageSwipeModifier)
                         .fillMaxWidth()
                         .heightIn(max = bodyMaxHeight),
-                verticalArrangement = Arrangement.spacedBy(if (isWelcomePage) 8.dp else 12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Box(
                     modifier =
@@ -485,7 +464,7 @@ internal fun FilePickerQuickGuideDialog(
                                 .fillMaxWidth()
                                 .padding(end = 10.dp)
                                 .verticalScroll(bodyScrollState),
-                        verticalArrangement = Arrangement.spacedBy(if (isWelcomePage) 10.dp else 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         if (showBodyTitle) {
                             Text(
@@ -497,19 +476,13 @@ internal fun FilePickerQuickGuideDialog(
                         }
                         page.intro?.let { intro ->
                             when (intro) {
-                                QuickGuideIntro.WelcomeDownload -> WelcomeWatchDownloadIntroText()
                                 is QuickGuideIntro.Text -> {
                                     Text(
                                         text = stringResource(intro.textResId),
                                         modifier = Modifier.fillMaxWidth(),
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        textAlign =
-                                            if (isWelcomePage) {
-                                                TextAlign.Center
-                                            } else {
-                                                TextAlign.Start
-                                            },
+                                        textAlign = TextAlign.Start,
                                     )
                                 }
                             }
@@ -682,21 +655,6 @@ private const val QUICK_GUIDE_PAGE_SWIPE_THRESHOLD_DP = 64
 
 private fun quickGuidePages(mode: QuickGuideMode): List<QuickGuidePage> =
     when (mode) {
-        QuickGuideMode.GENERAL ->
-            listOf(
-                QuickGuidePage(
-                    titleResId = R.string.quick_guide_general_title,
-                    intro = QuickGuideIntro.WelcomeDownload,
-                    lines =
-                        listOf(
-                            QuickGuideLine.WelcomeSendToWatch,
-                            QuickGuideLine.WelcomeLiveTracking,
-                            QuickGuideLine.WelcomeOffline,
-                            QuickGuideLine.BookIcon,
-                        ),
-                ),
-            )
-
         QuickGuideMode.TRANSFER ->
             listOf(
                 QuickGuidePage(

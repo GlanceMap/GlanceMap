@@ -462,7 +462,7 @@ internal fun FilePickerScreen(
                         dialogs.showDebug = true
                     },
                     onQuickGuide = {
-                        dialogs.openGuide(QuickGuideMode.GENERAL)
+                        dialogs.showWelcome = true
                     },
                     onCreditsLegal = {
                         context.startActivity(PrivacyPolicyActivity.creditsAndLegalIntent(context))

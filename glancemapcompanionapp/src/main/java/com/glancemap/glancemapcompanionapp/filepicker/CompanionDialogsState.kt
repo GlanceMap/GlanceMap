@@ -21,7 +21,7 @@ internal class CompanionDialogsState(
     launchDialog: CompanionLaunchDialog?,
 ) {
     var showCancel by mutableStateOf(false)
-    var quickGuideMode by mutableStateOf(QuickGuideMode.GENERAL)
+    var quickGuideMode by mutableStateOf(QuickGuideMode.TRANSFER)
     var showHowTo by mutableStateOf(false)
     var showWelcome by mutableStateOf(launchDialog == CompanionLaunchDialog.WELCOME)
     var showWhatsNew by mutableStateOf(launchDialog == CompanionLaunchDialog.WHATS_NEW)

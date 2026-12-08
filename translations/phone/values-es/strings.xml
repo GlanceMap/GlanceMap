@@ -202,7 +202,6 @@
     <string name="live_tracking_action_select_gpx">"Seleccionar GPX"</string>
     <string name="refuges_source_label">"Fuente"</string>
     <string name="refuges_area_method_map_picker">"Elegir en el mapa"</string>
-    <string name="quick_guide_download_icon_content_description">"Descargar"</string>
     <string name="quick_guide_stay_icon_content_description">"Mantener activo"</string>
     <string name="live_tracking_duration_minutes">"%1$d min"</string>
     <string name="live_tracking_duration_seconds_compact">"%1$ds"</string>
@@ -2915,11 +2914,9 @@
 
     <string name="phone_worldwind_vector_unavailable">El terreno 3D todavía no está disponible para este estilo de mapa en línea. Elija un mapa de mapa de mapas o desactive la capa de terreno 3D.</string>
 
-    <string name="quick_guide_book_icon_content_description">Guía rápida</string>
 
     <string name="quick_guide_bullet_line">• %1$s</string>
 
-    <string name="quick_guide_dialog_title_general">Guía rápida</string>
 
     <string name="quick_guide_dialog_title_live_tracking">Seguimiento en vivo</string>
 
@@ -2927,9 +2924,7 @@
 
     <string name="quick_guide_dialog_title_transfer">Enviar a la guía de reloj</string>
 
-    <string name="quick_guide_general_title">Bienvenido a GlanceMap Compañero</string>
 
-    <string name="quick_guide_live_tracking_icon_content_description">Seguimiento en vivo</string>
 
     <string name="quick_guide_live_tracking_links_group">El enlace de grupo abre el mapa de grupo compartido.</string>
 
@@ -2967,7 +2962,6 @@
 
     <string name="quick_guide_map_legend_title">Mapa Legend</string>
 
-    <string name="quick_guide_send_to_watch_icon_content_description">Enviar a ver</string>
 
     <string name="quick_guide_stay_open">• Pulsa %1$s herramientas, luego %2$s Permanecer. También puede activar la pantalla de Siempre encendida.</string>
 
@@ -3019,13 +3013,9 @@
 
     <string name="quick_guide_transfer_watch_title">Prepare el reloj</string>
 
-    <string name="quick_guide_welcome_book_icon">Abra el menú del mapa y toque el icono de libro %1$s en la parte inferior para abrir la guía rápida. Otras áreas también tienen un icono de libro en la esquina superior derecha.</string>
 
-    <string name="quick_guide_welcome_download_intro">Comience en el reloj y use %1$s para descargar mapas sin conexión.</string>
 
-    <string name="quick_guide_welcome_live_tracking">%1$s Iniciar el seguimiento en vivo desde el teléfono para compartir su posición GPS a la familia de amigos.</string>
 
-    <string name="quick_guide_welcome_send_to_watch">%1$s Utilice el teléfono para enviar GPX rutas a su reloj. También puede enviar mapas, POI, datos de enrutamiento y archivos de elevación.</string>
 
     <string name="refuges_action_edit_area_map">Editar área en el mapa</string>
 
@@ -3540,7 +3530,6 @@
 
     <string name="transfer_notification_transferring">"Transferencia…"</string>
 
-    <string name="transfer_quick_guide_offline_hint">Una vez que los archivos están en el reloj, GlanceMap puede trabajar sin conexión sin el teléfono.</string>
 
     <string name="transfer_refresh_last_download_action">Actualización de la última descarga</string>
 

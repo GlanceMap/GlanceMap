@@ -22,14 +22,10 @@
     <string name="map_sources_category_other">Autres</string>
     <string name="map_sources_category_topographic">Cartes topographiques</string>
     <string name="map_sources_mapsforge_intro">GlanceMap utilise %1$s. Fichiers compatibles : .map (v3/v4/v5).</string>
-    <string name="quick_guide_book_icon_content_description">Guide rapide</string>
     <string name="quick_guide_bullet_line">• %1$s</string>
-    <string name="quick_guide_dialog_title_general">Guide rapide</string>
     <string name="quick_guide_dialog_title_live_tracking">Suivi en direct</string>
     <string name="quick_guide_dialog_title_map_legend">Guide de la légende de carte</string>
     <string name="quick_guide_dialog_title_transfer">Envoyer vers la montre : guide</string>
-    <string name="quick_guide_general_title">Bienvenue dans GlanceMap Companion</string>
-    <string name="quick_guide_live_tracking_icon_content_description">Suivi en direct</string>
     <string name="quick_guide_live_tracking_links_group">Le lien du groupe ouvre la carte partagée du groupe.</string>
     <string name="quick_guide_live_tracking_links_participant">Le lien du participant ouvre votre propre trace en direct.</string>
     <string name="quick_guide_live_tracking_links_share">Utilisez Voir et partager pour ouvrir ou partager vos liens de suivi en direct.</string>
@@ -48,7 +44,6 @@
     <string name="quick_guide_map_legend_reference">Ouvrez la légende PDF ou la page de référence pour comprendre les symboles, les couleurs et les chemins.</string>
     <string name="quick_guide_map_legend_select">Sélectionnez le thème utilisé sur la montre.</string>
     <string name="quick_guide_map_legend_title">Légende de la carte</string>
-    <string name="quick_guide_send_to_watch_icon_content_description">Envoyer vers la montre</string>
     <string name="quick_guide_stay_open">• Touchez les outils %1$s, puis %2$s Rester. Vous pouvez aussi activer l’écran toujours allumé.</string>
     <string name="quick_guide_step">Étape %1$d sur %2$d</string>
     <string name="quick_guide_tools_icon_content_description">Outils</string>
@@ -74,9 +69,6 @@
     <string name="quick_guide_transfer_watch_large_files">Pour les gros transferts, chargez la montre et utilisez le même Wi-Fi ou le partage de connexion du téléphone.</string>
     <string name="quick_guide_transfer_watch_open">Ouvrez GlanceMap sur la montre et gardez-la près du téléphone.</string>
     <string name="quick_guide_transfer_watch_title">Préparer la montre</string>
-    <string name="quick_guide_welcome_download_intro">Commencez sur la montre et utilisez %1$s pour télécharger des cartes hors ligne.</string>
-    <string name="quick_guide_welcome_live_tracking">%1$s Lancez le suivi en direct depuis le téléphone pour partager votre position GPS avec vos proches.</string>
-    <string name="quick_guide_welcome_send_to_watch">%1$s Utilisez l’application compagnon du téléphone pour envoyer des parcours GPX à la montre, ainsi que des cartes, des POI, des itinéraires et des fichiers d’altitude.</string>
     <string name="refuges_action_edit_area_map">Modifier la zone sur la carte</string>
     <string name="refuges_action_edit_map_picker">Modifier la zone sélectionnée</string>
     <string name="refuges_action_import">Importer</string>
@@ -216,7 +208,6 @@
     <string name="transfer_map_sources_title">Sites recommandés pour télécharger des cartes</string>
     <string name="transfer_no_file_selected">Aucun fichier sélectionné</string>
     <string name="transfer_no_watches_found">Aucune montre trouvée.</string>
-    <string name="transfer_quick_guide_offline_hint">Une fois les fichiers sur la montre, GlanceMap peut fonctionner hors ligne sans le téléphone.</string>
     <string name="transfer_refresh_last_download_action">Répéter le dernier téléchargement</string>
     <string name="transfer_refresh_last_import_action">Répéter le dernier import</string>
     <string name="transfer_routing_content_description">Télécharger des données d’itinéraire</string>
@@ -437,7 +428,6 @@ Pourquoi cela serait utile :
     <string name="live_tracking_action_select_gpx">"Sélectionner un GPX"</string>
     <string name="refuges_source_label">"Source"</string>
     <string name="refuges_area_method_map_picker">"Choisir sur la carte"</string>
-    <string name="quick_guide_download_icon_content_description">"Télécharger"</string>
     <string name="quick_guide_stay_icon_content_description">"Rester"</string>
     <string name="live_tracking_duration_minutes">"%1$d min"</string>
     <string name="live_tracking_duration_seconds_compact">"%1$ds"</string>
@@ -1093,7 +1083,6 @@ Pourquoi cela serait utile :
     <string name="transfer_completion_value_sent_value_skipped">%1$d envoyés, %2$d ignorés</string>
     <string name="transfer_completion_value_file_s">%1$d fichier(s)</string>
 
-    <string name="quick_guide_welcome_book_icon">Ouvrez le menu de la carte et touchez l’icône de livre %1$s en bas pour ouvrir le guide rapide. D’autres sections disposent aussi d’une icône de livre en haut à droite.</string>
 
     <string name="tracking_notification_missing_live_tracking_settings">Paramètres de suivi en direct manquants</string>
     <string name="tracking_notification_starting_live_tracking">Démarrage du suivi en direct</string>

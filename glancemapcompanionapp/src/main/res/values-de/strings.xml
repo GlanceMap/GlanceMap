@@ -204,7 +204,6 @@
     <string name="live_tracking_action_select_gpx">"GPX wählen"</string>
     <string name="refuges_source_label">"Quelle"</string>
     <string name="refuges_area_method_map_picker">"Auf Karte wählen"</string>
-    <string name="quick_guide_download_icon_content_description">"Herunterladen"</string>
     <string name="quick_guide_stay_icon_content_description">"Aktiv bleiben"</string>
     <string name="live_tracking_duration_minutes">"%1$d min"</string>
     <string name="live_tracking_duration_seconds_compact">"%1$ds"</string>
@@ -5416,7 +5415,6 @@
 
 
 
-    <string name="quick_guide_book_icon_content_description">Kurzanleitung</string>
 
 
 
@@ -5424,7 +5422,6 @@
 
 
 
-    <string name="quick_guide_dialog_title_general">Kurzanleitung</string>
 
 
 
@@ -5440,11 +5437,9 @@
 
 
 
-    <string name="quick_guide_general_title">Willkommen bei GlanceMap Companion</string>
 
 
 
-    <string name="quick_guide_live_tracking_icon_content_description">Live-Tracking</string>
 
 
 
@@ -5520,7 +5515,6 @@
 
 
 
-    <string name="quick_guide_send_to_watch_icon_content_description">Senden Sie zu Watch</string>
 
 
 
@@ -5624,19 +5618,15 @@
 
 
 
-    <string name="quick_guide_welcome_book_icon">Öffne das Kartenmenü und tippe unten auf das Buchsymbol %1$s, um die Kurzanleitung zu öffnen. Andere Bereiche haben ebenfalls ein Buchsymbol oben rechts.</string>
 
 
 
-    <string name="quick_guide_welcome_download_intro">Starten Sie auf der Uhr und verwenden Sie %1$s zum Herunterladen von Offline-Karten.</string>
 
 
 
-    <string name="quick_guide_welcome_live_tracking">%1$s Starten Sie Live-Tracking vom Telefon aus, um Ihre GPS-Position an Freunde und Familie zu teilen.</string>
 
 
 
-    <string name="quick_guide_welcome_send_to_watch">%1$s Verwende die Telefon-App, um GPX-Routen an deine Uhr zu senden. Du kannst auch Karten, POI, Routing-Daten und Höhendateien senden.</string>
 
 
 
@@ -6669,7 +6659,6 @@
 
 
 
-    <string name="transfer_quick_guide_offline_hint">Sobald Dateien auf der Uhr sind, kann GlanceMap offline ohne Telefon arbeiten.</string>
 
 
 
