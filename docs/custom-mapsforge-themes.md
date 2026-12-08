@@ -16,10 +16,12 @@ Hill shading, relief, DEM selection and label size retain the normal GlanceMap c
 
 ## Import on the phone
 
-On the phone, open an offline map and choose **Map settings → Map theme → Import theme ZIP**.
+On the phone, open **Layers**, tap the theme button of an offline map, and choose
+**Custom themes → Import theme ZIP** at the bottom of the theme sheet (`LayerThemeSheet`).
 The phone validates and installs the same package format as the watch and selects the first
-theme in the package. Other included themes appear in the theme picker. Use **Custom themes**
-in the same panel to remove a package. The phone uses its existing base and comparison theme
+theme in the package for that map. Other included themes appear in the theme chips of both
+the base and comparison maps. **Delete** in the same section removes a package; a map that used
+it falls back to the default theme. The phone uses its existing base and comparison theme
 selections; unlike the watch, those choices are currently global rather than per map.
 The ZIP is installed into the phone's own app storage independently of the watch.
 

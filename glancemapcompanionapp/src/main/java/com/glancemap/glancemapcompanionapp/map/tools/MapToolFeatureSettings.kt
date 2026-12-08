@@ -72,7 +72,7 @@ internal fun MapToolFeatureSettingsContent(
             )
         MapTool.MAPS, MapTool.LAYER ->
             mapToolsMapsSettingsPanel(section, state.maps, actions.maps, state.layer.terrain3dEnabled)
-        MapTool.REC -> PhoneRecordingPanel(state.general, actions.onGeneralSettingsChanged)
+        MapTool.REC -> PhoneRecordingPanel(state.general)
         MapTool.HIKE -> PhoneHikeSettingsPages(section, actions.onFeatureSettingsSection)
         MapTool.GPX_TOOLS,
         MapTool.LIBRARY,

@@ -356,7 +356,7 @@ internal fun CompanionMapScreen(
     val mapToolbarHiddenSlot = rememberSaveable { mutableStateOf(false) }
     var mapToolbarHidden by mapToolbarHiddenSlot
     val mapToolbarVisible = !mapToolbarHidden
-    val fullscreen = rememberPhoneMapFullscreenState(mapToolbarHiddenSlot, mapUiStateSlot)
+    val fullscreen = rememberPhoneMapFullscreenState(mapToolbarHiddenSlot, mapUiStateSlot, mapSettingsSlot)
     val mapIdleForFullscreen = mapActive && mapUiState.toolPanel.mode == MapToolPanelMode.CLOSED && !searchOpen
     PhoneMapFullscreenEffects(fullscreen, mapSettings, mapIdleForFullscreen && !mapUiState.toolLauncherExpanded)
     val comparisonThemeConfigSlot =
@@ -407,7 +407,6 @@ internal fun CompanionMapScreen(
     pickedStart.screenPointOf = { point ->
         phoneMapScreenPoint(cameraState.camera, hikeMapViewport.width, hikeMapViewport.height, point)
     }
-    val showOfflineThemeSelectorSlot = remember { mutableStateOf(false) }
     val showOfflineBundleDownloadSlot = rememberSaveable { mutableStateOf(false) }
     var showOfflineBundleDownload by showOfflineBundleDownloadSlot
     val elevationBundleAreaIdSlot = remember { mutableStateOf<String?>(null) }
@@ -440,7 +439,7 @@ internal fun CompanionMapScreen(
     val tappedFeaturePinSlot = remember { mutableStateOf<PhoneMapCoordinate?>(null) }
     var tappedFeaturePin by tappedFeaturePinSlot
     val checkpointTapTolerancePx = with(LocalDensity.current) { PHONE_MAP_CHECKPOINT_TAP_TOLERANCE.toPx() }
-    val mapTapGuardMarginPx = with(LocalDensity.current) { PHONE_MAP_MODE_BUTTON_TAP_GUARD_DP.dp.toPx() }
+    val mapTapGuardMarginPx = with(LocalDensity.current) { PHONE_MAP_BUTTON_TAP_GUARD_DP.dp.toPx() }
     val mapTapGuard = remember(mapTapGuardMarginPx) { PhoneMapTapGuard(mapTapGuardMarginPx) }
     val idleMapTapSlot = remember { mutableStateOf<PhoneMapIdleTap?>(null) }
     val mapFeatureJobSlot = remember { mutableStateOf<Job?>(null) }
@@ -1127,7 +1126,6 @@ internal fun CompanionMapScreen(
                         hasElevationData = hasElevationDataSlot,
                         showBundleDownload = showOfflineBundleDownloadSlot,
                         bundleAreaId = elevationBundleAreaIdSlot,
-                        showThemeSelector = showOfflineThemeSelectorSlot,
                     ),
                 folders = folderActions,
                 pickers = filePickers,
@@ -1196,7 +1194,7 @@ internal fun CompanionMapScreen(
         PhoneRouteBuilderScreenActions(
             onAddPoint = { onSelectRoutePoint(mapPointerCoordinate) },
             onOpenPanel = { mapUiState = mapUiState.openToolPage(MapTool.GPX_TOOLS, featureSettings = false) },
-            onOpenSettings = routeToolsActions.onOpenSettings,
+            onOpenSettings = { mapUiState = mapUiState.openGpxCreationSettings() },
             onDismiss = routeToolsActions.onDismiss,
             onCreate = routeToolsActions.onCreate,
             onPlanAcrossDays = routeToolsActions.onPlanAcrossDays,
@@ -1789,7 +1787,7 @@ internal fun CompanionMapScreen(
             onZoomOut = { mapUiState = mapUiState.requestZoom(-1) },
             onCycleMapMode = onMapModePressed,
             onToggleAutoRecenter = onToggleAutoRecenter,
-            onModeButtonBounds = mapTapGuard::updateGuardedBounds,
+            onGuardedBounds = mapTapGuard::updateGuardedBounds,
         )
     val commonOverlayActions =
         PhoneMapCommonOverlayActions(
@@ -1843,7 +1841,7 @@ internal fun CompanionMapScreen(
                         libraryHeaderContent = libraryHeaderContent,
                         onMapLegend = { mapUiState = mapUiState.showMapLegend() },
                         onRouteToolSettings = routeToolsActions.onOpenSettings,
-                        onEnterFullscreen = fullscreen::enterFromLayers,
+                        onEnterFullscreen = fullscreen::toggleModeFromLayers,
                     ),
             )
         },
@@ -2427,9 +2425,6 @@ internal fun CompanionMapScreen(
             preferences = preferences,
             slots =
                 PhoneMapScreenDialogSlots(
-                    showThemeSelector = showOfflineThemeSelectorSlot,
-                    offlineTheme = offlineThemeConfigSlot,
-                    comparisonTheme = comparisonThemeConfigSlot,
                     showBundleDownload = showOfflineBundleDownloadSlot,
                     bundleAreaId = elevationBundleAreaIdSlot,
                     mapSettings = mapSettingsSlot,

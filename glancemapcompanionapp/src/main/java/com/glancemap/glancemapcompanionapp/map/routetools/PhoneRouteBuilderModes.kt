@@ -8,6 +8,7 @@ import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -90,6 +91,7 @@ private fun RouteBuilderModeItems(
             },
         )
     }
+    if (state.mode == PhoneRouteCreationMode.MULTI_POINT_CHAIN) RouteShapeItems(state, actions, onDone)
     actions.onPlanAcrossDays?.let { onPlan ->
         DropdownMenuItem(
             text = { Text(stringResource(R.string.stage_plan_across_days)) },
@@ -99,6 +101,34 @@ private fun RouteBuilderModeItems(
             },
         )
     }
+}
+
+/** Changes to the shape of a multi-point route, below the modes. */
+@Composable
+private fun RouteShapeItems(
+    state: PhoneRouteToolsUiState,
+    actions: PhoneRouteBuilderActions,
+    onDone: () -> Unit,
+) {
+    HorizontalDivider()
+    DropdownMenuItem(
+        text = { Text(stringResource(R.string.route_builder_return_to_start)) },
+        enabled = state.chainPoints.canReturnToStart(),
+        onClick = {
+            onDone()
+            actions.onReturnToStart()
+        },
+        modifier = Modifier.testTag("route-builder-return-to-start"),
+    )
+    DropdownMenuItem(
+        text = { Text(stringResource(R.string.route_builder_reverse)) },
+        enabled = state.chainPoints.size >= 2,
+        onClick = {
+            onDone()
+            actions.onReverse()
+        },
+        modifier = Modifier.testTag("route-builder-reverse"),
+    )
 }
 
 internal val routeBuilderMenuModes =

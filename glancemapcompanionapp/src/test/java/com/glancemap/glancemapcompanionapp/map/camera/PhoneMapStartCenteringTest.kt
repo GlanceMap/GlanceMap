@@ -7,7 +7,6 @@ import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapRouteBounds
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapRouteSegment
 import com.glancemap.glancemapcompanionapp.map.location.PhoneMapLocation
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
-import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettings
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 import com.glancemap.trailcore.geo.GeoPoint
 import org.junit.Assert.assertEquals
@@ -125,7 +124,7 @@ class PhoneMapStartCenteringTest {
         val action = memory.resolve("gpx=a", true, GPX_CENTER).second as PhoneMapStartCenterAction.Center
         assertEquals(12.5, requireNotNull(action.zoom), 0.0)
         val command = requireNotNull(PhoneMapUiState().requestStartCenter(action.target, action.zoom).cameraCommand)
-        assertEquals(12.5, command.requestedZoom(9.0, PhoneMapSettings(), 1_080.0, 512.0), 0.0)
+        assertEquals(12.5, command.requestedZoom(9.0, 1_080.0, 512.0), 0.0)
     }
 
     @Test
@@ -133,7 +132,7 @@ class PhoneMapStartCenteringTest {
         val state = PhoneMapUiState().requestStartCenter(GPX_CENTER)
 
         assertEquals(PhoneMapFollowMode.FOLLOW_LOCATION, state.mapMode.follow)
-        val zoom = requireNotNull(state.cameraCommand).requestedZoom(12.0, PhoneMapSettings(), 1_080.0, 512.0)
+        val zoom = requireNotNull(state.cameraCommand).requestedZoom(12.0, 1_080.0, 512.0)
         assertEquals(12.0, zoom, 0.0)
     }
 

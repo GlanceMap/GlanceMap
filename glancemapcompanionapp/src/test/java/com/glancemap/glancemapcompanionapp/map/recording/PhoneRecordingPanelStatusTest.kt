@@ -1,0 +1,64 @@
+package com.glancemap.glancemapcompanionapp.map.recording
+
+import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.trailcore.recording.RecordingSessionLifecycleState
+import com.glancemap.trailcore.recording.RecordingSessionPhase
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+class PhoneRecordingPanelStatusTest {
+    @Test
+    fun headerChipCarriesRecordingAndPausedSoThePanelOnlyWordsTheRest() {
+        assertNull(panelStatus(RecordingSessionPhase.RECORDING, PhoneRecordingMessage.RECORDING))
+        assertNull(panelStatus(RecordingSessionPhase.PAUSED, PhoneRecordingMessage.PAUSED))
+        assertEquals(
+            R.string.phone_rec_status_auto_paused,
+            panelStatus(RecordingSessionPhase.PAUSED, PhoneRecordingMessage.PAUSED, autoPaused = true),
+        )
+        assertEquals(
+            R.string.phone_rec_status_idle,
+            panelStatus(RecordingSessionPhase.IDLE, PhoneRecordingMessage.IDLE),
+        )
+        assertEquals(
+            R.string.phone_rec_status_location_unavailable,
+            panelStatus(RecordingSessionPhase.RECORDING, PhoneRecordingMessage.LOCATION_UNAVAILABLE),
+        )
+        assertEquals(
+            R.string.phone_rec_status_saving,
+            panelStatus(RecordingSessionPhase.SAVING, PhoneRecordingMessage.SAVING),
+        )
+    }
+
+    @Test
+    fun mapChipNamesTheRecordingState() {
+        assertEquals(
+            R.string.phone_rec_status_recording,
+            phoneRecordingChipStatus(session(RecordingSessionPhase.RECORDING)),
+        )
+        assertEquals(R.string.phone_rec_status_paused, phoneRecordingChipStatus(session(RecordingSessionPhase.PAUSED)))
+        assertEquals(
+            R.string.phone_rec_status_auto_paused,
+            phoneRecordingChipStatus(session(RecordingSessionPhase.PAUSED, autoPaused = true)),
+        )
+    }
+
+    @Test
+    fun mapChipTimeIsShortUntilAnHourHasPassed() {
+        assertEquals("0:00", formatCompactRecordingDuration(-5_000))
+        assertEquals("0:48", formatCompactRecordingDuration(48_900))
+        assertEquals("12:05", formatCompactRecordingDuration(725_000))
+        assertEquals("1:23:45", formatCompactRecordingDuration(5_025_000))
+    }
+
+    private fun session(
+        phase: RecordingSessionPhase,
+        autoPaused: Boolean = false,
+    ) = RecordingSessionLifecycleState(phase = phase, autoPaused = autoPaused)
+
+    private fun panelStatus(
+        phase: RecordingSessionPhase,
+        message: PhoneRecordingMessage,
+        autoPaused: Boolean = false,
+    ): Int? = phoneRecordingPanelStatus(PhoneRecordingUiState(session = session(phase, autoPaused), message = message))
+}

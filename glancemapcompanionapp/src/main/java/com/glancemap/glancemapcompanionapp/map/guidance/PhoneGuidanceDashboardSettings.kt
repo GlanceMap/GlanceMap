@@ -26,10 +26,10 @@ internal fun PhoneGuidanceDashboardSettings() {
     var selectedPage by remember { mutableIntStateOf(0) }
     val index = selectedPage.coerceIn(pages.indices)
     MapToolsSettingDropdown(
-        text = stringResource(R.string.phone_rec_dashboard_page, index + 1, pages.size),
+        text = stringResource(R.string.phone_guidance_dashboard_page, index + 1, pages.size),
         options =
             pages.indices.map { page ->
-                page to stringResource(R.string.phone_rec_dashboard_page, page + 1, pages.size)
+                page to stringResource(R.string.phone_guidance_dashboard_page, page + 1, pages.size)
             },
         onSelect = { page -> selectedPage = page },
     )
@@ -37,18 +37,18 @@ internal fun PhoneGuidanceDashboardSettings() {
         OutlinedButton(onClick = {
             preferences.save(profile, addGuidanceDashboardPage(pages))
             selectedPage = pages.size
-        }) { Text(stringResource(R.string.phone_rec_dashboard_add)) }
+        }) { Text(stringResource(R.string.phone_guidance_dashboard_add)) }
     }
     if (pages.size > 1) {
         OutlinedButton(onClick = {
             preferences.save(profile, removePhoneDashboardPage(pages, index))
             selectedPage = index.coerceAtMost(pages.size - 2)
-        }) { Text(stringResource(R.string.phone_rec_dashboard_delete)) }
+        }) { Text(stringResource(R.string.phone_guidance_dashboard_delete)) }
     }
     pages[index].forEachIndexed { slot, name ->
         val current = PhoneGuidanceMetric.entries.first { it.name == name }
         MapToolsMapSettingPicker(
-            label = stringResource(R.string.phone_rec_dashboard_slot, slot + 1),
+            label = stringResource(R.string.phone_guidance_dashboard_slot, slot + 1),
             selectedLabel = stringResource(current.label),
             options = PhoneGuidanceMetric.entries.map { it.name to stringResource(it.label) },
             onSelect = { metric ->

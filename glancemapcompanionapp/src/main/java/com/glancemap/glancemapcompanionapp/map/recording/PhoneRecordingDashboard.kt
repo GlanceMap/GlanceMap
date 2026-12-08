@@ -30,14 +30,12 @@ internal enum class PhoneDashboardMetric(
     BAROMETRIC_PRESSURE(R.string.phone_rec_metric_pressure),
 }
 
-/** Metrics added after the first dashboard release; they are opt-in so default pages do not change. */
-private val optionalPhoneDashboardMetrics =
-    setOf(
-        PhoneDashboardMetric.CURRENT_ELEVATION,
-        PhoneDashboardMetric.CURRENT_SPEED,
-        PhoneDashboardMetric.CURRENT_PACE,
-        PhoneDashboardMetric.BAROMETRIC_PRESSURE,
-    )
+/**
+ * The phone shows dashboard pages as rows. Storage keeps the watch's page model and its limits: up to
+ * [MAX_PHONE_DASHBOARD_ROWS] rows of 1 to [MAX_PHONE_DASHBOARD_ROW_METRICS] metrics.
+ */
+internal const val MAX_PHONE_DASHBOARD_ROWS = 5
+internal const val MAX_PHONE_DASHBOARD_ROW_METRICS = 4
 
 internal fun encodePhoneDashboardPages(
     pages: List<List<String>>,
@@ -46,11 +44,14 @@ internal fun encodePhoneDashboardPages(
 internal fun decodePhoneDashboardPages(value: String): List<List<String>>? {
     val pages = value.split(';').map { it.split(',') }
     val known = PhoneDashboardMetric.entries.map { it.name }.toSet()
-    return pages.takeIf { it.size in 1..5 && it.all { page -> page.size in 1..4 && page.all(known::contains) } }
+    return pages.takeIf {
+        it.size in 1..MAX_PHONE_DASHBOARD_ROWS &&
+            it.all { page -> page.size in 1..MAX_PHONE_DASHBOARD_ROW_METRICS && page.all(known::contains) }
+    }
 }
 
 internal fun addPhoneDashboardPage(pages: List<List<String>>): List<List<String>> {
-    if (pages.size >= 5) return pages
+    if (pages.size >= MAX_PHONE_DASHBOARD_ROWS) return pages
     return pages + listOf(listOf("DISTANCE", "ACTIVE_TIME", "ASCENT", "DESCENT"))
 }
 
@@ -59,36 +60,35 @@ internal fun removePhoneDashboardPage(
     index: Int,
 ): List<List<String>> = pages.filterIndexed { i, _ -> pages.size <= 1 || index !in pages.indices || i != index }
 
-internal fun visiblePhoneDashboardPages(
-    pages: List<List<String>>,
-    index: Int,
-): List<List<String>> = if (index in pages.indices) listOf(pages[index]) else pages
+/** Metrics a hiker can put on an activity's dashboard; a bike has no step count. */
+internal fun phoneDashboardMetricOptions(profile: PhoneActivityProfile): List<PhoneDashboardMetric> {
+    val bike = profile == PhoneActivityProfile.BIKE
+    return PhoneDashboardMetric.entries.filterNot { bike && it == PhoneDashboardMetric.STEPS }
+}
 
-/** Defaults follow the existing phone live statistics grid, including its bike-specific order. */
-internal fun defaultPhoneDashboardPages(profile: PhoneActivityProfile): List<List<String>> {
-    val names =
-        if (profile == PhoneActivityProfile.BIKE) {
-            listOf(
-                "DISTANCE",
-                "TOTAL_CALORIES",
-                "ACTIVE_CALORIES",
-                "RESTING_CALORIES",
-                "ACTIVE_TIME",
-                "TOTAL_TIME",
-                "ASCENT",
-                "DESCENT",
-                "AVERAGE_HR",
-                "MAX_HR",
-                "AVERAGE_SPEED",
-                "MAX_SPEED",
-                "AVERAGE_PACE",
-                "BEST_PACE",
-                "AVERAGE_CADENCE",
-            )
-        } else {
-            PhoneDashboardMetric.entries.filterNot { it in optionalPhoneDashboardMetrics }.map { it.name }
-        }
-    return names.chunked(4)
+/**
+ * Defaults lead with active time, distance and ascent, which row 1 shows large. The phone records no heart
+ * rate or cadence, so those stay off the defaults; a hiker can still add them.
+ */
+internal fun defaultPhoneDashboardPages(profile: PhoneActivityProfile): List<List<String>> =
+    if (profile == PhoneActivityProfile.BIKE) {
+        listOf(
+            listOf("ACTIVE_TIME", "DISTANCE", "ASCENT"),
+            listOf("AVERAGE_SPEED", "MAX_SPEED", "DESCENT", "TOTAL_TIME"),
+            listOf("TOTAL_CALORIES", "ACTIVE_CALORIES"),
+        )
+    } else {
+        listOf(
+            listOf("ACTIVE_TIME", "DISTANCE", "ASCENT"),
+            listOf("TOTAL_TIME", "DESCENT", "AVERAGE_SPEED", "AVERAGE_PACE"),
+            listOf("STEPS", "TOTAL_CALORIES", "ACTIVE_CALORIES"),
+        )
+    }
+
+/** How the REC panel shows the dashboard rows: all stacked, or one at a time with a swipe. */
+internal enum class PhoneDashboardShowMode {
+    ALL,
+    ONE,
 }
 
 internal object PhoneRecordingDashboardChanges {
@@ -119,5 +119,23 @@ internal class PhoneRecordingDashboardPreferences(
         PhoneRecordingDashboardChanges.invalidate()
     }
 
+    fun loadShowMode(): PhoneDashboardShowMode =
+        PhoneDashboardShowMode.entries.firstOrNull { it.name == preferences.getString(KEY_SHOW_MODE, null) }
+            ?: PhoneDashboardShowMode.ALL
+
+    fun saveShowMode(mode: PhoneDashboardShowMode) {
+        preferences.edit().putString(KEY_SHOW_MODE, mode.name).apply()
+        PhoneRecordingDashboardChanges.invalidate()
+    }
+
+    fun reset(profile: PhoneActivityProfile) {
+        preferences.edit().remove(key(profile)).apply()
+        PhoneRecordingDashboardChanges.invalidate()
+    }
+
     private fun key(profile: PhoneActivityProfile): String = "dashboard_${profile.storageValue}"
+
+    private companion object {
+        const val KEY_SHOW_MODE = "dashboard_show"
+    }
 }

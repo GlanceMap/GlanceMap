@@ -83,7 +83,6 @@ internal data class PhoneMapMapsPanelSlots(
     val hasElevationData: MutableState<Boolean>,
     val showBundleDownload: MutableState<Boolean>,
     val bundleAreaId: MutableState<String?>,
-    val showThemeSelector: MutableState<Boolean>,
 )
 
 /** Everything the Maps panel's actions use besides [PhoneMapMapsPanelSlots]. */
@@ -137,7 +136,6 @@ internal fun phoneMapToolsMapsActions(inputs: PhoneMapMapsPanelInputs): MapTools
         onSelectFolder = { pickers.mapFolder.launch(null) },
         onRescanFolder = { scope.launch { folders.offline.rescan() } },
         onClearFolder = folders.offline::clear,
-        onOpenTheme = { slots.showThemeSelector.value = true },
         onOpenSettingsSection = { section ->
             slots.ui.value =
                 slots.ui.value.copy(

@@ -1,22 +1,10 @@
 package com.glancemap.glancemapcompanionapp.map.recording
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -24,13 +12,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
-import com.glancemap.glancemapcompanionapp.map.tools.MapToolsMapSettingPicker
 import com.glancemap.glancemapcompanionapp.routes.RecordedActivityStatistics
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
@@ -96,46 +81,14 @@ private fun PhoneRecordingDashboardGrid(
     val dashboardPreferences = remember(context) { PhoneRecordingDashboardPreferences(context) }
     val dashboardRevision by PhoneRecordingDashboardChanges.revision.collectAsStateWithLifecycle()
     val pages = remember(profile, dashboardRevision) { dashboardPreferences.load(profile) }
+    val showMode = remember(dashboardRevision) { dashboardPreferences.loadShowMode() }
     val metricsByLabel = metrics.associateBy { it.label }
-    var selectedPage by remember(profile) { mutableIntStateOf(-1) }
-    val currentPage = selectedPage.takeIf { it in pages.indices } ?: -1
-    Column(
-        Modifier.fillMaxWidth().testTag("recording-live-statistics"),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        MapToolsMapSettingPicker(
-            label = stringResource(R.string.phone_rec_dashboard),
-            selectedLabel =
-                if (currentPage < 0) {
-                    stringResource(R.string.phone_rec_dashboard_all)
-                } else {
-                    stringResource(R.string.phone_rec_dashboard_page, currentPage + 1, pages.size)
-                },
-            options =
-                listOf(-1 to stringResource(R.string.phone_rec_dashboard_all)) +
-                    pages.indices.map { it to stringResource(R.string.phone_rec_dashboard_page, it + 1, pages.size) },
-            onSelect = { selectedPage = it },
-        )
-        visiblePhoneDashboardPages(pages, currentPage).forEach { page ->
-            val row =
-                page.map { name ->
-                    val label = PhoneDashboardMetric.entries.first { it.name == name }.label
-                    metricsByLabel[label] ?: PhoneActivityMetric(label, "—")
-                }
-            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                row.forEach { metric ->
-                    Surface(
-                        modifier = Modifier.weight(1f).fillMaxHeight().testTag("recording-metric-${metric.label}"),
-                        shape = RoundedCornerShape(8.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                    ) {
-                        Column(Modifier.padding(4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(stringResource(metric.label), style = MaterialTheme.typography.labelSmall)
-                            Text(metric.value, style = MaterialTheme.typography.bodySmall)
-                        }
-                    }
-                }
+    val rows =
+        pages.map { page ->
+            page.map { name ->
+                val label = PhoneDashboardMetric.entries.first { it.name == name }.label
+                metricsByLabel[label] ?: PhoneActivityMetric(label, "—")
             }
         }
-    }
+    PhoneRecordingDashboardRows(rows, showMode, Modifier.fillMaxWidth().testTag("recording-live-statistics"))
 }

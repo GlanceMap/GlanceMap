@@ -6,13 +6,25 @@
     <string name="phone_rec_time_vibration">Vibrazione a tempo</string>
     <string name="phone_rec_with_guidance">REC con guida</string>
     <string name="phone_rec_dashboard">Cruscotto</string>
-    <string name="phone_rec_dashboard_summary">Pagine e metriche</string>
-    <string name="phone_rec_dashboard_page">Pagina %1$d di %2$d</string>
-    <string name="phone_rec_dashboard_all">Tutte le pagine</string>
-    <string name="phone_rec_dashboard_add">Aggiungi pagina al cruscotto</string>
-    <string name="phone_rec_dashboard_delete">Elimina questa pagina</string>
-    <string name="phone_rec_dashboard_slot">Metrica %1$d</string>
+    <string name="phone_rec_dashboard_summary">Righe e metriche</string>
+    <string name="phone_rec_dashboard_page">Riga %1$d di %2$d</string>
+    <string name="phone_rec_dashboard_all">Tutte le righe</string>
+    <string name="phone_rec_dashboard_add">Aggiungi riga</string>
+    <string name="phone_rec_dashboard_delete">Elimina questa riga</string>
     <string name="phone_rec_dashboard_add_metric">Aggiungi metrica</string>
+    <string name="phone_guidance_dashboard_summary">Pagine e metriche</string>
+    <string name="phone_guidance_dashboard_page">Pagina %1$d di %2$d</string>
+    <string name="phone_guidance_dashboard_add">Aggiungi pagina al cruscotto</string>
+    <string name="phone_guidance_dashboard_delete">Elimina questa pagina</string>
+    <string name="phone_guidance_dashboard_slot">Metrica %1$d</string>
+    <string name="phone_rec_dashboard_move_down">Sposta giù</string>
+    <string name="phone_rec_dashboard_move_up">Sposta su</string>
+    <string name="phone_rec_dashboard_remove_metric">Rimuovi metrica</string>
+    <string name="phone_rec_dashboard_limits">Fino a 5 righe da 1 a 4 metriche. Meno metriche mostrano numeri più grandi.</string>
+    <string name="phone_rec_dashboard_reset">Ripristina predefinito</string>
+    <string name="phone_rec_dashboard_show">Mostra</string>
+    <string name="phone_rec_dashboard_one">Una riga alla volta</string>
+    <string name="phone_rec_dashboard_row">Riga %1$d</string>
     <string name="phone_guidance_metric_remaining">Distanza rimanente</string>
     <string name="phone_guidance_metric_time">Tempo rimanente</string>
     <string name="phone_guidance_metric_ascent">Dislivello positivo rimanente</string>
@@ -22,11 +34,7 @@
     <string name="phone_guidance_metric_progress">Avanzamento del percorso</string>
     <string name="phone_guidance_metric_value">%1$s: %2$s</string>
     <string name="phone_guidance_progress_value">%1$d%%</string>
-    <string name="phone_map_show_time">Mostra l’ora sulla mappa</string>
     <string name="phone_map_offline_feature_tap">Tocca gli elementi della mappa offline per i dettagli</string>
-    <string name="phone_map_time_format">Formato ora</string>
-    <string name="phone_map_time_24">24 ore</string>
-    <string name="phone_map_time_12">12 ore</string>
     <string name="phone_poi_category_visibility_available">Scegli file e categorie POI nella Biblioteca.</string>
     <string name="phone_poi_list_tap_to_center">Azione al tocco nell’elenco POI</string>
     <string name="phone_guidance_turn_alerts">Avvisi di svolta</string>
@@ -46,7 +54,6 @@
     <string name="phone_guidance_distance_meters">%1$d m</string>
     <string name="phone_guidance_interval_seconds">%1$d s</string>
     <string name="phone_settings_advanced">Avanzate</string>
-    <string name="phone_settings_on">Attivo</string>
     <string name="phone_settings_off">Disattivo</string>
     <string name="phone_settings_disabled">Disabilitato</string>
     <string name="phone_poi_list_tap_show">Mostra sulla mappa</string>
@@ -60,7 +67,6 @@
     <string name="phone_gpx_filter_noise">Soglia di rumore: %1$.1f m</string>
     <string name="phone_gpx_filter_trend">Soglia di tendenza: %1$.1f m</string>
     <string name="phone_guidance_compact_popup">Popup piccolo sulla mappa</string>
-    <string name="phone_guidance_map_progress">Mostra sulla mappa: distanza e tempo rimanenti</string>
     <string name="phone_guidance_screen_off_saver">Risparmio a schermo spento: avvisi più tardivi, solo guida</string>
     <string name="phone_guidance_elevation_progress">Avanzamento del dislivello (▲ salita · ▼ discesa)</string>
     <string name="phone_gps_screen_on">Schermo acceso</string>
@@ -113,7 +119,6 @@
     <string name="phone_fullscreen_zoom">Mostra i pulsanti zoom</string>
     <string name="phone_fullscreen_north">Mostra l’indicatore del nord</string>
     <string name="phone_fullscreen_mode_button">Mostra il pulsante centra/modalità</string>
-    <string name="phone_fullscreen_time">Mostra l’ora</string>
     <string name="phone_fullscreen_metrics">Mostra le metriche dal vivo</string>
     <string name="phone_compass_help_title">Guida della bussola</string>
     <string name="phone_compass_help">Configurazione consigliata: Google Fused. Test rapido: resta fermo, guarda verso un punto di riferimento ben visibile, poi passa da Nord in alto a Bussola. La mappa dovrebbe mantenere la stessa direzione. Se sembra ancora sbagliata, passa ai sensori Android e ricalibra.</string>
@@ -130,4 +135,16 @@
     <string name="phone_route_advanced_hike_summary">Percorsi segnalati, sentieri e difficoltà</string>
     <plurals name="phone_folder_gpx_file_count"><item quantity="one">%1$d file GPX</item><item quantity="many">%1$d file GPX</item><item quantity="other">%1$d file GPX</item></plurals>
     <plurals name="phone_folder_map_file_count"><item quantity="one">%1$d file mappa</item><item quantity="many">%1$d file mappa</item><item quantity="other">%1$d file mappa</item></plurals>
+    <string name="phone_map_toolbar_icons_only">Barra inferiore: solo icone</string>
+    <string name="settings_section_expanded">Espanso</string>
+    <string name="settings_section_collapsed">Compresso</string>
+    <string name="phone_poi_folder_select">Seleziona cartella POI</string>
+    <string name="phone_poi_folder_rescan">Ripeti la scansione della cartella POI</string>
+    <string name="phone_poi_folder_clear">Rimuovi cartella POI</string>
+    <string name="phone_poi_folder_summary">I file .poi e .geojson nuovi o modificati in questa cartella vengono aggiunti ai POI del telefono. I waypoint GPX arrivano dalla cartella GPX.</string>
+    <string name="phone_poi_folder_selected_path">Cartella POI: %1$s</string>
+    <string name="phone_poi_folder_selected">Cartella POI selezionata</string>
+    <string name="phone_poi_folder_permission_lost">La cartella POI non è più leggibile. Selezionala di nuovo.</string>
+    <string name="phone_poi_folder_scan_result">Aggiunti o aggiornati: %1$d · Non leggibili: %2$d</string>
+    <plurals name="phone_folder_poi_file_count"><item quantity="one">%1$d file POI</item><item quantity="many">%1$d file POI</item><item quantity="other">%1$d file POI</item></plurals>
 </resources>

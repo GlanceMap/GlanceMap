@@ -2,7 +2,6 @@ package com.glancemap.glancemapcompanionapp.map.tools
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,7 +29,17 @@ internal fun MapToolsMapFullscreenSettings(
     settings: PhoneMapSettings,
     onSettingsChanged: (PhoneMapSettings) -> Unit,
 ) {
-    Text(stringResource(R.string.phone_fullscreen_mode), style = MaterialTheme.typography.titleSmall)
+    MapToolsCollapsibleSection(stringResource(R.string.phone_fullscreen_mode)) {
+        MapToolsFullscreenRows(settings, onSettingsChanged)
+    }
+}
+
+/** The full-screen rows, shown when the section is open. */
+@Composable
+private fun MapToolsFullscreenRows(
+    settings: PhoneMapSettings,
+    onSettingsChanged: (PhoneMapSettings) -> Unit,
+) {
     MapToolsMapsToggle(
         label = stringResource(R.string.phone_fullscreen_auto_mode),
         checked = settings.fullscreenAutoEnabled,
@@ -47,7 +56,7 @@ internal fun MapToolsMapFullscreenSettings(
     Text(stringResource(R.string.phone_fullscreen_controls_help))
     PhoneFullscreenControl.entries.forEach { control ->
         MapToolsMapsToggle(
-            label = stringResource(control.labelResource()),
+            label = stringResource(fullscreenControlLabels.getValue(control)),
             checked = control in settings.fullscreenVisibleControls,
             onCheckedChange = { visible ->
                 val controls = settings.fullscreenVisibleControls
@@ -59,16 +68,15 @@ internal fun MapToolsMapFullscreenSettings(
     }
 }
 
-private fun PhoneFullscreenControl.labelResource(): Int =
-    when (this) {
-        PhoneFullscreenControl.MENU -> R.string.phone_fullscreen_menu
-        PhoneFullscreenControl.ZOOM -> R.string.phone_fullscreen_zoom
-        PhoneFullscreenControl.NORTH -> R.string.phone_fullscreen_north
-        PhoneFullscreenControl.MODE -> R.string.phone_fullscreen_mode_button
-        PhoneFullscreenControl.TIME -> R.string.phone_fullscreen_time
-        PhoneFullscreenControl.METRICS -> R.string.phone_fullscreen_metrics
-        PhoneFullscreenControl.SEARCH -> R.string.phone_fullscreen_search
-    }
+private val fullscreenControlLabels =
+    mapOf(
+        PhoneFullscreenControl.MENU to R.string.phone_fullscreen_menu,
+        PhoneFullscreenControl.ZOOM to R.string.phone_fullscreen_zoom,
+        PhoneFullscreenControl.NORTH to R.string.phone_fullscreen_north,
+        PhoneFullscreenControl.MODE to R.string.phone_fullscreen_mode_button,
+        PhoneFullscreenControl.METRICS to R.string.phone_fullscreen_metrics,
+        PhoneFullscreenControl.SEARCH to R.string.phone_fullscreen_search,
+    )
 
 /** The watch's auto-mode delay: full screen opens after this many seconds without touching the map. */
 @Composable
@@ -130,30 +138,12 @@ internal fun MapToolsMapLocationSettings(
     }
 }
 
+/** Display rows, in the watch's order. */
 @Composable
-@Suppress("LongMethod") // Display rows follow the watch's order.
 internal fun MapToolsMapDisplayOptions(
     settings: PhoneMapSettings,
     onSettingsChanged: (PhoneMapSettings) -> Unit,
 ) {
-    MapToolsMapsToggle(
-        label = stringResource(R.string.phone_map_show_time),
-        checked = settings.showTimeOnMap,
-        onCheckedChange = { enabled -> onSettingsChanged(settings.copy(showTimeOnMap = enabled)) },
-    )
-    if (settings.showTimeOnMap) {
-        MapToolsMapSettingPicker(
-            label = stringResource(R.string.phone_map_time_format),
-            selectedLabel =
-                stringResource(if (settings.mapTime24Hour) R.string.phone_map_time_24 else R.string.phone_map_time_12),
-            options =
-                listOf(
-                    true to stringResource(R.string.phone_map_time_24),
-                    false to stringResource(R.string.phone_map_time_12),
-                ),
-            onSelect = { onSettingsChanged(settings.copy(mapTime24Hour = it)) },
-        )
-    }
     MapToolsMapsToggle(
         label = stringResource(R.string.phone_map_offline_feature_tap),
         checked = settings.offlineFeatureTapEnabled,
@@ -195,6 +185,11 @@ internal fun MapToolsMapDisplayOptions(
         label = stringResource(R.string.map_tools_maps_accuracy_circle),
         checked = settings.gpsAccuracyCircleEnabled,
         onCheckedChange = { enabled -> onSettingsChanged(settings.copy(gpsAccuracyCircleEnabled = enabled)) },
+    )
+    MapToolsMapsToggle(
+        label = stringResource(R.string.phone_map_toolbar_icons_only),
+        checked = settings.toolbarIconsOnly,
+        onCheckedChange = { enabled -> onSettingsChanged(settings.copy(toolbarIconsOnly = enabled)) },
     )
 }
 

@@ -89,8 +89,8 @@ renderer and error state.
 `PhoneMapFocusActions.kt` coordinates Trip, opened GPX and Hike camera requests with the existing
 base/comparison ownership and visible-map inset.
 `PhoneMapSourceLifecycle.kt` holds the screen's location and compass lifecycle wiring and marker
-freshness timer. `PhoneMapThemeSelector.kt` contains the offline-theme selector, while
-`PhoneMapContentDialogState.kt` owns the rename and delete dialog presentation and state.
+freshness timer. Offline themes are chosen and imported in the Layers theme sheet
+(`PhoneLayerSheets.kt`), while `PhoneMapContentDialogState.kt` owns the rename and delete dialog presentation and state.
 `PhoneMapDiagnosticSources.kt` resolves the requested and effective map sources used in diagnostics.
 `PhoneMapDiagnosticSnapshot.kt` assembles the renderer, ownership and selection snapshot for capture.
 `PhoneMapDiagnosticsEffects.kt` records that snapshot and the existing GPX and selection diagnostics,

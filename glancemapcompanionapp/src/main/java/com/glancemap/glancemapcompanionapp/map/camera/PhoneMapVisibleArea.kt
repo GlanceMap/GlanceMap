@@ -3,6 +3,7 @@ package com.glancemap.glancemapcompanionapp.map.camera
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
@@ -26,6 +27,10 @@ internal const val PHONE_MAP_FULL_HEIGHT_RENDERER_ENABLED = true
 @Stable
 internal class PhoneMapVisibleArea {
     var bottomInsetPx by mutableIntStateOf(0)
+        internal set
+
+    /** A portrait panel sits below the map, which leaves only a strip of map above it. */
+    var panelBelow by mutableStateOf(false)
         internal set
 }
 

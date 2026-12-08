@@ -22,6 +22,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.hike.PhoneHikeBestStartPreferences
 import com.glancemap.glancemapcompanionapp.map.gpx.PHONE_GPX_SETTINGS_PREFERENCES_NAME
 import com.glancemap.glancemapcompanionapp.map.gpx.PHONE_ROUTE_TOOLS_PREFERENCES_NAME
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettingsPreferences
@@ -29,6 +30,7 @@ import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxViewModel
 import com.glancemap.glancemapcompanionapp.map.gpx.resetVisibility
 import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceDashboardChanges
 import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceFeedbackChanges
+import com.glancemap.glancemapcompanionapp.map.layers.PhoneLayerPreferences
 import com.glancemap.glancemapcompanionapp.map.layers.summary
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleDownloadRuntime
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleDownloadState
@@ -131,6 +133,9 @@ private fun resetPhoneSettings(context: Context) {
             .clear()
             .commit()
     }
+    // Stores that also hold history (recent maps, seen hints) reset only their settings.
+    PhoneHikeBestStartPreferences(context).reset()
+    PhoneLayerPreferences(context).resetShortcuts()
     PhoneRecordingSettingsState.publish(PhoneRecordingSettingsPreferences(context).load())
     PhoneRecordingDashboardChanges.invalidate()
     PhoneGuidanceDashboardChanges.invalidate()

@@ -218,7 +218,15 @@ Suffixes say what a composable is:
   line width, label size).
 - A tool panel's own settings pages (Library, Layers, Activity and the other tools) show a General
   settings icon in the panel header, so General is one tap away from any settings page, as on the watch.
-  `MapToolPanelState.showsGeneralSettingsShortcut()` decides where it shows.
+  `MapToolPanelState.showsGeneralSettingsShortcut()` decides where it shows. The icon sits at the
+  header's trailing edge, and General opens at the panel's current height
+  (`openGeneralSettingsAtCurrentSize()`); the menu's General settings page still opens full.
+- Every settings page, General settings included (not the map legend), has an "i" in its header
+  (`MapToolSettingsHelp.kt`). It opens a short sheet: what the page is for, what a setting changes that its
+  label does not say, and the one setting most people change. Keep each text to two or three sentences in
+  `settings_help.xml`, and never just restate the labels. A new settings section needs its entry there;
+  `MapToolSettingsHelpTest` fails until it has one.
+- A − / + number shown with one decimal steps by 0.1, so the buttons reach every value the field shows.
 
 ## Limits
 

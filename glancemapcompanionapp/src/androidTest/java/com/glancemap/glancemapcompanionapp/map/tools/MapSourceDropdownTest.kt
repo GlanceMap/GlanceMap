@@ -79,7 +79,6 @@ class MapSourceDropdownTest {
                 onSelectFolder = {},
                 onRescanFolder = {},
                 onClearFolder = {},
-                onOpenTheme = {},
                 onOpenSettingsSection = {},
                 onSettingsChanged = {},
                 onCompassSettingsChanged = {},

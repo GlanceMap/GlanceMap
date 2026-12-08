@@ -117,12 +117,6 @@ internal class PhoneLayerPreferences(
                 .getString(KEY_VISIBLE_SHORTCUTS, null)
                 ?.let(::parseShortcuts)
                 ?.let { saved ->
-                    if (preferences.getBoolean(KEY_LIVE_ROUTING_SHORTCUT_ADDED, false)) {
-                        saved
-                    } else {
-                        (saved + PhoneLayerShortcut.LIVE_ROUTING).distinct()
-                    }
-                }?.let { saved ->
                     val isCurrent = preferences.getInt(KEY_SHORTCUT_ORDER, 0) >= SHORTCUT_ORDER_VERSION
                     if (isCurrent) saved else saved.inDefaultOrder()
                 }
@@ -144,12 +138,22 @@ internal class PhoneLayerPreferences(
         preferences
             .edit()
             .putString(KEY_VISIBLE_SHORTCUTS, state.visibleShortcuts.joinToString(",") { it.name })
-            .putBoolean(KEY_LIVE_ROUTING_SHORTCUT_ADDED, true)
+            .remove(LEGACY_KEY_LIVE_ROUTING_SHORTCUT_ADDED)
             .putInt(KEY_SHORTCUT_ORDER, SHORTCUT_ORDER_VERSION)
             .putString(KEY_RECENT_MAPS, state.recentMapKeys.joinToString("\n"))
             .putBoolean(KEY_MEASURE_HINT_SEEN, state.measureHintSeen)
             .apply()
         return state
+    }
+
+    /** Settings' Reset to defaults: every shortcut back, in the default order; recent maps and hints stay. */
+    fun resetShortcuts() {
+        preferences
+            .edit()
+            .remove(KEY_VISIBLE_SHORTCUTS)
+            .remove(LEGACY_KEY_LIVE_ROUTING_SHORTCUT_ADDED)
+            .remove(KEY_SHORTCUT_ORDER)
+            .commit()
     }
 
     private fun parseShortcuts(value: String): List<PhoneLayerShortcut> =
@@ -161,7 +165,7 @@ internal class PhoneLayerPreferences(
     private companion object {
         const val PREFERENCES_NAME = "phone_layer_panel"
         const val KEY_VISIBLE_SHORTCUTS = "visible_shortcuts"
-        const val KEY_LIVE_ROUTING_SHORTCUT_ADDED = "live_routing_shortcut_added"
+        const val LEGACY_KEY_LIVE_ROUTING_SHORTCUT_ADDED = "live_routing_shortcut_added"
         const val KEY_SHORTCUT_ORDER = "shortcut_order"
 
         /** Raise when the default order changes, to apply it once to saved orders. */

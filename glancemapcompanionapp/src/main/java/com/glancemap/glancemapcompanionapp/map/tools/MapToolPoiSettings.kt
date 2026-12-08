@@ -50,6 +50,8 @@ internal fun MapToolsPoiSettingsPanel(
 @Composable
 private fun MapToolsPoiSourceSettings(state: MapToolsPoiState) {
     MapToolPanelColumn {
+        MapToolsPoiFolderSettings()
+        HorizontalDivider()
         Text(stringResource(R.string.map_tools_poi_settings_sources_heading))
         if (state.sources.isEmpty()) {
             Text(stringResource(R.string.map_tools_poi_empty))

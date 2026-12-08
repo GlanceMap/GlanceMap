@@ -164,7 +164,6 @@ internal data class MapToolsMapsActions(
     val onSelectFolder: () -> Unit,
     val onRescanFolder: () -> Unit,
     val onClearFolder: () -> Unit,
-    val onOpenTheme: () -> Unit,
     val onOpenSettingsSection: (MapToolFeatureSettingsSection) -> Unit,
     val onSettingsChanged: (PhoneMapSettings) -> Unit,
     val onCompassSettingsChanged: (PhoneCompassSettings) -> Unit,

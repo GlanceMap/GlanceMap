@@ -111,31 +111,25 @@ class PhoneRecordingMenuUiTest {
         }
         compose.onNodeWithContentDescription(label(R.string.phone_rec_pause)).assertIsEnabled()
         compose.onNodeWithContentDescription(label(R.string.phone_rec_stop)).assertIsEnabled()
-        compose.onNodeWithContentDescription(label(R.string.map_tools_settings_activity_hike)).assertIsNotEnabled()
-        val metrics =
+        compose.onNodeWithTag("recording-activity").assertIsNotEnabled()
+        compose.onNodeWithTag("recording-status-chip").assertIsDisplayed()
+
+        fun bounds(label: Int) = compose.onNodeWithTag("recording-metric-$label").fetchSemanticsNode().boundsInRoot
+        // Row 1 shows three metrics side by side; row 2's four sit two by two below it.
+        val first = listOf(R.string.activity_active_time, R.string.activity_distance, R.string.activity_ascent).map(::bounds)
+        first.forEach { assertEquals(first.first().top, it.top, 1f) }
+        assertTrue(first.zipWithNext().all { (left, right) -> left.right <= right.left })
+        val second =
             listOf(
-                R.string.activity_distance,
-                R.string.activity_steps,
                 R.string.activity_total_time,
-                R.string.activity_active_time,
-                R.string.activity_ascent,
                 R.string.activity_descent,
                 R.string.activity_average_speed,
-                R.string.activity_max_speed,
                 R.string.activity_average_pace,
-                R.string.activity_best_pace,
-                R.string.activity_average_hr,
-                R.string.activity_max_hr,
-                R.string.activity_average_cadence,
-                R.string.activity_total_calories,
-                R.string.activity_active_calories,
-                R.string.activity_resting_calories,
-            ).map { compose.onNodeWithTag("recording-metric-$it").fetchSemanticsNode().boundsInRoot }
-        metrics.chunked(4).forEach { row ->
-            row.forEach { assertEquals(row.first().top, it.top, 1f) }
-            assertTrue(row.zipWithNext().all { (left, right) -> left.right <= right.left })
-        }
-        assertTrue(metrics.chunked(4).zipWithNext().all { (top, bottom) -> top.first().bottom <= bottom.first().top })
+            ).map(::bounds)
+        assertTrue(first.first().bottom <= second.first().top)
+        assertEquals(second[0].top, second[1].top, 1f)
+        assertTrue(second[1].bottom <= second[2].top)
+        compose.onNodeWithTag("recording-metric-${R.string.activity_average_hr}").assertDoesNotExist()
         compose.onNodeWithContentDescription(label(R.string.phone_rec_stop)).performClick()
         compose.onNodeWithText(label(R.string.phone_rec_stop_title)).assertIsDisplayed()
         val title =
@@ -191,8 +185,12 @@ class PhoneRecordingMenuUiTest {
             }
         }
         val panel = compose.onNodeWithTag("narrow-panel").fetchSemanticsNode().boundsInRoot
-        listOf(R.string.phone_rec_pause, R.string.phone_rec_stop, R.string.map_tools_settings_activity_hike).forEach {
-            val node = compose.onNodeWithContentDescription(label(it)).assertIsDisplayed()
+        listOf(
+            compose.onNodeWithContentDescription(label(R.string.phone_rec_pause)),
+            compose.onNodeWithContentDescription(label(R.string.phone_rec_stop)),
+            compose.onNodeWithTag("recording-activity"),
+        ).forEach {
+            val node = it.assertIsDisplayed()
             val bounds = node.fetchSemanticsNode().boundsInRoot
             assertTrue(bounds.left >= panel.left && bounds.right <= panel.right)
         }

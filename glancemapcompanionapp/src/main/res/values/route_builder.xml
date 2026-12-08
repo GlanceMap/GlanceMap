@@ -16,12 +16,8 @@
     <string name="route_builder_save">Save</string>
     <string name="route_builder_saving">Saving…</string>
     <string name="route_builder_options">Route options</string>
-    <string name="route_builder_style">Style</string>
-    <string name="route_builder_use_elevation">Use elevation</string>
-    <string name="route_builder_allow_ferries">Allow ferries</string>
     <string name="route_builder_return_to_start">Back to start</string>
     <string name="route_builder_reverse">Reverse direction</string>
-    <string name="route_builder_gpx_settings">GPX settings</string>
     <string name="route_builder_discard_title">Discard this route?</string>
     <string name="route_builder_discard_message">The points you placed will be removed.</string>
     <string name="route_builder_discard">Discard</string>
@@ -29,13 +25,4 @@
     <string name="route_builder_saved">Route saved</string>
     <string name="route_builder_rename">Rename</string>
     <string name="route_builder_open_hike">Open in Hike</string>
-    <string name="route_style_balanced_hike">Balanced hike</string>
-    <string name="route_style_prefer_trails">Prefer trails</string>
-    <string name="route_style_prefer_easiest">Prefer easiest</string>
-    <string name="route_style_custom_hike">Custom hike</string>
-    <string name="route_style_bike_touring">Touring bike</string>
-    <string name="route_style_bike_road">Road bike</string>
-    <string name="route_style_bike_quiet_road">Road bike, low traffic</string>
-    <string name="route_style_bike_gravel">Gravel</string>
-    <string name="route_style_bike_mtb">MTB</string>
 </resources>

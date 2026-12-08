@@ -89,7 +89,7 @@
     </plurals>
     <string name="hike_best_start_dark">se termine après le coucher du soleil</string>
     <string name="hike_today_badge">Activité du jour</string>
-    <string name="hike_settings_title">Paramètres de l’activité</string>
+    <string name="hike_settings_title">Paramètres TBT</string>
     <string name="hike_plan_trip">Planifier en séjour</string>
     <string name="hike_plan_trip_name">Nom</string>
     <string name="hike_plan_trip_days">Jours de marche</string>

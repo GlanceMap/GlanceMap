@@ -51,22 +51,19 @@ internal suspend fun runPhoneMapFullscreenExitFade(
 
 /**
  * The watch's full-screen exit control, just right of the centre button while full screen is on. Like the watch's
- * map focus exit, its dark disc fades away after a while and leaves only a softly shadowed white icon; a touch on
- * the map brings the disc back. It never fades when full screen was turned on from the Layers panel or while
- * auto mode is on.
+ * map focus exit, its dark disc fades away after a few seconds and leaves only a softly shadowed white icon; a
+ * touch on the map brings the disc back.
  */
 @Composable
 internal fun PhoneMapFullscreenExitButton(
     state: PhoneMapFullscreenState?,
     onExit: () -> Unit,
     modifier: Modifier = Modifier,
-    autoEnabled: Boolean = false,
 ) {
-    val fades = state?.exitButtonFades(autoEnabled) == true
     var faded by remember { mutableStateOf(false) }
-    LaunchedEffect(state, fades) {
+    LaunchedEffect(state) {
         faded = false
-        if (state != null && fades) runPhoneMapFullscreenExitFade(snapshotFlow { state.interaction }) { faded = it }
+        if (state != null) runPhoneMapFullscreenExitFade(snapshotFlow { state.interaction }) { faded = it }
     }
     val emphasis by animateFloatAsState(
         targetValue = if (faded) 0f else 1f,

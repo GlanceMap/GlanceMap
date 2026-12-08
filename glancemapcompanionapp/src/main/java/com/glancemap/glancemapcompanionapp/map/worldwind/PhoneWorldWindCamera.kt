@@ -4,7 +4,6 @@ import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapCameraCommand
 import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapFollowMode
 import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapMode
 import com.glancemap.glancemapcompanionapp.map.controls.requestedZoom
-import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettings
 import com.glancemap.trailcore.geo.GeoPoint
 import earth.worldwind.geom.AltitudeMode
 import earth.worldwind.geom.Angle.Companion.degrees
@@ -97,12 +96,11 @@ internal fun phoneWorldWindGroundMoved(
 internal fun phoneWorldWindCommandCamera(
     current: LookAt,
     command: PhoneMapCameraCommand,
-    settings: PhoneMapSettings,
     viewportWidth: Double,
 ): LookAt {
     val result = LookAt(current)
     val zoom = phoneWorldWindZoomForRange(result.position.latitude.inDegrees, result.range)
-    val newZoom = command.requestedZoom(zoom, settings, viewportWidth, 256.0).coerceIn(0.0, 22.0)
+    val newZoom = command.requestedZoom(zoom, viewportWidth, 256.0).coerceIn(0.0, 22.0)
     command.target?.let { target ->
         result.position.latitude = target.latitude.degrees
         result.position.longitude = target.longitude.degrees

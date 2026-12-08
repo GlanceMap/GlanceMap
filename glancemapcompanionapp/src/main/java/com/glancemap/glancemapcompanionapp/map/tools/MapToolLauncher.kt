@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
@@ -41,6 +42,7 @@ internal fun MapToolLauncher(
 ) {
     val atTop = dock.atTop
     val expanded = presentation.launcherExpanded
+    val iconsOnly = rememberMapToolBarIconsOnly()
     // Remembered outside the strip: its permission request must outlive the strip closing.
     val startRecording = rememberPhoneRecordingStartAction()
     val selectTool: (MapTool) -> Unit = { tool ->
@@ -61,7 +63,7 @@ internal fun MapToolLauncher(
     Column(modifier) {
         if (!dock.stripBelow) newActions()
         MapToolBar(
-            Modifier.height(mapToolLauncherHeight).testTag("map-tool-toolbar"),
+            Modifier.height(mapToolBarHeight(iconsOnly)).testTag("map-tool-toolbar"),
             ends =
                 MapToolBarEnds(
                     start = dock.resizeGrip,
@@ -69,8 +71,8 @@ internal fun MapToolLauncher(
                 ),
             rounded = dock.closeButton != null && !atTop,
         ) {
-            MapToolBarItems(presentation, selectTool)
-            MapNewBarItem(expanded, actions.onToggleLauncher)
+            MapToolBarItems(presentation, selectTool, showLabels = !iconsOnly)
+            MapNewBarItem(expanded, actions.onToggleLauncher, showLabel = !iconsOnly)
         }
         if (dock.stripBelow) newActions()
     }
@@ -80,10 +82,11 @@ internal fun MapToolLauncher(
 private fun RowScope.MapToolBarItems(
     presentation: MapToolScaffoldState,
     selectTool: (MapTool) -> Unit,
+    showLabels: Boolean,
 ) {
     MapToolBarButton(
         selected = presentation.panel.activeTool == MapTool.LIBRARY,
-        item = MapToolBarItem(Icons.Filled.FolderOpen, stringResource(R.string.library_title)),
+        item = MapToolBarItem(Icons.Filled.FolderOpen, stringResource(R.string.library_title), showLabel = showLabels),
         onClick = { selectTool(MapTool.LIBRARY) },
     )
     val activeLayersDescription = stringResource(R.string.map_layers_active)
@@ -94,6 +97,7 @@ private fun RowScope.MapToolBarItems(
                 Icons.Filled.Layers,
                 stringResource(R.string.map_navigation_layers),
                 activeDot = presentation.layersActive,
+                showLabel = showLabels,
             ),
         modifier =
             Modifier.semantics {
@@ -103,7 +107,7 @@ private fun RowScope.MapToolBarItems(
     )
     MapToolBarButton(
         selected = presentation.panel.activeTool == MapTool.HIKE,
-        item = MapToolBarItem(Icons.Filled.Today, stringResource(R.string.map_navigation_hike)),
+        item = MapToolBarItem(Icons.Filled.Today, stringResource(R.string.map_navigation_hike), showLabel = showLabels),
         onClick = { selectTool(MapTool.HIKE) },
     )
 }
@@ -175,11 +179,15 @@ private fun MapToolBar(
 // Wide enough for a comfortable touch target on the close button.
 private val mapToolBarGripWidth = 40.dp
 
-/** What a bottom bar item shows; the dot marks a tool with active settings. */
+/**
+ * What a bottom bar item shows; the dot marks a tool with active settings. Without [showLabel] the label is only
+ * read out by accessibility services.
+ */
 private data class MapToolBarItem(
     val icon: ImageVector,
     val label: String,
     val activeDot: Boolean = false,
+    val showLabel: Boolean = true,
 )
 
 @Composable
@@ -207,7 +215,7 @@ private fun RowScope.MapToolBarButton(
                     // No grey press overlay: the animated green pill is the tap feedback.
                     interactionSource = null,
                     indication = null,
-                ),
+                ).semantics { if (!item.showLabel) contentDescription = item.label },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
@@ -229,6 +237,7 @@ private fun RowScope.MapToolBarButton(
                 )
             }
         }
+        if (!item.showLabel) return@Column
         Spacer(Modifier.height(2.dp))
         Text(
             item.label,

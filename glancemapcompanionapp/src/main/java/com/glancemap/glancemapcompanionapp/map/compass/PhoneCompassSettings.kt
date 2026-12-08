@@ -47,8 +47,6 @@ internal data class PhoneCompassSettings(
     val providerMode: PhoneCompassProviderMode = PhoneCompassProviderMode.GOOGLE_FUSED,
     val settingsMode: PhoneCompassSettingsMode = PhoneCompassSettingsMode.AUTOMATIC,
     val headingSourceMode: PhoneCompassHeadingSourceMode = PhoneCompassHeadingSourceMode.AUTO,
-    val calibrationAlertsEnabled: Boolean = false,
-    val accuracyDisplayEnabled: Boolean = true,
 ) {
     fun normalized(): PhoneCompassSettings =
         if (settingsMode == PhoneCompassSettingsMode.AUTOMATIC) {
@@ -79,8 +77,6 @@ internal class PhoneCompassSettingsPreferences(
                     PhoneCompassHeadingSourceMode.fromStorageValue(
                         preferences.getString(KEY_HEADING_SOURCE_MODE, PhoneCompassHeadingSourceMode.AUTO.storageValue),
                     ),
-                calibrationAlertsEnabled = preferences.getBoolean(KEY_CALIBRATION_ALERTS, false),
-                accuracyDisplayEnabled = preferences.getBoolean(KEY_ACCURACY_DISPLAY, true),
             ).normalized()
         save(settings)
         return settings
@@ -93,8 +89,9 @@ internal class PhoneCompassSettingsPreferences(
             .putString(KEY_PROVIDER_MODE, normalized.providerMode.storageValue)
             .putString(KEY_SETTINGS_MODE, normalized.settingsMode.storageValue)
             .putString(KEY_HEADING_SOURCE_MODE, normalized.headingSourceMode.storageValue)
-            .putBoolean(KEY_CALIBRATION_ALERTS, normalized.calibrationAlertsEnabled)
-            .putBoolean(KEY_ACCURACY_DISPLAY, normalized.accuracyDisplayEnabled)
+            // Removed switches; load() saves once, which clears them from older installs.
+            .remove(LEGACY_KEY_CALIBRATION_ALERTS)
+            .remove(LEGACY_KEY_ACCURACY_DISPLAY)
             .apply()
         return normalized
     }
@@ -104,7 +101,7 @@ internal class PhoneCompassSettingsPreferences(
         const val KEY_PROVIDER_MODE = "provider_mode"
         const val KEY_SETTINGS_MODE = "settings_mode"
         const val KEY_HEADING_SOURCE_MODE = "heading_source_mode"
-        const val KEY_CALIBRATION_ALERTS = "calibration_alerts"
-        const val KEY_ACCURACY_DISPLAY = "accuracy_display"
+        const val LEGACY_KEY_CALIBRATION_ALERTS = "calibration_alerts"
+        const val LEGACY_KEY_ACCURACY_DISPLAY = "accuracy_display"
     }
 }

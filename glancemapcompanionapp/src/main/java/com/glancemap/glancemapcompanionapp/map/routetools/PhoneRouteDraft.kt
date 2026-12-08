@@ -1,9 +1,11 @@
 package com.glancemap.glancemapcompanionapp.map.routetools
 
+import com.glancemap.glancemapcompanionapp.map.gpx.defaultPhoneHikeRouting
 import com.glancemap.glancemapcompanionapp.map.layers.summary
 import com.glancemap.glancemapcompanionapp.map.poi.PHONE_ROUTE_TOOLS_MAX_CHAIN_POINTS
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.profile.TrailPoint
+import com.glancemap.trailcore.routing.BRouterHikeProfileParams
 import com.glancemap.trailcore.routing.BRouterRoutePreset
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -11,11 +13,15 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 
-/** How BRouter should choose paths for a route being built. */
+/**
+ * How BRouter should choose paths for a route being built: the choices saved in Settings > GPX creation. The hike
+ * tuning is part of them so a changed value routes every section again instead of reusing one calculated before.
+ */
 internal data class PhoneRouteOptions(
     val preset: BRouterRoutePreset = BRouterRoutePreset.BALANCED_HIKE,
     val useElevation: Boolean = true,
     val allowFerries: Boolean = false,
+    val hike: BRouterHikeProfileParams = defaultPhoneHikeRouting,
 )
 
 /** One routed section between two placed points. Equal sections are calculated only once per draft. */

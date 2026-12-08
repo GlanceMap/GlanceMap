@@ -12,13 +12,12 @@ class PhoneMapsforgeTerrainLayersTest {
         PhoneMapSettings(
             hillShadingEnabled = true,
             reliefOverlayEnabled = false,
-            reliefOverlayOpacityPercent = 40,
         )
 
     @Test
     fun terrainKeyKeepsTheRecordedFieldOrder() {
         assertEquals(
-            "${mapFile.absolutePath}|7|true|true|false|40",
+            "${mapFile.absolutePath}|7|true|true|false|100",
             phoneMapsforgeTerrainKey(mapFile, settings, dataVersion = 7L, dataAvailable = true),
         )
     }
@@ -38,17 +37,13 @@ class PhoneMapsforgeTerrainLayersTest {
             key,
             phoneMapsforgeTerrainKey(mapFile, settings.copy(reliefOverlayEnabled = true), 7L, true),
         )
-        assertNotEquals(
-            key,
-            phoneMapsforgeTerrainKey(mapFile, settings.copy(reliefOverlayOpacityPercent = 60), 7L, true),
-        )
     }
 
     @Test
     fun terrainKeyIgnoresSettingsThatDoNotAffectTerrain() {
         assertEquals(
             phoneMapsforgeTerrainKey(mapFile, settings, 7L, true),
-            phoneMapsforgeTerrainKey(mapFile, settings.copy(showTimeOnMap = true), 7L, true),
+            phoneMapsforgeTerrainKey(mapFile, settings.copy(offlineFeatureTapEnabled = false), 7L, true),
         )
     }
 }

@@ -15,14 +15,12 @@ import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Route
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Today
-import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.UnfoldLess
 import androidx.compose.material.icons.filled.UnfoldMore
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
@@ -41,7 +39,6 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -93,6 +90,8 @@ internal data class MapToolScaffoldActions(
     val onFeatureSettings: () -> Unit,
     /** Opens General settings from a panel's own settings pages. */
     val onOpenGeneralSettings: () -> Unit = {},
+    /** The REC header's gear: General settings > REC settings. */
+    val onOpenRecordingSettings: () -> Unit = {},
     /** Closes after dragging the handle fully down, restoring the sizing from before the drag. */
     val onDragClose: ((MapToolPanelState) -> Unit)? = null,
 )
@@ -132,11 +131,11 @@ internal fun MapToolScaffold(
     // Portrait panels dock under the bar (split) or below it at the top (full), and the bar carries the handle.
     val docked = !isWide && panelOpen && presentation.toolbarVisible && !presentation.fullScreenPage
     val dockedAtTop = docked && state.mode == MapToolPanelMode.EXPANDED
-    val toolbarHeight = mapToolLauncherHeight
+    val toolbarHeight = mapToolBarHeight(rememberMapToolBarIconsOnly())
     val launcherHeight = with(LocalDensity.current) { toolbarHeight.roundToPx() }
     val minPanelSize =
         with(LocalDensity.current) {
-            (if (isWide) 200.dp else mapToolLauncherHeight + 48.dp).roundToPx()
+            (if (isWide) 200.dp else toolbarHeight + 48.dp).roundToPx()
         }
     val minMapSize = with(LocalDensity.current) { (if (isWide) 240.dp else 0.dp).roundToPx() }
     val fractionRange = mapToolPanelFractionRange(axisSize, minPanelSize, minMapSize)
@@ -157,7 +156,10 @@ internal fun MapToolScaffold(
         } else {
             0
         }
-    SideEffect { mapViewport.bottomInsetPx = rendererBottomInsetPx }
+    SideEffect {
+        mapViewport.bottomInsetPx = rendererBottomInsetPx
+        mapViewport.panelBelow = portraitSplit
+    }
     val gripHint = rememberMapToolGripHint()
     val resizeModifier =
         mapToolPanelResizeModifier(
@@ -337,15 +339,18 @@ private fun MapToolMapSurface(
                     }
                     // Keep the recenter button's 48dp touch target and an 8dp gap on each side clear.
                     Spacer(Modifier.width(64.dp))
+                    // A short chip at the trailing edge, clear of the full-screen exit button beside centre.
+                    // The REC panel's header has the same controls, so the chip hides while that panel is open.
                     Box(
                         modifier =
                             Modifier
                                 .weight(1f)
                                 .padding(end = 8.dp),
+                        contentAlignment = Alignment.BottomEnd,
                     ) {
-                        PhoneRecordingQuickControl(
-                            onOpenSettings = actions.onOpenRecording,
-                        )
+                        if (!presentation.panel.showsRecordingPanel()) {
+                            PhoneRecordingQuickControl(onOpenRecording = actions.onOpenRecording)
+                        }
                     }
                 }
             }
@@ -424,6 +429,7 @@ private fun MapToolPanelHeader(
                     state = state,
                     tool = tool,
                     actions = actions,
+                    compactRecording = compactRecording,
                     headerContent = { currentTool -> if (!compactRecording) headerContent(currentTool) },
                 )
                 val nextSizeDescription = mapToolNextSizeDescription(state)
@@ -470,67 +476,6 @@ private fun mapToolNextSizeDescription(state: MapToolPanelState): String =
         MapToolPanelSizeTarget.SPLIT ->
             stringResource(R.string.map_tool_action_split_size, (state.splitFraction * 100).roundToInt())
     }
-
-@Composable
-private fun RowScope.MapToolHeaderTitle(
-    state: MapToolPanelState,
-    tool: MapTool,
-    actions: MapToolScaffoldActions,
-    headerContent: @Composable (MapTool) -> Unit,
-) {
-    Row(
-        modifier = Modifier.weight(1f),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        // Library and Hike draw their own first row (search/filter, hike tabs) in the main view.
-        if (tool !in setOf(MapTool.LIBRARY, MapTool.HIKE) || state.contentMode != MapToolContentMode.MAIN) {
-            Text(
-                text =
-                    stringResource(
-                        if (state.contentMode == MapToolContentMode.FEATURE_SETTINGS) {
-                            state.featureSettingsSection.titleResource(state.settingsTool ?: tool)
-                        } else {
-                            tool.titleResource(state.contentMode)
-                        },
-                    ),
-                // Layers' short title takes only its width, so the spacer below can push legend and settings
-                // to the trailing edge instead of sharing the free space with the title.
-                modifier = if (tool == MapTool.LAYER) Modifier else Modifier.weight(1f, fill = false),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        if (tool == MapTool.HIKE) {
-            if (!state.hasFeatureSettingsBack) Box(Modifier.weight(1f)) { headerContent(tool) }
-        } else {
-            // Layers keeps its legend and settings buttons together at the trailing edge.
-            if (tool == MapTool.LAYER) Spacer(Modifier.weight(1f))
-            // Library's search/filter row belongs to its list, not to the settings opened inside it.
-            if (tool != MapTool.LIBRARY || !state.hasFeatureSettingsBack) headerContent(tool)
-        }
-        if (!state.hasFeatureSettingsBack &&
-            tool in setOf(MapTool.POI, MapTool.GPX, MapTool.MAPS, MapTool.LAYER, MapTool.HIKE)
-        ) {
-            IconButton(onClick = actions.onFeatureSettings) {
-                Icon(
-                    imageVector = Icons.Filled.Settings,
-                    contentDescription = stringResource(R.string.map_tool_action_settings_content_description),
-                )
-            }
-        }
-        if (state.showsGeneralSettingsShortcut()) {
-            IconButton(
-                onClick = actions.onOpenGeneralSettings,
-                modifier = Modifier.testTag("general-settings-shortcut"),
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.Tune,
-                    contentDescription = stringResource(R.string.map_tool_action_general_settings_content_description),
-                )
-            }
-        }
-    }
-}
 
 internal fun MapTool.icon(): ImageVector =
     when (this) {

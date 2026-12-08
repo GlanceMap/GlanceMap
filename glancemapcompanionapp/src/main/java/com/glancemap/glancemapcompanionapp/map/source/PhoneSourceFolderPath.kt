@@ -18,6 +18,7 @@ import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.gpx.isPhoneGpxFolderFileName
 import com.glancemap.glancemapcompanionapp.map.mapsforge.matches
 import com.glancemap.glancemapcompanionapp.map.offline.isPhoneOfflineMapDocumentCandidate
+import com.glancemap.glancemapcompanionapp.map.poi.isPhonePoiFolderFileName
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -25,6 +26,7 @@ internal const val PHONE_MAP_FOLDER_PREFERENCES = "phone_offline_map_folder"
 internal const val PHONE_GPX_FOLDER_PREFERENCES = "phone_gpx_folder"
 internal const val PHONE_ELEVATION_FOLDER_PREFERENCES = "phone_elevation_folder"
 internal const val PHONE_ROUTING_FOLDER_PREFERENCES = "phone_routing_folder"
+internal const val PHONE_POI_FOLDER_PREFERENCES = "phone_poi_folder"
 internal const val PHONE_SOURCE_FOLDER_URI_KEY = "selected_folder_uri"
 
 /** Folder sources whose selected tree URI is persisted by their store. */
@@ -35,6 +37,7 @@ internal enum class PhoneSourceFolder(
     GPX(PHONE_GPX_FOLDER_PREFERENCES),
     ELEVATION(PHONE_ELEVATION_FOLDER_PREFERENCES),
     ROUTING(PHONE_ROUTING_FOLDER_PREFERENCES),
+    POI(PHONE_POI_FOLDER_PREFERENCES),
 }
 
 private const val PRIMARY_VOLUME = "primary"
@@ -163,6 +166,7 @@ private fun PhoneSourceFolder.picksUp(
     when (this) {
         PhoneSourceFolder.MAPS -> isPhoneOfflineMapDocumentCandidate(name, isFile)
         PhoneSourceFolder.GPX -> name != null && isFile && isPhoneGpxFolderFileName(name)
+        PhoneSourceFolder.POI -> isFile && isPhonePoiFolderFileName(name)
         // Elevation and routing folders report their own counts after each sync.
         PhoneSourceFolder.ELEVATION, PhoneSourceFolder.ROUTING -> false
     }

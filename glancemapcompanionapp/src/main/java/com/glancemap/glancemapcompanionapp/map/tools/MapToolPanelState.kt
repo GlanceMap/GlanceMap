@@ -76,6 +76,8 @@ internal data class MapToolPanelState(
     val librarySettingsTool: MapTool? = null,
     /** Opened straight on its settings, so Back returns to the map instead of a panel that was never shown. */
     val openedOnSettings: Boolean = false,
+    /** The settings page it was opened on; Back from that page returns to the map. */
+    val openedOnSection: MapToolFeatureSettingsSection = MapToolFeatureSettingsSection.ROOT,
 ) {
     val hasFeatureSettingsBack: Boolean
         get() = contentMode == MapToolContentMode.FEATURE_SETTINGS
@@ -246,6 +248,28 @@ internal fun MapToolPanelState.showsGeneralSettingsShortcut(): Boolean =
         activeTool != MapTool.SETTINGS &&
         featureSettingsSection != MapToolFeatureSettingsSection.MAP_LEGEND
 
+/**
+ * The settings-page shortcut opens General settings at the panel's current height (split size or full),
+ * unlike the menu's General settings page, which opens full. The hiker can still resize it.
+ */
+internal fun PhoneMapUiState.openGeneralSettingsAtCurrentSize(): PhoneMapUiState {
+    val general = closeTool().selectTool(MapTool.SETTINGS).copy(toolLauncherExpanded = false)
+    return if (toolPanel.mode == MapToolPanelMode.EXPANDED) general.expandTool() else general
+}
+
+/** The REC header's gear: General settings > REC settings at the panel's current height. */
+internal fun PhoneMapUiState.openRecordingSettingsAtCurrentSize(): PhoneMapUiState {
+    val general = openGeneralSettingsAtCurrentSize()
+    val recording = general.toolPanel.showFeatureSettingsSection(MapToolFeatureSettingsSection.GENERAL_RECORDING)
+    return general.copy(toolPanel = recording)
+}
+
+/** The REC panel is on screen, so the map's recording chip would only repeat its header. */
+internal fun MapToolPanelState.showsRecordingPanel(): Boolean {
+    val open = mode != MapToolPanelMode.CLOSED
+    return activeTool == MapTool.REC && open
+}
+
 /** Back from a feature-settings page: parent folder, settings root, then the panel or map. */
 private fun MapToolPanelState.featureSettingsBack(): MapToolPanelState =
     when {
@@ -254,6 +278,7 @@ private fun MapToolPanelState.featureSettingsBack(): MapToolPanelState =
         // The general settings root is the SETTINGS main page; returning there (not to a
         // feature-settings copy of it) restores that page's saved scroll position.
         activeTool == MapTool.SETTINGS -> showMainContent()
+        openedOnSettings && featureSettingsSection == openedOnSection -> close()
         featureSettingsSection != MapToolFeatureSettingsSection.ROOT ->
             copy(featureSettingsSection = MapToolFeatureSettingsSection.ROOT)
         openedOnSettings -> close()
@@ -367,11 +392,15 @@ internal data class PhoneMapUiState(
     /** Drag-to-close passes through tiny sizes; keep the sizing the panel had before the drag. */
     fun closeToolAfterDrag(beforeDrag: MapToolPanelState): PhoneMapUiState = copy(toolPanel = beforeDrag.close())
 
-    /** Settings opened from outside their panel, such as from the route builder. */
-    fun openFeatureSettings(tool: MapTool): PhoneMapUiState {
+    /** Settings opened from outside their panel, such as GPX creation from the route builder's gear. */
+    fun openFeatureSettings(
+        tool: MapTool,
+        section: MapToolFeatureSettingsSection = MapToolFeatureSettingsSection.ROOT,
+    ): PhoneMapUiState {
         val settings = closeTool().selectTool(tool).showFeatureSettings()
+        val page = settings.toolPanel.showFeatureSettingsSection(section)
         return settings.copy(
-            toolPanel = settings.toolPanel.copy(openedOnSettings = true),
+            toolPanel = page.copy(openedOnSettings = true, openedOnSection = page.featureSettingsSection),
             toolLauncherExpanded = false,
         )
     }

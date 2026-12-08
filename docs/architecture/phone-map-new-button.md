@@ -4,6 +4,10 @@ The last item of the phone map toolbar is **New**. Library, Layers and Hike open
 strip of actions, so it is drawn as a button (filled, with a plus that turns into a cross) and never as
 a selected tab. The code is in `MapNewActions.kt`; `MapToolScaffold` places the strip and its dismiss area.
 
+Maps settings › Display › "Bottom bar: icons only" (off by default, `toolbar_icons_only`) drops the
+labels of Library, Layers, Hike and New and lowers the bar from 50 to 40 dp; each item keeps its label as
+its accessibility name. The bar watches this one setting itself (`MapToolBarIconsOnly.kt`).
+
 - **Record** starts a recording at once. During one, the tile shows its state (recording, paused,
   auto-paused, saving) in the recording colours and opens the recording panel instead. It never closes
   a recording panel that is already open.

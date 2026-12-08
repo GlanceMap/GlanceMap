@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -34,6 +35,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -43,8 +45,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.camera.LocalPhoneMapVisibleArea
 import com.glancemap.glancemapcompanionapp.map.guidance.phoneRouteStats
 import com.glancemap.glancemapcompanionapp.map.layers.summary
+import com.glancemap.glancemapcompanionapp.map.overlays.LocalPhoneMapTopOverlays
 import com.glancemap.glancemapcompanionapp.map.poi.PHONE_ROUTE_TOOLS_MAX_CHAIN_POINTS
 import com.glancemap.glancemapcompanionapp.map.poi.canUndoLastMapPoint
 import com.glancemap.glancemapcompanionapp.map.poi.pointSelectionPhase
@@ -79,7 +83,7 @@ internal fun BoxScope.PhoneRouteBuilderCard(
             RouteBuilderIcon(
                 Icons.Filled.Settings,
                 R.string.route_builder_options,
-                actions.onOpenOptions,
+                actions.onOpenSettings,
                 !state.isRouting,
             )
             if (state.canUndoLastMapPoint()) {
@@ -168,11 +172,35 @@ internal fun BoxScope.PhoneRouteBuilderControls(
     toolbarHeight: Dp,
     actions: PhoneRouteBuilderActions,
 ) {
+    val topCardBottomPx = LocalPhoneMapTopOverlays.current.lowestBottomPx
+    val mapShortenedByPanel = LocalPhoneMapVisibleArea.current.panelBelow
+    val controlsBottom = toolbarHeight + ROUTE_BUILDER_ABOVE_MODE_BUTTON
+    BoxWithConstraints(Modifier.matchParentSize()) {
+        val fits =
+            with(LocalDensity.current) {
+                routeBuilderControlsFit(
+                    mapShortenedByPanel = mapShortenedByPanel,
+                    mapHeightPx = constraints.maxHeight.toFloat(),
+                    controlsBottomPx = controlsBottom.toPx(),
+                    controlsHeightPx = ROUTE_BUILDER_CONTROLS_HEIGHT.toPx(),
+                    topCardBottomPx = topCardBottomPx,
+                )
+            }
+        if (fits) RouteBuilderControlsRow(state, controlsBottom, actions)
+    }
+}
+
+@Composable
+private fun BoxScope.RouteBuilderControlsRow(
+    state: PhoneRouteToolsUiState,
+    controlsBottom: Dp,
+    actions: PhoneRouteBuilderActions,
+) {
     Row(
         modifier =
             Modifier
                 .align(Alignment.BottomCenter)
-                .padding(start = 12.dp, end = 12.dp, bottom = toolbarHeight + ROUTE_BUILDER_ABOVE_MODE_BUTTON)
+                .padding(start = 12.dp, end = 12.dp, bottom = controlsBottom)
                 .fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -286,7 +314,25 @@ internal fun BoxScope.PhoneRouteSavedCard(
 /** Clears the map mode button below: its 8 dp gap above the toolbar, its 48 dp touch target and 8 dp more. */
 private val ROUTE_BUILDER_ABOVE_MODE_BUTTON = 64.dp
 
-// What the route builder's card, buttons and options sheet can do.
+/** The add button's height: the tallest of the three buttons. */
+private val ROUTE_BUILDER_CONTROLS_HEIGHT = 60.dp
+
+/**
+ * Whether the buttons are shown. A tool panel below the map leaves a short strip, where the buttons would cover
+ * the top card; they wait until the panel closes. A full-height map always keeps them.
+ */
+internal fun routeBuilderControlsFit(
+    mapShortenedByPanel: Boolean,
+    mapHeightPx: Float,
+    controlsBottomPx: Float,
+    controlsHeightPx: Float,
+    topCardBottomPx: Float?,
+): Boolean {
+    val controlsTopPx = mapHeightPx - controlsBottomPx - controlsHeightPx
+    return !mapShortenedByPanel || topCardBottomPx == null || topCardBottomPx <= controlsTopPx
+}
+
+// What the route builder's card and buttons can do.
 
 internal data class PhoneRouteBuilderActions(
     val onAddPoint: () -> Unit,
@@ -297,14 +343,8 @@ internal data class PhoneRouteBuilderActions(
     val onClose: () -> Unit,
     val onChooseMode: (PhoneRouteCreationMode) -> Unit,
     val onPlanAcrossDays: (() -> Unit)?,
-    val onOpenOptions: () -> Unit,
-)
-
-internal data class PhoneRouteOptionsActions(
-    val onOptions: (PhoneRouteOptions) -> Unit,
-    val onOnlineRouting: (Boolean) -> Unit,
+    /** Settings > GPX creation, in the bottom panel beside the route. */
+    val onOpenSettings: () -> Unit,
     val onReturnToStart: () -> Unit,
     val onReverse: () -> Unit,
-    val onOpenSettings: () -> Unit,
-    val onDismiss: () -> Unit,
 )

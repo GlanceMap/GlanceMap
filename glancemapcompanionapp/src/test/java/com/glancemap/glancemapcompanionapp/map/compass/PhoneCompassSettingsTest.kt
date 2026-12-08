@@ -2,7 +2,6 @@ package com.glancemap.glancemapcompanionapp.map.compass
 
 import android.hardware.SensorManager
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -14,8 +13,6 @@ class PhoneCompassSettingsTest {
         assertEquals(PhoneCompassProviderMode.GOOGLE_FUSED, settings.providerMode)
         assertEquals(PhoneCompassSettingsMode.AUTOMATIC, settings.settingsMode)
         assertEquals(PhoneCompassHeadingSourceMode.AUTO, settings.headingSourceMode)
-        assertFalse(settings.calibrationAlertsEnabled)
-        assertTrue(settings.accuracyDisplayEnabled)
     }
 
     @Test

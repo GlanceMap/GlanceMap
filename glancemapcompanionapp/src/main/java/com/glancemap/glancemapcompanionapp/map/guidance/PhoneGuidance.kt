@@ -210,7 +210,6 @@ internal data class PhoneGuidanceFeedbackSettings(
     val offRouteThresholdMeters: Int = 40,
     val offRouteRepeatSeconds: Int = 60,
     val compactPopupEnabled: Boolean = true,
-    val mapProgressEnabled: Boolean = false,
     val elevationProgressEnabled: Boolean = false,
     val screenOffSaverEnabled: Boolean = false,
     /** Zero keeps the activity's own foreground interval. */
@@ -288,7 +287,6 @@ internal class PhoneGuidanceFeedbackPreferences(
             offRouteRepeatSeconds =
                 preferences.getInt(KEY_OFF_ROUTE_REPEAT, 60).takeIf { it in PHONE_OFF_ROUTE_REPEATS } ?: 60,
             compactPopupEnabled = preferences.getBoolean(KEY_COMPACT_POPUP, true),
-            mapProgressEnabled = preferences.getBoolean(KEY_MAP_PROGRESS, false),
             elevationProgressEnabled = preferences.getBoolean(KEY_ELEVATION_PROGRESS, false),
             screenOffSaverEnabled = preferences.getBoolean(KEY_SCREEN_OFF_SAVER, false),
             screenOnGpsSeconds =
@@ -317,7 +315,6 @@ internal class PhoneGuidanceFeedbackPreferences(
             .putInt(KEY_OFF_ROUTE_THRESHOLD, threshold)
             .putInt(KEY_OFF_ROUTE_REPEAT, settings.offRouteRepeatSeconds.takeIf { it in PHONE_OFF_ROUTE_REPEATS } ?: 60)
             .putBoolean(KEY_COMPACT_POPUP, settings.compactPopupEnabled)
-            .putBoolean(KEY_MAP_PROGRESS, settings.mapProgressEnabled)
             .putBoolean(KEY_ELEVATION_PROGRESS, settings.elevationProgressEnabled)
             .putBoolean(KEY_SCREEN_OFF_SAVER, settings.screenOffSaverEnabled)
             .putInt(KEY_SCREEN_ON_GPS, settings.screenOnGpsSeconds)
@@ -337,7 +334,6 @@ internal class PhoneGuidanceFeedbackPreferences(
         const val KEY_OFF_ROUTE_THRESHOLD = "off_route_threshold"
         const val KEY_OFF_ROUTE_REPEAT = "off_route_repeat"
         const val KEY_COMPACT_POPUP = "compact_popup"
-        const val KEY_MAP_PROGRESS = "map_progress"
         const val KEY_ELEVATION_PROGRESS = "elevation_progress"
         const val KEY_SCREEN_OFF_SAVER = "screen_off_saver"
         const val KEY_SCREEN_ON_GPS = "screen_on_gps_seconds"

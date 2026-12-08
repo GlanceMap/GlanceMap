@@ -159,15 +159,18 @@ leaving the map screen. The 3D terrain view keeps the GPS origin.
 
 `PhoneMapFullscreenState` (`map/controls/PhoneMapFullscreen.kt`) follows the watch's map focus mode. Full
 screen hides the toolbar and every map control (menu, search bar with its scale, compass/north, zoom, centre
-button, time and live metrics) except the map attribution, unless the user keeps a control in Maps settings >
+button and live metrics) except the map attribution, unless the user keeps a control in Maps settings >
 Display > Fullscreen mode (none are kept by default; stored under `fullscreen_visible_controls_v2` because the
 earlier default kept them all). A FullscreenExit button just right of the centre (locate) button leaves it; both
 share one bottom anchor that clears the navigation bar while the toolbar is hidden. Like the watch's map focus exit,
 the button starts as a white icon on a dark disc and, after 3 s without a touch on the map, fades over 250 ms to a
 softly shadowed white icon at 60 % (`PhoneMapFullscreenExitButton.kt`); every map touch brings the disc back and
-restarts the delay. When full screen is turned on from the Layers panel's button, or while auto mode is on, the
-exit button never fades. While auto mode is on, the Layers header's full-screen button sits on a tinted disc with
-its "A" badge, so it reads as an active toggle.
+restarts the delay; it fades the same way whichever way full screen was entered.
+The Layers header's full-screen button switches full screen mode, the same setting as Display > Auto mode
+(`fullscreen_auto_enabled`). Turning it on enters full screen at once; the exit button then only pauses it, and
+full screen comes back once the map has been left untouched for the auto delay. Turning it off from the same
+button keeps the controls. While the mode is on, the button sits on a tinted disc with its "A" badge, so it reads
+as an active toggle.
 A map tap on an empty spot also restores the controls, as before, but a tap that opens a popup (an offline map
 feature, a POI or any other map popup) shows only the popup and keeps the controls hidden
 (`PhoneMapFullscreenTapRestore`): the tap reaches the screen before its popup, so the restore waits for the double-tap

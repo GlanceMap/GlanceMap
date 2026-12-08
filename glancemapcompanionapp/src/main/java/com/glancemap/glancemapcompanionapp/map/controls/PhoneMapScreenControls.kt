@@ -18,7 +18,6 @@ import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
@@ -27,15 +26,15 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.layout.boundsInRoot
-import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.compass.phoneMapNorthIndicatorRotationDegrees
+import com.glancemap.glancemapcompanionapp.map.gestures.PhoneMapGuardedControl
 import com.glancemap.glancemapcompanionapp.map.gestures.PhoneMapZoomHold
+import com.glancemap.glancemapcompanionapp.map.gestures.phoneMapGuardedBounds
 import com.glancemap.glancemapcompanionapp.map.location.LocalPhoneMapPickedStart
 import com.glancemap.glancemapcompanionapp.map.location.PhoneMapLocation
 import com.glancemap.glancemapcompanionapp.map.location.PhoneMapStartControl
@@ -78,7 +77,8 @@ internal data class PhoneMapControlsActions(
     val onZoomOut: () -> Unit,
     val onCycleMapMode: () -> Unit,
     val onToggleAutoRecenter: () -> Unit,
-    val onModeButtonBounds: (Rect?) -> Unit,
+    /** Where each shown map button is, so a tap that just misses one does not reach the map. */
+    val onGuardedBounds: (PhoneMapGuardedControl, Rect?) -> Unit,
 )
 
 @Composable
@@ -97,12 +97,6 @@ internal fun MapControls(
                 .align(Alignment.BottomCenter)
                 .then(if (fullscreen) Modifier.navigationBarsPadding() else Modifier)
                 .padding(bottom = toolbarHeight + 8.dp)
-        if (mapSettings.showTimeOnMap && mapSettings.showsInFullscreen(PhoneFullscreenControl.TIME, fullscreen)) {
-            PhoneMapClock(
-                use24Hour = mapSettings.mapTime24Hour,
-                modifier = Modifier.align(Alignment.BottomStart).padding(start = 16.dp, bottom = toolbarHeight + 12.dp),
-            )
-        }
         if (mapSettings.showsInFullscreen(PhoneFullscreenControl.MENU, fullscreen)) {
             FilledTonalIconButton(
                 onClick = actions.onOpenMenu,
@@ -110,7 +104,8 @@ internal fun MapControls(
                     Modifier
                         .align(Alignment.TopStart)
                         .statusBarsPadding()
-                        .padding(16.dp),
+                        .padding(16.dp)
+                        .then(phoneMapGuardedBounds(PhoneMapGuardedControl.MENU, actions.onGuardedBounds)),
             ) {
                 Icon(
                     imageVector = Icons.Filled.Menu,
@@ -121,7 +116,6 @@ internal fun MapControls(
         PhoneMapTopEndControls(state, actions)
 
         if (state.showModeControl && mapSettings.showsInFullscreen(PhoneFullscreenControl.MODE, fullscreen)) {
-            DisposableEffect(Unit) { onDispose { actions.onModeButtonBounds(null) } }
             PhoneMapModeButton(
                 mode = state.mapMode,
                 onClick = actions.onCycleMapMode,
@@ -129,16 +123,19 @@ internal fun MapControls(
                 onToggleAutoRecenter = actions.onToggleAutoRecenter,
                 gpsRingState = state.gpsRingState,
                 modifier =
-                    bottomCenter
-                        .onGloballyPositioned { coordinates -> actions.onModeButtonBounds(coordinates.boundsInRoot()) },
+                    bottomCenter.then(
+                        phoneMapGuardedBounds(PhoneMapGuardedControl.MODE, actions.onGuardedBounds),
+                    ),
             )
         }
         if (fullscreen) {
             PhoneMapFullscreenExitButton(
                 state = state.fullscreen,
                 onExit = { state.fullscreen?.exit() },
-                modifier = bottomCenter,
-                autoEnabled = mapSettings.fullscreenAutoEnabled,
+                modifier =
+                    bottomCenter.then(
+                        phoneMapGuardedBounds(PhoneMapGuardedControl.FULLSCREEN_EXIT, actions.onGuardedBounds),
+                    ),
             )
         }
     }
@@ -169,6 +166,7 @@ private fun BoxScope.PhoneMapTopEndControls(
                 mapBearingDegrees = state.camera.bearingDegrees,
                 compassHeadingDegrees = state.compassHeadingDegrees,
                 mapMode = state.mapMode,
+                modifier = phoneMapGuardedBounds(PhoneMapGuardedControl.NORTH, actions.onGuardedBounds),
             )
         }
         val showZoom = mapSettings.showsInFullscreen(PhoneFullscreenControl.ZOOM, fullscreen)
@@ -177,13 +175,20 @@ private fun BoxScope.PhoneMapTopEndControls(
             Spacer(Modifier.height(120.dp))
         }
         if (showZoom) {
-            PhoneMapZoomButtons(
-                settings = mapSettings,
-                onZoomIn = actions.onZoomIn,
-                onZoomOut = actions.onZoomOut,
-                tilt = state.tiltControl,
-                zoomHold = state.zoomHold,
-            )
+            // Same spacing as the column around it, so wrapping the buttons for the guard moves nothing.
+            Column(
+                modifier = phoneMapGuardedBounds(PhoneMapGuardedControl.ZOOM, actions.onGuardedBounds),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalAlignment = Alignment.End,
+            ) {
+                PhoneMapZoomButtons(
+                    settings = mapSettings,
+                    onZoomIn = actions.onZoomIn,
+                    onZoomOut = actions.onZoomOut,
+                    tilt = state.tiltControl,
+                    zoomHold = state.zoomHold,
+                )
+            }
         }
     }
 }
@@ -193,6 +198,7 @@ private fun PhoneMapNorthIndicator(
     mapBearingDegrees: Float,
     compassHeadingDegrees: Float?,
     mapMode: PhoneMapMode,
+    modifier: Modifier = Modifier,
 ) {
     val northBearing =
         if (mapMode.orientation == PhoneMapOrientation.NORTH_UP && mapMode.manualBearingDegrees == null) {
@@ -204,7 +210,7 @@ private fun PhoneMapNorthIndicator(
         painter = painterResource(R.drawable.map_north_indicator),
         contentDescription = stringResource(R.string.map_north_indicator_content_description),
         modifier =
-            Modifier
+            modifier
                 .size(48.dp)
                 .rotate(phoneMapNorthIndicatorRotationDegrees(northBearing)),
     )

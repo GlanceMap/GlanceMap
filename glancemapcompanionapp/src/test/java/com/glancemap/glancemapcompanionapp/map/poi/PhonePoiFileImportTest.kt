@@ -2,7 +2,9 @@ package com.glancemap.glancemapcompanionapp.map.poi
 
 import com.glancemap.glancemapcompanionapp.refuges.inferGpxWaypointPoiTag
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PhonePoiFileImportTest {
@@ -19,6 +21,16 @@ class PhonePoiFileImportTest {
         val geoJson = " {\"type\":\"FeatureCollection\"".toByteArray()
         assertEquals(PhonePoiFileKind.GEOJSON, phonePoiFileKind("download", geoJson))
         assertNull(phonePoiFileKind("photo.jpg", byteArrayOf(-1, -40, -1)))
+    }
+
+    @Test
+    fun thePoiFolderPicksUpPoiAndGeoJsonFilesOnly() {
+        assertTrue(isPhonePoiFolderFileName("Alps.POI"))
+        assertTrue(isPhonePoiFolderFileName("springs.geojson"))
+        // GPX waypoints come from the GPX folder; other files are ignored.
+        assertFalse(isPhonePoiFolderFileName("tour.gpx"))
+        assertFalse(isPhonePoiFolderFileName("notes.json"))
+        assertFalse(isPhonePoiFolderFileName(null))
     }
 
     @Test

@@ -8,7 +8,6 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.brouter.PhoneBRouterRoutePlanner
-import com.glancemap.glancemapcompanionapp.map.gpx.PhoneGpxToolPreferences
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxItem
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
 import com.glancemap.glancemapcompanionapp.map.location.PhoneMapLocation
@@ -91,7 +90,6 @@ internal class PhoneRouteToolsViewModel(
 ) : ViewModel() {
     private val generalSettings = deps.settings.general
     private val preferences = deps.settings.routeTools
-    private val gpxToolPreferences = deps.settings.gpxTools
     private val io = deps.io
     private val _uiState = MutableStateFlow(PhoneRouteToolsUiState())
     val uiState: StateFlow<PhoneRouteToolsUiState> = _uiState.asStateFlow()
@@ -111,6 +109,16 @@ internal class PhoneRouteToolsViewModel(
             },
             onChanged = { draft -> _uiState.value = _uiState.value.copy(draft = draft) },
         )
+
+    init {
+        // Settings > GPX creation stays open beside a route on the map; the route follows each change at once.
+        val stops =
+            listOf(
+                preferences.observeChanges(::reloadSavedOptions),
+                generalSettings.observeOnlineRouting(::reloadSavedOptions),
+            )
+        addCloseable { stops.forEach { stop -> stop() } }
+    }
 
     /** Starts the last used map mode, or returns to the unfinished route that is still on the map. */
     fun openBuilder(editableRoutes: List<PhoneMapGpxItem>) {
@@ -177,10 +185,14 @@ internal class PhoneRouteToolsViewModel(
             )
     }
 
-    fun updateOptions(options: PhoneRouteOptions) {
-        if (_uiState.value.isRouting) return
-        preferences.saveOptions(generalSettings.load().activityProfile, options)
-        _uiState.value = _uiState.value.copy(options = options, message = null)
+    /** The saved routing choices changed: an open route takes them and is routed again. */
+    private fun reloadSavedOptions() {
+        val state = _uiState.value
+        if (!state.isOpen || state.isRouting) return
+        val options = preferences.loadOptions(generalSettings.load().activityProfile)
+        val online = generalSettings.isOnlineRoutingEnabled()
+        if (options == state.options && online == state.onlineRouting) return
+        _uiState.value = state.copy(options = options, onlineRouting = online, message = null)
         refreshDraft()
     }
 
@@ -760,8 +772,7 @@ internal class PhoneRouteToolsViewModel(
             preset = options.preset,
             useElevation = options.useElevation,
             allowFerries = options.allowFerries,
-            // Hike tuning from Settings > GPX creation; the builder sheet owns the other options.
-            customHikeParams = gpxToolPreferences.load(generalSettings.load().activityProfile).hike,
+            customHikeParams = options.hike,
         )
 
     private fun selectedEditableRoute(state: PhoneRouteToolsUiState): PhoneMapGpxItem =
@@ -855,7 +866,6 @@ internal class PhoneRouteToolsDependencies(
 internal class PhoneRouteToolsSettings(
     val general: PhoneGeneralSettingsPreferences,
     val routeTools: PhoneRouteToolsPreferences,
-    val gpxTools: PhoneGpxToolPreferences,
 )
 
 /** The route tools' messages and names. */
@@ -875,7 +885,6 @@ internal fun phoneRouteToolsDependencies(application: Application): PhoneRouteTo
             PhoneRouteToolsSettings(
                 general = PhoneGeneralSettingsPreferences(application),
                 routeTools = PhoneRouteToolsPreferences(application),
-                gpxTools = PhoneGpxToolPreferences(application),
             ),
         texts =
             PhoneRouteToolsTexts(

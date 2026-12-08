@@ -4,8 +4,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.remember
 import com.glancemap.glancemapcompanionapp.map.location.PhoneMapLocation
-import com.glancemap.glancemapcompanionapp.map.offline.OfflineThemeSelector
-import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeConfig
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleDialog
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleUiState
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleViewModel
@@ -13,11 +11,8 @@ import com.glancemap.glancemapcompanionapp.map.offline.bundle.phoneOfflineBundle
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapPreferences
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettings
 
-/** The map screen state the offline theme and bundle download dialogs read and change. */
+/** The map screen state the bundle download dialog reads and changes. */
 internal data class PhoneMapScreenDialogSlots(
-    val showThemeSelector: MutableState<Boolean>,
-    val offlineTheme: MutableState<PhoneOfflineThemeConfig>,
-    val comparisonTheme: MutableState<PhoneOfflineThemeConfig>,
     val showBundleDownload: MutableState<Boolean>,
     val bundleAreaId: MutableState<String?>,
     val mapSettings: MutableState<PhoneMapSettings>,
@@ -33,22 +28,10 @@ internal data class PhoneMapScreenDialogInputs(
     val location: PhoneMapLocation? = null,
 )
 
-/** The dialogs the map opens over its page: the offline map theme and the map data download. */
+/** The dialog the map opens over its page: the map data download. Themes are chosen in Layers. */
 @Composable
 internal fun PhoneMapScreenDialogs(inputs: PhoneMapScreenDialogInputs) {
     val slots = inputs.slots
-    val themePreferences = inputs.preferences.offlineTheme
-    if (inputs.visible && slots.showThemeSelector.value) {
-        OfflineThemeSelector(
-            config = slots.offlineTheme.value,
-            onDismiss = { slots.showThemeSelector.value = false },
-            onChange = { config -> slots.offlineTheme.value = themePreferences.save(config) },
-            onCatalogChanged = {
-                slots.offlineTheme.value = themePreferences.load()
-                slots.comparisonTheme.value = themePreferences.loadComparison()
-            },
-        )
-    }
     if (inputs.visible && slots.showBundleDownload.value) {
         PhoneMapBundleDownloadDialog(inputs)
     }

@@ -24,9 +24,6 @@ class PhoneMapSettingsTest {
         assertEquals(PhoneMapZoomButtonsMode.BOTH, settings.zoomButtonsMode)
         assertFalse(settings.tapToToggleToolbarEnabled)
         assertFalse(settings.gpsAccuracyCircleEnabled)
-        assertEquals(250, settings.zoomDefaultScaleMeters)
-        assertEquals(5_000_000, settings.zoomMinScaleMeters)
-        assertEquals(1, settings.zoomMaxScaleMeters)
         assertFalse(settings.liveElevationEnabled)
         assertFalse(settings.liveDistanceEnabled)
         assertFalse(settings.distanceMeasurementEnabled)
@@ -34,7 +31,6 @@ class PhoneMapSettingsTest {
         assertFalse(settings.tiltedViewEnabled)
         assertTrue(settings.onlineElevationEnabled)
         assertFalse(settings.reliefOverlayEnabled)
-        assertEquals(100, settings.reliefOverlayOpacityPercent)
         assertFalse(settings.nightModeEnabled)
         assertEquals(PhoneMapNorthReferenceMode.TRUE, settings.northReferenceMode)
         assertEquals(PhoneOfflineDemSource.STANDARD, settings.demSource)
@@ -78,19 +74,10 @@ class PhoneMapSettingsTest {
     }
 
     @Test
-    fun normalizationClampsDelayAndKeepsZoomScalesOrdered() {
-        val normalized =
-            PhoneMapSettings(
-                autoRecenterDelaySeconds = 100,
-                zoomDefaultScaleMeters = 1,
-                zoomMinScaleMeters = 20,
-                zoomMaxScaleMeters = 200_000,
-            ).normalized()
+    fun normalizationClampsTheRecenterDelay() {
+        val normalized = PhoneMapSettings(autoRecenterDelaySeconds = 100).normalized()
 
         assertEquals(MAX_PHONE_MAP_AUTO_RECENTER_DELAY_SECONDS, normalized.autoRecenterDelaySeconds)
-        assertEquals(200_000, normalized.zoomMinScaleMeters)
-        assertEquals(20, normalized.zoomMaxScaleMeters)
-        assertEquals(20, normalized.zoomDefaultScaleMeters)
     }
 
     @Test
@@ -106,13 +93,6 @@ class PhoneMapSettingsTest {
     }
 
     @Test
-    fun normalizationClampsSlopeReliefOpacity() {
-        val normalized = PhoneMapSettings(reliefOverlayOpacityPercent = 150).normalized()
-
-        assertEquals(100, normalized.reliefOverlayOpacityPercent)
-    }
-
-    @Test
     fun northIndicatorModesOnlyShowInTheirConfiguredOrientation() {
         val northUp = PhoneMapMode(orientation = PhoneMapOrientation.NORTH_UP)
         val headingUp = PhoneMapMode(orientation = PhoneMapOrientation.HEADING_UP)
@@ -125,18 +105,6 @@ class PhoneMapSettingsTest {
         assertEquals(false, PhoneMapNorthIndicatorMode.COMPASS_ONLY.isVisibleFor(northUp, true))
         assertEquals(false, PhoneMapNorthIndicatorMode.COMPASS_ONLY.isVisibleFor(headingUp, false))
         assertEquals(false, PhoneMapNorthIndicatorMode.NEVER.isVisibleFor(northUp, true))
-    }
-
-    @Test
-    fun planIgnV2IsHiddenOnceForSettingsSavedBeforeTheDefault() {
-        val plan = PhoneOnlineMapSource.PLAN_IGN_V2.name
-        val saved = setOf(PhoneOnlineMapSource.CYCLOSM.name)
-
-        val beforeDefault = phoneHiddenOnlineSourceNamesWithPlanIgnV2Default(saved, planIgnV2DefaultApplied = false)
-        val afterDefault = phoneHiddenOnlineSourceNamesWithPlanIgnV2Default(saved, planIgnV2DefaultApplied = true)
-
-        assertEquals(saved + plan, beforeDefault)
-        assertEquals(saved, afterDefault)
     }
 
     @Test

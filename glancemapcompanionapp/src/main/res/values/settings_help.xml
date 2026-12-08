@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_help_general">These settings are for the phone app only; the watch keeps its own. Start with User profile: hike or bike changes speeds, route styles and recording defaults across the app.</string>
+    <string name="settings_help_activity">Hike or bike switches the defaults used everywhere: speeds, route styles, auto-pause, GPS timing and dashboards. Weights refine time estimates and calories; resting energy is only used to plan food on trips.</string>
+    <string name="settings_help_recording">For activities recorded on the phone. Auto-pause is the usual change: it stops the clock while you stand still, set separately for hike and bike.</string>
+    <string name="settings_help_dashboard">The metrics the REC panel shows while recording, kept separately for hike and bike. Most people swap a row\'s metrics for the ones they check on the move.</string>
+    <string name="settings_help_source">Where recorded elevation comes from. Automatic uses the phone\'s barometer if it has one, then map elevation data, then GPS, the least precise. The choice is fixed when a recording starts.</string>
+    <string name="settings_help_recording_advanced">Smoothing changes the saved track itself, not only how it looks. Distance or time vibration lets you follow progress without looking at the phone. Locked while recording.</string>
+    <string name="settings_help_gps">More frequent fixes draw a more precise track but use more battery. The profile is the usual change: Long battery for long days, Best trace for short outings. Turn-by-turn values apply only while guidance runs.</string>
+    <string name="settings_help_compass">Most people only change the north reference: true north matches maps, magnetic matches a hand compass. If the arrow drifts, recalibrate before trying the other provider.</string>
+    <string name="settings_help_weather">The model behind every forecast in the app, Best start included. Automatic picks the best model for each place; choose one only to compare forecasts.</string>
+    <string name="settings_help_advanced">Maintenance for when space runs low or something misbehaves. Clearing the cache is safe; resetting to defaults resets settings but keeps your routes, maps and recordings.</string>
+    <string name="settings_help_data">Where maps, elevation and routing data are stored. An SD card frees phone storage; everything is copied and checked before the switch.</string>
+    <string name="settings_help_tbt">How the phone guides you along a route. Voice guidance is the usual change. With the small popup off, it still appears when you leave the route or reach a fork.</string>
+    <string name="settings_help_guidance_advanced">Fine-tuning for turn-by-turn. The off-route distance is the usual change: raise it on wide or poorly mapped trails to avoid false alerts. The screen-off saver saves battery, but alerts come later.</string>
+    <string name="settings_help_best_start">Limits for Find best start, which checks the coming days\' forecasts for the best time to set off. What matters most decides which weather counts most.</string>
+    <string name="settings_help_maps">How the map follows you. Auto recenter brings it back to your position a few seconds after you move it; a lower marker shows more of the way ahead.</string>
+    <string name="settings_help_map_data">Offline maps and routing data. Maps in a linked folder are copied into GlanceMap, so rescan after adding files. Routing files (.rd5) enable offline route creation and live routing.</string>
+    <string name="settings_help_map_online">Choose which online maps appear in the map menus, and in what order. Unchecking a map only hides it.</string>
+    <string name="settings_help_map_display">Label size changes text on offline maps only; online maps keep their own. Full screen hides the buttons while you walk: open it to choose the controls that stay.</string>
+    <string name="settings_help_map_terrain">Elevation data powers hill shading, slope colours, 3D and elevation readouts. Detailed gives sharper hills but much larger downloads. The online fallback fills gaps over the internet.</string>
+    <string name="settings_help_map_3d">Options for the 3D view, still in beta. Relief strength adds slope shading so terrain shapes are easier to read; 0 turns it off.</string>
+    <string name="settings_help_gpx">Flat speed drives every time estimate: Library, today\'s activity and guidance. In the mountains, turn on Advanced ETA to add climbing and descending rates.</string>
+    <string name="settings_help_gpx_sources">Link a phone folder so its GPX files appear in the Library. Rescan after adding files to it.</string>
+    <string name="settings_help_gpx_appearance">The default look of routes on the map. Nothing changes until you apply, which then asks whether routes with their own style keep it.</string>
+    <string name="settings_help_gpx_tools">Defaults for routes drawn in the route builder, kept separately for hike and bike. The route type matters most; Custom uses your advanced hike routing values.</string>
+    <string name="settings_help_gpx_routing_advanced">Fine-tunes hike routing; any change here sets the route type to Custom. Max difficulty is the usual change: it keeps routes off paths harder than your limit.</string>
+    <string name="settings_help_gpx_filter">Cleans GPS noise from route elevation so ascent and descent totals are realistic; the drawn track does not change. Leave auto-adjust on unless a route\'s totals look wrong.</string>
+    <string name="settings_help_poi">How places look and behave on the map. Icon size is the usual change. Linking GPX waypoint folders turns the waypoints of each imported GPX into places.</string>
+    <string name="settings_help_poi_sources">Place files on the phone. Link a folder to add its new .poi and .geojson files automatically; choose which files and categories show in the Library.</string>
+    <string name="settings_help_button">About this page</string>
+</resources>

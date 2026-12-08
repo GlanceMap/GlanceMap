@@ -14,7 +14,7 @@ internal fun PhoneMapSettings.hasActiveMapLayer(
     comparisonActive ||
         hasActiveLiveTool() ||
         (hillShadingEnabled && (!offlineBase || hasElevationData)) ||
-        (offlineBase && hasElevationData && reliefOverlayEnabled && reliefOverlayOpacityPercent > 0)
+        (offlineBase && hasElevationData && reliefOverlayEnabled)
 
 private fun PhoneMapSettings.hasActiveLiveTool(): Boolean {
     val liveTools = listOf(liveElevationEnabled, liveDistanceEnabled, liveRoutingEnabled, distanceMeasurementEnabled)

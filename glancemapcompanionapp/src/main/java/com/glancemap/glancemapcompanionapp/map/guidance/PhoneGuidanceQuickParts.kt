@@ -1,11 +1,8 @@
 package com.glancemap.glancemapcompanionapp.map.guidance
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
@@ -14,13 +11,11 @@ import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -108,21 +103,6 @@ internal fun phoneGuidancePopupVisible(
         ui.guidance.offRoute ||
         ui.message == PhoneGuidanceMessage.GPS_UNAVAILABLE ||
         ui.message == PhoneGuidanceMessage.PERMISSION_REQUIRED
-
-/** Remaining distance and time on the map while the guidance popup is hidden. */
-@Composable
-internal fun PhoneGuidanceMapProgress(
-    ui: PhoneGuidanceUiState,
-    metric: Boolean,
-) {
-    Surface(
-        modifier = Modifier.testTag("phone-guidance-map-progress"),
-        shape = RoundedCornerShape(8.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-    ) {
-        Column(Modifier.padding(horizontal = 8.dp, vertical = 4.dp)) { PhoneGuidanceQuickDetails(ui, metric) }
-    }
-}
 
 /** Climb and descent done so far, the phone's counterpart of the watch's elevation ring. */
 @Composable

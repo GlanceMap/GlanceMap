@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="map_fullscreen_enter">Vollbild öffnen</string>
-    <string name="map_fullscreen_enter_auto">Vollbild öffnen (Automodus an)</string>
+    <string name="map_fullscreen_mode_turn_on">Vollbildmodus einschalten</string>
+    <string name="map_fullscreen_mode_turn_off">Vollbildmodus ausschalten</string>
     <string name="map_fullscreen_exit">Vollbild verlassen</string>
     <string name="phone_fullscreen_auto_mode">Automodus</string>
     <string name="phone_fullscreen_auto_mode_summary">Öffnet das Vollbild, wenn die Karte nicht berührt wird.</string>

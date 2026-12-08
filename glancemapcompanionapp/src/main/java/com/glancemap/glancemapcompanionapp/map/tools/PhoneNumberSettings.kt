@@ -20,9 +20,11 @@ import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
 
 private const val MPS_TO_KMPH = 3.6f
 private const val MPS_TO_MPH = 2.2369363f
-private const val FLAT_SPEED_STEP = 0.5f
+
+// Values shown with one decimal step by that decimal, so + and − reach every value the field shows.
+private const val FLAT_SPEED_STEP = 0.1f
 private const val VERTICAL_RATE_STEP = 50f
-private const val WEIGHT_STEP_KG = 1f
+private const val WEIGHT_STEP_KG = 0.1f
 
 /** Flat speed is stored in m/s and shown in km/h or mph. */
 internal fun phoneFlatSpeedFactor(isMetric: Boolean): Float = if (isMetric) MPS_TO_KMPH else MPS_TO_MPH
@@ -121,4 +123,4 @@ internal fun PhoneWeightSettings(
     }
 }
 
-private fun phoneWeightSpec(range: ClosedFloatingPointRange<Float>) = PhoneNumberSpec("kg", WEIGHT_STEP_KG, range, 1)
+internal fun phoneWeightSpec(range: ClosedFloatingPointRange<Float>) = PhoneNumberSpec("kg", WEIGHT_STEP_KG, range, 1)

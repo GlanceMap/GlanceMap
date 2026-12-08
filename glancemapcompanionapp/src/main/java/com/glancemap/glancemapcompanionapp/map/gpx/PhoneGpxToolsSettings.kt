@@ -2,6 +2,8 @@ package com.glancemap.glancemapcompanionapp.map.gpx
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -185,6 +187,7 @@ internal fun PhoneGpxToolsSettings(onOpenAdvanced: () -> Unit) {
         options = styles,
         onSelect = { onChange(options.copy(preset = it)) },
     )
+    PhoneOnlineRoutingToggle()
     MapToolsMapsToggle(
         label = stringResource(R.string.phone_route_flatter),
         checked = options.useElevation,
@@ -262,6 +265,28 @@ private fun <T> PhoneRouteOptionPicker(
         selectedLabel = labelled.firstOrNull { it.first == selected }?.second ?: selected.toString(),
         options = labelled,
         onSelect = onSelect,
+    )
+}
+
+/** GPX creation > Online routing: BRouter online, or the routing files on this phone. */
+@Composable
+private fun PhoneOnlineRoutingToggle() {
+    val context = LocalContext.current
+    val preferences = remember(context) { PhoneGeneralSettingsPreferences(context) }
+    var enabled by remember(preferences) { mutableStateOf(preferences.isOnlineRoutingEnabled()) }
+    val detail = if (enabled) R.string.phone_route_online_description else R.string.phone_route_offline_description
+    MapToolsMapsToggle(
+        label = stringResource(R.string.phone_route_online_title),
+        checked = enabled,
+        onCheckedChange = {
+            enabled = it
+            preferences.setOnlineRoutingEnabled(it)
+        },
+    )
+    Text(
+        stringResource(detail),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }
 

@@ -160,8 +160,23 @@ private fun LayerThemeSheetFor(
         mapName = comparisonLayerLabel(selected),
         config = if (role == LayerMapRole.BASE) state.baseThemeConfig else state.comparisonThemeConfig,
         side = role.tag,
-        onChange = if (role == LayerMapRole.BASE) actions.onBaseThemeChanged else actions.onComparisonThemeChanged,
-        onDismiss = onClose,
+        actions =
+            LayerThemeSheetActions(
+                onChange =
+                    if (role == LayerMapRole.BASE) actions.onBaseThemeChanged else actions.onComparisonThemeChanged,
+                onDismiss = onClose,
+                // A deleted theme package leaves each map that used it on the default theme.
+                onCatalogChanged = {
+                    listOf(
+                        state.baseThemeConfig to actions.onBaseThemeChanged,
+                        state.comparisonThemeConfig to actions.onComparisonThemeChanged,
+                    ).forEach { (config, change) ->
+                        if (PhoneOfflineThemeCatalog.themes.none { it.id == config.themeId }) {
+                            change(PhoneOfflineThemeCatalog.resolve(config))
+                        }
+                    }
+                },
+            ),
     )
 }
 

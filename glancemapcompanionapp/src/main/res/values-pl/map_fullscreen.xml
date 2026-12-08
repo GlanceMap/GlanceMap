@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="map_fullscreen_enter">Włącz pełny ekran</string>
-    <string name="map_fullscreen_enter_auto">Włącz pełny ekran (tryb automatyczny włączony)</string>
+    <string name="map_fullscreen_mode_turn_on">Włącz tryb pełnoekranowy</string>
+    <string name="map_fullscreen_mode_turn_off">Wyłącz tryb pełnoekranowy</string>
     <string name="map_fullscreen_exit">Wyjdź z pełnego ekranu</string>
     <string name="phone_fullscreen_auto_mode">Tryb automatyczny</string>
     <string name="phone_fullscreen_auto_mode_summary">Włącza pełny ekran, gdy mapa nie jest dotykana.</string>

@@ -44,6 +44,7 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -58,7 +59,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneCustomThemeControls
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneCustomThemes
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeCatalog
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeConfig
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeOverlayControls
@@ -311,22 +315,31 @@ private fun LayerPickerList(
     }
 }
 
-/** Theme and style as chips; overlay details stay folded for advanced use. */
+/** What the theme sheet changes: this map's theme, closing, and the installed custom themes. */
+internal data class LayerThemeSheetActions(
+    val onChange: (PhoneOfflineThemeConfig) -> Unit,
+    val onDismiss: () -> Unit,
+    /** A custom theme package was imported or deleted. */
+    val onCatalogChanged: () -> Unit,
+)
+
+/**
+ * Theme and style as chips; overlay details stay folded for advanced use. Custom themes come last: a Mapsforge
+ * theme ZIP is imported here and applied to this map at once, and an imported package can be deleted.
+ */
 @Composable
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 internal fun LayerThemeSheet(
     mapName: String,
     config: PhoneOfflineThemeConfig,
     side: String,
-    onChange: (PhoneOfflineThemeConfig) -> Unit,
-    onDismiss: () -> Unit,
+    actions: LayerThemeSheetActions,
 ) {
-    val text = LocalResources.current
-    val theme = PhoneOfflineThemeCatalog.themeFor(config.themeId)
+    val onChange = actions.onChange
     var overlaysExpanded by rememberSaveable { mutableStateOf(false) }
     // Opens half height, like the map picker; the user drags the handle up for the rest.
     ModalBottomSheet(
-        onDismissRequest = onDismiss,
+        onDismissRequest = actions.onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false),
     ) {
         Column(
@@ -338,33 +351,7 @@ internal fun LayerThemeSheet(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(mapName, style = MaterialTheme.typography.titleMedium)
-            Text(stringResource(R.string.map_theme_selector_theme_label), style = MaterialTheme.typography.labelLarge)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                PhoneOfflineThemeCatalog.themes.forEach { option ->
-                    FilterChip(
-                        selected = option.id == theme.id,
-                        onClick = { onChange(PhoneOfflineThemeCatalog.resolve(option.id, null)) },
-                        label = { Text(option.label) },
-                        modifier = Modifier.testTag("layer-$side-theme-${option.id}"),
-                    )
-                }
-            }
-            if (theme.styles.size > 1) {
-                Text(
-                    stringResource(R.string.map_theme_selector_style_label),
-                    style = MaterialTheme.typography.labelLarge,
-                )
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    theme.styles.forEach { style ->
-                        FilterChip(
-                            selected = style.id == config.styleId,
-                            onClick = { onChange(PhoneOfflineThemeCatalog.resolve(theme.id, style.id)) },
-                            label = { Text(style.localizedLabel(text::getString)) },
-                            modifier = Modifier.testTag("layer-$side-style-${style.id}"),
-                        )
-                    }
-                }
-            }
+            LayerThemeChips(config, side, onChange)
             TextButton(
                 onClick = { overlaysExpanded = !overlaysExpanded },
                 modifier = Modifier.fillMaxWidth().testTag("layer-$side-overlays-toggle"),
@@ -376,6 +363,52 @@ internal fun LayerThemeSheet(
                 )
             }
             if (overlaysExpanded) PhoneOfflineThemeOverlayControls(config, side, onChange)
+            PhoneCustomThemeControls(
+                onImported = { themeId -> onChange(PhoneOfflineThemeCatalog.resolve(themeId, null)) },
+                onChanged = actions.onCatalogChanged,
+            )
+        }
+    }
+}
+
+/** The theme chips, then the chosen theme's styles when it has more than one. */
+@Composable
+@OptIn(ExperimentalLayoutApi::class)
+private fun LayerThemeChips(
+    config: PhoneOfflineThemeConfig,
+    side: String,
+    onChange: (PhoneOfflineThemeConfig) -> Unit,
+) {
+    val text = LocalResources.current
+    // An import or a delete changes the catalog without changing this map's choice.
+    val catalogRevision by PhoneCustomThemes.changes.collectAsStateWithLifecycle()
+    val themes = remember(catalogRevision) { PhoneOfflineThemeCatalog.themes }
+    val theme = PhoneOfflineThemeCatalog.themeFor(config.themeId)
+    Text(stringResource(R.string.map_theme_selector_theme_label), style = MaterialTheme.typography.labelLarge)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        themes.forEach { option ->
+            FilterChip(
+                selected = option.id == theme.id,
+                onClick = { onChange(PhoneOfflineThemeCatalog.resolve(option.id, null)) },
+                label = { Text(option.label) },
+                modifier = Modifier.testTag("layer-$side-theme-${option.id}"),
+            )
+        }
+    }
+    if (theme.styles.size > 1) {
+        Text(
+            stringResource(R.string.map_theme_selector_style_label),
+            style = MaterialTheme.typography.labelLarge,
+        )
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            theme.styles.forEach { style ->
+                FilterChip(
+                    selected = style.id == config.styleId,
+                    onClick = { onChange(PhoneOfflineThemeCatalog.resolve(theme.id, style.id)) },
+                    label = { Text(style.localizedLabel(text::getString)) },
+                    modifier = Modifier.testTag("layer-$side-style-${style.id}"),
+                )
+            }
         }
     }
 }

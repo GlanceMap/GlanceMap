@@ -13,6 +13,9 @@ import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxItem
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
 import com.glancemap.glancemapcompanionapp.map.poi.undoLastMapPoint
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
+import com.glancemap.glancemapcompanionapp.map.tools.MapTool
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolFeatureSettingsSection
+import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 import com.glancemap.trailcore.geo.GeoPoint
 
 // Connects the route builder to the map screen. Kept apart from CompanionMapScreen, which is at the JVM method limit.
@@ -36,12 +39,11 @@ internal data class PhoneRouteBuilderScreenActions(
     val onPlanAcrossDays: (() -> Unit)?,
 )
 
-/** The options sheet and the discard question, shared by the card, the buttons and Back. */
+/** The discard question, shared by the card, the buttons and Back. */
 @Stable
 internal class PhoneRouteBuilderController(
     val viewModel: PhoneRouteToolsViewModel,
 ) {
-    var optionsVisible by mutableStateOf(false)
     var pendingDiscard by mutableStateOf<(() -> Unit)?>(null)
 
     /** Runs [action] at once, or after the user confirms losing the points. */
@@ -68,7 +70,9 @@ internal class PhoneRouteBuilderController(
                 }
             },
             onPlanAcrossDays = screen.onPlanAcrossDays?.let { onPlan -> { confirmDiscard(onPlan) } },
-            onOpenOptions = { optionsVisible = true },
+            onOpenSettings = screen.onOpenSettings,
+            onReturnToStart = viewModel::returnToStart,
+            onReverse = viewModel::reverseDraft,
         )
 }
 
@@ -113,6 +117,15 @@ internal fun PhoneRouteBuilderEffects(
 
 internal enum class PhoneRoutePanelAction { NONE, CLOSE_PANEL, LEAVE }
 
+/**
+ * The card's gear: Settings > GPX creation in the bottom panel, under the route still on the map. Back returns
+ * to the map.
+ */
+internal fun PhoneMapUiState.openGpxCreationSettings(): PhoneMapUiState {
+    val creation = MapToolFeatureSettingsSection.GPX_TOOLS
+    return openFeatureSettings(MapTool.GPX, creation)
+}
+
 /** A route on the map needs no panel and survives one closing; the other modes live in the panel. */
 internal fun phoneRoutePanelAction(
     panelOpen: Boolean,
@@ -145,24 +158,6 @@ internal fun BoxScope.PhoneRouteBuilderOverlay(
         )
     }
     PhoneRouteBuilderControls(state = state, toolbarHeight = toolbarHeight, actions = actions)
-    if (controller.optionsVisible) {
-        PhoneRouteOptionsSheet(
-            state = state,
-            profile = screen.generalSettings.activityProfile,
-            actions =
-                PhoneRouteOptionsActions(
-                    onOptions = viewModel::updateOptions,
-                    onOnlineRouting = viewModel::setOnlineRouting,
-                    onReturnToStart = viewModel::returnToStart,
-                    onReverse = viewModel::reverseDraft,
-                    onOpenSettings = {
-                        controller.optionsVisible = false
-                        screenActions.onOpenSettings()
-                    },
-                    onDismiss = { controller.optionsVisible = false },
-                ),
-        )
-    }
     controller.pendingDiscard?.let { discard ->
         PhoneRouteDiscardDialog(
             onDiscard = {

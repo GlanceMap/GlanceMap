@@ -50,10 +50,18 @@ class PhoneNumberSettingTest {
     }
 
     @Test
-    fun flatSpeedStepsNoLongerJumpToTheMinimum() {
+    fun flatSpeedStepsByOneTenth() {
         // The old slider coerced its 0.1 rounding unit, not the speed, so 4.5 km/h became 45 × 0.36 = 16.2 km/h.
         val metric = phoneFlatSpeedSpec(isMetric = true)
-        assertEquals(5f, phoneNumberStepped(4.5f, metric, 1), 0.0001f)
-        assertEquals(4f, phoneNumberStepped(4.5f, metric, -1), 0.0001f)
+        assertEquals(4.6f, phoneNumberStepped(4.5f, metric, 1), 0.0001f)
+        assertEquals(4.4f, phoneNumberStepped(4.5f, metric, -1), 0.0001f)
+        assertEquals(3.4f, phoneNumberStepped(3.3f, phoneFlatSpeedSpec(isMetric = false), 1), 0.0001f)
+    }
+
+    @Test
+    fun weightsStepByOneTenthOfAKilo() {
+        val body = phoneWeightSpec(35f..200f)
+        assertEquals(72.6f, phoneNumberStepped(72.5f, body, 1), 0.0001f)
+        assertEquals(72.4f, phoneNumberStepped(72.5f, body, -1), 0.0001f)
     }
 }

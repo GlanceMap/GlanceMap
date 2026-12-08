@@ -16,12 +16,8 @@
     <string name="route_builder_save">"Zapisz"</string>
     <string name="route_builder_saving">"Zapisywanie…"</string>
     <string name="route_builder_options">"Opcje trasy"</string>
-    <string name="route_builder_style">"Styl"</string>
-    <string name="route_builder_use_elevation">"Uwzględnij wysokość"</string>
-    <string name="route_builder_allow_ferries">"Zezwalaj na promy"</string>
     <string name="route_builder_return_to_start">"Powrót do startu"</string>
     <string name="route_builder_reverse">"Odwróć kierunek"</string>
-    <string name="route_builder_gpx_settings">"Ustawienia GPX"</string>
     <string name="route_builder_discard_title">"Odrzucić tę trasę?"</string>
     <string name="route_builder_discard_message">"Umieszczone punkty zostaną usunięte."</string>
     <string name="route_builder_discard">"Odrzuć"</string>
@@ -29,13 +25,4 @@
     <string name="route_builder_saved">"Trasa zapisana"</string>
     <string name="route_builder_rename">"Zmień nazwę"</string>
     <string name="route_builder_open_hike">"Otwórz w: Pieszo"</string>
-    <string name="route_style_balanced_hike">"Zrównoważona piesza"</string>
-    <string name="route_style_prefer_trails">"Preferuj szlaki"</string>
-    <string name="route_style_prefer_easiest">"Preferuj najłatwiejsze"</string>
-    <string name="route_style_custom_hike">"Własna piesza"</string>
-    <string name="route_style_bike_touring">"Rower turystyczny"</string>
-    <string name="route_style_bike_road">"Rower szosowy"</string>
-    <string name="route_style_bike_quiet_road">"Szosowy, mały ruch"</string>
-    <string name="route_style_bike_gravel">"Gravel"</string>
-    <string name="route_style_bike_mtb">"MTB"</string>
 </resources>

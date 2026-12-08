@@ -27,7 +27,7 @@ class PhoneRecordingSettingsSectionsUiTest {
     }
 
     @Test
-    fun recordingSettingsStartCollapsedAndExpandBySection() {
+    fun recordingPanelShowsTheDashboardAndLeavesSettingsToGeneralSettings() {
         PhoneRecordingSessionStore.publish(PhoneRecordingUiState())
         compose.setContent {
             MaterialTheme {
@@ -48,28 +48,15 @@ class PhoneRecordingSettingsSectionsUiTest {
                                     stepCounterAvailable = true,
                                 ),
                         ),
-                    onGeneralSettingsChanged = {},
                 )
             }
         }
 
-        compose.onNodeWithText(label(R.string.phone_profile_title)).performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText(label(R.string.phone_rec_settings_gps_track)).performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText(label(R.string.phone_rec_settings_elevation_sensors)).performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText(label(R.string.phone_rec_weights_title)).assertDoesNotExist()
-        compose.onNode(hasText("GPS preset:", substring = true)).assertDoesNotExist()
-        compose.onNode(hasText("Elevation:", substring = true)).assertDoesNotExist()
-        compose.onNode(hasText("Progress vibration:", substring = true)).performScrollTo().assertIsDisplayed()
-        compose.onNode(hasText("Auto-pause", substring = true)).performScrollTo().assertIsDisplayed()
-
-        compose.onNodeWithText(label(R.string.phone_profile_title)).performScrollTo().performClick()
-        compose.onNodeWithText(label(R.string.phone_rec_weights_title)).performScrollTo().assertIsDisplayed()
-
-        compose.onNodeWithText(label(R.string.phone_rec_settings_gps_track)).performScrollTo().performClick()
-        compose.onNode(hasText("Screen on:", substring = true)).performScrollTo().assertIsDisplayed()
-
-        compose.onNodeWithText(label(R.string.phone_rec_settings_elevation_sensors)).performScrollTo().performClick()
-        compose.onNode(hasText("Sensors:", substring = true)).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText(label(R.string.phone_rec_status_idle)).assertIsDisplayed()
+        compose.onNodeWithTag("recording-live-statistics").assertExists()
+        compose.onNodeWithText(label(R.string.phone_profile_title)).assertDoesNotExist()
+        compose.onNode(hasText("Progress vibration:", substring = true)).assertDoesNotExist()
+        compose.onNode(hasText("Auto-pause", substring = true)).assertDoesNotExist()
     }
 
     private fun label(resource: Int) = compose.activity.getString(resource)

@@ -32,14 +32,14 @@ class PhoneMapMetricOverlayActionsTest {
                     it
                 },
             )
-        settings.value = settings.value.copy(showTimeOnMap = true)
+        settings.value = settings.value.copy(gpsAccuracyCircleEnabled = true)
         actions.onTurnOffMeasurement()
         assertFalse(settings.value.distanceMeasurementEnabled)
         assertTrue(settings.value.liveRoutingEnabled)
-        assertTrue(settings.value.showTimeOnMap)
+        assertTrue(settings.value.gpsAccuracyCircleEnabled)
         actions.onCloseLiveRoute()
         assertFalse(settings.value.liveRoutingEnabled)
-        assertTrue(settings.value.showTimeOnMap)
+        assertTrue(settings.value.gpsAccuracyCircleEnabled)
         assertEquals(listOf(settings.value.copy(liveRoutingEnabled = true), settings.value), saved)
         actions.onClearMeasurement()
         assertNull(measurement.value)

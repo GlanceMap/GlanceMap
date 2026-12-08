@@ -527,7 +527,6 @@ internal class PhoneOfflineMapsforgeView(
     ) {
         mapView.applyOfflineMapMarkerAnchor(settings.markerAnchor)
         mapView.applyPhoneMapZoomSettings(
-            settings = settings,
             initialCamera = initialCamera,
             baseZoomMin = renderer.mapZoomLevelMin?.toInt(),
             baseZoomMax = renderer.mapZoomLevelMax?.toInt(),
@@ -680,7 +679,7 @@ internal class PhoneOfflineMapsforgeView(
         if (command == null || command.id == lastHandledCameraCommandId) return
         val position = mapView.model.mapViewPosition
         val target = command.target
-        val targetZoom = mapView.phoneCameraCommandZoom(command, latestState?.mapSettings ?: PhoneMapSettings())
+        val targetZoom = mapView.phoneCameraCommandZoom(command)
         if (target != null) {
             val center =
                 command.visibleCenterBottomInsetPx

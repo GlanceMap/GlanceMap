@@ -54,44 +54,31 @@ class PhoneMapFullscreenTest {
     }
 
     @Test
-    fun exitButtonFadesExceptWhenFullScreenWasTurnedOnFromTheLayersPanel() {
+    fun layersButtonSwitchesFullScreenModeAndExitOnlyPausesIt() {
         val hidden = mutableStateOf(false)
-        val state = PhoneMapFullscreenState(hidden, mutableStateOf(PhoneMapUiState()))
+        val settings = mutableStateOf(PhoneMapSettings())
+        val saved = mutableListOf<PhoneMapSettings>()
+        val state =
+            PhoneMapFullscreenState(hidden, mutableStateOf(PhoneMapUiState()), settings) {
+                saved += it
+                it
+            }
 
-        state.enter()
-        assertTrue(state.exitButtonFades)
-
-        state.exit()
-        state.enterFromLayers()
+        state.toggleModeFromLayers()
+        assertTrue(state.modeOn)
         assertTrue(state.active)
-        assertFalse(state.exitButtonFades)
 
+        // The exit button shows the controls; the mode stays on, so the idle timer brings full screen back.
         state.exit()
-        assertTrue(state.exitButtonFades)
-    }
+        assertFalse(state.active)
+        assertTrue(state.modeOn)
+        val delaySettings = settings.value.copy(fullscreenAutoDelaySeconds = 7)
+        assertEquals(7, phoneMapFullscreenAutoDelaySeconds(delaySettings, false, true))
 
-    @Test
-    fun exitButtonNeverFadesWhileAutoModeIsOn() {
-        val state = PhoneMapFullscreenState(mutableStateOf(false), mutableStateOf(PhoneMapUiState()))
-
-        state.enter()
-
-        assertTrue(state.exitButtonFades(autoEnabled = false))
-        assertFalse(state.exitButtonFades(autoEnabled = true))
-    }
-
-    @Test
-    fun controlsShownWithoutExitEndTheLayersSession() {
-        val hidden = mutableStateOf(false)
-        val state = PhoneMapFullscreenState(hidden, mutableStateOf(PhoneMapUiState()))
-        state.enterFromLayers()
-
-        state.forgetLayersEntryWhenShown()
-        assertFalse(state.exitButtonFades)
-
-        hidden.value = false
-        state.forgetLayersEntryWhenShown()
-        assertTrue(state.exitButtonFades)
+        state.toggleModeFromLayers()
+        assertFalse(state.modeOn)
+        assertFalse(state.active)
+        assertEquals(listOf(true, false), saved.map(PhoneMapSettings::fullscreenAutoEnabled))
     }
 
     @Test

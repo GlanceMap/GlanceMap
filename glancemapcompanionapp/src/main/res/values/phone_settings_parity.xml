@@ -6,13 +6,25 @@
     <string name="phone_rec_time_vibration">Time vibration</string>
     <string name="phone_rec_with_guidance">REC with guidance</string>
     <string name="phone_rec_dashboard">Dashboard</string>
-    <string name="phone_rec_dashboard_summary">Pages and metrics</string>
-    <string name="phone_rec_dashboard_page">Page %1$d of %2$d</string>
-    <string name="phone_rec_dashboard_all">All pages</string>
-    <string name="phone_rec_dashboard_add">Add dashboard page</string>
-    <string name="phone_rec_dashboard_delete">Delete this page</string>
-    <string name="phone_rec_dashboard_slot">Metric %1$d</string>
+    <string name="phone_rec_dashboard_summary">Rows and metrics</string>
+    <string name="phone_rec_dashboard_page">Row %1$d of %2$d</string>
+    <string name="phone_rec_dashboard_all">All rows</string>
+    <string name="phone_rec_dashboard_add">Add row</string>
+    <string name="phone_rec_dashboard_delete">Delete this row</string>
     <string name="phone_rec_dashboard_add_metric">Add metric</string>
+    <string name="phone_guidance_dashboard_summary">Pages and metrics</string>
+    <string name="phone_guidance_dashboard_page">Page %1$d of %2$d</string>
+    <string name="phone_guidance_dashboard_add">Add dashboard page</string>
+    <string name="phone_guidance_dashboard_delete">Delete this page</string>
+    <string name="phone_guidance_dashboard_slot">Metric %1$d</string>
+    <string name="phone_rec_dashboard_move_down">Move down</string>
+    <string name="phone_rec_dashboard_move_up">Move up</string>
+    <string name="phone_rec_dashboard_remove_metric">Remove metric</string>
+    <string name="phone_rec_dashboard_limits">Up to 5 rows of 1 to 4 metrics. Fewer metrics show bigger numbers.</string>
+    <string name="phone_rec_dashboard_reset">Reset to default</string>
+    <string name="phone_rec_dashboard_show">Show</string>
+    <string name="phone_rec_dashboard_one">One row at a time</string>
+    <string name="phone_rec_dashboard_row">Row %1$d</string>
     <string name="phone_guidance_metric_remaining">Remaining distance</string>
     <string name="phone_guidance_metric_time">Remaining time</string>
     <string name="phone_guidance_metric_ascent">Remaining ascent</string>
@@ -22,11 +34,7 @@
     <string name="phone_guidance_metric_progress">Route progress</string>
     <string name="phone_guidance_metric_value">%1$s: %2$s</string>
     <string name="phone_guidance_progress_value">%1$d%%</string>
-    <string name="phone_map_show_time">Show time on map</string>
     <string name="phone_map_offline_feature_tap">Tap offline map features for details</string>
-    <string name="phone_map_time_format">Time format</string>
-    <string name="phone_map_time_24">24-hour</string>
-    <string name="phone_map_time_12">12-hour</string>
     <string name="phone_poi_category_visibility_available">Choose POI files and categories in Library.</string>
     <string name="phone_poi_list_tap_to_center">POI list tap action</string>
     <string name="phone_guidance_turn_alerts">Turn alerts</string>
@@ -46,7 +54,6 @@
     <string name="phone_guidance_distance_meters">%1$d m</string>
     <string name="phone_guidance_interval_seconds">%1$d s</string>
     <string name="phone_settings_advanced">Advanced</string>
-    <string name="phone_settings_on">On</string>
     <string name="phone_settings_off">Off</string>
     <string name="phone_settings_disabled">Disabled</string>
     <string name="phone_poi_list_tap_show">Show on map</string>
@@ -60,7 +67,6 @@
     <string name="phone_gpx_filter_noise">Noise threshold: %1$.1f m</string>
     <string name="phone_gpx_filter_trend">Trend threshold: %1$.1f m</string>
     <string name="phone_guidance_compact_popup">Small map popup</string>
-    <string name="phone_guidance_map_progress">Show on map: remaining distance &amp; time</string>
     <string name="phone_guidance_screen_off_saver">Screen-off saver: later alerts, guidance only</string>
     <string name="phone_guidance_elevation_progress">Elevation progress (▲ uphill · ▼ downhill)</string>
     <string name="phone_gps_screen_on">Screen on</string>
@@ -113,7 +119,6 @@
     <string name="phone_fullscreen_zoom">Show zoom buttons</string>
     <string name="phone_fullscreen_north">Show north indicator</string>
     <string name="phone_fullscreen_mode_button">Show center/mode button</string>
-    <string name="phone_fullscreen_time">Show time</string>
     <string name="phone_fullscreen_metrics">Show live metrics</string>
     <string name="phone_compass_help_title">Compass help</string>
     <string name="phone_compass_help">Recommended setup: Google Fused. Quick test: stand still, face a clear landmark, then switch between North-up and Compass. The map should keep the same direction. If it still feels wrong, switch to Android sensors and recalibrate.</string>
@@ -136,4 +141,16 @@
     <string name="phone_guidance_advanced_summary">Route start, turn alerts, off-route, screen-off saver</string>
     <string name="phone_gpx_advanced_filter_folder_summary">Ascent and descent filter</string>
     <string name="phone_route_advanced_hike_summary">Marked routes, paths and difficulty</string>
+    <string name="phone_map_toolbar_icons_only">Bottom bar: icons only</string>
+    <string name="settings_section_expanded">Expanded</string>
+    <string name="settings_section_collapsed">Collapsed</string>
+    <string name="phone_poi_folder_select">Select POI folder</string>
+    <string name="phone_poi_folder_rescan">Rescan POI folder</string>
+    <string name="phone_poi_folder_clear">Clear POI folder</string>
+    <string name="phone_poi_folder_summary">New and changed .poi and .geojson files in this folder are added to the phone\'s POIs. GPX waypoints come from the GPX folder.</string>
+    <string name="phone_poi_folder_selected_path">POI folder: %1$s</string>
+    <string name="phone_poi_folder_selected">POI folder selected</string>
+    <string name="phone_poi_folder_permission_lost">The POI folder can no longer be read. Select it again.</string>
+    <string name="phone_poi_folder_scan_result">Added or updated: %1$d · Could not be read: %2$d</string>
+    <plurals name="phone_folder_poi_file_count"><item quantity="one">%1$d POI file</item><item quantity="other">%1$d POI files</item></plurals>
 </resources>

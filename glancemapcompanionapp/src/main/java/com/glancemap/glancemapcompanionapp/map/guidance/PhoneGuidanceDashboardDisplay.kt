@@ -38,8 +38,11 @@ internal fun PhoneGuidanceDashboardDisplay(
     if (pages.size > 1) {
         MapToolsMapSettingPicker(
             label = stringResource(R.string.phone_rec_dashboard),
-            selectedLabel = stringResource(R.string.phone_rec_dashboard_page, index + 1, pages.size),
-            options = pages.indices.map { it to stringResource(R.string.phone_rec_dashboard_page, it + 1, pages.size) },
+            selectedLabel = stringResource(R.string.phone_guidance_dashboard_page, index + 1, pages.size),
+            options =
+                pages.indices.map {
+                    it to stringResource(R.string.phone_guidance_dashboard_page, it + 1, pages.size)
+                },
             onSelect = { selectedPage = it },
         )
     }

@@ -26,8 +26,9 @@ hidden; a tap on an empty spot restores them once no popup came from it (`PhoneM
 "Full screen" in `phone-layer-panel.md`).
 `CompanionMapScreen` is at the JVM method-size limit, so new map-screen behaviour must go in helpers
 or separate composables rather than its body.
-The optional map clock sits at the lower left above the toolbar. It is off by default and uses
-the selected 12- or 24-hour format and the phone's local time zone.
+A plain map tap that starts within 24 dp of a shown map button (menu, north, zoom, centre/mode,
+full-screen exit) is ignored (`PhoneMapTapGuard`), so a missed button press opens no place card
+and changes no selection. Drags still reach the map, and hidden buttons guard nothing.
 Place, result and notice cards share the top, so a notice covers a place card until dismissed.
 `PhoneMapPlaceCards.kt` presents selected POIs and offline map features, keeping POI priority
 when both selections exist. It also wires their dismissal, navigation, save and checkpoint actions

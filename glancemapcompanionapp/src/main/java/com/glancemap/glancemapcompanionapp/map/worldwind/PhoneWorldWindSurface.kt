@@ -704,7 +704,7 @@ private fun PhoneWorldWindCameraEffects(
         val view = window ?: return@LaunchedEffect
         if (!viewportReady) return@LaunchedEffect
         val command = live.cameraCommand ?: return@LaunchedEffect
-        val lookAt = phoneWorldWindCommandCamera(view.currentLookAt, command, live.mapSettings, view.width.toDouble())
+        val lookAt = phoneWorldWindCommandCamera(view.currentLookAt, command, view.width.toDouble())
         view.applyCamera(lookAt)
         view.publishCamera(lookAt)
         WorldWind.requestRedraw()

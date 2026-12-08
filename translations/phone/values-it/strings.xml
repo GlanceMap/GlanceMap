@@ -43,10 +43,8 @@
     <string name="phone_rec_pause">"Pausa"</string>
     <string name="phone_rec_resume">"Riprendi"</string>
     <string name="phone_rec_discard">"Scarta"</string>
-    <string name="phone_rec_cancel">"Annulla"</string>
     <string name="phone_rec_status_recording">"Registrazione"</string>
     <string name="phone_rec_status_paused">"In pausa"</string>
-    <string name="phone_rec_title">"REC"</string>
     <string name="phone_rec_profile_hike">"Escursione"</string>
     <string name="phone_rec_profile_bike">"Bici"</string>
     <string name="phone_rec_gps_best_trace">"Traccia migliore"</string>
@@ -57,8 +55,6 @@
     <string name="phone_rec_smoothing_strong">"Forte"</string>
     <string name="phone_rec_elevation_off">"Disattivo"</string>
     <string name="phone_rec_vibration_off">"Disattivo"</string>
-    <string name="phone_rec_vibration_distance">"Distanza"</string>
-    <string name="phone_rec_vibration_time">"Tempo"</string>
     <string name="phone_rec_sensor_gps">"GPS"</string>
     <string name="phone_rec_interval_off">"Disattivo"</string>
     <string name="phone_rec_interval_same_as_screen_on">"Come a schermo acceso"</string>
@@ -67,7 +63,6 @@
     <string name="map_poi_save">"Salva"</string>
     <string name="map_poi_saving">"Salvataggio…"</string>
     <string name="map_poi_cancel">"Annulla"</string>
-    <string name="map_tools_maps_settings_sections_heading">"Impostazioni mappa"</string>
     <string name="map_tools_maps_elevation_heading">"Dati altimetrici"</string>
     <string name="map_tools_maps_north_indicator">"Indicatore nord"</string>
     <string name="map_tools_maps_north_indicator_always">"Sempre"</string>
@@ -85,8 +80,6 @@
     <string name="map_tools_maps_compass_provider">"Fornitore orientamento"</string>
     <string name="map_tools_maps_compass_settings_mode">"Modalità bussola"</string>
     <string name="map_tools_maps_compass_heading_source">"Sorgente direzione"</string>
-    <string name="map_tools_maps_compass_alert_on">"Attivato"</string>
-    <string name="map_tools_maps_compass_alert_off">"Disattivato"</string>
     <string name="map_route_tools_create_mode">"Crea"</string>
     <string name="map_route_tools_modify_mode">"Modifica"</string>
     <string name="map_route_tools_coordinates">"Coordinate"</string>
@@ -98,7 +91,6 @@
     <string name="map_route_tools_reverse_gpx">"Inverti GPX"</string>
     <string name="map_route_tools_undo_point_content_description">"Rimuovi ultimo punto"</string>
     <string name="map_route_tools_create">"Crea percorso"</string>
-    <string name="map_tools_gpx_settings_sections_heading">"Impostazioni GPX"</string>
     <string name="map_tools_gpx_settings_appearance_heading">"Aspetto GPX"</string>
     <string name="map_tools_gpx_route_analyzer">"Analizzatore percorsi"</string>
     <string name="map_route_analyzer_distance_header">"Dist."</string>
@@ -108,7 +100,6 @@
     <string name="map_tools_gpx_color_mode_elevation">"Quota"</string>
     <string name="map_tools_gpx_track_direction">"Direzione traccia"</string>
     <string name="map_tools_poi_source_unreadable">"Non disponibile"</string>
-    <string name="map_tools_poi_settings_sections_heading">"Impostazioni POI"</string>
     <string name="map_tools_poi_link_gpx_waypoint_folders">"Collega cartelle waypoint GPX"</string>
     <string name="map_tools_poi_icon_size">"Dimensione icone POI"</string>
     <string name="map_tools_poi_icon_size_small">"Piccolo"</string>
@@ -117,7 +108,6 @@
     <string name="map_tools_poi_marker_style">"Stile indicatori POI"</string>
     <string name="map_tools_poi_marker_style_badge">"Cerchio colorato"</string>
     <string name="map_tools_poi_marker_style_theme_icon">"Icona tema"</string>
-    <string name="map_tools_settings_heading">"Impostazioni generali"</string>
     <string name="map_tools_settings_units">"Unità"</string>
     <string name="map_tools_settings_units_metric">"Metriche"</string>
     <string name="map_tools_settings_units_imperial">"Imperiali"</string>
@@ -128,7 +118,6 @@
     <string name="map_zoom_out_content_description">"Riduci zoom"</string>
     <string name="map_north_indicator_label">"N"</string>
     <string name="map_north_indicator_content_description">"Indicatore nord"</string>
-    <string name="map_theme_selector_title">"Tema della mappa"</string>
     <string name="map_theme_selector_theme_label">"Tema"</string>
     <string name="map_theme_selector_style_label">"Stile"</string>
     <string name="map_theme_overlay_default">"Predefinito"</string>
@@ -1861,11 +1850,8 @@
 
 
 
-    <string name="map_tools_gpx_routes_heading">File GPX</string>
 
-    <string name="map_tools_gpx_settings_analysis_heading">GPX analisi e ETA</string>
 
-    <string name="map_tools_gpx_settings_analysis_summary">Analisi delle rotte e comportamento ETA</string>
 
     <string name="map_tools_gpx_settings_appearance_summary">Colore della traccia, larghezza e direzione</string>
 
@@ -1906,7 +1892,6 @@
     <string name="map_tools_gpx_uphill_rate">Velocità di salita</string>
 
 
-    <string name="map_tools_maps_active_heading">Mappa attiva</string>
 
     <string name="map_tools_maps_auto_recenter">Auto-recenter dopo gesti mappa</string>
 
@@ -1914,9 +1899,7 @@
 
     <string name="map_tools_maps_compass_accuracy">Precisione: %1$s</string>
 
-    <string name="map_tools_maps_compass_accuracy_display">Mostra precisione</string>
 
-    <string name="map_tools_maps_compass_calibration_alerts">Avvisi di calibrazione</string>
 
     <string name="map_tools_maps_compass_calibration_needed">Calibrazione bus consigliata</string>
 
@@ -1968,7 +1951,6 @@
 
     <string name="map_tools_maps_relief_overlay">Sovrapposizione del sollievo</string>
 
-    <string name="map_tools_maps_settings_behavior_heading">Comportamento della mappa e visualizzazione</string>
 
     <string name="map_tools_maps_settings_data_summary">Importare mappe e gestire le cartelle di mappa e routing</string>
 
@@ -1978,9 +1960,7 @@
 
     <string name="map_tools_maps_settings_display_title">Mostra sulla mappa</string>
 
-    <string name="map_tools_maps_settings_download_heading">Fascio di off-line</string>
 
-    <string name="map_tools_maps_settings_storage_heading">Memorizzazione della mappa off-line</string>
 
     <string name="map_tools_maps_settings_terrain_summary">Dati di origine e di terreno di elevazione</string>
 
@@ -1989,11 +1969,8 @@
 
 
 
-    <string name="map_tools_maps_storage_external_unavailable">Lo storage esterno delle app non è disponibile</string>
 
-    <string name="map_tools_maps_storage_location">Luogo di dati: %1$s</string>
 
-    <string name="map_tools_maps_storage_selector">Luogo di dati</string>
 
     <string name="map_tools_maps_terrain_attribution">Fonti di dati e crediti del terreno Mapzen</string>
 
@@ -2010,11 +1987,8 @@
 
     <string name="map_tools_poi_popup_timeout">Tempo di popup: %1$d s</string>
 
-    <string name="map_tools_poi_settings_appearance_heading">POI apparenza</string>
 
-    <string name="map_tools_poi_settings_appearance_summary">Icone, marcatori e comportamento popup</string>
 
-    <string name="map_tools_poi_settings_limit">Scegli le POI collezioni visibili dalla Biblioteca. I controlli a livello di categoria rimangono disponibili sull\'orologio.</string>
 
     <string name="map_tools_poi_settings_sources_heading">POI fonti</string>
 
@@ -2030,7 +2004,6 @@
 
     <string name="map_tools_settings_activity_profile">Profilo di attività</string>
 
-    <string name="map_tools_settings_activity_summary">%1$s · pesi e ingressi di routing</string>
 
     <string name="map_tools_settings_backpack_weight">Peso dello zaino</string>
     <string name="map_tools_settings_resting_kcal">Energia a riposo</string>
@@ -2149,9 +2122,7 @@
 
     <string name="map_tools_settings_storage_verifying">Verifica dei dati copiati…</string>
 
-    <string name="map_tools_settings_switch_to_imperial">Passare a Imperial</string>
 
-    <string name="map_tools_settings_switch_to_metric">Passare a Metric</string>
 
     <string name="map_tools_settings_time_format">Formato del tempo</string>
 
@@ -2588,7 +2559,6 @@
 
     <string name="phone_guidance_haptics">Avvisi di vibrazione</string>
 
-    <string name="phone_guidance_idle">Scegliere Avviare la navigazione del telefono accanto a un percorso GPX per iniziare.</string>
 
     <string name="phone_guidance_in_distance">In %1$s</string>
 
@@ -2653,7 +2623,6 @@
 
     <string name="phone_guidance_speech_slight_right">Orso leggermente a destra.</string>
 
-    <string name="phone_guidance_start">Iniziare la navigazione telefonica</string>
 
     <string name="phone_guidance_start_cd">Iniziare la navigazione telefonica per %1$s</string>
 
@@ -2679,7 +2648,6 @@
 
     <string name="phone_guidance_waiting_location">Attendere una posizione fissa</string>
 
-    <string name="phone_guidance_weather_position">Posizione della rotta del telefono corrente</string>
 
     <string name="phone_language_english">Inglese</string>
 
@@ -2705,17 +2673,13 @@
 
 
 
-    <string name="phone_rec_discard_message">Questa registrazione e la sua bozza di recupero verranno eliminati.</string>
 
-    <string name="phone_rec_discard_title">Scontri questa registrazione?</string>
 
-    <string name="phone_rec_distance">Distanza: %1$s</string>
 
     <string name="phone_rec_distance_kilometers">%1$.2f km</string>
 
     <string name="phone_rec_distance_miles">%1$.2f mi</string>
 
-    <string name="phone_rec_duration">Tempo: %1$s</string>
 
     <string name="phone_rec_elevation_auto">Automatico</string>
 
@@ -2729,13 +2693,10 @@
 
     <string name="phone_rec_gps_preset">GPS preset: %1$s</string>
 
-    <string name="phone_rec_imperial_units">Unità imperiali</string>
 
     <string name="phone_rec_interval_seconds">%1$d s</string>
 
-    <string name="phone_rec_location_permission_request">Permette l\'accesso alla posizione durante l\'utilizzo dell\'app per registrare.</string>
 
-    <string name="phone_rec_metric_units">Unità metriche</string>
 
     <string name="phone_rec_no_elevation_sensor">Nessun barometro; l\'elevazione utilizza DEM locale o GPS fallback.</string>
 
@@ -2747,11 +2708,8 @@
 
     <string name="phone_rec_notification_title">GlanceMap registrazione</string>
 
-    <string name="phone_rec_points">%1$d punti</string>
 
-    <string name="phone_rec_profile">Attività: %1$s</string>
 
-    <string name="phone_rec_progress_vibration">Vibrazione di progresso: %1$s</string>
 
     <string name="phone_rec_save">Salvare l\'attività</string>
 
@@ -2769,15 +2727,10 @@
 
     <string name="phone_rec_settings_activity">Attività</string>
 
-    <string name="phone_rec_settings_collapsed">Collasso</string>
 
-    <string name="phone_rec_settings_elevation_sensors">Elevazione e sensori</string>
 
-    <string name="phone_rec_settings_expanded">Espansione</string>
 
-    <string name="phone_rec_settings_feedback">Feedback</string>
 
-    <string name="phone_rec_settings_gps_track">GPS &amp;amp; pista</string>
 
     <string name="phone_rec_settings_title">Impostazioni di registrazione</string>
 
@@ -2801,7 +2754,6 @@
 
     <string name="phone_rec_stop">Fermati.</string>
 
-    <string name="phone_rec_stop_and_save">Fermare e salvare l\'attività</string>
 
     <string name="phone_rec_time_format">%1$02d:%2$02d:%3$02d</string>
 
@@ -2810,9 +2762,7 @@
 
     <string name="phone_rec_vibration_every_minutes">Ogni %1$d minuti</string>
 
-    <string name="phone_rec_weights">Peso: utente %1$d kg · confezione %2$d kg · bicicletta %3$d kg</string>
 
-    <string name="phone_rec_weights_title">Pesi di attività</string>
 
     <string name="phone_sensor_accelerometer">Accelerometro</string>
 
@@ -3284,7 +3234,6 @@
 
     <string name="settings_contact_contributions_title">Contatti e contributi</string>
 
-    <string name="settings_credits_legal_home_description">Privacy, licenze e riconoscimenti</string>
 
     <string name="settings_legal_document_load_error">Non è possibile caricare questo documento.</string>
 

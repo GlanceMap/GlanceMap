@@ -2,32 +2,15 @@ package com.glancemap.glancemapcompanionapp.map.routetools
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.glancemap.glancemapcompanionapp.map.gpx.PHONE_ROUTE_TOOLS_PREFERENCES_NAME
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneGpxToolPreferences
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
-import com.glancemap.trailcore.routing.BRouterRoutePreset
 
-internal val phoneHikeRoutePresets =
-    listOf(
-        BRouterRoutePreset.BALANCED_HIKE,
-        BRouterRoutePreset.PREFER_TRAILS,
-        BRouterRoutePreset.PREFER_EASIEST,
-    )
-
-internal val phoneBikeRoutePresets =
-    listOf(
-        BRouterRoutePreset.BIKE_TOURING,
-        BRouterRoutePreset.BIKE_ROAD,
-        BRouterRoutePreset.BIKE_QUIET_ROAD,
-        BRouterRoutePreset.BIKE_GRAVEL,
-        BRouterRoutePreset.BIKE_MTB,
-    )
-
-internal fun phoneRoutePresets(profile: PhoneActivityProfile): List<BRouterRoutePreset> =
-    when (profile) {
-        PhoneActivityProfile.BIKE -> phoneBikeRoutePresets
-        else -> phoneHikeRoutePresets
-    }
-
-/** The route builder's last mode and routing choices. Hike and bike keep separate styles. */
+/**
+ * The route builder's last mode, and the routing choices it reads: the ones [PhoneGpxToolPreferences] keeps for
+ * Settings > GPX creation in the same `phone_route_tools` store. Only Settings changes them, so the builder can
+ * never save a style over the one chosen there.
+ */
 internal class PhoneRouteToolsPreferences(
     private val preferences: SharedPreferences,
 ) {
@@ -41,41 +24,23 @@ internal class PhoneRouteToolsPreferences(
         if (mode in rememberedRouteModes) preferences.edit().putString(KEY_MODE, mode.name).apply()
     }
 
+    /** The saved Settings > GPX creation choices, hike tuning included. */
     fun loadOptions(profile: PhoneActivityProfile): PhoneRouteOptions {
-        val presets = phoneRoutePresets(profile)
-        val saved = preferences.getString(presetKey(profile), null)
-        return PhoneRouteOptions(
-            preset = presets.firstOrNull { it.name == saved } ?: presets.first(),
-            useElevation = preferences.getBoolean(KEY_USE_ELEVATION, true),
-            allowFerries = preferences.getBoolean(KEY_ALLOW_FERRIES, false),
-        )
+        val saved = PhoneGpxToolPreferences(preferences).load(profile)
+        return PhoneRouteOptions(saved.preset, saved.useElevation, saved.allowFerries, saved.hike)
     }
 
-    fun saveOptions(
-        profile: PhoneActivityProfile,
-        options: PhoneRouteOptions,
-    ) {
-        preferences
-            .edit()
-            .putString(presetKey(profile), options.preset.name)
-            .putBoolean(KEY_USE_ELEVATION, options.useElevation)
-            .putBoolean(KEY_ALLOW_FERRIES, options.allowFerries)
-            .apply()
+    /** Calls [onChange] whenever a saved choice changes, such as in Settings > GPX creation; returns the stop. */
+    fun observeChanges(onChange: () -> Unit): () -> Unit {
+        // Held here: SharedPreferences keeps only a weak reference to its listeners.
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> onChange() }
+        preferences.registerOnSharedPreferenceChangeListener(listener)
+        return { preferences.unregisterOnSharedPreferenceChangeListener(listener) }
     }
-
-    private fun presetKey(profile: PhoneActivityProfile): String =
-        when (profile) {
-            PhoneActivityProfile.BIKE -> KEY_BIKE_PRESET
-            else -> KEY_HIKE_PRESET
-        }
 
     private companion object {
-        const val PREFERENCES_NAME = "phone_route_tools"
+        const val PREFERENCES_NAME = PHONE_ROUTE_TOOLS_PREFERENCES_NAME
         const val KEY_MODE = "mode"
-        const val KEY_HIKE_PRESET = "hike_preset"
-        const val KEY_BIKE_PRESET = "bike_preset"
-        const val KEY_USE_ELEVATION = "use_elevation"
-        const val KEY_ALLOW_FERRIES = "allow_ferries"
     }
 }
 

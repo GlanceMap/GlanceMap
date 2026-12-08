@@ -17,12 +17,12 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -30,20 +30,23 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettings
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettingsPreferences
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 import kotlinx.coroutines.delay
 
 /**
  * Full screen hides every map control except the attribution, like the watch's map focus mode. It shares the
  * screen's hidden-toolbar slot with "Tap map to hide toolbar". Entering closes the open tool panel; the exit
- * button just right of the centre button (or a map tap on an empty spot) leaves it. Auto mode enters it after the
- * map was left untouched for the chosen delay.
+ * button just right of the centre button (or a map tap on an empty spot) leaves it. Full screen mode (the
+ * Layers button, or Auto mode in Display settings) enters it again after the map was left untouched for the
+ * chosen delay, until the user turns the mode off.
  */
 @Stable
 internal class PhoneMapFullscreenState(
     private val hidden: MutableState<Boolean>,
     private val ui: MutableState<PhoneMapUiState>,
-    private val enteredFromLayers: MutableState<Boolean> = mutableStateOf(false),
+    private val settings: MutableState<PhoneMapSettings> = mutableStateOf(PhoneMapSettings()),
+    private val saveSettings: (PhoneMapSettings) -> PhoneMapSettings = { it },
 ) {
     /** Bumped by every touch on the map, so the auto-mode timer and the exit button's fade restart. */
     var interaction by mutableLongStateOf(0L)
@@ -54,39 +57,31 @@ internal class PhoneMapFullscreenState(
 
     val active: Boolean get() = hidden.value
 
-    /** The exit button fades after a while, except when full screen was turned on from the Layers panel. */
-    val exitButtonFades: Boolean get() = !enteredFromLayers.value
-
-    /**
-     * Whether the exit button fades now. Never while auto mode is on: it brings full screen back by itself, so
-     * the way out has to stay easy to find.
-     */
-    fun exitButtonFades(autoEnabled: Boolean): Boolean = exitButtonFades && !autoEnabled
+    /** Full screen mode: on, full screen comes back by itself after the map is left untouched. */
+    val modeOn: Boolean get() = settings.value.fullscreenAutoEnabled
 
     fun enter() {
         ui.value = ui.value.closeTool().copy(toolLauncherExpanded = false)
         hidden.value = true
     }
 
-    /** The Layers panel's full-screen button: its exit button stays fully visible. */
-    fun enterFromLayers() {
-        enter()
-        enteredFromLayers.value = true
+    /**
+     * The Layers panel's full-screen button switches full screen mode. Turning it on enters full screen now;
+     * leaving with the exit button only pauses it until the map is idle again. Turning it off keeps the controls.
+     */
+    fun toggleModeFromLayers() {
+        val on = !modeOn
+        settings.value = saveSettings(settings.value.copy(fullscreenAutoEnabled = on))
+        if (on) enter()
     }
 
     fun exit() {
         hidden.value = false
-        enteredFromLayers.value = false
         interaction++
     }
 
     fun touched() {
         interaction++
-    }
-
-    /** Controls shown by any other path (such as "Tap map to hide toolbar") end the Layers session too. */
-    fun forgetLayersEntryWhenShown() {
-        if (!hidden.value) enteredFromLayers.value = false
     }
 }
 
@@ -101,9 +96,13 @@ internal fun phoneMapFullscreenAutoDelaySeconds(
 internal fun rememberPhoneMapFullscreenState(
     hidden: MutableState<Boolean>,
     ui: MutableState<PhoneMapUiState>,
+    settings: MutableState<PhoneMapSettings>,
 ): PhoneMapFullscreenState {
-    val enteredFromLayers = rememberSaveable { mutableStateOf(false) }
-    return remember(hidden, ui, enteredFromLayers) { PhoneMapFullscreenState(hidden, ui, enteredFromLayers) }
+    val context = LocalContext.current
+    return remember(hidden, ui, settings, context) {
+        val preferences = PhoneMapSettingsPreferences(context)
+        PhoneMapFullscreenState(hidden, ui, settings, preferences::save)
+    }
 }
 
 /** Watches every touch on the map, without consuming it, to restart the auto-mode timer and the exit fade. */
@@ -135,20 +134,22 @@ internal fun PhoneMapFullscreenEffects(
             latestState.enter()
         }
     }
-    LaunchedEffect(state.active) { state.forgetLayersEntryWhenShown() }
     PhoneMapFullscreenTapRestoreEffect(state.tapRestore)
 }
 
 /**
- * The Layers header's full-screen button, the watch's full-screen icon. While auto mode is on it sits on a tinted
- * disc with an "A", like an active toggle, so it reads as on at a glance.
+ * The Layers header's full-screen button, the watch's full-screen icon, switching full screen mode. While the mode
+ * is on it sits on a tinted disc with an "A", like an active toggle, so it reads as on at a glance.
  */
 @Composable
 internal fun PhoneMapFullscreenHeaderButton(
     autoEnabled: Boolean,
     onEnter: () -> Unit,
 ) {
-    val label = stringResource(if (autoEnabled) R.string.map_fullscreen_enter_auto else R.string.map_fullscreen_enter)
+    val label =
+        stringResource(
+            if (autoEnabled) R.string.map_fullscreen_mode_turn_off else R.string.map_fullscreen_mode_turn_on,
+        )
     val colors =
         if (autoEnabled) IconButtonDefaults.filledTonalIconButtonColors() else IconButtonDefaults.iconButtonColors()
     IconButton(

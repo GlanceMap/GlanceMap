@@ -21,8 +21,10 @@ import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapScreenPoint
 import com.glancemap.glancemapcompanionapp.map.measure.phoneMapMeasurementHandleIndex
 import com.glancemap.glancemapcompanionapp.map.measure.resolvePhoneMapLiveMetricsOrigin
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
+import com.glancemap.glancemapcompanionapp.map.settings.PHONE_MAP_CLOSEST_SCALE_METERS
+import com.glancemap.glancemapcompanionapp.map.settings.PHONE_MAP_DEFAULT_SCALE_METERS
+import com.glancemap.glancemapcompanionapp.map.settings.PHONE_MAP_FARTHEST_SCALE_METERS
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapMarkerAnchor
-import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettings
 import org.mapsforge.core.model.LatLong
 import org.mapsforge.core.model.MapPosition
 import kotlin.math.abs
@@ -30,7 +32,6 @@ import kotlin.math.roundToInt
 
 /** Limits zoom to the map's levels and the scale settings, and applies the default scale to a fresh camera. */
 internal fun PhoneOfflineMapsforgeMapView.applyPhoneMapZoomSettings(
-    settings: PhoneMapSettings,
     initialCamera: PhoneMapCameraSnapshot,
     baseZoomMin: Int?,
     baseZoomMax: Int?,
@@ -44,14 +45,14 @@ internal fun PhoneOfflineMapsforgeMapView.applyPhoneMapZoomSettings(
         val settingsZoomMin =
             phoneMapZoomForScale(
                 latitudeDegrees = center.latitude,
-                scaleMeters = settings.zoomMinScaleMeters,
+                scaleMeters = PHONE_MAP_FARTHEST_SCALE_METERS,
                 viewportWidthPx = viewportWidthPx,
                 tileSizePx = tileSizePx,
             )?.roundToInt()
         val settingsZoomMax =
             phoneMapZoomForScale(
                 latitudeDegrees = center.latitude,
-                scaleMeters = settings.zoomMaxScaleMeters,
+                scaleMeters = PHONE_MAP_CLOSEST_SCALE_METERS,
                 viewportWidthPx = viewportWidthPx,
                 tileSizePx = tileSizePx,
             )?.roundToInt()
@@ -64,7 +65,7 @@ internal fun PhoneOfflineMapsforgeMapView.applyPhoneMapZoomSettings(
         if (initialCamera == defaultPhoneMapCamera) {
             phoneMapZoomForScale(
                 latitudeDegrees = center.latitude,
-                scaleMeters = settings.zoomDefaultScaleMeters,
+                scaleMeters = PHONE_MAP_DEFAULT_SCALE_METERS,
                 viewportWidthPx = viewportWidthPx,
                 tileSizePx = tileSizePx,
             )?.let { defaultZoom ->
@@ -95,13 +96,11 @@ internal fun PhoneOfflineMapsforgeMapView.applyOfflineMapMarkerAnchor(anchor: Ph
 /** Renderer zoom a camera command asks for, within the map's zoom limits. */
 internal fun PhoneOfflineMapsforgeMapView.phoneCameraCommandZoom(
     command: PhoneMapCameraCommand,
-    settings: PhoneMapSettings,
 ): Double {
     val position = model.mapViewPosition
     val requestedZoom =
         command.requestedZoom(
             currentZoom = position.zoom,
-            settings = settings,
             viewportWidthPx = width.toDouble(),
             tileSizePx =
                 model.displayModel.tileSize

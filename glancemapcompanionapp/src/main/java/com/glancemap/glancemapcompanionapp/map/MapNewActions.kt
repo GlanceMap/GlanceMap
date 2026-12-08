@@ -45,6 +45,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.collapse
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -72,7 +73,9 @@ import com.glancemap.trailcore.recording.RecordingSessionPhase
 internal fun RowScope.MapNewBarItem(
     expanded: Boolean,
     onToggle: () -> Unit,
+    showLabel: Boolean = true,
 ) {
+    val label = stringResource(R.string.map_tool_launcher_label)
     val colors = MaterialTheme.colorScheme
     val rotation by animateFloatAsState(if (expanded) CROSS_ROTATION_DEGREES else 0f, label = "mapNewIcon")
     Column(
@@ -87,6 +90,7 @@ internal fun RowScope.MapNewBarItem(
                         true
                     }
                     if (expanded) collapse(action = toggle) else expand(action = toggle)
+                    if (!showLabel) contentDescription = label
                 }.testTag("map-new-button"),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
@@ -102,9 +106,10 @@ internal fun RowScope.MapNewBarItem(
                 modifier = Modifier.size(22.dp).rotate(rotation),
             )
         }
+        if (!showLabel) return@Column
         Spacer(Modifier.height(2.dp))
         Text(
-            stringResource(R.string.map_tool_launcher_label),
+            label,
             color = colors.onSurfaceVariant,
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.Medium,

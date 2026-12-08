@@ -137,7 +137,6 @@ class PhoneMapToolPanelActionInputsTest {
                 onSelectFolder = {},
                 onRescanFolder = {},
                 onClearFolder = {},
-                onOpenTheme = {},
                 onOpenSettingsSection = {},
                 onSettingsChanged = {},
                 onCompassSettingsChanged = {},

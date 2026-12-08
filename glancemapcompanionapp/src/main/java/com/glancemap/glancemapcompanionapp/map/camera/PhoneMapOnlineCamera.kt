@@ -27,6 +27,9 @@ import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapLiveMetricsPosition
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapScreenPoint
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
+import com.glancemap.glancemapcompanionapp.map.settings.PHONE_MAP_CLOSEST_SCALE_METERS
+import com.glancemap.glancemapcompanionapp.map.settings.PHONE_MAP_DEFAULT_SCALE_METERS
+import com.glancemap.glancemapcompanionapp.map.settings.PHONE_MAP_FARTHEST_SCALE_METERS
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapMarkerAnchor
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettings
 import org.maplibre.android.camera.CameraPosition
@@ -310,13 +313,13 @@ internal fun SynchronizeOnlineMapControls(
                 phoneMapZoomForScale(target.latitude, scaleMeters, viewportWidthPx, tileSizePx)
             }
 
-            val minimumZoom = zoomForScale(mapSettings.zoomMinScaleMeters)
-            val maximumZoom = zoomForScale(mapSettings.zoomMaxScaleMeters)
+            val minimumZoom = zoomForScale(PHONE_MAP_FARTHEST_SCALE_METERS)
+            val maximumZoom = zoomForScale(PHONE_MAP_CLOSEST_SCALE_METERS)
             if (minimumZoom != null && maximumZoom != null && minimumZoom <= maximumZoom) {
                 activeMap.setMinZoomPreference(minimumZoom)
                 activeMap.setMaxZoomPreference(maximumZoom)
                 if (isDefaultPhoneMapCameraPosition(target, camera.zoom)) {
-                    zoomForScale(mapSettings.zoomDefaultScaleMeters)?.let { defaultZoom ->
+                    zoomForScale(PHONE_MAP_DEFAULT_SCALE_METERS)?.let { defaultZoom ->
                         currentOnCameraInput()
                         activeMap.moveCamera(
                             CameraUpdateFactory.newCameraPosition(
@@ -330,7 +333,7 @@ internal fun SynchronizeOnlineMapControls(
         val pendingCommand = command ?: return@LaunchedEffect
         val requestedZoom =
             pendingCommand
-                .requestedZoom(activeMap.cameraPosition.zoom, mapSettings, viewportWidthPx, tileSizePx)
+                .requestedZoom(activeMap.cameraPosition.zoom, viewportWidthPx, tileSizePx)
                 .coerceIn(activeMap.minZoomLevel, activeMap.maxZoomLevel)
         currentOnCameraInput()
         val update =

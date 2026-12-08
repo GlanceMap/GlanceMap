@@ -239,11 +239,6 @@ internal fun PhoneHikeSettingsPanel(
             onCheckedChange = { onChange(settings.copy(compactPopupEnabled = it)) },
         )
         MapToolsMapsToggle(
-            label = stringResource(R.string.phone_guidance_map_progress),
-            checked = settings.mapProgressEnabled,
-            onCheckedChange = { onChange(settings.copy(mapProgressEnabled = it)) },
-        )
-        MapToolsMapsToggle(
             label = stringResource(R.string.phone_guidance_off_route_alerts),
             checked = settings.offRouteAlertsEnabled,
             onCheckedChange = { onChange(settings.copy(offRouteAlertsEnabled = it)) },
@@ -260,7 +255,7 @@ internal fun PhoneHikeSettingsPanel(
         )
         MapToolsSettingsSection(
             title = stringResource(R.string.phone_rec_dashboard),
-            summary = stringResource(R.string.phone_rec_dashboard_summary),
+            summary = stringResource(R.string.phone_guidance_dashboard_summary),
             onClick = { dashboard = true },
         )
         PhoneHikeSettingsLinks(onOpenBestStart, onOpenAdvanced)
@@ -310,10 +305,7 @@ internal fun PhoneGuidanceQuickControl(
     if (!visible) return
     val revision by PhoneGuidanceFeedbackChanges.revision.collectAsStateWithLifecycle()
     val settings = remember(context, revision) { PhoneGuidanceFeedbackPreferences(context).load() }
-    if (!phoneGuidancePopupVisible(settings, ui)) {
-        if (settings.mapProgressEnabled) PhoneGuidanceMapProgress(ui, metric)
-        return
-    }
+    if (!phoneGuidancePopupVisible(settings, ui)) return
 
     val paused = ui.paused
     val background =
@@ -425,7 +417,6 @@ internal fun PhoneGuidanceQuickControl(
                     modifier = Modifier.size(20.dp),
                 )
             }
-            if (!expanded && settings.mapProgressEnabled) PhoneGuidanceQuickDetails(ui, metric)
             if (expanded) {
                 PhoneGuidanceQuickDetails(ui, metric)
                 if (settings.elevationProgressEnabled) PhoneGuidanceElevationProgress(ui, metric)

@@ -76,28 +76,15 @@ internal fun MapToolsCompassSettings(
             stringResource(compassState.pipeline.localizedLabelResource()),
         ),
     )
-    if (compass.calibrationAlertsEnabled && compassState.calibrationRecommended) {
+    if (compassState.calibrationRecommended) {
         Text(stringResource(R.string.map_tools_maps_compass_calibration_needed))
     }
-    MapToolsMapsToggle(
-        label = stringResource(R.string.map_tools_maps_compass_calibration_alerts),
-        checked = compass.calibrationAlertsEnabled,
-        onCheckedChange = { enabled ->
-            actions.onCompassSettingsChanged(compass.copy(calibrationAlertsEnabled = enabled))
-        },
-    )
-    MapToolsMapsToggle(
-        label = stringResource(R.string.map_tools_maps_compass_accuracy_display),
-        checked = compass.accuracyDisplayEnabled,
-        onCheckedChange = { enabled ->
-            actions.onCompassSettingsChanged(compass.copy(accuracyDisplayEnabled = enabled))
-        },
-    )
     OutlinedButton(onClick = actions.onCalibrateCompass, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.map_tools_maps_compass_recalibrate))
     }
-    Text(stringResource(R.string.phone_compass_help_title))
-    Text(stringResource(R.string.phone_compass_help))
+    MapToolsCollapsibleSection(stringResource(R.string.phone_compass_help_title)) {
+        Text(stringResource(R.string.phone_compass_help))
+    }
 }
 
 private fun PhoneMapNorthReferenceMode.labelResource(): Int =

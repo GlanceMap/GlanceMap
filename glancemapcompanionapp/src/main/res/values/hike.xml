@@ -92,7 +92,7 @@
     </plurals>
     <string name="hike_best_start_dark">ends after sunset</string>
     <string name="hike_today_badge">Today’s activity</string>
-    <string name="hike_settings_title">Activity settings</string>
+    <string name="hike_settings_title">TBT settings</string>
     <string name="hike_plan_trip">Plan as a trip</string>
     <string name="hike_plan_trip_name">Name</string>
     <string name="hike_plan_trip_days">Hiking days</string>

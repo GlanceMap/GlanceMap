@@ -248,6 +248,22 @@ class MapToolPanelStateTest {
     }
 
     @Test
+    fun gpxCreationOpenedFromTheRouteBuilderReturnsToTheMap() {
+        val creation = PhoneMapUiState().openFeatureSettings(MapTool.GPX, MapToolFeatureSettingsSection.GPX_TOOLS)
+        assertEquals(MapToolFeatureSettingsSection.GPX_TOOLS, creation.toolPanel.featureSettingsSection)
+        assertEquals(MapToolPanelMode.SPLIT, creation.toolPanel.mode)
+
+        // Its own folder goes back to it, and Back from it closes the panel instead of showing GPX settings.
+        val advanced =
+            creation.copy(
+                toolPanel =
+                    creation.toolPanel.showFeatureSettingsSection(MapToolFeatureSettingsSection.GPX_ROUTING_ADVANCED),
+            )
+        assertEquals(creation, advanced.onMapBack())
+        assertEquals(MapToolPanelMode.CLOSED, creation.onMapBack().toolPanel.mode)
+    }
+
+    @Test
     fun explicitExpandAndCollapsePreserveTheSplitMode() {
         val split = MapToolPanelState().select(MapTool.MAPS)
         val expanded = split.expand()
@@ -413,7 +429,7 @@ class MapToolPanelStateTest {
         assertEquals(MapToolFeatureSettingsSection.GENERAL_WEATHER, weather.featureSettingsSection)
         assertEquals(settings, weather.back())
 
-        // Best start opens from the Activity gear and from General's Activity settings; Back returns to each.
+        // Best start opens from the Activity gear and from General's TBT settings; Back returns to each.
         val hikeBestStart = hikeSettings.showFeatureSettingsSection(MapToolFeatureSettingsSection.HIKE_BEST_START)
         assertEquals(MapToolFeatureSettingsSection.HIKE_BEST_START, hikeBestStart.featureSettingsSection)
         assertEquals(hikeSettings, hikeBestStart.back())
@@ -645,5 +661,41 @@ class MapToolPanelStateTest {
                     general.toolPanel.showFeatureSettingsSection(MapToolFeatureSettingsSection.HIKE_BEST_START),
             )
         assertFalse(generalSection.toolPanel.showsGeneralSettingsShortcut())
+    }
+
+    @Test
+    fun generalSettingsShortcutKeepsThePanelHeight() {
+        val split =
+            PhoneMapUiState(toolPanel = MapToolPanelState().select(MapTool.GPX).resize(0.61f))
+                .showFeatureSettings()
+        val fromSplit = split.openGeneralSettingsAtCurrentSize()
+        assertEquals(MapTool.SETTINGS, fromSplit.toolPanel.activeTool)
+        assertEquals(MapToolContentMode.MAIN, fromSplit.toolPanel.contentMode)
+        assertEquals(MapToolPanelMode.SPLIT, fromSplit.toolPanel.mode)
+        assertEquals(0.61f, fromSplit.toolPanel.splitFraction, 0f)
+        assertEquals(MapToolPanelMode.EXPANDED, fromSplit.expandTool().toolPanel.mode)
+
+        val fromFull = split.expandTool().openGeneralSettingsAtCurrentSize()
+        assertEquals(MapTool.SETTINGS, fromFull.toolPanel.activeTool)
+        assertEquals(MapToolPanelMode.EXPANDED, fromFull.toolPanel.mode)
+    }
+
+    @Test
+    fun recordingGearOpensRecSettingsAtThePanelHeightAndBackReachesGeneral() {
+        val rec = PhoneMapUiState(toolPanel = MapToolPanelState().select(MapTool.REC).resize(0.61f))
+        assertTrue(rec.toolPanel.showsRecordingPanel())
+        assertFalse(rec.closeTool().toolPanel.showsRecordingPanel())
+
+        val settings = rec.openRecordingSettingsAtCurrentSize()
+        assertFalse(settings.toolPanel.showsRecordingPanel())
+        assertEquals(MapTool.SETTINGS, settings.toolPanel.activeTool)
+        assertEquals(MapToolContentMode.FEATURE_SETTINGS, settings.toolPanel.contentMode)
+        assertEquals(MapToolFeatureSettingsSection.GENERAL_RECORDING, settings.toolPanel.featureSettingsSection)
+        assertEquals(MapToolPanelMode.SPLIT, settings.toolPanel.mode)
+        assertEquals(0.61f, settings.toolPanel.splitFraction, 0f)
+
+        val back = settings.toolPanel.back()
+        assertEquals(MapTool.SETTINGS, back.activeTool)
+        assertEquals(MapToolContentMode.MAIN, back.contentMode)
     }
 }

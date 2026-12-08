@@ -3,7 +3,7 @@ package com.glancemap.glancemapcompanionapp.map.controls
 import com.glancemap.glancemapcompanionapp.map.compass.normalizePhoneHeadingDegrees
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.search.isValidSearchPoint
-import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettings
+import com.glancemap.glancemapcompanionapp.map.settings.PHONE_MAP_DEFAULT_SCALE_METERS
 
 /** Orientation and location follow remain independent map-control state. */
 internal enum class PhoneMapOrientation {
@@ -21,12 +21,11 @@ internal const val PHONE_MAP_DEFAULT_ZOOM = 14.0
 /** Each SDK resolves search targets to the configured scale using its own tile units. */
 internal fun PhoneMapCameraCommand.requestedZoom(
     currentZoom: Double,
-    settings: PhoneMapSettings,
     viewportWidthPx: Double,
     tileSizePx: Double,
 ): Double =
     restoredZoom ?: target?.takeUnless { keepZoom }?.let {
-        phoneMapZoomForScale(it.latitude, settings.zoomDefaultScaleMeters, viewportWidthPx, tileSizePx) ?: currentZoom
+        phoneMapZoomForScale(it.latitude, PHONE_MAP_DEFAULT_SCALE_METERS, viewportWidthPx, tileSizePx) ?: currentZoom
     } ?: (currentZoom + zoomDelta)
 
 internal data class PhoneMapMode(

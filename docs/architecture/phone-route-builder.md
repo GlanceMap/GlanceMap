@@ -1,31 +1,38 @@
 # Phone route builder
 
-A route is built on the map, without a panel: a small card below the top controls, three buttons above the
-toolbar, and an options sheet that opens only on request. The UI is in `PhoneRouteBuilder.kt` and
-`PhoneRouteOptionsSheet.kt`. `PhoneRouteBuilderHost.kt` connects it to the map screen, and
-`PhoneRouteToolsViewModel` owns the state.
+A route is built on the map, without a panel: a small card below the top controls and three buttons above the
+toolbar. The UI is in `PhoneRouteBuilder.kt` and `PhoneRouteBuilderModes.kt`. `PhoneRouteBuilderHost.kt`
+connects it to the map screen, and `PhoneRouteToolsViewModel` owns the state.
 
 ## On the map
 
-- **Card:** the mode and point count (tap to change mode), options, delete and close, then distance, ascent,
+- **Card:** the mode and point count (tap to change mode), settings, delete and close, then distance, ascent,
   descent and time in one row. Before the second point it shows what to place. Routing errors appear there
-  with Retry. It gives its place to a place, search or measurement card.
+  with Retry. It gives its place to a place, search or measurement card. The mode menu also holds Back to start
+  and Reverse direction for a multi-point route, and Plan across days.
 - **Buttons:** undo, add (under the crosshair), save, in a row just above the map mode button, which stays
   available to recenter. Undo and add stay available while the route is calculated.
-  A tap on the map also adds a point.
+  A tap on the map also adds a point. While a portrait panel leaves too short a strip of map for them below the
+  card, they are hidden until it closes (`routeBuilderControlsFit`).
 - **Points:** a green start dot, white in-between dots and a numbered last point. Every point-selection marker
   keeps a constant size on both renderers.
 - **Modes:** multi-point, to a destination, A to B and extend use the same card and buttons. Extend first
   chooses its GPX in the GPX tools panel, which then closes. Coordinates and the modify tools stay in that panel.
-- The last mode that starts on the map, the routing style for each activity profile, elevation and ferries are
-  remembered (`PhoneRouteToolsPreferences`).
+- The last mode that starts on the map is remembered (`PhoneRouteToolsPreferences`).
 - Deleting, closing, Back and changing mode ask first once there are two points.
 
-## GPX settings
+## Routing choices
 
-The options sheet links to the GPX settings. Back from there returns to the map and the unfinished route
-(`openFeatureSettings`). The old GPX list panel is gone: routes are managed in the Library, and a `MapTool.GPX`
-panel without route discovery leads there.
+Settings > GPX creation is the one place for them: route type, online routing, flatter routes, forest paths,
+ferries, the live routing fallback and the advanced hike tuning. They live in the `phone_route_tools` store
+(`PhoneGpxToolPreferences`) and, for online routing, in the general settings. The builder only reads them
+(`PhoneRouteToolsPreferences.loadOptions`), so it can never save a style over the one chosen there.
+
+The card's gear opens GPX creation in the bottom panel, under the route that stays on the map
+(`openGpxCreationSettings`). The view model listens to both stores, so each change routes the draft again at
+once. Back from that page returns to the map and the unfinished route (`MapToolPanelState.openedOnSection`).
+The old GPX list panel is gone: routes are managed in the Library, and a `MapTool.GPX` panel without route
+discovery leads there.
 
 ## Draft lifetime
 
@@ -38,8 +45,8 @@ or with the app process. A mode that lives in the GPX tools panel still ends whe
 
 `PhoneRouteDraftRouter` routes one section between two points at a time and keeps each result for the draft's
 lifetime. Adding a point calculates one section, undo calculates none, and a section in progress continues when
-another point is added. A changed style, elevation, ferry or online choice is part of a section's key, so it
-calculates every section again. A section that is not routed yet is drawn straight; it never counts in the totals.
+another point is added. A changed style, elevation, ferry, hike tuning or online choice is part of a section's
+key, so it calculates every section again. A section that is not routed yet is drawn straight; it never counts in the totals.
 A multi-point route has at most 100 points.
 
 A route to a destination starts at the location known when the destination was placed, or at the first fix after.

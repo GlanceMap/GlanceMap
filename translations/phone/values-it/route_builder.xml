@@ -16,12 +16,8 @@
     <string name="route_builder_save">"Salva"</string>
     <string name="route_builder_saving">"Salvataggio…"</string>
     <string name="route_builder_options">"Opzioni percorso"</string>
-    <string name="route_builder_style">"Stile"</string>
-    <string name="route_builder_use_elevation">"Considera il dislivello"</string>
-    <string name="route_builder_allow_ferries">"Consenti traghetti"</string>
     <string name="route_builder_return_to_start">"Torna alla partenza"</string>
     <string name="route_builder_reverse">"Inverti direzione"</string>
-    <string name="route_builder_gpx_settings">"Impostazioni GPX"</string>
     <string name="route_builder_discard_title">"Eliminare questo percorso?"</string>
     <string name="route_builder_discard_message">"I punti posizionati verranno rimossi."</string>
     <string name="route_builder_discard">"Elimina"</string>
@@ -29,13 +25,4 @@
     <string name="route_builder_saved">"Percorso salvato"</string>
     <string name="route_builder_rename">"Rinomina"</string>
     <string name="route_builder_open_hike">"Apri in Escursione"</string>
-    <string name="route_style_balanced_hike">"Escursione equilibrata"</string>
-    <string name="route_style_prefer_trails">"Preferisci sentieri"</string>
-    <string name="route_style_prefer_easiest">"Preferisci il più facile"</string>
-    <string name="route_style_custom_hike">"Escursione personalizzata"</string>
-    <string name="route_style_bike_touring">"Bici da cicloturismo"</string>
-    <string name="route_style_bike_road">"Bici da strada"</string>
-    <string name="route_style_bike_quiet_road">"Bici da strada, poco traffico"</string>
-    <string name="route_style_bike_gravel">"Gravel"</string>
-    <string name="route_style_bike_mtb">"MTB"</string>
 </resources>

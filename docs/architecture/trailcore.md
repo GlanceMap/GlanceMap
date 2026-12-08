@@ -108,10 +108,18 @@ session does not start a new recording.
 The phone recording panel caches distance and fastest-speed prefixes across sequential point
 revisions and rebuilds them after missed revisions. Elevation and calorie statistics still run
 their full existing calculations because their filters can depend on the complete recording.
-The phone recording dashboard stores hiking and cycling metric pages separately, using stable
-metric names. Its default pages preserve the existing phone statistics order and are displayed
-as rows in the live recording panel, where the user can show all pages or select one. Unsupported readings display a dash; dashboard selection
-does not change recording, sensor-source or GPX calculations.
+The phone recording dashboard stores hiking and cycling metric rows separately, using stable
+metric names. The storage keeps the watch's page encoding (1 to 5 rows of 1 to 4 metrics); the
+phone UI calls them rows. Default rows lead with active time, distance and ascent and leave out
+heart rate and cadence, which the phone cannot measure. A row lays out by its metric count: one
+metric large, two or three across, four as two by two. "Show" chooses all rows stacked or one row
+at a time with a pager. Rows and their metrics are reordered by dragging in General › REC
+settings, which also resets them to the defaults. Unsupported readings display a dash; dashboard
+selection does not change recording, sensor-source or GPX calculations.
+The REC panel shows only the dashboard: its header holds the status chip, the hike/bike chip
+(locked while recording), pause/resume, stop and a gear that opens General › REC settings at the
+panel's current height. When the REC panel is closed during a recording or pause, a short chip
+with the elapsed time sits at the bottom right of the map and reopens the panel.
 Guidance dashboard pages use the phone's current route state and preserve the default remaining
 distance, time, ascent and descent. Turn instructions and off-route warnings stay outside the
 configurable metric pages. Page preferences are phone-local and reset with guidance settings. Hike and

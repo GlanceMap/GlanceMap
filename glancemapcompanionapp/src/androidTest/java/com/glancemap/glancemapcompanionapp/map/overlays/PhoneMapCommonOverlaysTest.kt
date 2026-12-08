@@ -89,7 +89,7 @@ class PhoneMapCommonOverlaysTest {
                                         { events += "zoom-out" },
                                         {},
                                         {},
-                                        {},
+                                        { _, _ -> },
                                     ),
                                 search = PhoneMapSearchActions({}, {}, {}, {}, {}, {}),
                                 onOpenBundle = {},

@@ -57,15 +57,7 @@ internal class PhoneGeneralSettingsPreferences(
      * Loading also refreshes [PhoneClockFormat], which picks up a change to the phone's own setting, and
      * publishes the weather units and forecast model.
      */
-    fun load(): PhoneGeneralSettings = readSettings().also(::applyFormats)
-
-    private fun applyFormats(settings: PhoneGeneralSettings) {
-        PhoneClockFormat.apply(settings.timeFormat, phoneUses24HourFormat())
-        WeatherUnits.apply(settings.isMetric)
-        WeatherForecastModelSelection.apply(settings.weatherModel)
-    }
-
-    private fun readSettings(): PhoneGeneralSettings =
+    fun load(): PhoneGeneralSettings =
         PhoneGeneralSettings(
             isMetric = preferences.getBoolean(KEY_IS_METRIC, true),
             activityProfile =
@@ -78,7 +70,13 @@ internal class PhoneGeneralSettingsPreferences(
             timeFormat = PhoneTimeFormat.fromStorageValue(preferences.getString(KEY_TIME_FORMAT, null)),
             weatherModel = WeatherForecastModel.fromStorageValue(preferences.getString(KEY_WEATHER_MODEL, null)),
             restingKcalPerDay = preferences.getInt(KEY_RESTING_KCAL, 0).takeIf { it > 0 },
-        ).normalized()
+        ).normalized().also(::applyFormats)
+
+    private fun applyFormats(settings: PhoneGeneralSettings) {
+        PhoneClockFormat.apply(settings.timeFormat, phoneUses24HourFormat())
+        WeatherUnits.apply(settings.isMetric)
+        WeatherForecastModelSelection.apply(settings.weatherModel)
+    }
 
     fun isOnlineSearchEnabled(): Boolean = preferences.getBoolean(KEY_ONLINE_SEARCH_ENABLED, true)
 
@@ -90,6 +88,17 @@ internal class PhoneGeneralSettingsPreferences(
 
     fun setOnlineRoutingEnabled(enabled: Boolean) {
         preferences.edit().putBoolean(KEY_ONLINE_ROUTING_ENABLED, enabled).apply()
+    }
+
+    /** Calls [onChange] when the online routing choice changes, as from GPX creation; returns the stop. */
+    fun observeOnlineRouting(onChange: () -> Unit): () -> Unit {
+        // Held here: SharedPreferences keeps only a weak reference to its listeners. A reset reports no key.
+        val listener =
+            SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+                if (key == null || key == KEY_ONLINE_ROUTING_ENABLED) onChange()
+            }
+        preferences.registerOnSharedPreferenceChangeListener(listener)
+        return { preferences.unregisterOnSharedPreferenceChangeListener(listener) }
     }
 
     /** Live routing may ask BRouter online where routing packs are missing; off until the user turns it on. */

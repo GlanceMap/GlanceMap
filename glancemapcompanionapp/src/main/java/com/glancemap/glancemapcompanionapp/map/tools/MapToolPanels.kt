@@ -106,7 +106,7 @@ internal fun MapToolPanelContent(
                         onRenameSource = actions.onRenamePoiSource,
                         onDeleteSource = actions.onDeletePoiSource,
                     )
-                MapTool.REC -> PhoneRecordingPanel(state.general, actions.onGeneralSettingsChanged)
+                MapTool.REC -> PhoneRecordingPanel(state.general)
                 MapTool.LAYER -> {
                     val layerPreferences = rememberPhoneLayerPreferences()
                     MapToolsLayerPanel(

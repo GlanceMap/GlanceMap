@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_help_general">Te ustawienia dotyczą tylko aplikacji w telefonie; zegarek ma własne. Zacznij od profilu użytkownika: pieszo lub rower zmienia prędkości, style tras i ustawienia nagrywania w całej aplikacji.</string>
+    <string name="settings_help_activity">Pieszo lub rower zmienia domyślne wartości wszędzie: prędkości, style tras, autopauzę, rytm GPS i pulpity. Wagi poprawiają szacowany czas i kalorie; energia spoczynkowa służy tylko do planowania jedzenia na wyprawach.</string>
+    <string name="settings_help_recording">Dla aktywności nagrywanych w telefonie. Najczęściej zmienia się autopauzę: zatrzymuje czas, gdy stoisz, osobno dla pieszych i roweru.</string>
+    <string name="settings_help_dashboard">Dane pokazywane w panelu REC podczas nagrywania, osobno dla pieszych i roweru. Zwykle zmienia się dane w wierszu na te, które sprawdzasz w drodze.</string>
+    <string name="settings_help_source">Skąd pochodzi zapisywana wysokość. Automatyczne używa barometru telefonu, jeśli go ma, potem danych wysokości z mapy, a na końcu GPS, najmniej dokładnego. Wybór obowiązuje od startu nagrywania.</string>
+    <string name="settings_help_recording_advanced">Wygładzanie zmienia sam zapisany ślad, nie tylko jego wygląd. Wibracje co dystans lub czas pokazują postęp bez patrzenia na telefon. Zablokowane podczas nagrywania.</string>
+    <string name="settings_help_gps">Częstsze pozycje dają dokładniejszy ślad, ale zużywają więcej baterii. Zwykle zmienia się profil: Długa praca baterii na długie dni, Najlepszy ślad na krótkie wyjścia. Wartości nawigacji działają tylko podczas prowadzenia.</string>
+    <string name="settings_help_compass">Zwykle zmienia się tylko odniesienie północy: geograficzna zgadza się z mapami, magnetyczna z kompasem. Jeśli strzałka się rozjeżdża, skalibruj ponownie, zanim spróbujesz innego źródła.</string>
+    <string name="settings_help_weather">Model, z którego pochodzą wszystkie prognozy w aplikacji, także najlepszy start. Automatyczne wybiera najlepszy model dla każdego miejsca; stały wybieraj tylko do porównań.</string>
+    <string name="settings_help_advanced">Konserwacja, gdy brakuje miejsca albo coś nie działa. Czyszczenie pamięci podręcznej jest bezpieczne; przywrócenie domyślnych zeruje ustawienia, ale zachowuje trasy, mapy i nagrania.</string>
+    <string name="settings_help_data">Gdzie są zapisane mapy oraz dane wysokości i tras. Karta SD zwalnia miejsce w telefonie; wszystko jest kopiowane i sprawdzane przed zmianą.</string>
+    <string name="settings_help_tbt">Jak telefon prowadzi cię po trasie. Zwykle zmienia się prowadzenie głosowe. Nawet wyłączone małe okienko pojawi się, gdy zejdziesz z trasy lub dojdziesz do rozwidlenia.</string>
+    <string name="settings_help_guidance_advanced">Dokładne ustawienia nawigacji. Zwykle zmienia się odległość zejścia z trasy: zwiększ ją na szerokich lub słabo opisanych szlakach, by uniknąć fałszywych alertów. Oszczędzanie przy wyłączonym ekranie chroni baterię, ale alerty przychodzą później.</string>
+    <string name="settings_help_best_start">Granice dla wyszukiwania najlepszego startu, które przegląda prognozy na kolejne dni, by znaleźć najlepszą godzinę wyjścia. „Co najważniejsze” decyduje, jaka pogoda liczy się najbardziej.</string>
+    <string name="settings_help_maps">Jak mapa za tobą podąża. Automatyczne wyśrodkowanie wraca do twojej pozycji kilka sekund po przesunięciu mapy; niższy znacznik pokazuje więcej drogi przed tobą.</string>
+    <string name="settings_help_map_data">Mapy offline i dane tras. Mapy z połączonego folderu są kopiowane do GlanceMap, więc po dodaniu plików przeskanuj ponownie. Pliki routingu (.rd5) pozwalają tworzyć trasy offline i prowadzić na żywo.</string>
+    <string name="settings_help_map_online">Wybierz, które mapy online pojawiają się w menu map i w jakiej kolejności. Odznaczenie mapy tylko ją ukrywa.</string>
+    <string name="settings_help_map_display">Rozmiar etykiet zmienia tylko tekst na mapach offline; mapy online mają własny. Tryb pełnoekranowy ukrywa przyciski podczas marszu: otwórz go, by wybrać elementy, które zostają.</string>
+    <string name="settings_help_map_terrain">Dane wysokości zasilają cieniowanie, kolory nachylenia, widok 3D i odczyty wysokości. Szczegółowy daje ostrzejszą rzeźbę, ale znacznie większe pobrania. Zapas online uzupełnia braki przez internet.</string>
+    <string name="settings_help_map_3d">Opcje widoku 3D, wciąż w wersji beta. Siła rzeźby dodaje cieniowanie stoków, by łatwiej czytać teren; 0 ją wyłącza.</string>
+    <string name="settings_help_gpx">Prędkość po płaskim wyznacza każdy szacowany czas: bibliotekę, dzisiejszą aktywność i nawigację. W górach włącz zaawansowane ETA, by dodać tempo podejść i zejść.</string>
+    <string name="settings_help_gpx_sources">Połącz folder w telefonie, aby jego pliki GPX pojawiły się w bibliotece. Po dodaniu plików przeskanuj ponownie.</string>
+    <string name="settings_help_gpx_appearance">Domyślny wygląd tras na mapie. Nic się nie zmienia, dopóki nie zastosujesz; wtedy pojawi się pytanie, czy trasy z własnym stylem go zachowują.</string>
+    <string name="settings_help_gpx_tools">Domyślne ustawienia tras rysowanych w kreatorze, osobno dla pieszych i roweru. Najważniejszy jest typ trasy; Własny korzysta z twoich zaawansowanych ustawień tras pieszych.</string>
+    <string name="settings_help_gpx_routing_advanced">Dopracowuje wyznaczanie tras pieszych; każda zmiana ustawia typ trasy na Własny. Zwykle zmienia się maksymalną trudność: omija ścieżki trudniejsze niż twój limit.</string>
+    <string name="settings_help_gpx_filter">Usuwa szum GPS z wysokości tras, by przewyższenia były realistyczne; rysowany ślad się nie zmienia. Zostaw automatyczne dopasowanie włączone, chyba że przewyższenia trasy wyglądają źle.</string>
+    <string name="settings_help_poi">Jak miejsca wyglądają i działają na mapie. Zwykle zmienia się rozmiar ikon. Powiązanie folderów punktów GPX zamienia punkty z każdego importowanego GPX w miejsca.</string>
+    <string name="settings_help_poi_sources">Pliki miejsc w telefonie. Połącz folder, aby automatycznie dodawać nowe pliki .poi i .geojson; w bibliotece wybierz, które pliki i kategorie są widoczne.</string>
+    <string name="settings_help_button">O tej stronie</string>
+</resources>
