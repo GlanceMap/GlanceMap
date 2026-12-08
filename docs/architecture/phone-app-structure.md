@@ -319,7 +319,10 @@ worked on:
   is `PhoneGuidanceLifecycle`; callers still hold the location lock. Recording and guidance stay in
   one foreground service sharing one location subscription. Auto-pause and auto-resume decisions
   (stop windows, bike stillness, movement and step evidence, the replay of fixes buffered while
-  paused) are `PhoneRecordingAutoPause`, with a JVM test (`PhoneRecordingAutoPauseTest`); the
+  paused) are `PhoneRecordingAutoPause`, with a JVM test (`PhoneRecordingAutoPauseTest`); its stop
+  reasons and `auto_pause_evidence` lines are `PhoneRecordingAutoPauseEvidence.kt`. The mapping of a
+  platform fix to the map fix and the preliminary track point is `PhoneRecordingFixMapping.kt`, and the
+  settings diagnostics are `PhoneRecordingSettingsDiagnostics.kt`. The
   auto-pause GPS cadence and the draft stay in the service. The location subscription stays in the service; the file may stay over the size limit
   afterwards.
 - `LiveTrackingService` is being split the same way. Its cycle data types and the send/refinement

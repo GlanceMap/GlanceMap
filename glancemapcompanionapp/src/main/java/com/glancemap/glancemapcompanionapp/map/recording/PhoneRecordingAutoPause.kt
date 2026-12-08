@@ -56,6 +56,7 @@ internal class PhoneRecordingAutoPause(
     val autoResumeRecovery = RecordingAutoResumeRecoveryBuffer<BufferedPhoneRecordingLocation>()
     val stationaryWindow = RecordingGpsConfirmationWindow()
     private val stillnessEvidence = PhoneStillnessEvidence()
+    private val stopEvidence = PhoneAutoPauseStopEvidence()
     private var stillnessCheckJob: Job? = null
     val movingWindow = RecordingGpsConfirmationWindow()
     val stepResumeEvidence = RecordingStepResumeEvidence()
@@ -87,7 +88,7 @@ internal class PhoneRecordingAutoPause(
     private val replayLocation get() = host.replayLocation
     private val logEvent get() = host.log
 
-    @Suppress("CyclomaticComplexMethod", "LongMethod", "ReturnCount")
+    @Suppress("ReturnCount")
     suspend fun shouldAutoPause(
         current: PhoneRecordingUiState,
         point: RecordingPoint,
@@ -101,68 +102,100 @@ internal class PhoneRecordingAutoPause(
         val started = current.session.startedAtMillis ?: return false
         if (System.currentTimeMillis() - started < AUTO_PAUSE_GRACE_MILLIS || current.points.size < 2) return false
         val bike = profile == PhoneActivityProfile.BIKE
-        if (!bike && elapsedMillis - lastStepMotionElapsedMillis in 0L..15_000L) {
+        val check = stopCheck(point, current.points.last(), elapsedMillis, bike)
+        if (!check.stationary) {
             stationaryWindow.observe(elapsedMillis, false, effectiveIntervalMillis)
             stationaryAnchor = null
+            stopEvidence.observe(elapsedMillis, check, stopWindowMillis = null)?.let(logEvent)
+            if (bike) {
+                bikeStillnessLine(check, stillnessEvidence.stillSinceElapsedMillis != null, ::clearStillnessEvidence)
+                    ?.let(logEvent)
+            }
             return false
+        }
+        stationaryAnchor = stationaryAnchor ?: point.location
+        if (bike && stillnessEvidence.observeStill(elapsedMillis)) {
+            logEvent("auto_pause_still_started ${check.motion()}")
+            scheduleStillnessCheck()
+        }
+        val windowMillis = stationaryWindow.observe(elapsedMillis, true, effectiveIntervalMillis)
+        val stationaryDurationMillis = windowMillis?.takeIf { it >= requiredStopMillis(bike) }
+        val confirming = stationaryDurationMillis != null
+        stopEvidence.observe(elapsedMillis, check, windowMillis, confirming)?.let(logEvent)
+        if (stationaryDurationMillis != null) {
+            applyAutoPause(current, stationaryDurationMillis, elapsedMillis, reason = "window")
+            return true
+        }
+        // Sparse still fixes keep restarting the window; the evidence still confirms the stop.
+        val stillDurationMillis = stillnessEvidence.confirmedDurationAt(elapsedMillis)?.takeIf { bike } ?: return false
+        applyAutoPause(current, stillDurationMillis, elapsedMillis, reason = "stillness")
+        return true
+    }
+
+    /**
+     * Classifies one fix for the stop window, in the order the checks have always run: fresh hike steps, accuracy,
+     * then distance to the last saved point and to the stop anchor, then speed. A gap in the window drops the anchor.
+     */
+    @Suppress("ReturnCount")
+    private fun stopCheck(
+        point: RecordingPoint,
+        previous: RecordingPoint,
+        elapsedMillis: Long,
+        bike: Boolean,
+    ): PhoneAutoPauseStopCheck {
+        if (!bike && elapsedMillis - lastStepMotionElapsedMillis in 0L..15_000L) {
+            return PhoneAutoPauseStopCheck(PhoneAutoPauseStopReason.FRESH_STEPS)
         }
         val accuracy =
-            point.accuracyMeters?.takeIf { it.isFinite() && it >= 0f } ?: run {
-                stationaryWindow.observe(elapsedMillis, false, effectiveIntervalMillis)
-                stationaryAnchor = null
-                return false
-            }
+            point.accuracyMeters?.takeIf { it.isFinite() && it >= 0f }
+                ?: return PhoneAutoPauseStopCheck(PhoneAutoPauseStopReason.NO_ACCURACY)
         if (accuracy > (if (bike) BIKE_AUTO_PAUSE_MAX_ACCURACY else HIKE_AUTO_PAUSE_MAX_ACCURACY)) {
-            stationaryWindow.observe(elapsedMillis, false, effectiveIntervalMillis)
-            stationaryAnchor = null
-            // Too inaccurate to show movement, so bike stillness evidence is kept.
-            if (bike && stillnessEvidence.stillSinceElapsedMillis != null) {
-                logEvent("auto_pause_fix_ignored reason=accuracy accuracy_m=${accuracy.formatDiagnostic()}")
-            }
-            return false
+            return PhoneAutoPauseStopCheck(PhoneAutoPauseStopReason.POOR_ACCURACY, accuracyMeters = accuracy)
         }
-        val previous = current.points.lastOrNull() ?: return false
         val distance = recordingHaversineMeters(previous.location, point.location)
         val radius =
             max(
                 if (bike) BIKE_STATIONARY_RADIUS else HIKE_STATIONARY_RADIUS,
                 accuracy.toDouble() * AUTO_PAUSE_RADIUS_FACTOR,
             )
-        val speed = point.speedMps
         if (stationaryWindow.crossesGap(elapsedMillis, effectiveIntervalMillis)) {
             stationaryAnchor = null
             if (bike && stillnessEvidence.stillSinceElapsedMillis != null) logEvent("auto_pause_window_gap_restart")
         }
-        val anchor = stationaryAnchor ?: point.location
-        val stationary =
-            distance <= radius &&
-                (bike || recordingHaversineMeters(anchor, point.location) <= radius) &&
-                (speed == null || speed <= if (bike) BIKE_STOP_SPEED else HIKE_STOP_SPEED)
-        val motion =
-            "accuracy_m=${accuracy.formatDiagnostic()} distance_m=${distance.formatDiagnostic()} " +
-                "radius_m=${radius.formatDiagnostic()} speed_mps=${speed?.formatDiagnostic() ?: "na"}"
-        if (!stationary) {
-            stationaryWindow.observe(elapsedMillis, false, effectiveIntervalMillis)
-            stationaryAnchor = null
-            if (bike && clearStillnessEvidence()) logEvent("auto_pause_still_cleared reason=moving $motion")
-            return false
+        // Bikes use no stop anchor.
+        val anchorDistance =
+            if (bike) 0.0 else recordingHaversineMeters(stationaryAnchor ?: point.location, point.location)
+        return PhoneAutoPauseStopCheck(
+            reason =
+                phoneAutoPauseStopReason(
+                    distanceMeters = distance,
+                    anchorDistanceMeters = anchorDistance,
+                    radiusMeters = radius,
+                    speedMps = point.speedMps,
+                    stopSpeedMps = if (bike) BIKE_STOP_SPEED else HIKE_STOP_SPEED,
+                ),
+            accuracyMeters = accuracy,
+            distanceMeters = distance,
+            anchorDistanceMeters = anchorDistance,
+            radiusMeters = radius,
+            speedMps = point.speedMps,
+        )
+    }
+
+    /**
+     * Applies an auto-pause setting changed during the recording: stop evidence starts over, and turning it off
+     * while auto-paused resumes at once, since GPS no longer watches for movement then.
+     */
+    fun onModeChanged(current: PhoneRecordingUiState) {
+        stationaryWindow.reset()
+        stationaryAnchor = null
+        stopEvidence.reset()
+        clearStillnessEvidence()
+        if (settings.autoPauseMode(profile) == RecordingSettings.RECORDING_AUTO_PAUSE_OFF &&
+            current.session.autoPaused
+        ) {
+            autoResumeRecording(current, movingDurationMillis = 0L)
         }
-        stationaryAnchor = anchor
-        if (bike && stillnessEvidence.observeStill(elapsedMillis)) {
-            logEvent("auto_pause_still_started $motion")
-            scheduleStillnessCheck()
-        }
-        val stationaryDurationMillis = stationaryWindow.observe(elapsedMillis, true, effectiveIntervalMillis)
-        val required = if (bike) BIKE_AUTO_PAUSE_DURATION else HIKE_AUTO_PAUSE_DURATION
-        if (stationaryDurationMillis != null && stationaryDurationMillis >= required) {
-            applyAutoPause(current, stationaryDurationMillis, elapsedMillis, reason = "window")
-            return true
-        }
-        // Sparse still fixes keep restarting the window; the evidence still confirms the stop.
-        val stillDurationMillis = if (bike) stillnessEvidence.confirmedDurationAt(elapsedMillis) else null
-        if (stillDurationMillis == null) return false
-        applyAutoPause(current, stillDurationMillis, elapsedMillis, reason = "stillness")
-        return true
     }
 
     suspend fun applyAutoPause(
@@ -331,6 +364,8 @@ internal class PhoneRecordingAutoPause(
     }
 
     private companion object {
+        fun requiredStopMillis(bike: Boolean) = if (bike) BIKE_AUTO_PAUSE_DURATION else HIKE_AUTO_PAUSE_DURATION
+
         const val AUTO_PAUSE_GRACE_MILLIS = RecordingSettings.AUTO_PAUSE_START_GRACE_MS
         const val HIKE_AUTO_PAUSE_DURATION = RecordingSettings.AUTO_PAUSE_HIKE_STOP_DURATION_MS
         const val BIKE_AUTO_PAUSE_DURATION = RecordingSettings.AUTO_PAUSE_BIKE_STOP_DURATION_MS
@@ -351,6 +386,24 @@ internal class PhoneRecordingAutoPause(
     }
 }
 
-private fun Double.formatDiagnostic(): String = String.format(Locale.US, "%.1f", this)
+/**
+ * The bike stillness log line for a fix that does not count toward a stop. A fix too inaccurate to show movement
+ * keeps the stillness evidence; one that shows movement clears it.
+ */
+private fun bikeStillnessLine(
+    check: PhoneAutoPauseStopCheck,
+    stillActive: Boolean,
+    clearStillness: () -> Boolean,
+): String? =
+    when (check.reason) {
+        PhoneAutoPauseStopReason.NO_ACCURACY -> null
+        PhoneAutoPauseStopReason.POOR_ACCURACY ->
+            if (stillActive) {
+                "auto_pause_fix_ignored reason=accuracy accuracy_m=${check.accuracyMeters?.formatDiagnostic()}"
+            } else {
+                null
+            }
+        else -> if (clearStillness()) "auto_pause_still_cleared reason=moving ${check.motion()}" else null
+    }
 
-private fun Float.formatDiagnostic(): String = toDouble().formatDiagnostic()
+private fun Float.formatDiagnostic(): String = String.format(Locale.US, "%.1f", toDouble())

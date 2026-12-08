@@ -64,6 +64,21 @@ internal data class PhoneRecordingSettings(
             else -> hikeAutoPauseMode
         }
 
+    /**
+     * The settings a running recording takes from [edited]: auto-pause and progress vibration. GPS timing, smoothing
+     * and the elevation source stay as the recording started, because its track and elevation depend on them.
+     */
+    fun withLiveRecordingSettings(edited: PhoneRecordingSettings): PhoneRecordingSettings {
+        val live = edited.normalized()
+        return copy(
+            hikeAutoPauseMode = live.hikeAutoPauseMode,
+            bikeAutoPauseMode = live.bikeAutoPauseMode,
+            progressVibrationMode = live.progressVibrationMode,
+            progressDistanceMeters = live.progressDistanceMeters,
+            progressTimeMinutes = live.progressTimeMinutes,
+        )
+    }
+
     fun smoothingMode(profile: PhoneActivityProfile): String =
         when (profile) {
             PhoneActivityProfile.BIKE -> bikeSmoothingMode

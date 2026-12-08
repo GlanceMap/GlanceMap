@@ -9,6 +9,7 @@ import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.compass.PhoneCompassDiagnostics
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMapImportDiagnostics
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMapRendererDiagnostics
+import com.glancemap.glancemapcompanionapp.map.recording.phoneRecordingSettingsExportSection
 import com.glancemap.shared.transfer.TransferDataLayerContract
 import java.io.File
 import java.time.Instant
@@ -31,7 +32,9 @@ object CompanionDiagnosticsEmailComposer {
         val diagnosticsText =
             PhoneDebugCapture.buildReport(
                 context = appContext,
-                additionalSections = phoneDiagnosticsAdditionalSections(PhoneDebugCapture.sessionId(slot)),
+                additionalSections =
+                    phoneDiagnosticsAdditionalSections(PhoneDebugCapture.sessionId(slot)) +
+                        phoneRecordingSettingsExportSection(appContext),
                 slot = slot,
             )
         val file = saveLatestPhoneDiagnosticsFile(appContext, diagnosticsText)

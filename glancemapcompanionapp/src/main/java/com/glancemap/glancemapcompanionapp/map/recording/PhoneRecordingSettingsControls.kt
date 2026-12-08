@@ -122,11 +122,9 @@ internal fun PhoneRecordingAutoPauseSetting(
 ) {
     val settings = controls.settings
     val profile = controls.profile
-    val active = controls.active
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         Text(stringResource(R.string.phone_rec_auto_pause, profileLabel(context, profile)))
         Switch(
-            enabled = !active,
             checked = settings.autoPauseMode(profile) != RecordingSettings.RECORDING_AUTO_PAUSE_OFF,
             onCheckedChange = { enabled ->
                 val value =
@@ -155,12 +153,10 @@ internal fun PhoneRecordingProgressSettings(
     context: Context,
 ) {
     val settings = controls.settings
-    val active = controls.active
     val progress = settings.progressVibrationSettings()
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         Text(stringResource(R.string.phone_rec_distance_vibration))
         Switch(
-            enabled = !active,
             checked = progress.distanceEnabled,
             onCheckedChange = { enabled ->
                 controls.preferences.save(settings.withProgressVibrationEnabled(enabled, progress.timeEnabled))
@@ -171,7 +167,6 @@ internal fun PhoneRecordingProgressSettings(
         PhoneRecordingProgressInterval(
             value = progress.distanceMeters,
             options = RecordingSettings.recordingProgressVibrationDistanceMetersOptions,
-            enabled = !active,
             label = { value ->
                 context.getString(
                     R.string.phone_rec_vibration_every_distance,
@@ -184,7 +179,6 @@ internal fun PhoneRecordingProgressSettings(
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         Text(stringResource(R.string.phone_rec_time_vibration))
         Switch(
-            enabled = !active,
             checked = progress.timeEnabled,
             onCheckedChange = { enabled ->
                 controls.preferences.save(settings.withProgressVibrationEnabled(progress.distanceEnabled, enabled))
@@ -195,7 +189,6 @@ internal fun PhoneRecordingProgressSettings(
         PhoneRecordingProgressInterval(
             value = progress.timeMinutes,
             options = RecordingSettings.recordingProgressVibrationTimeMinutesOptions,
-            enabled = !active,
             label = { value -> context.getString(R.string.phone_rec_vibration_every_minutes, value) },
             onChange = { controls.preferences.save(settings.copy(progressTimeMinutes = it)) },
         )
@@ -206,7 +199,6 @@ internal fun PhoneRecordingProgressSettings(
 private fun PhoneRecordingProgressInterval(
     value: Int,
     options: List<Int>,
-    enabled: Boolean,
     label: (Int) -> String,
     onChange: (Int) -> Unit,
 ) {
@@ -219,7 +211,6 @@ private fun PhoneRecordingProgressInterval(
             onValueChangeFinished = { if (options[index] != value) onChange(options[index]) },
             valueRange = 0f..options.lastIndex.toFloat(),
             steps = (options.size - 2).coerceAtLeast(0),
-            enabled = enabled,
         )
     }
 }

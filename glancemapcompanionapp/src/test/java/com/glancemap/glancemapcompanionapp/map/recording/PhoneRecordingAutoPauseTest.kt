@@ -26,6 +26,7 @@ class PhoneRecordingAutoPauseTest {
     private var lastAcceptedElapsed: Long? = 5_000L
     private val published = mutableListOf<PhoneRecordingUiState>()
     private val events = mutableListOf<String>()
+    private val logs = mutableListOf<String>()
 
     private val autoPause =
         PhoneRecordingAutoPause(
@@ -53,7 +54,7 @@ class PhoneRecordingAutoPauseTest {
                 persistDraftNow = { events += "draft_now" },
                 persistDraftSoon = { events += "draft_soon" },
                 replayLocation = { _, _, _, _ -> events += "replay" },
-                log = {},
+                log = { logs += it },
             ),
         )
 
@@ -103,6 +104,60 @@ class PhoneRecordingAutoPauseTest {
         assertEquals(null, lastAcceptedElapsed)
         assertEquals(listOf("clear_cadence", "location_updates", "notification", "draft_soon"), events)
     }
+
+    @Test
+    fun aStopAwayFromTheLastSavedPointKeepsRecordingAndLogsWhy() =
+        runBlocking {
+            // The 20:26 field case: the last saved point is about 22 m behind the place the hiker stopped.
+            val current = recording()
+            val stop = still().copy(location = GeoPoint(45.0002, 6.0))
+
+            val paused = (0L..60_000L step INTERVAL).any { autoPause.shouldAutoPause(current, stop, it) }
+
+            assertFalse(paused)
+            val evidence = logs.filter { it.startsWith("auto_pause_evidence") }
+            assertTrue(evidence.isNotEmpty())
+            assertTrue(evidence.all { "reasons=OUTSIDE_RADIUS:" in it && "window_s=0" in it })
+        }
+
+    @Test
+    fun aConfirmedStopLogsItsEvidence() =
+        runBlocking {
+            val current = recording()
+
+            val pausedAt = (0L..60_000L step INTERVAL).first { autoPause.shouldAutoPause(current, still(), it) }
+
+            assertTrue(pausedAt >= RecordingSettings.AUTO_PAUSE_HIKE_STOP_DURATION_MS)
+            assertTrue(logs.any { it.startsWith("auto_pause_evidence") && "confirming=true" in it })
+        }
+
+    @Test
+    fun turningAutoPauseOffDuringAnAutoPauseResumesAtOnce() {
+        val current = recording()
+        lifecycle.pause(System.currentTimeMillis(), automatic = true)
+        settings = settings.copy(hikeAutoPauseMode = RecordingSettings.RECORDING_AUTO_PAUSE_OFF)
+
+        autoPause.onModeChanged(current.copy(session = lifecycle.state))
+
+        assertFalse(lifecycle.state.autoPaused)
+        assertTrue(lifecycle.state.acceptsFixes)
+        assertEquals(listOf("clear_cadence", "location_updates", "notification", "draft_soon"), events)
+    }
+
+    @Test
+    fun turningAutoPauseOnStartsANewStopWindow() =
+        runBlocking {
+            val current = recording()
+            (0L..30_000L step INTERVAL).forEach { autoPause.shouldAutoPause(current, still(), it) }
+
+            autoPause.onModeChanged(current)
+            val pausedBefore45s =
+                (35_000L..75_000L step INTERVAL).any { autoPause.shouldAutoPause(current, still(), it) }
+
+            assertFalse(pausedBefore45s)
+            assertFalse(lifecycle.state.autoPaused)
+            assertEquals(emptyList<String>(), events)
+        }
 
     private fun recording(): PhoneRecordingUiState {
         val state = lifecycle.start(System.currentTimeMillis() - 10 * 60_000L)

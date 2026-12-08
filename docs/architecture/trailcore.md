@@ -126,6 +126,16 @@ The REC panel shows only the dashboard: its header holds the status chip, the hi
 (locked while recording), pause/resume, stop and a gear that opens General › REC settings at the
 panel's current height. When the REC panel is closed during a recording or pause, a short chip
 with the elapsed time sits at the bottom right of the map and reopens the panel.
+During a recording, only auto-pause and progress vibration can be changed in REC settings; the
+service takes them from `PhoneRecordingSettingsState` (`PhoneRecordingSettings.withLiveRecordingSettings`)
+and saves them in the draft. GPS timing, smoothing and the elevation source stay as the recording
+started, because the track and elevation depend on them. Turning auto-pause off while auto-paused
+resumes at once, since GPS no longer watches for movement then; turning it on starts a new stop
+window. Phone diagnostics log the settings a recording runs with (`recording_settings` lines at
+start, recovery and each change, and a "Recording settings" section). With auto-pause on, the stop
+check logs bounded `auto_pause_evidence` lines (reason counts, window restarts, stop-window length,
+distance to the last saved point and to the stop anchor, radius, accuracy and speed), at most every
+30 s, 10 s after the last one when a running stop window restarts, and when a stop is confirmed.
 Guidance dashboard pages use the phone's current route state and preserve the default remaining
 distance, time, ascent and descent. Turn instructions and off-route warnings stay outside the
 configurable metric pages. Page preferences are phone-local and reset with guidance settings. Hike and

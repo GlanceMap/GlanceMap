@@ -33,7 +33,6 @@ import com.glancemap.glancemapcompanionapp.map.recording.*
 import com.glancemap.glancemapcompanionapp.map.settings.*
 import com.glancemap.glancemapcompanionapp.map.terrain.PhoneElevationRepository
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRepository
-import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.guidance.*
 import com.glancemap.trailcore.recording.*
 import com.google.android.gms.location.CurrentLocationRequest
@@ -46,6 +45,7 @@ import com.google.android.gms.tasks.CancellationTokenSource
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -302,6 +302,9 @@ internal class PhoneRecordingService :
                 .distinctUntilChanged()
                 .collect { gnssMonitor.onCaptureChanged() }
         }
+        serviceScope.launch {
+            PhoneRecordingSettingsState.state.drop(1).collect { locationLock.withLock { applyLiveSettings(it) } }
+        }
         notifications.createNotificationChannel()
         guidanceCues.initSpeech()
         PhoneDebugCapture.log(TAG, "event=service_created")
@@ -520,6 +523,7 @@ internal class PhoneRecordingService :
             )
         persistDraftNow()
         logEvent("session_started generation=${lifecycleState.generation} profile=${profile.storageValue}")
+        recordPhoneRecordingSettings(settings, profile, reason = "start")
         startSummaryTimer()
         startTimeVibrationTimer()
     }
@@ -622,6 +626,7 @@ internal class PhoneRecordingService :
             startTimeVibrationTimer()
         }
         logEvent("session_recovered generation=${state.generation} points=${draft.points.size}")
+        recordPhoneRecordingSettings(settings, profile, reason = "recovered")
         return true
     }
 
@@ -871,6 +876,20 @@ internal class PhoneRecordingService :
         logEvent("save_failed generation=$generation category=$category")
     }
 
+    /** Takes the settings a running recording may change; see [PhoneRecordingSettings.withLiveRecordingSettings]. */
+    private fun applyLiveSettings(edited: PhoneRecordingSettings) {
+        val current = PhoneRecordingSessionStore.state.value
+        val updated = settings.withLiveRecordingSettings(edited)
+        if (!current.session.isActive || updated == settings) return
+        val autoPauseChanged = updated.autoPauseMode(profile) != settings.autoPauseMode(profile)
+        settings = updated
+        publish(current.copy(settings = updated))
+        if (autoPauseChanged) autoPause.onModeChanged(PhoneRecordingSessionStore.state.value)
+        startTimeVibrationTimer()
+        persistDraftSoon()
+        recordPhoneRecordingSettings(updated, profile, reason = "changed")
+    }
+
     private fun canMonitorAutoResume(state: RecordingSessionLifecycleState): Boolean =
         state.isPausedForAutoResumeMonitoring(
             settings.autoPauseMode(profile) != RecordingSettings.RECORDING_AUTO_PAUSE_OFF,
@@ -1076,55 +1095,14 @@ internal class PhoneRecordingService :
             reject("cadence")
             return
         }
-        val fix =
-            PhoneMapLocation(
-                latitude = location.latitude,
-                longitude = location.longitude,
-                accuracyMeters = location.accuracy.takeIf { location.hasAccuracy() && it.isFinite() && it >= 0f },
-                fixElapsedRealtimeMillis = elapsedMillis,
-                altitudeMeters = location.altitude.takeIf { location.hasAltitude() && it.isFinite() },
-                speedMetersPerSecond = location.speed.takeIf { location.hasSpeed() && it.isFinite() && it >= 0f },
-                bearingDegrees = location.bearing.takeIf { location.hasBearing() && it.isFinite() },
-                speedAccuracyMetersPerSecond =
-                    location.speedAccuracyMetersPerSecond.takeIf {
-                        location.hasSpeedAccuracy() &&
-                            it.isFinite() &&
-                            it >= 0f
-                    },
-                bearingAccuracyDegrees =
-                    location.bearingAccuracyDegrees.takeIf {
-                        location.hasBearingAccuracy() &&
-                            it.isFinite() &&
-                            it >= 0f
-                    },
-            )
+        val fix = phoneRecordingMapLocation(location, elapsedMillis)
         var current = PhoneRecordingSessionStore.state.value
         publish(current.copy(latestLocation = fix))
         current = current.copy(latestLocation = fix)
         val profileId = profile.storageValue
         val timeMillis = location.time.takeIf { it > 0L } ?: System.currentTimeMillis()
-        val accuracyProvenance = recordingAccuracyProvenance(fix.accuracyMeters, watchGpsAccuracyFloorEligible = false)
         val preliminary =
-            RecordingPoint(
-                location = GeoPoint(location.latitude, location.longitude),
-                elevationMeters = fix.altitudeMeters,
-                timeMillis = timeMillis,
-                accuracyMeters = fix.accuracyMeters,
-                speedMps = location.speed.takeIf { location.hasSpeed() && it.isFinite() && it >= 0f },
-                effectiveAccuracyMeters = accuracyProvenance.effectiveAccuracyMeters,
-                accuracyInterpretation = accuracyProvenance.interpretation,
-                locationProvider = location.provider,
-                locationSourceMode = "PHONE_FUSED",
-                gpsVerticalAccuracyMeters =
-                    location.verticalAccuracyMeters.takeIf {
-                        location.hasVerticalAccuracy() && it.isFinite() && it >= 0f
-                    },
-                gpsSpeedAccuracyMps =
-                    location.speedAccuracyMetersPerSecond.takeIf {
-                        location.hasSpeedAccuracy() && it.isFinite() && it >= 0f
-                    },
-                locationAgeMillis = (receivedElapsedMillis - elapsedMillis).takeIf { it >= 0L },
-            )
+            phoneRecordingPreliminaryPoint(location, fix, timeMillis, elapsedMillis, receivedElapsedMillis)
         val priorPoint = current.points.lastOrNull()
         if (current.session.phase == RecordingSessionPhase.PAUSED) {
             if (movingWindow.crossesGap(elapsedMillis, effectiveIntervalMillis)) autoResumeRecovery.clear()
