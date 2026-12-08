@@ -15,6 +15,8 @@ internal data class PhoneRecordedTraceSummaryInput(
     val elevationDiagnostics: RecordingSmartElevationDiagnostics,
     val generalSettings: PhoneGeneralSettings,
     val nowMillis: Long,
+    /** The linked strap's time-weighted heart rate for this recording; null without strap readings. */
+    val heartRate: RecordingHeartRateSummary? = PhoneExternalHeartRate.summary(state.session.generation, nowMillis),
 )
 
 @Suppress("LongMethod", "NestedBlockDepth")
@@ -85,9 +87,10 @@ internal fun buildPhoneRecordedTraceSummary(input: PhoneRecordedTraceSummaryInpu
         cyclingMechanicalKj = calories.cyclingMechanicalKj,
         cyclingPowerSampleSegments = calories.cyclingPowerSampleSegments,
         cyclingPhysicsSegments = calories.cyclingPhysicsSegments,
-        heartRateBpm = null,
-        averageHeartRateBpm = null,
-        maxHeartRateBpm = null,
+        heartRateBpm = points.lastOrNull()?.heartRateBpm,
+        averageHeartRateBpm = input.heartRate?.averageBpm,
+        maxHeartRateBpm = input.heartRate?.maxBpm,
+        heartRateCoveredSeconds = input.heartRate?.coveredMillis?.let { it / 1_000.0 },
         stepCount = sessionStepCount,
         cadenceSpm = null,
         averageCadenceSpm =

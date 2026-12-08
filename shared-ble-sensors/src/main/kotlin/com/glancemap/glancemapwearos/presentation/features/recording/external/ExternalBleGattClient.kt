@@ -19,7 +19,6 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import androidx.core.content.ContextCompat
-import com.glancemap.glancemapwearos.core.service.diagnostics.DebugTelemetry
 import java.util.UUID
 
 internal data class BleDisconnectEvent(
@@ -135,7 +134,7 @@ internal class ExternalBleGattClient(
         runOnMain {
             closeCurrentGatt(requestDisconnect = true)
             onConnectionChanged(false)
-            DebugTelemetry.log(logTag, "event=disconnect_requested")
+            ExternalSensorLogger.log(logTag, "event=disconnect_requested")
         }
     }
 
@@ -179,7 +178,7 @@ internal class ExternalBleGattClient(
         gatt = requestedGatt
         mainHandler.removeCallbacks(setupTimeoutRunnable)
         mainHandler.postDelayed(setupTimeoutRunnable, SETUP_TIMEOUT_MS)
-        DebugTelemetry.log(logTag, "event=connect_requested")
+        ExternalSensorLogger.log(logTag, "event=connect_requested")
     }
 
     @SuppressLint("MissingPermission")
@@ -199,7 +198,7 @@ internal class ExternalBleGattClient(
                     return
                 }
                 state = BleGattState.DISCOVERING
-                DebugTelemetry.log(logTag, "event=transport_connected status=$status")
+                ExternalSensorLogger.log(logTag, "event=transport_connected status=$status")
                 if (!hasConnectPermission(context)) {
                     failConnection(
                         BleDisconnectEvent(status, "permission", retryable = false),
@@ -214,7 +213,7 @@ internal class ExternalBleGattClient(
             }
             BluetoothProfile.STATE_DISCONNECTED -> {
                 val event = BleDisconnectEvent(status, "transport_disconnected", retryable = true)
-                DebugTelemetry.log(logTag, "event=disconnected status=$status reason=${event.reason}")
+                ExternalSensorLogger.log(logTag, "event=disconnected status=$status reason=${event.reason}")
                 closeCurrentGatt(requestDisconnect = false)
                 onConnectionChanged(false)
                 onDisconnected(event)
@@ -279,7 +278,7 @@ internal class ExternalBleGattClient(
         if (status == BluetoothGatt.GATT_SUCCESS) {
             onCharacteristicRead(characteristicUuid, value)
         } else {
-            DebugTelemetry.log(logTag, "event=read_failed uuid=$characteristicUuid status=$status")
+            ExternalSensorLogger.log(logTag, "event=read_failed uuid=$characteristicUuid status=$status")
         }
         processNextOperation(callbackGatt)
     }
@@ -294,9 +293,9 @@ internal class ExternalBleGattClient(
         activeOperation = null
         if (status == BluetoothGatt.GATT_SUCCESS) {
             if (operation.contributesToReady) readySubscriptionCount += 1
-            DebugTelemetry.log(logTag, "event=notify_enabled uuid=${operation.characteristicUuid}")
+            ExternalSensorLogger.log(logTag, "event=notify_enabled uuid=${operation.characteristicUuid}")
         } else {
-            DebugTelemetry.log(
+            ExternalSensorLogger.log(
                 logTag,
                 "event=notify_descriptor_failed uuid=${operation.characteristicUuid} " +
                     "descriptor=${descriptor.uuid} status=$status",
@@ -314,7 +313,7 @@ internal class ExternalBleGattClient(
         val descriptorValue = notificationDescriptorValue(characteristic.properties)
         val descriptor = characteristic.getDescriptor(BluetoothUuid.descriptor16(0x2902))
         if (descriptor == null || descriptorValue == null) {
-            DebugTelemetry.log(
+            ExternalSensorLogger.log(
                 logTag,
                 "event=notify_failed uuid=${characteristic.uuid} descriptor=${descriptor != null} " +
                     "supported=${descriptorValue != null}",
@@ -324,7 +323,7 @@ internal class ExternalBleGattClient(
         val notificationEnabled =
             runCatching { callbackGatt.setCharacteristicNotification(characteristic, true) }.getOrDefault(false)
         if (!notificationEnabled) {
-            DebugTelemetry.log(logTag, "event=notify_failed uuid=${characteristic.uuid} enabled=false")
+            ExternalSensorLogger.log(logTag, "event=notify_failed uuid=${characteristic.uuid} enabled=false")
             return false
         }
         val requested =
@@ -337,10 +336,10 @@ internal class ExternalBleGattClient(
                 callbackGatt.writeDescriptor(descriptor)
             }
         if (!requested) {
-            DebugTelemetry.log(logTag, "event=notify_failed uuid=${characteristic.uuid} write=false")
+            ExternalSensorLogger.log(logTag, "event=notify_failed uuid=${characteristic.uuid} write=false")
             return false
         }
-        DebugTelemetry.log(logTag, "event=notify_requested uuid=${characteristic.uuid}")
+        ExternalSensorLogger.log(logTag, "event=notify_requested uuid=${characteristic.uuid}")
         return true
     }
 
@@ -360,7 +359,7 @@ internal class ExternalBleGattClient(
                             .getService(operation.serviceUuid)
                             ?.getCharacteristic(operation.characteristicUuid)
                     if (characteristic == null) {
-                        DebugTelemetry.log(logTag, "event=notify_missing uuid=${operation.characteristicUuid}")
+                        ExternalSensorLogger.log(logTag, "event=notify_missing uuid=${operation.characteristicUuid}")
                         continue
                     }
                     activeOperation = operation
@@ -373,16 +372,16 @@ internal class ExternalBleGattClient(
                             .getService(operation.serviceUuid)
                             ?.getCharacteristic(operation.characteristicUuid)
                     if (characteristic == null) {
-                        DebugTelemetry.log(logTag, "event=read_missing uuid=${operation.characteristicUuid}")
+                        ExternalSensorLogger.log(logTag, "event=read_missing uuid=${operation.characteristicUuid}")
                         continue
                     }
                     activeOperation = operation
                     if (runCatching { callbackGatt.readCharacteristic(characteristic) }.getOrDefault(false)) {
-                        DebugTelemetry.log(logTag, "event=read_requested uuid=${characteristic.uuid}")
+                        ExternalSensorLogger.log(logTag, "event=read_requested uuid=${characteristic.uuid}")
                         return
                     }
                     activeOperation = null
-                    DebugTelemetry.log(logTag, "event=read_failed uuid=${characteristic.uuid} request=false")
+                    ExternalSensorLogger.log(logTag, "event=read_failed uuid=${characteristic.uuid} request=false")
                 }
             }
         }
@@ -400,7 +399,7 @@ internal class ExternalBleGattClient(
         state = BleGattState.READY
         mainHandler.removeCallbacks(setupTimeoutRunnable)
         onConnectionChanged(true)
-        DebugTelemetry.log(logTag, "event=connected status=0 readySubscriptions=$readySubscriptionCount")
+        ExternalSensorLogger.log(logTag, "event=connected status=0 readySubscriptions=$readySubscriptionCount")
         return true
     }
 
@@ -410,7 +409,7 @@ internal class ExternalBleGattClient(
     ) {
         state = BleGattState.IDLE
         onConnectionChanged(false)
-        DebugTelemetry.log(logTag, "event=connect_skipped reason=$reason")
+        ExternalSensorLogger.log(logTag, "event=connect_skipped reason=$reason")
         onDisconnected(BleDisconnectEvent(GATT_STATUS_UNAVAILABLE, reason, retryable))
     }
 
@@ -418,7 +417,7 @@ internal class ExternalBleGattClient(
         event: BleDisconnectEvent,
         telemetryEvent: String,
     ) {
-        DebugTelemetry.log(logTag, "event=$telemetryEvent status=${event.status} reason=${event.reason}")
+        ExternalSensorLogger.log(logTag, "event=$telemetryEvent status=${event.status} reason=${event.reason}")
         closeCurrentGatt(requestDisconnect = true)
         onConnectionChanged(false)
         onDisconnected(event)

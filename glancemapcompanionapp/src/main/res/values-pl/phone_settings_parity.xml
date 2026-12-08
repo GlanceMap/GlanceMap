@@ -130,4 +130,36 @@
     <string name="phone_route_advanced_hike_summary">Oznakowane trasy, ścieżki i trudność</string>
     <plurals name="phone_folder_gpx_file_count"><item quantity="one">%1$d plik GPX</item><item quantity="few">%1$d pliki GPX</item><item quantity="many">%1$d plików GPX</item><item quantity="other">%1$d pliku GPX</item></plurals>
     <plurals name="phone_folder_map_file_count"><item quantity="one">%1$d plik mapy</item><item quantity="few">%1$d pliki map</item><item quantity="many">%1$d plików map</item><item quantity="other">%1$d pliku mapy</item></plurals>
+    <string name="phone_sensor_capabilities_summary">Dostępne: %1$d z %2$d</string>
+    <string name="phone_ext_sensors_heading">Czujniki zewnętrzne</string>
+    <string name="phone_ext_sensors_hint">Połącz pas piersiowy Bluetooth do pomiaru tętna. Łączy się podczas nagrywania i dostarcza mu tętno.</string>
+    <string name="phone_ext_scan">Szukaj czujników</string>
+    <string name="phone_ext_stop_scan">Zatrzymaj wyszukiwanie</string>
+    <string name="phone_ext_allow_bluetooth">Zezwól na Bluetooth</string>
+    <string name="phone_ext_allow_bluetooth_summary">Potrzebne do znalezienia czujników</string>
+    <string name="phone_ext_status_idle">Pasy i czujniki</string>
+    <string name="phone_ext_status_scanning">Wyszukiwanie urządzeń Bluetooth w pobliżu</string>
+    <string name="phone_ext_status_unavailable">Bluetooth niedostępny</string>
+    <string name="phone_ext_status_off">Włącz Bluetooth</string>
+    <string name="phone_ext_status_permission">Wymagane uprawnienie</string>
+    <string name="phone_ext_status_failed">Wyszukiwanie nie powiodło się, spróbuj ponownie</string>
+    <string name="phone_ext_searching">Wyszukiwanie czujników w pobliżu…</string>
+    <string name="phone_ext_no_devices">Nie znaleziono jeszcze urządzeń.</string>
+    <string name="phone_ext_heart_strap">Pas piersiowy</string>
+    <string name="phone_ext_connected">Połączono</string>
+    <string name="phone_ext_connecting">Łączenie</string>
+    <string name="phone_ext_not_connected">Łączy się podczas nagrywania</string>
+    <string name="phone_ext_battery">Bateria %1$d%%</string>
+    <string name="phone_ext_forget">Zapomnij</string>
+    <string name="phone_ext_forget_title">Zapomnieć ten czujnik?</string>
+    <string name="phone_ext_forget_message">%1$s nie będzie się już łączyć podczas nagrywania.</string>
+    <string name="phone_ext_unsupported">%1$s nie jest jeszcze obsługiwany w telefonie</string>
+    <string name="phone_ext_unsupported_detail">Telefon zapisuje tętno z pasa piersiowego Bluetooth. Czujniki biegowe i rowerowe działają w zegarku.</string>
+    <string name="phone_ext_unnamed_device">Urządzenie Bluetooth %1$s</string>
+    <string name="phone_ext_kind_heart_rate">Tętno</string>
+    <string name="phone_ext_kind_run_pod">Czujnik biegowy</string>
+    <string name="phone_ext_kind_cycling_speed_cadence">Prędkość/kadencja roweru</string>
+    <string name="phone_ext_kind_cycling_power">Moc roweru</string>
+    <string name="phone_ext_kind_unknown">Nieznany czujnik</string>
+    <string name="phone_ext_signal">%1$d dBm</string>
 </resources>

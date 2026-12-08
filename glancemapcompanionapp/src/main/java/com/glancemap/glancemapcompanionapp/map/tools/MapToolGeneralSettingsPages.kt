@@ -1,11 +1,20 @@
 package com.glancemap.glancemapcompanionapp.map.tools
 
 import android.text.format.DateFormat
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -78,22 +87,45 @@ internal fun MapToolsGeneralDataSettings(
     }
 }
 
-/** Sensor availability list shown at the end of General settings > Recording. */
+/** Sensor availability list at the end of REC settings > Source, collapsed behind one row. */
 @Composable
 internal fun MapToolsSensorCapabilities(capabilities: PhoneSensorCapabilities) {
-    Text(stringResource(R.string.map_tools_settings_sensors_heading))
-    listOf(
-        stringResource(R.string.phone_rec_sensor_gps) to capabilities.gpsAvailable,
-        stringResource(R.string.phone_sensor_compass) to capabilities.compassAvailable,
-        stringResource(R.string.phone_sensor_heading) to capabilities.headingSensorAvailable,
-        stringResource(R.string.phone_sensor_rotation) to capabilities.rotationVectorAvailable,
-        stringResource(R.string.phone_sensor_accelerometer) to capabilities.accelerometerAvailable,
-        stringResource(R.string.phone_sensor_magnetometer) to capabilities.magnetometerAvailable,
-        stringResource(R.string.phone_sensor_gyroscope) to capabilities.gyroscopeAvailable,
-        stringResource(R.string.phone_rec_sensor_barometer) to capabilities.barometerAvailable,
-        stringResource(R.string.phone_sensor_step_detector) to capabilities.stepDetectorAvailable,
-        stringResource(R.string.phone_rec_sensor_step_counter) to capabilities.stepCounterAvailable,
-    ).forEach { (label, available) ->
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    val sensors =
+        listOf(
+            stringResource(R.string.phone_rec_sensor_gps) to capabilities.gpsAvailable,
+            stringResource(R.string.phone_sensor_compass) to capabilities.compassAvailable,
+            stringResource(R.string.phone_sensor_heading) to capabilities.headingSensorAvailable,
+            stringResource(R.string.phone_sensor_rotation) to capabilities.rotationVectorAvailable,
+            stringResource(R.string.phone_sensor_accelerometer) to capabilities.accelerometerAvailable,
+            stringResource(R.string.phone_sensor_magnetometer) to capabilities.magnetometerAvailable,
+            stringResource(R.string.phone_sensor_gyroscope) to capabilities.gyroscopeAvailable,
+            stringResource(R.string.phone_rec_sensor_barometer) to capabilities.barometerAvailable,
+            stringResource(R.string.phone_sensor_step_detector) to capabilities.stepDetectorAvailable,
+            stringResource(R.string.phone_rec_sensor_step_counter) to capabilities.stepCounterAvailable,
+        )
+    // Collapsed by default: the list is reference information, not a setting.
+    ListItem(
+        headlineContent = { Text(stringResource(R.string.map_tools_settings_sensors_heading)) },
+        supportingContent = {
+            Text(
+                stringResource(
+                    R.string.phone_sensor_capabilities_summary,
+                    sensors.count { it.second },
+                    sensors.size,
+                ),
+            )
+        },
+        trailingContent = {
+            Icon(
+                imageVector = if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
+                contentDescription = null,
+            )
+        },
+        modifier = Modifier.fillMaxWidth().clickable { expanded = !expanded },
+    )
+    if (!expanded) return
+    sensors.forEach { (label, available) ->
         ListItem(
             headlineContent = { Text(label) },
             supportingContent = {

@@ -50,13 +50,14 @@ internal fun PhoneRecordingGeneralSettings(
     }
 }
 
-/** REC settings > Source: where recorded elevation comes from, and the phone's sensors. */
+/** REC settings > Source: where elevation comes from, a Bluetooth heart-rate strap, and the phone's sensors. */
 @Composable
 internal fun PhoneRecordingSourceSettings(general: MapToolsGeneralState) {
     val context = LocalContext.current
     val controls = rememberPhoneRecordingSettingsControls(general)
     MapToolPanelColumn(verticalSpacing = 8.dp) {
         PhoneRecordingElevationSettings(controls, general.sensorCapabilities, context)
+        PhoneRecordingExternalSensors()
         MapToolsSensorCapabilities(general.sensorCapabilities)
     }
 }

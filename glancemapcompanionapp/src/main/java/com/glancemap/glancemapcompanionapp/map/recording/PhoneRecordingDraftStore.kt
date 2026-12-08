@@ -120,3 +120,9 @@ internal class PhoneRecordingDraftStore(
         val CHUNK_NAME = Regex("[0-9a-f-]{36}\\.json")
     }
 }
+
+/** A restored draft keeps its recording id when it is a valid UUID, otherwise it gets a new one. */
+internal fun safeRecordingId(value: String?): String =
+    runCatching { UUID.fromString(value ?: "") }
+        .getOrElse { UUID.randomUUID() }
+        .toString()

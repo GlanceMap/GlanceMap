@@ -2,7 +2,6 @@ package com.glancemap.glancemapwearos.presentation.features.recording.external
 
 import android.os.Handler
 import android.os.Looper
-import com.glancemap.glancemapwearos.core.service.diagnostics.DebugTelemetry
 
 internal class ExternalSensorReconnectController(
     private val logTag: String,
@@ -18,7 +17,7 @@ internal class ExternalSensorReconnectController(
             scheduled = false
             if (!active) return@Runnable
             attempt += 1
-            DebugTelemetry.log(logTag, "event=reconnect_attempt attempt=$attempt")
+            ExternalSensorLogger.log(logTag, "event=reconnect_attempt attempt=$attempt")
             connect()
         }
 
@@ -45,7 +44,7 @@ internal class ExternalSensorReconnectController(
         val nextAttempt = attempt + 1
         val delayMs = externalSensorReconnectDelayMs(nextAttempt)
         scheduled = true
-        DebugTelemetry.log(
+        ExternalSensorLogger.log(
             logTag,
             "event=reconnect_scheduled attempt=$nextAttempt delayMs=$delayMs " +
                 "status=${event.status} reason=${event.reason}",
