@@ -310,6 +310,7 @@ internal fun LazyListScope.libraryEntries(
                     onSelect = actions.onSelectItem,
                     onMoveToFolder = actions.onMoveItem.takeIf { item.filter.hasFolders },
                     watchKnown = actions.watchKnown,
+                    onWatch = item.key in browser.onWatchKeys,
                     routeUri = actions.routeUri,
                     onStartGuidance = actions.onStartGuidance,
                     onSendGpx = actions.onSendGpx,

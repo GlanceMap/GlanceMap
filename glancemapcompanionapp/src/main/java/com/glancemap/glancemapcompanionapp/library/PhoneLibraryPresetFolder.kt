@@ -20,6 +20,8 @@ internal enum class PhoneLibraryPresetFolder(
     @StringRes val label: Int,
     val defaultTrackColorArgb: Int,
 ) {
+    // Listed first: the user's own routes lead the Routes tab.
+    MY_CREATION("preset/routes/my-creation", "My creation", R.string.library_preset_my_creation, PHONE_GPX_RED_ARGB),
     ACTIVITY_HIKE(
         "preset/routes/activity-hike",
         "Activity Hike",
@@ -32,7 +34,6 @@ internal enum class PhoneLibraryPresetFolder(
         R.string.library_preset_activity_bike,
         PHONE_GPX_BLUE_ARGB,
     ),
-    MY_CREATION("preset/routes/my-creation", "My creation", R.string.library_preset_my_creation, PHONE_GPX_RED_ARGB),
     ;
 
     val folder: PhoneLibraryFolder

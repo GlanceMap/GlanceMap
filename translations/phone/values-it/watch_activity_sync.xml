@@ -20,7 +20,7 @@
     <string name="watch_activity_sync_retry">Riprova</string>
     <string name="watch_activity_sync_refresh">Aggiorna</string>
     <string name="watch_activity_sync_empty">Tutto ciò che hai registrato sull’orologio è già su questo telefono.</string>
-    <string name="watch_activity_sync_from_watch">Dall’orologio</string>
+    <string name="watch_activity_sync_on_watch">Sull’orologio</string>
     <string name="watch_activity_sync_summary">%1$.1f km · %2$s</string>
     <string name="watch_activity_sync_distance">%1$.1f km</string>
     <string name="watch_file_export_ready">%1$s pronto</string>

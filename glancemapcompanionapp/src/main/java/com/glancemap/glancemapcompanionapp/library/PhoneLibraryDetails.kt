@@ -4,9 +4,12 @@ import android.net.Uri
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Watch
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
@@ -33,6 +36,7 @@ internal fun LibraryItemDetails(
                     Text(libraryItemSummary(item))
                 }
                 if (item.filter == PhoneLibraryFilter.GPX) {
+                    LibrarySendToWatchButton(item, actions, onDismiss)
                     actions.onPreviewGpx?.takeIf { item.isNavigableGpx() }?.let { preview ->
                         OutlinedButton(onClick = {
                             onDismiss()
@@ -111,6 +115,27 @@ private fun LibraryDetailActions(
     }
 }
 
+/** First in a GPX's details, like in its menu. */
+@Composable
+private fun LibrarySendToWatchButton(
+    item: PhoneLibraryItem,
+    actions: PhoneLibraryActions,
+    onDismiss: () -> Unit,
+) {
+    if (!actions.watchKnown || !item.canSendToWatch()) return
+    Button(
+        onClick = {
+            onDismiss()
+            actions.onSendGpx(item)
+        },
+        modifier = Modifier.fillMaxWidth().testTag("library-details-send-watch"),
+    ) {
+        Icon(Icons.Filled.Watch, contentDescription = null)
+        Spacer(Modifier.width(8.dp))
+        Text(stringResource(R.string.transfer_title_send_to_watch))
+    }
+}
+
 @Composable
 private fun LibraryGpxActions(
     item: PhoneLibraryItem.Gpx,
@@ -121,12 +146,6 @@ private fun LibraryGpxActions(
         onDismiss()
         actions.onUseRoute(item.route.id)
     }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.library_use_for_hike)) }
-    if (actions.watchKnown) {
-        OutlinedButton(onClick = {
-            onDismiss()
-            actions.onSendGpx(item.route.id)
-        }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.transfer_title_send_to_watch)) }
-    }
     OutlinedButton(onClick = {
         onDismiss()
         actions.onOpenMapTools(MapTool.GPX_TOOLS)

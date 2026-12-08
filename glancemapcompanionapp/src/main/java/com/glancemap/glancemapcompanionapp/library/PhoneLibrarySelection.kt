@@ -1,5 +1,6 @@
 package com.glancemap.glancemapcompanionapp.library
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -8,16 +9,20 @@ import androidx.compose.material.icons.filled.CheckBox
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.CreateNewFolder
 import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -75,16 +80,17 @@ internal fun LibrarySelectionHeader(
     }
 }
 
-/** Inside a folder: back to its parent, the folder path and, for routes, the folder's appearance. */
+/** Inside a folder: back to its parent, the folder path, its [showAll] chip and, for routes, its appearance. */
 @Composable
 internal fun LibraryFolderHeader(
     organization: PhoneLibraryOrganization,
     folderId: String,
     actions: PhoneLibraryActions,
+    showAll: @Composable () -> Unit,
     onParent: () -> Unit,
 ) {
     val folder = organization.folder(folderId) ?: return
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = onParent) {
             Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.library_folder_parent))
         }
@@ -95,6 +101,7 @@ internal fun LibraryFolderHeader(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
+        showAll()
         if (folder.category == PhoneLibraryFilter.GPX) {
             IconButton(
                 onClick = { actions.onFolderGpxAppearance(folder) },
@@ -108,7 +115,7 @@ internal fun LibraryFolderHeader(
 
 /** Shows or hides everything in the open folder, including its subfolders. */
 @Composable
-internal fun LibraryFolderShowAllRow(
+internal fun LibraryFolderShowAllChip(
     folderItems: List<PhoneLibraryItem>,
     state: MapToolsPanelState,
     actions: MapToolsPanelActions,
@@ -116,20 +123,47 @@ internal fun LibraryFolderShowAllRow(
     val targets = libraryFolderVisibilityTargets(folderItems, state)
     val toggle = phoneLibraryFolderToggleState(targets.map { it.second }) ?: return
     val count = phoneLibraryFolderVisibilityCount(targets.map { it.second })
+    LibraryShowAllChip(toggle, count, "library-folder-show-all", enabled = !state.gpx.isLoading) {
+        setLibraryFolderVisible(targets, toggle != ToggleableState.On, actions)
+    }
+}
+
+/** A folder's Show all on map toggle, as an eye and how many of its items are shown. Tri-state like a checkbox. */
+@Composable
+internal fun LibraryShowAllChip(
+    toggle: ToggleableState,
+    count: PhoneLibraryFolderVisibilityCount,
+    tag: String,
+    enabled: Boolean = true,
+    onClick: () -> Unit,
+) {
     val label = stringResource(R.string.library_folder_show_all)
-    Card(Modifier.fillMaxWidth(), colors = libraryRowColors(), border = libraryRowBorder()) {
-        Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            TriStateCheckbox(
-                state = toggle,
-                enabled = !state.gpx.isLoading,
-                onClick = { setLibraryFolderVisible(targets, toggle != ToggleableState.On, actions) },
-                modifier = Modifier.testTag("library-folder-show-all").semantics { contentDescription = label },
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        onClick = onClick,
+        enabled = enabled,
+        shape = MaterialTheme.shapes.small,
+        color = if (toggle == ToggleableState.On) colors.secondaryContainer else Color.Transparent,
+        border = BorderStroke(1.dp, colors.outline),
+        modifier =
+            Modifier.testTag(tag).semantics {
+                contentDescription = label
+                toggleableState = toggle
+            },
+    ) {
+        Row(
+            Modifier.height(32.dp).padding(horizontal = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Icon(
+                if (toggle == ToggleableState.Off) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
             )
-            Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
             Text(
                 stringResource(R.string.library_folder_count, count.shown, count.total),
                 style = MaterialTheme.typography.labelLarge,
-                modifier = Modifier.padding(end = 12.dp),
             )
         }
     }
@@ -163,7 +197,7 @@ internal fun LibraryBottomBar(
     var creating by rememberSaveable { mutableStateOf(false) }
     val selection = browser.selection
     Row(
-        Modifier.fillMaxWidth().padding(vertical = 8.dp),
+        Modifier.fillMaxWidth().padding(vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

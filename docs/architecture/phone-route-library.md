@@ -7,13 +7,14 @@ folders, and the user moves them with Move to folder. Placement is stored in
 
 ## Preset folders
 
-Three folders always exist on the Routes tab: Activity Hike, Activity Bike and My
-creation (`PhoneLibraryPresetFolder`). They have fixed ids under `preset/routes/`, are
+Three folders always exist on the Routes tab, listed in this order above user folders: My
+creation, Activity Hike and Activity Bike (`PhoneLibraryPresetFolder`, in enum order). They have fixed ids under `preset/routes/`, are
 rebuilt on every load rather than read, and cannot be renamed or deleted; their menu
 only says so. Their saved name is a fixed English one and the shown name comes from
 the current language, so a user folder of the same name never makes a saved Library
 unreadable: preset folders are left out of the duplicate-name check. The activity
-folders draw a hiking or bike badge on the folder icon.
+folders draw a hiking or bike badge on the folder icon. Folders a trip made draw the trip mark
+(`ic_trip_badge`, a route with stops), the heavier form of the trip tab's `ic_trip`.
 
 Routes sort into them on their own (`presetRouteFolder`), computed when the Library is
 read, not saved:
@@ -52,6 +53,16 @@ activity, made in the app), so a route sorted into a preset automatically takes 
 folder's appearance, just as the Library shows it. Tracks without facts, such as
 files from a chosen GPX folder, follow saved placement only.
 
+## Open folder header
+
+An open folder's header row holds Back, the folder path, the Show all on map chip
+(`LibraryShowAllChip`: an eye and the shown/total count, tri-state like a checkbox,
+covering the folder and its subfolders, hidden while selecting) and, for route
+folders, the appearance palette. A POI file or category drill uses the same chip in
+its header. Every Library list row (routes, POI files, categories and POIs,
+folders and offline maps) uses `libraryRowContent`: at least 52 dp tall with
+2 dp vertical padding, and controls keep their 48 dp touch targets.
+
 ## Filter chips
 
 The chips read, left to right: the on-map counter, Planned, Recorded, Hike, Bike and,
@@ -70,7 +81,14 @@ leaves it and turns that filter on.
 
 ## Route menu
 
-A route's ⋯ menu starts with Open in activity screen. It opens the route on the
+A route's ⋯ menu and its details dialog both start with Send to watch, once a watch
+is known (`rememberPhoneWatchKnown`). It is offered for every GPX that has a file to
+send (`canSendToWatch`): a saved route goes through the Library's content URI, while
+a GPX from the chosen folder or one received from the watch is sent as its own file
+(`watchGpxFile`, the same files the Activity tab's Send to watch uses). The send
+selects the file and opens Send to watch.
+
+Next in the menu is Open in activity screen. It opens the route on the
 activity (hike) screen as Today's hike, the same as the details' Preview on map, and
 does not start turn-by-turn; the activity screen's own button starts guidance later.
 

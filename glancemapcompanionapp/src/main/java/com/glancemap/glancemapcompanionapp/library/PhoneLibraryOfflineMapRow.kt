@@ -42,7 +42,7 @@ internal fun LibraryOfflineMapRow(
     val selectable = row.enabled && !state.maps.isLoading
     val description = stringResource(R.string.library_use_map, item.title)
     val activeMap = (state.maps.source as? PhoneMapSource.Offline)?.map
-    Row(Modifier.fillMaxWidth().padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.libraryRowContent(), verticalAlignment = Alignment.CenterVertically) {
         RadioButton(
             selected = activeMap?.selectionIdentity == item.map.selectionIdentity,
             enabled = selectable,

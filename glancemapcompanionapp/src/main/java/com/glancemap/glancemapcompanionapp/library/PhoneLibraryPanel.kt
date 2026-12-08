@@ -21,6 +21,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeCheckpointLibrary
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeViewModel
+import com.glancemap.glancemapcompanionapp.hike.uri
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryActions
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryFilter
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryHeader
@@ -218,7 +219,7 @@ private fun PhoneLibraryPanelScope.libraryActions(
         onOpenMapTools = mapActions.onOpenTool,
         onOpenSettings = mapActions.onFeatureSettings,
         onMapAction = { action -> runMapLibraryAction(action, mapActions) },
-        onSendGpx = { id -> sendLibraryGpx(id) },
+        onSendGpx = { item -> sendLibraryGpx(item) },
         onFilterChanged = { library.filter = it },
     )
 }
@@ -273,11 +274,16 @@ private fun runMapLibraryAction(
     }
 }
 
-private fun PhoneLibraryPanelScope.sendLibraryGpx(id: String) {
+/** A saved route goes through the Library's content URI; a folder or received GPX is sent as its own file. */
+private fun PhoneLibraryPanelScope.sendLibraryGpx(item: PhoneLibraryItem) {
     coroutineScope.launch {
         val uri =
-            withContext(Dispatchers.IO) {
-                runCatching { inputs.routeLibraryViewModel.contentUriFor(id) }.getOrNull()
+            if (item is PhoneLibraryItem.Gpx) {
+                withContext(Dispatchers.IO) {
+                    runCatching { inputs.routeLibraryViewModel.contentUriFor(item.route.id) }.getOrNull()
+                }
+            } else {
+                item.watchGpxFile()?.uri()
             }
         if (uri == null) {
             Toast

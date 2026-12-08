@@ -1,9 +1,7 @@
 package com.glancemap.glancemapcompanionapp.routes
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class WatchRouteImportTest {
@@ -15,10 +13,10 @@ class WatchRouteImportTest {
     }
 
     @Test
-    fun routesWithAnyExportIdCameFromTheWatch() {
-        assertTrue(route("synced", watchRouteExportId("abc")).isFromWatch)
-        assertTrue(route("manual", "tour.gpx:10:1").isFromWatch)
-        assertFalse(route("imported", null).isFromWatch)
+    fun onlyWatchSyncExportIdsCarryTheWatchChecksum() {
+        assertEquals("abc", route("synced", watchRouteExportId("abc")).watchSha256)
+        assertNull(route("manual", "tour.gpx:10:1").watchSha256)
+        assertNull(route("imported", null).watchSha256)
     }
 
     private fun route(

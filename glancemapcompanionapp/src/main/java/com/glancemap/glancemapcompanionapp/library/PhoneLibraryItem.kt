@@ -120,9 +120,11 @@ internal data class PhoneLibraryRowState(
     val onSelect: ((PhoneLibraryItem) -> Unit)? = null,
     val onMoveToFolder: ((PhoneLibraryItem) -> Unit)? = null,
     val watchKnown: Boolean = true,
+    /** A paired watch holds this GPX. */
+    val onWatch: Boolean = false,
     val routeUri: suspend (String) -> Uri? = { null },
     val onStartGuidance: (PhoneLibraryItem) -> Unit = {},
-    val onSendGpx: (String) -> Unit = {},
+    val onSendGpx: (PhoneLibraryItem) -> Unit = {},
     val onPreviewGpx: ((PhoneLibraryItem) -> Unit)? = null,
     val onOpenGpxInNewHikeTab: ((PhoneLibraryItem) -> Unit)? = null,
     val onRenameRoute: suspend (String, String) -> Unit = { _, _ -> },
@@ -154,7 +156,7 @@ internal data class PhoneLibraryActions(
     val onOpenMapTools: (MapTool) -> Unit,
     val onOpenSettings: (MapTool) -> Unit,
     val onMapAction: (MapLibraryAction) -> Unit,
-    val onSendGpx: (String) -> Unit,
+    val onSendGpx: (PhoneLibraryItem) -> Unit,
     val onFilterChanged: (PhoneLibraryFilter) -> Unit,
     /** Where the open tab's list menu is drawn: the header row beside search and settings. */
     val headerMenu: PhoneLibraryHeaderMenuSlot? = null,

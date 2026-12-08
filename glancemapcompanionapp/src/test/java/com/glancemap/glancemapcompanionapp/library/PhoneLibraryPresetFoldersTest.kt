@@ -18,6 +18,14 @@ class PhoneLibraryPresetFoldersTest {
     private val creationFolder = PhoneLibraryPresetFolder.MY_CREATION.id
 
     @Test
+    fun myCreationLeadsThePresetFolders() {
+        assertEquals(
+            listOf(creationFolder, hikeFolder, bikeFolder),
+            PhoneLibraryOrganization().withPresetFolders().folders.map(PhoneLibraryFolder::id),
+        )
+    }
+
+    @Test
     fun routesSortIntoPresetFoldersAndImportsStayAtTheRoot() {
         val organization = PhoneLibraryOrganization()
 

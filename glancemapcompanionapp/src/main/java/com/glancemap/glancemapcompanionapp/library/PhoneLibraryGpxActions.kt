@@ -7,6 +7,7 @@ import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Watch
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -25,6 +26,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.hike.PhoneHikeGpxFile
+import com.glancemap.glancemapcompanionapp.hike.phoneHikeGpxFile
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsPanelActions
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -53,19 +56,10 @@ internal fun LibraryGpxOverflowMenu(
         Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.hike_route_details))
     }
     DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+        LibrarySendToWatchItem(row) { expanded = false }
         LibraryOpenInActivityItem(row) { expanded = false }
         LibraryRouteOrganizeItems(row) { expanded = false }
         LibraryRouteShareItems(sharing) { expanded = false }
-        if (item is PhoneLibraryItem.Gpx && row.watchKnown) {
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.transfer_title_send_to_watch)) },
-                onClick = {
-                    expanded = false
-                    row.onSendGpx(item.route.id)
-                },
-                modifier = Modifier.testTag("library-gpx-send-watch"),
-            )
-        }
         if (item is PhoneLibraryItem.Gpx || item is PhoneLibraryItem.FolderGpx) {
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.map_content_action_rename)) },
@@ -98,6 +92,32 @@ internal fun LibraryGpxOverflowMenu(
 
     LibraryGpxDialogs(item, row, dialog) { dialog = GpxRowDialog.NONE }
 }
+
+/** First in the menu: a saved route, a GPX from the chosen folder or one received from the watch. */
+@Composable
+private fun LibrarySendToWatchItem(
+    row: PhoneLibraryRowState,
+    onClose: () -> Unit,
+) {
+    if (!row.watchKnown || !row.item.canSendToWatch()) return
+    DropdownMenuItem(
+        text = { Text(stringResource(R.string.transfer_title_send_to_watch)) },
+        leadingIcon = { Icon(Icons.Filled.Watch, contentDescription = null) },
+        onClick = {
+            onClose()
+            row.onSendGpx(row.item)
+        },
+        modifier = Modifier.testTag("library-gpx-send-watch"),
+    )
+}
+
+/** The GPX file the watch receives for a row that is not a saved Library route; null for a saved route. */
+internal fun PhoneLibraryItem.watchGpxFile(): PhoneHikeGpxFile? {
+    val saved = this is PhoneLibraryItem.Gpx
+    return if (saved) null else phoneHikeGpxFile(key)
+}
+
+internal fun PhoneLibraryItem.canSendToWatch(): Boolean = this is PhoneLibraryItem.Gpx || watchGpxFile() != null
 
 /** Shows the route on the activity screen only; turn-by-turn starts from that screen's own button. */
 @Composable

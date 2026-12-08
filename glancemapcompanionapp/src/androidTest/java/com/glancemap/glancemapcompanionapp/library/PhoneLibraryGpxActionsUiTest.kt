@@ -30,7 +30,7 @@ class PhoneLibraryGpxActionsUiTest {
         val mapState = mutableStateOf(libraryTestMapState(composeRule.activity))
         var renamedRoute: Pair<String, String>? = null
         var deletedRoute: String? = null
-        var sentRoute: String? = null
+        var sentRoute: PhoneLibraryItem? = null
         var detailsOpened = 0
         val row =
             PhoneLibraryRowState(
@@ -58,7 +58,7 @@ class PhoneLibraryGpxActionsUiTest {
 
         composeRule.onNodeWithTag("library-gpx-overflow-${item.key}").performClick()
         composeRule.onNodeWithTag("library-gpx-send-watch").performClick()
-        assertEquals("route", sentRoute)
+        assertEquals(item, sentRoute)
 
         composeRule.onNodeWithTag("library-gpx-overflow-${item.key}").performClick()
         composeRule.onNodeWithTag("library-gpx-rename").performClick()

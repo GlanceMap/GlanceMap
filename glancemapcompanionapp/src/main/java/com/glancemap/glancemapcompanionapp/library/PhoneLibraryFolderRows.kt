@@ -14,9 +14,11 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.state.ToggleableState
@@ -67,11 +69,11 @@ internal fun LibraryFolderRow(
         modifier = Modifier.fillMaxWidth().testTag("library-folder-${folder.id}"),
     ) {
         Row(
-            Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+            Modifier.libraryRowContent().padding(start = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            LibraryFolderIcon(folder)
+            LibraryFolderIcon(folder, trip = actions.trips?.tripFor(folder.id) != null)
             Column(Modifier.weight(1f)) {
                 Text(folder.name, style = MaterialTheme.typography.titleMedium)
                 val shown = libraryFolderVisibilityTargets(row.items, state).map { it.second }
@@ -94,15 +96,19 @@ internal fun LibraryFolderRow(
     if (deleting) LibraryFolderDeleteDialog(row, mapActions, actions) { deleting = false }
 }
 
-/** A folder, with the activity drawn on the preset activity folders. */
+/** A folder, with the activity drawn on the preset activity folders and the trip mark on a trip's folders. */
 @Composable
-private fun LibraryFolderIcon(folder: PhoneLibraryFolder) {
+private fun LibraryFolderIcon(
+    folder: PhoneLibraryFolder,
+    trip: Boolean,
+) {
+    val tripBadge = ImageVector.vectorResource(R.drawable.ic_trip_badge)
     val badge =
         when (folder.preset) {
             PhoneLibraryPresetFolder.ACTIVITY_HIKE -> Icons.Filled.Hiking
             PhoneLibraryPresetFolder.ACTIVITY_BIKE -> Icons.AutoMirrored.Filled.DirectionsBike
             PhoneLibraryPresetFolder.MY_CREATION -> Icons.Filled.Edit
-            null -> null
+            null -> tripBadge.takeIf { trip }
         }
     Box(Modifier.size(24.dp)) {
         Icon(Icons.Filled.Folder, contentDescription = null)

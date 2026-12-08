@@ -50,10 +50,13 @@ internal fun LazyListScope.libraryPoiDrillEntries(
     val source = mapState.poi.sources.firstOrNull { it.fileName == browse.poiFile } ?: return
     val categoryId = browse.poiCategoryId
     item(key = "poi-header") {
-        LibraryPoiHeader(source, categoryId) { browser.navigation.onBrowse(browse.poiParent(source)) }
+        LibraryPoiHeader(
+            source,
+            categoryId,
+            showAll = { LibraryPoiShowAllChip(source, categoryId, actions, mapActions) },
+        ) { browser.navigation.onBrowse(browse.poiParent(source)) }
         LibraryMessage(state)
     }
-    item(key = "poi-show-all") { LibraryPoiShowAllRow(source, categoryId, actions, mapActions) }
     val listed = source.listedPoiCategory(categoryId)
     if (listed == null) {
         items(source.childCategories(categoryId), key = { "poi-category/${it.id}" }) { category ->
@@ -161,6 +164,7 @@ internal fun rememberLibraryPoiPoints(
 private fun LibraryPoiHeader(
     source: PhoneMapPoiSource,
     categoryId: Int?,
+    showAll: @Composable () -> Unit,
     onBack: () -> Unit,
 ) {
     val path =
@@ -172,43 +176,31 @@ private fun LibraryPoiHeader(
                 current = source.categories.firstOrNull { it.id == parentId }
             }
         }
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = onBack, modifier = Modifier.testTag("library-poi-back")) {
             Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.library_folder_parent))
         }
         Text(
             (listOf(source.fileName.removeSuffix(".poi")) + path).joinToString(" / "),
+            Modifier.weight(1f),
             style = MaterialTheme.typography.titleMedium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
+        showAll()
     }
 }
 
 @Composable
-private fun LibraryPoiShowAllRow(
+private fun LibraryPoiShowAllChip(
     source: PhoneMapPoiSource,
     categoryId: Int?,
     actions: PhoneLibraryActions,
     mapActions: MapToolsPanelActions,
 ) {
     val toggle = source.visibilityState(categoryId)
-    val count = source.visibilityCount(categoryId)
-    val label = stringResource(R.string.library_folder_show_all)
-    Card(Modifier.fillMaxWidth(), colors = libraryRowColors(), border = libraryRowBorder()) {
-        Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            TriStateCheckbox(
-                state = toggle,
-                onClick = { setPoiScopeVisible(source, categoryId, toggle != ToggleableState.On, actions, mapActions) },
-                modifier = Modifier.testTag("library-poi-show-all").semantics { contentDescription = label },
-            )
-            Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-            Text(
-                stringResource(R.string.library_folder_count, count.shown, count.total),
-                style = MaterialTheme.typography.labelLarge,
-                modifier = Modifier.padding(end = 12.dp),
-            )
-        }
+    LibraryShowAllChip(toggle, source.visibilityCount(categoryId), "library-poi-show-all") {
+        setPoiScopeVisible(source, categoryId, toggle != ToggleableState.On, actions, mapActions)
     }
 }
 
@@ -230,7 +222,7 @@ private fun LibraryPoiCategoryRow(
         border = libraryRowBorder(),
         modifier = Modifier.fillMaxWidth().testTag("library-poi-category-${category.id}"),
     ) {
-        Row(Modifier.padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.libraryRowContent(), verticalAlignment = Alignment.CenterVertically) {
             // A leaf's switch is the category's own on/off: POIs hidden one by one inside it only lower
             // its count, so hiding one does not show the category as off nor undo it on the next tap.
             val categoryOn = source.listedScopeShown(category.id)
@@ -305,10 +297,7 @@ private fun LibraryPoiPointRow(
                 .testTag("library-poi-point-${poi.id}")
                 .then(tapModifier),
     ) {
-        Row(
-            Modifier.padding(start = 4.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+        Row(Modifier.libraryRowContent(), verticalAlignment = Alignment.CenterVertically) {
             // Flip at once; the saved state replaces it when the source updates, or puts it back on failure.
             var pending by remember(poi.id, row.shown) { mutableStateOf<Boolean?>(null) }
             Switch(
@@ -327,7 +316,7 @@ private fun LibraryPoiPointRow(
             Spacer(Modifier.width(8.dp))
             LibraryPoiTypeBadge(poi.icon, 28.dp)
             Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
+            Column(Modifier.weight(1f).padding(vertical = 4.dp)) {
                 Text(
                     name,
                     style = MaterialTheme.typography.titleSmall,

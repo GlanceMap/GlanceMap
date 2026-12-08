@@ -33,22 +33,31 @@ data class WatchActivityListRequest(
     val autoImport: Boolean,
 )
 
+/**
+ * [routeSha256s] are the checksums of the watch's other GPX files, the planned routes, so the phone can show which
+ * of its routes the watch holds. A watch from before this field sends none; a phone from before ignores them.
+ */
 data class WatchActivityListResult(
     val requestId: String,
     val activities: List<WatchActivityEntry>,
+    val routeSha256s: List<String> = emptyList(),
 )
 
 /**
  * Line-based wire format for watch activity sync, dependency-free so both apps share it.
  *
  * Phone -> watch [TransferDataLayerContract.PATH_LIST_WATCH_ACTIVITIES]: request id and auto setting.
- * Watch -> phone [TransferDataLayerContract.PATH_LIST_WATCH_ACTIVITIES_RESULT]: one line per recording.
+ * Watch -> phone [TransferDataLayerContract.PATH_LIST_WATCH_ACTIVITIES_RESULT]: one line per recording, then one
+ * `route=` line per planned GPX file with its checksum.
  * Phone -> watch [TransferDataLayerContract.PATH_SEND_WATCH_ACTIVITIES]: the file names to send; the watch
  * sends each one over the existing watch GPX export channel.
  */
 object WatchActivitySyncCodec {
     /** Keeps the reply well inside a Data Layer message. */
     const val MAX_LISTED_ACTIVITIES = 300
+
+    /** A route line is a checksum only, so this many add about 21 KB to the reply. */
+    const val MAX_LISTED_ROUTES = 300
 
     fun encodeListRequest(request: WatchActivityListRequest): ByteArray =
         encodeLines(
@@ -77,7 +86,13 @@ object WatchActivitySyncCodec {
             listOf("id=${encodeText(result.requestId)}") +
                 result.activities
                     .take(MAX_LISTED_ACTIVITIES)
-                    .map { "activity=${encodeEntry(it)}" },
+                    .map { "activity=${encodeEntry(it)}" } +
+                result.routeSha256s
+                    .map(String::lowercase)
+                    .filter(::isSha256)
+                    .distinct()
+                    .take(MAX_LISTED_ROUTES)
+                    .map { "route=$it" },
         )
 
     fun decodeListResult(payload: ByteArray): WatchActivityListResult? =
@@ -86,6 +101,12 @@ object WatchActivitySyncCodec {
             WatchActivityListResult(
                 requestId = values.requiredText("id"),
                 activities = values["activity"].orEmpty().mapNotNull(::decodeEntry),
+                routeSha256s =
+                    values["route"]
+                        .orEmpty()
+                        .map(String::lowercase)
+                        .filter(::isSha256)
+                        .distinct(),
             )
         }.getOrNull()
 
@@ -134,6 +155,10 @@ private fun decodeEntry(encoded: String): WatchActivityEntry? =
             sha256 = fields[6].lowercase(),
         )
     }.getOrNull()
+
+private val SHA256_HEX = Regex("[0-9a-f]{64}")
+
+private fun isSha256(value: String): Boolean = SHA256_HEX.matches(value)
 
 private fun encodeLines(entries: List<String>): ByteArray =
     (listOf("version=$CURRENT_VERSION") + entries)

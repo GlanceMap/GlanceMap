@@ -33,7 +33,7 @@ class RouteLibraryWatchImportTest {
                     requireNotNull(repository.routeDetails(first.route.id)).profile.points,
                     repository.routeMapPoints(first.route.id),
                 )
-                assertTrue(first.route.isFromWatch)
+                assertEquals(sha, first.route.watchSha256)
                 assertEquals(1, repository.load().routes.count { it.sourceExportId == watchRouteExportId(sha) })
                 repository.deleteRoute(first.route.id)
             } finally {

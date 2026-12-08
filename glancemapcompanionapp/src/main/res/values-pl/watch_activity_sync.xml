@@ -21,7 +21,7 @@
     <string name="watch_activity_sync_retry">Spróbuj ponownie</string>
     <string name="watch_activity_sync_refresh">Odśwież</string>
     <string name="watch_activity_sync_empty">Wszystko, co nagrano na zegarku, jest już na tym telefonie.</string>
-    <string name="watch_activity_sync_from_watch">Z zegarka</string>
+    <string name="watch_activity_sync_on_watch">Na zegarku</string>
     <string name="watch_activity_sync_summary">%1$.1f km · %2$s</string>
     <string name="watch_activity_sync_distance">%1$.1f km</string>
     <string name="watch_file_export_ready">%1$s gotowy</string>

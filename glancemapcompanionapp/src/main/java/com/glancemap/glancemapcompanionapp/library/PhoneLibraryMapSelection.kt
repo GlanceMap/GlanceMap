@@ -70,7 +70,7 @@ private fun LibraryMapSectionHeader(
     @StringRes hint: Int,
     trailing: @Composable () -> Unit = {},
 ) {
-    Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(stringResource(title), style = MaterialTheme.typography.titleSmall)
             Text(stringResource(hint), style = MaterialTheme.typography.bodySmall)

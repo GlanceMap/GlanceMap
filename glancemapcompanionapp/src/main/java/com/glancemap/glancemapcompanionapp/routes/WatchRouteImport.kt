@@ -37,10 +37,6 @@ internal fun List<RouteLibraryRoute>.findWatchRoute(sha256: String): RouteLibrar
     return firstOrNull { it.sourceExportId == exportId }
 }
 
-/** Every route with an export id arrived from the watch, including ones imported by hand before sync. */
-internal val RouteLibraryRoute.isFromWatch: Boolean
-    get() = sourceExportId != null
-
 /** The watch file checksum a route was imported from, or null when it did not come from watch sync. */
 internal val RouteLibraryRoute.watchSha256: String?
     get() = sourceExportId?.takeIf { it.startsWith(WATCH_ROUTE_EXPORT_PREFIX) }?.removePrefix(WATCH_ROUTE_EXPORT_PREFIX)

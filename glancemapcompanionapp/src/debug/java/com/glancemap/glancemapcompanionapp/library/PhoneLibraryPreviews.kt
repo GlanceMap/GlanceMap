@@ -319,7 +319,6 @@ private fun previewMapSelectionActions() =
         onSelectFolder = {},
         onRescanFolder = {},
         onClearFolder = {},
-        onOpenTheme = {},
         onOpenSettingsSection = {},
         onSettingsChanged = {},
         onCompassSettingsChanged = {},

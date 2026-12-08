@@ -5,6 +5,7 @@ import android.util.Log
 import com.glancemap.glancemapwearos.presentation.features.gpx.normalizeUserFacingGpxText
 import com.glancemap.glancemapwearos.presentation.features.gpx.parseGpxData
 import com.glancemap.shared.transfer.WatchActivityEntry
+import com.glancemap.shared.transfer.WatchActivityListResult
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -39,8 +40,11 @@ class WatchActivityPhoneSync(
         get() = prefs.getBoolean(KEY_AUTO_IMPORT, false)
         set(value) = prefs.edit().putBoolean(KEY_AUTO_IMPORT, value).apply()
 
-    /** Recordings only, newest first. Checksums and stats are cached per file until it changes. */
-    suspend fun listActivities(): List<WatchActivityEntry> =
+    /**
+     * Recordings, newest first, and the checksums of the other GPX files, so the phone can show which of its
+     * routes the watch holds. Checksums and stats are cached per file until it changes.
+     */
+    suspend fun list(requestId: String): WatchActivityListResult =
         catalogMutex.withLock {
             withContext(Dispatchers.IO) {
                 val files = gpxRepository.listGpxFiles()
@@ -48,7 +52,8 @@ class WatchActivityPhoneSync(
                 val stale =
                     prefs.all.keys.filter { it.startsWith(ENTRY_PREFIX) && it.removePrefix(ENTRY_PREFIX) !in names }
                 if (stale.isNotEmpty()) prefs.edit().apply { stale.forEach(::remove) }.apply()
-                files.mapNotNull { file -> (cached(file) ?: read(file)).entry }
+                val rows = files.map { file -> cached(file) ?: read(file) }
+                WatchActivityListResult(requestId, rows.mapNotNull { it.entry }, rows.mapNotNull { it.routeSha })
             }
         }
 
@@ -76,6 +81,8 @@ class WatchActivityPhoneSync(
     /** A file read before and unchanged since; its entry is null when it is not a recording. */
     private class CatalogRow(
         val entry: WatchActivityEntry?,
+        /** The checksum of a planned route; null for a recording or an unreadable file. */
+        val routeSha: String? = null,
     )
 
     private fun cached(file: File): CatalogRow? =
@@ -89,7 +96,9 @@ class WatchActivityPhoneSync(
     ): CatalogRow? =
         when {
             cached.getLong("modified") != file.lastModified() || cached.getLong("size") != file.length() -> null
-            !cached.getBoolean("activity") -> CatalogRow(null)
+            // A route cached before routes kept their checksum is read again once.
+            !cached.getBoolean("activity") ->
+                cached.optString("sha256").takeIf(String::isNotBlank)?.let { sha -> CatalogRow(null, sha) }
             else ->
                 WatchActivityEntry(
                     fileName = file.name,
@@ -136,6 +145,8 @@ class WatchActivityPhoneSync(
                 .put("modified", modified)
                 .put("size", size)
                 .put("activity", entry != null)
+        val routeSha = if (entry == null) file.sha256() else null
+        routeSha?.let { cached.put("sha256", it) }
         entry?.let {
             cached
                 .put("title", it.title.orEmpty())
@@ -144,7 +155,7 @@ class WatchActivityPhoneSync(
             it.durationSeconds?.let { duration -> cached.put("duration", duration) }
         }
         prefs.edit().putString(ENTRY_PREFIX + file.name, cached.toString()).apply()
-        return CatalogRow(entry)
+        return CatalogRow(entry, routeSha)
     }
 
     private fun File.sha256(): String {

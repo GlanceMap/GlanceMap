@@ -29,7 +29,8 @@ class PhoneLibraryPresetFolderAppearanceTest {
     fun eachPresetFolderHasItsOwnPaletteColourByDefault() {
         val colours = PhoneLibraryPresetFolder.entries.map(PhoneLibraryPresetFolder::defaultTrackColorArgb)
 
-        assertEquals(listOf(PHONE_GPX_ORANGE_ARGB, PHONE_GPX_BLUE_ARGB, PHONE_GPX_RED_ARGB), colours)
+        // In folder order: My creation, Hike, Bike.
+        assertEquals(listOf(PHONE_GPX_RED_ARGB, PHONE_GPX_ORANGE_ARGB, PHONE_GPX_BLUE_ARGB), colours)
         assertEquals(colours.size, colours.toSet().size)
         assertTrue(colours.all { it in PHONE_GPX_COLOR_PALETTE_ARGB && it != general.trackColorArgb })
     }

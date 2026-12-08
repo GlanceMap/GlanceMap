@@ -79,6 +79,13 @@ internal data class WatchActivitySyncUiState(
                 .distinctBy { it.sha }
                 .size
 
+    /** Every GPX file the listed watches hold, recordings and planned routes alike, by checksum. */
+    val watchShas: Set<String>
+        get() =
+            watches.flatMapTo(HashSet()) { watch ->
+                watch.activities.map { it.sha256.lowercase() } + watch.routeSha256s
+            }
+
     /** The same count for one watch, shown on its chip and in the sheet. */
     fun missingCount(watch: WatchActivityWatch?): Int = rowsOf(watch).count(WatchActivityRow::importable)
 

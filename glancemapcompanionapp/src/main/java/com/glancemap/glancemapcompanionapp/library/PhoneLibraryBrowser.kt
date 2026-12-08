@@ -79,6 +79,8 @@ internal data class PhoneLibraryBrowserPresentation(
     val onSort: (PhoneLibrarySort) -> Unit = {},
     /** The open POI category's points, loaded above the list so each is its own lazy row. */
     val poiPoints: PhoneLibraryPoiPoints? = null,
+    /** The keys of the GPX a paired watch holds; their rows show the watch icon. */
+    val onWatchKeys: Set<String> = emptySet(),
 )
 
 internal data class PhoneLibraryBrowserActions(
@@ -115,6 +117,16 @@ internal fun LibraryBrowserList(
     val listState = rememberLazyListState()
     val poiPoints = rememberLibraryPoiPoints(state.filter, browse, mapState, actions)
     val searchFocus = remember { FocusRequester() }
+    val onWatchKeys =
+        rememberLibraryOnWatchKeys(
+            items = browser.allItems.takeIf { state.filter == PhoneLibraryFilter.GPX }.orEmpty(),
+            watchShas =
+                actions.watchSync
+                    ?.state
+                    ?.watchShas
+                    .orEmpty(),
+            routeUri = actions.routeUri,
+        )
     var searchWasOpen by rememberSaveable { mutableStateOf(state.searchOpen) }
     // The search row sits at the top of the list: bring it into view and focus it when it opens.
     LaunchedEffect(state.searchOpen) {
@@ -128,8 +140,8 @@ internal fun LibraryBrowserList(
     LazyColumn(
         Modifier.fillMaxSize().testTag("library-list"),
         state = listState,
-        contentPadding = PaddingValues(vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        contentPadding = PaddingValues(top = 2.dp, bottom = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         libraryBrowserHeaderEntries(state, mapState, mapActions, actions, browser.copy(searchFocus = searchFocus))
         if (state.filter == PhoneLibraryFilter.MAPS) {
@@ -145,7 +157,7 @@ internal fun LibraryBrowserList(
         } else {
             libraryOpenFolderEntries(state, mapState, mapActions, actions, browser)
             libraryFolderEntries(state, mapState, mapActions, actions, browser)
-            libraryEntries(state, mapState, mapActions, actions, browser)
+            libraryEntries(state, mapState, mapActions, actions, browser.copy(onWatchKeys = onWatchKeys))
         }
     }
 }
@@ -230,16 +242,19 @@ private fun LazyListScope.libraryOpenFolderEntries(
     if (folderId != null || state.message != null) {
         item(key = "folders") {
             if (folderId != null) {
-                LibraryFolderHeader(state.organization, folderId, actions) {
-                    browser.navigation.onBrowse(state.organization.parentBrowse(browse))
-                }
+                LibraryFolderHeader(
+                    state.organization,
+                    folderId,
+                    actions,
+                    showAll = {
+                        if (!browser.selection.active) {
+                            val folderItems = state.organization.folderItems(folderId, browser.allItems)
+                            LibraryFolderShowAllChip(folderItems, mapState, mapActions)
+                        }
+                    },
+                ) { browser.navigation.onBrowse(state.organization.parentBrowse(browse)) }
             }
             LibraryMessage(state)
-        }
-    }
-    if (folderId != null && !browser.selection.active) {
-        item(key = "folder-show-all") {
-            LibraryFolderShowAllRow(state.organization.folderItems(folderId, browser.allItems), mapState, mapActions)
         }
     }
 }

@@ -3,7 +3,6 @@ package com.glancemap.glancemapwearos.core.service.transfer.datalayer
 import android.util.Log
 import com.glancemap.glancemapwearos.core.service.transfer.contract.TransferConstants
 import com.glancemap.glancemapwearos.data.repository.WatchActivityPhoneSync
-import com.glancemap.shared.transfer.WatchActivityListResult
 import com.glancemap.shared.transfer.WatchActivitySyncCodec
 import com.google.android.gms.wearable.MessageEvent
 import kotlinx.coroutines.CoroutineScope
@@ -42,7 +41,7 @@ internal class DataLayerWatchActivityRequestHandler(
         val sync = sync()
         sync.autoImport = request.autoImport
         scope().launch(Dispatchers.IO) {
-            val reply = WatchActivityListResult(request.requestId, sync.listActivities())
+            val reply = sync.list(request.requestId)
             runCatching {
                 sendMessage(
                     messageEvent.sourceNodeId,

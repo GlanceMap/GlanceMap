@@ -65,6 +65,40 @@ class WatchActivitySyncCodecTest {
     }
 
     @Test
+    fun `list result carries the planned routes' checksums once each and lowercased`() {
+        val route = "A".repeat(64)
+        val other = "0123456789abcdef".repeat(4)
+        val result = WatchActivityListResult("r", listOf(activity), listOf(route, other, route.lowercase(), "short"))
+
+        val decoded = codec.decodeListResult(codec.encodeListResult(result))
+
+        assertEquals(listOf("a".repeat(64), other), decoded?.routeSha256s)
+        assertEquals(1, decoded?.activities?.size)
+    }
+
+    @Test
+    fun `a reply from a watch without route lines lists no routes`() {
+        val encoded = String(codec.encodeListResult(WatchActivityListResult("r", listOf(activity))))
+
+        assertEquals(false, encoded.contains("route="))
+        assertEquals(emptyList<String>(), codec.decodeListResult(encoded.toByteArray())?.routeSha256s)
+    }
+
+    @Test
+    fun `a full reply stays inside a Data Layer message`() {
+        val activities =
+            List(codec.MAX_LISTED_ACTIVITIES) {
+                activity.copy(fileName = "Recording-2026-11-23-$it ${"x".repeat(40)}.gpx", sha256 = "f".repeat(64))
+            }
+        val routes = List(codec.MAX_LISTED_ROUTES + 10) { "%064x".format(it) }
+
+        val encoded = codec.encodeListResult(WatchActivityListResult("r", activities, routes))
+
+        assertEquals(codec.MAX_LISTED_ROUTES, codec.decodeListResult(encoded)?.routeSha256s?.size)
+        assertEquals(true, encoded.size < DATA_LAYER_MESSAGE_LIMIT_BYTES)
+    }
+
+    @Test
     fun `send request round trips file names once each`() {
         val names = listOf("a b.gpx", "Recording=1.gpx", "a b.gpx", "")
 
@@ -80,5 +114,10 @@ class WatchActivitySyncCodecTest {
         assertNull(codec.decodeListRequest("version=1\nauto=1".toByteArray()))
         assertNull(codec.decodeListResult("version=9\nid=YQ".toByteArray()))
         assertNull(codec.decodeSendRequest(byteArrayOf()))
+    }
+
+    private companion object {
+        // MessageClient refuses payloads over 100 KB.
+        const val DATA_LAYER_MESSAGE_LIMIT_BYTES = 100 * 1024
     }
 }

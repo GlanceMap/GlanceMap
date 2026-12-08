@@ -37,7 +37,7 @@
     <string name="watch_activity_sync_retry">Try again</string>
     <string name="watch_activity_sync_refresh">Refresh</string>
     <string name="watch_activity_sync_empty">Everything recorded on your watch is on this phone.</string>
-    <string name="watch_activity_sync_from_watch">From watch</string>
+    <string name="watch_activity_sync_on_watch">On watch</string>
     <string name="watch_activity_sync_summary">%1$.1f km · %2$s</string>
     <string name="watch_activity_sync_distance">%1$.1f km</string>
     <string name="watch_file_export_ready">%1$s ready</string>

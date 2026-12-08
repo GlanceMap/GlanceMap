@@ -135,7 +135,6 @@ private fun libraryTestMapSelectionActions(state: MutableState<MapToolsPanelStat
         onSelectFolder = {},
         onRescanFolder = {},
         onClearFolder = {},
-        onOpenTheme = {},
         onOpenSettingsSection = {},
         onSettingsChanged = {},
         onCompassSettingsChanged = {},

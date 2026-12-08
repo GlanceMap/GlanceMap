@@ -78,6 +78,16 @@ an icon. `<cmt>` is read as the description when there is no `<desc>`, and the
 waypoint's own type decides its OSM tag before its free text. Re-importing a file
 replaces it and resets its switches, because its ids may have changed.
 
+POI settings › POI sources can also link a storage folder, like the map and GPX
+folders (`PhonePoiFolderSource`, `MapToolPoiFolderSettings.kt`). It is an import
+source: opening the page, choosing the folder and Rescan pass each new or changed
+`.poi` and `.geojson` file in it (direct children only) through the same file
+import, then refresh the map's POI sources. A file is skipped while its size and
+date match its last import and its POI file still exists. GPX files stay with the
+GPX folder, whose waypoints already reach the POIs. A file removed from the folder
+stays among the phone's POI files until deleted there, and clearing the folder
+keeps the imported files.
+
 The POI import dialog (`refuges/RefugesImportDialog`) owns the form state: watch, source, area
 method, bbox, file name and the selected types. Its parts live beside it:
 `PoiImportSelectionChips.kt` (preset chips and type or category checkboxes),

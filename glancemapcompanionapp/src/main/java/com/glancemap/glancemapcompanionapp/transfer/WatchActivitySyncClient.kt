@@ -20,11 +20,12 @@ import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.UUID
 
-/** One paired watch and the recordings it listed. */
+/** One paired watch, the recordings it listed and the checksums of its other GPX files. */
 internal data class WatchActivityWatch(
     val id: String,
     val name: String,
     val activities: List<WatchActivityEntry>,
+    val routeSha256s: Set<String> = emptySet(),
 )
 
 /**
@@ -97,11 +98,9 @@ internal class WatchActivitySyncClient(
                     WatchActivitySyncCodec.encodeListRequest(WatchActivityListRequest(requestId, autoImport)),
                 ).await()
             val result = withTimeoutOrNull(LIST_TIMEOUT_MS) { reply.await() }
-            PhoneTransferDiagnostics.log(
-                LOG,
-                "list reply watch=${node.id.take(ID_CHARS)} activities=${result?.activities?.size ?: "timeout"}",
-            )
-            result?.let { WatchActivityWatch(node.id, node.displayName, it.activities) }
+            val counts = result?.let { "activities=${it.activities.size} routes=${it.routeSha256s.size}" }
+            PhoneTransferDiagnostics.log(LOG, "list reply watch=${node.id.take(ID_CHARS)} ${counts ?: "timeout"}")
+            result?.let { WatchActivityWatch(node.id, node.displayName, it.activities, it.routeSha256s.toSet()) }
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {

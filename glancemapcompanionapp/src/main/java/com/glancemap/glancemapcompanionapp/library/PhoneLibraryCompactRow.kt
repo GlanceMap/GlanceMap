@@ -21,10 +21,15 @@ import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceSessionStore
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsPanelActions
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsPanelState
-import com.glancemap.glancemapcompanionapp.routes.isFromWatch
 
 private val LIBRARY_ROW_BUTTON_SIZE = 48.dp
-private val LIBRARY_ROW_HEIGHT = 64.dp
+private val LIBRARY_ROW_HEIGHT = 52.dp
+
+/** The content of a Library list row: routes, POI files, categories and POIs, folders and offline maps. */
+internal fun Modifier.libraryRowContent(): Modifier {
+    val tall = fillMaxWidth().heightIn(min = LIBRARY_ROW_HEIGHT)
+    return tall.padding(horizontal = 4.dp, vertical = 2.dp)
+}
 
 /**
  * The map toggle leads, Start and the menu trail. The title stays compact while route stats may wrap.
@@ -42,7 +47,7 @@ internal fun LibraryCompactRow(
     val guided = item.isNavigableGpx() && guidance.session?.trackId == item.key
     val selecting = row.selected != null
     Row(
-        Modifier.fillMaxWidth().heightIn(min = LIBRARY_ROW_HEIGHT).padding(horizontal = 4.dp, vertical = 4.dp),
+        Modifier.libraryRowContent(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (selecting) {
@@ -60,12 +65,15 @@ internal fun LibraryCompactRow(
         }
         Spacer(Modifier.width(8.dp))
         Column(Modifier.weight(1f)) {
-            Text(
-                item.title,
-                style = MaterialTheme.typography.titleMedium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                if (row.onWatch) LibraryOnWatchIcon(item)
+                Text(
+                    item.title,
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
             LibraryCompactDetails(row, visibility, !state.gpx.sourcesReady)
         }
         if (!selecting) {
@@ -100,7 +108,6 @@ private fun LibraryCompactDetails(
                 spokenSummary = libraryItemSummary(item),
                 modifier = Modifier.weight(1f, fill = false),
             )
-            LibraryFromWatchIcon(item)
         }
         return
     }
@@ -121,18 +128,16 @@ private fun LibraryCompactDetails(
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f, fill = false),
         )
-        if (status == null) LibraryFromWatchIcon(item)
     }
 }
 
+/** Leads the title of a GPX that a paired watch holds, whether it was recorded there or sent to it. */
 @Composable
-private fun LibraryFromWatchIcon(item: PhoneLibraryItem) {
-    if (item is PhoneLibraryItem.Gpx && item.route.isFromWatch) {
-        Icon(
-            Icons.Filled.Watch,
-            contentDescription = stringResource(R.string.watch_activity_sync_from_watch),
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(14.dp).testTag("library-from-watch-${item.key}"),
-        )
-    }
+private fun LibraryOnWatchIcon(item: PhoneLibraryItem) {
+    Icon(
+        Icons.Filled.Watch,
+        contentDescription = stringResource(R.string.watch_activity_sync_on_watch),
+        tint = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.size(18.dp).testTag("library-on-watch-${item.key}"),
+    )
 }

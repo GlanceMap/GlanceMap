@@ -20,7 +20,7 @@
     <string name="watch_activity_sync_retry">Réessayer</string>
     <string name="watch_activity_sync_refresh">Actualiser</string>
     <string name="watch_activity_sync_empty">Tout ce qui a été enregistré sur votre montre est sur ce téléphone.</string>
-    <string name="watch_activity_sync_from_watch">Depuis la montre</string>
+    <string name="watch_activity_sync_on_watch">Sur la montre</string>
     <string name="watch_activity_sync_summary">%1$.1f km · %2$s</string>
     <string name="watch_activity_sync_distance">%1$.1f km</string>
     <string name="watch_file_export_ready">%1$s prêt</string>

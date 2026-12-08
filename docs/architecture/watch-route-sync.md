@@ -17,8 +17,8 @@ A verified file is imported straight into the route library with
 `RouteLibraryRepository.importWatchRoute`. The route's export id is
 `watch:<sha256>`, so a file the watch sends again is recognised and not stored
 twice. GlanceMap recording metadata marks the route as a recording; any other
-GPX becomes a planned route. Every route with an export id is labelled
-"From watch", including routes imported by hand before automatic import.
+GPX becomes a planned route. The Library marks a route by whether a watch still
+holds it (see "On the watch" below), not by where it came from.
 
 After a successful import the received copy is deleted, so the route library
 holds the only copy. Files are no longer copied to Downloads; the notification's
@@ -42,7 +42,10 @@ line-based format shared by both apps:
   the setting and replies on `PATH_LIST_WATCH_ACTIVITIES_RESULT` with up to 300
   recordings: file name, title, save time, distance, duration, size and SHA-256.
   Checksums and stats are cached per file until its modification time or size
-  changes, so only new files are parsed. Planned routes are left out.
+  changes, so only new files are parsed. The watch's other GPX files, the
+  planned routes, follow as `route=` lines carrying only their SHA-256 (up to
+  300, about 21 KB). An older phone ignores those lines and an older watch
+  sends none, so either app can be updated first.
 - `PATH_SEND_WATCH_ACTIVITIES` (phone to watch) names the files to send. The
   watch sends them one after another through the existing watch GPX export
   channel, so the import above verifies, imports and deduplicates them as
@@ -66,8 +69,21 @@ row shows that it could not be saved, ready to retry; the other recordings in th
 same request carry on. A retry's timeout is not cut short by an earlier request's. With two or more paired watches, the sheet
 shows one chip per watch with what it still holds for this phone, and imports
 are asked from the watch they were listed on. The banner counts every watch,
-and a recording held by two watches counts once. Routes that came from the watch carry a
-watch icon in their stats line.
+and a recording held by two watches counts once.
+
+## On the watch
+
+A Library GPX that a listed watch holds shows a watch icon before its name
+("On watch"), whether it was recorded there or sent to it. The phone sends a GPX
+unchanged and the watch verifies its checksum on arrival, so a Library GPX is on
+the watch when its SHA-256 is among the listed recordings and routes
+(`WatchActivitySyncUiState.watchShas`). A route imported from the watch is first
+matched by the checksum in its export id; other GPX are hashed
+(`rememberLibraryOnWatchKeys`), once per file version for the app's lifetime:
+a saved route's id, file and summary, a received file's export id, or a folder
+document's size and modification time. Nothing is hashed until a watch has
+listed its files. The icon follows the last list, so a route deleted on the
+watch loses it the next time the Library lists the watch.
 
 **Import new activities automatically** (on by default) has two halves. The
 watch sends each recording right after it is saved, through
