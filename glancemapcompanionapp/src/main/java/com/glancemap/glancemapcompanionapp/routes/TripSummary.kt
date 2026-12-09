@@ -2,20 +2,14 @@ package com.glancemap.glancemapcompanionapp.routes
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Backpack
 import androidx.compose.material.icons.filled.Map
-import androidx.compose.material.icons.filled.Restaurant
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -24,7 +18,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -33,46 +26,46 @@ import com.glancemap.glancemapcompanionapp.R
 import kotlin.math.roundToInt
 
 /**
- * The trip's totals under its title: the walk as one small line, then a row of chips. Plan on map comes
- * first, then what is still to plan (it opens the first day with something missing), the food per hiker (how
- * it splits into hiking and resting) and the meals to pack (their split). A chip with nothing to count is left out.
+ * The trip's header under its title, laid out the same whatever is filled in: the walk as one line, a full-width
+ * Plan on map, then always three tiles. Meals and Nights are amber while something is left to plan or book and
+ * green once done; Food is the energy per hiker. Meals opens the first day with a meal to plan, then the meals to
+ * pack; Nights the first day with a night to plan or book; Food how the energy splits.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun TripSummary(
     totals: TripTotals,
+    targets: TripSummaryTargets,
     onPlanOnMap: (() -> Unit)?,
-    onOpenToPlan: (() -> Unit)?,
+    onOpenDay: (String) -> Unit,
 ) {
     var mealsOpen by rememberSaveable { mutableStateOf(false) }
     var foodInfoOpen by rememberSaveable { mutableStateOf(false) }
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             tripStatsLine(totals.distanceMeters, totals.ascentMeters, totals.descentMeters, totals.walkingSeconds),
             Modifier.testTag("trip-stats"),
-            style = MaterialTheme.typography.bodySmall,
+            style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            onPlanOnMap?.let { plan ->
-                SummaryChip(stringResource(R.string.recap_plan_on_map), Icons.Default.Map, onClick = plan)
-            }
-            TripOutstanding(totals) { onOpenToPlan?.invoke() }
-            totals.foodKcal.takeIf { it > 0.0 }?.let { kcal ->
-                SummaryChip(
-                    stringResource(R.string.recap_kcal_per_hiker, kcal.toKcalText()),
-                    Icons.Default.Restaurant,
-                    Modifier.testTag("trip-food"),
-                ) { foodInfoOpen = true }
-            }
-            totals.packedMeals.takeIf { it > 0 }?.let { meals ->
-                SummaryChip(
-                    pluralStringResource(R.plurals.recap_meals_to_pack_count, meals, meals),
-                    Icons.Default.Backpack,
-                    Modifier.testTag("trip-meals"),
-                ) { mealsOpen = !mealsOpen }
+        totals.missingRoutes.takeIf { it > 0 }?.let { missing ->
+            Text(
+                pluralStringResource(R.plurals.trip_routes_missing, missing, missing),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
+        onPlanOnMap?.let { plan ->
+            OutlinedButton(onClick = plan, modifier = Modifier.fillMaxWidth().testTag("trip-plan-on-map")) {
+                Icon(Icons.Default.Map, contentDescription = null)
+                Text(stringResource(R.string.recap_plan_on_map), Modifier.padding(start = 8.dp))
             }
         }
+        TripSummaryTiles(
+            totals = totals,
+            targets = targets,
+            onOpenDay = onOpenDay,
+            onToggleMeals = { mealsOpen = !mealsOpen },
+        ) { foodInfoOpen = true }
         if (mealsOpen && totals.packedMeals > 0) {
             Text(
                 stringResource(
@@ -103,21 +96,6 @@ internal fun tripStatsLine(
     "${distanceMeters.toTripPlanDistance()} · ↑${ascentMeters.roundToInt()} ↓${descentMeters.roundToInt()} m · " +
         walkingSeconds.toTripPlanDuration()
 
-@Composable
-private fun SummaryChip(
-    label: String,
-    icon: ImageVector,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit,
-) {
-    AssistChip(
-        onClick = onClick,
-        label = { Text(label) },
-        modifier = modifier,
-        leadingIcon = { Icon(icon, null, Modifier.size(AssistChipDefaults.IconSize)) },
-    )
-}
-
 /** The trip's food energy per hiker split into hiking and resting, and how both are estimated. */
 @Composable
 private fun TripOverviewEnergyDialog(
@@ -143,54 +121,5 @@ private fun TripOverviewEnergyDialog(
         confirmButton = {
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_action_ok)) }
         },
-    )
-}
-
-/**
- * "⚠ 1 route missing · 4 meals · 2 nights to plan · 1 night to book ›" in amber; nothing once the plan is
- * complete.
- */
-@Composable
-private fun TripOutstanding(
-    totals: TripTotals,
-    onOpen: () -> Unit,
-) {
-    val toPlan =
-        listOfNotNull(
-            totals.unplannedMeals.takeIf { it > 0 }?.let {
-                pluralStringResource(R.plurals.recap_meal_count, it, it)
-            },
-            totals.unplannedNights.takeIf { it > 0 }?.let {
-                pluralStringResource(R.plurals.recap_night_count, it, it)
-            },
-        ).takeIf { it.isNotEmpty() }?.let { stringResource(R.string.recap_to_plan, it.joinToString(" · ")) }
-    val parts =
-        listOfNotNull(
-            totals.missingRoutes.takeIf { it > 0 }?.let {
-                pluralStringResource(R.plurals.trip_routes_missing, it, it)
-            },
-            toPlan,
-            totals.unbookedNights.takeIf { it > 0 }?.let {
-                pluralStringResource(R.plurals.recap_nights_to_book_count, it, it)
-            },
-        )
-    if (parts.isEmpty()) return
-    val colors = MaterialTheme.colorScheme
-    AssistChip(
-        onClick = onOpen,
-        label = { Text(parts.joinToString(" · ")) },
-        modifier = Modifier.testTag("trip-outstanding"),
-        leadingIcon = { Icon(Icons.Default.Warning, null, Modifier.size(AssistChipDefaults.IconSize)) },
-        trailingIcon = {
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, Modifier.size(AssistChipDefaults.IconSize))
-        },
-        colors =
-            AssistChipDefaults.assistChipColors(
-                containerColor = colors.tertiaryContainer,
-                labelColor = colors.onTertiaryContainer,
-                leadingIconContentColor = colors.onTertiaryContainer,
-                trailingIconContentColor = colors.onTertiaryContainer,
-            ),
-        border = null,
     )
 }

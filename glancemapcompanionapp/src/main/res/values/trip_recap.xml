@@ -97,24 +97,6 @@
     <string name="day_weather_from">Forecast from %1$s</string>
     <string name="day_weather_add_date">Add a date for the forecast</string>
     <string name="day_weather_wet_from">%1$s from %2$s</string>
-    <string name="recap_kcal_per_hiker">≈ %1$s kcal / hiker</string>
-    <string name="recap_to_plan">%1$s to plan</string>
-    <plurals name="recap_meal_count">
-        <item quantity="one">%1$d meal</item>
-        <item quantity="other">%1$d meals</item>
-    </plurals>
-    <plurals name="recap_night_count">
-        <item quantity="one">%1$d night</item>
-        <item quantity="other">%1$d nights</item>
-    </plurals>
-    <plurals name="recap_meals_to_pack_count">
-        <item quantity="one">%1$d meal to pack</item>
-        <item quantity="other">%1$d meals to pack</item>
-    </plurals>
-    <plurals name="recap_nights_to_book_count">
-        <item quantity="one">%1$d night to book</item>
-        <item quantity="other">%1$d nights to book</item>
-    </plurals>
     <string name="day_sheet_meal_to_plan">To plan</string>
     <string name="day_sheet_night">Night</string>
     <string name="day_sheet_night_other">Other</string>
@@ -128,4 +110,26 @@
     <string name="day_sheet_move_earlier">Move earlier</string>
     <string name="day_sheet_move_later">Move later</string>
     <string name="day_sheet_remove_day">Remove day</string>
+    <string name="trip_reset_food_nights">Reset food and nights</string>
+    <string name="trip_reset_food_nights_title">Reset food and nights?</string>
+    <string name="trip_reset_food_nights_message">Clears the meals and the night (type, booking and place) of every day. Start times, breaks, notes, done days, days off, stops and GPX files stay.</string>
+    <string name="trip_reset_food_nights_confirm">Reset</string>
+    <string name="trip_tile_meals">Meals</string>
+    <string name="trip_tile_nights">Nights</string>
+    <string name="trip_tile_food">Food</string>
+    <string name="trip_tile_nothing_to_pack">Nothing to pack</string>
+    <string name="trip_tile_all_booked">All booked</string>
+    <string name="trip_tile_per_hiker">per hiker</string>
+    <plurals name="trip_tile_to_plan">
+        <item quantity="one">%1$d to plan</item>
+        <item quantity="other">%1$d to plan</item>
+    </plurals>
+    <plurals name="trip_tile_to_pack">
+        <item quantity="one">%1$d to pack</item>
+        <item quantity="other">%1$d to pack</item>
+    </plurals>
+    <plurals name="trip_tile_to_book">
+        <item quantity="one">%1$d to book</item>
+        <item quantity="other">%1$d to book</item>
+    </plurals>
 </resources>

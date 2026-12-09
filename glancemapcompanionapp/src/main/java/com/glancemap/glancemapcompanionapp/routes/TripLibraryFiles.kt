@@ -43,6 +43,10 @@ internal data class TripLibraryFolders(
     val poiFolderName: String? = null,
     val routeFolderId: String? = null,
     val poiFolderId: String? = null,
+    /** The trip's day GPX files, which Plan on map turns on. */
+    val dayRouteIds: Set<String> = emptySet(),
+    /** The trip's nights POI file, while its folder is still there. */
+    val nightsPoiFileName: String? = null,
 )
 
 /**
@@ -78,7 +82,15 @@ internal fun TripLibraryLink.folders(organization: PhoneLibraryOrganization): Tr
             days.values.count { organization.entries[tripRouteKey(it.routeId)]?.folderId == folder.id }
         } ?: 0
     val poiFolder = poiFolderId?.let(organization::folder)
-    return TripLibraryFolders(routeFolder?.name, routeFiles, poiFolder?.name, routeFolder?.id, poiFolder?.id)
+    return TripLibraryFolders(
+        routeFolder?.name,
+        routeFiles,
+        poiFolder?.name,
+        routeFolder?.id,
+        poiFolder?.id,
+        dayRouteIds = days.values.mapTo(LinkedHashSet(), TripLibraryDayFile::routeId),
+        nightsPoiFileName = poiFileName?.takeIf { poiFolder != null },
+    )
 }
 
 /** A night's finish as a POI, named after its overnight stop, or "Night N" when the plan names none. */

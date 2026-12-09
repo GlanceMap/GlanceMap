@@ -51,4 +51,22 @@
     <string name="live_tracking_diagnostics_title">Debug-Diagnostik</string>
     <string name="library_mission_day">Tag %1$d · %2$s</string>
     <string name="library_mission_night">Nacht %1$d</string>
+    <string name="recap_kcal_per_hiker">≈ %1$s kcal / Person</string>
+    <string name="recap_to_plan">%1$s zu planen</string>
+    <plurals name="recap_meal_count">
+        <item quantity="one">%1$d Mahlzeit</item>
+        <item quantity="other">%1$d Mahlzeiten</item>
+    </plurals>
+    <plurals name="recap_night_count">
+        <item quantity="one">%1$d Nacht</item>
+        <item quantity="other">%1$d Nächte</item>
+    </plurals>
+    <plurals name="recap_meals_to_pack_count">
+        <item quantity="one">%1$d Mahlzeit einzupacken</item>
+        <item quantity="other">%1$d Mahlzeiten einzupacken</item>
+    </plurals>
+    <plurals name="recap_nights_to_book_count">
+        <item quantity="one">%1$d Nacht zu buchen</item>
+        <item quantity="other">%1$d Nächte zu buchen</item>
+    </plurals>
 </resources>

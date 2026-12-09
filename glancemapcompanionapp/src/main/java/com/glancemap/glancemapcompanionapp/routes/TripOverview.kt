@@ -2,6 +2,7 @@ package com.glancemap.glancemapcompanionapp.routes
 
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxOverlay
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapRouteBounds
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapRouteSegment
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPointSelectionMarker
@@ -27,6 +28,8 @@ internal data class TripOverviewMapLayer(
     val focusKey: String? = null,
     /** The night being dragged on the trip profile; the map keeps it centred, like the Hike cursor. */
     val follow: PhoneMapCoordinate? = null,
+    /** Set by Plan on map: the camera fits this box instead of moving to [focus]. */
+    val fitBounds: PhoneMapRouteBounds? = null,
 ) {
     val markers: List<PhoneMapPointSelectionMarker> get() = dayMarkers.map { it.second }
 

@@ -27,20 +27,26 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 
-/** Trip-level actions live once in the top bar instead of on every day. */
+/**
+ * Trip-level actions live once in the top bar instead of on every day. Reset food and nights asks first; the
+ * menu owns that question.
+ */
 @Composable
 internal fun TripMenu(
     onEdit: () -> Unit,
     onLoadRoute: () -> Unit,
     onDuplicate: () -> Unit,
+    onResetFoodAndNights: () -> Unit,
     onDelete: () -> Unit,
 ) {
     var open by remember { mutableStateOf(false) }
+    var confirmReset by rememberSaveable { mutableStateOf(false) }
     val choose: (() -> Unit) -> Unit = { action ->
         open = false
         action()
@@ -60,10 +66,24 @@ internal fun TripMenu(
                 onClick = { choose(onDuplicate) },
             )
             DropdownMenuItem(
+                text = { Text(stringResource(R.string.trip_reset_food_nights)) },
+                onClick = { choose { confirmReset = true } },
+                modifier = Modifier.testTag("trip-reset-food-nights"),
+            )
+            DropdownMenuItem(
                 text = { Text(stringResource(R.string.trip_delete), color = MaterialTheme.colorScheme.error) },
                 onClick = { choose(onDelete) },
             )
         }
+    }
+    if (confirmReset) {
+        TripResetFoodAndNightsDialog(
+            onDismiss = { confirmReset = false },
+            onReset = {
+                confirmReset = false
+                onResetFoodAndNights()
+            },
+        )
     }
 }
 

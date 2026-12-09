@@ -206,7 +206,7 @@ internal fun FilePickerScreen(
         }
     val openTripOnMap: (Trip, String?) -> Unit = { trip, dayId ->
         hikeController.openTrip(trip.id, trip.name)
-        tripMap.tabDayId = dayId
+        tripMap.open(trip.id, dayId)
         libraryMapTool = MapTool.HIKE
         activeHomeArea = CompanionHomeArea.MAP
     }

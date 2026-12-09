@@ -15,6 +15,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeViewModel
 import com.glancemap.glancemapcompanionapp.routes.TripArrivalPickState
+import com.glancemap.glancemapcompanionapp.routes.TripMapRevealEffect
 import com.glancemap.glancemapcompanionapp.routes.TripNightMapPickEffect
 import com.glancemap.glancemapcompanionapp.routes.TripNightMapPickState
 import com.glancemap.glancemapcompanionapp.routes.TripNightPreview
@@ -23,12 +24,14 @@ import com.glancemap.glancemapcompanionapp.routes.TripOverviewMapLayer
 import com.glancemap.glancemapcompanionapp.routes.TripOverviewPanel
 import com.glancemap.glancemapcompanionapp.routes.TripPlanUiState
 import com.glancemap.glancemapcompanionapp.routes.TripPlanViewModel
+import com.glancemap.glancemapcompanionapp.routes.TripWholeTripRequest
 import com.glancemap.glancemapcompanionapp.routes.rememberTripArrivalPickState
 import com.glancemap.glancemapcompanionapp.routes.rememberTripNightMapPickState
 import com.glancemap.glancemapcompanionapp.routes.toUpdate
 import com.glancemap.glancemapcompanionapp.routes.tripMapLayer
 import com.glancemap.glancemapcompanionapp.routes.tripStages
 import com.glancemap.glancemapcompanionapp.routes.withSelectedNight
+import com.glancemap.glancemapcompanionapp.routes.withWholeTripFit
 import kotlinx.coroutines.flow.first
 
 /**
@@ -42,6 +45,19 @@ internal class TripMapState(
     val nightPick: TripNightMapPickState,
 ) {
     var tabDayId by tabDayIdState
+
+    /** The newest Plan on map of a whole trip: its GPX and nights go on and the camera fits it. */
+    var wholeTrip by mutableStateOf<TripWholeTripRequest?>(null)
+        private set
+
+    /** Opens the Trip tab on [dayId], or on the whole trip when null. */
+    fun open(
+        tripId: String,
+        dayId: String?,
+    ) {
+        tabDayId = dayId
+        wholeTrip = if (dayId == null) TripWholeTripRequest(tripId, (wholeTrip?.token ?: 0) + 1) else null
+    }
 
     // A night dragged on the trip profile moves its moon on the map live. After a drop the preview stays until
     // the saved plan redraws the days, so the moon does not jump back to its old place in between.
@@ -87,14 +103,19 @@ internal fun rememberTripMapLayer(
         state.nightMoveSaving = false
         state.nightPreview = null
     }
-    return remember(baseLayer, state.nightPreview, state.nightPick.dayId) {
-        baseLayer?.withNightAt(state.nightPreview)?.withSelectedNight(state.nightPick.dayId)
+    // Plan on map fits the whole trip until the user picks a day.
+    val wholeTrip = state.wholeTrip?.takeIf { it.tripId == tripTabId && state.tabDayId == null }
+    return remember(baseLayer, state.nightPreview, state.nightPick.dayId, wholeTrip) {
+        baseLayer
+            ?.withNightAt(state.nightPreview)
+            ?.withSelectedNight(state.nightPick.dayId)
+            ?.withWholeTripFit(wholeTrip)
     }
 }
 
 /**
- * Runs the Trip tab's picks on the map. The host ends them with [TripMapState.cancelMapPicks] when
- * the map or the tab is left.
+ * Runs the Trip tab's picks on the map, and turns on the trip's Library files after Plan on map. The host ends
+ * the picks with [TripMapState.cancelMapPicks] when the map or the tab is left.
  */
 @Composable
 internal fun TripMapPickEffects(
@@ -103,6 +124,7 @@ internal fun TripMapPickEffects(
     tripPlanViewModel: TripPlanViewModel,
 ) {
     val context = LocalContext.current
+    TripMapRevealEffect(state.wholeTrip)
     TripNightMapPickEffect(
         state = state.nightPick,
         hikeController = hikeController,

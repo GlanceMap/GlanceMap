@@ -55,4 +55,26 @@
     <string name="live_tracking_diagnostics_empty">Aucune requête Arkluz enregistrée pour le moment.</string>
     <string name="library_mission_day">Jour %1$d · %2$s</string>
     <string name="library_mission_night">Nuit %1$d</string>
+    <string name="recap_kcal_per_hiker">≈ %1$s kcal / randonneur</string>
+    <string name="recap_to_plan">%1$s à prévoir</string>
+    <plurals name="recap_meal_count">
+        <item quantity="one">%1$d repas</item>
+        <item quantity="many">%1$d repas</item>
+        <item quantity="other">%1$d repas</item>
+    </plurals>
+    <plurals name="recap_night_count">
+        <item quantity="one">%1$d nuit</item>
+        <item quantity="many">%1$d nuits</item>
+        <item quantity="other">%1$d nuits</item>
+    </plurals>
+    <plurals name="recap_meals_to_pack_count">
+        <item quantity="one">%1$d repas à emporter</item>
+        <item quantity="many">%1$d repas à emporter</item>
+        <item quantity="other">%1$d repas à emporter</item>
+    </plurals>
+    <plurals name="recap_nights_to_book_count">
+        <item quantity="one">%1$d nuit à réserver</item>
+        <item quantity="many">%1$d nuits à réserver</item>
+        <item quantity="other">%1$d nuits à réserver</item>
+    </plurals>
 </resources>

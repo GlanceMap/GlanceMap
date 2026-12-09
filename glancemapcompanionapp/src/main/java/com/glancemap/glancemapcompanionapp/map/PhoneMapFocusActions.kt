@@ -19,6 +19,19 @@ internal class PhoneMapFocusActions(
         ui.value = ui.value.requestSearchTarget(point, bearingDegrees)
     }
 
+    /** Plan on map: the whole trip fills the map, with the GPX and POI layers on so its days and nights show. */
+    fun onTripFit(
+        target: PhoneMapCoordinate,
+        zoom: Double,
+    ) {
+        claimCamera()
+        val shown = ui.value.contentVisibility
+        ui.value =
+            ui.value
+                .copy(contentVisibility = shown.copy(gpxTracks = true, pois = true))
+                .requestTrackTarget(target, zoom, bearingDegrees)
+    }
+
     /** Keeps a dragged Trip night in the middle of the visible map at the user's zoom. */
     fun onTripFollow(
         point: PhoneMapCoordinate,

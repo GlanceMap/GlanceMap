@@ -178,11 +178,16 @@ route files.
   fetched (red when an older saved forecast stands in), a spinner while any day loads. It refreshes
   every day that has a date in forecast range and a weather location; it is user-triggered and is
   the recap's only bulk network action.
-- Under the title, the trip's totals are one small line (distance, up/down, walking time), then a
-  row of chips: **Plan on map**; an amber to-plan chip (routes missing, meals and nights to plan,
-  nights to book) that opens the first day with something missing; food per hiker (tap for hiking +
-  resting); and meals to pack (tap for the meal split). A chip with nothing to count is hidden.
-  Every day's unplanned night counts toward "to plan", the last day's included.
+- The header keeps the same layout whatever is filled in. The top bar holds back, the trip name on
+  one line, the weather icon, ⋮ and close; the dates, days and hikers sit on their own full-width
+  line under it, so the icons never cut them short. Then come the totals line (distance, up/down,
+  walking time), a full-width **Plan on map** button and always three equal tiles: **Meals**
+  (amber "N to plan" while any meal is unplanned, opening the first such day; green with a check
+  once all are planned, showing "N to pack" or "Nothing to pack" and toggling the meal split),
+  **Nights** (amber "N to plan", then "N to book", opening the first day with a night to plan or
+  book; green "All booked" when done) and **Food** (neutral, energy per hiker; tap for hiking +
+  resting). Every day's unplanned night counts toward "to plan", the last day's included. Hiking
+  days still without a GPX show as a small warning line under the totals.
 - It then lists one plain row per day, separated by dividers: the day with a fixed-size weather
   badge (worst sky and temperature range from the saved forecast, "—" without one; the list loads
   nothing itself), a name, stats, meals, night and the day's food energy per hiker. The name line
@@ -195,11 +200,18 @@ route files.
 - Only days off can be reordered: long-press and drag one between hiking days (screen readers get
   move earlier / later actions). Hiking days keep the GPX order, and moving a day off keeps linked
   stages linked; dates follow the new slot.
-- The trip ⋮ menu edits, duplicates or deletes the trip. **Duplicate as scenario** copies
+- The trip ⋮ menu edits, duplicates, resets or deletes the trip. **Duplicate as scenario** copies
   the trip and its days under new IDs (linked stages get a new group, so the copy edits
-  independently) and can drop meals/nights/bookings or notes. Delete removes the trip and its
-  days only. Both keep GPX files in the route library.
-- **Plan on map** opens the trip as a Trip tab in the map's Hike panel. The hike workspace
+  independently) and can drop meals/nights/bookings or notes. **Reset food and nights** asks first,
+  then clears every day's meals and night (type, booking, place name) through the normal day edit,
+  so the Library day files and nights follow as after any edit; start times, breaks, notes, done
+  marks, days off, stops, GPX and weather places stay. Delete removes the trip and its days only.
+  Duplicate and Delete keep GPX files in the route library.
+- **Plan on map** opens the trip as a Trip tab in the map's Hike panel. Opening the whole trip
+  (no day named) also turns on the trip's Library day GPX files and nights POI file and the GPX and
+  POI layers, then fits the camera to every hiking day once the map has a size. This only turns
+  things on: other files keep their switches, and nothing is turned off when the map is left. Picking
+  a day then moves the camera to that day as before. The hike workspace
   stores only the trip ID, its title and whether the tab is selected; while it is selected no
   single route is selected, so the single-route overlay, plan and guidance camera stay out of the
   way. Today's activity and phone guidance are not changed by opening or closing it.

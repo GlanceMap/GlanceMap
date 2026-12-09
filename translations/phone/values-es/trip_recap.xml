@@ -87,28 +87,6 @@
     <string name="day_weather_from">Previsión desde el %1$s</string>
     <string name="day_weather_add_date">Añade una fecha para la previsión</string>
     <string name="day_weather_wet_from">%1$s desde las %2$s</string>
-    <string name="recap_kcal_per_hiker">≈ %1$s kcal / excursionista</string>
-    <string name="recap_to_plan">%1$s por planificar</string>
-    <plurals name="recap_meal_count">
-        <item quantity="one">%1$d comida</item>
-        <item quantity="many">%1$d comidas</item>
-        <item quantity="other">%1$d comidas</item>
-    </plurals>
-    <plurals name="recap_night_count">
-        <item quantity="one">%1$d noche</item>
-        <item quantity="many">%1$d noches</item>
-        <item quantity="other">%1$d noches</item>
-    </plurals>
-    <plurals name="recap_meals_to_pack_count">
-        <item quantity="one">%1$d comida para llevar</item>
-        <item quantity="many">%1$d comidas para llevar</item>
-        <item quantity="other">%1$d comidas para llevar</item>
-    </plurals>
-    <plurals name="recap_nights_to_book_count">
-        <item quantity="one">%1$d noche por reservar</item>
-        <item quantity="many">%1$d noches por reservar</item>
-        <item quantity="other">%1$d noches por reservar</item>
-    </plurals>
     <string name="day_sheet_meal_to_plan">Por planificar</string>
     <string name="day_sheet_night">Noche</string>
     <string name="day_sheet_night_other">Otra</string>
@@ -224,4 +202,29 @@
     <string name="trip_day_finished_description">Día %1$d hecho. Toca para marcarlo como no hecho.</string>
     <string name="trip_rebalance_split">Reparto para reequilibrar</string>
     <string name="trip_rebalance_short">Reequilibrar</string>
+    <string name="trip_reset_food_nights">Restablecer comidas y noches</string>
+    <string name="trip_reset_food_nights_title">¿Restablecer comidas y noches?</string>
+    <string name="trip_reset_food_nights_message">Borra las comidas y la noche (tipo, reserva y lugar) de cada día. Se conservan las horas de salida, pausas, notas, días hechos, días de descanso, paradas y archivos GPX.</string>
+    <string name="trip_reset_food_nights_confirm">Restablecer</string>
+    <string name="trip_tile_meals">Comidas</string>
+    <string name="trip_tile_nights">Noches</string>
+    <string name="trip_tile_food">Comida</string>
+    <string name="trip_tile_nothing_to_pack">Nada que llevar</string>
+    <string name="trip_tile_all_booked">Todo reservado</string>
+    <string name="trip_tile_per_hiker">por senderista</string>
+    <plurals name="trip_tile_to_plan">
+        <item quantity="one">%1$d por planificar</item>
+        <item quantity="many">%1$d por planificar</item>
+        <item quantity="other">%1$d por planificar</item>
+    </plurals>
+    <plurals name="trip_tile_to_pack">
+        <item quantity="one">%1$d para llevar</item>
+        <item quantity="many">%1$d para llevar</item>
+        <item quantity="other">%1$d para llevar</item>
+    </plurals>
+    <plurals name="trip_tile_to_book">
+        <item quantity="one">%1$d por reservar</item>
+        <item quantity="many">%1$d por reservar</item>
+        <item quantity="other">%1$d por reservar</item>
+    </plurals>
 </resources>

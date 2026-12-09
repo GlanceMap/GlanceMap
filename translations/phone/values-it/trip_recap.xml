@@ -87,28 +87,6 @@
     <string name="day_weather_from">Previsioni dal %1$s</string>
     <string name="day_weather_add_date">Aggiungi una data per le previsioni</string>
     <string name="day_weather_wet_from">%1$s dalle %2$s</string>
-    <string name="recap_kcal_per_hiker">≈ %1$s kcal / escursionista</string>
-    <string name="recap_to_plan">%1$s da pianificare</string>
-    <plurals name="recap_meal_count">
-        <item quantity="one">%1$d pasto</item>
-        <item quantity="many">%1$d pasti</item>
-        <item quantity="other">%1$d pasti</item>
-    </plurals>
-    <plurals name="recap_night_count">
-        <item quantity="one">%1$d notte</item>
-        <item quantity="many">%1$d notti</item>
-        <item quantity="other">%1$d notti</item>
-    </plurals>
-    <plurals name="recap_meals_to_pack_count">
-        <item quantity="one">%1$d pasto da portare</item>
-        <item quantity="many">%1$d pasti da portare</item>
-        <item quantity="other">%1$d pasti da portare</item>
-    </plurals>
-    <plurals name="recap_nights_to_book_count">
-        <item quantity="one">%1$d notte da prenotare</item>
-        <item quantity="many">%1$d notti da prenotare</item>
-        <item quantity="other">%1$d notti da prenotare</item>
-    </plurals>
     <string name="day_sheet_meal_to_plan">Da pianificare</string>
     <string name="day_sheet_night">Notte</string>
     <string name="day_sheet_night_other">Altro</string>
@@ -224,4 +202,29 @@
     <string name="trip_day_finished_description">Giorno %1$d fatto. Tocca per segnarlo come non fatto.</string>
     <string name="trip_rebalance_split">Ripartizione per il ribilanciamento</string>
     <string name="trip_rebalance_short">Ribilancia</string>
+    <string name="trip_reset_food_nights">Azzera pasti e notti</string>
+    <string name="trip_reset_food_nights_title">Azzerare pasti e notti?</string>
+    <string name="trip_reset_food_nights_message">Cancella i pasti e la notte (tipo, prenotazione e luogo) di ogni giorno. Orari di partenza, pause, note, giorni fatti, giorni di riposo, tappe e file GPX restano.</string>
+    <string name="trip_reset_food_nights_confirm">Azzera</string>
+    <string name="trip_tile_meals">Pasti</string>
+    <string name="trip_tile_nights">Notti</string>
+    <string name="trip_tile_food">Cibo</string>
+    <string name="trip_tile_nothing_to_pack">Niente da portare</string>
+    <string name="trip_tile_all_booked">Tutto prenotato</string>
+    <string name="trip_tile_per_hiker">per escursionista</string>
+    <plurals name="trip_tile_to_plan">
+        <item quantity="one">%1$d da pianificare</item>
+        <item quantity="many">%1$d da pianificare</item>
+        <item quantity="other">%1$d da pianificare</item>
+    </plurals>
+    <plurals name="trip_tile_to_pack">
+        <item quantity="one">%1$d da portare</item>
+        <item quantity="many">%1$d da portare</item>
+        <item quantity="other">%1$d da portare</item>
+    </plurals>
+    <plurals name="trip_tile_to_book">
+        <item quantity="one">%1$d da prenotare</item>
+        <item quantity="many">%1$d da prenotare</item>
+        <item quantity="other">%1$d da prenotare</item>
+    </plurals>
 </resources>

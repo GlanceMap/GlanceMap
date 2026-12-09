@@ -43,7 +43,7 @@ class TripOverviewSummaryTest {
     }
 
     @Test
-    fun `to plan opens the first day with something missing`() {
+    fun `meals and nights tiles open the first day with a meal or a night left`() {
         val planned =
             TripPlanDay(
                 "planned",
@@ -56,9 +56,38 @@ class TripOverviewSummaryTest {
             )
         val toBook = planned.copy(id = "to-book", dayNumber = 2, booking = TripBooking.TO_BOOK)
         val noRoute = planned.copy(id = "no-route", dayNumber = 3, isRestDay = false)
-        assertEquals("to-book", state(listOf(planned, toBook, noRoute)).firstDayToPlan()?.id)
-        assertEquals("no-route", state(listOf(planned, noRoute)).firstDayToPlan()?.id)
-        assertNull(state(listOf(planned)).firstDayToPlan())
+        val noDinner = planned.copy(id = "no-dinner", dayNumber = 4, dinner = null)
+        val noNight = planned.copy(id = "no-night", dayNumber = 5, overnightType = null)
+        assertEquals(
+            TripSummaryTargets(mealDayId = "no-dinner", nightDayId = "to-book"),
+            state(listOf(planned, toBook, noRoute, noDinner, noNight)).summaryTargets(),
+        )
+        assertEquals("no-night", state(listOf(planned, noNight)).summaryTargets().nightDayId)
+        assertEquals(TripSummaryTargets(), state(listOf(planned, noRoute)).summaryTargets())
+    }
+
+    @Test
+    fun `meals turn done once planned and nights go from to plan to to book to done`() {
+        val planned =
+            TripPlanDay(
+                "planned",
+                1,
+                breakfast = TripMeal.PACK,
+                lunch = TripMeal.PROVIDED,
+                dinner = TripMeal.NOT_NEEDED,
+                overnightType = TripOvernight.REFUGE,
+                booking = TripBooking.BOOKED,
+            )
+        val done = state(listOf(planned)).tripTotals()
+        assertEquals(TripTileStatus.DONE, done.mealsStatus())
+        assertEquals(TripTileStatus.DONE, done.nightsStatus())
+        val toBook = state(listOf(planned.copy(booking = TripBooking.TO_BOOK))).tripTotals()
+        assertEquals(TripTileStatus.TO_BOOK, toBook.nightsStatus())
+        val toPlan =
+            state(listOf(planned.copy(lunch = null), planned.copy(id = "b", dayNumber = 2, overnightType = null)))
+                .tripTotals()
+        assertEquals(TripTileStatus.TO_PLAN, toPlan.mealsStatus())
+        assertEquals(TripTileStatus.TO_PLAN, toPlan.nightsStatus())
     }
 
     @Test

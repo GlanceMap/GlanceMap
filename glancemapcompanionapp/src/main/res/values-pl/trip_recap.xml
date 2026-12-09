@@ -87,32 +87,6 @@
     <string name="day_weather_from">Prognoza od %1$s</string>
     <string name="day_weather_add_date">Dodaj datę, aby zobaczyć prognozę</string>
     <string name="day_weather_wet_from">%1$s od %2$s</string>
-    <string name="recap_kcal_per_hiker">≈ %1$s kcal / osobę</string>
-    <string name="recap_to_plan">%1$s do zaplanowania</string>
-    <plurals name="recap_meal_count">
-        <item quantity="one">%1$d posiłek</item>
-        <item quantity="few">%1$d posiłki</item>
-        <item quantity="many">%1$d posiłków</item>
-        <item quantity="other">%1$d posiłku</item>
-    </plurals>
-    <plurals name="recap_night_count">
-        <item quantity="one">%1$d noc</item>
-        <item quantity="few">%1$d noce</item>
-        <item quantity="many">%1$d nocy</item>
-        <item quantity="other">%1$d nocy</item>
-    </plurals>
-    <plurals name="recap_meals_to_pack_count">
-        <item quantity="one">%1$d posiłek do spakowania</item>
-        <item quantity="few">%1$d posiłki do spakowania</item>
-        <item quantity="many">%1$d posiłków do spakowania</item>
-        <item quantity="other">%1$d posiłku do spakowania</item>
-    </plurals>
-    <plurals name="recap_nights_to_book_count">
-        <item quantity="one">%1$d noc do rezerwacji</item>
-        <item quantity="few">%1$d noce do rezerwacji</item>
-        <item quantity="many">%1$d nocy do rezerwacji</item>
-        <item quantity="other">%1$d nocy do rezerwacji</item>
-    </plurals>
     <string name="day_sheet_meal_to_plan">Do zaplanowania</string>
     <string name="day_sheet_night">Nocleg</string>
     <string name="day_sheet_night_other">Inny</string>
@@ -229,4 +203,32 @@
     <string name="trip_day_finished_description">Dzień %1$d ukończony. Dotknij, aby oznaczyć jako nieukończony.</string>
     <string name="trip_rebalance_split">Podział przy wyrównaniu</string>
     <string name="trip_rebalance_short">Rozłóż ponownie</string>
+    <string name="trip_reset_food_nights">Wyczyść posiłki i noclegi</string>
+    <string name="trip_reset_food_nights_title">Wyczyścić posiłki i noclegi?</string>
+    <string name="trip_reset_food_nights_message">Usuwa posiłki i nocleg (rodzaj, rezerwację i miejsce) każdego dnia. Godziny startu, przerwy, notatki, ukończone dni, dni odpoczynku, postoje i pliki GPX zostają.</string>
+    <string name="trip_reset_food_nights_confirm">Wyczyść</string>
+    <string name="trip_tile_meals">Posiłki</string>
+    <string name="trip_tile_nights">Noclegi</string>
+    <string name="trip_tile_food">Jedzenie</string>
+    <string name="trip_tile_nothing_to_pack">Nic do spakowania</string>
+    <string name="trip_tile_all_booked">Wszystko zarezerwowane</string>
+    <string name="trip_tile_per_hiker">na osobę</string>
+    <plurals name="trip_tile_to_plan">
+        <item quantity="one">%1$d do zaplanowania</item>
+        <item quantity="few">%1$d do zaplanowania</item>
+        <item quantity="many">%1$d do zaplanowania</item>
+        <item quantity="other">%1$d do zaplanowania</item>
+    </plurals>
+    <plurals name="trip_tile_to_pack">
+        <item quantity="one">%1$d do spakowania</item>
+        <item quantity="few">%1$d do spakowania</item>
+        <item quantity="many">%1$d do spakowania</item>
+        <item quantity="other">%1$d do spakowania</item>
+    </plurals>
+    <plurals name="trip_tile_to_book">
+        <item quantity="one">%1$d do zarezerwowania</item>
+        <item quantity="few">%1$d do zarezerwowania</item>
+        <item quantity="many">%1$d do zarezerwowania</item>
+        <item quantity="other">%1$d do zarezerwowania</item>
+    </plurals>
 </resources>

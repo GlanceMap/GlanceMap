@@ -196,20 +196,4 @@ internal fun TripPlanUiState.tripTotals(): TripTotals {
     )
 }
 
-/**
- * The first day the overview's to-plan chip opens: a hiking day without its GPX, a meal or night not planned,
- * or a stay still to book; the same things the chip counts.
- */
-internal fun TripPlanUiState.firstDayToPlan(): TripPlanDay? {
-    val routed = days.mapTo(HashSet()) { it.day.id }
-    return planDays.firstOrNull { day ->
-        val routeMissing = !day.isRestDay && day.id !in routed
-        val toBook = day.booking == TripBooking.TO_BOOK && day.accommodation.isBookable()
-        routeMissing ||
-            toBook ||
-            day.accommodation == TripOvernight.UNPLANNED ||
-            TripMeal.UNPLANNED in day.meals
-    }
-}
-
 internal const val TRIP_DEFAULT_START_TIME = "08:00"

@@ -51,4 +51,30 @@
     <string name="live_tracking_diagnostics_title">Diagnostyka debugowania</string>
     <string name="library_mission_day">Dzień %1$d · %2$s</string>
     <string name="library_mission_night">Noc %1$d</string>
+    <string name="recap_kcal_per_hiker">≈ %1$s kcal / osobę</string>
+    <string name="recap_to_plan">%1$s do zaplanowania</string>
+    <plurals name="recap_meal_count">
+        <item quantity="one">%1$d posiłek</item>
+        <item quantity="few">%1$d posiłki</item>
+        <item quantity="many">%1$d posiłków</item>
+        <item quantity="other">%1$d posiłku</item>
+    </plurals>
+    <plurals name="recap_night_count">
+        <item quantity="one">%1$d noc</item>
+        <item quantity="few">%1$d noce</item>
+        <item quantity="many">%1$d nocy</item>
+        <item quantity="other">%1$d nocy</item>
+    </plurals>
+    <plurals name="recap_meals_to_pack_count">
+        <item quantity="one">%1$d posiłek do spakowania</item>
+        <item quantity="few">%1$d posiłki do spakowania</item>
+        <item quantity="many">%1$d posiłków do spakowania</item>
+        <item quantity="other">%1$d posiłku do spakowania</item>
+    </plurals>
+    <plurals name="recap_nights_to_book_count">
+        <item quantity="one">%1$d noc do rezerwacji</item>
+        <item quantity="few">%1$d noce do rezerwacji</item>
+        <item quantity="many">%1$d nocy do rezerwacji</item>
+        <item quantity="other">%1$d nocy do rezerwacji</item>
+    </plurals>
 </resources>

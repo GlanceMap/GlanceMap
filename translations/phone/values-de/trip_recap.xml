@@ -159,24 +159,6 @@
     <string name="day_weather_from">Vorhersage ab %1$s</string>
     <string name="day_weather_add_date">Datum für die Vorhersage hinzufügen</string>
     <string name="day_weather_wet_from">%1$s ab %2$s</string>
-    <string name="recap_kcal_per_hiker">≈ %1$s kcal / Person</string>
-    <string name="recap_to_plan">%1$s zu planen</string>
-    <plurals name="recap_meal_count">
-        <item quantity="one">%1$d Mahlzeit</item>
-        <item quantity="other">%1$d Mahlzeiten</item>
-    </plurals>
-    <plurals name="recap_night_count">
-        <item quantity="one">%1$d Nacht</item>
-        <item quantity="other">%1$d Nächte</item>
-    </plurals>
-    <plurals name="recap_meals_to_pack_count">
-        <item quantity="one">%1$d Mahlzeit einzupacken</item>
-        <item quantity="other">%1$d Mahlzeiten einzupacken</item>
-    </plurals>
-    <plurals name="recap_nights_to_book_count">
-        <item quantity="one">%1$d Nacht zu buchen</item>
-        <item quantity="other">%1$d Nächte zu buchen</item>
-    </plurals>
     <string name="day_sheet_meal_to_plan">Zu planen</string>
     <string name="day_sheet_night">Nacht</string>
     <string name="day_sheet_night_other">Andere</string>
@@ -409,4 +391,26 @@
     <string name="trip_day_finished_description">Tag %1$d erledigt. Tippen, um ihn wieder als offen zu markieren.</string>
     <string name="trip_rebalance_split">Aufteilung für den Ausgleich</string>
     <string name="trip_rebalance_short">Neu verteilen</string>
+    <string name="trip_reset_food_nights">Essen und Nächte zurücksetzen</string>
+    <string name="trip_reset_food_nights_title">Essen und Nächte zurücksetzen?</string>
+    <string name="trip_reset_food_nights_message">Löscht die Mahlzeiten und die Nacht (Art, Buchung und Ort) aller Tage. Startzeiten, Pausen, Notizen, erledigte Tage, Ruhetage, Etappenziele und GPX-Dateien bleiben erhalten.</string>
+    <string name="trip_reset_food_nights_confirm">Zurücksetzen</string>
+    <string name="trip_tile_meals">Mahlzeiten</string>
+    <string name="trip_tile_nights">Nächte</string>
+    <string name="trip_tile_food">Essen</string>
+    <string name="trip_tile_nothing_to_pack">Nichts einzupacken</string>
+    <string name="trip_tile_all_booked">Alles gebucht</string>
+    <string name="trip_tile_per_hiker">pro Person</string>
+    <plurals name="trip_tile_to_plan">
+        <item quantity="one">%1$d zu planen</item>
+        <item quantity="other">%1$d zu planen</item>
+    </plurals>
+    <plurals name="trip_tile_to_pack">
+        <item quantity="one">%1$d einzupacken</item>
+        <item quantity="other">%1$d einzupacken</item>
+    </plurals>
+    <plurals name="trip_tile_to_book">
+        <item quantity="one">%1$d zu buchen</item>
+        <item quantity="other">%1$d zu buchen</item>
+    </plurals>
 </resources>

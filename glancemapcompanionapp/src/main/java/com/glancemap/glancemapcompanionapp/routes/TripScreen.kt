@@ -188,21 +188,13 @@ internal fun TripPlanScreen(
                         stringResource(R.string.common_back_to_home_content_description),
                     )
                 }
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        if (listVisible) stringResource(R.string.trip_list) else requireNotNull(trip).name,
-                        style = MaterialTheme.typography.titleLarge,
-                    )
-                    if (!listVisible) {
-                        Text(
-                            requireNotNull(trip).tripSchedule(uiState.planDays.size),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                }
+                Text(
+                    if (listVisible) stringResource(R.string.trip_list) else requireNotNull(trip).name,
+                    Modifier.weight(1f),
+                    style = MaterialTheme.typography.titleLarge,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
                 if (!listVisible) {
                     TripOverviewWeatherButton(uiState, onLoadAllWeather)
                     TripMenu(
@@ -218,6 +210,7 @@ internal fun TripPlanScreen(
                             }
                         },
                         onDuplicate = { duplicateTrip = trip },
+                        onResetFoodAndNights = { resetTripFoodAndNights(uiState.planDays, onChangeDay) },
                         onDelete = { deleteTrip = trip },
                     )
                 }
@@ -227,6 +220,8 @@ internal fun TripPlanScreen(
                     }
                 }
             }
+            // On its own line under the icons, so the dates, days and hikers are never cut short.
+            trip?.takeUnless { listVisible }?.let { TripScheduleLine(it.tripSchedule(uiState.planDays.size)) }
         }
         uiState.message?.let { message ->
             Text(message, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
@@ -273,12 +268,13 @@ internal fun TripPlanScreen(
                                 onImportFromStorage = { tripImportLauncher.launch(arrayOf("*/*")) },
                             )
                         }
-                        requireNotNull(trip).notes?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
                         TripSummary(
                             totals = totals,
-                            onPlanOnMap = onOpenOnMap?.let { open -> { open(trip, null) } },
-                            onOpenToPlan = uiState.firstDayToPlan()?.let { first -> { sheetDayId = first.id } },
+                            targets = uiState.summaryTargets(),
+                            onPlanOnMap = onOpenOnMap?.let { open -> { open(requireNotNull(trip), null) } },
+                            onOpenDay = { sheetDayId = it },
                         )
+                        requireNotNull(trip).notes?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
                         TripOverviewProgressLine(uiState)
                     }
                 }
@@ -583,6 +579,16 @@ internal fun TripRoutePicker(
             }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_action_cancel)) } },
+    )
+}
+
+@Composable
+private fun TripScheduleLine(schedule: String) {
+    Text(
+        schedule,
+        Modifier.fillMaxWidth().testTag("trip-schedule"),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }
 

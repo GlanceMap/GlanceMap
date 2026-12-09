@@ -51,4 +51,26 @@
     <string name="live_tracking_diagnostics_title">Diagnósticos de depuración</string>
     <string name="library_mission_day">Día %1$d · %2$s</string>
     <string name="library_mission_night">Noche %1$d</string>
+    <string name="recap_kcal_per_hiker">≈ %1$s kcal / excursionista</string>
+    <string name="recap_to_plan">%1$s por planificar</string>
+    <plurals name="recap_meal_count">
+        <item quantity="one">%1$d comida</item>
+        <item quantity="many">%1$d comidas</item>
+        <item quantity="other">%1$d comidas</item>
+    </plurals>
+    <plurals name="recap_night_count">
+        <item quantity="one">%1$d noche</item>
+        <item quantity="many">%1$d noches</item>
+        <item quantity="other">%1$d noches</item>
+    </plurals>
+    <plurals name="recap_meals_to_pack_count">
+        <item quantity="one">%1$d comida para llevar</item>
+        <item quantity="many">%1$d comidas para llevar</item>
+        <item quantity="other">%1$d comidas para llevar</item>
+    </plurals>
+    <plurals name="recap_nights_to_book_count">
+        <item quantity="one">%1$d noche por reservar</item>
+        <item quantity="many">%1$d noches por reservar</item>
+        <item quantity="other">%1$d noches por reservar</item>
+    </plurals>
 </resources>

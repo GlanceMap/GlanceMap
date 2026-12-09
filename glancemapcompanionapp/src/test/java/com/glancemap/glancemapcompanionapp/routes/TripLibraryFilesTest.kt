@@ -77,8 +77,22 @@ class TripLibraryFilesTest {
     fun aFolderTheUserAlreadyDeletedIsNotOfferedNorDeleted() {
         val withoutRoutes = organization.copy(folders = organization.folders.filterNot { it.id == "routes" })
 
-        assertEquals(TripLibraryFolders(null, 0, "Tour", poiFolderId = "pois"), link.folders(withoutRoutes))
-        assertEquals(TripLibraryFolders("Tour", 2, "Tour", "routes", "pois"), link.folders(organization))
+        val days = setOf("day-1", "day-2")
+        assertEquals(
+            TripLibraryFolders(
+                null,
+                0,
+                "Tour",
+                poiFolderId = "pois",
+                dayRouteIds = days,
+                nightsPoiFileName = "Tour.poi",
+            ),
+            link.folders(withoutRoutes),
+        )
+        assertEquals(
+            TripLibraryFolders("Tour", 2, "Tour", "routes", "pois", days, "Tour.poi"),
+            link.folders(organization),
+        )
         val removal = tripLibraryRemoval(link, TripLibraryDeletion(routeFolder = true), withoutRoutes)
         assertTrue(removal.routeIds.isEmpty() && removal.folderIds.isEmpty())
     }

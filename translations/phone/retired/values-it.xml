@@ -51,4 +51,26 @@
     <string name="live_tracking_diagnostics_title">Diagnostica del debito</string>
     <string name="library_mission_day">Giorno %1$d · %2$s</string>
     <string name="library_mission_night">Notte %1$d</string>
+    <string name="recap_kcal_per_hiker">≈ %1$s kcal / escursionista</string>
+    <string name="recap_to_plan">%1$s da pianificare</string>
+    <plurals name="recap_meal_count">
+        <item quantity="one">%1$d pasto</item>
+        <item quantity="many">%1$d pasti</item>
+        <item quantity="other">%1$d pasti</item>
+    </plurals>
+    <plurals name="recap_night_count">
+        <item quantity="one">%1$d notte</item>
+        <item quantity="many">%1$d notti</item>
+        <item quantity="other">%1$d notti</item>
+    </plurals>
+    <plurals name="recap_meals_to_pack_count">
+        <item quantity="one">%1$d pasto da portare</item>
+        <item quantity="many">%1$d pasti da portare</item>
+        <item quantity="other">%1$d pasti da portare</item>
+    </plurals>
+    <plurals name="recap_nights_to_book_count">
+        <item quantity="one">%1$d notte da prenotare</item>
+        <item quantity="many">%1$d notti da prenotare</item>
+        <item quantity="other">%1$d notti da prenotare</item>
+    </plurals>
 </resources>
