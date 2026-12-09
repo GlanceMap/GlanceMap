@@ -6,6 +6,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.DirectionsBike
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.EditCalendar
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Hiking
 import androidx.compose.material.icons.filled.MoreVert
@@ -14,11 +15,9 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.state.ToggleableState
@@ -102,13 +101,12 @@ private fun LibraryFolderIcon(
     folder: PhoneLibraryFolder,
     trip: Boolean,
 ) {
-    val tripBadge = ImageVector.vectorResource(R.drawable.ic_trip_badge)
     val badge =
         when (folder.preset) {
             PhoneLibraryPresetFolder.ACTIVITY_HIKE -> Icons.Filled.Hiking
             PhoneLibraryPresetFolder.ACTIVITY_BIKE -> Icons.AutoMirrored.Filled.DirectionsBike
             PhoneLibraryPresetFolder.MY_CREATION -> Icons.Filled.Edit
-            null -> tripBadge.takeIf { trip }
+            null -> Icons.Filled.EditCalendar.takeIf { trip }
         }
     Box(Modifier.size(24.dp)) {
         Icon(Icons.Filled.Folder, contentDescription = null)

@@ -14,7 +14,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.EditCalendar
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.AlertDialog
@@ -132,7 +131,7 @@ internal fun PhoneHikeTripDayBar(
 ) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedButton(onClick = onOverview, modifier = Modifier.weight(1f).testTag("hike-trip-overview")) {
-            Icon(Icons.Default.CalendarMonth, null, Modifier.size(18.dp))
+            Icon(Icons.Default.EditCalendar, null, Modifier.size(18.dp))
             Spacer(Modifier.width(6.dp))
             Text(stringResource(R.string.hike_trip_all_days), maxLines = 1)
         }

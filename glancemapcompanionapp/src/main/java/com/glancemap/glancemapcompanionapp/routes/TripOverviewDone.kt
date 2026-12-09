@@ -9,8 +9,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.EditCalendar
 import androidx.compose.material.icons.filled.SportsScore
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -136,7 +136,7 @@ internal fun TripOverviewPlanRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         TextButton(onClick = onOpenPlan, modifier = Modifier.testTag("trip-edit-plan")) {
-            Icon(Icons.Default.CalendarMonth, contentDescription = null, Modifier.size(18.dp))
+            Icon(Icons.Default.EditCalendar, contentDescription = null, Modifier.size(18.dp))
             Text(stringResource(R.string.menu_trip_plan), Modifier.padding(start = 6.dp), maxLines = 1)
         }
         TripRebalanceButton(uiState, onRebalance, Modifier.testTag("trip-rebalance"))

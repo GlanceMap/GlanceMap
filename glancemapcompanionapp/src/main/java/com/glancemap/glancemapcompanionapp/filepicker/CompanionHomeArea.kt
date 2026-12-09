@@ -3,7 +3,7 @@ package com.glancemap.glancemapcompanionapp.filepicker
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.SendToMobile
-import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.EditCalendar
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Route
@@ -26,7 +26,7 @@ internal enum class CompanionHomeArea(
     DISCOVER_ROUTES(R.string.discovery_title, Icons.Filled.Route),
     SEND_TO_WATCH(R.string.transfer_title_send_to_watch, Icons.AutoMirrored.Filled.SendToMobile),
     LIVE_HIKE(R.string.menu_live_hike, Icons.Filled.SpatialTracking),
-    TRIP_PLAN(R.string.menu_trip_plan, Icons.Filled.CalendarMonth),
+    TRIP_PLAN(R.string.menu_trip_plan, Icons.Filled.EditCalendar),
     ROUTE_WEATHER(R.string.menu_route_weather, Icons.Filled.WbCloudy),
     LIVE_TRACKING(R.string.live_tracking_title, Icons.Filled.SpatialTracking),
     SETTINGS(R.string.map_tool_settings_title, Icons.Filled.Settings),

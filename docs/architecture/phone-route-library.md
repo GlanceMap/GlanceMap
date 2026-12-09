@@ -13,8 +13,9 @@ rebuilt on every load rather than read, and cannot be renamed or deleted; their 
 only says so. Their saved name is a fixed English one and the shown name comes from
 the current language, so a user folder of the same name never makes a saved Library
 unreadable: preset folders are left out of the duplicate-name check. The activity
-folders draw a hiking or bike badge on the folder icon. Folders a trip made draw the trip mark
-(`ic_trip_badge`, a route with stops), the heavier form of the trip tab's `ic_trip`.
+folders draw a hiking or bike badge on the folder icon. Folders a trip made draw the trip mark,
+Material's calendar with a pen (`EditCalendar`), the one trip icon used across the app (main menu,
+Activity Trip tab, Plan as a trip).
 
 Routes sort into them on their own (`presetRouteFolder`), computed when the Library is
 read, not saved:

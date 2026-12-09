@@ -3,7 +3,7 @@ package com.glancemap.glancemapcompanionapp.hike
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.EditCalendar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -23,7 +23,7 @@ internal fun PhoneHikeEmptyState(onPlanMultiDayHike: (() -> Unit)?) {
     Text(stringResource(R.string.hike_choose_route), style = MaterialTheme.typography.bodyMedium)
     if (onPlanMultiDayHike != null) {
         OutlinedButton(onClick = onPlanMultiDayHike) {
-            Icon(Icons.Filled.CalendarMonth, contentDescription = null, modifier = Modifier.size(18.dp))
+            Icon(Icons.Filled.EditCalendar, contentDescription = null, modifier = Modifier.size(18.dp))
             Text(stringResource(R.string.trip_empty_title), modifier = Modifier.padding(start = 8.dp))
         }
     }
