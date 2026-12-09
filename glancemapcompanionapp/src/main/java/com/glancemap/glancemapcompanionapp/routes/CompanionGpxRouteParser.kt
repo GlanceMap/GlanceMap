@@ -224,7 +224,7 @@ object CompanionGpxRouteParser {
     private const val LATITUDE_ATTRIBUTE = "lat"
     private const val LONGITUDE_ATTRIBUTE = "lon"
     private const val METADATA_TAG = "metadata"
-    private const val MINIMUM_ROUTE_POINT_COUNT = 2
+    internal const val MINIMUM_ROUTE_POINT_COUNT = 2
     private const val NAME_TAG = "name"
     private const val ROUTE_POINT_TAG = "rtept"
     private const val ROUTE_TAG = "rte"

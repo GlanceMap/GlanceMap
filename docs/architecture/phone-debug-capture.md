@@ -76,6 +76,13 @@ Route points are fetched two at a time, so a slow load shows as several long `ne
 
 `[PhoneMapGpx] event=gpx_load_started|gpx_load_completed` counts the Route Library and GPX-folder sources the map
 reads. A completed load with `skipped_sources` above zero adds `skipped=<kind><index>:<reason>`, for example
-`folder7:no_track:IllegalArgumentException`: `route` or `folder`, the source's position in that load, and
+`folder7:read_error:IOException`: `route` or `folder`, the source's position in that load, and
 `unavailable`, `read_error`, `too_large`, `no_track` (a GPX without a track or route of two points, such as
-waypoints only) or `parse_error`, with the exception class. File names and paths are never logged.
+waypoints only or an empty file; skipped without an exception, so no class follows) or `parse_error`, with the
+exception class. A GPX with only `<rte>` route points loads like a track. File names and paths are never logged.
+
+The map keeps each source's last load and reads a source again only when it changed: a Route Library route when
+its save time (`importedAtMillis`) or Library entry changes, a folder file when its modification time or size
+does (a provider that reports no time means the file is read on every load). Unreadable sources are retried on
+the next load; a readable file without a track stays skipped until it changes. `reused_sources=N` on the
+completed line counts the sources taken over unread.

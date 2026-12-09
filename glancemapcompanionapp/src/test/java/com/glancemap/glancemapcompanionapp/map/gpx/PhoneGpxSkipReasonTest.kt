@@ -25,7 +25,7 @@ class PhoneGpxSkipReasonTest {
     @Test
     fun eachSkippedFileSaysWhyWithoutItsNameOrPath() {
         assertEquals("unavailable", load { null }.skipReason)
-        assertEquals("no_track:IllegalArgumentException", load { bytes(WAYPOINTS_ONLY) }.skipReason)
+        assertEquals("no_track", load { bytes(WAYPOINTS_ONLY) }.skipReason)
         assertTrue(load { bytes("not a GPX") }.skipReason!!.startsWith("parse_error:"))
         assertEquals("read_error:IOException", load { throw IOException("/storage/private/path.gpx") }.skipReason)
         listOf(WAYPOINTS_ONLY, "not a GPX").forEach { content ->
@@ -38,8 +38,39 @@ class PhoneGpxSkipReasonTest {
     fun theCachedMapPathClassifiesLikeTheDirectOne() {
         val cache = PhoneGpxContentCache()
 
-        assertEquals("no_track:IllegalArgumentException", load(cache) { bytes(WAYPOINTS_ONLY) }.skipReason)
+        assertEquals("no_track", load(cache) { bytes(WAYPOINTS_ONLY) }.skipReason)
         assertNotNull(load(cache) { bytes(TRACK) }.item)
+    }
+
+    @Test
+    fun aRouteOnlyGpxLoadsAsATrack() {
+        listOf(null, PhoneGpxContentCache()).forEach { cache ->
+            val load = load(cache) { bytes(ROUTE_ONLY) }
+
+            assertNull(load.skipReason)
+            assertEquals(3, load.item?.track?.points?.size)
+            assertEquals(46.2, load.item!!.track.points.last().location.latitude, 0.0)
+        }
+    }
+
+    @Test
+    fun aGpxWithNothingToDrawIsSkippedWithoutAnException() {
+        listOf(null, PhoneGpxContentCache()).forEach { cache ->
+            listOf(WAYPOINTS_ONLY, EMPTY_GPX, "", "  \n", ONE_POINT_ROUTE).forEach { content ->
+                val load = load(cache) { bytes(content) }
+
+                assertNull(content, load.item)
+                assertEquals(content, "no_track", load.skipReason)
+            }
+        }
+    }
+
+    @Test
+    fun theCacheStillRejectsAGpxWithoutATrackForTheLibrary() {
+        val cache = PhoneGpxContentCache()
+        cache.parseContents(WAYPOINTS_ONLY.toByteArray())
+
+        assertTrue(runCatching { cache.parse(WAYPOINTS_ONLY.toByteArray()) }.exceptionOrNull() is IllegalArgumentException)
     }
 
     @Test
@@ -85,6 +116,11 @@ class PhoneGpxSkipReasonTest {
         const val TRACK =
             """<gpx version="1.1"><trk><trkseg><trkpt lat="46.0" lon="11.0"/><trkpt lat="46.1" lon="11.1"/>""" +
                 """</trkseg></trk></gpx>"""
+        const val ROUTE_ONLY =
+            """<gpx version="1.1"><rte><name>Pass</name><rtept lat="46.0" lon="11.0"/>""" +
+                """<rtept lat="46.1" lon="11.1"/><rtept lat="46.2" lon="11.2"/></rte></gpx>"""
+        const val ONE_POINT_ROUTE = """<gpx version="1.1"><rte><rtept lat="46.0" lon="11.0"/></rte></gpx>"""
+        const val EMPTY_GPX = """<gpx version="1.1"/>"""
         const val WAYPOINTS_ONLY =
             """<gpx version="1.1"><wpt lat="46.0" lon="11.0"><name>Hut</name></wpt></gpx>"""
     }

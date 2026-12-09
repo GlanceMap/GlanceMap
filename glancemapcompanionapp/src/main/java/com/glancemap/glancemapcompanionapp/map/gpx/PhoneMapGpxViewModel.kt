@@ -426,7 +426,20 @@ internal fun phoneGpxFolderTrackLoad(
             openInputStream(source)?.use { stream ->
                 val bytes = CompanionGpxRouteParser.readBoundedGpx(stream)
                 bytesRead = true
-                val parsed = cache?.parse(bytes) ?: CompanionGpxRouteParser.parse(bytes.inputStream())
+                // A GPX of waypoints only, or an empty file, is skipped without failing: it has nothing to draw.
+                if (bytes.all { byte -> byte.toInt().toChar().isWhitespace() }) return@use null
+                cache?.parseContents(bytes) ?: CompanionGpxRouteParser.parseContents(bytes.inputStream())
+            }
+        }
+    val failure = result.exceptionOrNull()
+    val parsed = result.getOrNull()
+    return when {
+        failure != null ->
+            PhoneGpxFolderTrackLoad(null, "${phoneGpxSkipReason(failure, bytesRead).value}:${failure.javaClass.simpleName}")
+        !bytesRead -> PhoneGpxFolderTrackLoad(null, PhoneGpxSkipReason.UNAVAILABLE.value)
+        parsed == null || !parsed.hasRoute() -> PhoneGpxFolderTrackLoad(null, PhoneGpxSkipReason.NO_TRACK.value)
+        else ->
+            PhoneGpxFolderTrackLoad(
                 PhoneMapGpxItem(
                     id = source.id,
                     displayName = phoneGpxDisplayNameFromFileName(source.displayName),
@@ -434,16 +447,9 @@ internal fun phoneGpxFolderTrackLoad(
                     enabled = false,
                     isEditable = source.isWritable,
                     activityStatistics = parsed.activityStatistics,
-                )
-            }
-        }
-    val failure = result.exceptionOrNull()
-    val reason =
-        when (failure) {
-            null -> if (result.getOrNull() == null) PhoneGpxSkipReason.UNAVAILABLE.value else null
-            else -> "${phoneGpxSkipReason(failure, bytesRead).value}:${failure.javaClass.simpleName}"
-        }
-    return PhoneGpxFolderTrackLoad(result.getOrNull(), reason)
+                ),
+            )
+    }
 }
 
 private fun phoneGpxSkipReason(
@@ -453,7 +459,7 @@ private fun phoneGpxSkipReason(
     when (failure) {
         is java.io.IOException, is SecurityException -> PhoneGpxSkipReason.READ_ERROR
         is NumberFormatException -> PhoneGpxSkipReason.PARSE_ERROR
-        // The size check runs while reading; the parser's two-point check runs after.
-        is IllegalArgumentException -> if (bytesRead) PhoneGpxSkipReason.NO_TRACK else PhoneGpxSkipReason.TOO_LARGE
+        // The size check runs while reading; a file without a track is no longer an exception.
+        is IllegalArgumentException -> if (bytesRead) PhoneGpxSkipReason.PARSE_ERROR else PhoneGpxSkipReason.TOO_LARGE
         else -> PhoneGpxSkipReason.PARSE_ERROR
     }

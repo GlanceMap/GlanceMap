@@ -5,7 +5,7 @@ import com.glancemap.glancemapcompanionapp.routes.ParsedCompanionRoute
 import java.security.MessageDigest
 import java.util.LinkedHashMap
 
-/** Reuses parsed data only for identical file contents; failed parses are never cached. */
+/** Reuses parsed data only for identical file contents; files that cannot be parsed are never cached. */
 internal class PhoneGpxContentCache(
     private val maxEntries: Int = MAX_ENTRIES,
     private val maxPoints: Int = MAX_POINTS,
@@ -22,11 +22,18 @@ internal class PhoneGpxContentCache(
     private var retainedPoints = 0
     private var retainedBytes = 0
 
+    /** Like [CompanionGpxRouteParser.parse]: fails for a GPX without a track or route of two points. */
+    fun parse(bytes: ByteArray): ParsedCompanionRoute =
+        parseContents(bytes).also { parsed ->
+            require(parsed.hasRoute()) { "The GPX does not contain a track or route with at least two points." }
+        }
+
+    /** Like [CompanionGpxRouteParser.parseContents]: a GPX of waypoints only, or of nothing, has no points. */
     @Synchronized
-    fun parse(bytes: ByteArray): ParsedCompanionRoute {
+    fun parseContents(bytes: ByteArray): ParsedCompanionRoute {
         val key = MessageDigest.getInstance("SHA-256").digest(bytes).toList()
         entries[key]?.let { return it.parsed }
-        val entry = Entry(CompanionGpxRouteParser.parse(bytes.inputStream()), bytes.size)
+        val entry = Entry(CompanionGpxRouteParser.parseContents(bytes.inputStream()), bytes.size)
         // Admission uses the same combined point budget as eviction, so an oversized file cannot flush the cache.
         if (entry.points <= maxPoints && entry.bytes <= maxBytes) retain(key, entry)
         return entry.parsed
@@ -52,3 +59,6 @@ internal class PhoneGpxContentCache(
         const val MAX_BYTES = 8 * 1024 * 1024
     }
 }
+
+/** Whether a parsed GPX has a track or route of at least two points, as the map needs to draw it. */
+internal fun ParsedCompanionRoute.hasRoute(): Boolean = points.size >= CompanionGpxRouteParser.MINIMUM_ROUTE_POINT_COUNT
