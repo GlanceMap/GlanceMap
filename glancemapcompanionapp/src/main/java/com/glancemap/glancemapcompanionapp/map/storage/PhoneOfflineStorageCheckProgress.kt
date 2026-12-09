@@ -34,8 +34,14 @@ internal class PhoneOfflineStorageCheckProgress(
         files.incrementAndGet()
     }
 
+    /** A file the check identifies by size and time without reading it still counts as checked. */
+    fun onFileCheckedWithoutReading(sizeBytes: Long) {
+        bytes.addAndGet(sizeBytes)
+        files.incrementAndGet()
+    }
+
     companion object {
-        /** The files the check will hash: the source's managed folders and the whole target tree. */
+        /** The files the check will go through: the source's managed folders and the whole target tree. */
         fun of(
             sourceRoot: File,
             targetRoot: File,

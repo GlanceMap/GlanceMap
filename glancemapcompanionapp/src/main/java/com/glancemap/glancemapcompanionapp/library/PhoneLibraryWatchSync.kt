@@ -47,6 +47,8 @@ internal data class PhoneLibraryWatchSync(
     val onOpen: () -> Unit = {},
     val onClose: () -> Unit = {},
     val onRefresh: () -> Unit = {},
+    /** The automatic list when the Library opens; it waits a while after no watch was reachable. */
+    val onLibraryOpened: () -> Unit = {},
     /** Imports the entries from the watch they were listed on. */
     val onImport: (watchId: String, entries: List<WatchActivityEntry>) -> Unit = { _, _ -> },
     val onSelectWatch: (String) -> Unit = {},
@@ -71,6 +73,7 @@ internal fun rememberPhoneLibraryWatchSync(
             onOpen = model::openSheet,
             onClose = model::closeSheet,
             onRefresh = model::refresh,
+            onLibraryOpened = model::refreshOnOpen,
             onImport = model::import,
             onSelectWatch = model::selectWatch,
             onAutoImport = model::setAutoImport,
@@ -79,11 +82,14 @@ internal fun rememberPhoneLibraryWatchSync(
     }
 }
 
-/** Lists the watches once each time the Library opens, which also runs automatic import, then hosts the sheet. */
+/**
+ * Lists the watches when the Library opens, which also runs automatic import, then hosts the sheet. With no
+ * reachable watch, opening the Library again does not ask until a while has passed.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun PhoneWatchActivitySyncHost(sync: PhoneLibraryWatchSync) {
-    LaunchedEffect(Unit) { sync.onRefresh() }
+    LaunchedEffect(Unit) { sync.onLibraryOpened() }
     if (!sync.state.sheetOpen) return
     ModalBottomSheet(
         onDismissRequest = sync.onClose,

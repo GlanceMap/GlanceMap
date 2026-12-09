@@ -21,6 +21,10 @@ class PhoneMapGpxViewModelTest {
     private val routeSource = PhoneMapGpxSource(id = "lake", displayName = "lake.gpx")
     private val folderFile =
         PhoneGpxFolderFile(id = "folder-1", displayName = "ridge.gpx", documentUri = "content://ridge")
+    private val routeReads = mutableListOf<String>()
+    private val folderReads = mutableListOf<String>()
+    private val folderRevisions = mutableMapOf<String, String>()
+    private val folderContents = mutableMapOf<String, ByteArray?>()
 
     @Before
     fun setUp() {
@@ -75,11 +79,102 @@ class PhoneMapGpxViewModelTest {
         assertEquals(emptySet<String>(), viewModel.uiState.value.savedEnabledIds)
     }
 
+    @Test
+    fun aReloadReadsOnlyTheSourcesThatChanged() {
+        routes["pass"] = gpx(47.0)
+        val lake = routeSource.copy(revision = 1L)
+        val pass = PhoneMapGpxSource(id = "pass", displayName = "pass.gpx", revision = 1L)
+        val ridge = folderFile
+        val valley = PhoneGpxFolderFile(id = "folder-2", displayName = "valley.gpx", documentUri = "content://valley")
+        folderRevisions[ridge.documentUri] = "100:10"
+        folderRevisions[valley.documentUri] = "100:10"
+        val viewModel = viewModel()
+        viewModel.synchronize(listOf(lake, pass), listOf(ridge, valley), initiallyEnabledId = null)
+        val before = viewModel.uiState.value.items
+        routeReads.clear()
+        folderReads.clear()
+
+        // A trip edit rewrites one day file in place under the same id and moves it to the top of the Library.
+        routes["pass"] = gpx(48.0)
+        viewModel.synchronize(listOf(pass.copy(revision = 2L), lake), listOf(ridge, valley), initiallyEnabledId = null)
+
+        assertEquals(listOf("pass"), routeReads)
+        assertEquals(emptyList<String>(), folderReads)
+        val after = viewModel.uiState.value.items
+        assertEquals(listOf("pass", "lake", "folder-1", "folder-2"), after.map { it.id })
+        assertEquals(
+            48.0,
+            after
+                .first { it.id == "pass" }
+                .track.points
+                .first()
+                .location.latitude,
+            0.0,
+        )
+        assertTrue(after.first { it.id == "lake" }.track === before.first { it.id == "lake" }.track)
+
+        // A changed folder file is read again; a removed one is forgotten and read again if it comes back.
+        folderRevisions[ridge.documentUri] = "200:12"
+        viewModel.synchronize(listOf(pass.copy(revision = 2L), lake), listOf(ridge), initiallyEnabledId = null)
+        assertEquals(listOf(ridge.documentUri), folderReads)
+        assertEquals(
+            listOf("pass", "lake", "folder-1"),
+            viewModel.uiState.value.items
+                .map { it.id },
+        )
+        folderReads.clear()
+        viewModel.synchronize(listOf(pass.copy(revision = 2L), lake), listOf(ridge, valley), initiallyEnabledId = null)
+        assertEquals(listOf(valley.documentUri), folderReads)
+    }
+
+    @Test
+    fun aSourceWithoutAKnownRevisionIsReadOnEveryLoad() {
+        val viewModel = viewModel()
+        viewModel.synchronize(listOf(routeSource), listOf(folderFile), initiallyEnabledId = null)
+        routeReads.clear()
+        folderReads.clear()
+
+        viewModel.synchronize(emptyList(), listOf(folderFile), initiallyEnabledId = null)
+        viewModel.synchronize(listOf(routeSource), listOf(folderFile), initiallyEnabledId = null)
+
+        assertEquals(listOf("lake"), routeReads)
+        assertEquals(listOf(folderFile.documentUri, folderFile.documentUri), folderReads)
+    }
+
+    @Test
+    fun anUnreadableFolderFileIsRetriedButAFileWithoutATrackIsNot() {
+        val broken = PhoneGpxFolderFile(id = "folder-3", displayName = "broken.gpx", documentUri = "content://broken")
+        val waypoints =
+            PhoneGpxFolderFile(id = "folder-4", displayName = "waypoints.gpx", documentUri = "content://waypoints")
+        folderRevisions[broken.documentUri] = "100:10"
+        folderRevisions[waypoints.documentUri] = "100:10"
+        folderContents[broken.documentUri] = null
+        folderContents[waypoints.documentUri] = "<gpx><wpt lat=\"45.0\" lon=\"6.0\"/></gpx>".toByteArray()
+        val viewModel = viewModel()
+        viewModel.synchronize(emptyList(), listOf(broken, waypoints), initiallyEnabledId = null)
+        folderReads.clear()
+
+        viewModel.synchronize(listOf(routeSource), listOf(broken, waypoints), initiallyEnabledId = null)
+
+        assertEquals(listOf(broken.documentUri), folderReads)
+    }
+
     private fun viewModel() =
         PhoneMapGpxViewModel(
             PhoneMapGpxDependencies(
-                routeMapBytes = { id -> routes[id] },
-                openFolderFile = { gpx(46.0).inputStream() },
+                routeMapBytes = { id ->
+                    routeReads += id
+                    routes[id]
+                },
+                openFolderFile = { file ->
+                    folderReads += file.documentUri
+                    if (file.documentUri in folderContents) {
+                        folderContents[file.documentUri]?.inputStream()
+                    } else {
+                        gpx(46.0).inputStream()
+                    }
+                },
+                folderRevision = { file -> folderRevisions[file.documentUri] },
                 enabledPreferences = PhoneMapGpxEnabledPreferences(preferences),
                 io = dispatcher,
             ),

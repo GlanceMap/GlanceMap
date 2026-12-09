@@ -8,13 +8,20 @@ journaled transaction (`GlanceMap-storage-migration.properties` in `filesDir`).
 
 ## Phases
 
-1. **Checking** — every managed file on both sides is fingerprinted (size and SHA-256).
+1. **Checking** — every managed source file is fingerprinted (size and SHA-256). A target
+   file is read and hashed only when its checksum decides something: the source has a file at
+   the same path with the same size, it is route library or trip plan data (merged by
+   content), or it lies under `migration-conflicts/` (recovery copies are deduplicated by
+   checksum). Every other target file — a file the source does not have, or has with a
+   different size — is kept as it is, so it is recorded by size and modification time
+   (`PhoneOfflineStorageMigrationTree.checkedTrees`) instead of being read; maps already on the
+   target no longer cost a full read (75 s for 5.8 GB on a Galaxy S8 Active).
    Immutable data is reconciled file by file (keep target, copy source, replace an invalid
    target, preserve a conflict); the route library and trip plan are merged
    semantically, with recovery copies under `migration-conflicts/`.
-   Reading every file can take a minute or more when gigabytes are already on the target, so
-   the check reports its own progress (`onCheckProgress`): files and bytes read out of the
-   source's managed folders plus the whole target tree, at the start, every half second and
+   The check reports its own progress (`onCheckProgress`): files and bytes of the
+   source's managed folders plus the whole target tree, a file identified without reading
+   counting as checked, at the start, every half second and
    at the end. Settings shows it as "Checking existing data…" with files and bytes checked.
    The copy progress (`onProgress`) starts only after the last check report.
 2. **Copying** — only files whose final content is not already at the same path on the
@@ -30,10 +37,14 @@ journaled transaction (`GlanceMap-storage-migration.properties` in `filesDir`).
    is moved (renamed, same volume) from the backup into the new tree.
 5. **Cleanup** — the new tree must match the manifest exactly. Only then is the location
    switched, and the source data, backup and manifest deleted. In an uninterrupted move every
-   file was already hashed in this run (copied files in staging, adopted files while checking)
-   and has since only been renamed on the same volume, so cleanup checks the tree's layout
+   file was already checked in this run (copied files hashed in staging, adopted files hashed
+   or recorded by size and modification time while checking) and has since only been renamed
+   on the same volume, so cleanup checks the tree's layout
    (exactly the manifest's paths, each with its recorded size) instead of hashing it again. A
-   move resumed from a journal still hashes the whole tree before cleanup.
+   move resumed from a journal still checks the whole tree's content before cleanup: by
+   checksum, or for a file the check did not read, by its recorded modification time (a
+   rename on the same volume keeps it; the manifest stores it as `entry.N.modified` with an
+   empty `sha256`).
 
 ## Map during a move
 
@@ -104,6 +115,9 @@ Semantic merging of the route library and trip plan stays in
 
 ## Diagnostics
 
-Debug capture lines are tagged `[PhoneDownload] [StorageMigration]`: the reconciliation
-decisions, `plan files=… adopted=… adoptedBytes=… copy=… copyBytes=…`, phase progress
+Debug capture lines are tagged `[PhoneDownload] [StorageMigration]`: one
+`decisions files=N <decision>=<count>…` summary of the file-by-file reconciliation, a
+`decision=… file=…` line per file only for decisions other than `keep_target_only` and
+`reuse_target_identical` (copies, replacements and conflicts), the route library and trip plan
+merge counts, `plan files=… adopted=… adoptedBytes=… copy=… copyBytes=…`, phase progress
 (`files`/`bytes` count the copy plan only) and the recovery action taken.

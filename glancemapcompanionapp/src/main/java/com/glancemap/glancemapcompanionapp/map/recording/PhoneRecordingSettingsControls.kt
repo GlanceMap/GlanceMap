@@ -1,7 +1,6 @@
 package com.glancemap.glancemapcompanionapp.map.recording
 
 import android.content.Context
-import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -75,9 +74,7 @@ internal fun rememberPhoneRecordingSettingsControls(general: MapToolsGeneralStat
             loaded.withGpsPreset(general.settings.activityProfile, loaded.gpsUsageProfile),
         )
         // Existing active service/draft is restored; opening this panel never starts a new recording.
-        context.startService(
-            Intent(context, PhoneRecordingService::class.java).setAction(PhoneRecordingService.ACTION_RESTORE),
-        )
+        requestPhoneRecordingRestoreIfPending(context)
     }
 
     val active = recording.session.isActive

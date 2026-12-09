@@ -63,11 +63,20 @@ internal data class PhoneOfflineStorageMigrationProgress(
     val totalBytes: Long = 0L,
 )
 
+/**
+ * One file of a migration tree. A file the check had no reason to read (a target file the source does
+ * not have at the same path and size) has an empty [sha256] and is identified by its size and
+ * [modifiedMillis] instead; the move only ever renames such a file on its own volume.
+ */
 internal data class PhoneOfflineStorageMigrationFileEntry(
     val relativePath: String,
     val sizeBytes: Long,
     val sha256: String,
-)
+    val modifiedMillis: Long? = null,
+) {
+    val isHashed: Boolean
+        get() = sha256.isNotEmpty()
+}
 
 internal data class PhoneOfflineStorageMigrationSpaceRequirement(
     val totalBytes: Long,

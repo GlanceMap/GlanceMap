@@ -14,8 +14,6 @@ import com.glancemap.glancemapcompanionapp.routes.CompanionGpxRouteParser
 import com.glancemap.glancemapcompanionapp.routes.ParsedCompanionRoute
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlin.coroutines.coroutineContext
 import kotlin.math.roundToInt
@@ -26,16 +24,14 @@ internal fun rememberPhoneLibraryGpxSummaries(
     gpxSettings: PhoneMapGpxSettings,
     generalSettings: PhoneGeneralSettings,
 ): List<PhoneLibraryItem> {
-    val summaryCache =
-        remember(gpxSettings, generalSettings) {
-            mutableMapOf<PhoneLibrarySummaryKey, PhoneLibraryGpxSummary?>()
-        }
     // Small keys keep comparisons cheap however long the tracks are, and ignore map visibility.
     val summarySources = sourceItems.mapNotNull { item -> item.summaryKey()?.let { key -> key to item } }
     val summaryKeys = summarySources.map { (key, _) -> key }
-    val summaryMutex = remember(gpxSettings, generalSettings) { Mutex() }
+    val store = PhoneLibraryGpxSummaryStore.shared
+    // Summaries from an earlier visit show at once, so going back to the Library re-reads nothing.
+    val known = remember { store.known(summaryKeys, gpxSettings, generalSettings) }
     val summaries by produceState(
-        initialValue = emptyMap<String, PhoneLibraryGpxSummary?>(),
+        initialValue = known,
         summaryKeys,
         gpxSettings,
         generalSettings,
@@ -46,9 +42,7 @@ internal fun rememberPhoneLibraryGpxSummaries(
         // One update, so a distance or ascent sort reorders once instead of per file.
         value =
             withContext(Dispatchers.IO) {
-                summaryMutex.withLock {
-                    calculatePhoneLibrarySummaries(summarySources, summaryCache, gpxSettings, generalSettings)
-                }
+                store.summaries(summarySources, gpxSettings, generalSettings)
             }
     }
     val items =

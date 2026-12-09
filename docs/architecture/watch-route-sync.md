@@ -58,7 +58,9 @@ watch, and listens for the replies only while a request is open, outside
 of that list. Only watches paired with this phone are reachable, so other
 people's watches nearby never appear. A recording counts as on the phone when
 a route has the export id `watch:<sha256>`. `PhoneWatchActivitySyncViewModel`
-lists the watch each time the Library opens; the Routes tab then shows a banner
+lists the watch each time the Library opens, except that after a list found no reachable watch,
+opening the Library again does not ask for two minutes (`refreshOnOpen`, `NO_WATCH_RETRY_MS`); Refresh,
+opening the sheet and the automatic import switch still list at once. The Routes tab then shows a banner
 while recordings are missing, and **Sync with watch** in its ⋮ menu opens a
 sheet to tick which ones to import. The list takes the height the sheet has left, so the
 automatic import toggle and the Cancel/Import buttons always show. This week's recordings start ticked and

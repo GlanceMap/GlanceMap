@@ -539,6 +539,7 @@ internal fun FilePickerScreen(
                                                 "export/$it"
                                             } ?: "gpx/${route.id}",
                                         sortFacts = route.routeSortFacts(),
+                                        revision = route.importedAtMillis,
                                     )
                                 },
                             initiallyEnabledGpxId = routeLibraryUiState.selectedRouteId,

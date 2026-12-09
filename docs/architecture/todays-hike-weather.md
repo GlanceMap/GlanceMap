@@ -6,8 +6,8 @@ occupies time at the same route position. The profile is a planned timeline, inc
 guidance is active. Existing live checkpoint estimates remain separate.
 
 The whole hike fits the graph width at first; tap or slide on the graph only inspects. A tap puts the cursor
-under the finger; a slide starts there and then moves the cursor 0.4 of the finger's travel
-(`PHONE_HIKE_SCRUB_RATIO`), so the map, which keeps the cursor centred, does not jump on a small slip. Holding
+under the finger, and a slide keeps it under the finger (1:1 at the current zoom) while the map keeps it
+centred. Holding
 the finger in the outer 12% of the plot keeps the cursor going that way (`ProfileEdgeAutoScroll`), so it
 reaches either end without lifting. Hikes over 30 minutes zoom with a pinch or the − / + buttons above the
 graph, down to a 10-minute window (`PhoneHikeGraphZoom`, the trip profile's `TripProfileWindow` on the time
