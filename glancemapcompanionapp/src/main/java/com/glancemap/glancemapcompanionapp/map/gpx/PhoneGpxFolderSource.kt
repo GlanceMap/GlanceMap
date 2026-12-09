@@ -3,6 +3,7 @@ package com.glancemap.glancemapcompanionapp.map.gpx
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.provider.DocumentsContract
 import androidx.documentfile.provider.DocumentFile
 import com.glancemap.glancemapcompanionapp.map.diagnostics.PhoneFolderSourceDiagnostics
 import com.glancemap.glancemapcompanionapp.map.diagnostics.diagnosticSummary
@@ -193,6 +194,22 @@ internal class PhoneGpxFolderSource(
         const val KEY_FOLDER_URI = PHONE_SOURCE_FOLDER_URI_KEY
     }
 }
+
+/**
+ * A folder GPX's modification time and size, so the map can keep its parsed track while the file is
+ * unchanged. Null when the provider reports no time, and the file is then read on every load.
+ */
+internal fun phoneGpxFolderFileRevision(
+    context: Context,
+    file: PhoneGpxFolderFile,
+): String? =
+    runCatching {
+        val columns = arrayOf(DocumentsContract.Document.COLUMN_LAST_MODIFIED, DocumentsContract.Document.COLUMN_SIZE)
+        context.contentResolver.query(Uri.parse(file.documentUri), columns, null, null, null)?.use { cursor ->
+            val modified = cursor.takeIf { it.moveToFirst() && !it.isNull(0) }?.getLong(0)?.takeIf { it > 0L }
+            modified?.let { "$it:${if (cursor.isNull(1)) -1L else cursor.getLong(1)}" }
+        }
+    }.getOrNull()
 
 internal fun phoneGpxFolderFile(
     name: String?,

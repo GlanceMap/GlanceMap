@@ -78,6 +78,8 @@ internal data class PhoneMapGpxSource(
     val isRecording: Boolean = false,
     val libraryKey: String = "gpx/$id",
     val sortFacts: PhoneLibraryRouteSortFacts? = null,
+    /** When the Library last saved this route's file; the map re-reads the route only when it changes. */
+    val revision: Long? = null,
 ) {
     init {
         require(id.isNotBlank())
