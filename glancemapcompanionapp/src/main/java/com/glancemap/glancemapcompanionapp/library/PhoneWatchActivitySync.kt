@@ -211,10 +211,24 @@ internal class PhoneWatchActivitySyncViewModel(
     private val pendingRequest = HashMap<String, Long>()
     private var nextRequest = 0L
 
+    /** When the last list found no reachable watch; automatic lists wait a while after it. */
+    private var noWatchAtMillis: Long? = null
+
     init {
         viewModelScope.launch {
             WatchGpxExportFailures.failures.collect { sha -> state.update { it.afterSaveFailure(sha) } }
         }
+    }
+
+    /**
+     * Lists when the Library opens, which also runs automatic import. After a list found no watch, opening
+     * the Library again lists only once [NO_WATCH_RETRY_MS] has passed; Refresh and opening the sheet still
+     * list at once.
+     */
+    fun refreshOnOpen() {
+        val noWatchAt = noWatchAtMillis
+        if (noWatchAt != null && deps.currentTimeMillis() - noWatchAt in 0 until NO_WATCH_RETRY_MS) return
+        refresh()
     }
 
     fun refresh() {
@@ -222,6 +236,7 @@ internal class PhoneWatchActivitySyncViewModel(
         state.update { it.copy(status = WatchActivityListStatus.LOADING) }
         viewModelScope.launch {
             val result = deps.list(state.value.autoImport)
+            noWatchAtMillis = deps.currentTimeMillis().takeIf { result == WatchActivitySyncClient.ListResult.NoWatch }
             state.update { current ->
                 when (result) {
                     is WatchActivitySyncClient.ListResult.Success ->
@@ -302,6 +317,9 @@ internal class PhoneWatchActivitySyncViewModel(
     companion object {
         // Long recordings can take a while over Bluetooth before the import shows up.
         private const val IMPORT_TIMEOUT_MS = 120_000L
+
+        /** How long opening the Library does not ask again after no watch was reachable. */
+        const val NO_WATCH_RETRY_MS = 120_000L
 
         val Factory =
             viewModelFactory {

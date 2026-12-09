@@ -35,6 +35,7 @@ class PhoneWatchActivitySyncViewModelTest {
         WatchActivitySyncClient.ListResult.Success(listOf(WatchActivityWatch("w1", "Watch", listOf(old, recent))))
     private val autoImportFlags = mutableListOf<Boolean>()
     private val sendRequests = mutableListOf<Pair<String, List<String>>>()
+    private var now = 42L
 
     @Before
     fun setUp() {
@@ -62,6 +63,37 @@ class PhoneWatchActivitySyncViewModelTest {
         sha256 = sha,
     )
 
+    @Test
+    fun openingTheLibraryAgainWithNoWatchWaitsBeforeAskingAgainButRefreshDoesNot() =
+        runTest(dispatcher) {
+            listResult = WatchActivitySyncClient.ListResult.NoWatch
+            val model = model()
+
+            model.refreshOnOpen()
+            advanceUntilIdle()
+            now += 4_000L
+            model.refreshOnOpen()
+            advanceUntilIdle()
+            assertEquals(1, autoImportFlags.size)
+            assertEquals(WatchActivityListStatus.NO_WATCH, model.uiState.value.status)
+
+            model.refresh()
+            advanceUntilIdle()
+            assertEquals(2, autoImportFlags.size)
+
+            // The watch connects: once the wait is over, opening the Library lists and imports again.
+            listResult =
+                WatchActivitySyncClient.ListResult.Success(listOf(WatchActivityWatch("w1", "Watch", listOf(recent))))
+            now += PhoneWatchActivitySyncViewModel.NO_WATCH_RETRY_MS
+            model.refreshOnOpen()
+            advanceUntilIdle()
+            assertEquals(3, autoImportFlags.size)
+            assertEquals(WatchActivityListStatus.READY, model.uiState.value.status)
+            model.refreshOnOpen()
+            advanceUntilIdle()
+            assertEquals(4, autoImportFlags.size)
+        }
+
     private fun model(): PhoneWatchActivitySyncViewModel {
         val factory = viewModelFactory { initializer { newModel() } }
         return ViewModelProvider.create(viewModels, factory)[PhoneWatchActivitySyncViewModel::class]
@@ -79,7 +111,7 @@ class PhoneWatchActivitySyncViewModelTest {
                     true
                 },
                 preferences = WatchActivityImportPreferences(preferences),
-                currentTimeMillis = { 42L },
+                currentTimeMillis = { now },
             ),
         )
 
