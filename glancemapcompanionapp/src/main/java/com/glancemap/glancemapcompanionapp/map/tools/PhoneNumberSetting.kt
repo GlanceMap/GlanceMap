@@ -29,13 +29,15 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 
 /**
- * A number setting as − / value / +, replacing sliders whose exact value matters. Each tap moves one step and
- * the value can be typed: a valid number in range is saved as it is typed, and leaving the field puts back the
- * saved value. The spec's hint sits under the field, and the allowed range replaces it while the typed text is invalid.
+ * A number setting as − / value / +, replacing sliders whose exact value matters, centred with its label and
+ * hint. Each tap moves one step, holding − or + repeats faster and faster, and the value can be typed: a valid
+ * number in range is saved as it is typed, and leaving the field puts back the saved value. The spec's hint sits
+ * under the field, and the allowed range replaces it while the typed text is invalid.
  */
 @Composable
 internal fun PhoneNumberSetting(
@@ -56,14 +58,16 @@ internal fun PhoneNumberSetting(
         text = phoneNumberText(stepped, spec)
         onChange(stepped)
     }
-    Column(modifier.fillMaxWidth()) {
-        Text(label)
+    val decrease = rememberPhoneHoldRepeat(value > spec.range.start) { steps -> step(-steps) }
+    val increase = rememberPhoneHoldRepeat(value < spec.range.endInclusive) { steps -> step(steps) }
+    Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(label, textAlign = TextAlign.Center)
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
         ) {
-            FilledTonalIconButton(onClick = { step(-1) }) {
+            FilledTonalIconButton(onClick = decrease::onClick, interactionSource = decrease.interactionSource) {
                 Icon(Icons.Filled.Remove, stringResource(R.string.map_tools_number_decrease, label))
             }
             OutlinedTextField(
@@ -87,7 +91,7 @@ internal fun PhoneNumberSetting(
                     ),
                 keyboardActions = KeyboardActions(onDone = { focus.clearFocus() }),
             )
-            FilledTonalIconButton(onClick = { step(1) }) {
+            FilledTonalIconButton(onClick = increase::onClick, interactionSource = increase.interactionSource) {
                 Icon(Icons.Filled.Add, stringResource(R.string.map_tools_number_increase, label))
             }
         }
@@ -114,6 +118,7 @@ private fun PhoneNumberHint(
         } ?: return
     Text(
         text,
+        textAlign = TextAlign.Center,
         style = MaterialTheme.typography.bodySmall,
         color = if (valid) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error,
     )

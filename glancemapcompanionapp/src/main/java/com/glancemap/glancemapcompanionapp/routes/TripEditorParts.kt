@@ -24,11 +24,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.tools.rememberPhoneHoldRepeat
 import kotlin.math.roundToInt
 
 /** Load GPX, or the loaded GPX with its numbers and a button to take it away again. */
@@ -148,24 +150,45 @@ internal fun TripStepper(
     Column {
         Text(label, style = MaterialTheme.typography.labelSmall, maxLines = 1)
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(
-                onClick = { onChange(value - 1) },
-                enabled = value > range.first,
-                modifier = Modifier.size(36.dp).testTag("$tag-minus"),
-            ) { Icon(Icons.Default.Remove, decreaseLabel) }
+            TripStepButton(Icons.Default.Remove, decreaseLabel, value > range.first, "$tag-minus") { steps ->
+                onChange(tripStepped(value, -steps, range))
+            }
             Text(
                 value.toString(),
                 Modifier.testTag("$tag-value"),
                 style = MaterialTheme.typography.titleMedium,
             )
-            IconButton(
-                onClick = { onChange(value + 1) },
-                enabled = value < range.last,
-                modifier = Modifier.size(36.dp).testTag("$tag-plus"),
-            ) { Icon(Icons.Default.Add, increaseLabel) }
+            TripStepButton(Icons.Default.Add, increaseLabel, value < range.last, "$tag-plus") { steps ->
+                onChange(tripStepped(value, steps, range))
+            }
         }
     }
 }
+
+/** One − or +: a tap is one step, holding repeats like the settings steppers. */
+@Composable
+private fun TripStepButton(
+    icon: ImageVector,
+    description: String,
+    enabled: Boolean,
+    tag: String,
+    onStep: (Int) -> Unit,
+) {
+    val hold = rememberPhoneHoldRepeat(enabled, onStep)
+    IconButton(
+        onClick = hold::onClick,
+        enabled = enabled,
+        modifier = Modifier.size(36.dp).testTag(tag),
+        interactionSource = hold.interactionSource,
+    ) { Icon(icon, description) }
+}
+
+/** [value] moved by [steps], kept inside [range]. */
+internal fun tripStepped(
+    value: Int,
+    steps: Int,
+    range: IntRange,
+): Int = (value + steps).coerceIn(range)
 
 /** "Split equally by" Time, Distance or Climb, once a GPX is loaded. */
 @Composable
