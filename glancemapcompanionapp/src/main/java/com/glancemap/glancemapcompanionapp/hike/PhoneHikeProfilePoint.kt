@@ -51,10 +51,3 @@ internal fun phoneHikeElevationText(
     meters: Double,
     metric: Boolean,
 ): String = if (metric) "${meters.roundToInt()} m" else "${(meters * 3.28084).roundToInt()} ft"
-
-/**
- * Share of a sideways finger movement the cursor follows while sliding on the graph. At 1:1 a small slip of
- * the finger jumped the cursor (and the map, which keeps it centred) too far; at this ratio the cursor moves
- * a fraction of the finger's travel, so it can be placed precisely.
- */
-internal const val PHONE_HIKE_SCRUB_RATIO = 0.4f

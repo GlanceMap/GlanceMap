@@ -9,7 +9,7 @@ class PhoneHikeGraphZoomTest {
     private val total = 6 * 3_600.0
 
     @Test
-    fun aSlideMovesTheCursorOnlyPartOfTheFingersTravel() {
+    fun aSlideKeepsTheCursorUnderTheFinger() {
         val zoom = PhoneHikeGraphZoom(total)
         var cursor = -1.0
         zoom.onInspect = { cursor = it }
@@ -18,7 +18,24 @@ class PhoneHikeGraphZoomTest {
         assertEquals(total / 2, cursor, 0.001)
 
         zoom.scrubBy(0.25f, fingerFraction = 0.75f)
-        assertEquals(total / 2 + 0.25 * PHONE_HIKE_SCRUB_RATIO * total, cursor, 0.001)
+        assertEquals(zoom.secondsAt(0.75f), cursor, 0.001)
+        zoom.scrubBy(-0.5f, fingerFraction = 0.25f)
+        assertEquals(zoom.secondsAt(0.25f), cursor, 0.001)
+    }
+
+    @Test
+    fun aSlideOnAZoomedGraphFollowsTheFingerAtThatZoom() {
+        val zoom = PhoneHikeGraphZoom(total)
+        var cursor = -1.0
+        zoom.onInspect = { cursor = it }
+        zoom.zoomBy(4.0, cursorSeconds = total / 2)
+        val window = zoom.window
+
+        zoom.scrubStart(0.5f)
+        zoom.scrubBy(0.2f, fingerFraction = 0.7f)
+
+        assertEquals(window, zoom.window)
+        assertEquals(zoom.secondsAt(0.7f), cursor, 0.001)
     }
 
     @Test

@@ -22,7 +22,7 @@ import com.glancemap.glancemapcompanionapp.routes.detectProfilePinch
 
 /**
  * The Activity graph's zoom and cursor slide, on its time axis in seconds, like the trip profile's zoom. A slide
- * moves the cursor [PHONE_HIKE_SCRUB_RATIO] of the finger's travel; holding the finger near an edge keeps the
+ * moves the cursor with the finger, 1:1 at the current zoom; holding the finger near an edge keeps the
  * cursor going that way ([ProfileEdgeAutoScroll]), so it reaches the end without lifting. The view follows the
  * cursor when zoomed in.
  */
@@ -75,7 +75,7 @@ internal class PhoneHikeGraphZoom(
         fingerFraction: Float,
     ) {
         val current = scrubSeconds ?: return
-        scrubTo(current + fraction * PHONE_HIKE_SCRUB_RATIO * window.lengthMeters)
+        scrubTo(current + fraction * window.lengthMeters)
         edge.track(fingerFraction)
     }
 
@@ -97,8 +97,8 @@ internal class PhoneHikeGraphZoom(
 }
 
 /**
- * Tap to put the cursor there, or slide sideways to move it finely; this never changes the plan. Vertical drags
- * are left to the scrolling panel, and two fingers are left to the pinch.
+ * Tap to put the cursor there, or slide sideways to move it with the finger; this never changes the plan.
+ * Vertical drags are left to the scrolling panel, and two fingers are left to the pinch.
  */
 internal fun Modifier.phoneHikeTimelineGestures(zoom: PhoneHikeGraphZoom): Modifier =
     pointerInput(zoom) {
