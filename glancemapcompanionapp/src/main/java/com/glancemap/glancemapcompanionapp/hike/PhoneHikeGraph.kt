@@ -42,6 +42,8 @@ import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneClockFormat
 import com.glancemap.glancemapcompanionapp.routes.ProfileEdgeAutoScrollEffect
 import com.glancemap.glancemapcompanionapp.routes.TripProfileWindow
+import com.glancemap.glancemapcompanionapp.ui.theme.freezingLevel
+import com.glancemap.glancemapcompanionapp.ui.theme.nightShade
 import com.glancemap.glancemapcompanionapp.weather.weatherTemperature
 import java.time.Instant
 import java.time.ZoneId
@@ -50,9 +52,6 @@ import java.time.format.DateTimeFormatter
 private val graphClock: DateTimeFormatter get() = PhoneClockFormat.time
 private val LivePositionColor = Color(0xFF0284C7)
 private val CursorColor = Color(0xFF7C3AED)
-
-/** Deep navy behind the hours after sunset, dark enough to read as night on both themes. */
-private val NightColor = Color(0xFF1B2547)
 
 /** Dusk orange for the sunset line, apart from the cursor, live-position and checkpoint colours. */
 private val SunsetColor = Color(0xFFE07A2F)
@@ -77,8 +76,10 @@ internal data class PhoneHikeGraphInputs(
 private class GraphPaints(
     density: Float,
     label: Color,
+    freezing: Color,
 ) {
     val label = paint(label, 10f * density)
+    val freezing = paint(freezing, 10f * density)
     val centered = paint(label, 10f * density).apply { textAlign = Paint.Align.CENTER }
     val temperature = paint(label, 11f * density, bold = true).apply { textAlign = Paint.Align.CENTER }
     val checkpoint = paint(label, 10f * density, bold = true)
@@ -103,7 +104,8 @@ private class GraphColors(
     val label = scheme.onSurfaceVariant
     val checkpoint = scheme.tertiary
     val surface = scheme.surface
-    val night = NightColor.copy(alpha = .32f)
+    val night = scheme.nightShade
+    val freezing = scheme.freezingLevel
     val bubble = scheme.inverseSurface
     val onBubble = scheme.inverseOnSurface
 }
@@ -185,7 +187,7 @@ private fun DrawScope.drawGraph(
     window: TripProfileWindow,
 ) {
     val timeline = inputs.timeline
-    val paints = GraphPaints(density, colors.label)
+    val paints = GraphPaints(density, colors.label, colors.freezing)
     val inset = PHONE_HIKE_GRAPH_INSET_DP.dp.toPx()
     val plotTop = 44.dp.toPx()
     val profileTop = plotTop + 40.dp.toPx()
@@ -317,13 +319,10 @@ private fun DrawScope.drawFreezingLabel(
     metric: Boolean,
     paints: GraphPaints,
 ) {
-    val (start, level) = drawPhoneHikeFreezingLevel(chart, frame) ?: return
+    val (start, level) = drawPhoneHikeFreezingLevel(chart, frame, Color(paints.freezing.color)) ?: return
     val text = "${weatherTemperature(0.0, withUnit = true)} · ${phoneHikeElevationText(level, metric)}"
-    val previous = paints.label.color
-    paints.label.color = PhoneHikeFreezingColor.toArgb()
-    val x = (start.x + 3.dp.toPx()).coerceAtMost(frame.right - paints.label.measureText(text))
-    nativeText(text, x, start.y - 3.dp.toPx(), paints.label)
-    paints.label.color = previous
+    val x = (start.x + 3.dp.toPx()).coerceAtMost(frame.right - paints.freezing.measureText(text))
+    nativeText(text, x, start.y - 3.dp.toPx(), paints.freezing)
 }
 
 /** Zoomed in, the corners show the clock at the window's edges rather than departure and arrival. */

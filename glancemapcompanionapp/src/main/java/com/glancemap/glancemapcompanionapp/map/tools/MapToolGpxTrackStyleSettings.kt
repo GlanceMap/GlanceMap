@@ -13,6 +13,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
@@ -90,7 +91,7 @@ internal fun GpxTrackColorSetting(
                         .background(color)
                         .border(
                             width = if (selected) 3.dp else 1.dp,
-                            color = if (selected) Color.Black else Color.Gray,
+                            color = MaterialTheme.colorScheme.run { if (selected) onSurface else outline },
                             shape = CircleShape,
                         ).clickable {
                             onSettingsChanged(settings.copy(trackColorArgb = color.toArgb()))

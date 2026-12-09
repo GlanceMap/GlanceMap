@@ -44,6 +44,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.overlays.PhoneGpsRingState
+import com.glancemap.glancemapcompanionapp.ui.theme.gpsOff
 import kotlinx.coroutines.delay
 
 @Composable
@@ -142,7 +143,7 @@ private fun PhoneMapModeButtonSurface(
                         R.string.map_mode_content_description,
                         stringResource(mode.labelResource()),
                     ),
-                tint = if (mode.isOffline) Color(0xFFE53935) else LocalContentColor.current,
+                tint = if (mode.isOffline) MaterialTheme.colorScheme.gpsOff else LocalContentColor.current,
             )
         }
     }
