@@ -59,7 +59,8 @@ private class MapToolPanelResizeGesture(
 
     /** Returns whether the move crossed the close point, for a haptic tick. */
     fun move(amount: Offset): Boolean {
-        val delta = if (axis.isWide) amount.x * (if (isRtl) -1 else 1) else amount.y
+        // A wide panel sits at the start of the map, so it grows towards the end; a portrait one grows upwards.
+        val delta = if (axis.isWide) amount.x * (if (isRtl) 1 else -1) else amount.y
         if (axis.axisSizePx <= 0 || delta == 0f) return false
         val wasPastClose = rawFraction < closeFraction
         rawFraction -= delta / axis.axisSizePx

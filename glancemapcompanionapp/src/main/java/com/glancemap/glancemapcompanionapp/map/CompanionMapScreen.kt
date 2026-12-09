@@ -1600,7 +1600,7 @@ internal fun CompanionMapScreen(
     PhoneGpxOpenFocusEffect(mapActive = mapActive, viewport = hikeMapViewport, onFocus = focusActions::onGpxOpen)
     // The tool bar sits over the bottom of the visible map, so a centred Hike cursor stays above it.
     val hikeToolbarInsetPx =
-        with(LocalDensity.current) { (if (mapToolbarVisible) LocalMapToolbarHeight.current else 0.dp).roundToPx() }
+        with(LocalDensity.current) { mapToolbarCoverHeight(mapToolbarVisible).roundToPx() }
     TripMapCameraEffects(tripLayer, hikeMapViewport, focusActions, hikeToolbarInsetPx)
     PhoneHikeMapEffects(
         controller = hikeController,
