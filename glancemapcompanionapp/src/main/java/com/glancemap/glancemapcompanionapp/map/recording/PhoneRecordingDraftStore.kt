@@ -21,6 +21,9 @@ internal class PhoneRecordingDraftStore(
     private var savedPoints: List<RecordingPoint> = emptyList()
     private var savedChunks: List<String> = emptyList()
 
+    /** Whether a draft was saved, without reading it: a recording that may need restoring. */
+    fun hasSavedDraft(): Boolean = indexFile.exists() || legacyFile.isFile
+
     fun load(): PhoneRecordingDraft? {
         val draft =
             if (indexFile.exists()) {

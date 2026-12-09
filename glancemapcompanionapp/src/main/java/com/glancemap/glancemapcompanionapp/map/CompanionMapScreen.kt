@@ -215,8 +215,8 @@ internal fun CompanionMapScreen(
     val captureSessionId by remember { derivedStateOf { phoneDebugCaptureState.value.sessionId } }
     val captureActive by remember { derivedStateOf { phoneDebugCaptureState.value.active } }
     LaunchedEffect(context) {
-        // Restore any service-owned REC or phone-guidance session; this never creates a new session.
-        PhoneRecordingService.request(context, PhoneRecordingService.ACTION_RESTORE)
+        // Restore any saved REC or phone-guidance session; this never creates a new session or an idle service.
+        requestPhoneRecordingRestoreIfPending(context)
     }
     LaunchedEffect(recordingSettingsPreferences) {
         PhoneRecordingSettingsState.publish(recordingSettingsPreferences.load())
