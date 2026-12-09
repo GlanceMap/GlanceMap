@@ -137,7 +137,8 @@ class PhoneOfflineStorageQuickCheckTest {
             sourceRoot = source,
             targetRoot = target,
             journalFile = journal,
-            reconciler = PhoneOfflineStorageReconciler { _, file -> file.isFile && file.readText().startsWith("valid") },
+            reconciler =
+                PhoneOfflineStorageReconciler { _, file -> file.isFile && file.readText().startsWith("valid") },
         )
 
     private fun write(

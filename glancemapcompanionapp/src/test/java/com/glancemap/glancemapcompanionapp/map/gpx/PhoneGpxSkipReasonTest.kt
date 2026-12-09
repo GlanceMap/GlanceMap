@@ -48,8 +48,21 @@ class PhoneGpxSkipReasonTest {
             val load = load(cache) { bytes(ROUTE_ONLY) }
 
             assertNull(load.skipReason)
-            assertEquals(3, load.item?.track?.points?.size)
-            assertEquals(46.2, load.item!!.track.points.last().location.latitude, 0.0)
+            assertEquals(
+                3,
+                load.item
+                    ?.track
+                    ?.points
+                    ?.size,
+            )
+            assertEquals(
+                46.2,
+                load.item!!
+                    .track.points
+                    .last()
+                    .location.latitude,
+                0.0,
+            )
         }
     }
 
@@ -70,7 +83,8 @@ class PhoneGpxSkipReasonTest {
         val cache = PhoneGpxContentCache()
         cache.parseContents(WAYPOINTS_ONLY.toByteArray())
 
-        assertTrue(runCatching { cache.parse(WAYPOINTS_ONLY.toByteArray()) }.exceptionOrNull() is IllegalArgumentException)
+        val failure = runCatching { cache.parse(WAYPOINTS_ONLY.toByteArray()) }.exceptionOrNull()
+        assertTrue(failure is IllegalArgumentException)
     }
 
     @Test

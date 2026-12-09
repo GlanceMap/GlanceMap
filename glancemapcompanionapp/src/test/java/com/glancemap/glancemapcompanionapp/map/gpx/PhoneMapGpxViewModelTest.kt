@@ -102,14 +102,26 @@ class PhoneMapGpxViewModelTest {
         assertEquals(emptyList<String>(), folderReads)
         val after = viewModel.uiState.value.items
         assertEquals(listOf("pass", "lake", "folder-1", "folder-2"), after.map { it.id })
-        assertEquals(48.0, after.first { it.id == "pass" }.track.points.first().location.latitude, 0.0)
+        assertEquals(
+            48.0,
+            after
+                .first { it.id == "pass" }
+                .track.points
+                .first()
+                .location.latitude,
+            0.0,
+        )
         assertTrue(after.first { it.id == "lake" }.track === before.first { it.id == "lake" }.track)
 
         // A changed folder file is read again; a removed one is forgotten and read again if it comes back.
         folderRevisions[ridge.documentUri] = "200:12"
         viewModel.synchronize(listOf(pass.copy(revision = 2L), lake), listOf(ridge), initiallyEnabledId = null)
         assertEquals(listOf(ridge.documentUri), folderReads)
-        assertEquals(listOf("pass", "lake", "folder-1"), viewModel.uiState.value.items.map { it.id })
+        assertEquals(
+            listOf("pass", "lake", "folder-1"),
+            viewModel.uiState.value.items
+                .map { it.id },
+        )
         folderReads.clear()
         viewModel.synchronize(listOf(pass.copy(revision = 2L), lake), listOf(ridge, valley), initiallyEnabledId = null)
         assertEquals(listOf(valley.documentUri), folderReads)

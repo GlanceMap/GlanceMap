@@ -40,5 +40,7 @@ internal fun phoneRecordingRestorePending(
 ): Boolean = runCatching(hasRecordingDraft).getOrDefault(true) || hasActiveGuidance()
 
 /** The same store the service restores from. */
-internal fun phoneRecordingDraftStore(context: Context): PhoneRecordingDraftStore =
-    PhoneRecordingDraftStore(File(context.applicationContext.filesDir, "recording"))
+internal fun phoneRecordingDraftStore(context: Context): PhoneRecordingDraftStore {
+    val directory = File(context.applicationContext.filesDir, "recording")
+    return PhoneRecordingDraftStore(directory)
+}

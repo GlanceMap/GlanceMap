@@ -435,7 +435,10 @@ internal fun phoneGpxFolderTrackLoad(
     val parsed = result.getOrNull()
     return when {
         failure != null ->
-            PhoneGpxFolderTrackLoad(null, "${phoneGpxSkipReason(failure, bytesRead).value}:${failure.javaClass.simpleName}")
+            PhoneGpxFolderTrackLoad(
+                item = null,
+                skipReason = "${phoneGpxSkipReason(failure, bytesRead).value}:${failure.javaClass.simpleName}",
+            )
         !bytesRead -> PhoneGpxFolderTrackLoad(null, PhoneGpxSkipReason.UNAVAILABLE.value)
         parsed == null || !parsed.hasRoute() -> PhoneGpxFolderTrackLoad(null, PhoneGpxSkipReason.NO_TRACK.value)
         else ->
