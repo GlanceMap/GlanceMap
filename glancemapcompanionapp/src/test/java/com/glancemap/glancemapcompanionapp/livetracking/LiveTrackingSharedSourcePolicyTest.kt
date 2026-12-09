@@ -21,6 +21,26 @@ class LiveTrackingSharedSourcePolicyTest {
     }
 
     @Test
+    fun fixTooCoarseToShareStillPreventsBackoffAfterACave() {
+        assertFalse(shouldUseSharedLocation(true, 3_000L, 60_000L, 1_000L, 80f))
+        assertTrue(sharedSourcePreventsBackoff(3_000L, 60_000L, 1_000L, 80f))
+    }
+
+    @Test
+    fun sourceAtLeastAsFastAsTrackingPreventsBackoffWithoutAUsableFix() {
+        assertTrue(sharedSourcePreventsBackoff(3_000L, 60_000L, 1_000L, 900f))
+        assertTrue(sharedSourcePreventsBackoff(60_000L, 60_000L, null, null))
+    }
+
+    @Test
+    fun slowerSourcePreventsBackoffOnlyWithARecentNonHopelessFix() {
+        assertTrue(sharedSourcePreventsBackoff(120_000L, 60_000L, 5_000L, 80f))
+        assertFalse(sharedSourcePreventsBackoff(120_000L, 60_000L, 5_000L, HOPELESS_ACCURACY_METERS))
+        assertFalse(sharedSourcePreventsBackoff(120_000L, 60_000L, 242_001L, 80f))
+        assertFalse(sharedSourcePreventsBackoff(120_000L, 60_000L, null, null))
+    }
+
+    @Test
     fun inactiveSlowStaleOrPoorSourcesRequireFallback() {
         assertFalse(shouldUseSharedLocation(false, 10_000L, 60_000L, 5_000L, 20f))
         assertFalse(shouldUseSharedLocation(true, 60_000L, 15_000L, 5_000L, 20f))

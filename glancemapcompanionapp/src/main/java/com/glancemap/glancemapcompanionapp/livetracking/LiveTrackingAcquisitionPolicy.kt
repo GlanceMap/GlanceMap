@@ -250,6 +250,7 @@ internal fun shouldRefineLiveTrackingAccuracy(context: LiveTrackingAccuracyRefin
 /**
  * Tracks consecutive hopeless fallback deliveries (no GNSS, e.g. a cave). While backed off the
  * live-tracking fallback request uses a slower interval; the first usable fix restores it.
+ * It never backs off while recording or guidance covers GPS: that would only delay recovery.
  */
 internal class LiveTrackingPoorSignalBackoff {
     private var hopelessStreak = 0
@@ -258,8 +259,14 @@ internal class LiveTrackingPoorSignalBackoff {
         private set
 
     /** Records the best accuracy of one delivery and returns true when [active] changed. */
-    fun record(bestAccuracyMeters: Float?): Boolean {
-        val hopeless = bestAccuracyMeters != null && bestAccuracyMeters >= HOPELESS_ACCURACY_METERS
+    fun record(
+        bestAccuracyMeters: Float?,
+        coveredBySharedSource: Boolean = false,
+    ): Boolean {
+        val hopeless =
+            !coveredBySharedSource &&
+                bestAccuracyMeters != null &&
+                bestAccuracyMeters >= HOPELESS_ACCURACY_METERS
         hopelessStreak = if (hopeless) hopelessStreak + 1 else 0
         val next = if (hopeless) active || hopelessStreak >= POOR_SIGNAL_BACKOFF_STREAK else false
         val changed = next != active
