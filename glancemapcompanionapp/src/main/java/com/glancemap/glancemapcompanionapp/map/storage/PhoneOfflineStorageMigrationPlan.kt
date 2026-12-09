@@ -181,6 +181,7 @@ internal fun reconcilePhoneOfflineStorageMigrationFiles(
                     file = File(targetRoot, entry.relativePath),
                     sizeBytes = entry.sizeBytes,
                     sha256 = entry.sha256,
+                    modifiedMillis = entry.modifiedMillis,
                 )
         }
     val routingFiles =
@@ -202,11 +203,13 @@ internal fun reconcilePhoneOfflineStorageMigrationFiles(
             val source = sourceByPath[path]
             val target = targetByPath[path]
             val result = reconciler.reconcile(source, target)
-            PhoneDownloadDiagnostics.log(
-                "StorageMigration",
-                "decision=${result.decision.name.lowercase()} " +
-                    "preserveSourceConflict=${result.preserveSourceConflict} file=${captureFileRef(path)}",
-            )
+            if (result.decision !in UNREMARKABLE_DECISIONS) {
+                PhoneDownloadDiagnostics.log(
+                    "StorageMigration",
+                    "decision=${result.decision.name.lowercase()} " +
+                        "preserveSourceConflict=${result.preserveSourceConflict} file=${captureFileRef(path)}",
+                )
+            }
             reconciled +=
                 PhoneOfflineStorageMigrationPlannedFile(
                     entry =
@@ -214,6 +217,7 @@ internal fun reconcilePhoneOfflineStorageMigrationFiles(
                             result.selected.relativePath,
                             result.selected.sizeBytes,
                             result.selected.sha256,
+                            result.selected.modifiedMillis,
                         ),
                     source = result.selected,
                     decision = result.decision,
@@ -234,8 +238,26 @@ internal fun reconcilePhoneOfflineStorageMigrationFiles(
                     )
             }
         }
+    PhoneDownloadDiagnostics.log("StorageMigration", phoneOfflineStorageDecisionSummary(reconciled))
     return reconciled.sortedBy { file -> file.entry.relativePath }
 }
+
+/** Kept target files need no line each; the summary counts them. */
+private val UNREMARKABLE_DECISIONS =
+    setOf(
+        PhoneOfflineStorageReconciliationDecision.KEEP_TARGET_ONLY,
+        PhoneOfflineStorageReconciliationDecision.REUSE_TARGET_IDENTICAL,
+    )
+
+/** `decisions files=N keep_target_only=… copy_source=…`, every decision with at least one file. */
+internal fun phoneOfflineStorageDecisionSummary(files: List<PhoneOfflineStorageMigrationPlannedFile>): String =
+    "decisions files=${files.size} " +
+        files
+            .groupingBy { file -> file.decision }
+            .eachCount()
+            .toSortedMap()
+            .entries
+            .joinToString(" ") { (decision, count) -> "${decision.name.lowercase()}=$count" }
 
 private fun routingFinalPathForPartial(path: String): String? =
     when {

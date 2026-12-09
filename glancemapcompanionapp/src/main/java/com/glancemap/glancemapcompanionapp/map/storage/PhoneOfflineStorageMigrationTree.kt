@@ -8,6 +8,31 @@ internal object PhoneOfflineStorageMigrationTree {
     val migrationDirectoryNames =
         PHONE_OFFLINE_MANAGED_DIRECTORY_NAMES + PHONE_OFFLINE_MIGRATION_CONFLICT_DIRECTORY_NAME
 
+    /**
+     * The source's managed files, all hashed, and every file of the target tree. A target file is read only
+     * when its checksum decides something: the source has a file of the same path and size, it is route
+     * library or trip data, which is merged by content, or it is a recovery copy, which keeps a conflict from
+     * being saved twice. Every other target file is kept as it is and is identified by its size and
+     * modification time, so gigabytes of maps already on the target are not read.
+     */
+    fun checkedTrees(
+        sourceRoot: File,
+        targetRoot: File,
+        hashCache: MutableMap<String, String>,
+        checkActive: () -> Unit,
+        progress: PhoneOfflineStorageCheckProgress?,
+    ): Pair<List<PhoneOfflineStorageFile>, List<PhoneOfflineStorageMigrationFileEntry>> {
+        val source = managedFiles(sourceRoot, hashCache, checkActive, progress)
+        val sourceSizes = source.associate { file -> file.relativePath to file.sizeBytes }
+        val target =
+            allFiles(targetRoot, hashCache, checkActive, progress) { path, size ->
+                sourceSizes[path] == size ||
+                    isPhoneOfflineStorageMutableDataPath(path) ||
+                    path.startsWith("$PHONE_OFFLINE_MIGRATION_CONFLICT_DIRECTORY_NAME/")
+            }
+        return source to target
+    }
+
     fun managedFiles(
         root: File,
         hashCache: MutableMap<String, String> = mutableMapOf(),
@@ -28,11 +53,16 @@ internal object PhoneOfflineStorageMigrationTree {
             }.sortedBy(PhoneOfflineStorageFile::relativePath)
             .toList()
 
+    /**
+     * Every file under [root]. A file for which [shouldHash] (relative path, size) is false is not read: its
+     * entry has no checksum and records its modification time instead.
+     */
     fun allFiles(
         root: File,
         hashCache: MutableMap<String, String> = mutableMapOf(),
         checkActive: () -> Unit = {},
         progress: PhoneOfflineStorageCheckProgress? = null,
+        shouldHash: (relativePath: String, sizeBytes: Long) -> Boolean = { _, _ -> true },
     ): List<PhoneOfflineStorageMigrationFileEntry> =
         if (!root.exists()) {
             emptyList()
@@ -41,11 +71,19 @@ internal object PhoneOfflineStorageMigrationTree {
                 .walkTopDown()
                 .filter(File::isFile)
                 .map { file ->
-                    PhoneOfflineStorageMigrationFileEntry(
-                        relativePath = file.relativeTo(root).invariantSeparatorsPath,
-                        sizeBytes = file.length(),
-                        sha256 = hashCache.getOrPut(file.absolutePath) { hashChecked(file, checkActive, progress) },
-                    )
+                    val relativePath = file.relativeTo(root).invariantSeparatorsPath
+                    val sizeBytes = file.length()
+                    if (shouldHash(relativePath, sizeBytes)) {
+                        PhoneOfflineStorageMigrationFileEntry(
+                            relativePath = relativePath,
+                            sizeBytes = sizeBytes,
+                            sha256 = hashCache.getOrPut(file.absolutePath) { hashChecked(file, checkActive, progress) },
+                        )
+                    } else {
+                        checkActive()
+                        progress?.onFileCheckedWithoutReading(sizeBytes)
+                        PhoneOfflineStorageMigrationFileEntry(relativePath, sizeBytes, "", file.lastModified())
+                    }
                 }.sortedBy(PhoneOfflineStorageMigrationFileEntry::relativePath)
                 .toList()
         }
@@ -57,15 +95,30 @@ internal object PhoneOfflineStorageMigrationTree {
     ): Boolean =
         file.isFile &&
             file.length() == expected.sizeBytes &&
-            runCatching { hashPhoneOfflineStorageFile(file, checkActive) == expected.sha256 }
+            runCatching { contentMatches(file, expected, checkActive) }
                 .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
                 .getOrDefault(false)
 
+    /** The tree holds exactly the manifest's paths and sizes, and each file matches its entry's content. */
     fun matchesRoot(
         root: File,
         expected: List<PhoneOfflineStorageMigrationFileEntry>,
         checkActive: () -> Unit = {},
-    ): Boolean = root.isDirectory && allFiles(root, checkActive = checkActive) == expected
+    ): Boolean =
+        matchesRootLayout(root, expected) &&
+            expected.all { entry -> contentMatches(File(root, entry.relativePath), entry, checkActive) }
+
+    /** Its checksum, or for a file the check did not read, its modification time (a rename keeps it). */
+    private fun contentMatches(
+        file: File,
+        expected: PhoneOfflineStorageMigrationFileEntry,
+        checkActive: () -> Unit,
+    ): Boolean =
+        if (expected.isHashed) {
+            hashPhoneOfflineStorageFile(file, checkActive) == expected.sha256
+        } else {
+            expected.modifiedMillis != null && file.lastModified() == expected.modifiedMillis
+        }
 
     /** The tree holds exactly the manifest's paths, each with its recorded size. */
     fun matchesRootLayout(

@@ -10,7 +10,7 @@ import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorageMigrat
 import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorageMigrationJournalStore.writeJournal
 import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorageMigrationJournalStore.writeManifest
 import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorageMigrationTree.allFiles
-import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorageMigrationTree.managedFiles
+import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorageMigrationTree.checkedTrees
 import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorageMigrationTree.matches
 import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorageMigrationTree.matchesRoot
 import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorageMigrationTree.matchesRootLayout
@@ -201,8 +201,7 @@ internal class PhoneOfflineStorageMigration(
         val checkProgress = PhoneOfflineStorageCheckProgress.of(sourceRoot, finalTargetRoot)
         val (sourceFiles, targetFiles) =
             withPhoneOfflineStorageCheckProgress(checkProgress, onCheckProgress) {
-                managedFiles(sourceRoot, hashCache, checkActive, checkProgress) to
-                    allFiles(finalTargetRoot, hashCache, checkActive, checkProgress)
+                checkedTrees(sourceRoot, finalTargetRoot, hashCache, checkActive, checkProgress)
             }
         val reconciledFiles =
             reconcilePhoneOfflineStorageMigrationFiles(
@@ -226,6 +225,7 @@ internal class PhoneOfflineStorageMigration(
                             file = File(finalTargetRoot, entry.relativePath),
                             sizeBytes = entry.sizeBytes,
                             sha256 = entry.sha256,
+                            modifiedMillis = entry.modifiedMillis,
                         )
                     },
                 sourceLocation = journal.source,

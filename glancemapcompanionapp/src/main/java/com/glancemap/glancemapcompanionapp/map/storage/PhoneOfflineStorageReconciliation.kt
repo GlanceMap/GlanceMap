@@ -33,6 +33,8 @@ internal data class PhoneOfflineStorageFile(
     val file: File,
     val sizeBytes: Long,
     val sha256: String,
+    /** Set when [sha256] is empty: the file was not read during the check. */
+    val modifiedMillis: Long? = null,
 )
 
 internal data class PhoneOfflineStorageReconciliation(

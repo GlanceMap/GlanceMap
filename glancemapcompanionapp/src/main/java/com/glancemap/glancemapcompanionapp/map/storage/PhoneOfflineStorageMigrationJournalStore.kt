@@ -22,6 +22,7 @@ internal object PhoneOfflineStorageMigrationJournalStore {
                     setProperty("entry.$index.path", entry.relativePath)
                     setProperty("entry.$index.size", entry.sizeBytes.toString())
                     setProperty("entry.$index.sha256", entry.sha256)
+                    entry.modifiedMillis?.let { setProperty("entry.$index.modified", it.toString()) }
                 }
             }
         FileOutputStream(temporary).use { output ->
@@ -44,6 +45,7 @@ internal object PhoneOfflineStorageMigrationJournalStore {
                         relativePath = requireNotNull(properties.getProperty("entry.$index.path")),
                         sizeBytes = requireNotNull(properties.getProperty("entry.$index.size")).toLong(),
                         sha256 = requireNotNull(properties.getProperty("entry.$index.sha256")),
+                        modifiedMillis = properties.getProperty("entry.$index.modified")?.toLong(),
                     )
                 }.sortedBy(PhoneOfflineStorageMigrationFileEntry::relativePath)
         }.getOrNull()
