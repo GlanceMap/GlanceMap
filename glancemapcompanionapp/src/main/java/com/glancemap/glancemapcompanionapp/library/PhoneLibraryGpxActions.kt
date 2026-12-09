@@ -3,7 +3,6 @@ package com.glancemap.glancemapcompanionapp.library
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreVert
@@ -28,7 +27,9 @@ import androidx.compose.ui.res.stringResource
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeGpxFile
 import com.glancemap.glancemapcompanionapp.hike.phoneHikeGpxFile
+import com.glancemap.glancemapcompanionapp.map.tools.MapTool
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsPanelActions
+import com.glancemap.glancemapcompanionapp.map.tools.icon
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
@@ -128,7 +129,7 @@ private fun LibraryOpenInActivityItem(
     val open = row.onPreviewGpx ?: return
     DropdownMenuItem(
         text = { Text(stringResource(R.string.library_open_in_activity)) },
-        leadingIcon = { Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null) },
+        leadingIcon = { Icon(MapTool.HIKE.icon(), contentDescription = null) },
         onClick = {
             onClose()
             open(row.item)

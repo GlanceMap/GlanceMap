@@ -18,8 +18,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -44,6 +42,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.tools.MapTool
+import com.glancemap.glancemapcompanionapp.map.tools.icon
 import kotlin.math.roundToInt
 
 /**
@@ -309,7 +309,7 @@ private fun TripOverviewControls(
                 onClick = { actions.onOpenDay(ui) },
                 modifier = Modifier.weight(1f).testTag("trip-open-day"),
             ) {
-                Icon(Icons.Default.PlayArrow, contentDescription = null, Modifier.size(18.dp))
+                Icon(MapTool.HIKE.icon(), contentDescription = null, Modifier.size(18.dp))
                 Text(
                     stringResource(R.string.trip_tab_open_day, ui.day.dayNumber),
                     Modifier.padding(start = 6.dp),

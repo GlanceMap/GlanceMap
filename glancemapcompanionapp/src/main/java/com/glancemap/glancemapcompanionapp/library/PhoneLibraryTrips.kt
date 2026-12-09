@@ -5,8 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -18,6 +16,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.tools.MapTool
+import com.glancemap.glancemapcompanionapp.map.tools.icon
 import com.glancemap.glancemapcompanionapp.routes.Trip
 import com.glancemap.glancemapcompanionapp.routes.TripLibraryFolders
 
@@ -67,7 +67,7 @@ internal fun LibraryFolderOpenTripItem(
     val trip = actions.trips?.tripFor(folderId) ?: return
     DropdownMenuItem(
         text = { Text(stringResource(R.string.library_open_in_activity)) },
-        leadingIcon = { Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null) },
+        leadingIcon = { Icon(MapTool.HIKE.icon(), contentDescription = null) },
         onClick = {
             onClose()
             open(trip)

@@ -12,7 +12,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Notes
 import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.Terrain
 import androidx.compose.material.icons.filled.Watch
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
@@ -30,6 +29,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.tools.MapTool
+import com.glancemap.glancemapcompanionapp.map.tools.icon
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -70,7 +71,8 @@ internal fun TripSheetBottom(
             TripSheetAction(Icons.Default.EditNote, stringResource(R.string.day_sheet_notes), actions.onDetails)
             if (hasRoute) {
                 TripSheetAction(
-                    Icons.Default.Terrain,
+                    // The Activity tool's own icon, so both always match.
+                    MapTool.HIKE.icon(),
                     stringResource(R.string.day_sheet_open_activity),
                     actions.onOpenHike,
                 )
