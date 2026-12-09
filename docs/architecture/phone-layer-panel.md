@@ -72,6 +72,8 @@ shows whenever there is at least one map and looks in both tabs: while it holds 
 hide and the matches show in an Offline group, then an Online group, with a clear button in the
 pill. For B on an offline base, the Offline tab starts with "Same map, different theme".
 With no offline maps the Offline tab points to the Library, which stays the place to add maps.
+While the sheet is at half height its list stops above the system navigation bar (see "Bottom
+sheets" in `phone-app-structure.md`).
 
 Online maps show a small preview instead of a globe, in the picker list and on their map
 row (`PhoneOnlineMapPreview.kt`). Each preview is one zoom-12 tile from the provider's own
