@@ -49,8 +49,9 @@ private fun LiveTrackingScreenScope.saveRecordedTrack(uri: Uri?) {
                 download = download,
                 outputUri = uri,
             )
-        }.onSuccess { result ->
-            state.recordedTrackDownloadStatusMessage = result.message
+        }.onSuccess {
+            state.recordedTrackDownloadStatusMessage =
+                textResources.getString(R.string.live_tracking_recorded_gpx_downloaded)
         }.onFailure { error ->
             state.recordedTrackDownloadStatusMessage =
                 textResources.getString(R.string.live_tracking_download_failed_value, failureMessage(error))

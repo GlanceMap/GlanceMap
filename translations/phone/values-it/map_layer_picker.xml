@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="map_layer_picker_change">Modifica della mappa</string>
+    <string name="map_layer_picker_change">Cambia mappa</string>
 
     <string name="map_layer_picker_map">Mappa</string>
 
     <string name="map_layer_picker_no_match">Nessuna mappa corrisponde alla tua ricerca.</string>
 
-    <string name="map_layer_picker_no_offline">Non ci sono ancora mappe offline. Aggiungile dalla Libreria.</string>
+    <string name="map_layer_picker_no_offline">Non ci sono ancora mappe offline. Aggiungile dalla Biblioteca.</string>
 
     <string name="map_layer_picker_none">Nessuna mappa</string>
 
-    <string name="map_layer_picker_search">Mappa della ricerca</string>
+    <string name="map_layer_picker_search">Cerca in tutte le mappe</string>
 
     <string name="map_layer_picker_tab_offline">Offline (%1$d)</string>
 

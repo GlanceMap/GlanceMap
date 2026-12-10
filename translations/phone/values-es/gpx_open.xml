@@ -2,15 +2,15 @@
 <resources>
     <string name="gpx_open_loading">Leyendo GPX…</string>
     <string name="gpx_open_unreadable_title">No se puede abrir este GPX</string>
-    <string name="gpx_open_unreadable_message">El archivo no tiene ningún track, ruta ni waypoint legible. No se ha guardado nada.</string>
+    <string name="gpx_open_unreadable_message">El archivo no contiene ninguna traza, ruta ni punto de paso legible. No se ha guardado nada.</string>
     <string name="gpx_open_distance">Distancia</string>
     <string name="gpx_open_time">Tiempo</string>
     <string name="gpx_open_ascent">Ascenso</string>
     <string name="gpx_open_descent">Descenso</string>
-    <string name="gpx_open_waypoints">Waypoints</string>
+    <string name="gpx_open_waypoints">Puntos de paso</string>
     <string name="gpx_open_points">Puntos</string>
-    <string name="gpx_open_track_shape">Forma del track</string>
-    <string name="gpx_open_profile">Perfil de elevación</string>
+    <string name="gpx_open_track_shape">Forma de la traza</string>
+    <string name="gpx_open_profile">Perfil de altitud</string>
     <string name="gpx_open_save">Guardar en la Biblioteca</string>
     <string name="gpx_open_save_shown">Pestaña Rutas, visible en el mapa</string>
     <string name="gpx_open_save_hidden">Pestaña Rutas, oculta en el mapa</string>
@@ -43,7 +43,7 @@
     <plurals name="gpx_open_files_title"><item quantity="one">%1$d archivo GPX</item><item quantity="many">%1$d archivos GPX</item><item quantity="other">%1$d archivos GPX</item></plurals>
     <plurals name="gpx_open_skipped"><item quantity="one">%1$d archivo no se puede leer</item><item quantity="many">%1$d archivos no se pueden leer</item><item quantity="other">%1$d archivos no se pueden leer</item></plurals>
     <plurals name="gpx_open_save_places"><item quantity="one">Guardar %1$d lugar como POI</item><item quantity="many">Guardar %1$d lugares como POIs</item><item quantity="other">Guardar %1$d lugares como POIs</item></plurals>
-    <plurals name="gpx_open_waypoints_as_pois"><item quantity="one">Guardar %1$d waypoint como POI</item><item quantity="many">Guardar %1$d waypoints como POIs</item><item quantity="other">Guardar %1$d waypoints como POIs</item></plurals>
+    <plurals name="gpx_open_waypoints_as_pois"><item quantity="one">Guardar %1$d punto de paso como POI</item><item quantity="many">Guardar %1$d puntos de paso como POI</item><item quantity="other">Guardar %1$d puntos de paso como POI</item></plurals>
     <plurals name="gpx_open_places"><item quantity="one">%1$d lugar</item><item quantity="many">%1$d lugares</item><item quantity="other">%1$d lugares</item></plurals>
     <plurals name="gpx_open_partly_failed"><item quantity="one">No se ha podido guardar %1$d archivo</item><item quantity="many">No se han podido guardar %1$d archivos</item><item quantity="other">No se han podido guardar %1$d archivos</item></plurals>
 </resources>

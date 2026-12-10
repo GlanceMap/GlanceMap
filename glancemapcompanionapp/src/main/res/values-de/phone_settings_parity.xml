@@ -35,7 +35,7 @@
     <string name="phone_guidance_metric_value">%1$s: %2$s</string>
     <string name="phone_guidance_progress_value">%1$d %%</string>
     <string name="phone_map_offline_feature_tap">Kartenelemente der Offline-Karte antippen für Details</string>
-    <string name="phone_poi_category_visibility_available">Wählen Sie POI-Dateien und Kategorien in der Bibliothek.</string>
+    <string name="phone_poi_category_visibility_available">Wähle POI-Dateien und Kategorien in der Bibliothek.</string>
     <string name="phone_poi_list_tap_to_center">Aktion beim Tippen in der POI-Liste</string>
     <string name="phone_guidance_turn_alerts">Abbiegehinweise</string>
     <string name="phone_guidance_turn_alerts_all">Alle Abzweigungen</string>
@@ -61,7 +61,7 @@
     <string name="phone_gpx_tools_settings">GPX-Erstellung</string>
     <string name="phone_gpx_tools_summary">Standards für die Routenerstellung</string>
     <string name="phone_gpx_advanced_filter">Erweiterter Filter</string>
-    <string name="phone_gpx_advanced_filter_summary">Aufstieg und Abstieg in der Führung und in Wanderplänen feinabstimmen. Für die meisten Spuren können die Standardwerte bleiben.</string>
+    <string name="phone_gpx_advanced_filter_summary">Aufstieg und Abstieg in der Führung und in Wanderplänen feinabstimmen. Für die meisten Tracks können die Standardwerte bleiben.</string>
     <string name="phone_gpx_filter_auto_adjust">Automatisch pro GPX anpassen</string>
     <string name="phone_gpx_filter_smoothing">Glättungsdistanz: %1$.0f m</string>
     <string name="phone_gpx_filter_noise">Rauschschwelle: %1$.1f m</string>
@@ -114,14 +114,14 @@
     <string name="phone_map_label_default">Standard (100 %)</string>
     <string name="phone_map_label_large">Groß (150 %)</string>
     <string name="phone_map_label_extra_large">Sehr groß (175 %)</string>
-    <string name="phone_fullscreen_controls_help">Wählen Sie, welche Bedienelemente sichtbar bleiben. Normale Karteneinstellungen gelten weiterhin. Tippen Sie auf die Karte, um wieder alles anzuzeigen.</string>
+    <string name="phone_fullscreen_controls_help">Wähle, welche Bedienelemente sichtbar bleiben. Die normalen Karteneinstellungen gelten weiterhin. Tippe auf die Karte, um wieder alles anzuzeigen.</string>
     <string name="phone_fullscreen_menu">Menü-Schaltfläche anzeigen</string>
     <string name="phone_fullscreen_zoom">Zoom-Schaltflächen anzeigen</string>
     <string name="phone_fullscreen_north">Nordanzeige anzeigen</string>
     <string name="phone_fullscreen_mode_button">Zentrier-/Modus-Schaltfläche anzeigen</string>
     <string name="phone_fullscreen_metrics">Live-Messwerte anzeigen</string>
     <string name="phone_compass_help_title">Kompass-Hilfe</string>
-    <string name="phone_compass_help">Empfohlene Einstellung: Google Fused. Schnelltest: Stehen Sie still, richten Sie sich auf einen gut sichtbaren Orientierungspunkt aus und wechseln Sie zwischen „Norden oben“ und „Kompass“. Die Karte sollte dieselbe Richtung behalten. Wenn es sich immer noch falsch anfühlt, wechseln Sie zu den Android-Sensoren und kalibrieren Sie neu.</string>
+    <string name="phone_compass_help">Empfohlene Einstellung: Google Fused. Schnelltest: Bleib stehen, richte dich auf einen gut sichtbaren Orientierungspunkt aus und wechsle zwischen „Norden oben“ und „Kompass“. Die Karte sollte dieselbe Richtung behalten. Wenn es sich immer noch falsch anfühlt, wechsle zu den Android-Sensoren und kalibriere neu.</string>
     <string name="phone_folder_internal_storage">Interner Speicher</string>
     <string name="phone_folder_sd_card">SD-Karte</string>
     <string name="phone_map_folder_selected_path">Kartenordner: %1$s</string>

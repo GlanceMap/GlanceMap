@@ -1499,6 +1499,7 @@
     <string name="live_tracking_saving_recorded_gpx">"Saving recorded GPX"</string>
     <string name="live_tracking_download_failed_value">"Download failed: %1$s"</string>
     <string name="live_tracking_downloading_recorded_gpx">"Downloading recorded GPX"</string>
+    <string name="live_tracking_recorded_gpx_downloaded">Recorded GPX downloaded</string>
     <string name="live_tracking_choose_where_to_save_the_recorded_gpx">"Choose where to save the recorded GPX"</string>
     <string name="live_tracking_sms_alerts_are_not_supported_for_value">"SMS alerts are not supported for %1$s."</string>
     <string name="live_tracking_could_not_check_sms_support_value">"Could not check SMS support: %1$s"</string>

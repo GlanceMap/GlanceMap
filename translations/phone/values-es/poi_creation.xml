@@ -3,32 +3,32 @@
     <string name="poi_creation_pick_map">"Elegir en el mapa"</string>
     <string name="library_poi_my_creation_empty">Todavía no hay lugares</string>
 
-    <string name="library_poi_my_creation_empty_hint">Lugares que añadas en el mapa o por coordenadas aparecen aquí.</string>
+    <string name="library_poi_my_creation_empty_hint">Los lugares que añadas en el mapa o por coordenadas aparecen aquí.</string>
 
     <string name="poi_creation_choose_location">¿Dónde quieres añadir tu POI?</string>
 
-    <string name="poi_creation_coordinates_hint">Ingrese la latitud y la longitud en grados decimales. Se admiten signos mínimos y comas decimales.</string>
+    <string name="poi_creation_coordinates_hint">Introduce la latitud y la longitud en grados decimales. Se admiten signos menos y comas decimales.</string>
 
-    <string name="poi_creation_file_failed">Este archivo no se puede añadir: %1$s</string>
+    <string name="poi_creation_file_failed">No se ha podido añadir este archivo: %1$s</string>
 
-    <string name="poi_creation_file_imported">%1$s añadido a sus archivos POI.</string>
+    <string name="poi_creation_file_imported">%1$s añadido a tus archivos POI.</string>
 
-    <plurals name="poi_creation_file_imported_count"><item quantity="one">%2$d lugar de %1$s añadido a sus archivos POI.</item><item quantity="other">%2$d lugares de %1$s añadidos a sus archivos POI.</item><item quantity="many">%2$d lugares de %1$s añadidos a sus archivos POI.</item></plurals>
+    <plurals name="poi_creation_file_imported_count"><item quantity="one">%2$d lugar de %1$s añadido a tus archivos POI.</item><item quantity="other">%2$d lugares de %1$s añadidos a tus archivos POI.</item><item quantity="many">%2$d lugares de %1$s añadidos a tus archivos POI.</item></plurals>
     <string name="poi_creation_from_file">De un archivo</string>
 
-    <string name="poi_creation_from_file_hint">Agregue cada lugar de un GPX de la manerapoints, un GeoJSON o un archivo .poi, como una exportación Refuges.info.</string>
+    <string name="poi_creation_from_file_hint">Añade todos los lugares de un GPX con puntos de paso, un GeoJSON o un archivo .poi, como una exportación de Refuges.info.</string>
 
-    <string name="poi_creation_latitude_range">Entre 1990 y 90</string>
+    <string name="poi_creation_latitude_range">Entre −90 y 90</string>
 
-    <string name="poi_creation_longitude_range">Entre 180 y 180</string>
+    <string name="poi_creation_longitude_range">Entre −180 y 180</string>
 
 
     <string name="poi_creation_pick_map_hint">Toca un punto o coloca el marcador central.</string>
 
 
-    <string name="poi_creation_type_coordinates">Coordenadas tipo</string>
+    <string name="poi_creation_type_coordinates">Escribir coordenadas</string>
 
-    <string name="poi_creation_use_location">Use esta ubicación</string>
+    <string name="poi_creation_use_location">Usar esta ubicación</string>
 
     <string name="map_poi_name_optional">Nombre (opcional)</string>
 </resources>

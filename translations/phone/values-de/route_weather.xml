@@ -5,19 +5,19 @@
 
 
 
-    <string name="route_weather_cached">Zwischenspeicher</string>
+    <string name="route_weather_cached">Zwischengespeichert</string>
 
 
 
-    <string name="route_weather_collapsed">kollabiert</string>
+    <string name="route_weather_collapsed">Eingeklappt</string>
 
 
 
-    <string name="route_weather_evening">Abends</string>
+    <string name="route_weather_evening">Abend</string>
 
 
 
-    <string name="route_weather_expanded">expandiert</string>
+    <string name="route_weather_expanded">Ausgeklappt</string>
 
 
 
@@ -28,7 +28,7 @@
 
 
 
-    <string name="route_weather_morning">Morgens</string>
+    <string name="route_weather_morning">Morgen</string>
 
 
 
@@ -36,7 +36,7 @@
 
 
 
-    <string name="route_weather_no_hours">Keine anstehenden stündlichen Daten für diesen Tag. Versuchen Sie, die Prognose zu aktualisieren.</string>
+    <string name="route_weather_no_hours">Keine weiteren stündlichen Daten für diesen Tag. Aktualisiere die Vorhersage.</string>
 
 
 
@@ -72,7 +72,7 @@
 
 
 
-    <string name="route_weather_visibility">Sichtbarkeit</string>
+    <string name="route_weather_visibility">Sicht</string>
 
 
 
@@ -80,11 +80,11 @@
 
 
 
-    <string name="weather_choose_location">Wählen Sie auf der Karte</string>
+    <string name="weather_choose_location">Auf der Karte wählen</string>
 
 
 
-    <string name="weather_choose_location_hint">Tippe auf einen Punkt oder suche nach einem Ort, um sein Wetter zu laden.</string>
+    <string name="weather_choose_location_hint">Tippe auf einen Punkt oder suche nach einem Ort.</string>
 
 
 
@@ -92,23 +92,23 @@
 
 
 
-    <string name="weather_finding_location">Finden Sie Ihren aktuellen Standort…</string>
+    <string name="weather_finding_location">Aktueller Standort wird ermittelt…</string>
 
 
 
-    <string name="weather_load">Beladungswetter</string>
+    <string name="weather_load">Wetter laden</string>
 
 
 
-    <string name="weather_loading">Ladeprognose…</string>
+    <string name="weather_loading">Vorhersage wird geladen…</string>
 
 
 
-    <string name="weather_location_unavailable">Position nicht verfügbar. Zugang zum Standort erlauben und es erneut versuchen, oder auf der Karte auswählen.</string>
+    <string name="weather_location_unavailable">Standort nicht verfügbar. Erlaube den Standortzugriff und versuche es erneut, oder wähle auf der Karte.</string>
 
 
 
-    <string name="weather_ready_to_load">Laden Sie die Prognose für diesen Standort.</string>
+    <string name="weather_ready_to_load">Lade die Vorhersage für diesen Ort.</string>
 
 
 
@@ -132,7 +132,7 @@
     <string name="route_weather_clear_history">Verlauf löschen</string>
     <string name="route_weather_clear_history_title">Wetterverlauf löschen?</string>
     <string name="route_weather_clear_history_message">Dadurch werden alle auf diesem Smartphone gespeicherten Vorhersagen gelöscht. Für Routen, Pläne und Wanderungen muss das Wetter erneut geladen werden, bevor es offline funktioniert.</string>
-    <string name="route_weather_clear_history_failed">Der Wetterverlauf konnte nicht gelöscht werden. Versuchen Sie es erneut.</string>
+    <string name="route_weather_clear_history_failed">Der Wetterverlauf konnte nicht gelöscht werden. Versuche es erneut.</string>
     <string name="route_weather_days">Tage</string>
     <string name="route_weather_next_hours">Nächste Stunden</string>
     <string name="route_weather_details_now">Details jetzt</string>

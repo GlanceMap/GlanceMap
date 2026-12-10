@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_fullscreen_mode_turn_on">Włącz tryb pełnoekranowy</string>
+    <string name="map_fullscreen_mode_turn_off">Wyłącz tryb pełnoekranowy</string>
+    <string name="map_fullscreen_exit">Wyjdź z pełnego ekranu</string>
+    <string name="phone_fullscreen_auto_mode">Tryb automatyczny</string>
+    <string name="phone_fullscreen_auto_mode_summary">Włącza pełny ekran, gdy mapa nie jest dotykana.</string>
+    <string name="phone_fullscreen_auto_delay">Opóźnienie: %1$d s</string>
+    <string name="phone_fullscreen_search">Pokaż wyszukiwanie i skalę</string>
+</resources>

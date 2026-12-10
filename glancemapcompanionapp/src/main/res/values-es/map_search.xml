@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="map_search_online_enabled">Búsqueda en línea</string>
+    <string name="map_search_online_enabled">Buscar en línea</string>
 
     <string name="map_search_online_chip">En línea</string>
     <string name="map_search_offline_chip">Sin conexión</string>

@@ -961,7 +961,8 @@ Pourquoi cela serait utile :
     <string name="hike_close_tab">Fermer l’onglet d’activité</string>
     <string name="hike_checkpoint">Étape</string>
     <string name="hike_checkpoints">Étapes</string>
-    <plurals name="hike_checkpoint_count"><item quantity="one">%1$d étape</item><item quantity="other">%1$d étapes</item></plurals>
+    <plurals name="hike_checkpoint_count"><item quantity="one">%1$d étape</item><item quantity="many">%1$d étapes</item>
+<item quantity="other">%1$d étapes</item></plurals>
     <string name="hike_checkpoint_default">Étape %1$d</string>
     <string name="hike_add_checkpoint">Ajouter une étape</string>
     <string name="hike_checkpoint_name">Nom</string>
@@ -1713,6 +1714,7 @@ Pourquoi cela serait utile :
     <string name="live_tracking_saving_recorded_gpx">Enregistrement du GPX enregistré</string>
     <string name="live_tracking_download_failed_value">Échec du téléchargement : %1$s</string>
     <string name="live_tracking_downloading_recorded_gpx">Téléchargement du GPX enregistré</string>
+    <string name="live_tracking_recorded_gpx_downloaded">GPX enregistré téléchargé</string>
     <string name="live_tracking_choose_where_to_save_the_recorded_gpx">Choisissez où enregistrer le GPX enregistré</string>
     <string name="live_tracking_sms_alerts_are_not_supported_for_value">Les alertes SMS ne sont pas prises en charge pour %1$s.</string>
     <string name="live_tracking_could_not_check_sms_support_value">Impossible de vérifier la prise en charge des SMS : %1$s</string>
