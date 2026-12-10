@@ -189,13 +189,13 @@ class MapToolPanelResizeTest {
     }
 
     @Test
-    fun widePanelsResizeHorizontallyAndRestoreCustomSizing() {
+    fun widePanelsGrowTowardsTheMapAndRestoreCustomSizing() {
         val restoration = StateRestorationTester(composeRule)
         setContent(restoration, wide = true)
         composeRule.onNode(hasContentDescription(resizeHint(), substring = true)).performTouchInput {
             down(center)
             advanceEventTime(longPressMillis + 50)
-            moveBy(Offset(-80f, 0f))
+            moveBy(Offset(80f, 0f))
             up()
         }
         lateinit var expected: PhoneMapUiState
