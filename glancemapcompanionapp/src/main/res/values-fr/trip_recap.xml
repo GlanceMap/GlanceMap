@@ -59,6 +59,7 @@
     <string name="trip_gap_warning">Le GPX du jour suivant commence à %1$s de l’endroit où se termine cette journée.</string>
     <string name="trip_rebalance">Rééquilibrer les jours restants</string>
     <string name="trip_rebalance_message">Répartit à nouveau régulièrement les jours non terminés. Les jours terminés et les nuits réservées restent à leur place. Les autres nuits peuvent être déplacées et seront signalées pour vérification.</string>
+    <string name="trip_rebalance_left_out">Jours sans itinéraire qui ne peuvent pas être inclus : %1$s. Les nuits ou les jours terminés à côté sont fixes.</string>
     <string name="trip_rebalance_confirm">Rééquilibrer</string>
     <string name="day_sheet_more">Autres actions pour ce jour</string>
     <string name="day_sheet_previous_day">Jour précédent</string>

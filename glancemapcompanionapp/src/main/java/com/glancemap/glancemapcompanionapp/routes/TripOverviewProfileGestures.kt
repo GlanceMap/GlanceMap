@@ -6,17 +6,14 @@ import androidx.compose.foundation.gestures.calculateCentroid
 import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ZoomIn
-import androidx.compose.material.icons.filled.ZoomOut
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.SemanticsPropertyReceiver
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.unit.Dp
 import com.glancemap.glancemapcompanionapp.R
 
@@ -58,22 +55,35 @@ internal suspend fun PointerInputScope.detectProfilePinch(onZoom: (centroidX: Fl
     }
 }
 
-/** Zoom out and in for long trips, beside the drag hint. */
-@Composable
-internal fun TripProfileZoomButtons(
+/** A pinch is hard with a screen reader, which gets zooming in and out as actions on the graph instead. */
+internal fun SemanticsPropertyReceiver.profileZoomActions(
+    labels: ProfileZoomLabels,
     canZoomOut: Boolean,
-    onZoomOut: () -> Unit,
-    onZoomIn: () -> Unit,
-    buttonModifier: Modifier = Modifier,
+    onZoom: (factor: Double) -> Unit,
 ) {
-    IconButton(
-        onClick = onZoomOut,
-        enabled = canZoomOut,
-        modifier = buttonModifier.testTag("trip-profile-zoom-out"),
-    ) {
-        Icon(Icons.Default.ZoomOut, stringResource(R.string.trip_tab_zoom_out))
-    }
-    IconButton(onClick = onZoomIn, modifier = buttonModifier.testTag("trip-profile-zoom-in")) {
-        Icon(Icons.Default.ZoomIn, stringResource(R.string.trip_tab_zoom_in))
-    }
+    val zoomIn =
+        CustomAccessibilityAction(labels.zoomIn) {
+            onZoom(PROFILE_ZOOM_STEP)
+            true
+        }
+    val zoomOut =
+        CustomAccessibilityAction(labels.zoomOut) {
+            onZoom(1.0 / PROFILE_ZOOM_STEP)
+            true
+        }
+    customActions = if (canZoomOut) listOf(zoomIn, zoomOut) else listOf(zoomIn)
 }
+
+internal class ProfileZoomLabels(
+    val zoomIn: String,
+    val zoomOut: String,
+)
+
+@Composable
+internal fun profileZoomLabels(): ProfileZoomLabels {
+    val zoomIn = stringResource(R.string.trip_tab_zoom_in)
+    val zoomOut = stringResource(R.string.trip_tab_zoom_out)
+    return ProfileZoomLabels(zoomIn, zoomOut)
+}
+
+private const val PROFILE_ZOOM_STEP = 2.0

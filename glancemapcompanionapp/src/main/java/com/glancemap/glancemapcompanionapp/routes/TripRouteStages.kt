@@ -144,7 +144,8 @@ internal fun List<TripPlanDay>.validateStageLinks() {
             ordered.zipWithNext().all { (a, b) -> a.endDistanceMeters == b.startDistanceMeters },
         ) { "A linked stage does not start where the previous hiking day finishes." }
         val hikingIds =
-            filter { it.tripId == ordered.first().tripId && !it.isRestDay }
+            // A hiking day still without a GPX can sit between them until a rebalance gives it a stretch.
+            filter { it.tripId == ordered.first().tripId && !it.isRestDay && it.routeId != null }
                 .sortedBy { it.dayNumber }
                 .map { it.id }
         val start = hikingIds.indexOf(ordered.first().id)

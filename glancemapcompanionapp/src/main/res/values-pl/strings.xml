@@ -1514,7 +1514,10 @@
 
     <string name="map_location_waiting">Oczekiwanie na lokalizację</string>
 
-    <string name="map_measure_hint">Przytrzymaj dwa palce na mapie. Przeciągnij dowolny punkt, aby go dopasować.</string>
+    <string name="map_measure_hint_hold">Przytrzymaj dwa palce</string>
+    <string name="map_measure_hint_hold_detail">ustaw oba punkty</string>
+    <string name="map_measure_hint_drag">Przeciągnij punkt</string>
+    <string name="map_measure_hint_drag_detail">dopasuj odległość</string>
 
     <string name="map_measure_hint_got_it">Rozumiem</string>
 
@@ -3651,7 +3654,7 @@
     <string name="phone_welcome_new">Nagrywaj, rysuj trasę lub zapisz miejsce.</string>
     <string name="phone_welcome_side_menu">Menu boczne</string>
     <string name="phone_welcome_menu">Dotknij menu w lewym górnym rogu, aby otworzyć narzędzia zegarka, planowanie, Śledzenie na żywo i ustawienia.</string>
-    <string name="phone_welcome_open_map">Otwórz mapę</string>
+    <string name="phone_welcome_start">Zacznij odkrywać</string>
     <string name="trip_plan_gusts_value">porywy %1$s</string>
     <string name="hike_time_zone_short">Strefa czasowa</string>
     <string name="hike_next_stop">Następny postój</string>

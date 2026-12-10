@@ -9,8 +9,8 @@ The whole hike fits the graph width at first; tap or slide on the graph only ins
 under the finger, and a slide keeps it under the finger (1:1 at the current zoom) while the map keeps it
 centred. Holding
 the finger in the outer 12% of the plot keeps the cursor going that way (`ProfileEdgeAutoScroll`), so it
-reaches either end without lifting. Hikes over 30 minutes zoom with a pinch or the − / + buttons above the
-graph, down to a 10-minute window (`PhoneHikeGraphZoom`, the trip profile's `TripProfileWindow` on the time
+reaches either end without lifting. Hikes over 30 minutes zoom with a pinch, or with the graph's zoom actions in a
+screen reader, down to a 10-minute window (`PhoneHikeGraphZoom`, the trip profile's `TripProfileWindow` on the time
 axis); the view follows the cursor, and only the marks inside it are drawn. The time axis shows the visible
 start at the bottom left and its end at the bottom right (departure and arrival when not zoomed), with hours
 between; round distances and the
@@ -108,8 +108,8 @@ The Activity is laid out so the half-open panel reaches the profile, with the sa
 trip day and any other activity. The first is the plan: departure, walking time and arrival; the weather button; the
 phone-navigation icon; a three-dot menu. A trip day only adds a back arrow to its trip in front, and leaves the date
 to its tab when the tab shows it. The buttons keep their size on a narrow phone: the walking time folds onto two
-lines instead. The second row is the cursor line (`PhoneHikeProfile.kt`): the position and its forecast, then the
-graph's zoom buttons and **Add** (+). It keeps one height, so the graph does not move while the cursor slides.
+lines instead. The second row is the cursor line (`PhoneHikeProfile.kt`): the position and its forecast, then
+**Add** (+). It keeps one height, so the graph does not move while the cursor slides.
 **Add** adds a checkpoint or break at the cursor, or a
 checkpoint on the map, right above the profile used to place it (`PhoneHikeStopAdd.kt`). The route numbers
 (distance, climb, descent, daylight left) sit under the graph, and the weather warnings share one row with Find best

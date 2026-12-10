@@ -38,6 +38,7 @@ import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapCameraCommand
 import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapMode
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapRouteSegment
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapMeasureInput
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeConfig
@@ -80,7 +81,7 @@ private const val PHONE_WORLDWIND_TILT_MS = 350
 private const val PHONE_WORLDWIND_LOAD_SETTLE_MS = 1_000L
 
 @Suppress("LongParameterList") // Keeps the existing explicit inputs unchanged.
-private class PhoneWorldWindWindow(
+internal class PhoneWorldWindWindow(
     context: Context,
     val diagnostics: PhoneWorldWindDiagnostics,
     private val onCameraChanged: (PhoneMapCameraSnapshot, Double) -> Unit,
@@ -113,7 +114,10 @@ private class PhoneWorldWindWindow(
                 }
 
                 override fun handleTilt(recognizer: GestureRecognizer) {
-                    if (recognizer.state == GestureState.BEGAN) tiltGestureStart = preferredTilt
+                    if (recognizer.state == GestureState.BEGAN) {
+                        tiltGestureStart = preferredTilt
+                        measure?.onMapGesture()
+                    }
                     tilting = true
                     try {
                         super.handleTilt(recognizer)
@@ -127,7 +131,13 @@ private class PhoneWorldWindWindow(
                     super.handlePan(recognizer)
                 }
 
+                override fun handlePinch(recognizer: GestureRecognizer) {
+                    if (recognizer.state == GestureState.BEGAN) measure?.onMapGesture()
+                    super.handlePinch(recognizer)
+                }
+
                 override fun handleRotate(recognizer: GestureRecognizer) {
+                    if (recognizer.state == GestureState.BEGAN) measure?.onMapGesture()
                     super.handleRotate(recognizer)
                     if (recognizer.state == GestureState.CHANGED) onUserRotation(lookAt.heading.inDegrees.toFloat())
                 }
@@ -140,7 +150,7 @@ private class PhoneWorldWindWindow(
 
     /** A single tap, with its view coordinates; panning, pinching and double taps are not taps. */
     var onTap: ((Float, Float) -> Unit)? = null
-    private val tapDetector =
+    val tapDetector =
         GestureDetector(
             context,
             object : GestureDetector.SimpleOnGestureListener() {
@@ -151,6 +161,10 @@ private class PhoneWorldWindWindow(
             },
         )
     val positionLayer = RenderableLayer("Position")
+    val measureLayer = PhoneWorldWindMeasureLayer(context)
+    var measure: PhoneWorldWindMeasure? = null
+    var pointer: PhoneWorldWindPointer? = null
+
     var reliefLayer: PhoneWorldWindReliefLayer? = null
     val elevationColorsLayer = phoneWorldWindElevationColorsLayer()
 
@@ -194,6 +208,7 @@ private class PhoneWorldWindWindow(
         val started = System.nanoTime()
         super.renderFrame(frame)
         diagnostics.renderFrames.record(System.nanoTime() - started)
+        if (!frame.isPickMode) pointer?.onFrame(currentLookAt)
         if (touching || currentLookAt.altitudeMode != AltitudeMode.CLAMP_TO_GROUND) return
         val anchored = anchoredGround
         val ground = groundElevation(currentLookAt)
@@ -236,13 +251,18 @@ private class PhoneWorldWindWindow(
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
-        tapDetector.onTouchEvent(event)
         if (event.actionMasked == MotionEvent.ACTION_DOWN) {
             touching = true
             onGestureActive(true)
         }
-        if (event.actionMasked == MotionEvent.ACTION_MOVE) pendingMoveNanos.compareAndSet(0L, System.nanoTime())
-        val handled = super.onTouchEvent(event)
+        val handled =
+            if (measure?.onTouchEvent(event) == true) {
+                true
+            } else {
+                tapDetector.onTouchEvent(event)
+                if (event.actionMasked == MotionEvent.ACTION_MOVE) pendingMoveNanos.compareAndSet(0L, System.nanoTime())
+                super.onTouchEvent(event)
+            }
         if (event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL) {
             touching = false
             onGestureActive(false)
@@ -253,6 +273,7 @@ private class PhoneWorldWindWindow(
     /** A movement made just before the view was hidden is not a frame waiting to be drawn. */
     override fun onPause() {
         pendingMoveNanos.set(0L)
+        measure?.reset()
         super.onPause()
     }
 
@@ -341,6 +362,7 @@ internal data class PhoneWorldWindLiveState(
     val poiSettings: PhoneMapPoiSettings = PhoneMapPoiSettings(),
     /** The point chosen for a new POI, marked until it is saved or dismissed. */
     val selectedPoint: PhoneMapCoordinate? = null,
+    val measure: PhoneMapMeasureInput? = null,
 )
 
 internal data class PhoneWorldWindCallbacks(
@@ -350,6 +372,8 @@ internal data class PhoneWorldWindCallbacks(
     val onCommandHandled: (Long) -> Unit,
     /** The terrain point under a single tap. */
     val onTerrainTap: (PhoneMapCoordinate) -> Unit = {},
+    /** The visible ground under the pointer at the centre of the screen. */
+    val onPointerGround: (PhoneMapCoordinate) -> Unit = {},
 )
 
 private class PhoneWorldWindResources(
@@ -525,6 +549,8 @@ internal fun PhoneWorldWindSurface(
         }
     }
     PhoneWorldWindOverlayEffects(window, live)
+    PhoneWorldWindMeasureEffects(window, live.measure)
+    PhoneWorldWindPointerEffect(window, callbacks.onPointerGround)
     LaunchedEffect(window, live.pois, live.poiSettings, live.selectedPoint) {
         val view = window ?: return@LaunchedEffect
         view.poiLayer.update(live.pois, live.poiSettings, live.selectedPoint)

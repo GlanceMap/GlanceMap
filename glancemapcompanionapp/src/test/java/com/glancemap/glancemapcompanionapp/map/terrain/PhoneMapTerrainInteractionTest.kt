@@ -29,8 +29,11 @@ class PhoneMapTerrainInteractionTest {
         assertEquals(GeoPoint(47.0, 8.0), fixture.center[0])
         assertEquals(72.0, fixture.tilt[0], 0.0)
         assertEquals(PhoneMapCameraState(changed), fixture.camera.value)
+        // The pointer reads the ground drawn under it, here a ridge in front of the camera's target.
+        assertNull(fixture.position.value)
+        fixture.interaction.callbacks().onPointerGround(PhoneMapCoordinate(46.9, 7.9))
         assertEquals(
-            PhoneMapLiveMetricsPosition(PhoneMapCoordinate(47.0, 8.0), null, PhoneMapCoordinate(46.0, 7.0)),
+            PhoneMapLiveMetricsPosition(PhoneMapCoordinate(46.9, 7.9), null, PhoneMapCoordinate(46.0, 7.0)),
             fixture.position.value,
         )
         fixture.interaction.onHidden()

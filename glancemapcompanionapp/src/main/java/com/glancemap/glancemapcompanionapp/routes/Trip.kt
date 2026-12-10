@@ -196,4 +196,14 @@ internal fun TripPlanUiState.tripTotals(): TripTotals {
     )
 }
 
-internal const val TRIP_DEFAULT_START_TIME = "08:00"
+internal const val TRIP_DEFAULT_START_TIME = "09:00"
+
+/** Breaks per hiking day of a new trip; a saved trip without breaks keeps none. */
+internal const val TRIP_DEFAULT_BREAK_MINUTES = 60
+
+/** The breaks the trip popup starts with: the default for a new trip, or what the trip was saved with. */
+internal fun Trip?.editorBreakMinutes(): Int =
+    when {
+        this == null -> TRIP_DEFAULT_BREAK_MINUTES
+        else -> defaultBreakMinutes ?: 0
+    }

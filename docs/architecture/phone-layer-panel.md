@@ -25,11 +25,10 @@ From top to bottom (`PhoneLayerPanel.kt`):
    an offline map is on either side. On any other selection the map stays flat, and the
    saved preference is kept for the next time OpenFreeMap is shown (`PhoneMapPerspective.kt`).
    Tiles keep the former chips' semantics (checkbox role with a selected state).
-   **Measure** keeps its two-finger gesture. Turning it on shows a prompt card
-   (`phoneMapMeasureHint`) at the top of the map explaining it. The card goes away once
-   a measurement is placed or "Got it" is tapped. It shows only the first time: placing a
-   measurement, "Got it" or Cancel saves `measure_hint_seen` in the Layers panel preferences.
-   Its Cancel button also turns Measure off.
+   **Measure** keeps its two-finger gesture. The first time it is turned on, a hint card
+   (`PhoneMapMeasureHint`, in the style of the panel grips hint) below the top map controls explains the two
+   gestures. The map around it is not dimmed or blocked. "Got it" or the first measurement saves
+   `measure_hint_seen` in the Layers panel preferences; Measure itself is turned off where it was turned on.
    The finger further left on the screen when the measurement starts becomes A and the other B,
    whichever touched first; each point then stays with its finger while they move
    (`PhoneTwoFingerTapDetector`). Before this, the first finger down was A.
@@ -38,8 +37,7 @@ From top to bottom (`PhoneLayerPanel.kt`):
    only once the map scale actually moved by more than 0.02 zoom levels since the second
    finger (`phoneMapsforgeScaleChangedForMeasure`). Before this, every offline two-finger
    press was dropped about 20 ms in, so a measurement could only be started on the online map.
-   The 3D terrain view has no measuring, because two fingers tilt it there. Its Measure shortcut is hidden while 3D
-   terrain is on, as night and slope are without an offline base.
+   Measure works the same in the 3D terrain view; see `experimental-phone-worldwind-3d.md`.
 2. **Map**: one row for the current map (`layerMapSlot`): its name, an **Offline** or
    **Online** pill and, for an offline map, its theme. The row has two separate tap
    targets: the map part opens the map picker sheet (`layerMapPickerSheet`), and an

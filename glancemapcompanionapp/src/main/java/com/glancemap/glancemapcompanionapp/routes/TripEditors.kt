@@ -66,7 +66,7 @@ internal fun TripEditor(
     var notes by remember { mutableStateOf(trip?.notes.orEmpty()) }
     var notesOpen by remember { mutableStateOf(notes.isNotBlank()) }
     var startTime by remember { mutableStateOf(trip?.defaultStartTime ?: TRIP_DEFAULT_START_TIME) }
-    var breakMinutes by remember { mutableIntStateOf(trip?.defaultBreakMinutes ?: 0) }
+    var breakMinutes by remember { mutableIntStateOf(trip.editorBreakMinutes()) }
     var stageSplit by rememberSaveable { mutableStateOf(trip?.stageSplit ?: TripStageSplit.WALKING_TIME) }
     var route by remember { mutableStateOf<RouteLibraryRoute?>(null) }
     var pickingRoute by remember { mutableStateOf(false) }

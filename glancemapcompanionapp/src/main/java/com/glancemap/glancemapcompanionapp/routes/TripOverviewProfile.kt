@@ -82,7 +82,7 @@ internal fun List<TripOverviewProfileStage>.elevationAt(tripMeters: Double): Dou
 /**
  * The whole trip's elevation, coloured per day. Tapping selects a day; dragging a night's dot sideways moves
  * that night along the GPX shared by its two linked stages and reports the new finish on release. Long trips
- * zoom with a pinch or the zoom buttons, and one finger pans when it does not grab a night.
+ * zoom with a pinch, and one finger pans when it does not grab a night.
  */
 @Composable
 internal fun TripOverviewProfile(
@@ -122,15 +122,20 @@ internal fun TripOverviewProfile(
     val dragLine = MaterialTheme.colorScheme.onSurface
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         val zoomable = total > MIN_ZOOMABLE_METERS
-        TripOverviewProfileHeader(interaction, handles.isNotEmpty(), total.takeIf { zoomable }, nights.onUndo)
+        val zoomLabels = profileZoomLabels()
+        TripOverviewProfileHeader(interaction, handles.isNotEmpty(), nights.onUndo)
         Canvas(
             Modifier
                 .fillMaxWidth()
                 .height(PROFILE_HEIGHT)
                 .clipToBounds()
                 .testTag("trip-trip-profile")
-                .semantics { contentDescription = description }
-                .tripProfileGestures(interaction, HANDLE_REACH),
+                .semantics {
+                    contentDescription = description
+                    if (zoomable) {
+                        profileZoomActions(zoomLabels, interaction.window.isZoomed(total), interaction::zoomBy)
+                    }
+                }.tripProfileGestures(interaction, HANDLE_REACH),
         ) {
             val window = interaction.window
             val drag = interaction.drag
@@ -151,29 +156,20 @@ internal class TripNightEditing(
     val onUndo: (() -> Unit)? = null,
 )
 
-/** The row above the profile: the drag hint, then undo and the zoom buttons when they apply; none, no row. */
+/** The row above the profile: the drag hint and undo. It keeps one height, so undo does not move the profile. */
 @Composable
 private fun TripOverviewProfileHeader(
     interaction: TripProfileInteraction,
     hasNights: Boolean,
-    /** The trip length when it is long enough to zoom; null hides the zoom buttons. */
-    zoomableMeters: Double?,
     onUndo: (() -> Unit)?,
 ) {
-    if (!hasNights && zoomableMeters == null && onUndo == null) return
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    if (!hasNights && onUndo == null) return
+    Row(Modifier.height(PROFILE_HEADER_HEIGHT), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.weight(1f)) { if (hasNights) TripNightDragLabel(interaction.drag) }
         onUndo?.let { undo ->
             IconButton(onClick = undo, modifier = Modifier.testTag("trip-undo-night")) {
                 Icon(Icons.AutoMirrored.Filled.Undo, stringResource(R.string.trip_tab_undo))
             }
-        }
-        zoomableMeters?.let { total ->
-            TripProfileZoomButtons(
-                canZoomOut = interaction.window.isZoomed(total),
-                onZoomOut = { interaction.zoomBy(1.0 / ZOOM_STEP) },
-                onZoomIn = { interaction.zoomBy(ZOOM_STEP) },
-            )
         }
     }
 }
@@ -303,6 +299,7 @@ private fun DrawScope.drawNightHandles(
 }
 
 private val PROFILE_HEIGHT = 112.dp
+private val PROFILE_HEADER_HEIGHT = 40.dp
 
 /** Above the line: the high point's triangle and altitude. */
 private val HIGH_POINT_LABEL_SPACE = 18.dp
@@ -321,7 +318,6 @@ private const val DRAG_LINE_ALPHA = 0.5f
 private val HANDLE_REACH = 28.dp
 private const val SELECTED_SHADE_ALPHA = 0.14f
 
-/** Trips shorter than this fit the profile well enough and get no zoom buttons. */
+/** Trips shorter than this fit the profile well enough and offer no zoom action. */
 private const val MIN_ZOOMABLE_METERS = 6_000.0
-private const val ZOOM_STEP = 2.0
 private const val DONE_STAGE_ALPHA = 0.4f

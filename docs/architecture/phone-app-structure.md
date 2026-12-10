@@ -308,7 +308,7 @@ worked on:
   `LiveTrackingInfoDialogs`, `WhatsNewReleaseNotes`, `CancelTransferDialog`); each remaining dialog
   should follow once it is short enough to need no suppression. The quick guide has the Send to
   watch, Live Tracking and Map legend pages; the side menu's guide button opens the first-launch
-  `CompanionWelcomeSheet` instead. `FilePickerSections`, `FilePickerComponents` and `FilePickerSupport` hold page parts that feature packages now
+  `CompanionWelcomeDialog` instead. `FilePickerSections`, `FilePickerComponents` and `FilePickerSupport` hold page parts that feature packages now
   import (`SectionCard`, `PageScrollbar`, the Send to watch sections); they should move next to the
   page that uses them, or to one shared components file.
 - `CompanionMapScreen` is being split into owners for offline maps, selection, discovery and the

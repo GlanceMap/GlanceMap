@@ -168,6 +168,9 @@ route files.
   the trip and splits that GPX across its hiking days. Drawing a new GPX stays on the overview.
 - **Breaks per day** is the trip's default break. New hiking days start with it; changing it
   moves the hiking days still on the previous default, and a day given its own breaks keeps them.
+  A new trip starts with 60 minutes of breaks and a 09:00 start; a trip made from an Activity keeps the
+  start chosen there. Saved trips keep their values, so one saved without breaks still has none. A day off
+  switched to a hiking day takes the trip's default breaks.
 - A full-route day sends the original GPX. A bounded day is exported as a disposable GPX in the
   companion cache immediately before transfer; it is not added to the route library.
 - The watch receives a normal GPX through the existing transfer flow. No watch navigation logic or
@@ -216,8 +219,11 @@ route files.
   single route is selected, so the single-route overlay, plan and guidance camera stay out of the
   way. Today's activity and phone guidance are not changed by opening or closing it.
 - The Trip tab's content comes from the Trip Plan state: one coloured map overlay per hiking
-  day (its GPX section, at most 1,500 points), a numbered marker at each day's finish, day chips and
-  the whole trip's elevation profile. Picking a day moves the map camera once. **Open Day N** opens
+  day (its GPX section, at most 1,500 points), its stops, day chips and
+  the whole trip's elevation profile. The map shows one S at the trip's start, a moon with the day's number
+  at each night ("2–3" when a day off follows at the same place) and one E at the finish. A day that starts
+  300 m or more from the previous finish keeps its own S. The selected day's line shows a name the hiker
+  gave, "Day off" or a route still to choose, never the GPX's name. Picking a day moves the map camera once. **Open Day N** opens
   that day in its own hike tab, cut to its GPX section, without making it Today's activity.
   **Move nights** opens the existing stage planner.
 - On the trip profile, a night shared by two linked stages of the same GPX can be dragged sideways.
@@ -230,15 +236,15 @@ route files.
   whether the night was dragged on the profile or moved by tapping the map
   (`TripNightUndoHistory`). Ticking a day done, rebalancing or switching trip clears that
   history. Days with their own GPX have no handle.
-- A long trip's profile can be zoomed with a pinch or the zoom buttons (down to a 2 km window); one
-  finger pans when it does not grab a night, and a day picked elsewhere slides into view. Holding a
+- A long trip's profile can be zoomed with a pinch (down to a 2 km window), or with the graph's zoom
+  actions in a screen reader; one finger pans when it does not grab a night, and a day picked elsewhere slides into view. Holding a
   dragged night in the outer 12% of the zoomed profile pans the view that way and carries the night
   with it (`ProfileEdgeAutoScroll`).
 - A trip day opened in its own tab has a back arrow in front of its times and **All days** at the
   bottom. Both reopen the Trip tab even after it was closed. The tab gives the day's number and
   date. **Finish day** is at the bottom too. Finish day opens the Trip tab on
   that day with the same "day done" dialog. A done day shows a tonal **Day N done** instead, and a
-  tap on it sets the day back to not done (`TripDayFinishButton`, shared with the Trip tab).
+  tap on it sets the day back to not done (`TripDayFinishButton`).
 - The same night can be moved from the map: a long-press on its moon (within the checkpoint
   tap reach) selects it and draws it in the selection colour, then a tap on the track drops it
   there. The tap is placed on the GPX between the same limits as the arrival slider (both days at
@@ -252,9 +258,10 @@ route files.
 - On a hiking day with its GPX section, **Day off** in the day sheet inserts a new day off in that
   slot and moves that stage and every later day back one day, so no trail is lost and the trip is
   one day longer; a dialog says so. A hiking day without a GPX just changes type.
-- A hiking day can be ticked as done (Trip tab's **Finish day** beside **Open Day N**, or the day
-  sheet's menu). Under them, one row holds **Trip Plan**, named and drawn as in the menu, which opens
-  the Trip Plan screen, and **Rebalance**. The tick is a
+- A hiking day can be ticked as done (Trip tab's **Finish day**, or the day sheet's menu). The Trip tab's
+  actions are one row of equal tiles (`TripOverviewActionTiles`): **Open Day N**, **Finish day** (or
+  **Day N done**, which reopens it), **Trip Plan** and **Rebalance**. A tile that does not apply, such as
+  the first two on a day off, is left out and the others widen. The tick is a
   `completed` flag on the day; no recording is needed and the day keeps showing its plan. When the
   hiker stopped before or after the planned stop, the dialog's arrival slider corrects the day's
   finish (50 m steps). A linked next stage starts there and absorbs the difference; later nights do
@@ -271,7 +278,11 @@ route files.
   nights stay fixed, including a day off booked at the previous day's stop. Other moved
   nights with a planned stay are flagged for review. A section with no increase in the chosen
   metric is split by distance. Rebalance normally snaps stops to 50 m. An elevation split can
-  keep its exact stop if snapping would empty a stage.
+  keep its exact stop if snapping would empty a stage. A hiking day without a GPX beside the
+  linked stages joins in, for example a day switched to a day off and back: it first joins the stages after it,
+  then those before it (`rebalanceRuns`). When only fixed stops surround it, the confirmation names the day as
+  left out. Until then such a day can sit between linked stages without breaking their link; giving it a GPX of
+  its own ends the link.
 - Planned burn per hiker runs the shared recording calorie model (`estimateRecordingCalories`)
   over the day's GPX section, timed by the same pacing estimate as the day's walking time and
   using the phone profile's body, pack and bike weight. The day need adds a 24-hour resting
