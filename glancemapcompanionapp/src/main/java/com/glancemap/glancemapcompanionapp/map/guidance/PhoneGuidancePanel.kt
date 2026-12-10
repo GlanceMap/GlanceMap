@@ -48,6 +48,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.gestures.PhoneMapGuardedControl
+import com.glancemap.glancemapcompanionapp.map.gestures.phoneMapGuardedBounds
 import com.glancemap.glancemapcompanionapp.map.layers.summary
 import com.glancemap.glancemapcompanionapp.map.recording.PhoneMapLocationContext
 import com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingService
@@ -364,7 +366,8 @@ internal fun PhoneGuidanceQuickControl(
         }
 
     Surface(
-        modifier = Modifier.testTag("phone-guidance-quick-control"),
+        modifier =
+            phoneMapGuardedBounds(PhoneMapGuardedControl.GUIDANCE).testTag("phone-guidance-quick-control"),
         shape = RoundedCornerShape(20.dp),
         color = background,
         contentColor = foreground,

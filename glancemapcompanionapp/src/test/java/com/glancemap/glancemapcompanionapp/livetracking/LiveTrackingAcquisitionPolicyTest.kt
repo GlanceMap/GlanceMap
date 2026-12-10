@@ -57,6 +57,23 @@ class LiveTrackingAcquisitionPolicyTest {
     }
 
     @Test
+    fun neverBacksOffWhileRecordingOrGuidanceCoversGps() {
+        val backoff = LiveTrackingPoorSignalBackoff()
+
+        repeat(5) { assertFalse(backoff.record(900f, coveredBySharedSource = true)) }
+        assertFalse(backoff.active)
+
+        // Once the recording stops, a full new streak is needed.
+        assertFalse(backoff.record(900f))
+        assertFalse(backoff.record(900f))
+        assertTrue(backoff.record(900f))
+
+        // A recording started during the backoff ends it without waiting for the slow request.
+        assertTrue(backoff.record(null, coveredBySharedSource = true))
+        assertFalse(backoff.active)
+    }
+
+    @Test
     fun backoffSlowsOnlyFasterFallbackIntervals() {
         assertEquals(60_000L, liveTrackingFallbackIntervalMillis(60_000L, backoffActive = false))
         assertEquals(POOR_SIGNAL_BACKOFF_INTERVAL_MS, liveTrackingFallbackIntervalMillis(60_000L, backoffActive = true))

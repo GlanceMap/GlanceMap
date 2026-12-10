@@ -319,18 +319,18 @@ internal class ArkluzLiveTrackingClient(
     suspend fun saveRecordedGpx(
         download: ArkluzRecordedGpxDownload,
         outputUri: Uri,
-    ): ArkluzServerResult =
+    ) {
         withContext(Dispatchers.IO) {
             try {
                 appContext.contentResolver.openOutputStream(outputUri, "wt").use { output ->
                     requireNotNull(output) { "Unable to open destination file" }
                     download.cacheFile.inputStream().use { input -> input.copyTo(output) }
                 }
-                ArkluzServerResult("Recorded GPX downloaded")
             } finally {
                 download.delete()
             }
         }
+    }
 
     suspend fun saveSettings(settings: LiveTrackingSettings): ArkluzServerResult =
         withContext(Dispatchers.IO) {

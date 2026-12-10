@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="discovery_apply">Anwenden der Quellkonfiguration</string>
+    <string name="discovery_apply">Quellkonfiguration anwenden</string>
 
 
 
@@ -12,7 +12,7 @@
 
 
 
-    <string name="discovery_choose_point">Wählen Sie auf der Karte</string>
+    <string name="discovery_choose_point">Auf der Karte wählen</string>
 
 
 
@@ -24,11 +24,11 @@
 
 
 
-    <string name="discovery_detail_loading">Beladeroutengeometrie…</string>
+    <string name="discovery_detail_loading">Routengeometrie wird geladen…</string>
 
 
 
-    <string name="discovery_detail_retry">Versuch</string>
+    <string name="discovery_detail_retry">Wiederholen</string>
 
 
 
@@ -36,7 +36,7 @@
 
 
 
-    <string name="discovery_download">Für offline herunterladen</string>
+    <string name="discovery_download">Für Offline-Nutzung herunterladen</string>
 
 
 
@@ -48,7 +48,7 @@
 
 
 
-    <string name="discovery_download_route_scope">Speichert Geometrie in der Routenbibliothek, wobei Details und Quellcodes hier offline verfügbar sind.</string>
+    <string name="discovery_download_route_scope">Speichert die Geometrie in der Routenbibliothek; Details und Quellenangaben sind hier offline verfügbar.</string>
 
 
 
@@ -60,15 +60,15 @@
 
 
 
-    <string name="discovery_elevation">Anstieg %1$.0f m · Abstieg %2$.0f m</string>
+    <string name="discovery_elevation">Aufstieg %1$.0f m · Abstieg %2$.0f m</string>
 
 
 
-    <string name="discovery_empty">Keine veröffentlichten Routen hier gefunden. Versuchen Sie einen anderen Bereich oder Quelle.</string>
+    <string name="discovery_empty">Hier wurden keine veröffentlichten Routen gefunden. Versuche ein anderes Gebiet oder eine andere Quelle.</string>
 
 
 
-    <string name="discovery_geotrek_help">Geotrek verfügt über regionale Kataloge. Fügen Sie bis zu 8 öffentliche Instanzen hinzu, eine pro Zeile: name|HTTPS base URL|licence|attribution|hiking practice ID. Überprüfen Sie zuerst die API-Zugriffs- und Inhaltslizenz jedes Betreibers.</string>
+    <string name="discovery_geotrek_help">Geotrek hat regionale Kataloge. Füge bis zu 8 öffentliche Instanzen hinzu, eine pro Zeile: Name|HTTPS-Basis-URL|Lizenz|Quellenangabe|ID der Wanderaktivität. Prüfe zuerst den API-Zugang und die Inhaltslizenz jedes Betreibers.</string>
 
 
 
@@ -76,11 +76,11 @@
 
 
 
-    <string name="discovery_intro">Entdecken Sie veröffentlichte Wanderungen aus den von Ihnen ausgewählten Quellen.</string>
+    <string name="discovery_intro">Entdecke veröffentlichte Wanderungen aus den von dir gewählten Quellen.</string>
 
 
 
-    <string name="discovery_invalid_settings">Überprüfen Sie die HTTPS-URL und das Instanzformat. Alle fünf Instanzfelder sind erforderlich.</string>
+    <string name="discovery_invalid_settings">Prüfe die HTTPS-URL und das Format der Instanz. Alle fünf Felder sind erforderlich.</string>
 
 
 
@@ -88,7 +88,7 @@
 
 
 
-    <string name="discovery_loading">Veröffentlichte Routen finden…</string>
+    <string name="discovery_loading">Veröffentlichte Routen werden gesucht…</string>
 
 
 
@@ -96,7 +96,7 @@
 
 
 
-    <string name="discovery_location_waiting">Warten auf einen aktuellen Standort…</string>
+    <string name="discovery_location_waiting">Warten auf den aktuellen Standort…</string>
 
 
 
@@ -104,7 +104,7 @@
 
 
 
-    <string name="discovery_map_loading">Laderoute für die Map…</string>
+    <string name="discovery_map_loading">Route für die Karte wird geladen…</string>
 
 
 
@@ -120,7 +120,7 @@
 
 
 
-    <string name="discovery_no_sources">Aktivieren Sie eine Routenquelle, um Routen zu entdecken.</string>
+    <string name="discovery_no_sources">Aktiviere eine Routenquelle, um Routen zu entdecken.</string>
 
 
 
@@ -128,15 +128,15 @@
 
 
 
-    <string name="discovery_offline_failed">Die heruntergeladenen Routen konnten nicht gelesen werden. Ihre gespeicherten Dateien wurden aufbewahrt.</string>
+    <string name="discovery_offline_failed">Die heruntergeladenen Routen konnten nicht gelesen werden. Deine gespeicherten Dateien wurden behalten.</string>
 
 
 
-    <string name="discovery_offline_geometry_missing">Die Bibliothek GPX fehlt oder ist nicht lesbar. Heruntergeladene Details sind noch verfügbar.</string>
+    <string name="discovery_offline_geometry_missing">Das GPX in der Bibliothek fehlt oder ist nicht lesbar. Die heruntergeladenen Details sind noch verfügbar.</string>
 
 
 
-    <string name="discovery_offline_reading">Lesen von heruntergeladenen Informationen</string>
+    <string name="discovery_offline_reading">Heruntergeladene Informationen werden gelesen</string>
 
 
 
@@ -148,11 +148,11 @@
 
 
 
-    <string name="discovery_overpass_limit">Der öffentliche Overpass-Dienst hat nur eine begrenzte Kapazität. Für größere Einsätze ist ein vom Betreiber genehmigtes oder eigenhändig gehostetes Backend erforderlich.</string>
+    <string name="discovery_overpass_limit">Der öffentliche Overpass-Dienst hat nur begrenzte Kapazität. Für größere Einsätze ist ein vom Betreiber genehmigtes oder selbst gehostetes Backend erforderlich.</string>
 
 
 
-    <string name="discovery_overpass_url">OSM HTTPS endpoint Überholen</string>
+    <string name="discovery_overpass_url">HTTPS-Endpunkt von OSM Overpass</string>
 
 
 
@@ -176,7 +176,7 @@
 
 
 
-    <string name="discovery_save">Speichern in der Bibliothek</string>
+    <string name="discovery_save">In Bibliothek speichern</string>
 
 
 
@@ -184,15 +184,15 @@
 
 
 
-    <string name="discovery_search_area">Durchsuchen Sie diesen Bereich</string>
+    <string name="discovery_search_area">Dieses Gebiet durchsuchen</string>
 
 
 
-    <string name="discovery_search_place">Suchort</string>
+    <string name="discovery_search_place">Ort suchen</string>
 
 
 
-    <string name="discovery_search_source">Suche %1$s</string>
+    <string name="discovery_search_source">%1$s durchsuchen</string>
 
 
 
@@ -204,7 +204,7 @@
 
 
 
-    <string name="discovery_selected_for_map">Ausgewählt für Karte</string>
+    <string name="discovery_selected_for_map">Für die Karte ausgewählt</string>
 
 
 
@@ -216,31 +216,31 @@
 
 
 
-    <string name="discovery_source_failed">Konnte diese Quelle nicht laden. Versuchen Sie es noch einmal.</string>
+    <string name="discovery_source_failed">Diese Quelle konnte nicht geladen werden. Suche erneut.</string>
 
 
 
-    <string name="discovery_source_rate_limited">Zu viele Anfragen. Warten Sie, bevor Sie erneut suchen.</string>
+    <string name="discovery_source_rate_limited">Zu viele Anfragen. Warte, bevor du erneut suchst.</string>
 
 
 
-    <string name="discovery_source_settings">Konfigurieren von Routenquellen</string>
+    <string name="discovery_source_settings">Routenquellen konfigurieren</string>
 
 
 
-    <string name="discovery_source_timeout">Diese Quelle brauchte zu lange, um zu antworten. Versuchen Sie es später noch einmal.</string>
+    <string name="discovery_source_timeout">Diese Quelle hat zu lange nicht geantwortet. Versuche es später erneut.</string>
 
 
 
-    <string name="discovery_source_too_large">Dieser Bereich hat zu viele Routendaten geliefert. Versuche einen anderen Suchpunkt oder eine andere Quelle.</string>
+    <string name="discovery_source_too_large">Dieses Gebiet hat zu viele Routendaten geliefert. Versuche einen anderen Suchpunkt oder eine andere Quelle.</string>
 
 
 
-    <string name="discovery_source_unavailable">Diese Quelle ist vorübergehend nicht verfügbar oder überlastet. Versuchen Sie es später noch einmal.</string>
+    <string name="discovery_source_unavailable">Diese Quelle ist vorübergehend nicht verfügbar oder überlastet. Versuche es später erneut.</string>
 
 
 
-    <string name="discovery_sources">Streckenquellen</string>
+    <string name="discovery_sources">Routenquellen</string>
 
 
 
@@ -248,7 +248,7 @@
 
 
 
-    <string name="discovery_unavailable">Es konnte keine aktivierte Routenquelle durchsucht werden. Versuchen Sie es später erneut oder konfigurieren Sie Routenquellen.</string>
+    <string name="discovery_unavailable">Keine aktivierte Routenquelle konnte durchsucht werden. Versuche es später erneut oder konfiguriere die Routenquellen.</string>
 
 
 
@@ -256,11 +256,11 @@
 
 
 
-    <string name="discovery_use_center">Kartennutzungszentrum</string>
+    <string name="discovery_use_center">Kartenmitte verwenden</string>
 
 
 
-    <string name="discovery_wanderer_limit">Wanderer ist nicht verfügbar: eine zugelassene Instanz und ihre Wiederverwendungsbedingungen sind erforderlich. Federation stellt keinen weltweiten Katalog zur Verfügung.</string>
+    <string name="discovery_wanderer_limit">Wanderer ist nicht verfügbar: Eine zugelassene Instanz und ihre Nutzungsbedingungen für Inhalte sind erforderlich. Die Föderation bietet keinen weltweiten Katalog.</string>
 
 
 

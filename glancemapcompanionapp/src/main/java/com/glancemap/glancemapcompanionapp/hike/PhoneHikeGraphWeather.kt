@@ -15,12 +15,13 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 internal val PhoneHikeRainColor = Color(0xFF378ADD)
-internal val PhoneHikeFreezingColor = Color(0xFF185FA5)
 internal val PhoneHikeWarmColor = Color(0xFFD85A30)
 private val SunColor = Color(0xFFEF9F27)
 private val MoonColor = Color(0xFFFAC775)
 private val CloudColor = Color(0xFF9AA4AE)
-private val StormCloudColor = Color(0xFF5F5E5A)
+
+/** Darker than [CloudColor], and still clear of the surface in both themes. */
+private val StormCloudColor = Color(0xFF7A7975)
 private val SnowColor = Color(0xFF85B7EB)
 private val BoltColor = Color(0xFFFAC775)
 
@@ -95,6 +96,7 @@ internal fun DrawScope.drawPhoneHikeSky(
 internal fun DrawScope.drawPhoneHikeFreezingLevel(
     chart: PhoneHikeWeatherChart,
     frame: PhoneHikeChartFrame,
+    color: Color,
 ): Pair<Offset, Double>? {
     val range = frame.elevationRange ?: return null
     val dashed = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx()))
@@ -104,7 +106,7 @@ internal fun DrawScope.drawPhoneHikeFreezingLevel(
         val end = next.freezingLevelMeters?.takeIf { it in range } ?: level
         val start = Offset(frame.x(point.seconds), frame.elevationY(level))
         drawLine(
-            PhoneHikeFreezingColor,
+            color,
             start,
             Offset(frame.x(next.seconds), frame.elevationY(end)),
             1.2.dp.toPx(),

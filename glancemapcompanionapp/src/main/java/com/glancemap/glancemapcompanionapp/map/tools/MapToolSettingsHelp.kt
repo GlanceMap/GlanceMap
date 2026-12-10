@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -29,6 +31,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.layout.clipSheetContentAboveNavigationBar
 
 /** Short help for each settings page: a few sentences, or one "Setting: what it does" line per setting. */
 private val settingsSectionHelp: Map<MapToolFeatureSettingsSection, Int> =
@@ -113,6 +116,8 @@ internal fun MapToolSettingsHelpButton(
             modifier =
                 Modifier
                     .fillMaxWidth()
+                    .clipSheetContentAboveNavigationBar()
+                    .verticalScroll(rememberScrollState())
                     .padding(start = 24.dp, end = 24.dp, bottom = 24.dp)
                     .navigationBarsPadding()
                     .testTag("settings-help-sheet"),

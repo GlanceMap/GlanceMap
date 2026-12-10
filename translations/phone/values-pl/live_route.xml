@@ -1,28 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="map_layer_live_routing">Przekierowywanie na żywo</string>
+    <string name="map_layer_live_routing">Trasa na żywo</string>
 
-    <string name="map_live_route_aim">Wpisz mapę, aby wybrać cel.</string>
+    <string name="map_live_route_aim">Przesuń mapę, aby wybrać cel.</string>
 
     <string name="map_live_route_calculating">Wyszukiwanie trasy do wskaźnika…</string>
 
-    <string name="map_live_route_close">Wyłącz na żywo routing</string>
+    <string name="map_live_route_close">Wyłącz trasę na żywo</string>
 
-    <string name="map_live_route_download_packs">Pobierz dane dotyczące trasy w bibliotece.</string>
+    <string name="map_live_route_download_packs">Pobierz w bibliotece dane routingu dla tego obszaru.</string>
 
     <string name="map_live_route_enable_online_fallback">Włącz tryb awaryjny online</string>
 
-    <string name="map_live_route_lock">Trasa blokady</string>
+    <string name="map_live_route_lock">Zablokuj trasę</string>
 
     <string name="map_live_route_online_fallback_description">Brak tu pakietów routingu. Tryb awaryjny online wysyła Twoją lokalizację i wskaźnik do BRouter tam, gdzie brakuje pakietów. Możesz go wyłączyć w ustawieniach Tworzenie GPX.</string>
 
-    <string name="map_live_route_retry_save">Zapisz nieudany · Retry</string>
+    <string name="map_live_route_retry_save">Nie udało się zapisać · Ponów</string>
 
     <string name="map_live_route_save">Zapisz trasę</string>
 
     <string name="map_live_route_saved">Zapisano trasę</string>
 
-    <string name="map_live_route_saving">Oszczędność …</string>
+    <string name="map_live_route_saving">Zapisywanie…</string>
 
 
     <string name="map_live_route_title">Trasa na żywo %1$s</string>
@@ -34,4 +34,9 @@
     <string name="map_live_route_start_over">Zacznij od nowa</string>
     <string name="map_start_point_source_point">Punkt</string>
     <string name="map_start_point_source_gps">GPS</string>
+    <string name="map_start_point_pick">Wybierz punkt</string>
+    <string name="map_start_point_picking">Dotknij mapy, aby ustawić start</string>
+    <string name="map_start_point_cancel">Anuluj</string>
+    <string name="map_start_point_picked">Start: wybrany punkt</string>
+    <string name="map_start_point_use_gps">Użyj GPS</string>
 </resources>

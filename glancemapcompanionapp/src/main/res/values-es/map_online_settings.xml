@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="map_tools_maps_reorder_source">Reordenado %1$s</string>
+    <string name="map_tools_maps_reorder_source">Reordenar %1$s</string>
 
-    <string name="map_tools_maps_settings_online_summary">Elige qué mapas aparecen en el mapa y desplegable de capas. Todos los mapas están habilitados por defecto.</string>
+    <string name="map_tools_maps_settings_online_summary">Elige qué mapas aparecen en las listas de mapas y capas. Todos los mapas están activados de forma predeterminada.</string>
 
     <string name="map_tools_maps_settings_online_title">Mapas en línea</string>
 

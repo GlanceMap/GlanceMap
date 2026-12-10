@@ -9,9 +9,7 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -70,9 +68,10 @@ import com.glancemap.trailcore.recording.RecordingSessionPhase
 
 /** A button, not a tab: always filled, never selected, and its plus turns into a cross while the strip is open. */
 @Composable
-internal fun RowScope.MapNewBarItem(
+internal fun MapNewBarItem(
     expanded: Boolean,
     onToggle: () -> Unit,
+    modifier: Modifier,
     showLabel: Boolean = true,
 ) {
     val label = stringResource(R.string.map_tool_launcher_label)
@@ -80,9 +79,7 @@ internal fun RowScope.MapNewBarItem(
     val rotation by animateFloatAsState(if (expanded) CROSS_ROTATION_DEGREES else 0f, label = "mapNewIcon")
     Column(
         modifier =
-            Modifier
-                .weight(1f)
-                .fillMaxHeight()
+            modifier
                 .clickable(onClick = onToggle, role = Role.Button, interactionSource = null, indication = null)
                 .semantics {
                     val toggle = {

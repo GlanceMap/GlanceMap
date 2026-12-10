@@ -12,11 +12,11 @@
 
 
 
-    <string name="trip_duplicate">Duplicate als Szenario</string>
+    <string name="trip_duplicate">Als Szenario duplizieren</string>
 
 
 
-    <string name="trip_duplicate_confirm">Doppeltes</string>
+    <string name="trip_duplicate_confirm">Duplizieren</string>
 
 
 
@@ -24,15 +24,15 @@
 
 
 
-    <string name="trip_duplicate_gpx_shared">Verwendet die gleichen GPX Dateien aus Ihrer Bibliothek. Wetter lädt für die Kopie neu.</string>
+    <string name="trip_duplicate_gpx_shared">Verwendet dieselben GPX-Dateien aus deiner Bibliothek. Das Wetter wird für die Kopie neu geladen.</string>
 
 
 
-    <string name="trip_duplicate_keep_logistics">Halten Sie Mahlzeiten, Nächte und Buchungen</string>
+    <string name="trip_duplicate_keep_logistics">Mahlzeiten, Nächte und Buchungen behalten</string>
 
 
 
-    <string name="trip_duplicate_keep_notes">Aufbewahrungsnotizen</string>
+    <string name="trip_duplicate_keep_notes">Notizen behalten</string>
 
 
 
@@ -40,23 +40,23 @@
 
 
 
-    <string name="trip_duplicate_name">Bezeichnung des Szenarios</string>
+    <string name="trip_duplicate_name">Name des Szenarios</string>
 
 
 
-    <string name="trip_duplicate_title">Duplicate als Szenario</string>
+    <string name="trip_duplicate_title">Als Szenario duplizieren</string>
 
 
 
-    <string name="trip_menu">Touraktionen</string>
+    <string name="trip_menu">Aktionen für die Tour</string>
 
 
 
-    <string name="day_done_badge">Geschehen</string>
+    <string name="day_done_badge">Fertig</string>
 
 
 
-    <string name="day_done_confirm">Mark erledigt</string>
+    <string name="day_done_confirm">Als erledigt markieren</string>
 
 
 
@@ -68,15 +68,15 @@
 
 
 
-    <string name="day_done_map_hint">Tippen Sie auf die Karte, auf der Tag %1$d wirklich endete.</string>
+    <string name="day_done_map_hint">Tippe auf der Karte auf die Stelle, an der Tag %1$d wirklich endete.</string>
 
 
 
-    <string name="day_done_mark">Mark Day %1$d wurde gemacht</string>
+    <string name="day_done_mark">Tag %1$d als erledigt markieren</string>
 
 
 
-    <string name="day_done_message">Wenn Sie vor oder nach dem geplanten Stopp angehalten haben, zeigen Sie, wo Sie wirklich angehalten haben.</string>
+    <string name="day_done_message">Wenn du vor oder nach dem geplanten Stopp angehalten hast, zeige, wo du wirklich angehalten hast.</string>
 
 
 
@@ -84,7 +84,7 @@
 
 
 
-    <string name="day_done_next_day">Tag %1$d beginnt dort und wird %2$s.</string>
+    <string name="day_done_next_day">Tag %1$d beginnt dort und hat dann %2$s.</string>
 
 
 
@@ -96,27 +96,27 @@
 
 
 
-    <string name="day_done_own_gpx">Der nächste Tag hat seinen eigenen GPX, so dass er sich nicht ändert.</string>
+    <string name="day_done_own_gpx">Der nächste Tag hat sein eigenes GPX und ändert sich daher nicht.</string>
 
 
 
-    <string name="day_done_pick_on_map">Pick auf der Karte</string>
+    <string name="day_done_pick_on_map">Auf der Karte wählen</string>
 
 
 
-    <string name="day_done_planned_length">Tag %1$d an seinem geplanten Halt: %2$s</string>
+    <string name="day_done_planned_length">Tag %1$d am geplanten Stopp: %2$s</string>
 
 
 
-    <string name="day_done_planned_only">Dieser Tag ist an seinem geplanten Ende angekreuzt.</string>
+    <string name="day_done_planned_only">Dieser Tag ist an seinem geplanten Ziel als erledigt markiert.</string>
 
 
 
-    <string name="day_done_reopen">Zeichen nicht fertig</string>
+    <string name="day_done_reopen">Als nicht erledigt markieren</string>
 
 
 
-    <string name="day_done_reset">Zurück zum geplanten Stop</string>
+    <string name="day_done_reset">Zurück zum geplanten Stopp</string>
 
 
 
@@ -128,11 +128,11 @@
 
 
 
-    <string name="day_schedule_breaks">Brüche</string>
+    <string name="day_schedule_breaks">Pausen</string>
 
 
 
-    <string name="day_schedule_breaks_message">Gesamtzeit, die Sie planen, während des Tages anzuhalten. es wird zur Gehzeit für die geschätzte Ankunft hinzugefügt.</string>
+    <string name="day_schedule_breaks_message">Gesamtzeit, die du tagsüber für Pausen einplanst. Sie wird für die geschätzte Ankunft zur Gehzeit addiert.</string>
 
 
 
@@ -149,8 +149,8 @@
     <string name="day_sheet_energy_split">%1$s Wandern + %2$s Ruhe</string>
     <string name="day_sheet_energy_resting_only">Ruhetag</string>
     <string name="day_sheet_energy_info_title">Energie für diesen Tag</string>
-    <string name="day_sheet_energy_info">Wandern ist der Verbrauch beim Gehen, berechnet aus Körpergewicht, Rucksack und geplantem Tempo. Ruhe deckt den Rest des Tages ab, aus dem Körpergewicht oder der in Ihrem Profil festgelegten Ruheenergie. Die Summe ist das, wofür Sie Verpflegung planen.</string>
-    <string name="day_sheet_meals_tap_hint">Tippen Sie auf eine Mahlzeit, um zwischen Mitnehmen · Vorgesehen · Nein zu wechseln. Lange drücken zum Löschen.</string>
+    <string name="day_sheet_energy_info">Wandern ist der Verbrauch beim Gehen, berechnet aus Körpergewicht, Rucksack und geplantem Tempo. Ruhe deckt den Rest des Tages ab, aus dem Körpergewicht oder der in deinem Profil festgelegten Ruheenergie. Die Summe ist das, wofür du Verpflegung planst.</string>
+    <string name="day_sheet_meals_tap_hint">Tippe auf eine Mahlzeit, um zwischen Mitnehmen · Inbegriffen · Nein zu wechseln. Lange drücken zum Löschen.</string>
     <string name="day_sheet_open_activity">In Aktivität öffnen</string>
     <string name="day_sheet_send_to_watch">Tag an die Uhr senden</string>
     <string name="day_sheet_food_info">Essensplanung</string>
@@ -178,15 +178,15 @@
 
 
 
-    <string name="day_schedule_set">Setz</string>
+    <string name="day_schedule_set">Festlegen</string>
 
 
 
-    <string name="day_schedule_start">Beginn</string>
+    <string name="day_schedule_start">Start</string>
 
 
 
-    <string name="day_schedule_start_title">Tag %1$d Startzeit</string>
+    <string name="day_schedule_start_title">Startzeit von Tag %1$d</string>
 
 
 
@@ -194,19 +194,19 @@
 
 
 
-    <string name="day_sheet_meal_provided">Vorgesehen</string>
+    <string name="day_sheet_meal_provided">Inbegriffen</string>
 
 
 
-    <string name="day_sheet_more">Mehr Tagesaktionen</string>
+    <string name="day_sheet_more">Weitere Aktionen für den Tag</string>
 
 
 
-    <string name="day_sheet_move_earlier">Umzug früher</string>
+    <string name="day_sheet_move_earlier">Nach vorne verschieben</string>
 
 
 
-    <string name="day_sheet_move_later">Umzug später</string>
+    <string name="day_sheet_move_later">Nach hinten verschieben</string>
 
 
 
@@ -214,11 +214,11 @@
 
 
 
-    <string name="day_sheet_notes">Anmerkungen</string>
+    <string name="day_sheet_notes">Notizen</string>
 
 
 
-    <string name="day_sheet_previous_day">Vortag</string>
+    <string name="day_sheet_previous_day">Vorheriger Tag</string>
 
 
 
@@ -243,7 +243,7 @@
 
 
 
-    <string name="trip_tab_day_off_short">Ausgeschaltet</string>
+    <string name="trip_tab_day_off_short">Frei</string>
 
 
 
@@ -251,7 +251,7 @@
 
 
 
-    <string name="trip_tab_drag_hint">Ziehen Sie den Punkt einer Nacht seitlich, um ihn zu bewegen.</string>
+    <string name="trip_tab_drag_hint">Ziehe den Punkt einer Nacht seitlich, um ihn zu verschieben.</string>
 
 
 
@@ -259,7 +259,7 @@
 
 
 
-    <string name="trip_tab_missing">Diese Tour existiert nicht mehr. Schließen Sie diesen Tab und öffnen Sie einen weiteren aus dem Tourenplan.</string>
+    <string name="trip_tab_missing">Diese Tour existiert nicht mehr. Schließe diesen Tab und öffne eine andere über den Tourenplan.</string>
 
 
 
@@ -270,7 +270,7 @@
 
 
 
-    <string name="trip_tab_open_day">Tag der offenen Tür %1$d</string>
+    <string name="trip_tab_open_day">Tag %1$d öffnen</string>
 
 
 
@@ -278,7 +278,7 @@
 
 
 
-    <string name="trip_tab_profile_description">Höhenprofil der gesamten Tour, gefärbt pro Tag. Tippen Sie auf einen Tag, um ihn auszuwählen. Ziehen Sie einen Nachtpunkt, um zu ändern, wo ein Tag endet.</string>
+    <string name="trip_tab_profile_description">Höhenprofil der gesamten Tour, nach Tagen eingefärbt. Tippe auf einen Tag, um ihn auszuwählen. Ziehe den Punkt einer Nacht, um zu ändern, wo ein Tag endet.</string>
 
 
 
@@ -322,7 +322,7 @@
 
 
 
-    <string name="recap_meal_breakdown">Zum Verpacken · Frühstück %1$d · Mittagessen %2$d · Abendessen %3$d · Zur Verfügung gestellt %4$d</string>
+    <string name="recap_meal_breakdown">Mitnehmen · Frühstück %1$d · Mittagessen %2$d · Abendessen %3$d · Inbegriffen %4$d</string>
 
 
 
@@ -336,7 +336,7 @@
 
 
 
-    <string name="recap_night_to_book">%1$s · zum Buch</string>
+    <string name="recap_night_to_book">%1$s · zu buchen</string>
     <string name="recap_night_to_plan">Nacht zu planen</string>
     <string name="recap_food_info_title">Energie für die Tour</string>
 
@@ -345,7 +345,7 @@
 
 
 
-    <string name="recap_plan_on_map">Plan auf der Karte</string>
+    <string name="recap_plan_on_map">Auf der Karte planen</string>
 
 
 
@@ -362,19 +362,19 @@
 
 
 
-    <string name="trip_gap_warning">Der nächste Tag GPX beginnt %1$s von wo dieser Tag endet.</string>
+    <string name="trip_gap_warning">Das GPX des nächsten Tages beginnt %1$s vom Ende dieses Tages entfernt.</string>
 
 
 
-    <string name="trip_progress">Geschehen %1$d von %2$d Wandertagen · %3$s links</string>
+    <string name="trip_progress">%1$d von %2$d Wandertagen erledigt · noch %3$s</string>
 
 
 
-    <string name="trip_rebalance">Restliche Tage ausgleichen</string>
+    <string name="trip_rebalance">Verbleibende Tage neu aufteilen</string>
 
 
 
-    <string name="trip_rebalance_confirm">Saldoübertrag</string>
+    <string name="trip_rebalance_confirm">Neu aufteilen</string>
 
 
 

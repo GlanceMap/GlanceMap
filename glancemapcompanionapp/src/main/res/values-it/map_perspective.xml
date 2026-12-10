@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="map_layer_quick_tilt">Costi 3D</string>
+    <string name="map_layer_quick_tilt">Edifici 3D</string>
 
-    <string name="map_tools_maps_tilted_view">Edilizia 3D (Vista Inclinata OpenFreeMap)</string>
+    <string name="map_tools_maps_tilted_view">Edifici 3D (vista inclinata OpenFreeMap)</string>
 
 </resources>

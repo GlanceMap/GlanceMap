@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="phone_route_offline_description">Verwendet Routing-Dateien, die auf diesem Telefon gespeichert sind und ohne Internet funktionieren.</string>
+    <string name="phone_route_offline_description">Verwendet auf diesem Telefon gespeicherte Routing-Dateien und funktioniert ohne Internet.</string>
 
 
 
@@ -16,7 +16,7 @@
 
 
 
-    <string name="phone_route_routing_mode">Berechnung der Routen</string>
+    <string name="phone_route_routing_mode">Modus der Routenberechnung</string>
 
 
 

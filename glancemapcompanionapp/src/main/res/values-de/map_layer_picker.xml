@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="map_layer_picker_change">Änderungskarte</string>
+    <string name="map_layer_picker_change">Karte wechseln</string>
 
 
 
@@ -8,11 +8,11 @@
 
 
 
-    <string name="map_layer_picker_no_match">Keine Karten passen zu Ihrer Suche.</string>
+    <string name="map_layer_picker_no_match">Keine Karten passen zu deiner Suche.</string>
 
 
 
-    <string name="map_layer_picker_no_offline">Noch keine Offline-Karten. Fügen Sie sie aus der Bibliothek hinzu.</string>
+    <string name="map_layer_picker_no_offline">Noch keine Offline-Karten. Füge sie über die Bibliothek hinzu.</string>
 
 
 
@@ -20,7 +20,7 @@
 
 
 
-    <string name="map_layer_picker_search">Suchkarten</string>
+    <string name="map_layer_picker_search">Alle Karten durchsuchen</string>
 
 
 

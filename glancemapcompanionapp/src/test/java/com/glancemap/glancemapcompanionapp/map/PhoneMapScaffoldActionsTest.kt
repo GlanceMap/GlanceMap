@@ -61,6 +61,7 @@ class PhoneMapScaffoldActionsTest {
                     settingsPage = settingsPage,
                     savePanelSizing = { saved.add(it) },
                     onAddPoi = {},
+                    onGuardedBounds = { _, _ -> },
                     onOpenGpxTools = {},
                     onBack = {},
                     onOpenMenu = { menuStates.add(ui.value.toolPanel.mode) },

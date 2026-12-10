@@ -53,7 +53,7 @@ Other targets (search, GPX framing, routes) keep the anchor placement. The 3D te
 ignores the field and centres on the target.
 
 The 3D terrain renderer is not extended and still resizes with the visible area. Wide layouts,
-where the panel sits beside the map, still resize the renderer horizontally.
+where the side menu and the panel sit beside the map, still resize the renderer horizontally.
 
 ## Diagnostics
 

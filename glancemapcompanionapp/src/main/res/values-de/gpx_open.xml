@@ -2,14 +2,14 @@
 <resources>
     <string name="gpx_open_loading">GPX wird gelesen…</string>
     <string name="gpx_open_unreadable_title">Diese GPX-Datei kann nicht geöffnet werden</string>
-    <string name="gpx_open_unreadable_message">Die Datei enthält keine lesbare Spur, Route oder Wegpunkt. Es wurde nichts gespeichert.</string>
+    <string name="gpx_open_unreadable_message">Die Datei enthält keinen lesbaren Track, keine Route und keinen Wegpunkt. Es wurde nichts gespeichert.</string>
     <string name="gpx_open_distance">Entfernung</string>
     <string name="gpx_open_time">Zeit</string>
     <string name="gpx_open_ascent">Aufstieg</string>
     <string name="gpx_open_descent">Abstieg</string>
     <string name="gpx_open_waypoints">Wegpunkte</string>
     <string name="gpx_open_points">Punkte</string>
-    <string name="gpx_open_track_shape">Form der Spur</string>
+    <string name="gpx_open_track_shape">Form des Tracks</string>
     <string name="gpx_open_profile">Höhenprofil</string>
     <string name="gpx_open_save">In Bibliothek speichern</string>
     <string name="gpx_open_save_shown">Tab „Routen“, auf der Karte angezeigt</string>
@@ -22,7 +22,7 @@
     <string name="gpx_open_folder">Ordner</string>
     <string name="gpx_open_copy">Eine zweite Kopie speichern</string>
     <string name="gpx_open_watch_ready">%1$s · verbunden</string>
-    <string name="gpx_open_watch_missing">Ihre Uhr ist nicht verbunden. Jetzt speichern und später aus der Bibliothek senden.</string>
+    <string name="gpx_open_watch_missing">Deine Uhr ist nicht verbunden. Speichere jetzt und sende später aus der Bibliothek.</string>
     <string name="gpx_open_watch_busy">Es läuft bereits eine Übertragung.</string>
     <string name="gpx_open_watch_label">Uhr</string>
     <string name="gpx_open_look">Nur ansehen</string>
@@ -39,7 +39,7 @@
     <string name="gpx_open_shown">Auf der Karte angezeigt</string>
     <string name="gpx_open_hidden">Auf der Karte ausgeblendet</string>
     <string name="gpx_open_snackbar_open">Öffnen</string>
-    <string name="gpx_open_save_failed">Diese GPX-Datei konnte nicht gespeichert werden. Versuchen Sie es erneut.</string>
+    <string name="gpx_open_save_failed">Diese GPX-Datei konnte nicht gespeichert werden. Versuche es erneut.</string>
     <plurals name="gpx_open_files_title"><item quantity="one">%1$d GPX-Datei</item><item quantity="other">%1$d GPX-Dateien</item></plurals>
     <plurals name="gpx_open_skipped"><item quantity="one">%1$d Datei kann nicht gelesen werden</item><item quantity="other">%1$d Dateien können nicht gelesen werden</item></plurals>
     <plurals name="gpx_open_save_places"><item quantity="one">%1$d Ort als POI speichern</item><item quantity="other">%1$d Orte als POIs speichern</item></plurals>

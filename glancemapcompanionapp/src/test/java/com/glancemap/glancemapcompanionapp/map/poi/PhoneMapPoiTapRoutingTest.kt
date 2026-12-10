@@ -36,8 +36,17 @@ class PhoneMapPoiTapRoutingTest {
         assertEquals(listOf("checkpoint::poi/source/id"), events)
     }
 
+    @Test
+    fun aTapThatJustMissedAMapButtonOpensNoPoi() {
+        handlePhoneMapPoiTap(poi, actions().copy(guarded = { true }))
+        handlePhoneMapPoiTap(poi, actions().copy(guarded = { true }, checkpointPicking = { true }))
+
+        assertEquals(emptyList<String>(), events)
+    }
+
     private fun actions() =
         PhoneMapPoiTapActions(
+            guarded = { false },
             weatherSelection = { false },
             checkpointPicking = { false },
             discoveryPicking = { false },

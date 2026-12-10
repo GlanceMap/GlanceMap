@@ -67,7 +67,8 @@ internal fun String.toArkluzUploadResult(): ArkluzServerResult {
     check(response.equals("OK", ignoreCase = true)) {
         response.ifBlank { "Arkluz did not confirm the upload." }
     }
-    return ArkluzServerResult(message = "Comment sent")
+    // The server only answers OK. The screen shows its own translated confirmation.
+    return ArkluzServerResult(message = "")
 }
 
 internal fun String.toArkluzSmsSupport(): ArkluzSmsSupport =

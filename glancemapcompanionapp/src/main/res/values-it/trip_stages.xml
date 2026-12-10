@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="stage_change_arrival">Spostare questa notte sulla mappa</string>
+    <string name="stage_change_arrival">Sposta questa notte sulla mappa</string>
 
     <string name="stage_day_date">Giorno %1$d · %2$s</string>
 
 
-    <string name="stage_plan_across_days">Pianifica nei giorni</string>
+    <string name="stage_plan_across_days">Pianifica su più giorni</string>
 
-    <string name="stage_review_stay">Arrivo cambiato · rivedere il posto e prenotare per questa notte.</string>
+    <string name="stage_review_stay">Arrivo cambiato · controlla il luogo e la prenotazione per questa notte.</string>
 
-    <string name="stage_reviewed_stay">Ho recensito questo posto e la prenotazione</string>
+    <string name="stage_reviewed_stay">Ho controllato questo luogo e la prenotazione</string>
 
     <string name="trip_day_off_added_title">Il viaggio dura un giorno in più</string>
     <string name="trip_day_off_added_message">Questo giorno ora è un giorno di riposo. Le tappe successive sono state spostate di un giorno, quindi controlla le date delle notti che hai prenotato.</string>
