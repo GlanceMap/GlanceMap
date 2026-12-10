@@ -228,6 +228,14 @@ Suffixes say what a composable is:
   `MapToolSettingsHelpTest` fails until it has one.
 - A − / + number shown with one decimal steps by 0.1, so the buttons reach every value the field shows.
 
+## Bottom sheets
+
+A `ModalBottomSheet` that can open at half height (any sheet without `skipPartiallyExpanded = true`) is laid
+out at full height and moved down, so its own navigation bar padding is below the screen and its content
+would show behind the system buttons. Its content column uses, in this order,
+`clipSheetContentAboveNavigationBar()` (`layout/CompanionSheetNavigationBar.kt`) and `verticalScroll`.
+Sheets that always open fully do not need the clip.
+
 ## Limits
 
 Checked by `scripts/quality-gate.sh` and CI:
