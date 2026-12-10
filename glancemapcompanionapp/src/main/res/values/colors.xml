@@ -7,4 +7,6 @@
     <color name="teal_700">#FF018786</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <!-- The launch window and system bars. Same as CompanionLightBackground; the dark one is in values-night. -->
+    <color name="window_background">#FFF7FAF7</color>
 </resources>

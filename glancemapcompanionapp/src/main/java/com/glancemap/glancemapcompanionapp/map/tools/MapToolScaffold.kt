@@ -43,8 +43,6 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.layout.CompanionWidthClass
-import com.glancemap.glancemapcompanionapp.layout.LocalCompanionLayoutContext
 import com.glancemap.glancemapcompanionapp.map.MapNewDismissArea
 import com.glancemap.glancemapcompanionapp.map.camera.LocalPhoneMapVisibleArea
 import com.glancemap.glancemapcompanionapp.map.camera.PHONE_MAP_FULL_HEIGHT_RENDERER_ENABLED
@@ -125,20 +123,23 @@ internal fun MapToolScaffold(
         }
     }
     val state = presentation.panel
-    val isWide = LocalCompanionLayoutContext.current.widthClass != CompanionWidthClass.COMPACT
+    val isWide = mapToolsUseSideMenu()
     var availableSize by remember { mutableStateOf(IntSize.Zero) }
     val axisSize = if (isWide) availableSize.width else availableSize.height
     val panelOpen = state.activeTool != null && state.mode != MapToolPanelMode.CLOSED
     // Portrait panels dock under the bar (split) or below it at the top (full), and the bar carries the handle.
     val docked = !isWide && panelOpen && presentation.toolbarVisible && !presentation.fullScreenPage
     val dockedAtTop = docked && state.mode == MapToolPanelMode.EXPANDED
-    val toolbarHeight = mapToolBarHeight(rememberMapToolBarIconsOnly())
+    val iconsOnly = rememberMapToolBarIconsOnly()
+    val toolbarHeight = mapToolBarHeight(iconsOnly)
+    val sideMenuWidth =
+        if (presentation.toolbarVisible && !presentation.fullScreenPage) mapToolSideMenuWidth(iconsOnly) else 0.dp
     val launcherHeight = with(LocalDensity.current) { toolbarHeight.roundToPx() }
     val minPanelSize =
         with(LocalDensity.current) {
             (if (isWide) 200.dp else toolbarHeight + 48.dp).roundToPx()
         }
-    val minMapSize = with(LocalDensity.current) { (if (isWide) 240.dp else 0.dp).roundToPx() }
+    val minMapSize = with(LocalDensity.current) { (if (isWide) 240.dp + sideMenuWidth else 0.dp).roundToPx() }
     val fractionRange = mapToolPanelFractionRange(axisSize, minPanelSize, minMapSize)
     val mapAboveBarPx = availableSize.height * (1f - state.normalizedSizing().splitFraction.coerceIn(fractionRange))
     val newStripHeightPx = with(LocalDensity.current) { mapNewStripHeight.toPx() }
@@ -181,7 +182,7 @@ internal fun MapToolScaffold(
             CompositionLocalProvider(
                 LocalMapFullscreenActive provides !presentation.toolbarVisible,
                 LocalMapToolbarHeight provides
-                    if (presentation.toolbarVisible) toolbarHeight else 0.dp,
+                    if (presentation.toolbarVisible && !isWide) toolbarHeight else 0.dp,
                 LocalPhoneMapVisibleArea provides mapViewport,
             ) {
                 MapToolMapSurface(
@@ -204,6 +205,10 @@ internal fun MapToolScaffold(
             }
             Column {
                 if (presentation.toolbarVisible && !presentation.fullScreenPage) {
+                    if (isWide) {
+                        MapToolSideMenu(presentation, actions)
+                        return@Column
+                    }
                     // Shown once, above a bar a split panel is docked to.
                     val showGripHint = gripHint.visible && !presentation.launcherExpanded
                     if (showGripHint && docked && !dockedAtTop) MapToolGripHintCard(gripHint::dismiss)
@@ -227,57 +232,56 @@ internal fun MapToolScaffold(
                 }
             }
             Box {
-                // Only while the strip can be seen: a full wide panel covers the bar, and a full page hides it.
+                // Only while the strip can be seen: a full page hides the menu.
                 val stripVisible =
                     presentation.launcherExpanded &&
                         presentation.toolbarVisible &&
-                        !presentation.fullScreenPage &&
-                        !(isWide && panelOpen && state.mode == MapToolPanelMode.EXPANDED)
+                        !presentation.fullScreenPage
                 if (stripVisible) MapNewDismissArea(actions.onToggleLauncher)
             }
         },
     ) { measurables, constraints ->
+        if (isWide) {
+            val windowWidth = constraints.maxWidth
+            val range = mapToolPanelFractionRange(windowWidth, minPanelSize, minMapSize)
+            val placement =
+                mapToolWidePlacement(
+                    windowWidth = windowWidth,
+                    menuWidth = sideMenuWidth.roundToPx(),
+                    panelMode = if (panelOpen) state.mode else MapToolPanelMode.CLOSED,
+                    panelFraction = state.normalizedSizing().splitFraction.coerceIn(range),
+                )
+            return@Layout layoutWideMapTools(measurables, constraints, placement)
+        }
         val map = measurables[0]
         val panel = measurables[1]
         val toolbar = measurables[2]
         val newDismissArea = measurables[3]
         val width = constraints.maxWidth
         val height = constraints.maxHeight
-        val range = mapToolPanelFractionRange(if (isWide) width else height, minPanelSize, minMapSize)
+        val range = mapToolPanelFractionRange(height, minPanelSize, minMapSize)
         val panelFraction = state.normalizedSizing().splitFraction.coerceIn(range)
         // Portrait split fractions include the toolbar, which overlays the bottom of the map.
         val portraitPanelHeight =
             mapToolPortraitPanelHeightPx(height, panelFraction, launcherHeight, closeOverscrollPx)
-        val mapWidth =
-            if (panelOpen && state.mode == MapToolPanelMode.SPLIT && isWide) {
-                width - (width * panelFraction).roundToInt()
-            } else {
-                width
-            }
         val mapHeight =
-            if (panelOpen && state.mode == MapToolPanelMode.SPLIT && !isWide) {
+            if (panelOpen && state.mode == MapToolPanelMode.SPLIT) {
                 height - portraitPanelHeight
             } else {
                 height
             }
-        val mapPlaceable = map.measure(Constraints.fixed(mapWidth, mapHeight))
+        val mapPlaceable = map.measure(Constraints.fixed(width, mapHeight))
         // A full panel keeps the map at full size underneath; when docked it starts below the top bar.
         val panelTop =
             when {
-                state.mode == MapToolPanelMode.SPLIT && !isWide -> mapHeight
+                state.mode == MapToolPanelMode.SPLIT -> mapHeight
                 dockedAtTop -> launcherHeight.coerceAtMost(height)
                 else -> 0
             }
-        val panelPlaceable =
-            panel.measure(
-                Constraints.fixed(
-                    if (panelOpen && state.mode == MapToolPanelMode.SPLIT && isWide) width - mapWidth else width,
-                    height - panelTop,
-                ),
-            )
+        val panelPlaceable = panel.measure(Constraints.fixed(width, height - panelTop))
         val barTop = if (dockedAtTop) 0 else (mapHeight - launcherHeight).coerceAtLeast(0)
         val toolbarMaxHeight = if (newStripBelow) height - barTop else mapHeight.coerceAtLeast(launcherHeight)
-        val toolbarPlaceable = toolbar.measure(Constraints(mapWidth, mapWidth, 0, toolbarMaxHeight))
+        val toolbarPlaceable = toolbar.measure(Constraints(width, width, 0, toolbarMaxHeight))
         val newDismissPlaceable = newDismissArea.measure(Constraints.fixed(width, height))
         val toolbarTop =
             if (dockedAtTop || (newStripBelow && presentation.launcherExpanded)) {
@@ -285,17 +289,14 @@ internal fun MapToolScaffold(
             } else {
                 mapHeight - toolbarPlaceable.height
             }
-        // Only an undocked full panel (wide layouts) still covers the toolbar.
+        // Only an undocked full panel (a full page, or one with the bar hidden) still covers the toolbar.
         val toolbarCovered = panelOpen && state.mode == MapToolPanelMode.EXPANDED && !dockedAtTop
 
         layout(width, height) {
             mapPlaceable.placeRelative(0, 0)
             if (toolbarCovered) toolbarPlaceable.placeRelative(0, toolbarTop)
             if (panelOpen) {
-                panelPlaceable.placeRelative(
-                    if (state.mode == MapToolPanelMode.SPLIT && isWide) mapWidth else 0,
-                    panelTop,
-                )
+                panelPlaceable.placeRelative(0, panelTop)
             }
             newDismissPlaceable.placeRelative(0, 0)
             if (!toolbarCovered) toolbarPlaceable.placeRelative(0, toolbarTop)

@@ -45,10 +45,6 @@ internal fun MapToolLauncher(
     val iconsOnly = rememberMapToolBarIconsOnly()
     // Remembered outside the strip: its permission request must outlive the strip closing.
     val startRecording = rememberPhoneRecordingStartAction()
-    val selectTool: (MapTool) -> Unit = { tool ->
-        if (expanded) actions.onToggleLauncher()
-        actions.onToolSelected(tool)
-    }
     // Weighted so the bar keeps its height and a strip with too little room scrolls.
     val newActions: @Composable ColumnScope.() -> Unit = {
         if (expanded) {
@@ -71,22 +67,30 @@ internal fun MapToolLauncher(
                 ),
             rounded = dock.closeButton != null && !atTop,
         ) {
-            MapToolBarItems(presentation, selectTool, showLabels = !iconsOnly)
-            MapNewBarItem(expanded, actions.onToggleLauncher, showLabel = !iconsOnly)
+            val itemModifier = Modifier.weight(1f).fillMaxHeight()
+            MapToolBarItems(presentation, actions, showLabels = !iconsOnly, itemModifier)
+            MapNewBarItem(expanded, actions.onToggleLauncher, itemModifier, showLabel = !iconsOnly)
         }
         if (dock.stripBelow) newActions()
     }
 }
 
+/** Library, Layers and Hike, for the bottom bar and the side menu; [itemModifier] sizes each one. */
 @Composable
-private fun RowScope.MapToolBarItems(
+internal fun MapToolBarItems(
     presentation: MapToolScaffoldState,
-    selectTool: (MapTool) -> Unit,
+    actions: MapToolScaffoldActions,
     showLabels: Boolean,
+    itemModifier: Modifier,
 ) {
+    val selectTool: (MapTool) -> Unit = { tool ->
+        if (presentation.launcherExpanded) actions.onToggleLauncher()
+        actions.onToolSelected(tool)
+    }
     MapToolBarButton(
         selected = presentation.panel.activeTool == MapTool.LIBRARY,
         item = MapToolBarItem(Icons.Filled.FolderOpen, stringResource(R.string.library_title), showLabel = showLabels),
+        modifier = itemModifier,
         onClick = { selectTool(MapTool.LIBRARY) },
     )
     val activeLayersDescription = stringResource(R.string.map_layers_active)
@@ -100,7 +104,7 @@ private fun RowScope.MapToolBarItems(
                 showLabel = showLabels,
             ),
         modifier =
-            Modifier.semantics {
+            itemModifier.semantics {
                 if (presentation.layersActive) stateDescription = activeLayersDescription
             },
         onClick = { selectTool(MapTool.LAYER) },
@@ -108,6 +112,7 @@ private fun RowScope.MapToolBarItems(
     MapToolBarButton(
         selected = presentation.panel.activeTool == MapTool.HIKE,
         item = MapToolBarItem(Icons.Filled.Today, stringResource(R.string.map_navigation_hike), showLabel = showLabels),
+        modifier = itemModifier,
         onClick = { selectTool(MapTool.HIKE) },
     )
 }
@@ -191,11 +196,11 @@ private data class MapToolBarItem(
 )
 
 @Composable
-private fun RowScope.MapToolBarButton(
+private fun MapToolBarButton(
     selected: Boolean,
     item: MapToolBarItem,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier,
+    modifier: Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
     val pillColor by animateColorAsState(
@@ -206,8 +211,6 @@ private fun RowScope.MapToolBarButton(
     Column(
         modifier =
             modifier
-                .weight(1f)
-                .fillMaxHeight()
                 .selectable(
                     selected = selected,
                     onClick = onClick,

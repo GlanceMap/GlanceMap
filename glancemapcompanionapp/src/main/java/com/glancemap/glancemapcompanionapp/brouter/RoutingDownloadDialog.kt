@@ -50,6 +50,8 @@ import com.glancemap.glancemapcompanionapp.transfer.WatchInstalledCoverageKind
 import com.glancemap.glancemapcompanionapp.transfer.WatchInstalledMap
 import com.glancemap.glancemapcompanionapp.transfer.isSelectedWatchReachable
 import com.glancemap.glancemapcompanionapp.transfer.selectedWatchDisconnectedStatusMessage
+import com.glancemap.glancemapcompanionapp.ui.theme.success
+import com.glancemap.glancemapcompanionapp.ui.theme.successContainer
 
 @Composable
 internal fun RoutingDownloadDialog(
@@ -243,13 +245,13 @@ internal fun RoutingDownloadDialog(
                                     ButtonDefaults.outlinedButtonColors(
                                         contentColor =
                                             when {
-                                                selectedWatchReachable -> Color(0xFF2E7D32)
+                                                selectedWatchReachable -> MaterialTheme.colorScheme.success
                                                 routingWatchIsSelected -> MaterialTheme.colorScheme.error
                                                 else -> MaterialTheme.colorScheme.onSurface
                                             },
                                         containerColor =
                                             when {
-                                                selectedWatchReachable -> Color(0x1A2E7D32)
+                                                selectedWatchReachable -> MaterialTheme.colorScheme.successContainer
                                                 routingWatchIsSelected -> MaterialTheme.colorScheme.errorContainer
                                                 else -> Color.Transparent
                                             },

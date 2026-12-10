@@ -8,15 +8,22 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.layout.CompanionLayoutContext
+import com.glancemap.glancemapcompanionapp.layout.CompanionWidthClass
+import com.glancemap.glancemapcompanionapp.layout.LocalCompanionLayoutContext
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryFilter
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryHeader
 import com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingSessionStore
@@ -256,6 +263,46 @@ class MapToolLauncherTest {
         assertEquals(panelBounds, composeRule.onNodeWithTag("panel").fetchSemanticsNode().boundsInRoot)
     }
 
+    @Test
+    fun wideWindowsKeepTheMenuAtTheStartWithThePanelBesideIt() {
+        setContent(wide = true)
+        val menu = bounds("map-tool-toolbar")
+        val closedMap = bounds("map")
+        assertTrue(menu.height > menu.width)
+        assertEquals(menu.right, closedMap.left, 1f)
+        assertEquals(menu.height, closedMap.height, 1f)
+
+        click(R.string.library_title)
+        assertEquals(menu, bounds("map-tool-toolbar"))
+        assertEquals(menu.right, bounds("panel").left, 1f)
+        assertEquals(bounds("panel").right, bounds("map").left, 1f)
+
+        composeRule.runOnIdle { ui.value = ui.value.copy(toolPanel = ui.value.toolPanel.expand()) }
+        assertEquals(menu, bounds("map-tool-toolbar"))
+        assertEquals(menu.right, bounds("panel").left, 1f)
+        // The menu still changes tool beside a full panel.
+        click(R.string.map_navigation_hike)
+        composeRule.onNodeWithText("Hike content").assertIsDisplayed()
+    }
+
+    @Test
+    fun wideWindowsOpenTheNewActionsBesideTheMenu() {
+        setContent(wide = true)
+        val menu = bounds("map-tool-toolbar")
+        click(R.string.map_tool_launcher_label)
+        val strip = bounds("map-new-strip")
+        assertTrue(strip.left >= menu.right)
+        assertTrue(strip.top >= menu.top && strip.bottom <= menu.bottom)
+        composeRule.onNodeWithTag("map-new-dismiss").performTouchInput { click(centerRight) }
+        composeRule.onNodeWithTag("map-new-strip").assertDoesNotExist()
+        composeRule.runOnIdle { assertEquals(0, mapTaps) }
+        click(R.string.map_tool_launcher_label)
+        click(R.string.map_tool_shortcut_poi)
+        assertEquals(listOf("add-poi"), opened)
+    }
+
+    private fun bounds(tag: String) = composeRule.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot
+
     private fun pressBack() = composeRule.runOnUiThread { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
 
     private fun label(resource: Int): String = composeRule.activity.getString(resource)
@@ -270,59 +317,72 @@ class MapToolLauncherTest {
         }
     }
 
-    private fun setContent(modifier: Modifier = Modifier) {
+    private fun setContent(
+        modifier: Modifier = Modifier,
+        wide: Boolean = false,
+    ) {
         composeRule.setContent {
-            BackHandler(enabled = ui.value.toolLauncherExpanded || ui.value.toolPanel.mode != MapToolPanelMode.CLOSED) {
-                ui.value = ui.value.onMapBack()
-            }
-            MaterialTheme {
-                Box(modifier.fillMaxSize()) {
-                    MapToolScaffold(
-                        headerContent = { tool ->
-                            if (tool == MapTool.LIBRARY) {
-                                PhoneLibraryHeader(libraryFilter.value) { libraryFilter.value = it }
-                            }
-                        },
-                        presentation =
-                            MapToolScaffoldState(
-                                panel = ui.value.toolPanel,
-                                launcherExpanded = ui.value.toolLauncherExpanded,
-                                toolbarVisible = toolbarVisible.value,
-                            ),
-                        actions =
-                            MapToolScaffoldActions(
-                                onToolSelected = { ui.value = ui.value.selectTool(it) },
-                                onToggleLauncher = { ui.value = ui.value.toggleToolLauncher() },
-                                onAddPoi = { opened += "add-poi" },
-                                onOpenRecording = { opened += "rec" },
-                                onOpenGpxTools = {
-                                    opened += "gpx"
-                                    ui.value = ui.value.openToolPage(MapTool.GPX_TOOLS, featureSettings = false)
-                                },
-                                onCycleSize = { ui.value = ui.value.copy(toolPanel = ui.value.toolPanel.cycleSize()) },
-                                onResize = {},
-                                onResizeFinished = {},
-                                onBack = { ui.value = ui.value.onMapBack() },
-                                onClose = { ui.value = ui.value.closeTool() },
-                                onFeatureSettings = {},
-                            ),
-                        mapContent = {
-                            Box(
-                                Modifier
-                                    .fillMaxSize()
-                                    .testTag("map")
-                                    .pointerInput(Unit) { detectTapGestures { mapTaps++ } },
-                            )
-                        },
-                        panelContent = { tool, _, _ ->
-                            Box(Modifier.fillMaxSize().testTag("panel")) {
-                                if (tool == MapTool.GPX_TOOLS) Text("GPX tools content")
-                                if (tool == MapTool.HIKE) Text("Hike content")
-                                if (tool == MapTool.LIBRARY) Text("Library content")
-                            }
-                        },
-                    )
-                }
+            val density = LocalDensity.current
+            val widthClass = if (wide) CompanionWidthClass.MEDIUM else CompanionWidthClass.COMPACT
+            CompositionLocalProvider(
+                LocalCompanionLayoutContext provides CompanionLayoutContext.Default.copy(widthClass = widthClass),
+                LocalDensity provides if (wide) Density(density.density / 2f, density.fontScale) else density,
+            ) { ScaffoldContent(modifier) }
+        }
+    }
+
+    @Composable
+    private fun ScaffoldContent(modifier: Modifier) {
+        BackHandler(enabled = ui.value.toolLauncherExpanded || ui.value.toolPanel.mode != MapToolPanelMode.CLOSED) {
+            ui.value = ui.value.onMapBack()
+        }
+        MaterialTheme {
+            Box(modifier.fillMaxSize()) {
+                MapToolScaffold(
+                    headerContent = { tool ->
+                        if (tool == MapTool.LIBRARY) {
+                            PhoneLibraryHeader(libraryFilter.value) { libraryFilter.value = it }
+                        }
+                    },
+                    presentation =
+                        MapToolScaffoldState(
+                            panel = ui.value.toolPanel,
+                            launcherExpanded = ui.value.toolLauncherExpanded,
+                            toolbarVisible = toolbarVisible.value,
+                        ),
+                    actions =
+                        MapToolScaffoldActions(
+                            onToolSelected = { ui.value = ui.value.selectTool(it) },
+                            onToggleLauncher = { ui.value = ui.value.toggleToolLauncher() },
+                            onAddPoi = { opened += "add-poi" },
+                            onOpenRecording = { opened += "rec" },
+                            onOpenGpxTools = {
+                                opened += "gpx"
+                                ui.value = ui.value.openToolPage(MapTool.GPX_TOOLS, featureSettings = false)
+                            },
+                            onCycleSize = { ui.value = ui.value.copy(toolPanel = ui.value.toolPanel.cycleSize()) },
+                            onResize = {},
+                            onResizeFinished = {},
+                            onBack = { ui.value = ui.value.onMapBack() },
+                            onClose = { ui.value = ui.value.closeTool() },
+                            onFeatureSettings = {},
+                        ),
+                    mapContent = {
+                        Box(
+                            Modifier
+                                .fillMaxSize()
+                                .testTag("map")
+                                .pointerInput(Unit) { detectTapGestures { mapTaps++ } },
+                        )
+                    },
+                    panelContent = { tool, _, _ ->
+                        Box(Modifier.fillMaxSize().testTag("panel")) {
+                            if (tool == MapTool.GPX_TOOLS) Text("GPX tools content")
+                            if (tool == MapTool.HIKE) Text("Hike content")
+                            if (tool == MapTool.LIBRARY) Text("Library content")
+                        }
+                    },
+                )
             }
         }
     }

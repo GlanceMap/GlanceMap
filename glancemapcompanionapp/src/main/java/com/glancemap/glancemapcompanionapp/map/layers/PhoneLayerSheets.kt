@@ -61,6 +61,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.layout.clipSheetContentAboveNavigationBar
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneCustomThemeControls
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneCustomThemes
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeCatalog
@@ -96,6 +97,7 @@ internal fun LayerMapPickerSheet(
         Column(
             Modifier
                 .fillMaxWidth()
+                .clipSheetContentAboveNavigationBar()
                 .verticalScroll(rememberScrollState())
                 .padding(bottom = 24.dp)
                 .testTag("layer-map-picker"),
@@ -345,6 +347,7 @@ internal fun LayerThemeSheet(
         Column(
             Modifier
                 .fillMaxWidth()
+                .clipSheetContentAboveNavigationBar()
                 .verticalScroll(rememberScrollState())
                 .padding(start = 16.dp, end = 16.dp, bottom = 24.dp)
                 .testTag("layer-$side-theme-sheet"),
