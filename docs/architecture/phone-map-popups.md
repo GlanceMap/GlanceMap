@@ -15,7 +15,8 @@ All four share one shell: a rounded surface with a soft shadow, at most 560 dp w
 Prompt, result and notice cards use 20 dp corners and sit 12 dp from the screen edges.
 Result and notice cards start 72 dp below the status bar, like place cards, so they never hide the top controls.
 Place cards use 14 dp corners, sit 6 dp from the screen edges and start 72 dp below the
-status bar, so they clear the menu, search and compass row and end above the zoom buttons. Bottom prompt cards keep 120 dp clear
+status bar, so they clear the menu, search and compass row and end above the zoom buttons. On a short map (a phone in
+landscape) the zoom buttons move up to stay on screen, so a card can cover them while it is open. Bottom prompt cards keep 120 dp clear
 of the bottom edge (plus the navigation bar) so they never cover the toolbar or the mode button.
 Prompts pick one of three places (`PhoneMapPromptPosition`): above the toolbar; small below the top controls
 (weather point, measure); or full width below them like result cards (Add POI), with the close button in the

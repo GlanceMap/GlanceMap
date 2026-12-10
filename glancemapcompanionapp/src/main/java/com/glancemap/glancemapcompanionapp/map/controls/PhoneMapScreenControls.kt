@@ -7,13 +7,17 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.FilledTonalIconButton
@@ -27,9 +31,11 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.compass.phoneMapNorthIndicatorRotationDegrees
@@ -149,14 +155,17 @@ private fun BoxScope.PhoneMapTopEndControls(
 ) {
     val mapSettings = state.mapSettings
     val fullscreen = !state.toolbarVisible
+    val navigationBar = WindowInsets.navigationBars.only(WindowInsetsSides.Bottom)
     Column(
         modifier =
             Modifier
                 .align(Alignment.TopEnd)
                 .statusBarsPadding()
+                .then(if (fullscreen) Modifier.windowInsetsPadding(navigationBar) else Modifier)
                 .padding(
                     end = 16.dp,
                     top = 16.dp,
+                    bottom = if (fullscreen) 0.dp else LocalMapToolbarHeight.current,
                 ),
         verticalArrangement = Arrangement.spacedBy(8.dp),
         horizontalAlignment = Alignment.End,
@@ -171,8 +180,8 @@ private fun BoxScope.PhoneMapTopEndControls(
         }
         val showZoom = mapSettings.showsInFullscreen(PhoneFullscreenControl.ZOOM, fullscreen)
         if (showZoom && mapSettings.zoomButtonsMode != PhoneMapZoomButtonsMode.HIDE_BOTH) {
-            // Lowers the zoom pair so + sits just below where − used to be (80dp further down).
-            Spacer(Modifier.height(120.dp))
+            // Measured after the buttons, so it is the gap that gives way on a short map.
+            Spacer(Modifier.weight(1f, fill = false).phoneMapZoomGap())
         }
         if (showZoom) {
             // Same spacing as the column around it, so wrapping the buttons for the guard moves nothing.
@@ -192,6 +201,26 @@ private fun BoxScope.PhoneMapTopEndControls(
         }
     }
 }
+
+/** Lowers the zoom pair so + sits just below where − used to be, or as far as a short map has room for. */
+private fun Modifier.phoneMapZoomGap(): Modifier =
+    layout { measurable, constraints ->
+        val gap =
+            phoneMapZoomGapHeight(
+                room = constraints.maxHeight,
+                wanted = 120.dp.roundToPx(),
+                bottomRow = 64.dp.roundToPx(),
+            )
+        val spacer = measurable.measure(Constraints.fixed(0, gap))
+        layout(spacer.width, spacer.height) { spacer.place(0, 0) }
+    }
+
+/** The gap above the zoom buttons, given the [room] they leave; the map's [bottomRow] of buttons stays clear first. */
+internal fun phoneMapZoomGapHeight(
+    room: Int,
+    wanted: Int,
+    bottomRow: Int,
+): Int = (room - bottomRow).coerceIn(0, wanted)
 
 @Composable
 private fun PhoneMapNorthIndicator(
