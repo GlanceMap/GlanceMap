@@ -6,6 +6,7 @@ import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoi
 import com.glancemap.trailcore.geo.GeoPoint
 
 internal data class PhoneMapPoiTapActions(
+    val guarded: () -> Boolean,
     val weatherSelection: () -> Boolean,
     val checkpointPicking: () -> Boolean,
     val discoveryPicking: () -> Boolean,
@@ -21,6 +22,7 @@ internal fun handlePhoneMapPoiTap(
     poi: PhoneMapPoi,
     actions: PhoneMapPoiTapActions,
 ) {
+    if (actions.guarded()) return
     when {
         actions.weatherSelection() -> {
             actions.selectWeather(PhoneMapCoordinate(poi.location.latitude, poi.location.longitude), poi.label)

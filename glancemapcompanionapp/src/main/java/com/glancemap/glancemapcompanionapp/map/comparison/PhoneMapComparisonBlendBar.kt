@@ -44,6 +44,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.camera.LocalPhoneMapVisibleArea
+import com.glancemap.glancemapcompanionapp.map.gestures.PhoneMapGuardedControl
+import com.glancemap.glancemapcompanionapp.map.gestures.phoneMapGuardedBounds
 import com.glancemap.glancemapcompanionapp.map.layers.PhoneLayerRecentMapsEffect
 import com.glancemap.glancemapcompanionapp.map.layers.asComparisonLayer
 import com.glancemap.glancemapcompanionapp.map.layers.comparisonLayerLabel
@@ -104,6 +106,7 @@ internal fun BoxScope.PhoneMapComparisonBlendBar(
                 // Full screen's bottom buttons clear the navigation bar, so the slider above them does too.
                 .then(if (toolbarVisible) Modifier else Modifier.navigationBarsPadding())
                 .padding(start = 8.dp, end = 8.dp, bottom = toolbarHeight + blendBarBottomClearance)
+                .then(phoneMapGuardedBounds(PhoneMapGuardedControl.COMPARISON))
                 .onSizeChanged { visibleArea.blendBarHeightPx = it.height },
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically,

@@ -27,6 +27,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.gestures.PhoneMapGuardedControl
+import com.glancemap.glancemapcompanionapp.map.gestures.phoneMapGuardedBounds
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
@@ -128,6 +130,7 @@ internal fun BoxScope.PhoneOfflineBundleBackgroundButton(
                 .align(Alignment.TopStart)
                 .statusBarsPadding()
                 .padding(start = 16.dp, top = BUTTON_TOP)
+                .then(phoneMapGuardedBounds(PhoneMapGuardedControl.DOWNLOAD))
                 .testTag("bundle-background-button"),
         contentAlignment = Alignment.Center,
     ) {

@@ -1,6 +1,8 @@
 package com.glancemap.glancemapcompanionapp.map
 
 import androidx.compose.runtime.MutableState
+import androidx.compose.ui.geometry.Rect
+import com.glancemap.glancemapcompanionapp.map.gestures.PhoneMapGuardedControl
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.fraction
 import com.glancemap.glancemapcompanionapp.map.tools.MapTool
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolPanelState
@@ -16,6 +18,7 @@ internal data class PhoneMapScaffoldActionInputs(
     val settingsPage: Boolean,
     val savePanelSizing: (MapToolPanelState) -> Unit,
     val onAddPoi: () -> Unit,
+    val onGuardedBounds: (PhoneMapGuardedControl, Rect?) -> Unit,
     val onOpenGpxTools: () -> Unit,
     val onBack: () -> Unit,
     val onOpenMenu: () -> Unit,
@@ -26,6 +29,7 @@ internal fun phoneMapScaffoldActions(inputs: PhoneMapScaffoldActionInputs): MapT
         onToolSelected = { tool -> inputs.ui.value = inputs.ui.value.selectTool(tool) },
         onToggleLauncher = { inputs.ui.value = inputs.ui.value.toggleToolLauncher() },
         onAddPoi = inputs.onAddPoi,
+        onGuardedBounds = inputs.onGuardedBounds,
         onOpenRecording = { inputs.ui.value = inputs.ui.value.selectTool(MapTool.REC) },
         onOpenGpxTools = inputs.onOpenGpxTools,
         onCycleSize = {

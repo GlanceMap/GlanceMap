@@ -2,6 +2,8 @@ package com.glancemap.glancemapcompanionapp.map.gestures
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -11,6 +13,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.dp
 
 /** The on-map buttons whose surroundings the guard protects. */
 internal enum class PhoneMapGuardedControl {
@@ -19,11 +23,16 @@ internal enum class PhoneMapGuardedControl {
     ZOOM,
     MODE,
     FULLSCREEN,
+    SEARCH,
+    DOWNLOAD,
+    COMPARISON,
+    RECORDING,
+    GUIDANCE,
 }
 
 /**
  * Remembers whether the latest map touch began in a guarded ring around a shown on-map button, so
- * a tap that just misses a button is not treated as a map tap (no place card, no selection change).
+ * a tap that just misses a button is not treated as a map or POI tap (no place card, no selection change).
  * Drags are unaffected: the map still receives every touch, only the resulting plain tap is ignored.
  */
 internal class PhoneMapTapGuard(
@@ -76,16 +85,24 @@ internal fun Modifier.observePhoneMapTouchDowns(guard: PhoneMapTapGuard): Modifi
 
 /**
  * Reports where [control] is drawn while it is shown, and withdraws it when it leaves the screen,
- * so the guard only protects buttons the user can see.
+ * so the guard only protects buttons the user can see. Call it where the button itself is composed.
  */
 @Composable
-internal fun phoneMapGuardedBounds(
-    control: PhoneMapGuardedControl,
-    onBounds: (PhoneMapGuardedControl, Rect?) -> Unit,
-): Modifier {
+internal fun phoneMapGuardedBounds(control: PhoneMapGuardedControl): Modifier {
+    val onBounds = LocalPhoneMapGuardedBounds.current
     DisposableEffect(control) { onDispose { onBounds(control, null) } }
     return Modifier.onGloballyPositioned { coordinates -> onBounds(control, coordinates.boundsInRoot()) }
 }
 
+/** Where the buttons over the map report their bounds; provided by the map's scaffold. */
+internal val LocalPhoneMapGuardedBounds =
+    compositionLocalOf<(PhoneMapGuardedControl, Rect?) -> Unit> { { _, _ -> } }
+
+@Composable
+internal fun rememberPhoneMapTapGuard(): PhoneMapTapGuard {
+    val marginPx = with(LocalDensity.current) { PHONE_MAP_BUTTON_TAP_GUARD.toPx() }
+    return remember(marginPx) { PhoneMapTapGuard(marginPx) }
+}
+
 /** Room around each on-map button where a missed tap is ignored rather than hitting the map. */
-internal const val PHONE_MAP_BUTTON_TAP_GUARD_DP = 24f
+private val PHONE_MAP_BUTTON_TAP_GUARD = 24.dp
