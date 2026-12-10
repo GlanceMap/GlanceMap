@@ -346,8 +346,9 @@ worked on:
   reasons and `auto_pause_evidence` lines are `PhoneRecordingAutoPauseEvidence.kt`. The mapping of a
   platform fix to the map fix and the preliminary track point is `PhoneRecordingFixMapping.kt`, and the
   settings diagnostics are `PhoneRecordingSettingsDiagnostics.kt`. The
-  auto-pause GPS cadence and the draft stay in the service. The location subscription stays in the service; the file may stay over the size limit
-  afterwards.
+  auto-pause GPS cadence and the draft stay in the service. The service decides what GPS it needs;
+  `PhoneLocationSubscription` owns the registration and keeps it when a guidance request is unchanged (see
+  `phone-live-tracking-location.md`). The file may stay over the size limit afterwards.
 - `LiveTrackingService` is being split the same way. Its cycle data types and the send/refinement
   helpers live in `LiveTrackingCycleModels.kt`, its error texts in `LiveTrackingFailureText.kt` and
   its notification in `LiveTrackingNotifications` (same request codes and actions), and its start
