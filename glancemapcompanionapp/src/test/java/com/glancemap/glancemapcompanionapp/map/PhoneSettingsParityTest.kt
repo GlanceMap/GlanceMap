@@ -118,6 +118,7 @@ class PhoneSettingsParityTest {
     fun fullscreenHidesEveryControlByDefaultAndKeepsOnlyChosenOnes() {
         val defaults = PhoneMapSettings()
         assertFalse(defaults.tapToToggleToolbarEnabled)
+        assertFalse(defaults.fullscreenButtonEnabled)
         assertFalse(defaults.fullscreenAutoEnabled)
         assertEquals(5, defaults.fullscreenAutoDelaySeconds)
         assertTrue(defaults.tapTogglesFullscreen(controlsHidden = true))

@@ -129,9 +129,11 @@ internal fun LibraryPanelContent(
         }
     val sort = rememberPhoneLibrarySort(state.filter)
     val onMapKeys = if (browse.onMapOnly) phoneLibraryOnMapState(state.items, mapState).shownKeys else emptySet()
+    val onWatchKeys = rememberLibraryOnWatchKeys(state, actions)
+    val chipKeys = PhoneLibraryChipKeys(onMapKeys, onWatchKeys)
     val visible =
-        remember(state.items, state.filter, browse, state.organization, sort.sort, onMapKeys) {
-            browsePhoneLibraryItems(state.items, state.filter, browse, state.organization, onMapKeys)
+        remember(state.items, state.filter, browse, state.organization, sort.sort, chipKeys) {
+            browsePhoneLibraryItems(state.items, state.filter, browse, state.organization, chipKeys)
                 .sortedForLibrary(sort.sort)
         }
     LaunchedEffect(state.filter, state.organization) {
@@ -193,6 +195,7 @@ internal fun LibraryPanelContent(
             selection = selection,
             sort = sort.sort,
             onSort = sort.onSort,
+            onWatchKeys = onWatchKeys,
         )
     val listState = state.copy(items = visible)
     val folderHost = PhoneLibraryFolderRowHost(state, mapState, mapActions, rowActions)
@@ -214,7 +217,7 @@ internal fun LibraryPanelContent(
                 }
             Box(Modifier.weight(1f)) { checkpointsContent(tripFolders) }
         } else if (showTrips) {
-            LibraryTripRoutes(trips, folderHost, browse) { browse = it }
+            LibraryTripRoutes(trips, folderHost, browse, onWatchKeys.size) { browse = it }
         } else {
             LibraryBrowserWithAdd(listState, mapState, mapActions, rowActions, browser)
         }

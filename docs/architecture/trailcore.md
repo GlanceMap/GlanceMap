@@ -124,8 +124,11 @@ settings, which also resets them to the defaults. Unsupported readings display a
 selection does not change recording, sensor-source or GPX calculations.
 The REC panel shows only the dashboard: its header holds the status chip, the hike/bike chip
 (locked while recording), pause/resume, stop and a gear that opens General › REC settings at the
-panel's current height. When the REC panel is closed during a recording or pause, a short chip
-with the elapsed time sits at the bottom right of the map and reopens the panel.
+panel's current height. When the REC panel is closed during a recording or pause, a pale chip
+(`PhoneRecordingMapChip.kt`) sits at the bottom right of the map: a green button that pauses or
+resumes at once, a dot (red recording, yellow paused) and the elapsed time. Tapping the time opens
+the panel; stop stays there. While the full-screen button is on the map the chip moves above
+it, and above the comparison slider when it shows, since both do not fit beside the centre button.
 During a recording, only auto-pause and progress vibration can be changed in REC settings; the
 service takes them from `PhoneRecordingSettingsState` (`PhoneRecordingSettings.withLiveRecordingSettings`)
 and saves them in the draft. GPS timing, smoothing and the elevation source stay as the recording

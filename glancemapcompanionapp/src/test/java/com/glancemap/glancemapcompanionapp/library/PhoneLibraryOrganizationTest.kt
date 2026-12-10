@@ -85,7 +85,7 @@ class PhoneLibraryOrganizationTest {
                 .createFolder("day", "Day", "trip")
                 .move(nested, "day")
         val items = listOf(shown, nested, hidden)
-        val onMap = setOf(shown.key, nested.key)
+        val onMap = PhoneLibraryChipKeys(onMap = setOf(shown.key, nested.key))
         val root = PhoneLibraryBrowseState(onMapOnly = true)
 
         assertEquals(
@@ -101,6 +101,31 @@ class PhoneLibraryOrganizationTest {
             listOf(shown, hidden),
             browsePhoneLibraryItems(items, PhoneLibraryFilter.GPX, PhoneLibraryBrowseState(), organization, onMap),
         )
+    }
+
+    @Test
+    fun onWatchFilterListsWatchRoutesFromEveryFolderAndCombinesWithOnMap() {
+        val sent = route("sent", "Sent route")
+        val nested = route("nested", "Nested route")
+        val phoneOnly = route("phone", "Phone route")
+        val organization = PhoneLibraryOrganization().createFolder("trip", "Trip", null).move(nested, "trip")
+        val items = listOf(sent, nested, phoneOnly)
+        val keys =
+            PhoneLibraryChipKeys(
+                onMap = setOf(nested.key, phoneOnly.key),
+                onWatch = setOf(sent.key, nested.key),
+            )
+        val onWatch = PhoneLibraryBrowseState(onWatchOnly = true)
+
+        fun listed(browse: PhoneLibraryBrowseState): List<PhoneLibraryItem> {
+            val category = PhoneLibraryFilter.GPX
+            return browsePhoneLibraryItems(items, category, browse, organization, keys)
+        }
+
+        assertTrue(onWatch.filtersRoutes(PhoneLibraryFilter.GPX))
+        assertEquals(listOf(sent, nested), listed(onWatch))
+        assertEquals(listOf(nested), listed(onWatch.copy(onMapOnly = true)))
+        assertEquals(listOf(sent, phoneOnly), listed(PhoneLibraryBrowseState()))
     }
 
     @Test

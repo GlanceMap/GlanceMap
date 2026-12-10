@@ -3,6 +3,7 @@ package com.glancemap.glancemapcompanionapp.map.mapsforge
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxColorMode
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxOverlay
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -54,6 +55,15 @@ class PhoneOfflineMapsforgeOverlayLayersTest {
         assertFalse(canAppend(appliedSettings = elevation, currentSettings = elevation))
         val arrows = solid.copy(directionArrowsEnabled = true)
         assertFalse(canAppend(appliedSettings = arrows, currentSettings = arrows))
+    }
+
+    @Test
+    fun liveRecordingGoesAboveTheOtherTracksAndUnderTheMarkers() {
+        // Base map at 0, two tracks at 1 and 2, markers from 3; -1 is the recording's own layer, not added yet.
+        assertEquals(1, phoneGpxInsertionIndex(baseIndex = 0, layerCount = 5))
+        assertEquals(3, phoneGpxInsertionIndex(baseIndex = 0, layerCount = 5, belowIndices = listOf(1, 2, -1)))
+        assertEquals(1, phoneGpxInsertionIndex(baseIndex = 0, layerCount = 3, belowIndices = listOf(-1)))
+        assertEquals(5, phoneGpxInsertionIndex(baseIndex = -1, layerCount = 5, belowIndices = listOf(1, 2)))
     }
 
     @Test

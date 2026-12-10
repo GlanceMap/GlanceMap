@@ -35,7 +35,7 @@
       "ComplexCondition": 11,
       "CyclomaticComplexMethod": 154,
       "LargeClass": 15,
-      "LongMethod": 180,
+      "LongMethod": 179,
       "LongParameterList": 178,
       "NestedBlockDepth": 24,
       "TooManyFunctions": 53

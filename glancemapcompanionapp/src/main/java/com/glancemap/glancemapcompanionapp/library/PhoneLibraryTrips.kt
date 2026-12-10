@@ -116,6 +116,7 @@ internal fun LibraryTripRoutes(
     trips: PhoneLibraryTrips,
     host: PhoneLibraryFolderRowHost,
     browse: PhoneLibraryBrowseState,
+    onWatchCount: Int,
     onBrowse: (PhoneLibraryBrowseState) -> Unit,
 ) {
     val state = host.state
@@ -125,7 +126,7 @@ internal fun LibraryTripRoutes(
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         // The same chip row as the file list, so Trips toggles off like any other filter.
         val onMap = phoneLibraryOnMapState(state.items, host.mapState)
-        LibraryGpxGrouping(browse, onBrowse, onMap, tripsAvailable = true)
+        LibraryGpxGrouping(browse, onBrowse, onMap, onWatchCount, tripsAvailable = true)
         if (state.searchOpen) LibrarySearch(browse.query) { onBrowse(browse.copy(query = it)) }
         LazyColumn(
             Modifier.fillMaxSize().testTag("library-trip-list"),

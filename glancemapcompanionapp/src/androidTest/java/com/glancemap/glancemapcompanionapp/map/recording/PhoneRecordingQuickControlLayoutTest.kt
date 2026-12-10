@@ -4,32 +4,43 @@ import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.controls.PHONE_MAP_FULLSCREEN_BUTTON_OFFSET
+import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapFullscreenButton
+import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapFullscreenState
 import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapMode
 import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapModeButton
 import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceMessage
 import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceSessionStore
 import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceUiState
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettings
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolPanelState
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolScaffold
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolScaffoldActions
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolScaffoldState
+import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 import com.glancemap.glancemapcompanionapp.map.tools.mapToolLauncherHeight
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.guidance.buildTrailGuidanceSession
 import com.glancemap.trailcore.guidance.computeTrailGuidanceState
 import com.glancemap.trailcore.profile.TrailPoint
-import com.glancemap.trailcore.recording.RecordingPoint
 import com.glancemap.trailcore.recording.RecordingSessionLifecycleState
 import com.glancemap.trailcore.recording.RecordingSessionPhase
 import org.junit.After
@@ -53,52 +64,65 @@ class PhoneRecordingQuickControlLayoutTest {
     }
 
     @Test
-    fun recordingActionsStayRightOfRecenterOnANarrowMap() {
-        PhoneGuidanceSessionStore.publish(PhoneGuidanceUiState())
-        PhoneRecordingSessionStore.publish(
-            PhoneRecordingUiState(session = RecordingSessionLifecycleState(phase = RecordingSessionPhase.RECORDING)),
-        )
+    fun chipStaysRightOfRecenterWithPauseBeforeTheTime() {
+        publishRecording(RecordingSessionPhase.RECORDING)
         var recenterTaps = 0
-        var settingsTaps = 0
-        showMap(onRecenter = { recenterTaps++ }, onOpenRecordingSettings = { settingsTaps++ })
-        assertRecordingActionsInOneRow(R.string.phone_rec_status_recording, R.string.phone_rec_pause)
-        assertRecordingControlAlignedWithRecenter()
+        var panelTaps = 0
+        showMap(onRecenter = { recenterTaps++ }, onOpenRecording = { panelTaps++ })
         assertClearOfRecenter()
+        val chip = bounds("phone-recording-quick-control")
+        val pause = bounds("phone-recording-pause-resume")
+        assertTrue(pause.left >= chip.left && pause.right < chip.center.x + chip.width / 4)
+        compose.onNodeWithContentDescription(label(R.string.phone_rec_pause)).assertIsDisplayed()
         compose.onNodeWithTag("recenter").performClick()
-        compose.runOnIdle { assertEquals(1, recenterTaps) }
-        val recording = compose.onNodeWithTag("phone-recording-quick-control").fetchSemanticsNode().boundsInRoot
-        listOf(R.string.phone_rec_pause, R.string.phone_rec_stop, R.string.phone_rec_settings_title).forEach { action ->
-            val node = compose.onNodeWithContentDescription(label(action)).assertIsEnabled()
-            val button = node.fetchSemanticsNode().boundsInRoot
-            assertTrue(button.left >= recording.left && button.right <= recording.right)
-        }
-        compose.onNodeWithContentDescription(label(R.string.phone_rec_settings_title)).performClick()
-        compose.runOnIdle { assertEquals(1, settingsTaps) }
+        compose
+            .onNodeWithTag("phone-recording-quick-control")
+            .performTouchInput { click(centerRight - Offset(20f, 0f)) }
         compose.runOnIdle {
-            PhoneRecordingSessionStore.publish(
-                PhoneRecordingUiState(
-                    session =
-                        RecordingSessionLifecycleState(
-                            phase = RecordingSessionPhase.PAUSED,
-                            autoPaused = true,
-                        ),
-                ),
-            )
+            assertEquals(1, recenterTaps)
+            assertEquals(1, panelTaps)
         }
-        assertClearOfRecenter()
+    }
+
+    @Test
+    fun pauseAndResumeActAtOnceWithoutOpeningThePanel() {
+        publishRecording(RecordingSessionPhase.RECORDING)
+        val requests = mutableListOf<Boolean>()
+        var panelTaps = 0
+        compose.setContent {
+            MaterialTheme {
+                PhoneRecordingQuickControl({ panelTaps++ }, onPauseOrResume = { paused -> requests += paused })
+            }
+        }
+        compose.onNodeWithTag("phone-recording-pause-resume").performClick()
+        compose.runOnIdle { publishRecording(RecordingSessionPhase.PAUSED, autoPaused = true) }
         compose.onNodeWithContentDescription(label(R.string.phone_rec_resume)).assertIsDisplayed()
-        compose.onNodeWithContentDescription(label(R.string.phone_rec_settings_title)).assertIsDisplayed()
-        assertRecordingActionsInOneRow(R.string.phone_rec_status_auto_paused, R.string.phone_rec_resume)
-        assertRecordingControlAlignedWithRecenter()
+        compose.onNodeWithTag("phone-recording-pause-resume").performClick()
+        compose.runOnIdle {
+            assertEquals(listOf(false, true), requests)
+            assertEquals(0, panelTaps)
+        }
+    }
+
+    @Test
+    fun chipMovesAboveTheFullScreenButtonInAndOutOfFullScreen() {
+        publishRecording(RecordingSessionPhase.RECORDING)
+        val fullscreen = mutableStateOf(false)
+        showMap(onRecenter = {}, fullscreen = fullscreen, mapWidth = 360.dp)
+        listOf(false, true, false).forEach { active ->
+            compose.runOnIdle { assertEquals(active, fullscreen.value) }
+            val chip = bounds("phone-recording-quick-control")
+            assertTrue(chip.bottom <= bounds("map-fullscreen-button").top)
+            assertTrue(chip.right <= bounds("map").right)
+            compose.onNodeWithTag("map-fullscreen-button").performClick()
+        }
     }
 
     @Test
     fun guidanceAndRecordingKeepRecenterClearWhenEitherSideExpands() {
         val guidance = guidanceFixture()
+        publishRecording(RecordingSessionPhase.RECORDING)
         PhoneGuidanceSessionStore.publish(guidance)
-        PhoneRecordingSessionStore.publish(
-            PhoneRecordingUiState(session = RecordingSessionLifecycleState(phase = RecordingSessionPhase.RECORDING)),
-        )
         var recenterTaps = 0
         showMap(onRecenter = { recenterTaps++ })
         assertOppositeSides()
@@ -107,64 +131,24 @@ class PhoneRecordingQuickControlLayoutTest {
         assertGuidanceButtonsFit(R.string.common_action_pause)
         compose.onNodeWithTag("recenter").performClick()
         compose.runOnIdle { assertEquals(1, recenterTaps) }
-        compose.onNodeWithContentDescription(label(R.string.phone_rec_pause)).assertIsDisplayed()
-        compose.onNodeWithContentDescription(label(R.string.phone_rec_stop)).assertIsDisplayed()
-        compose.onNodeWithContentDescription(label(R.string.phone_rec_settings_title)).assertIsDisplayed()
+        compose.onNodeWithTag("phone-recording-pause-resume").assertIsDisplayed()
         compose.runOnIdle { PhoneGuidanceSessionStore.publish(guidance.copy(paused = true)) }
         compose.onNodeWithContentDescription(label(R.string.phone_guidance_expand_controls)).performClick()
         assertOppositeSides()
         assertGuidanceButtonsFit(R.string.common_action_resume)
-        compose.onNodeWithContentDescription(label(R.string.phone_rec_pause)).assertIsDisplayed()
-        assertRecordingControlAlignedWithRecenter()
     }
 
-    @Test
-    fun stopIsAvailableBeforeGpsAndCancelLeavesTheRecordingActive() {
+    private fun publishRecording(
+        phase: RecordingSessionPhase,
+        autoPaused: Boolean = false,
+    ) {
         PhoneGuidanceSessionStore.publish(PhoneGuidanceUiState())
         PhoneRecordingSessionStore.publish(
-            PhoneRecordingUiState(session = RecordingSessionLifecycleState(phase = RecordingSessionPhase.RECORDING)),
+            PhoneRecordingUiState(session = RecordingSessionLifecycleState(phase = phase, autoPaused = autoPaused)),
         )
-        showMap(onRecenter = {})
-        compose.onNodeWithContentDescription(label(R.string.phone_rec_stop)).assertIsEnabled().performClick()
-        compose.onNodeWithText(label(R.string.activity_short_recording)).assertIsDisplayed()
-        compose.onNodeWithText(label(R.string.phone_rec_no_track_stop_message)).assertIsDisplayed()
-        compose.onNodeWithText(label(R.string.phone_rec_save)).assertIsNotEnabled()
-        compose.onNodeWithText(label(R.string.phone_rec_discard)).assertIsEnabled()
-        compose.runOnIdle {
-            val points =
-                List(2) { index ->
-                    RecordingPoint(GeoPoint(46.0, 11.0 + index * 0.0001), null, 1_000L + index * 1_000L, 5f, null)
-                }
-            PhoneRecordingSessionStore.publish(PhoneRecordingSessionStore.state.value.copy(points = points))
-        }
-        compose.onNodeWithText(label(R.string.phone_rec_save)).assertIsEnabled()
-        compose.onNodeWithText(label(R.string.phone_rec_no_track_stop_message)).assertDoesNotExist()
-        compose.onNodeWithText(label(R.string.common_action_cancel)).performClick()
-        compose.onNodeWithTag("recording-stop-recap").assertDoesNotExist()
-        compose.runOnIdle {
-            assertEquals(RecordingSessionPhase.RECORDING, PhoneRecordingSessionStore.state.value.session.phase)
-        }
-        assertRecordingControlAlignedWithRecenter()
     }
 
-    private fun assertRecordingControlAlignedWithRecenter() {
-        val recording = compose.onNodeWithTag("phone-recording-quick-control").fetchSemanticsNode().boundsInRoot
-        val recenter = compose.onNodeWithTag("recenter").fetchSemanticsNode().boundsInRoot
-        assertEquals(recenter.bottom, recording.bottom, 1f)
-    }
-
-    private fun assertRecordingActionsInOneRow(
-        status: Int,
-        pauseOrResume: Int,
-    ) {
-        val recording = compose.onNodeWithTag("phone-recording-quick-control").fetchSemanticsNode().boundsInRoot
-        val indicator = compose.onNodeWithContentDescription(label(status)).fetchSemanticsNode().boundsInRoot
-        listOf(pauseOrResume, R.string.phone_rec_stop, R.string.phone_rec_settings_title).forEach { action ->
-            val button = compose.onNodeWithContentDescription(label(action)).fetchSemanticsNode().boundsInRoot
-            assertEquals(indicator.center.y, button.center.y, 1f)
-            assertTrue(button.left >= indicator.right && button.right <= recording.right)
-        }
-    }
+    private fun bounds(tag: String) = compose.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot
 
     private fun assertOppositeSides() {
         assertClearOfRecenter()
@@ -215,17 +199,34 @@ class PhoneRecordingQuickControlLayoutTest {
 
     private fun showMap(
         onRecenter: () -> Unit,
-        onOpenRecordingSettings: () -> Unit = {},
+        onOpenRecording: () -> Unit = {},
+        fullscreen: MutableState<Boolean>? = null,
+        mapWidth: Dp = 320.dp,
     ) {
         compose.setContent {
             MaterialTheme {
-                Box(Modifier.width(320.dp).fillMaxHeight()) {
+                Box(Modifier.width(mapWidth).fillMaxHeight()) {
                     MapToolScaffold(
-                        presentation = MapToolScaffoldState(MapToolPanelState()),
-                        actions = noOpActions().copy(onOpenRecording = onOpenRecordingSettings),
+                        presentation =
+                            MapToolScaffoldState(MapToolPanelState(), toolbarVisible = fullscreen?.value != true),
+                        actions = noOpActions().copy(onOpenRecording = onOpenRecording),
                         panelContent = { _, _, _ -> },
                         mapContent = {
                             Box(Modifier.fillMaxSize().testTag("map")) {
+                                if (fullscreen != null) {
+                                    val toolbarHeight = if (fullscreen.value) 0.dp else mapToolLauncherHeight
+                                    val insets = if (fullscreen.value) Modifier.navigationBarsPadding() else Modifier
+                                    PhoneMapFullscreenButton(
+                                        state = remember { fullscreenState(fullscreen) },
+                                        modifier =
+                                            Modifier
+                                                .align(Alignment.BottomCenter)
+                                                .then(insets)
+                                                .padding(bottom = toolbarHeight + 8.dp)
+                                                .offset(x = PHONE_MAP_FULLSCREEN_BUTTON_OFFSET),
+                                    )
+                                    return@Box
+                                }
                                 PhoneMapModeButton(
                                     mode = PhoneMapMode(),
                                     onClick = onRecenter,
@@ -244,6 +245,13 @@ class PhoneRecordingQuickControlLayoutTest {
             }
         }
     }
+
+    private fun fullscreenState(hidden: MutableState<Boolean>) =
+        PhoneMapFullscreenState(
+            hidden = hidden,
+            ui = mutableStateOf(PhoneMapUiState()),
+            settings = mutableStateOf(PhoneMapSettings(fullscreenButtonEnabled = true)),
+        )
 
     private fun assertClearOfRecenter() {
         val recording = compose.onNodeWithTag("phone-recording-quick-control").fetchSemanticsNode().boundsInRoot

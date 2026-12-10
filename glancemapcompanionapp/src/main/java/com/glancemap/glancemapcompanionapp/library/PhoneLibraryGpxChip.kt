@@ -13,6 +13,9 @@ internal sealed interface PhoneLibraryGpxChip {
         val activity: PhoneLibraryActivity,
     ) : PhoneLibraryGpxChip
 
+    /** The count of routes a paired watch holds: only those. */
+    data object OnWatch : PhoneLibraryGpxChip
+
     /** Lists the trips' route folders instead of files; drawn last, and only where trips exist. */
     data object Trips : PhoneLibraryGpxChip
 }
@@ -22,6 +25,7 @@ internal fun phoneLibraryGpxChips(tripsAvailable: Boolean): List<PhoneLibraryGpx
         add(PhoneLibraryGpxChip.OnMap)
         PhoneLibraryGpxKind.entries.mapTo(this, PhoneLibraryGpxChip::Kind)
         PhoneLibraryActivity.entries.mapTo(this, PhoneLibraryGpxChip::Activity)
+        add(PhoneLibraryGpxChip.OnWatch)
         if (tripsAvailable) add(PhoneLibraryGpxChip.Trips)
     }
 
@@ -30,6 +34,7 @@ internal fun PhoneLibraryBrowseState.isSelected(chip: PhoneLibraryGpxChip): Bool
         PhoneLibraryGpxChip.OnMap -> onMapOnly && !trips
         is PhoneLibraryGpxChip.Kind -> kind == chip.kind && !trips
         is PhoneLibraryGpxChip.Activity -> activity == chip.activity && !trips
+        PhoneLibraryGpxChip.OnWatch -> onWatchOnly && !trips
         PhoneLibraryGpxChip.Trips -> trips
     }
 
@@ -41,6 +46,7 @@ internal fun PhoneLibraryBrowseState.toggled(chip: PhoneLibraryGpxChip): PhoneLi
     when (chip) {
         PhoneLibraryGpxChip.Trips -> copy(trips = !trips)
         PhoneLibraryGpxChip.OnMap -> copy(onMapOnly = !isSelected(chip), trips = false)
+        PhoneLibraryGpxChip.OnWatch -> copy(onWatchOnly = !isSelected(chip), trips = false)
         is PhoneLibraryGpxChip.Kind ->
             copy(kind = chip.kind.takeUnless { isSelected(chip) }, trips = false)
         is PhoneLibraryGpxChip.Activity ->

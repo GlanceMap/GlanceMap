@@ -5,6 +5,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -26,6 +27,7 @@ import com.glancemap.glancemapcompanionapp.hike.phoneHikeWatchTarget
 import com.glancemap.glancemapcompanionapp.hike.tabSection
 import com.glancemap.glancemapcompanionapp.hike.tripSource
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryUiState
+import com.glancemap.glancemapcompanionapp.routes.TripPlanDay
 import com.glancemap.glancemapcompanionapp.routes.TripPlanDayUi
 import com.glancemap.glancemapcompanionapp.routes.TripPlanUiState
 import com.glancemap.glancemapcompanionapp.routes.TripRouteSource
@@ -52,6 +54,7 @@ internal fun PhoneHikeTodayTab(
     val libraryState = inputs.libraryState
     val tripPlanUiState = inputs.tripPlanUiState
     val sources = rememberTodayHikeSources(hikeController, libraryState, tripPlanUiState)
+    TripDayTabName(hikeController, hike.model?.route?.id, sources.watchTarget?.day)
     PhoneHikeWorkspace(
         hikeController,
         start,
@@ -69,6 +72,18 @@ internal fun PhoneHikeTodayTab(
                 Text(it, color = MaterialTheme.colorScheme.error)
             }
         }
+    }
+}
+
+/** The open trip day's tab follows the trip, and a tab saved before tabs knew their day gets its name. */
+@Composable
+private fun TripDayTabName(
+    hikeController: PhoneHikeViewModel,
+    routeId: String?,
+    day: TripPlanDay?,
+) {
+    LaunchedEffect(routeId, day) {
+        if (routeId != null && day != null) hikeController.nameTripDayTab(routeId, day)
     }
 }
 

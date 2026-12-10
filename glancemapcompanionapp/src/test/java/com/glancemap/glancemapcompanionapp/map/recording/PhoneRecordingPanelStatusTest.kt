@@ -44,6 +44,23 @@ class PhoneRecordingPanelStatusTest {
     }
 
     @Test
+    fun mapChipRisesAboveTheFullScreenExitButtonAndTheComparisonSlider() {
+        // dp on a 360 dp map: 140 beside the centre button, 52 less with the exit button.
+        assertEquals(0, chipLift(chipWidth = 121, room = 140))
+        assertEquals(56, chipLift(chipWidth = 121, room = 88))
+        assertEquals(56, chipLift(chipWidth = 101, room = 88))
+        assertEquals(128, chipLift(chipWidth = 121, room = 88, blendBarHeight = 64))
+        // The slider alone does not move a chip that fits.
+        assertEquals(0, chipLift(chipWidth = 121, room = 140, blendBarHeight = 64))
+    }
+
+    private fun chipLift(
+        chipWidth: Int,
+        room: Int,
+        blendBarHeight: Int = 0,
+    ) = phoneRecordingChipLift(chipWidth, room, buttonRowHeight = 48, blendBarHeight = blendBarHeight, gap = 8)
+
+    @Test
     fun mapChipTimeIsShortUntilAnHourHasPassed() {
         assertEquals("0:00", formatCompactRecordingDuration(-5_000))
         assertEquals("0:48", formatCompactRecordingDuration(48_900))

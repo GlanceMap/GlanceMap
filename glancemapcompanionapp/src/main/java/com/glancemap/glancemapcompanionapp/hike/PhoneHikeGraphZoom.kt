@@ -4,17 +4,16 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.awaitHorizontalTouchSlopOrCancellation
 import androidx.compose.foundation.gestures.horizontalDrag
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.routes.ProfileEdgeAutoScroll
 import com.glancemap.glancemapcompanionapp.routes.TripProfileWindow
 import com.glancemap.glancemapcompanionapp.routes.TripProfileZoomButtons
@@ -132,7 +131,10 @@ internal fun Modifier.phoneHikeTimelineGestures(zoom: PhoneHikeGraphZoom): Modif
         }
     }
 
-/** The trip profile's zoom buttons above the graph, zooming around the cursor. */
+@Composable
+internal fun rememberPhoneHikeGraphZoom(seconds: Double) = remember(seconds) { PhoneHikeGraphZoom(seconds) }
+
+/** The trip profile's zoom buttons, narrow enough for the cursor line, zooming around the cursor. */
 @Composable
 internal fun PhoneHikeGraphZoomButtons(
     zoom: PhoneHikeGraphZoom,
@@ -140,17 +142,12 @@ internal fun PhoneHikeGraphZoomButtons(
     totalSeconds: Double,
 ) {
     if (!zoom.zoomable) return
-    Row(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.End,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        TripProfileZoomButtons(
-            canZoomOut = zoom.window.isZoomed(totalSeconds),
-            onZoomOut = { zoom.zoomBy(1.0 / PHONE_HIKE_ZOOM_STEP, cursorSeconds) },
-            onZoomIn = { zoom.zoomBy(PHONE_HIKE_ZOOM_STEP, cursorSeconds) },
-        )
-    }
+    TripProfileZoomButtons(
+        canZoomOut = zoom.window.isZoomed(totalSeconds),
+        onZoomOut = { zoom.zoomBy(1.0 / PHONE_HIKE_ZOOM_STEP, cursorSeconds) },
+        onZoomIn = { zoom.zoomBy(PHONE_HIKE_ZOOM_STEP, cursorSeconds) },
+        buttonModifier = Modifier.size(width = 36.dp, height = 48.dp),
+    )
 }
 
 /** Zoomed in, the graph still shows at least 10 minutes; hikes under 30 minutes do not zoom. */

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -67,7 +68,7 @@ internal data class PhoneMapControlsState(
     val tiltControl: PhoneWorldWindTiltControl? = null,
     val zoomHold: PhoneMapZoomHold? = null,
     val gpsRingState: PhoneGpsRingState = PhoneGpsRingState.GOOD,
-    /** Full screen's state, for its exit button; null where full screen cannot be entered. */
+    /** Full screen's state, for its map button; null where full screen cannot be entered. */
     val fullscreen: PhoneMapFullscreenState? = null,
 )
 
@@ -90,7 +91,7 @@ internal fun MapControls(
     val fullscreen = !state.toolbarVisible
     val toolbarHeight = if (state.toolbarVisible) LocalMapToolbarHeight.current else 0.dp
     Box(modifier = Modifier.fillMaxSize()) {
-        // The centre button and full screen's exit button share one bottom anchor;
+        // The centre button and the full-screen button share one bottom anchor;
         // with the toolbar hidden it clears the navigation bar itself.
         val bottomCenter =
             Modifier
@@ -128,14 +129,13 @@ internal fun MapControls(
                     ),
             )
         }
-        if (fullscreen) {
-            PhoneMapFullscreenExitButton(
-                state = state.fullscreen,
-                onExit = { state.fullscreen?.exit() },
+        state.fullscreen?.takeIf { it.buttonShown }?.let { fullscreenState ->
+            PhoneMapFullscreenButton(
+                state = fullscreenState,
                 modifier =
-                    bottomCenter.then(
-                        phoneMapGuardedBounds(PhoneMapGuardedControl.FULLSCREEN_EXIT, actions.onGuardedBounds),
-                    ),
+                    bottomCenter
+                        .offset(x = PHONE_MAP_FULLSCREEN_BUTTON_OFFSET)
+                        .then(phoneMapGuardedBounds(PhoneMapGuardedControl.FULLSCREEN, actions.onGuardedBounds)),
             )
         }
     }

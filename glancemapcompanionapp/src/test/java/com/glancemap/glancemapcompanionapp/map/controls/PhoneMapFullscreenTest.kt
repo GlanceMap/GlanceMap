@@ -54,31 +54,70 @@ class PhoneMapFullscreenTest {
     }
 
     @Test
-    fun layersButtonSwitchesFullScreenModeAndExitOnlyPausesIt() {
-        val hidden = mutableStateOf(false)
-        val settings = mutableStateOf(PhoneMapSettings())
-        val saved = mutableListOf<PhoneMapSettings>()
-        val state =
-            PhoneMapFullscreenState(hidden, mutableStateOf(PhoneMapUiState()), settings) {
-                saved += it
-                it
-            }
+    fun layersButtonOnlyShowsAndHidesTheMapButton() {
+        val state = savingState()
+        assertFalse(state.buttonShown)
 
-        state.toggleModeFromLayers()
-        assertTrue(state.modeOn)
+        state.toggleButtonFromLayers()
+        assertTrue(state.buttonShown)
+        assertFalse(state.active)
+        assertFalse(state.autoOn)
+
+        state.toggleButtonFromLayers()
+        assertFalse(state.buttonShown)
+        assertFalse(state.active)
+    }
+
+    @Test
+    fun aTapOnTheMapButtonEntersAndLeavesFullScreenAndKeepsTheButton() {
+        val state = savingState()
+        state.toggleButtonFromLayers()
+
+        state.toggle()
         assertTrue(state.active)
+        assertTrue(state.buttonShown)
 
-        // The exit button shows the controls; the mode stays on, so the idle timer brings full screen back.
-        state.exit()
+        state.toggle()
         assertFalse(state.active)
-        assertTrue(state.modeOn)
-        val delaySettings = settings.value.copy(fullscreenAutoDelaySeconds = 7)
-        assertEquals(7, phoneMapFullscreenAutoDelaySeconds(delaySettings, false, true))
+        assertTrue(state.buttonShown)
+        assertFalse(state.autoOn)
+    }
 
-        state.toggleModeFromLayers()
-        assertFalse(state.modeOn)
+    @Test
+    fun aLongPressSwitchesAutoModeWithoutChangingFullScreen() {
+        val state = savingState()
+        state.toggleButtonFromLayers()
+        val before = state.interaction
+
+        state.toggleAuto()
+        assertTrue(state.autoOn)
         assertFalse(state.active)
-        assertEquals(listOf(true, false), saved.map(PhoneMapSettings::fullscreenAutoEnabled))
+        assertTrue(state.interaction > before)
+
+        state.toggle()
+        state.toggleAuto()
+        assertFalse(state.autoOn)
+        assertTrue(state.active)
+    }
+
+    @Test
+    fun hidingTheMapButtonEndsAutoModeAndAutoModeShowsTheButton() {
+        val state = savingState()
+        state.toggleAuto()
+        assertTrue(state.buttonShown)
+
+        state.toggleButtonFromLayers()
+        assertFalse(state.buttonShown)
+        assertFalse(state.autoOn)
+    }
+
+    @Test
+    fun fullScreenEnteredWithoutTheMapButtonStillShowsTheWayOut() {
+        val state = savingState()
+        state.enter()
+        assertTrue(state.buttonShown)
+        state.toggle()
+        assertFalse(state.buttonShown)
     }
 
     @Test
@@ -127,4 +166,12 @@ class PhoneMapFullscreenTest {
             assertEquals(listOf(false, true, false, false, true), faded)
             job.cancel()
         }
+
+    private fun savingState() =
+        PhoneMapFullscreenState(
+            hidden = mutableStateOf(false),
+            ui = mutableStateOf(PhoneMapUiState()),
+            settings = mutableStateOf(PhoneMapSettings()),
+            saveSettings = PhoneMapSettings::normalized,
+        )
 }

@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="map_fullscreen_mode_turn_on">Activer le mode plein écran</string>
-    <string name="map_fullscreen_mode_turn_off">Désactiver le mode plein écran</string>
+    <string name="map_fullscreen_button_show">Afficher le bouton plein écran sur la carte</string>
+    <string name="map_fullscreen_button_hide">Masquer le bouton plein écran sur la carte</string>
+    <string name="map_fullscreen_enter">Passer en plein écran</string>
+    <string name="map_fullscreen_auto_on">Plein écran auto activé</string>
+    <string name="map_fullscreen_auto_off">Plein écran auto désactivé</string>
     <string name="map_fullscreen_exit">Quitter le plein écran</string>
     <string name="phone_fullscreen_auto_mode">Mode auto</string>
     <string name="phone_fullscreen_auto_mode_summary">Passe en plein écran quand la carte n’est pas touchée.</string>

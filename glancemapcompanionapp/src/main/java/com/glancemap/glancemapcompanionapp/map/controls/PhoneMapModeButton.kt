@@ -65,13 +65,13 @@ internal fun PhoneMapModeButton(
         PhoneGpsRing(gpsRingState)
         PhoneMapModeButtonSurface(mode, onClick, autoRecenterEnabled, onToggleAutoRecenter, autoCenterStatus)
         // Outside the button's circular clip, on its rim, like the watch's recenter badge.
-        if (autoRecenterEnabled) PhoneAutoCenterBadge(Modifier.align(Alignment.TopEnd))
+        if (autoRecenterEnabled) PhoneMapAutoBadge(Modifier.align(Alignment.TopEnd))
     }
 }
 
-/** The watch's auto-recenter badge: a small "A" disc; the button's state description already says it. */
+/** The watch's "A" badge, for auto-center and auto full screen; the button's state description already says it. */
 @Composable
-private fun PhoneAutoCenterBadge(modifier: Modifier) {
+internal fun PhoneMapAutoBadge(modifier: Modifier) {
     Box(
         modifier =
             modifier

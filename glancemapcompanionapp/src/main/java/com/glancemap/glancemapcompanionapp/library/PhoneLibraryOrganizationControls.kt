@@ -53,6 +53,7 @@ internal fun LibraryGpxGrouping(
     browse: PhoneLibraryBrowseState,
     onBrowse: (PhoneLibraryBrowseState) -> Unit,
     onMap: PhoneLibraryOnMapState,
+    onWatchCount: Int,
     tripsAvailable: Boolean = false,
 ) {
     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -61,6 +62,7 @@ internal fun LibraryGpxGrouping(
             val onClick = { onBrowse(browse.toggled(chip)) }
             when (chip) {
                 PhoneLibraryGpxChip.OnMap -> LibraryOnMapChip(onMap, selected, onClick)
+                PhoneLibraryGpxChip.OnWatch -> LibraryOnWatchChip(onWatchCount, selected, onClick)
                 PhoneLibraryGpxChip.Trips -> LibraryTripsChip(selected, onClick)
                 is PhoneLibraryGpxChip.Kind ->
                     LibraryFilterChip(selected, chip.kind.label, "library-kind-${chip.kind.name}", onClick)

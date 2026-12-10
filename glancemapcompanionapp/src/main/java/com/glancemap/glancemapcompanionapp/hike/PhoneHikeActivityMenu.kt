@@ -48,7 +48,10 @@ internal fun PhoneHikeActivityMenu(
         action()
     }
     Box {
-        IconButton(onClick = { open = true }, modifier = Modifier.size(40.dp).testTag("hike-activity-menu")) {
+        IconButton(
+            onClick = { open = true },
+            modifier = Modifier.size(width = 32.dp, height = 48.dp).testTag("hike-activity-menu"),
+        ) {
             Icon(Icons.Default.MoreVert, stringResource(R.string.hike_activity_options))
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {

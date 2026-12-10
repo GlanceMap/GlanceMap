@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.Navigation
 import androidx.compose.material.icons.filled.Refresh
@@ -65,12 +66,15 @@ internal class PhoneHikeHeaderActions(
     /** Loads route weather; true forces a refresh of saved forecasts. */
     val onWeather: (Boolean) -> Unit,
     val onStart: () -> Unit = {},
+    /** On a trip day: back to the Trip tab with all its days; null elsewhere. */
+    val onAllDays: (() -> Unit)? = null,
 )
 
 /**
  * One row: departure, walking time and arrival (either time can be set; the other follows), then the route-weather
- * button, the phone-navigation icon and the activity's three-dot [menu]. The tab above already names the route; the
- * route numbers sit under the profile and Send to Watch at the bottom, so the half-open panel reaches the graph.
+ * button, the phone-navigation icon and the activity's three-dot [menu]. A trip day has the same row with a back
+ * arrow to its trip in front. The tab above already names the route or the day; the route numbers sit under the
+ * profile and Send to Watch at the bottom, so the half-open panel reaches the graph.
  */
 @Composable
 internal fun PhoneHikePlanHeader(
@@ -78,7 +82,8 @@ internal fun PhoneHikePlanHeader(
     actions: PhoneHikeHeaderActions,
     menu: @Composable () -> Unit,
 ) {
-    Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
+        actions.onAllDays?.let { AllDaysButton(it) }
         if (info.departureLabel == null) {
             FilledTonalButton(
                 onClick = actions.onDeparture,
@@ -93,16 +98,34 @@ internal fun PhoneHikePlanHeader(
                 )
             }
         } else {
-            PhoneHikeTimeSpan(
-                PhoneHikeTimeSpanLabels(info.departureLabel, info.durationLabel, info.finishLabel),
-                onDeparture = actions.onDeparture,
-                onArrival = actions.onArrival,
-            )
-            Spacer(Modifier.weight(1f))
+            // The span takes what the buttons leave, so a long date never pushes them off the row.
+            Box(Modifier.weight(1f)) {
+                PhoneHikeTimeSpan(
+                    PhoneHikeTimeSpanLabels(info.departureLabel, info.durationLabel, info.finishLabel),
+                    onDeparture = actions.onDeparture,
+                    onArrival = actions.onArrival,
+                )
+            }
         }
         WeatherButton(info, actions.onWeather)
         StartButton(info, actions.onStart)
         menu()
+    }
+}
+
+/** Back to the trip with all its days; it reopens the Trip tab even after the hiker closed it. */
+@Composable
+private fun AllDaysButton(onAllDays: () -> Unit) {
+    IconButton(
+        onClick = onAllDays,
+        modifier = Modifier.size(width = 32.dp, height = 48.dp).testTag("hike-trip-back"),
+    ) {
+        Icon(
+            Icons.AutoMirrored.Filled.ArrowBack,
+            stringResource(R.string.hike_trip_all_days),
+            Modifier.size(20.dp),
+            tint = MaterialTheme.colorScheme.primary,
+        )
     }
 }
 
