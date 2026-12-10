@@ -64,7 +64,8 @@ internal data class PhoneMapToolHeaderActions(
     /** Opens the legend inside the Layers panel. */
     val onMapLegend: () -> Unit,
     val onRouteToolSettings: () -> Unit,
-    val onEnterFullscreen: () -> Unit = {},
+    /** Shows or hides the map's full-screen button. */
+    val onToggleFullscreenButton: () -> Unit = {},
 )
 
 @Composable
@@ -82,8 +83,11 @@ internal fun PhoneMapToolHeader(
         }
 
         MapTool.LAYER -> {
-            // Full screen sits left of Legend, with an "A" while auto mode is on.
-            PhoneMapFullscreenHeaderButton(state.maps.settings.fullscreenAutoEnabled, actions.onEnterFullscreen)
+            // Full screen sits left of Legend, solid green while the map shows its full-screen button.
+            PhoneMapFullscreenHeaderButton(
+                mapButtonShown = state.maps.settings.fullscreenButtonEnabled,
+                onToggle = actions.onToggleFullscreenButton,
+            )
             PhoneMapLegendHeader(actions.onMapLegend)
         }
 

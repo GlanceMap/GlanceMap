@@ -6,22 +6,29 @@ internal fun browsePhoneLibraryItems(
     category: PhoneLibraryFilter,
     browse: PhoneLibraryBrowseState,
     organization: PhoneLibraryOrganization,
-    onMapKeys: Set<String> = emptySet(),
-): List<PhoneLibraryItem> {
-    val onMapOnly = browse.onMapOnly && category == PhoneLibraryFilter.GPX
-    return filterPhoneLibraryItems(items, category, browse.query).filter { item ->
+    chipKeys: PhoneLibraryChipKeys = PhoneLibraryChipKeys(),
+): List<PhoneLibraryItem> =
+    filterPhoneLibraryItems(items, category, browse.query).filter { item ->
         val entry = organization.entry(item)
         organization.inBrowseFolder(entry, category, browse) &&
             item.matchesSectionFilters(category, browse) &&
             entry.matchesActivity(category, browse) &&
-            (!onMapOnly || item.key in onMapKeys)
+            item.matchesChipKeys(category, browse, chipKeys)
     }
+
+private fun PhoneLibraryItem.matchesChipKeys(
+    category: PhoneLibraryFilter,
+    browse: PhoneLibraryBrowseState,
+    chipKeys: PhoneLibraryChipKeys,
+): Boolean {
+    if (category != PhoneLibraryFilter.GPX) return true
+    return (!browse.onMapOnly || key in chipKeys.onMap) && (!browse.onWatchOnly || key in chipKeys.onWatch)
 }
 
 /** A Routes filter chip is on: the list shows every matching route directly, whatever folder holds it. */
 internal fun PhoneLibraryBrowseState.filtersRoutes(category: PhoneLibraryFilter): Boolean {
     if (category != PhoneLibraryFilter.GPX) return false
-    return onMapOnly || kind != null || activity != null
+    return onMapOnly || onWatchOnly || kind != null || activity != null
 }
 
 /** The open folder only; a search also reaches into its subfolders, and a Routes filter into every folder. */

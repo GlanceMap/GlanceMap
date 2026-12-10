@@ -109,6 +109,8 @@ internal data class PhoneHikeWorkspaceData(
     val tripTitle: String? = null,
     /** True while the Trip tab is selected; no single route is selected then. */
     val tripSelected: Boolean = false,
+    /** The trip days among the routes, by route id. Missing in older workspace files. */
+    val tabDays: Map<String, PhoneHikeTabDay> = emptyMap(),
 ) {
     /** Legacy [previewId] is folded into the tab list on load; it is always null afterwards. */
     val selectedId: String?
@@ -374,3 +376,12 @@ internal class PhoneHikeRouteModel(
         }
     }
 }
+
+/** The trip day a tab shows, saved with the workspace so the tab is named by its day and not by the whole GPX. */
+internal data class PhoneHikeTabDay(
+    val number: Int,
+    /** ISO-8601 local date, as in the trip. */
+    val date: String? = null,
+    /** The name the hiker gave the day. */
+    val name: String? = null,
+)

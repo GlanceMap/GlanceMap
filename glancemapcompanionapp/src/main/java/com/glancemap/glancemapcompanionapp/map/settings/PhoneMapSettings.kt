@@ -144,6 +144,9 @@ internal data class PhoneMapSettings(
     /** The bottom bar shows its icons without labels, in a lower bar. */
     val toolbarIconsOnly: Boolean = false,
     val fullscreenVisibleControls: Set<PhoneFullscreenControl> = emptySet(),
+    /** The full-screen button beside the centre button, shown or hidden from the Layers header. */
+    val fullscreenButtonEnabled: Boolean = false,
+    /** Needs the map button: turning it on shows the button, and hiding the button turns it off. */
     val fullscreenAutoEnabled: Boolean = false,
     val fullscreenAutoDelaySeconds: Int = DEFAULT_PHONE_MAP_FULLSCREEN_AUTO_DELAY_SECONDS,
     val mapLabelSize: PhoneMapLabelSize = PhoneMapLabelSize.DEFAULT,
@@ -181,6 +184,7 @@ internal data class PhoneMapSettings(
 
     fun normalized(): PhoneMapSettings =
         copy(
+            fullscreenButtonEnabled = fullscreenButtonEnabled || fullscreenAutoEnabled,
             fullscreenAutoDelaySeconds =
                 fullscreenAutoDelaySeconds.coerceIn(
                     MIN_PHONE_MAP_FULLSCREEN_AUTO_DELAY_SECONDS,
@@ -289,6 +293,7 @@ internal class PhoneMapSettingsPreferences(
                         .getStringSet(KEY_FULLSCREEN_CONTROLS, null)
                         ?.let { saved -> PhoneFullscreenControl.entries.filterTo(mutableSetOf()) { it.name in saved } }
                         .orEmpty(),
+                fullscreenButtonEnabled = preferences.getBoolean(KEY_FULLSCREEN_BUTTON_ENABLED, false),
                 fullscreenAutoEnabled = preferences.getBoolean(KEY_FULLSCREEN_AUTO_ENABLED, false),
                 fullscreenAutoDelaySeconds =
                     preferences.getInt(
@@ -350,6 +355,7 @@ internal class PhoneMapSettingsPreferences(
             .putBoolean(KEY_TAP_TO_TOGGLE_TOOLBAR_ENABLED, normalized.tapToToggleToolbarEnabled)
             .putBoolean(KEY_TOOLBAR_ICONS_ONLY, normalized.toolbarIconsOnly)
             .putStringSet(KEY_FULLSCREEN_CONTROLS, normalized.fullscreenVisibleControls.map { it.name }.toSet())
+            .putBoolean(KEY_FULLSCREEN_BUTTON_ENABLED, normalized.fullscreenButtonEnabled)
             .putBoolean(KEY_FULLSCREEN_AUTO_ENABLED, normalized.fullscreenAutoEnabled)
             .putInt(KEY_FULLSCREEN_AUTO_DELAY_SECONDS, normalized.fullscreenAutoDelaySeconds)
             .putString(KEY_MAP_LABEL_SIZE, normalized.mapLabelSize.storageValue)
@@ -407,6 +413,7 @@ internal class PhoneMapSettingsPreferences(
 
         // A new key: the earlier default kept every control, but full screen now keeps none unless chosen.
         const val KEY_FULLSCREEN_CONTROLS = "fullscreen_visible_controls_v2"
+        const val KEY_FULLSCREEN_BUTTON_ENABLED = "fullscreen_button_enabled"
         const val KEY_FULLSCREEN_AUTO_ENABLED = "fullscreen_auto_enabled"
         const val KEY_FULLSCREEN_AUTO_DELAY_SECONDS = "fullscreen_auto_delay_seconds"
         const val KEY_MAP_LABEL_SIZE = "map_label_size"

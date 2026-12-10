@@ -7,20 +7,10 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.FiberManualRecord
-import androidx.compose.material.icons.filled.Pause
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -28,14 +18,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -44,7 +31,6 @@ import com.glancemap.glancemapcompanionapp.map.tools.MapToolsGeneralState
 import com.glancemap.trailcore.recording.RecordingSessionLifecycleState
 import com.glancemap.trailcore.recording.RecordingSessionPhase
 import kotlinx.coroutines.delay
-import java.util.Locale
 
 internal val phoneRecordingActiveColor = Color(0xFFD32F2F)
 internal val phoneRecordingPausedColor = Color(0xFFFFD54F)
@@ -125,70 +111,6 @@ internal fun rememberPhoneRecordingNow(session: RecordingSessionLifecycleState):
         }
     }
     return nowMillis
-}
-
-/**
- * The map's recording chip at the trailing edge, beside the centre button's other neighbours: a dot and the
- * active time, yellow with a pause sign while paused. Short enough to stay clear of the full-screen exit
- * button; tapping it opens the REC panel, whose header has pause and stop.
- */
-@Composable
-internal fun PhoneRecordingQuickControl(
-    onOpenRecording: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val recording by PhoneRecordingSessionStore.state.collectAsStateWithLifecycle()
-    val session = recording.session
-    if (session.phase != RecordingSessionPhase.RECORDING && session.phase != RecordingSessionPhase.PAUSED) return
-    val paused = session.phase == RecordingSessionPhase.PAUSED
-    val nowMillis = rememberPhoneRecordingNow(session)
-    val status = stringResource(phoneRecordingChipStatus(session))
-    val elapsed = formatCompactRecordingDuration(session.elapsedMillis(nowMillis))
-    Surface(
-        onClick = onOpenRecording,
-        modifier =
-            modifier
-                .testTag("phone-recording-quick-control")
-                .semantics(mergeDescendants = true) { contentDescription = "$status, $elapsed" },
-        shape = RoundedCornerShape(16.dp),
-        color = if (paused) phoneRecordingPausedColor else phoneRecordingActiveColor,
-        contentColor = if (paused) phoneRecordingPausedContentColor else Color.White,
-        shadowElevation = 4.dp,
-    ) {
-        Row(
-            modifier = Modifier.heightIn(min = 32.dp).padding(horizontal = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            Icon(
-                imageVector = if (paused) Icons.Filled.Pause else Icons.Filled.FiberManualRecord,
-                contentDescription = null,
-                modifier = Modifier.size(if (paused) 14.dp else 10.dp),
-            )
-            Text(elapsed, style = MaterialTheme.typography.labelLarge, maxLines = 1)
-        }
-    }
-}
-
-@StringRes
-internal fun phoneRecordingChipStatus(session: RecordingSessionLifecycleState): Int =
-    when {
-        session.phase != RecordingSessionPhase.PAUSED -> R.string.phone_rec_status_recording
-        session.autoPaused -> R.string.phone_rec_status_auto_paused
-        else -> R.string.phone_rec_status_paused
-    }
-
-/** Active time for the map chip: 0:48, 12:05 or 1:23:45, never padded to hours it has not reached. */
-internal fun formatCompactRecordingDuration(durationMillis: Long): String {
-    val totalSeconds = durationMillis.coerceAtLeast(0L) / 1_000L
-    val hours = totalSeconds / 3_600
-    val minutes = (totalSeconds / 60) % 60
-    val seconds = totalSeconds % 60
-    return if (hours > 0) {
-        String.format(Locale.getDefault(), "%d:%02d:%02d", hours, minutes, seconds)
-    } else {
-        String.format(Locale.getDefault(), "%d:%02d", minutes, seconds)
-    }
 }
 
 private fun recordingPermissions(): Array<String> =

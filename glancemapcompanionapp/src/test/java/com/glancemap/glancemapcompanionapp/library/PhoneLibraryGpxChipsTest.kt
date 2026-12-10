@@ -8,7 +8,7 @@ import org.junit.Test
 
 class PhoneLibraryGpxChipsTest {
     @Test
-    fun counterChipComesFirstAndTripsLast() {
+    fun counterChipComesFirstThenWatchJustBeforeTripsLast() {
         val chips = phoneLibraryGpxChips(tripsAvailable = true)
 
         assertEquals(PhoneLibraryGpxChip.OnMap, chips.first())
@@ -20,6 +20,7 @@ class PhoneLibraryGpxChipsTest {
                 PhoneLibraryGpxChip.Kind(PhoneLibraryGpxKind.RECORDING),
                 PhoneLibraryGpxChip.Activity(PhoneLibraryActivity.HIKE),
                 PhoneLibraryGpxChip.Activity(PhoneLibraryActivity.BIKE),
+                PhoneLibraryGpxChip.OnWatch,
                 PhoneLibraryGpxChip.Trips,
             ),
             chips,
@@ -49,6 +50,16 @@ class PhoneLibraryGpxChipsTest {
 
         val cleared = filtered.toggled(bike).toggled(recorded).toggled(PhoneLibraryGpxChip.OnMap)
         assertEquals(PhoneLibraryBrowseState(), cleared)
+    }
+
+    @Test
+    fun watchTogglesWithTheOtherFileChipsAndLeavesTheTripList() {
+        val hike = PhoneLibraryGpxChip.Activity(PhoneLibraryActivity.HIKE)
+        val filtered = PhoneLibraryBrowseState(trips = true).toggled(PhoneLibraryGpxChip.OnWatch).toggled(hike)
+
+        assertEquals(PhoneLibraryBrowseState(activity = PhoneLibraryActivity.HIKE, onWatchOnly = true), filtered)
+        assertTrue(filtered.isSelected(PhoneLibraryGpxChip.OnWatch))
+        assertFalse(filtered.toggled(PhoneLibraryGpxChip.OnWatch).onWatchOnly)
     }
 
     @Test

@@ -56,6 +56,7 @@
 -keep class com.glancemap.glancemapcompanionapp.hike.PhoneHikeCheckpoint { *; }
 -keep class com.glancemap.glancemapcompanionapp.hike.PhoneHikePlan { *; }
 -keep class com.glancemap.glancemapcompanionapp.hike.PhoneHikeWorkspaceData { *; }
+-keep class com.glancemap.glancemapcompanionapp.hike.PhoneHikeTabDay { *; }
 
 # Trip plans use Gson reflection; preserve both storage readers and nested metadata.
 -keep class com.glancemap.glancemapcompanionapp.routes.TripPlanRepository$TripPlanIndex { *; }

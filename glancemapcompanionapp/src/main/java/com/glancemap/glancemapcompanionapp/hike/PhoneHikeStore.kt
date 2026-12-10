@@ -16,8 +16,11 @@ internal class PhoneHikeStore(
         val restored =
             requireNotNull(file.reader().use { gson.fromJson(it, PhoneHikeWorkspaceData::class.java) }).let { data ->
                 data
-                    .copy(previewTabs = data.previewTabs.orEmpty(), routeTitles = data.routeTitles.orEmpty())
-                    .migratedTabs()
+                    .copy(
+                        previewTabs = data.previewTabs.orEmpty(),
+                        routeTitles = data.routeTitles.orEmpty(),
+                        tabDays = data.tabDays.orEmpty(),
+                    ).migratedTabs()
             }
         return restored.also { data ->
             (data.plans + listOfNotNull(data.todayPlan)).forEach { plan ->

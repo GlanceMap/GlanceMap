@@ -30,6 +30,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 
@@ -50,7 +51,8 @@ private val SPAN_SHAPE = RoundedCornerShape(8.dp)
 
 /**
  * Departure, walking time and arrival as one outlined span. Departure and arrival stay separate tap targets
- * (arrival only with [onArrival]); the walking time between them only shows how far apart they are.
+ * (arrival only with [onArrival]); the walking time between them only shows how far apart they are, and folds onto
+ * two lines when the times leave it little room.
  */
 @Composable
 internal fun PhoneHikeTimeSpan(
@@ -73,9 +75,11 @@ internal fun PhoneHikeTimeSpan(
             labels.duration,
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
+            maxLines = 2,
+            textAlign = TextAlign.Center,
             modifier =
                 Modifier
+                    .weight(1f, fill = false)
                     .fillMaxHeight()
                     .background(MaterialTheme.colorScheme.surfaceVariant)
                     .wrapContentHeight(Alignment.CenterVertically)

@@ -234,9 +234,9 @@ route files.
   finger pans when it does not grab a night, and a day picked elsewhere slides into view. Holding a
   dragged night in the outer 12% of the zoomed profile pans the view that way and carries the night
   with it (`ProfileEdgeAutoScroll`).
-- A trip day opened in its own tab shows **All days** at the top, on one slim line with the day's
-  number and date (`PhoneHikeTripDayLine`), and at the bottom, which reopens the Trip tab even
-  after it was closed, and **Finish day** at the bottom. Finish day opens the Trip tab on
+- A trip day opened in its own tab has a back arrow in front of its times and **All days** at the
+  bottom. Both reopen the Trip tab even after it was closed. The tab gives the day's number and
+  date. **Finish day** is at the bottom too. Finish day opens the Trip tab on
   that day with the same "day done" dialog. A done day shows a tonal **Day N done** instead, and a
   tap on it sets the day back to not done (`TripDayFinishButton`, shared with the Trip tab).
 - The same night can be moved from the map: a long-press on its moon (within the checkpoint

@@ -171,7 +171,7 @@ internal class PhoneOfflineMapsforgeOverlayLayers(
                 canAppendPhoneLiveGpxTail(
                     overlay = overlay,
                     previousOverlay = previousOverlay,
-                    appliedSettings = appliedGpxSettings,
+                    appliedSettings = previousOverlay?.settings ?: appliedGpxSettings,
                     currentSettings = settings,
                     layerCountMatchesSegments = current.size == segments.size,
                 )
@@ -185,7 +185,8 @@ internal class PhoneOfflineMapsforgeOverlayLayers(
             }
             var pointsBeforeSegment = 0
             current.forEachIndexed { index, layer ->
-                if (!layers.contains(layer)) layers.add(phoneGpxLayerInsertionIndex(layers, baseLayer()), layer)
+                val live = overlay.renderRevision != null
+                addPhoneGpxLayer(layers, layer, baseLayer(), gpxLayersById.values, live)
                 val segment = segments[index]
                 layer.setPaintStroke(createTrackPaint(settings, segment.colorArgb, segment.widthScale))
                 val originalStartIndex =
@@ -410,14 +411,34 @@ internal fun canAppendPhoneLiveGpxTail(
         !currentSettings.directionArrowsEnabled &&
         layerCountMatchesSegments
 
-/** GPX tracks go just above the base map layer, or on top when there is none. */
-private fun phoneGpxLayerInsertionIndex(
+/** Adds [layer] unless it is already drawn; a [live] recording goes above the other [tracks]. */
+private fun addPhoneGpxLayer(
     layers: Layers,
+    layer: Layer,
     baseLayer: Layer?,
-): Int {
-    val baseIndex = baseLayer?.let(layers::indexOf) ?: -1
-    return if (baseIndex >= 0) baseIndex + 1 else layers.size()
+    tracks: Collection<List<Layer>>,
+    live: Boolean,
+) {
+    if (layers.contains(layer)) return
+    val below = if (live) tracks.flatten() else emptyList()
+    val index =
+        phoneGpxInsertionIndex(
+            baseIndex = baseLayer?.let(layers::indexOf) ?: -1,
+            layerCount = layers.size(),
+            belowIndices = below.map(layers::indexOf),
+        )
+    layers.add(index, layer)
 }
+
+/**
+ * GPX tracks go just above the base map layer, or on top when there is none. The live recording also goes
+ * above [belowIndices], the GPX lines already drawn (-1 for one not drawn yet), to stay over a followed route.
+ */
+internal fun phoneGpxInsertionIndex(
+    baseIndex: Int,
+    layerCount: Int,
+    belowIndices: List<Int> = emptyList(),
+): Int = if (baseIndex >= 0) maxOf(baseIndex, belowIndices.maxOrNull() ?: -1) + 1 else layerCount
 
 private fun removePoiMarker(
     layers: Layers,

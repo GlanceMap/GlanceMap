@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -15,6 +16,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -203,6 +205,31 @@ class MapLayerPanelTest {
             val visible = state.value.layerPreferences.visibleShortcuts
             assertEquals(PhoneLayerShortcut.MEASURE, visible.last())
         }
+    }
+
+    @Test
+    fun tilesMakeRoomWhileAShortcutIsHeldAndTheDropKeepsThatOrder() {
+        setContent()
+        shortcut(PhoneLayerShortcut.MEASURE).performTouchInput { longClick() }
+        val order = state.value.layerPreferences.visibleShortcuts
+        val (first, second) = order
+        val start = shortcut(first).getUnclippedBoundsInRoot()
+        val next = shortcut(second).getUnclippedBoundsInRoot()
+
+        shortcut(first).performTouchInput {
+            down(center)
+            repeat(10) { moveBy(Offset((next.left - start.left).toPx() / 9, 0f)) }
+        }
+        composeRule.waitForIdle()
+        assertEquals(start.left.value, shortcut(second).getUnclippedBoundsInRoot().left.value, 1f)
+        composeRule.runOnIdle { assertEquals(order, state.value.layerPreferences.visibleShortcuts) }
+
+        shortcut(first).performTouchInput { up() }
+        composeRule.runOnIdle {
+            val dropped = state.value.layerPreferences.visibleShortcuts
+            assertEquals(listOf(second, first) + order.drop(2), dropped)
+        }
+        assertEquals(start.left.value, shortcut(second).getUnclippedBoundsInRoot().left.value, 1f)
     }
 
     @Test

@@ -22,7 +22,7 @@ internal class PhoneHikeRouteActions(
     val onPlanMultiDayHike: (() -> Unit)? = null,
 )
 
-/** The trip day a tab shows, named with its date above the header, and back to the Trip tab with all its days. */
+/** The trip day a tab shows, and back to the Trip tab with all its days. */
 internal class PhoneHikeTripDayLink(
     val day: TripPlanDay,
     val onOverview: () -> Unit,

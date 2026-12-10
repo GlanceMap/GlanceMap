@@ -169,6 +169,8 @@ internal data class PhoneLibraryBrowseState(
     val poiSection: PhoneLibraryPoiSection? = null,
     /** Routes tab: list only routes shown on the map, from every folder below the open one. */
     val onMapOnly: Boolean = false,
+    /** Routes tab: list only routes a paired watch holds, from every folder. */
+    val onWatchOnly: Boolean = false,
     /** Routes tab: the Trips chip is on, so the trips' route folders are listed instead of files. */
     val trips: Boolean = false,
 )
@@ -247,3 +249,9 @@ private fun validateLibraryEntry(
     val existing = requireNotNull(entry)
     require(existing.folderId == null || organization.folder(existing.folderId) != null)
 }
+
+/** The routes the on-map and on-watch chips list. */
+internal data class PhoneLibraryChipKeys(
+    val onMap: Set<String> = emptySet(),
+    val onWatch: Set<String> = emptySet(),
+)

@@ -131,6 +131,29 @@ class PhoneMapGpxTrackTest {
     }
 
     @Test
+    fun liveRecordingIsGreenWhateverTheGeneralColorAndKeepsTheOtherSettings() {
+        val state =
+            PhoneRecordingUiState(
+                session = RecordingSessionLifecycle().start(1_000L),
+                points = listOf(recordingPoint(11.0), recordingPoint(11.1)),
+            )
+        val general =
+            PhoneMapGpxSettings(
+                trackColorArgb = PHONE_GPX_BLUE_ARGB,
+                colorMode = PhoneMapGpxColorMode.ELEVATION,
+                trackWidth = 5f,
+                directionArrowsEnabled = true,
+            )
+
+        val settings = requireNotNull(phoneRecordingOverlay(state, "REC", general)?.settings)
+
+        assertEquals(PHONE_RECORDING_TRACK_COLOR_ARGB, settings.trackColorArgb)
+        assertEquals(PhoneMapGpxColorMode.SOLID, settings.colorMode)
+        assertEquals(5f, settings.trackWidth)
+        assertTrue(settings.directionArrowsEnabled)
+    }
+
+    @Test
     fun savedRecordingActivitiesRespectTheirVisibilityPreference() {
         val recorded =
             PhoneMapGpxItem(

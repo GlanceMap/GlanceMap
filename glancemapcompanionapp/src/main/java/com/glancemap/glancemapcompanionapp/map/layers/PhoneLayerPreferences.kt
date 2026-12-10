@@ -105,6 +105,19 @@ internal fun PhoneLayerShortcutGrid.dropIndex(
     return (row * columns + column).coerceIn(0, count - 1)
 }
 
+/** The slot a tile shows in while the tile at [from] is held over [to]: the tiles between them make room. */
+internal fun heldShortcutSlot(
+    index: Int,
+    from: Int,
+    to: Int,
+): Int =
+    when {
+        index == from -> to
+        index in (from + 1)..to -> index - 1
+        index in to until from -> index + 1
+        else -> index
+    }
+
 internal class PhoneLayerPreferences(
     context: Context,
 ) {

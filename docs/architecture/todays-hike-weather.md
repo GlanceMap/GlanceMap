@@ -96,13 +96,21 @@ Every tab can close, Today's included (confirmed only while phone guidance follo
 deletes a plan. At most six tabs stay open. The old single "Route preview" slot is folded into the tab
 list when a saved workspace loads (`PhoneHikeTabs.kt`).
 
+A tab is named by its GPX, except a trip day's: "Day 1 · 8 Dec", or "Day 1" and the name the hiker gave the day
+(`PhoneHikeTripDayTab.kt`). The day is saved with the workspace (`tabDays`) when the day opens, and follows the trip
+while its tab is open; opening the same GPX from the Library names the tab by its GPX again.
+
 Every GPX tab gets the same header and chip, whatever the GPX's source: a Library route, a GPX from the folder picked
 in storage, or one received from the watch. The tab key tells them apart (`phoneHikeGpxFile` reads `gpx/folder:` and
 `received/` keys), so the Activity does not need the Library list.
 
-The Activity is laid out so the half-open panel reaches the profile: a trip day's slim **All days** line, one
-header row (departure, walking time and arrival; the weather button; the phone-navigation icon; a three-dot menu),
-the cursor line with **Add** at its end, then the graph. **Add** adds a checkpoint or break at the cursor, or a
+The Activity is laid out so the half-open panel reaches the profile, with the same two rows above the graph for a
+trip day and any other activity. The first is the plan: departure, walking time and arrival; the weather button; the
+phone-navigation icon; a three-dot menu. A trip day only adds a back arrow to its trip in front, and leaves the date
+to its tab when the tab shows it. The buttons keep their size on a narrow phone: the walking time folds onto two
+lines instead. The second row is the cursor line (`PhoneHikeProfile.kt`): the position and its forecast, then the
+graph's zoom buttons and **Add** (+). It keeps one height, so the graph does not move while the cursor slides.
+**Add** adds a checkpoint or break at the cursor, or a
 checkpoint on the map, right above the profile used to place it (`PhoneHikeStopAdd.kt`). The route numbers
 (distance, climb, descent, daylight left) sit under the graph, and the weather warnings share one row with Find best
 start under the start slider. The three-dot menu (`PhoneHikeActivityMenu.kt`) holds Make this Today's activity, on a

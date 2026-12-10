@@ -1839,7 +1839,7 @@ internal fun CompanionMapScreen(
                         libraryHeaderContent = libraryHeaderContent,
                         onMapLegend = { mapUiState = mapUiState.showMapLegend() },
                         onRouteToolSettings = routeToolsActions.onOpenSettings,
-                        onEnterFullscreen = fullscreen::toggleModeFromLayers,
+                        onToggleFullscreenButton = fullscreen::toggleButtonFromLayers,
                     ),
             )
         },

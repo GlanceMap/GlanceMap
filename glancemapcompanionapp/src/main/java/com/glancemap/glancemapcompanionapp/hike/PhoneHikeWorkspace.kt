@@ -26,7 +26,6 @@ import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceSessionStor
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneClockFormat
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettingsPreferences
-import com.glancemap.glancemapcompanionapp.routes.dayTitle
 import kotlinx.coroutines.delay
 import java.time.Instant
 import java.time.LocalDate
@@ -141,15 +140,18 @@ internal fun PhoneHikeWorkspace(
                     arrival?.atZone(zone)?.format(timeFormat),
                     hikeDistance(selected.distanceMeters, metric),
                     selected.elevationMeters?.let { hikeElevation(it, metric) },
-                ).joinToString("  ·  ")
+                ).joinToString(" · ")
             val cursorForecast = arrival?.let { lookup.at(selected, it, zone) }?.outlook
-            routeActions.tripDay?.let { PhoneHikeTripDayLine(it.day.dayTitle(), it.onOverview) }
             val sunset = summary?.sunset
             val issue =
                 phoneHikeScheduleIssue(savedDeparture, finish, Instant.ofEpochMilli(nowMillis), zone, ui.weather)
             PhoneHikePlanHeader(
                 PhoneHikeHeaderInfo(
-                    departureLabel = departure?.let { hikeClockLabel(it, zone, LocalDate.now(zone)) },
+                    departureLabel =
+                        departure?.let {
+                            val today = LocalDate.now(zone)
+                            hikeClockLabel(it, zone, phoneHikeDepartureReference(routeActions.tripDay?.day, today))
+                        },
                     finishLabel = finish?.let { hikeClockLabel(it, zone, departure.atZone(zone).toLocalDate()) } ?: "—",
                     durationLabel = hikeDuration(timeline.totalSeconds),
                     weatherLoaded = ui.weather.isNotEmpty(),
@@ -170,6 +172,7 @@ internal fun PhoneHikeWorkspace(
                     },
                     onWeather = controller::loadWeather,
                     onStart = { start?.onStart?.invoke(model.route) },
+                    onAllDays = routeActions.tripDay?.onOverview,
                 ),
             ) {
                 PhoneHikeActivityMenu(
@@ -189,32 +192,7 @@ internal fun PhoneHikeWorkspace(
             val addDistance =
                 ((if (plan.inspecting) ui.cursor else ui.currentPosition) ?: model.atDistance(0.0))
                     ?.let { hikeDistance(it.distanceMeters, metric) }
-            PhoneHikeCursorWeatherCard(
-                positionLabel = positionLabel,
-                forecast = cursorForecast,
-                emptyMessage =
-                    when {
-                        departure == null -> stringResource(R.string.hike_set_departure_weather)
-                        ui.weather.isEmpty() -> stringResource(R.string.hike_weather_not_loaded)
-                        issue != null -> issueText(issue)
-                        else -> stringResource(R.string.hike_weather_time_unavailable)
-                    },
-                emptyAction =
-                    if (departure == null) {
-                        stringResource(R.string.hike_time_unavailable) to { scheduleOpen = true }
-                    } else {
-                        null
-                    },
-            ) {
-                PhoneHikeAddStopButton(addDistance) { add ->
-                    when (add) {
-                        PhoneHikeStopAdd.CHECKPOINT -> controller.beginCheckpoint()
-                        PhoneHikeStopAdd.BREAK -> controller.beginBreak()
-                        PhoneHikeStopAdd.CHECKPOINT_ON_MAP -> controller.pickCheckpointOnMap()
-                    }
-                }
-            }
-            PhoneHikeGraph(
+            PhoneHikeProfile(
                 PhoneHikeGraphInputs(
                     model,
                     plan,
@@ -229,8 +207,27 @@ internal fun PhoneHikeWorkspace(
                     hourMarks,
                     sunset,
                 ),
+                PhoneHikeCursor(
+                    positionLabel = positionLabel,
+                    forecast = cursorForecast,
+                    emptyMessage =
+                        when {
+                            departure == null -> stringResource(R.string.hike_set_departure_weather)
+                            ui.weather.isEmpty() -> stringResource(R.string.hike_weather_not_loaded)
+                            issue != null -> issueText(issue)
+                            else -> stringResource(R.string.hike_weather_time_unavailable)
+                        },
+                ),
                 controller::inspectPlannedTime,
-            )
+            ) {
+                PhoneHikeAddStopButton(addDistance) { add ->
+                    when (add) {
+                        PhoneHikeStopAdd.CHECKPOINT -> controller.beginCheckpoint()
+                        PhoneHikeStopAdd.BREAK -> controller.beginBreak()
+                        PhoneHikeStopAdd.CHECKPOINT_ON_MAP -> controller.pickCheckpointOnMap()
+                    }
+                }
+            }
             PhoneHikeStatsLine(
                 phoneHikeHeaderStats(model, metric, phoneHikeDaylightMinutes(finish, summary?.sunrise, sunset)),
             )
