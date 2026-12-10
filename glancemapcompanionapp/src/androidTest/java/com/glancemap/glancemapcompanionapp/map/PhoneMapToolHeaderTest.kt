@@ -3,6 +3,7 @@ package com.glancemap.glancemapcompanionapp.map
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -51,6 +52,29 @@ class PhoneMapToolHeaderTest {
 
         composeRule.onNodeWithContentDescription(context.getString(R.string.map_legend_title)).performClick()
         composeRule.runOnIdle { assertEquals(1, opened) }
+    }
+
+    @Test
+    fun layersSettingsHideTheLegendAndFullscreenButtons() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        composeRule.setContent {
+            PhoneMapToolHeader(
+                tool = MapTool.LAYER,
+                state = libraryTestMapState(context),
+                contentMode = MapToolContentMode.FEATURE_SETTINGS,
+                actions =
+                    PhoneMapToolHeaderActions(
+                        onGeneralSettingsChanged = {},
+                        hikeHeaderAction = {},
+                        libraryHeaderContent = {},
+                        onMapLegend = {},
+                        onRouteToolSettings = {},
+                    ),
+            )
+        }
+
+        composeRule.onNodeWithContentDescription(context.getString(R.string.map_legend_title)).assertDoesNotExist()
+        composeRule.onNodeWithTag("map-fullscreen-header").assertDoesNotExist()
     }
 
     @Test

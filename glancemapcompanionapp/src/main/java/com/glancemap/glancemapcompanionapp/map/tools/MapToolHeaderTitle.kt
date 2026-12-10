@@ -4,7 +4,6 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Tune
@@ -23,16 +22,18 @@ import com.glancemap.glancemapcompanionapp.R
 @Composable
 internal fun RowScope.MapToolHeaderTitle(
     state: MapToolPanelState,
-    tool: MapTool,
+    fullScreenPage: Boolean,
     actions: MapToolScaffoldActions,
     compactRecording: Boolean,
     headerContent: @Composable (MapTool) -> Unit,
 ) {
+    val tool = state.activeTool ?: return
+    val generalShortcut = state.showsGeneralSettingsShortcut(fullScreenPage)
     Row(
         modifier = Modifier.weight(1f),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (state.showsHeaderTitle(tool, compactRecording)) MapToolHeaderTitleText(state, tool)
+        if (state.showsHeaderTitle(tool, compactRecording)) MapToolHeaderTitleText(state, tool, generalShortcut)
         if (tool == MapTool.HIKE) {
             if (!state.hasFeatureSettingsBack) Box(Modifier.weight(1f)) { headerContent(tool) }
         } else if (tool == MapTool.REC) {
@@ -44,12 +45,10 @@ internal fun RowScope.MapToolHeaderTitle(
                 )
             }
         } else {
-            // Layers keeps its legend and settings buttons together at the trailing edge.
-            if (tool == MapTool.LAYER) Spacer(Modifier.weight(1f))
             // Library's search/filter row belongs to its list, not to the settings opened inside it.
             if (tool != MapTool.LIBRARY || !state.hasFeatureSettingsBack) headerContent(tool)
         }
-        MapToolHeaderSettingsButtons(state, tool, actions)
+        MapToolHeaderSettingsButtons(state, tool, actions, generalShortcut)
     }
 }
 
@@ -69,18 +68,13 @@ private fun MapToolPanelState.showsHeaderTitle(
 private fun RowScope.MapToolHeaderTitleText(
     state: MapToolPanelState,
     tool: MapTool,
+    generalShortcut: Boolean,
 ) {
     Text(
         text = stringResource(state.headerTitleResource(tool)),
-        // Layers' short title takes only its width, so the spacer below can push legend and settings
-        // to the trailing edge instead of sharing the free space with the title. A settings page's
-        // title fills the free space so its General settings shortcut sits at the trailing edge.
-        modifier =
-            when {
-                tool == MapTool.LAYER -> Modifier
-                state.showsGeneralSettingsShortcut() -> Modifier.weight(1f)
-                else -> Modifier.weight(1f, fill = false)
-            },
+        // Layers' title, and a settings page's with the General settings shortcut, fill the free space: their
+        // buttons sit together at the trailing edge, and a long title is cut instead of squeezing a button.
+        modifier = Modifier.weight(1f, fill = tool == MapTool.LAYER || generalShortcut),
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
     )
@@ -95,14 +89,22 @@ private fun MapToolPanelState.headerTitleResource(tool: MapTool): Int =
         tool.titleResource(contentMode)
     }
 
-/** A tool's own settings gear, a settings page's "i", then the General settings shortcut at the trailing edge. */
+/** A settings page's "i", the header's last button before the cross. */
+@Composable
+internal fun MapToolHeaderHelp(state: MapToolPanelState) {
+    val tool = state.activeTool ?: return
+    val help = state.settingsHelpResource() ?: return
+    MapToolSettingsHelpButton(state.headerTitleResource(tool), help)
+}
+
+/** A tool's own settings gear, or the General settings shortcut on its settings pages. */
 @Composable
 private fun MapToolHeaderSettingsButtons(
     state: MapToolPanelState,
     tool: MapTool,
     actions: MapToolScaffoldActions,
+    generalShortcut: Boolean,
 ) {
-    state.settingsHelpResource()?.let { help -> MapToolSettingsHelpButton(state.headerTitleResource(tool), help) }
     if (!state.hasFeatureSettingsBack &&
         tool in setOf(MapTool.POI, MapTool.GPX, MapTool.MAPS, MapTool.LAYER, MapTool.HIKE)
     ) {
@@ -113,7 +115,7 @@ private fun MapToolHeaderSettingsButtons(
             )
         }
     }
-    if (state.showsGeneralSettingsShortcut()) {
+    if (generalShortcut) {
         IconButton(
             onClick = actions.onOpenGeneralSettings,
             modifier = Modifier.testTag("general-settings-shortcut"),

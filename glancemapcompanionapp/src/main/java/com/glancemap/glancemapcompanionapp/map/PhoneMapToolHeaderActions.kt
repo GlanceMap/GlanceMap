@@ -82,14 +82,16 @@ internal fun PhoneMapToolHeader(
             if (contentMode == MapToolContentMode.MAIN) actions.libraryHeaderContent()
         }
 
-        MapTool.LAYER -> {
-            // Full screen sits left of Legend, solid green while the map shows its full-screen button.
-            PhoneMapFullscreenHeaderButton(
-                mapButtonShown = state.maps.settings.fullscreenButtonEnabled,
-                onToggle = actions.onToggleFullscreenButton,
-            )
-            PhoneMapLegendHeader(actions.onMapLegend)
-        }
+        MapTool.LAYER ->
+            // Only on the Layers list, not on its settings or legend pages. Full screen sits left of Legend,
+            // solid green while the map shows its full-screen button.
+            if (contentMode == MapToolContentMode.MAIN) {
+                PhoneMapFullscreenHeaderButton(
+                    mapButtonShown = state.maps.settings.fullscreenButtonEnabled,
+                    onToggle = actions.onToggleFullscreenButton,
+                )
+                PhoneMapLegendHeader(actions.onMapLegend)
+            }
 
         MapTool.GPX_TOOLS ->
             IconButton(onClick = actions.onRouteToolSettings) {

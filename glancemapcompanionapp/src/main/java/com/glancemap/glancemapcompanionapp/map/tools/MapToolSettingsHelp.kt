@@ -22,10 +22,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 
-/** Short help for each settings page: what it is for and the one setting most people change. */
+/** Short help for each settings page: a few sentences, or one "Setting: what it does" line per setting. */
 private val settingsSectionHelp: Map<MapToolFeatureSettingsSection, Int> =
     mapOf(
         MapToolFeatureSettingsSection.MAP_DATA to R.string.settings_help_map_data,
@@ -75,6 +80,22 @@ internal fun MapToolPanelState.settingsHelpResource(): Int? =
         else -> null
     }
 
+/**
+ * The help's lines, one paragraph each. In a list (several lines), the name before the first colon is bold;
+ * a help text on a single line is shown as it is.
+ */
+internal fun settingsHelpLines(help: String): List<AnnotatedString> {
+    val lines = help.split('\n')
+    if (lines.size == 1) return listOf(AnnotatedString(help))
+    return lines.map { line ->
+        val nameEnd = line.indexOf(':') + 1
+        buildAnnotatedString {
+            withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(line.take(nameEnd)) }
+            append(line.drop(nameEnd))
+        }
+    }
+}
+
 /** The header's "i": a short sheet saying what the page is for, under the page's title. */
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
@@ -98,7 +119,9 @@ internal fun MapToolSettingsHelpButton(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
-            Text(stringResource(help), style = MaterialTheme.typography.bodyMedium)
+            settingsHelpLines(stringResource(help)).forEach { line ->
+                Text(line, style = MaterialTheme.typography.bodyMedium)
+            }
         }
     }
 }

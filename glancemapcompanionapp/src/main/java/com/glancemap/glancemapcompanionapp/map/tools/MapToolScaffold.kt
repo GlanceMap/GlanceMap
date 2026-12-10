@@ -434,7 +434,7 @@ private fun MapToolPanelHeader(
                 }
                 MapToolHeaderTitle(
                     state = state,
-                    tool = tool,
+                    fullScreenPage = fullScreenPage,
                     actions = actions,
                     compactRecording = compactRecording,
                     headerContent = { currentTool -> if (!compactRecording) headerContent(currentTool) },
@@ -449,6 +449,7 @@ private fun MapToolPanelHeader(
                         )
                     }
                 }
+                MapToolHeaderHelp(state)
                 // A docked panel closes from the end of the toolbar instead.
                 if (!dockedToToolbar) {
                     MapToolPanelCloseButton(fullScreenPage, actions.onClose)

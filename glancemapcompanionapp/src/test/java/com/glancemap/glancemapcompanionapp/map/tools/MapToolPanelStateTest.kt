@@ -648,10 +648,10 @@ class MapToolPanelStateTest {
         val layers = PhoneMapUiState().selectTool(MapTool.LAYER)
         val hike = PhoneMapUiState().selectTool(MapTool.HIKE)
 
-        assertFalse(layers.toolPanel.showsGeneralSettingsShortcut())
-        assertTrue(layers.showFeatureSettings().toolPanel.showsGeneralSettingsShortcut())
-        assertTrue(hike.showFeatureSettings().toolPanel.showsGeneralSettingsShortcut())
-        assertFalse(layers.showMapLegend().toolPanel.showsGeneralSettingsShortcut())
+        assertFalse(layers.toolPanel.showsGeneralSettingsShortcut(fullScreenPage = false))
+        assertTrue(layers.showFeatureSettings().toolPanel.showsGeneralSettingsShortcut(fullScreenPage = false))
+        assertTrue(hike.showFeatureSettings().toolPanel.showsGeneralSettingsShortcut(fullScreenPage = false))
+        assertFalse(layers.showMapLegend().toolPanel.showsGeneralSettingsShortcut(fullScreenPage = false))
 
         val general = hike.showFeatureSettings().openToolPage(MapTool.SETTINGS, featureSettings = false)
         assertEquals(MapTool.SETTINGS, general.toolPanel.activeTool)
@@ -660,7 +660,16 @@ class MapToolPanelStateTest {
                 toolPanel =
                     general.toolPanel.showFeatureSettingsSection(MapToolFeatureSettingsSection.HIKE_BEST_START),
             )
-        assertFalse(generalSection.toolPanel.showsGeneralSettingsShortcut())
+        assertFalse(generalSection.toolPanel.showsGeneralSettingsShortcut(fullScreenPage = false))
+    }
+
+    @Test
+    fun settingsPagesFromTheLeftMenuHideTheGeneralSettingsShortcut() {
+        val general = PhoneMapUiState().openToolPage(MapTool.SETTINGS, featureSettings = false)
+        listOf(MapTool.MAPS, MapTool.GPX, MapTool.POI).forEach { tool ->
+            val page = general.openToolPage(tool, featureSettings = true).toolPanel
+            assertFalse(tool.name, page.showsGeneralSettingsShortcut(fullScreenPage = true))
+        }
     }
 
     @Test

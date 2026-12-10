@@ -241,10 +241,12 @@ internal data class MapToolPanelState(
 
 /**
  * A panel's own settings pages (Library, Layers, Activity and the other tool settings) show a shortcut to
- * General settings, as the watch does. General settings itself and the Layers legend do not.
+ * General settings, as the watch does. General settings itself and the Layers legend do not, nor do the
+ * full-screen pages opened from the left menu's settings, where Back already returns to General settings.
  */
-internal fun MapToolPanelState.showsGeneralSettingsShortcut(): Boolean =
-    contentMode == MapToolContentMode.FEATURE_SETTINGS &&
+internal fun MapToolPanelState.showsGeneralSettingsShortcut(fullScreenPage: Boolean): Boolean =
+    !fullScreenPage &&
+        contentMode == MapToolContentMode.FEATURE_SETTINGS &&
         activeTool != MapTool.SETTINGS &&
         featureSettingsSection != MapToolFeatureSettingsSection.MAP_LEGEND
 

@@ -4,7 +4,9 @@ import com.glancemap.glancemapcompanionapp.R
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 class MapToolSettingsHelpTest {
     private fun settings(
@@ -44,4 +46,39 @@ class MapToolSettingsHelpTest {
         assertNull(general.copy(activeTool = MapTool.LAYER).settingsHelpResource())
         assertNull(general.copy(activeTool = MapTool.LIBRARY).settingsHelpResource())
     }
+
+    @Test
+    fun aListShowsEachSettingsNameInBold() {
+        val lines = settingsHelpLines("Best trace: precise.\nÉquilibré : for 1:1 days.")
+        assertEquals(listOf("Best trace: precise.", "Équilibré : for 1:1 days."), lines.map { it.text })
+        assertEquals(
+            listOf("Best trace:", "Équilibré :"),
+            lines.map { line -> line.spanStyles.single().let { line.text.substring(it.start, it.end) } },
+        )
+    }
+
+    @Test
+    fun aSingleLineStaysPlainEvenWithAColon() {
+        val line = settingsHelpLines("Auto-pause is the usual change: it stops the clock.").single()
+        assertEquals("Auto-pause is the usual change: it stops the clock.", line.text)
+        assertTrue(line.spanStyles.isEmpty())
+    }
+
+    @Test
+    fun everyLanguageListsTheSameSettings() {
+        val english = helpLists("values")
+        assertEquals(9, english.size)
+        listOf("values", "values-de", "values-es", "values-fr", "values-it", "values-pl").forEach { folder ->
+            val lists = helpLists(folder)
+            assertEquals(folder, english.mapValues { it.value.size }, lists.mapValues { it.value.size })
+            lists.forEach { (name, lines) -> assertTrue("$folder $name", lines.all { it.indexOf(':') > 0 }) }
+        }
+    }
+
+    /** The help texts written as lists, by string name. */
+    private fun helpLists(folder: String): Map<String, List<String>> =
+        Regex("<string name=\"(settings_help_\\w+)\">(.*?)</string>")
+            .findAll(File("src/main/res/$folder/settings_help.xml").readText())
+            .associate { it.groupValues[1] to it.groupValues[2].split("\\n") }
+            .filterValues { it.size > 1 }
 }
