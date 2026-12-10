@@ -29,13 +29,13 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.transfer.FileTransferHistoryItem
+import com.glancemap.glancemapcompanionapp.ui.theme.success
 
 @Composable
 internal fun DownloadActionButton(
@@ -134,7 +134,7 @@ internal fun HistoryRow(item: FileTransferHistoryItem) {
                         },
                     ),
                 style = MaterialTheme.typography.labelSmall,
-                color = if (item.success) Color(0xFF2E7D32) else MaterialTheme.colorScheme.error,
+                color = MaterialTheme.colorScheme.run { if (item.success) success else error },
             )
         }
         if (item.detail.isNotBlank()) {
