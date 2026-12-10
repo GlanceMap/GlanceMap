@@ -209,6 +209,18 @@ Suffixes say what a composable is:
 - A function that builds a value from others is named after the value: `libraryGuidanceDraft()`,
   not `buildDraft()`.
 
+## Colours
+
+`ui/theme/Theme.kt` sets every surface, container and outline role for light and dark. A role left out is
+filled with Material's purple-grey, which clashes with the greens. Use `MaterialTheme.colorScheme`, not a fixed
+`Color(...)`, for anything drawn on a page, sheet or dialog. A colour with its own meaning (success, GPS off,
+freezing level, night) goes in `ui/theme/AdaptiveColors.kt` with a value for each theme.
+`CompanionColorSchemeTest` checks the tint and the contrast. Colours drawn on the map itself stay fixed, since
+the map does not follow dark mode.
+
+The launch window and system bars follow dark mode through `Theme.GlanceMap` in `values`, `values-v27` and
+`values-night`; `window_background` must match the theme's background.
+
 ## Settings controls
 
 - A number whose exact value matters (speeds, vertical rates, weights, resting energy) uses
@@ -227,6 +239,14 @@ Suffixes say what a composable is:
   `settings_help.xml`, and never just restate the labels. A new settings section needs its entry there;
   `MapToolSettingsHelpTest` fails until it has one.
 - A − / + number shown with one decimal steps by 0.1, so the buttons reach every value the field shows.
+
+## Bottom sheets
+
+A `ModalBottomSheet` that can open at half height (any sheet without `skipPartiallyExpanded = true`) is laid
+out at full height and moved down, so its own navigation bar padding is below the screen and its content
+would show behind the system buttons. Its content column uses, in this order,
+`clipSheetContentAboveNavigationBar()` (`layout/CompanionSheetNavigationBar.kt`) and `verticalScroll`.
+Sheets that always open fully do not need the clip.
 
 ## Limits
 

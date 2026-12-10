@@ -8,6 +8,6 @@
 
     <string name="phone_route_online_title">Routing online</string>
 
-    <string name="phone_route_routing_mode">Modalità di calcolo per la rotta</string>
+    <string name="phone_route_routing_mode">Modalità di calcolo del percorso</string>
 
 </resources>

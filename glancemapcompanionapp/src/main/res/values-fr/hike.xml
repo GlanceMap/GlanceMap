@@ -85,6 +85,7 @@
     <string name="hike_best_start_gusts">rafales %1$s</string>
     <plurals name="hike_best_start_warnings">
         <item quantity="one">%1$d avertissement</item>
+        <item quantity="many">%1$d avertissements</item>
         <item quantity="other">%1$d avertissements</item>
     </plurals>
     <string name="hike_best_start_dark">se termine après le coucher du soleil</string>
@@ -122,6 +123,7 @@
     <string name="hike_best_start_days_label">Jours à examiner</string>
     <plurals name="hike_best_start_days">
         <item quantity="one">%1$d jour</item>
+        <item quantity="many">%1$d jours</item>
         <item quantity="other">%1$d jours</item>
     </plurals>
 </resources>

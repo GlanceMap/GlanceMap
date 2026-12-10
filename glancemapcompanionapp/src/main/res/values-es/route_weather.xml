@@ -1,24 +1,24 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="weather_current_location">"Ubicación actual"</string>
-    <string name="route_weather_afternoon">Buenas tardes</string>
+    <string name="route_weather_afternoon">Tarde</string>
 
-    <string name="route_weather_cached">Caché</string>
+    <string name="route_weather_cached">En caché</string>
 
-    <string name="route_weather_collapsed">Colapso</string>
+    <string name="route_weather_collapsed">Plegado</string>
 
-    <string name="route_weather_evening">Buenas noches.</string>
+    <string name="route_weather_evening">Final de la tarde</string>
 
-    <string name="route_weather_expanded">Ampliación</string>
+    <string name="route_weather_expanded">Desplegado</string>
 
 
     <string name="route_weather_location">%1$s · %2$s</string>
 
-    <string name="route_weather_morning">Buenos días.</string>
+    <string name="route_weather_morning">Mañana</string>
 
-    <string name="route_weather_night">Buenas noches.</string>
+    <string name="route_weather_night">Noche</string>
 
-    <string name="route_weather_no_hours">No hay datos por hora para este día. Prueba refrescando el pronóstico.</string>
+    <string name="route_weather_no_hours">No hay más datos por horas para este día. Prueba a actualizar la previsión.</string>
 
     <string name="route_weather_now">Ahora</string>
 
@@ -38,25 +38,25 @@
 
     <string name="route_weather_wind">Viento</string>
 
-    <string name="weather_choose_location">Elija en el mapa</string>
+    <string name="weather_choose_location">Elegir en el mapa</string>
 
-    <string name="weather_choose_location_hint">Toca un punto o busca un lugar para cargar su tiempo.</string>
+    <string name="weather_choose_location_hint">Toca un punto o busca un lugar.</string>
 
     <string name="weather_choose_source">Elige una ruta, usa tu ubicación actual o selecciona un punto en el mapa.</string>
 
-    <string name="weather_finding_location">Encontrar su ubicación actual…</string>
+    <string name="weather_finding_location">Buscando tu ubicación actual…</string>
 
-    <string name="weather_load">Tiempo de carga</string>
+    <string name="weather_load">Cargar el tiempo</string>
 
-    <string name="weather_loading">Previsión de carga…</string>
+    <string name="weather_loading">Cargando la previsión…</string>
 
-    <string name="weather_location_unavailable">Ubicación no disponible. Permitir acceso a la ubicación e intentar de nuevo, o elegir en el mapa.</string>
+    <string name="weather_location_unavailable">Ubicación no disponible. Permite el acceso a la ubicación e inténtalo de nuevo, o elige en el mapa.</string>
 
-    <string name="weather_ready_to_load">Cargue el pronóstico para esta ubicación.</string>
+    <string name="weather_ready_to_load">Carga la previsión de este lugar.</string>
 
     <string name="weather_selected_location">Ubicación seleccionada</string>
 
-    <string name="weather_source_here">Aquí.</string>
+    <string name="weather_source_here">Aquí</string>
 
     <string name="weather_source_map">Mapa</string>
     <string name="weather_source_search">Buscar</string>
@@ -65,7 +65,7 @@
 
 
     <string name="route_weather_history">Historial</string>
-    <string name="route_weather_forecast_days">Días de pronóstico</string>
+    <string name="route_weather_forecast_days">Días de previsión</string>
     <string name="route_weather_clear_history">Borrar historial</string>
     <string name="route_weather_clear_history_title">¿Borrar el historial del tiempo?</string>
     <string name="route_weather_clear_history_message">Esto elimina todas las previsiones guardadas en este teléfono. Las rutas, los planes y las excursiones necesitarán volver a cargar el tiempo antes de que funcione sin conexión.</string>

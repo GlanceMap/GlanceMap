@@ -1,37 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="map_layer_live_routing">En vivo</string>
+    <string name="map_layer_live_routing">Ruta en vivo</string>
 
-    <string name="map_live_route_aim">Pásate el mapa para elegir un destino.</string>
+    <string name="map_live_route_aim">Mueve el mapa para elegir un destino.</string>
 
     <string name="map_live_route_calculating">Buscando una ruta hasta el marcador…</string>
 
-    <string name="map_live_route_close">Apagad la ruta en vivo</string>
+    <string name="map_live_route_close">Desactivar la ruta en vivo</string>
 
-    <string name="map_live_route_download_packs">Descarga datos de enrutamiento para esta área en la Biblioteca.</string>
+    <string name="map_live_route_download_packs">Descarga en la Biblioteca los datos de enrutamiento de esta zona.</string>
 
     <string name="map_live_route_enable_online_fallback">Activar la alternativa en línea</string>
 
-    <string name="map_live_route_lock">Ruta de bloqueo</string>
+    <string name="map_live_route_lock">Bloquear ruta</string>
 
     <string name="map_live_route_online_fallback_description">Aquí faltan paquetes de enrutamiento. La alternativa en línea envía tu ubicación y el marcador a BRouter donde faltan paquetes. Puedes desactivarla en los ajustes de Creación de GPX.</string>
 
-    <string name="map_live_route_retry_save">Guardar fallido · Retry</string>
+    <string name="map_live_route_retry_save">Error al guardar · Reintentar</string>
 
     <string name="map_live_route_save">Guardar ruta</string>
 
-    <string name="map_live_route_saved">Ruta salvada</string>
+    <string name="map_live_route_saved">Ruta guardada</string>
 
-    <string name="map_live_route_saving">Salvación…</string>
+    <string name="map_live_route_saving">Guardando…</string>
 
 
     <string name="map_live_route_title">Ruta en vivo %1$s</string>
 
-    <string name="map_live_route_unlock">Desbloquear la ruta</string>
+    <string name="map_live_route_unlock">Desbloquear ruta</string>
 
     <string name="map_live_route_waiting_for_gps">Esperando GPS</string>
 
     <string name="map_live_route_start_over">Empezar de nuevo</string>
     <string name="map_start_point_source_point">Punto</string>
     <string name="map_start_point_source_gps">GPS</string>
+    <string name="map_start_point_pick">Elegir punto</string>
+    <string name="map_start_point_picking">Toca el mapa para fijar el inicio</string>
+    <string name="map_start_point_cancel">Cancelar</string>
+    <string name="map_start_point_picked">Inicio: punto elegido</string>
+    <string name="map_start_point_use_gps">Usar GPS</string>
 </resources>

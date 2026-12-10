@@ -4,7 +4,7 @@
 
 
 
-    <string name="phone_rec_discard_confirm_title">Aufzeichnung von Rückwürfen?</string>
+    <string name="phone_rec_discard_confirm_title">Aufzeichnung verwerfen?</string>
 
 
 
@@ -12,7 +12,7 @@
 
 
 
-    <string name="phone_rec_stop_title">Speichern von Aufzeichnungen</string>
+    <string name="phone_rec_stop_title">Aufzeichnung speichern</string>
 
 
 

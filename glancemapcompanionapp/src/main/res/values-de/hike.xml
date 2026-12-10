@@ -4,7 +4,7 @@
 
 
 
-    <string name="hike_activity_hike">Wanderung</string>
+    <string name="hike_activity_hike">Wandern</string>
 
 
 
@@ -12,11 +12,11 @@
 
 
 
-    <string name="hike_add_break">Addieren Sie den Bruch</string>
+    <string name="hike_add_break">Pause hinzufügen</string>
 
 
 
-    <string name="hike_add_break_here">Brechen Sie am Cursor</string>
+    <string name="hike_add_break_here">Pause an der Markierung</string>
 
 
 
@@ -52,15 +52,15 @@
 
 
 
-    <string name="hike_back_pois">Zurück zu POIs</string>
+    <string name="hike_back_pois">Zurück zu den POIs</string>
 
 
 
-    <string name="hike_best_start">Bester Start finden</string>
+    <string name="hike_best_start">Besten Start finden</string>
 
 
 
-    <string name="hike_best_start_dark">Enden nach Sonnenuntergang</string>
+    <string name="hike_best_start_dark">endet nach Sonnenuntergang</string>
 
 
 
@@ -76,7 +76,7 @@
 
 
 
-    <string name="hike_best_start_none">Die geladene Vorhersage deckt die nächsten Tage nicht ab. Erfrischen Sie das Wetter und versuchen Sie es erneut.</string>
+    <string name="hike_best_start_none">Die geladene Vorhersage deckt die nächsten Tage nicht ab. Aktualisiere das Wetter und versuche es erneut.</string>
 
 
 
@@ -95,11 +95,11 @@
 
 
 
-    <string name="hike_break">Bruch</string>
+    <string name="hike_break">Pause</string>
 
 
 
-    <string name="hike_break_default">Bruch</string>
+    <string name="hike_break_default">Pause</string>
 
 
 
@@ -111,7 +111,7 @@
 
 
 
-    <string name="hike_checkpoint_near_route">Wähle einen Punkt näher am GPX. Verschiebe zuerst das Profil dorthin, wo sich die Route überlappt.</string>
+    <string name="hike_checkpoint_near_route">Wähle einen Punkt auf dem GPX.</string>
 
 
 
@@ -119,31 +119,31 @@
 
 
 
-    <string name="hike_close_all_message">Die Telefonleitung folgt der heutigen Aktivität und wird aufhören. Alle Pläne werden beibehalten, wenn Sie die Routen wieder öffnen. REC und Watch Guidance gehen separat weiter.</string>
+    <string name="hike_close_all_message">Die Führung auf dem Telefon folgt der heutigen Aktivität und wird beendet. Alle Pläne bleiben erhalten, wenn du die Routen wieder öffnest. REC und die Führung auf der Uhr laufen unabhängig weiter.</string>
 
 
 
-    <string name="hike_close_all_tabs">Schließen Sie alle Tabs</string>
+    <string name="hike_close_all_tabs">Alle Tabs schließen</string>
 
 
 
-    <string name="hike_close_today_message">Die Telefonleitung folgt der heutigen Aktivität und wird aufhören. Der Plan wird beibehalten, wenn Sie die Route wieder öffnen. REC und Watch Guidance gehen separat weiter.</string>
+    <string name="hike_close_today_message">Die Führung auf dem Telefon folgt der heutigen Aktivität und wird beendet. Ihr Plan bleibt erhalten, wenn du die Route wieder öffnest. REC und die Führung auf der Uhr laufen unabhängig weiter.</string>
 
 
 
-    <string name="hike_close_today_title">Schließen Sie die heutige Aktivität?</string>
+    <string name="hike_close_today_title">Heutige Aktivität schließen?</string>
 
 
 
-    <string name="hike_compare_hint">Zeigen Sie zwei Haltestellen, um die Entfernung und die Gehzeit zwischen ihnen zu sehen.</string>
+    <string name="hike_compare_hint">Markiere zwei Stopps, um die Distanz und Gehzeit zwischen ihnen zu sehen.</string>
 
 
 
-    <string name="hike_compare_stops">Maß zwischen zwei Anschlägen</string>
+    <string name="hike_compare_stops">Zwischen zwei Stopps messen</string>
 
 
 
-    <string name="hike_condition_clear">klar</string>
+    <string name="hike_condition_clear">Klar</string>
 
 
 
@@ -151,11 +151,11 @@
 
 
 
-    <string name="hike_daylight_left">%1$s Tageslicht links</string>
+    <string name="hike_daylight_left">Noch %1$s Tageslicht</string>
 
 
 
-    <string name="hike_depart_chip">TEIL %1$s</string>
+    <string name="hike_depart_chip">Start %1$s</string>
 
 
 
@@ -175,7 +175,7 @@
 
 
 
-    <string name="hike_event_storm">Sturm</string>
+    <string name="hike_event_storm">Gewitter</string>
 
 
 
@@ -183,19 +183,19 @@
 
 
 
-    <string name="hike_issue_beyond">Die Vorhersage erreicht nur %1$s. Wählen Sie einen früheren Tag, um das Wetter zu sehen.</string>
+    <string name="hike_issue_beyond">Die Vorhersage reicht nur bis %1$s. Wähle einen früheren Tag, um das Wetter zu sehen.</string>
 
 
 
-    <string name="hike_issue_past">Dieser Start liegt in der Vergangenheit, so dass keine Prognose mit ihm übereinstimmt.</string>
+    <string name="hike_issue_past">Dieser Start liegt in der Vergangenheit, daher gibt es keine passende Vorhersage.</string>
 
 
 
-    <string name="hike_mode_arrive">Ankunft durch</string>
+    <string name="hike_mode_arrive">Ankunft bis</string>
 
 
 
-    <string name="hike_mode_start">Beginnen Sie mit</string>
+    <string name="hike_mode_start">Start um</string>
 
 
 
@@ -207,11 +207,11 @@
 
 
 
-    <string name="hike_open_as_today">Geöffnet als heutige Aktivität…</string>
+    <string name="hike_open_as_today">Als heutige Aktivität öffnen…</string>
 
 
 
-    <string name="hike_open_new_tab">Öffnen Sie in einem neuen Tab…</string>
+    <string name="hike_open_new_tab">In neuem Tab öffnen…</string>
 
 
 
@@ -223,7 +223,7 @@
 
 
 
-    <string name="hike_pick_date">Wählen Sie ein Datum</string>
+    <string name="hike_pick_date">Datum wählen</string>
 
 
 
@@ -231,11 +231,11 @@
 
 
 
-    <string name="hike_refresh_weather">Erfrischendes Wetter</string>
+    <string name="hike_refresh_weather">Wetter aktualisieren</string>
 
 
 
-    <string name="hike_set_departure_cta">Abfahrt einstellen, um das Wetter zu sehen</string>
+    <string name="hike_set_departure_cta">Startzeit festlegen, um das Wetter zu sehen</string>
 
 
 
@@ -243,7 +243,7 @@
 
 
 
-    <string name="hike_share_plan">Aktienplan</string>
+    <string name="hike_share_plan">Plan teilen</string>
 
 
 
@@ -267,7 +267,7 @@
 
 
 
-    <string name="hike_start_earlier">Starten Sie 15 Minuten früher</string>
+    <string name="hike_start_earlier">15 Minuten früher starten</string>
 
 
 
@@ -275,11 +275,11 @@
 
 
 
-    <string name="hike_start_handle_description">Slide, um den Start früher oder später zu verschieben</string>
+    <string name="hike_start_handle_description">Schieben, um den Start vor- oder zurückzuverlegen</string>
 
 
 
-    <string name="hike_start_later">Starten Sie 15 Minuten später</string>
+    <string name="hike_start_later">15 Minuten später starten</string>
 
 
 
@@ -291,19 +291,19 @@
 
 
 
-    <string name="hike_stat_distance">Abstand %1$s</string>
+    <string name="hike_stat_distance">Distanz %1$s</string>
 
 
 
-    <string name="hike_stop_finish">Ende</string>
+    <string name="hike_stop_finish">Ziel</string>
 
 
 
-    <string name="hike_stop_start">Beginn</string>
+    <string name="hike_stop_start">Start</string>
 
 
 
-    <string name="hike_stops_add">Additiv</string>
+    <string name="hike_stops_add">Hinzufügen</string>
 
 
 
@@ -315,11 +315,11 @@
 
 
 
-    <string name="hike_tabs_menu">Offene oder geschlossene Tätigkeiten</string>
+    <string name="hike_tabs_menu">Aktivität öffnen</string>
 
 
 
-    <string name="hike_time_unavailable">Settabfahrt</string>
+    <string name="hike_time_unavailable">Startzeit festlegen</string>
 
 
 
@@ -339,7 +339,7 @@
 
 
 
-    <string name="hike_weather_not_loaded">Laderoute Wetter, um die Bedingungen entlang des Profils zu sehen.</string>
+    <string name="hike_weather_not_loaded">Lade das Routenwetter, um die Bedingungen entlang des Profils zu sehen.</string>
 
 
 

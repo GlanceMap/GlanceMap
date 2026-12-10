@@ -61,7 +61,7 @@
     <string name="phone_gpx_tools_settings">Creación de GPX</string>
     <string name="phone_gpx_tools_summary">Valores predeterminados para crear rutas</string>
     <string name="phone_gpx_advanced_filter">Filtro avanzado</string>
-    <string name="phone_gpx_advanced_filter_summary">Ajusta el ascenso y el descenso en el guiado y en los planes de excursión. En la mayoría de los tracks puedes dejar los valores predeterminados.</string>
+    <string name="phone_gpx_advanced_filter_summary">Ajusta el ascenso y el descenso en el guiado y en los planes de excursión. En la mayoría de las trazas puedes dejar los valores predeterminados.</string>
     <string name="phone_gpx_filter_auto_adjust">Ajuste automático por GPX</string>
     <string name="phone_gpx_filter_smoothing">Distancia de suavizado: %1$.0f m</string>
     <string name="phone_gpx_filter_noise">Umbral de ruido: %1$.1f m</string>
@@ -141,7 +141,7 @@
     <string name="phone_poi_folder_select">Seleccionar carpeta de POI</string>
     <string name="phone_poi_folder_rescan">Volver a escanear la carpeta de POI</string>
     <string name="phone_poi_folder_clear">Quitar carpeta de POI</string>
-    <string name="phone_poi_folder_summary">Los archivos .poi y .geojson nuevos o modificados de esta carpeta se añaden a los POI del teléfono. Los waypoints GPX vienen de la carpeta GPX.</string>
+    <string name="phone_poi_folder_summary">Los archivos .poi y .geojson nuevos o modificados de esta carpeta se añaden a los POI del teléfono. Los puntos de paso GPX vienen de la carpeta GPX.</string>
     <string name="phone_poi_folder_selected_path">Carpeta de POI: %1$s</string>
     <string name="phone_poi_folder_selected">Carpeta de POI seleccionada</string>
     <string name="phone_poi_folder_permission_lost">Ya no se puede leer la carpeta de POI. Vuelve a seleccionarla.</string>

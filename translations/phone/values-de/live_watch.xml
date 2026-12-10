@@ -8,7 +8,7 @@
     <string name="live_watch_updated_seconds">"Vor %1$d s aktualisiert"</string>
     <string name="live_watch_updated_minutes">"Vor %1$d min aktualisiert"</string>
     <string name="live_watch_status_with_profile">"%1$s · %2$s"</string>
-    <string name="live_watch_pace">"Pace"</string>
+    <string name="live_watch_pace">Tempo</string>
     <string name="live_watch_heart_rate">"Herzfrequenz"</string>
     <string name="live_watch_cadence">"Kadenz"</string>
     <string name="live_watch_power">"Leistung"</string>

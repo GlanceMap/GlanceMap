@@ -4,7 +4,7 @@
 
 
 
-    <string name="map_live_route_aim">Schwenken Sie die Karte, um ein Ziel auszuwählen.</string>
+    <string name="map_live_route_aim">Verschiebe die Karte, um ein Ziel zu wählen.</string>
 
 
 
@@ -16,15 +16,15 @@
 
 
 
-    <string name="map_live_route_download_packs">Laden Sie Routingdaten für diesen Bereich in der Bibliothek herunter.</string>
+    <string name="map_live_route_download_packs">Lade in der Bibliothek Routingdaten für dieses Gebiet herunter.</string>
 
 
 
-    <string name="map_live_route_enable_online_fallback">Online-Fallback ermöglichen</string>
+    <string name="map_live_route_enable_online_fallback">Online-Fallback aktivieren</string>
 
 
 
-    <string name="map_live_route_lock">Schleusenroute</string>
+    <string name="map_live_route_lock">Route sperren</string>
 
 
 
@@ -32,30 +32,30 @@
 
 
 
-    <string name="map_live_route_retry_save">Speichern fehlgeschlagen · Retry</string>
+    <string name="map_live_route_retry_save">Speichern fehlgeschlagen · Wiederholen</string>
 
 
 
-    <string name="map_live_route_save">Speicherstrecke</string>
+    <string name="map_live_route_save">Route speichern</string>
 
 
 
-    <string name="map_live_route_saved">Gespeicherte Route</string>
+    <string name="map_live_route_saved">Route gespeichert</string>
 
 
 
-    <string name="map_live_route_saving">Saving…</string>
+    <string name="map_live_route_saving">Wird gespeichert…</string>
 
 
 
 
 
 
-    <string name="map_live_route_title">Live Route %1$s</string>
+    <string name="map_live_route_title">Live-Route %1$s</string>
 
 
 
-    <string name="map_live_route_unlock">Entsperrstrecke</string>
+    <string name="map_live_route_unlock">Route entsperren</string>
 
 
 
@@ -66,4 +66,9 @@
     <string name="map_live_route_start_over">Neu beginnen</string>
     <string name="map_start_point_source_point">Punkt</string>
     <string name="map_start_point_source_gps">GPS</string>
+    <string name="map_start_point_pick">Punkt wählen</string>
+    <string name="map_start_point_picking">Tippe auf die Karte, um den Start zu setzen</string>
+    <string name="map_start_point_cancel">Abbrechen</string>
+    <string name="map_start_point_picked">Start: gewählter Punkt</string>
+    <string name="map_start_point_use_gps">GPS verwenden</string>
 </resources>

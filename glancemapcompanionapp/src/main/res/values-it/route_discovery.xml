@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="discovery_apply">Applicare la configurazione sorgente</string>
+    <string name="discovery_apply">Applica la configurazione delle fonti</string>
 
     <string name="discovery_available_offline">Disponibile offline</string>
 
@@ -10,73 +10,73 @@
 
     <string name="discovery_datatourisme_limit">DATAtourisme copre la Francia e richiede una chiave API configurata. I risultati attualmente forniscono solo informazioni.</string>
 
-    <string name="discovery_detail_failed">La geometria del percorso completo non poteva essere caricata.</string>
+    <string name="discovery_detail_failed">Impossibile caricare la geometria completa del percorso.</string>
 
-    <string name="discovery_detail_loading">Geometria del percorso di caricamento…</string>
+    <string name="discovery_detail_loading">Caricamento della geometria del percorso…</string>
 
-    <string name="discovery_detail_retry">Retribuzioni</string>
+    <string name="discovery_detail_retry">Riprova</string>
 
     <string name="discovery_distance">%1$.1f km</string>
 
-    <string name="discovery_download">Scarica per offline</string>
+    <string name="discovery_download">Scarica per l’uso offline</string>
 
     <string name="discovery_download_failed">Impossibile scaricare questo percorso. Riprova.</string>
 
-    <string name="discovery_download_info_scope">Scarica solo i dettagli e le fonti. Non è disponibile alcuna geometria del percorso navigabile.</string>
+    <string name="discovery_download_info_scope">Scarica solo i dettagli e i crediti delle fonti. Non è disponibile una geometria navigabile del percorso.</string>
 
-    <string name="discovery_download_route_scope">Salva la geometria nella Route Library, con dettagli e crediti di origine disponibili qui offline.</string>
+    <string name="discovery_download_route_scope">Salva la geometria nella Biblioteca dei percorsi; dettagli e crediti delle fonti restano disponibili qui offline.</string>
 
     <string name="discovery_downloads">Scaricato</string>
 
-    <string name="discovery_duration">Tempo di escursionismo stimato: %1$.1f h</string>
+    <string name="discovery_duration">Tempo di cammino stimato: %1$.1f h</string>
 
-    <string name="discovery_elevation">Ascesa %1$.0f m · Discesa %2$.0f m</string>
+    <string name="discovery_elevation">Salita %1$.0f m · Discesa %2$.0f m</string>
 
-    <string name="discovery_empty">Non sono disponibili percorsi qui. Prova un\'altra area o fonte.</string>
+    <string name="discovery_empty">Nessun percorso pubblicato trovato qui. Prova un’altra area o fonte.</string>
 
-    <string name="discovery_geotrek_help">Geotrek ha cataloghi regionali. Aggiungi fino a 8 istanze pubbliche, una per linea: nome|HTTPS base URL|licence|attribution|hiking practice ID. Controlla prima l\'accesso API di ogni operatore e la licenza di contenuto.</string>
+    <string name="discovery_geotrek_help">Geotrek ha cataloghi regionali. Aggiungi fino a 8 istanze pubbliche, una per riga: nome|URL di base HTTPS|licenza|attribuzione|ID della pratica escursionistica. Controlla prima l’accesso API e la licenza dei contenuti di ogni operatore.</string>
 
-    <string name="discovery_geotrek_registry">Sezioni Geotrek</string>
+    <string name="discovery_geotrek_registry">Istanze Geotrek</string>
 
     <string name="discovery_intro">Scopri le escursioni pubblicate dalle fonti che scegli.</string>
 
-    <string name="discovery_invalid_settings">Controllare l\'URL HTTPS e il formato delle istanze. Tutti i campi delle istanze sono richiesti.</string>
+    <string name="discovery_invalid_settings">Controlla l’URL HTTPS e il formato dell’istanza. Tutti e cinque i campi sono obbligatori.</string>
 
-    <string name="discovery_library">Biblioteca di rotta</string>
+    <string name="discovery_library">Biblioteca percorsi</string>
 
-    <string name="discovery_loading">Trovare percorsi pubblicati…</string>
+    <string name="discovery_loading">Ricerca di percorsi pubblicati…</string>
 
     <string name="discovery_location_permission">Consenti l\'accesso alla posizione per cercare vicino a te oppure scegli un punto sulla mappa.</string>
 
-    <string name="discovery_location_waiting">In attesa di una posizione corrente…</string>
+    <string name="discovery_location_waiting">In attesa della posizione attuale…</string>
 
     <string name="discovery_map_failed">Impossibile mostrare questo percorso sulla mappa. Riprova.</string>
 
-    <string name="discovery_map_loading">Carico percorso per la mappa…</string>
+    <string name="discovery_map_loading">Caricamento del percorso per la mappa…</string>
 
-    <string name="discovery_map_selection_hint">Le rotte controllate rimangono sulla mappa per questa sessione. Scarica separatamente per l\'uso offline.</string>
+    <string name="discovery_map_selection_hint">I percorsi selezionati restano sulla mappa per questa sessione. Scaricali separatamente per l’uso offline.</string>
 
     <string name="discovery_near_me">Vicino a me</string>
 
-    <string name="discovery_no_geometry">Non è disponibile la geometria del percorso completo. È possibile scaricare le informazioni solo.</string>
+    <string name="discovery_no_geometry">La geometria completa del percorso non è disponibile. Puoi scaricare solo le informazioni.</string>
 
-    <string name="discovery_no_sources">Abilitare una fonte di percorso per scoprire le rotte.</string>
+    <string name="discovery_no_sources">Attiva una fonte di percorsi per scoprire nuovi percorsi.</string>
 
-    <string name="discovery_offline_empty">Apri un percorso e scegli Scarica per offline per tenerlo qui.</string>
+    <string name="discovery_offline_empty">Apri un percorso e scegli di scaricarlo per l’uso offline per conservarlo qui.</string>
 
-    <string name="discovery_offline_failed">Non è possibile leggere le rotte scaricate. I file salvati sono stati conservati.</string>
+    <string name="discovery_offline_failed">Impossibile leggere i percorsi scaricati. I file salvati sono stati conservati.</string>
 
-    <string name="discovery_offline_geometry_missing">La Biblioteca GPX manca o non è leggibile. I dettagli scaricati sono ancora disponibili.</string>
+    <string name="discovery_offline_geometry_missing">Il GPX nella Biblioteca manca o non è leggibile. I dettagli scaricati sono ancora disponibili.</string>
 
-    <string name="discovery_offline_reading">Leggere le informazioni scaricate</string>
+    <string name="discovery_offline_reading">Lettura delle informazioni scaricate</string>
 
-    <string name="discovery_offline_scope">Geometria e dettagli del percorso scaricati sono disponibili senza connessione.</string>
+    <string name="discovery_offline_scope">La geometria e i dettagli dei percorsi scaricati sono disponibili senza connessione.</string>
 
-    <string name="discovery_original">Visualizza fonte originale</string>
+    <string name="discovery_original">Visualizza la fonte originale</string>
 
     <string name="discovery_overpass_limit">Il servizio pubblico Overpass ha una capacità limitata. Per usi più estesi serve un backend approvato dall\'operatore o ospitato in proprio.</string>
 
-    <string name="discovery_overpass_url">OSM Overpass HTTPS endpoint</string>
+    <string name="discovery_overpass_url">Endpoint HTTPS di OSM Overpass</string>
 
     <string name="discovery_partial">Alcune fonti non sono disponibili. I risultati disponibili sono mostrati qui sotto.</string>
 
@@ -90,17 +90,17 @@
 
     <string name="discovery_save">Salva nella Biblioteca</string>
 
-    <string name="discovery_saved">Salvataggio alla Biblioteca</string>
+    <string name="discovery_saved">Salvato nella Biblioteca</string>
 
-    <string name="discovery_search_area">Cerca questa zona</string>
+    <string name="discovery_search_area">Cerca in quest’area</string>
 
-    <string name="discovery_search_place">Luogo di ricerca</string>
+    <string name="discovery_search_place">Cerca luogo</string>
 
-    <string name="discovery_search_source">Ricerca %1$s</string>
+    <string name="discovery_search_source">Cerca in %1$s</string>
 
     <string name="discovery_search_tab">Cerca online</string>
 
-    <string name="discovery_segments">Questa rotta contiene segmenti separati. I Gaps sono conservati in anteprima e salvati GPX.</string>
+    <string name="discovery_segments">Questo percorso contiene segmenti separati. Le interruzioni vengono mantenute nell’anteprima e nel GPX salvato.</string>
 
     <string name="discovery_selected_for_map">Selezionato per la mappa</string>
 
@@ -112,7 +112,7 @@
 
     <string name="discovery_source_rate_limited">Troppe richieste. Attendi prima di cercare di nuovo.</string>
 
-    <string name="discovery_source_settings">Configurare le fonti di route</string>
+    <string name="discovery_source_settings">Configura le fonti dei percorsi</string>
 
     <string name="discovery_source_timeout">Questa fonte ha impiegato troppo tempo a rispondere. Riprova più tardi.</string>
 
@@ -120,16 +120,16 @@
 
     <string name="discovery_source_unavailable">Questa fonte è temporaneamente non disponibile o sovraccarica. Riprova più tardi.</string>
 
-    <string name="discovery_sources">Fonti di rotta</string>
+    <string name="discovery_sources">Fonti dei percorsi</string>
 
     <string name="discovery_title">Scopri i percorsi</string>
 
-    <string name="discovery_unavailable">Non è possibile cercare alcuna fonte di percorso abilitata. Provare ancora più tardi o configurare le fonti di percorso.</string>
+    <string name="discovery_unavailable">Impossibile cercare nelle fonti di percorsi attive. Riprova più tardi o configura le fonti di percorsi.</string>
 
     <string name="discovery_updated">Aggiornato: %1$s</string>
 
-    <string name="discovery_use_center">Usare il centro mappa</string>
+    <string name="discovery_use_center">Usa il centro della mappa</string>
 
-    <string name="discovery_wanderer_limit">Wanderer non è disponibile: è richiesta un\'istanza approvata e i termini di riutilizzo dei contenuti. La Federazione non fornisce un catalogo mondiale.</string>
+    <string name="discovery_wanderer_limit">Wanderer non è disponibile: servono un’istanza approvata e le sue condizioni di riutilizzo dei contenuti. La federazione non fornisce un catalogo mondiale.</string>
 
 </resources>

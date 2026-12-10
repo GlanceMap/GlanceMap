@@ -3,24 +3,24 @@
     <string name="weather_current_location">"Bieżąca pozycja"</string>
     <string name="route_weather_afternoon">Popołudnie</string>
 
-    <string name="route_weather_cached">Kapelusze</string>
+    <string name="route_weather_cached">Z pamięci podręcznej</string>
 
-    <string name="route_weather_collapsed">Zapadła</string>
+    <string name="route_weather_collapsed">Zwinięte</string>
 
     <string name="route_weather_evening">Wieczór</string>
 
-    <string name="route_weather_expanded">Rozszerzone</string>
+    <string name="route_weather_expanded">Rozwinięte</string>
 
 
     <string name="route_weather_location">%1$s · %2$s</string>
 
-    <string name="route_weather_morning">Dzień dobry.</string>
+    <string name="route_weather_morning">Rano</string>
 
     <string name="route_weather_night">Noc</string>
 
-    <string name="route_weather_no_hours">Brak nadchodzące dane godzinowe na ten dzień. Spróbuj odświeżyć prognozę.</string>
+    <string name="route_weather_no_hours">Brak kolejnych danych godzinowych na ten dzień. Spróbuj odświeżyć prognozę.</string>
 
-    <string name="route_weather_now">Teraz.</string>
+    <string name="route_weather_now">Teraz</string>
 
     <string name="route_weather_rain">Deszcz</string>
 
@@ -40,17 +40,17 @@
 
     <string name="weather_choose_location">Wybierz na mapie</string>
 
-    <string name="weather_choose_location_hint">Dotknij punktu lub wyszukaj miejsce, aby wczytać jego pogodę.</string>
+    <string name="weather_choose_location_hint">Dotknij punktu lub wyszukaj miejsce.</string>
 
     <string name="weather_choose_source">Wybierz trasę, użyj bieżącej lokalizacji lub wybierz punkt na mapie.</string>
 
-    <string name="weather_finding_location">Znalezienie aktualnego miejsca pobytu …</string>
+    <string name="weather_finding_location">Ustalanie bieżącej lokalizacji…</string>
 
-    <string name="weather_load">Pogoda obciążenia</string>
+    <string name="weather_load">Wczytaj pogodę</string>
 
-    <string name="weather_loading">Załadunek prognoz…</string>
+    <string name="weather_loading">Wczytywanie prognozy…</string>
 
-    <string name="weather_location_unavailable">Lokalizacja niedostępna. Umożliwić dostęp do lokalizacji i spróbować ponownie, lub wybrać na mapie.</string>
+    <string name="weather_location_unavailable">Lokalizacja niedostępna. Zezwól na dostęp do lokalizacji i spróbuj ponownie lub wybierz punkt na mapie.</string>
 
     <string name="weather_ready_to_load">Wczytaj prognozę dla tej lokalizacji.</string>
 

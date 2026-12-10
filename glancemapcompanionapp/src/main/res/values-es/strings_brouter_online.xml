@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="phone_route_offline_description">Usa archivos de enrutamiento almacenados en este teléfono y funciona sin internet.</string>
+    <string name="phone_route_offline_description">Usa los archivos de enrutamiento guardados en este teléfono y funciona sin internet.</string>
 
-    <string name="phone_route_offline_title">Ruting sin conexión</string>
+    <string name="phone_route_offline_title">Enrutamiento sin conexión</string>
 
     <string name="phone_route_online_description">Envía los puntos de ruta seleccionados a brouter.de. No se necesitan archivos de enrutamiento en este teléfono.</string>
 

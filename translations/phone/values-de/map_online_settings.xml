@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="map_tools_maps_reorder_source">Bestellung %1$s</string>
+    <string name="map_tools_maps_reorder_source">%1$s neu anordnen</string>
 
 
 
-    <string name="map_tools_maps_settings_online_summary">Wählen Sie aus, welche Karten in der Karte und den Layer-Dropdowns erscheinen. Alle Karten sind standardmäßig aktiviert.</string>
+    <string name="map_tools_maps_settings_online_summary">Wähle, welche Karten in den Auswahllisten für Karten und Ebenen erscheinen. Standardmäßig sind alle Karten aktiviert.</string>
 
 
 
