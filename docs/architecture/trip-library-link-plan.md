@@ -162,7 +162,13 @@ The user's answers to the proposal's open questions:
   temporary file and moved into place, so a failed write never damages the file it replaces.
 - **POI file names.** A new trip POI file is named after the trip. Each candidate is compared with the POI
   folder as a finished file name, ignoring case, so a trip called "Alps.poi" gets "Alps (2).poi" beside the
-  user's Alps.poi. Only the file the link names is ever rewritten.
+  user's Alps.poi.
+- **POI file ownership.** A linked name alone does not make a file the trip's: the user may have deleted or renamed
+  the trip's file and imported another under that name. Each trip POI file therefore carries its trip id in its own
+  metadata (`glancemap_trip_id`). The sync and the trip delete only rewrite or delete a file with the right id. Any other
+  file stays untouched, and the nights go to a new unique name. Files written before the id was stored count as the trip's
+  when they are marked as trip nights and hold what the link last saved. If an interrupted write left no saved
+  content, the mark is enough. The next rewrite adds the id.
 - **Days that become none.** A linked trip keeps syncing after its last routed day goes, so the old day files
   and nights leave the Library and the map, and its full GPX shows again. Trips never linked still wait for
   their first routed day.

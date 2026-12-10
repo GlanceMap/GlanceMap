@@ -1,6 +1,8 @@
 package com.glancemap.glancemapcompanionapp.routes
 
 import android.content.Context
+import android.database.DatabaseErrorHandler
+import android.database.sqlite.SQLiteDatabase
 import android.util.Log
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryFilter
@@ -83,7 +85,9 @@ internal class TripLibrarySync(
         val organization = organizations.load()
         val removals =
             released.map { (id, link) ->
-                tripLibraryRemoval(link, choices[id] ?: TripLibraryDeletion(), organization)
+                // A file that only took over the trip's old POI file name is the user's, so it stays.
+                val owned = link.copy(poiFileName = poiFiles.ownedFileName(id, link))
+                tripLibraryRemoval(owned, choices[id] ?: TripLibraryDeletion(), organization)
             }
         val present = routes.load().routes.mapTo(HashSet(), RouteLibraryRoute::id)
         removals.flatMap(TripLibraryRemoval::routeIds).filter { it in present }.forEach { routes.deleteRoute(it) }
@@ -211,7 +215,10 @@ internal class TripLibrarySync(
         return true
     }
 
-    /** Only the file the link names is ever rewritten; a new one gets a name no POI file has yet. */
+    /**
+     * Only the trip's own file is ever rewritten or deleted. When the linked name is free or now belongs to another
+     * file, the nights go to a name no POI file has yet.
+     */
     private suspend fun syncNights(
         trip: Trip,
         days: List<TripPlanDay>,
@@ -220,7 +227,7 @@ internal class TripLibrarySync(
         val link = progress.link
         val folderId = link.poiFolderId
         val points = if (folderId == null) emptyList() else nightPoints(days)
-        val existing = link.poiFileName?.takeIf(poiFiles::exists)
+        val existing = poiFiles.ownedFileName(trip.id, link)
         val key = points.tripPoiContentKey()
         when {
             folderId == null || (existing != null && key == link.poiContentKey) -> Unit
@@ -236,7 +243,7 @@ internal class TripLibrarySync(
                 val fileName = existing ?: poiFiles.newFileName(trip.name, names.nightsCategory)
                 // Claim the name before writing, so a sync stopped after the write rewrites this file next time.
                 progress.record(link.copy(poiFileName = fileName, poiContentKey = null))
-                poiFiles.write(fileName, points)
+                poiFiles.write(fileName, trip.id, points)
                 organizations.update { it.withTripEntries(listOf(tripPoiKey(fileName)), folderId) }
                 progress.record(
                     link.copy(poiFileName = fileName, poiContentKey = key),
@@ -284,7 +291,33 @@ private class TripSync(
 private class TripPoiFiles(
     private val directory: () -> File,
 ) {
-    fun exists(fileName: String): Boolean = File(directory(), fileName).isFile
+    /** The linked file while it is still the one the trip wrote, not another file that took its name. */
+    fun ownedFileName(
+        tripId: String,
+        link: TripLibraryLink,
+    ): String? =
+        link.poiFileName?.takeIf { fileName ->
+            val file = File(directory(), fileName)
+            isTripPoiFile(tripId, link.poiContentKey, readMetadata(file)) {
+                runCatching { PoiSqliteCodec.read(file).tripPoiContentKey() }.getOrNull()
+            }
+        }
+
+    /** Empty for a file that is missing or is no POI database, which is therefore not the trip's. */
+    private fun readMetadata(file: File): Map<String, String> {
+        if (!file.isFile) return emptyMap()
+        // Android's default handler deletes a file it cannot read as a database; this one may be the user's.
+        val keepFile = DatabaseErrorHandler { }
+        return runCatching {
+            SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READONLY, keepFile).use { database ->
+                database.rawQuery("SELECT name, value FROM metadata", null).use { cursor ->
+                    buildMap {
+                        while (cursor.moveToNext()) put(cursor.getString(0).orEmpty(), cursor.getString(1).orEmpty())
+                    }
+                }
+            }
+        }.getOrDefault(emptyMap())
+    }
 
     suspend fun delete(fileName: String) {
         PhoneMapPoiRepository(directory).deleteSource(fileName)
@@ -299,6 +332,7 @@ private class TripPoiFiles(
     // Write a complete replacement first, then move it into place, so a failed write leaves the old file intact.
     fun write(
         fileName: String,
+        tripId: String,
         points: List<PoiSqlitePoint>,
     ) {
         val folder = directory()
@@ -308,7 +342,12 @@ private class TripPoiFiles(
             PoiSqliteCodec.write(
                 file = temporary,
                 points = points,
-                options = PoiSqliteWriteOptions(comment = "Trip nights", writer = "glancemap-phone"),
+                options =
+                    PoiSqliteWriteOptions(
+                        comment = TRIP_POI_COMMENT,
+                        writer = TRIP_POI_WRITER,
+                        extraMetadata = mapOf(TRIP_POI_OWNER_KEY to tripId),
+                    ),
             )
             check(temporary.renameTo(File(folder, fileName))) { "Could not replace the trip POI file." }
         } finally {

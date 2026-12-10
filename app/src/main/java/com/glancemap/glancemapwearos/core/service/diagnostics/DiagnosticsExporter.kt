@@ -393,9 +393,6 @@ object DiagnosticsExporter {
         val externalHeartRateServiceFailureCount: Int = 0,
         val externalHeartRateMeasurementMissingCount: Int = 0,
         val externalHeartRateSampleCount: Int = 0,
-        val externalHeartRateLastBpm: Int? = null,
-        val externalHeartRateMinBpm: Int? = null,
-        val externalHeartRateMaxBpm: Int? = null,
         val externalHeartRateLastSampleAgeMs: Long? = null,
         val externalRunPodBridgeStartCount: Int = 0,
         val externalRunPodBridgeStopCount: Int = 0,
@@ -1884,9 +1881,6 @@ object DiagnosticsExporter {
                 }",
             )
             writer.appendLine("externalHeartRateSampleCount=${telemetryInsights.externalHeartRateSampleCount}")
-            writer.appendLine("externalHeartRateLastBpm=${telemetryInsights.externalHeartRateLastBpm ?: "na"}")
-            writer.appendLine("externalHeartRateMinBpm=${telemetryInsights.externalHeartRateMinBpm ?: "na"}")
-            writer.appendLine("externalHeartRateMaxBpm=${telemetryInsights.externalHeartRateMaxBpm ?: "na"}")
             writer.appendLine(
                 "externalHeartRateLastSampleAgeMs=${
                     telemetryInsights.externalHeartRateLastSampleAgeMs?.toString() ?: "na"

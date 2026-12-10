@@ -7,6 +7,7 @@ import com.glancemap.glancemapcompanionapp.library.PhoneLibraryOrganization
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryPresetFolder
 import com.glancemap.trailcore.geo.GeoPoint
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -135,5 +136,30 @@ class TripLibraryFilesTest {
         assertEquals("Nights", named.categoryName)
         assertEquals("Night 2", numbered.tags["name"])
         assertTrue(listOf(named).tripPoiContentKey() != listOf(numbered).tripPoiContentKey())
+    }
+
+    @Test
+    fun onlyTheFileATripWroteIsItsPoiFile() {
+        val nights = mapOf("comment" to TRIP_POI_COMMENT, "writer" to TRIP_POI_WRITER)
+        val unread = { error("The owner already decides") }
+
+        assertTrue(isTripPoiFile("trip", "key", nights + (TRIP_POI_OWNER_KEY to "trip"), unread))
+        // Claimed before the write, so the link has no content key yet.
+        assertTrue(isTripPoiFile("trip", null, nights + (TRIP_POI_OWNER_KEY to "trip"), unread))
+        assertFalse(isTripPoiFile("trip", "key", nights + (TRIP_POI_OWNER_KEY to "other"), unread))
+        assertFalse(isTripPoiFile("trip", "key", mapOf("comment" to "Huts", "writer" to "other-app"), unread))
+        assertFalse(isTripPoiFile("trip", null, mapOf("comment" to "My places", "writer" to TRIP_POI_WRITER), unread))
+        assertFalse(isTripPoiFile("trip", null, emptyMap(), unread))
+    }
+
+    @Test
+    fun filesWrittenBeforeTheOwnerWasStoredStayLinkedByTheirContent() {
+        val nights = mapOf("comment" to TRIP_POI_COMMENT, "writer" to TRIP_POI_WRITER)
+
+        assertTrue(isTripPoiFile("trip", "key", nights) { "key" })
+        assertTrue(isTripPoiFile("trip", "two\nlines", nights) { "two lines" })
+        assertFalse(isTripPoiFile("trip", "key", nights) { "another trip" })
+        assertFalse(isTripPoiFile("trip", "key", nights) { null })
+        assertTrue(isTripPoiFile("trip", null, nights) { "stopped before the link was saved" })
     }
 }
