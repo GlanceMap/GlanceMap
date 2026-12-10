@@ -100,7 +100,7 @@ class PhoneMapTerrainOverlaysTest {
                             ),
                         commonActions =
                             PhoneMapCommonOverlayActions(
-                                controls = PhoneMapControlsActions({}, {}, {}, {}, {}, { _, _ -> }),
+                                controls = PhoneMapControlsActions({}, {}, {}, {}, {}),
                                 search = PhoneMapSearchActions({}, {}, {}, {}, {}, {}),
                                 onOpenBundle = {},
                                 onDismissSearchResult = {},

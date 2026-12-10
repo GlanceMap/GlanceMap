@@ -439,8 +439,7 @@ internal fun CompanionMapScreen(
     val tappedFeaturePinSlot = remember { mutableStateOf<PhoneMapCoordinate?>(null) }
     var tappedFeaturePin by tappedFeaturePinSlot
     val checkpointTapTolerancePx = with(LocalDensity.current) { PHONE_MAP_CHECKPOINT_TAP_TOLERANCE.toPx() }
-    val mapTapGuardMarginPx = with(LocalDensity.current) { PHONE_MAP_BUTTON_TAP_GUARD_DP.dp.toPx() }
-    val mapTapGuard = remember(mapTapGuardMarginPx) { PhoneMapTapGuard(mapTapGuardMarginPx) }
+    val mapTapGuard = rememberPhoneMapTapGuard()
     val idleMapTapSlot = remember { mutableStateOf<PhoneMapIdleTap?>(null) }
     val mapFeatureJobSlot = remember { mutableStateOf<Job?>(null) }
     val interactionState =
@@ -1343,6 +1342,7 @@ internal fun CompanionMapScreen(
         handlePhoneMapPoiTap(
             poi,
             PhoneMapPoiTapActions(
+                guarded = mapTapGuard::isLastTouchGuarded,
                 weatherSelection = { weatherPointSelection },
                 checkpointPicking = { hikeUi.pickingCheckpoint },
                 discoveryPicking = { discoveryPickingPoint },
@@ -1785,7 +1785,6 @@ internal fun CompanionMapScreen(
             onZoomOut = { mapUiState = mapUiState.requestZoom(-1) },
             onCycleMapMode = onMapModePressed,
             onToggleAutoRecenter = onToggleAutoRecenter,
-            onGuardedBounds = mapTapGuard::updateGuardedBounds,
         )
     val commonOverlayActions =
         PhoneMapCommonOverlayActions(
@@ -1864,6 +1863,7 @@ internal fun CompanionMapScreen(
                     settingsPage = settingsPage,
                     savePanelSizing = mapSettingsPreferences::saveToolPanelSizing,
                     onAddPoi = onAddPoi,
+                    onGuardedBounds = mapTapGuard::updateGuardedBounds,
                     onOpenGpxTools = onOpenRouteTools,
                     onBack = onToolPanelBack,
                     onOpenMenu = onOpenMenu,

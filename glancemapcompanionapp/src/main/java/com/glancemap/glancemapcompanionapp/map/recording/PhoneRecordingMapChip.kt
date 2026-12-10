@@ -34,6 +34,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.camera.LocalPhoneMapVisibleArea
 import com.glancemap.glancemapcompanionapp.map.controls.PHONE_MAP_FULLSCREEN_BUTTON_OFFSET
+import com.glancemap.glancemapcompanionapp.map.gestures.PhoneMapGuardedControl
+import com.glancemap.glancemapcompanionapp.map.gestures.phoneMapGuardedBounds
 import com.glancemap.glancemapcompanionapp.ui.theme.TrailGreen80
 import com.glancemap.glancemapcompanionapp.ui.theme.TrailGreenDark
 import com.glancemap.trailcore.recording.RecordingSessionLifecycleState
@@ -64,6 +66,7 @@ internal fun PhoneRecordingQuickControl(
         onClick = onOpenRecording,
         modifier =
             modifier
+                .then(phoneMapGuardedBounds(PhoneMapGuardedControl.RECORDING))
                 .testTag("phone-recording-quick-control")
                 .semantics { contentDescription = "$status, $elapsed" },
         shape = CircleShape,

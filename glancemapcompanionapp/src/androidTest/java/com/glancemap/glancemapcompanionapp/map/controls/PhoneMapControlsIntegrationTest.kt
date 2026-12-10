@@ -113,6 +113,5 @@ class PhoneMapControlsIntegrationTest {
         onZoomOut = onZoomOut,
         onCycleMapMode = {},
         onToggleAutoRecenter = {},
-        onGuardedBounds = { _, _ -> },
     )
 }

@@ -27,9 +27,11 @@ hidden; a tap on an empty spot restores them once no popup came from it (`PhoneM
 "Full screen" in `phone-layer-panel.md`).
 `CompanionMapScreen` is at the JVM method-size limit, so new map-screen behaviour must go in helpers
 or separate composables rather than its body.
-A plain map tap that starts within 24 dp of a shown map button (menu, north, zoom, centre/mode,
-full screen) is ignored (`PhoneMapTapGuard`), so a missed button press opens no place card
-and changes no selection. Drags still reach the map, and hidden buttons guard nothing.
+A plain map tap that starts within 24 dp of a shown map button (menu, search, download, north, zoom, 3D tilt,
+centre/mode, full screen, comparison bar, recording and navigation chips) is ignored (`PhoneMapTapGuard`), so a
+missed button press opens no place card, selects no POI marker and changes no selection. Drags and long presses
+still reach the map, and hidden buttons guard nothing. A new button over the map must add itself with
+`phoneMapGuardedBounds`.
 Place, result and notice cards share the top, so a notice covers a place card until dismissed.
 `PhoneMapPlaceCards.kt` presents selected POIs and offline map features, keeping POI priority
 when both selections exist. It also wires their dismissal, navigation, save and checkpoint actions

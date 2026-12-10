@@ -27,7 +27,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
@@ -84,8 +83,6 @@ internal data class PhoneMapControlsActions(
     val onZoomOut: () -> Unit,
     val onCycleMapMode: () -> Unit,
     val onToggleAutoRecenter: () -> Unit,
-    /** Where each shown map button is, so a tap that just misses one does not reach the map. */
-    val onGuardedBounds: (PhoneMapGuardedControl, Rect?) -> Unit,
 )
 
 @Composable
@@ -112,7 +109,7 @@ internal fun MapControls(
                         .align(Alignment.TopStart)
                         .statusBarsPadding()
                         .padding(16.dp)
-                        .then(phoneMapGuardedBounds(PhoneMapGuardedControl.MENU, actions.onGuardedBounds)),
+                        .then(phoneMapGuardedBounds(PhoneMapGuardedControl.MENU)),
             ) {
                 Icon(
                     imageVector = Icons.Filled.Menu,
@@ -130,9 +127,7 @@ internal fun MapControls(
                 onToggleAutoRecenter = actions.onToggleAutoRecenter,
                 gpsRingState = state.gpsRingState,
                 modifier =
-                    bottomCenter.then(
-                        phoneMapGuardedBounds(PhoneMapGuardedControl.MODE, actions.onGuardedBounds),
-                    ),
+                    bottomCenter.then(phoneMapGuardedBounds(PhoneMapGuardedControl.MODE)),
             )
         }
         state.fullscreen?.takeIf { it.buttonShown }?.let { fullscreenState ->
@@ -141,7 +136,7 @@ internal fun MapControls(
                 modifier =
                     bottomCenter
                         .offset(x = PHONE_MAP_FULLSCREEN_BUTTON_OFFSET)
-                        .then(phoneMapGuardedBounds(PhoneMapGuardedControl.FULLSCREEN, actions.onGuardedBounds)),
+                        .then(phoneMapGuardedBounds(PhoneMapGuardedControl.FULLSCREEN)),
             )
         }
     }
@@ -175,7 +170,7 @@ private fun BoxScope.PhoneMapTopEndControls(
                 mapBearingDegrees = state.camera.bearingDegrees,
                 compassHeadingDegrees = state.compassHeadingDegrees,
                 mapMode = state.mapMode,
-                modifier = phoneMapGuardedBounds(PhoneMapGuardedControl.NORTH, actions.onGuardedBounds),
+                modifier = phoneMapGuardedBounds(PhoneMapGuardedControl.NORTH),
             )
         }
         val showZoom = mapSettings.showsInFullscreen(PhoneFullscreenControl.ZOOM, fullscreen)
@@ -186,7 +181,7 @@ private fun BoxScope.PhoneMapTopEndControls(
         if (showZoom) {
             // Same spacing as the column around it, so wrapping the buttons for the guard moves nothing.
             Column(
-                modifier = phoneMapGuardedBounds(PhoneMapGuardedControl.ZOOM, actions.onGuardedBounds),
+                modifier = phoneMapGuardedBounds(PhoneMapGuardedControl.ZOOM),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 horizontalAlignment = Alignment.End,
             ) {

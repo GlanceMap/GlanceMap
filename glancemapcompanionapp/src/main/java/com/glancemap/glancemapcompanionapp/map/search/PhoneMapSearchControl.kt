@@ -55,6 +55,8 @@ import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.controls.PHONE_MAP_SCALE_TARGET_RATIO
 import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapScaleIndicator
 import com.glancemap.glancemapcompanionapp.map.controls.calculatePhoneMapScaleIndicator
+import com.glancemap.glancemapcompanionapp.map.gestures.PhoneMapGuardedControl
+import com.glancemap.glancemapcompanionapp.map.gestures.phoneMapGuardedBounds
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
 
 @Composable
@@ -125,7 +127,10 @@ private fun PhoneMapCollapsedSearch(
     availableWidth: Dp,
 ) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        FilledTonalIconButton(onClick = onOpen, modifier = Modifier.testTag("map-search-open")) {
+        FilledTonalIconButton(
+            onClick = onOpen,
+            modifier = phoneMapGuardedBounds(PhoneMapGuardedControl.SEARCH).testTag("map-search-open"),
+        ) {
             Icon(Icons.Filled.Search, stringResource(R.string.map_search_action))
         }
         PhoneMapSearchScale(presentation.camera, presentation.isMetric, availableWidth, Color.Black, haloed = true)

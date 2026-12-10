@@ -33,6 +33,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.onSizeChanged
@@ -48,6 +49,8 @@ import com.glancemap.glancemapcompanionapp.map.camera.LocalPhoneMapVisibleArea
 import com.glancemap.glancemapcompanionapp.map.camera.PHONE_MAP_FULL_HEIGHT_RENDERER_ENABLED
 import com.glancemap.glancemapcompanionapp.map.camera.PhoneMapVisibleArea
 import com.glancemap.glancemapcompanionapp.map.camera.mapToolPortraitPanelHeightPx
+import com.glancemap.glancemapcompanionapp.map.gestures.LocalPhoneMapGuardedBounds
+import com.glancemap.glancemapcompanionapp.map.gestures.PhoneMapGuardedControl
 import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceQuickControl
 import com.glancemap.glancemapcompanionapp.map.mapNewStripHeight
 import com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingQuickControl
@@ -93,6 +96,8 @@ internal data class MapToolScaffoldActions(
     val onOpenRecordingSettings: () -> Unit = {},
     /** Closes after dragging the handle fully down, restoring the sizing from before the drag. */
     val onDragClose: ((MapToolPanelState) -> Unit)? = null,
+    /** Where each shown map button is, so a tap that just misses one does not reach the map. */
+    val onGuardedBounds: (PhoneMapGuardedControl, Rect?) -> Unit = { _, _ -> },
 )
 
 @Composable
@@ -184,6 +189,7 @@ internal fun MapToolScaffold(
                 LocalMapToolbarHeight provides
                     if (presentation.toolbarVisible && !isWide) toolbarHeight else 0.dp,
                 LocalPhoneMapVisibleArea provides mapViewport,
+                LocalPhoneMapGuardedBounds provides actions.onGuardedBounds,
             ) {
                 MapToolMapSurface(
                     presentation = presentation,
