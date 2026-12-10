@@ -49,6 +49,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
@@ -302,12 +303,12 @@ private fun LayerPickerList(
                         Icon(Icons.Filled.Check, contentDescription = stringResource(R.string.map_layer_selected))
                     }
                 },
+                // See-through rows take the sheet's own shade; the default is the page's.
                 colors =
-                    if (isSelected) {
-                        ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
-                    } else {
-                        ListItemDefaults.colors()
-                    },
+                    ListItemDefaults.colors(
+                        containerColor =
+                            if (isSelected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
+                    ),
                 modifier =
                     Modifier
                         .testTag("layer-picker-${choice.layer.recentMapKey()}")
