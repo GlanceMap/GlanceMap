@@ -48,6 +48,11 @@ folder style replaces the default completely, so resetting its colour to inherit
 shows the general colour and does not bring the default back. Applying a general
 change to all saves the defaults first, so a new general colour also reaches them.
 
+A recording in progress is not a Library route yet: the map draws it in the watch
+trace's green (`PHONE_RECORDING_TRACK_COLOR_ARGB`), above the other tracks, whatever the
+general colour, colour mode and opacity. Its width and arrows follow the general
+settings. Once saved it takes its folder's appearance.
+
 The map resolves a route's folder with `PhoneLibraryOrganization.folderIdForFile`.
 Route library tracks carry `PhoneLibraryRouteSortFacts` (recording, recorded
 activity, made in the app), so a route sorted into a preset automatically takes that
@@ -66,11 +71,15 @@ folders and offline maps) uses `libraryRowContent`: at least 52 dp tall with
 
 ## Filter chips
 
-The chips read, left to right: the on-map counter, Planned, Recorded, Hike, Bike and,
-where trips exist, Trips. Each one toggles. While any file chip is on (on map,
-planned/recorded or hike/bike), the list shows every matching route from every
+The chips read, left to right: the on-map counter, Planned, Recorded, Hike, Bike, the
+on-watch count and, where trips exist, Trips. Each one toggles. While any file chip is
+on (on map, planned/recorded, hike/bike or on watch), the list shows every matching route from every
 folder, whichever folder is open, and folder rows step aside. A search keeps its own
 rule: the open folder and its subfolders.
+
+The on-watch chip (`LibraryOnWatchChip`) lists the routes whose row shows the watch
+icon (`rememberLibraryOnWatchKeys`, see `watch-route-sync.md`). It is hidden while no
+reachable watch has listed one, and stays while it is selected so it can be turned off.
 
 Trips is a toggle chip like the others (`PhoneLibraryBrowseState.trips`); it
 swaps the file list for the route folder each trip made (see

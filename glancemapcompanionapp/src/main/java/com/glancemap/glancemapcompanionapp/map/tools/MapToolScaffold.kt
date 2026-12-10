@@ -53,6 +53,7 @@ import com.glancemap.glancemapcompanionapp.map.camera.mapToolPortraitPanelHeight
 import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceQuickControl
 import com.glancemap.glancemapcompanionapp.map.mapNewStripHeight
 import com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingQuickControl
+import com.glancemap.glancemapcompanionapp.map.recording.phoneRecordingChipPlace
 import com.glancemap.glancemapcompanionapp.map.settings.MapToolPanelCloseButton
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -326,7 +327,10 @@ private fun MapToolMapSurface(
                             .align(Alignment.BottomCenter)
                             .widthIn(max = 360.dp)
                             .fillMaxWidth()
-                            .padding(bottom = toolbarHeight + 8.dp),
+                            // The centre and full-screen buttons' anchor: clear of the navigation bar.
+                            .then(
+                                if (LocalMapFullscreenActive.current) Modifier.navigationBarsPadding() else Modifier,
+                            ).padding(bottom = toolbarHeight + 8.dp),
                     verticalAlignment = Alignment.Bottom,
                 ) {
                     Box(modifier = Modifier.weight(1f).padding(start = 8.dp)) {
@@ -339,7 +343,7 @@ private fun MapToolMapSurface(
                     }
                     // Keep the recenter button's 48dp touch target and an 8dp gap on each side clear.
                     Spacer(Modifier.width(64.dp))
-                    // A short chip at the trailing edge, clear of the full-screen exit button beside centre.
+                    // A chip at the trailing edge; it moves above the full-screen button beside centre.
                     // The REC panel's header has the same controls, so the chip hides while that panel is open.
                     Box(
                         modifier =
@@ -349,7 +353,10 @@ private fun MapToolMapSurface(
                         contentAlignment = Alignment.BottomEnd,
                     ) {
                         if (!presentation.panel.showsRecordingPanel()) {
-                            PhoneRecordingQuickControl(onOpenRecording = actions.onOpenRecording)
+                            PhoneRecordingQuickControl(
+                                onOpenRecording = actions.onOpenRecording,
+                                modifier = Modifier.phoneRecordingChipPlace(),
+                            )
                         }
                     }
                 }

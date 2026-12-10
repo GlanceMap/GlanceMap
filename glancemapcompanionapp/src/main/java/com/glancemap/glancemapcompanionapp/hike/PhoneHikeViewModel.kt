@@ -163,12 +163,19 @@ internal class PhoneHikeViewModel(
     fun setTripDay(day: TripPlanDayUi) = prepare(PhoneLibraryItem.Gpx(day.route), day.day, today = true)
 
     /** Opens a trip stage in its own tab, cut to its GPX section, without changing Today's hike. */
-    fun openTripDay(day: TripPlanDayUi) = openTripDay(day.day, day.route)
-
     fun openTripDay(
         day: TripPlanDay,
         route: RouteLibraryRoute,
     ) = prepare(PhoneLibraryItem.Gpx(route), day, today = false)
+
+    /** Keeps [routeId]'s tab named after [day] when the trip renames, renumbers or moves it. */
+    fun nameTripDayTab(
+        routeId: String,
+        day: TripPlanDay,
+    ) {
+        val data = state.value.data.withTabDay(routeId, day.tabDay())
+        if (state.value.ready && data != state.value.data) updateData(data)
+    }
 
     fun useLibraryRoute(routeId: String) =
         viewModelScope.launch {
@@ -209,7 +216,7 @@ internal class PhoneHikeViewModel(
                 installRoute(route)
                 if (token != generation) return@guarded
                 val data = state.value.data
-                updateData(data.openTab(route.id, route.title))
+                updateData(data.withTabDay(route.id, day?.tabDay()).openTab(route.id, route.title))
                 mutableState.value = state.value.copy(revealOnMap = true)
                 // A trip day brings its planned date and start, whether it opens as Today's hike or in a tab.
                 // Its checkpoints and breaks stay; a day with no start time keeps the one set here. Any other

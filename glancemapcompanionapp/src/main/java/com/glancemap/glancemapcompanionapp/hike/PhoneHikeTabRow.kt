@@ -97,7 +97,7 @@ internal fun PhoneHikeTabRow(
                 items(ids, key = { it }) { id ->
                     val today = id == data.todayId
                     HikeTab(
-                        TabInfo(data.tabTitle(id), today, id == data.selectedId),
+                        TabInfo(phoneHikeTabLabel(data, id), today, id == data.selectedId),
                         onSelect = { if (today) controller.selectToday() else controller.selectPreviewTab(id) },
                         onClose = { controller.requestCloseTab(id) },
                         tag = if (today) "hike-today-tab" else "hike-route-tab-$id",

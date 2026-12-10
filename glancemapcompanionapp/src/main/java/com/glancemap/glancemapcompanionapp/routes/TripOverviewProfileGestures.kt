@@ -64,11 +64,16 @@ internal fun TripProfileZoomButtons(
     canZoomOut: Boolean,
     onZoomOut: () -> Unit,
     onZoomIn: () -> Unit,
+    buttonModifier: Modifier = Modifier,
 ) {
-    IconButton(onClick = onZoomOut, enabled = canZoomOut, modifier = Modifier.testTag("trip-profile-zoom-out")) {
+    IconButton(
+        onClick = onZoomOut,
+        enabled = canZoomOut,
+        modifier = buttonModifier.testTag("trip-profile-zoom-out"),
+    ) {
         Icon(Icons.Default.ZoomOut, stringResource(R.string.trip_tab_zoom_out))
     }
-    IconButton(onClick = onZoomIn, modifier = Modifier.testTag("trip-profile-zoom-in")) {
+    IconButton(onClick = onZoomIn, modifier = buttonModifier.testTag("trip-profile-zoom-in")) {
         Icon(Icons.Default.ZoomIn, stringResource(R.string.trip_tab_zoom_in))
     }
 }

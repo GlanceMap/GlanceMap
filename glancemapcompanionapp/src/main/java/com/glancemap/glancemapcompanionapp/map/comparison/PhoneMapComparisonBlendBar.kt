@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -22,12 +23,14 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.State
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -40,6 +43,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.camera.LocalPhoneMapVisibleArea
 import com.glancemap.glancemapcompanionapp.map.layers.PhoneLayerRecentMapsEffect
 import com.glancemap.glancemapcompanionapp.map.layers.asComparisonLayer
 import com.glancemap.glancemapcompanionapp.map.layers.comparisonLayerLabel
@@ -87,6 +91,8 @@ internal fun BoxScope.PhoneMapComparisonBlendBar(
     actions: PhoneMapComparisonBlendActions,
 ) {
     val toolbarHeight = if (toolbarVisible) LocalMapToolbarHeight.current else 0.dp
+    val visibleArea = LocalPhoneMapVisibleArea.current
+    DisposableEffect(visibleArea) { onDispose { visibleArea.blendBarHeightPx = 0 } }
     // The round buttons reserve a 48 dp touch target around their 40 dp circle, so 8 dp of
     // padding and a 4 dp gap look like the 12 dp margin and 8 dp gap used elsewhere on the map.
     Row(
@@ -95,7 +101,10 @@ internal fun BoxScope.PhoneMapComparisonBlendBar(
                 .align(Alignment.BottomCenter)
                 .widthIn(max = 420.dp)
                 .fillMaxWidth()
-                .padding(start = 8.dp, end = 8.dp, bottom = toolbarHeight + blendBarBottomClearance),
+                // Full screen's bottom buttons clear the navigation bar, so the slider above them does too.
+                .then(if (toolbarVisible) Modifier else Modifier.navigationBarsPadding())
+                .padding(start = 8.dp, end = 8.dp, bottom = toolbarHeight + blendBarBottomClearance)
+                .onSizeChanged { visibleArea.blendBarHeightPx = it.height },
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

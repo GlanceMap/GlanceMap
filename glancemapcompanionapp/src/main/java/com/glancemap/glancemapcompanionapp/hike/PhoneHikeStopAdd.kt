@@ -1,11 +1,8 @@
 package com.glancemap.glancemapcompanionapp.hike
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.LocalCafe
@@ -13,7 +10,7 @@ import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -47,14 +44,11 @@ internal fun PhoneHikeAddStopButton(
         onAdd(add)
     }
     Box {
-        FilledTonalButton(
+        FilledTonalIconButton(
             onClick = { open = true },
-            contentPadding = PaddingValues(start = 12.dp, end = 16.dp),
-            modifier = Modifier.testTag("hike-stops-add"),
+            modifier = Modifier.size(40.dp).testTag("hike-stops-add"),
         ) {
-            Icon(Icons.Default.Add, null, Modifier.size(18.dp))
-            Spacer(Modifier.width(4.dp))
-            Text(stringResource(R.string.hike_stops_add))
+            Icon(Icons.Default.Add, stringResource(R.string.hike_stops_add), Modifier.size(20.dp))
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             // The cursor lives on the profile graph, so the menu says once where it is and how to move it.

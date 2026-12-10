@@ -97,6 +97,17 @@ class PhoneLayerPreferencesTest {
     }
 
     @Test
+    fun heldTilePreviewsTheOrderItsDropGives() {
+        val order = PhoneLayerShortcut.entries.toList()
+        for (from in order.indices) {
+            for (to in order.indices) {
+                val preview = order.indices.sortedBy { heldShortcutSlot(it, from, to) }.map(order::get)
+                assertEquals(order.movedShortcut(from, to), preview)
+            }
+        }
+    }
+
+    @Test
     fun pickerOpensOnTheSlotsKindOrTheOnlyTabWithMaps() {
         assertEquals(LayerPickerTab.OFFLINE, layerPickerInitialTab(PhoneMapComparisonLayer.Offline(alps), 0))
         assertEquals(LayerPickerTab.ONLINE, layerPickerInitialTab(PhoneMapComparisonLayer.Online(topo), 3))

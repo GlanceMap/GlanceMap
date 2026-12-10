@@ -843,7 +843,7 @@ internal fun FilePickerScreen(
                             },
                             onOpenOnMap = openTripOnMap,
                             onOpenDayHike = { dayUi ->
-                                hikeController.openTripDay(dayUi)
+                                hikeController.openTripDay(dayUi.day, dayUi.route)
                                 libraryMapTool = MapTool.HIKE
                                 activeHomeArea = CompanionHomeArea.MAP
                             },

@@ -18,7 +18,7 @@ internal enum class PhoneMapGuardedControl {
     NORTH,
     ZOOM,
     MODE,
-    FULLSCREEN_EXIT,
+    FULLSCREEN,
 }
 
 /**

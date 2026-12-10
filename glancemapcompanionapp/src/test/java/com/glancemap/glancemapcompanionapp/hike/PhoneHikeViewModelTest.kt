@@ -83,6 +83,26 @@ class PhoneHikeViewModelTest {
     }
 
     @Test
+    fun aTripDayNamesItsTabAndFollowsTheTripUntilTheGpxIsOpenedItself() {
+        val viewModel = PhoneHikeViewModel(dependencies())
+        val day = TripPlanDay(id = "day", dayNumber = 1, routeId = route.id, plannedDate = "2026-12-08")
+
+        viewModel.openTripDay(day, route)
+        val id =
+            viewModel.state.value.data.selectedId!!
+        assertEquals(PhoneHikeTabDay(1, "2026-12-08"), viewModel.state.value.data.tabDays[id])
+
+        viewModel.nameTripDayTab(id, day.copy(dayNumber = 2, name = "Ridge"))
+        assertEquals(PhoneHikeTabDay(2, "2026-12-08", "Ridge"), viewModel.state.value.data.tabDays[id])
+
+        viewModel.useLibraryRoute(route.id)
+        assertTrue(
+            viewModel.state.value.data.tabDays
+                .isEmpty(),
+        )
+    }
+
+    @Test
     fun aBreakDraftUsesTheInjectedDefaultName() {
         val viewModel = PhoneHikeViewModel(dependencies())
         viewModel.useLibraryRoute(route.id)

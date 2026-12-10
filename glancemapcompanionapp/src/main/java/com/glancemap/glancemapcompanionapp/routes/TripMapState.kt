@@ -172,7 +172,7 @@ internal fun TripTab(
         actions =
             TripOverviewActions(
                 onSelectDay = { state.tabDayId = it },
-                onOpenDay = hikeController::openTripDay,
+                onOpenDay = { hikeController.openTripDay(it.day, it.route) },
                 onMoveNight = { dayId, gpxEndMeters ->
                     state.nightMoveSaving = true
                     tripPlanViewModel.changeDay(dayId) { day ->

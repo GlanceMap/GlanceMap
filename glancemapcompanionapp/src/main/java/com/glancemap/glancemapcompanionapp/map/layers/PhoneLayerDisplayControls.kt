@@ -6,7 +6,6 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,16 +17,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AddCircle
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Directions
 import androidx.compose.material.icons.filled.Landscape
 import androidx.compose.material.icons.filled.LocationCity
-import androidx.compose.material.icons.filled.RemoveCircle
 import androidx.compose.material.icons.filled.Route
 import androidx.compose.material.icons.filled.Straighten
 import androidx.compose.material.icons.filled.Terrain
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -35,22 +31,12 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -81,11 +67,12 @@ import com.glancemap.glancemapcompanionapp.map.tools.MapToolsLayerState
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapComparisonLayer
 import com.glancemap.glancemapcompanionapp.map.tools.icon
 
-private const val LAYER_SHORTCUT_COLUMNS = 4
-private val layerShortcutSpacing = 6.dp
+internal const val LAYER_SHORTCUT_COLUMNS = 4
+internal val layerShortcutSpacing = 6.dp
+internal val layerShortcutShape = RoundedCornerShape(12.dp)
 
 /** What one shortcut looks like and does for the current map; [shown] is false when it cannot apply at all. */
-private data class LayerShortcutSpec(
+internal data class LayerShortcutSpec(
     val shortcut: PhoneLayerShortcut,
     @param:StringRes val label: Int,
     @param:StringRes val description: Int,
@@ -211,7 +198,7 @@ internal fun LayerShortcuts(
     val specs = layerShortcutSpecs(state, onTerrainPreview, onSettings)
     val preferences = state.layerPreferences
     if (editing) {
-        layerShortcutEditor(preferences, specs, onPreferencesChanged) { editing = false }
+        LayerShortcutEditor(preferences, specs, onPreferencesChanged) { editing = false }
         return
     }
     val visible = preferences.visibleShortcuts.mapNotNull(specs::get).filter { it.shown }
@@ -232,13 +219,19 @@ internal fun LayerShortcuts(
 }
 
 @Composable
-private fun LayerShortcutGrid(
+internal fun LayerShortcutGrid(
     specs: List<LayerShortcutSpec>,
+    /** A tile dragged over the others: its row is drawn above the other rows. */
+    held: PhoneLayerShortcut? = null,
     tile: @Composable (LayerShortcutSpec, Modifier) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(layerShortcutSpacing)) {
         specs.chunked(LAYER_SHORTCUT_COLUMNS).forEach { row ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(layerShortcutSpacing)) {
+            val raised = row.any { it.shortcut == held }
+            Row(
+                Modifier.fillMaxWidth().zIndex(if (raised) 1f else 0f),
+                horizontalArrangement = Arrangement.spacedBy(layerShortcutSpacing),
+            ) {
                 row.forEach { spec -> tile(spec, Modifier.weight(1f)) }
                 repeat(LAYER_SHORTCUT_COLUMNS - row.size) { Spacer(Modifier.weight(1f)) }
             }
@@ -248,7 +241,7 @@ private fun LayerShortcutGrid(
 
 @Composable
 @OptIn(ExperimentalFoundationApi::class)
-private fun LayerShortcutTile(
+internal fun LayerShortcutTile(
     spec: LayerShortcutSpec,
     modifier: Modifier,
     onClick: () -> Unit,
@@ -266,7 +259,7 @@ private fun LayerShortcutTile(
             else -> colors.onSurfaceVariant
         }
     Surface(
-        shape = RoundedCornerShape(12.dp),
+        shape = layerShortcutShape,
         color = if (active) colors.secondaryContainer else colors.surface,
         contentColor = contentColor,
         border = BorderStroke(1.dp, if (active) colors.secondary else colors.outlineVariant),
@@ -309,117 +302,6 @@ private fun LayerShortcutTile(
                     contentDescription = null,
                     tint = colors.primary,
                     modifier = Modifier.align(Alignment.TopEnd).padding(2.dp).size(16.dp),
-                )
-            }
-        }
-    }
-}
-
-@Composable
-@Suppress("LongMethod") // Drag state, both grids and persistence stay in one edit surface.
-private fun layerShortcutEditor(
-    preferences: PhoneLayerPreferencesState,
-    specs: Map<PhoneLayerShortcut, LayerShortcutSpec>,
-    onPreferencesChanged: (PhoneLayerPreferencesState) -> Unit,
-    onDone: () -> Unit,
-) {
-    val visible = preferences.visibleShortcuts.mapNotNull(specs::get)
-    val hidden = preferences.hiddenShortcuts.mapNotNull(specs::get)
-    var dragged by remember { mutableStateOf<PhoneLayerShortcut?>(null) }
-    var dragOffset by remember { mutableStateOf(Offset.Zero) }
-    var cellWidthPx by remember { mutableIntStateOf(0) }
-    var cellHeightPx by remember { mutableIntStateOf(0) }
-    val spacingPx = with(LocalDensity.current) { layerShortcutSpacing.roundToPx() }
-    val haptics = LocalHapticFeedback.current
-    val finishDrag = {
-        val order = preferences.visibleShortcuts
-        val from = order.indexOf(dragged)
-        val to =
-            PhoneLayerShortcutGrid(cellWidthPx, cellHeightPx, LAYER_SHORTCUT_COLUMNS, order.size)
-                .dropIndex(from, dragOffset.x, dragOffset.y)
-        if (from >= 0 && to != from) {
-            onPreferencesChanged(preferences.copy(visibleShortcuts = order.movedShortcut(from, to)))
-        }
-        dragged = null
-        dragOffset = Offset.Zero
-    }
-    // Tile gestures outlive recompositions; the drop must see the current order.
-    val latestFinishDrag by rememberUpdatedState(finishDrag)
-    Column(Modifier.testTag("layer-shortcuts-editor"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                stringResource(R.string.map_layer_shortcuts_edit_hint),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.weight(1f),
-            )
-            TextButton(onClick = onDone, modifier = Modifier.testTag("layer-shortcuts-done")) {
-                Text(stringResource(R.string.map_layer_shortcuts_done))
-            }
-        }
-        LayerShortcutGrid(visible) { spec, modifier ->
-            val isDragged = spec.shortcut == dragged
-            LayerShortcutTile(
-                spec = spec,
-                badge = Icons.Filled.RemoveCircle,
-                onClick = {
-                    onPreferencesChanged(
-                        preferences.copy(visibleShortcuts = preferences.visibleShortcuts - spec.shortcut),
-                    )
-                },
-                onLongClick = null,
-                modifier =
-                    modifier
-                        .zIndex(if (isDragged) 1f else 0f)
-                        .onSizeChanged {
-                            cellWidthPx = it.width + spacingPx
-                            cellHeightPx = it.height + spacingPx
-                        }.graphicsLayer {
-                            if (isDragged) {
-                                translationX = dragOffset.x
-                                translationY = dragOffset.y
-                                scaleX = 1.08f
-                                scaleY = 1.08f
-                            }
-                        }.pointerInput(spec.shortcut) {
-                            detectDragGestures(
-                                onDragStart = {
-                                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                    dragged = spec.shortcut
-                                    dragOffset = Offset.Zero
-                                },
-                                onDragEnd = { latestFinishDrag() },
-                                onDragCancel = { latestFinishDrag() },
-                                onDrag = { change, amount ->
-                                    change.consume()
-                                    dragOffset += amount
-                                },
-                            )
-                        },
-            )
-        }
-        if (hidden.isNotEmpty()) {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
-                HorizontalDivider(Modifier.weight(1f))
-                Text(
-                    stringResource(R.string.map_layer_shortcuts_hidden),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 8.dp),
-                )
-                HorizontalDivider(Modifier.weight(1f))
-            }
-            LayerShortcutGrid(hidden) { spec, modifier ->
-                LayerShortcutTile(
-                    spec = spec,
-                    badge = Icons.Filled.AddCircle,
-                    modifier = modifier,
-                    onClick = {
-                        onPreferencesChanged(
-                            preferences.copy(visibleShortcuts = preferences.visibleShortcuts + spec.shortcut),
-                        )
-                    },
-                    onLongClick = null,
                 )
             }
         }

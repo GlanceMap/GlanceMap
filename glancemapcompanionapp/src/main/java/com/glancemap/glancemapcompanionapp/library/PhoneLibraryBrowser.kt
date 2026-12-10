@@ -44,6 +44,7 @@ internal val phoneLibraryBrowseSaver =
                 it.poiSection?.name.orEmpty(),
                 if (it.onMapOnly) "1" else "",
                 if (it.trips) "1" else "",
+                if (it.onWatchOnly) "1" else "",
             )
         },
         restore = {
@@ -65,6 +66,7 @@ internal val phoneLibraryBrowseSaver =
                 poiSection = PhoneLibraryPoiSection.entries.firstOrNull { section -> section.name == it.getOrNull(7) },
                 onMapOnly = it.getOrNull(8) == "1",
                 trips = it.getOrNull(9) == "1",
+                onWatchOnly = it.getOrNull(10) == "1",
             )
         },
     )
@@ -117,16 +119,6 @@ internal fun LibraryBrowserList(
     val listState = rememberLazyListState()
     val poiPoints = rememberLibraryPoiPoints(state.filter, browse, mapState, actions)
     val searchFocus = remember { FocusRequester() }
-    val onWatchKeys =
-        rememberLibraryOnWatchKeys(
-            items = browser.allItems.takeIf { state.filter == PhoneLibraryFilter.GPX }.orEmpty(),
-            watchShas =
-                actions.watchSync
-                    ?.state
-                    ?.watchShas
-                    .orEmpty(),
-            routeUri = actions.routeUri,
-        )
     var searchWasOpen by rememberSaveable { mutableStateOf(state.searchOpen) }
     // The search row sits at the top of the list: bring it into view and focus it when it opens.
     LaunchedEffect(state.searchOpen) {
@@ -157,7 +149,7 @@ internal fun LibraryBrowserList(
         } else {
             libraryOpenFolderEntries(state, mapState, mapActions, actions, browser)
             libraryFolderEntries(state, mapState, mapActions, actions, browser)
-            libraryEntries(state, mapState, mapActions, actions, browser.copy(onWatchKeys = onWatchKeys))
+            libraryEntries(state, mapState, mapActions, actions, browser)
         }
     }
 }
@@ -215,6 +207,7 @@ private fun LazyListScope.libraryBrowserHeaderEntries(
                 browse,
                 navigation.onBrowse,
                 phoneLibraryOnMapState(browser.allItems, mapState),
+                browser.onWatchKeys.size,
                 navigation.tripsAvailable,
             )
         }

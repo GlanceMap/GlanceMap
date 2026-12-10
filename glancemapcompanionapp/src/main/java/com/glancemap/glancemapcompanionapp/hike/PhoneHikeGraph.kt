@@ -117,6 +117,7 @@ private class GraphColors(
 internal fun PhoneHikeGraph(
     inputs: PhoneHikeGraphInputs,
     onInspect: (Double) -> Unit,
+    zoom: PhoneHikeGraphZoom = rememberPhoneHikeGraphZoom(inputs.timeline.totalSeconds),
 ) {
     val timeline = inputs.timeline
     val latestInspect by rememberUpdatedState(onInspect)
@@ -128,11 +129,9 @@ internal fun PhoneHikeGraph(
     val elevations = remember(points) { points.mapNotNull { it.elevation?.takeIf(Double::isFinite) } }
     val distanceTicks = phoneHikeDistanceTicks(inputs.model, timeline, inputs.metric)
     val colors = GraphColors(MaterialTheme.colorScheme)
-    val zoom = remember(timeline.totalSeconds) { PhoneHikeGraphZoom(timeline.totalSeconds) }
     zoom.onInspect = { latestInspect(it) }
     LaunchedEffect(zoom, inputs.selectedSeconds) { zoom.reveal(inputs.selectedSeconds) }
     ProfileEdgeAutoScrollEffect(zoom.edge)
-    PhoneHikeGraphZoomButtons(zoom, inputs.selectedSeconds, timeline.totalSeconds)
     Box(
         Modifier
             .fillMaxWidth()

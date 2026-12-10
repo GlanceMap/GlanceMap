@@ -10,6 +10,10 @@ import kotlin.collections.AbstractList
 
 private const val PHONE_RECORDING_OVERLAY_ID = "phone-recording"
 
+/** The watch's recording trace: the same green and, so it reads over a followed route, about the same opacity. */
+internal const val PHONE_RECORDING_TRACK_COLOR_ARGB: Int = 0xFF00C853.toInt()
+private const val PHONE_RECORDING_TRACK_OPACITY_PERCENT = 94
+
 /** Semantic GPX geometry supplied to the phone map after companion parsing has completed. */
 internal data class PhoneMapGpxTrack(
     val id: String,
@@ -159,10 +163,19 @@ internal data class PhoneMapRouteSegment(
     }
 }
 
+/** The live recording keeps its own colour; width and direction arrows follow the general GPX [this]. */
+private fun PhoneMapGpxSettings.forLiveRecording(): PhoneMapGpxSettings =
+    copy(
+        trackColorArgb = PHONE_RECORDING_TRACK_COLOR_ARGB,
+        colorMode = PhoneMapGpxColorMode.SOLID,
+        trackOpacityPercent = PHONE_RECORDING_TRACK_OPACITY_PERCENT,
+    )
+
 /** Mapsforge/MapLibre receive lazy coordinate views over the service-owned point objects. */
 internal fun phoneRecordingOverlay(
     state: PhoneRecordingUiState,
     displayName: String,
+    generalSettings: PhoneMapGpxSettings = PhoneMapGpxSettings(),
 ): PhoneMapGpxOverlay? {
     if (!state.session.isActive || state.points.size < 2) return null
     val starts = (state.segmentStartIndices + 0).distinct().sorted().filter { it in state.points.indices }
@@ -201,6 +214,7 @@ internal fun phoneRecordingOverlay(
             renderRevision = state.pointsRevision,
             renderBaseRevision = state.pointsBaseRevision,
             renderStartIndex = state.pointsChangedFromIndex,
+            settings = generalSettings.forLiveRecording(),
         )
     }
 }

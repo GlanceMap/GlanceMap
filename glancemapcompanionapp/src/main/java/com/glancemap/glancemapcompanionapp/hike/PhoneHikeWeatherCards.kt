@@ -38,16 +38,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneClockFormat
-import com.glancemap.glancemapcompanionapp.weather.WeatherHourlyOutlook
 import com.glancemap.glancemapcompanionapp.weather.weatherDataCredit
-import com.glancemap.glancemapcompanionapp.weather.weatherDistance
-import com.glancemap.glancemapcompanionapp.weather.weatherRain
 import com.glancemap.glancemapcompanionapp.weather.weatherTemperature
 import com.glancemap.glancemapcompanionapp.weather.weatherWind
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import kotlin.math.roundToInt
 
 private val hikeClock: DateTimeFormatter get() = PhoneClockFormat.time
 
@@ -166,69 +162,6 @@ private fun AlertLine(
         Text(text, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
-
-/**
- * What the cursor points at, in two short lines: where and when, then the forecast there; [trailing] (Add) ends the
- * line, so acting at the cursor needs no scrolling away from the profile.
- */
-@Composable
-internal fun PhoneHikeCursorWeatherCard(
-    positionLabel: String,
-    forecast: WeatherHourlyOutlook?,
-    emptyMessage: String,
-    emptyAction: Pair<String, () -> Unit>?,
-    trailing: @Composable () -> Unit = {},
-) {
-    Row(
-        Modifier.fillMaxWidth().testTag("hike-inspection-weather"),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(
-            phoneHikeCondition(forecast?.weatherCode)?.let(::phoneHikeConditionIcon) ?: Icons.Default.Cloud,
-            null,
-            Modifier.size(22.dp),
-            tint = if (forecast == null) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.primary,
-        )
-        Spacer(Modifier.width(8.dp))
-        Column(Modifier.weight(1f)) {
-            Text(
-                positionLabel,
-                style = MaterialTheme.typography.labelLarge,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.testTag("hike-inspection-summary"),
-            )
-            Text(
-                forecast?.let { forecastLine(it) } ?: emptyMessage,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        if (forecast == null) emptyAction?.let { (label, action) -> TextButton(onClick = action) { Text(label) } }
-        trailing()
-    }
-}
-
-@Composable
-private fun forecastLine(forecast: WeatherHourlyOutlook): String =
-    listOfNotNull(
-        forecast.temperatureCelsius?.let { weatherTemperature(it, withUnit = true) },
-        forecast.apparentTemperatureCelsius?.let { stringResource(R.string.hike_feels_like, weatherTemperature(it)) },
-        forecast.precipitationProbabilityPercent?.let { probability ->
-            forecast.precipitationMillimeters?.takeIf { it > 0.0 }?.let {
-                stringResource(R.string.hike_bubble_rain_amount, probability.roundToInt(), weatherRain(it, 1))
-            } ?: stringResource(R.string.hike_bubble_rain, probability.roundToInt())
-        },
-        forecast.windGustKilometersPerHour?.let { stringResource(R.string.hike_weather_gust_only, weatherWind(it)) },
-        forecast.visibilityMeters?.takeIf { it < LOW_VISIBILITY_METERS }?.let {
-            stringResource(R.string.hike_weather_visibility, weatherDistance(it))
-        },
-    ).joinToString(" · ")
-
-/** Visibility is only worth a mention in the cursor line when it is poor. */
-private const val LOW_VISIBILITY_METERS = 5_000.0
 
 /** Forecast freshness and Open-Meteo attribution on one small line; loading lives in the plan header. */
 @Composable

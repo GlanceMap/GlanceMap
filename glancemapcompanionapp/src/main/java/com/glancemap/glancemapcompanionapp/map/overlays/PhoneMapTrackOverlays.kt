@@ -74,8 +74,13 @@ internal fun rememberPhoneMapTrackOverlays(inputs: PhoneMapTrackOverlayInputs): 
             discoveryOverlay?.segments ?: savedGeometry.flatMap { it.segments }
         }
     val recordingOverlay =
-        remember(inputs.recording.pointsRevision, inputs.recording.session.isActive, recordingDisplayName) {
-            phoneRecordingOverlay(inputs.recording, recordingDisplayName)
+        remember(
+            inputs.recording.pointsRevision,
+            inputs.recording.session.isActive,
+            recordingDisplayName,
+            inputs.settings,
+        ) {
+            phoneRecordingOverlay(inputs.recording, recordingDisplayName, inputs.settings)
         }
     val hikeOverlay =
         remember(inputs.hike) {
@@ -105,8 +110,9 @@ internal fun rememberPhoneMapTrackOverlays(inputs: PhoneMapTrackOverlayInputs): 
                         ?.route
                         ?.trackId
                         ?.removePrefix("gpx/")
+                // The recording comes last, so it is drawn over the route it follows.
                 savedOverlays.filterNot { hikeOverlay != null && it.id == hikeTrackId } +
-                    listOfNotNull(recordingOverlay, hikeOverlay) + temporaryOverlays + tripOverlays
+                    listOfNotNull(hikeOverlay) + temporaryOverlays + tripOverlays + listOfNotNull(recordingOverlay)
             }
         }
     return PhoneMapTrackOverlays(savedGeometry, fitSegments, overlays, temporaryOverlays.isNotEmpty())
