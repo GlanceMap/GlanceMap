@@ -75,6 +75,7 @@ import com.glancemap.glancemapcompanionapp.routes.Trip
 import com.glancemap.glancemapcompanionapp.routes.TripArrivalPickHost
 import com.glancemap.glancemapcompanionapp.routes.TripGpxLibrary
 import com.glancemap.glancemapcompanionapp.routes.TripMapPickEffects
+import com.glancemap.glancemapcompanionapp.routes.TripNewRoute
 import com.glancemap.glancemapcompanionapp.routes.TripPlanScreen
 import com.glancemap.glancemapcompanionapp.routes.TripPlanViewModel
 import com.glancemap.glancemapcompanionapp.routes.TripRouteSource
@@ -688,7 +689,7 @@ internal fun FilePickerScreen(
                                             },
                                             onPlanTrip = { source, request, startTime ->
                                                 tripPlanViewModel.createTripFromRoute(
-                                                    source,
+                                                    listOf(TripNewRoute(source)),
                                                     tripUpdateForRoute(
                                                         request.name,
                                                         request.startDate,
@@ -867,11 +868,8 @@ internal fun FilePickerScreen(
                             },
                             onInsertDayOff = tripPlanViewModel::insertDayOff,
                             onRebalance = tripPlanViewModel::rebalanceRemainingDays,
-                            onCreateTripWithRoute = { update, routeId ->
-                                tripPlanViewModel.createTripFromRoute(
-                                    TripRouteSource.Library(routeId),
-                                    update,
-                                ) {}
+                            onCreateTripWithRoute = { update, routes ->
+                                tripPlanViewModel.createTripFromRoute(routes, update) {}
                             },
                             onImportGpx = { source, done ->
                                 tripPlanViewModel.importLibraryRoute(source) { route ->

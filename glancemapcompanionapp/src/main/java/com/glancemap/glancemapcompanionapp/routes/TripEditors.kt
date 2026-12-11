@@ -33,8 +33,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.hike.phoneHikeTripSuggestedDays
-import com.glancemap.glancemapcompanionapp.library.PhoneLibraryItem
 import com.glancemap.glancemapcompanionapp.weather.WeatherForecastLocation
 import java.time.Instant
 import java.time.LocalDate
@@ -50,8 +48,8 @@ internal fun TripEditor(
     trip: Trip?,
     existingDays: Int,
     onDismiss: () -> Unit,
-    /** Saves the trip; a new one also gets the id of the GPX loaded for it, which is split across its days. */
-    onSave: (TripUpdate, routeId: String?) -> Unit,
+    /** Saves the trip; a new one also gets the GPX loaded for it, in order, each with the days it covers. */
+    onSave: (TripUpdate, List<TripNewRoute>) -> Unit,
     gpxPick: TripGpxPick? = null,
 ) {
     var name by remember { mutableStateOf(trip?.name.orEmpty()) }
@@ -68,7 +66,8 @@ internal fun TripEditor(
     var startTime by remember { mutableStateOf(trip?.defaultStartTime ?: TRIP_DEFAULT_START_TIME) }
     var breakMinutes by remember { mutableIntStateOf(trip.editorBreakMinutes()) }
     var stageSplit by rememberSaveable { mutableStateOf(trip?.stageSplit ?: TripStageSplit.WALKING_TIME) }
-    var route by remember { mutableStateOf<RouteLibraryRoute?>(null) }
+    val gpx = rememberTripEditorGpx()
+    val route = gpx.single
     var pickingRoute by remember { mutableStateOf(false) }
     var importing by remember { mutableStateOf(false) }
     var pickStartTime by remember { mutableStateOf(false) }
@@ -76,26 +75,26 @@ internal fun TripEditor(
     var dateField by remember { mutableStateOf<Int?>(null) }
     var error by remember { mutableStateOf<Int?>(null) }
     val days = (ChronoUnit.DAYS.between(LocalDate.parse(start), LocalDate.parse(end)) + 1).toInt()
-    val dayRange = existingDays.coerceAtLeast(1)..MAX_TRIP_DAYS
+    val dayRange = gpx.minDays(existingDays)..MAX_TRIP_DAYS
     val setDays = { count: Int -> end = LocalDate.parse(start).plusDays(count - 1L).toString() }
-    // A loaded GPX suggests about seven hours of walking a day, as Plan as a trip does.
-    val useRoute = { picked: RouteLibraryRoute ->
-        route = picked
-        setDays(phoneHikeTripSuggestedDays(picked.summary.estimatedDurationSeconds).coerceIn(dayRange))
+    // One GPX suggests about seven hours of walking a day, as Plan as a trip does; several start at a day each.
+    val useRoutes = { picked: List<RouteLibraryRoute> ->
+        gpx.use(picked)
+        setDays(gpx.suggestedDays(existingDays))
     }
-    // A saved route is used as it is; a GPX file, from storage or the Library's folders, is saved first.
-    val loadSource = { source: TripRouteSource ->
-        if (gpxPick != null) {
+    // Every GPX goes through the Library: a saved route is used as it is, a GPX file is saved there first.
+    val loadSources = { sources: List<TripRouteSource> ->
+        if (gpxPick != null && sources.isNotEmpty()) {
             importing = true
-            gpxPick.onImport(source) { imported ->
+            gpxPick.importAll(sources) { imported ->
                 importing = false
-                imported?.let(useRoute)
+                if (imported.isNotEmpty()) useRoutes(imported)
             }
         }
     }
     val importLauncher =
-        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-            if (uri != null) loadSource(TripRouteSource.File(uri))
+        rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+            loadSources(uris.map { TripRouteSource.File(it) })
         }
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -109,12 +108,12 @@ internal fun TripEditor(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                if (trip == null && gpxPick != null) {
+                if (trip == null && gpxPick != null && !gpx.several) {
                     TripGpxRow(
                         route,
                         importing,
                         onLoad = { pickingRoute = true },
-                        onClear = { route = null },
+                        onClear = gpx::clear,
                     )
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -127,6 +126,7 @@ internal fun TripEditor(
                         onPickEnd = { dateField = 1 },
                         onDays = { setDays(it.coerceIn(dayRange)) },
                     )
+                    if (gpx.several) TripGpxFiles(gpx, days, setDays)
                     route?.let { loaded ->
                         Text(
                             stringResource(
@@ -148,7 +148,7 @@ internal fun TripEditor(
                 )
                 // Last, so choosing a GPX adds it under the rest instead of pushing the daily row down.
                 when {
-                    route != null -> TripSplitChips(stageSplit) { stageSplit = it }
+                    gpx.routes.isNotEmpty() -> TripGpxSplitChips(gpx, days, stageSplit) { stageSplit = it }
                     trip != null ->
                         TripStageSplitPicker(
                             split = stageSplit,
@@ -200,7 +200,7 @@ internal fun TripEditor(
                             stageSplit = stageSplit,
                             defaultBreakMinutes = breakMinutes,
                         ),
-                        route?.id,
+                        gpx.newRoutes(days),
                     )
                 }
             }) {
@@ -210,18 +210,16 @@ internal fun TripEditor(
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_action_cancel)) } },
     )
     if (pickingRoute && gpxPick != null) {
-        TripRoutePicker(
-            title = stringResource(R.string.trip_load_route),
+        TripGpxMultiPicker(
             choices = gpxPick.choices,
-            onPick = { item ->
+            onUse = { items ->
                 pickingRoute = false
-                if (item is PhoneLibraryItem.Gpx) useRoute(item.route) else item.tripRouteSource()?.let(loadSource)
+                loadSources(items.mapNotNull { it.tripRouteSource() })
             },
             onImport = {
                 pickingRoute = false
                 importLauncher.launch(arrayOf("*/*"))
             },
-            onCreate = null,
             onDismiss = { pickingRoute = false },
         )
     }

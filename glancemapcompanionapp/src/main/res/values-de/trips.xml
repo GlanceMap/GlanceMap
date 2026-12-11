@@ -69,6 +69,12 @@
     <string name="trip_split_equally_by">Gleichmäßig aufteilen nach</string>
     <string name="trip_split_time">Zeit</string>
     <string name="trip_split_climb">Aufstieg</string>
+    <string name="trip_use_gpx_count">%1$d GPX verwenden</string>
+    <string name="trip_gpx_files">%1$d GPX nacheinander</string>
+    <string name="trip_remove_all_gpx">Diese GPX entfernen</string>
+    <string name="trip_gpx_day">Tag %1$d</string>
+    <string name="trip_gpx_days">Tage %1$d–%2$d</string>
+    <string name="trip_split_gpx_over_days_by">GPX über seine Tage aufteilen nach</string>
     <string name="trip_add_notes">Notizen hinzufügen</string>
     <string name="trip_create">Erstellen</string>
 

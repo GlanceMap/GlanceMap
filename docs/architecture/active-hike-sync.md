@@ -168,6 +168,14 @@ route files.
   the popup under hikers, start and breaks, as the stage split does when editing a trip. A new trip has
   no notes field; editing the trip offers "Add notes". Create saves
   the trip and splits that GPX across its hiking days. Drawing a new GPX stays on the overview.
+- Its Load GPX picker can tick several GPX (and phone storage can pick several files); each is saved
+  to the Library like one. Several GPX are used one after the other in name order, numbers as numbers
+  ("Stage 2" before "Stage 10"), and the popup lists them with the days each covers (`TripGpxFiles`,
+  state in `TripEditorGpx`). Each starts with one day; − / + on a GPX changes its days and the trip's
+  length, and the days counter adds a day to the GPX with the most walking per day or takes one from
+  the one with the least (`tripFitDays`), never below one each. Create gives each GPX its next hiking
+  days (`planNewTripRoutes`): one day uses the whole file, several are split there by the chosen
+  split, shown only then, as linked stages of that file. Days never cross from one GPX to the next.
 - **Breaks per day** is the trip's default break. New hiking days start with it; changing it
   moves the hiking days still on the previous default, and a day given its own breaks keeps them.
   A new trip starts with 60 minutes of breaks and a 09:00 start; a trip made from an Activity keeps the

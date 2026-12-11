@@ -201,19 +201,26 @@ class TripPlanViewModel internal constructor(
         }
     }
 
-    /** Creates the trip in [update] and splits one GPX across its days, as for a whole trip. */
+    /**
+     * Creates the trip in [update] with its GPX: one is split across its days, as for a whole trip; several
+     * follow each other, each over its own days.
+     */
     internal fun createTripFromRoute(
-        source: TripRouteSource,
+        routes: List<TripNewRoute>,
         update: TripUpdate,
         onCreated: (Trip) -> Unit,
     ) {
         viewModelScope.launch {
             var created: Trip? = null
             mutate(TripPlanMutationOperation.UPDATE_TRIP) {
-                val routeId = planInput(routeLibraryRepository.routeIdFor(source))
-                val details = requireNotNull(routeLibraryRepository.routeDetails(routeId)) { MISSING_GPX }
+                val planned =
+                    routes.map { route ->
+                        val routeId = planInput(routeLibraryRepository.routeIdFor(route.source))
+                        val details = requireNotNull(routeLibraryRepository.routeDetails(routeId)) { MISSING_GPX }
+                        TripPlannedRoute(routeId, route.days, details)
+                    }
                 val tripId = tripPlanRepository.saveTrip(null, update).selectedTripId
-                tripPlanRepository.planSelectedTripRoute(routeId, details).also { index ->
+                tripPlanRepository.planNewTripRoutes(planned).also { index ->
                     created = index.trips.firstOrNull { it.id == tripId }
                 }
             }
