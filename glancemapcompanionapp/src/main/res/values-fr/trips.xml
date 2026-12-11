@@ -52,6 +52,12 @@
     <string name="trip_split_equally_by">Répartir équitablement selon</string>
     <string name="trip_split_time">Durée</string>
     <string name="trip_split_climb">Dénivelé</string>
+    <string name="trip_use_gpx_count">Utiliser %1$d GPX</string>
+    <string name="trip_gpx_files">%1$d GPX à la suite</string>
+    <string name="trip_remove_all_gpx">Retirer ces GPX</string>
+    <string name="trip_gpx_day">Jour %1$d</string>
+    <string name="trip_gpx_days">Jours %1$d–%2$d</string>
+    <string name="trip_split_gpx_over_days_by">Répartir un GPX sur ses jours selon</string>
     <string name="trip_add_notes">Ajouter des notes</string>
     <string name="trip_create">Créer</string>
     <string name="trip_route_to_choose">Planifier cette étape</string>

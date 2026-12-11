@@ -99,6 +99,50 @@ internal suspend fun RouteLibraryRepository.tripInputRouteId(
     return copyId
 }
 
+/** A new trip's GPX, saved in the Library, with the hiking days it covers and its profile. */
+internal class TripPlannedRoute(
+    val routeId: String,
+    val days: Int,
+    val details: RouteLibraryRouteDetails,
+)
+
+/**
+ * The selected new trip's GPX: one is split across all its hiking days; several follow each other, each over
+ * its next [TripPlannedRoute.days] hiking days and split there by the saved preference.
+ */
+internal suspend fun TripPlanRepository.planNewTripRoutes(
+    routes: List<TripPlannedRoute>,
+): TripPlanRepository.TripPlanIndex {
+    routes.singleOrNull()?.let { return planSelectedTripRoute(it.routeId, it.details) }
+    val current = load()
+    val trip = requireNotNull(current.selectedTrip) { "Choose a trip before loading its GPX." }
+    val hikes =
+        current.days
+            .filter { it.tripId == trip.id && !it.isRestDay }
+            .sortedBy { it.dayNumber }
+    require(routes.isNotEmpty() && routes.sumOf { it.days } == hikes.size) { "Give each hiking day one GPX." }
+    var index = current
+    var first = 0
+    routes.forEach { route ->
+        val dayIds = hikes.subList(first, first + route.days).map { it.id }
+        val profile = route.details.profile
+        index =
+            if (dayIds.size == 1) {
+                assignRoute(dayIds.single(), route.routeId)
+            } else {
+                planStages(
+                    trip.id,
+                    route.routeId,
+                    dayIds,
+                    profile.suggestStageStops(dayIds.size, trip.stageSplit),
+                    profile.totalDistanceMeters,
+                )
+            }
+        first += route.days
+    }
+    return index
+}
+
 /** One GPX for the whole selected trip, split across its hiking days by the saved preference. */
 internal suspend fun TripPlanRepository.planSelectedTripRoute(
     routeId: String,
