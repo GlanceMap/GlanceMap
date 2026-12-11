@@ -269,9 +269,9 @@ internal fun List<TripPlanDay>.insertTripRestDayBefore(
     return inserted.mapIndexed { position, day -> day.copy(dayNumber = position + 1) }.unlinkReorderedStageGroups()
 }
 
-/** Reordering a day off keeps links; only a disrupted hiking sequence is unlinked. */
+/** Days off and hiking days without a GPX keep links; only a disrupted sequence of stages is unlinked. */
 internal fun List<TripPlanDay>.unlinkReorderedStageGroups(): List<TripPlanDay> {
-    val hikes = filterNot { it.isRestDay }.sortedBy { it.dayNumber }
+    val hikes = filter { !it.isRestDay && it.routeId != null }.sortedBy { it.dayNumber }
     val broken =
         filter { it.stageGroupId != null }
             .groupBy { it.stageGroupId }

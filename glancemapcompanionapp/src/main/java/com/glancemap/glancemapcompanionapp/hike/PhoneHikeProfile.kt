@@ -50,8 +50,8 @@ internal class PhoneHikeCursor(
 )
 
 /**
- * The profile graph under its cursor line. The graph's zoom buttons and [add] end that line, so they need no row of
- * their own and the graph starts higher in the half-open panel.
+ * The profile graph under its cursor line. [add] ends that line, so it needs no row of its own and the graph starts
+ * higher in the half-open panel.
  */
 @Composable
 internal fun PhoneHikeProfile(
@@ -61,10 +61,7 @@ internal fun PhoneHikeProfile(
     add: @Composable () -> Unit,
 ) {
     val zoom = rememberPhoneHikeGraphZoom(inputs.timeline.totalSeconds)
-    PhoneHikeCursorLine(cursor) {
-        PhoneHikeGraphZoomButtons(zoom, inputs.selectedSeconds, inputs.timeline.totalSeconds)
-        add()
-    }
+    PhoneHikeCursorLine(cursor, add)
     PhoneHikeGraph(inputs, onInspect, zoom)
 }
 

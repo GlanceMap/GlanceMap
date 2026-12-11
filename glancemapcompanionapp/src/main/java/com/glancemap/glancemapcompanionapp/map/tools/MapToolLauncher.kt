@@ -14,11 +14,13 @@ import androidx.compose.material.icons.filled.Today
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -27,11 +29,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.MapNewActionStrip
 import com.glancemap.glancemapcompanionapp.map.MapNewBarItem
 import com.glancemap.glancemapcompanionapp.map.recording.rememberPhoneRecordingStartAction
+import kotlin.math.roundToInt
 
 @Composable
 internal fun MapToolLauncher(
@@ -45,6 +49,7 @@ internal fun MapToolLauncher(
     val iconsOnly = rememberMapToolBarIconsOnly()
     // Remembered outside the strip: its permission request must outlive the strip closing.
     val startRecording = rememberPhoneRecordingStartAction()
+    val newStripAlignment = rememberMapNewStripAlignment()
     // Weighted so the bar keeps its height and a strip with too little room scrolls.
     val newActions: @Composable ColumnScope.() -> Unit = {
         if (expanded) {
@@ -52,7 +57,7 @@ internal fun MapToolLauncher(
                 presentation.panel,
                 actions,
                 startRecording,
-                Modifier.align(Alignment.End).weight(1f, fill = false),
+                Modifier.align(newStripAlignment).weight(1f, fill = false),
             )
         }
     }
@@ -72,6 +77,19 @@ internal fun MapToolLauncher(
             MapNewBarItem(expanded, actions.onToggleLauncher, itemModifier, showLabel = !iconsOnly)
         }
         if (dock.stripBelow) newActions()
+    }
+}
+
+/** Centres the New strip on the New button: the last of the bar's equal items, before the end grip. */
+@Composable
+private fun rememberMapNewStripAlignment(): Alignment.Horizontal {
+    val gripPx = with(LocalDensity.current) { mapToolBarGripWidth.toPx() }
+    return remember(gripPx) {
+        Alignment.Horizontal { size, space, layoutDirection ->
+            val itemWidth = (space - 2 * gripPx) / MAP_TOOL_BAR_ITEMS
+            val fromEnd = (gripPx + (itemWidth - size) / 2f).roundToInt().coerceIn(0, (space - size).coerceAtLeast(0))
+            if (layoutDirection == LayoutDirection.Ltr) space - size - fromEnd else fromEnd
+        }
     }
 }
 
@@ -183,6 +201,7 @@ private fun MapToolBar(
 
 // Wide enough for a comfortable touch target on the close button.
 private val mapToolBarGripWidth = 40.dp
+private const val MAP_TOOL_BAR_ITEMS = 4
 
 /**
  * What a bottom bar item shows; the dot marks a tool with active settings. Without [showLabel] the label is only

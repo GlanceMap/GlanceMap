@@ -46,7 +46,7 @@ internal class TripProfileInteraction(
         window = window.zoomedBy(zoom, window.metersAt(fraction), totalMeters)
     }
 
-    /** The zoom buttons focus on the selected day when it is on screen, else on the middle of the view. */
+    /** The screen reader's zoom focuses on the selected day when it is on screen, else on the middle of the view. */
     fun zoomBy(factor: Double) {
         val focus =
             profile

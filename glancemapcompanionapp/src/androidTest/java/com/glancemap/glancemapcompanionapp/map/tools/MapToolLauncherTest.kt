@@ -87,6 +87,16 @@ class MapToolLauncherTest {
     }
 
     @Test
+    fun theNewStripIsCentredOnTheNewButton() {
+        setContent()
+        click(R.string.map_tool_launcher_label)
+        val button = composeRule.onNodeWithTag("map-new-button").getUnclippedBoundsInRoot()
+        val strip = composeRule.onNodeWithTag("map-new-strip").getUnclippedBoundsInRoot()
+        val offset = (button.left + button.right) / 2 - (strip.left + strip.right) / 2
+        assertEquals(0f, offset.value, 1f)
+    }
+
+    @Test
     fun touchingTheMapOrAPanelOnlyClosesTheNewStrip() {
         setContent()
         click(R.string.map_tool_launcher_label)

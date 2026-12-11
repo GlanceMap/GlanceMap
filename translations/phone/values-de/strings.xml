@@ -2575,7 +2575,10 @@
 
 
 
-    <string name="map_measure_hint">Halte zwei Finger auf die Karte. Ziehe einen der Punkte, um ihn anzupassen.</string>
+    <string name="map_measure_hint_hold">Zwei Finger halten</string>
+    <string name="map_measure_hint_hold_detail">beide Punkte setzen</string>
+    <string name="map_measure_hint_drag">Punkt ziehen</string>
+    <string name="map_measure_hint_drag_detail">Distanz anpassen</string>
 
 
 
@@ -6883,7 +6886,7 @@
     <string name="phone_welcome_new">Aufzeichnen, eine Route zeichnen oder einen Ort speichern.</string>
     <string name="phone_welcome_side_menu">Seitenmenü</string>
     <string name="phone_welcome_menu">Tippe auf das Menü oben links für Uhr-Werkzeuge, Planung, Live-Tracking und Einstellungen.</string>
-    <string name="phone_welcome_open_map">Karte öffnen</string>
+    <string name="phone_welcome_start">Entdecken beginnen</string>
     <string name="trip_plan_gusts_value">Böen %1$s</string>
     <string name="hike_time_zone_short">Zeitzone</string>
     <string name="hike_next_stop">Nächster Stopp</string>

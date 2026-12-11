@@ -277,11 +277,7 @@ class TripPlanViewModel internal constructor(
     fun rebalanceRemainingDays(split: TripStageSplit) {
         val state = _uiState.value
         val tripId = state.selectedTripId ?: return
-        val routeIds =
-            state.planDays
-                .filter { it.stageGroupId != null }
-                .mapNotNull { it.routeId }
-                .distinct()
+        val routeIds = state.planDays.rebalanceRouteIds()
         viewModelScope.launch {
             mutate(TripPlanMutationOperation.UPDATE_SEGMENT) {
                 val profiles =

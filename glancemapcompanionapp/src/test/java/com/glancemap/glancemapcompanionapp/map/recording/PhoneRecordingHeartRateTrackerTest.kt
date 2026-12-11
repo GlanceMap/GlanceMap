@@ -6,6 +6,7 @@ import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.recording.RecordingHeartRateSummary
 import com.glancemap.trailcore.recording.RecordingHybridElevationFilter
 import com.glancemap.trailcore.recording.RecordingPoint
+import com.glancemap.trailcore.recording.RecordingSessionLifecycle
 import com.glancemap.trailcore.recording.RecordingSessionLifecycleState
 import com.glancemap.trailcore.recording.RecordingSessionPhase
 import org.junit.Assert.assertEquals
@@ -68,6 +69,58 @@ class PhoneRecordingHeartRateTrackerTest {
         assertNull(tracker.summary(GENERATION, 100_000L))
         assertNull(tracker.summary(GENERATION + 1, 100_000L))
         assertNull(tracker.freshBpm(GENERATION + 1, 100_000L))
+    }
+
+    @Test
+    fun theNextServiceStartsFromNothingEvenWithTheSameGeneration() {
+        val tracker = PhoneRecordingHeartRateTracker()
+        val first = RecordingSessionLifecycle()
+        tracker.onSession(first.start(1_000L), 1_000L)
+        tracker.onSample(180, 2_000L, 2_000L)
+        val saving = first.beginSave()
+        tracker.onSession(saving, 10_000L)
+        assertEquals(180, tracker.summary(saving.generation, 10_000L)?.maxBpm)
+
+        // The state flow may skip the idle state between the save and the next start.
+        val second = RecordingSessionLifecycle().start(60_000L)
+        assertEquals(saving.generation, second.generation)
+        tracker.onSession(second, 60_000L)
+
+        assertNull(tracker.summary(second.generation, 60_000L))
+        assertNull(tracker.live(60_000L).maxBpm)
+        tracker.onSample(100, 60_000L, 60_000L)
+        tracker.onSample(100, 70_000L, 70_000L)
+        assertEquals(RecordingHeartRateSummary(100, 100, 10_000L), tracker.summary(second.generation, 70_000L))
+    }
+
+    @Test
+    fun aSuccessfulSaveClearsTheFigures() {
+        val tracker = PhoneRecordingHeartRateTracker()
+        val lifecycle = RecordingSessionLifecycle()
+        tracker.onSession(lifecycle.start(1_000L), 1_000L)
+        tracker.onSample(180, 2_000L, 2_000L)
+        val generation = lifecycle.beginSave().generation
+        tracker.onSession(lifecycle.state, 10_000L)
+
+        tracker.onSession(lifecycle.saveSucceeded(generation), 11_000L)
+
+        assertNull(tracker.live(11_000L).averageBpm)
+    }
+
+    @Test
+    fun aFailedSaveKeepsTheReadingsOfTheRecordingItReturnsTo() {
+        val tracker = PhoneRecordingHeartRateTracker()
+        val lifecycle = RecordingSessionLifecycle()
+        tracker.onSession(lifecycle.start(1_000L), 1_000L)
+        tracker.onSample(180, 1_000L, 1_000L)
+        tracker.onSample(180, 10_000L, 10_000L)
+        val generation = lifecycle.beginSave().generation
+        tracker.onSession(lifecycle.state, 11_000L)
+
+        tracker.onSession(lifecycle.saveFailed(generation), 20_000L)
+        tracker.onSample(100, 20_000L, 20_000L)
+
+        assertEquals(RecordingHeartRateSummary(140, 180, 20_000L), tracker.summary(generation, 30_000L))
     }
 
     @Test

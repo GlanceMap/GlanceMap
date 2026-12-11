@@ -33,6 +33,7 @@ internal class PhoneMapTerrainInteraction(
             },
             onCommandHandled = { commandId -> ui.value = ui.value.consumeCommand(commandId) },
             onTerrainTap = { point -> if (dependencies.poiCreationActive()) dependencies.selectPoiPoint(point) },
+            onPointerGround = ::onPointerGround,
         )
 
     fun onHidden() {
@@ -46,9 +47,13 @@ internal class PhoneMapTerrainInteraction(
         terrain.center[0] = GeoPoint(changed.latitude, changed.longitude)
         terrain.tilt[0] = tilt
         camera.value = PhoneMapCameraState(changed)
+    }
+
+    /** On a steep view a ridge can hide the camera's target, so the pointer reads the ground that is visible. */
+    private fun onPointerGround(ground: PhoneMapCoordinate) {
         position.value =
             PhoneMapLiveMetricsPosition(
-                target = PhoneMapCoordinate(changed.latitude, changed.longitude),
+                target = ground,
                 userScreenPoint = null,
                 origin = dependencies.location?.let { PhoneMapCoordinate(it.latitude, it.longitude) },
             )

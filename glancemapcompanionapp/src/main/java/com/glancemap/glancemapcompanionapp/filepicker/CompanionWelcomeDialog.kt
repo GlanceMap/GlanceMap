@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -17,52 +18,59 @@ import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Today
 import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.glancemap.glancemapcompanionapp.R
 
-@OptIn(ExperimentalMaterial3Api::class)
+/** A centred card over the map. On a short screen the features scroll and the button stays in view. */
 @Composable
-internal fun CompanionWelcomeSheet(onDismiss: () -> Unit) {
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = MaterialTheme.colorScheme.surface,
-        dragHandle = null,
-    ) {
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 24.dp, vertical = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+internal fun CompanionWelcomeDialog(onDismiss: () -> Unit) {
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Surface(
+            modifier = Modifier.padding(20.dp).widthIn(max = 440.dp).testTag("companion-welcome"),
+            shape = MaterialTheme.shapes.extraLarge,
+            color = MaterialTheme.colorScheme.surface,
         ) {
-            CompanionWelcomeHeader()
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                CompanionWelcomeRow(Icons.Filled.FolderOpen, R.string.library_title, R.string.phone_welcome_library)
-                CompanionWelcomeRow(Icons.Filled.Layers, R.string.map_navigation_layers, R.string.phone_welcome_layers)
-                CompanionWelcomeRow(Icons.Filled.Today, R.string.map_navigation_hike, R.string.phone_welcome_activity)
-                CompanionWelcomeRow(Icons.Filled.Add, R.string.map_tool_launcher_label, R.string.phone_welcome_new)
-                CompanionWelcomeRow(Icons.Filled.Menu, R.string.phone_welcome_side_menu, R.string.phone_welcome_menu)
-            }
-            Button(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.phone_welcome_open_map))
+            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                Column(
+                    Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
+                    CompanionWelcomeHeader()
+                    CompanionWelcomeFeatures()
+                }
+                Button(
+                    onClick = onDismiss,
+                    modifier = Modifier.fillMaxWidth().testTag("companion-welcome-start"),
+                ) {
+                    Text(stringResource(R.string.phone_welcome_start))
+                }
             }
         }
+    }
+}
+
+@Composable
+private fun CompanionWelcomeFeatures() {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        CompanionWelcomeRow(Icons.Filled.FolderOpen, R.string.library_title, R.string.phone_welcome_library)
+        CompanionWelcomeRow(Icons.Filled.Layers, R.string.map_navigation_layers, R.string.phone_welcome_layers)
+        CompanionWelcomeRow(Icons.Filled.Today, R.string.map_navigation_hike, R.string.phone_welcome_activity)
+        CompanionWelcomeRow(Icons.Filled.Add, R.string.map_tool_launcher_label, R.string.phone_welcome_new)
+        CompanionWelcomeRow(Icons.Filled.Menu, R.string.phone_welcome_side_menu, R.string.phone_welcome_menu)
     }
 }
 

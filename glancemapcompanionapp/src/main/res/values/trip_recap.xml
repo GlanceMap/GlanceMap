@@ -68,6 +68,7 @@
     <string name="trip_rebalance_split">Rebalancing split</string>
     <string name="trip_rebalance_short">Rebalance</string>
     <string name="trip_rebalance_message">Spreads the days that are not done yet evenly again. Done days and booked nights stay where they are. Other nights can move and will be flagged for review.</string>
+    <string name="trip_rebalance_left_out">Days without a route that can’t be included: %1$s. The nights or finished days next to them are fixed.</string>
     <string name="trip_rebalance_confirm">Rebalance</string>
     <string name="day_sheet_more">More day actions</string>
     <string name="day_sheet_previous_day">Previous day</string>

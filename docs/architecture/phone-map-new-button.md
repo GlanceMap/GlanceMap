@@ -22,8 +22,8 @@ full pages hide it. A split panel takes its share of the whole window and grows 
 covers no map, so `LocalMapToolbarHeight` is zero there. "Icons only" narrows it from 80 to 64 dp.
 Hiding it in full screen widens the map by that much.
 
-The strip is a column of equal tiles. In a wide window it opens beside the menu. With the bottom bar it is at
-the right edge and sits above the bar, or below it while a full
+The strip is a column of equal tiles. In a wide window it opens beside the menu. With the bottom bar it is
+centred on the New button and sits above the bar, or below it while a full
 portrait panel docks the bar at the top or a tall split panel leaves too little map above the bar
 (`mapNewStripHeight`). Where it still does not fit, such as a short landscape screen, it scrolls. Choosing
 a tile, Back, the New button or any touch on the map or a panel closes it. A dismiss area above the map

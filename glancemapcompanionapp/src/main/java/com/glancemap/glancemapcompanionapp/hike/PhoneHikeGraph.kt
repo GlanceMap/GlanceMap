@@ -42,6 +42,8 @@ import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneClockFormat
 import com.glancemap.glancemapcompanionapp.routes.ProfileEdgeAutoScrollEffect
 import com.glancemap.glancemapcompanionapp.routes.TripProfileWindow
+import com.glancemap.glancemapcompanionapp.routes.profileZoomActions
+import com.glancemap.glancemapcompanionapp.routes.profileZoomLabels
 import com.glancemap.glancemapcompanionapp.ui.theme.freezingLevel
 import com.glancemap.glancemapcompanionapp.ui.theme.nightShade
 import com.glancemap.glancemapcompanionapp.weather.weatherTemperature
@@ -131,6 +133,7 @@ internal fun PhoneHikeGraph(
     val elevations = remember(points) { points.mapNotNull { it.elevation?.takeIf(Double::isFinite) } }
     val distanceTicks = phoneHikeDistanceTicks(inputs.model, timeline, inputs.metric)
     val colors = GraphColors(MaterialTheme.colorScheme)
+    val zoomLabels = profileZoomLabels()
     zoom.onInspect = { latestInspect(it) }
     LaunchedEffect(zoom, inputs.selectedSeconds) { zoom.reveal(inputs.selectedSeconds) }
     ProfileEdgeAutoScrollEffect(zoom.edge)
@@ -146,6 +149,11 @@ internal fun PhoneHikeGraph(
                 setProgress { value ->
                     latestInspect(value.toDouble().coerceIn(0.0, timeline.totalSeconds))
                     true
+                }
+                if (zoom.zoomable) {
+                    profileZoomActions(zoomLabels, zoom.window.isZoomed(timeline.totalSeconds)) { factor ->
+                        zoom.zoomBy(factor, inputs.selectedSeconds)
+                    }
                 }
             }.phoneHikeTimelineGestures(zoom),
     ) {

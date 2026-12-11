@@ -196,34 +196,27 @@ internal fun LibraryBottomBar(
 ) {
     var creating by rememberSaveable { mutableStateOf(false) }
     val selection = browser.selection
-    Row(
-        Modifier.fillMaxWidth().padding(vertical = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
+    LibrarySlimBar {
         if (selection.active) {
-            Button(
-                onClick = selection.onMove,
+            LibrarySlimBarAction(
+                Icons.AutoMirrored.Filled.DriveFileMove,
+                stringResource(R.string.library_move_to_folder),
                 enabled = selection.keys.orEmpty().isNotEmpty() && actions.organization.enabled,
                 modifier = Modifier.weight(1f).testTag("library-selection-move"),
-            ) {
-                Icon(Icons.AutoMirrored.Filled.DriveFileMove, contentDescription = null)
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.library_move_to_folder))
-            }
+                onClick = selection.onMove,
+            )
         } else {
             // The offline data rescan can take a while; adding files does not depend on it.
             LibraryCategoryAddAction(state.filter, state.isImporting, actions, Modifier.weight(1f))
+            LibrarySlimBarDivider()
             if (state.filter.hasFolders) {
-                OutlinedButton(
-                    onClick = { creating = true },
+                LibrarySlimBarAction(
+                    Icons.Filled.CreateNewFolder,
+                    stringResource(R.string.library_create_folder),
                     enabled = actions.organization.enabled,
                     modifier = Modifier.weight(1f).testTag("library-new-folder"),
-                ) {
-                    Icon(Icons.Filled.CreateNewFolder, contentDescription = null)
-                    Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.library_create_folder))
-                }
+                    onClick = { creating = true },
+                )
             } else if (state.filter == PhoneLibraryFilter.MAPS) {
                 LibraryDownloadMapButton(actions, !state.isImporting, Modifier.weight(1f))
             }

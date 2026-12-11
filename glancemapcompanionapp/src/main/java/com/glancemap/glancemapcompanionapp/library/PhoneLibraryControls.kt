@@ -2,14 +2,11 @@ package com.glancemap.glancemapcompanionapp.library
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.MapLibraryAction
 
@@ -37,7 +34,9 @@ internal fun LibraryCategoryAddAction(
                 PhoneLibraryFilter.BUNDLES -> MapLibraryAction.DOWNLOAD_BUNDLE
                 PhoneLibraryFilter.GPX -> error("GPX has its own importer")
             }
-        LibraryAddButton(stringResource(label), !importing, modifier) { actions.onMapAction(action) }
+        LibrarySlimBarAction(Icons.Filled.Add, stringResource(label), !importing, modifier) {
+            actions.onMapAction(action)
+        }
     }
 }
 
@@ -51,25 +50,7 @@ private fun LibraryGpxImport(
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             if (uri != null) actions.onImportGpx(uri, false, null)
         }
-    LibraryAddButton(stringResource(R.string.library_add_gpx), !importing, modifier) {
+    LibrarySlimBarAction(Icons.Filled.Add, stringResource(R.string.library_add_gpx), !importing, modifier) {
         launcher.launch(arrayOf("*/*"))
-    }
-}
-
-@Composable
-private fun LibraryAddButton(
-    label: String,
-    enabled: Boolean,
-    modifier: Modifier,
-    onClick: () -> Unit,
-) {
-    Button(
-        onClick = onClick,
-        enabled = enabled,
-        modifier = modifier,
-    ) {
-        Icon(Icons.Filled.Add, contentDescription = null)
-        Spacer(Modifier.width(8.dp))
-        Text(label)
     }
 }

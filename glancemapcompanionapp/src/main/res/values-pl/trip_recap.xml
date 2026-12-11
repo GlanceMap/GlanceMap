@@ -193,6 +193,7 @@
     <string name="trip_rebalance_confirm">Rozłóż ponownie</string>
 
     <string name="trip_rebalance_message">Ponownie równomiernie rozkłada dni, które nie są jeszcze ukończone. Ukończone dni i zarezerwowane noclegi pozostają na miejscu. Inne noclegi mogą się przesunąć i zostaną oznaczone do sprawdzenia.</string>
+    <string name="trip_rebalance_left_out">Dni bez trasy, których nie można uwzględnić: %1$s. Sąsiednie noclegi lub ukończone dni są stałe.</string>
 
     <string name="trip_tab_zoom_in">Powiększ profil</string>
     <string name="trip_tab_zoom_out">Pomniejsz profil</string>

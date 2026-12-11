@@ -6,12 +6,10 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -21,7 +19,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,7 +27,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -42,8 +38,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.tools.MapTool
-import com.glancemap.glancemapcompanionapp.map.tools.icon
 import kotlin.math.roundToInt
 
 /**
@@ -151,9 +145,8 @@ private fun TripOverviewContent(
         )
     }
     uiState.message?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-    TripOverviewControls(selected, actions)
     TripOverviewGapWarning(selected, uiState)
-    TripOverviewPlanRow(uiState, actions.onOpenPlan, onRebalance)
+    TripOverviewActionTiles(selected, uiState, actions, onRebalance)
 }
 
 /** The trip profile, wired to the host: tap selects a day, a dragged night previews on the map and saves on drop. */
@@ -257,14 +250,16 @@ private fun TripOverviewSelectedDay(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(stage.day.dayTitle(), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-        Text(
-            stage.day.name ?: stage.ui?.route?.displayName ?: stringResource(
-                if (stage.day.isRestDay) R.string.trip_day_off else R.string.trip_route_to_choose,
-            ),
-            style = MaterialTheme.typography.bodyMedium,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        // The GPX's own name is left out: the trip's days usually share one GPX.
+        val name =
+            stage.day.customName(stage.ui) ?: when {
+                stage.day.isRestDay -> stringResource(R.string.trip_day_off)
+                stage.ui == null -> stringResource(R.string.trip_route_to_choose)
+                else -> null
+            }
+        name?.let {
+            Text(it, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
         stage.ui?.let { ui ->
             Text(
                 listOfNotNull(
@@ -290,33 +285,6 @@ private fun TripOverviewSelectedDay(
             overflow = TextOverflow.Ellipsis,
         )
         TripStopReviewWarning(stage.day)
-    }
-}
-
-/** Open the selected day and finish it side by side; Trip Plan and Rebalance follow underneath. */
-@Composable
-private fun TripOverviewControls(
-    selected: TripOverviewStage?,
-    actions: TripOverviewActions,
-) {
-    selected?.ui?.let { ui ->
-        Row(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Button(
-                onClick = { actions.onOpenDay(ui) },
-                modifier = Modifier.weight(1f).testTag("trip-open-day"),
-            ) {
-                Icon(MapTool.HIKE.icon(), contentDescription = null, Modifier.size(18.dp))
-                Text(
-                    stringResource(R.string.trip_tab_open_day, ui.day.dayNumber),
-                    Modifier.padding(start = 6.dp),
-                )
-            }
-            TripDayDoneButton(selected.day, actions.onMarkDone, actions.onReopenDay)
-        }
     }
 }
 

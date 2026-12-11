@@ -47,8 +47,8 @@ internal fun BoxScope.PhoneMapSelectionOverlays(
 ) {
     PhoneMapPointerOverlay(
         showPointer =
-            !state.terrain &&
-                (state.weatherSelection || state.detachedFromLocation || state.routePointSelection),
+            state.detachedFromLocation ||
+                (!state.terrain && (state.weatherSelection || state.routePointSelection)),
         poiCreationActive = state.poiCreationActive,
         pointerCoordinate = state.pointer,
         onSelectPoiAtPointer = actions.onSelectPoi,

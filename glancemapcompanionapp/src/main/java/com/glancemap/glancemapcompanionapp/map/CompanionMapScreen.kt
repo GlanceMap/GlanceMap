@@ -474,14 +474,10 @@ internal fun CompanionMapScreen(
     val routeAnalysis by routeAnalysisState.slots.analysis
     val routeAnalysisSelectingPointB by routeAnalysisState.slots.selectingPointB
     val clearRouteAnalysis = routeAnalysisState::clear
-    var draggedMeasurementEndpoint by remember { mutableStateOf<Int?>(null) }
-    LaunchedEffect(distanceMeasurement == null) {
-        if (distanceMeasurement == null) draggedMeasurementEndpoint = null
-    }
-    val onMeasurementDragChanged: (Int?) -> Unit = { draggedMeasurementEndpoint = it }
+    val measureInput = rememberPhoneMapMeasureInput(mapSettingsSlot, distanceMeasurementSlot)
     val pointSelectionMarkers =
         phoneMapPointSelectionMarkers(poiCreationPoint, routeToolsState) + pickedStart.markers(mapSettings) +
-            phoneMapDistanceMeasurementMarkers(distanceMeasurement, draggedMeasurementEndpoint) +
+            phoneMapDistanceMeasurementMarkers(distanceMeasurement, measureInput.draggedEndpoint) +
             listOfNotNull(
                 (
                     searchSelection?.point ?: discoverySearchPoint?.takeIf {
@@ -1215,16 +1211,6 @@ internal fun CompanionMapScreen(
         poiCreationError = false
         mapUiState = mapUiState.closeTool().copy(toolLauncherExpanded = false)
     }
-    val onDistanceMeasurementGesture: (PhoneMapCoordinate, PhoneMapCoordinate) -> Unit = { first, second ->
-        if (mapSettings.distanceMeasurementEnabled) {
-            distanceMeasurement = PhoneMapDistanceMeasurement(first, second)
-        }
-    }
-    val onDistanceMeasurementPointMoved: (Int, PhoneMapCoordinate) -> Unit = { index, point ->
-        if (mapSettings.distanceMeasurementEnabled) {
-            distanceMeasurement = distanceMeasurement?.moveEndpoint(index, point)
-        }
-    }
     val onSelectPoiPoint: (PhoneMapCoordinate) -> Unit = { point ->
         poiCreationActive = false
         poiCreationPoint = point
@@ -1929,6 +1915,7 @@ internal fun CompanionMapScreen(
                                     pois = pois.takeIf { mapUiState.contentVisibility.pois }.orEmpty(),
                                     poiSettings = poiSettings,
                                     selectedPoint = poiCreationPoint,
+                                    measure = measureInput,
                                 ),
                             callbacks = terrainInteraction.callbacks(),
                             camera = cameraState.camera,
@@ -1964,6 +1951,13 @@ internal fun CompanionMapScreen(
                                         pointer = mapPointerCoordinate,
                                     ),
                                 poiDialogVisible = poiCreationDialogVisible,
+                                measure =
+                                    PhoneMapTerrainMeasureState(
+                                        measureInput,
+                                        elevationRepository,
+                                        onlineElevationRepository,
+                                        terrainDataVersion,
+                                    ),
                             ),
                         commonActions = commonOverlayActions,
                         selectionActions = selectionOverlayActions,
@@ -2079,9 +2073,9 @@ internal fun CompanionMapScreen(
                     onMapTap = onMapTap,
                     onMapFeatureTap = onMapFeatureTap,
                     onMapLongPress = onMapLongPress,
-                    onTwoFingerTap = onDistanceMeasurementGesture,
-                    onMeasurementPointMoved = onDistanceMeasurementPointMoved,
-                    onMeasurementDragChanged = onMeasurementDragChanged,
+                    onTwoFingerTap = measureInput::place,
+                    onMeasurementPointMoved = measureInput::movePoint,
+                    onMeasurementDragChanged = measureInput::onDragChanged,
                     onUserPan = onlineGestureActions.onUserPan,
                     onUserRotation = onlineGestureActions.onUserRotation,
                     onCameraCommandHandled = { commandId -> mapUiState = mapUiState.consumeCommand(commandId) },

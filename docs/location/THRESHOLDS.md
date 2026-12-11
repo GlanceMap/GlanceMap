@@ -55,6 +55,15 @@ Source: `glancemapcompanionapp/src/main/java/com/glancemap/glancemapcompanionapp
 - Context: Arkluz's developer reported (1 min interval) 2–3 km accuracy fixes with about 500 m real error along a cliff, alternating between the cliff top and bottom, and 10 % battery lost in 8 minutes inside a cave with fixes up to 900 m.
 - Expected effect: no back-and-forth from coarse fixes, fewer useless high-accuracy attempts without sky view. A real relocation seen only through coarse fixes stays at the last good position until a precise fix arrives. Battery savings are not measured.
 
+## Phone Guidance Fix Age
+
+Source: `glancemapcompanionapp/src/main/java/com/glancemap/glancemapcompanionapp/map/guidance/PhoneGuidanceLocationFreshness.kt`.
+
+- Action limit: `recordingStrictFreshFixMaxAgeMillis`, twice the delivery interval and at least 3 s (6 s at a 3 s interval). Only a fix within it updates progress, gives turn cues or repeats an off-route alert. An off-route alert that falls due while the fix is older waits for the next fresh fix.
+- Display limit: `MIN_GUIDANCE_FIX_MAX_AGE_MILLIS = 12 s`, or the action limit when that is longer (delivery intervals above 6 s). Until then guidance keeps the last instruction and distances; after it, guidance reports GPS unavailable.
+- Context: on a Samsung SM-G892A (Android 9, 2026-12-10), a 3 s request delivered fixes every 6.6–8.2 s, mostly with 5–20 m accuracy. With one 6 s limit, guidance dropped to unavailable 8 times in about a minute. 12 s covers those gaps with about 4 s to spare.
+- Expected effect: no false GPS loss from such gaps; a real loss shows after 12 s instead of 6 s at a 3 s interval. Needs validation on a real outdoor walk. The watch and the recording's terminal refresh keep the shared limit.
+
 ## Change Template
 
 When adjusting a threshold, add this block to PR description:
