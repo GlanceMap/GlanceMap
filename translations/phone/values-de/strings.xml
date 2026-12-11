@@ -42,6 +42,7 @@
     <string name="map_tool_shortcut_rec">"Aufzeichnen"</string>
     <string name="map_tool_shortcut_route">"Route"</string>
     <string name="phone_rec_start">"Starten"</string>
+    <string name="phone_rec_start_card_title">Aktivität aufzeichnen</string>
     <string name="phone_rec_pause">"Pause"</string>
     <string name="phone_rec_resume">"Fortsetzen"</string>
     <string name="phone_rec_discard">"Verwerfen"</string>
@@ -1067,7 +1068,7 @@
 
 
     <plurals name="library_online_maps_count"><item quantity="one">%1$d Karte</item><item quantity="other">%1$d Karten</item></plurals>
-    <string name="library_online_previews_attribution">Vorschauen © OpenStreetMap-Mitwirkende und der jeweilige Kartenanbieter</string>
+    <string name="library_online_previews_attribution">© OpenStreetMap-Mitwirkende · Kartenanbieter</string>
 
 
 
@@ -3320,7 +3321,7 @@
 
     <string name="map_tool_grip_hint_title">Panelgriffe</string>
     <string name="map_tool_grip_hint_tap_left">Links tippen</string>
-    <string name="map_tool_grip_hint_tap_left_detail">voll oder deine Größe</string>
+    <string name="map_tool_grip_hint_tap_left_detail">voll oder zurück zu deiner Größe</string>
     <string name="map_tool_grip_hint_tap_right">Rechts tippen</string>
     <string name="map_tool_grip_hint_tap_right_detail">schließen</string>
     <string name="map_tool_grip_hint_drag">Halten und ziehen</string>

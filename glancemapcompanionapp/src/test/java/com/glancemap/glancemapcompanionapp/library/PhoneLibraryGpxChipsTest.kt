@@ -43,13 +43,27 @@ class PhoneLibraryGpxChipsTest {
         val bike = PhoneLibraryGpxChip.Activity(PhoneLibraryActivity.BIKE)
         val recorded = PhoneLibraryGpxChip.Kind(PhoneLibraryGpxKind.RECORDING)
 
-        val filtered = PhoneLibraryBrowseState().toggled(bike).toggled(recorded).toggled(PhoneLibraryGpxChip.OnMap)
+        val filtered = PhoneLibraryBrowseState().toggled(bike).toggled(recorded)
         assertEquals(PhoneLibraryActivity.BIKE, filtered.activity)
         assertEquals(PhoneLibraryGpxKind.RECORDING, filtered.kind)
-        assertTrue(filtered.onMapOnly)
 
-        val cleared = filtered.toggled(bike).toggled(recorded).toggled(PhoneLibraryGpxChip.OnMap)
+        val cleared = filtered.toggled(bike).toggled(recorded)
         assertEquals(PhoneLibraryBrowseState(), cleared)
+    }
+
+    @Test
+    fun onMapClearsTheOtherFileChipsAndTheyClearIt() {
+        val bike = PhoneLibraryGpxChip.Activity(PhoneLibraryActivity.BIKE)
+        val recorded = PhoneLibraryGpxChip.Kind(PhoneLibraryGpxKind.RECORDING)
+        val filtered =
+            PhoneLibraryBrowseState().toggled(bike).toggled(recorded).toggled(PhoneLibraryGpxChip.OnWatch)
+
+        val onMap = filtered.toggled(PhoneLibraryGpxChip.OnMap)
+        assertEquals(PhoneLibraryBrowseState(onMapOnly = true), onMap)
+
+        val back = onMap.toggled(bike)
+        assertEquals(PhoneLibraryBrowseState(activity = PhoneLibraryActivity.BIKE), back)
+        assertEquals(PhoneLibraryBrowseState(), onMap.toggled(PhoneLibraryGpxChip.OnMap))
     }
 
     @Test
