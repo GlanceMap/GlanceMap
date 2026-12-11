@@ -1080,7 +1080,7 @@ internal class PhoneRecordingService :
         val callbackTiming = callbackGapTracker.observeCallback(elapsedMillis)
         val requiredInterval = acceptedSampleThresholdMillis(requestedIntervalMillis)
         if (!terminalRefresh && previousElapsed != null && elapsedMillis - previousElapsed < requiredInterval) {
-            reject("cadence")
+            counters = counters.early(previousElapsed, elapsedMillis, location.reportedAccuracyMeters())
             return
         }
         val fix = phoneRecordingMapLocation(location, elapsedMillis)
@@ -1230,7 +1230,7 @@ internal class PhoneRecordingService :
                 )
         }
         lastAcceptedElapsedRealtimeMillis = append.nextLastElapsedRealtimeMillis
-        counters = counters.copy(accepted = counters.accepted + 1)
+        counters = counters.accepted(elapsedMillis)
         val nextLifecycle =
             if (append.nextPendingSegmentStartReason != current.session.pendingSegmentStartReason) {
                 sessionLifecycle.setPendingSegmentStart(append.nextPendingSegmentStartReason)
@@ -1570,7 +1570,7 @@ internal class PhoneRecordingService :
                     val snapshot = counters
                     if (snapshot.total > 0) {
                         logEvent(snapshot.fixSummary())
-                        counters = PhoneRecordingCounters()
+                        counters = counters.nextWindow()
                     }
                 }
             }
