@@ -201,7 +201,8 @@ internal fun rememberPhoneHikeForecastAround(
         remember(inputs.timeline, inputs.lookup, inputs.departure, inputs.zone, inputs.bands, inputs.weather) {
             val lookup = inputs.lookup
             val departure = inputs.departure
-            if (lookup == null || departure == null || inputs.weather == null || inputs.timeline.totalSeconds <= 0.0) {
+            val walkWeather = inputs.weather?.takeIf { inputs.timeline.totalSeconds > 0.0 }
+            if (lookup == null || departure == null || walkWeather == null) {
                 null
             } else {
                 phoneHikeForecastAround(inputs, lookup, departure)

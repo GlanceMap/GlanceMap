@@ -55,8 +55,6 @@ internal class PhoneHikeGraphZoom(
 
     fun secondsAt(fraction: Float): Double = window.metersAt(fraction)
 
-    fun isVisible(seconds: Double): Boolean = seconds in window.startMeters..window.endMeters
-
     /** The screen reader's zoom goes around the cursor when it is on screen, else around the middle of the view. */
     fun zoomBy(
         factor: Double,
@@ -110,6 +108,8 @@ internal class PhoneHikeGraphZoom(
         onInspect(target)
     }
 }
+
+internal fun PhoneHikeGraphZoom.isVisible(seconds: Double): Boolean = seconds in window.startMeters..window.endMeters
 
 /** [change] works on the window counted from [axisStart], the way [TripProfileWindow] keeps it inside its axis. */
 private fun TripProfileWindow.onAxis(
