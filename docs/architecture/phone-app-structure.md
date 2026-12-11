@@ -234,7 +234,14 @@ The launch window and system bars follow dark mode through `Theme.GlanceMap` in 
   opened from the left menu's settings, where Back already returns to General. The icon sits at the title
   row's trailing edge, and General opens at the panel's current height
   (`openGeneralSettingsAtCurrentSize()`); the menu's General settings page still opens full.
-- Every settings page, General settings included (not the map legend), has an "i" in its header, just left
+- General settings' main page has a magnifying glass right of its title. It opens the search page
+  (`GENERAL_SEARCH`, `MapToolSettingsSearchPage.kt`) at full height, so the keyboard does not cover it. A result
+  opens the page its setting is on, also in the Maps, GPX and POI settings, and Back returns to the results
+  (`openedFromSearch` in `MapToolPanelState`). `MapToolSettingsSearchIndex.kt` and `MapToolSettingsSearchContentIndex.kt` list what can be found, by the
+  labels the pages show, so it follows the app's language. A new setting or page needs its entry there, with
+  its activity if it shows for hike or bike only; `MapToolSettingsSearchIndexTest` checks pages and labels.
+  A new settings file must also be added to that test's list.
+- Every settings page, General settings included (not the map legend or the search), has an "i" in its header, just left
   of the cross, or at the header's end when the cross is on the toolbar (`MapToolSettingsHelp.kt`). It opens
   a short sheet saying what a setting changes that its label does not say, and when to change it. A page
   with choices to explain uses a list in `settings_help.xml`: two to four lines split by `\n`, each "Setting: what it does", with the name as shown on the page (the sheet makes it

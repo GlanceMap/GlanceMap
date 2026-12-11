@@ -92,6 +92,8 @@ internal data class MapToolScaffoldActions(
     val onFeatureSettings: () -> Unit,
     /** Opens General settings from a panel's own settings pages. */
     val onOpenGeneralSettings: () -> Unit = {},
+    /** The magnifying glass beside General settings' title. */
+    val onSearchSettings: () -> Unit = {},
     /** The REC header's gear: General settings > REC settings. */
     val onOpenRecordingSettings: () -> Unit = {},
     /** Closes after dragging the handle fully down, restoring the sizing from before the drag. */

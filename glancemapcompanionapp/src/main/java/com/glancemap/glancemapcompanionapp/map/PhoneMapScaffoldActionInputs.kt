@@ -11,6 +11,7 @@ import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 import com.glancemap.glancemapcompanionapp.map.tools.cycleSize
 import com.glancemap.glancemapcompanionapp.map.tools.openGeneralSettingsAtCurrentSize
 import com.glancemap.glancemapcompanionapp.map.tools.openRecordingSettingsAtCurrentSize
+import com.glancemap.glancemapcompanionapp.map.tools.openSettingsSearch
 import com.glancemap.glancemapcompanionapp.map.tools.resize
 
 internal data class PhoneMapScaffoldActionInputs(
@@ -49,6 +50,7 @@ internal fun phoneMapScaffoldActions(inputs: PhoneMapScaffoldActionInputs): MapT
         },
         onFeatureSettings = { inputs.ui.value = inputs.ui.value.showFeatureSettings() },
         onOpenGeneralSettings = { inputs.ui.value = inputs.ui.value.openGeneralSettingsAtCurrentSize() },
+        onSearchSettings = { inputs.ui.value = inputs.ui.value.openSettingsSearch() },
         onOpenRecordingSettings = { inputs.ui.value = inputs.ui.value.openRecordingSettingsAtCurrentSize() },
         onDragClose = { beforeDrag -> inputs.ui.value = inputs.ui.value.closeToolAfterDrag(beforeDrag) },
     )

@@ -7,6 +7,7 @@ import com.glancemap.glancemapcompanionapp.map.search.PhoneMapSearchResult
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolFeatureSettingsSection
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolPanelMode
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
+import com.glancemap.glancemapcompanionapp.map.tools.backReturnsToSettingsSearch
 
 internal data class PhoneMapBackInputs(
     val weatherSelection: Boolean = false,
@@ -46,7 +47,11 @@ internal class PhoneMapBackNavigation(
 ) {
     fun onToolPanelBack() {
         val ui = slots.ui.value
-        if (inputs.settingsPage && ui.toolPanel.featureSettingsSection == MapToolFeatureSettingsSection.ROOT) {
+        if (ui.toolPanel.backReturnsToSettingsSearch) {
+            slots.ui.value = ui.onMapBack()
+            // A Maps, GPX or POI page is the host's own page: it goes back to General settings as well.
+            if (inputs.initialToolSettings) actions.openMenu()
+        } else if (inputs.settingsPage && ui.toolPanel.featureSettingsSection == MapToolFeatureSettingsSection.ROOT) {
             slots.ui.value = ui.leaveSettingsPage(returnsToGeneral = inputs.initialToolSettings)
             actions.openMenu()
         } else {

@@ -13,6 +13,8 @@ import com.glancemap.glancemapcompanionapp.map.terrain.PhoneMapTerrainPanelActio
 import com.glancemap.glancemapcompanionapp.map.terrain.PhoneMapTerrainPanelDependencies
 import com.glancemap.glancemapcompanionapp.map.terrain.PhoneMapTerrainPanelSlots
 import com.glancemap.glancemapcompanionapp.map.tools.MapTool
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolFeatureSettingsSection
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolSettingsPage
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsMapsActions
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 import kotlinx.coroutines.CoroutineScope
@@ -51,6 +53,24 @@ class PhoneMapToolPanelActionInputsTest {
             assertEquals(before, f.ui.value)
             f.actions.onGpxVisibilityChanged(false)
             assertTrue(f.events.contains("clear-analysis"))
+        }
+
+    @Test
+    fun aSearchResultOpensItsPageAndTellsTheHostOnlyForContentSettings() =
+        runBlocking {
+            val display = MapToolSettingsPage(MapTool.MAPS, MapToolFeatureSettingsSection.MAP_DISPLAY)
+            val gps = MapToolSettingsPage(MapTool.SETTINGS, MapToolFeatureSettingsSection.GENERAL_GPS)
+            val page = Fixture(this, settingsPage = true)
+            listOf(gps, display).forEach { result ->
+                page.actions.onSettingsSearchResult(result)
+                assertEquals(result.section, page.ui.value.toolPanel.featureSettingsSection)
+            }
+            assertEquals(listOf(MapTool.MAPS), page.openedSettings)
+
+            val panel = Fixture(this)
+            panel.actions.onSettingsSearchResult(display)
+            assertEquals(MapTool.MAPS, panel.ui.value.toolPanel.settingsTool)
+            assertTrue(panel.openedSettings.isEmpty())
         }
 
     private class Fixture(

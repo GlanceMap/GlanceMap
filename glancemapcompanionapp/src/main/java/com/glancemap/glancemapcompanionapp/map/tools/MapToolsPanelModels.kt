@@ -216,6 +216,7 @@ internal data class MapToolsPanelActions(
     val onAddPoi: () -> Unit = {},
     val onOpenTool: (MapTool) -> Unit = {},
     val onOpenLegendGuide: () -> Unit = {},
+    val onSettingsSearchResult: (MapToolSettingsPage) -> Unit = {},
     val onGpxCustomizationChanged: (PhoneGpxCustomizationState) -> Unit = {},
     val onGpxAppearanceAppliedToAll: (PhoneMapGpxSettings) -> Unit = {},
     val onDeleteGpxItemNow: suspend (PhoneMapGpxItem) -> Unit = {},

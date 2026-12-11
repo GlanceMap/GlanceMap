@@ -1532,7 +1532,7 @@ Pourquoi cela serait utile :
     <string name="phone_rec_gps_preset">Profil GPS : %1$s</string>
     <string name="phone_rec_screen_on_interval">Position GPS, écran allumé</string>
     <string name="phone_rec_screen_off_interval">Position GPS, écran éteint</string>
-    <string name="phone_rec_auto_pause">Pause automatique après %1$s</string>
+    <string name="phone_rec_auto_pause">Pause automatique pour %1$s</string>
     <string name="phone_rec_smoothing">Lissage de la trace pour %1$s : %2$s</string>
     <string name="phone_rec_elevation_source">Altitude : %1$s</string>
     <string name="phone_rec_show_saved_activities">Afficher les activités enregistrées sur la carte</string>

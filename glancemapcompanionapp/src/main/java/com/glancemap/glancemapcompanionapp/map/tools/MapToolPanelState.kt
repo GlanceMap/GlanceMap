@@ -63,6 +63,7 @@ internal enum class MapToolFeatureSettingsSection {
     GENERAL_GPS,
     GENERAL_COMPASS,
     GENERAL_WEATHER,
+    GENERAL_SEARCH,
 }
 
 /** Pure panel navigation state, deliberately separate from map renderer and content state. */
@@ -78,6 +79,8 @@ internal data class MapToolPanelState(
     val openedOnSettings: Boolean = false,
     /** The settings page it was opened on; Back from that page returns to the map. */
     val openedOnSection: MapToolFeatureSettingsSection = MapToolFeatureSettingsSection.ROOT,
+    /** Opened from the settings search, so Back from [openedOnSection] returns to the results. */
+    val openedFromSearch: Boolean = false,
 ) {
     val hasFeatureSettingsBack: Boolean
         get() = contentMode == MapToolContentMode.FEATURE_SETTINGS
@@ -99,7 +102,7 @@ internal data class MapToolPanelState(
                 )
             mode == MapToolPanelMode.CLOSED -> copy(activeTool = tool, mode = MapToolPanelMode.SPLIT)
             else -> copy(activeTool = tool, contentMode = MapToolContentMode.MAIN, librarySettingsTool = null)
-        }.copy(openedOnSettings = false)
+        }.copy(openedOnSettings = false, openedFromSearch = false)
 
     fun showFeatureSettings(): MapToolPanelState =
         takeIf { activeTool in featureSettingsTools }
@@ -235,6 +238,7 @@ internal data class MapToolPanelState(
                 MapToolFeatureSettingsSection.GENERAL_GPS,
                 MapToolFeatureSettingsSection.GENERAL_COMPASS,
                 MapToolFeatureSettingsSection.GENERAL_WEATHER,
+                MapToolFeatureSettingsSection.GENERAL_SEARCH,
             )
     }
 }
@@ -275,6 +279,7 @@ internal fun MapToolPanelState.showsRecordingPanel(): Boolean {
 /** Back from a feature-settings page: parent folder, settings root, then the panel or map. */
 private fun MapToolPanelState.featureSettingsBack(): MapToolPanelState =
     when {
+        backReturnsToSettingsSearch -> showSettingsSearch()
         activeTool == MapTool.LAYER -> showMainContent()
         parentSettingsSection() != null -> copy(featureSettingsSection = checkNotNull(parentSettingsSection()))
         // The general settings root is the SETTINGS main page; returning there (not to a
@@ -363,6 +368,7 @@ internal data class PhoneMapUiState(
         tool: MapTool,
         featureSettings: Boolean,
     ): PhoneMapUiState {
+        if (toolPanel.alreadyShowsFromSearch(tool, featureSettings)) return this
         val selected = closeTool().selectTool(tool).copy(toolLauncherExpanded = false)
         val content = if (featureSettings) selected.showFeatureSettings() else selected
         return if (featureSettings || tool == MapTool.SETTINGS) content.expandTool() else content
