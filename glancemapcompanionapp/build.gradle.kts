@@ -310,6 +310,7 @@ dependencies {
     implementation(libs.lifecycle.viewmodel.compose)
 
     // AndroidX & Coroutines
+    implementation(libs.androidx.health.connect)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.documentfile)
     implementation(libs.androidx.lifecycle.runtime.ktx)

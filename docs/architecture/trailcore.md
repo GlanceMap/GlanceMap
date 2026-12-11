@@ -74,6 +74,10 @@ review shows as "Night N" until it is reviewed. Checkpoint coordinates come from
 used by the Trip map. Reviewing an edited stay, moving a stage finish, or deleting a trip
 updates the library without writing POIs. Reusing a night starts a checkpoint draft in the open hike.
 
+## Health Connect activity sharing
+
+The phone companion offers Health Connect permissions in General settings and a manual send action on recorded activity details, including watch recordings received by the phone. It writes an exercise session and the recorded, timestamped GPS route; it does not read Health Connect data or automatically upload activities. The integration uses a stable identifier derived from route coordinates and timestamps to avoid duplicate sessions. GPX files are not changed. Health Connect permission declarations, privacy information and real-device validation are required before release. Session start is the first recorded track-point time; the end is one millisecond after the last point so the complete route lies inside the Health Connect session. Active-time and pause details are not reconstructed. Health Connect has no track-break marker, so the confirmation explains that consuming apps may draw lines across recorded gaps. The identifier follows the GPS points: a changed track can create a separate session.
+
 ## Ownership Rules
 
 - Add reusable geometry, GPX analysis, ETA, guidance, and trail-intelligence calculations here.

@@ -2153,4 +2153,15 @@ Pourquoi cela serait utile :
     <string-array name="whats_new_1_0_4_watch">
         <item>Correction du téléchargement des données d’altitude (DEM) dans certaines zones.</item>
     </string-array>
+    <string name="health_connect_title">Health Connect</string>
+    <string name="health_connect_connected">Connecté · Appuyez pour gérer les autorisations</string>
+    <string name="health_connect_disconnected">Connectez-vous pour partager vos activités et parcours GPS</string>
+    <string name="health_connect_unavailable">Health Connect est indisponible. Installez-le ou mettez-le à jour, puis réessayez.</string>
+    <string name="health_connect_permission_required">Autorisez les exercices et les parcours dans Réglages généraux → Health Connect, puis réessayez.</string>
+    <string name="health_connect_invalid_activity">Cette activité ne contient pas de parcours GPS horodaté valide.</string>
+    <string name="health_connect_failed">Impossible de partager l’activité. Veuillez réessayer.</string>
+    <string name="health_connect_sent">Activité partagée avec Health Connect.</string>
+    <string name="health_connect_send">Envoyer vers Health Connect</string>
+    <string name="health_connect_share_details">La durée utilise les premier et dernier points GPS. Les autres applications peuvent relier les interruptions du parcours et afficher des pauses différentes.</string>
+    <string name="health_connect_sending">Envoi en cours…</string>
 </resources>

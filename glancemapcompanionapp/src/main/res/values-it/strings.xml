@@ -3730,4 +3730,15 @@
     <string-array name="whats_new_1_0_4_watch">
         <item>Corretto il download dei dati altimetrici (DEM) in alcune zone.</item>
     </string-array>
+    <string name="health_connect_title">Health Connect</string>
+    <string name="health_connect_connected">Connesso · Tocca per gestire le autorizzazioni</string>
+    <string name="health_connect_disconnected">Connettiti per condividere attività registrate e percorsi GPS</string>
+    <string name="health_connect_unavailable">Health Connect non è disponibile. Installalo o aggiornalo e riprova.</string>
+    <string name="health_connect_permission_required">Consenti esercizi e percorsi in Impostazioni generali → Health Connect, quindi riprova.</string>
+    <string name="health_connect_invalid_activity">Questa attività non contiene un percorso GPS valido con orari registrati.</string>
+    <string name="health_connect_failed">Impossibile condividere l’attività. Riprova.</string>
+    <string name="health_connect_sent">Attività condivisa con Health Connect.</string>
+    <string name="health_connect_send">Invia a Health Connect</string>
+    <string name="health_connect_share_details">La durata usa il primo e l’ultimo punto GPS. Altre app potrebbero collegare le interruzioni del percorso e mostrare pause diverse.</string>
+    <string name="health_connect_sending">Invio in corso…</string>
 </resources>

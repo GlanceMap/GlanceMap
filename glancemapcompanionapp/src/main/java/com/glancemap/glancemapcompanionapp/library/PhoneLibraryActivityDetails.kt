@@ -75,6 +75,7 @@ internal fun LibraryActivityDetails(item: PhoneLibraryItem) {
         statistics != null -> {
             Text(stringResource(R.string.activity_details_title))
             PhoneActivityStatisticsGrid(requireNotNull(statistics), isMetric)
+            LibraryHealthConnectButton(item)
         }
         item is PhoneLibraryItem.Gpx -> {
             val summary = item.route.summary

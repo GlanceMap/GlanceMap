@@ -40,6 +40,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.health.HealthConnectSettingsRow
 import com.glancemap.glancemapcompanionapp.localization.PhoneLanguagePicker
 import com.glancemap.glancemapcompanionapp.map.layers.MapToolsLayerPanel
 import com.glancemap.glancemapcompanionapp.map.layers.rememberPhoneLayerPreferences
@@ -497,6 +498,7 @@ internal fun mapToolsSettingsPanel(
                         onOpenSettingsSection(MapToolFeatureSettingsSection.GENERAL_GPS)
                     },
                 )
+                HealthConnectSettingsRow()
                 MapToolsCompassAndWeatherRows(onOpenSettingsSection)
                 Text(
                     text = stringResource(R.string.map_tools_settings_library_heading),

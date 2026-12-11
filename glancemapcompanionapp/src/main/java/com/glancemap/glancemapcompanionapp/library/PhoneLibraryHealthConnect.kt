@@ -1,0 +1,96 @@
+package com.glancemap.glancemapcompanionapp.library
+
+import android.content.Context
+import android.net.Uri
+import android.widget.Toast
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.health.HealthShareResult
+import com.glancemap.glancemapcompanionapp.health.shareActivityWithHealthConnect
+import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRepository
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
+
+@Composable
+internal fun LibraryHealthConnectButton(item: PhoneLibraryItem) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var sending by remember(item.key) { mutableStateOf(false) }
+    var confirming by remember(item.key) { mutableStateOf(false) }
+    OutlinedButton(
+        onClick = { confirming = true },
+        enabled = !sending,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Text(stringResource(if (sending) R.string.health_connect_sending else R.string.health_connect_send))
+    }
+    if (confirming) {
+        AlertDialog(
+            onDismissRequest = { confirming = false },
+            title = { Text(stringResource(R.string.health_connect_send)) },
+            text = { Text(stringResource(R.string.health_connect_share_details)) },
+            dismissButton = {
+                TextButton(onClick = { confirming = false }) { Text(stringResource(R.string.common_action_cancel)) }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirming = false
+                    scope.launch {
+                        sending = true
+                        try {
+                            val result = shareLibraryActivityWithHealthConnect(context, item)
+                            val message = healthConnectResultMessage(result)
+                            Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+                        } catch (cancelled: CancellationException) {
+                            throw cancelled
+                        } catch (_: Exception) {
+                            Toast.makeText(context, R.string.health_connect_failed, Toast.LENGTH_LONG).show()
+                        } finally {
+                            sending = false
+                        }
+                    }
+                }) { Text(stringResource(R.string.health_connect_send)) }
+            },
+        )
+    }
+}
+
+private suspend fun shareLibraryActivityWithHealthConnect(
+    context: Context,
+    item: PhoneLibraryItem,
+): HealthShareResult {
+    val uri =
+        when (item) {
+            is PhoneLibraryItem.Gpx -> RouteLibraryRepository(context).contentUriFor(item.route.id)
+            is PhoneLibraryItem.FolderGpx ->
+                item.item.id
+                    .takeIf { it.startsWith("folder:") }
+                    ?.removePrefix("folder:")
+                    ?.let(Uri::parse)
+            is PhoneLibraryItem.ReceivedGpx -> Uri.fromFile(item.file)
+            else -> null
+        } ?: return HealthShareResult.INVALID_ACTIVITY
+    return shareActivityWithHealthConnect(context, uri, item.title)
+}
+
+private fun healthConnectResultMessage(result: HealthShareResult): Int =
+    when (result) {
+        HealthShareResult.SUCCESS -> R.string.health_connect_sent
+        HealthShareResult.UNAVAILABLE -> R.string.health_connect_unavailable
+        HealthShareResult.PERMISSION_REQUIRED -> R.string.health_connect_permission_required
+        HealthShareResult.INVALID_ACTIVITY -> R.string.health_connect_invalid_activity
+        HealthShareResult.FAILED -> R.string.health_connect_failed
+    }
