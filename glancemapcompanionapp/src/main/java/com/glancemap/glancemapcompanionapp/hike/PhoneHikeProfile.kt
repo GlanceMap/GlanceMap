@@ -2,6 +2,7 @@
 
 package com.glancemap.glancemapcompanionapp.hike
 
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -27,10 +28,13 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.glancemap.glancemapcompanionapp.R
@@ -65,7 +69,7 @@ internal fun PhoneHikeProfile(
     PhoneHikeGraph(inputs, onInspect, zoom)
 }
 
-/** Always as high as a forecast on two lines, so the graph does not move under the finger that slides the cursor. */
+/** Always as high as its tallest content, so the graph does not move under the finger that slides the cursor. */
 @Composable
 private fun PhoneHikeCursorLine(
     cursor: PhoneHikeCursor,
@@ -107,42 +111,72 @@ private fun PhoneHikeCursorLine(
     }
 }
 
-/** One number of the forecast: an icon stands for its word on screen, and a screen reader says [description]. */
+/**
+ * One number of the forecast: an icon stands for its word on screen, and a screen reader says [description].
+ * [compact] is a shorter text used when the whole forecast does not fit on one line.
+ */
 private class ForecastPart(
     val text: String,
     val description: String = text,
     val icon: ImageVector? = null,
+    val compact: String? = null,
 )
 
+/** Always one line: the full forecast when it fits, otherwise its compact form, cut at the end if still too long. */
 @Composable
 private fun ForecastText(parts: List<ForecastPart>) {
     val spoken = parts.joinToString(" · ") { it.description }
     val color = MaterialTheme.colorScheme.onSurfaceVariant
+    val style = MaterialTheme.typography.bodySmall.copy(lineHeight = FORECAST_LINE_HEIGHT)
+    val icons =
+        parts.mapNotNull(ForecastPart::icon).associate { icon ->
+            icon.name to InlineTextContent(FORECAST_ICON) { Icon(icon, null, Modifier.fillMaxSize(), tint = color) }
+        }
+    val measurer = rememberTextMeasurer()
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val full = forecastLine(parts, compact = false)
+        val fits =
+            !measurer
+                .measure(
+                    full.first,
+                    style,
+                    maxLines = 1,
+                    constraints = Constraints(maxWidth = constraints.maxWidth),
+                    placeholders = full.second,
+                ).hasVisualOverflow
+        Text(
+            (if (fits) full else forecastLine(parts, compact = true)).first,
+            style = style,
+            color = color,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            inlineContent = icons,
+            modifier = Modifier.semantics { contentDescription = spoken },
+        )
+    }
+}
+
+/** The forecast text with its icons, and where those icons sit for measuring. */
+private fun forecastLine(
+    parts: List<ForecastPart>,
+    compact: Boolean,
+): Pair<AnnotatedString, List<AnnotatedString.Range<Placeholder>>> {
+    val placeholders = mutableListOf<AnnotatedString.Range<Placeholder>>()
     val text =
         buildAnnotatedString {
             parts.forEachIndexed { index, part ->
                 if (index > 0) append(" · ")
-                part.icon?.let { appendInlineContent(it.name) }
+                part.icon?.let {
+                    val start = length
+                    appendInlineContent(it.name)
+                    placeholders += AnnotatedString.Range(FORECAST_ICON, start, length)
+                }
+                val shown = if (compact) part.compact ?: part.text else part.text
                 // A number stays on the same line as its unit.
-                append(part.text.replace(' ', NO_BREAK_SPACE))
+                append(shown.replace(' ', NO_BREAK_SPACE))
             }
         }
-    val icons =
-        parts.mapNotNull(ForecastPart::icon).associate { icon ->
-            icon.name to
-                InlineTextContent(Placeholder(13.sp, 12.sp, PlaceholderVerticalAlign.TextCenter)) {
-                    Icon(icon, null, Modifier.fillMaxSize(), tint = color)
-                }
-        }
-    Text(
-        text,
-        style = MaterialTheme.typography.bodySmall.copy(lineHeight = FORECAST_LINE_HEIGHT),
-        color = color,
-        maxLines = 2,
-        overflow = TextOverflow.Ellipsis,
-        inlineContent = icons,
-        modifier = Modifier.semantics { contentDescription = spoken },
-    )
+    return text to placeholders
 }
 
 @Composable
@@ -155,7 +189,7 @@ private fun forecastParts(forecast: WeatherHourlyOutlook): List<ForecastPart> {
             },
         )
     return listOfNotNull(
-        temperature.takeIf { it.isNotEmpty() }?.let { ForecastPart(it.joinToString(" ")) },
+        temperature.takeIf { it.isNotEmpty() }?.let { ForecastPart(it.joinToString(" "), compact = it.first()) },
         rainPart(forecast),
         forecast.windGustKilometersPerHour?.let {
             val gusts = weatherWind(it)
@@ -179,6 +213,7 @@ private fun rainPart(forecast: WeatherHourlyOutlook): ForecastPart? {
             amount?.let { stringResource(R.string.hike_bubble_rain_amount, percent, it) }
                 ?: stringResource(R.string.hike_bubble_rain, percent),
         icon = Icons.Default.WaterDrop,
+        compact = weatherNumber(probability, "%"),
     )
 }
 
@@ -186,3 +221,4 @@ private fun rainPart(forecast: WeatherHourlyOutlook): ForecastPart? {
 private const val LOW_VISIBILITY_METERS = 5_000.0
 private const val NO_BREAK_SPACE = ' '
 private val FORECAST_LINE_HEIGHT = 14.sp
+private val FORECAST_ICON = Placeholder(13.sp, 12.sp, PlaceholderVerticalAlign.TextCenter)

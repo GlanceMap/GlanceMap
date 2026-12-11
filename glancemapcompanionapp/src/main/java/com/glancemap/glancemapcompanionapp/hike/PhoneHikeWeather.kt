@@ -99,6 +99,12 @@ internal class PhoneHikeForecastLookup(
         val sample = locations.minByOrNull { abs(it.first - position.distanceMeters) }?.second ?: return null
         return sample.outlookAt(instant, zone)?.let { PhoneHikeForecastMatch(sample, it) }
     }
+
+    /** The loaded forecast nearest to [position], whatever the hour. */
+    fun sampleNear(position: PhoneHikePosition): PhoneHikeWeatherSample? {
+        val meters = position.distanceMeters
+        return locations.minByOrNull { abs(it.first - meters) }?.second
+    }
 }
 
 internal enum class PhoneHikeCondition { CLEAR, CLOUDY, RAIN, SNOW, STORM }

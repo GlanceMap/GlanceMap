@@ -71,7 +71,7 @@ internal fun phoneHikeWeatherChart(
         }
     val darkness = mutableListOf<ClosedFloatingPointRange<Double>>()
     steps.forEachIndexed { index, step ->
-        if (!isDark(step.sample, departure.plusSeconds(step.seconds.toLong()), zone)) return@forEachIndexed
+        if (!phoneHikeIsDark(step.sample, departure.plusSeconds(step.seconds.toLong()), zone)) return@forEachIndexed
         val end = steps.getOrNull(index + 1)?.seconds ?: step.seconds
         val last = darkness.lastOrNull()
         if (last != null && last.endInclusive >= step.seconds) {
@@ -84,7 +84,7 @@ internal fun phoneHikeWeatherChart(
 }
 
 /** False when the forecast has no sunrise/sunset for that local day. */
-private fun isDark(
+internal fun phoneHikeIsDark(
     sample: PhoneHikeWeatherSample?,
     instant: Instant,
     fallbackZone: ZoneId,
@@ -169,6 +169,8 @@ internal data class PhoneHikeHourMark(
     val symbol: PhoneHikeSymbol?,
     val temperatureCelsius: Double?,
     val night: Boolean,
+    /** Zoomed out over days, one mark a day: the time axis names the day rather than the hour. */
+    val dayLabel: Boolean = false,
 )
 
 /**
@@ -200,7 +202,7 @@ internal fun phoneHikeHourMarks(
             instant,
             phoneHikeSymbol(match?.outlook?.weatherCode),
             match?.outlook?.temperatureCelsius,
-            isDark(match?.sample, instant, zone),
+            phoneHikeIsDark(match?.sample, instant, zone),
         )
     }
 }

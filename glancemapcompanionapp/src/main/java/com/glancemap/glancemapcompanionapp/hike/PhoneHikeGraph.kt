@@ -73,6 +73,8 @@ internal data class PhoneHikeGraphInputs(
     val sunset: Instant? = null,
     /** Text of the bubble at the cursor, one entry per line. */
     val cursorLines: List<String> = emptyList(),
+    /** The loaded forecasts, read around the walk when the graph zooms out past it. */
+    val lookup: PhoneHikeForecastLookup? = null,
 )
 
 private class GraphPaints(
@@ -115,7 +117,7 @@ private class GraphColors(
 /**
  * The planned timeline as one graph: the elevation profile in front, the forecast behind it (sky tints,
  * night, rain bars, freezing level) and an hourly icon row on top. The whole hike fits the width; tap or
- * drag to move the cursor.
+ * drag to move the cursor. Zoomed out past the walk, the loaded forecast around it shows without a profile.
  */
 @Composable
 internal fun PhoneHikeGraph(
@@ -137,6 +139,7 @@ internal fun PhoneHikeGraph(
     zoom.onInspect = { latestInspect(it) }
     LaunchedEffect(zoom, inputs.selectedSeconds) { zoom.reveal(inputs.selectedSeconds) }
     ProfileEdgeAutoScrollEffect(zoom.edge)
+    val around = rememberPhoneHikeForecastAround(inputs, zoom)
     Box(
         Modifier
             .fillMaxWidth()
@@ -151,7 +154,7 @@ internal fun PhoneHikeGraph(
                     true
                 }
                 if (zoom.zoomable) {
-                    profileZoomActions(zoomLabels, zoom.window.isZoomed(timeline.totalSeconds)) { factor ->
+                    profileZoomActions(zoomLabels, zoom.isZoomed) { factor ->
                         zoom.zoomBy(factor, inputs.selectedSeconds)
                     }
                 }
@@ -159,7 +162,8 @@ internal fun PhoneHikeGraph(
     ) {
         Canvas(Modifier.fillMaxSize().clipToBounds()) {
             val shape = GraphShape(runs, elevations, checkpoints, checkpointLabels, distanceTicks)
-            drawGraph(inputs.visibleIn(zoom.window), shape.visibleIn(zoom.window, timeline), colors, zoom.window)
+            val shown = inputs.visibleIn(zoom.window, around)
+            drawGraph(shown, shape.visibleIn(zoom.window, timeline), colors, zoom.window)
         }
         if (elevations.isEmpty()) {
             Text(
@@ -346,8 +350,8 @@ private fun DrawScope.drawTimeAxis(
     val finish = departure.plusSeconds(window.endMeters.toLong())
     val taken =
         drawPhoneHikeTimeAnchors(
-            first.atZone(inputs.zone).format(graphClock),
-            finish.atZone(inputs.zone).format(graphClock),
+            phoneHikeCornerText(first, inputs.zone, window.lengthMeters),
+            phoneHikeCornerText(finish, inputs.zone, window.lengthMeters),
             frame,
             baseline,
             paints.label,
@@ -366,9 +370,9 @@ private fun DrawScope.drawTimeAxis(
         paints.label.color = labelColor
         taken += start..(start + width)
     }
-    val ticks = inputs.marks.map { it.seconds to it.instant }
-    ticks.forEach { (seconds, instant) ->
-        val text = instant.atZone(inputs.zone).format(graphClock)
+    inputs.marks.forEach { mark ->
+        val seconds = mark.seconds
+        val text = phoneHikeTickText(mark, inputs.zone)
         val half = paints.centered.measureText(text) / 2f
         val x = frame.x(seconds).coerceIn(frame.left + half, frame.right - half)
         val range = (x - half - 4.dp.toPx())..(x + half + 4.dp.toPx())

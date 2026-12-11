@@ -138,6 +138,15 @@ internal fun TripEditor(
                         )
                     }
                 }
+                TripDailyRow(
+                    people = people,
+                    startTime = startTime,
+                    breakMinutes = breakMinutes,
+                    onPeople = { people = it },
+                    onPickStartTime = { pickStartTime = true },
+                    onPickBreaks = { pickBreaks = true },
+                )
+                // Last, so choosing a GPX adds it under the rest instead of pushing the daily row down.
                 when {
                     route != null -> TripSplitChips(stageSplit) { stageSplit = it }
                     trip != null ->
@@ -147,14 +156,7 @@ internal fun TripEditor(
                             showRebalanceHint = true,
                         )
                 }
-                TripDailyRow(
-                    people = people,
-                    startTime = startTime,
-                    breakMinutes = breakMinutes,
-                    onPeople = { people = it },
-                    onPickStartTime = { pickStartTime = true },
-                    onPickBreaks = { pickBreaks = true },
-                )
+                // A new trip has no notes field; notes are added when editing the trip.
                 if (notesOpen) {
                     OutlinedTextField(
                         notes,
@@ -163,7 +165,7 @@ internal fun TripEditor(
                         minLines = 2,
                         modifier = Modifier.fillMaxWidth(),
                     )
-                } else {
+                } else if (trip != null) {
                     TextButton(onClick = { notesOpen = true }, modifier = Modifier.testTag("trip-editor-notes")) {
                         Text(stringResource(R.string.trip_add_notes))
                     }

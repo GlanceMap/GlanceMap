@@ -164,7 +164,9 @@ route files.
   preserves the current stops until the hiker chooses to rebalance.
 - The New trip popup can load one GPX (from the Library or phone storage, saved to the Library
   on pick). Its days counter sits beside Start and End and starts at about seven hours of walking a
-  day; **Split equally by** (Time / Distance / Climb) shows only once a GPX is loaded. Create saves
+  day; **Split equally by** (Time / Distance / Climb) shows only once a GPX is loaded, at the bottom of
+  the popup under hikers, start and breaks, as the stage split does when editing a trip. A new trip has
+  no notes field; editing the trip offers "Add notes". Create saves
   the trip and splits that GPX across its hiking days. Drawing a new GPX stays on the overview.
 - **Breaks per day** is the trip's default break. New hiking days start with it; changing it
   moves the hiking days still on the previous default, and a day given its own breaks keeps them.
@@ -188,7 +190,8 @@ route files.
   (amber "N to plan" while any meal is unplanned, opening the first such day; green with a check
   once all are planned, showing "N to pack" or "Nothing to pack" and toggling the meal split),
   **Nights** (amber "N to plan", then "N to book", opening the first day with a night to plan or
-  book; green "All booked" when done) and **Food** (neutral, energy per hiker; tap for hiking +
+  book; green "All booked" when done, toggling a line of nights by kind, "Nights · Bivouac 3 · Refuge 2")
+  and **Food** (neutral, energy per hiker; tap for hiking +
   resting). Every day's unplanned night counts toward "to plan", the last day's included. Hiking
   days still without a GPX show as a small warning line under the totals.
 - It then lists one plain row per day, separated by dividers: the day with a fixed-size weather
@@ -295,7 +298,7 @@ route files.
   hiker gave the day stays under it, its GPX's title does not), with a
   small **Hiking day ▾ / Day off ▾** chip under it whose menu switches the type. The schedule is the
   Activity's time span: start (tappable), walking time with breaks, and arrival, with a breaks chip
-  beside it ("+ Breaks" or their length) and distance and up/down on one small line under it.
+  beside it ("+ Breaks", or "Breaks" and their length, in words without an icon) and distance and up/down on one small line under it.
 - Under it, the day's forecast is one line of fixed height (`TripDayWeatherLine`), so loading,
   refreshing or editing never moves the sheet: the worst condition, the temperature range, then rain
   and gusts, or one warning in their place (wet weather and when it starts, gusts of 50 km/h or more,
@@ -303,8 +306,14 @@ route files.
   saved) and refresh. A refresh keeps the values with a spinner; while the day reloads after an edit
   of its date, start or section, the last values stay, greyed. Without a forecast it says "tap to
   load", "Forecast from <date>" beyond the forecast's reach, or asks for a date. Tapping the line
-  opens the day in the Activity. Opening a day still loads its forecast when none is held, using a
-  fresh forecast saved nearby before any request (`TripDayWeatherSummary.kt` folds the samples).
+  opens the day in the Activity. Opening a day still loads its forecast when none is held: a forecast
+  saved nearby shows at once, even an old one, and only one over 30 minutes old is asked for again, and
+  only while the phone has a validated internet connection (`tripDayForecast`); refresh always asks
+  (`TripDayWeatherSummary.kt` folds the samples). Under the line, one row that scrolls sideways shows each
+  hour from the planned start to the planned finish as the weather screen's hourly row shows it (time, sky,
+  temperature, wind and a notable rain chance, with the same `WeatherHourTile`), each from the
+  point the hiker is planned to be nearest to then (`TripDayWeatherHours`); a day without planned times
+  has no row, and while a day reloads its last hours stay.
 - Meals are three tiles: a tap moves a meal to the next choice (Pack, Provided, Not) and a
   long-press sets it back to "to plan"; the (i) next to the energy explains this. The night, once
   chosen, is one row with its type, place and booking; its pencil reopens the five one-tap tiles

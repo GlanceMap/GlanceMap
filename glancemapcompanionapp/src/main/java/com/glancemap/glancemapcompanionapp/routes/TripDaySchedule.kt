@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.LocalCafe
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -101,23 +100,22 @@ internal fun TripDaySchedule(
     }
 }
 
-/** "+ Breaks" while there are none, else their length; opens the breaks editor either way. */
+/** "+ Breaks" while there are none, else "Breaks" and their length in words; opens the breaks editor either way. */
 @Composable
 private fun BreaksChip(
     minutes: Int,
     onClick: () -> Unit,
 ) {
+    val label = stringResource(R.string.day_schedule_breaks)
     AssistChip(
         onClick = onClick,
-        label = {
-            Text(
-                if (minutes > 0) minutes.toBreakText() else stringResource(R.string.day_schedule_breaks),
-                maxLines = 1,
-            )
-        },
-        leadingIcon = {
-            Icon(if (minutes > 0) Icons.Default.LocalCafe else Icons.Default.Add, null, Modifier.size(16.dp))
-        },
+        label = { Text(if (minutes > 0) "$label ${minutes.toBreakText()}" else label, maxLines = 1) },
+        leadingIcon =
+            if (minutes > 0) {
+                null
+            } else {
+                { Icon(Icons.Default.Add, null, Modifier.size(16.dp)) }
+            },
         modifier = Modifier.testTag("day-schedule-breaks"),
     )
 }

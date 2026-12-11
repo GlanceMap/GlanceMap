@@ -11,7 +11,13 @@ centred. Holding
 the finger in the outer 12% of the plot keeps the cursor going that way (`ProfileEdgeAutoScroll`), so it
 reaches either end without lifting. Hikes over 30 minutes zoom with a pinch, or with the graph's zoom actions in a
 screen reader, down to a 10-minute window (`PhoneHikeGraphZoom`, the trip profile's `TripProfileWindow` on the time
-axis); the view follows the cursor, and only the marks inside it are drawn. The time axis shows the visible
+axis); the view follows the cursor, and only the marks inside it are drawn. Once a forecast is loaded, a single
+route (not a trip day) also zooms out past the walk over the forecast already loaded around it, up to the last
+loaded hour (`PhoneHikeForecastAround`): the start point's forecast before the start and the finish point's after
+the finish, with sky tints, rain bars, freezing level and night, but no profile. Nothing more is fetched, and the
+walk does not move: only the start slider moves it, and the cursor stays on the walk. Past the walk the icon row
+keeps to about seven round hours (every 1, 2, 3, 4, 6 or 12 hours, then one a day at noon, labelled with the day:
+`phoneHikeThinnedMarks`), and a view over about a day names the day in its corners. The time axis shows the visible
 start at the bottom left and its end at the bottom right (departure and arrival when not zoomed), with hours
 between; round distances and the
 total sit just inside the top of the plot at the time the plan reaches them (`PhoneHikeGraphTick.kt`), so
@@ -90,8 +96,10 @@ line and the long "estimate needs a fresh position" note.
 
 Open activities are tabs in the panel's first row; Today's activity is starred and first. A Library tap makes
 the route Today's activity and the previous one stays open as a tab; "+" chooses Today's activity or a new tab,
-or imports a GPX. The three-dot menu after it, placed like the Library's list menu, holds Close all tabs and
-shows only while route tabs are open.
+or imports a GPX. The three-dot menu after it, placed like the Library's list menu, always shows. It holds Make this
+Today's activity on a previewed route; on the Trip tab, Show GPX and checkpoints, which hides or shows the trip's own
+map layer (its stage lines, start and night markers), since the Library's Hide all does not reach it
+(`TripMapState.shownOnMap`). The Layers GPX switch also hides that layer, lines and markers alike; and Close all tabs, disabled while no route tab is open.
 Every tab can close, Today's included (confirmed only while phone guidance follows it). Closing never
 deletes a plan. At most six tabs stay open. The old single "Route preview" slot is folded into the tab
 list when a saved workspace loads (`PhoneHikeTabs.kt`).
@@ -106,15 +114,18 @@ in storage, or one received from the watch. The tab key tells them apart (`phone
 
 The Activity is laid out so the half-open panel reaches the profile, with the same two rows above the graph for a
 trip day and any other activity. The first is the plan: departure, walking time and arrival; the weather button; the
-phone-navigation icon; a three-dot menu. A trip day only adds a back arrow to its trip in front, and leaves the date
+phone-navigation icon; the Hike / Bike switch. A trip day only adds a back arrow to its trip in front, and leaves the date
 to its tab when the tab shows it. The buttons keep their size on a narrow phone: the walking time folds onto two
 lines instead. The second row is the cursor line (`PhoneHikeProfile.kt`): the position and its forecast, then
-**Add** (+). It keeps one height, so the graph does not move while the cursor slides.
+**Add** (+). It keeps one height, so the graph does not move while the cursor slides. The forecast stays on one
+line: when the full one does not fit, feels-like and the rain amount drop out, and anything still too long is cut
+at the end. Weather is for a planned day and time, so with no departure set the cloud opens the departure picker
+instead of loading.
 **Add** adds a checkpoint or break at the cursor, or a
 checkpoint on the map, right above the profile used to place it (`PhoneHikeStopAdd.kt`). The route numbers
-(distance, climb, descent, daylight left) sit under the graph, and the weather warnings share one row with Find best
-start under the start slider. The three-dot menu (`PhoneHikeActivityMenu.kt`) holds Make this Today's activity, on a
-previewed route, and the Hike / Bike pacing with its pace.
+(distance, climb, descent, daylight left) sit under the graph, with Find best
+start at the end of the start slider's row (an icon, once a forecast is loaded); the warnings sit under it. The header ends with the Hike / Bike switch (`PhoneHikeActivitySwitch.kt`): its icon shows
+the pacing the times use, a tap switches to the other, and it reads out the activity with its pace.
 
 **Send to Watch** is a button at the bottom of every GPX activity tab, beside Plan as a trip, while the watch is
 enabled; it shows a spinner while a trip day is cut for the watch (`PhoneHikeBottomActions.kt`). It sends
@@ -122,7 +133,7 @@ what the tab shows: the whole GPX, the planned trip day cut from it, or the fold
 (`PhoneHikeWatchSend.kt`). A day is recognised by its route, start and length. The old briefing card that held this button is gone: live progress is in the
 guidance card, and watch progress is on its own screen.
 
-**Start phone navigation** is a navigation icon in the header row, before the three-dot menu. It hides while this route is guided, and while
+**Start phone navigation** is a navigation icon in the header row, before the Hike / Bike switch. It hides while this route is guided, and while
 another route is guided or being prepared, whose guidance card then shows its own Pause and Stop
 (`PhoneHikePlanHeader.kt`, `phoneHikeStartState`).
 
@@ -140,8 +151,9 @@ or elevation gain). Create adds a one-hiker trip with those dated days and the a
 Trip Plan, then splits the GPX using the saved preference, just as when loading one GPX for a whole trip
 (`TripPlanViewModel.createTripFromRoute`), then opens its Trip tab. A failure is shown under the chip.
 
-The weather icon shows when the loaded forecasts were fetched (the oldest of them) as a clock time under the cloud,
-with the weekday added when it is not today, and in the error colour when an older saved forecast is shown; the
+The weather icon shows when the loaded forecasts were fetched (the oldest of them) under the cloud: the clock time
+today, only the weekday within the last week, else the day and month, so it always fits under the icon
+(`phoneHikeWeatherUpdatedLabel`); in the error colour when an older saved forecast is shown; the
 footer keeps the full date and time with the Open-Meteo credit.
 
 Weather-colored GPX is deferred. A future implementation can derive contiguous route-distance

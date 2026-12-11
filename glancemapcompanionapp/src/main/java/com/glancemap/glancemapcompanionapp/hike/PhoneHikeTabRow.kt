@@ -14,6 +14,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ClearAll
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.EditCalendar
@@ -21,9 +22,12 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Tab
 import androidx.compose.material.icons.filled.UploadFile
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -38,6 +42,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -45,8 +52,9 @@ import com.glancemap.glancemapcompanionapp.R
 
 /**
  * The Hike panel's first row: one tab per open hike (Today's hike first, starred), each closable, a "+" menu
- * that decides whether a route opens as Today's hike or in a new tab, and a three-dot menu for the open tabs,
- * in the same place as the Library's list menu.
+ * that decides whether a route opens as Today's hike or in a new tab, and a three-dot menu, always shown in
+ * the same place as the Library's list menu: Make this Today's activity on a previewed route, the open trip's
+ * GPX and checkpoints on the map, and Close all tabs.
  */
 @Composable
 internal fun PhoneHikeTabRow(
@@ -106,7 +114,7 @@ internal fun PhoneHikeTabRow(
             }
         }
         AddMenu(actions)
-        if (ids.isNotEmpty()) TabOptionsMenu(onCloseAll = controller::requestCloseAllTabs)
+        TabOptionsMenu(controller, actions.tripOnMap)
     }
 }
 
@@ -200,22 +208,75 @@ private fun AddMenu(actions: PhoneHikeTabActions) {
     }
 }
 
-/** Actions on the open tabs; sized and placed like the Library's three-dot list menu. */
+/** The open activity's state, read here so the tab row stays short. */
 @Composable
-private fun TabOptionsMenu(onCloseAll: () -> Unit) {
+private fun TabOptionsMenu(
+    controller: PhoneHikeViewModel,
+    tripOnMap: PhoneHikeMapToggle?,
+) {
+    val ui by controller.state.collectAsStateWithLifecycle()
+    TabOptionsMenu(
+        TabOptions(
+            makeToday = ui.ready.takeIf { ui.data.previewSelected },
+            onMakeToday = controller::requestUseForToday,
+            tripOnMap = tripOnMap,
+            canCloseAll = ui.data.openRouteIds.isNotEmpty(),
+            onCloseAll = controller::requestCloseAllTabs,
+        ),
+    )
+}
+
+private class TabOptions(
+    /** Set while the tab only previews a route: making it Today's activity; disabled until it is ready. */
+    val makeToday: Boolean?,
+    val onMakeToday: () -> Unit,
+    val tripOnMap: PhoneHikeMapToggle?,
+    val canCloseAll: Boolean,
+    val onCloseAll: () -> Unit,
+)
+
+/** Actions on the open activity and tabs; sized and placed like the Library's three-dot list menu. */
+@Composable
+private fun TabOptionsMenu(options: TabOptions) {
     var expanded by remember { mutableStateOf(false) }
+    val choose = { action: () -> Unit ->
+        expanded = false
+        action()
+    }
     Box {
         IconButton(onClick = { expanded = true }, modifier = Modifier.size(40.dp).testTag("hike-tabs-options")) {
             Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.hike_tabs_options))
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            options.makeToday?.let { enabled ->
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.hike_use_today)) },
+                    leadingIcon = { Icon(Icons.Default.Star, null) },
+                    enabled = enabled,
+                    onClick = { choose(options.onMakeToday) },
+                    modifier = Modifier.testTag("hike-make-today"),
+                )
+            }
+            options.tripOnMap?.let { toggle ->
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.hike_trip_on_map)) },
+                    leadingIcon = {
+                        Icon(if (toggle.shown) Icons.Default.Visibility else Icons.Default.VisibilityOff, null)
+                    },
+                    trailingIcon = { if (toggle.shown) Icon(Icons.Default.Check, null) },
+                    onClick = { choose(toggle.onToggle) },
+                    modifier =
+                        Modifier.testTag("hike-trip-on-map").semantics {
+                            toggleableState = ToggleableState(toggle.shown)
+                        },
+                )
+            }
+            if (options.makeToday != null || options.tripOnMap != null) HorizontalDivider()
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.hike_close_all_tabs), color = MaterialTheme.colorScheme.error) },
                 leadingIcon = { Icon(Icons.Default.ClearAll, null, tint = MaterialTheme.colorScheme.error) },
-                onClick = {
-                    expanded = false
-                    onCloseAll()
-                },
+                enabled = options.canCloseAll,
+                onClick = { choose(options.onCloseAll) },
                 modifier = Modifier.testTag("hike-tabs-close-all"),
             )
         }

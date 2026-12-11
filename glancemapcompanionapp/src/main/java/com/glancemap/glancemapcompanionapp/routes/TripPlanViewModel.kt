@@ -20,6 +20,7 @@ import com.glancemap.glancemapcompanionapp.weather.OpenMeteoWeatherForecastProvi
 import com.glancemap.glancemapcompanionapp.weather.WeatherForecastLocation
 import com.glancemap.glancemapcompanionapp.weather.WeatherForecastRepository
 import com.glancemap.glancemapcompanionapp.weather.WeatherForecastSource
+import com.glancemap.glancemapcompanionapp.weather.hasValidatedInternet
 import com.glancemap.trailcore.geo.GeoPoint
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -688,15 +689,8 @@ class TripPlanViewModel internal constructor(
         forceRefresh: Boolean,
     ): TripDayWeatherSampleUi =
         try {
-            // A fresh forecast saved for a point this close (the Activity's, say) is the same weather: no request.
-            val result =
-                (if (forceRefresh) null else weatherForecastRepository.savedNear(target.location))
-                    ?.takeUnless { saved -> saved.source == WeatherForecastSource.STALE_CACHE }
-                    ?: weatherForecastRepository.forecast(
-                        location = target.location,
-                        forceRefresh = forceRefresh,
-                        requireHourlyForecast = true,
-                    )
+            // A forecast saved for a point this close (the Activity's, say) is the same weather.
+            val result = weatherForecastRepository.tripDayForecast(target.location, forceRefresh)
             val scheduledTime = target.plannedDateTime(day)
             TripDayWeatherSampleUi(
                 target = target,
@@ -782,6 +776,7 @@ internal fun tripPlanDependencies(application: Application): TripPlanDependencie
             WeatherForecastRepository(
                 provider = OpenMeteoWeatherForecastProvider(),
                 store = FileWeatherForecastStore(application),
+                isOnline = application::hasValidatedInternet,
             ),
         loadGeneralSettings = { PhoneGeneralSettingsPreferences(application).load() },
         texts =
