@@ -6,10 +6,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
@@ -35,6 +37,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.compass.phoneMapNorthIndicatorRotationDegrees
@@ -94,8 +97,7 @@ internal fun MapControls(
     val fullscreen = !state.toolbarVisible
     val toolbarHeight = if (state.toolbarVisible) LocalMapToolbarHeight.current else 0.dp
     Box(modifier = Modifier.fillMaxSize()) {
-        // The centre button and the full-screen button share one bottom anchor;
-        // with the toolbar hidden it clears the navigation bar itself.
+        // With the toolbar hidden the centre button clears the navigation bar itself.
         val bottomCenter =
             Modifier
                 .align(Alignment.BottomCenter)
@@ -130,19 +132,13 @@ internal fun MapControls(
                     bottomCenter.then(phoneMapGuardedBounds(PhoneMapGuardedControl.MODE)),
             )
         }
-        state.fullscreen?.takeIf { it.buttonShown }?.let { fullscreenState ->
-            PhoneMapFullscreenButton(
-                state = fullscreenState,
-                modifier =
-                    bottomCenter
-                        .offset(x = PHONE_MAP_FULLSCREEN_BUTTON_OFFSET)
-                        .then(phoneMapGuardedBounds(PhoneMapGuardedControl.FULLSCREEN)),
-            )
-        }
     }
 }
 
-/** North indicator above the zoom buttons, in the top end corner. */
+/**
+ * North indicator above the zoom buttons, in the top end corner, and the full-screen button below them. Controls
+ * that full screen hides leave their room, so the full-screen button is in the same place in and out of it.
+ */
 @Composable
 private fun BoxScope.PhoneMapTopEndControls(
     state: PhoneMapControlsState,
@@ -165,37 +161,86 @@ private fun BoxScope.PhoneMapTopEndControls(
         verticalArrangement = Arrangement.spacedBy(8.dp),
         horizontalAlignment = Alignment.End,
     ) {
-        if (state.northIndicatorVisible && mapSettings.showsInFullscreen(PhoneFullscreenControl.NORTH, fullscreen)) {
-            PhoneMapNorthIndicator(
-                mapBearingDegrees = state.camera.bearingDegrees,
-                compassHeadingDegrees = state.compassHeadingDegrees,
-                mapMode = state.mapMode,
-                modifier = phoneMapGuardedBounds(PhoneMapGuardedControl.NORTH),
-            )
-        }
-        val showZoom = mapSettings.showsInFullscreen(PhoneFullscreenControl.ZOOM, fullscreen)
-        if (showZoom && mapSettings.zoomButtonsMode != PhoneMapZoomButtonsMode.HIDE_BOTH) {
-            // Measured after the buttons, so it is the gap that gives way on a short map.
-            Spacer(Modifier.weight(1f, fill = false).phoneMapZoomGap())
-        }
-        if (showZoom) {
-            // Same spacing as the column around it, so wrapping the buttons for the guard moves nothing.
-            Column(
-                modifier = phoneMapGuardedBounds(PhoneMapGuardedControl.ZOOM),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                horizontalAlignment = Alignment.End,
-            ) {
-                PhoneMapZoomButtons(
-                    settings = mapSettings,
-                    onZoomIn = actions.onZoomIn,
-                    onZoomOut = actions.onZoomOut,
-                    tilt = state.tiltControl,
-                    zoomHold = state.zoomHold,
+        val keepsRoom = state.fullscreen?.buttonShown == true
+        if (state.northIndicatorVisible) {
+            if (mapSettings.showsInFullscreen(PhoneFullscreenControl.NORTH, fullscreen)) {
+                PhoneMapNorthIndicator(
+                    mapBearingDegrees = state.camera.bearingDegrees,
+                    compassHeadingDegrees = state.compassHeadingDegrees,
+                    mapMode = state.mapMode,
+                    modifier = phoneMapGuardedBounds(PhoneMapGuardedControl.NORTH),
                 )
+            } else if (keepsRoom) {
+                Spacer(Modifier.size(PHONE_MAP_NORTH_INDICATOR_SIZE))
             }
+        }
+        PhoneMapZoomControls(state, actions, keepsRoom)
+        state.fullscreen?.takeIf { it.buttonShown }?.let { fullscreenState ->
+            PhoneMapFullscreenButton(
+                state = fullscreenState,
+                // Its 40 dp disc lines up with the zoom buttons; the 48 dp touch target reaches past them.
+                modifier =
+                    Modifier
+                        .offset(x = PHONE_MAP_FULLSCREEN_TARGET_OVERHANG)
+                        .then(phoneMapGuardedBounds(PhoneMapGuardedControl.FULLSCREEN)),
+            )
         }
     }
 }
+
+/** The zoom pair and the 3D button below it; while full screen hides them, [keepsRoom] leaves their space. */
+@Composable
+private fun ColumnScope.PhoneMapZoomControls(
+    state: PhoneMapControlsState,
+    actions: PhoneMapControlsActions,
+    keepsRoom: Boolean,
+) {
+    val mapSettings = state.mapSettings
+    val showZoom = mapSettings.showsInFullscreen(PhoneFullscreenControl.ZOOM, !state.toolbarVisible)
+    if (!showZoom && !keepsRoom) return
+    if (mapSettings.zoomButtonsMode != PhoneMapZoomButtonsMode.HIDE_BOTH) {
+        // Measured after the buttons, so it is the gap that gives way on a short map.
+        Spacer(Modifier.weight(1f, fill = false).phoneMapZoomGap())
+    }
+    if (!showZoom) {
+        val tiltShown = state.tiltControl?.visible == true
+        Spacer(Modifier.height(phoneMapZoomControlsHeight(mapSettings.zoomButtonsMode, tiltShown)))
+        return
+    }
+    // Same spacing as the column around it, so wrapping the buttons for the guard moves nothing.
+    Column(
+        modifier = phoneMapGuardedBounds(PhoneMapGuardedControl.ZOOM),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalAlignment = Alignment.End,
+    ) {
+        PhoneMapZoomButtons(
+            settings = mapSettings,
+            onZoomIn = actions.onZoomIn,
+            onZoomOut = actions.onZoomOut,
+            tilt = state.tiltControl,
+            zoomHold = state.zoomHold,
+        )
+    }
+}
+
+/** The height [PhoneMapZoomButtons] takes: 40 dp buttons, 8 dp apart. */
+internal fun phoneMapZoomControlsHeight(
+    mode: PhoneMapZoomButtonsMode,
+    tiltShown: Boolean,
+): Dp {
+    val zoomButtons =
+        when (mode) {
+            PhoneMapZoomButtonsMode.BOTH -> 2
+            PhoneMapZoomButtonsMode.HIDE_PLUS -> 1
+            PhoneMapZoomButtonsMode.HIDE_BOTH -> 0
+        }
+    val buttons = zoomButtons + if (tiltShown) 1 else 0
+    return if (buttons == 0) 0.dp else PHONE_MAP_ROUND_BUTTON_SIZE * buttons + 8.dp * (buttons - 1)
+}
+
+private val PHONE_MAP_NORTH_INDICATOR_SIZE = 48.dp
+private val PHONE_MAP_ROUND_BUTTON_SIZE = 40.dp
+private val PHONE_MAP_FULLSCREEN_TARGET_OVERHANG = 4.dp
 
 /** Lowers the zoom pair so + sits just below where − used to be, or as far as a short map has room for. */
 private fun Modifier.phoneMapZoomGap(): Modifier =
@@ -235,7 +280,7 @@ private fun PhoneMapNorthIndicator(
         contentDescription = stringResource(R.string.map_north_indicator_content_description),
         modifier =
             modifier
-                .size(48.dp)
+                .size(PHONE_MAP_NORTH_INDICATOR_SIZE)
                 .rotate(phoneMapNorthIndicatorRotationDegrees(northBearing)),
     )
 }

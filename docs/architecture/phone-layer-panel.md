@@ -65,7 +65,9 @@ Tapping a map row opens a sheet with no title: a compact search pill on top, the
 names the side ("Search all maps" for A, "Search comparison maps" for B). The sheet opens on
 the tab of the map already in that slot, or on the only tab that has maps. Each tab lists its
 maps vertically, recently used first, with the selected one highlighted and checked. The sheet
-opens at half height and only goes full screen when the user drags its handle up. The search
+opens at half height whichever tab shows (its content fills the sheet, so a short Offline list no
+longer opens a shorter sheet that grows on Online) and only goes full screen when the user drags its
+handle up. The search
 shows whenever there is at least one map and looks in both tabs: while it holds text, the tabs
 hide and the matches show in an Offline group, then an Online group, with a clear button in the
 pill. For B on an offline base, the Offline tab starts with "Same map, different theme".
@@ -168,14 +170,16 @@ Two buttons have separate jobs:
 
 - **Layers header button** (`fullscreen_button_enabled`, off by default): only shows or hides the map button. It
   never enters full screen, and is a solid green disc while the map button is shown.
-- **Map button** (`PhoneMapFullscreenButton.kt`), just right of the centre (locate) button: a tap enters or leaves
+- **Map button** (`PhoneMapFullscreenButton.kt`), in the right-hand column below the zoom buttons and the 3D
+  button: a tap enters or leaves
   full screen and a long press switches auto mode (`fullscreen_auto_enabled`, also in Display settings), which an
   "A" badge marks. Leaving full screen keeps both the button and auto mode.
 
 Auto mode needs the map button: turning it on from either place shows the button, and hiding the button turns it
 off. Full screen always shows the button, even when entered by a map tap with the button hidden, so there is a way
-out. Both bottom buttons share one anchor that clears the navigation bar while the toolbar is hidden. The recording
-chip moves above the map button whenever it is shown (`PhoneMapVisibleArea.fullscreenButtonShown`).
+out. The controls full screen hides (north, zoom, 3D) leave their room, so the button stays in the same place in and
+out of full screen, and on a short map the gap above the zoom buttons gives way first. The bottom row is left to the
+centre button and the recording chip.
 
 In full screen the map button looks like the watch's map focus exit: a white icon on a dark disc that, after 3 s
 without a touch on the map, fades over 250 ms to a softly shadowed white icon at 60 %. Every map touch brings the

@@ -38,6 +38,7 @@ import com.glancemap.glancemapcompanionapp.gpxopen.PhoneGpxOpenWatch
 import com.glancemap.glancemapcompanionapp.gpxopen.phoneGpxOpenPois
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeGpxPickerHost
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeHeaderAction
+import com.glancemap.glancemapcompanionapp.hike.PhoneHikeMapToggle
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeStartAction
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeTabCallbacks
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeTodayInputs
@@ -645,6 +646,12 @@ internal fun FilePickerScreen(
                                     picker = gpxPicker,
                                     onImport = routeLibraryViewModel::importRoute,
                                     importing = routeLibraryUiState.isImporting,
+                                    tripOnMap =
+                                        tripTabId?.let {
+                                            PhoneHikeMapToggle(tripMap.shownOnMap) {
+                                                tripMap.shownOnMap = !tripMap.shownOnMap
+                                            }
+                                        },
                                 )
                             },
                             hikeContent = hikeContent@{

@@ -25,7 +25,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -40,13 +39,12 @@ import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapFullscreenHeaderButton
 import com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingPauseSource
 import com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingSessionStore
-import com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingSettingsPreferences
-import com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingSettingsState
 import com.glancemap.glancemapcompanionapp.map.recording.phoneRecordingActiveColor
 import com.glancemap.glancemapcompanionapp.map.recording.phoneRecordingChipStatus
 import com.glancemap.glancemapcompanionapp.map.recording.phoneRecordingPausedColor
 import com.glancemap.glancemapcompanionapp.map.recording.phoneRecordingPausedContentColor
 import com.glancemap.glancemapcompanionapp.map.recording.phoneRecordingStopAction
+import com.glancemap.glancemapcompanionapp.map.recording.rememberPhoneRecordingProfileSwitch
 import com.glancemap.glancemapcompanionapp.map.recording.rememberPhoneRecordingStartAction
 import com.glancemap.glancemapcompanionapp.map.recording.requestPhoneRecordingPauseOrResume
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
@@ -126,8 +124,7 @@ internal fun PhoneRecordingHeaderActions(
 ) {
     val context = LocalContext.current
     val recording by PhoneRecordingSessionStore.state.collectAsStateWithLifecycle()
-    val recordingSettings by PhoneRecordingSettingsState.state.collectAsStateWithLifecycle()
-    val preferences = remember(context) { PhoneRecordingSettingsPreferences(context) }
+    val switchProfile = rememberPhoneRecordingProfileSwitch({ settings }, onSettingsChanged)
     val start =
         rememberPhoneRecordingStartAction { granted ->
             if (!granted) Toast.makeText(context, R.string.phone_rec_status_permission, Toast.LENGTH_LONG).show()
@@ -141,11 +138,7 @@ internal fun PhoneRecordingHeaderActions(
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.weight(1f)) { PhoneRecordingStatusChip(recording.session) }
         PhoneRecordingActivityChip(hiking = hiking, enabled = !active) {
-            val next = if (hiking) PhoneActivityProfile.BIKE else PhoneActivityProfile.HIKE
-            onSettingsChanged(settings.copy(activityProfile = next))
-            PhoneRecordingSettingsState.publish(
-                preferences.applyGpsPreset(recordingSettings, next, recordingSettings.gpsUsageProfile),
-            )
+            switchProfile(if (hiking) PhoneActivityProfile.BIKE else PhoneActivityProfile.HIKE)
         }
         IconButton(enabled = !busy, onClick = {
             if (!active) {

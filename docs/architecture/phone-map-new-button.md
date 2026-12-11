@@ -8,7 +8,11 @@ Maps settings › Display › "Bottom bar: icons only" (off by default, `toolbar
 labels of Library, Layers, Hike and New and lowers the bar from 50 to 40 dp; each item keeps its label as
 its accessibility name. The bar watches this one setting itself (`MapToolBarIconsOnly.kt`).
 
-- **Record** starts a recording at once. During one, the tile shows its state (recording, paused,
+- **Record** opens the Record card (`PhoneRecordingStartCard.kt`) at the top of the map, in the full-width
+  place of result cards, with × to close it: a Hike | Bike switch, which changes the activity and its GPS preset
+  as the REC header does (`rememberPhoneRecordingProfileSwitch`); Settings, which opens General settings > REC
+  settings; and Start. Start and Settings close the card, and it hides once a recording runs. Its open flag lives
+  in `PhoneMapUiState.recordingStartOpen` and is not saved. During a recording, the tile shows its state (recording, paused,
   auto-paused, saving) in the recording colours and opens the recording panel instead. It never closes
   a recording panel that is already open.
 - **POI** opens the POI creation form.

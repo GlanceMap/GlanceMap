@@ -358,6 +358,8 @@ internal data class PhoneMapUiState(
     val contentVisibility: MapContentVisibility = MapContentVisibility(),
     val toolPanel: MapToolPanelState = MapToolPanelState(),
     val toolLauncherExpanded: Boolean = false,
+    /** The Record card opened from the New menu; not saved, so it never comes back after a restart. */
+    val recordingStartOpen: Boolean = false,
     val mapMode: PhoneMapMode = PhoneMapMode(),
     val cameraCommand: PhoneMapCameraCommand? = null,
     val nextCameraCommandId: Long = 1L,
