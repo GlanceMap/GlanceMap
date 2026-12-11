@@ -193,7 +193,8 @@ location turned on to see scan results.
 The GATT client, reconnect policy, connection status and heart-rate/battery decoding are compiled into
 both apps from `shared-ble-sensors/src/main/kotlin`, keeping the watch's package. Each app supplies an
 `ExternalSensorLogger` for its own diagnostics (`DebugTelemetry` on the watch, `PhoneDebugCapture` on
-the phone); the watch's Bluetooth behavior is unchanged.
+the phone); the watch's Bluetooth behavior is unchanged. Heart-rate sample lines carry only the sample
+count, never the BPM, because both apps' diagnostics can be shared.
 
 `PhoneExternalHeartRate` is application-owned and follows the session that `PhoneRecordingService`
 publishes. The strap is connected while the session is RECORDING (and while the Source page is open, so
@@ -204,7 +205,8 @@ that the location foreground service keeps alive. Readings use their receipt tim
 Readings go only to `PhoneRecordingHeartRateTracker`, which uses the shared time-weighted
 `RecordingHeartRateStatistics` (moved to `:trailcore`) with the strap as its single source. A pause or
 save closes the window at the session's pause time; readings outside RECORDING are ignored; a new
-generation starts empty. A GPS point carries the latest reading when it is within 15 seconds of the
+recording starts empty. A recording is identified by its generation and start time, because generations
+restart with each recording service while the tracker lives as long as the process. A GPS point carries the latest reading when it is within 15 seconds of the
 fix time, otherwise none. The saved summary takes average, maximum and covered seconds from the
 tracker and the last point's reading as current heart rate; the live dashboard's Average/Max tiles
 read the same figures. Heart rate does not feed calories, distance, elevation, GPS or auto-pause.

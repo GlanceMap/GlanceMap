@@ -48,4 +48,9 @@ class ExternalHeartRateClientTest {
     fun rejectsBatteryPercentageAboveOneHundred() {
         assertNull(ExternalHeartRateClient.decodeBatteryLevel(byteArrayOf(101)))
     }
+
+    @Test
+    fun sampleDiagnosticsCountReadingsWithoutTheHeartRate() {
+        assertEquals("event=sample count=30", externalHeartRateSampleLine(30))
+    }
 }

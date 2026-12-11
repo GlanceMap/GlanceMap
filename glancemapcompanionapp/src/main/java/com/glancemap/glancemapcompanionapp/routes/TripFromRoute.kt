@@ -24,6 +24,7 @@ internal fun tripUpdateForRoute(
         people = 1,
         notes = null,
         defaultStartTime = startTime,
+        defaultBreakMinutes = TRIP_DEFAULT_BREAK_MINUTES,
         stageSplit = stageSplit,
     )
 

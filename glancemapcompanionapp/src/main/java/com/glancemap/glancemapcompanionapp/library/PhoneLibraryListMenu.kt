@@ -3,12 +3,15 @@ package com.glancemap.glancemapcompanionapp.library
 import android.content.Context
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckBox
 import androidx.compose.material.icons.filled.DoneAll
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Visibility
@@ -34,6 +37,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsPanelActions
@@ -232,28 +238,45 @@ private fun LibraryVisibilityMenuItems(
     )
 }
 
+/** One row with the current order; tapping it lists the orders in place. Collapsed again when the menu reopens. */
 @Composable
 private fun LibrarySortMenuItems(
     filter: PhoneLibraryFilter,
     browser: PhoneLibraryBrowserPresentation,
     close: (() -> Unit) -> () -> Unit,
 ) {
+    var choosing by remember { mutableStateOf(false) }
+    val expansion =
+        stringResource(if (choosing) R.string.settings_section_expanded else R.string.settings_section_collapsed)
     val routes = filter == PhoneLibraryFilter.GPX
     // Online maps are a fixed carousel; only the offline maps below it follow the chosen order.
     val title =
         if (filter == PhoneLibraryFilter.MAPS) R.string.library_sort_offline_maps_by else R.string.library_sort_by
     DropdownMenuItem(
-        text = { Text(stringResource(title), style = MaterialTheme.typography.labelMedium) },
+        text = {
+            Column {
+                Text(stringResource(title))
+                Text(
+                    stringResource(browser.sort.label),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        },
         leadingIcon = { Icon(Icons.AutoMirrored.Filled.Sort, contentDescription = null) },
-        onClick = {},
-        enabled = false,
+        trailingIcon = {
+            Icon(if (choosing) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, contentDescription = null)
+        },
+        onClick = { choosing = !choosing },
+        modifier = Modifier.testTag("library-sort").semantics { stateDescription = expansion },
     )
+    if (!choosing) return
     PhoneLibrarySort.entries.filter { routes || !it.routeStat }.forEach { sort ->
         DropdownMenuItem(
             text = { Text(stringResource(sort.label)) },
             leadingIcon = { if (sort == browser.sort) Icon(Icons.Filled.Check, contentDescription = null) },
             onClick = close { browser.onSort(sort) },
-            modifier = Modifier.testTag("library-sort-${sort.name}"),
+            modifier = Modifier.testTag("library-sort-${sort.name}").semantics { selected = sort == browser.sort },
         )
     }
 }

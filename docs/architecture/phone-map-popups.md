@@ -19,7 +19,7 @@ status bar, so they clear the menu, search and compass row and end above the zoo
 landscape) the zoom buttons move up to stay on screen, so a card can cover them while it is open. Bottom prompt cards keep 120 dp clear
 of the bottom edge (plus the navigation bar) so they never cover the toolbar or the mode button.
 Prompts pick one of three places (`PhoneMapPromptPosition`): above the toolbar; small below the top controls
-(weather point, measure); or full width below them like result cards (Add POI), with the close button in the
+(weather point); or full width below them like result cards (Add POI), with the close button in the
 header, the hint on its own line so it is never cut, and one wide primary button.
 Fullscreen mode hides the toolbar on a map tap. Controls left out of its visible list hide with the
 toolbar. While they are hidden, a map tap that opens a popup shows only that popup and the controls stay
@@ -144,7 +144,8 @@ inspection settings change.
 
 The centre pointer (`PhoneMapPointerOverlay.kt`) is a 32 dp fine cross: four thin dark slate arms and a
 small open ring in the app green at the middle, all over a white casing so it stays legible on light and
-dark maps. The open centre leaves the exact point visible.
+dark maps. The open centre leaves the exact point visible. 2D and 3D show it once the map is moved away from
+your location. In 3D it reads the ground drawn under it, so a ridge in front of the camera's target counts.
 
 ## Live metric chips
 
@@ -213,4 +214,6 @@ Every drawn GPX track, the live route preview included, has a green S marker on 
 E marker on its last, as on the watch (`PhoneMapGpxEndpoints.kt`). The live recording and the route tools
 preview, which has its own A, B and destination markers, get none. A start picked on the map shows the same
 S marker while live distance or live routing is on, so the user can check where the tap landed. These
-markers go under the other selection markers.
+markers go under the other selection markers. While a trip is open in the Trip tab, its own start, night and
+finish markers replace them, also on the trip's day files in the Library: a saved track gets no S or E within
+25 m of a place where one of the trip's days starts or ends.

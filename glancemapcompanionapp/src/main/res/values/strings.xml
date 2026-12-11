@@ -1281,7 +1281,7 @@
     <string name="phone_welcome_new">Record, draw a route, or save a place.</string>
     <string name="phone_welcome_side_menu">Side menu</string>
     <string name="phone_welcome_menu">Tap the top-left menu for watch tools, planning, Live Tracking, and settings.</string>
-    <string name="phone_welcome_open_map">Open map</string>
+    <string name="phone_welcome_start">Start exploring</string>
     <string name="quick_guide_dialog_title_transfer">Send to Watch Guide</string>
     <string name="quick_guide_dialog_title_live_tracking">Live Tracking</string>
     <string name="quick_guide_dialog_title_map_legend">Map Legend Guide</string>
@@ -2011,7 +2011,10 @@
     <string name="map_layer_shortcuts_hidden">Hidden</string>
     <string name="map_layer_selected">Selected</string>
     <string name="map_measure_hint_title">Measure a distance</string>
-    <string name="map_measure_hint">Hold two fingers on the map. Drag either point to adjust.</string>
+    <string name="map_measure_hint_hold">Hold two fingers</string>
+    <string name="map_measure_hint_hold_detail">place both points</string>
+    <string name="map_measure_hint_drag">Drag a point</string>
+    <string name="map_measure_hint_drag_detail">adjust the distance</string>
     <string name="map_measure_hint_got_it">Got it</string>
     <string name="map_layer_theme_open">Change theme</string>
     <string name="map_layer_advanced_overlays">Advanced overlays</string>

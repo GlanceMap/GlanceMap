@@ -7,6 +7,9 @@ import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapMode
 import com.glancemap.glancemapcompanionapp.map.controls.phoneMapLiveMetrics
 import com.glancemap.glancemapcompanionapp.map.location.PhoneMapLocation
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapLiveMetricsPosition
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapMeasureHint
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapMeasureInput
+import com.glancemap.glancemapcompanionapp.map.measure.phoneMapDistanceMeasurementCard
 import com.glancemap.glancemapcompanionapp.map.overlays.PhoneMapCommonOverlayActions
 import com.glancemap.glancemapcompanionapp.map.overlays.PhoneMapCommonOverlayState
 import com.glancemap.glancemapcompanionapp.map.overlays.PhoneMapCommonOverlays
@@ -27,6 +30,15 @@ internal data class PhoneMapTerrainOverlaysState(
     val locationMessage: Int?,
     val selection: PhoneMapSelectionOverlayState,
     val poiDialogVisible: Boolean,
+    val measure: PhoneMapTerrainMeasureState? = null,
+)
+
+/** Measuring in 3D, and the elevation data its card reads. */
+internal data class PhoneMapTerrainMeasureState(
+    val input: PhoneMapMeasureInput,
+    val elevation: PhoneElevationRepository,
+    val onlineElevation: PhoneOnlineElevationRepository,
+    val terrainDataVersion: Long,
 )
 
 @Composable
@@ -38,6 +50,7 @@ internal fun BoxScope.PhoneMapTerrainOverlays(
     poiSheet: @Composable () -> Unit,
 ) {
     PhoneMapCommonOverlays(state.common, commonActions)
+    state.measure?.let { PhoneMapTerrainMeasureOverlays(it, state) }
     phoneMapLiveMetrics(
         location = state.location,
         elevationMeters = state.elevationMeters,
@@ -49,6 +62,30 @@ internal fun BoxScope.PhoneMapTerrainOverlays(
     state.locationMessage?.let { messageResource ->
         PhoneMapNotice(message = stringResource(messageResource), onDismiss = onDismissLocation)
     }
-    PhoneMapSelectionOverlays(state.selection, selectionActions)
+    PhoneMapSelectionOverlays(
+        state.selection.copy(detachedFromLocation = state.mapMode.isDetachedFromLocation),
+        selectionActions,
+    )
     if (state.poiDialogVisible) poiSheet()
+}
+
+@Composable
+private fun BoxScope.PhoneMapTerrainMeasureOverlays(
+    measure: PhoneMapTerrainMeasureState,
+    state: PhoneMapTerrainOverlaysState,
+) {
+    measure.input.measurement?.let { measurement ->
+        phoneMapDistanceMeasurementCard(
+            measurement = measurement,
+            elevationRepository = measure.elevation,
+            terrainDataVersion = measure.terrainDataVersion,
+            isMetric = state.isMetric,
+            onClear = measure.input::clear,
+            onlineElevationRepository = measure.onlineElevation.takeIf { state.mapSettings.onlineElevationEnabled },
+        )
+    }
+    PhoneMapMeasureHint(
+        enabled = state.mapSettings.distanceMeasurementEnabled,
+        hasMeasurement = measure.input.measurement != null,
+    )
 }

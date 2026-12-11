@@ -17,7 +17,6 @@ import android.location.Location
 import android.location.LocationManager
 import android.os.Build
 import android.os.IBinder
-import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
 import android.os.VibrationEffect
@@ -36,9 +35,6 @@ import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRepository
 import com.glancemap.trailcore.guidance.*
 import com.glancemap.trailcore.recording.*
 import com.google.android.gms.location.CurrentLocationRequest
-import com.google.android.gms.location.LocationCallback
-import com.google.android.gms.location.LocationRequest
-import com.google.android.gms.location.LocationResult
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import com.google.android.gms.tasks.CancellationTokenSource
@@ -56,9 +52,7 @@ import java.util.concurrent.atomic.AtomicLong
 import kotlin.math.max
 
 private data class PhoneRecordingLocationBatch(
-    val generation: Long,
-    val intervalMillis: Long,
-    val deliveryIntervalMillis: Long,
+    val delivery: PhoneLocationDelivery,
     val locations: List<Location>,
 )
 
@@ -182,7 +176,15 @@ internal class PhoneRecordingService :
             ),
         )
     private val vibrator get() = guidanceCues.vibrator
-    private var locationCallback: LocationCallback? = null
+    private val locationSubscription: PhoneLocationSubscription<Location> =
+        PhoneLocationSubscription(
+            fixElapsedMillis = { it.elapsedRealtimeNanos / NANOS_PER_MILLISECOND },
+            nowElapsedMillis = SystemClock::elapsedRealtime,
+            onFixes = ::queueLocations,
+            register = { request, connection ->
+                locationClient.registerPhoneLocation(request, connection) { onLocationRequestFailed(connection) }
+            },
+        )
     private var guidanceRoute by guidanceRuntime::guidanceRoute
     private var guidanceLastFixElapsedRealtimeMillis by guidanceRuntime::guidanceLastFixElapsedRealtimeMillis
     private var guidanceLocationExpiryJob by guidanceRuntime::guidanceLocationExpiryJob
@@ -281,15 +283,15 @@ internal class PhoneRecordingService :
         serviceScope.launch {
             for (batch in locationBatchQueue) {
                 locationLock.withLock {
-                    if (batch.generation != activeLocationGeneration) {
+                    if (batch.delivery.generation != activeLocationGeneration) {
                         counters = counters.copy(obsolete = counters.obsolete + batch.locations.size)
                     } else {
                         batch.locations.forEach { location ->
                             processLocation(
                                 location,
-                                batch.generation,
-                                batch.intervalMillis,
-                                deliveryIntervalMillis = batch.deliveryIntervalMillis,
+                                batch.delivery.generation,
+                                batch.delivery.recordingIntervalMillis,
+                                deliveryIntervalMillis = batch.delivery.deliveryIntervalMillis,
                             )
                         }
                     }
@@ -377,6 +379,7 @@ internal class PhoneRecordingService :
                             guidance.guidance?.mode != TrailGuidanceMode.FINISHED
                         ) {
                             logEvent("event=guidance_location_retry")
+                            locationSubscription.disconnect()
                             startLocationUpdates()
                         }
                     }
@@ -877,7 +880,7 @@ internal class PhoneRecordingService :
     }
 
     /** Takes the settings a running recording may change; see [PhoneRecordingSettings.withLiveRecordingSettings]. */
-    private fun applyLiveSettings(edited: PhoneRecordingSettings) {
+    private suspend fun applyLiveSettings(edited: PhoneRecordingSettings) {
         val current = PhoneRecordingSessionStore.state.value
         val updated = settings.withLiveRecordingSettings(edited)
         if (!current.session.isActive || updated == settings) return
@@ -886,7 +889,7 @@ internal class PhoneRecordingService :
         publish(current.copy(settings = updated))
         if (autoPauseChanged) autoPause.onModeChanged(PhoneRecordingSessionStore.state.value)
         startTimeVibrationTimer()
-        persistDraftSoon()
+        persistDraftNow() // A recovered recording must not go back to the settings before this change.
         recordPhoneRecordingSettings(updated, profile, reason = "changed")
     }
 
@@ -986,69 +989,54 @@ internal class PhoneRecordingService :
         val oldGeneration = callbackGeneration.incrementAndGet()
         activeLocationGeneration = oldGeneration
         PhoneSharedLocationStore.start(sharedLocationOwner, oldGeneration, deliveryIntervalMillis)
-        locationCallback?.let(locationClient::removeLocationUpdates)
-        val callback =
-            object : LocationCallback() {
-                override fun onLocationResult(result: LocationResult) {
-                    val locations =
-                        orderRecordingFixBatch(result.locations) { location -> location.elapsedRealtimeNanos }
-                    locations.lastOrNull()?.let {
-                        PhoneSharedLocationStore.offer(
-                            sharedLocationOwner,
-                            oldGeneration,
-                            it,
-                        )
-                    }
-                    locationBatchQueue.trySend(
-                        PhoneRecordingLocationBatch(
-                            generation = oldGeneration,
-                            intervalMillis = recordingIntervalMillis,
-                            deliveryIntervalMillis = deliveryIntervalMillis,
-                            locations = locations,
-                        ),
+        locationDeliveryIntervalMillis = deliveryIntervalMillis
+        guidanceRuntime.scheduleGuidanceLocationExpiry(oldGeneration, deliveryIntervalMillis)
+        val registered =
+            try {
+                locationSubscription.update(
+                    PhoneLocationRequest(intervalMillis, batchDelayMillis),
+                    PhoneLocationDelivery(oldGeneration, recordingIntervalMillis, deliveryIntervalMillis),
+                    keepWithinMillis =
+                        phoneGuidanceFixMaxAgeMillis(deliveryIntervalMillis).takeIf { guidanceNeedsLocation },
+                )
+            } catch (_: SecurityException) {
+                logEvent("event=location_provider_failed category=permission")
+                stopLocationUpdates("permission")
+                publishLocationFailure(
+                    recordingMessage = PhoneRecordingMessage.PERMISSION_REQUIRED,
+                    guidanceMessage = PhoneGuidanceMessage.PERMISSION_REQUIRED,
+                )
+                return
+            }
+        publish(PhoneRecordingSessionStore.state.value)
+        logEvent(
+            "location_subscription_${if (registered) "started" else "kept"} generation=$oldGeneration " +
+                "interval_ms=$intervalMillis screen_on=$screenIsOn",
+        )
+        gnssMonitor.onLocationUpdatesChanged(active = true)
+    }
+
+    private fun queueLocations(
+        delivery: PhoneLocationDelivery,
+        locations: List<Location>,
+    ) {
+        PhoneSharedLocationStore.offer(sharedLocationOwner, delivery.generation, locations.last())
+        locationBatchQueue.trySend(PhoneRecordingLocationBatch(delivery, locations))
+    }
+
+    private fun onLocationRequestFailed(connection: PhoneLocationSubscription.Connection<Location>) {
+        serviceScope.launch {
+            locationLock.withLock {
+                if (locationSubscription.isCurrent(connection)) {
+                    logEvent("event=location_provider_failed category=request_updates")
+                    stopLocationUpdates("provider_failure")
+                    publishLocationFailure(
+                        recordingMessage = PhoneRecordingMessage.LOCATION_UNAVAILABLE,
+                        guidanceMessage = PhoneGuidanceMessage.GPS_UNAVAILABLE,
                     )
                 }
             }
-        locationCallback = callback
-        locationDeliveryIntervalMillis = deliveryIntervalMillis
-        guidanceRuntime.scheduleGuidanceLocationExpiry(oldGeneration, deliveryIntervalMillis)
-        publish(PhoneRecordingSessionStore.state.value)
-        try {
-            locationClient
-                .requestLocationUpdates(
-                    LocationRequest
-                        .Builder(Priority.PRIORITY_HIGH_ACCURACY, intervalMillis)
-                        .setMinUpdateIntervalMillis(max(MIN_LOCATION_INTERVAL_MILLIS, intervalMillis / 2L))
-                        .setMaxUpdateDelayMillis(batchDelayMillis)
-                        .build(),
-                    callback,
-                    Looper.getMainLooper(),
-                ).addOnFailureListener {
-                    serviceScope.launch {
-                        locationLock.withLock {
-                            if (activeLocationGeneration == oldGeneration) {
-                                logEvent("event=location_provider_failed category=request_updates")
-                                stopLocationUpdates("provider_failure")
-                                publishLocationFailure(
-                                    recordingMessage = PhoneRecordingMessage.LOCATION_UNAVAILABLE,
-                                    guidanceMessage = PhoneGuidanceMessage.GPS_UNAVAILABLE,
-                                )
-                            }
-                        }
-                    }
-                }
-        } catch (_: SecurityException) {
-            logEvent("event=location_provider_failed category=permission")
-            stopLocationUpdates("permission")
-            publishLocationFailure(
-                recordingMessage = PhoneRecordingMessage.PERMISSION_REQUIRED,
-                guidanceMessage = PhoneGuidanceMessage.PERMISSION_REQUIRED,
-            )
         }
-        logEvent(
-            "location_subscription_started generation=$oldGeneration interval_ms=$intervalMillis screen_on=$screenIsOn",
-        )
-        gnssMonitor.onLocationUpdatesChanged(active = true)
     }
 
     private fun publishLocationFailure(
@@ -1459,8 +1447,7 @@ internal class PhoneRecordingService :
         val generation = callbackGeneration.incrementAndGet()
         activeLocationGeneration = generation
         PhoneSharedLocationStore.stop(sharedLocationOwner, previousGeneration)
-        locationCallback?.let { callback -> runCatching { locationClient.removeLocationUpdates(callback) } }
-        locationCallback = null
+        locationSubscription.disconnect()
         gnssMonitor.onLocationUpdatesChanged(active = false)
         publish(PhoneRecordingSessionStore.state.value)
         logEvent("location_subscription_stopped generation=$generation reason=$reason")
@@ -1470,8 +1457,9 @@ internal class PhoneRecordingService :
         val previousPhase = PhoneRecordingSessionStore.state.value.session.phase
         val published =
             state.copy(
-                locationUpdatesActive = locationCallback != null,
-                locationIntervalMillis = locationDeliveryIntervalMillis.takeIf { locationCallback != null && it > 0L },
+                locationUpdatesActive = locationSubscription.isConnected,
+                locationIntervalMillis =
+                    locationDeliveryIntervalMillis.takeIf { locationSubscription.isConnected && it > 0L },
             )
         PhoneRecordingSessionStore.publish(published)
         updateNotificationIfActive(published)
@@ -1688,7 +1676,6 @@ internal class PhoneRecordingService :
         private const val NOTIFICATION_ID = 4203
         private const val DRAFT_PERSIST_DELAY_MILLIS = 30_000L
         private const val DIAGNOSTIC_SUMMARY_INTERVAL_MILLIS = 30_000L
-        private const val MIN_LOCATION_INTERVAL_MILLIS = 1_000L
         private const val MIN_ACCEPT_INTERVAL_MILLIS = 850L
         private const val SAMPLE_INTERVAL_TOLERANCE_MILLIS = 500L
         private const val MIN_CONTINUITY_GAP_MILLIS = 15_000L

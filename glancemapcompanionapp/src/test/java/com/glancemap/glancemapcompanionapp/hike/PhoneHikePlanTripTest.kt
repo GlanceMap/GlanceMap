@@ -36,6 +36,7 @@ class PhoneHikePlanTripTest {
                 val trip = index.trips.single { it.id == index.selectedTripId }
                 assertEquals("Tour", trip.name)
                 assertEquals("08:00", trip.defaultStartTime)
+                assertEquals(60, trip.defaultBreakMinutes)
                 assertEquals(TripStageSplit.DISTANCE, trip.stageSplit)
                 val days = index.days.filter { it.tripId == trip.id }
                 assertEquals(listOf("2026-11-29", "2026-11-30", "2026-12-01"), days.map { it.plannedDate })

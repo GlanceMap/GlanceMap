@@ -121,6 +121,34 @@ internal fun List<PoiSqlitePoint>.tripPoiContentKey(): String {
     return parts.joinToString(";")
 }
 
+internal const val TRIP_POI_COMMENT = "Trip nights"
+internal const val TRIP_POI_WRITER = "glancemap-phone"
+
+/** The POI file metadata entry holding the id of the trip that wrote the file. */
+internal const val TRIP_POI_OWNER_KEY = "glancemap_trip_id"
+
+/**
+ * Whether a POI file found under a trip's linked name is the one that trip wrote, judged by the file's own
+ * [metadata]. Files written before the owner was stored must be trip nights holding what the link last saved. An
+ * interrupted write saved no [contentKey], so there the trip nights mark is enough.
+ */
+internal fun isTripPoiFile(
+    tripId: String,
+    contentKey: String?,
+    metadata: Map<String, String>,
+    fileContentKey: () -> String?,
+): Boolean {
+    val owner = metadata[TRIP_POI_OWNER_KEY]
+    return when {
+        owner != null -> owner == tripId
+        metadata["comment"] != TRIP_POI_COMMENT || metadata["writer"] != TRIP_POI_WRITER -> false
+        else -> contentKey == null || fileContentKey() == contentKey.asStoredPoiText()
+    }
+}
+
+/** POI files keep each tag on one line, so a stop name with a line break reads back with a space. */
+private fun String.asStoredPoiText(): String = replace('\n', ' ').replace('\r', ' ').replace('\u0000', ' ')
+
 /** Full GPX files the map shows again: no remaining trip still cuts its days from them. */
 internal fun tripSourcesToShow(
     released: Collection<String>,

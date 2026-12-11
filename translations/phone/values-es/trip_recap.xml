@@ -192,6 +192,7 @@
     <string name="trip_rebalance_confirm">Reequilibrar</string>
 
     <string name="trip_rebalance_message">Vuelve a repartir por igual los días que aún no están hechos. Los días hechos y las noches reservadas se quedan donde están. Las demás noches pueden moverse y se marcarán para revisarlas.</string>
+    <string name="trip_rebalance_left_out">Días sin ruta que no se pueden incluir: %1$s. Las noches o los días hechos contiguos son fijos.</string>
 
     <string name="trip_tab_zoom_in">Ampliar el perfil</string>
     <string name="trip_tab_zoom_out">Reducir el perfil</string>

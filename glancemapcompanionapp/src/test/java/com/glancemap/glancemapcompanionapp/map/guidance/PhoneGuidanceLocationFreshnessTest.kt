@@ -36,6 +36,24 @@ class PhoneGuidanceLocationFreshnessTest {
     }
 
     @Test
+    fun lateFixesKeepGuidanceButAreTooOldToActOn() {
+        fun age(
+            ageMillis: Long,
+            intervalMillis: Long = 3_000L,
+        ) = phoneGuidanceLocationFreshness(100_000L - ageMillis, 100_000L, intervalMillis)
+
+        assertEquals(PhoneGuidanceLocationFreshness.FRESH, age(6_000L))
+        // The gaps a Samsung SM-G892A delivered for a 3-second request.
+        listOf(6_600L, 8_200L, 12_000L).forEach { assertEquals(PhoneGuidanceLocationFreshness.LATE, age(it)) }
+        assertEquals(PhoneGuidanceLocationFreshness.LOST, age(12_001L))
+        assertEquals(PhoneGuidanceLocationFreshness.LOST, age(-1L))
+        assertEquals(PhoneGuidanceLocationFreshness.LOST, phoneGuidanceLocationFreshness(null, 100_000L, 3_000L))
+        // Slow requests already allow longer gaps and keep the shared limit.
+        assertEquals(PhoneGuidanceLocationFreshness.FRESH, age(20_000L, intervalMillis = 10_000L))
+        assertEquals(PhoneGuidanceLocationFreshness.LOST, age(20_001L, intervalMillis = 10_000L))
+    }
+
+    @Test
     fun missingCallbacksClearTheStaleManeuverButKeepProgress() =
         runTest {
             val session =
@@ -67,7 +85,7 @@ class PhoneGuidanceLocationFreshnessTest {
                 ui = ui.withLocationUnavailable(PhoneGuidanceMessage.GPS_UNAVAILABLE)
             }
             runCurrent()
-            advanceTimeBy(6_000L)
+            advanceTimeBy(12_000L)
             runCurrent()
             assertEquals(PhoneGuidanceMessage.ACTIVE, ui.message)
 
@@ -123,7 +141,7 @@ class PhoneGuidanceLocationFreshnessTest {
 
             val previous = schedule()
             runCurrent()
-            advanceTimeBy(5_000L)
+            advanceTimeBy(11_000L)
             previous.cancel()
             schedule()
             runCurrent()

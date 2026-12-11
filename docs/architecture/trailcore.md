@@ -131,10 +131,11 @@ the panel; stop stays there. While the full-screen button is on the map the chip
 it, and above the comparison slider when it shows, since both do not fit beside the centre button.
 During a recording, only auto-pause and progress vibration can be changed in REC settings; the
 service takes them from `PhoneRecordingSettingsState` (`PhoneRecordingSettings.withLiveRecordingSettings`)
-and saves them in the draft. GPS timing, smoothing and the elevation source stay as the recording
+and saves them in the draft at once, so a recovered recording keeps them. GPS timing, smoothing and the elevation source stay as the recording
 started, because the track and elevation depend on them. Turning auto-pause off while auto-paused
 resumes at once, since GPS no longer watches for movement then; turning it on starts a new stop
-window. Phone diagnostics log the settings a recording runs with (`recording_settings` lines at
+window. During a manual pause the recording stays paused: turning auto-pause on starts GPS to watch for
+movement, and turning it off stops GPS unless guidance needs it. Phone diagnostics log the settings a recording runs with (`recording_settings` lines at
 start, recovery and each change, and a "Recording settings" section). With auto-pause on, the stop
 check logs bounded `auto_pause_evidence` lines (reason counts, window restarts, stop-window length,
 distance to the last saved point and to the stop anchor, radius, accuracy and speed), at most every

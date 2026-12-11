@@ -379,6 +379,7 @@
 
 
     <string name="trip_rebalance_message">Verteilt die noch nicht erledigten Tage wieder gleichmäßig. Erledigte Tage und gebuchte Nächte bleiben, wo sie sind. Andere Nächte können sich verschieben und werden zur Überprüfung markiert.</string>
+    <string name="trip_rebalance_left_out">Tage ohne Route, die nicht einbezogen werden können: %1$s. Die Nächte oder erledigten Tage daneben sind fest.</string>
 
 
 

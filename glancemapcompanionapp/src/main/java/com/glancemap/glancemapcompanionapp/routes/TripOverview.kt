@@ -1,5 +1,6 @@
 package com.glancemap.glancemapcompanionapp.routes
 
+import com.glancemap.glancemapcompanionapp.map.gpx.PHONE_MAP_TRIP_OVERLAY_PREFIX
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxOverlay
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapRouteBounds
@@ -30,8 +31,10 @@ internal data class TripOverviewMapLayer(
     val follow: PhoneMapCoordinate? = null,
     /** Set by Plan on map: the camera fits this box instead of moving to [focus]. */
     val fitBounds: PhoneMapRouteBounds? = null,
+    /** An S where the trip starts, and where a day starts away from the previous day's finish. */
+    val startMarkers: List<PhoneMapPointSelectionMarker> = emptyList(),
 ) {
-    val markers: List<PhoneMapPointSelectionMarker> get() = dayMarkers.map { it.second }
+    val markers: List<PhoneMapPointSelectionMarker> get() = startMarkers + dayMarkers.map { it.second }
 
     /** The same layer with one night drawn, and followed, where it is being dragged to; the GPX overlays stay. */
     fun withNightAt(preview: TripNightPreview?): TripOverviewMapLayer =
@@ -109,7 +112,7 @@ internal fun List<TripOverviewStage>.tripMapLayer(selectedDayId: String?): TripO
         hikes.map { stage ->
             val selected = stage.day.id == selectedDayId
             PhoneMapGpxOverlay(
-                id = "trip/${stage.day.id}",
+                id = "$PHONE_MAP_TRIP_OVERLAY_PREFIX${stage.day.id}",
                 displayName = stage.day.name ?: requireNotNull(stage.ui).route.displayName,
                 segments = listOf(PhoneMapRouteSegment(requireNotNull(stage.ui).mapPoints)),
                 settings =
@@ -123,23 +126,18 @@ internal fun List<TripOverviewStage>.tripMapLayer(selectedDayId: String?): TripO
                     ).normalized(),
             )
         }
-    // Every hiking day but the last ends at a night, drawn as the profile's moon; the trip's finish is a
-    // numbered disc. Both take the day's stage colour.
+    // Every hiking day but the last ends at a numbered night, drawn as the profile's moon in the day's colour.
     val markers =
         hikes.mapIndexed { index, stage ->
             val finish = requireNotNull(stage.ui).mapPoints.last().toCoordinate()
             stage.day.id to
                 if (index == hikes.lastIndex) {
-                    PhoneMapPointSelectionMarker(
-                        PhoneMapPointSelectionMarkerKind.ROUTE_END,
-                        finish,
-                        label = stage.day.dayNumber.toString(),
-                        colorArgb = stage.colorArgb,
-                    )
+                    PhoneMapPointSelectionMarker(PhoneMapPointSelectionMarkerKind.TRACK_END, finish)
                 } else {
                     PhoneMapPointSelectionMarker(
                         PhoneMapPointSelectionMarkerKind.NIGHT,
                         finish,
+                        label = nightLabel(stage),
                         colorArgb = stage.colorArgb,
                     )
                 }
@@ -148,6 +146,7 @@ internal fun List<TripOverviewStage>.tripMapLayer(selectedDayId: String?): TripO
     return TripOverviewMapLayer(
         overlays = overlays,
         dayMarkers = markers,
+        startMarkers = hikes.startMarkers(),
         focus =
             focusStage
                 ?.ui
@@ -157,6 +156,22 @@ internal fun List<TripOverviewStage>.tripMapLayer(selectedDayId: String?): TripO
         focusKey = focusStage?.day?.id,
     )
 }
+
+/** The day whose night is spent here, or "2–3" when days off right after it add nights at the same place. */
+private fun List<TripOverviewStage>.nightLabel(stage: TripOverviewStage): String {
+    val first = stage.day.dayNumber
+    val last = first + drop(indexOf(stage) + 1).takeWhile { it.day.isRestDay }.size
+    return if (last == first) "$first" else "$first–$last"
+}
+
+private fun List<TripOverviewStage>.startMarkers(): List<PhoneMapPointSelectionMarker> =
+    mapIndexedNotNull { index, stage ->
+        val start = requireNotNull(stage.ui).mapPoints.first()
+        val previousFinish = getOrNull(index - 1)?.ui?.mapPoints?.last()
+        start
+            .takeIf { previousFinish == null || haversineDistanceMeters(previousFinish, it) >= GAP_WARNING_METERS }
+            ?.let { PhoneMapPointSelectionMarker(PhoneMapPointSelectionMarkerKind.TRACK_START, it.toCoordinate()) }
+    }
 
 /**
  * Where a night dragged to [TripNightDrag.targetTripMeters] sits on the map: walked along the map sections

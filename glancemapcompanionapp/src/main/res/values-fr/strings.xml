@@ -665,7 +665,10 @@ Pourquoi cela serait utile :
     <string name="map_layer_shortcuts_hidden">Masqué</string>
     <string name="map_layer_selected">Sélectionné</string>
     <string name="map_measure_hint_title">Mesurer une distance</string>
-    <string name="map_measure_hint">Posez deux doigts sur la carte. Faites glisser l’un des points pour l’ajuster.</string>
+    <string name="map_measure_hint_hold">Maintenez deux doigts</string>
+    <string name="map_measure_hint_hold_detail">placer les deux points</string>
+    <string name="map_measure_hint_drag">Faites glisser un point</string>
+    <string name="map_measure_hint_drag_detail">ajuster la distance</string>
     <string name="map_measure_hint_got_it">Compris</string>
     <string name="map_layer_theme_open">Changer de thème</string>
     <string name="map_layer_advanced_overlays">Superpositions avancées</string>
@@ -2001,7 +2004,7 @@ Pourquoi cela serait utile :
     <string name="phone_welcome_new">Enregistrez, tracez un itinéraire ou enregistrez un lieu.</string>
     <string name="phone_welcome_side_menu">Menu latéral</string>
     <string name="phone_welcome_menu">Touchez le menu en haut à gauche pour les outils de la montre, la planification, le Suivi en direct et les paramètres.</string>
-    <string name="phone_welcome_open_map">Ouvrir la carte</string>
+    <string name="phone_welcome_start">Commencer à explorer</string>
     <string name="trip_plan_gusts_value">rafales %1$s</string>
     <string name="hike_time_zone_short">Fuseau horaire</string>
     <string name="hike_next_stop">Prochain arrêt</string>

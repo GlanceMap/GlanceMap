@@ -315,7 +315,7 @@ worked on:
   `LiveTrackingInfoDialogs`, `WhatsNewReleaseNotes`, `CancelTransferDialog`); each remaining dialog
   should follow once it is short enough to need no suppression. The quick guide has the Send to
   watch, Live Tracking and Map legend pages; the side menu's guide button opens the first-launch
-  `CompanionWelcomeSheet` instead. `FilePickerSections`, `FilePickerComponents` and `FilePickerSupport` hold page parts that feature packages now
+  `CompanionWelcomeDialog` instead. `FilePickerSections`, `FilePickerComponents` and `FilePickerSupport` hold page parts that feature packages now
   import (`SectionCard`, `PageScrollbar`, the Send to watch sections); they should move next to the
   page that uses them, or to one shared components file.
 - `CompanionMapScreen` is being split into owners for offline maps, selection, discovery and the
@@ -353,8 +353,9 @@ worked on:
   reasons and `auto_pause_evidence` lines are `PhoneRecordingAutoPauseEvidence.kt`. The mapping of a
   platform fix to the map fix and the preliminary track point is `PhoneRecordingFixMapping.kt`, and the
   settings diagnostics are `PhoneRecordingSettingsDiagnostics.kt`. The
-  auto-pause GPS cadence and the draft stay in the service. The location subscription stays in the service; the file may stay over the size limit
-  afterwards.
+  auto-pause GPS cadence and the draft stay in the service. The service decides what GPS it needs;
+  `PhoneLocationSubscription` owns the registration and keeps it when a guidance request is unchanged (see
+  `phone-live-tracking-location.md`). The file may stay over the size limit afterwards.
 - `LiveTrackingService` is being split the same way. Its cycle data types and the send/refinement
   helpers live in `LiveTrackingCycleModels.kt`, its error texts in `LiveTrackingFailureText.kt` and
   its notification in `LiveTrackingNotifications` (same request codes and actions), and its start
