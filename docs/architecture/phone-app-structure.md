@@ -331,7 +331,8 @@ worked on:
   both run, the foreground notification shows guidance with its pause and stop, and recording has
   its own notification, id 4204, with pause/resume and save, because Android shows at most three
   actions per notification) and the `fix_summary` counts
-  (`PhoneRecordingCounters`) have their own files, and the guidance voice and vibration output
+  (`PhoneRecordingCounters`; for fixes rejected as too early it also logs how soon after the last
+  accepted point they came, their accuracy, and the gap until the next accepted point) have their own files, and the guidance voice and vibration output
   (`PhoneGuidanceFeedbackOutput`, `map.guidance`) with the decisions on when to give it
   (`PhoneGuidanceFeedback`, using the service's own scope and location lock), and guidance's state
   with its publishing, location expiry and progress saving (`PhoneGuidanceRuntime`, `map.guidance`;
