@@ -27,6 +27,7 @@ internal data class PoiBboxImportRequest(
 internal class PoiImporters {
     private var refuges: RefugesGeoJsonPoiImporter? = null
     private var osm: OsmOverpassPoiImporter? = null
+    private var openBeta: OpenBetaPoiImporter? = null
     private var merger: PoiFileMerger? = null
 
     fun refuges(context: Context): RefugesGeoJsonPoiImporter =
@@ -35,11 +36,16 @@ internal class PoiImporters {
 
     fun osm(context: Context): OsmOverpassPoiImporter = osm ?: OsmOverpassPoiImporter(context).also { osm = it }
 
+    fun openBeta(context: Context): OpenBetaPoiImporter =
+        openBeta
+            ?: OpenBetaPoiImporter(context).also { openBeta = it }
+
     fun merger(context: Context): PoiFileMerger = merger ?: PoiFileMerger(context).also { merger = it }
 
-    /** Stops a running Overpass request; does nothing when no OSM import was ever started. */
-    fun cancelActiveOsmImport() {
+    /** Stops any active network request owned by the importers. */
+    fun cancelActiveImport() {
         osm?.cancelActiveImport()
+        openBeta?.cancelActiveImport()
     }
 }
 
@@ -85,6 +91,12 @@ internal suspend fun importPoiFromBbox(
     when (request.source) {
         PoiImportSource.REFUGES -> importRefugesFromBbox(context, request, importers, reportProgress)
         PoiImportSource.OSM -> importOsmFromBbox(context, request, importers, reportProgress)
+        PoiImportSource.OPEN_BETA ->
+            importers.openBeta(context.applicationContext).importFromBbox(
+                request.bbox,
+                request.fileName,
+                reportProgress,
+            )
     }
 
 private suspend fun importRefugesFromBbox(

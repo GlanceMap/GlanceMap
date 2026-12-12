@@ -116,7 +116,7 @@ internal class PoiImportController(
             _progress.value.copy(
                 status = context.getString(R.string.phone_files_cancelling_poi_import),
             )
-        importers.cancelActiveOsmImport()
+        importers.cancelActiveImport()
         job.cancel(CancellationException("Cancelled by user"))
     }
 

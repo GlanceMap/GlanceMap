@@ -1798,6 +1798,15 @@
     <string name="refuges_osm_category_peaks">"Peaks"</string>
     <string name="refuges_osm_category_camping">"Camping"</string>
     <string name="refuges_osm_category_viewpoints">"Viewpoints"</string>
+    <string name="refuges_osm_category_free_flying_takeoff">Free-flying takeoffs</string>
+    <string name="refuges_osm_category_free_flying_landing">Free-flying landings</string>
+    <string name="map_seamark_overlay">OpenSeaMap seamarks (online)</string>
+    <string name="openbeta_import_hint">Downloads geocoded climbing areas and named routes from OpenBeta for offline use. Select an area within a 20 km radius. Coverage is incomplete and coordinates may be approximate.</string>
+    <string name="openbeta_show_routes">Routes (%1$d)</string>
+    <string name="openbeta_routes_title">OpenBeta routes</string>
+    <string name="openbeta_no_routes">No routes recorded.</string>
+    <string name="openbeta_credit">Climbing data: OpenBeta (CC0)</string>
+    <string name="openbeta_access_hint">Check current local access and closures.</string>
     <string name="refuges_osm_category_essentials">"Essentials"</string>
     <string name="refuges_osm_category_all">"All"</string>
     <string name="trip_timeline_start">"Start"</string>

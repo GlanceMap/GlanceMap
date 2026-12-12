@@ -80,6 +80,7 @@ internal fun MapToolsLayerPanel(
             onSettings = actions.onMapSettingsChanged,
             onPreferencesChanged = actions.onLayerPreferencesChanged,
         )
+        PhoneSeamarkToggle(available = !state.terrain3dEnabled)
         if (state.comparison.layer == null) {
             LayerMapSlot(
                 state,

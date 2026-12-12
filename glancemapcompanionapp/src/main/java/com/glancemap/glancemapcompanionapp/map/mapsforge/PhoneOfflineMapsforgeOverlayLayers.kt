@@ -423,12 +423,21 @@ private fun addPhoneGpxLayer(
     val below = if (live) tracks.flatten() else emptyList()
     val index =
         phoneGpxInsertionIndex(
-            baseIndex = baseLayer?.let(layers::indexOf) ?: -1,
+            baseIndex =
+                phoneGpxBaseIndex(
+                    baseLayer?.let(layers::indexOf) ?: -1,
+                    layers.getLayers().indexOfFirst { it is PhoneSeamarkDownloadLayer },
+                ),
             layerCount = layers.size(),
             belowIndices = below.map(layers::indexOf),
         )
     layers.add(index, layer)
 }
+
+internal fun phoneGpxBaseIndex(
+    baseIndex: Int,
+    seamarkIndex: Int,
+): Int = maxOf(baseIndex, seamarkIndex)
 
 /**
  * GPX tracks go just above the base map layer, or on top when there is none. The live recording also goes

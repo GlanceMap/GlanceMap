@@ -81,6 +81,16 @@ private val OSM_POI_IMPORT_CATEGORIES =
                     "tourism" to setOf("viewpoint"),
                 ),
         ),
+        OsmPoiImportCategory(
+            id = "free_flying_takeoff",
+            labelResource = R.string.refuges_osm_category_free_flying_takeoff,
+            tagValues = mapOf("free_flying:site" to setOf("takeoff")),
+        ),
+        OsmPoiImportCategory(
+            id = "free_flying_landing",
+            labelResource = R.string.refuges_osm_category_free_flying_landing,
+            tagValues = mapOf("free_flying:site" to setOf("landing")),
+        ),
     )
 
 private val DEFAULT_OSM_POI_CATEGORY_IDS =

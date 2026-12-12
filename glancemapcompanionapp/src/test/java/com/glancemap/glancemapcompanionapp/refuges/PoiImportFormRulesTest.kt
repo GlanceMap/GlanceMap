@@ -46,6 +46,8 @@ class PoiImportFormRulesTest {
         assertFalse(inputs(PoiImportSource.REFUGES, typeIds = emptySet()))
         assertFalse(inputs(PoiImportSource.REFUGES, enrich = true, typeIds = setOf(7), osmIds = emptySet()))
         assertTrue(inputs(PoiImportSource.REFUGES, enrich = true, typeIds = setOf(7), osmIds = setOf("huts")))
+        assertTrue(inputs(PoiImportSource.OPEN_BETA, typeIds = emptySet(), osmIds = emptySet()))
+        assertFalse(inputs(PoiImportSource.OPEN_BETA, bbox = " "))
     }
 
     @Test

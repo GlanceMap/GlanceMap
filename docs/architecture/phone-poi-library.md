@@ -1,5 +1,21 @@
 # Phone POI library
 
+The OSM import offers separate free-flying takeoff and landing categories. Imported sites are
+offline snapshots of community data; their OSM site, paragliding, official and access tags are
+retained in the POI file. A mapped point alone does not establish access or suitability.
+The phone POI card displays recorded access, paragliding and official values as OSM tags when present.
+
+OpenBeta is an explicit area-based import. It requests geocoded climbing areas within a
+20 km radius, then retrieves each area's named climbs and available grades. A full
+40-result response, a mismatched count, or any failed route request fails the import
+instead of saving an incomplete result as complete. The `.poi` file is written only
+after all requests succeed; its area coordinates are used for markers, and routes do
+not acquire invented coordinates. The POI card opens a scrollable route list and
+links to the source area, crediting OpenBeta (CC0, excluding photos). The downloaded data is an offline snapshot;
+coverage varies and is concentrated in the US. The hosted API's production rate
+policy could not be established; requests are user initiated and sequential.
+The map credits OpenBeta and OpenStreetMap when their visible imported POIs are present.
+
 The Library's POIs tab follows the watch: files are grouped as My creation
 (`my-places.poi`), GPX waypoints (`*__waypoints.poi`) and POI files, and a file
 opens like a folder onto its category tree, read from the Mapsforge

@@ -49,6 +49,7 @@ import java.util.ArrayList
 enum class PoiImportSource {
     REFUGES,
     OSM,
+    OPEN_BETA,
 }
 
 data class PoiImportProgressState(

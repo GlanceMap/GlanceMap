@@ -144,14 +144,18 @@ internal fun BoxScope.PhoneMapPoiDetailsCard(
                 PhoneMapPopupAction(stringResource(R.string.hike_add_checkpoint), onUse)
             },
         content =
-            details?.shortDescription?.let { description ->
-                {
-                    Text(
-                        text = description,
-                        style = MaterialTheme.typography.bodySmall,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+            if (poi.openBetaRoutes != null) {
+                { PhoneOpenBetaRoutesContent(poi.openBetaRoutes, details?.website) }
+            } else {
+                details?.shortDescription?.let { description ->
+                    {
+                        Text(
+                            text = description,
+                            style = MaterialTheme.typography.bodySmall,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                 }
             },
     )

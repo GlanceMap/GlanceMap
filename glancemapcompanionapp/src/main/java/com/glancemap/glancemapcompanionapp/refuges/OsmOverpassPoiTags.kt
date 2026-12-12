@@ -15,7 +15,21 @@ private val OSM_OUTPUT_TAG_KEYS =
         "shop",
         "ele",
         "capacity",
+        "free_flying:site",
+        "free_flying:paragliding",
+        "free_flying:official",
+        "access",
     )
+
+internal fun classifyOsmOverpassPoi(
+    tags: Map<String, String>,
+    selectedIds: Set<String>,
+): String? =
+    when (tags["free_flying:site"]?.lowercase(java.util.Locale.ROOT)) {
+        "takeoff" -> "Free flying takeoffs".takeIf { "free_flying_takeoff" in selectedIds }
+        "landing" -> "Free flying landings".takeIf { "free_flying_landing" in selectedIds }
+        else -> null
+    }
 
 /** Tags written to the POI file: name, whitelisted OSM keys, website, description, source and OSM id. */
 internal fun buildOsmOverpassOutputTags(

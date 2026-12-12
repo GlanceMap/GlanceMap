@@ -129,7 +129,7 @@ internal fun RefugesImportDialog(
         if (selectedSource == source) return
 
         selectedSource = source
-        if (source == PoiImportSource.OSM) {
+        if (source != PoiImportSource.REFUGES) {
             enrichWithOsm = false
         }
         if (!poiImportProgress.isRunning) {
@@ -431,6 +431,12 @@ internal fun RefugesImportDialog(
                             label = { Text("Refuges.info") },
                             colors = CompanionFilterChipColors(),
                         )
+                        FilterChip(
+                            selected = selectedSource == PoiImportSource.OPEN_BETA,
+                            onClick = { selectSource(PoiImportSource.OPEN_BETA) },
+                            label = { Text("OpenBeta") },
+                            colors = CompanionFilterChipColors(),
+                        )
                     }
                     if (selectedSource == PoiImportSource.REFUGES) {
                         Spacer(modifier = Modifier.height(6.dp))
@@ -453,12 +459,15 @@ internal fun RefugesImportDialog(
                                 onCheckedChange = { enrichWithOsm = it },
                             )
                         }
-                    } else {
+                    } else if (selectedSource == PoiImportSource.OSM) {
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
                             stringResource(R.string.refuges_osm_categories_hint),
                             style = MaterialTheme.typography.bodySmall,
                         )
+                    } else {
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(stringResource(R.string.openbeta_import_hint), style = MaterialTheme.typography.bodySmall)
                     }
                     if (requiresOsmTypeSelection) {
                         Spacer(modifier = Modifier.height(10.dp))
