@@ -7,9 +7,11 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import java.time.LocalDate
 
 class TripNewRoutesTest {
     @get:Rule
@@ -95,6 +97,44 @@ class TripNewRoutesTest {
             assertNotNull(days[1].stageGroupId)
             assertNull(days[3].stageGroupId)
         }
+
+    @Test
+    fun `an end date picked before each GPX has a day moves to the first that gives one each`() {
+        val several = TripEditorGpx().apply { use(listOf(route("a", "Stage 1"), route("b", "Stage 2"))) }
+        val one = TripEditorGpx().apply { use(listOf(route("a", "Tour"))) }
+
+        assertEquals("2026-11-02", several.endDate("2026-11-01", "2026-11-01"))
+        assertEquals("2026-11-02", several.endDate("2026-11-01", "2026-10-30"))
+        assertEquals("2026-11-05", several.endDate("2026-11-01", "2026-11-05"))
+        assertEquals("2026-11-01", one.endDate("2026-11-01", "2026-11-01"))
+    }
+
+    @Test
+    fun `two GPX for a one-day trip fail before the trip is saved`() {
+        val planned = listOf(TripPlannedRoute("a", 1, details("a")), TripPlannedRoute("b", 1, details("b")))
+
+        assertThrows(IllegalArgumentException::class.java) { checkNewTripRoutes(planned, update(days = 1)) }
+        checkNewTripRoutes(planned, update(days = 2))
+    }
+
+    @Test
+    fun `a GPX too short for its days fails before the trip is saved`() {
+        // The profile has seven points, so it can be split into at most six days.
+        val tooShort = listOf(TripPlannedRoute("a", 1, details("a")), TripPlannedRoute("b", 7, details("b")))
+        val fits = listOf(TripPlannedRoute("a", 2, details("a")), TripPlannedRoute("b", 6, details("b")))
+
+        assertThrows(IllegalArgumentException::class.java) { checkNewTripRoutes(tooShort, update(days = 8)) }
+        assertThrows(IllegalArgumentException::class.java) {
+            checkNewTripRoutes(listOf(TripPlannedRoute("a", 1, details("a"))), update(days = 7))
+        }
+        checkNewTripRoutes(fits, update(days = 8))
+        checkNewTripRoutes(emptyList(), update(days = 1))
+    }
+
+    private fun update(days: Long): TripUpdate {
+        val end = LocalDate.parse("2026-11-01").plusDays(days - 1).toString()
+        return TripUpdate("Trip", "2026-11-01", end, 1, null)
+    }
 
     private fun route(
         id: String,

@@ -168,7 +168,10 @@ The user's answers to the proposal's open questions:
   metadata (`glancemap_trip_id`). The sync and the trip delete only rewrite or delete a file with the right id. Any other
   file stays untouched, and the nights go to a new unique name. Files written before the id was stored count as the trip's
   when they are marked as trip nights and hold what the link last saved. If an interrupted write left no saved
-  content, the mark is enough. The next rewrite adds the id.
+  content, the mark is enough. The next rewrite adds the id. The check and the rewrite or delete run under
+  `phoneMapPoiFileNameLock`, which Library renames and deletes of POI files also take, so a rename cannot give
+  the trip's name to another file between them. POI imports and downloads pick a free name on their own and
+  do not take it.
 - **Days that become none.** A linked trip keeps syncing after its last routed day goes, so the old day files
   and nights leave the Library and the map, and its full GPX shows again. Trips never linked still wait for
   their first routed day.
