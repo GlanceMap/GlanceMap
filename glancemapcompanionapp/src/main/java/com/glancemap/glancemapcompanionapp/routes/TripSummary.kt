@@ -39,6 +39,7 @@ internal fun TripSummary(
     onOpenDay: (String) -> Unit,
 ) {
     var mealsOpen by rememberSaveable { mutableStateOf(false) }
+    var nightsOpen by rememberSaveable { mutableStateOf(false) }
     var foodInfoOpen by rememberSaveable { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
@@ -64,27 +65,59 @@ internal fun TripSummary(
             totals = totals,
             targets = targets,
             onOpenDay = onOpenDay,
-            onToggleMeals = { mealsOpen = !mealsOpen },
+            onToggle = { recap ->
+                when (recap) {
+                    TripSummaryRecap.MEALS -> mealsOpen = !mealsOpen
+                    TripSummaryRecap.NIGHTS -> nightsOpen = !nightsOpen
+                }
+            },
         ) { foodInfoOpen = true }
-        if (mealsOpen && totals.packedMeals > 0) {
-            Text(
-                stringResource(
-                    R.string.recap_meal_breakdown,
-                    totals.breakfasts,
-                    totals.lunches,
-                    totals.dinners,
-                    totals.providedMeals,
-                ),
-                Modifier.testTag("trip-meal-breakdown"),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+        TripSummaryRecaps(totals, mealsOpen, nightsOpen)
     }
     if (foodInfoOpen) {
         TripOverviewEnergyDialog(totals) { foodInfoOpen = false }
     }
 }
+
+/** The lines a tapped Meals or Nights tile opens under the tiles. */
+@Composable
+private fun TripSummaryRecaps(
+    totals: TripTotals,
+    mealsOpen: Boolean,
+    nightsOpen: Boolean,
+) {
+    if (mealsOpen && totals.packedMeals > 0) {
+        Text(
+            stringResource(
+                R.string.recap_meal_breakdown,
+                totals.breakfasts,
+                totals.lunches,
+                totals.dinners,
+                totals.providedMeals,
+            ),
+            Modifier.testTag("trip-meal-breakdown"),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    if (nightsOpen && totals.nightKinds.isNotEmpty()) {
+        Text(
+            tripNightBreakdown(
+                stringResource(R.string.trip_tile_nights),
+                totals.nightKinds.map { (kind, count) -> stringResource(kind.labelResource()) to count },
+            ),
+            Modifier.testTag("trip-night-breakdown"),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+/** "Nights · Bivouac 3 · Campsite 1 · Refuge 2", the line under the tiles that matches the meals one. */
+internal fun tripNightBreakdown(
+    title: String,
+    kinds: List<Pair<String, Int>>,
+): String = (listOf(title) + kinds.map { (label, count) -> "$label $count" }).joinToString(" · ")
 
 /** "42.1 km · ↑2310 ↓2280 m · 13 h 20", the same numbers as a day row's. */
 internal fun tripStatsLine(

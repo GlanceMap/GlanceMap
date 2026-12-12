@@ -179,6 +179,8 @@ internal class WeatherForecastRepository(
     private val nowEpochMillis: () -> Long = System::currentTimeMillis,
     private val elapsedMillis: () -> Long = { System.nanoTime() / NANOS_PER_MILLI },
     private val captureLog: (String) -> Unit = { line -> PhoneDebugCapture.log(WEATHER_CAPTURE_TAG, line) },
+    /** Whether a request can reach the network now; callers use it to skip a request that would only fail. */
+    val isOnline: () -> Boolean = { true },
 ) {
     private val cache = mutableMapOf<WeatherForecastCacheKey, WeatherForecast>()
 

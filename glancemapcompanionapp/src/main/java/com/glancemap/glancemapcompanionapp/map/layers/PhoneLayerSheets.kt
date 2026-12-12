@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -80,7 +81,8 @@ internal fun LayerMapPickerSheet(
     val (offline, online) = choices.partition { it.layer is PhoneMapComparisonLayer.Offline }
     var tab by rememberSaveable { mutableStateOf(layerPickerInitialTab(selected, offline.size)) }
     var query by rememberSaveable { mutableStateOf("") }
-    // Opens half height; the user drags the handle up to see the whole list.
+    // Opens half height; the user drags the handle up to see the whole list. The content always fills the sheet, so
+    // a short Offline list no longer opens a shorter sheet that grows when the Online tab is chosen.
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false),
@@ -88,6 +90,7 @@ internal fun LayerMapPickerSheet(
         Column(
             Modifier
                 .fillMaxWidth()
+                .fillMaxHeight()
                 .clipSheetContentAboveNavigationBar()
                 .verticalScroll(rememberScrollState())
                 .padding(bottom = 24.dp)

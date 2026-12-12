@@ -151,6 +151,7 @@ private fun TripDaySheetContent(
                     onLoad = actions.onLoadWeather.takeIf { page.canLoadWeather() },
                     onOpen = actions.onOpenHike.takeIf { routeDay != null && !day.isRestDay },
                 )
+                TripDayWeatherHours(day.id, page.weather)
             }
         }
         TripMealTiles(

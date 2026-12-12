@@ -13,13 +13,11 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.fraction
@@ -44,7 +42,6 @@ internal class MapToolPanelResizeHandlers(
 private class MapToolPanelResizeGesture(
     private val axis: MapToolPanelResizeAxis,
     private val closeFraction: Float,
-    private val isRtl: Boolean,
     private val handlers: () -> MapToolPanelResizeHandlers,
 ) {
     private var rawFraction = DEFAULT_MAP_TOOL_PANEL_FRACTION
@@ -59,23 +56,23 @@ private class MapToolPanelResizeGesture(
 
     /** Returns whether the move crossed the close point, for a haptic tick. */
     fun move(amount: Offset): Boolean {
-        // A wide panel sits at the start of the map, so it grows towards the end; a portrait one grows upwards.
-        val delta = if (axis.isWide) amount.x * (if (isRtl) 1 else -1) else amount.y
+        // The panel sits below the map, so it grows upwards.
+        val delta = amount.y
         if (axis.axisSizePx <= 0 || delta == 0f) return false
         val wasPastClose = rawFraction < closeFraction
         rawFraction -= delta / axis.axisSizePx
         val current = handlers()
-        if (!axis.isWide) current.onCloseOverscroll(axis.closeOverscrollPx(rawFraction), false)
+        current.onCloseOverscroll(axis.closeOverscrollPx(rawFraction), false)
         current.actions.onResize(rawFraction.coerceIn(axis.fractionRange))
         didResize = true
-        return !axis.isWide && wasPastClose != rawFraction < closeFraction
+        return wasPastClose != rawFraction < closeFraction
     }
 
     /** Ends the drag; a release swallowed by the long-press guard arrives as a cancel and ends it too. */
     fun end() {
         val current = handlers()
         val before = stateBeforeDrag
-        val pastClose = !axis.isWide && rawFraction < closeFraction
+        val pastClose = rawFraction < closeFraction
         if (didResize && before != null && pastClose) {
             // Closing must not keep the tiny size the drag passed through.
             current.actions.onDragClose?.invoke(before) ?: current.actions.onClose()
@@ -98,14 +95,13 @@ internal fun mapToolPanelResizeModifier(
     val currentState by rememberUpdatedState(state)
     val currentHandlers by rememberUpdatedState(handlers)
     val haptics = LocalHapticFeedback.current
-    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    // Portrait only: pulling the docked handle this far below the smallest size closes the panel.
+    // Pulling the docked handle this far below the smallest size closes the panel.
     val closeOverscrollPx = with(LocalDensity.current) { MAP_TOOL_PANEL_DRAG_CLOSE_OVERSCROLL.toPx() }
     return Modifier
         .consumeLongPressRelease()
-        .pointerInput(axis, isRtl) {
+        .pointerInput(axis) {
             val closeFraction = axis.fractionRange.start - closeOverscrollPx / axis.axisSizePx.coerceAtLeast(1)
-            val gesture = MapToolPanelResizeGesture(axis, closeFraction, isRtl) { currentHandlers }
+            val gesture = MapToolPanelResizeGesture(axis, closeFraction) { currentHandlers }
             detectDragGesturesAfterLongPress(
                 onDragStart = {
                     haptics.performHapticFeedback(HapticFeedbackType.LongPress)

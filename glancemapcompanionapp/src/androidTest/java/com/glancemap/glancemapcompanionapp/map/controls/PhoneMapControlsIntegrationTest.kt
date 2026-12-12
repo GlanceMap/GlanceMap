@@ -24,6 +24,7 @@ import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.defaultPhoneMapCamera
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettings
 import com.glancemap.glancemapcompanionapp.map.tools.LocalMapToolbarHeight
+import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 import com.glancemap.glancemapcompanionapp.map.worldwind.PhoneWorldWindTiltControl
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -88,6 +89,40 @@ class PhoneMapControlsIntegrationTest {
 
         composeRule.runOnIdle { mapHeight = 500.dp }
         assertEquals(200f, (bounds(zoomIn).top - mapTop()).value, 1f)
+    }
+
+    @Test
+    fun theFullScreenButtonSitsBelowZoomAndThe3dButtonAndStaysPutInFullScreen() {
+        val hidden = mutableStateOf(false)
+        val tilt = PhoneWorldWindTiltControl().apply { visible = true }
+        val fullscreen =
+            PhoneMapFullscreenState(
+                hidden = hidden,
+                ui = mutableStateOf(PhoneMapUiState()),
+                settings = mutableStateOf(PhoneMapSettings(fullscreenButtonEnabled = true)),
+            )
+        composeRule.setContent {
+            MaterialTheme {
+                Box(Modifier.consumeWindowInsets(WindowInsets.systemBars).size(360.dp, 640.dp)) {
+                    CompositionLocalProvider(LocalMapToolbarHeight provides 0.dp) {
+                        MapControls(
+                            controlsState(north = true, tilt = tilt)
+                                .copy(toolbarVisible = !hidden.value, fullscreen = fullscreen),
+                            controlsActions(),
+                        )
+                    }
+                }
+            }
+        }
+        val label = composeRule.activity.getString(R.string.phone_worldwind_viewing_angle)
+        val tiltButton = composeRule.onNodeWithContentDescription(label).getUnclippedBoundsInRoot()
+        val button = composeRule.onNodeWithTag("map-fullscreen-button").getUnclippedBoundsInRoot()
+        assertTrue("${button.top} is below ${tiltButton.bottom}", button.top >= tiltButton.bottom)
+        assertEquals(tiltButton.right.value, button.right.value - 4f, 1f)
+
+        composeRule.onNodeWithTag("map-fullscreen-button").performClick()
+        composeRule.runOnIdle { assertTrue(hidden.value) }
+        assertEquals(button, composeRule.onNodeWithTag("map-fullscreen-button").getUnclippedBoundsInRoot())
     }
 
     private fun controlsState(

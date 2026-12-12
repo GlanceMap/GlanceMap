@@ -29,6 +29,7 @@ import com.glancemap.glancemapcompanionapp.diagnostics.PhoneMemoryPressureDiagno
 import com.glancemap.glancemapcompanionapp.filepicker.FilePickerScreen
 import com.glancemap.glancemapcompanionapp.gpxopen.PhoneGpxOpenViewModel
 import com.glancemap.glancemapcompanionapp.layout.CompanionLayoutProvider
+import com.glancemap.glancemapcompanionapp.layout.keepPortraitLockApplied
 import com.glancemap.glancemapcompanionapp.livetracking.LiveTrackingOpenIntentContract
 import com.glancemap.glancemapcompanionapp.livetracking.LiveTrackingStopReconciliationWork
 import com.glancemap.glancemapcompanionapp.localization.PhoneAppLanguageSettings
@@ -67,6 +68,7 @@ class MainActivityMobile : ComponentActivity() {
         PhoneDebugCapture.initialize(applicationContext)
         PhoneMemoryPressureDiagnostics.install(applicationContext)
         keepPhoneClockFormatCurrent()
+        keepPortraitLockApplied()
         runCatching { LiveTrackingStopReconciliationWork.enqueuePending(applicationContext) }
 
         handleLaunchIntent(intent, isRecreated = savedInstanceState != null)

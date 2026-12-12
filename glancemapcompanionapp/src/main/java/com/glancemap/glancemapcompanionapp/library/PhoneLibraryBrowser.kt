@@ -8,6 +8,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -201,17 +203,7 @@ private fun LazyListScope.libraryBrowserHeaderEntries(
     actions.watchSync
         ?.takeIf { state.filter == PhoneLibraryFilter.GPX && it.state.showsBanner }
         ?.let { sync -> item(key = "watch-banner") { LibraryWatchActivityBanner(sync) } }
-    if (state.filter == PhoneLibraryFilter.GPX) {
-        item(key = "grouping") {
-            LibraryGpxGrouping(
-                browse,
-                navigation.onBrowse,
-                phoneLibraryOnMapState(browser.allItems, mapState),
-                browser.onWatchKeys.size,
-                navigation.tripsAvailable,
-            )
-        }
-    }
+    if (state.filter == PhoneLibraryFilter.GPX) libraryGpxChipEntries(mapState, browser)
     if (state.filter == PhoneLibraryFilter.POIS) {
         item(key = "grouping") {
             LibraryPoiGrouping(
@@ -249,5 +241,31 @@ private fun LazyListScope.libraryOpenFolderEntries(
             }
             LibraryMessage(state)
         }
+    }
+}
+
+/** The Routes chip row: an ordinary row, or a sticky header while a chip filters the list. */
+private fun LazyListScope.libraryGpxChipEntries(
+    mapState: MapToolsPanelState,
+    browser: PhoneLibraryBrowserPresentation,
+) {
+    val browse = browser.browse
+    val navigation = browser.navigation
+    val chips: @Composable () -> Unit = {
+        LibraryGpxGrouping(
+            browse,
+            navigation.onBrowse,
+            phoneLibraryOnMapState(browser.allItems, mapState),
+            browser.onWatchKeys.size,
+            navigation.tripsAvailable,
+        )
+    }
+    // While a chip filters the list, its row stays at the top so it can be turned off from anywhere.
+    if (browse.filtersRoutes(PhoneLibraryFilter.GPX)) {
+        stickyHeader(key = "grouping") {
+            Surface(color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxWidth()) { chips() }
+        }
+    } else {
+        item(key = "grouping") { chips() }
     }
 }

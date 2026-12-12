@@ -266,6 +266,7 @@ Pourquoi cela serait utile :
     <string name="map_tool_shortcut_rec">"Enregistrer"</string>
     <string name="map_tool_shortcut_route">"Itinéraire"</string>
     <string name="phone_rec_start">"Démarrer"</string>
+    <string name="phone_rec_start_card_title">Enregistrer une activité</string>
     <string name="phone_rec_pause">"Pause"</string>
     <string name="phone_rec_resume">"Reprendre"</string>
     <string name="phone_rec_discard">"Abandonner"</string>
@@ -697,7 +698,7 @@ Pourquoi cela serait utile :
     <string name="library_offline_import_result">%1$d ajoutés · %2$d déjà installés · %3$d invalides</string>
     <string name="library_offline_import_error">Certains fichiers n’ont pas pu être importés. Les données hors ligne existantes restent disponibles.</string>
     <string name="library_on_map_count">Sur la carte %1$d/%2$d</string>
-    <string name="library_online_previews_attribution">Aperçus © contributeurs OpenStreetMap et fournisseurs de chaque carte</string>
+    <string name="library_online_previews_attribution">© contributeurs OpenStreetMap · fournisseurs de cartes</string>
     <string name="library_picker_empty">Aucun fichier GPX correspondant. Ajoutez d’abord un GPX à votre bibliothèque.</string>
     <string name="library_gpx_unavailable">Ce GPX n’est plus disponible sur le téléphone.</string>
     <string name="library_bundle_map">Carte : %1$s</string>
@@ -1196,7 +1197,7 @@ Pourquoi cela serait utile :
     <string name="map_tool_action_split_size">Restaurer la taille du panneau (%1$d%%)</string>
     <string name="map_tool_grip_hint_title">Poignées du panneau</string>
     <string name="map_tool_grip_hint_tap_left">Touchez à gauche</string>
-    <string name="map_tool_grip_hint_tap_left_detail">plein écran ou votre taille</string>
+    <string name="map_tool_grip_hint_tap_left_detail">plein écran ou retour à votre taille</string>
     <string name="map_tool_grip_hint_tap_right">Touchez à droite</string>
     <string name="map_tool_grip_hint_tap_right_detail">fermer</string>
     <string name="map_tool_grip_hint_drag">Maintenez et glissez</string>

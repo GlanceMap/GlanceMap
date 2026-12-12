@@ -12,10 +12,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Balance
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.EditCalendar
 import androidx.compose.material.icons.filled.SportsScore
+import androidx.compose.material.icons.filled.ViewWeek
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -71,7 +71,7 @@ internal fun TripOverviewActionTiles(
         )
         TripRebalanceAction(uiState, onRebalance) { open ->
             TripActionTile(
-                Icons.Default.Balance,
+                Icons.Default.ViewWeek,
                 stringResource(R.string.trip_rebalance_short),
                 onClick = open,
                 modifier = tile.testTag("trip-rebalance"),

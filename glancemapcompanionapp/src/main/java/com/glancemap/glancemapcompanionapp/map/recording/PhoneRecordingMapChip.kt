@@ -33,7 +33,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.camera.LocalPhoneMapVisibleArea
-import com.glancemap.glancemapcompanionapp.map.controls.PHONE_MAP_FULLSCREEN_BUTTON_OFFSET
 import com.glancemap.glancemapcompanionapp.map.gestures.PhoneMapGuardedControl
 import com.glancemap.glancemapcompanionapp.map.gestures.phoneMapGuardedBounds
 import com.glancemap.glancemapcompanionapp.ui.theme.TrailGreen80
@@ -121,20 +120,18 @@ private fun PhoneRecordingPauseButton(
 }
 
 /**
- * Keeps the chip beside the centre button where it fits. The full-screen button takes most of that room, so the
- * chip moves above it while it is shown, and above the map comparison slider when that is shown too.
+ * Keeps the chip beside the centre button where it fits; otherwise it moves above that row, and above the map
+ * comparison slider when that is shown too.
  */
 @Composable
 internal fun Modifier.phoneRecordingChipPlace(): Modifier {
     val visibleArea = LocalPhoneMapVisibleArea.current
     return layout { measurable, constraints ->
-        val fullscreenButtonWidth =
-            if (visibleArea.fullscreenButtonShown) PHONE_MAP_FULLSCREEN_BUTTON_OFFSET else 0.dp
         val chip = measurable.measure(Constraints(maxHeight = constraints.maxHeight))
         val lift =
             phoneRecordingChipLift(
                 chipWidth = chip.width,
-                room = constraints.maxWidth - fullscreenButtonWidth.roundToPx(),
+                room = constraints.maxWidth,
                 buttonRowHeight = 48.dp.roundToPx(),
                 blendBarHeight = visibleArea.blendBarHeightPx,
                 gap = 8.dp.roundToPx(),

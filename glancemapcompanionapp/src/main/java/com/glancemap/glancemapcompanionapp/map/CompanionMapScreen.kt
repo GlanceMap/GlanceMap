@@ -540,7 +540,7 @@ internal fun CompanionMapScreen(
                     },
                 recording = recordingState,
                 hike = hikeUi.model.takeIf { hikeTrackEnabled },
-                tripOverlays = tripLayer?.overlays,
+                tripOverlays = tripLayer?.overlays?.takeIf { mapUiState.contentVisibility.gpxTracks },
                 openedFiles = openedGpxFiles,
             ),
         )
@@ -1853,6 +1853,8 @@ internal fun CompanionMapScreen(
                     onOpenGpxTools = onOpenRouteTools,
                     onBack = onToolPanelBack,
                     onOpenMenu = onOpenMenu,
+                    general = generalSettingsSlot,
+                    saveGeneral = generalSettingsPreferences::save,
                 ),
             ),
         mapContent = map@{

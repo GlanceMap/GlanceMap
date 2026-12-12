@@ -145,6 +145,10 @@ private fun dataSettingsEntries(): List<MapToolSettingsSearchEntry> =
                 ),
             settings =
                 listOf(
+                    searchSetting(
+                        R.string.phone_settings_portrait_lock,
+                        listOf(R.string.phone_settings_portrait_lock_summary),
+                    ),
                     searchSetting(R.string.map_tools_settings_clear_cache),
                     searchSetting(R.string.map_tools_settings_clear_partial),
                     searchSetting(

@@ -20,6 +20,7 @@ import com.glancemap.glancemapcompanionapp.weather.OpenMeteoWeatherForecastProvi
 import com.glancemap.glancemapcompanionapp.weather.WeatherForecastLocation
 import com.glancemap.glancemapcompanionapp.weather.WeatherForecastRepository
 import com.glancemap.glancemapcompanionapp.weather.WeatherForecastSource
+import com.glancemap.glancemapcompanionapp.weather.hasValidatedInternet
 import com.glancemap.trailcore.geo.GeoPoint
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -200,19 +201,26 @@ class TripPlanViewModel internal constructor(
         }
     }
 
-    /** Creates the trip in [update] and splits one GPX across its days, as for a whole trip. */
+    /**
+     * Creates the trip in [update] with its GPX: one is split across its days, as for a whole trip; several
+     * follow each other, each over its own days.
+     */
     internal fun createTripFromRoute(
-        source: TripRouteSource,
+        routes: List<TripNewRoute>,
         update: TripUpdate,
         onCreated: (Trip) -> Unit,
     ) {
         viewModelScope.launch {
             var created: Trip? = null
             mutate(TripPlanMutationOperation.UPDATE_TRIP) {
-                val routeId = planInput(routeLibraryRepository.routeIdFor(source))
-                val details = requireNotNull(routeLibraryRepository.routeDetails(routeId)) { MISSING_GPX }
+                val planned =
+                    routes.map { route ->
+                        val routeId = planInput(routeLibraryRepository.routeIdFor(route.source))
+                        val details = requireNotNull(routeLibraryRepository.routeDetails(routeId)) { MISSING_GPX }
+                        TripPlannedRoute(routeId, route.days, details)
+                    }
                 val tripId = tripPlanRepository.saveTrip(null, update).selectedTripId
-                tripPlanRepository.planSelectedTripRoute(routeId, details).also { index ->
+                tripPlanRepository.planNewTripRoutes(planned).also { index ->
                     created = index.trips.firstOrNull { it.id == tripId }
                 }
             }
@@ -688,15 +696,8 @@ class TripPlanViewModel internal constructor(
         forceRefresh: Boolean,
     ): TripDayWeatherSampleUi =
         try {
-            // A fresh forecast saved for a point this close (the Activity's, say) is the same weather: no request.
-            val result =
-                (if (forceRefresh) null else weatherForecastRepository.savedNear(target.location))
-                    ?.takeUnless { saved -> saved.source == WeatherForecastSource.STALE_CACHE }
-                    ?: weatherForecastRepository.forecast(
-                        location = target.location,
-                        forceRefresh = forceRefresh,
-                        requireHourlyForecast = true,
-                    )
+            // A forecast saved for a point this close (the Activity's, say) is the same weather.
+            val result = weatherForecastRepository.tripDayForecast(target.location, forceRefresh)
             val scheduledTime = target.plannedDateTime(day)
             TripDayWeatherSampleUi(
                 target = target,
@@ -782,6 +783,7 @@ internal fun tripPlanDependencies(application: Application): TripPlanDependencie
             WeatherForecastRepository(
                 provider = OpenMeteoWeatherForecastProvider(),
                 store = FileWeatherForecastStore(application),
+                isOnline = application::hasValidatedInternet,
             ),
         loadGeneralSettings = { PhoneGeneralSettingsPreferences(application).load() },
         texts =

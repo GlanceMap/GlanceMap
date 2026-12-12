@@ -4,6 +4,8 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.ui.geometry.Rect
 import com.glancemap.glancemapcompanionapp.map.gestures.PhoneMapGuardedControl
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.fraction
+import com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingStartCardInputs
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
 import com.glancemap.glancemapcompanionapp.map.tools.MapTool
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolPanelState
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolScaffoldActions
@@ -23,6 +25,9 @@ internal data class PhoneMapScaffoldActionInputs(
     val onOpenGpxTools: () -> Unit,
     val onBack: () -> Unit,
     val onOpenMenu: () -> Unit,
+    /** The screen's general settings and how it saves them, for the Record card's Hike / Bike switch. */
+    val general: MutableState<PhoneGeneralSettings>? = null,
+    val saveGeneral: (PhoneGeneralSettings) -> PhoneGeneralSettings = { it },
 )
 
 internal fun phoneMapScaffoldActions(inputs: PhoneMapScaffoldActionInputs): MapToolScaffoldActions =
@@ -53,4 +58,14 @@ internal fun phoneMapScaffoldActions(inputs: PhoneMapScaffoldActionInputs): MapT
         onSearchSettings = { inputs.ui.value = inputs.ui.value.openSettingsSearch() },
         onOpenRecordingSettings = { inputs.ui.value = inputs.ui.value.openRecordingSettingsAtCurrentSize() },
         onDragClose = { beforeDrag -> inputs.ui.value = inputs.ui.value.closeToolAfterDrag(beforeDrag) },
+        recordingStart =
+            inputs.general?.let { general ->
+                PhoneRecordingStartCardInputs(
+                    isOpen = { inputs.ui.value.recordingStartOpen },
+                    onDismiss = { inputs.ui.value = inputs.ui.value.copy(recordingStartOpen = false) },
+                    settings = { general.value },
+                    onSettingsChanged = { general.value = inputs.saveGeneral(it) },
+                )
+            },
+        onOpenRecordingStart = { inputs.ui.value = inputs.ui.value.copy(recordingStartOpen = true) },
     )

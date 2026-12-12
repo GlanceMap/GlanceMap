@@ -248,6 +248,11 @@ The launch window and system bars follow dark mode through `Theme.GlanceMap` in 
   bold). Other pages keep two or three sentences on one line. Never just restate the labels. A new settings
   section needs its entry there; `MapToolSettingsHelpTest` fails until it has one, and checks that every
   language has the same list lines.
+- General settings > Advanced > Lock to portrait (off by default) keeps the app upright when the phone turns
+  (`layout/CompanionPortraitLock.kt`, stored by `CompanionPortraitLockPreferences`). `MainActivityMobile` applies
+  it at start and whenever it changes, and a reset to defaults turns it off. Android 16 and later ignore an app's
+  orientation lock on large screens (600 dp or more on the shorter side), so an unfolded foldable or a tablet may
+  still turn.
 - A − / + number shown with one decimal steps by 0.1, so the buttons reach every value the field shows.
 
 ## Bottom sheets

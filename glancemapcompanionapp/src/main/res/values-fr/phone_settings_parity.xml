@@ -130,6 +130,8 @@
     <string name="phone_rec_advanced_summary">Lissage, vibration de progression</string>
     <string name="map_tools_settings_luggage_weight">Poids des bagages</string>
     <string name="phone_settings_advanced_general_summary">Stockage, cache et réinitialisation</string>
+    <string name="phone_settings_portrait_lock">Verrouiller en portrait</string>
+    <string name="phone_settings_portrait_lock_summary">L’app reste en portrait quand le téléphone est tourné</string>
     <string name="phone_guidance_advanced_summary">Départ d’itinéraire, alertes de virage, hors itinéraire, économie écran éteint</string>
     <string name="phone_gpx_advanced_filter_folder_summary">Filtre de dénivelé positif et négatif</string>
     <string name="phone_route_advanced_hike_summary">Itinéraires balisés, chemins et difficulté</string>

@@ -43,6 +43,23 @@ class TripOverviewSummaryTest {
     }
 
     @Test
+    fun `the nights recap counts each kind of night, in the menu's order, and skips the rest`() {
+        val days =
+            listOf(
+                TripPlanDay("one", 1, overnightType = TripOvernight.REFUGE),
+                TripPlanDay("two", 2, overnightType = TripOvernight.BIVOUAC),
+                TripPlanDay("three", 3, overnightType = TripOvernight.REFUGE),
+                TripPlanDay("four", 4, overnightType = null),
+            )
+        val kinds = state(days).tripTotals().nightKinds
+        assertEquals(listOf(TripOvernight.BIVOUAC to 1, TripOvernight.REFUGE to 2), kinds)
+        assertEquals(
+            "Nights · Bivouac 1 · Refuge 2",
+            tripNightBreakdown("Nights", listOf("Bivouac" to 1, "Refuge" to 2)),
+        )
+    }
+
+    @Test
     fun `meals and nights tiles open the first day with a meal or a night left`() {
         val planned =
             TripPlanDay(

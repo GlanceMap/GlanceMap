@@ -319,6 +319,7 @@ internal fun LazyListScope.libraryEntries(
                     onSendGpx = actions.onSendGpx,
                     onPreviewGpx = actions.onPreviewGpx,
                     onOpenGpxInNewHikeTab = actions.onOpenGpxInNewHikeTab,
+                    onGpxAppearance = actions.onGpxAppearance,
                     onRenameRoute = actions.onRenameRoute,
                     onDeleteRoute = actions.onDeleteRoute,
                 ),

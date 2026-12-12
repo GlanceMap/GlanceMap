@@ -67,7 +67,7 @@
     <string name="library_sort_ascent">Most ascent first</string>
     <string name="library_download_map">Download map</string>
     <string name="library_map_download_data">Download elevation and routing</string>
-    <string name="library_online_previews_attribution">Previews © OpenStreetMap contributors and each map\'s provider</string>
+    <string name="library_online_previews_attribution">© OpenStreetMap contributors · map providers</string>
     <string name="library_choose_gpx">Choose GPX from Library</string>
     <string name="library_change_gpx">Change GPX from Library</string>
     <string name="library_picker_empty">No matching GPX files. Add a GPX to your Library first.</string>
@@ -377,6 +377,7 @@
     <string name="map_tool_shortcut_rec">Record</string>
     <string name="map_tool_shortcut_route">Route</string>
     <string name="phone_rec_start">Start</string>
+    <string name="phone_rec_start_card_title">Record an activity</string>
     <string name="phone_rec_pause">Pause</string>
     <string name="phone_rec_resume">Resume</string>
     <string name="phone_rec_save">Save activity</string>
@@ -462,7 +463,7 @@
     <string name="map_tool_action_split_size">Restore panel size (%1$d%%)</string>
     <string name="map_tool_grip_hint_title">Panel grips</string>
     <string name="map_tool_grip_hint_tap_left">Tap left</string>
-    <string name="map_tool_grip_hint_tap_left_detail">full or your size</string>
+    <string name="map_tool_grip_hint_tap_left_detail">full or back to custom</string>
     <string name="map_tool_grip_hint_tap_right">Tap right</string>
     <string name="map_tool_grip_hint_tap_right_detail">close</string>
     <string name="map_tool_grip_hint_drag">Hold and drag</string>

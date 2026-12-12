@@ -23,6 +23,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeBestStartPreferences
+import com.glancemap.glancemapcompanionapp.layout.CompanionPortraitLockPreferences
 import com.glancemap.glancemapcompanionapp.map.gpx.PHONE_GPX_SETTINGS_PREFERENCES_NAME
 import com.glancemap.glancemapcompanionapp.map.gpx.PHONE_ROUTE_TOOLS_PREFERENCES_NAME
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettingsPreferences
@@ -133,6 +134,8 @@ private fun resetPhoneSettings(context: Context) {
             .clear()
             .commit()
     }
+    // Before Android 11 clearing tells no listener, so the portrait lock is lifted by name to free the screen now.
+    CompanionPortraitLockPreferences(context).setLocked(false)
     // Stores that also hold history (recent maps, seen hints) reset only their settings.
     PhoneHikeBestStartPreferences(context).reset()
     PhoneLayerPreferences(context).resetShortcuts()

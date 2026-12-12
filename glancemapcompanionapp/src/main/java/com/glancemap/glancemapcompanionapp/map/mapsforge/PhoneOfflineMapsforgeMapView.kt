@@ -5,6 +5,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Matrix
 import androidx.core.graphics.withMatrix
+import com.glancemap.glancemapcompanionapp.map.camera.PhoneMapSideInsets
 import com.glancemap.glancemapcompanionapp.map.camera.PhoneMapVisibleArea
 import org.mapsforge.core.model.BoundingBox
 import org.mapsforge.core.model.MapPosition
@@ -53,6 +54,9 @@ internal class PhoneOfflineMapsforgeMapView(
 
     /** Bottom part of this full-height view covered by the docked tool panel (see [PhoneMapVisibleArea]). */
     var visibleBottomInsetPx = 0
+
+    /** Side of this window-wide view covered by a half-screen tool panel (see [PhoneMapVisibleArea]). */
+    var visibleSideInsets = PhoneMapSideInsets.NONE
 
     /** Constant-size markers (tap pin, hike markers), drawn on the displayed frame like the location marker. */
     private val screenMarkers = mutableListOf<PhoneOfflineScreenMarker>()

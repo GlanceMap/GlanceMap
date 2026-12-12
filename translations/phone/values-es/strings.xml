@@ -40,6 +40,7 @@
     <string name="map_tool_shortcut_rec">"Grabar"</string>
     <string name="map_tool_shortcut_route">"Ruta"</string>
     <string name="phone_rec_start">"Iniciar"</string>
+    <string name="phone_rec_start_card_title">Grabar una actividad</string>
     <string name="phone_rec_pause">"Pausa"</string>
     <string name="phone_rec_resume">"Reanudar"</string>
     <string name="phone_rec_discard">"Descartar"</string>
@@ -730,7 +731,7 @@
     <plurals name="library_online_maps_count"><item quantity="one">%1$d mapa</item><item quantity="other">%1$d mapas</item><item quantity="many">%1$d mapas</item></plurals>
     <string name="library_online_maps_hint">Necesita una conexión</string>
 
-    <string name="library_online_previews_attribution">Vistas previas © colaboradores de OpenStreetMap y el proveedor de cada mapa</string>
+    <string name="library_online_previews_attribution">© colaboradores de OpenStreetMap · proveedores de mapas</string>
 
     <string name="library_open_gpx_library">Abrir la biblioteca GPX</string>
 
@@ -1879,7 +1880,7 @@
 
     <string name="map_tool_grip_hint_title">Agarres del panel</string>
     <string name="map_tool_grip_hint_tap_left">Toca a la izquierda</string>
-    <string name="map_tool_grip_hint_tap_left_detail">completo o tu tamaño</string>
+    <string name="map_tool_grip_hint_tap_left_detail">completo o volver a tu tamaño</string>
     <string name="map_tool_grip_hint_tap_right">Toca a la derecha</string>
     <string name="map_tool_grip_hint_tap_right_detail">cerrar</string>
     <string name="map_tool_grip_hint_drag">Mantenga y arrastre</string>

@@ -1,5 +1,6 @@
 package com.glancemap.glancemapcompanionapp.map.controls
 
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapZoomButtonsMode
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -22,4 +23,13 @@ class PhoneMapZoomGapTest {
     }
 
     private fun gap(room: Int) = phoneMapZoomGapHeight(room, wanted = 120, bottomRow = 64)
+
+    @Test
+    fun fullScreenKeepsTheRoomOfTheZoomAnd3dButtonsItHides() {
+        assertEquals(88f, phoneMapZoomControlsHeight(PhoneMapZoomButtonsMode.BOTH, tiltShown = false).value)
+        assertEquals(136f, phoneMapZoomControlsHeight(PhoneMapZoomButtonsMode.BOTH, tiltShown = true).value)
+        assertEquals(40f, phoneMapZoomControlsHeight(PhoneMapZoomButtonsMode.HIDE_PLUS, tiltShown = false).value)
+        assertEquals(40f, phoneMapZoomControlsHeight(PhoneMapZoomButtonsMode.HIDE_BOTH, tiltShown = true).value)
+        assertEquals(0f, phoneMapZoomControlsHeight(PhoneMapZoomButtonsMode.HIDE_BOTH, tiltShown = false).value)
+    }
 }

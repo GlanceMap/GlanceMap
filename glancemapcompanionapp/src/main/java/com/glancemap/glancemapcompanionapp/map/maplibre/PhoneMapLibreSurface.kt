@@ -27,6 +27,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
 import com.glancemap.glancemapcompanionapp.map.PHONE_MAP_LIBRE_DIAGNOSTICS_TAG
 import com.glancemap.glancemapcompanionapp.map.camera.LocalPhoneMapVisibleArea
+import com.glancemap.glancemapcompanionapp.map.camera.PhoneMapVisibleArea
 import com.glancemap.glancemapcompanionapp.map.camera.phoneMapFullHeightRenderer
 import com.glancemap.glancemapcompanionapp.map.comparison.PhoneMapLibreSurfaceMode
 import com.glancemap.glancemapcompanionapp.map.comparison.phoneMapLibreSurfaceUsesTexture
@@ -150,12 +151,7 @@ private fun MapSurfaceAndroidView(
     val viewport = LocalPhoneMapVisibleArea.current
     key(surfaceMode) {
         var createdView by remember { mutableStateOf<MapView?>(null) }
-        LaunchedEffect(createdView, viewport) {
-            val view = createdView ?: return@LaunchedEffect
-            snapshotFlow { viewport.bottomInsetPx }.collect { inset ->
-                (view.tag as? PhoneMapLibreViewSession)?.updateVisibleBottomInset(inset)
-            }
-        }
+        PhoneMapLibreVisibleAreaEffects(createdView, viewport)
         AndroidView(
             factory = { viewContext ->
                 createMapView(
@@ -187,6 +183,20 @@ private fun MapSurfaceAndroidView(
             },
             modifier = modifier.phoneMapFullHeightRenderer(viewport),
         )
+    }
+}
+
+/** Feeds what the docked or half-screen panel covers to [view] without recomposing the surface. */
+@Composable
+private fun PhoneMapLibreVisibleAreaEffects(
+    view: MapView?,
+    viewport: PhoneMapVisibleArea,
+) {
+    LaunchedEffect(view, viewport) {
+        val activeView = view ?: return@LaunchedEffect
+        snapshotFlow { viewport.bottomInsetPx to viewport.sideInsets }.collect { (insetPx, sideInsets) ->
+            (activeView.tag as? PhoneMapLibreViewSession)?.updateVisibleArea(insetPx, sideInsets)
+        }
     }
 }
 

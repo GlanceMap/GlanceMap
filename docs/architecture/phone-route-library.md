@@ -5,6 +5,10 @@ folders, and the user moves them with Move to folder. Placement is stored in
 `PhoneLibraryOrganization` (SharedPreferences `phone_library_organization`), keyed by
 `organizationKey()`; route files themselves never move.
 
+The Routes and POIs tabs have no bottom bar: their ⋮ list menu starts with the tab's add action (Add GPX,
+which opens the file picker, or Add POI) and New folder, in the open folder. The bar shows there only while
+routes are selected, with Move to folder. The Maps tab keeps its bottom bar with Import map and Download map.
+
 ## Preset folders
 
 Three folders always exist on the Routes tab, listed in this order above user folders: My
@@ -75,7 +79,12 @@ The chips read, left to right: the on-map counter, Planned, Recorded, Hike, Bike
 on-watch count and, where trips exist, Trips. Each one toggles. While any file chip is
 on (on map, planned/recorded, hike/bike or on watch), the list shows every matching route from every
 folder, whichever folder is open, and folder rows step aside. A search keeps its own
-rule: the open folder and its subfolders.
+rule: the open folder and its subfolders. The on-map chip stands alone: turning it on
+clears the other file chips, so it always lists every route on the map, and turning
+another on clears it (`PhoneLibraryBrowseState.toggled`). While a file chip is on, the
+chip row is a sticky header that stays at the top of the list. Each chip row (Routes,
+POIs) comes back scrolled where it was left, even after the list scrolled past it or
+Trips swapped the list (`rememberLibraryChipScroll`).
 
 The on-watch chip (`LibraryOnWatchChip`) lists the routes whose row shows the watch
 icon (`rememberLibraryOnWatchKeys`, see `watch-route-sync.md`). It is hidden while no
@@ -91,16 +100,30 @@ leaves it and turns that filter on.
 
 ## Route menu
 
-A route's ⋯ menu and its details dialog both start with Send to watch, once a watch
-is known (`rememberPhoneWatchKnown`). It is offered for every GPX that has a file to
+Every GPX, planned or recorded, opens the same compact details dialog (`LibraryGpxDetails`): the
+summary line, a Hike | Bike switch, the main action (Use for today's activity; Import for a GPX
+received from the watch; none for a folder GPX), then Send to watch, Preview on map, GPX appearance
+and GPX tools two to a row, each only where it applies. A recording adds its full statistics under a
+divider, so it can be used like any other GPX.
+
+A route's ⋯ menu (`LibraryGpxOverflowMenu`) goes from use to removal, in groups split by thin dividers:
+Open in activity screen and Send to watch; Rename, GPX appearance and GPX tools; Move to folder and Select;
+Share and Export GPX; then Delete alone at the bottom in the error colour. A row that does not apply is
+left out (no Send to watch before a watch is known, no Move to folder outside folders), and so is a
+divider whose group would be empty.
+
+Open in activity screen opens the route on the activity (hike) screen as Today's hike, the same as the
+details' Preview on map, and does not start turn-by-turn; the activity screen's own button starts
+guidance later.
+
+Send to watch is offered once a watch is known (`rememberPhoneWatchKnown`), and the details dialog offers
+it first among its smaller actions. It is offered for every GPX that has a file to
 send (`canSendToWatch`): a saved route goes through the Library's content URI, while
 a GPX from the chosen folder or one received from the watch is sent as its own file
 (`watchGpxFile`, the same files the Activity tab's Send to watch uses). The send
 selects the file and opens Send to watch.
 
-Next in the menu is Open in activity screen. It opens the route on the
-activity (hike) screen as Today's hike, the same as the details' Preview on map, and
-does not start turn-by-turn; the activity screen's own button starts guidance later.
+GPX appearance and GPX tools are the details dialog's actions of the same name, reachable without opening it.
 
 ## Trip folders
 
