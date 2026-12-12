@@ -13,6 +13,7 @@ import org.xml.sax.ext.DefaultHandler2
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
+import java.time.Instant
 import javax.xml.parsers.DocumentBuilderFactory
 import javax.xml.parsers.SAXParserFactory
 
@@ -130,10 +131,16 @@ object CompanionGpxRouteParser {
         pointTag: String,
     ) {
         var firstValidPoint = true
+        var skippedInvalidPoint = false
         kids(pointTag).forEach { point ->
-            point.toTrailPoint(startsNewSegment = destination.isNotEmpty() && firstValidPoint)?.let { trailPoint ->
-                destination += trailPoint
+            val trailPoint = point.toTrailPoint(startsNewSegment = destination.isNotEmpty() && firstValidPoint)
+            if (trailPoint == null) {
+                skippedInvalidPoint = true
+            } else {
+                destination +=
+                    if (skippedInvalidPoint) trailPoint.copy(hasPlaybackDiscontinuity = true) else trailPoint
                 firstValidPoint = false
+                skippedInvalidPoint = false
             }
         }
     }
@@ -146,6 +153,9 @@ object CompanionGpxRouteParser {
                 startsNewSegment = startsNewSegment,
                 guidanceHint = guidanceHint(),
                 hasTimestamp = text(TIME_TAG) != null,
+                timestampMillis =
+                    text(TIME_TAG)?.let { time -> runCatching { Instant.parse(time).toEpochMilli() }.getOrNull() },
+                hasPlaybackDiscontinuity = child("extensions")?.text("segmentStartReason") != null,
             )
         }
 

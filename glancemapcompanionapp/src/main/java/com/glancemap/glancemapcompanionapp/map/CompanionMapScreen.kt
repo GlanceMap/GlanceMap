@@ -494,13 +494,7 @@ internal fun CompanionMapScreen(
                     PhoneMapPointSelectionMarker(PhoneMapPointSelectionMarkerKind.SELECTED_PLACE, pin)
                 },
             ) +
-            remember(hikeUi.model, hikeUi.plan, mapUiState.contentVisibility.gpxTracks, hikeTrackEnabled) {
-                if (hikeRouteOnMap) {
-                    phoneHikeMapMarkers(hikeUi)
-                } else {
-                    emptyList()
-                }
-            } +
+            activityPlaybackMapMarkers(hikeUi, hikeRouteOnMap) +
             tripLayer
                 ?.markers
                 .orEmpty()

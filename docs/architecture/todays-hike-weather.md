@@ -1,5 +1,23 @@
 # Today's Hike: planned weather along the route
 
+## Recorded activity playback
+
+The Activity panel offers playback for a GPX with at least two valid, strictly increasing point
+timestamps. Its clock follows recorded wall time, including pauses; play, pause, seek and 1×, 10×,
+60× and 600× speeds do not affect recording, guidance or the planned timeline. The map uses the
+Activity inspection marker while playback is open. It interpolates only between adjacent points in
+one GPX segment no more than five minutes apart, taking the short path across the antimeridian.
+It hides the marker between segments, across untimed or invalid points, across recorded segment-start
+reasons (including joined pauses), and across longer intervals. A pause is not always identified in
+a GPX, so the panel labels interpolated positions as estimates.
+Playback stops advancing while the app is backgrounded and closes with the controls or Activity panel.
+
+The companion GPX parser retains point times and playback-only discontinuities without changing track
+geometry. The Activity route ID deliberately retains its earlier point representation, so saved plans and tabs keep
+their identities. Tabs saved before point times were retained can be reopened from the Library to
+load their source GPX again. Invalid, missing, duplicate or out-of-order times do not get replaced by
+invented timing; when the available times do not define a usable timeline, playback is unavailable.
+
 Today's Hike uses the route's saved guidance ETA configuration and TrailCore's cumulative
 walking-time projection. A checkpoint's arrival is before its own stop; a stop before the finish
 occupies time at the same route position. The profile is a planned timeline, including while live

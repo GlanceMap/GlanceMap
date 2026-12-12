@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_playback_title">Reproducción de actividad</string>
+    <string name="activity_playback_unavailable">La reproducción necesita al menos dos marcas de tiempo GPX en orden creciente. En una pestaña abierta anteriormente, vuelve a abrir el GPX desde la biblioteca.</string>
+    <string name="activity_playback_explanation">La reproducción abarca desde el primer hasta el último punto con hora, incluidas las pausas. Las posiciones entre puntos son estimadas; el marcador desaparece si faltan datos o hay interrupciones largas.</string>
+    <string name="activity_playback_gap">No hay posición registrada para este momento</string>
+    <string name="activity_playback_play">Reproducir</string>
+    <string name="activity_playback_pause">Pausar</string>
+    <string name="activity_playback_speed">Velocidad %1$d×</string>
+</resources>

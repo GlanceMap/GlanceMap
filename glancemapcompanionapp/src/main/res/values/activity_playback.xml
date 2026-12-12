@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_playback_title">Activity playback</string>
+    <string name="activity_playback_unavailable">Playback needs at least two increasing GPX timestamps. For an older open tab, reopen the GPX from the Library.</string>
+    <string name="activity_playback_explanation">Playback covers the first to last timed point, including pauses. Positions between samples are estimates; the marker disappears across missing data and long gaps.</string>
+    <string name="activity_playback_gap">No recorded position for this time</string>
+    <string name="activity_playback_play">Play</string>
+    <string name="activity_playback_pause">Pause</string>
+    <string name="activity_playback_speed">%1$d× speed</string>
+</resources>
