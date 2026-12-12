@@ -1,4 +1,4 @@
-package com.glancemap.glancemapwearos.presentation.features.navigate
+package com.glancemap.glancemapwearos.presentation.features.navigate.screen
 
 import android.content.Context
 import androidx.compose.runtime.Composable
@@ -9,6 +9,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import com.glancemap.glancemapwearos.presentation.features.navigate.LocationPermissionState
+import com.glancemap.glancemapwearos.presentation.features.navigate.NotificationPermissionState
+import com.glancemap.glancemapwearos.presentation.features.navigate.StayNotificationAction
+import com.glancemap.glancemapwearos.presentation.features.navigate.rememberLocationPermissionState
+import com.glancemap.glancemapwearos.presentation.features.navigate.rememberNotificationPermissionState
+import com.glancemap.glancemapwearos.presentation.features.navigate.stayNotificationAction
 import com.glancemap.glancemapwearos.presentation.features.settings.SettingsViewModel
 
 /**
@@ -58,8 +64,8 @@ internal class NavigateStayPromptState(
  * Owner of the Stay (keep-app-open) flow on the navigate screen: the persisted setting, the
  * location and notification permission requests it can trigger, and its two explanation dialogs.
  *
- * Created before the ambient early return in [NavigateScreen], so a pending flow survives ambient.
- * The toggle itself stays in [rememberNavigateScreenActions], which calls back into this owner.
+ * Created before the ambient early return in `NavigateScreen`, so a pending flow survives ambient.
+ * The toggle itself stays in `rememberNavigateScreenActions`, which calls back into this owner.
  */
 internal class NavigateStayFlowState(
     val keepAppOpen: Boolean,

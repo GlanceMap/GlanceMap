@@ -87,6 +87,10 @@ import com.glancemap.glancemapwearos.presentation.features.maps.terrain3d.WatchW
 import com.glancemap.glancemapwearos.presentation.features.maps.terrain3d.nextTerrainAnglePreset
 import com.glancemap.glancemapwearos.presentation.features.maps.terrain3d.worldWindApproximateZoom
 import com.glancemap.glancemapwearos.presentation.features.navigate.guidance.TurnByTurnGuidanceState
+import com.glancemap.glancemapwearos.presentation.features.navigate.screen.CenteredNavigateTimeChip
+import com.glancemap.glancemapwearos.presentation.features.navigate.screen.NavigatePoiFocusTargetEffect
+import com.glancemap.glancemapwearos.presentation.features.navigate.screen.NavigatePoiTapPopupTimeoutEffect
+import com.glancemap.glancemapwearos.presentation.features.navigate.screen.rememberNavigatePoiTapPopupState
 import com.glancemap.glancemapwearos.presentation.features.poi.PoiNavigateTarget
 import com.glancemap.glancemapwearos.presentation.features.poi.PoiOverlayMarker
 import com.glancemap.glancemapwearos.presentation.features.recording.TraceRecordingUiState
@@ -1643,6 +1647,17 @@ internal fun shouldOpenMapLongPressActions(
     gpxInspectionHandled: Boolean,
     selectingGpxPointB: Boolean,
 ): Boolean = actionsEnabled && !gpxInspectionHandled && !selectingGpxPointB
+
+internal fun shouldRunNavigateTimeChipClock(
+    visible: Boolean,
+    isScreenInteractive: Boolean,
+    showTime: Boolean,
+): Boolean = visible && isScreenInteractive && showTime
+
+internal fun shouldEnableNavigateTimeChipTap(
+    recordingActive: Boolean,
+    guidanceSessionActive: Boolean,
+): Boolean = recordingActive || guidanceSessionActive
 
 internal fun shouldEnterPanningAfterDoubleTap(
     center: LatLong?,

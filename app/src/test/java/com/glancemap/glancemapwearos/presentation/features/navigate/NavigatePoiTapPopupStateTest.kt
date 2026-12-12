@@ -1,6 +1,7 @@
 package com.glancemap.glancemapwearos.presentation.features.navigate
 
 import com.glancemap.glancemapwearos.data.repository.PoiType
+import com.glancemap.glancemapwearos.presentation.features.navigate.screen.NavigatePoiTapPopupState
 import com.glancemap.glancemapwearos.presentation.features.poi.PoiOverlayMarker
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

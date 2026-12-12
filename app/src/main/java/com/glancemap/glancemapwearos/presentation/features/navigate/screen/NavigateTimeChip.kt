@@ -1,4 +1,4 @@
-package com.glancemap.glancemapwearos.presentation.features.navigate
+package com.glancemap.glancemapwearos.presentation.features.navigate.screen
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -23,7 +23,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -31,6 +30,9 @@ import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.Text
 import com.glancemap.glancemapwearos.R
 import com.glancemap.glancemapwearos.core.service.diagnostics.DebugTelemetry
+import com.glancemap.glancemapwearos.presentation.features.navigate.formatNavigateClockTime
+import com.glancemap.glancemapwearos.presentation.features.navigate.shouldEnableNavigateTimeChipTap
+import com.glancemap.glancemapwearos.presentation.features.navigate.shouldRunNavigateTimeChipClock
 import com.glancemap.glancemapwearos.presentation.ui.cappedFontScale
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -57,7 +59,6 @@ internal fun CenteredNavigateTimeChip(
     DisposableEffect(Unit) {
         onDispose { onWidthChanged(0) }
     }
-    val context = LocalContext.current
     var nowMillis by remember { mutableLongStateOf(System.currentTimeMillis()) }
     val clockUpdatesActive =
         shouldRunNavigateTimeChipClock(
@@ -179,14 +180,3 @@ internal fun CenteredNavigateTimeChip(
         }
     }
 }
-
-internal fun shouldRunNavigateTimeChipClock(
-    visible: Boolean,
-    isScreenInteractive: Boolean,
-    showTime: Boolean,
-): Boolean = visible && isScreenInteractive && showTime
-
-internal fun shouldEnableNavigateTimeChipTap(
-    recordingActive: Boolean,
-    guidanceSessionActive: Boolean,
-): Boolean = recordingActive || guidanceSessionActive

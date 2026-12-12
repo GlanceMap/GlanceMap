@@ -1,4 +1,4 @@
-package com.glancemap.glancemapwearos.presentation.features.navigate
+package com.glancemap.glancemapwearos.presentation.features.navigate.screen
 
 import android.content.res.Resources
 import androidx.compose.runtime.Composable
@@ -9,6 +9,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import com.glancemap.glancemapwearos.presentation.features.navigate.PoiTapPopupContent
+import com.glancemap.glancemapwearos.presentation.features.navigate.buildPoiTapPopupContent
 import com.glancemap.glancemapwearos.presentation.features.poi.PoiNavigateTarget
 import com.glancemap.glancemapwearos.presentation.features.poi.PoiOverlayMarker
 import kotlinx.coroutines.delay

@@ -48,6 +48,9 @@ import com.glancemap.glancemapwearos.presentation.features.navigate.effects.Navi
 import com.glancemap.glancemapwearos.presentation.features.navigate.effects.NavigateCompassEffects
 import com.glancemap.glancemapwearos.presentation.features.navigate.effects.NavigateCompassWakeTelemetry
 import com.glancemap.glancemapwearos.presentation.features.navigate.effects.rememberNavigateLocationUiState
+import com.glancemap.glancemapwearos.presentation.features.navigate.screen.NavigateGuidanceEffectInputs
+import com.glancemap.glancemapwearos.presentation.features.navigate.screen.NavigateGuidanceSideEffects
+import com.glancemap.glancemapwearos.presentation.features.navigate.screen.rememberNavigateStayFlowState
 import com.glancemap.glancemapwearos.presentation.features.poi.PoiNavigateTarget
 import com.glancemap.glancemapwearos.presentation.features.poi.PoiOverlayMarker
 import com.glancemap.glancemapwearos.presentation.features.poi.PoiViewModel
@@ -797,15 +800,18 @@ fun NavigateScreen(
             locationViewModel = locationViewModel,
             traceRecordingViewModel = traceRecordingViewModel,
             activeHikePublisher = activeHikePublisher,
-            guidanceState = guidanceRuntime.state,
-            turnByTurnGuidanceSession = turnByTurnGuidanceSession,
-            activeTurnByTurnGuidanceSession = activeTurnByTurnGuidanceSession,
-            turnByTurnGuidancePaused = turnByTurnGuidancePaused,
-            turnByTurnScreenOffGpsIntervalSeconds = turnByTurnScreenOffGpsIntervalSeconds,
-            screenState = screenState,
-            rawCurrentLocation = rawCurrentLocation,
-            activityProfile = activityProfile,
-            traceRecordingState = traceRecordingState,
+            inputs =
+                NavigateGuidanceEffectInputs(
+                    guidanceState = guidanceRuntime.state,
+                    turnByTurnGuidanceSession = turnByTurnGuidanceSession,
+                    activeTurnByTurnGuidanceSession = activeTurnByTurnGuidanceSession,
+                    turnByTurnGuidancePaused = turnByTurnGuidancePaused,
+                    turnByTurnScreenOffGpsIntervalSeconds = turnByTurnScreenOffGpsIntervalSeconds,
+                    screenState = screenState,
+                    rawCurrentLocation = rawCurrentLocation,
+                    activityProfile = activityProfile,
+                    traceRecordingState = traceRecordingState,
+                ),
         )
 
         LaunchedEffect(
