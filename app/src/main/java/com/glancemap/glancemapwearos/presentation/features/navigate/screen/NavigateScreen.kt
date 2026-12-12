@@ -44,11 +44,13 @@ import com.glancemap.glancemapwearos.presentation.features.maps.MapViewModel
 import com.glancemap.glancemapwearos.presentation.features.maps.MapZoomChangeAttribution
 import com.glancemap.glancemapwearos.presentation.features.maps.terrain3d.WatchWorldWindRuntime
 import com.glancemap.glancemapwearos.presentation.features.navigate.activehike.WatchActiveHikePublisher
-import com.glancemap.glancemapwearos.presentation.features.navigate.activehike.toActiveHikeSnapshot
 import com.glancemap.glancemapwearos.presentation.features.navigate.effects.NavigateCalibrationEffects
 import com.glancemap.glancemapwearos.presentation.features.navigate.effects.NavigateCompassEffects
 import com.glancemap.glancemapwearos.presentation.features.navigate.effects.NavigateCompassWakeTelemetry
 import com.glancemap.glancemapwearos.presentation.features.navigate.effects.rememberNavigateLocationUiState
+import com.glancemap.glancemapwearos.presentation.features.navigate.screen.NavigateGuidanceEffectInputs
+import com.glancemap.glancemapwearos.presentation.features.navigate.screen.NavigateGuidanceSideEffects
+import com.glancemap.glancemapwearos.presentation.features.navigate.screen.rememberNavigateStayFlowState
 import com.glancemap.glancemapwearos.presentation.features.poi.PoiNavigateTarget
 import com.glancemap.glancemapwearos.presentation.features.poi.PoiOverlayMarker
 import com.glancemap.glancemapwearos.presentation.features.poi.PoiViewModel
@@ -138,58 +140,14 @@ fun NavigateScreen(
     val showCalibrationDialog = uiState.showCalibrationDialog
     val currentZoomLevel = uiState.currentZoomLevel
 
-    // ---- Persisted Keep App Open ----
-    val keepAppOpen by settingsViewModel.keepAppOpen.collectAsState()
-    val keepAppOpenTipShown by settingsViewModel.keepAppOpenTipShown.collectAsState()
-    var pendingKeepAppOpen by rememberSaveable { mutableStateOf(false) }
-    var stayJustExplained by rememberSaveable { mutableStateOf(false) }
-    var showKeepAppOpenInfoDialog by rememberSaveable { mutableStateOf(false) }
-    var showNotificationPermissionDialog by rememberSaveable { mutableStateOf(false) }
-
-    // ---- PERMISSIONS ----
-    val notificationPermissionState =
-        rememberNotificationPermissionState(context, refreshKey = firstRunSetupActive) { granted ->
-            stayJustExplained = false
-            if (granted && pendingKeepAppOpen) {
-                settingsViewModel.setKeepAppOpen(true)
-                pendingKeepAppOpen = false
-            } else if (!granted) {
-                pendingKeepAppOpen = false
-            }
-        }
-
-    fun requestStayNotificationPermission() {
-        when (stayNotificationAction(stayJustExplained)) {
-            StayNotificationAction.REQUEST_PERMISSION -> {
-                stayJustExplained = false
-                notificationPermissionState.launchPermissionRequest()
-            }
-            StayNotificationAction.SHOW_EXPLANATION -> showNotificationPermissionDialog = true
-        }
-    }
-
-    val locationPermissionState =
-        rememberLocationPermissionState(context, refreshKey = firstRunSetupActive) { granted ->
-            if (granted && pendingKeepAppOpen) {
-                if (
-                    notificationPermissionState.isPermissionRequired &&
-                    !notificationPermissionState.hasNotificationPermission
-                ) {
-                    requestStayNotificationPermission()
-                } else {
-                    settingsViewModel.setKeepAppOpen(true)
-                    pendingKeepAppOpen = false
-                    stayJustExplained = false
-                }
-            } else if (!granted) {
-                pendingKeepAppOpen = false
-                stayJustExplained = false
-            }
-        }
-    val notificationPermissionPromptState =
-        notificationPermissionState.copy(
-            launchPermissionRequest = ::requestStayNotificationPermission,
+    // ---- Stay (keep app open) flow and the permissions it requests ----
+    val stayFlow =
+        rememberNavigateStayFlowState(
+            context = context,
+            settingsViewModel = settingsViewModel,
+            firstRunSetupActive = firstRunSetupActive,
         )
+    val locationPermissionState = stayFlow.locationPermissionState
 
     val hillshadeTerrainUnavailableEvent by mapViewModel.hillshadeTerrainUnavailableEvent.collectAsState()
     LaunchedEffect(hillshadeTerrainUnavailableEvent?.correlationId) {
@@ -480,12 +438,12 @@ fun NavigateScreen(
                 context = context,
                 settingsViewModel = settingsViewModel,
                 locationPermissionState = locationPermissionState,
-                notificationPermissionState = notificationPermissionPromptState,
-                keepAppOpen = keepAppOpen,
-                keepAppOpenTipShown = keepAppOpenTipShown,
+                notificationPermissionState = stayFlow.notificationPermissionPromptState,
+                keepAppOpen = stayFlow.keepAppOpen,
+                keepAppOpenTipShown = stayFlow.keepAppOpenTipShown,
                 offlineMode = offlineMode,
-                setPendingKeepAppOpen = { pendingKeepAppOpen = it },
-                setShowKeepAppOpenInfoDialog = { showKeepAppOpenInfoDialog = it },
+                setPendingKeepAppOpen = stayFlow::setPendingKeepAppOpen,
+                setShowKeepAppOpenInfoDialog = stayFlow::setShowKeepAppOpenInfoDialog,
                 setShortcutTrayExpanded = { shortcutTrayExpanded = it },
                 isShortcutTrayExpanded = shortcutTrayExpanded,
             )
@@ -838,65 +796,23 @@ fun NavigateScreen(
                 gpxUphillVerticalMetersPerHour = gpxUphillVerticalMetersPerHour,
                 gpxDownhillVerticalMetersPerHour = gpxDownhillVerticalMetersPerHour,
             )
-        val adaptiveTurnByTurnScreenOffIntervalMs =
-            if (
-                turnByTurnScreenOffGpsIntervalSeconds ==
-                SettingsRepository.GPS_INTERVAL_ADAPTIVE_SCREEN_OFF_SECONDS &&
-                screenState.isNonInteractive &&
-                activeTurnByTurnGuidanceSession != null
-            ) {
-                resolveAdaptiveTurnByTurnScreenOffIntervalMs(
-                    state = guidanceRuntime.state,
-                    currentSpeedMps = rawCurrentLocation?.speed,
+        NavigateGuidanceSideEffects(
+            locationViewModel = locationViewModel,
+            traceRecordingViewModel = traceRecordingViewModel,
+            activeHikePublisher = activeHikePublisher,
+            inputs =
+                NavigateGuidanceEffectInputs(
+                    guidanceState = guidanceRuntime.state,
+                    turnByTurnGuidanceSession = turnByTurnGuidanceSession,
+                    activeTurnByTurnGuidanceSession = activeTurnByTurnGuidanceSession,
+                    turnByTurnGuidancePaused = turnByTurnGuidancePaused,
+                    turnByTurnScreenOffGpsIntervalSeconds = turnByTurnScreenOffGpsIntervalSeconds,
+                    screenState = screenState,
+                    rawCurrentLocation = rawCurrentLocation,
                     activityProfile = activityProfile,
-                )
-            } else {
-                null
-            }
-        LaunchedEffect(adaptiveTurnByTurnScreenOffIntervalMs) {
-            locationViewModel.setTurnByTurnScreenOffIntervalOverride(
-                intervalMs = adaptiveTurnByTurnScreenOffIntervalMs,
-            )
-        }
-        DisposableEffect(locationViewModel) {
-            onDispose {
-                locationViewModel.setTurnByTurnScreenOffIntervalOverride(intervalMs = null)
-            }
-        }
-
-        LaunchedEffect(
-            guidanceRuntime.state,
-            turnByTurnGuidancePaused,
-            turnByTurnGuidanceSession?.trackId,
-            turnByTurnGuidanceSession?.trackTitle,
-            traceRecordingState.active,
-            traceRecordingState.paused,
-            traceRecordingState.distanceMeters,
-            traceRecordingState.startedAtMillis,
-            traceRecordingState.pausedAtMillis,
-            traceRecordingState.accumulatedPausedMillis,
-            traceRecordingState.externalSpeedMps,
-            traceRecordingState.latestLivePoint,
-        ) {
-            activeHikePublisher.publish(
-                if (guidanceRuntime.state.active || turnByTurnGuidancePaused) {
-                    guidanceRuntime.state.toActiveHikeSnapshot(
-                        routeId = turnByTurnGuidanceSession?.trackId,
-                        paused = turnByTurnGuidancePaused,
-                        pausedRouteTitle = turnByTurnGuidanceSession?.trackTitle,
-                    )
-                } else if (traceRecordingState.active) {
-                    traceRecordingViewModel.uiState.value.toActiveHikeSnapshot()
-                } else {
-                    guidanceRuntime.state.toActiveHikeSnapshot(
-                        routeId = null,
-                        paused = false,
-                        pausedRouteTitle = null,
-                    )
-                },
-                recording = traceRecordingViewModel.uiState.value,
-            )
-        }
+                    traceRecordingState = traceRecordingState,
+                ),
+        )
 
         LaunchedEffect(
             effectiveNavigationMarkerAnchorMode,
@@ -971,32 +887,15 @@ fun NavigateScreen(
             )
 
         NavigateScreenDialogsHost(
-            showKeepAppOpenInfoDialog = showKeepAppOpenInfoDialog,
+            showKeepAppOpenInfoDialog = stayFlow.showKeepAppOpenInfoDialog,
             helpDialogMaxHeight = adaptive.helpDialogMaxHeight,
             onContinueKeepAppOpen = {
-                showKeepAppOpenInfoDialog = false
-                if (pendingKeepAppOpen) {
-                    stayJustExplained = true
-                    screenActions.continueKeepAppOpenEnableFlow()
-                    if (!pendingKeepAppOpen) stayJustExplained = false
-                } else {
-                    settingsViewModel.setKeepAppOpen(false)
-                }
+                stayFlow.onContinueKeepAppOpen(screenActions.continueKeepAppOpenEnableFlow)
             },
-            onDismissKeepAppOpen = {
-                showKeepAppOpenInfoDialog = false
-                pendingKeepAppOpen = false
-                stayJustExplained = false
-            },
-            showNotificationPermissionDialog = showNotificationPermissionDialog,
-            onContinueNotificationPermission = {
-                showNotificationPermissionDialog = false
-                notificationPermissionState.launchPermissionRequest()
-            },
-            onDismissNotificationPermission = {
-                showNotificationPermissionDialog = false
-                pendingKeepAppOpen = false
-            },
+            onDismissKeepAppOpen = stayFlow::onDismissKeepAppOpen,
+            showNotificationPermissionDialog = stayFlow.showNotificationPermissionDialog,
+            onContinueNotificationPermission = stayFlow::onContinueNotificationPermission,
+            onDismissNotificationPermission = stayFlow::onDismissNotificationPermission,
             showPoiCreationChoiceDialog = showPoiCreationChoiceDialog,
             showPoiCoordinateEntryDialog = showPoiCoordinateEntryDialog,
             onDismissPoiCreationChoiceDialog = { showPoiCreationChoiceDialog = false },
@@ -1151,8 +1050,8 @@ fun NavigateScreen(
                 isScreenResumed &&
                     screenState.isInteractive &&
                     !showCalibrationDialog &&
-                    !showKeepAppOpenInfoDialog &&
-                    !showNotificationPermissionDialog &&
+                    !stayFlow.showKeepAppOpenInfoDialog &&
+                    !stayFlow.showNotificationPermissionDialog &&
                     !shortcutTrayExpanded &&
                     !showRouteToolsPanel &&
                     routeToolSession == null &&
@@ -1260,7 +1159,7 @@ fun NavigateScreen(
             compassHeadingDeg = renderedCompassHeadingDeg,
             liveElevationEnabled = liveElevationEnabled,
             liveDistanceEnabled = liveDistanceEnabled && !offlineMode,
-            keepAppOpen = keepAppOpen,
+            keepAppOpen = stayFlow.keepAppOpen,
             onKeepAppOpenToggle = screenActions.toggleKeepAppOpen,
             backButtonExitsNavigation = backButtonExitsNavigation,
             traceRecordingViewModel = traceRecordingViewModel,
@@ -1419,8 +1318,8 @@ fun NavigateScreen(
                 turnByTurnGuidanceSession == null &&
                 !showCalibrationDialog &&
                 hillshadeTerrainUnavailableEvent == null &&
-                !showKeepAppOpenInfoDialog &&
-                !showNotificationPermissionDialog &&
+                !stayFlow.showKeepAppOpenInfoDialog &&
+                !stayFlow.showNotificationPermissionDialog &&
                 !shortcutTrayExpanded &&
                 !showRouteToolsPanel &&
                 routeToolSession == null &&
