@@ -5,6 +5,7 @@ import com.glancemap.glancemapcompanionapp.map.camera.phoneGroundResolutionMeter
 import com.glancemap.glancemapcompanionapp.map.camera.phoneMapCenterShowingTargetAt
 import com.glancemap.glancemapcompanionapp.map.camera.phoneMapLibreZoomForGroundResolution
 import com.glancemap.glancemapcompanionapp.map.camera.phoneMapRendererCenterFraction
+import com.glancemap.glancemapcompanionapp.map.camera.phoneMapVisibleCenterXPx
 import com.glancemap.glancemapcompanionapp.map.camera.phoneMapVisibleCenterYPx
 import com.glancemap.glancemapcompanionapp.map.camera.phoneMapVisibleHeightPx
 import com.glancemap.glancemapcompanionapp.map.camera.phoneMapsforgeZoomForMapLibreZoom
@@ -88,9 +89,13 @@ internal fun PhoneOfflineMapsforgeMapView.applyOfflineMapMarkerAnchor(anchor: Ph
             0.5f
         }
     val desiredCenterY = phoneMapRendererCenterFraction(visibleCenterY, rendererHeightPx, visibleBottomInsetPx)
-    val moved = abs(mapViewCenterY - desiredCenterY) > 0.001f
-    if (moved) setMapViewCenterY(desiredCenterY)
-    return moved
+    val movedY = abs(mapViewCenterY - desiredCenterY) > 0.001f
+    if (movedY) setMapViewCenterY(desiredCenterY)
+    // Beside a half-screen panel the centre moves into the half the panel leaves; otherwise it stays mid-width.
+    val desiredCenterX = if (width > 0) phoneMapVisibleCenterXPx(width, visibleSideInsets) / width else 0.5f
+    val movedX = abs(mapViewCenterX - desiredCenterX) > 0.001f
+    if (movedX) setMapViewCenterX(desiredCenterX)
+    return movedY || movedX
 }
 
 /** Renderer zoom a camera command asks for, within the map's zoom limits. */

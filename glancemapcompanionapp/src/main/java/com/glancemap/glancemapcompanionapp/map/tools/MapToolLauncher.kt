@@ -93,7 +93,7 @@ private fun rememberMapNewStripAlignment(): Alignment.Horizontal {
     }
 }
 
-/** Library, Layers and Hike, for the bottom bar and the side menu; [itemModifier] sizes each one. */
+/** Library, Layers and Hike, for the bottom bar; [itemModifier] sizes each one. */
 @Composable
 internal fun MapToolBarItems(
     presentation: MapToolScaffoldState,

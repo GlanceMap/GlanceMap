@@ -1,5 +1,6 @@
 package com.glancemap.glancemapcompanionapp.map.camera
 
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -29,6 +30,13 @@ internal class PhoneMapVisibleArea {
     var bottomInsetPx by mutableIntStateOf(0)
         internal set
 
+    /**
+     * Width a wide window's half-screen panel covers at one side of the map. The renderers already fill the
+     * window there, so only their centring moves; it is never combined with [bottomInsetPx].
+     */
+    var sideInsets by mutableStateOf(PhoneMapSideInsets.NONE)
+        internal set
+
     /** A portrait panel sits below the map, which leaves only a strip of map above it. */
     var panelBelow by mutableStateOf(false)
         internal set
@@ -40,6 +48,17 @@ internal class PhoneMapVisibleArea {
     /** Height of the map comparison slider above the bottom map buttons; 0 while it is not shown. */
     var blendBarHeightPx by mutableIntStateOf(0)
         internal set
+}
+
+/** Renderer pixels a panel covers at the left or the right edge (physical sides, whatever the layout direction). */
+@Immutable
+internal data class PhoneMapSideInsets(
+    val leftPx: Int = 0,
+    val rightPx: Int = 0,
+) {
+    companion object {
+        val NONE = PhoneMapSideInsets()
+    }
 }
 
 internal val LocalPhoneMapVisibleArea = staticCompositionLocalOf { PhoneMapVisibleArea() }
@@ -106,3 +125,13 @@ internal fun phoneMapRendererCenterFraction(
     } else {
         visibleFraction * phoneMapVisibleHeightPx(rendererHeightPx, bottomInsetPx) / rendererHeightPx
     }
+
+/** Horizontal centre of the part of a renderer that [sideInsets] leaves visible, in renderer pixels. */
+internal fun phoneMapVisibleCenterXPx(
+    rendererWidthPx: Int,
+    sideInsets: PhoneMapSideInsets,
+): Float {
+    val left = sideInsets.leftPx.coerceAtLeast(0)
+    val covered = left + sideInsets.rightPx.coerceAtLeast(0)
+    return left + (rendererWidthPx - covered).coerceAtLeast(1) / 2f
+}

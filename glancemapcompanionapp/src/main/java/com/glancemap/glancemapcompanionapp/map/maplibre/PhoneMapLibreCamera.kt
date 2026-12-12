@@ -57,6 +57,11 @@ internal fun MapLibreMap.applyPhoneMapMarkerAnchor(anchor: PhoneMapMarkerAnchor)
     if (rendererHeightPx <= 0) return false
     // Below a docked panel the full-height map is padded down to the visible area.
     val bottomPadding = phoneMapVisibleBottomInsetPx.coerceIn(0, rendererHeightPx - 1)
+    // Beside a half-screen panel the window-wide map is padded in to the half the panel leaves.
+    val sides = phoneMapVisibleSideInsets
+    val rendererWidthPx = width.toInt()
+    val leftPadding = sides.leftPx.coerceIn(0, (rendererWidthPx - 1).coerceAtLeast(0))
+    val rightPadding = sides.rightPx.coerceIn(0, (rendererWidthPx - 1 - leftPadding).coerceAtLeast(0))
     val heightPx = phoneMapVisibleHeightPx(rendererHeightPx, bottomPadding)
     val topPadding =
         if (anchor == PhoneMapMarkerAnchor.LOWER) {
@@ -66,12 +71,12 @@ internal fun MapLibreMap.applyPhoneMapMarkerAnchor(anchor: PhoneMapMarkerAnchor)
         }
     val currentPadding = padding
     val paddingNeedsUpdate =
-        currentPadding[0] != 0 ||
+        currentPadding[0] != leftPadding ||
             currentPadding[1] != topPadding ||
-            currentPadding[2] != 0 ||
+            currentPadding[2] != rightPadding ||
             currentPadding[3] != bottomPadding
     if (paddingNeedsUpdate) {
-        setPadding(0, topPadding, 0, bottomPadding)
+        setPadding(leftPadding, topPadding, rightPadding, bottomPadding)
     }
     return paddingNeedsUpdate
 }

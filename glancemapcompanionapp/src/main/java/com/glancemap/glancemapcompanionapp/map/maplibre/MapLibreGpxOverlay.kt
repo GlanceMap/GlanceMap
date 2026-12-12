@@ -180,10 +180,17 @@ private fun MapView.fitBoundsWhenLaidOut(
         }
         onCameraInput()
         val fitPadding = (ROUTE_FIT_PADDING_DP * resources.displayMetrics.density).toInt()
-        // Fit into the part of the map that the docked panel leaves visible.
+        // Fit into the part of the map that the docked or half-screen panel leaves visible.
         val bottomInset = map.phoneMapVisibleBottomInsetPx
+        val sides = map.phoneMapVisibleSideInsets
         map.moveCamera(
-            CameraUpdateFactory.newLatLngBounds(bounds, fitPadding, fitPadding, fitPadding, fitPadding + bottomInset),
+            CameraUpdateFactory.newLatLngBounds(
+                bounds,
+                fitPadding + sides.leftPx,
+                fitPadding,
+                fitPadding + sides.rightPx,
+                fitPadding + bottomInset,
+            ),
         )
         onFitted()
     }

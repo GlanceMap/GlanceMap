@@ -130,30 +130,28 @@ internal fun MapToolScaffold(
         }
     }
     val state = presentation.panel
-    val isWide = mapToolsUseSideMenu()
+    // A wide window keeps the portrait bar and panels in its end half, over a map that fills the window.
+    val halfScreen = mapToolsUseHalfScreen() && !presentation.fullScreenPage
     var availableSize by remember { mutableStateOf(IntSize.Zero) }
-    val axisSize = if (isWide) availableSize.width else availableSize.height
+    val axisSize = availableSize.height
     val panelOpen = state.activeTool != null && state.mode != MapToolPanelMode.CLOSED
-    // Portrait panels dock under the bar (split) or below it at the top (full), and the bar carries the handle.
-    val docked = !isWide && panelOpen && presentation.toolbarVisible && !presentation.fullScreenPage
+    // Panels dock under the bar (split) or below it at the top (full), and the bar carries the handle.
+    val docked = panelOpen && presentation.toolbarVisible && !presentation.fullScreenPage
     val dockedAtTop = docked && state.mode == MapToolPanelMode.EXPANDED
     val iconsOnly = rememberMapToolBarIconsOnly()
     val toolbarHeight = mapToolBarHeight(iconsOnly)
-    val sideMenuWidth =
-        if (presentation.toolbarVisible && !presentation.fullScreenPage) mapToolSideMenuWidth(iconsOnly) else 0.dp
     val launcherHeight = with(LocalDensity.current) { toolbarHeight.roundToPx() }
-    val minPanelSize =
-        with(LocalDensity.current) {
-            (if (isWide) 200.dp else toolbarHeight + 48.dp).roundToPx()
-        }
-    val minMapSize = with(LocalDensity.current) { (if (isWide) 240.dp + sideMenuWidth else 0.dp).roundToPx() }
-    val fractionRange = mapToolPanelFractionRange(axisSize, minPanelSize, minMapSize)
+    val minPanelSize = with(LocalDensity.current) { (toolbarHeight + 48.dp).roundToPx() }
+    val fractionRange = mapToolPanelFractionRange(axisSize, minPanelSize, 0)
+    // Map buttons stay beside a half-screen panel; with none open they only clear the bar below them.
+    val halfScreenCover = mapToolHalfScreenCover(halfScreen && panelOpen, availableSize.width)
+    val panelEndInset = halfScreenCover.endInset
     val mapAboveBarPx = availableSize.height * (1f - state.normalizedSizing().splitFraction.coerceIn(fractionRange))
     val newStripHeightPx = with(LocalDensity.current) { mapNewStripHeight.toPx() }
     val newStripBelow = dockedAtTop || (docked && mapAboveBarPx < newStripHeightPx)
     val mapViewport = remember { PhoneMapVisibleArea() }
     // Same sizing the layout below uses: the docked portrait panel covers this much of a full-height renderer.
-    val portraitSplit = panelOpen && state.mode == MapToolPanelMode.SPLIT && !isWide
+    val portraitSplit = panelOpen && state.mode == MapToolPanelMode.SPLIT && !halfScreen
     val rendererBottomInsetPx =
         if (PHONE_MAP_FULL_HEIGHT_RENDERER_ENABLED && portraitSplit) {
             mapToolPortraitPanelHeightPx(
@@ -168,12 +166,13 @@ internal fun MapToolScaffold(
     SideEffect {
         mapViewport.bottomInsetPx = rendererBottomInsetPx
         mapViewport.panelBelow = portraitSplit
+        mapViewport.sideInsets = halfScreenCover.rendererSides
     }
     val gripHint = rememberMapToolGripHint()
     val resizeModifier =
         mapToolPanelResizeModifier(
             state = state,
-            axis = MapToolPanelResizeAxis(isWide, axisSize, fractionRange),
+            axis = MapToolPanelResizeAxis(axisSize, fractionRange),
             handlers = MapToolPanelResizeHandlers(actions, onCloseOverscroll),
         )
     val chrome =
@@ -189,7 +188,8 @@ internal fun MapToolScaffold(
             CompositionLocalProvider(
                 LocalMapFullscreenActive provides !presentation.toolbarVisible,
                 LocalMapToolbarHeight provides
-                    if (presentation.toolbarVisible && !isWide) toolbarHeight else 0.dp,
+                    if (presentation.toolbarVisible && panelEndInset == 0.dp) toolbarHeight else 0.dp,
+                LocalMapToolPanelEndInset provides panelEndInset,
                 LocalPhoneMapVisibleArea provides mapViewport,
                 LocalPhoneMapGuardedBounds provides actions.onGuardedBounds,
             ) {
@@ -213,10 +213,6 @@ internal fun MapToolScaffold(
             }
             Column {
                 if (presentation.toolbarVisible && !presentation.fullScreenPage) {
-                    if (isWide) {
-                        MapToolSideMenu(presentation, actions)
-                        return@Column
-                    }
                     // Shown once, above a bar a split panel is docked to.
                     val showGripHint = gripHint.visible && !presentation.launcherExpanded
                     if (showGripHint && docked && !dockedAtTop) MapToolGripHintCard(gripHint::dismiss)
@@ -249,25 +245,16 @@ internal fun MapToolScaffold(
             }
         },
     ) { measurables, constraints ->
-        if (isWide) {
-            val windowWidth = constraints.maxWidth
-            val range = mapToolPanelFractionRange(windowWidth, minPanelSize, minMapSize)
-            val placement =
-                mapToolWidePlacement(
-                    windowWidth = windowWidth,
-                    menuWidth = sideMenuWidth.roundToPx(),
-                    panelMode = if (panelOpen) state.mode else MapToolPanelMode.CLOSED,
-                    panelFraction = state.normalizedSizing().splitFraction.coerceIn(range),
-                )
-            return@Layout layoutWideMapTools(measurables, constraints, placement)
-        }
         val map = measurables[0]
         val panel = measurables[1]
         val toolbar = measurables[2]
         val newDismissArea = measurables[3]
-        val width = constraints.maxWidth
+        val windowWidth = constraints.maxWidth
+        // The bar and panels' column: the whole window, or its end half beside a map that keeps its full size.
+        val width = mapToolColumnWidth(windowWidth, halfScreen)
+        val columnStart = windowWidth - width
         val height = constraints.maxHeight
-        val range = mapToolPanelFractionRange(height, minPanelSize, minMapSize)
+        val range = mapToolPanelFractionRange(height, minPanelSize, 0)
         val panelFraction = state.normalizedSizing().splitFraction.coerceIn(range)
         // Portrait split fractions include the toolbar, which overlays the bottom of the map.
         val portraitPanelHeight =
@@ -278,7 +265,7 @@ internal fun MapToolScaffold(
             } else {
                 height
             }
-        val mapPlaceable = map.measure(Constraints.fixed(width, mapHeight))
+        val mapPlaceable = map.measure(Constraints.fixed(windowWidth, if (halfScreen) height else mapHeight))
         // A full panel keeps the map at full size underneath; when docked it starts below the top bar.
         val panelTop =
             when {
@@ -290,7 +277,7 @@ internal fun MapToolScaffold(
         val barTop = if (dockedAtTop) 0 else (mapHeight - launcherHeight).coerceAtLeast(0)
         val toolbarMaxHeight = if (newStripBelow) height - barTop else mapHeight.coerceAtLeast(launcherHeight)
         val toolbarPlaceable = toolbar.measure(Constraints(width, width, 0, toolbarMaxHeight))
-        val newDismissPlaceable = newDismissArea.measure(Constraints.fixed(width, height))
+        val newDismissPlaceable = newDismissArea.measure(Constraints.fixed(windowWidth, height))
         val toolbarTop =
             if (dockedAtTop || (newStripBelow && presentation.launcherExpanded)) {
                 barTop
@@ -300,14 +287,14 @@ internal fun MapToolScaffold(
         // Only an undocked full panel (a full page, or one with the bar hidden) still covers the toolbar.
         val toolbarCovered = panelOpen && state.mode == MapToolPanelMode.EXPANDED && !dockedAtTop
 
-        layout(width, height) {
+        layout(windowWidth, height) {
             mapPlaceable.placeRelative(0, 0)
-            if (toolbarCovered) toolbarPlaceable.placeRelative(0, toolbarTop)
+            if (toolbarCovered) toolbarPlaceable.placeRelative(columnStart, toolbarTop)
             if (panelOpen) {
-                panelPlaceable.placeRelative(0, panelTop)
+                panelPlaceable.placeRelative(columnStart, panelTop)
             }
             newDismissPlaceable.placeRelative(0, 0)
-            if (!toolbarCovered) toolbarPlaceable.placeRelative(0, toolbarTop)
+            if (!toolbarCovered) toolbarPlaceable.placeRelative(columnStart, toolbarTop)
         }
     }
 }
@@ -330,42 +317,49 @@ private fun MapToolMapSurface(
         ) {
             mapContent()
             if (!presentation.fullScreenPage) {
-                Row(
-                    modifier =
-                        Modifier
-                            .align(Alignment.BottomCenter)
-                            .widthIn(max = 360.dp)
-                            .fillMaxWidth()
-                            // The centre and full-screen buttons' anchor: clear of the navigation bar.
-                            .then(
-                                if (LocalMapFullscreenActive.current) Modifier.navigationBarsPadding() else Modifier,
-                            ).padding(bottom = toolbarHeight + 8.dp),
-                    verticalAlignment = Alignment.Bottom,
-                ) {
-                    Box(modifier = Modifier.weight(1f).padding(start = 8.dp)) {
-                        PhoneGuidanceQuickControl(
-                            expanded = guidanceQuickControlExpanded,
-                            onExpandedChange = { expanded ->
-                                guidanceQuickControlExpanded = expanded
-                            },
-                        )
-                    }
-                    // Keep the recenter button's 48dp touch target and an 8dp gap on each side clear.
-                    Spacer(Modifier.width(64.dp))
-                    // A chip at the trailing edge; it moves above the full-screen button beside centre.
-                    // The REC panel's header has the same controls, so the chip hides while that panel is open.
-                    Box(
+                // Beside a half-screen panel, so its centre lines up with the map buttons' centre.
+                Box(Modifier.fillMaxSize().padding(end = LocalMapToolPanelEndInset.current)) {
+                    Row(
                         modifier =
                             Modifier
-                                .weight(1f)
-                                .padding(end = 8.dp),
-                        contentAlignment = Alignment.BottomEnd,
+                                .align(Alignment.BottomCenter)
+                                .widthIn(max = 360.dp)
+                                .fillMaxWidth()
+                                // The centre and full-screen buttons' anchor: clear of the navigation bar.
+                                .then(
+                                    if (LocalMapFullscreenActive.current) {
+                                        Modifier.navigationBarsPadding()
+                                    } else {
+                                        Modifier
+                                    },
+                                ).padding(bottom = toolbarHeight + 8.dp),
+                        verticalAlignment = Alignment.Bottom,
                     ) {
-                        if (!presentation.panel.showsRecordingPanel()) {
-                            PhoneRecordingQuickControl(
-                                onOpenRecording = actions.onOpenRecording,
-                                modifier = Modifier.phoneRecordingChipPlace(),
+                        Box(modifier = Modifier.weight(1f).padding(start = 8.dp)) {
+                            PhoneGuidanceQuickControl(
+                                expanded = guidanceQuickControlExpanded,
+                                onExpandedChange = { expanded ->
+                                    guidanceQuickControlExpanded = expanded
+                                },
                             )
+                        }
+                        // Keep the recenter button's 48dp touch target and an 8dp gap on each side clear.
+                        Spacer(Modifier.width(64.dp))
+                        // A chip at the trailing edge; it moves above the full-screen button beside centre.
+                        // The REC panel's header has the same controls, so the chip hides while that panel is open.
+                        Box(
+                            modifier =
+                                Modifier
+                                    .weight(1f)
+                                    .padding(end = 8.dp),
+                            contentAlignment = Alignment.BottomEnd,
+                        ) {
+                            if (!presentation.panel.showsRecordingPanel()) {
+                                PhoneRecordingQuickControl(
+                                    onOpenRecording = actions.onOpenRecording,
+                                    modifier = Modifier.phoneRecordingChipPlace(),
+                                )
+                            }
                         }
                     }
                 }

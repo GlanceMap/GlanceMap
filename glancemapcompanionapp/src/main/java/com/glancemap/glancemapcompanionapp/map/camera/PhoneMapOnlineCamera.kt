@@ -22,6 +22,7 @@ import com.glancemap.glancemapcompanionapp.map.maplibre.applyPhoneMapMarkerAncho
 import com.glancemap.glancemapcompanionapp.map.maplibre.cameraSnapshotOrNull
 import com.glancemap.glancemapcompanionapp.map.maplibre.commandTarget
 import com.glancemap.glancemapcompanionapp.map.maplibre.phoneMapVisibleBottomInsetPx
+import com.glancemap.glancemapcompanionapp.map.maplibre.phoneMapVisibleSideInsets
 import com.glancemap.glancemapcompanionapp.map.maplibre.toMapLibreCameraUpdate
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapLiveMetricsPosition
@@ -109,7 +110,7 @@ internal fun ObserveOnlineLiveMapPosition(
                 runCatching {
                     activeMap.projection.fromScreenLocation(
                         PointF(
-                            activeMap.width / 2f,
+                            phoneMapVisibleCenterXPx(activeMap.width.toInt(), activeMap.phoneMapVisibleSideInsets),
                             phoneMapVisibleCenterYPx(activeMap.height.toInt(), activeMap.phoneMapVisibleBottomInsetPx),
                         ),
                     )

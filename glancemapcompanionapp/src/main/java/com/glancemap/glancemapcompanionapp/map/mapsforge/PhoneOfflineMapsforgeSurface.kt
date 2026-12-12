@@ -230,13 +230,15 @@ private fun DriveOfflineZoomHold(
     }
 }
 
-/** Feeds the docked panel's covered height to the renderer without recomposing the surface. */
+/** Feeds what the docked or half-screen panel covers to the renderer without recomposing the surface. */
 @Composable
 private fun rememberPhoneOfflineMapVisibleArea(holder: PhoneOfflineMapsforgeView?): PhoneMapVisibleArea {
     val viewport = LocalPhoneMapVisibleArea.current
     LaunchedEffect(holder, viewport) {
         val activeHolder = holder ?: return@LaunchedEffect
-        snapshotFlow { viewport.bottomInsetPx }.collect(activeHolder::setVisibleBottomInset)
+        snapshotFlow { viewport.bottomInsetPx to viewport.sideInsets }.collect { (insetPx, sideInsets) ->
+            activeHolder.setVisibleArea(insetPx, sideInsets)
+        }
     }
     return viewport
 }
