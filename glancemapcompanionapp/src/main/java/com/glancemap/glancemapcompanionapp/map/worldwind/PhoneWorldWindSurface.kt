@@ -72,6 +72,7 @@ import kotlinx.coroutines.withContext
 import org.mapsforge.core.model.BoundingBox
 import java.io.Closeable
 import java.util.Locale
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
 import javax.microedition.khronos.opengles.GL10
 
@@ -392,6 +393,34 @@ private class PhoneWorldWindResources(
     }
 }
 
+/**
+ * Resumes [window] while the screen is resumed and pauses it once when that ends. Keyed on being resumed rather
+ * than on every lifecycle state, so leaving the screen pauses the view once instead of at each later state.
+ * A view starts running, so one shown without ever being resumed is still paused when it goes.
+ */
+@Composable
+private fun PhoneWorldWindLifecycleEffect(
+    window: PhoneWorldWindWindow?,
+    resumed: Boolean,
+    diagnostics: PhoneWorldWindDiagnostics?,
+) {
+    val running = remember(window) { AtomicBoolean(true) }
+    DisposableEffect(window, resumed) {
+        val captured = diagnostics
+        if (window != null && resumed) {
+            window.onResume()
+            running.set(true)
+            captured?.event("surface_resume", window.cameraSummary())
+        }
+        onDispose {
+            if (window != null && running.getAndSet(false)) {
+                window.onPause()
+                captured?.event("surface_pause", window.cameraSummary())
+            }
+        }
+    }
+}
+
 @Suppress(
     "CyclomaticComplexMethod",
     "LongMethod",
@@ -518,18 +547,7 @@ internal fun PhoneWorldWindSurface(
             withContext(NonCancellable + Dispatchers.IO) { prepared?.close() }
         }
     }
-    DisposableEffect(window, lifecycle) {
-        val current = window
-        val captured = resources?.diagnostics
-        if (current != null && lifecycle.isAtLeast(Lifecycle.State.RESUMED)) {
-            current.onResume()
-            captured?.event("surface_resume", current.cameraSummary())
-        }
-        onDispose {
-            current?.onPause()
-            if (current != null) captured?.event("surface_pause", current.cameraSummary())
-        }
-    }
+    PhoneWorldWindLifecycleEffect(window, lifecycle.isAtLeast(Lifecycle.State.RESUMED), resources?.diagnostics)
 
     DisposableEffect(tiltControl, failure) {
         tiltControl.visible = !failure

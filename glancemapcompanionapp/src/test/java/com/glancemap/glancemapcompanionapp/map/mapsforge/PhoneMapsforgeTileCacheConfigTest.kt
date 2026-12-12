@@ -201,6 +201,111 @@ class PhoneMapsforgeTileCacheConfigTest {
         }
     }
 
+    @Test
+    fun withTotalRamKnownAGalaxyS8ActiveRetainsSixScreensAndFallsBackToTwo() {
+        // 1440x2960 at 512 px RGB565 tiles, 256 MiB heap, 4 GB RAM: the capture held 50 tiles.
+        val config =
+            phoneMapsforgeTileCacheConfig(
+                512,
+                2,
+                PhoneMapsforgeDeviceMemory(192, 256L * MEBIBYTE, 4L * GIBIBYTE),
+                tilesPerScreen = 25,
+            )
+
+        assertFalse(config.constrainedMemory)
+        assertEquals(150, config.firstLevelTiles)
+        assertEquals(50, config.pressureFirstLevelTiles)
+        assertEquals(75L * MEBIBYTE, config.memoryBudgetBytes)
+    }
+
+    @Test
+    fun theRamBasedCapacityStaysWithinItsPixelCap() {
+        val dense =
+            phoneMapsforgeTileCacheConfig(
+                672,
+                2,
+                PhoneMapsforgeDeviceMemory(256, 256L * MEBIBYTE, 8L * GIBIBYTE),
+                tilesPerScreen = 25,
+            )
+        val twoGigabytes =
+            phoneMapsforgeTileCacheConfig(
+                512,
+                2,
+                PhoneMapsforgeDeviceMemory(192, 256L * MEBIBYTE, 2L * GIBIBYTE),
+                tilesPerScreen = 25,
+            )
+
+        assertEquals(111, dense.firstLevelTiles)
+        assertTrue(dense.estimatedFirstLevelBitmapBytes <= 96L * MEBIBYTE)
+        assertEquals(50, dense.pressureFirstLevelTiles)
+        assertEquals(128, twoGigabytes.firstLevelTiles)
+        assertTrue(twoGigabytes.estimatedFirstLevelBitmapBytes <= 64L * MEBIBYTE)
+    }
+
+    @Test
+    fun theRamBasedCapacityKeepsTheTileMaximum() {
+        val config =
+            phoneMapsforgeTileCacheConfig(
+                256,
+                2,
+                PhoneMapsforgeDeviceMemory(512, 512L * MEBIBYTE, 12L * GIBIBYTE),
+                tilesPerScreen = 64,
+            )
+
+        assertEquals(256, config.firstLevelTiles)
+        assertEquals(256, config.pressureFirstLevelTiles)
+    }
+
+    @Test
+    fun constrainedMemoryAndUnknownRamKeepTheirEarlierCapacity() {
+        val constrained =
+            phoneMapsforgeTileCacheConfig(
+                768,
+                4,
+                PhoneMapsforgeDeviceMemory(128, 512L * MEBIBYTE, 4L * GIBIBYTE),
+                tilesPerScreen = 25,
+            )
+        val unknownRam = phoneMapsforgeTileCacheConfig(672, 2, 256, 256L * MEBIBYTE, tilesPerScreen = 25)
+
+        assertEquals(3, constrained.firstLevelTiles)
+        assertEquals(3, constrained.pressureFirstLevelTiles)
+        assertEquals(50, unknownRam.firstLevelTiles)
+        assertEquals(50, unknownRam.pressureFirstLevelTiles)
+    }
+
+    @Test
+    fun shrinkingEvictsTheOldestTilesFromMemoryAndTheDiskLevelStillServesThem() {
+        val memory = InMemoryTileCache(4)
+        val backing = InMemoryTileCache(8)
+        val cache = PhoneMapsforgeTileCache(memory, backing)
+        val jobs = (0..3).map { Job(Tile(it, 0, 12, 256), false) }
+        try {
+            cache.setWorkingSet(jobs.toSet())
+            jobs.forEach { cache.put(it, TestTileBitmap()) }
+            cache.setWorkingSet(emptySet())
+
+            assertEquals(4, cache.shrinkFirstLevel(2))
+            assertNull(cache.shrinkFirstLevel(2))
+
+            assertEquals(2, cache.capacityFirstLevel)
+            assertFalse(memory.containsKey(jobs[0]))
+            assertTrue(memory.containsKey(jobs[3]))
+            val reread = cache.get(jobs[0])
+            assertTrue(reread != null)
+            reread?.decrementRefCount()
+        } finally {
+            cache.destroy()
+        }
+        assertNull(cache.shrinkFirstLevel(1))
+    }
+
+    @Test
+    fun memoryPressureShrinksWhenRunningLowOrInTheBackgroundButNotWhenOnlyHidden() {
+        val shrinks = listOf(5, 10, 15, 20, 40, 60, 80).filter(::phoneMapsforgeTileCacheShrinksAt)
+
+        assertEquals(listOf(10, 15, 40, 60, 80), shrinks)
+    }
+
     private class TestTileBitmap : TileBitmap {
         private var references = 1
         private var timestamp = 0L
@@ -243,5 +348,6 @@ class PhoneMapsforgeTileCacheConfigTest {
 
     private companion object {
         const val MEBIBYTE = 1024L * 1024L
+        const val GIBIBYTE = 1024L * MEBIBYTE
     }
 }

@@ -365,7 +365,12 @@ internal class PhoneOfflineMapsforgeView(
     fun setRenderActive(active: Boolean) {
         if (renderActive == active) return
         renderActive = active
-        if (!active) cancelActiveGestures() else onMapViewLifecycleChanged()
+        if (!active) {
+            cancelActiveGestures()
+            renderer.onRenderPaused()
+        } else {
+            onMapViewLifecycleChanged()
+        }
     }
 
     private fun cancelActiveGestures() {
