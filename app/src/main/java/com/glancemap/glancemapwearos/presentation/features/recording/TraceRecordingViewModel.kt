@@ -3,7 +3,6 @@ package com.glancemap.glancemapwearos.presentation.features.recording
 import android.content.res.Resources
 import android.location.Location
 import android.os.PowerManager
-import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.glancemap.glancemapwearos.R
@@ -215,7 +214,7 @@ class TraceRecordingViewModel(
             recordingHeartRateSource,
             atMillis,
         )
-        _uiState.value = state.copy(heartRateStatistics = statistics.snapshot(System.currentTimeMillis()))
+        _uiState.value = state.copy(heartRateStatistics = statistics.snapshot(wallClockNow()))
     }
 
     internal fun beginRecordingHealthSession(startedAtMillis: Long) {
@@ -255,7 +254,7 @@ class TraceRecordingViewModel(
     ) {
         val state = _uiState.value
         if ((!state.active && !state.saving) || state.startedAtMillis != startedAtMillis) return
-        val now = System.currentTimeMillis()
+        val now = wallClockNow()
         val heartRates =
             samples.filter { it.kind == RecordingHealthMetric.HEART_RATE }.map {
                 RecordingHeartRateObservation(
@@ -266,7 +265,7 @@ class TraceRecordingViewModel(
             }
         heartRateStatistics?.accept(heartRates, now)
         _uiState.value = state.copy(heartRateStatistics = heartRateStatistics?.snapshot(now))
-        healthAssociation?.accept(samples, SystemClock.elapsedRealtime())
+        healthAssociation?.accept(samples, elapsedRealtimeNow())
         applyRecordingHealthBackfill()
         applySensorMetrics(healthAssociation?.overlay(latestRawSensorMetrics) ?: latestRawSensorMetrics)
         if (state.active && !state.saving && heartRates.isNotEmpty()) schedulePointDraftPersist()
@@ -352,6 +351,10 @@ class TraceRecordingViewModel(
     private var pendingDraftPersistJob: Job? = null
     private var lastDraftPersistElapsedMs = Long.MIN_VALUE
 
+    private fun wallClockNow(): Long = runtimeDependencies.wallClockMillis()
+
+    private fun elapsedRealtimeNow(): Long = runtimeDependencies.elapsedRealtimeMillis()
+
     init {
         settingsRepository.recordingSampleIntervalSeconds
             .onEach { sampleIntervalSeconds = it }
@@ -382,7 +385,7 @@ class TraceRecordingViewModel(
             .onEach { nextSettings ->
                 if (recordingProgressVibrationSettings == nextSettings) return@onEach
                 recordingProgressVibrationSettings = nextSettings
-                rebaseRecordingProgressVibration(_uiState.value, System.currentTimeMillis())
+                rebaseRecordingProgressVibration(_uiState.value, wallClockNow())
                 syncRecordingProgressVibrationTimer()
             }.launchIn(viewModelScope)
         settingsRepository.recordingElevationSource
@@ -394,7 +397,7 @@ class TraceRecordingViewModel(
         settingsRepository.recordingHeartRateSource
             .onEach {
                 recordingHeartRateSource = it
-                updateHeartRateStatisticsWindow(System.currentTimeMillis())
+                updateHeartRateStatisticsWindow(wallClockNow())
             }.launchIn(viewModelScope)
         settingsRepository.recordingCadenceSource
             .onEach { source ->
@@ -496,9 +499,9 @@ class TraceRecordingViewModel(
 
     private fun startRecordingAfterLocationPreflight() {
         val heartRateAvailability =
-            ExternalSensorConnectionStatus.availabilitySummary(recordingExternalHeartRateAddress)
+            ExternalSensorConnectionStatus.availabilitySummary(recordingExternalHeartRateAddress, elapsedRealtimeNow())
         val runPodAvailability =
-            ExternalSensorConnectionStatus.availabilitySummary(recordingExternalRunPodAddress)
+            ExternalSensorConnectionStatus.availabilitySummary(recordingExternalRunPodAddress, elapsedRealtimeNow())
         val warning =
             resolveRecordingStartWarning(
                 heartRateSource = recordingHeartRateSource,
@@ -540,7 +543,7 @@ class TraceRecordingViewModel(
     }
 
     private fun MutableSet<String>.addRecentlyAvailableAddress(address: String?) {
-        if (!ExternalSensorConnectionStatus.isConnectedOrRecentlyVerified(address)) return
+        if (!ExternalSensorConnectionStatus.isConnectedOrRecentlyVerified(address, elapsedRealtimeNow())) return
         ExternalSensorConnectionStatus.normalizedAddress(address)?.let(::add)
     }
 
@@ -624,7 +627,7 @@ class TraceRecordingViewModel(
         val state = _uiState.value
         if (state.active && !state.paused) {
             recordingPointCaptureExpectation.updateInterval(
-                nowElapsedMs = SystemClock.elapsedRealtime(),
+                nowElapsedMs = elapsedRealtimeNow(),
                 intervalMs = sanitizedIntervalMs,
             )
         }
@@ -659,7 +662,7 @@ class TraceRecordingViewModel(
     }
 
     private fun startRecordingNow() {
-        val now = System.currentTimeMillis()
+        val now = wallClockNow()
         sharedSessionLifecycle.start(now)
         lastAppendedFixElapsedRealtimeMillis = null
         val powerManager = runtimeDependencies.applicationContext?.getSystemService(PowerManager::class.java)
@@ -668,7 +671,7 @@ class TraceRecordingViewModel(
         heartRateStatistics =
             RecordingHeartRateStatistics().apply { setActive(true, recordingHeartRateSource, now) }
         recordingPointCaptureExpectation.start(
-            nowElapsedMs = SystemClock.elapsedRealtime(),
+            nowElapsedMs = elapsedRealtimeNow(),
             intervalMs = latestEffectiveRecordingSamplingIntervalMs,
         )
         recordingStartLocationOverride = false
@@ -736,7 +739,7 @@ class TraceRecordingViewModel(
                 ) {
                     return@withLock
                 }
-                val nowElapsed = SystemClock.elapsedRealtime()
+                val nowElapsed = elapsedRealtimeNow()
                 val duration =
                     stepResumeEvidence.observe(value, measuredElapsedMs, nowElapsed, true, autoPauseResumeDurationMs())
                 if (duration != null) resumeFromSensor(state, measuredElapsedMs, nowElapsed, duration, "steps")
@@ -758,7 +761,7 @@ class TraceRecordingViewModel(
                 ) {
                     return@withLock
                 }
-                val nowElapsed = SystemClock.elapsedRealtime()
+                val nowElapsed = elapsedRealtimeNow()
                 val duration =
                     bikeResumeEvidence.observe(
                         speedMps,
@@ -794,7 +797,7 @@ class TraceRecordingViewModel(
                 latestElapsedMillis = measuredElapsedMs,
             )
         val measurementWallMillis =
-            recordingMeasurementWallTimeMillis(System.currentTimeMillis(), nowElapsedMs, measuredElapsedMs)
+            recordingMeasurementWallTimeMillis(wallClockNow(), nowElapsedMs, measuredElapsedMs)
         autoResumeRecording(state, livePoint, measuredElapsedMs, durationMs, reason, measurementWallMillis)
         val generation = autoResumeRecoveryGeneration.get()
         restart.forEach { fix -> processLocation(fix.value.location, fix.value, generation)?.join() }
@@ -818,7 +821,7 @@ class TraceRecordingViewModel(
         val callbackElapsedMs =
             (location.elapsedRealtimeNanos / 1_000_000L)
                 .takeIf { it > 0L }
-                ?: SystemClock.elapsedRealtime()
+                ?: elapsedRealtimeNow()
         val rawCallbackGapMillis =
             if (recovered != null) {
                 0L
@@ -869,7 +872,7 @@ class TraceRecordingViewModel(
         val locationQuality =
             recovered?.quality ?: location.recordingLocationQuality(
                 sourceMode = latestGpsSignalSnapshot.activeSourceModeValue,
-                nowElapsedMillis = SystemClock.elapsedRealtime(),
+                nowElapsedMillis = elapsedRealtimeNow(),
             )
         if (pausedForAutoResumeMonitoring) {
             val previous = state.points.lastOrNull()
@@ -931,7 +934,7 @@ class TraceRecordingViewModel(
                 lastSkippedIntervalElapsedMs = elapsedMs
                 maxSkippedIntervalElapsedMs = maxOf(maxSkippedIntervalElapsedMs, elapsedMs)
                 if (skippedIntervalCount % RECORDING_LIVE_TELEMETRY_SKIP_INTERVAL == 0) {
-                    val nowMillis = System.currentTimeMillis()
+                    val nowMillis = wallClockNow()
                     DebugTelemetry.log(
                         "TraceRecording",
                         "event=live_fix_skipped_interval skippedInterval=$skippedIntervalCount " +
@@ -968,7 +971,7 @@ class TraceRecordingViewModel(
                 knownWatchGpsAccuracyFloorActive = watchGpsAccuracyFloorActive,
             )
         val sensorMetricsAtFix =
-            if (recovered == null) latestSensorMetrics.freshForRecording(System.currentTimeMillis()) else null
+            if (recovered == null) latestSensorMetrics.freshForRecording(wallClockNow()) else null
         val smartTrackStartedAtElapsedMs =
             RecordingScreenOffDiagnostics.start()
         val motionResult =
@@ -1213,7 +1216,7 @@ class TraceRecordingViewModel(
         val latitude = location.latitude
         val longitude = location.longitude
         val gpsAltitudeMeters = location.altitude.takeIf { location.hasAltitude() && it.isFinite() }
-        val timeMillis = location.time.takeIf { it > 0L } ?: System.currentTimeMillis()
+        val timeMillis = location.time.takeIf { it > 0L } ?: wallClockNow()
         val accuracyMeters = location.accuracy.takeIf { location.hasAccuracy() }
         val speedMps = location.speed.takeIf { location.hasSpeed() }
         val selectedElevationSource = recordingElevationSource
@@ -1471,7 +1474,7 @@ class TraceRecordingViewModel(
                     updatedState
                 maybeTriggerRecordingProgressVibration(
                     state = updatedState,
-                    nowMillis = System.currentTimeMillis(),
+                    nowMillis = wallClockNow(),
                 )
                 completeTerminalLocationRefreshAfterResolvedCandidate(
                     candidateElapsedMillis = callbackElapsedMs,
@@ -1494,7 +1497,7 @@ class TraceRecordingViewModel(
                                 "gpsElevationUsed=$gpsElevationUsedCount " +
                                 "gpsActiveDurationMs=$gpsActiveDurationMillis " +
                                 "recordingGapCount=$recordingGapCount recordingMaxGapMs=$recordingMaxGapMillis " +
-                                sensorTelemetryTokens(nowMillis = System.currentTimeMillis()) + " " +
+                                sensorTelemetryTokens(nowMillis = wallClockNow()) + " " +
                                 "heartRateBpm=${point.heartRateBpm ?: -1} stepCount=${point.stepCount ?: -1} " +
                                 "cadenceSpm=${point.cadenceSpm ?: -1} " +
                                 "powerWatts=${point.powerWatts ?: -1} " +
@@ -1545,7 +1548,7 @@ class TraceRecordingViewModel(
         latestRecordingStartLocation?.let { location ->
             LocationFixPolicy.locationAgeMs(
                 location = location,
-                nowElapsedMs = SystemClock.elapsedRealtime(),
+                nowElapsedMs = elapsedRealtimeNow(),
             )
         } ?: Long.MAX_VALUE
 
@@ -1617,7 +1620,7 @@ class TraceRecordingViewModel(
 
     fun onSensorMetrics(metrics: RecordingSensorMetrics) {
         if (!_uiState.value.active || _uiState.value.saving) return
-        val now = System.currentTimeMillis()
+        val now = wallClockNow()
         val hasRawHeartRate =
             metrics.heartRateBpm != null &&
                 (metrics.heartRateFromBluetooth || RecordingHealthMetric.HEART_RATE !in healthOwnedKinds)
@@ -1712,7 +1715,7 @@ class TraceRecordingViewModel(
             _uiState.value = nextState
             maybeTriggerRecordingProgressVibration(
                 state = nextState,
-                nowMillis = System.currentTimeMillis(),
+                nowMillis = wallClockNow(),
             )
         }
     }
@@ -1751,7 +1754,7 @@ class TraceRecordingViewModel(
             nextState.distanceSource != currentState.distanceSource &&
             recordingProgressVibrationSettings.distanceEnabled
         ) {
-            rebaseRecordingProgressVibration(nextState, System.currentTimeMillis())
+            rebaseRecordingProgressVibration(nextState, wallClockNow())
         }
     }
 
@@ -1806,11 +1809,11 @@ class TraceRecordingViewModel(
                 while (isActive) {
                     val state = _uiState.value
                     if (!state.active || state.paused || state.saving) return@launch
-                    val nowMillis = System.currentTimeMillis()
+                    val nowMillis = wallClockNow()
                     maybeTriggerRecordingProgressVibration(state, nowMillis)
                     val delayMillis =
                         recordingProgressVibrationTracker.millisecondsUntilNextTimeMilestone(
-                            recordingActiveDurationMillis(_uiState.value, System.currentTimeMillis()),
+                            recordingActiveDurationMillis(_uiState.value, wallClockNow()),
                         ) ?: return@launch
                     delay(delayMillis)
                 }
@@ -1835,7 +1838,7 @@ class TraceRecordingViewModel(
         request: RecordingTerminalActionRequest,
         state: TraceRecordingUiState,
     ): Boolean {
-        val nowElapsedMs = SystemClock.elapsedRealtime()
+        val nowElapsedMs = elapsedRealtimeNow()
         val latestLocationAgeMillis =
             latestRecordingStartLocation
                 ?.takeIf(::isUsableLocation)
@@ -1918,10 +1921,10 @@ class TraceRecordingViewModel(
     }
 
     private fun pauseRecordingNow(state: TraceRecordingUiState) {
-        val pauseWallTime = System.currentTimeMillis()
+        val pauseWallTime = wallClockNow()
         sharedSessionLifecycle.pause(pauseWallTime)
         autoResumeRestartBurst.onPauseStarted()
-        recordingPointCaptureExpectation.pause(SystemClock.elapsedRealtime())
+        recordingPointCaptureExpectation.pause(elapsedRealtimeNow())
         val stateWithDistance = flushWatchGpsDistanceGeometry(state)
         watchGpsDistanceGeometry.reset()
         resetAutoPauseMotionState()
@@ -1930,14 +1933,14 @@ class TraceRecordingViewModel(
             finalizeSavedRecordingGeometry(stateWithDistance).copy(
                 paused = true,
                 autoPaused = false,
-                pausedAtMillis = System.currentTimeMillis(),
+                pausedAtMillis = wallClockNow(),
                 message = resources.getString(R.string.recording_rec_paused),
             )
         updateHeartRateStatisticsWindow(checkNotNull(_uiState.value.pausedAtMillis))
         syncRecordingProgressVibrationTimer()
         DebugTelemetry.log(
             "TraceRecording",
-            "event=pause ${recordingSummaryTokens(state, System.currentTimeMillis())}",
+            "event=pause ${recordingSummaryTokens(state, wallClockNow())}",
         )
         persistDraftAsync(reason = "pause")
     }
@@ -1951,7 +1954,7 @@ class TraceRecordingViewModel(
         }
         val state = _uiState.value
         if (!state.active || !state.paused || state.saving) return
-        val now = System.currentTimeMillis()
+        val now = wallClockNow()
         val sharedResumeState = sharedSessionLifecycle.resume(now)
         val addedPausedMillis = state.pausedAtMillis?.let { now - it }?.coerceAtLeast(0L) ?: 0L
         lastAcceptedElapsedMs = Long.MIN_VALUE
@@ -1965,7 +1968,7 @@ class TraceRecordingViewModel(
         recordingMovementConfidenceGate.reset()
         recordingFixQualityGate.reset()
         recordingPointCaptureExpectation.resume(
-            nowElapsedMs = SystemClock.elapsedRealtime(),
+            nowElapsedMs = elapsedRealtimeNow(),
             intervalMs = latestEffectiveRecordingSamplingIntervalMs,
         )
         resetAutoPauseMotionState()
@@ -2080,13 +2083,13 @@ class TraceRecordingViewModel(
             syncRecordingProgressVibrationTimer()
             DebugTelemetry.log(
                 "TraceRecording",
-                "event=discard reason=not_enough_points ${recordingSummaryTokens(state, System.currentTimeMillis())}",
+                "event=discard reason=not_enough_points ${recordingSummaryTokens(state, wallClockNow())}",
             )
             clearDraftAsync(reason = "not_enough_points")
             return
         }
 
-        val now = System.currentTimeMillis()
+        val now = wallClockNow()
         val saveGeneration = sharedSessionLifecycle.state.generation
         sharedSessionLifecycle.beginSave()
         val finalPausedMillis =
@@ -2258,7 +2261,7 @@ class TraceRecordingViewModel(
                         saving = false,
                         message = errorMessage,
                     )
-                updateHeartRateStatisticsWindow(System.currentTimeMillis())
+                updateHeartRateStatisticsWindow(wallClockNow())
                 syncRecordingProgressVibrationTimer()
                 persistDraftAsync(reason = "save_failure")
                 DebugTelemetry.log(
@@ -2284,7 +2287,7 @@ class TraceRecordingViewModel(
         clearDraftAsync(reason = "user_discard")
         DebugTelemetry.log(
             "TraceRecording",
-            "event=discard reason=user ${recordingSummaryTokens(state, System.currentTimeMillis())}",
+            "event=discard reason=user ${recordingSummaryTokens(state, wallClockNow())}",
         )
     }
 
@@ -2305,7 +2308,7 @@ class TraceRecordingViewModel(
             }
             resetSessionTelemetry()
             sharedSessionLifecycle.recover(
-                startedAtMillis = draft.startedAtMillis ?: System.currentTimeMillis(),
+                startedAtMillis = draft.startedAtMillis ?: wallClockNow(),
                 pausedAtMillis = draft.pausedAtMillis,
                 accumulatedPausedMillis = draft.accumulatedPausedMillis,
                 paused = draft.paused,
@@ -2368,12 +2371,12 @@ class TraceRecordingViewModel(
                     message = resources.getString(R.string.recording_rec_recovered),
                 )
             recordingDistanceDiagnostics.markPostRecoveryPartial()
-            updateHeartRateStatisticsWindow(System.currentTimeMillis())
-            rebaseRecordingProgressVibration(_uiState.value, System.currentTimeMillis())
+            updateHeartRateStatisticsWindow(wallClockNow())
+            rebaseRecordingProgressVibration(_uiState.value, wallClockNow())
             syncRecordingProgressVibrationTimer()
             DebugTelemetry.log(
                 "TraceRecording",
-                "event=recovered ${recordingSummaryTokens(_uiState.value, System.currentTimeMillis())} " +
+                "event=recovered ${recordingSummaryTokens(_uiState.value, wallClockNow())} " +
                     "trackSmoothingMode=${_uiState.value.trackSmoothingMode} " +
                     "trackFilterVersion=$RECORDING_TRACK_FILTER_VERSION " +
                     "draftPath=${sanitizeTelemetryValue(draftStore.draftPath())}",
@@ -2385,7 +2388,7 @@ class TraceRecordingViewModel(
         pendingDraftPersistJob?.cancel()
         pendingDraftPersistJob = null
         val state = _uiState.value
-        lastDraftPersistElapsedMs = SystemClock.elapsedRealtime()
+        lastDraftPersistElapsedMs = elapsedRealtimeNow()
         viewModelScope.launch {
             persistDraft(state = state, reason = reason)
         }
@@ -2393,7 +2396,7 @@ class TraceRecordingViewModel(
 
     private fun schedulePointDraftPersist() {
         if (pendingDraftPersistJob?.isActive == true) return
-        val nowElapsedMs = SystemClock.elapsedRealtime()
+        val nowElapsedMs = elapsedRealtimeNow()
         val elapsedSincePersist =
             if (lastDraftPersistElapsedMs == Long.MIN_VALUE) {
                 RECORDING_DRAFT_PERSIST_INTERVAL_MS
@@ -2405,7 +2408,7 @@ class TraceRecordingViewModel(
             viewModelScope.launch {
                 delay(delayMillis)
                 val latestState = _uiState.value
-                lastDraftPersistElapsedMs = SystemClock.elapsedRealtime()
+                lastDraftPersistElapsedMs = elapsedRealtimeNow()
                 persistDraft(state = latestState, reason = "point_batch")
                 pendingDraftPersistJob = null
             }
@@ -2581,7 +2584,7 @@ class TraceRecordingViewModel(
             return false
         }
         val startedAtMillis = state.startedAtMillis ?: return false
-        if (System.currentTimeMillis() - startedAtMillis < AUTO_PAUSE_START_GRACE_MS) return false
+        if (wallClockNow() - startedAtMillis < AUTO_PAUSE_START_GRACE_MS) return false
         val previousPoint = state.points.lastOrNull() ?: return false
         if (state.points.size < AUTO_PAUSE_MIN_POINTS) return false
         val stationaryDurationMs =
@@ -2596,7 +2599,7 @@ class TraceRecordingViewModel(
         watchGpsDistanceGeometry.reset()
         resetAutoPauseMotionState()
         val nowMillis =
-            recordingMeasurementWallTimeMillis(System.currentTimeMillis(), SystemClock.elapsedRealtime(), nowElapsedMs)
+            recordingMeasurementWallTimeMillis(wallClockNow(), elapsedRealtimeNow(), nowElapsedMs)
         val effectivePauseMillis =
             effectiveAutoPauseStartMillis(
                 state = state,
@@ -2814,12 +2817,7 @@ class TraceRecordingViewModel(
             nowElapsedMs = nowElapsedMs,
             movingDurationMs = movingDurationMs,
             reason = "movement",
-            confirmationMillis =
-                recordingMeasurementWallTimeMillis(
-                    System.currentTimeMillis(),
-                    SystemClock.elapsedRealtime(),
-                    nowElapsedMs,
-                ),
+            confirmationMillis = recordingMeasurementWallTimeMillis(wallClockNow(), elapsedRealtimeNow(), nowElapsedMs),
         )
         return true
     }
@@ -2830,7 +2828,7 @@ class TraceRecordingViewModel(
         nowElapsedMs: Long,
         movingDurationMs: Long,
         reason: String,
-        confirmationMillis: Long = System.currentTimeMillis(),
+        confirmationMillis: Long = wallClockNow(),
     ) {
         val addedPausedMillis =
             autoPauseAddedMillisAtResume(
@@ -2872,7 +2870,7 @@ class TraceRecordingViewModel(
                 accumulatedPausedMillis = state.accumulatedPausedMillis + addedPausedMillis,
                 message = resources.getString(R.string.recording_rec_on_2),
             )
-        updateHeartRateStatisticsWindow(state.pausedAtMillis?.plus(addedPausedMillis) ?: System.currentTimeMillis())
+        updateHeartRateStatisticsWindow(state.pausedAtMillis?.plus(addedPausedMillis) ?: wallClockNow())
         syncRecordingProgressVibrationTimer()
         DebugTelemetry.log(
             "TraceRecording",
@@ -3057,7 +3055,7 @@ class TraceRecordingViewModel(
                 recordingMaxGapMillis = maxOf(recordingMaxGapMillis, gapContext.continuityRecoveryGapMillis)
                 val expectedPointCount =
                     recordingPointCaptureExpectation.expectedPointCount(
-                        SystemClock.elapsedRealtime(),
+                        elapsedRealtimeNow(),
                     )
                 DebugTelemetry.log(
                     "TraceRecording",
@@ -3228,7 +3226,7 @@ class TraceRecordingViewModel(
         val smartTrackTokens = smartTrackTelemetryTokens()
         val smartElevationTokens = smartElevationTelemetryTokens()
         val pointDensityTokens = recordingPointDensityTelemetryTokens()
-        val expectedPointCount = recordingPointCaptureExpectation.expectedPointCount(SystemClock.elapsedRealtime())
+        val expectedPointCount = recordingPointCaptureExpectation.expectedPointCount(elapsedRealtimeNow())
         val averagePointIntervalMillis =
             if (state.points.size > 1) {
                 durationMillis / (state.points.size - 1)
@@ -3465,7 +3463,7 @@ class TraceRecordingViewModel(
         (effectiveSampleIntervalSeconds() * 1_000L - RECORDING_SAMPLE_ACCEPT_TOLERANCE_MS)
             .coerceAtLeast(RECORDING_MIN_SAMPLE_ACCEPT_THRESHOLD_MS)
 
-    private fun lastLiveFixAgeMillis(): Long = lastLiveFixTimeMillis?.let { (System.currentTimeMillis() - it).coerceAtLeast(0L) } ?: -1L
+    private fun lastLiveFixAgeMillis(): Long = lastLiveFixTimeMillis?.let { (wallClockNow() - it).coerceAtLeast(0L) } ?: -1L
 
     private fun isGpsSamplingEnabled(): Boolean = sampleIntervalSeconds != SettingsRepository.RECORDING_SAMPLE_INTERVAL_DISABLED_SECONDS
 
