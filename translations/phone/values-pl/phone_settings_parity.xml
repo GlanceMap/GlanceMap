@@ -130,6 +130,8 @@
     <string name="phone_rec_advanced_summary">Wygładzanie, wibracje postępu</string>
     <string name="map_tools_settings_luggage_weight">Waga bagażu</string>
     <string name="phone_settings_advanced_general_summary">Pamięć, pamięć podręczna i resetowanie</string>
+    <string name="phone_settings_portrait_lock">Zablokuj pionowo</string>
+    <string name="phone_settings_portrait_lock_summary">Aplikacja pozostaje pionowo po obróceniu telefonu</string>
     <string name="phone_guidance_advanced_summary">Początek trasy, ostrzeżenia o zakrętach, zejście z trasy, oszczędzanie przy wyłączonym ekranie</string>
     <string name="phone_gpx_advanced_filter_folder_summary">Filtr podejść i zejść</string>
     <string name="phone_route_advanced_hike_summary">Oznakowane trasy, ścieżki i trudność</string>

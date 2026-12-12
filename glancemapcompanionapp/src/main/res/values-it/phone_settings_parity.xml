@@ -130,6 +130,8 @@
     <string name="phone_rec_advanced_summary">Livellamento, vibrazione di avanzamento</string>
     <string name="map_tools_settings_luggage_weight">Peso dei bagagli</string>
     <string name="phone_settings_advanced_general_summary">Memoria, cache e ripristino</string>
+    <string name="phone_settings_portrait_lock">Blocca in verticale</string>
+    <string name="phone_settings_portrait_lock_summary">L’app resta in verticale quando ruoti il telefono</string>
     <string name="phone_guidance_advanced_summary">Avvio percorso, avvisi di svolta, fuori percorso, risparmio a schermo spento</string>
     <string name="phone_gpx_advanced_filter_folder_summary">Filtro di dislivello positivo e negativo</string>
     <string name="phone_route_advanced_hike_summary">Percorsi segnalati, sentieri e difficoltà</string>

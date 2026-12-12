@@ -138,6 +138,8 @@
     <string name="phone_rec_advanced_summary">Smoothing, progress vibration</string>
     <string name="map_tools_settings_luggage_weight">Luggage weight</string>
     <string name="phone_settings_advanced_general_summary">Storage, cache and reset</string>
+    <string name="phone_settings_portrait_lock">Lock to portrait</string>
+    <string name="phone_settings_portrait_lock_summary">Keep the app upright when the phone is turned sideways</string>
     <string name="phone_guidance_advanced_summary">Route start, turn alerts, off-route, screen-off saver</string>
     <string name="phone_gpx_advanced_filter_folder_summary">Ascent and descent filter</string>
     <string name="phone_route_advanced_hike_summary">Marked routes, paths and difficulty</string>

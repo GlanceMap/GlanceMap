@@ -79,6 +79,7 @@ class MapToolSettingsSearchIndexTest {
         val settingsSources =
             listOf(
                 "hike/PhoneHikeBestStartOptions.kt",
+                "layout/CompanionPortraitLock.kt",
                 "map/gpx/PhoneGpxElevationFilter.kt",
                 "map/gpx/PhoneGpxToolsSettings.kt",
                 "map/guidance/PhoneGuidanceAdvancedSettings.kt",

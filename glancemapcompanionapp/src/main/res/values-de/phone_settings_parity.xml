@@ -130,6 +130,8 @@
     <string name="phone_rec_advanced_summary">Glättung, Fortschrittsvibration</string>
     <string name="map_tools_settings_luggage_weight">Gepäckgewicht</string>
     <string name="phone_settings_advanced_general_summary">Speicher, Cache und Zurücksetzen</string>
+    <string name="phone_settings_portrait_lock">Hochformat sperren</string>
+    <string name="phone_settings_portrait_lock_summary">Die App bleibt aufrecht, wenn das Handy quer gehalten wird</string>
     <string name="phone_guidance_advanced_summary">Routenstart, Abbiegehinweise, Routenabweichung, Bildschirm-aus-Sparmodus</string>
     <string name="phone_gpx_advanced_filter_folder_summary">Filter für Aufstieg und Abstieg</string>
     <string name="phone_route_advanced_hike_summary">Markierte Routen, Pfade und Schwierigkeit</string>
