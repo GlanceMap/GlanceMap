@@ -118,7 +118,9 @@ class PhoneMapControlsIntegrationTest {
         val tiltButton = composeRule.onNodeWithContentDescription(label).getUnclippedBoundsInRoot()
         val button = composeRule.onNodeWithTag("map-fullscreen-button").getUnclippedBoundsInRoot()
         assertTrue("${button.top} is below ${tiltButton.bottom}", button.top >= tiltButton.bottom)
-        assertEquals(tiltButton.right.value, button.right.value - 4f, 1f)
+        // The button's clickable sits inside its 40 dp size, so its node reports the disc, not the 48 dp target.
+        assertEquals(40f, (button.right - button.left).value, 1f)
+        assertEquals(tiltButton.right.value, button.right.value, 1f)
 
         composeRule.onNodeWithTag("map-fullscreen-button").performClick()
         composeRule.runOnIdle { assertTrue(hidden.value) }

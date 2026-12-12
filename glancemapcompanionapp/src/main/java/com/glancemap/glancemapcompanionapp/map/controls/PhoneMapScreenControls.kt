@@ -225,7 +225,10 @@ private fun ColumnScope.PhoneMapZoomControls(
     }
 }
 
-/** The height [PhoneMapZoomButtons] takes: 40 dp buttons, 8 dp apart. */
+/**
+ * The height [PhoneMapZoomButtons] takes in the 8 dp spaced column: 40 dp buttons, each after the first behind an
+ * 8 dp spacer, so 24 dp apart.
+ */
 internal fun phoneMapZoomControlsHeight(
     mode: PhoneMapZoomButtonsMode,
     tiltShown: Boolean,
@@ -237,11 +240,13 @@ internal fun phoneMapZoomControlsHeight(
             PhoneMapZoomButtonsMode.HIDE_BOTH -> 0
         }
     val buttons = zoomButtons + if (tiltShown) 1 else 0
-    return if (buttons == 0) 0.dp else PHONE_MAP_ROUND_BUTTON_SIZE * buttons + 8.dp * (buttons - 1)
+    if (buttons == 0) return 0.dp
+    return PHONE_MAP_ROUND_BUTTON_SIZE * buttons + PHONE_MAP_ROUND_BUTTON_GAP * (buttons - 1)
 }
 
 private val PHONE_MAP_NORTH_INDICATOR_SIZE = 48.dp
 private val PHONE_MAP_ROUND_BUTTON_SIZE = 40.dp
+private val PHONE_MAP_ROUND_BUTTON_GAP = 24.dp
 private val PHONE_MAP_FULLSCREEN_TARGET_OVERHANG = 4.dp
 
 /** Lowers the zoom pair so + sits just below where − used to be, or as far as a short map has room for. */
