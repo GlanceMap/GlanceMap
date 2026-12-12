@@ -99,7 +99,7 @@ class PhoneMapControlsIntegrationTest {
             PhoneMapFullscreenState(
                 hidden = hidden,
                 ui = mutableStateOf(PhoneMapUiState()),
-                settings = mutableStateOf(PhoneMapSettings(fullscreenButtonEnabled = true)),
+                settings = mutableStateOf(PhoneMapSettings(fullscreenAutoEnabled = true)),
             )
         composeRule.setContent {
             MaterialTheme {

@@ -4,7 +4,6 @@ import android.os.SystemClock
 import androidx.compose.runtime.MutableState
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeCheckpoint
-import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapFullscreenTapRestore
 import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneMapIdleTap
 import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapFeature
 import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapFeatureQuery
@@ -15,7 +14,6 @@ import com.glancemap.glancemapcompanionapp.map.overlays.PhoneMapCheckpointPoi
 import com.glancemap.glancemapcompanionapp.map.overlays.PhoneMapCheckpointSelection
 import com.glancemap.glancemapcompanionapp.map.overlays.holds
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoi
-import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -35,8 +33,6 @@ internal data class PhoneMapInteractionSlots(
 
 internal class PhoneMapInteractionState(
     private val slots: PhoneMapInteractionSlots,
-    /** Full screen's tap restore: while the controls are hidden, only a tap that opens no popup restores them. */
-    private val hiddenControlsTap: PhoneMapFullscreenTapRestore? = null,
 ) {
     /** The open checkpoint callout and the POI folded into it. */
     val checkpointSelection = PhoneMapCheckpointSelection(slots.checkpoint)
@@ -85,31 +81,19 @@ internal class PhoneMapInteractionState(
         slots.feature.value = null
         slots.pin.value = null
         slots.selectedPoi.value = poi
-        hiddenControlsTap?.popupOpened()
     }
 
+    /** A plain map tap that no tool claimed, kept so the offline renderer's later feature tap can match it. */
     fun handleIdleTap(
         point: PhoneMapCoordinate,
-        togglesToolbar: Boolean,
-        toolbarHidden: MutableState<Boolean>,
-        ui: MutableState<PhoneMapUiState>,
         nowMillis: () -> Long = SystemClock::uptimeMillis,
     ) {
-        // With the controls hidden, the tap restores them only once it is known to open no popup.
-        val deferred = togglesToolbar && toolbarHidden.value && hiddenControlsTap != null
-        val toggles = togglesToolbar && !deferred
-        if (deferred) hiddenControlsTap?.deferRestore()
-        if (toggles) {
-            toolbarHidden.value = !toolbarHidden.value
-            if (toolbarHidden.value) ui.value = ui.value.copy(toolLauncherExpanded = false)
-        }
-        slots.idleTap.value = PhoneMapIdleTap(point, nowMillis(), toggles)
+        slots.idleTap.value = PhoneMapIdleTap(point, nowMillis())
     }
 
     fun identifyFeature(
         scope: CoroutineScope,
         query: PhoneOfflineMapFeatureQuery,
-        onRestoreToolbar: () -> Unit,
         nowMillis: () -> Long = SystemClock::uptimeMillis,
         identify: suspend (PhoneOfflineMapFeatureQuery) -> PhoneOfflineMapFeature? = ::identifyFeatureOnIo,
     ) {
@@ -117,27 +101,19 @@ internal class PhoneMapInteractionState(
         slots.idleTap.value = null
         if (tap != null && tap.matches(query, nowMillis())) {
             slots.featureJob.value?.cancel()
-            val restoreTap = hiddenControlsTap?.lookupStarted()
             slots.featureJob.value =
                 scope.launch {
-                    try {
-                        val startedAtNanos = System.nanoTime()
-                        val feature = identify(query)
-                        PhoneDebugCapture.log(
-                            "PhoneMapFeature",
-                            "event=map_feature_identify found=${feature != null} " +
-                                "kind=${feature?.kind?.name?.lowercase() ?: "none"} zoom=${query.zoom} " +
-                                "durationMs=${(System.nanoTime() - startedAtNanos) / NANOS_PER_MILLISECOND}",
-                        )
-                        if (feature != null && slots.selectedPoi.value == null) {
-                            slots.feature.value = feature
-                            slots.pin.value = PhoneMapCoordinate(feature.location.latitude, feature.location.longitude)
-                            hiddenControlsTap?.popupOpened()
-                            if (tap.toggledToolbar) onRestoreToolbar()
-                        }
-                    } finally {
-                        // No popup from this lookup: a tap waiting on it restores the hidden controls now.
-                        hiddenControlsTap?.lookupFinished(restoreTap)
+                    val startedAtNanos = System.nanoTime()
+                    val feature = identify(query)
+                    PhoneDebugCapture.log(
+                        "PhoneMapFeature",
+                        "event=map_feature_identify found=${feature != null} " +
+                            "kind=${feature?.kind?.name?.lowercase() ?: "none"} zoom=${query.zoom} " +
+                            "durationMs=${(System.nanoTime() - startedAtNanos) / NANOS_PER_MILLISECOND}",
+                    )
+                    if (feature != null && slots.selectedPoi.value == null) {
+                        slots.feature.value = feature
+                        slots.pin.value = PhoneMapCoordinate(feature.location.latitude, feature.location.longitude)
                     }
                 }
         }

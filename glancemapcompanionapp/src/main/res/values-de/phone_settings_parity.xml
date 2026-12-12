@@ -114,7 +114,7 @@
     <string name="phone_map_label_default">Standard (100 %)</string>
     <string name="phone_map_label_large">Groß (150 %)</string>
     <string name="phone_map_label_extra_large">Sehr groß (175 %)</string>
-    <string name="phone_fullscreen_controls_help">Wähle, welche Bedienelemente sichtbar bleiben. Die normalen Karteneinstellungen gelten weiterhin. Tippe auf die Karte, um wieder alles anzuzeigen.</string>
+    <string name="phone_fullscreen_controls_help">Wähle, welche Bedienelemente sichtbar bleiben. Die normalen Karteneinstellungen gelten weiterhin. Tippe auf die Vollbildtaste, um wieder alles anzuzeigen.</string>
     <string name="phone_fullscreen_menu">Menü-Schaltfläche anzeigen</string>
     <string name="phone_fullscreen_zoom">Zoom-Schaltflächen anzeigen</string>
     <string name="phone_fullscreen_north">Nordanzeige anzeigen</string>

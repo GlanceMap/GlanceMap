@@ -354,7 +354,7 @@ internal fun CompanionMapScreen(
     val offlineThemeConfigSlot = remember(offlineThemePreferences) { mutableStateOf(offlineThemePreferences.load()) }
     var offlineThemeConfig by offlineThemeConfigSlot
     val mapToolbarHiddenSlot = rememberSaveable { mutableStateOf(false) }
-    var mapToolbarHidden by mapToolbarHiddenSlot
+    val mapToolbarHidden by mapToolbarHiddenSlot
     val mapToolbarVisible = !mapToolbarHidden
     val fullscreen = rememberPhoneMapFullscreenState(mapToolbarHiddenSlot, mapUiStateSlot, mapSettingsSlot)
     val mapIdleForFullscreen = mapActive && mapUiState.toolPanel.mode == MapToolPanelMode.CLOSED && !searchOpen
@@ -453,7 +453,6 @@ internal fun CompanionMapScreen(
                     idleMapTapSlot,
                     mapFeatureJobSlot,
                 ),
-                fullscreen.tapRestore,
             )
         }
     val poiCreationActiveSlot = rememberSaveable { mutableStateOf(false) }
@@ -1305,24 +1304,13 @@ internal fun CompanionMapScreen(
                     selectedPoi = null
                     selectedCheckpointId = checkpoint
                 },
-                idleTap = { tap ->
-                    interactionState.handleIdleTap(
-                        tap,
-                        !searchOpen && mapSettings.tapTogglesFullscreen(mapToolbarHidden),
-                        mapToolbarHiddenSlot,
-                        mapUiStateSlot,
-                    )
-                },
+                idleTap = interactionState::handleIdleTap,
             ),
         )
     }
     val onMapFeatureTap: (PhoneOfflineMapFeatureQuery) -> Unit = { query ->
         checkpointPick.featureTap(query)
-        interactionState.identifyFeature(
-            scope = coroutineScope,
-            query = query,
-            onRestoreToolbar = { mapToolbarHidden = !mapToolbarHidden },
-        )
+        interactionState.identifyFeature(scope = coroutineScope, query = query)
     }
     val onHikeAwarePoiSelected: (PhoneMapPoi) -> Unit = { poi ->
         handlePhoneMapPoiTap(
@@ -1824,7 +1812,7 @@ internal fun CompanionMapScreen(
                         libraryHeaderContent = libraryHeaderContent,
                         onMapLegend = { mapUiState = mapUiState.showMapLegend() },
                         onRouteToolSettings = routeToolsActions.onOpenSettings,
-                        onToggleFullscreenButton = fullscreen::toggleButtonFromLayers,
+                        onEnterFullscreen = fullscreen::enter,
                     ),
             )
         },

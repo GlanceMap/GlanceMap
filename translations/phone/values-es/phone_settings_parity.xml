@@ -114,7 +114,7 @@
     <string name="phone_map_label_default">Predeterminado (100 %)</string>
     <string name="phone_map_label_large">Grande (150 %)</string>
     <string name="phone_map_label_extra_large">Muy grande (175 %)</string>
-    <string name="phone_fullscreen_controls_help">Elige qué controles siguen visibles. Los ajustes normales del mapa se siguen aplicando. Toca el mapa para volver a mostrarlo todo.</string>
+    <string name="phone_fullscreen_controls_help">Elige qué controles siguen visibles. Los ajustes normales del mapa se siguen aplicando. Toca el botón de pantalla completa para volver a mostrarlo todo.</string>
     <string name="phone_fullscreen_menu">Mostrar el botón de menú</string>
     <string name="phone_fullscreen_zoom">Mostrar los botones de zoom</string>
     <string name="phone_fullscreen_north">Mostrar el indicador de norte</string>

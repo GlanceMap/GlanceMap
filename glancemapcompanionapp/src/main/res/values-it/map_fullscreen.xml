@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="map_fullscreen_button_show">Mostra il pulsante schermo intero sulla mappa</string>
-    <string name="map_fullscreen_button_hide">Nascondi il pulsante schermo intero sulla mappa</string>
     <string name="map_fullscreen_enter">Passa a schermo intero</string>
     <string name="map_fullscreen_auto_on">Schermo intero automatico attivato</string>
     <string name="map_fullscreen_auto_off">Schermo intero automatico disattivato</string>

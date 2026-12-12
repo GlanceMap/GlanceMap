@@ -46,7 +46,7 @@ From top to bottom (`PhoneLayerPanel.kt`):
    (`phoneOfflineMapFriendlyName`: "CapeVerde_oam.osm.map" becomes "Cape Verde").
 
 The Layers header keeps the title on the left and the full-screen, legend and settings buttons on the right.
-The full-screen button (the watch's full-screen icon, with an "A" beside it while auto mode is on) closes the
+The full-screen button (the watch's full-screen icon) closes the
 panel and enters full screen; see "Full screen" below.
 The legend button opens the **Map legend** inside the Layers panel, as a Layers settings section
 (`MapToolFeatureSettingsSection.MAP_LEGEND`, `PhoneMapLegendPanel`), so the map stays in view. It lists the
@@ -161,35 +161,31 @@ leaving the map screen. The 3D terrain view keeps the GPS origin.
 ## Full screen
 
 `PhoneMapFullscreenState` (`map/controls/PhoneMapFullscreenState.kt`) follows the watch's map focus mode. Full
-screen hides the toolbar and every map control (menu, search bar with its scale, compass/north, zoom, centre
-button and live metrics) except the map attribution, unless the user keeps a control in Maps settings >
-Display > Fullscreen mode (none are kept by default; stored under `fullscreen_visible_controls_v2` because the
-earlier default kept them all).
+screen hides the toolbar and the map controls (menu, search bar with its scale, compass/north, zoom and live
+metrics) except the map attribution and the centre/mode button, unless the user changes the kept controls in Maps
+settings > Display > Fullscreen mode. "Show center/mode button" is on by default; the list is stored under
+`fullscreen_visible_controls_v3`, and a list saved under `fullscreen_visible_controls_v2` (when nothing was kept by
+default) gains the centre/mode button once on load.
 
 Two buttons have separate jobs:
 
-- **Layers header button** (`fullscreen_button_enabled`, off by default): only shows or hides the map button. It
-  never enters full screen, and is a solid green disc while the map button is shown.
+- **Layers header button**: one tap enters full screen, closing the tool panel.
 - **Map button** (`PhoneMapFullscreenButton.kt`), in the right-hand column below the zoom buttons and the 3D
-  button: a tap enters or leaves
-  full screen and a long press switches auto mode (`fullscreen_auto_enabled`, also in Display settings), which an
-  "A" badge marks. Leaving full screen keeps both the button and auto mode.
+  button: a tap enters or leaves full screen and a long press switches auto mode (`fullscreen_auto_enabled`, also
+  in Display settings), which an "A" badge marks.
 
-Auto mode needs the map button: turning it on from either place shows the button, and hiding the button turns it
-off. Full screen always shows the button, even when entered by a map tap with the button hidden, so there is a way
-out. The controls full screen hides (north, zoom, 3D) leave their room, so the button stays in the same place in and
-out of full screen, and on a short map the gap above the zoom buttons gives way first. The bottom row is left to the
-centre button and the recording chip.
+Full screen always shows the map button, however it was entered, so there is a way out; outside full screen the
+button shows only while auto mode is on. Only a tap on that button, faded or not, leaves full screen: map taps keep
+their normal job (POI, GPX, offline map feature and other selections) and never restore the controls. The controls
+full screen hides (north, zoom, 3D) leave their room, so the button stays in the same place in and out of full
+screen, and on a short map the gap above the zoom buttons gives way first.
 
-In full screen the map button looks like the watch's map focus exit: a white icon on a dark disc that, after 3 s
-without a touch on the map, fades over 250 ms to a softly shadowed white icon at 60 %. Every map touch brings the
-disc back and restarts the delay.
+In full screen the map button looks like the watch's map focus exit: on entering it is a white icon on a dark disc
+that, after 3 s, fades over 250 ms to a softly shadowed white icon at 60 %. Panning or zooming the map does not bring
+the disc back.
 
-A map tap on an empty spot also restores the controls, as before, but a tap that opens a popup (an offline map
-feature, a POI or any other map popup) shows only the popup and keeps the controls hidden
-(`PhoneMapFullscreenTapRestore`): the tap reaches the screen before its popup, so the restore waits for the double-tap
-timeout plus 100 ms, and for the offline feature lookup when one is running. It shares the screen's hidden-toolbar
-slot with "Tap map to hide toolbar".
+The earlier "Tap map to hide toolbar" option and the Layers header's show/hide of the map button
+(`tap_to_toggle_toolbar_enabled`, `fullscreen_button_enabled`) were removed; their stored values are dropped on load.
 **Auto mode** (off by default, 1-20 s, default 5 s, as on the watch) enters full screen after the map was left
 untouched for the delay, while the map is shown with no tool panel, launcher or search open; every touch on the
 map restarts the timer.
