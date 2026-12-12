@@ -1,0 +1,140 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="weather_current_location">"Ubicación actual"</string>
+    <string name="route_weather_afternoon">Tarde</string>
+
+    <string name="route_weather_cached">En caché</string>
+
+    <string name="route_weather_collapsed">Plegado</string>
+
+    <string name="route_weather_evening">Final de la tarde</string>
+
+    <string name="route_weather_expanded">Desplegado</string>
+
+
+    <string name="route_weather_location">%1$s · %2$s</string>
+
+    <string name="route_weather_morning">Mañana</string>
+
+    <string name="route_weather_night">Noche</string>
+
+    <string name="route_weather_no_hours">No hay más datos por horas para este día. Prueba a actualizar la previsión.</string>
+
+    <string name="route_weather_now">Ahora</string>
+
+    <string name="route_weather_rain">Lluvia</string>
+
+
+    <string name="route_weather_range">%1$s – %2$s</string>
+
+
+
+    <string name="route_weather_today">Hoy</string>
+
+    <string name="route_weather_tomorrow">Mañana</string>
+
+
+    <string name="route_weather_visibility">Visibilidad</string>
+
+    <string name="route_weather_wind">Viento</string>
+
+    <string name="weather_choose_location">Elegir en el mapa</string>
+
+    <string name="weather_choose_location_hint">Toca un punto o busca un lugar.</string>
+
+    <string name="weather_choose_source">Elige una ruta, usa tu ubicación actual o selecciona un punto en el mapa.</string>
+
+    <string name="weather_finding_location">Buscando tu ubicación actual…</string>
+
+    <string name="weather_load">Cargar el tiempo</string>
+
+    <string name="weather_loading">Cargando la previsión…</string>
+
+    <string name="weather_location_unavailable">Ubicación no disponible. Permite el acceso a la ubicación e inténtalo de nuevo, o elige en el mapa.</string>
+
+    <string name="weather_ready_to_load">Carga la previsión de este lugar.</string>
+
+    <string name="weather_selected_location">Ubicación seleccionada</string>
+
+    <string name="weather_source_here">Aquí</string>
+
+    <string name="weather_source_map">Mapa</string>
+
+
+    <string name="route_weather_history">Historial</string>
+    <string name="route_weather_forecast_days">Días de previsión</string>
+    <string name="route_weather_clear_history">Borrar historial</string>
+    <string name="route_weather_clear_history_title">¿Borrar el historial del tiempo?</string>
+    <string name="route_weather_clear_history_message">Esto elimina todas las previsiones guardadas en este teléfono. Las rutas, los planes y las excursiones necesitarán volver a cargar el tiempo antes de que funcione sin conexión.</string>
+    <string name="route_weather_clear_history_failed">No se ha podido borrar el historial del tiempo. Inténtalo de nuevo.</string>
+    <string name="route_weather_days">Días</string>
+    <string name="route_weather_next_hours">Próximas horas</string>
+    <string name="route_weather_details_now">Detalles ahora</string>
+    <string name="route_weather_details_at">Detalles a las %1$s</string>
+    <string name="route_weather_feels_like">Sensación de %1$s</string>
+    <string name="route_weather_feels_like_condition">Sensación de %1$s · %2$s</string>
+    <string name="route_weather_today_range">Hoy %1$s / %2$s</string>
+    <string name="route_weather_daylight_left">Quedan %1$d h %2$02d</string>
+    <string name="route_weather_value_pair">%1$s · %2$s</string>
+    <string name="route_weather_wind_from">%1$s %2$s</string>
+    <string name="route_weather_gusts">Ráfagas %1$s</string>
+    <string name="route_weather_zero_level">Isoterma cero %1$s</string>
+    <string name="route_weather_zero_level_above">Por encima de este punto</string>
+    <string name="route_weather_zero_level_below">Por debajo de este punto</string>
+    <string name="route_weather_higher_up">Más arriba · %1$s</string>
+    <string name="route_weather_wind_from_direction">Viento del %1$s</string>
+    <string name="route_weather_storm_risk">Riesgo de tormenta</string>
+    <string name="route_weather_level_low">Bajo</string>
+    <string name="route_weather_level_medium">Medio</string>
+    <string name="route_weather_level_high">Alto</string>
+    <string name="route_weather_visibility_good">Buena, %1$s</string>
+    <string name="route_weather_visibility_moderate">Moderada, %1$s</string>
+    <string name="route_weather_visibility_poor">Mala, %1$s</string>
+    <string name="route_weather_low_cloud">Nubes bajas %1$s</string>
+    <string name="route_weather_snow">Nieve</string>
+    <string name="route_weather_snow_on_ground">%1$s en el suelo</string>
+    <string name="route_weather_snowfall_hour">+%1$s esta hora</string>
+    <string name="route_weather_uv">UV</string>
+    <string name="route_weather_uv_low">%1$s · bajo</string>
+    <string name="route_weather_uv_moderate">%1$s · moderado</string>
+    <string name="route_weather_uv_high">%1$s · alto</string>
+    <string name="route_weather_uv_very_high">%1$s · muy alto</string>
+    <string name="route_weather_uv_extreme">%1$s · extremo</string>
+    <string name="route_weather_uv_peak">Máximo %1$s a las %2$s</string>
+    <string name="route_weather_warning_rain">Lluvia desde las %1$s (hasta %2$s), unos %3$s hasta las %4$s</string>
+    <string name="route_weather_warning_snow">Nieve desde las %1$s (hasta %2$s), unos %3$s hasta las %4$s</string>
+    <string name="route_weather_warning_gusts">Ráfagas de %1$s a las %2$s</string>
+    <string name="route_weather_warning_cold">Sensación de %1$s a las %2$s</string>
+    <string name="route_weather_warning_storm">Riesgo de tormenta %1$s desde las %2$s</string>
+    <string name="route_weather_day_storm">Riesgo de tormenta</string>
+    <string name="route_weather_day_snow">%1$s de nieve</string>
+    <string name="route_weather_day_dry">Seco</string>
+    <string name="route_weather_day_gusts">ráfagas %1$s</string>
+    <string name="route_weather_compass_n">N</string>
+    <string name="route_weather_compass_ne">NE</string>
+    <string name="route_weather_compass_e">E</string>
+    <string name="route_weather_compass_se">SE</string>
+    <string name="route_weather_compass_s">S</string>
+    <string name="route_weather_compass_sw">SO</string>
+    <string name="route_weather_compass_w">O</string>
+    <string name="route_weather_compass_nw">NO</string>
+    <string name="weather_model_setting">Previsión del tiempo</string>
+    <string name="weather_model_option">%1$s · %2$s</string>
+    <string name="weather_model_automatic">Automático</string>
+    <string name="weather_model_automatic_hint">el mejor modelo para cada lugar</string>
+    <string name="weather_model_ecmwf">ECMWF</string>
+    <string name="weather_model_ecmwf_hint">el mejor para los próximos días</string>
+    <string name="weather_model_meteo_france">Météo-France</string>
+    <string name="weather_model_meteo_france_hint">detallado en Francia</string>
+    <string name="weather_model_dwd_icon">DWD ICON</string>
+    <string name="weather_model_dwd_icon_hint">detallado en Europa central</string>
+    <string name="weather_model_meteoswiss">MeteoSwiss</string>
+    <string name="weather_model_meteoswiss_hint">detallado en Suiza</string>
+    <string name="weather_data_by_open_meteo_model">Datos meteorológicos de Open-Meteo.com · %1$s</string>
+    <string name="weather_source_search">Buscar</string>
+    <string name="weather_search_hint">Ciudad o lugar</string>
+    <string name="weather_search_online_off">La búsqueda en línea está desactivada. Actívala en Ajustes para encontrar lugares.</string>
+    <string name="weather_settings_title">Ajustes del tiempo</string>
+    <string name="weather_settings_summary">Modelo de previsión</string>
+    <string name="weather_settings_intro">Las previsiones vienen de Open-Meteo. Elige el modelo que mejor se adapte a tu zona; Automático completa las horas o valores que falten. Las unidades siguen tu perfil.</string>
+</resources>

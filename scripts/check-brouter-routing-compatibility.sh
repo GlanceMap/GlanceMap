@@ -6,7 +6,7 @@ cd "$ROOT_DIR"
 
 LOOKUPS_FILE="${LOOKUPS_FILE:-app/src/main/assets/brouter/profiles2/lookups.dat}"
 THIRD_PARTY_LOOKUPS_FILE="${THIRD_PARTY_LOOKUPS_FILE:-third_party/brouter/misc/profiles2/lookups.dat}"
-COMPANION_DOWNLOADER_FILE="${COMPANION_DOWNLOADER_FILE:-glancemapcompanionapp/src/main/java/com/glancemap/glancemapcompanionapp/routing/BRouterTileDownloader.kt}"
+COMPANION_DOWNLOADER_FILE="${COMPANION_DOWNLOADER_FILE:-glancemapcompanionapp/src/main/java/com/glancemap/glancemapcompanionapp/brouter/BRouterTileDownloader.kt}"
 BROUTER_SEGMENT_URL="${BROUTER_SEGMENT_URL:-https://brouter.de/brouter/segments4/E0_N40.rd5}"
 CHECK_LIVE_BROUTER="${CHECK_LIVE_BROUTER:-true}"
 

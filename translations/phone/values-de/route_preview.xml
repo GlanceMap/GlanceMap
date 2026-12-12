@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+
+
+    <string name="map_route_tools_preview_empty">BRouter hat keine Routengeometrie geliefert.</string>
+
+
+
+    <string name="map_route_tools_preview_failed">Die Routenvorschau konnte nicht aktualisiert werden.</string>
+
+
+
+    <string name="map_route_tools_preview_updating">Routenvorschau wird aktualisiert…</string>
+
+
+
+    <string name="map_route_tools_route_preview">Routenvorschau</string>
+
+
+
+
+
+
+</resources>

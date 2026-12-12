@@ -147,6 +147,16 @@ internal class LiveTrackingLocationQualityGate {
                 )
             }
             if (isNear(pending.fix, fix, CONFIRMATION_RADIUS_METERS)) {
+                if (!metrics.canConfirmJump) {
+                    return decision(
+                        result = LiveTrackingLocationQualityResult.SUSPECT,
+                        reason = "uninformative_suspect_confirmation",
+                        accuracyMeters = fix.accuracyMeters,
+                        ageMillis = ageMillis,
+                        metrics = metrics,
+                        suspectResolution = LiveTrackingSuspectResolution.WAITING,
+                    )
+                }
                 val candidateConfirmations = pending.confirmations + if (allowPendingAreaConfirmation) 1 else 0
                 val movementConfirmed = allowPendingAreaConfirmation && confirmsMovement(pending.fix, fix)
                 if (movementConfirmed || candidateConfirmations >= MIN_PENDING_AREA_CONFIRMATIONS) {
@@ -284,6 +294,9 @@ internal class LiveTrackingLocationQualityGate {
             effectiveJumpThresholdMeters = MIN_SUSPICIOUS_JUMP_METERS,
             poorAccuracy = current.accuracyMeters?.toDouble()?.let { it >= POOR_ACCURACY_METERS } ?: false,
             speedEvidence = speedEvidence,
+            // A fix whose error radius covers the whole jump cannot tell where the user is, so it must not
+            // confirm the jump. Cell/Wi-Fi fixes near a cliff otherwise confirm each other within one cycle.
+            canConfirmJump = current.accuracyMeters?.let { it < distance } ?: true,
         )
     }
 
@@ -332,6 +345,7 @@ internal class LiveTrackingLocationQualityGate {
         val effectiveJumpThresholdMeters: Double,
         val poorAccuracy: Boolean,
         val speedEvidence: LiveTrackingSpeedEvidence,
+        val canConfirmJump: Boolean,
     )
 
     private data class PendingFix(

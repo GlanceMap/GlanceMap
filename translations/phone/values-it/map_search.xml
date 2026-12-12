@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_search_online_enabled">Cerca online</string>
+
+    <string name="map_search_online_chip">Online</string>
+    <string name="map_search_offline_chip">Offline</string>
+</resources>

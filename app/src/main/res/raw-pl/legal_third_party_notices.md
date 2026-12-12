@@ -49,6 +49,11 @@ Ten plik pomaga w wewnętrznym przeglądzie zależności przechodnich poza głó
 
 ## WorldWind Kotlin
 
+- Wersja: 2.1.1, z worldwind-assets 1.0.0.
+- Źródło: https://github.com/WorldWindEarth/WorldWindKotlin
+- Licencja: Apache-2.0.
+- Przechodnie zależności środowiska wykonawczego wymieniono w `RUNTIME_DEPENDENCIES_RESOLVED.txt`.
+
 Copyright 2022 WorldWind Community Edition contributors.
 
 ### Apache License 2.0

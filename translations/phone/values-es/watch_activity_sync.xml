@@ -1,0 +1,32 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="watch_activity_sync_menu">Sincronizar con el reloj</string>
+    <string name="watch_activity_sync_watch_chip">%1$s · %2$d</string>
+    <string name="watch_activity_sync_review">Revisar</string>
+    <string name="watch_activity_sync_dismiss">Descartar</string>
+    <string name="watch_activity_sync_title">Actividades del reloj</string>
+    <string name="watch_activity_sync_this_week">Esta semana</string>
+    <string name="watch_activity_sync_older">Anteriores</string>
+    <string name="watch_activity_sync_auto">Importar actividades nuevas automáticamente</string>
+    <string name="watch_activity_sync_auto_detail">Después de cada grabación, cuando tu teléfono esté cerca</string>
+    <string name="watch_activity_sync_auto_detail_watches">Desde cada uno de tus relojes, después de cada grabación, cuando tu teléfono esté cerca</string>
+    <string name="watch_activity_sync_importing">Copiando…</string>
+    <string name="watch_activity_sync_added">Añadida a Rutas</string>
+    <string name="watch_activity_sync_not_arrived">No ha llegado. Selecciónala para volver a intentarlo.</string>
+    <string name="watch_activity_sync_loading">Consultando al reloj…</string>
+    <string name="watch_activity_sync_no_watch">Reloj no conectado</string>
+    <string name="watch_activity_sync_no_answer">Tu reloj no ha respondido.</string>
+    <string name="watch_activity_sync_last_list">Última lista de %1$s</string>
+    <string name="watch_activity_sync_retry">Reintentar</string>
+    <string name="watch_activity_sync_refresh">Actualizar</string>
+    <string name="watch_activity_sync_empty">Todo lo que has grabado en tu reloj ya está en este teléfono.</string>
+    <string name="watch_activity_sync_on_watch">En el reloj</string>
+    <string name="watch_activity_sync_summary">%1$.1f km · %2$s</string>
+    <string name="watch_activity_sync_distance">%1$.1f km</string>
+    <string name="watch_file_export_ready">%1$s listo</string>
+    <plurals name="watch_activity_sync_banner"><item quantity="one">%1$d actividad en tu reloj</item><item quantity="many">%1$d actividades en tu reloj</item><item quantity="other">%1$d actividades en tu reloj</item></plurals>
+    <plurals name="watch_activity_sync_banner_watches"><item quantity="one">%1$d actividad en tus relojes</item><item quantity="many">%1$d actividades en tus relojes</item><item quantity="other">%1$d actividades en tus relojes</item></plurals>
+    <plurals name="watch_activity_sync_missing"><item quantity="one">Aún no está en este teléfono · %1$d</item><item quantity="many">Aún no están en este teléfono · %1$d</item><item quantity="other">Aún no están en este teléfono · %1$d</item></plurals>
+    <plurals name="watch_activity_sync_import"><item quantity="one">Importar %1$d</item><item quantity="many">Importar %1$d</item><item quantity="other">Importar %1$d</item></plurals>
+    <string name="watch_activity_sync_save_failed">No se ha podido guardar en este teléfono. Selecciónala para volver a intentarlo.</string>
+</resources>

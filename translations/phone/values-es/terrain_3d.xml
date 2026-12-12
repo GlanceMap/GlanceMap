@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_tools_maps_3d_elevation_colors">Colores de altitud</string>
+
+    <string name="map_tools_maps_3d_elevation_colors_summary">Colorea el terreno 3D de azul en la zona visible más baja a rojo en la más alta.</string>
+
+    <string name="map_tools_maps_3d_hiking_theme">Tema de senderismo 3D</string>
+
+    <string name="map_tools_maps_3d_hiking_theme_summary">Usa el tema de senderismo para los mapas 3D sin conexión. Desactívalo para usar el tema de mapa seleccionado.</string>
+
+    <string name="map_tools_maps_3d_relief_strength">Intensidad del relieve: %1$d%%</string>
+
+    <string name="map_tools_maps_3d_relief_strength_off">Intensidad del relieve: desactivada</string>
+
+    <string name="map_tools_maps_3d_relief_strength_summary">Sombrea las laderas desde el noroeste para que la forma del terreno se lea mejor.</string>
+
+    <string name="map_tools_maps_settings_3d_summary">Colores de altitud y sombreado del relieve</string>
+
+    <string name="map_tools_maps_settings_3d_title">3D - Beta</string>
+
+    <string name="phone_worldwind_loaded">Terreno 3D cargado</string>
+
+    <string name="phone_worldwind_loading_percent">Cargando terreno 3D, %1$d%%</string>
+
+    <string name="phone_worldwind_online_dem_retrying">La altitud en línea tarda en cargar. Reintentando…</string>
+    <string name="phone_worldwind_viewing_angle">Ángulo de vista 3D</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_tap_to_toggle_toolbar">Toca el mapa para ocultar la barra de herramientas</string>
+
+    <string name="map_tap_to_toggle_toolbar_summary">Toca el mapa para ocultar Biblioteca, Capas, Actividad y Herramientas. Toca de nuevo para mostrarlas.</string>
+
+</resources>

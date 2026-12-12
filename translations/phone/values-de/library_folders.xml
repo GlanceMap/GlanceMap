@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="library_preset_activity_hike">Aktivität Wandern</string>
+    <string name="library_preset_activity_bike">Aktivität Rad</string>
+    <string name="library_preset_my_creation">Meine Erstellung</string>
+    <string name="library_preset_folder_fixed">Feste Ordner können nicht umbenannt oder gelöscht werden.</string>
+</resources>

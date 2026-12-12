@@ -2,7 +2,7 @@ package com.glancemap.glancemapcompanionapp.refuges
 
 import android.content.Context
 import android.net.Uri
-import androidx.core.content.FileProvider
+import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -17,18 +17,18 @@ class PoiFileMerger(
         bboxQuery: String,
     ): RefugesImportResult =
         withContext(Dispatchers.IO) {
-            if (sourceFileNamesInPriorityOrder.isEmpty()) {
-                throw IllegalArgumentException("No source POI files provided for merge.")
+            require(sourceFileNamesInPriorityOrder.isNotEmpty()) {
+                "No source POI files provided for merge."
             }
 
-            val outputDir = File(context.filesDir, "refuges-poi").apply { mkdirs() }
+            val outputDir = PhoneOfflineStorage(context).poiDirectory().apply { mkdirs() }
             val sources =
                 sourceFileNamesInPriorityOrder
                     .map { File(outputDir, File(it).name) }
                     .filter { it.exists() && it.isFile }
 
             if (sources.isEmpty()) {
-                throw IllegalStateException("No source POI files found for merge.")
+                error("No source POI files found for merge.")
             }
 
             val safeOutputFileName = normalizeFileName(outputFileName)
@@ -55,11 +55,7 @@ class PoiFileMerger(
                     }
 
             val uri: Uri =
-                FileProvider.getUriForFile(
-                    context,
-                    "${context.packageName}.fileprovider",
-                    outputFile,
-                )
+                poiShareUri(context, outputFile)
 
             RefugesImportResult(
                 poiUri = uri,

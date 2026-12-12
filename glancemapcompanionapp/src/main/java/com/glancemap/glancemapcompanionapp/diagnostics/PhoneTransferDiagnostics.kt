@@ -22,12 +22,8 @@ object PhoneTransferDiagnostics {
         message: String,
         throwable: Throwable? = null,
     ) {
-        val detail =
-            throwable
-                ?.message
-                ?.takeIf { it.isNotBlank() }
-                ?.let { " error=$it" }
-                .orEmpty()
+        // Only the class: exception messages can carry paths, URIs or file names.
+        val detail = throwable?.let { " exception=${captureErrorClass(it)}" }.orEmpty()
         log(component, "ERROR $message$detail")
     }
 }

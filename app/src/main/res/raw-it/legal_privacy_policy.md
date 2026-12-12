@@ -1,6 +1,6 @@
 # Informativa sulla privacy di GlanceMap
 
-Ultimo aggiornamento: 2026-05-31
+Ultimo aggiornamento: 2026-10-19
 
 Questa informativa si applica a GlanceMap, comprese l'app Wear OS per l'orologio e l'app companion Android, distribuite con il nome GlanceMap e il pacchetto `com.glancemap.glancemapwearos`.
 
@@ -54,11 +54,21 @@ Quando richiedi POI, percorsi, altimetria, anteprime mappa o dati simili online,
 
 Come per le normali richieste internet, i fornitori possono ricevere anche metadati standard come indirizzo IP, ora della richiesta, user agent e informazioni di connessione simili.
 
+Quando richiedi il meteo nell'app companion, vengono inviate a Open-Meteo la coordinata scelta per la previsione e, se disponibile, la quota del percorso. Puoi scegliere un punto GPX, un luogo sulla mappa o nella ricerca, oppure la posizione attuale del telefono. Quest'ultima usa una sola posizione recente dopo il permesso in primo piano; non attiva il tracciamento in background né la registrazione. L'acquisizione si interrompe quando lasci la pagina meteo o l'app passa in background. Le previsioni sono conservate in modo limitato nello spazio privato dell'app per l'uso offline.
+
+Con la ricerca online di luoghi e indirizzi attiva, le ricerche di luoghi usano Photon. Gli indirizzi postali francesi sono cercati prima con IGN Géoplateforme (Base Adresse Nationale), con Photon come alternativa. Photon riceve il testo e le coordinate del centro mappa per orientare i risultati; IGN riceve indirizzo e codice postale. Disattivando la ricerca online si cercano solo i file POI scaricati. Testi e indirizzi sono esclusi dai registri diagnostici di ricerca di GlanceMap.
+
+La vista sperimentale 3D del terreno rappresenta sul dispositivo i dati altimetrici locali, le tracce visibili e l'ultima posizione. Le mappe offline sono rappresentate localmente; scegliendo una mappa raster online, il fornitore riceve richieste di tessere per l'area visualizzata. Se l'altimetria online è attiva e mancano dati locali, le richieste di tessere del terreno vanno anche al servizio Mapzen esistente su AWS. Tracce e posizione non vengono caricate su un servizio di rendering 3D.
+
 Fornitori usati dalla configurazione attuale dell'app:
 
+- `api.open-meteo.com` (quando richiedi il meteo)
+- `photon.komoot.io` (ricerca online di luoghi)
+- `data.geopf.fr` (ricerca di indirizzi postali francesi)
 - `refuges.info`
 - `overpass-api.de`
 - `tile.openstreetmap.org`
+- `tiles.mapterhorn.com` (ombreggiatura online)
 - `brouter.de`
 - `download.mapsforge.org`
 - `arkluz.com`

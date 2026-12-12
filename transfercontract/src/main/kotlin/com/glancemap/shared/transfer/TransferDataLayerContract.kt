@@ -29,6 +29,12 @@ object TransferDataLayerContract {
     const val PATH_TRANSFER_STATUS = "/glancemap/transfer_status"
     const val PATH_TRANSFER_ACK = "/glancemap/transfer_ack"
     const val PATH_CANCEL_TRANSFER = "/glancemap/cancel_transfer"
+    const val PATH_ACTIVE_HIKE_SNAPSHOT = "/glancemap/active_hike_snapshot"
+    const val PATH_ACTIVE_HIKE_SNAPSHOT_REQUEST = "/glancemap/active_hike_snapshot_request"
+    const val PATH_LIVE_HIKE_SYNC_SETTINGS = "/glancemap/live_hike_sync_settings"
+    const val PATH_LIST_WATCH_ACTIVITIES = "/glancemap/list_watch_activities"
+    const val PATH_LIST_WATCH_ACTIVITIES_RESULT = "/glancemap/list_watch_activities_result"
+    const val PATH_SEND_WATCH_ACTIVITIES = "/glancemap/send_watch_activities"
 
     const val FGS_DATA_SYNC_QUOTA_EXHAUSTED = "FGS_DATA_SYNC_QUOTA_EXHAUSTED"
     const val FGS_START_NOT_ALLOWED = "FGS_START_NOT_ALLOWED"

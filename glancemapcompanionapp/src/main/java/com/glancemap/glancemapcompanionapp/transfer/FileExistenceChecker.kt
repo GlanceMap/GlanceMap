@@ -3,7 +3,10 @@ package com.glancemap.glancemapcompanionapp.transfer
 import android.net.Uri
 import android.util.Log
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneTransferDiagnostics
+import com.glancemap.glancemapcompanionapp.diagnostics.captureErrorClass
+import com.glancemap.glancemapcompanionapp.diagnostics.captureFileRef
 import com.glancemap.glancemapcompanionapp.transfer.datalayer.DataLayerPaths
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeoutOrNull
@@ -97,7 +100,11 @@ class FileExistenceChecker(
         if (firstAttempt != null) return firstAttempt
 
         Log.d(TAG, "Single exists check timed out for '$fileName'. Prewarming watch and retrying.")
-        PhoneTransferDiagnostics.warn("Exists", "Single check timeout file=$fileName; prewarm and retry")
+        PhoneTransferDiagnostics.warn(
+            "Exists",
+            "Single check timeout file=${captureFileRef(fileName)}; prewarm " +
+                "and retry",
+        )
         prewarmAndWait(nodeId)
         return runSingleCheck(nodeId, fileName, RETRY_CHECK_TIMEOUT_MS)
     }
@@ -146,18 +153,24 @@ class FileExistenceChecker(
 
         return try {
             Log.d(TAG, "Checking exists on watch: '$fileName' (id=$requestId)")
-            PhoneTransferDiagnostics.log("Exists", "Check file=$fileName requestId=$requestId")
+            PhoneTransferDiagnostics.log("Exists", "Check file=${captureFileRef(fileName)} requestId=$requestId")
             sendMessage(nodeId, DataLayerPaths.PATH_CHECK_EXISTS, payload)
 
             val result = withTimeoutOrNull(timeoutMs) { deferred.await() }
             if (result == null) {
                 Log.d(TAG, "Exists check timed out for '$fileName' after ${timeoutMs}ms")
-                PhoneTransferDiagnostics.warn("Exists", "Check timeout file=$fileName timeoutMs=$timeoutMs")
+                PhoneTransferDiagnostics.warn(
+                    "Exists",
+                    "Check timeout file=${captureFileRef(fileName)} " +
+                        "timeoutMs=$timeoutMs",
+                )
             }
             result
+        } catch (cancellation: CancellationException) {
+            throw cancellation
         } catch (e: Exception) {
             Log.e(TAG, "Exists check failed to send/await for '$fileName'", e)
-            PhoneTransferDiagnostics.error("Exists", "Check send/await failed file=$fileName", e)
+            PhoneTransferDiagnostics.error("Exists", "Check send/await failed file=${captureFileRef(fileName)}", e)
             null
         } finally {
             pendingChecks.remove(requestId)?.cancel()
@@ -217,6 +230,8 @@ class FileExistenceChecker(
                 }
                 else -> result
             }
+        } catch (cancellation: CancellationException) {
+            throw cancellation
         } catch (e: Exception) {
             Log.e(TAG, "Batch exists check failed to send/await", e)
             PhoneTransferDiagnostics.error("Exists", "Batch check send/await failed requestId=$requestId", e)
@@ -338,12 +353,15 @@ class FileExistenceChecker(
         )
     }
 
+    @Suppress("TooGenericExceptionCaught")
     private suspend fun prewarmWatch(nodeId: String) {
-        runCatching {
+        try {
             sendMessage(nodeId, DataLayerPaths.PATH_PREPARE_CHANNEL, byteArrayOf())
-        }.onFailure {
-            Log.d(TAG, "Watch prewarm message failed (non-fatal): ${it.message}")
-            PhoneTransferDiagnostics.warn("Exists", "Prewarm failed msg=${it.message}")
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (error: Throwable) {
+            Log.d(TAG, "Watch prewarm message failed (non-fatal): ${error.message}")
+            PhoneTransferDiagnostics.warn("Exists", "Prewarm failed error=${captureErrorClass(error)}")
         }
     }
 
@@ -376,6 +394,8 @@ class FileExistenceChecker(
                 PhoneTransferDiagnostics.warn("Exists", "Ping timeout")
             }
             ok
+        } catch (cancellation: CancellationException) {
+            throw cancellation
         } catch (e: Exception) {
             Log.d(TAG, "Watch ping failed: ${e.message}")
             PhoneTransferDiagnostics.error("Exists", "Ping failed", e)

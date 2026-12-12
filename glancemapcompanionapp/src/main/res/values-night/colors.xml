@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Same as CompanionDarkBackground. -->
+    <color name="window_background">#FF0F1411</color>
+</resources>

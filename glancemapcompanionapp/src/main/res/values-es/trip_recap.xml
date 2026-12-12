@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trip_delete">Eliminar el viaje</string>
+
+    <string name="trip_delete_message">Se eliminan sus días, comidas, noches y notas. Los archivos GPX permanecen en tu biblioteca. Esta acción no se puede deshacer.</string>
+
+    <string name="trip_delete_title">¿Eliminar %1$s?</string>
+
+    <string name="trip_duplicate">Duplicar como escenario</string>
+
+    <string name="trip_duplicate_confirm">Duplicar</string>
+
+    <string name="trip_duplicate_default_name">%1$s · Plan B</string>
+
+    <string name="trip_duplicate_gpx_shared">Usa los mismos archivos GPX de tu biblioteca. El tiempo se recarga para la copia.</string>
+
+    <string name="trip_duplicate_keep_logistics">Conservar comidas, noches y reservas</string>
+
+    <string name="trip_duplicate_keep_notes">Conservar notas</string>
+
+    <string name="trip_duplicate_message">Haz una copia de %1$s para probar otras etapas o días de descanso. El original no cambia.</string>
+
+    <string name="trip_duplicate_name">Nombre del escenario</string>
+
+    <string name="trip_duplicate_title">Duplicar como escenario</string>
+
+    <string name="trip_menu">Acciones del viaje</string>
+
+    <string name="day_done_badge">Listo</string>
+
+    <string name="day_done_confirm">Marcar como hecho</string>
+
+    <string name="day_done_day_length">Día %1$d: %2$s</string>
+
+    <string name="day_done_location_unavailable">Tu ubicación no está disponible. Permite el acceso a la ubicación o elige el punto en el mapa.</string>
+
+    <string name="day_done_map_hint">Toca en el mapa dónde terminó realmente el día %1$d.</string>
+
+    <string name="day_done_mark">Marcar el día %1$d como hecho</string>
+
+    <string name="day_done_message">Si paraste antes o después de la parada prevista, indica dónde paraste realmente.</string>
+
+    <string name="day_done_my_location">Mi ubicación</string>
+
+    <string name="day_done_next_day">El día %1$d empieza allí y pasa a ser de %2$s.</string>
+
+    <string name="day_done_not_on_route">No se pudo colocar ese punto en el GPX de este día. Inténtalo de nuevo más cerca de la ruta.</string>
+
+    <string name="day_done_off_route">Este punto está a %1$s del GPX; se usa el lugar más cercano de la ruta.</string>
+
+    <string name="day_done_own_gpx">El día siguiente tiene su propio GPX, así que no cambia.</string>
+
+    <string name="day_done_pick_on_map">Elegir en el mapa</string>
+
+    <string name="day_done_planned_length">Día %1$d en su parada prevista: %2$s</string>
+
+    <string name="day_done_planned_only">Este día está marcado como hecho en su final previsto.</string>
+
+    <string name="day_done_reopen">Marcar como no hecho</string>
+
+    <string name="day_done_reset">Volver a la parada prevista</string>
+
+    <string name="day_done_title">¿Día %1$d hecho?</string>
+
+    <string name="day_schedule_arrive">Llegada</string>
+
+    <string name="day_schedule_breaks">Descansos</string>
+
+    <string name="day_schedule_breaks_message">Tiempo total que piensas parar durante el día. Se suma al tiempo de marcha para calcular la llegada.</string>
+
+    <string name="day_schedule_breaks_title">Descansos previstos</string>
+
+    <string name="day_schedule_hours">%1$d h</string>
+
+    <string name="day_schedule_hours_minutes">%1$d h %2$02d</string>
+    <string name="day_sheet_energy_per_person">≈ %1$s kcal / persona</string>
+    <string name="day_sheet_energy_split">%1$s caminata + %2$s reposo</string>
+    <string name="day_sheet_energy_resting_only">Día de descanso</string>
+    <string name="day_sheet_energy_info_title">Energía para este día</string>
+    <string name="day_sheet_energy_info">Caminata es el gasto de la marcha, calculado a partir de tu peso, la mochila y el ritmo previsto. Reposo cubre el resto del día, a partir de tu peso o de la energía en reposo definida en tu perfil. El total es la comida que debes prever.</string>
+    <string name="day_sheet_meals_tap_hint">Toca una comida para alternar entre Llevar · Incluida · No. Mantén pulsado para borrar.</string>
+    <string name="day_sheet_open_activity">Abrir en Actividad</string>
+    <string name="day_sheet_send_to_watch">Enviar el día al reloj</string>
+    <string name="day_sheet_food_info">Planificación de comidas</string>
+    <string name="day_sheet_night_change">Cambiar noche</string>
+    <string name="day_weather_tap_to_load">Previsión · toca para cargar</string>
+    <string name="day_weather_from">Previsión desde el %1$s</string>
+    <string name="day_weather_add_date">Añade una fecha para la previsión</string>
+    <string name="day_weather_wet_from">%1$s desde las %2$s</string>
+    <string name="day_sheet_meal_to_plan">Por planificar</string>
+    <string name="day_sheet_night">Noche</string>
+    <string name="day_sheet_night_other">Otra</string>
+    <string name="day_sheet_night_none">Ninguna</string>
+    <plurals name="day_sheet_food">
+        <item quantity="one">Comida · %1$d excursionista</item>
+        <item quantity="many">Comida · %1$d excursionistas</item>
+        <item quantity="other">Comida · %1$d excursionistas</item>
+    </plurals>
+
+    <string name="day_schedule_minutes">%1$d min</string>
+
+    <string name="day_schedule_no_breaks">Ninguno</string>
+
+    <string name="day_schedule_set">Definir</string>
+
+    <string name="day_schedule_start">Inicio</string>
+
+    <string name="day_schedule_start_title">Hora de inicio del día %1$d</string>
+
+    <string name="day_sheet_meal_provided">Incluida</string>
+
+    <string name="day_sheet_more">Más acciones del día</string>
+
+    <string name="day_sheet_move_earlier">Mover antes</string>
+
+    <string name="day_sheet_move_later">Mover después</string>
+
+    <string name="day_sheet_next_day">Día siguiente</string>
+
+    <string name="day_sheet_notes">Notas</string>
+
+    <string name="day_sheet_previous_day">Día anterior</string>
+
+
+    <string name="day_sheet_remove_day">Quitar día</string>
+
+
+
+    <string name="trip_tab_badge">Viaje</string>
+
+    <string name="trip_tab_day_done_short">D%1$d ✓</string>
+
+    <string name="trip_tab_day_off_short">Libre</string>
+
+    <string name="trip_tab_day_short">D%1$d</string>
+
+    <string name="trip_tab_drag_hint">Arrastra el punto de una noche hacia los lados para moverlo.</string>
+
+    <string name="trip_tab_drag_preview">Día %1$d: %2$s · Día %3$d: %4$s</string>
+
+    <string name="trip_tab_missing">Este viaje ya no existe. Cierra esta pestaña y abre otro desde el Plan de viaje.</string>
+
+    <string name="trip_tab_night">Noche: %1$s</string>
+
+
+    <string name="trip_tab_open_day">Abrir el día %1$d</string>
+
+    <string name="trip_tab_other_trip">%1$s está abierto aquí, pero en el Plan de viaje hay otro viaje seleccionado.</string>
+
+    <string name="trip_tab_profile_description">Perfil de altitud de todo el viaje, coloreado por días. Toca un día para seleccionarlo. Arrastra el punto de una noche para cambiar dónde termina un día.</string>
+
+
+    <string name="trip_tab_show_trip">Mostrar este viaje</string>
+
+
+
+    <string name="recap_breakfast_short">B</string>
+
+    <string name="recap_day_number">Día %1$d</string>
+
+    <string name="recap_dinner_short">D</string>
+
+
+    <string name="recap_kcal">≈ %1$s kcal</string>
+
+    <string name="recap_lunch_short">L</string>
+
+    <string name="recap_meal_breakdown">Para llevar · Desayuno %1$d · Almuerzo %2$d · Cena %3$d · Incluidas %4$d</string>
+
+    <string name="recap_meal_state">%1$s: %2$s</string>
+
+
+
+    <string name="recap_night_to_book">%1$s · por reservar</string>
+    <string name="recap_night_to_plan">Noche por planificar</string>
+    <string name="recap_food_info_title">Energía para el viaje</string>
+
+
+    <string name="recap_plan_on_map">Planificar en el mapa</string>
+
+    <string name="recap_update_weather">Actualizar el tiempo</string>
+
+
+
+
+    <string name="trip_gap_warning">El GPX del día siguiente empieza a %1$s de donde termina este día.</string>
+
+    <string name="trip_progress">%1$d de %2$d días de marcha hechos · quedan %3$s</string>
+
+    <string name="trip_rebalance">Reequilibrar los días restantes</string>
+
+    <string name="trip_rebalance_confirm">Reequilibrar</string>
+
+    <string name="trip_rebalance_message">Vuelve a repartir por igual los días que aún no están hechos. Los días hechos y las noches reservadas se quedan donde están. Las demás noches pueden moverse y se marcarán para revisarlas.</string>
+    <string name="trip_rebalance_left_out">Días sin ruta que no se pueden incluir: %1$s. Las noches o los días hechos contiguos son fijos.</string>
+
+    <string name="trip_tab_zoom_in">Ampliar el perfil</string>
+    <string name="trip_tab_zoom_out">Reducir el perfil</string>
+    <string name="trip_tab_undo">Deshacer</string>
+    <string name="trip_day_finish">Terminar el día</string>
+    <string name="trip_day_finish_description">Terminar el día %1$d</string>
+    <string name="trip_day_finished">Día %1$d hecho</string>
+    <string name="trip_day_finished_description">Día %1$d hecho. Toca para marcarlo como no hecho.</string>
+    <string name="trip_rebalance_split">Reparto para reequilibrar</string>
+    <string name="trip_rebalance_short">Reequilibrar</string>
+    <string name="trip_reset_food_nights">Restablecer comidas y noches</string>
+    <string name="trip_reset_food_nights_title">¿Restablecer comidas y noches?</string>
+    <string name="trip_reset_food_nights_message">Borra las comidas y la noche (tipo, reserva y lugar) de cada día. Se conservan las horas de salida, pausas, notas, días hechos, días de descanso, paradas y archivos GPX.</string>
+    <string name="trip_reset_food_nights_confirm">Restablecer</string>
+    <string name="trip_tile_meals">Comidas</string>
+    <string name="trip_tile_nights">Noches</string>
+    <string name="trip_tile_food">Comida</string>
+    <string name="trip_tile_nothing_to_pack">Nada que llevar</string>
+    <string name="trip_tile_all_booked">Todo reservado</string>
+    <string name="trip_tile_per_hiker">por senderista</string>
+    <plurals name="trip_tile_to_plan">
+        <item quantity="one">%1$d por planificar</item>
+        <item quantity="many">%1$d por planificar</item>
+        <item quantity="other">%1$d por planificar</item>
+    </plurals>
+    <plurals name="trip_tile_to_pack">
+        <item quantity="one">%1$d para llevar</item>
+        <item quantity="many">%1$d para llevar</item>
+        <item quantity="other">%1$d para llevar</item>
+    </plurals>
+    <plurals name="trip_tile_to_book">
+        <item quantity="one">%1$d por reservar</item>
+        <item quantity="many">%1$d por reservar</item>
+        <item quantity="other">%1$d por reservar</item>
+    </plurals>
+</resources>

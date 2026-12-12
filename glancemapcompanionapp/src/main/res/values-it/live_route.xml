@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_layer_live_routing">Routing dal vivo</string>
+
+    <string name="map_live_route_aim">Sposta la mappa per scegliere una destinazione.</string>
+
+    <string name="map_live_route_calculating">Ricerca di un percorso verso il puntatore…</string>
+
+    <string name="map_live_route_close">Disattiva il routing dal vivo</string>
+
+    <string name="map_live_route_download_packs">Scarica i dati di routing per quest’area nella Biblioteca.</string>
+
+    <string name="map_live_route_enable_online_fallback">Attiva il fallback online</string>
+
+    <string name="map_live_route_lock">Blocca percorso</string>
+
+    <string name="map_live_route_online_fallback_description">Qui mancano i pacchetti di routing. Il fallback online invia la tua posizione e il puntatore a BRouter dove mancano i pacchetti. Puoi disattivarlo nelle impostazioni Creazione GPX.</string>
+
+    <string name="map_live_route_retry_save">Salvataggio non riuscito · Riprova</string>
+
+    <string name="map_live_route_save">Salva percorso</string>
+
+    <string name="map_live_route_saved">Percorso salvato</string>
+
+    <string name="map_live_route_saving">Salvataggio…</string>
+
+
+    <string name="map_live_route_title">Percorso dal vivo %1$s</string>
+
+    <string name="map_live_route_unlock">Sblocca il percorso</string>
+
+    <string name="map_live_route_waiting_for_gps">In attesa GPS</string>
+    <string name="map_start_point_pick">Scegli punto</string>
+    <string name="map_start_point_picking">Tocca la mappa per impostare la partenza</string>
+    <string name="map_start_point_cancel">Annulla</string>
+    <string name="map_start_point_picked">Partenza: punto scelto</string>
+    <string name="map_start_point_use_gps">Usa GPS</string>
+    <string name="map_live_route_start_over">Ricomincia</string>
+    <string name="map_start_point_source_point">Punto</string>
+    <string name="map_start_point_source_gps">GPS</string>
+</resources>

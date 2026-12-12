@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_tools_maps_reorder_source">%1$s neu anordnen</string>
+
+
+
+    <string name="map_tools_maps_settings_online_summary">Wähle, welche Karten in den Auswahllisten für Karten und Ebenen erscheinen. Standardmäßig sind alle Karten aktiviert.</string>
+
+
+
+    <string name="map_tools_maps_settings_online_title">Online-Karten</string>
+
+
+
+</resources>

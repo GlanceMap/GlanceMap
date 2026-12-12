@@ -2108,6 +2108,8 @@
     <string name="navigation_missing_map_not_now">"Nie teraz"</string>
     <string name="navigation_missing_map_never_again">"Nie pokazuj ponownie"</string>
     <string name="settings_fullscreen_mode">"Pełny ekran"</string>
+    <string name="settings_fullscreen_auto_mode">Tryb automatyczny</string>
+    <string name="settings_fullscreen_auto_delay">Opóźnienie: %1$ss</string>
     <string name="settings_choose_visible_controls">"Wybierz widoczne elementy"</string>
     <string name="settings_fullscreen_controls_help">"Wybierz widoczne elementy sterowania. Zwykłe ustawienia mapy nadal obowiązują. Wyjście jest zawsze dostępne."</string>
     <string name="settings_fullscreen_show_menu">"Pokaż przycisk menu"</string>

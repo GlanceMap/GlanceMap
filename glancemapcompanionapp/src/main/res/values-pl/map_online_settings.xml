@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_tools_maps_reorder_source">Zmień kolejność: %1$s</string>
+
+    <string name="map_tools_maps_settings_online_summary">Wybierz, które mapy pojawiają się na listach map i warstw. Domyślnie wszystkie mapy są włączone.</string>
+
+    <string name="map_tools_maps_settings_online_title">Mapy online</string>
+
+</resources>

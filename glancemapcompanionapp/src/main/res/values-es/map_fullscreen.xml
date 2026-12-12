@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_fullscreen_button_show">Mostrar el botón de pantalla completa en el mapa</string>
+    <string name="map_fullscreen_button_hide">Ocultar el botón de pantalla completa en el mapa</string>
+    <string name="map_fullscreen_enter">Entrar en pantalla completa</string>
+    <string name="map_fullscreen_auto_on">Pantalla completa automática activada</string>
+    <string name="map_fullscreen_auto_off">Pantalla completa automática desactivada</string>
+    <string name="map_fullscreen_exit">Salir de pantalla completa</string>
+    <string name="phone_fullscreen_auto_mode">Modo automático</string>
+    <string name="phone_fullscreen_auto_mode_summary">Entra en pantalla completa cuando no se toca el mapa.</string>
+    <string name="phone_fullscreen_auto_delay">Retraso: %1$d s</string>
+    <string name="phone_fullscreen_search">Mostrar búsqueda y escala</string>
+</resources>

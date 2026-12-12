@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hike_mission_overview">Vue de la mission</string>
+    <string name="adventure_daily_start_value">Départ habituel : %1$s</string>
+    <string name="adventure_day_counts">Jours de randonnée : %1$d · Jours de repos : %2$d · Nuits : %3$d</string>
+    <string name="adventure_set_location">Définir le lieu</string>
+    <string name="adventure_weather_attribution">Données météo : Open-Meteo.com</string>
+    <string name="recap_ascent">Dénivelé positif</string>
+    <string name="recap_move_rest_hint">Appuyez longuement sur un jour de repos pour le déplacer entre deux jours de randonnée.</string>
+    <string name="mission_tab_nights_on_map">Nuits sur la carte</string>
+    <string name="mission_tab_recap">Récapitulatif</string>
+    <string name="mission_tab_undo_night">Annuler le déplacement de la nuit</string>
+    <string name="day_sheet_weather">Météo sur l’itinéraire du jour</string>
+    <string name="day_sheet_refresh_weather">Actualiser la météo de ce jour</string>
+    <string name="stage_linked_hint">"Étapes liées · changer le type de journée, remplacer le GPX ou supprimer une journée dissocie cet ensemble. Réorganiser les journées ne dissocie que les étapes affectées. Les sections GPX sont conservées."</string>
+    <string name="route_weather_ready_to_load">"Charger les prévisions à cette position du GPX."</string>
+    <string name="weather_source_route">"Itinéraire"</string>
+    <string name="map_tools_maps_settings_theme_heading">"Thème de carte"</string>
+    <string name="map_tools_maps_default_scale">"Échelle par défaut"</string>
+    <string name="map_tools_maps_farthest_out">"Zoom le plus éloigné"</string>
+    <string name="map_tools_maps_closest_in">"Zoom le plus proche"</string>
+    <string name="mission_plan_gusts_value_km_h">rafales %1$d km/h</string>
+    <string name="hike_departure">Départ</string>
+    <string name="hike_next_checkpoint">Suivante : %1$s · %2$s · %3$s</string>
+    <string name="hike_live_estimate_unavailable">Pour estimer la distance jusqu’à l’étape, une position récente sur cet itinéraire est nécessaire.</string>
+    <string name="map_tools_maps_settings_theme_summary">Choisir le thème et le style des cartes hors ligne</string>
+    <string name="map_tools_maps_settings_zoom_summary">Boutons de zoom, échelle par défaut et limites de zoom</string>
+    <string name="map_tools_maps_settings_zoom_heading">Paramètres de zoom</string>
+    <string name="map_tools_maps_zoom_range_heading">Plage de zoom</string>
+    <string name="briefing_preparing_gpx_forecast_location">Préparation de la position météo du GPX…</string>
+    <string name="briefing_loading_route_forecast">Chargement des prévisions sur l’itinéraire…</string>
+    <string name="briefing_load_route_weather">Charger la météo de l’itinéraire</string>
+    <string name="adventure_daily_start_hint">Utilisée pour chaque jour de randonnée. Vous pouvez la modifier pour un jour précis.</string>
+    <string name="adventure_incomplete_distance">Itinéraires manquants : %1$d · les totaux de distance et de dénivelé sont incomplets</string>
+    <string name="adventure_nights_to_book">Nuits à réserver : %1$d</string>
+    <string name="adventure_overnight">Nuit après cette journée</string>
+    <string name="adventure_unplanned_items">Repas ou nuits restant à planifier : %1$d</string>
+    <string name="day_sheet_burn">Dépense</string>
+    <string name="day_sheet_day_need">Besoin journalier ≈ %1$s kcal / personne</string>
+    <plurals name="day_sheet_meals">
+        <item quantity="one">Repas · %1$d randonneur</item>
+        <item quantity="many">Repas · %1$d randonneurs</item>
+        <item quantity="other">Repas · %1$d randonneurs</item>
+    </plurals>
+    <string name="recap_burn_per_person">Dépense / personne</string>
+    <string name="recap_energy_hint">Les estimations de dépense utilisent le poids de votre profil, votre sac et l’allure prévue.</string>
+    <string name="map_live_route_target_gap">L’itinéraire se termine à %1$s du repère.</string>
+    <string name="mission_tab_night_moved">Nuit %1$d déplacée · Jour %1$d désormais %2$s</string>
+    <string name="poi_creation_name_hint">"Facultatif. Laissez vide pour utiliser Point."</string>
+    <string name="poi_creation_saved_in_library">"Enregistré dans votre bibliothèque POI."</string>
+    <string name="live_tracking_diagnostics_title">Diagnostics de débogage</string>
+    <string name="live_tracking_diagnostics_description">Historique local expurgé des données sensibles. Il est effacé à l’arrêt du processus de l’application.</string>
+    <string name="live_tracking_diagnostics_show">Afficher (%1$d)</string>
+    <string name="live_tracking_diagnostics_hide">Masquer (%1$d)</string>
+    <string name="live_tracking_diagnostics_empty">Aucune requête Arkluz enregistrée pour le moment.</string>
+    <string name="library_mission_day">Jour %1$d · %2$s</string>
+    <string name="library_mission_night">Nuit %1$d</string>
+    <string name="recap_kcal_per_hiker">≈ %1$s kcal / randonneur</string>
+    <string name="recap_to_plan">%1$s à prévoir</string>
+    <plurals name="recap_meal_count">
+        <item quantity="one">%1$d repas</item>
+        <item quantity="many">%1$d repas</item>
+        <item quantity="other">%1$d repas</item>
+    </plurals>
+    <plurals name="recap_night_count">
+        <item quantity="one">%1$d nuit</item>
+        <item quantity="many">%1$d nuits</item>
+        <item quantity="other">%1$d nuits</item>
+    </plurals>
+    <plurals name="recap_meals_to_pack_count">
+        <item quantity="one">%1$d repas à emporter</item>
+        <item quantity="many">%1$d repas à emporter</item>
+        <item quantity="other">%1$d repas à emporter</item>
+    </plurals>
+    <plurals name="recap_nights_to_book_count">
+        <item quantity="one">%1$d nuit à réserver</item>
+        <item quantity="many">%1$d nuits à réserver</item>
+        <item quantity="other">%1$d nuits à réserver</item>
+    </plurals>
+</resources>

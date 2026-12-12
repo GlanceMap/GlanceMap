@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_layer_live_routing">Live-Routing</string>
+
+
+
+    <string name="map_live_route_aim">Verschiebe die Karte, um ein Ziel zu wählen.</string>
+
+
+
+    <string name="map_live_route_calculating">Route zur Markierung wird gesucht…</string>
+
+
+
+    <string name="map_live_route_close">Live-Routing ausschalten</string>
+
+
+
+    <string name="map_live_route_download_packs">Lade in der Bibliothek Routingdaten für dieses Gebiet herunter.</string>
+
+
+
+    <string name="map_live_route_enable_online_fallback">Online-Fallback aktivieren</string>
+
+
+
+    <string name="map_live_route_lock">Route sperren</string>
+
+
+
+    <string name="map_live_route_online_fallback_description">Hier fehlen Routing-Pakete. Der Online-Fallback sendet deinen Standort und die Markierung an BRouter, wo Pakete fehlen. Du kannst ihn in den Einstellungen zur GPX-Erstellung ausschalten.</string>
+
+
+
+    <string name="map_live_route_retry_save">Speichern fehlgeschlagen · Wiederholen</string>
+
+
+
+    <string name="map_live_route_save">Route speichern</string>
+
+
+
+    <string name="map_live_route_saved">Route gespeichert</string>
+
+
+
+    <string name="map_live_route_saving">Wird gespeichert…</string>
+
+
+
+
+
+
+    <string name="map_live_route_title">Live-Route %1$s</string>
+
+
+
+    <string name="map_live_route_unlock">Route entsperren</string>
+
+
+
+    <string name="map_live_route_waiting_for_gps">Warte auf GPS</string>
+    <string name="map_start_point_pick">Punkt wählen</string>
+    <string name="map_start_point_picking">Tippe auf die Karte, um den Start zu setzen</string>
+    <string name="map_start_point_cancel">Abbrechen</string>
+    <string name="map_start_point_picked">Start: gewählter Punkt</string>
+    <string name="map_start_point_use_gps">GPS verwenden</string>
+    <string name="map_live_route_start_over">Neu beginnen</string>
+    <string name="map_start_point_source_point">Punkt</string>
+    <string name="map_start_point_source_gps">GPS</string>
+</resources>

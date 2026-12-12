@@ -1,0 +1,224 @@
+@file:Suppress("MatchingDeclarationName") // The cursor model belongs beside the profile that shows it.
+
+package com.glancemap.glancemapcompanionapp.hike
+
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.InlineTextContent
+import androidx.compose.foundation.text.appendInlineContent
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Air
+import androidx.compose.material.icons.filled.Cloud
+import androidx.compose.material.icons.filled.WaterDrop
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.Placeholder
+import androidx.compose.ui.text.PlaceholderVerticalAlign
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.weather.WeatherHourlyOutlook
+import com.glancemap.glancemapcompanionapp.weather.weatherDistance
+import com.glancemap.glancemapcompanionapp.weather.weatherNumber
+import com.glancemap.glancemapcompanionapp.weather.weatherRain
+import com.glancemap.glancemapcompanionapp.weather.weatherTemperature
+import com.glancemap.glancemapcompanionapp.weather.weatherWind
+import kotlin.math.roundToInt
+
+/** What the cursor points at: where and when, then the forecast there, or [emptyMessage] without one. */
+internal class PhoneHikeCursor(
+    val positionLabel: String,
+    val forecast: WeatherHourlyOutlook?,
+    val emptyMessage: String,
+)
+
+/**
+ * The profile graph under its cursor line. [add] ends that line, so it needs no row of its own and the graph starts
+ * higher in the half-open panel.
+ */
+@Composable
+internal fun PhoneHikeProfile(
+    inputs: PhoneHikeGraphInputs,
+    cursor: PhoneHikeCursor,
+    onInspect: (Double) -> Unit,
+    add: @Composable () -> Unit,
+) {
+    val zoom = rememberPhoneHikeGraphZoom(inputs.timeline.totalSeconds)
+    PhoneHikeCursorLine(cursor, add)
+    PhoneHikeGraph(inputs, onInspect, zoom)
+}
+
+/** Always as high as its tallest content, so the graph does not move under the finger that slides the cursor. */
+@Composable
+private fun PhoneHikeCursorLine(
+    cursor: PhoneHikeCursor,
+    trailing: @Composable () -> Unit,
+) {
+    val forecast = cursor.forecast
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("hike-inspection-weather"),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            phoneHikeCondition(forecast?.weatherCode)?.let(::phoneHikeConditionIcon) ?: Icons.Default.Cloud,
+            null,
+            Modifier.size(22.dp),
+            tint = if (forecast == null) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.primary,
+        )
+        Spacer(Modifier.width(6.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                cursor.positionLabel,
+                style = MaterialTheme.typography.labelLarge,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.testTag("hike-inspection-summary"),
+            )
+            if (forecast == null) {
+                Text(
+                    cursor.emptyMessage,
+                    style = MaterialTheme.typography.bodySmall.copy(lineHeight = FORECAST_LINE_HEIGHT),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            } else {
+                ForecastText(forecastParts(forecast))
+            }
+        }
+        trailing()
+    }
+}
+
+/**
+ * One number of the forecast: an icon stands for its word on screen, and a screen reader says [description].
+ * [compact] is a shorter text used when the whole forecast does not fit on one line.
+ */
+private class ForecastPart(
+    val text: String,
+    val description: String = text,
+    val icon: ImageVector? = null,
+    val compact: String? = null,
+)
+
+/** Always one line: the full forecast when it fits, otherwise its compact form, cut at the end if still too long. */
+@Composable
+private fun ForecastText(parts: List<ForecastPart>) {
+    val spoken = parts.joinToString(" · ") { it.description }
+    val color = MaterialTheme.colorScheme.onSurfaceVariant
+    val style = MaterialTheme.typography.bodySmall.copy(lineHeight = FORECAST_LINE_HEIGHT)
+    val icons =
+        parts.mapNotNull(ForecastPart::icon).associate { icon ->
+            icon.name to InlineTextContent(FORECAST_ICON) { Icon(icon, null, Modifier.fillMaxSize(), tint = color) }
+        }
+    val measurer = rememberTextMeasurer()
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val full = forecastLine(parts, compact = false)
+        val fits =
+            !measurer
+                .measure(
+                    full.first,
+                    style,
+                    maxLines = 1,
+                    constraints = Constraints(maxWidth = constraints.maxWidth),
+                    placeholders = full.second,
+                ).hasVisualOverflow
+        Text(
+            (if (fits) full else forecastLine(parts, compact = true)).first,
+            style = style,
+            color = color,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            inlineContent = icons,
+            modifier = Modifier.semantics { contentDescription = spoken },
+        )
+    }
+}
+
+/** The forecast text with its icons, and where those icons sit for measuring. */
+private fun forecastLine(
+    parts: List<ForecastPart>,
+    compact: Boolean,
+): Pair<AnnotatedString, List<AnnotatedString.Range<Placeholder>>> {
+    val placeholders = mutableListOf<AnnotatedString.Range<Placeholder>>()
+    val text =
+        buildAnnotatedString {
+            parts.forEachIndexed { index, part ->
+                if (index > 0) append(" · ")
+                part.icon?.let {
+                    val start = length
+                    appendInlineContent(it.name)
+                    placeholders += AnnotatedString.Range(FORECAST_ICON, start, length)
+                }
+                val shown = if (compact) part.compact ?: part.text else part.text
+                // A number stays on the same line as its unit.
+                append(shown.replace(' ', NO_BREAK_SPACE))
+            }
+        }
+    return text to placeholders
+}
+
+@Composable
+private fun forecastParts(forecast: WeatherHourlyOutlook): List<ForecastPart> {
+    val temperature =
+        listOfNotNull(
+            forecast.temperatureCelsius?.let { weatherTemperature(it) },
+            forecast.apparentTemperatureCelsius?.let {
+                stringResource(R.string.hike_feels_like, weatherTemperature(it))
+            },
+        )
+    return listOfNotNull(
+        temperature.takeIf { it.isNotEmpty() }?.let { ForecastPart(it.joinToString(" "), compact = it.first()) },
+        rainPart(forecast),
+        forecast.windGustKilometersPerHour?.let {
+            val gusts = weatherWind(it)
+            ForecastPart(gusts, stringResource(R.string.hike_weather_gust_only, gusts), Icons.Default.Air)
+        },
+        forecast.visibilityMeters?.takeIf { it < LOW_VISIBILITY_METERS }?.let {
+            ForecastPart(stringResource(R.string.hike_weather_visibility, weatherDistance(it)))
+        },
+    )
+}
+
+/** The chance of rain, with the amount when some is expected. */
+@Composable
+private fun rainPart(forecast: WeatherHourlyOutlook): ForecastPart? {
+    val probability = forecast.precipitationProbabilityPercent ?: return null
+    val amount = forecast.precipitationMillimeters?.takeIf { it > 0.0 }?.let { weatherRain(it, 1) }
+    val percent = probability.roundToInt()
+    return ForecastPart(
+        text = listOfNotNull(weatherNumber(probability, "%"), amount).joinToString(" "),
+        description =
+            amount?.let { stringResource(R.string.hike_bubble_rain_amount, percent, it) }
+                ?: stringResource(R.string.hike_bubble_rain, percent),
+        icon = Icons.Default.WaterDrop,
+        compact = weatherNumber(probability, "%"),
+    )
+}
+
+/** Visibility is only worth a mention in the cursor line when it is poor. */
+private const val LOW_VISIBILITY_METERS = 5_000.0
+private const val NO_BREAK_SPACE = ' '
+private val FORECAST_LINE_HEIGHT = 14.sp
+private val FORECAST_ICON = Placeholder(13.sp, 12.sp, PlaceholderVerticalAlign.TextCenter)

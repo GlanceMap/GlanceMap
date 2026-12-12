@@ -10,16 +10,26 @@ import android.os.PowerManager
 import android.util.Log
 import androidx.lifecycle.LifecycleService
 import androidx.lifecycle.lifecycleScope
-import com.glancemap.glancemapcompanionapp.FileTransferUiState
-import com.glancemap.glancemapcompanionapp.WatchNode
+import com.glancemap.glancemapcompanionapp.diagnostics.CompanionJourneyDiagnostics
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneTransferDiagnostics
+import com.glancemap.glancemapcompanionapp.diagnostics.captureErrorClass
+import com.glancemap.glancemapcompanionapp.diagnostics.captureWatchRef
+import com.glancemap.glancemapcompanionapp.livehike.PhoneActiveHikeSnapshot
+import com.glancemap.glancemapcompanionapp.livehike.PhoneEndedRecording
+import com.glancemap.glancemapcompanionapp.livehike.decodePhoneActiveHikeSnapshot
+import com.glancemap.glancemapcompanionapp.livehike.endedRecordingAfter
+import com.glancemap.glancemapcompanionapp.livehike.keepingRecordingMetricsOf
+import com.glancemap.glancemapcompanionapp.livehike.replaces
 import com.glancemap.glancemapcompanionapp.transfer.FileExistenceChecker
+import com.glancemap.glancemapcompanionapp.transfer.FileTransferUiState
 import com.glancemap.glancemapcompanionapp.transfer.TransferStrategyFactory
 import com.glancemap.glancemapcompanionapp.transfer.WatchFileDeleteRequester
 import com.glancemap.glancemapcompanionapp.transfer.WatchInstalledMapsRequester
+import com.glancemap.glancemapcompanionapp.transfer.WatchNode
 import com.glancemap.glancemapcompanionapp.transfer.WatchWifiStatusChecker
 import com.glancemap.glancemapcompanionapp.transfer.datalayer.PhoneDataLayerEvent
 import com.glancemap.glancemapcompanionapp.transfer.datalayer.PhoneDataLayerRepository
+import com.glancemap.glancemapcompanionapp.transfer.files.TransferNotifications
 import com.glancemap.glancemapcompanionapp.transfer.service.internal.AckRegistry
 import com.glancemap.glancemapcompanionapp.transfer.service.internal.BatchTransferRunner
 import com.glancemap.glancemapcompanionapp.transfer.service.internal.FileItem
@@ -27,7 +37,6 @@ import com.glancemap.glancemapcompanionapp.transfer.service.internal.HistoryStor
 import com.glancemap.glancemapcompanionapp.transfer.service.internal.UiProgressUpdater
 import com.glancemap.glancemapcompanionapp.transfer.strategy.HttpTransferServer
 import com.glancemap.glancemapcompanionapp.transfer.strategy.TransferResult
-import com.glancemap.glancemapcompanionapp.transfer.util.NotificationHelper
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.Dispatchers
@@ -40,14 +49,19 @@ import kotlinx.coroutines.launch
 import org.json.JSONObject
 import java.util.Locale
 
+@Suppress("LargeClass") // Splitting this type is a separate refactor; lint cleanup keeps it intact.
 class FileTransferService : LifecycleService() {
     private val binder = LocalBinder()
     private var transferJob: Job? = null
 
     private val _uiState = MutableStateFlow(FileTransferUiState())
     val uiState = _uiState.asStateFlow()
+    private val _activeHikeSnapshot = MutableStateFlow<PhoneActiveHikeSnapshot?>(null)
+    val activeHikeSnapshot = _activeHikeSnapshot.asStateFlow()
+    private val _endedRecording = MutableStateFlow<PhoneEndedRecording?>(null)
+    val endedRecording = _endedRecording.asStateFlow()
 
-    private lateinit var notificationHelper: NotificationHelper
+    private lateinit var notificationHelper: TransferNotifications
     private lateinit var existenceChecker: FileExistenceChecker
     private lateinit var deleteRequester: WatchFileDeleteRequester
     private lateinit var wifiStatusChecker: WatchWifiStatusChecker
@@ -63,8 +77,11 @@ class FileTransferService : LifecycleService() {
     private lateinit var uiUpdater: UiProgressUpdater
     private lateinit var batchRunner: BatchTransferRunner
     private var dataLayerObserverJob: Job? = null
+    private var dataLayerSearchJob: Job? = null
+    private var historyLoadJob: Job? = null
     private var reconnectPauseTimeoutJob: Job? = null
     private var reconnectPauseTransferId: String? = null
+    private lateinit var liveHikeSyncController: LiveHikeSyncController
 
     // ✅ track current transfer for cancel propagation
     @Volatile private var activeTransferId: String? = null
@@ -75,11 +92,18 @@ class FileTransferService : LifecycleService() {
         fun getService(): FileTransferService = this@FileTransferService
     }
 
+    @Suppress("LongMethod", "TooGenericExceptionCaught")
     override fun onCreate() {
         super.onCreate()
 
-        notificationHelper = NotificationHelper(this).apply { createNotificationChannel() }
+        notificationHelper = TransferNotifications(this).apply { createNotificationChannel() }
         dataLayerRepository = PhoneDataLayerRepository(this)
+        liveHikeSyncController =
+            LiveHikeSyncController(
+                context = applicationContext,
+                dataLayerRepository = dataLayerRepository,
+                scope = lifecycleScope,
+            )
         configureTransferRequesters()
 
         ackRegistry = AckRegistry()
@@ -123,7 +147,17 @@ class FileTransferService : LifecycleService() {
                 },
             )
 
-        historyStore.load()
+        historyLoadJob =
+            lifecycleScope.launch(Dispatchers.IO) {
+                try {
+                    historyStore.load()
+                } catch (cancellation: CancellationException) {
+                    throw cancellation
+                } catch (error: Throwable) {
+                    Log.w(TAG, "Unable to restore transfer history", error)
+                    PhoneTransferDiagnostics.error("Service", "Unable to restore transfer history", error)
+                }
+            }
         observeDataLayer()
     }
 
@@ -149,13 +183,15 @@ class FileTransferService : LifecycleService() {
     override fun onDestroy() {
         cancelReconnectPauseEscalation()
         dataLayerObserverJob?.cancel()
+        dataLayerSearchJob?.cancel()
+        historyLoadJob?.cancel()
+        liveHikeSyncController.cancel()
         dataLayerRepository.stop()
         super.onDestroy()
     }
 
     override fun onBind(intent: Intent): IBinder {
         super.onBind(intent)
-        searchForWatches()
         return binder
     }
 
@@ -229,6 +265,10 @@ class FileTransferService : LifecycleService() {
         val crashHandler =
             CoroutineExceptionHandler { _, throwable ->
                 Log.e(TAG, "Unhandled transfer coroutine failure", throwable)
+                PhoneTransferDiagnostics.warn(
+                    "Service",
+                    "unhandled transfer coroutine failure ${throwable.javaClass.simpleName}",
+                )
                 val message =
                     when (throwable) {
                         is OutOfMemoryError ->
@@ -247,17 +287,11 @@ class FileTransferService : LifecycleService() {
                 try {
                     if (previousJob != null) {
                         PhoneTransferDiagnostics.warn("Service", "Waiting for previous batch to stop before restart")
-                        runCatching { previousJob.join() }
-                            .onFailure {
-                                PhoneTransferDiagnostics.warn(
-                                    "Service",
-                                    "Previous batch join ended with ${it.message}",
-                                )
-                            }
+                        previousJob.join()
                     }
                     PhoneTransferDiagnostics.log(
                         "Service",
-                        "Launch batch transfer files=${fileUris.size} target=${targetNode.displayName}",
+                        "Launch batch transfer files=${fileUris.size} watch=${captureWatchRef(targetNode.id)}",
                     )
                     batchRunner.runBatch(
                         fileUris = fileUris,
@@ -327,6 +361,7 @@ class FileTransferService : LifecycleService() {
         historyStore.save()
     }
 
+    @Suppress("TooGenericExceptionCaught")
     private fun sendCancelToWatchBestEffort(
         targetNodeId: String? = activeTargetNodeId,
         transferId: String? = activeTransferId,
@@ -335,25 +370,51 @@ class FileTransferService : LifecycleService() {
         val node = targetNodeId ?: return
 
         lifecycleScope.launch(Dispatchers.IO) {
-            runCatching {
+            try {
                 PhoneTransferDiagnostics.warn("Service", "Send cancel to watch id=$id")
                 dataLayerRepository.sendCancelTransfer(node, id)
-            }.onFailure {
-                Log.w(TAG, "Cancel propagation failed: ${it.message}")
-                PhoneTransferDiagnostics.warn("Service", "Cancel propagation failed msg=${it.message}")
+            } catch (cancellation: CancellationException) {
+                throw cancellation
+            } catch (error: Throwable) {
+                Log.w(TAG, "Cancel propagation failed: ${error.message}")
+                PhoneTransferDiagnostics.warn("Service", "Cancel propagation failed error=${captureErrorClass(error)}")
             }
         }
     }
 
     fun searchForWatches() {
-        lifecycleScope.launch(Dispatchers.IO) {
-            dataLayerRepository.refreshWatches()
-        }
+        if (dataLayerSearchJob?.isActive == true) return
+        dataLayerSearchJob =
+            lifecycleScope.launch(Dispatchers.IO) {
+                dataLayerRepository.refreshWatches()
+            }
     }
 
     fun onWatchSelected(watch: WatchNode) {
         _uiState.update { it.copy(selectedWatch = watch) }
     }
+
+    /**
+     * The companion owns this preference. The watch receives a persistent copy so it can avoid
+     * connecting to the phone solely to publish Live Hike dashboard updates.
+     */
+    fun updateLiveHikeSync(enabled: Boolean) {
+        val changed = liveHikeSyncController.enabled != enabled
+        liveHikeSyncController.update(enabled)
+        if (changed) {
+            CompanionJourneyDiagnostics.liveHikeSyncSettingChanged(enabled)
+        }
+        if (!enabled) {
+            _activeHikeSnapshot.value = null
+            _endedRecording.value = null
+        }
+    }
+
+    fun clearEndedRecording() {
+        _endedRecording.value = null
+    }
+
+    fun requestActiveHikeSnapshot() = liveHikeSyncController.requestSnapshot()
 
     suspend fun requestInstalledMaps(nodeId: String): WatchInstalledMapsRequester.Result = installedMapsRequester.list(nodeId)
 
@@ -373,7 +434,8 @@ class FileTransferService : LifecycleService() {
                 if (transferId != currentTransferId) {
                     PhoneTransferDiagnostics.warn(
                         "Service",
-                        "Ignoring watch status id=$transferId active=$currentTransferId phase=${json.optString("phase", "")}",
+                        "Ignoring watch status id=$transferId active=$currentTransferId " +
+                            "phase=${json.optString("phase", "")}",
                     )
                     return
                 }
@@ -516,24 +578,35 @@ class FileTransferService : LifecycleService() {
                 it.startsWith("Message:", ignoreCase = true)
         }
 
+    @Suppress("CyclomaticComplexMethod", "LongMethod", "TooGenericExceptionCaught")
     private fun observeDataLayer() {
         dataLayerObserverJob?.cancel()
         dataLayerObserverJob =
             lifecycleScope.launch {
-                runCatching { dataLayerRepository.start() }
-                    .onFailure {
-                        Log.e(TAG, "DataLayer start failed", it)
-                        PhoneTransferDiagnostics.error("Service", "DataLayer start failed", it)
-                    }
-
                 launch {
                     dataLayerRepository.watches.collect { watches ->
                         _uiState.update {
                             it.copy(
                                 availableWatches = watches,
-                                statusMessage = if (watches.isNotEmpty()) "Select a watch" else "No watches found.",
+                                statusMessage =
+                                    dataLayerRepository.connectionIssue.value
+                                        ?: if (watches.isNotEmpty()) "Select a watch" else "No watches found.",
                             )
                         }
+                        liveHikeSyncController.sync(watches)
+                    }
+                }
+
+                launch {
+                    dataLayerRepository.connectionIssue.collect { issue ->
+                        val status =
+                            issue
+                                ?: if (dataLayerRepository.watches.value.isNotEmpty()) {
+                                    "Select a watch"
+                                } else {
+                                    "No watches found."
+                                }
+                        _uiState.update { it.copy(statusMessage = status) }
                     }
                 }
 
@@ -552,13 +625,53 @@ class FileTransferService : LifecycleService() {
                             is PhoneDataLayerEvent.BatchExistsResult -> existenceChecker.handleBatchExistsResult(event.payload)
                             is PhoneDataLayerEvent.DeleteFileResult -> deleteRequester.handleDeleteResult(event.payload)
                             is PhoneDataLayerEvent.MapListResult -> installedMapsRequester.handleMapListResult(event.payload)
+                            is PhoneDataLayerEvent.ActiveHikeSnapshot ->
+                                handleActiveHikeSnapshot(
+                                    sourceNodeId = event.sourceNodeId,
+                                    payload = event.payload,
+                                )
                             is PhoneDataLayerEvent.Error -> {
                                 _uiState.update { st -> st.copy(statusMessage = event.message) }
                             }
                         }
                     }
                 }
+
+                launch(Dispatchers.IO) {
+                    try {
+                        dataLayerRepository.start()
+                    } catch (cancellation: CancellationException) {
+                        throw cancellation
+                    } catch (error: Throwable) {
+                        Log.e(TAG, "DataLayer start failed", error)
+                        PhoneTransferDiagnostics.error("Service", "DataLayer start failed", error)
+                    }
+                }
             }
+    }
+
+    private fun handleActiveHikeSnapshot(
+        sourceNodeId: String,
+        payload: ByteArray,
+    ) {
+        if (!liveHikeSyncController.enabled) return
+
+        val incoming = decodePhoneActiveHikeSnapshot(sourceNodeId, payload)
+        if (incoming == null) {
+            CompanionJourneyDiagnostics.activeHikeSnapshotRejected()
+            PhoneTransferDiagnostics.warn(
+                "ActiveHike",
+                "Ignored invalid active-hike snapshot",
+            )
+        } else {
+            liveHikeSyncController.logReplyDelay(incoming)
+            val current = _activeHikeSnapshot.value
+            if (incoming.replaces(current)) {
+                _endedRecording.value = endedRecordingAfter(current, incoming, _endedRecording.value)
+                _activeHikeSnapshot.value = incoming.keepingRecordingMetricsOf(current)
+                CompanionJourneyDiagnostics.activeHikeSnapshotAccepted(incoming.snapshot)
+            }
+        }
     }
 
     private fun scheduleReconnectPauseEscalation(

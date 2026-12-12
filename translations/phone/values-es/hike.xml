@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hike_activity_bike">Bicicleta</string>
+
+    <string name="hike_activity_hike">Senderismo</string>
+
+    <string name="hike_activity_with_pace">%1$s · %2$s</string>
+
+    <string name="hike_add_break">Añadir descanso</string>
+
+    <string name="hike_add_break_here">Descanso en el cursor</string>
+
+    <string name="hike_add_checkpoint_here">Punto de control en el cursor</string>
+
+    <string name="hike_alert_after_sunset">Termina después de la puesta de sol (%1$s)</string>
+
+    <string name="hike_alert_cold">Sensación de %1$s · %2$s · %3$s</string>
+
+    <string name="hike_alert_gusts">Ráfagas de hasta %1$s · %2$s · %3$s</string>
+
+    <string name="hike_alert_low_daylight">Solo quedan %1$d min de luz en la llegada (puesta de sol %2$s)</string>
+
+    <string name="hike_alert_wet">%1$s probable %2$s–%3$s · %4$s–%5$s</string>
+
+    <string name="hike_arrive_chip">Llegada %1$s</string>
+
+    <string name="hike_arrive_computed">Llegada %1$s</string>
+
+    <string name="hike_back_pois">Volver a los POI</string>
+
+    <string name="hike_best_start">Buscar la mejor salida</string>
+
+    <string name="hike_best_start_dark">termina después de la puesta de sol</string>
+
+    <string name="hike_best_start_dry">Seco</string>
+
+    <string name="hike_best_start_gusts">ráfagas %1$s</string>
+
+    <string name="hike_best_start_intro">Mejor hora de salida de cada día según la previsión cargada, ordenada según tus preferencias. Toca una para usarla.</string>
+
+    <string name="hike_best_start_none">La previsión cargada no cubre los próximos días. Actualiza el tiempo e inténtalo de nuevo.</string>
+
+    <string name="hike_best_start_rain">%1$s de lluvia</string>
+
+    <string name="hike_best_start_title">Mejores horas de salida</string>
+
+    <plurals name="hike_best_start_warnings">
+        <item quantity="one">%1$d advertencia</item>
+        <item quantity="many">%1$d advertencias</item>
+        <item quantity="other">%1$d advertencias</item>
+    </plurals>
+
+    <string name="hike_break">Descanso</string>
+
+    <string name="hike_break_default">Descanso</string>
+
+    <string name="hike_bubble_rain">Lluvia %1$d%%</string>
+
+    <string name="hike_bubble_rain_amount">Lluvia %1$d%% · %2$s</string>
+
+    <string name="hike_checkpoint_near_route">Elige un punto del GPX.</string>
+
+    <string name="hike_climb">+%1$s</string>
+
+    <string name="hike_close_all_message">El guiado del teléfono sigue la actividad de hoy y se detendrá. Todos los planes se conservan si vuelves a abrir las rutas. REC y el guiado del reloj continúan por separado.</string>
+
+    <string name="hike_close_all_tabs">Cerrar todas las pestañas</string>
+
+    <string name="hike_close_today_message">El guiado del teléfono sigue la actividad de hoy y se detendrá. Su plan se conserva si vuelves a abrir la ruta. REC y el guiado del reloj continúan por separado.</string>
+
+    <string name="hike_close_today_title">¿Cerrar la actividad de hoy?</string>
+
+    <string name="hike_compare_hint">Marca dos paradas para ver la distancia y el tiempo de marcha entre ellas.</string>
+
+    <string name="hike_compare_stops">Medir entre dos paradas</string>
+
+    <string name="hike_condition_clear">Despejado</string>
+
+    <string name="hike_condition_cloudy">Nublado / niebla</string>
+
+    <string name="hike_daylight_left">Quedan %1$s de luz</string>
+
+    <string name="hike_depart_chip">Salida %1$s</string>
+
+    <string name="hike_descent">−73-142 %1$s</string>
+
+    <string name="hike_duration_between">Tiempo de marcha %1$s</string>
+
+    <string name="hike_event_rain">Lluvia</string>
+
+    <string name="hike_event_snow">Nieve</string>
+
+    <string name="hike_event_storm">Tormenta</string>
+
+    <string name="hike_feels_like">sensación de %1$s</string>
+
+    <string name="hike_issue_beyond">La previsión solo llega hasta %1$s. Elige un día anterior para ver el tiempo.</string>
+
+    <string name="hike_issue_past">Esta salida es en el pasado, así que no hay ninguna previsión para ella.</string>
+
+    <string name="hike_mode_arrive">Llegar antes de las</string>
+
+    <string name="hike_mode_start">Salir a las</string>
+
+    <string name="hike_no_tabs">No hay actividad abierta</string>
+
+    <string name="hike_now">Ahora</string>
+
+    <string name="hike_open_as_today">Abrir como actividad de hoy…</string>
+
+    <string name="hike_open_new_tab">Abrir en una pestaña nueva…</string>
+
+    <string name="hike_pace_kmh">%1$.1f km/h</string>
+
+    <string name="hike_pace_mph">%1$.1f mph</string>
+
+    <string name="hike_pick_date">Elegir una fecha</string>
+
+    <string name="hike_profile_description">Perfil de altitud y tiempo de la ruta planificada. Ajústalo para explorar la ruta.</string>
+
+    <string name="hike_refresh_weather">Actualizar el tiempo</string>
+
+    <string name="hike_set_departure_cta">Define la salida para ver el tiempo</string>
+
+    <string name="hike_settings_title">Ajustes de TBT</string>
+
+    <string name="hike_share_plan">Compartir plan</string>
+
+    <string name="hike_share_stop">%1$s %2$s</string>
+
+    <string name="hike_share_sunset">Puesta del sol %1$s</string>
+
+    <string name="hike_share_times">Inicio %1$s · Llegada %2$s</string>
+
+    <string name="hike_shift_bubble">Inicio %1$s · Llegada %2$s</string>
+
+    <string name="hike_start_computed">Inicio %1$s</string>
+
+    <string name="hike_start_earlier">Salir 15 minutos antes</string>
+
+    <string name="hike_start_handle">Inicio %1$s</string>
+
+    <string name="hike_start_handle_description">Desliza para adelantar o retrasar la salida</string>
+
+    <string name="hike_start_later">Salir 15 minutos después</string>
+
+    <string name="hike_stat_climb">Ascenso %1$s</string>
+
+    <string name="hike_stat_descent">Descenso %1$s</string>
+
+    <string name="hike_stat_distance">Distancia %1$s</string>
+
+    <string name="hike_stop_finish">Llegada</string>
+
+    <string name="hike_stop_start">Inicio</string>
+
+    <string name="hike_stops_add">Añadir</string>
+
+    <string name="hike_stops_title">Paradas</string>
+
+    <string name="hike_sunset_short">puesta de sol %1$s</string>
+
+    <string name="hike_tabs_menu">Abrir una actividad</string>
+
+    <string name="hike_time_unavailable">Definir salida</string>
+
+    <string name="hike_today">Hoy</string>
+
+    <string name="hike_today_badge">Actividad de hoy</string>
+
+    <string name="hike_tomorrow">Mañana</string>
+
+    <string name="hike_weather_gust_only">Ráfagas %1$s</string>
+
+    <string name="hike_weather_not_loaded">Carga el tiempo en la ruta para ver las condiciones a lo largo del perfil.</string>
+
+    <string name="hike_weather_partial">Algunas previsiones de ruta no están disponibles. Las previsiones cargadas siguen disponibles.</string>
+
+    <string name="hike_weather_visibility">%1$s</string>
+
+    <string name="hike_plan_trip">Planificar como viaje</string>
+    <string name="hike_plan_trip_name">Nombre</string>
+    <string name="hike_plan_trip_days">Días de marcha</string>
+    <string name="hike_plan_trip_fewer_days">Menos días</string>
+    <string name="hike_plan_trip_more_days">Más días</string>
+    <string name="hike_plan_trip_start">Fecha de inicio</string>
+    <string name="hike_plan_trip_per_day">Unos %1$s y %2$s al día</string>
+    <string name="hike_plan_trip_create">Crear</string>
+    <string name="hike_tabs_options">Opciones de pestañas</string>
+    <string name="hike_activity_switch">%1$s. Cambiar a %2$s</string>
+    <string name="hike_trip_on_map">Mostrar GPX y puntos de control</string>
+    <string name="hike_add_cursor_hint">Cursor en %1$s · desliza el perfil para moverlo</string>
+    <string name="hike_trip_all_days">Todos los días</string>
+    <string name="hike_best_start_preferences">Preferencias</string>
+    <string name="hike_best_start_settings_title">Mejor salida</string>
+    <string name="hike_best_start_settings_intro">«Encontrar el mejor comienzo» elige la mejor hora de cada día dentro de esta franja y ordena los días según lo que más te importa.</string>
+    <string name="hike_best_start_earliest">Salida más temprana</string>
+    <string name="hike_best_start_latest">Salida más tardía</string>
+    <string name="hike_best_start_sunrise">Amanecer</string>
+    <string name="hike_best_start_from">Desde %1$s</string>
+    <string name="hike_best_start_daylight">Luz del día</string>
+    <string name="hike_best_start_daylight_only">Solo con luz del día</string>
+    <string name="hike_best_start_dark_start">Permitir salir de noche</string>
+    <string name="hike_best_start_daylight_ignore">Ignorar la luz del día</string>
+    <string name="hike_best_start_priority">Lo más importante</string>
+    <string name="hike_best_start_balanced">Equilibrado</string>
+    <string name="hike_best_start_stay_dry">No mojarse</string>
+    <string name="hike_best_start_avoid_wind">Evitar el viento</string>
+    <string name="hike_best_start_avoid_cold">Evitar el frío</string>
+    <string name="hike_best_start_avoid_heat">Evitar el calor</string>
+    <string name="hike_best_start_days_label">Días a revisar</string>
+    <plurals name="hike_best_start_days">
+        <item quantity="one">%1$d día</item>
+        <item quantity="many">%1$d días</item>
+        <item quantity="other">%1$d días</item>
+    </plurals>
+</resources>

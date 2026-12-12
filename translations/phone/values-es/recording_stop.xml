@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_rec_discard_confirm_message">Esta grabación se eliminará de forma permanente y no se podrá recuperar.</string>
+
+    <string name="phone_rec_discard_confirm_title">¿Descartar la grabación?</string>
+
+    <string name="phone_rec_no_track_stop_message">Se han registrado menos de dos puntos GPS. Sigue grabando para obtener una traza o descarta esta grabación.</string>
+
+    <string name="phone_rec_stop_title">Guardar grabación</string>
+
+</resources>

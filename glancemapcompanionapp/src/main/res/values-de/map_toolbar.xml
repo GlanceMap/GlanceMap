@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_tap_to_toggle_toolbar">Karte antippen, um die Werkzeugleiste auszublenden</string>
+
+
+
+    <string name="map_tap_to_toggle_toolbar_summary">Tippe auf die Karte, um Bibliothek, Ebenen, Aktivität und Werkzeuge auszublenden. Tippe erneut, um sie anzuzeigen.</string>
+
+
+
+</resources>

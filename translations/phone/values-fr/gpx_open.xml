@@ -1,0 +1,49 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="gpx_open_loading">Lecture du GPX…</string>
+    <string name="gpx_open_unreadable_title">Impossible d’ouvrir ce GPX</string>
+    <string name="gpx_open_unreadable_message">Le fichier ne contient aucune trace, aucun itinéraire ni aucun point lisible. Rien n’a été enregistré.</string>
+    <string name="gpx_open_distance">Distance</string>
+    <string name="gpx_open_time">Durée</string>
+    <string name="gpx_open_ascent">Dénivelé positif</string>
+    <string name="gpx_open_descent">Dénivelé négatif</string>
+    <string name="gpx_open_waypoints">Points de passage</string>
+    <string name="gpx_open_points">Points</string>
+    <string name="gpx_open_track_shape">Forme de la trace</string>
+    <string name="gpx_open_profile">Profil altimétrique</string>
+    <string name="gpx_open_save">Enregistrer dans la bibliothèque</string>
+    <string name="gpx_open_save_shown">Onglet Itinéraires, affiché sur la carte</string>
+    <string name="gpx_open_save_hidden">Onglet Itinéraires, masqué sur la carte</string>
+    <string name="gpx_open_save_off">Onglet Itinéraires</string>
+    <string name="gpx_open_places_detail">Ils apparaissent dans l’onglet POI</string>
+    <string name="gpx_open_in_library">Déjà dans la bibliothèque</string>
+    <string name="gpx_open_in_library_detail">%1$s · enregistré %2$s</string>
+    <string name="gpx_open_show_on_map">Afficher sur la carte</string>
+    <string name="gpx_open_folder">Dossier</string>
+    <string name="gpx_open_copy">Enregistrer une seconde copie</string>
+    <string name="gpx_open_watch_ready">%1$s · connectée</string>
+    <string name="gpx_open_watch_missing">Votre montre n’est pas connectée. Enregistrez maintenant et envoyez plus tard depuis la bibliothèque.</string>
+    <string name="gpx_open_watch_busy">Un transfert est déjà en cours.</string>
+    <string name="gpx_open_watch_label">Montre</string>
+    <string name="gpx_open_look">Juste regarder</string>
+    <string name="gpx_open_action_save">Enregistrer</string>
+    <string name="gpx_open_action_send">Envoyer</string>
+    <string name="gpx_open_action_save_and_send">Enregistrer et envoyer</string>
+    <string name="gpx_open_action_save_copy">Enregistrer une copie</string>
+    <string name="gpx_open_action_copy_and_send">Copier et envoyer</string>
+    <string name="gpx_open_action_done">Terminé</string>
+    <string name="gpx_open_preview_unsaved">Non enregistré</string>
+    <string name="gpx_open_preview_saved">Dans la bibliothèque</string>
+    <string name="gpx_open_saved_shown">Enregistré et affiché sur la carte</string>
+    <string name="gpx_open_saved_hidden">Enregistré, masqué sur la carte</string>
+    <string name="gpx_open_shown">Affiché sur la carte</string>
+    <string name="gpx_open_hidden">Masqué sur la carte</string>
+    <string name="gpx_open_snackbar_open">Ouvrir</string>
+    <string name="gpx_open_save_failed">Impossible d’enregistrer ce GPX. Réessayez.</string>
+    <plurals name="gpx_open_files_title"><item quantity="one">%1$d fichier GPX</item><item quantity="many">%1$d fichiers GPX</item><item quantity="other">%1$d fichiers GPX</item></plurals>
+    <plurals name="gpx_open_skipped"><item quantity="one">%1$d fichier illisible</item><item quantity="many">%1$d fichiers illisibles</item><item quantity="other">%1$d fichiers illisibles</item></plurals>
+    <plurals name="gpx_open_save_places"><item quantity="one">Enregistrer %1$d lieu comme POI</item><item quantity="many">Enregistrer %1$d lieux comme POI</item><item quantity="other">Enregistrer %1$d lieux comme POI</item></plurals>
+    <plurals name="gpx_open_waypoints_as_pois"><item quantity="one">Enregistrer %1$d point de passage comme POI</item><item quantity="many">Enregistrer %1$d points de passage comme POI</item><item quantity="other">Enregistrer %1$d points de passage comme POI</item></plurals>
+    <plurals name="gpx_open_places"><item quantity="one">%1$d lieu</item><item quantity="many">%1$d lieux</item><item quantity="other">%1$d lieux</item></plurals>
+    <plurals name="gpx_open_partly_failed"><item quantity="one">%1$d fichier n’a pas pu être enregistré</item><item quantity="many">%1$d fichiers n’ont pas pu être enregistrés</item><item quantity="other">%1$d fichiers n’ont pas pu être enregistrés</item></plurals>
+</resources>

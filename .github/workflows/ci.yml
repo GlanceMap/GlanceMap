@@ -24,6 +24,18 @@ jobs:
       - name: Check BRouter routing metadata
         run: CHECK_LIVE_BROUTER=false scripts/check-brouter-routing-compatibility.sh
 
+      - name: Check file size and complexity suppression ratchet
+        run: python3 scripts/check-code-size.py
+
+      - name: Test the code size check
+        run: python3 -m unittest discover -s scripts/tests -p 'test_check_code_size.py' -v
+
+      - name: Check view models are created through their factories
+        run: python3 scripts/check-viewmodel-factories.py
+
+      - name: Test the view model factory check
+        run: python3 -m unittest discover -s scripts/tests -p 'test_viewmodel_factories.py' -v
+
       - name: Set up JDK 17
         uses: actions/setup-java@v5
         with:
@@ -39,16 +51,18 @@ jobs:
           packages: platform-tools
 
       - name: Install Android SDK packages
-        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+        run: sdkmanager "platforms;android-36" "platforms;android-37.1" "build-tools;36.0.0"
 
       - name: Run style, static analysis, compile, unit tests, and lint
         run: |
           ./gradlew \
+            -Pkotlin.daemon.jvmargs=-Xmx3g \
             ktlintCheck \
             detekt \
             :app:compileDebugKotlin \
             :app:compileDebugAndroidTestKotlin \
             :glancemapcompanionapp:compileDebugKotlin \
+            :glancemapcompanionapp:compileDebugAndroidTestKotlin \
             :app:testDebugUnitTest \
             :glancemapcompanionapp:testDebugUnitTest \
             :app:lintDebug \

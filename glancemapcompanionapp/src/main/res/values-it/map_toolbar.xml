@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_tap_to_toggle_toolbar">Tocca la mappa per nascondere la barra degli strumenti</string>
+
+    <string name="map_tap_to_toggle_toolbar_summary">Tocca la mappa per nascondere Biblioteca, Livelli, Attività e Strumenti. Tocca di nuovo per mostrarli.</string>
+
+</resources>

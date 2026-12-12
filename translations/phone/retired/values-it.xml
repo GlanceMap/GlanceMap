@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hike_mission_overview">Panoramica della missione</string>
+    <string name="adventure_daily_start_value">Inizio %1$s</string>
+    <string name="adventure_day_counts">Giorni di escursionismo: %1$d · Giorni di riposo: %2$d · Notti: %3$d</string>
+    <string name="adventure_set_location">Imposta località</string>
+    <string name="adventure_weather_attribution">Dati meteo di Open-Meteo.com</string>
+    <string name="day_sheet_refresh_weather">Rifiutare il tempo di questo giorno</string>
+    <string name="day_sheet_weather">Tempo lungo il giorno</string>
+    <string name="mission_tab_nights_on_map">Notti sulla mappa</string>
+    <string name="mission_tab_recap">Riepilogo</string>
+    <string name="mission_tab_undo_night">Muoversi notturni in attesa</string>
+    <string name="recap_ascent">Ascesa</string>
+    <string name="recap_move_rest_hint">Premere a lungo un giorno di riposo per spostarlo tra i giorni di escursionismo.</string>
+    <string name="stage_linked_hint">Tappe collegate · cambiare il tipo di giorno, sostituire il GPX o rimuovere un giorno scollega questo gruppo. Il riordino scollega solo le tappe interessate. Le sezioni GPX vengono mantenute.</string>
+    <string name="route_weather_ready_to_load">Caricare le previsioni in questo GPX posizione.</string>
+    <string name="weather_source_route">Percorso</string>
+    <string name="briefing_load_route_weather">Carica il meteo del percorso</string>
+    <string name="briefing_loading_route_forecast">Caricamento delle previsioni del percorso…</string>
+    <string name="briefing_preparing_gpx_forecast_location">Preparazione della località meteo del GPX…</string>
+    <string name="map_tools_maps_settings_theme_heading">"Tema della mappa"</string>
+    <string name="map_tools_maps_default_scale">"Scala predefinita"</string>
+    <string name="map_tools_maps_farthest_out">"Più lontano"</string>
+    <string name="map_tools_maps_closest_in">"Più vicino"</string>
+    <string name="hike_departure">Partenza</string>
+    <string name="hike_live_estimate_unavailable">La stima dalla posizione attuale al checkpoint richiede una posizione aggiornata su questo percorso.</string>
+    <string name="hike_next_checkpoint">Il prossimo: %1$s · %2$s · %3$s</string>
+    <string name="map_tools_maps_settings_theme_summary">Scegli il tema della mappa offline e lo stile</string>
+    <string name="map_tools_maps_settings_zoom_heading">Impostazioni di zoom</string>
+    <string name="map_tools_maps_settings_zoom_summary">Pulsanti Zoom, scala predefinita e limiti di zoom</string>
+    <string name="map_tools_maps_zoom_range_heading">Gamma di zoom</string>
+    <string name="mission_plan_gusts_value_km_h">"bufe %1$d km/h"</string>
+    <string name="adventure_daily_start_hint">Usato per ogni giorno di escursione. Puoi cambiarlo per un singolo giorno.</string>
+    <string name="adventure_incomplete_distance">Percorsi mancanti: %1$d · distanza e totali di elevazione sono incompleti</string>
+    <string name="adventure_nights_to_book">Notti da prenotare: %1$d</string>
+    <string name="adventure_overnight">Notte dopo questo giorno</string>
+    <string name="adventure_unplanned_items">Pasti o pernottamenti ancora da pianificare: %1$d</string>
+    <string name="day_sheet_burn">Bruciare</string>
+    <string name="day_sheet_day_need">Giorno bisogno ≈ %1$s kcal / persona</string>
+    <plurals name="day_sheet_meals"><item quantity="one">Pasti · %1$d escursioni</item><item quantity="other">Pasti · %1$d escursioni</item><item quantity="many">Pasti · %1$d escursioni</item></plurals>
+    <string name="recap_burn_per_person">Bruciare / persona</string>
+    <string name="recap_energy_hint">Le stime di masterizzazione utilizzano il peso del tuo profilo, il pacchetto e il ritmo pianificato.</string>
+    <string name="map_live_route_target_gap">Il percorso termina a %1$s dal puntatore.</string>
+    <string name="mission_tab_night_moved">Notte %1$d spostata · Giorno %1$d ora %2$s</string>
+    <string name="poi_creation_name_hint">Facoltativo. Lascia vuoto per usare «Punto».</string>
+    <string name="poi_creation_saved_in_library">Salvata nella tua libreria POI.</string>
+    <string name="live_tracking_diagnostics_description">Storia locale e riformulata. È chiaro quando il processo di app si ferma.</string>
+    <string name="live_tracking_diagnostics_empty">Non sono ancora state registrate Arkluz richieste.</string>
+    <string name="live_tracking_diagnostics_hide">Nascondi (%1$d)</string>
+    <string name="live_tracking_diagnostics_show">Mostra (%1$d)</string>
+    <string name="live_tracking_diagnostics_title">Diagnostica del debito</string>
+    <string name="library_mission_day">Giorno %1$d · %2$s</string>
+    <string name="library_mission_night">Notte %1$d</string>
+    <string name="recap_kcal_per_hiker">≈ %1$s kcal / escursionista</string>
+    <string name="recap_to_plan">%1$s da pianificare</string>
+    <plurals name="recap_meal_count">
+        <item quantity="one">%1$d pasto</item>
+        <item quantity="many">%1$d pasti</item>
+        <item quantity="other">%1$d pasti</item>
+    </plurals>
+    <plurals name="recap_night_count">
+        <item quantity="one">%1$d notte</item>
+        <item quantity="many">%1$d notti</item>
+        <item quantity="other">%1$d notti</item>
+    </plurals>
+    <plurals name="recap_meals_to_pack_count">
+        <item quantity="one">%1$d pasto da portare</item>
+        <item quantity="many">%1$d pasti da portare</item>
+        <item quantity="other">%1$d pasti da portare</item>
+    </plurals>
+    <plurals name="recap_nights_to_book_count">
+        <item quantity="one">%1$d notte da prenotare</item>
+        <item quantity="many">%1$d notti da prenotare</item>
+        <item quantity="other">%1$d notti da prenotare</item>
+    </plurals>
+</resources>

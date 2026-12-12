@@ -98,6 +98,23 @@ mismatch fails the transfer, removes the staged file, and leaves any existing de
 Only after the validated write has been promoted does the channel handler claim `DONE` and send the
 terminal acknowledgement. Channel map transfers also reject absent or non-positive size metadata.
 
+## Phone sender
+
+On the phone, `FileTransferService` hands each batch to `BatchTransferRunner`
+(`transfer/service/internal`), which picks the strategy per file and runs the fallbacks and retries.
+It delegates:
+
+| Job | Owner |
+|---|---|
+| reading the picked files and asking the watch which it already has | `BatchTransferPreflight` |
+| pause, resume and cancel flags, the attempt in flight, the cancel/error outcomes | `BatchTransferControl` |
+| how often a file may retry HTTP with a fresh endpoint, and which failures qualify | `FreshHttpRetryBudget` |
+
+`HttpTransferServer` (`transfer/strategy`) serves the file to the watch. Each download response
+starts an `HttpDownloadWatchdog`, which ends the request with an `HTTP_STALLED_RETRY:` or
+`HTTP_SLOW_RETRY:` result when nothing is sent for the stall timeout (`computeHttpStallTimeoutMs`) or a
+large file moves too slowly. Its progress and diagnostics texts live in `HttpTransferProgressText.kt`.
+
 ## Standalone DEM and screen-off downloads
 
 Standalone map DEM downloads are owned by `StandaloneDemDownloadForegroundService`
@@ -170,6 +187,10 @@ try saving to Downloads/GlanceMap, and post Save copy, Open and Share actions wi
 type. Diagnostics receipt no longer launches a share/email chooser automatically. Its Share action
 preserves the support address, subject and truncation note. Both file types reuse the existing
 generated-file Save copy activity entry point.
+
+Recordings can also leave the watch on the phone's request, or right after they are saved when the
+phone turned automatic import on. `DataLayerWatchActivityRequestHandler` answers the list and send
+requests; see `watch-route-sync.md` for the protocol.
 
 ## Screen-off extraction diagnostics
 

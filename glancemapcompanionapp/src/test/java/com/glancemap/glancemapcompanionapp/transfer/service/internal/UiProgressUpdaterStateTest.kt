@@ -1,6 +1,6 @@
 package com.glancemap.glancemapcompanionapp.transfer.service.internal
 
-import com.glancemap.glancemapcompanionapp.FileTransferUiState
+import com.glancemap.glancemapcompanionapp.transfer.FileTransferUiState
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test

@@ -1,0 +1,1678 @@
+package com.glancemap.glancemapcompanionapp.map.recording
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.app.Service
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.PackageManager
+import android.content.pm.ServiceInfo
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
+import android.location.Location
+import android.location.LocationManager
+import android.os.Build
+import android.os.IBinder
+import android.os.PowerManager
+import android.os.SystemClock
+import android.os.VibrationEffect
+import android.os.Vibrator
+import androidx.core.app.ServiceCompat
+import androidx.core.content.ContextCompat
+import com.glancemap.glancemapcompanionapp.*
+import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
+import com.glancemap.glancemapcompanionapp.map.guidance.*
+import com.glancemap.glancemapcompanionapp.map.layers.summary
+import com.glancemap.glancemapcompanionapp.map.location.*
+import com.glancemap.glancemapcompanionapp.map.recording.*
+import com.glancemap.glancemapcompanionapp.map.settings.*
+import com.glancemap.glancemapcompanionapp.map.terrain.PhoneElevationRepository
+import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRepository
+import com.glancemap.trailcore.guidance.*
+import com.glancemap.trailcore.recording.*
+import com.google.android.gms.location.CurrentLocationRequest
+import com.google.android.gms.location.LocationServices
+import com.google.android.gms.location.Priority
+import com.google.android.gms.tasks.CancellationTokenSource
+import kotlinx.coroutines.*
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.tasks.await
+import java.io.File
+import java.util.UUID
+import java.util.concurrent.atomic.AtomicLong
+import kotlin.math.max
+
+private data class PhoneRecordingLocationBatch(
+    val delivery: PhoneLocationDelivery,
+    val locations: List<Location>,
+)
+
+internal data class BufferedPhoneRecordingLocation(
+    val location: Location,
+    val receivedElapsedMillis: Long,
+)
+
+/** Service-owned session survives panel disposal, navigation, activity recreation, and screen-off. */
+@Suppress("TooManyFunctions", "LargeClass")
+internal class PhoneRecordingService :
+    Service(),
+    SensorEventListener {
+    private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val notifications = PhoneRecordingNotifications(this)
+    private val sessionLifecycle = RecordingSessionLifecycle()
+    private val locationLock = Mutex()
+    private val locationBatchQueue = Channel<PhoneRecordingLocationBatch>(Channel.UNLIMITED)
+    private val saveLock = Mutex()
+    private val draftLock = Mutex()
+    private val fixQualityGate = RecordingFixQualityGate()
+    private val movementGate = RecordingMovementConfidenceGate()
+    private val callbackGapTracker = RecordingCallbackGapTracker(initialEffectiveIntervalMillis = 0L)
+
+    /** Live GPS distance is the canonical (saved) track's length, as on the watch. */
+    private val canonicalDistance = RecordingCanonicalDistanceTracker()
+    private val elevationFilter = RecordingHybridElevationFilter()
+    private val vibrationTracker = RecordingProgressVibrationTracker()
+    private val callbackGeneration = AtomicLong(0L)
+    private val sharedLocationOwner = Any()
+    private val libraryRepository by lazy { RouteLibraryRepository(applicationContext) }
+    private val draftStore by lazy { PhoneRecordingDraftStore(File(applicationContext.filesDir, "recording")) }
+    private val guidanceDraftStore by lazy { PhoneGuidanceDraftStore(applicationContext) }
+    private val guidanceFeedbackPreferences by lazy { PhoneGuidanceFeedbackPreferences(applicationContext) }
+    private val settingsPreferences by lazy { PhoneRecordingSettingsPreferences(applicationContext) }
+    private val generalSettingsPreferences by lazy { PhoneGeneralSettingsPreferences(applicationContext) }
+    private val elevationRepository by lazy { PhoneElevationRepository(applicationContext, logTileFailures = false) }
+    private val locationClient by lazy { LocationServices.getFusedLocationProviderClient(this) }
+    private val sensorManager by lazy { getSystemService(SENSOR_SERVICE) as SensorManager }
+    private val gnssMonitor by lazy {
+        PhoneRecordingGnssMonitor(
+            locationManager = { getSystemService(LocationManager::class.java) },
+            hasFinePermission = {
+                ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) ==
+                    PackageManager.PERMISSION_GRANTED
+            },
+            captureActive = PhoneDebugCapture::isActive,
+            log = ::logEvent,
+        )
+    }
+    private val guidanceRuntime: PhoneGuidanceRuntime =
+        PhoneGuidanceRuntime(
+            PhoneGuidanceRuntimeHost(
+                scope = serviceScope,
+                lock = locationLock,
+                draftStore = { guidanceDraftStore },
+                feedbackPreferences = { guidanceFeedbackPreferences },
+                activeGeneration = { activeLocationGeneration },
+                screenIsOn = { screenIsOn },
+                stopFeedback = {
+                    guidanceFeedback.cancelRepeat()
+                    guidanceSpeech?.stop()
+                },
+                updateNotificationIfActive = ::updateNotificationIfActive,
+                log = ::logEvent,
+            ),
+        )
+    private val guidanceCues = PhoneGuidanceFeedbackOutput(this)
+    private val guidanceFeedback =
+        PhoneGuidanceFeedback(
+            PhoneGuidanceFeedbackHost(
+                scope = serviceScope,
+                lock = locationLock,
+                preferences = { guidanceFeedbackPreferences },
+                cues = guidanceCues,
+                lastFixElapsedRealtimeMillis = { guidanceLastFixElapsedRealtimeMillis },
+                deliveryIntervalMillis = { locationDeliveryIntervalMillis },
+                publishLocationUnavailable = guidanceRuntime::publishGuidanceLocationUnavailable,
+                log = ::logEvent,
+            ),
+        )
+    private val guidanceFixProcessor: PhoneGuidanceFixProcessor =
+        PhoneGuidanceFixProcessor(
+            guidanceRuntime,
+            PhoneGuidanceFixHost(
+                scope = serviceScope,
+                lock = locationLock,
+                feedbackPreferences = { guidanceFeedbackPreferences },
+                cues = guidanceCues,
+                feedback = guidanceFeedback,
+                activeGeneration = { activeLocationGeneration },
+                screenIsOn = { screenIsOn },
+                publishLatestLocation = { fix ->
+                    publish(PhoneRecordingSessionStore.state.value.copy(latestLocation = fix))
+                },
+                configureLocationUpdates = ::configureLocationUpdates,
+                log = ::logEvent,
+            ),
+        )
+    private val guidanceLifecycle: PhoneGuidanceLifecycle =
+        PhoneGuidanceLifecycle(
+            this,
+            guidanceRuntime,
+            guidanceFeedback,
+            PhoneGuidanceLifecycleHost(
+                scope = serviceScope,
+                lock = locationLock,
+                draftStore = { guidanceDraftStore },
+                sessionLifecycle = sessionLifecycle,
+                settingsPreferences = { settingsPreferences },
+                screenIsOn = this::screenIsOn,
+                startOrRecoverLocked = { startOrRecoverLocked() },
+                registerScreenReceiver = ::registerScreenReceiver,
+                startLocationUpdates = ::startLocationUpdates,
+                configureLocationUpdates = ::configureLocationUpdates,
+                startForegroundNotification = ::startForegroundNotification,
+                updateNotification = ::updateNotification,
+                stopForeground = { flags -> stopForeground(flags) },
+                stopSelf = { stopSelf() },
+                log = ::logEvent,
+            ),
+        )
+    private val vibrator get() = guidanceCues.vibrator
+    private val locationSubscription: PhoneLocationSubscription<Location> =
+        PhoneLocationSubscription(
+            fixElapsedMillis = { it.elapsedRealtimeNanos / NANOS_PER_MILLISECOND },
+            nowElapsedMillis = SystemClock::elapsedRealtime,
+            onFixes = ::queueLocations,
+            register = { request, connection ->
+                locationClient.registerPhoneLocation(request, connection) { onLocationRequestFailed(connection) }
+            },
+        )
+    private var guidanceRoute by guidanceRuntime::guidanceRoute
+    private var guidanceLastFixElapsedRealtimeMillis by guidanceRuntime::guidanceLastFixElapsedRealtimeMillis
+    private var guidanceLocationExpiryJob by guidanceRuntime::guidanceLocationExpiryJob
+    private var locationDeliveryIntervalMillis = 0L
+    private var guidanceRequestedIntervalMillis by guidanceRuntime::guidanceRequestedIntervalMillis
+    private var guidanceCadenceJob by guidanceRuntime::guidanceCadenceJob
+    private val guidanceSpeech get() = guidanceCues.guidanceSpeech
+
+    @Volatile private var activeLocationGeneration = 0L
+    private var lastAcceptedElapsedRealtimeMillis: Long? = null
+    private val autoPause: PhoneRecordingAutoPause =
+        PhoneRecordingAutoPause(
+            PhoneRecordingAutoPauseHost(
+                scope = serviceScope,
+                lock = locationLock,
+                sessionLifecycle = sessionLifecycle,
+                fixQualityGate = fixQualityGate,
+                movementGate = movementGate,
+                callbackGapTracker = callbackGapTracker,
+                settings = { settings },
+                profile = { profile },
+                effectiveIntervalMillis = { effectiveIntervalMillis },
+                activeGeneration = { activeLocationGeneration },
+                autoPauseStartedAtElapsedRealtimeMillis = this::autoPauseStartedAtElapsedRealtimeMillis,
+                lastSensorStepCount = this::lastSensorStepCount,
+                lastAcceptedElapsedRealtimeMillis = this::lastAcceptedElapsedRealtimeMillis,
+                canMonitorAutoResume = ::canMonitorAutoResume,
+                flushTrackTail = ::flushTrackTail,
+                publish = ::publish,
+                updateNotification = ::updateNotification,
+                startLocationUpdates = ::startLocationUpdates,
+                scheduleAutoPauseCadenceChange = ::scheduleAutoPauseCadenceChange,
+                clearAutoPauseCadence = ::clearAutoPauseCadence,
+                persistDraftNow = { persistDraftNow() },
+                persistDraftSoon = ::persistDraftSoon,
+                replayLocation = { location, generation, intervalMillis, receivedElapsedMillis ->
+                    processLocation(
+                        location,
+                        generation,
+                        intervalMillis,
+                        intervalMillis,
+                        replaying = true,
+                        receivedElapsedMillis = receivedElapsedMillis,
+                    )
+                },
+                log = ::logEvent,
+            ),
+        )
+    private val autoResumeRecovery get() = autoPause.autoResumeRecovery
+    private val stationaryWindow get() = autoPause.stationaryWindow
+    private val movingWindow get() = autoPause.movingWindow
+    private val stepResumeEvidence get() = autoPause.stepResumeEvidence
+    private var stationaryAnchor by autoPause::stationaryAnchor
+    private var lastStepMotionElapsedMillis by autoPause::lastStepMotionElapsedMillis
+    private var autoPauseStartedAtElapsedRealtimeMillis: Long? = null
+    private var autoPauseCadenceJob: Job? = null
+
+    @Volatile private var latestStepCount: Int? = null
+
+    @Volatile private var sessionStepCount: Int? = null
+
+    @Volatile private var lastSensorStepCount: Int? = null
+    private var gpsActiveDurationMillis = 0L
+    private var effectiveIntervalMillis = 0L
+    private var timeVibrationJob: Job? = null
+
+    @Volatile private var screenIsOn = true
+    private var summaryJob: Job? = null
+    private var draftJob: Job? = null
+    private var screenReceiverRegistered = false
+    private var profile = PhoneActivityProfile.HIKE
+    private var recordingId = UUID.randomUUID().toString()
+    private var captureMetadata: RecordingCaptureMetadata? = null
+    private var settings = PhoneRecordingSettings()
+    private var counters = PhoneRecordingCounters()
+
+    private val screenReceiver =
+        object : BroadcastReceiver() {
+            override fun onReceive(
+                context: Context?,
+                intent: Intent?,
+            ) {
+                screenIsOn = intent?.action != Intent.ACTION_SCREEN_OFF
+                serviceScope.launch {
+                    locationLock.withLock {
+                        PhoneGuidanceSessionStore.state.value.guidance
+                            ?.let { guidanceRuntime.updateGuidanceGpsInterval(it, null) }
+                        configureLocationUpdates()
+                    }
+                }
+            }
+        }
+
+    override fun onCreate() {
+        super.onCreate()
+        serviceScope.launch {
+            for (batch in locationBatchQueue) {
+                locationLock.withLock {
+                    if (batch.delivery.generation != activeLocationGeneration) {
+                        counters = counters.copy(obsolete = counters.obsolete + batch.locations.size)
+                    } else {
+                        batch.locations.forEach { location ->
+                            processLocation(
+                                location,
+                                batch.delivery.generation,
+                                batch.delivery.recordingIntervalMillis,
+                                deliveryIntervalMillis = batch.delivery.deliveryIntervalMillis,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+        serviceScope.launch {
+            PhoneDebugCapture.state
+                .map { it.active }
+                .distinctUntilChanged()
+                .collect { gnssMonitor.onCaptureChanged() }
+        }
+        serviceScope.launch {
+            PhoneRecordingSettingsState.state.drop(1).collect { locationLock.withLock { applyLiveSettings(it) } }
+        }
+        notifications.createNotificationChannel()
+        guidanceCues.initSpeech()
+        PhoneDebugCapture.log(TAG, "event=service_created")
+    }
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    /** A recovered draft that is no longer active (or failed to load) keeps nothing running. */
+    private fun nothingToResumeAfterRecovery(
+        recordingRecovered: Boolean,
+        guidanceRecovered: Boolean,
+    ): Boolean = (!recordingRecovered || !sessionLifecycle.state.isActive) && !guidanceRecovered
+
+    @Suppress(
+        "ReturnCount",
+        "CyclomaticComplexMethod",
+        "LongMethod",
+    ) // Permission failures must stop before starting a foreground service.
+    override fun onStartCommand(
+        intent: Intent?,
+        flags: Int,
+        startId: Int,
+    ): Int {
+        when (intent?.action) {
+            ACTION_START -> {
+                if (!PhoneMapLocationContext.hasPermission(this)) {
+                    publish(PhoneRecordingUiState(message = PhoneRecordingMessage.PERMISSION_REQUIRED))
+                    stopSelf(startId)
+                    return START_NOT_STICKY
+                }
+                if (!startForegroundNotification()) return START_NOT_STICKY
+                serviceScope.launch { startOrRecover() }
+            }
+            ACTION_GUIDANCE_START -> {
+                if (!PhoneMapLocationContext.hasPermission(this)) {
+                    guidanceRuntime.publishGuidanceFailure(PhoneGuidanceMessage.FAILED)
+                    stopSelf(startId)
+                    return START_NOT_STICKY
+                }
+                if (!startForegroundNotification()) {
+                    guidanceRuntime.publishGuidanceFailure(PhoneGuidanceMessage.FAILED)
+                    return START_NOT_STICKY
+                }
+                serviceScope.launch { locationLock.withLock { guidanceLifecycle.startGuidanceLocked() } }
+            }
+            ACTION_PAUSE -> pauseRecording(intent.phoneRecordingPauseSource())
+            ACTION_RESUME -> resumeRecording()
+            ACTION_SAVE -> {
+                val title = intent.getStringExtra(EXTRA_RECORDING_TITLE)
+                serviceScope.launch { saveRecording(title) }
+            }
+            ACTION_DISCARD -> discardRecording()
+            ACTION_GUIDANCE_PAUSE ->
+                serviceScope.launch { locationLock.withLock { guidanceLifecycle.pauseGuidanceLocked() } }
+            ACTION_GUIDANCE_RESUME ->
+                serviceScope.launch {
+                    locationLock.withLock {
+                        if (guidanceRoute == null) {
+                            guidanceLifecycle.restoreGuidanceLocked(startForegroundIfActive = true)
+                        }
+                        guidanceLifecycle.resumeGuidanceLocked()
+                    }
+                }
+            ACTION_GUIDANCE_RETRY ->
+                serviceScope.launch {
+                    locationLock.withLock {
+                        val guidance = PhoneGuidanceSessionStore.state.value
+                        if (guidance.session != null &&
+                            !guidance.paused &&
+                            guidance.guidance?.mode != TrailGuidanceMode.FINISHED
+                        ) {
+                            logEvent("event=guidance_location_retry")
+                            locationSubscription.disconnect()
+                            startLocationUpdates()
+                        }
+                    }
+                }
+            ACTION_GUIDANCE_STOP ->
+                serviceScope.launch { locationLock.withLock { guidanceLifecycle.stopGuidanceLocked() } }
+            ACTION_GUIDANCE_ACCEPT_START_HERE ->
+                serviceScope.launch {
+                    locationLock.withLock {
+                        guidanceLifecycle.acceptGuidanceDecision(TrailGuidanceStartDecision.START_HERE)
+                    }
+                }
+            ACTION_GUIDANCE_ACCEPT_REVERSE ->
+                serviceScope.launch {
+                    locationLock.withLock {
+                        guidanceLifecycle.acceptGuidanceDecision(TrailGuidanceStartDecision.REVERSE_ROUTE)
+                    }
+                }
+            ACTION_GUIDANCE_DISMISS_DECISION -> guidanceLifecycle.dismissGuidanceDecision()
+            ACTION_RESTORE,
+            null,
+            ->
+                serviceScope.launch {
+                    locationLock.withLock {
+                        val recordingRecovered =
+                            sessionLifecycle.state.isActive || restoreDraft(startForegroundIfActive = true)
+                        val guidanceRecovered =
+                            guidanceRoute != null ||
+                                guidanceLifecycle.restoreGuidanceLocked(startForegroundIfActive = true)
+                        if (nothingToResumeAfterRecovery(recordingRecovered, guidanceRecovered)) {
+                            stopSelf(startId)
+                        }
+                    }
+                }
+        }
+        return START_STICKY
+    }
+
+    override fun onDestroy() {
+        stopLocationUpdates("service_destroyed")
+        unregisterRecordingSensors()
+        unregisterScreenReceiver()
+        summaryJob?.cancel()
+        timeVibrationJob?.cancel()
+        guidanceCadenceJob?.cancel()
+        guidanceCues.shutdownSpeech()
+        draftJob?.cancel()
+        autoPauseCadenceJob?.cancel()
+        locationBatchQueue.close()
+        serviceScope.cancel()
+        notifications.cancelSeparateRecordingNotification()
+        PhoneDebugCapture.log(TAG, "event=service_destroyed")
+        super.onDestroy()
+    }
+
+    override fun onSensorChanged(event: SensorEvent) {
+        when (event.sensor.type) {
+            Sensor.TYPE_PRESSURE ->
+                event.values.firstOrNull()?.let { pressure ->
+                    elevationFilter.observePressure(
+                        RecordingPressureSample(
+                            pressureHpa = pressure.toDouble(),
+                            elapsedRealtimeMillis = event.timestamp / NANOS_PER_MILLISECOND,
+                        ),
+                    )
+                }
+            Sensor.TYPE_STEP_COUNTER ->
+                event.values
+                    .firstOrNull()
+                    ?.takeIf(Float::isFinite)
+                    ?.let { rawCount ->
+                        val count = rawCount.toInt().coerceAtLeast(0)
+                        val previous = lastSensorStepCount
+                        if (PhoneRecordingSessionStore.state.value.session.acceptsFixes && previous != null) {
+                            sessionStepCount = (sessionStepCount ?: 0) + (count - previous).coerceAtLeast(0)
+                            PhoneRecordingSessionStore.publishSteps(sessionLifecycle.state.generation, sessionStepCount)
+                        }
+                        latestStepCount = count
+                        lastSensorStepCount = count
+                        val measured = event.timestamp / NANOS_PER_MILLISECOND
+                        val advanced = previous != null && count > previous
+                        serviceScope.launch {
+                            locationLock.withLock {
+                                val arrived = SystemClock.elapsedRealtime()
+                                autoPause.processAutoResumeStep(rawCount, measured, arrived, advanced)
+                            }
+                        }
+                    }
+        }
+    }
+
+    override fun onAccuracyChanged(
+        sensor: Sensor?,
+        accuracy: Int,
+    ) = Unit
+
+    private suspend fun startOrRecover() {
+        locationLock.withLock { startOrRecoverLocked() }
+    }
+
+    private suspend fun startOrRecoverLocked() {
+        if (sessionLifecycle.state.isActive) {
+            if (sessionLifecycle.state.acceptsFixes || canMonitorAutoResume(sessionLifecycle.state)) {
+                startLocationUpdates()
+            }
+            return
+        }
+        if (restoreDraft(startForegroundIfActive = false)) return
+        profile = generalSettingsPreferences.load().activityProfile
+        val savedSettings = settingsPreferences.load()
+        settings = savedSettings.withGpsPreset(profile, savedSettings.gpsUsageProfile)
+        recordingId = UUID.randomUUID().toString()
+        val now = System.currentTimeMillis()
+        val lifecycleState = sessionLifecycle.start(now)
+        screenIsOn = getSystemService(PowerManager::class.java)?.isInteractive == true
+        resetProcessingState()
+        vibrationTracker.start(settings.progressVibrationSettings())
+        publish(
+            PhoneRecordingUiState(
+                session = lifecycleState,
+                activityProfile = profile,
+                settings = settings,
+                message = PhoneRecordingMessage.RECORDING,
+            ),
+        )
+        startForegroundNotification()
+        registerRecordingSensors()
+        registerScreenReceiver()
+        startLocationUpdates()
+        captureMetadata =
+            RecordingCaptureMetadata(
+                appVersion = BuildConfig.VERSION_NAME,
+                appBuild = BuildConfig.VERSION_CODE,
+                deviceManufacturer = Build.MANUFACTURER,
+                deviceModel = Build.MODEL,
+                androidVersion = Build.VERSION.RELEASE,
+                androidApiLevel = Build.VERSION.SDK_INT,
+                androidBuild = Build.DISPLAY,
+                locationSourceModeAtStart = "PHONE_FUSED",
+                sampleIntervalSecondsAtStart = settings.sampleIntervalSeconds,
+                effectiveLocationIntervalMillisAtStart = effectiveIntervalMillis.takeIf { it > 0L },
+                elevationSourceAtStart = settings.elevationSource,
+                powerSaveModeAtStart = getSystemService(PowerManager::class.java)?.isPowerSaveMode,
+            )
+        persistDraftNow()
+        logEvent("session_started generation=${lifecycleState.generation} profile=${profile.storageValue}")
+        recordPhoneRecordingSettings(settings, profile, reason = "start")
+        startSummaryTimer()
+        startTimeVibrationTimer()
+    }
+
+    @Suppress("LongMethod", "ReturnCount", "CyclomaticComplexMethod")
+    private suspend fun restoreDraft(startForegroundIfActive: Boolean): Boolean {
+        val draft =
+            try {
+                withContext(Dispatchers.IO) { draftStore.load() }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                logEvent("draft_load_failed category=draft_io")
+                publish(PhoneRecordingUiState(message = PhoneRecordingMessage.SAVE_FAILED))
+                if (!startForegroundIfActive && guidanceRoute == null) {
+                    stopForeground(Service.STOP_FOREGROUND_REMOVE)
+                    stopSelf()
+                }
+                return true
+            } ?: return false
+        if (draft.points.isEmpty()) {
+            withContext(Dispatchers.IO) { draftStore.clear() }
+            return false
+        }
+        if (!PhoneMapLocationContext.hasPermission(this)) {
+            publish(PhoneRecordingUiState(message = PhoneRecordingMessage.PERMISSION_REQUIRED))
+            stopSelf()
+            return true
+        }
+        screenIsOn = getSystemService(PowerManager::class.java)?.isInteractive == true
+        settings = draft.settings.normalized()
+        val configuredProfile = generalSettingsPreferences.load().activityProfile
+        profile = PhoneActivityProfile.fromStorageValue(draft.activityProfile ?: configuredProfile.storageValue)
+        recordingId = safeRecordingId(draft.recordingId)
+        captureMetadata = draft.captureMetadata
+        val state =
+            sessionLifecycle.recover(
+                startedAtMillis = draft.startedAtMillis,
+                pausedAtMillis = draft.pausedAtMillis,
+                accumulatedPausedMillis = draft.accumulatedPausedMillis,
+                paused = draft.paused,
+                autoPaused = draft.autoPaused,
+            )
+        val currentBootElapsedMillis = SystemClock.elapsedRealtime()
+        autoPauseStartedAtElapsedRealtimeMillis =
+            if (canMonitorAutoResume(state)) {
+                draft.autoPauseStartedAtElapsedRealtimeMillis
+                    ?.takeIf { it > 0L && it <= currentBootElapsedMillis + REBOOT_TIMESTAMP_TOLERANCE_MILLIS }
+                    ?: currentBootElapsedMillis
+            } else {
+                null
+            }
+        // Recovered monotonic timestamps may belong to another boot.
+        lastAcceptedElapsedRealtimeMillis = null
+        callbackGapTracker.reset()
+        gpsActiveDurationMillis = draft.gpsActiveDurationMillis
+        sessionStepCount = draft.sessionStepCount
+        counters = PhoneRecordingCounters(accepted = draft.points.size)
+        val recoveredDistanceMeters = recoveredCanonicalDistanceMeters(draft.points)
+        val recoveredState =
+            PhoneRecordingUiState(
+                session = state,
+                activityProfile = profile,
+                points = draft.points,
+                pointsRevision = draft.points.size.toLong(),
+                pointsBaseRevision = draft.points.size.toLong(),
+                pointsChangedFromIndex = draft.points.size,
+                segmentStartIndices =
+                    draft.points.mapIndexedNotNull { index, point -> index.takeIf { point.startsNewSegment } },
+                distanceMeters = recoveredDistanceMeters,
+                settings = settings,
+                message =
+                    if (state.phase == RecordingSessionPhase.PAUSED) {
+                        PhoneRecordingMessage.PAUSED
+                    } else {
+                        PhoneRecordingMessage.RECORDING
+                    },
+            )
+        publish(recoveredState)
+        PhoneRecordingSessionStore.publishSteps(state.generation, sessionStepCount)
+        vibrationTracker.rebase(
+            settings = settings.progressVibrationSettings(),
+            distanceMeters = recoveredDistanceMeters,
+            activeDurationMillis = state.elapsedMillis(System.currentTimeMillis()),
+        )
+        if (startForegroundIfActive || state.isActive) {
+            if (!startForegroundNotification()) {
+                sessionLifecycle.discard()
+                publish(PhoneRecordingUiState(message = PhoneRecordingMessage.LOCATION_UNAVAILABLE))
+                stopSelf()
+                return true
+            }
+            registerRecordingSensors()
+            registerScreenReceiver()
+            if (state.acceptsFixes || canMonitorAutoResume(state)) {
+                startLocationUpdates()
+                if (canMonitorAutoResume(state)) scheduleAutoPauseCadenceChange()
+            }
+            startSummaryTimer()
+            startTimeVibrationTimer()
+        }
+        logEvent("session_recovered generation=${state.generation} points=${draft.points.size}")
+        recordPhoneRecordingSettings(settings, profile, reason = "recovered")
+        return true
+    }
+
+    @SuppressLint("MissingPermission")
+    private suspend fun refreshTerminalLocation() {
+        val state = PhoneRecordingSessionStore.state.value
+        val now = SystemClock.elapsedRealtime()
+        val input =
+            RecordingTerminalLocationRefreshInput(
+                active = state.isActive,
+                paused = state.session.phase == RecordingSessionPhase.PAUSED,
+                saving = state.session.phase == RecordingSessionPhase.SAVING,
+                activityProfile = profile.storageValue,
+                hasRecordedPoint = state.points.isNotEmpty(),
+                previousSpeedMps = state.points.lastOrNull()?.speedMps,
+                acceptedPointAgeMillis = lastAcceptedElapsedRealtimeMillis?.let { (now - it).coerceAtLeast(0L) } ?: -1L,
+                latestLocationAgeMillis =
+                    state.latestLocation?.fixElapsedRealtimeMillis?.let { (now - it).coerceAtLeast(0L) } ?: -1L,
+                freshLocationMaxAgeMillis = recordingStrictFreshFixMaxAgeMillis(effectiveIntervalMillis),
+            )
+        if (!shouldRequestTerminalRecordingLocationRefresh(input) ||
+            !PhoneMapLocationContext.hasPermission(this)
+        ) {
+            return
+        }
+        val cancellation = CancellationTokenSource()
+        try {
+            val fresh =
+                withTimeoutOrNull(8_000L) {
+                    val request =
+                        CurrentLocationRequest
+                            .Builder()
+                            .setPriority(Priority.PRIORITY_HIGH_ACCURACY)
+                            .setMaxUpdateAgeMillis(0L)
+                            .setDurationMillis(8_000L)
+                            .build()
+                    locationClient.getCurrentLocation(request, cancellation.token).await()
+                }
+            if (fresh != null && fresh.elapsedRealtimeNanos / NANOS_PER_MILLISECOND >= now) {
+                processLocation(fresh, activeLocationGeneration, effectiveIntervalMillis, terminalRefresh = true)
+            }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            logEvent("terminal_location_refresh_failed category=provider")
+        } finally {
+            cancellation.cancel()
+        }
+    }
+
+    private fun pauseRecording(source: PhoneRecordingPauseSource) {
+        serviceScope.launch { locationLock.withLock { pauseRecordingLocked(source) } }
+    }
+
+    private suspend fun pauseRecordingLocked(source: PhoneRecordingPauseSource) {
+        if (!sessionLifecycle.state.acceptsFixes) return
+        refreshTerminalLocation()
+        val current = PhoneRecordingSessionStore.state.value
+        if (!current.session.acceptsFixes) return
+        clearAutoPauseCadence()
+        autoResumeRecovery.clear()
+        stationaryWindow.reset()
+        autoPause.clearStillnessEvidence()
+        movingWindow.reset()
+        stationaryAnchor = null
+        val state = sessionLifecycle.pause(System.currentTimeMillis())
+        val finalized = flushTrackTail(current.copy(session = state))
+        publish(finalized.copy(session = state, message = PhoneRecordingMessage.PAUSED))
+        configureLocationUpdates()
+        if (canMonitorAutoResume(state)) scheduleAutoPauseCadenceChange()
+        updateNotification()
+        persistDraftNow()
+        logEvent("session_paused generation=${state.generation} source=${source.value}")
+    }
+
+    private fun resumeRecording() {
+        serviceScope.launch { locationLock.withLock { resumeRecordingLocked() } }
+    }
+
+    private fun resumeRecordingLocked() {
+        val current = PhoneRecordingSessionStore.state.value
+        if (current.session.phase != RecordingSessionPhase.PAUSED) return
+        clearAutoPauseCadence()
+        autoResumeRecovery.clear()
+        lastSensorStepCount = null
+        val state = sessionLifecycle.resume(System.currentTimeMillis())
+        fixQualityGate.reset()
+        movementGate.reset()
+        lastAcceptedElapsedRealtimeMillis = null
+        callbackGapTracker.reset()
+        stationaryWindow.reset()
+        autoPause.clearStillnessEvidence()
+        movingWindow.reset()
+        stationaryAnchor = null
+        publish(current.copy(session = state, message = PhoneRecordingMessage.RECORDING))
+        startForegroundNotification()
+        startLocationUpdates()
+        updateNotification()
+        persistDraftSoon()
+        logEvent("session_resumed generation=${state.generation}")
+    }
+
+    private fun discardRecording() {
+        serviceScope.launch { locationLock.withLock { discardRecordingLocked() } }
+    }
+
+    private suspend fun discardRecordingLocked() {
+        val current = PhoneRecordingSessionStore.state.value
+        if (!current.session.isActive) return
+        val oldGeneration = current.session.generation
+        clearAutoPauseCadence()
+        val discarded = sessionLifecycle.discard()
+        unregisterRecordingSensors()
+        draftJob?.cancelAndJoin()
+        draftLock.withLock { withContext(Dispatchers.IO) { draftStore.clear() } }
+        publish(PhoneRecordingUiState(session = discarded, settings = settings))
+        PhoneRecordingSessionStore.publishSteps(discarded.generation, null)
+        if (PhoneGuidanceSessionStore.state.value.session != null) {
+            configureLocationUpdates()
+            updateNotification()
+        } else {
+            stopLocationUpdates("discarded")
+            stopForeground(Service.STOP_FOREGROUND_REMOVE)
+            stopSelf()
+        }
+        logEvent("session_discarded generation=$oldGeneration")
+    }
+
+    private suspend fun saveRecording(requestedTitle: String? = null) {
+        saveLock.withLock {
+            locationLock.withLock { saveRecordingLocked(requestedTitle) }
+        }
+    }
+
+    // Keep finalization, library save and draft cleanup in one guarded operation.
+    @Suppress("ReturnCount", "LongMethod")
+    private suspend fun saveRecordingLocked(requestedTitle: String?) {
+        if (!sessionLifecycle.state.isActive ||
+            PhoneRecordingSessionStore.state.value.points.size < MIN_SAVE_POINTS
+        ) {
+            return
+        }
+        refreshTerminalLocation()
+        val current = PhoneRecordingSessionStore.state.value
+        val generation = current.session.generation
+        val saveState = sessionLifecycle.beginSave()
+        autoPauseCadenceJob?.cancel()
+        autoPauseCadenceJob = null
+        val finalizedState = flushTrackTail(current.copy(session = saveState))
+        val immutablePoints = finalizedState.points.toList()
+        val savedAtMillis = System.currentTimeMillis()
+        // The stop recap passes the title it displayed; the notification Save action uses the default.
+        val title =
+            requestedTitle?.trim()?.takeIf { it.isNotEmpty() }
+                ?: phoneRecordingDefaultTitle(
+                    profileLabel = profileLabel(this, profile),
+                    startedAtMillis = finalizedState.session.startedAtMillis ?: savedAtMillis,
+                    endedAtMillis = savedAtMillis,
+                )
+        publish(finalizedState.copy(session = saveState, message = PhoneRecordingMessage.SAVING))
+        configureLocationUpdates()
+        updateNotification()
+        logEvent("save_started generation=$generation points=${immutablePoints.size}")
+        val (summary, bytes) =
+            try {
+                withContext(Dispatchers.Default) {
+                    val summary =
+                        buildPhoneRecordedTraceSummary(
+                            PhoneRecordedTraceSummaryInput(
+                                state = finalizedState,
+                                points = immutablePoints,
+                                profile = profile,
+                                settings = settings,
+                                gpsActiveDurationMillis = gpsActiveDurationMillis,
+                                sessionStepCount = sessionStepCount,
+                                elevationDiagnostics = elevationFilter.diagnostics(),
+                                generalSettings = generalSettingsPreferences.load(),
+                                nowMillis = System.currentTimeMillis(),
+                            ),
+                        )
+                    summary to
+                        encodeRecordedTraceAsGpx(
+                            title = title,
+                            points = immutablePoints,
+                            summary = summary,
+                            captureMetadata = captureMetadata,
+                            exporterVersion = BuildConfig.VERSION_NAME,
+                        )
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                completeSaveFailure(generation, finalizedState, "gpx_encode")
+                return
+            }
+        try {
+            withContext(Dispatchers.IO) {
+                libraryRepository.saveRecordedGpx(
+                    displayName = title,
+                    gpxBytes = bytes,
+                    recordingId = recordingId,
+                )
+            }
+            if (!sessionLifecycle.isCurrent(generation)) return
+            sessionLifecycle.saveSucceeded(generation)
+            clearAutoPauseCadence()
+            draftJob?.cancelAndJoin()
+            draftLock.withLock { withContext(Dispatchers.IO) { draftStore.clear() } }
+            publish(
+                PhoneRecordingUiState(
+                    session = sessionLifecycle.state,
+                    settings = settings,
+                    message = PhoneRecordingMessage.SAVED,
+                ),
+            )
+            unregisterRecordingSensors()
+            PhoneRecordingSessionStore.publishSteps(sessionLifecycle.state.generation, null)
+            if (PhoneGuidanceSessionStore.state.value.session != null) {
+                configureLocationUpdates()
+                updateNotification()
+            } else {
+                stopForeground(Service.STOP_FOREGROUND_REMOVE)
+                stopSelf()
+            }
+            logEvent("save_succeeded generation=$generation point_count=${immutablePoints.size} bytes=${bytes.size}")
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            completeSaveFailure(generation, finalizedState, "library_write")
+        }
+    }
+
+    private fun completeSaveFailure(
+        generation: Long,
+        previous: PhoneRecordingUiState,
+        category: String,
+    ) {
+        if (!sessionLifecycle.isCurrent(generation)) return
+        val restored = sessionLifecycle.saveFailed(generation)
+        publish(previous.copy(session = restored, message = PhoneRecordingMessage.SAVE_FAILED))
+        if (restored.acceptsFixes || canMonitorAutoResume(restored)) {
+            startLocationUpdates()
+            if (canMonitorAutoResume(restored)) scheduleAutoPauseCadenceChange()
+        }
+        updateNotification()
+        persistDraftSoon()
+        logEvent("save_failed generation=$generation category=$category")
+    }
+
+    /** Takes the settings a running recording may change; see [PhoneRecordingSettings.withLiveRecordingSettings]. */
+    private suspend fun applyLiveSettings(edited: PhoneRecordingSettings) {
+        val current = PhoneRecordingSessionStore.state.value
+        val updated = settings.withLiveRecordingSettings(edited)
+        if (!current.session.isActive || updated == settings) return
+        val autoPauseChanged = updated.autoPauseMode(profile) != settings.autoPauseMode(profile)
+        settings = updated
+        publish(current.copy(settings = updated))
+        if (autoPauseChanged) autoPause.onModeChanged(PhoneRecordingSessionStore.state.value)
+        startTimeVibrationTimer()
+        persistDraftNow() // A recovered recording must not go back to the settings before this change.
+        recordPhoneRecordingSettings(updated, profile, reason = "changed")
+    }
+
+    private fun canMonitorAutoResume(state: RecordingSessionLifecycleState): Boolean =
+        state.isPausedForAutoResumeMonitoring(
+            settings.autoPauseMode(profile) != RecordingSettings.RECORDING_AUTO_PAUSE_OFF,
+        )
+
+    @SuppressLint("MissingPermission")
+    private fun startLocationUpdates() {
+        if (!PhoneMapLocationContext.hasPermission(this)) {
+            logEvent("location_start_failed category=permission")
+            stopLocationUpdates("permission")
+            publishLocationFailure(
+                recordingMessage = PhoneRecordingMessage.PERMISSION_REQUIRED,
+                guidanceMessage = PhoneGuidanceMessage.PERMISSION_REQUIRED,
+            )
+            return
+        }
+        configureLocationUpdates()
+    }
+
+    @SuppressLint("MissingPermission")
+    @Suppress(
+        "LongMethod",
+        "CyclomaticComplexMethod",
+        "ReturnCount",
+    ) // Keep subscription generation and its guarded failure handling together.
+    private fun configureLocationUpdates() {
+        val lifecycle = sessionLifecycle.state
+        val canMonitorAutoPause = canMonitorAutoResume(lifecycle)
+        val recordingNeedsLocation = lifecycle.acceptsFixes || canMonitorAutoPause
+        val guidanceState = PhoneGuidanceSessionStore.state.value
+        val guidanceNeedsLocation =
+            guidanceState.session != null &&
+                !guidanceState.paused &&
+                guidanceState.guidance?.mode != TrailGuidanceMode.FINISHED
+        if (!recordingNeedsLocation && !guidanceNeedsLocation) {
+            stopLocationUpdates("inactive_or_permission")
+            return
+        }
+        if (!PhoneMapLocationContext.hasPermission(this)) {
+            stopLocationUpdates("permission")
+            publishLocationFailure(
+                recordingMessage = PhoneRecordingMessage.PERMISSION_REQUIRED,
+                guidanceMessage = PhoneGuidanceMessage.PERMISSION_REQUIRED,
+            )
+            return
+        }
+        val recordingIntervalMillis =
+            if (!recordingNeedsLocation) {
+                Long.MAX_VALUE
+            } else {
+                val configuredSeconds =
+                    if (screenIsOn) {
+                        settings.screenOnIntervalSeconds
+                    } else {
+                        settings.screenOffIntervalSeconds
+                    }
+                val seconds =
+                    if (!screenIsOn && configuredSeconds == RecordingSettings.GPS_INTERVAL_SAME_AS_SCREEN_ON_SECONDS) {
+                        settings.screenOnIntervalSeconds
+                    } else {
+                        configuredSeconds
+                    }
+                var interval = recordingGpsIntervalMillis(seconds)
+                if (canMonitorAutoPause) {
+                    val startedAt =
+                        autoPauseStartedAtElapsedRealtimeMillis ?: SystemClock.elapsedRealtime().also {
+                            autoPauseStartedAtElapsedRealtimeMillis = it
+                        }
+                    interval =
+                        effectiveRecordingAutoPauseGpsIntervalMillis(
+                            recordingIntervalMillis = interval,
+                            autoPausedDurationMillis = (SystemClock.elapsedRealtime() - startedAt).coerceAtLeast(0L),
+                        )
+                }
+                interval
+            }
+        val guidanceIntervalMillis = if (guidanceNeedsLocation) guidanceRequestedIntervalMillis else Long.MAX_VALUE
+        val intervalMillis = minOf(recordingIntervalMillis, guidanceIntervalMillis)
+        if (intervalMillis == Long.MAX_VALUE) {
+            stopLocationUpdates("gps_interval_disabled")
+            return
+        }
+        effectiveIntervalMillis = recordingIntervalMillis.takeIf { it != Long.MAX_VALUE } ?: intervalMillis
+        callbackGapTracker.updateEffectiveInterval(intervalMillis)
+        val batchDelayMillis =
+            phoneGuidanceBatchDelayMs(
+                settings = guidanceFeedbackPreferences.load(),
+                screenOn = screenIsOn,
+                recordingNeedsLocation = recordingNeedsLocation,
+                intervalMs = intervalMillis,
+            )
+        // Batched fixes arrive late on purpose; freshness checks must allow for that delay.
+        val deliveryIntervalMillis = intervalMillis + batchDelayMillis
+        val oldGeneration = callbackGeneration.incrementAndGet()
+        activeLocationGeneration = oldGeneration
+        PhoneSharedLocationStore.start(sharedLocationOwner, oldGeneration, deliveryIntervalMillis)
+        locationDeliveryIntervalMillis = deliveryIntervalMillis
+        guidanceRuntime.scheduleGuidanceLocationExpiry(oldGeneration, deliveryIntervalMillis)
+        val registered =
+            try {
+                locationSubscription.update(
+                    PhoneLocationRequest(intervalMillis, batchDelayMillis),
+                    PhoneLocationDelivery(oldGeneration, recordingIntervalMillis, deliveryIntervalMillis),
+                    keepWithinMillis =
+                        phoneGuidanceFixMaxAgeMillis(deliveryIntervalMillis).takeIf { guidanceNeedsLocation },
+                )
+            } catch (_: SecurityException) {
+                logEvent("event=location_provider_failed category=permission")
+                stopLocationUpdates("permission")
+                publishLocationFailure(
+                    recordingMessage = PhoneRecordingMessage.PERMISSION_REQUIRED,
+                    guidanceMessage = PhoneGuidanceMessage.PERMISSION_REQUIRED,
+                )
+                return
+            }
+        publish(PhoneRecordingSessionStore.state.value)
+        logEvent(
+            "location_subscription_${if (registered) "started" else "kept"} generation=$oldGeneration " +
+                "interval_ms=$intervalMillis screen_on=$screenIsOn",
+        )
+        gnssMonitor.onLocationUpdatesChanged(active = true)
+    }
+
+    private fun queueLocations(
+        delivery: PhoneLocationDelivery,
+        locations: List<Location>,
+    ) {
+        PhoneSharedLocationStore.offer(sharedLocationOwner, delivery.generation, locations.last())
+        locationBatchQueue.trySend(PhoneRecordingLocationBatch(delivery, locations))
+    }
+
+    private fun onLocationRequestFailed(connection: PhoneLocationSubscription.Connection<Location>) {
+        serviceScope.launch {
+            locationLock.withLock {
+                if (locationSubscription.isCurrent(connection)) {
+                    logEvent("event=location_provider_failed category=request_updates")
+                    stopLocationUpdates("provider_failure")
+                    publishLocationFailure(
+                        recordingMessage = PhoneRecordingMessage.LOCATION_UNAVAILABLE,
+                        guidanceMessage = PhoneGuidanceMessage.GPS_UNAVAILABLE,
+                    )
+                }
+            }
+        }
+    }
+
+    private fun publishLocationFailure(
+        recordingMessage: PhoneRecordingMessage,
+        guidanceMessage: PhoneGuidanceMessage,
+    ) {
+        guidanceRuntime.publishGuidanceLocationUnavailable(guidanceMessage)
+        publish(PhoneRecordingSessionStore.state.value.copy(message = recordingMessage))
+    }
+
+    // Keep the established acceptance order intact; these early exits correspond to distinct fix gates.
+    @Suppress("CyclomaticComplexMethod", "LongMethod", "LongParameterList", "ReturnCount")
+    private suspend fun processLocation(
+        location: Location,
+        generation: Long,
+        requestedIntervalMillis: Long,
+        deliveryIntervalMillis: Long = requestedIntervalMillis,
+        terminalRefresh: Boolean = false,
+        replaying: Boolean = false,
+        receivedElapsedMillis: Long = SystemClock.elapsedRealtime(),
+    ) {
+        if (generation != activeLocationGeneration) return
+        if (!replaying) guidanceFixProcessor.processGuidanceLocation(location, generation, deliveryIntervalMillis)
+        val phase = sessionLifecycle.state
+        val canMonitorAutoPause = canMonitorAutoResume(phase)
+        if ((!phase.acceptsFixes && !canMonitorAutoPause) || requestedIntervalMillis == Long.MAX_VALUE) return
+        val elapsedMillis = location.elapsedRealtimeNanos / NANOS_PER_MILLISECOND
+        if (elapsedMillis <= 0L) {
+            reject("invalid_timestamp")
+            return
+        }
+        var previousElapsed = lastAcceptedElapsedRealtimeMillis
+        if (previousElapsed != null && elapsedMillis <= previousElapsed) {
+            reject("older_fix")
+            return
+        }
+        if (location.latitude !in -90.0..90.0 || location.longitude !in -180.0..180.0) {
+            reject("invalid_coordinates")
+            return
+        }
+        val callbackTiming = callbackGapTracker.observeCallback(elapsedMillis)
+        val requiredInterval = recordingAcceptIntervalMillis(requestedIntervalMillis)
+        if (!terminalRefresh && previousElapsed != null && elapsedMillis - previousElapsed < requiredInterval) {
+            counters = counters.early(previousElapsed, elapsedMillis, location.reportedAccuracyMeters())
+            return
+        }
+        val fix = phoneRecordingMapLocation(location, elapsedMillis)
+        var current = PhoneRecordingSessionStore.state.value
+        publish(current.copy(latestLocation = fix))
+        current = current.copy(latestLocation = fix)
+        val profileId = profile.storageValue
+        val timeMillis = location.time.takeIf { it > 0L } ?: System.currentTimeMillis()
+        val preliminary =
+            phoneRecordingPreliminaryPoint(location, fix, timeMillis, elapsedMillis, receivedElapsedMillis)
+        val priorPoint = current.points.lastOrNull()
+        if (current.session.phase == RecordingSessionPhase.PAUSED) {
+            if (movingWindow.crossesGap(elapsedMillis, effectiveIntervalMillis)) autoResumeRecovery.clear()
+            val eligible =
+                current.session.autoPaused &&
+                    settings.autoPauseMode(profile) != RecordingSettings.RECORDING_AUTO_PAUSE_OFF &&
+                    priorPoint != null &&
+                    timeMillis > priorPoint.timeMillis &&
+                    autoPause.isAutoResumeMoving(preliminary, priorPoint)
+            autoResumeRecovery.offer(
+                RecordingAutoResumeFix(
+                    value = BufferedPhoneRecordingLocation(Location(location), receivedElapsedMillis),
+                    point = preliminary,
+                    elapsedMillis = elapsedMillis,
+                    speedAccuracyMps = if (location.hasSpeedAccuracy()) location.speedAccuracyMetersPerSecond else null,
+                    source = location.provider.orEmpty(),
+                ),
+                eligible = eligible,
+            )
+            val restart = autoResumeRecovery.recover(profileId)
+            if (!autoPause.tryAutoResume(current, preliminary, elapsedMillis)) return
+            autoResumeRecovery.clear()
+            if (restart.isNotEmpty()) {
+                restart.forEach { recovered ->
+                    processLocation(
+                        recovered.value.location,
+                        activeLocationGeneration,
+                        requestedIntervalMillis,
+                        deliveryIntervalMillis,
+                        replaying = true,
+                        receivedElapsedMillis = recovered.value.receivedElapsedMillis,
+                    )
+                }
+                return
+            }
+            current = PhoneRecordingSessionStore.state.value
+            previousElapsed = null
+        }
+        if (!replaying && autoPause.shouldAutoPause(current, preliminary, elapsedMillis)) return
+
+        val motion =
+            movementGate.evaluate(
+                previous = priorPoint,
+                candidate =
+                    RecordingMotionSample(
+                        location = preliminary.location,
+                        elapsedRealtimeMillis = elapsedMillis,
+                        accuracyMeters = preliminary.accuracyMeters,
+                        speedMps = preliminary.speedMps,
+                        speedAccuracyMps =
+                            if (location.hasSpeedAccuracy()) location.speedAccuracyMetersPerSecond else null,
+                        stepCount = latestStepCount,
+                        cadenceSpm = null,
+                        delayedDelivery =
+                            RecordingDelayedDeliveryEvidence(
+                                acceptedPointGapMillis = previousElapsed?.let { elapsedMillis - it } ?: -1L,
+                                callbackGapMillis = callbackTiming.callbackGapMillis,
+                                expectedIntervalMillis = callbackTiming.expectedIntervalMillis,
+                            ),
+                    ),
+                activityProfile = profileId,
+                previousFilterAccuracyMeters = priorPoint?.effectiveAccuracyMeters,
+            )
+        if (!motion.accepted && current.session.pendingSegmentStartReason == null) {
+            reject("movement_${motion.reason.name.lowercase()}")
+            return
+        }
+
+        val quality =
+            fixQualityGate.evaluate(
+                RecordingFixSample(
+                    location = preliminary.location,
+                    timeMillis = timeMillis,
+                    elapsedRealtimeMillis = elapsedMillis,
+                    accuracyMeters = preliminary.effectiveAccuracyMeters,
+                    speedMps = preliminary.speedMps,
+                    speedAccuracyMps =
+                        if (location.hasSpeedAccuracy()) location.speedAccuracyMetersPerSecond else null,
+                ),
+                activityProfile = profileId,
+            )
+        if (!quality.accepted) {
+            reject("quality_${quality.reason.name.lowercase()}")
+            return
+        }
+
+        val continuityGap =
+            previousElapsed?.let { previous ->
+                (elapsedMillis - previous).takeIf { gap -> gap >= continuityGapThreshold(requestedIntervalMillis) }
+            }
+        val startsNewSegment =
+            continuityGap != null &&
+                shouldStartRecordingGpsGapSegment(
+                    previous = priorPoint,
+                    current = preliminary,
+                    continuityGapMillis = continuityGap,
+                    activityProfile = profileId,
+                )
+
+        val segmentReason =
+            if (startsNewSegment) {
+                RecordingSegmentStartReason.GPS_GAP
+            } else {
+                current.session.pendingSegmentStartReason
+            }
+        val elevation = resolveElevation(location, elapsedMillis, startsNewSegment || segmentReason != null)
+        val point =
+            preliminary
+                .copy(
+                    elevationMeters = elevation.elevationMeters,
+                    elevationSource = elevation.elevationSource,
+                    barometricPressureHpa = elevationFilter.diagnostics().pressure.lastFilteredPressureHpa,
+                    heartRateBpm = PhoneExternalHeartRate.freshBpm(current.session.generation, timeMillis),
+                    startsNewSegment = startsNewSegment,
+                    segmentStartReason = segmentReason,
+                ).withSegmentTransitionDistance(previous = priorPoint, activityProfile = profileId)
+        val append =
+            appendRecordingSessionPoint(
+                existingPoints = current.points,
+                point = point,
+                options = settings.smoothingOptions(profile, requestedIntervalMillis),
+                context =
+                    RecordingSessionAppendContext(
+                        elapsedRealtimeMillis = elapsedMillis,
+                        previousElapsedRealtimeMillis = previousElapsed,
+                        pendingSegmentStartReason = current.session.pendingSegmentStartReason,
+                    ),
+            ) ?: run {
+                reject("stale_append")
+                return
+            }
+        if (previousElapsed != null && current.session.pendingSegmentStartReason == null) {
+            gpsActiveDurationMillis +=
+                minOf(
+                    (elapsedMillis - previousElapsed).coerceAtLeast(0L),
+                    requestedIntervalMillis.coerceIn(1_000L, 15_000L),
+                )
+        }
+        lastAcceptedElapsedRealtimeMillis = append.nextLastElapsedRealtimeMillis
+        counters = counters.accepted(elapsedMillis)
+        val nextLifecycle =
+            if (append.nextPendingSegmentStartReason != current.session.pendingSegmentStartReason) {
+                sessionLifecycle.setPendingSegmentStart(append.nextPendingSegmentStartReason)
+            } else {
+                sessionLifecycle.state
+            }
+        // Live distance is the canonical track's length, so it equals the saved track, includes gap and
+        // joined-pause distance, and drops GPS spikes that fixed-lag smoothing removes later.
+        val nextDistance =
+            canonicalDistance.distanceMeters(
+                points = append.canonical.points,
+                unchangedPointCount = append.canonical.firstChangedPointIndex,
+            )
+        publish(
+            current.copy(
+                session = nextLifecycle,
+                points = append.canonical.points,
+                pointsRevision = current.pointsRevision + 1L,
+                pointsBaseRevision = current.pointsRevision,
+                pointsChangedFromIndex = append.canonical.firstChangedPointIndex,
+                segmentStartIndices =
+                    if (append.point.startsNewSegment) {
+                        current.segmentStartIndices + append.canonical.points.lastIndex
+                    } else {
+                        current.segmentStartIndices
+                    },
+                distanceMeters = nextDistance,
+                latestLocation = fix,
+                message = PhoneRecordingMessage.RECORDING,
+            ),
+        )
+        persistDraftSoon()
+        triggerProgressVibration(nextDistance)
+    }
+
+    private fun startTimeVibrationTimer() {
+        timeVibrationJob?.cancel()
+        timeVibrationJob = null
+        if (!settings.progressVibrationSettings().timeEnabled || !sessionLifecycle.state.acceptsFixes) return
+        timeVibrationJob =
+            serviceScope.launch {
+                while (sessionLifecycle.state.acceptsFixes) {
+                    val waitMillis =
+                        locationLock.withLock {
+                            val state = PhoneRecordingSessionStore.state.value
+                            if (state.session.acceptsFixes) {
+                                triggerProgressVibration(state.distanceMeters)
+                                vibrationTracker.millisecondsUntilNextTimeMilestone(
+                                    state.session.elapsedMillis(System.currentTimeMillis()),
+                                )
+                            } else {
+                                null
+                            }
+                        }
+                    delay(waitMillis ?: return@launch)
+                }
+            }
+    }
+
+    // Keep local DEM/GPS fallback precedence explicit so missing sensors remain an offline-safe path.
+    @Suppress("CyclomaticComplexMethod")
+    private fun resolveElevation(
+        location: Location,
+        elapsedMillis: Long,
+        startsNewSegment: Boolean,
+    ) = runCatching {
+        val source = settings.elevationSource
+        val gps = location.altitude.takeIf { location.hasAltitude() && it.isFinite() }
+        val demSample =
+            if (source == RecordingSettings.RECORDING_ELEVATION_SOURCE_DEM ||
+                source == RecordingSettings.RECORDING_ELEVATION_SOURCE_AUTO
+            ) {
+                elevationRepository.elevationSampleAt(location.latitude, location.longitude)
+            } else {
+                null
+            }
+        val dem = demSample?.elevationMeters
+        val anchor = resolveRecordingAbsoluteElevation(source, dem, gps)
+        elevationFilter.update(
+            RecordingHybridElevationInput(
+                demElevationMeters = dem,
+                demAxisLen = demSample?.axisLen,
+                gpsElevationMeters = gps,
+                gpsVerticalAccuracyMeters =
+                    if (location.hasVerticalAccuracy()) {
+                        location.verticalAccuracyMeters.takeIf { it.isFinite() && it >= 0f }
+                    } else {
+                        null
+                    },
+                horizontalAccuracyMeters =
+                    location.accuracy.takeIf { location.hasAccuracy() && it.isFinite() && it >= 0f },
+                absoluteElevationMeters = anchor.elevationMeters,
+                absoluteElevationSource = anchor.source,
+                elapsedRealtimeMillis = elapsedMillis,
+                enabled = source == RecordingSettings.RECORDING_ELEVATION_SOURCE_AUTO,
+                startsNewSegment = startsNewSegment,
+                activityProfile = profile.storageValue,
+            ),
+        )
+    }.getOrElse {
+        val anchor =
+            resolveRecordingAbsoluteElevation(
+                settings.elevationSource,
+                demElevationMeters = null,
+                gpsElevationMeters = location.altitude.takeIf { location.hasAltitude() && it.isFinite() },
+            )
+        com.glancemap.trailcore.recording.RecordingHybridElevationResult(
+            elevationMeters = anchor.elevationMeters,
+            elevationSource = anchor.source,
+            pressureUsed = false,
+            pressureDeltaMeters = 0.0,
+            absoluteAnchorCorrectionMeters = 0.0,
+            barometerReason = "unavailable",
+        )
+    }
+
+    private fun triggerProgressVibration(distanceMeters: Double) {
+        val current = PhoneRecordingSessionStore.state.value
+        val triggers =
+            vibrationTracker.next(
+                settings = settings.progressVibrationSettings(),
+                distanceMeters = distanceMeters,
+                activeDurationMillis = current.session.elapsedMillis(System.currentTimeMillis()),
+            )
+        if (
+            triggers.any { trigger ->
+                trigger is RecordingProgressVibrationTrigger.Distance ||
+                    trigger is RecordingProgressVibrationTrigger.Time
+            }
+        ) {
+            val vibrator = getSystemService(android.os.Vibrator::class.java) ?: return
+            try {
+                vibrator.vibrate(
+                    android.os.VibrationEffect.createOneShot(120L, android.os.VibrationEffect.DEFAULT_AMPLITUDE),
+                )
+            } catch (_: RuntimeException) {
+                logEvent("vibration_failed category=platform")
+            }
+        }
+    }
+
+    private fun flushTrackTail(state: PhoneRecordingUiState): PhoneRecordingUiState {
+        val track =
+            flushCanonicalRecordingTail(state.points, settings.smoothingOptions(profile, effectiveIntervalMillis))
+        val hasChangedPoints = track.firstChangedPointIndex < track.points.size
+        return state.copy(
+            points = track.points,
+            pointsRevision = if (hasChangedPoints) state.pointsRevision + 1L else state.pointsRevision,
+            pointsBaseRevision = if (hasChangedPoints) state.pointsRevision else state.pointsBaseRevision,
+            pointsChangedFromIndex =
+                if (hasChangedPoints) track.firstChangedPointIndex else state.pointsChangedFromIndex,
+            distanceMeters =
+                canonicalDistance.distanceMeters(
+                    points = track.points,
+                    unchangedPointCount = track.firstChangedPointIndex,
+                ),
+        )
+    }
+
+    private fun recoveredCanonicalDistanceMeters(points: List<RecordingPoint>): Double {
+        canonicalDistance.reset()
+        val firstProvisionalIndex =
+            points.indexOfFirst { point -> !point.trajectoryFinalized }.takeIf { it >= 0 } ?: points.size
+        return canonicalDistance.distanceMeters(points, unchangedPointCount = firstProvisionalIndex)
+    }
+
+    private fun registerRecordingSensors() {
+        val settings = settings
+        if (settings.elevationSource == RecordingSettings.RECORDING_ELEVATION_SOURCE_AUTO) {
+            sensorManager.getDefaultSensor(Sensor.TYPE_PRESSURE)?.let { sensor ->
+                registerOptionalSensor(sensor)
+            }
+        }
+        val canReadSteps =
+            Build.VERSION.SDK_INT < 29 ||
+                ContextCompat.checkSelfPermission(this, Manifest.permission.ACTIVITY_RECOGNITION) ==
+                PackageManager.PERMISSION_GRANTED
+        if (canReadSteps) sensorManager.getDefaultSensor(Sensor.TYPE_STEP_COUNTER)?.let(::registerOptionalSensor)
+    }
+
+    private fun registerOptionalSensor(sensor: Sensor) {
+        try {
+            sensorManager.registerListener(this, sensor, SensorManager.SENSOR_DELAY_NORMAL)
+        } catch (_: RuntimeException) {
+            logEvent("sensor_unavailable type=${sensor.type}")
+        }
+    }
+
+    private fun unregisterRecordingSensors() {
+        runCatching { sensorManager.unregisterListener(this) }
+    }
+
+    private fun registerScreenReceiver() {
+        if (screenReceiverRegistered) return
+        val filter =
+            IntentFilter().apply {
+                addAction(Intent.ACTION_SCREEN_ON)
+                addAction(Intent.ACTION_SCREEN_OFF)
+            }
+        ContextCompat.registerReceiver(this, screenReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+        screenReceiverRegistered = true
+    }
+
+    private fun unregisterScreenReceiver() {
+        if (!screenReceiverRegistered) return
+        runCatching { unregisterReceiver(screenReceiver) }
+        screenReceiverRegistered = false
+    }
+
+    private fun stopLocationUpdates(reason: String) {
+        guidanceLocationExpiryJob?.cancel()
+        guidanceLocationExpiryJob = null
+        val previousGeneration = activeLocationGeneration
+        val generation = callbackGeneration.incrementAndGet()
+        activeLocationGeneration = generation
+        PhoneSharedLocationStore.stop(sharedLocationOwner, previousGeneration)
+        locationSubscription.disconnect()
+        gnssMonitor.onLocationUpdatesChanged(active = false)
+        publish(PhoneRecordingSessionStore.state.value)
+        logEvent("location_subscription_stopped generation=$generation reason=$reason")
+    }
+
+    private fun publish(state: PhoneRecordingUiState) {
+        val previousPhase = PhoneRecordingSessionStore.state.value.session.phase
+        val published =
+            state.copy(
+                locationUpdatesActive = locationSubscription.isConnected,
+                locationIntervalMillis =
+                    locationDeliveryIntervalMillis.takeIf { locationSubscription.isConnected && it > 0L },
+            )
+        PhoneRecordingSessionStore.publish(published)
+        updateNotificationIfActive(published)
+        if (previousPhase != published.session.phase) startTimeVibrationTimer()
+    }
+
+    private fun persistDraftSoon() {
+        if (!sessionLifecycle.state.isActive) return
+        draftJob =
+            schedulePhoneRecordingCheckpoint(serviceScope, draftJob, DRAFT_PERSIST_DELAY_MILLIS) {
+                locationLock.withLock { persistDraftNow() }
+            }
+    }
+
+    private suspend fun persistDraftNow() =
+        draftLock.withLock {
+            val current = PhoneRecordingSessionStore.state.value
+            if (!current.session.isActive || current.session.phase == RecordingSessionPhase.SAVING) return@withLock
+            val draft =
+                PhoneRecordingDraft(
+                    startedAtMillis = current.session.startedAtMillis ?: return@withLock,
+                    pausedAtMillis = current.session.pausedAtMillis,
+                    accumulatedPausedMillis = current.session.accumulatedPausedMillis,
+                    paused = current.session.phase == RecordingSessionPhase.PAUSED,
+                    autoPaused = current.session.autoPaused,
+                    points = current.points,
+                    lastAcceptedElapsedRealtimeMillis = lastAcceptedElapsedRealtimeMillis,
+                    distanceMeters = current.distanceMeters,
+                    settings = settings,
+                    activityProfile = profile.storageValue,
+                    recordingId = recordingId,
+                    autoPauseStartedAtElapsedRealtimeMillis = autoPauseStartedAtElapsedRealtimeMillis,
+                    gpsActiveDurationMillis = gpsActiveDurationMillis,
+                    sessionStepCount = sessionStepCount,
+                    captureMetadata = captureMetadata,
+                )
+            try {
+                withContext(Dispatchers.IO) { draftStore.save(draft) }
+                logEvent("draft_saved points=${draft.points.size}")
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                logEvent("draft_save_failed category=draft_io")
+            }
+        }
+
+    private fun resetProcessingState() {
+        clearAutoPauseCadence()
+        captureMetadata = null
+        autoResumeRecovery.clear()
+        stepResumeEvidence.reset()
+        lastStepMotionElapsedMillis = Long.MIN_VALUE
+        fixQualityGate.reset()
+        movementGate.reset()
+        callbackGapTracker.reset()
+        canonicalDistance.reset()
+        elevationFilter.reset()
+        lastAcceptedElapsedRealtimeMillis = null
+        stationaryWindow.reset()
+        autoPause.clearStillnessEvidence()
+        movingWindow.reset()
+        stationaryAnchor = null
+        counters = PhoneRecordingCounters()
+        gpsActiveDurationMillis = 0L
+        sessionStepCount = null
+        PhoneRecordingSessionStore.publishSteps(sessionLifecycle.state.generation, null)
+        latestStepCount = null
+        lastSensorStepCount = null
+    }
+
+    private fun scheduleAutoPauseCadenceChange() {
+        autoPauseCadenceJob?.cancel()
+        autoPauseCadenceJob = null
+        val startedAt = autoPauseStartedAtElapsedRealtimeMillis ?: return
+        val generation = sessionLifecycle.state.generation
+        val remainingMillis =
+            (
+                RecordingSettings.AUTO_PAUSE_PROLONGED_AFTER_MS -
+                    (SystemClock.elapsedRealtime() - startedAt).coerceAtLeast(0L)
+            ).coerceAtLeast(0L)
+        if (remainingMillis == 0L) return
+        autoPauseCadenceJob =
+            serviceScope.launch {
+                delay(remainingMillis)
+                locationLock.withLock {
+                    val state = sessionLifecycle.state
+                    if (state.generation == generation &&
+                        canMonitorAutoResume(state)
+                    ) {
+                        configureLocationUpdates()
+                    }
+                }
+            }
+    }
+
+    private fun clearAutoPauseCadence() {
+        autoPauseCadenceJob?.cancel()
+        autoPauseCadenceJob = null
+        autoPauseStartedAtElapsedRealtimeMillis = null
+    }
+
+    private fun startSummaryTimer() {
+        summaryJob?.cancel()
+        summaryJob =
+            serviceScope.launch {
+                while (sessionLifecycle.state.isActive) {
+                    delay(DIAGNOSTIC_SUMMARY_INTERVAL_MILLIS)
+                    val snapshot = counters
+                    if (snapshot.total > 0) {
+                        logEvent(snapshot.fixSummary())
+                        counters = counters.nextWindow()
+                    }
+                }
+            }
+    }
+
+    private fun reject(category: String) {
+        counters = counters.rejected(category)
+    }
+
+    private fun continuityGapThreshold(requestedIntervalMillis: Long): Long =
+        max(
+            MIN_CONTINUITY_GAP_MILLIS,
+            requestedIntervalMillis * 2L,
+        )
+
+    private fun startForegroundNotification(): Boolean {
+        val type =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION
+            } else {
+                0
+            }
+        return try {
+            ServiceCompat.startForeground(this, NOTIFICATION_ID, notifications.buildNotification().build(), type)
+            notifications.updateSeparateRecordingNotification()
+            true
+        } catch (_: RuntimeException) {
+            logEvent("foreground_start_failed category=platform_or_permission")
+            stopSelf()
+            false
+        }
+    }
+
+    private fun updateNotification() {
+        if (!notifications.post(NOTIFICATION_ID)) logEvent("notification_update_failed category=platform_or_permission")
+    }
+
+    private fun updateNotificationIfActive(state: PhoneRecordingUiState) {
+        if (state.session.isActive) updateNotification()
+    }
+
+    private fun updateNotificationIfActive() {
+        if (PhoneRecordingSessionStore.state.value.session.isActive ||
+            PhoneGuidanceSessionStore.state.value.session != null
+        ) {
+            updateNotification()
+        }
+    }
+
+    private fun logEvent(message: String) {
+        PhoneDebugCapture.log(TAG, message)
+    }
+
+    companion object {
+        const val ACTION_START = "com.glancemap.glancemapcompanionapp.map.rec.START"
+        const val ACTION_PAUSE = "com.glancemap.glancemapcompanionapp.map.rec.PAUSE"
+        const val ACTION_RESUME = "com.glancemap.glancemapcompanionapp.map.rec.RESUME"
+        const val ACTION_SAVE = "com.glancemap.glancemapcompanionapp.map.rec.SAVE"
+        const val EXTRA_RECORDING_TITLE = "com.glancemap.glancemapcompanionapp.map.rec.extra.TITLE"
+        const val ACTION_DISCARD = "com.glancemap.glancemapcompanionapp.map.rec.DISCARD"
+        const val ACTION_RESTORE = "com.glancemap.glancemapcompanionapp.map.rec.RESTORE"
+        const val ACTION_GUIDANCE_START = "com.glancemap.glancemapcompanionapp.map.guidance.START"
+        const val ACTION_GUIDANCE_PAUSE = "com.glancemap.glancemapcompanionapp.map.guidance.PAUSE"
+        const val ACTION_GUIDANCE_RESUME = "com.glancemap.glancemapcompanionapp.map.guidance.RESUME"
+        const val ACTION_GUIDANCE_RETRY = "com.glancemap.glancemapcompanionapp.map.guidance.RETRY"
+        const val ACTION_GUIDANCE_STOP = "com.glancemap.glancemapcompanionapp.map.guidance.STOP"
+        const val ACTION_GUIDANCE_ACCEPT_START_HERE = "com.glancemap.glancemapcompanionapp.map.guidance.START_HERE"
+        const val ACTION_GUIDANCE_ACCEPT_REVERSE = "com.glancemap.glancemapcompanionapp.map.guidance.REVERSE"
+        const val ACTION_GUIDANCE_DISMISS_DECISION = "com.glancemap.glancemapcompanionapp.map.guidance.DISMISS_DECISION"
+
+        fun requestSave(
+            context: Context,
+            title: String,
+        ) {
+            context.startService(
+                Intent(context, PhoneRecordingService::class.java)
+                    .setAction(ACTION_SAVE)
+                    .putExtra(EXTRA_RECORDING_TITLE, title),
+            )
+        }
+
+        fun request(
+            context: Context,
+            action: String,
+        ) {
+            val intent = Intent(context, PhoneRecordingService::class.java).setAction(action)
+            if (action == ACTION_START || action == ACTION_GUIDANCE_START) {
+                ContextCompat.startForegroundService(context, intent)
+            } else {
+                context.startService(intent)
+            }
+        }
+
+        internal fun nextRecordingCallbackGeneration(current: Long): Long = current + 1L
+
+        private const val TAG = "PhoneRecording"
+        private const val NOTIFICATION_ID = 4203
+        private const val DRAFT_PERSIST_DELAY_MILLIS = 30_000L
+        private const val DIAGNOSTIC_SUMMARY_INTERVAL_MILLIS = 30_000L
+        private const val MIN_CONTINUITY_GAP_MILLIS = 15_000L
+        private const val NANOS_PER_MILLISECOND = 1_000_000L
+        private const val MIN_SAVE_POINTS = 2
+        private const val REBOOT_TIMESTAMP_TOLERANCE_MILLIS = 60_000L
+    }
+}

@@ -1,0 +1,145 @@
+# Phone route library
+
+The Library's Routes tab works like a file manager: routes live at the root or in
+folders, and the user moves them with Move to folder. Placement is stored in
+`PhoneLibraryOrganization` (SharedPreferences `phone_library_organization`), keyed by
+`organizationKey()`; route files themselves never move.
+
+The Routes and POIs tabs have no bottom bar: their ⋮ list menu starts with the tab's add action (Add GPX,
+which opens the file picker, or Add POI) and New folder, in the open folder. The bar shows there only while
+routes are selected, with Move to folder. The Maps tab keeps its bottom bar with Import map and Download map.
+
+## Preset folders
+
+Three folders always exist on the Routes tab, listed in this order above user folders: My
+creation, Activity Hike and Activity Bike (`PhoneLibraryPresetFolder`, in enum order). They have fixed ids under `preset/routes/`, are
+rebuilt on every load rather than read, and cannot be renamed or deleted; their menu
+only says so. Their saved name is a fixed English one and the shown name comes from
+the current language, so a user folder of the same name never makes a saved Library
+unreadable: preset folders are left out of the duplicate-name check. The activity
+folders draw a hiking or bike badge on the folder icon. Folders a trip made draw the trip mark,
+Material's calendar with a pen (`EditCalendar`), the one trip icon used across the app (main menu,
+Activity Trip tab, Plan as a trip).
+
+Routes sort into them on their own (`presetRouteFolder`), computed when the Library is
+read, not saved:
+
+- a recording goes to Activity Bike when its activity is Bike, otherwise to Activity
+  Hike; the activity is the user's choice, else the recorded `gmap:activityProfile`;
+- a route drawn or generated in the app (`RouteLibraryRoute.createdInApp`) goes to My
+  creation;
+- anything else, such as an imported GPX or a file received from the watch that is not
+  in the managed library, stays at the root.
+
+`saveGeneratedRoute` records `createdInApp = true` and discovered trails record
+`false`. Other saves leave it unset, like routes indexed before the field existed,
+and are checked once when the library next loads:
+a route that is not a recording, came neither from the watch nor from a published
+trail, and whose GPX `creator` is GlanceMap or BRouter counts as made in the app.
+
+Moving a route sets `folderChosen` on its entry, and that choice wins over automatic
+sorting from then on, including a move back to the root. Entries saved before
+auto-sorting count as chosen only when they already held a folder.
+
+## Preset folder appearance
+
+Preset folders offer Customize appearance like user folders; only rename and delete
+are blocked. Until the user saves an appearance, each draws its routes in its own
+colour from the track palette (`PHONE_GPX_COLOR_PALETTE_ARGB`): Activity Hike orange,
+Activity Bike blue, My creation red. These defaults are computed, not saved
+(`PhoneGpxCustomizationState.folderStyle`), so existing installs get them too. A saved
+folder style replaces the default completely, so resetting its colour to inherit
+shows the general colour and does not bring the default back. Applying a general
+change to all saves the defaults first, so a new general colour also reaches them.
+
+A recording in progress is not a Library route yet: the map draws it in the watch
+trace's green (`PHONE_RECORDING_TRACK_COLOR_ARGB`), above the other tracks, whatever the
+general colour, colour mode and opacity. Its width and arrows follow the general
+settings. Once saved it takes its folder's appearance.
+
+The map resolves a route's folder with `PhoneLibraryOrganization.folderIdForFile`.
+Route library tracks carry `PhoneLibraryRouteSortFacts` (recording, recorded
+activity, made in the app), so a route sorted into a preset automatically takes that
+folder's appearance, just as the Library shows it. Tracks without facts, such as
+files from a chosen GPX folder, follow saved placement only.
+
+## Open folder header
+
+An open folder's header row holds Back, the folder path, the Show all on map chip
+(`LibraryShowAllChip`: an eye and the shown/total count, tri-state like a checkbox,
+covering the folder and its subfolders, hidden while selecting) and, for route
+folders, the appearance palette. A POI file or category drill uses the same chip in
+its header. Every Library list row (routes, POI files, categories and POIs,
+folders and offline maps) uses `libraryRowContent`: at least 52 dp tall with
+2 dp vertical padding, and controls keep their 48 dp touch targets.
+
+## Filter chips
+
+The chips read, left to right: the on-map counter, Planned, Recorded, Hike, Bike, the
+on-watch count and, where trips exist, Trips. Each one toggles. While any file chip is
+on (on map, planned/recorded, hike/bike or on watch), the list shows every matching route from every
+folder, whichever folder is open, and folder rows step aside. A search keeps its own
+rule: the open folder and its subfolders. The on-map chip stands alone: turning it on
+clears the other file chips, so it always lists every route on the map, and turning
+another on clears it (`PhoneLibraryBrowseState.toggled`). While a file chip is on, the
+chip row is a sticky header that stays at the top of the list. Each chip row (Routes,
+POIs) comes back scrolled where it was left, even after the list scrolled past it or
+Trips swapped the list (`rememberLibraryChipScroll`).
+
+The on-watch chip (`LibraryOnWatchChip`) lists the routes whose row shows the watch
+icon (`rememberLibraryOnWatchKeys`, see `watch-route-sync.md`). It is hidden while no
+reachable watch has listed one, and stays while it is selected so it can be turned off.
+
+Trips is a toggle chip like the others (`PhoneLibraryBrowseState.trips`); it
+swaps the file list for the route folder each trip made (see
+`trip-library-link-plan.md`) and keeps the same chip row above them. Those rows are
+the ordinary `LibraryFolderRow`: same icon, count, show-on-map checkbox and menu, and
+tapping one opens the folder in the file list, where Back returns to the Routes list.
+A folder the user deleted is not listed. Tapping a file chip from the trip list
+leaves it and turns that filter on.
+
+## Route menu
+
+Every GPX, planned or recorded, opens the same compact details dialog (`LibraryGpxDetails`): the
+summary line, a Hike | Bike switch, the main action (Use for today's activity; Import for a GPX
+received from the watch; none for a folder GPX), then Send to watch, Preview on map, GPX appearance
+and GPX tools two to a row, each only where it applies. A recording adds its full statistics under a
+divider, so it can be used like any other GPX.
+
+A route's ⋯ menu (`LibraryGpxOverflowMenu`) goes from use to removal, in groups split by thin dividers:
+Open in activity screen and Send to watch; Rename, GPX appearance and GPX tools; Move to folder and Select;
+Share and Export GPX; then Delete alone at the bottom in the error colour. A row that does not apply is
+left out (no Send to watch before a watch is known, no Move to folder outside folders), and so is a
+divider whose group would be empty.
+
+Open in activity screen opens the route on the activity (hike) screen as Today's hike, the same as the
+details' Preview on map, and does not start turn-by-turn; the activity screen's own button starts
+guidance later.
+
+Send to watch is offered once a watch is known (`rememberPhoneWatchKnown`), and the details dialog offers
+it first among its smaller actions. It is offered for every GPX that has a file to
+send (`canSendToWatch`): a saved route goes through the Library's content URI, while
+a GPX from the chosen folder or one received from the watch is sent as its own file
+(`watchGpxFile`, the same files the Activity tab's Send to watch uses). The send
+selects the file and opens Send to watch.
+
+GPX appearance and GPX tools are the details dialog's actions of the same name, reachable without opening it.
+
+## Trip folders
+
+Each trip with a routed day gets an ordinary top-level route folder named after it,
+holding one GPX per hiking day ("Day N", plus the day's name), and a POI folder with
+its nights. The link is one-way: trip edits rewrite these files, and Library edits
+never flow back. The map shows the day files instead of the full GPX they are cut
+from, which stays in the Library. See `trip-library-link-plan.md` for the rules
+and their implementation.
+Both folders' menus also offer Open in Activity, which opens the trip as Activity's trip tab
+(`PhoneHikeViewModel.openTrip`), the same as opening it from the trip plan.
+
+## Loading a GPX into a trip
+
+Trip Plan's Load GPX pickers (a day, the whole trip, and the New trip popup) list the same GPX as
+the Library's GPX list, whichever folder they are filed in: saved routes, GPX-folder files (phone recordings
+among them) and files received from the watch. They read the map's shared GPX state, so opening a picker scans
+nothing again. A picked file that is not yet a saved route is saved to the Library first, as Save does there
+(`TripRouteSource.File`); a received file keeps its export id, so the Library lists it once.

@@ -1,0 +1,88 @@
+# Phone debug capture: process ends and crashes
+
+The phone's debug capture (`diagnostics/PhoneDebugCapture.kt`) is started by the user and survives the process
+ending. This note explains how to read a capture whose process ended while it ran.
+
+## What is written, and when
+
+- Every logged line is persisted on a background writer; section updates are persisted the same way.
+- While the map is composed and a capture runs, `PhoneMapDiagnosticsEffects` checkpoints every five seconds,
+  in the background too. That rewrites the capture file even when no new line is logged, so the file's last
+  write time is within a few seconds of when the process ended.
+- On the next launch within an hour, the capture resumes and logs
+  `[PhoneDebugCapture] event=resumed_after_process_end gap_ms=…`. `gap_ms` is measured from the file's last
+  write, not from the last line, so the process ended about `gap_ms` before the resume line. The export then
+  says `Termination: process ended during capture`.
+
+## Telling a crash from an OS kill
+
+- A Java or Kotlin exception that reaches the default handler, on any thread including coroutines on the main
+  thread, logs `[UncaughtException] class=… errno=… thread=… stack=…` (no message) (24 frames) and writes the capture
+  synchronously before the previous handler runs (`installCrashCaptureHook`). No such line means the process
+  did not end through an uncaught JVM exception.
+- A native crash (for example in MapLibre) or a low-memory kill leaves no line. Android 9 and older keep no
+  exit reason, so `PhoneMemoryPressureDiagnostics` logs the memory warnings the app received:
+  `[PhoneMemory] event=trim_memory level=NAME(n)` or `event=low_memory`, with Java heap, native heap and the
+  device's available memory. `COMPLETE(80)` shortly before the end points to a low-memory kill; the kill can
+  also come with no warning, so its absence proves nothing.
+- Failures that used to reach only logcat also write a capture line with the exception class: watch delete and
+  map list requests, service bind and restore, GPX selection parsing, network address lookups, unhandled transfer
+  coroutine failures (`[PhoneTransfer]`), WorldWind start-up, DEM read/unpack and offline theme loading. The
+  logcat line keeps its detail; the capture line leaves out file names, URIs and DEM tile ids.
+- Nothing is logged outside a capture, and no line carries a location or personal data.
+
+## What a capture line leaves out
+
+A capture is meant to be shared, so its lines never carry file names, paths, URIs, the watch's name, a
+bounding box, BRouter or DEM tile names, or exception messages (they can contain paths). The helpers in
+`diagnostics/PhoneCaptureRedaction.kt` give stand-ins, and logcat keeps the real values:
+
+- `captureErrno(error)`: only the errno code from an I/O message (`ENOSPC`, `EACCES`), used by the crash line
+  and folder-source failures (`exception=… errno=…`).
+- `captureFileRef(name)`: the extension and a 4-digit reference, such as `file=gpx#3f9a`. Lines about the
+  same file in one run share a reference. The reference is salted per process, so it cannot be looked up from
+  a list of likely names, and it changes after the app restarts.
+- `captureWatchRef(nodeId)`: the first 8 characters of the Data Layer node id, as other transfer lines show it.
+- `captureBboxSize(bbox)`: only the box's size, such as `bbox=0.50x0.25deg`.
+- `captureReason(text)`: only the code before the first colon of a transfer result or retry reason, such as
+  `HTTP_PAUSED`.
+- `captureErrorClass(error)`: only the exception's class. `PhoneTransferDiagnostics.error` and
+  `PhoneDownloadDiagnostics.error` add it as `exception=…`.
+
+BRouter tile lines give the step (`step=3/12`) instead of the tile name. Overpass server status text is
+kept because it describes the server, not the user.
+
+## Weather timing
+
+Every forecast request through `WeatherForecastRepository` (route, location and trip weather) logs one
+line, without coordinates or place names:
+
+- `[Weather] event=forecast source=memory_cache|persisted_cache`: served from a fresh cache, no request.
+- `[Weather] event=forecast source=network duration_ms=…`: the Open-Meteo request and how long it took.
+- `[Weather] event=forecast source=stale_cache|failed duration_ms=… reason=timeout|dns|tls|response|unexpected`:
+  the request failed; an older forecast was shown, or none.
+- `[Weather] event=place_name_wait outcome=found|none duration_ms=…`: the weather screen waited for the place
+  name lookup after the forecast arrived.
+- `[Weather] event=store op=latest|record|history_place|history_all|clear outcome=ok|failed duration_ms=…`:
+  one read or write of the saved forecasts (`WeatherForecastStore`), so a slow store shows apart from slow
+  requests. A failure adds `error=<exception class>`, never its message, which can hold a file path.
+
+The hike screen adds `[PhoneHike] event=weather_load_started points=N refresh=…`, then
+`event=weather_loaded samples=loaded/points duration_ms=…` or `event=weather_load_failed duration_ms=… exception=…`.
+Route points are fetched two at a time, so a slow load shows as several long `network` lines or as
+`samples` lower than `points`.
+
+## Map GPX loading
+
+`[PhoneMapGpx] event=gpx_load_started|gpx_load_completed` counts the Route Library and GPX-folder sources the map
+reads. A completed load with `skipped_sources` above zero adds `skipped=<kind><index>:<reason>`, for example
+`folder7:read_error:IOException`: `route` or `folder`, the source's position in that load, and
+`unavailable`, `read_error`, `too_large`, `no_track` (a GPX without a track or route of two points, such as
+waypoints only or an empty file; skipped without an exception, so no class follows) or `parse_error`, with the
+exception class. A GPX with only `<rte>` route points loads like a track. File names and paths are never logged.
+
+The map keeps each source's last load and reads a source again only when it changed: a Route Library route when
+its save time (`importedAtMillis`) or Library entry changes, a folder file when its modification time or size
+does (a provider that reports no time means the file is read on every load). Unreadable sources are retried on
+the next load; a readable file without a track stays skipped until it changes. `reused_sources=N` on the
+completed line counts the sources taken over unread.

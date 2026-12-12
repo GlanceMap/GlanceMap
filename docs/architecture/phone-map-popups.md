@@ -1,0 +1,219 @@
+# Phone map popups
+
+Every popup over the phone map uses one of four standards in
+`PhoneMapPopupStandards.kt` (option A, floating cards, from the November 2026 popup
+review). New map popups should pick one of these rather than build their own card.
+
+| Standard | Composable | Placement | Used by |
+|---|---|---|---|
+| Place | `PhoneMapPlaceCard` | Compact card between the top map controls and the zoom buttons, 6 dp from the screen edges | Your POIs, offline map features, search results |
+| Prompt | `PhoneMapPromptCard` | Add POI sits below the top controls; other prompts sit above the toolbar | Add POI, weather point, route analysis point B |
+| Result | `PhoneMapResultCard` | Compact card just below the menu, search and compass row | Distance measurement, route analysis, live routing |
+| Notice | `PhoneMapNotice` | Short card just below the menu, search and compass row, like place and result cards | Offline map errors, online render errors, location messages |
+
+All four share one shell: a rounded surface with a soft shadow, at most 560 dp wide.
+Prompt, result and notice cards use 20 dp corners and sit 12 dp from the screen edges.
+Result and notice cards start 72 dp below the status bar, like place cards, so they never hide the top controls.
+Place cards use 14 dp corners, sit 6 dp from the screen edges and start 72 dp below the
+status bar, so they clear the menu, search and compass row and end above the zoom buttons. On a short map (a phone in
+landscape) the zoom buttons move up to stay on screen, so a card can cover them while it is open. Bottom prompt cards keep 120 dp clear
+of the bottom edge (plus the navigation bar) so they never cover the toolbar or the mode button.
+Prompts pick one of three places (`PhoneMapPromptPosition`): above the toolbar; small below the top controls
+(weather point); or full width below them like result cards (Add POI), with the close button in the
+header, the hint on its own line so it is never cut, and one wide primary button.
+Fullscreen mode hides the toolbar on a map tap. Controls left out of its visible list hide with the
+toolbar. While they are hidden, a map tap that opens a popup shows only that popup and the controls stay
+hidden; a tap on an empty spot restores them once no popup came from it (`PhoneMapFullscreenTapRestore`, see
+"Full screen" in `phone-layer-panel.md`).
+`CompanionMapScreen` is at the JVM method-size limit, so new map-screen behaviour must go in helpers
+or separate composables rather than its body.
+A plain map tap that starts within 24 dp of a shown map button (menu, search, download, north, zoom, 3D tilt,
+centre/mode, full screen, comparison bar, recording and navigation chips) is ignored (`PhoneMapTapGuard`), so a
+missed button press opens no place card, selects no POI marker and changes no selection. Drags and long presses
+still reach the map, and hidden buttons guard nothing. A new button over the map must add itself with
+`phoneMapGuardedBounds`.
+Place, result and notice cards share the top, so a notice covers a place card until dismissed.
+`PhoneMapPlaceCards.kt` presents selected POIs and offline map features, keeping POI priority
+when both selections exist. It also wires their dismissal, navigation, save and checkpoint actions
+to the map screen's existing state slots and presents the checkpoint callout after the place cards.
+`PhoneMapPopupEffects.kt` manages selection visibility, popup timeouts, pin cleanup on map source
+changes, and the delayed POI creation dialog using the screen's existing state slots.
+`PhoneMapCommonOverlays.kt` presents the shared controls, attribution, search, download, and GPX
+preview for both 2D and terrain. It keeps the comparison bar between controls and attribution.
+`PhoneMapComparisonBlendBar.kt` coordinates the 2D comparison bar and recent-map effect, including
+when the route builder hides the bar. `PhoneMap2DInfoOverlayState.kt` assembles the 2D metrics,
+notices and route cards in that order using the screen's existing state slots.
+`PhoneMapPointerOverlay.kt` coordinates the pointer and weather-selection prompt in each mode.
+`PhoneMapWeatherSelectionSlots.kt` applies the existing tool cleanup and map detachment when
+weather point selection starts; the screen retains the saved state and effect lifecycle.
+`PhoneMapRouteOverlays.kt` presents saved-route and route-analysis cards after map notices and
+connects their actions to the existing dialog, hike and analysis state.
+
+## Contents
+
+- **Place:** two compact rows. First a small icon tile, a one-line bold title, a
+  one-line subtitle joining what it is with its details and values ("Peak · Offline
+  map · Elevation 1,820 m"), and a small round close button. Then one row of equal
+  pill buttons with an icon and a short label (Navigate, Save), the filled primary
+  action last (Checkpoint). Short labels keep their full screen-reader label ("Navigate
+  to this place"). A POI description adds at most two lines between the rows.
+  Checkpoint is offered only while the Activity has a route loaded and that route is
+  drawn on this map (GPX tracks shown and its track switched on,
+  `PhoneMapPlaceOverlayInputs.checkpointsAvailable`), the same rule as its flags, so it never
+  adds a checkpoint to a route you cannot see.
+  Tapped offline map features and search results share the same Navigate and Save
+  shortcuts (`phoneMapPlaceShortcuts`): Navigate routes from your location to the place
+  (`PhoneMapNavigationTarget`), Save opens POI creation there with its name filled in.
+- **Prompt:** an icon tile, a bold title and a hint, then a tonal primary action (Use
+  pointer, Use map centre) and Cancel.
+- **Result:** label-over-value columns, or a bold title when there are no
+  values, a round close button labelled for screen readers ("Clear" for a measurement),
+  optional custom content (the route analysis table) and an optional primary action.
+- **Notice:** an amber warning tile, the message, an optional action and a round dismiss
+  button. It is a polite live region, so screen readers announce it.
+
+Each value chip or column is one semantics node, so label and value are read together
+and tests can match both (`hasText("Elevation A") and hasText("0 m")`).
+
+## Stacking
+
+Only one notice shows at a time. The order is: offline map error, then online render
+errors, then the location message. The saved-route card, in the result position, waits until
+the offline map error and the location message are dismissed. A notice shares the result position, below the top
+controls, so it covers a measurement until dismissed.
+`PhoneMapNotices.kt` presents these notices and the hike notice in their existing priority order.
+
+## Add POI
+
+The Add POI chooser (pick on map, type coordinates, from a file), the coordinate form and
+the name step are one modal floating card in the same shell, 72 dp below the top controls where
+the Add POI prompt sits, so the whole flow stays in one place: the compact shared header (icon tile,
+bold title, hint, round close button), tonal choice rows with the icon tile, and an outlined secondary
+plus filled primary action row. The name step shows the point's coordinates in its header instead of
+latitude and longitude chips, labels the field "Name (optional)", and offers **Change location** then
+**Save**. A tap outside or Back closes it unless a save is running. Picking on the map then
+hands over to the prompt card.
+`PhonePoiCreationCoordinator.kt` manages the screen's existing form state, guarded dismissal and
+background save; the map screen retains the saved map-picking flag and owns camera movement and
+the file-import action. The remaining form slots are temporary and reset on recreation.
+
+## Panel grip hint
+
+The first time a panel is docked to the toolbar, a card in the same shell (20 dp corners,
+surface colour, soft shadow) sits just above the bar (`mapToolGripHintCard`). It has no title
+row; "Panel grips" is only its spoken name. The first row holds both taps, each on its grip's side
+and drawn as on the bar: tap left switches between full and back to custom (your size), tap right
+closes. Hold and drag (resize) is centred under them, then **Got it**. **Got it** hides it for good
+(`tool_panel_grip_hint_seen`).
+
+## Anchored callouts
+
+The checkpoint callout is the one popup anchored to a map point instead of a screen edge. It
+reuses the card style and is described in `phone-hike-checkpoint-callout.md`.
+
+## Distance measurement
+
+Measure uses the shared result card and two hollow A/B rings. The map stays visible
+inside each ring, including during a drag. A contrasting outline and a center dot
+mark the coordinate, with the label above it. The selected endpoint shows a halo
+around the ring during a drag. MapLibre and Mapsforge use the same light and dark theme colors,
+and draw the thin connector over a contrasting casing. The existing 36 dp grab
+radius and two-finger gesture also apply to the smaller markers.
+
+The card's A and B heights come from the offline DEM first. End points without an offline height are
+read from the online DEM together, so neither waits for the other's download, and without asking the offline
+DEM again. `PhoneMapMeasurementElevationLoads` keeps each end point's tile download running while that point
+is dragged within its tile, and cancels a tile no end point needs any more.
+
+A measurement stays on the map until the card's Clear button is tapped. A single tap on
+the map leaves it in place and does nothing else (no toolbar toggle, POI or feature
+selection) while it is shown. Turning Measure off, starting route tools or adding a POI
+still clear it.
+
+## Route analysis
+
+`PhoneMapRouteAnalysisState.kt` owns the remembered selection slots and selection validation,
+restoration and publication checks. `PhoneMapRouteAnalysisEffectEnvironment.kt` connects those checks to
+the screen's live GPX, settings and tool state with the original effect keys.
+`PhoneMapRouteAnalysisActions.kt` coordinates request generation, cancellation, background
+computation and cleanup. Both recheck live track and selection state before displaying a result.
+`PhoneMapGpxPanelActions.kt` clears or invalidates inspection before GPX visibility, track or
+inspection settings change.
+
+## Map pointer
+
+The centre pointer (`PhoneMapPointerOverlay.kt`) is a 32 dp fine cross: four thin dark slate arms and a
+small open ring in the app green at the middle, all over a white casing so it stays legible on light and
+dark maps. The open centre leaves the exact point visible. 2D shows it once the map is moved away from
+your location; 3D only while live elevation or live distance is on. In 3D it reads the ground drawn under it, so a ridge in front of the camera's target counts.
+
+## Live metric chips
+
+With live elevation or live distance on and the map moved away from your location, the
+pointer's values show as one centred row of chips near the top (`PhoneMapLiveMetricChips`):
+an icon, a small label and a bold value each, in the card style. They rest just below the
+menu, search and compass row. Every top-aligned card reports its bottom edge to
+`PhoneMapTopOverlays`, and the chips slide just below the lowest open one (8 dp gap), then back
+when it closes. A short card that ends above the chips' resting place does not move them.
+`PhoneMapLiveElevationInputs.kt` owns the live elevation sampling effect used by these chips.
+When the offline DEM has nothing, the online reading picks its DEM zoom from the map scale
+(`phoneOnlineDemReadingZoom`): the coarsest zoom whose pixels are no larger than one screen pixel at the
+pointer, capped at the detailed zoom 14. Hiking scales therefore read zoom 14 as before, while a zoomed-out
+map reads a few large tiles that cover the whole view instead of downloading a new detailed tile at every
+step. The 3D view does not report a scale and keeps zoom 14. `PhoneMapLiveOnlineElevationReads` keeps an
+online reading running when the pointer moves on within the same tile, so its download finishes into the
+tile cache that the newer reading uses; moving to another tile cancels it. The online reading does not ask
+the offline DEM a second time.
+While a phone diagnostics capture runs, each live elevation reading logs
+`[LiveElevation] event=live_elevation` with its source (`offline_dem`, or `online_dem` when the offline DEM has
+nothing), its outcome (`found`, `none`, or `cancelled` when the map moved on before it finished), how long it
+waited, for an online reading the DEM zoom it read (`dem_zoom`), and for an empty online reading the wait
+before that point is asked again (`PhoneMapLiveElevationCapture.kt`). The line has no coordinates; online tile downloads keep their own
+`tile_read` and `tile_decode` lines.
+
+## Live routing
+
+The Layers shortcut enables an offline-first BRouter preview on either 2D map renderer. The card
+appears as soon as the shortcut is on: on the bare map and beside the split Layers panel that holds
+the toggle (`showsLiveRoute`), but not beside another tool or over a full-screen panel. It
+immediately asks the user to pan the map or reports that it is waiting for GPS. Showing the card
+also installs the bundled routing profiles and parses the active preset's profile into BRouter's
+shared profile cache in the background (`warmUpOfflinePreview`), so the first route does not pay for
+that parse; routing packs are still read per route. It uses the current trusted GPS fix and the
+detached map pointer. Offline routing starts after 150 ms of pointer stillness. The card reports that it is finding a route as soon as
+a destination is available, with a small spinner. While the next route is found, the card stays in
+place with the last route's figures and its Lock and Save buttons turned off; the old line leaves the
+map. An error clears the kept figures. When the foreground 2D map owns location updates, enabling Live
+Routing selects the high-accuracy profile. It requests a fix every 2 seconds without a
+minimum movement distance and treats fixes as fresh for 10 seconds. The camera keeps its
+current follow mode. Active recording or guidance supplies fixes at its own cadence, with
+the existing interval-based freshness window. GPS movements under 15 m reuse the current
+origin for that target. Leaving the map, turning GPS off, opening a competing map
+tool, starting a storage move, or changing the target cancels the old request. The preview
+tries installed routing packs for every target. Online fallback is a saved setting, off by default,
+in GPX creation settings (`PhoneGeneralSettingsPreferences.isLiveRouteOnlineFallbackEnabled`). When
+packs are missing, Online routing is enabled in Route Tools and the setting is off, the card explains
+what fallback sends and offers to enable it; the button turns the setting on and keeps it on. While it
+is on, a missing pack extends the settle time to 2 seconds before the app sends the current GPS fix
+and pointer coordinates to BRouter, without asking again. Turning the setting off brings the offer
+back. Other local routing errors stay local.
+
+The active route is drawn through the map's GPX overlay. The result card shows distance,
+ascent, descent, and estimated time in one row. Estimated time uses the phone pacing settings.
+Once a route exists, the card has exactly two rows, the stats and one row of controls
+(`PhoneLiveRouteActions.kt`), so it keeps one height while routes are found. The controls are a Point | GPS
+start switch, a lock icon, a start-over icon and Save route. While the next route is found, the
+start-over arrow spins as the loading sign and lock and save are off; there is no status line. Locking
+holds the exact preview and pauses new calculations while the user pans, zooms or recenters. Unlocking
+resumes routing to the pointer. Start over drops the lock and any picked start, so routing restarts from
+GPS to the pointer. Turning Live Routing off clears the lock. The card does not flag a gap between the
+route's endpoint and the pointer; the drawn line shows it. Save route stores the preview's GPX in the
+Route Library.
+
+Every drawn GPX track, the live route preview included, has a green S marker on its first point and a red
+E marker on its last, as on the watch (`PhoneMapGpxEndpoints.kt`). The live recording and the route tools
+preview, which has its own A, B and destination markers, get none. A start picked on the map shows the same
+S marker while live distance or live routing is on, so the user can check where the tap landed. These
+markers go under the other selection markers. While a trip is open in the Trip tab, its own start, night and
+finish markers replace them, also on the trip's day files in the Library: a saved track gets no S or E within
+25 m of a place where one of the trip's days starts or ends.

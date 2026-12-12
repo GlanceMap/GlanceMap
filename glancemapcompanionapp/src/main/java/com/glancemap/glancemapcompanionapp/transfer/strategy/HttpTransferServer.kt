@@ -4,8 +4,10 @@ import android.content.Context
 import android.os.SystemClock
 import android.util.Log
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneTransferDiagnostics
+import com.glancemap.glancemapcompanionapp.diagnostics.captureFileRef
+import com.glancemap.glancemapcompanionapp.diagnostics.captureReason
 import com.glancemap.glancemapcompanionapp.transfer.datalayer.DataLayerPaths
-import com.glancemap.glancemapcompanionapp.transfer.util.TransferUtils
+import com.glancemap.glancemapcompanionapp.transfer.files.TransferFiles
 import com.glancemap.shared.transfer.TransferDataLayerContract
 import com.google.android.gms.wearable.Wearable
 import io.ktor.http.ContentDisposition
@@ -30,8 +32,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.isActive
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
@@ -42,10 +42,8 @@ import java.net.InetSocketAddress
 import java.net.Socket
 import java.security.SecureRandom
 import java.util.Base64
-import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
-import java.util.concurrent.atomic.AtomicLong
 import kotlin.math.max
 import kotlin.math.min
 
@@ -71,21 +69,6 @@ class HttpTransferServer :
         // progress throttling (server-side)
         private const val PROGRESS_MIN_INTERVAL_MS = 1_000L
         private const val SPEED_WARMUP_MIN_MS = 1_000L
-        private const val HTTP_STALL_TIMEOUT_MS = 30_000L
-        private const val HTTP_STALL_TIMEOUT_LARGE_FILE_MS = 45_000L
-        private const val HTTP_STALL_TIMEOUT_RESUMED_LARGE_FILE_MS = 60_000L
-        private const val HTTP_STALL_TIMEOUT_LATE_RESUMED_MS = 90_000L
-        private const val HTTP_STALL_TIMEOUT_TAIL_RESUMED_MS = 120_000L
-        private const val HTTP_STALL_TIMEOUT_LARGE_FILE_BYTES = 256L * 1024L * 1024L
-        private const val HTTP_STALL_TIMEOUT_LATE_RESUMED_BYTES = 384L * 1024L * 1024L
-        private const val HTTP_STALL_TIMEOUT_TAIL_BYTES = 64L * 1024L * 1024L
-        private const val HTTP_STALL_CHECK_MS = 1_000L
-        private const val HTTP_SLOW_PROGRESS_WINDOW_MS = 90_000L
-        private const val HTTP_SLOW_PROGRESS_MIN_BYTES = 12L * 1024L * 1024L
-        private const val HTTP_SLOW_PROGRESS_START_AFTER_BYTES = 128L * 1024L * 1024L
-        private const val HTTP_SLOW_PROGRESS_TAIL_BYTES = 8L * 1024L * 1024L
-        private const val HTTP_MILESTONE_LOG_STEP_BYTES = 32L * 1024L * 1024L
-        private const val HTTP_MILESTONE_LOG_MIN_FILE_BYTES = 128L * 1024L * 1024L
     }
 
     @Volatile
@@ -114,18 +97,18 @@ class HttpTransferServer :
         withContext(Dispatchers.IO) {
             val totalStartMs = SystemClock.elapsedRealtime()
 
-            val ipAddress = TransferUtils.getWifiIpAddress(context)
+            val ipAddress = TransferFiles.getWifiIpAddress(context)
             Log.d(TAG, "Phone Wi-Fi IP resolved")
             PhoneTransferDiagnostics.log(
                 "Http",
-                "Transfer start ${metadata.diagnosticContext()} file=${metadata.displayFileName} " +
+                "Transfer start ${metadata.diagnosticContext()} file=${captureFileRef(metadata.displayFileName)} " +
                     "size=${metadata.totalSize} interfaceCategory=wifi addressFamily=ipv4",
             )
 
             if (ipAddress.isNullOrBlank()) {
                 PhoneTransferDiagnostics.warn(
                     "Http",
-                    "Wi-Fi unavailable for file=${metadata.displayFileName}",
+                    "Wi-Fi unavailable for file=${captureFileRef(metadata.displayFileName)}",
                 )
                 return@withContext TransferResult(
                     false,
@@ -173,7 +156,7 @@ class HttpTransferServer :
                 PhoneTransferDiagnostics.log(
                     "Http",
                     "event=http_server_ready ${metadata.diagnosticContext()} " +
-                        "file=${metadata.displayFileName} port=$port",
+                        "file=${captureFileRef(metadata.displayFileName)} port=$port",
                 )
 
                 val json =
@@ -198,10 +181,10 @@ class HttpTransferServer :
                 PhoneTransferDiagnostics.log(
                     "Http",
                     "event=start_wifi_transfer_sent ${metadata.diagnosticContext()} " +
-                        "file=${metadata.displayFileName} port=$port",
+                        "file=${captureFileRef(metadata.displayFileName)} port=$port",
                 )
                 Wearable
-                    .getMessageClient(context)
+                    .getMessageClient(context.applicationContext)
                     .sendMessage(targetNodeId, DataLayerPaths.PATH_START_WIFI_TRANSFER, json.toString().toByteArray())
                     .await()
 
@@ -211,7 +194,7 @@ class HttpTransferServer :
                 PhoneTransferDiagnostics.log(
                     "Http",
                     "event=http_wait_first_request " +
-                        "transferId=${metadata.transferId} file=${metadata.displayFileName} " +
+                        "transferId=${metadata.transferId} file=${captureFileRef(metadata.displayFileName)} " +
                         "size=${metadata.totalSize} timeoutMs=$FIRST_REQUEST_TIMEOUT_MS",
                 )
                 var ackBeforeFirstRequest: TransferResult? = null
@@ -245,7 +228,7 @@ class HttpTransferServer :
                         "Http",
                         "event=http_no_request_timeout ${metadata.diagnosticContext()} " +
                             "elapsedMs=$firstRequestMs timeoutMs=$FIRST_REQUEST_TIMEOUT_MS " +
-                            "file=${metadata.displayFileName}",
+                            "file=${captureFileRef(metadata.displayFileName)}",
                     )
                     return@withContext TransferResult(
                         success = false,
@@ -261,8 +244,9 @@ class HttpTransferServer :
                     )
                     PhoneTransferDiagnostics.warn(
                         "Http",
-                        "Early HTTP result ${metadata.diagnosticContext()} file=${metadata.displayFileName} " +
-                            "firstRequest=${firstRequestMs}ms result=${ackBeforeFirstRequest.message}",
+                        "Early HTTP result ${metadata.diagnosticContext()} " +
+                            "file=${captureFileRef(metadata.displayFileName)} " +
+                            "firstRequest=${firstRequestMs}ms result=${captureReason(ackBeforeFirstRequest.message)}",
                     )
                     return@withContext ackBeforeFirstRequest
                 }
@@ -270,7 +254,8 @@ class HttpTransferServer :
                 PhoneTransferDiagnostics.log(
                     "Http",
                     "event=http_first_signal_received ${metadata.diagnosticContext()} " +
-                        "elapsedMs=$firstRequestMs file=${metadata.displayFileName} size=${metadata.totalSize}",
+                        "elapsedMs=$firstRequestMs file=${captureFileRef(metadata.displayFileName)} " +
+                        "size=${metadata.totalSize}",
                 )
 
                 val ackStartMs = SystemClock.elapsedRealtime()
@@ -291,17 +276,21 @@ class HttpTransferServer :
                 )
                 PhoneTransferDiagnostics.log(
                     "Http",
-                    "event=http_metrics ${metadata.diagnosticContext()} file=${metadata.displayFileName} " +
+                    "event=http_metrics ${metadata.diagnosticContext()} " +
+                        "file=${captureFileRef(metadata.displayFileName)} " +
                         "serverReadyMs=$serverReadyMs firstSignalMs=$firstRequestMs ackWaitMs=$ackWaitMs " +
-                        "totalMs=${SystemClock.elapsedRealtime() - totalStartMs} result=${result.message}",
+                        "totalMs=${SystemClock.elapsedRealtime() - totalStartMs} " +
+                        "result=${captureReason(result.message)}",
                 )
 
                 return@withContext result
+            } catch (cancellation: CancellationException) {
+                throw cancellation
             } catch (e: Exception) {
                 Log.e(TAG, "Server Error", e)
                 PhoneTransferDiagnostics.error(
                     "Http",
-                    "Server error file=${metadata.displayFileName}",
+                    "Server error file=${captureFileRef(metadata.displayFileName)}",
                     e,
                 )
                 return@withContext TransferResult(false, "Server Error: ${e.message}")
@@ -333,7 +322,7 @@ class HttpTransferServer :
 
         PhoneTransferDiagnostics.warn(
             "Http",
-            "Manual pause requested file=${active.metadata.displayFileName} id=$transferId",
+            "Manual pause requested file=${captureFileRef(active.metadata.displayFileName)} id=$transferId",
         )
         active.manualPauseRequested.set(true)
         if (!active.interruptionDeferred.isCompleted) {
@@ -390,7 +379,7 @@ class HttpTransferServer :
         val connectors = newServer.engine.resolvedConnectors()
         val connector =
             connectors.firstOrNull()
-                ?: throw IllegalStateException("Failed to bind server port")
+                ?: error("Failed to bind server port")
         val port = connector.port
 
         Log.d(TAG, "HTTP connectors=${connectors.size} port=$port")
@@ -455,13 +444,15 @@ class HttpTransferServer :
         Log.d(TAG, "Incoming HTTP request rangeStart=$startOffset")
         PhoneTransferDiagnostics.log(
             "Http",
-            "Incoming request ${active.metadata.diagnosticContext()} file=${active.metadata.displayFileName} " +
+            "Incoming request ${active.metadata.diagnosticContext()} " +
+                "file=${captureFileRef(active.metadata.displayFileName)} " +
                 "rangeStart=$startOffset stallTimeoutMs=$stallTimeoutMs",
         )
         if (startOffset > 0L) {
             PhoneTransferDiagnostics.log(
                 "Http",
-                "Resuming partial ${active.metadata.diagnosticContext()} file=${active.metadata.displayFileName} " +
+                "Resuming partial ${active.metadata.diagnosticContext()} " +
+                    "file=${captureFileRef(active.metadata.displayFileName)} " +
                     "from=${formatBytes(startOffset)} stallTimeoutMs=$stallTimeoutMs",
             )
         }
@@ -494,7 +485,7 @@ class HttpTransferServer :
             val responseStream = this
             val input =
                 active.context.contentResolver.openInputStream(active.fileUri)
-                    ?: throw IllegalStateException("Cannot open input stream")
+                    ?: error("Cannot open input stream")
 
             input.use { raw ->
                 coroutineScope {
@@ -529,11 +520,16 @@ class HttpTransferServer :
                     var lastUiBytes = sent
                     var lastSpeedMs = SystemClock.elapsedRealtime()
                     var lastSpeedBytes = sent
-                    val sentBytes = AtomicLong(sent)
-                    val lastProgressAt = AtomicLong(SystemClock.elapsedRealtime())
-                    val slowProgressStartBytes = AtomicLong(sent)
-                    val slowProgressStartMs = AtomicLong(SystemClock.elapsedRealtime())
-                    val stallReported = AtomicBoolean(false)
+                    val watchdog =
+                        HttpDownloadWatchdog(
+                            active = active,
+                            startOffset = startOffset,
+                            stallTimeoutMs = stallTimeoutMs,
+                            abort = { cancelMessage ->
+                                runCatching { responseStream.close() }
+                                requestJob?.cancel(CancellationException(cancelMessage))
+                            },
+                        )
                     val milestoneLoggingEnabled = fileSize >= HTTP_MILESTONE_LOG_MIN_FILE_BYTES
                     var nextMilestoneBytes =
                         if (milestoneLoggingEnabled) {
@@ -574,151 +570,7 @@ class HttpTransferServer :
                         )
                     }
 
-                    val stallWatchdog =
-                        launch(Dispatchers.Default) {
-                            while (isActive) {
-                                delay(HTTP_STALL_CHECK_MS)
-                                val now = SystemClock.elapsedRealtime()
-                                val currentSent = sentBytes.get()
-                                if (active.isAwaitingPause()) {
-                                    slowProgressStartBytes.set(currentSent)
-                                    slowProgressStartMs.set(now)
-                                    continue
-                                }
-
-                                val idleMs = now - lastProgressAt.get()
-                                if (idleMs < stallTimeoutMs) continue
-                                if (!stallReported.compareAndSet(false, true)) continue
-
-                                val currentCompletedBytes =
-                                    calculateCumulativeHttpProgressBytes(
-                                        resumeOffsetBytes = startOffset,
-                                        bytesTransferredThisAttempt =
-                                            (currentSent - startOffset).coerceAtLeast(0L),
-                                        fullFileSizeBytes = fileSize,
-                                    )
-                                val progress =
-                                    calculateHttpProgressFraction(
-                                        resumeOffsetBytes = startOffset,
-                                        bytesTransferredThisAttempt =
-                                            (currentSent - startOffset).coerceAtLeast(0L),
-                                        fullFileSizeBytes = fileSize,
-                                    )
-                                val waitText = buildReconnectWaitText(currentCompletedBytes, fileSize)
-                                Log.w(
-                                    TAG,
-                                    "HTTP stall detected file=$displayFileName idle=${idleMs}ms timeout=${stallTimeoutMs}ms sent=$currentSent",
-                                )
-                                PhoneTransferDiagnostics.warn(
-                                    "Http",
-                                    "Stall detected ${active.metadata.diagnosticContext()} file=$displayFileName " +
-                                        "idle=${idleMs}ms timeoutMs=$stallTimeoutMs sent=$currentSent",
-                                )
-                                active.onProgress(progress, waitText)
-                                if (!active.interruptionDeferred.isCompleted) {
-                                    active.interruptionDeferred.complete(
-                                        TransferResult(
-                                            success = false,
-                                            message = "$RESULT_HTTP_STALLED_PREFIX file=$displayFileName idleMs=$idleMs timeoutMs=$stallTimeoutMs sent=$currentSent",
-                                        ),
-                                    )
-                                }
-                                PhoneTransferDiagnostics.warn(
-                                    "Http",
-                                    "Cancelling blocked HTTP request file=$displayFileName after stall",
-                                )
-                                runCatching { responseStream.close() }
-                                requestJob?.cancel(
-                                    CancellationException(
-                                        "HTTP stalled for ${idleMs}ms while sending $displayFileName",
-                                    ),
-                                )
-                                return@launch
-                            }
-                        }
-
-                    val slowProgressWatchdog =
-                        launch(Dispatchers.Default) {
-                            while (isActive) {
-                                delay(HTTP_STALL_CHECK_MS)
-                                if (stallReported.get()) return@launch
-
-                                val now = SystemClock.elapsedRealtime()
-                                val currentSent = sentBytes.get()
-                                if (active.isAwaitingPause()) {
-                                    slowProgressStartBytes.set(currentSent)
-                                    slowProgressStartMs.set(now)
-                                    continue
-                                }
-                                if (fileSize < HTTP_MILESTONE_LOG_MIN_FILE_BYTES) continue
-                                if (currentSent < HTTP_SLOW_PROGRESS_START_AFTER_BYTES) {
-                                    slowProgressStartBytes.set(currentSent)
-                                    slowProgressStartMs.set(now)
-                                    continue
-                                }
-                                if (fileSize > 0L && (fileSize - currentSent) <= HTTP_SLOW_PROGRESS_TAIL_BYTES) {
-                                    slowProgressStartBytes.set(currentSent)
-                                    slowProgressStartMs.set(now)
-                                    continue
-                                }
-
-                                val windowStartBytes = slowProgressStartBytes.get()
-                                val progressBytes = (currentSent - windowStartBytes).coerceAtLeast(0L)
-                                val windowMs = now - slowProgressStartMs.get()
-
-                                if (progressBytes >= HTTP_SLOW_PROGRESS_MIN_BYTES) {
-                                    slowProgressStartBytes.set(currentSent)
-                                    slowProgressStartMs.set(now)
-                                    continue
-                                }
-                                if (windowMs < HTTP_SLOW_PROGRESS_WINDOW_MS) continue
-                                if (!stallReported.compareAndSet(false, true)) return@launch
-
-                                val currentCompletedBytes =
-                                    calculateCumulativeHttpProgressBytes(
-                                        resumeOffsetBytes = startOffset,
-                                        bytesTransferredThisAttempt =
-                                            (currentSent - startOffset).coerceAtLeast(0L),
-                                        fullFileSizeBytes = fileSize,
-                                    )
-                                val progress =
-                                    calculateHttpProgressFraction(
-                                        resumeOffsetBytes = startOffset,
-                                        bytesTransferredThisAttempt =
-                                            (currentSent - startOffset).coerceAtLeast(0L),
-                                        fullFileSizeBytes = fileSize,
-                                    )
-                                val waitText = buildReconnectWaitText(currentCompletedBytes, fileSize)
-                                Log.w(
-                                    TAG,
-                                    "HTTP slow-progress detected file=$displayFileName window=${windowMs}ms bytes=$progressBytes sent=$currentSent",
-                                )
-                                PhoneTransferDiagnostics.warn(
-                                    "Http",
-                                    "Slow progress detected file=$displayFileName window=${windowMs}ms bytes=$progressBytes sent=$currentSent",
-                                )
-                                active.onProgress(progress, waitText)
-                                if (!active.interruptionDeferred.isCompleted) {
-                                    active.interruptionDeferred.complete(
-                                        TransferResult(
-                                            success = false,
-                                            message = "$RESULT_HTTP_SLOW_PREFIX file=$displayFileName windowMs=$windowMs progressBytes=$progressBytes sent=$currentSent",
-                                        ),
-                                    )
-                                }
-                                PhoneTransferDiagnostics.warn(
-                                    "Http",
-                                    "Cancelling slow HTTP request file=$displayFileName after low throughput",
-                                )
-                                runCatching { responseStream.close() }
-                                requestJob?.cancel(
-                                    CancellationException(
-                                        "HTTP slow progress for ${windowMs}ms while sending $displayFileName",
-                                    ),
-                                )
-                                return@launch
-                            }
-                        }
+                    watchdog.start(this)
 
                     try {
                         while (true) {
@@ -741,9 +593,7 @@ class HttpTransferServer :
                             write(buffer, 0, read)
                             responseWriteMs += SystemClock.elapsedRealtime() - writeStartMs
                             sent += read.toLong()
-                            sentBytes.set(sent)
-                            lastProgressAt.set(SystemClock.elapsedRealtime())
-                            stallReported.set(false)
+                            watchdog.onBytesSent(sent)
                             if (remaining != Long.MAX_VALUE) {
                                 remaining -= read.toLong()
                             }
@@ -759,7 +609,7 @@ class HttpTransferServer :
                                 PhoneTransferDiagnostics.log(
                                     "Http",
                                     "Milestone ${active.metadata.diagnosticContext()} " +
-                                        "file=$displayFileName $milestoneText",
+                                        "file=${captureFileRef(displayFileName)} $milestoneText",
                                 )
                                 nextMilestoneBytes += HTTP_MILESTONE_LOG_STEP_BYTES
                             }
@@ -837,8 +687,7 @@ class HttpTransferServer :
                         )
                     } finally {
                         active.abortRequest = null
-                        stallWatchdog.cancel()
-                        slowProgressWatchdog.cancel()
+                        watchdog.cancel()
                         val bytesServedThisAttempt =
                             (sent - startOffset).coerceAtLeast(0L)
                         PhoneTransferDiagnostics.log(
@@ -857,45 +706,6 @@ class HttpTransferServer :
         }
     }
 
-    private fun buildReconnectWaitText(
-        completedBytes: Long,
-        totalSize: Long,
-    ): String {
-        val detail =
-            if (totalSize > 0L) {
-                "HTTP: ${formatBytes(completedBytes)} / ${formatBytes(totalSize)}"
-            } else {
-                "HTTP: ${formatBytes(completedBytes)}"
-            }
-        return "Waiting for watch reconnect…\n$detail"
-    }
-
-    private fun buildMilestoneText(
-        completedBytes: Long,
-        totalSize: Long,
-    ): String {
-        val base =
-            if (totalSize > 0L) {
-                "${formatBytes(completedBytes)} / ${formatBytes(totalSize)}"
-            } else {
-                formatBytes(completedBytes)
-            }
-        val percent =
-            if (totalSize > 0L) {
-                val ratio = (completedBytes.toDouble() / totalSize.toDouble()).coerceIn(0.0, 1.0) * 100.0
-                String.format(Locale.US, " (%.1f%%)", ratio)
-            } else {
-                ""
-            }
-        return base + percent
-    }
-
-    private fun nextMilestoneAfter(bytes: Long): Long {
-        if (bytes <= 0L) return HTTP_MILESTONE_LOG_STEP_BYTES
-        val steps = (bytes / HTTP_MILESTONE_LOG_STEP_BYTES) + 1L
-        return steps * HTTP_MILESTONE_LOG_STEP_BYTES
-    }
-
     private suspend fun waitUntilPortOpen(
         host: String,
         port: Int,
@@ -909,96 +719,13 @@ class HttpTransferServer :
             }.onSuccess { return }
             delay(SERVER_READY_POLL_DELAY_MS)
         }
-        throw IllegalStateException("HTTP server did not become reachable on $host:$port")
-    }
-
-    internal fun formatBytes(bytes: Long): String {
-        val b = max(bytes, 0L).toDouble()
-        val kib = 1024.0
-        val mib = kib * 1024.0
-        val gib = mib * 1024.0
-        return when {
-            b >= gib -> String.format(Locale.US, "%.2f GiB", b / gib)
-            b >= mib -> String.format(Locale.US, "%.2f MiB", b / mib)
-            b >= kib -> String.format(Locale.US, "%.0f KiB", b / kib)
-            else -> "$bytes B"
-        }
-    }
-
-    internal fun formatProgressText(
-        completedBytes: Long,
-        totalSize: Long,
-        speedMiBps: Double?,
-        prefix: String = "",
-    ): String {
-        val base =
-            if (totalSize > 0L) {
-                "${formatBytes(completedBytes)} / ${formatBytes(totalSize)}"
-            } else {
-                formatBytes(completedBytes)
-            }
-        val speedSuffix =
-            speedMiBps
-                ?.let {
-                    " (${String.format(Locale.US, "%.2f", it)} MiB/s)"
-                }.orEmpty()
-        return "$prefix$base$speedSuffix"
-    }
-
-    internal fun formatActiveTransferText(
-        completedBytes: Long,
-        totalSize: Long,
-        speedMiBps: Double?,
-    ): String = formatProgressText(completedBytes, totalSize, speedMiBps, prefix = "HTTP: ")
-
-    private fun formatFinalizationText(
-        completedBytes: Long,
-        totalSize: Long,
-        resumeOffset: Long,
-    ): String {
-        val detail = formatProgressText(completedBytes, totalSize, speedMiBps = null, prefix = "HTTP: ")
-        return if (resumeOffset > 0L) {
-            "Verifying…\n$detail"
-        } else {
-            detail
-        }
+        error("HTTP server did not become reachable on $host:$port")
     }
 
     private fun generateTransferToken(): String {
         val bytes = ByteArray(24)
         SecureRandom().nextBytes(bytes)
         return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes)
-    }
-
-    internal fun computeHttpStallTimeoutMs(
-        totalSize: Long,
-        resumeOffset: Long,
-        isMapFile: Boolean,
-    ): Long {
-        val normalizedTotalSize = totalSize.coerceAtLeast(0L)
-        val normalizedResumeOffset = resumeOffset.coerceAtLeast(0L)
-        val remainingBytes =
-            if (normalizedTotalSize > 0L) {
-                (normalizedTotalSize - normalizedResumeOffset).coerceAtLeast(0L)
-            } else {
-                Long.MAX_VALUE
-            }
-
-        var timeoutMs = HTTP_STALL_TIMEOUT_MS
-        val isLargeTransfer = normalizedTotalSize >= HTTP_STALL_TIMEOUT_LARGE_FILE_BYTES
-        if (isMapFile && isLargeTransfer) {
-            timeoutMs = max(timeoutMs, HTTP_STALL_TIMEOUT_LARGE_FILE_MS)
-        }
-        if (normalizedResumeOffset > 0L && isLargeTransfer) {
-            timeoutMs = max(timeoutMs, HTTP_STALL_TIMEOUT_RESUMED_LARGE_FILE_MS)
-        }
-        if (normalizedResumeOffset > 0L && remainingBytes in 1..HTTP_STALL_TIMEOUT_LATE_RESUMED_BYTES) {
-            timeoutMs = max(timeoutMs, HTTP_STALL_TIMEOUT_LATE_RESUMED_MS)
-        }
-        if (normalizedResumeOffset > 0L && remainingBytes in 1..HTTP_STALL_TIMEOUT_TAIL_BYTES) {
-            timeoutMs = max(timeoutMs, HTTP_STALL_TIMEOUT_TAIL_RESUMED_MS)
-        }
-        return timeoutMs
     }
 
     private fun parseRange(
@@ -1039,7 +766,7 @@ class HttpTransferServer :
         }
     }
 
-    private data class ActiveDownload(
+    internal data class ActiveDownload(
         val context: Context,
         val fileUri: android.net.Uri,
         val metadata: TransferMetadata,
@@ -1056,37 +783,4 @@ class HttpTransferServer :
         @Volatile
         var abortRequest: (() -> Unit)? = null
     }
-}
-
-internal fun calculateCumulativeHttpProgressBytes(
-    resumeOffsetBytes: Long,
-    bytesTransferredThisAttempt: Long,
-    fullFileSizeBytes: Long,
-): Long {
-    val resumeOffset = resumeOffsetBytes.coerceAtLeast(0L)
-    val attemptBytes = bytesTransferredThisAttempt.coerceAtLeast(0L)
-    val cumulativeBytes =
-        if (attemptBytes > Long.MAX_VALUE - resumeOffset) {
-            Long.MAX_VALUE
-        } else {
-            resumeOffset + attemptBytes
-        }
-    return cumulativeBytes.coerceIn(0L, fullFileSizeBytes.coerceAtLeast(0L))
-}
-
-internal fun calculateHttpProgressFraction(
-    resumeOffsetBytes: Long,
-    bytesTransferredThisAttempt: Long,
-    fullFileSizeBytes: Long,
-): Float {
-    val totalBytes = fullFileSizeBytes.coerceAtLeast(0L)
-    if (totalBytes == 0L) return 0f
-
-    return (
-        calculateCumulativeHttpProgressBytes(
-            resumeOffsetBytes = resumeOffsetBytes,
-            bytesTransferredThisAttempt = bytesTransferredThisAttempt,
-            fullFileSizeBytes = totalBytes,
-        ).toDouble() / totalBytes.toDouble()
-    ).toFloat().coerceIn(0f, 1f)
 }

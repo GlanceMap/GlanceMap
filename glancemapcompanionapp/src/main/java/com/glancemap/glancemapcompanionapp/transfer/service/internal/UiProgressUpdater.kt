@@ -1,8 +1,8 @@
 package com.glancemap.glancemapcompanionapp.transfer.service.internal
 
 import android.os.SystemClock
-import com.glancemap.glancemapcompanionapp.FileTransferUiState
-import com.glancemap.glancemapcompanionapp.transfer.util.NotificationHelper
+import com.glancemap.glancemapcompanionapp.transfer.FileTransferUiState
+import com.glancemap.glancemapcompanionapp.transfer.files.TransferNotifications
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlin.math.abs
@@ -10,7 +10,7 @@ import kotlin.math.roundToInt
 
 internal class UiProgressUpdater(
     private val uiState: MutableStateFlow<FileTransferUiState>,
-    private val notificationHelper: NotificationHelper,
+    private val notificationHelper: TransferNotifications,
 ) {
     private var lastUiUpdateMs: Long = 0L
     private var lastUiProgressInt: Int = -1

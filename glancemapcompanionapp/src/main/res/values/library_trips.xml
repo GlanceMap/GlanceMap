@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_trips">Trips</string>
+    <string name="library_no_trip_routes">GPX stages from your trips appear here.</string>
+</resources>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_route_offline_description">Utilizza i file di routing memorizzati su questo telefono e funziona senza internet.</string>
+
+    <string name="phone_route_offline_title">Routing offline</string>
+
+    <string name="phone_route_online_description">Invia i punti del percorso selezionati a brouter.de. Su questo telefono non servono file di routing.</string>
+
+    <string name="phone_route_online_title">Routing online</string>
+
+    <string name="phone_route_routing_mode">Modalità di calcolo del percorso</string>
+
+</resources>

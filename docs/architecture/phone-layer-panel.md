@@ -1,0 +1,202 @@
+# Phone Layers panel
+
+The Layers tool is the phone map's quick-access surface for how the map looks and for
+comparing two maps. Library stays the place to manage maps; Layers only switches between
+them. Rendering, comparison validation and theme storage are unchanged by this panel.
+`PhoneMapToolPanelInputs.kt` assembles the current map, GPX, POI, layer and general panel state.
+`PhoneMapToolPanelOwners.kt` connects GPX, POI, Layers and terrain owners to the screen's existing
+state slots; `PhoneMapToolPanelActionInputs.kt` assembles the actions used by the panel.
+`PhoneMapScaffoldActionInputs.kt` connects tool selection, panel sizing, closing and settings navigation
+to the screen's existing panel state.
+`PhoneMapLayerPanelActions.kt` coordinates the panel's base-map selection, comparison validation,
+theme, swap, and transparency actions. `PhoneMapPoiPanelActions.kt` handles the panel's POI
+visibility, selection, and settings actions.
+
+## Layout
+
+From top to bottom (`PhoneLayerPanel.kt`):
+
+1. **Shortcuts** (`PhoneLayerDisplayControls.kt`): a 4-column grid of map display toggles
+   (live elevation, live distance, live routing and measure, then 3D terrain, slope, night and 3D buildings).
+   Labels shrink to stay whole. Night and slope
+   only appear on an offline base, and slope is disabled without elevation data, as before.
+   **3D buildings** (the 45° tilted view) only appears when OpenFreeMap is map A or B,
+   because its vector style is the only one that extrudes buildings. It is disabled while
+   an offline map is on either side. On any other selection the map stays flat, and the
+   saved preference is kept for the next time OpenFreeMap is shown (`PhoneMapPerspective.kt`).
+   Tiles keep the former chips' semantics (checkbox role with a selected state).
+   **Measure** keeps its two-finger gesture. The first time it is turned on, a hint card
+   (`PhoneMapMeasureHint`, in the style of the panel grips hint) below the top map controls explains the two
+   gestures. The map around it is not dimmed or blocked. "Got it" or the first measurement saves
+   `measure_hint_seen` in the Layers panel preferences; Measure itself is turned off where it was turned on.
+   The finger further left on the screen when the measurement starts becomes A and the other B,
+   whichever touched first; each point then stays with its finger while they move
+   (`PhoneTwoFingerTapDetector`). Before this, the first finger down was A.
+   On the offline map, Mapsforge reports a zoom event from `onScaleBegin`, as soon as two
+   fingers are down and before anything zooms, so a two-finger press is cancelled as a pinch
+   only once the map scale actually moved by more than 0.02 zoom levels since the second
+   finger (`phoneMapsforgeScaleChangedForMeasure`). Before this, every offline two-finger
+   press was dropped about 20 ms in, so a measurement could only be started on the online map.
+   Measure works the same in the 3D terrain view; see `experimental-phone-worldwind-3d.md`.
+2. **Map**: one row for the current map (`layerMapSlot`): its name, an **Offline** or
+   **Online** pill and, for an offline map, its theme. The row has two separate tap
+   targets: the map part opens the map picker sheet (`layerMapPickerSheet`), and an
+   offline map's **Theme** button, set apart by a divider at the row's end, opens the
+   theme sheet. There is no chevron, so neither action looks like the row's only one. Offline file names are shown readable
+   (`phoneOfflineMapFriendlyName`: "CapeVerde_oam.osm.map" becomes "Cape Verde").
+
+The Layers header keeps the title on the left and the full-screen, legend and settings buttons on the right.
+The full-screen button (the watch's full-screen icon, with an "A" beside it while auto mode is on) closes the
+panel and enters full screen; see "Full screen" below.
+The legend button opens the **Map legend** inside the Layers panel, as a Layers settings section
+(`MapToolFeatureSettingsSection.MAP_LEGEND`, `PhoneMapLegendPanel`), so the map stays in view. It lists the
+base map and, while comparing, the comparison map with their offline themes and links; Back returns to Layers.
+Its guide icon opens the Map legend quick guide (`MapNavigationActions.onOpenLegendGuide`).
+3. **Compare two maps**: starts comparison. On an offline base it starts on the same map
+   with another theme; otherwise on the most recent other map.
+
+While comparing, the Map row becomes a **Compare** card with an **A · Base map** row, a
+**B · Compare with** row, swap and clear. Clearing keeps the last blend value.
+
+## Map picker
+
+Tapping a map row opens a sheet with no title: a compact search pill on top, then two tabs,
+**Offline n** and **Online n**, so offline and online maps never share a list. The search hint
+names the side ("Search all maps" for A, "Search comparison maps" for B). The sheet opens on
+the tab of the map already in that slot, or on the only tab that has maps. Each tab lists its
+maps vertically, recently used first, with the selected one highlighted and checked. The sheet
+opens at half height whichever tab shows (its content fills the sheet, so a short Offline list no
+longer opens a shorter sheet that grows on Online) and only goes full screen when the user drags its
+handle up. The search
+shows whenever there is at least one map and looks in both tabs: while it holds text, the tabs
+hide and the matches show in an Offline group, then an Online group, with a clear button in the
+pill. For B on an offline base, the Offline tab starts with "Same map, different theme".
+With no offline maps the Offline tab points to the Library, which stays the place to add maps.
+While the sheet is at half height its list stops above the system navigation bar (see "Bottom
+sheets" in `phone-app-structure.md`).
+
+Online maps show a small preview instead of a globe, in the picker list and on their map
+row (`PhoneOnlineMapPreview.kt`). Each preview is one zoom-12 tile from the provider's own
+tile address, at a fixed spot: Chamonix, the centre of the provider's bounds, or a listed
+spot inside a regional provider's area (Zermatt, Yosemite, the Wetterstein). It never uses
+the user's location. The tile is downloaded the first time that preview is shown, saved
+under `files/online-map-previews/` and never refreshed unless the provider's tile address
+changes. A failed download shows the globe and is retried the next time the app starts.
+OpenFreeMap is a vector style without tiles, so it keeps the globe.
+
+## Blend on the map
+
+The A↔B blend slider is not in the panel. `phoneMapComparisonBlendOverlay` floats it over
+the bottom of the map, above the mode button and quick controls, whenever a comparison
+layer is active (and route point selection is not). Its card mirrors left to right and top to bottom, with one text row above the
+slider and one below it. For two themes of one offline map, the top row names the themes and
+the bottom row their styles. Otherwise the top row names the maps, and the bottom row gives an
+offline map's theme or "Online map". Round, opaque swap and close buttons float to the left
+and right of the card and use the panel's swap and clear actions. The panel and the bar only set `swapRequested` on the comparison state; one effect at
+the top of the map content runs the swap and clears it, which keeps `CompanionMapScreen`'s
+own method from growing. Close keeps the last blend value.
+
+## Handover between A and B
+
+`PhoneMapComparisonSelection.kt` resolves the selected comparison layer and whether it is active;
+an offline comparison is temporarily inactive during a storage move and its selection is retained.
+`PhoneMapComparisonRequestActions.kt` coordinates offline validation for selection and swapping,
+rejects stale requests, and applies the map and theme swap only after successful validation.
+`PhoneMapComparisonEffects.kt` also orders the online comparison's camera, POI, gesture, and
+control effects for each base-map type while keeping presentation and surface in composition
+when a comparison is selected. `PhoneMapComparisonCoordinator.kt` connects those effects and the
+comparison surface to the screen's current state and renderer callbacks.
+`PhoneMapOfflineSurfaceInputs.kt` builds the base and comparison Mapsforge surface states from the
+current handover, camera and content state.
+`PhoneMapOfflineCallbacks.kt` routes input and renderer callbacks according to that ownership.
+`PhoneMapOfflineRendererErrors.kt` handles offline renderer failures and unavailable location follow,
+including the generation check that keeps an older comparison failure from clearing a newer selection.
+`PhoneMapBackNavigation.kt` coordinates Back between the panel, map selections and route tools
+using the screen's existing state slots.
+`PhoneMap2DRendererLayers.kt` selects the visible base and comparison layers;
+`PhoneMapOnlineBaseContent.kt` assembles the online base renderer and its overlay inputs from
+screen state, while `PhoneMapOfflineRenderer.kt` coordinates the offline renderer presentation.
+At 100 % A the base map owns the camera, gestures, taps, marker and overlays, as if it were the
+only map. At any other blend B owns them when the base is offline; above an online base, B takes
+gestures and overlays while the base keeps following the location. `PhoneMapComparisonHandover`
+overlaps the marker and overlays of both maps for 300 ms around 100 % A, so they never disappear
+between the old owner removing them and the new one drawing them. After a second at 100 % A,
+B stops rendering. After a second at 100 % B, an offline base stops rendering and is no longer
+credited; an online base keeps running because it follows the location.
+
+## Themes
+
+Theme settings are hidden by default. An offline map's row shows a one-line theme summary
+and a **Theme** button that opens a bottom sheet with theme and style chips. Like the map
+picker, the sheet opens at half height and goes full screen only when its handle is dragged up. Overlay groups and presets sit under **Advanced overlays** in that
+sheet. Base and comparison themes stay independent.
+
+## Saved preferences
+
+`PhoneLayerPreferences` (`phone_layer_panel` shared preferences) stores:
+
+- the visible shortcuts in order (everything else is hidden). Long-press a shortcut to
+  edit: drag to reorder, tap to hide, tap a hidden tile to add it back. While a tile is held, the others
+  slide aside and a dashed slot shows where it will land (`PhoneLayerShortcutEditor.kt`).
+  A changed default order is applied once to the saved order (`SHORTCUT_ORDER_VERSION`); hidden ones stay hidden;
+- up to eight recent map keys (`online:<source>` or `offline:<absolute path>`, ignoring
+  the file's content revision), which order each picker tab. `PhoneLayerRecentMapsEffect` records the base and
+  comparison maps whenever they change, wherever they were chosen.
+
+One app-wide `PhoneLayerPreferencesHolder` backs both the panel and the map overlay.
+
+## Live routing and live distance without GPS
+
+While the phone has no GPS fix, the live route card shows **Waiting GPS** with a **Pick point** button
+in the same row, and live distance shows the same row under its chips (`PhoneMapStartPointControls.kt`).
+After Pick point, the next map tap becomes the start (`PhoneMapPickedStartState.pickAt`, checked first in
+`handlePhoneMapTap`). Live routing then starts from that point and live distance measures from it, with
+its dashed guide starting there. The picked start never switches back to GPS on its own, even when a fix
+returns: its row stays with **Pick point** (pick again) and **Use GPS**. Once a route shows, the live route
+card folds these into its **Point | GPS** switch; while picking, its control row shows the picking hint and
+Cancel instead. GPS acquisition is unchanged; only
+the origin handed to live routing and live distance changes. The picked start survives rotation but not
+leaving the map screen. The 3D terrain view keeps the GPS origin.
+
+## Full screen
+
+`PhoneMapFullscreenState` (`map/controls/PhoneMapFullscreenState.kt`) follows the watch's map focus mode. Full
+screen hides the toolbar and every map control (menu, search bar with its scale, compass/north, zoom, centre
+button and live metrics) except the map attribution, unless the user keeps a control in Maps settings >
+Display > Fullscreen mode (none are kept by default; stored under `fullscreen_visible_controls_v2` because the
+earlier default kept them all).
+
+Two buttons have separate jobs:
+
+- **Layers header button** (`fullscreen_button_enabled`, off by default): only shows or hides the map button. It
+  never enters full screen, and is a solid green disc while the map button is shown.
+- **Map button** (`PhoneMapFullscreenButton.kt`), in the right-hand column below the zoom buttons and the 3D
+  button: a tap enters or leaves
+  full screen and a long press switches auto mode (`fullscreen_auto_enabled`, also in Display settings), which an
+  "A" badge marks. Leaving full screen keeps both the button and auto mode.
+
+Auto mode needs the map button: turning it on from either place shows the button, and hiding the button turns it
+off. Full screen always shows the button, even when entered by a map tap with the button hidden, so there is a way
+out. The controls full screen hides (north, zoom, 3D) leave their room, so the button stays in the same place in and
+out of full screen, and on a short map the gap above the zoom buttons gives way first. The bottom row is left to the
+centre button and the recording chip.
+
+In full screen the map button looks like the watch's map focus exit: a white icon on a dark disc that, after 3 s
+without a touch on the map, fades over 250 ms to a softly shadowed white icon at 60 %. Every map touch brings the
+disc back and restarts the delay.
+
+A map tap on an empty spot also restores the controls, as before, but a tap that opens a popup (an offline map
+feature, a POI or any other map popup) shows only the popup and keeps the controls hidden
+(`PhoneMapFullscreenTapRestore`): the tap reaches the screen before its popup, so the restore waits for the double-tap
+timeout plus 100 ms, and for the offline feature lookup when one is running. It shares the screen's hidden-toolbar
+slot with "Tap map to hide toolbar".
+**Auto mode** (off by default, 1-20 s, default 5 s, as on the watch) enters full screen after the map was left
+untouched for the delay, while the map is shown with no tool panel, launcher or search open; every touch on the
+map restarts the timer.
+
+## Constraint: `CompanionMapScreen` size
+
+The `CompanionMapScreen` composable has reached the JVM's 65,535-byte method limit in
+past builds. Layers panel logic lives in its own files and reaches shared state through
+`rememberPhoneLayerPreferences()`. `PhoneMapTrackOverlays.kt` prepares GPX overlays outside
+the screen method.

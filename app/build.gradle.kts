@@ -73,7 +73,10 @@ if (releaseArtifactTaskRequested && !hasReleaseSigning) {
 
 android {
     namespace = "com.glancemap.glancemapwearos"
-    compileSdk = 37
+    // Compose 1.13 (BOM 2026.12) needs API 37.1 to compile against; the apps still run on older versions.
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         applicationId = "com.glancemap.glancemapwearos"
@@ -187,6 +190,16 @@ android {
         // Temporarily skip release-gating lint because lintAnalyzeRelease stalls/crashes on this project.
         checkReleaseBuilds = false
     }
+
+    sourceSets {
+        getByName("main") {
+            kotlin.directories.add(rootProject.file("shared-map-motion/src/main/kotlin").absolutePath)
+            kotlin.directories.add(rootProject.file("shared-ble-sensors/src/main/kotlin").absolutePath)
+            assets {
+                directories.add(rootProject.file("shared-theme-assets").absolutePath)
+            }
+        }
+    }
 }
 
 kotlin {
@@ -195,12 +208,12 @@ kotlin {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
-    implementation("earth.worldwind:worldwind:2.1.1") {
+    implementation("earth.worldwind:worldwind:2.2.0") {
         // Mapsforge provides the same AndroidSVG classes.
         exclude(group = "com.caverock", module = "androidsvg-aar")
     }
     // JVM counterpart of Android's built-in JSON classes for draft checkpoint regression tests.
-    testImplementation("org.json:json:20240303")
+    testImplementation("org.json:json:20260814")
     implementation(platform(libs.compose.bom))
 
     // Compose / Wear
@@ -251,4 +264,5 @@ dependencies {
     implementation(libs.okhttp)
 
     implementation(project(":transfercontract"))
+    implementation(project(":trailcore"))
 }

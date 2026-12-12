@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_fullscreen_button_show">Mostra il pulsante schermo intero sulla mappa</string>
+    <string name="map_fullscreen_button_hide">Nascondi il pulsante schermo intero sulla mappa</string>
+    <string name="map_fullscreen_enter">Passa a schermo intero</string>
+    <string name="map_fullscreen_auto_on">Schermo intero automatico attivato</string>
+    <string name="map_fullscreen_auto_off">Schermo intero automatico disattivato</string>
+    <string name="map_fullscreen_exit">Esci da schermo intero</string>
+    <string name="phone_fullscreen_auto_mode">Modalità automatica</string>
+    <string name="phone_fullscreen_auto_mode_summary">Passa a schermo intero quando la mappa non viene toccata.</string>
+    <string name="phone_fullscreen_auto_delay">Ritardo: %1$d s</string>
+    <string name="phone_fullscreen_search">Mostra ricerca e scala</string>
+</resources>
