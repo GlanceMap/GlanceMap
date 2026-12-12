@@ -3,15 +3,19 @@ package com.glancemap.glancemapcompanionapp.library
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Watch
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -56,45 +60,88 @@ internal fun LibraryGpxOverflowMenu(
     ) {
         Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.hike_route_details))
     }
-    DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-        LibrarySendToWatchItem(row) { expanded = false }
-        LibraryOpenInActivityItem(row) { expanded = false }
-        LibraryRouteOrganizeItems(row) { expanded = false }
-        LibraryRouteShareItems(sharing) { expanded = false }
+    val close = { expanded = false }
+    DropdownMenu(expanded = expanded, onDismissRequest = close) {
+        // Use it, change it, organize, share, then Delete alone at the bottom.
+        LibraryOpenInActivityItem(row, close)
+        LibrarySendToWatchItem(row, close)
         if (item is PhoneLibraryItem.Gpx || item is PhoneLibraryItem.FolderGpx) {
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.map_content_action_rename)) },
-                leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null) },
-                onClick = {
-                    expanded = false
-                    if (item is PhoneLibraryItem.Gpx) {
-                        dialog = GpxRowDialog.RENAME
-                    } else {
-                        mapActions.onRenameGpxItem((item as PhoneLibraryItem.FolderGpx).item)
-                    }
-                },
-                modifier = Modifier.testTag("library-gpx-rename"),
-            )
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.map_content_action_delete)) },
-                leadingIcon = { Icon(Icons.Default.Delete, contentDescription = null) },
-                onClick = {
-                    expanded = false
-                    if (item is PhoneLibraryItem.Gpx) {
-                        dialog = GpxRowDialog.DELETE
-                    } else {
-                        mapActions.onDeleteGpxItem((item as PhoneLibraryItem.FolderGpx).item)
-                    }
-                },
-                modifier = Modifier.testTag("library-gpx-delete"),
-            )
+            HorizontalDivider()
+            LibraryGpxEditItems(row, mapActions, close) { dialog = GpxRowDialog.RENAME }
+        }
+        if (row.onMoveToFolder != null || row.onSelect != null) HorizontalDivider()
+        LibraryRouteOrganizeItems(row, close)
+        HorizontalDivider()
+        LibraryRouteShareItems(sharing, close)
+        if (item is PhoneLibraryItem.Gpx || item is PhoneLibraryItem.FolderGpx) {
+            HorizontalDivider()
+            LibraryGpxDeleteItem {
+                close()
+                if (item is PhoneLibraryItem.FolderGpx) {
+                    mapActions.onDeleteGpxItem(item.item)
+                } else {
+                    dialog = GpxRowDialog.DELETE
+                }
+            }
         }
     }
 
     LibraryGpxDialogs(item, row, dialog) { dialog = GpxRowDialog.NONE }
 }
 
-/** First in the menu: a saved route, a GPX from the chosen folder or one received from the watch. */
+/** Rename, the line's look and the GPX tools: the changes to the route itself. */
+@Composable
+private fun LibraryGpxEditItems(
+    row: PhoneLibraryRowState,
+    mapActions: MapToolsPanelActions,
+    onClose: () -> Unit,
+    onRenameSaved: () -> Unit,
+) {
+    val item = row.item
+    DropdownMenuItem(
+        text = { Text(stringResource(R.string.map_content_action_rename)) },
+        leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null) },
+        onClick = {
+            onClose()
+            if (item is PhoneLibraryItem.FolderGpx) mapActions.onRenameGpxItem(item.item) else onRenameSaved()
+        },
+        modifier = Modifier.testTag("library-gpx-rename"),
+    )
+    row.onGpxAppearance?.let { appearance ->
+        DropdownMenuItem(
+            text = { Text(stringResource(R.string.gpx_appearance_customize)) },
+            leadingIcon = { Icon(Icons.Default.Palette, contentDescription = null) },
+            onClick = {
+                onClose()
+                appearance(item)
+            },
+            modifier = Modifier.testTag("library-gpx-appearance"),
+        )
+    }
+    DropdownMenuItem(
+        text = { Text(stringResource(R.string.library_open_gpx_tools)) },
+        leadingIcon = { Icon(Icons.Default.Build, contentDescription = null) },
+        onClick = {
+            onClose()
+            mapActions.onOpenTool(MapTool.GPX_TOOLS)
+        },
+        modifier = Modifier.testTag("library-gpx-tools"),
+    )
+}
+
+/** Last and alone, in the error colour; a saved route still asks first. */
+@Composable
+private fun LibraryGpxDeleteItem(onClick: () -> Unit) {
+    val error = MaterialTheme.colorScheme.error
+    DropdownMenuItem(
+        text = { Text(stringResource(R.string.map_content_action_delete), color = error) },
+        leadingIcon = { Icon(Icons.Default.Delete, contentDescription = null, tint = error) },
+        onClick = onClick,
+        modifier = Modifier.testTag("library-gpx-delete"),
+    )
+}
+
+/** Next to Open in activity screen: a saved route, a GPX from the chosen folder or one received from the watch. */
 @Composable
 private fun LibrarySendToWatchItem(
     row: PhoneLibraryRowState,

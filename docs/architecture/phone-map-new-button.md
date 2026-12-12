@@ -8,7 +8,11 @@ Maps settings › Display › "Bottom bar: icons only" (off by default, `toolbar
 labels of Library, Layers, Hike and New and lowers the bar from 50 to 40 dp; each item keeps its label as
 its accessibility name. The bar watches this one setting itself (`MapToolBarIconsOnly.kt`).
 
-- **Record** starts a recording at once. During one, the tile shows its state (recording, paused,
+- **Record** opens the Record card (`PhoneRecordingStartCard.kt`) at the top of the map, in the full-width
+  place of result cards, with × to close it: a Hike | Bike switch, which changes the activity and its GPS preset
+  as the REC header does (`rememberPhoneRecordingProfileSwitch`); Settings, which opens General settings > REC
+  settings; and Start. Start and Settings close the card, and it hides once a recording runs. Its open flag lives
+  in `PhoneMapUiState.recordingStartOpen` and is not saved. During a recording, the tile shows its state (recording, paused,
   auto-paused, saving) in the recording colours and opens the recording panel instead. It never closes
   a recording panel that is already open.
 - **POI** opens the POI creation form.
@@ -18,8 +22,8 @@ its accessibility name. The bar watches this one setting itself (`MapToolBarIcon
 In a wide window (600 dp or more: an unfolded foldable, a tablet, most phones in landscape) the bar and its
 panels are the portrait ones, kept to the end half of the window (`MapToolHalfScreen.kt`). The bar sits at the
 bottom of that half, a split panel rises under it with the same grips, and a full panel docks the bar at the
-very top of the half. The map keeps the whole window behind them. While a panel is open the map buttons stay
-beside it (`LocalMapToolPanelEndInset`) and no longer clear the bar's height, and the map centres in the half
+very top of the half. The map keeps the whole window behind them. While a panel is open the map buttons and the Record card
+stay beside it (`LocalMapToolPanelEndInset`) and no longer clear the bar's height, and the map centres in the half
 the panel leaves (see `phone-map-visible-area.md`). Full pages still cover the whole window.
 
 The strip is a column of equal tiles. It is

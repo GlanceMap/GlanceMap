@@ -36,6 +36,14 @@ internal data class TripOverviewMapLayer(
 ) {
     val markers: List<PhoneMapPointSelectionMarker> get() = startMarkers + dayMarkers.map { it.second }
 
+    /** The same camera moves with nothing drawn: the trip's GPX and checkpoints are hidden. */
+    fun withoutDrawing(): TripOverviewMapLayer =
+        copy(
+            overlays = emptyList(),
+            dayMarkers = emptyList(),
+            startMarkers = emptyList(),
+        )
+
     /** The same layer with one night drawn, and followed, where it is being dragged to; the GPX overlays stay. */
     fun withNightAt(preview: TripNightPreview?): TripOverviewMapLayer =
         if (preview == null) {

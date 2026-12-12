@@ -17,7 +17,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -37,16 +36,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.camera.LocalPhoneMapVisibleArea
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
 
 /** Time without touching the map before the button fades to its bare icon in full screen. */
 internal const val PHONE_MAP_FULLSCREEN_EXIT_FADE_DELAY_MS = 3_000L
-
-/** Centre-to-centre distance from the centre button: half of each 48 dp target plus a 4 dp gap. */
-internal val PHONE_MAP_FULLSCREEN_BUTTON_OFFSET = 52.dp
 
 /**
  * Shows the exit button in full and fades it after [PHONE_MAP_FULLSCREEN_EXIT_FADE_DELAY_MS] without a new map
@@ -64,7 +59,7 @@ internal suspend fun runPhoneMapFullscreenExitFade(
 }
 
 /**
- * The map's full-screen button, just right of the centre button. A tap enters or leaves full screen and a long
+ * The map's full-screen button, below the zoom buttons. A tap enters or leaves full screen and a long
  * press switches auto mode, shown by the centre button's "A" badge. Outside full screen it looks like the centre
  * button. In full screen it is the watch's map focus exit: its dark disc fades away after a few seconds and leaves
  * only a softly shadowed white icon, and a touch on the map brings the disc back.
@@ -74,11 +69,6 @@ internal fun PhoneMapFullscreenButton(
     state: PhoneMapFullscreenState,
     modifier: Modifier = Modifier,
 ) {
-    val visibleArea = LocalPhoneMapVisibleArea.current
-    DisposableEffect(visibleArea) {
-        visibleArea.fullscreenButtonShown = true
-        onDispose { visibleArea.fullscreenButtonShown = false }
-    }
     val emphasis = fullscreenButtonEmphasis(state)
     Box(modifier = modifier, contentAlignment = Alignment.Center) {
         FullscreenButtonDisc(state, emphasis)

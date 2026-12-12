@@ -69,8 +69,9 @@ logged. Vector-style providers such as OpenFreeMap have no single tile; their
 preview is an offscreen MapLibre snapshot of the same tile area (centre of that
 tile, matching coverage), without logo or attribution overlay, stored as PNG in
 `online-map-vector-previews` (newest 32 kept) and skipped after 15 s. A lettered
-placeholder shows until a preview loads or when it fails. A caption under the
-list credits OpenStreetMap contributors and each map's provider. The header
+placeholder shows until a preview loads or when it fails. A small caption under the
+list (10 sp) credits OpenStreetMap contributors and the map providers; the previews carry
+no credit of their own, so it must stay. The header
 shows the number of online maps, and the right edge of the list fades while
 more maps lie off screen.
 

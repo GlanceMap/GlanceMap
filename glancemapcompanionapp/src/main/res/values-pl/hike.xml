@@ -188,7 +188,8 @@
     <string name="hike_plan_trip_per_day">Około %1$s i %2$s dziennie</string>
     <string name="hike_plan_trip_create">Utwórz</string>
     <string name="hike_tabs_options">Opcje kart</string>
-    <string name="hike_activity_options">Opcje aktywności</string>
+    <string name="hike_activity_switch">%1$s. Przełącz na %2$s</string>
+    <string name="hike_trip_on_map">Pokaż GPX i punkty kontrolne</string>
     <string name="hike_add_cursor_hint">Kursor na %1$s · przesuń profil, aby go przenieść</string>
     <string name="hike_trip_all_days">Wszystkie dni</string>
     <string name="hike_best_start_preferences">Preferencje</string>

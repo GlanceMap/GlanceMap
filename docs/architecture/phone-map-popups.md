@@ -100,10 +100,10 @@ the file-import action. The remaining form slots are temporary and reset on recr
 ## Panel grip hint
 
 The first time a panel is docked to the toolbar, a card in the same shell (20 dp corners,
-surface colour, soft shadow) sits just above the bar (`mapToolGripHintCard`). Its icon tile
-shows the start grip, with the title "Panel grips" and **Got it** on one row. Below it, one
-row each, with the grip drawn as on the bar: tap left switches between full and your size,
-tap right closes, and hold and drag resizes. **Got it** hides it for good
+surface colour, soft shadow) sits just above the bar (`mapToolGripHintCard`). It has no title
+row; "Panel grips" is only its spoken name. The first row holds both taps, each on its grip's side
+and drawn as on the bar: tap left switches between full and back to custom (your size), tap right
+closes. Hold and drag (resize) is centred under them, then **Got it**. **Got it** hides it for good
 (`tool_panel_grip_hint_seen`).
 
 ## Anchored callouts
@@ -144,8 +144,8 @@ inspection settings change.
 
 The centre pointer (`PhoneMapPointerOverlay.kt`) is a 32 dp fine cross: four thin dark slate arms and a
 small open ring in the app green at the middle, all over a white casing so it stays legible on light and
-dark maps. The open centre leaves the exact point visible. 2D and 3D show it once the map is moved away from
-your location. In 3D it reads the ground drawn under it, so a ridge in front of the camera's target counts.
+dark maps. The open centre leaves the exact point visible. 2D shows it once the map is moved away from
+your location; 3D only while live elevation or live distance is on. In 3D it reads the ground drawn under it, so a ridge in front of the camera's target counts.
 
 ## Live metric chips
 

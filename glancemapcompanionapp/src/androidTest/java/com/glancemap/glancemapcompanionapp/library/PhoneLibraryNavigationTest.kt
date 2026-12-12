@@ -46,7 +46,8 @@ class PhoneLibraryNavigationTest {
                 }
             }
         }
-        composeRule.onNodeWithText(label(R.string.library_add_gpx)).assertIsDisplayed()
+        // Routes and POIs add from their list menu; only Maps and bundles keep a bottom add button.
+        composeRule.onNodeWithText(label(R.string.library_add_gpx)).assertDoesNotExist()
         listOf(PhoneLibraryFilter.GPX, PhoneLibraryFilter.POIS, PhoneLibraryFilter.MAPS).forEach { category ->
             composeRule.runOnIdle { filter.value = category }
             val tool = requireNotNull(category.tool)
@@ -54,13 +55,13 @@ class PhoneLibraryNavigationTest {
         }
         assertEquals(listOf(MapTool.GPX, MapTool.POI, MapTool.MAPS), settings)
         composeRule.runOnIdle { filter.value = PhoneLibraryFilter.POIS }
-        composeRule.onNodeWithText(label(R.string.map_tool_shortcut_add_poi)).performClick()
+        composeRule.onNodeWithText(label(R.string.map_tool_shortcut_add_poi)).assertDoesNotExist()
         composeRule.runOnIdle { filter.value = PhoneLibraryFilter.MAPS }
         composeRule.onNodeWithText(label(R.string.library_import_map)).performClick()
         composeRule.runOnIdle { filter.value = PhoneLibraryFilter.BUNDLES }
         composeRule.onNodeWithText(label(R.string.map_bundle_action_download)).performClick()
         assertEquals(
-            listOf(MapLibraryAction.ADD_POI, MapLibraryAction.IMPORT_MAP, MapLibraryAction.DOWNLOAD_BUNDLE),
+            listOf(MapLibraryAction.IMPORT_MAP, MapLibraryAction.DOWNLOAD_BUNDLE),
             additions,
         )
     }

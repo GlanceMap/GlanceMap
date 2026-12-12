@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AcUnit
 import androidx.compose.material.icons.filled.Air
-import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.Thunderstorm
 import androidx.compose.material.icons.filled.WaterDrop
@@ -23,7 +22,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -89,30 +87,15 @@ internal fun PhoneHikeWeatherAlertsCard(
     }
 }
 
-/**
- * The weather warnings and Find best start on one row under the start slider, so neither takes a full row; with no
- * warning, Find best start stands alone. [onBestStart] is null before any forecast is loaded.
- */
+/** The weather warnings under the start slider, whose row also holds Find best start. */
 @Composable
 internal fun PhoneHikeWeatherAlertsRow(
     summary: PhoneHikeWeatherSummary?,
     zone: ZoneId,
     distance: @Composable (Double) -> String,
-    onBestStart: (() -> Unit)?,
 ) {
-    if (summary?.alerts.isNullOrEmpty() && onBestStart == null) return
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        if (summary != null && summary.alerts.isNotEmpty()) {
-            Box(Modifier.weight(1f)) { PhoneHikeWeatherAlertsCard(summary, zone, distance) }
-        }
-        onBestStart?.let { onClick ->
-            TextButton(onClick = onClick, modifier = Modifier.testTag("hike-best-start-button")) {
-                Icon(Icons.Default.AutoAwesome, null, Modifier.size(16.dp))
-                Spacer(Modifier.width(6.dp))
-                Text(stringResource(R.string.hike_best_start), maxLines = 1)
-            }
-        }
-    }
+    if (summary == null || summary.alerts.isEmpty()) return
+    PhoneHikeWeatherAlertsCard(summary, zone, distance)
 }
 
 @Composable

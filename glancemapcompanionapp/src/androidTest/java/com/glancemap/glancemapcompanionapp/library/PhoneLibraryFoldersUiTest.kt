@@ -3,6 +3,7 @@ package com.glancemap.glancemapcompanionapp.library
 import android.content.Context
 import android.content.ContextWrapper
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.*
@@ -74,6 +75,20 @@ class PhoneLibraryFoldersUiTest {
         composeRule.onNodeWithTag("library-activity-BIKE").performScrollTo().performClick()
         composeRule.onNodeWithTag("library-list").performScrollToNode(hasText("Coast ride"))
         composeRule.onNodeWithText("Coast ride").assertIsDisplayed()
+    }
+
+    @Test
+    fun routeDetailsShowTheSummaryTheMainActionAndTheSmallerActions() {
+        setContent()
+        composeRule.onNodeWithTag("library-list").performScrollToNode(hasText("Forest loop"))
+        composeRule.onNodeWithText("Forest loop").performClick()
+        listOf(
+            "library-details-summary",
+            "library-classify-HIKE",
+            "library-details-main",
+            "library-details-appearance",
+            "library-details-gpx-tools",
+        ).forEach { composeRule.onNodeWithTag(it).performScrollTo().assertExists() }
     }
 
     @Test
@@ -169,6 +184,7 @@ class PhoneLibraryFoldersUiTest {
     }
 
     private fun createFolder(name: String) {
+        composeRule.onNodeWithTag("library-list-menu").performClick()
         composeRule.onNodeWithTag("library-new-folder").performClick()
         composeRule.onNodeWithTag("library-folder-name").performTextInput(name)
         composeRule.onNodeWithText(label(R.string.library_folder_create)).performClick()
@@ -178,37 +194,43 @@ class PhoneLibraryFoldersUiTest {
 
     private fun setContent(items: List<PhoneLibraryItem> = listOf(PhoneLibraryItem.Gpx(libraryTestRoute()))) {
         val mapState = mutableStateOf(libraryTestMapState(composeRule.activity))
+        val menu = PhoneLibraryHeaderMenuSlot()
         composeRule.setContent {
             MaterialTheme {
-                LibraryPanelContent(
-                    PhoneLibraryListState(
-                        items,
-                        PhoneLibraryFilter.GPX,
-                        organization = organization.value,
-                        searchOpen = true,
-                    ),
-                    mapState.value,
-                    libraryTestMapActions(mapState),
-                    libraryTestActions().copy(
-                        organization =
-                            PhoneLibraryOrganizationActions(
-                                onCreateFolder = { parent, name, category ->
-                                    organization.value =
-                                        organization.value.createFolder("folder-${++folderSequence}", name, parent, category)
-                                },
-                                onRenameFolder = { id, name ->
-                                    organization.value = organization.value.renameFolder(id, name)
-                                },
-                                onDeleteFolder = { id -> organization.value = organization.value.deleteFolder(id) },
-                                onMoveItem = { item, folder ->
-                                    organization.value = organization.value.move(item, folder)
-                                },
-                                onActivity = { item, activity ->
-                                    organization.value = organization.value.classify(item, activity)
-                                },
-                            ),
-                    ),
-                )
+                // The header draws the list menu in the app; here it sits above the list.
+                Column {
+                    menu.content?.invoke()
+                    LibraryPanelContent(
+                        PhoneLibraryListState(
+                            items,
+                            PhoneLibraryFilter.GPX,
+                            organization = organization.value,
+                            searchOpen = true,
+                        ),
+                        mapState.value,
+                        libraryTestMapActions(mapState),
+                        libraryTestActions().copy(
+                            headerMenu = menu,
+                            organization =
+                                PhoneLibraryOrganizationActions(
+                                    onCreateFolder = { parent, name, category ->
+                                        organization.value =
+                                            organization.value.createFolder("folder-${++folderSequence}", name, parent, category)
+                                    },
+                                    onRenameFolder = { id, name ->
+                                        organization.value = organization.value.renameFolder(id, name)
+                                    },
+                                    onDeleteFolder = { id -> organization.value = organization.value.deleteFolder(id) },
+                                    onMoveItem = { item, folder ->
+                                        organization.value = organization.value.move(item, folder)
+                                    },
+                                    onActivity = { item, activity ->
+                                        organization.value = organization.value.classify(item, activity)
+                                    },
+                                ),
+                        ),
+                    )
+                }
             }
         }
     }

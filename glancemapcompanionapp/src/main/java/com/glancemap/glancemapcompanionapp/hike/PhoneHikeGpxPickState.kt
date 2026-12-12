@@ -41,6 +41,7 @@ internal fun PhoneHikeHeaderAction(
     picker: PhoneHikeGpxPickState,
     onImport: (Uri) -> Unit,
     importing: Boolean,
+    tripOnMap: PhoneHikeMapToggle? = null,
 ) {
     PhoneHikeTabRow(
         hikeController,
@@ -55,6 +56,7 @@ internal fun PhoneHikeHeaderAction(
             },
             onImport = onImport,
             importing = importing,
+            tripOnMap = tripOnMap,
         ),
     )
 }

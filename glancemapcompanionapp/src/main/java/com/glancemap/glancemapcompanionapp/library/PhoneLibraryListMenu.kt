@@ -3,15 +3,10 @@ package com.glancemap.glancemapcompanionapp.library
 import android.content.Context
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Sort
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckBox
 import androidx.compose.material.icons.filled.DoneAll
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Visibility
@@ -22,7 +17,6 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -37,9 +31,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsPanelActions
@@ -150,12 +141,15 @@ internal fun LibraryListMenu(
     actions: PhoneLibraryActions,
 ) {
     var expanded by remember { mutableStateOf(false) }
+    var sorting by remember { mutableStateOf(false) }
     val close: (() -> Unit) -> () -> Unit = { action ->
         {
             expanded = false
             action()
         }
     }
+    // Outside the menu, so the file picker and the folder dialog outlast it.
+    val adding = rememberLibraryAddActions(state, actions, browser)
     Box {
         IconButton(onClick = { expanded = true }, modifier = Modifier.size(40.dp).testTag("library-list-menu")) {
             Icon(Icons.Filled.MoreVert, stringResource(R.string.library_list_options))
@@ -172,10 +166,14 @@ internal fun LibraryListMenu(
                         )
                         HorizontalDivider()
                     }
+                    LibraryAddMenuItems(adding, close)
                     LibrarySelectionMenuItems(state, browser, close)
                     LibraryVisibilityMenuItems(state, mapState, mapActions, browser, close)
                 }
-                PhoneLibraryFilter.POIS -> LibraryVisibilityMenuItems(state, mapState, mapActions, browser, close)
+                PhoneLibraryFilter.POIS -> {
+                    LibraryAddMenuItems(adding, close)
+                    LibraryVisibilityMenuItems(state, mapState, mapActions, browser, close)
+                }
                 else ->
                     LibraryMenuItem(
                         R.string.library_refresh,
@@ -186,8 +184,9 @@ internal fun LibraryListMenu(
                     )
             }
             HorizontalDivider()
-            LibrarySortMenuItems(state.filter, browser, close)
+            LibrarySortMenuItem(state.filter, browser, onOpen = close { sorting = true })
         }
+        LibrarySortMenu(sorting, state.filter, browser) { sorting = false }
     }
 }
 
@@ -238,51 +237,8 @@ private fun LibraryVisibilityMenuItems(
     )
 }
 
-/** One row with the current order; tapping it lists the orders in place. Collapsed again when the menu reopens. */
 @Composable
-private fun LibrarySortMenuItems(
-    filter: PhoneLibraryFilter,
-    browser: PhoneLibraryBrowserPresentation,
-    close: (() -> Unit) -> () -> Unit,
-) {
-    var choosing by remember { mutableStateOf(false) }
-    val expansion =
-        stringResource(if (choosing) R.string.settings_section_expanded else R.string.settings_section_collapsed)
-    val routes = filter == PhoneLibraryFilter.GPX
-    // Online maps are a fixed carousel; only the offline maps below it follow the chosen order.
-    val title =
-        if (filter == PhoneLibraryFilter.MAPS) R.string.library_sort_offline_maps_by else R.string.library_sort_by
-    DropdownMenuItem(
-        text = {
-            Column {
-                Text(stringResource(title))
-                Text(
-                    stringResource(browser.sort.label),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        },
-        leadingIcon = { Icon(Icons.AutoMirrored.Filled.Sort, contentDescription = null) },
-        trailingIcon = {
-            Icon(if (choosing) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, contentDescription = null)
-        },
-        onClick = { choosing = !choosing },
-        modifier = Modifier.testTag("library-sort").semantics { stateDescription = expansion },
-    )
-    if (!choosing) return
-    PhoneLibrarySort.entries.filter { routes || !it.routeStat }.forEach { sort ->
-        DropdownMenuItem(
-            text = { Text(stringResource(sort.label)) },
-            leadingIcon = { if (sort == browser.sort) Icon(Icons.Filled.Check, contentDescription = null) },
-            onClick = close { browser.onSort(sort) },
-            modifier = Modifier.testTag("library-sort-${sort.name}").semantics { selected = sort == browser.sort },
-        )
-    }
-}
-
-@Composable
-private fun LibraryMenuItem(
+internal fun LibraryMenuItem(
     @StringRes label: Int,
     icon: ImageVector,
     tag: String,

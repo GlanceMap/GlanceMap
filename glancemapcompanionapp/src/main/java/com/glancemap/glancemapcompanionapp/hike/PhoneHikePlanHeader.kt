@@ -20,6 +20,7 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,6 +41,8 @@ internal data class PhoneHikeHeaderInfo(
     val durationLabel: String,
     val weatherLoaded: Boolean,
     val weatherLoading: Boolean,
+    /** Weather is for a planned day and time, so with no departure set the cloud opens the departure picker. */
+    val hasDeparture: Boolean = true,
     /** When the loaded forecasts were fetched, as a clock time under the weather icon. */
     val weatherUpdatedLabel: String? = null,
     /** True when an older saved forecast is shown because a fresh one could not be loaded. */
@@ -107,7 +110,7 @@ internal fun PhoneHikePlanHeader(
                 )
             }
         }
-        WeatherButton(info, actions.onWeather)
+        WeatherButton(info, actions.onWeather, actions.onDeparture)
         StartButton(info, actions.onStart)
         menu()
     }
@@ -133,6 +136,7 @@ private fun AllDaysButton(onAllDays: () -> Unit) {
 private fun WeatherButton(
     info: PhoneHikeHeaderInfo,
     onWeather: (Boolean) -> Unit,
+    onDeparture: () -> Unit,
 ) {
     when {
         // Every state keeps the same 48 dp plain slot, so the row looks the same before and after loading.
@@ -159,8 +163,19 @@ private fun WeatherButton(
                 }
             }
         else ->
-            IconButton(onClick = { onWeather(false) }, modifier = Modifier.size(48.dp).testTag("hike-load-weather")) {
-                Icon(Icons.Default.Cloud, stringResource(R.string.hike_load_weather), Modifier.size(22.dp))
+            IconButton(
+                onClick = { if (info.hasDeparture) onWeather(false) else onDeparture() },
+                modifier = Modifier.size(48.dp).testTag("hike-load-weather"),
+            ) {
+                Icon(
+                    Icons.Default.Cloud,
+                    stringResource(
+                        if (info.hasDeparture) R.string.hike_load_weather else R.string.hike_set_departure_weather,
+                    ),
+                    Modifier.size(22.dp),
+                    tint =
+                        if (info.hasDeparture) LocalContentColor.current else MaterialTheme.colorScheme.outline,
+                )
             }
     }
 }

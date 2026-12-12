@@ -54,6 +54,8 @@ import com.glancemap.glancemapcompanionapp.map.gestures.PhoneMapGuardedControl
 import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceQuickControl
 import com.glancemap.glancemapcompanionapp.map.mapNewStripHeight
 import com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingQuickControl
+import com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingStartCard
+import com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingStartCardInputs
 import com.glancemap.glancemapcompanionapp.map.recording.phoneRecordingChipPlace
 import com.glancemap.glancemapcompanionapp.map.settings.MapToolPanelCloseButton
 import kotlinx.coroutines.Job
@@ -100,6 +102,9 @@ internal data class MapToolScaffoldActions(
     val onDragClose: ((MapToolPanelState) -> Unit)? = null,
     /** Where each shown map button is, so a tap that just misses one does not reach the map. */
     val onGuardedBounds: (PhoneMapGuardedControl, Rect?) -> Unit = { _, _ -> },
+    /** Record in the New menu opens this card; without it, Record starts at once. */
+    val recordingStart: PhoneRecordingStartCardInputs? = null,
+    val onOpenRecordingStart: () -> Unit = {},
 )
 
 @Composable
@@ -316,6 +321,7 @@ private fun MapToolMapSurface(
                     .fillMaxWidth(),
         ) {
             mapContent()
+            MapToolRecordingStartCard(actions.recordingStart, actions.onOpenRecordingSettings)
             if (!presentation.fullScreenPage) {
                 // Beside a half-screen panel, so its centre lines up with the map buttons' centre.
                 Box(Modifier.fillMaxSize().padding(end = LocalMapToolPanelEndInset.current)) {
@@ -532,3 +538,15 @@ internal fun MapTool.titleResource(contentMode: MapToolContentMode): Int =
     } else {
         titleResource()
     }
+
+/** The Record card from the New menu, beside a half-screen panel so a full panel's bar at the top does not cover it. */
+@Composable
+private fun MapToolRecordingStartCard(
+    inputs: PhoneRecordingStartCardInputs?,
+    onOpenSettings: () -> Unit,
+) {
+    if (inputs == null) return
+    Box(Modifier.fillMaxSize().padding(end = LocalMapToolPanelEndInset.current)) {
+        PhoneRecordingStartCard(inputs, onOpenSettings)
+    }
+}

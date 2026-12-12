@@ -50,6 +50,12 @@
     <string name="trip_split_equally_by">Split equally by</string>
     <string name="trip_split_time">Time</string>
     <string name="trip_split_climb">Climb</string>
+    <string name="trip_use_gpx_count">Use %1$d GPX</string>
+    <string name="trip_gpx_files">%1$d GPX, one after the other</string>
+    <string name="trip_remove_all_gpx">Remove these GPX</string>
+    <string name="trip_gpx_day">Day %1$d</string>
+    <string name="trip_gpx_days">Days %1$d–%2$d</string>
+    <string name="trip_split_gpx_over_days_by">Split a GPX over its days by</string>
     <string name="trip_add_notes">Add notes</string>
     <string name="trip_create">Create</string>
     <string name="trip_stage_split">Split GPX by</string>

@@ -33,6 +33,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapSource
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneVectorMapPreviews
@@ -86,7 +87,7 @@ internal fun LibraryOnlineMapCarousel(
         }
         Text(
             stringResource(R.string.library_online_previews_attribution),
-            style = MaterialTheme.typography.labelSmall,
+            style = MaterialTheme.typography.labelSmall.copy(fontSize = PREVIEW_CREDIT_SIZE),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
@@ -195,3 +196,6 @@ private fun LibraryOnlineMapPreview(
         }
     }
 }
+
+/** The preview credit stays readable but quieter than the map names above it. */
+private val PREVIEW_CREDIT_SIZE = 10.sp

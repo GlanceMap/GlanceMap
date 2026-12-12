@@ -41,10 +41,6 @@ internal class PhoneMapVisibleArea {
     var panelBelow by mutableStateOf(false)
         internal set
 
-    /** The full-screen button takes the room just right of the centre button. */
-    var fullscreenButtonShown by mutableStateOf(false)
-        internal set
-
     /** Height of the map comparison slider above the bottom map buttons; 0 while it is not shown. */
     var blendBarHeightPx by mutableIntStateOf(0)
         internal set

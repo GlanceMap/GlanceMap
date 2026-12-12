@@ -156,6 +156,7 @@ internal fun PhoneHikeWorkspace(
                     durationLabel = hikeDuration(timeline.totalSeconds),
                     weatherLoaded = ui.weather.isNotEmpty(),
                     weatherLoading = ui.weatherLoading,
+                    hasDeparture = savedDeparture != null,
                     weatherUpdatedLabel = phoneHikeWeatherUpdatedLabel(ui.weather, zone),
                     weatherStale = ui.weather.any { it.stale },
                     routeTitle = model.route.title,
@@ -175,11 +176,9 @@ internal fun PhoneHikeWorkspace(
                     onAllDays = routeActions.tripDay?.onOverview,
                 ),
             ) {
-                PhoneHikeActivityMenu(
+                PhoneHikeActivitySwitch(
                     activity = PhoneActivityProfile.fromStorageValue(model.route.etaConfig.activityProfile),
                     pace = hikePace(model.route.etaConfig.flatSpeedMps, metric),
-                    makeToday = ui.ready.takeIf { ui.data.previewSelected },
-                    onMakeToday = controller::requestUseForToday,
                     onActivity = controller::setActivity,
                 )
             }
@@ -206,6 +205,8 @@ internal fun PhoneHikeWorkspace(
                     weatherChart,
                     hourMarks,
                     sunset,
+                    // A trip day keeps to its own hours; a single route zooms out over the forecast around it.
+                    lookup = lookup.takeIf { routeActions.tripDay == null },
                 ),
                 PhoneHikeCursor(
                     positionLabel = positionLabel,
@@ -255,14 +256,10 @@ internal fun PhoneHikeWorkspace(
                                 shiftSeconds = null
                             },
                         ),
+                    onBestStart = { bestStartOpen = true }.takeIf { ui.weather.isNotEmpty() },
                 )
             }
-            PhoneHikeWeatherAlertsRow(
-                summary,
-                zone,
-                distance = { meters -> hikeDistance(meters, metric) },
-                onBestStart = { bestStartOpen = true }.takeIf { ui.weather.isNotEmpty() },
-            )
+            PhoneHikeWeatherAlertsRow(summary, zone, distance = { meters -> hikeDistance(meters, metric) })
             if (ui.pickingCheckpoint) {
                 Text(stringResource(R.string.hike_pick_map_hint), style = MaterialTheme.typography.bodySmall)
                 TextButton(
