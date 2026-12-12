@@ -134,6 +134,60 @@ class TraceRecordingDraftStoreTest {
             assertTrue(File(draftDir, "current.json").exists())
         }
 
+    @Test
+    fun missingMainDraftRecoversFromCompletedTempFile() =
+        runBlocking {
+            store.save(state = recoveryState(), lastUiAction = "pause")
+            val main = File(draftDir, "current.json")
+            val temp = File(draftDir, "current.json.tmp")
+            // Simulates the old save that deleted current.json and died before the rename.
+            assertTrue(main.renameTo(temp))
+
+            val recovered = requireNotNull(store.load())
+
+            assertEquals(recoveryState().points, recovered.points)
+            assertEquals("pause", recovered.lastUiAction)
+            assertTrue(main.isFile)
+            assertFalse(temp.exists())
+        }
+
+    @Test
+    fun corruptTempWithoutMainDraftLoadsNothing() =
+        runBlocking {
+            File(draftDir, "current.json.tmp").writeText("{corrupt")
+
+            assertEquals(null, store.load())
+        }
+
+    @Test
+    fun validMainDraftWinsOverStaleOrCorruptTemp() =
+        runBlocking {
+            store.save(state = recoveryState(), lastUiAction = "stale")
+            val staleJson = File(draftDir, "current.json").readText()
+            store.save(state = recoveryState().copy(distanceMeters = 9_999.0), lastUiAction = "newer")
+            val staleTemp = File(draftDir, "current.json.tmp").apply { writeText(staleJson) }
+
+            val withStaleTemp = requireNotNull(store.load())
+            assertEquals("newer", withStaleTemp.lastUiAction)
+            assertEquals(9_999.0, withStaleTemp.distanceMeters, 0.0)
+
+            staleTemp.writeText("{corrupt")
+            val withCorruptTemp = requireNotNull(store.load())
+            assertEquals("newer", withCorruptTemp.lastUiAction)
+        }
+
+    @Test
+    fun saveReplacingExistingDraftKeepsExactlyOneValidDraft() =
+        runBlocking {
+            store.save(state = recoveryState(), lastUiAction = "first")
+            store.save(state = recoveryState().copy(distanceMeters = 7_777.0), lastUiAction = "second")
+
+            assertEquals(listOf("current.json"), draftDir.list()?.sorted())
+            val recovered = requireNotNull(store.load())
+            assertEquals("second", recovered.lastUiAction)
+            assertEquals(7_777.0, recovered.distanceMeters, 0.0)
+        }
+
     private fun recoveryState() =
         TraceRecordingUiState(
             active = true,
