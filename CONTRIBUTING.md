@@ -62,8 +62,11 @@ Run before opening a PR:
 Run the full local CI gate before merging release or public-repo changes:
 
 ```bash
-./gradlew ktlintCheck detekt :app:compileDebugKotlin :glancemapcompanionapp:compileDebugKotlin :app:testDebugUnitTest :glancemapcompanionapp:testDebugUnitTest :app:lintDebug :glancemapcompanionapp:lintDebug
+scripts/quality-gate.sh
 ```
+
+The gate compiles the instrumented tests but does not run them. CI's `watch-instrumented` job runs the
+watch test classes listed in [.github/workflows/ci.yml](.github/workflows/ci.yml) on an emulator.
 
 If your change touches transfer behavior, also verify:
 

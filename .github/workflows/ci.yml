@@ -65,5 +65,83 @@ jobs:
             :glancemapcompanionapp:compileDebugAndroidTestKotlin \
             :app:testDebugUnitTest \
             :glancemapcompanionapp:testDebugUnitTest \
+            :trailcore:test \
+            :transfercontract:test \
             :app:lintDebug \
             :glancemapcompanionapp:lintDebug
+
+  # CI only: these need an emulator, so scripts/quality-gate.sh does not run them.
+  watch-instrumented:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # Instrumented test classes to run, comma separated. Add a class once it passes on the emulator.
+      WATCH_TEST_CLASSES: com.glancemap.glancemapwearos.presentation.features.recording.TraceRecordingDraftStoreTest
+      EMULATOR_OPTIONS: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle cache
+        uses: gradle/actions/setup-gradle@v5
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools
+
+      - name: Install Android SDK packages
+        run: sdkmanager "platforms;android-36" "platforms;android-37.1" "build-tools;36.0.0"
+
+      # Build before the emulator starts, so the two do not compete for memory.
+      - name: Build watch test APKs
+        run: |
+          ./gradlew \
+            -Pkotlin.daemon.jvmargs=-Xmx3g \
+            :app:assembleDebug \
+            :app:assembleDebugAndroidTest
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Restore the AVD cache
+        id: avd-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.android/avd/*
+            ~/.android/adb*
+          key: avd-api34-google_atd-x86_64-v1
+
+      - name: Create the AVD and its snapshot
+        if: steps.avd-cache.outputs.cache-hit != 'true'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_atd
+          arch: x86_64
+          force-avd-creation: false
+          emulator-options: ${{ env.EMULATOR_OPTIONS }}
+          disable-animations: false
+          script: echo "AVD snapshot created"
+
+      - name: Run watch instrumented tests
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_atd
+          arch: x86_64
+          force-avd-creation: false
+          emulator-options: ${{ env.EMULATOR_OPTIONS }} -no-snapshot-save
+          disable-animations: true
+          script: ./gradlew -Pkotlin.daemon.jvmargs=-Xmx3g :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=$WATCH_TEST_CLASSES
