@@ -13,6 +13,7 @@ import com.glancemap.glancemapcompanionapp.refuges.readPoiSqliteViewport
 import com.glancemap.glancemapcompanionapp.refuges.readPoiSqliteViewportByIds
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.Locale
@@ -129,21 +130,27 @@ internal class PhoneMapPoiRepository(
         fileName: String,
         newName: String,
     ): String =
-        withContext(Dispatchers.IO) {
-            val source = managedPoiFile(fileName)
-            require(source.isFile) { "The POI source could not be found." }
-            val target = File(poiDirectoryProvider(), phoneMapPoiFileName(newName))
-            if (source == target) return@withContext source.name
-            require(!target.exists()) { "A POI source with that name already exists." }
-            require(source.renameTo(target)) { "The POI source could not be renamed." }
-            target.name
+        phoneMapPoiFileNameLock.withLock {
+            withContext(Dispatchers.IO) {
+                val source = managedPoiFile(fileName)
+                require(source.isFile) { "The POI source could not be found." }
+                val target = File(poiDirectoryProvider(), phoneMapPoiFileName(newName))
+                if (source != target) {
+                    require(!target.exists()) { "A POI source with that name already exists." }
+                    require(source.renameTo(target)) { "The POI source could not be renamed." }
+                }
+                target.name
+            }
         }
 
     override suspend fun deleteSource(fileName: String) {
-        withContext(Dispatchers.IO) {
-            val source = managedPoiFile(fileName)
-            require(!source.exists() || source.delete()) { "The POI source could not be deleted." }
-        }
+        phoneMapPoiFileNameLock.withLock { withContext(Dispatchers.IO) { deleteSourceFile(fileName) } }
+    }
+
+    /** Deletes [fileName] for a caller that already holds [phoneMapPoiFileNameLock]. */
+    fun deleteSourceFile(fileName: String) {
+        val source = managedPoiFile(fileName)
+        require(!source.exists() || source.delete()) { "The POI source could not be deleted." }
     }
 
     private fun poiSourceFiles(): List<File> =

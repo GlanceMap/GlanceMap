@@ -9,11 +9,13 @@ import com.glancemap.glancemapcompanionapp.library.PhoneLibraryFilter
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryOrganizationStore
 import com.glancemap.glancemapcompanionapp.library.deleteFolder
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiRepository
+import com.glancemap.glancemapcompanionapp.map.poi.phoneMapPoiFileNameLock
 import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorage
 import com.glancemap.glancemapcompanionapp.refuges.PoiSqliteCodec
 import com.glancemap.glancemapcompanionapp.refuges.PoiSqlitePoint
 import com.glancemap.glancemapcompanionapp.refuges.PoiSqliteWriteOptions
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.sync.withLock
 import java.io.File
 import java.util.UUID
 
@@ -83,15 +85,20 @@ internal class TripLibrarySync(
         val released = all.filterKeys { it in tripIds }
         if (released.isEmpty()) return TripLibraryMapChanges()
         val organization = organizations.load()
+        // The ownership check and the delete must see the same file under that name.
         val removals =
-            released.map { (id, link) ->
-                // A file that only took over the trip's old POI file name is the user's, so it stays.
-                val owned = link.copy(poiFileName = poiFiles.ownedFileName(id, link))
-                tripLibraryRemoval(owned, choices[id] ?: TripLibraryDeletion(), organization)
+            phoneMapPoiFileNameLock.withLock {
+                val found =
+                    released.map { (id, link) ->
+                        // A file that only took over the trip's old POI file name is the user's, so it stays.
+                        val owned = link.copy(poiFileName = poiFiles.ownedFileName(id, link))
+                        tripLibraryRemoval(owned, choices[id] ?: TripLibraryDeletion(), organization)
+                    }
+                val present = routes.load().routes.mapTo(HashSet(), RouteLibraryRoute::id)
+                found.flatMap(TripLibraryRemoval::routeIds).filter { it in present }.forEach { routes.deleteRoute(it) }
+                found.mapNotNull(TripLibraryRemoval::poiFileName).forEach { poiFiles.delete(it) }
+                found
             }
-        val present = routes.load().routes.mapTo(HashSet(), RouteLibraryRoute::id)
-        removals.flatMap(TripLibraryRemoval::routeIds).filter { it in present }.forEach { routes.deleteRoute(it) }
-        removals.mapNotNull(TripLibraryRemoval::poiFileName).forEach { poiFiles.delete(it) }
         val folderIds = removals.flatMap(TripLibraryRemoval::folderIds)
         organizations.update { current ->
             folderIds.fold(current) { next, id -> if (next.folder(id) == null) next else next.deleteFolder(id) }
@@ -134,7 +141,8 @@ internal class TripLibrarySync(
                 hide = wantedSources - link.sourceRouteIds,
             ),
         )
-        syncNights(trip, days, progress)
+        // The ownership check and the write or delete must see the same file under that name.
+        phoneMapPoiFileNameLock.withLock { syncNights(trip, days, progress) }
     }
 
     private suspend fun withFolders(
@@ -319,8 +327,9 @@ private class TripPoiFiles(
         }.getOrDefault(emptyMap())
     }
 
-    suspend fun delete(fileName: String) {
-        PhoneMapPoiRepository(directory).deleteSource(fileName)
+    /** Called under [phoneMapPoiFileNameLock], which the Library's own delete also takes. */
+    fun delete(fileName: String) {
+        PhoneMapPoiRepository(directory).deleteSourceFile(fileName)
     }
 
     /** Named after the trip, with " (2)" and so on when a POI file of that name exists. */

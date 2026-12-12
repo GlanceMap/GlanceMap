@@ -99,6 +99,39 @@ class WatchActivitySyncCodecTest {
     }
 
     @Test
+    fun `long names and titles drop routes then the oldest recordings to fit a Data Layer message`() {
+        val activities =
+            List(codec.MAX_LISTED_ACTIVITIES) {
+                activity.copy(
+                    fileName = "Recording-2026-11-23-$it ${"x".repeat(80)}.gpx",
+                    title = "Évening walk $it ${"y".repeat(80)}",
+                    sha256 = "f".repeat(64),
+                )
+            }
+        val routes = List(codec.MAX_LISTED_ROUTES) { "%064x".format(it) }
+
+        val encoded = codec.encodeListResult(WatchActivityListResult("r", activities, routes))
+        val decoded = codec.decodeListResult(encoded)
+
+        assertEquals(true, encoded.size <= codec.MAX_REPLY_BYTES)
+        assertEquals(emptyList<String>(), decoded?.routeSha256s)
+        val kept = decoded?.activities.orEmpty()
+        assertEquals(true, kept.size in 1 until activities.size)
+        assertEquals(activities.take(kept.size), kept)
+    }
+
+    @Test
+    fun `routes fill the room the recordings leave`() {
+        val activities = List(10) { activity.copy(fileName = "R-$it.gpx", sha256 = "a".repeat(64)) }
+        val routes = List(codec.MAX_LISTED_ROUTES) { "%064x".format(it) }
+
+        val decoded = codec.decodeListResult(codec.encodeListResult(WatchActivityListResult("r", activities, routes)))
+
+        assertEquals(activities, decoded?.activities)
+        assertEquals(routes, decoded?.routeSha256s)
+    }
+
+    @Test
     fun `send request round trips file names once each`() {
         val names = listOf("a b.gpx", "Recording=1.gpx", "a b.gpx", "")
 

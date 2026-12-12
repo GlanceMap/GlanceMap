@@ -143,6 +143,24 @@ internal suspend fun TripPlanRepository.planNewTripRoutes(
     return index
 }
 
+/**
+ * Fails when [routes] cannot fill a new trip of [update], before anything is saved: several GPX must cover its
+ * hiking days exactly, and each GPX needs a GPX point for every stop between the days it covers. These are the
+ * checks [planNewTripRoutes] makes after the trip is saved, so a failure there no longer leaves a trip behind.
+ */
+internal fun checkNewTripRoutes(
+    routes: List<TripPlannedRoute>,
+    update: TripUpdate,
+) {
+    if (routes.isEmpty()) return
+    val hikes = emptyList<TripPlanDay>().scheduleTrip(tripId = "", update).count { !it.isRestDay }
+    val split = routes.singleOrNull()?.let { listOf(it to hikes) } ?: routes.map { it to it.days }
+    require(hikes > 0 && split.sumOf { it.second } == hikes) { "Give each hiking day one GPX." }
+    split
+        .filter { (_, days) -> days > 1 }
+        .forEach { (route, days) -> route.details.profile.suggestStageStops(days, update.stageSplit) }
+}
+
 /** One GPX for the whole selected trip, split across its hiking days by the saved preference. */
 internal suspend fun TripPlanRepository.planSelectedTripRoute(
     routeId: String,

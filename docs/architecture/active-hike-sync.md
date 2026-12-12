@@ -176,6 +176,11 @@ route files.
   the one with the least (`tripFitDays`), never below one each. Create gives each GPX its next hiking
   days (`planNewTripRoutes`): one day uses the whole file, several are split there by the chosen
   split, shown only then, as linked stages of that file. Days never cross from one GPX to the next.
+  The trip is saved before its GPX are planned, so Create first checks that the GPX cover its hiking
+  days exactly and that each GPX has a point for every stop between its days (`checkNewTripRoutes`).
+  A failed check saves nothing, where it used to leave a trip without its GPX behind. An end date
+  picked before each GPX has a day moves to the first that gives one each, as the days counter
+  stops there (`TripEditorGpx.endDate`).
 - **Breaks per day** is the trip's default break. New hiking days start with it; changing it
   moves the hiking days still on the previous default, and a day given its own breaks keeps them.
   A new trip starts with 60 minutes of breaks and a 09:00 start; a trip made from an Activity keeps the
