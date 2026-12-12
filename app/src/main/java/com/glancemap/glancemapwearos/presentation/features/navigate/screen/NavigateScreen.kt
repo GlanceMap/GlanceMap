@@ -137,58 +137,14 @@ fun NavigateScreen(
     val showCalibrationDialog = uiState.showCalibrationDialog
     val currentZoomLevel = uiState.currentZoomLevel
 
-    // ---- Persisted Keep App Open ----
-    val keepAppOpen by settingsViewModel.keepAppOpen.collectAsState()
-    val keepAppOpenTipShown by settingsViewModel.keepAppOpenTipShown.collectAsState()
-    var pendingKeepAppOpen by rememberSaveable { mutableStateOf(false) }
-    var stayJustExplained by rememberSaveable { mutableStateOf(false) }
-    var showKeepAppOpenInfoDialog by rememberSaveable { mutableStateOf(false) }
-    var showNotificationPermissionDialog by rememberSaveable { mutableStateOf(false) }
-
-    // ---- PERMISSIONS ----
-    val notificationPermissionState =
-        rememberNotificationPermissionState(context, refreshKey = firstRunSetupActive) { granted ->
-            stayJustExplained = false
-            if (granted && pendingKeepAppOpen) {
-                settingsViewModel.setKeepAppOpen(true)
-                pendingKeepAppOpen = false
-            } else if (!granted) {
-                pendingKeepAppOpen = false
-            }
-        }
-
-    fun requestStayNotificationPermission() {
-        when (stayNotificationAction(stayJustExplained)) {
-            StayNotificationAction.REQUEST_PERMISSION -> {
-                stayJustExplained = false
-                notificationPermissionState.launchPermissionRequest()
-            }
-            StayNotificationAction.SHOW_EXPLANATION -> showNotificationPermissionDialog = true
-        }
-    }
-
-    val locationPermissionState =
-        rememberLocationPermissionState(context, refreshKey = firstRunSetupActive) { granted ->
-            if (granted && pendingKeepAppOpen) {
-                if (
-                    notificationPermissionState.isPermissionRequired &&
-                    !notificationPermissionState.hasNotificationPermission
-                ) {
-                    requestStayNotificationPermission()
-                } else {
-                    settingsViewModel.setKeepAppOpen(true)
-                    pendingKeepAppOpen = false
-                    stayJustExplained = false
-                }
-            } else if (!granted) {
-                pendingKeepAppOpen = false
-                stayJustExplained = false
-            }
-        }
-    val notificationPermissionPromptState =
-        notificationPermissionState.copy(
-            launchPermissionRequest = ::requestStayNotificationPermission,
+    // ---- Stay (keep app open) flow and the permissions it requests ----
+    val stayFlow =
+        rememberNavigateStayFlowState(
+            context = context,
+            settingsViewModel = settingsViewModel,
+            firstRunSetupActive = firstRunSetupActive,
         )
+    val locationPermissionState = stayFlow.locationPermissionState
 
     val hillshadeTerrainUnavailableEvent by mapViewModel.hillshadeTerrainUnavailableEvent.collectAsState()
     LaunchedEffect(hillshadeTerrainUnavailableEvent?.correlationId) {
@@ -479,12 +435,12 @@ fun NavigateScreen(
                 context = context,
                 settingsViewModel = settingsViewModel,
                 locationPermissionState = locationPermissionState,
-                notificationPermissionState = notificationPermissionPromptState,
-                keepAppOpen = keepAppOpen,
-                keepAppOpenTipShown = keepAppOpenTipShown,
+                notificationPermissionState = stayFlow.notificationPermissionPromptState,
+                keepAppOpen = stayFlow.keepAppOpen,
+                keepAppOpenTipShown = stayFlow.keepAppOpenTipShown,
                 offlineMode = offlineMode,
-                setPendingKeepAppOpen = { pendingKeepAppOpen = it },
-                setShowKeepAppOpenInfoDialog = { showKeepAppOpenInfoDialog = it },
+                setPendingKeepAppOpen = stayFlow::setPendingKeepAppOpen,
+                setShowKeepAppOpenInfoDialog = stayFlow::setShowKeepAppOpenInfoDialog,
                 setShortcutTrayExpanded = { shortcutTrayExpanded = it },
                 isShortcutTrayExpanded = shortcutTrayExpanded,
             )
@@ -925,32 +881,15 @@ fun NavigateScreen(
             )
 
         NavigateScreenDialogsHost(
-            showKeepAppOpenInfoDialog = showKeepAppOpenInfoDialog,
+            showKeepAppOpenInfoDialog = stayFlow.showKeepAppOpenInfoDialog,
             helpDialogMaxHeight = adaptive.helpDialogMaxHeight,
             onContinueKeepAppOpen = {
-                showKeepAppOpenInfoDialog = false
-                if (pendingKeepAppOpen) {
-                    stayJustExplained = true
-                    screenActions.continueKeepAppOpenEnableFlow()
-                    if (!pendingKeepAppOpen) stayJustExplained = false
-                } else {
-                    settingsViewModel.setKeepAppOpen(false)
-                }
+                stayFlow.onContinueKeepAppOpen(screenActions.continueKeepAppOpenEnableFlow)
             },
-            onDismissKeepAppOpen = {
-                showKeepAppOpenInfoDialog = false
-                pendingKeepAppOpen = false
-                stayJustExplained = false
-            },
-            showNotificationPermissionDialog = showNotificationPermissionDialog,
-            onContinueNotificationPermission = {
-                showNotificationPermissionDialog = false
-                notificationPermissionState.launchPermissionRequest()
-            },
-            onDismissNotificationPermission = {
-                showNotificationPermissionDialog = false
-                pendingKeepAppOpen = false
-            },
+            onDismissKeepAppOpen = stayFlow::onDismissKeepAppOpen,
+            showNotificationPermissionDialog = stayFlow.showNotificationPermissionDialog,
+            onContinueNotificationPermission = stayFlow::onContinueNotificationPermission,
+            onDismissNotificationPermission = stayFlow::onDismissNotificationPermission,
             showPoiCreationChoiceDialog = showPoiCreationChoiceDialog,
             showPoiCoordinateEntryDialog = showPoiCoordinateEntryDialog,
             onDismissPoiCreationChoiceDialog = { showPoiCreationChoiceDialog = false },
@@ -1105,8 +1044,8 @@ fun NavigateScreen(
                 isScreenResumed &&
                     screenState.isInteractive &&
                     !showCalibrationDialog &&
-                    !showKeepAppOpenInfoDialog &&
-                    !showNotificationPermissionDialog &&
+                    !stayFlow.showKeepAppOpenInfoDialog &&
+                    !stayFlow.showNotificationPermissionDialog &&
                     !shortcutTrayExpanded &&
                     !showRouteToolsPanel &&
                     routeToolSession == null &&
@@ -1214,7 +1153,7 @@ fun NavigateScreen(
             compassHeadingDeg = renderedCompassHeadingDeg,
             liveElevationEnabled = liveElevationEnabled,
             liveDistanceEnabled = liveDistanceEnabled && !offlineMode,
-            keepAppOpen = keepAppOpen,
+            keepAppOpen = stayFlow.keepAppOpen,
             onKeepAppOpenToggle = screenActions.toggleKeepAppOpen,
             backButtonExitsNavigation = backButtonExitsNavigation,
             traceRecordingViewModel = traceRecordingViewModel,
@@ -1373,8 +1312,8 @@ fun NavigateScreen(
                 turnByTurnGuidanceSession == null &&
                 !showCalibrationDialog &&
                 hillshadeTerrainUnavailableEvent == null &&
-                !showKeepAppOpenInfoDialog &&
-                !showNotificationPermissionDialog &&
+                !stayFlow.showKeepAppOpenInfoDialog &&
+                !stayFlow.showNotificationPermissionDialog &&
                 !shortcutTrayExpanded &&
                 !showRouteToolsPanel &&
                 routeToolSession == null &&

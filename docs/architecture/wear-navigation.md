@@ -23,6 +23,7 @@ Key files:
 - `NavigateScreen.kt`: top-level orchestration and UI wiring.
 - `NavigateContent.kt`: on-screen controls and `MapView` interaction layer.
 - `screen/NavigateGuidanceSideEffects.kt`: guidance side effects after the ambient return (adaptive turn-by-turn screen-off GPS interval, active-hike publishing).
+- `screen/NavigateStayFlowState.kt`: Stay (keep-app-open) flow owner, created before the ambient return: the setting, the location/notification permission requests it triggers, and its two explanation dialogs.
 - `MapOverlays.kt`: GPX lines/markers and inspection overlays.
 - `NavigateEffects.kt`: orientation/rotation map effects.
 - `effects/NavigateCompassEffects.kt`: compass lifecycle + low-power mode coordination.
