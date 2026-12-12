@@ -111,6 +111,26 @@ class PhoneLocationSubscriptionTest {
         recordingIntervalMillis: Long = 3_000L,
     ) = PhoneLocationDelivery(generation, recordingIntervalMillis, deliveryIntervalMillis = 3_000L)
 
+    @Test
+    fun theProviderDeliversNoSoonerThanRecordingWouldKeepTheFix() {
+        listOf(5_000L, 3_000L, 1_000L).forEach { interval ->
+            assertEquals(
+                recordingAcceptIntervalMillis(interval).coerceAtLeast(1_000L),
+                locationMinUpdateMillis(interval),
+            )
+        }
+        assertEquals(4_500L, locationMinUpdateMillis(5_000L))
+        assertEquals(2_500L, locationMinUpdateMillis(3_000L))
+        assertEquals(1_000L, locationMinUpdateMillis(1_000L))
+    }
+
+    @Test
+    fun recordingKeepsFixesFromHalfASecondBeforeTheIntervalButNeverUnder850Ms() {
+        assertEquals(4_500L, recordingAcceptIntervalMillis(5_000L))
+        assertEquals(9_500L, recordingAcceptIntervalMillis(10_000L))
+        assertEquals(850L, recordingAcceptIntervalMillis(1_000L))
+    }
+
     private companion object {
         const val KEEP_WITHIN = 12_000L
     }

@@ -64,6 +64,14 @@ Source: `glancemapcompanionapp/src/main/java/com/glancemap/glancemapcompanionapp
 - Context: on a Samsung SM-G892A (Android 9, 2026-12-10), a 3 s request delivered fixes every 6.6–8.2 s, mostly with 5–20 m accuracy. With one 6 s limit, guidance dropped to unavailable 8 times in about a minute. 12 s covers those gaps with about 4 s to spare.
 - Expected effect: no false GPS loss from such gaps; a real loss shows after 12 s instead of 6 s at a 3 s interval. Needs validation on a real outdoor walk. The watch and the recording's terminal refresh keep the shared limit.
 
+## Phone REC/Guidance Minimum Update Interval
+
+Source: `glancemapcompanionapp/src/main/java/com/glancemap/glancemapcompanionapp/map/recording/PhoneLocationSubscription.kt` (`locationMinUpdateMillis`, `recordingAcceptIntervalMillis`).
+
+- Value: the same limit recording uses to keep a fix, the requested interval less 500 ms (4.5 s at 5 s), at least 1 s (was half the interval). Both come from one function so they cannot drift apart; the 500 ms leaves room for fixes that arrive slightly early. Used by the one fused request shared by recording, turn-by-turn guidance and live tracking reuse; a faster guidance request lowers the request interval and so the minimum. The recording acceptance limit itself (interval less 500 ms, at least 850 ms) is unchanged.
+- Context: on a Samsung SM-G892A (Android 9, 2026-12-11, bike, screen off, 5 s interval), the provider sent an extra fix about 2.9 s after almost every kept point. Recording rejects fixes less than the interval minus 500 ms after its last point, and the next fix then came about 10 s after the last kept one (in 6 of the 8 cases with a measured gap; 21 s and 8 s in the others). 12 of 35 riding gaps were 10 s or longer and the average was 7.1 s instead of 5 s.
+- Expected effect: no early fixes for recording to throw away, so screen-off points close to the set interval. Not a battery claim. Needs validation on a real outdoor ride with the screen off (check `fix_summary` early-fix fields and point gaps).
+
 ## Change Template
 
 When adjusting a threshold, add this block to PR description:

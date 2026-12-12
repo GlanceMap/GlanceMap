@@ -1078,7 +1078,7 @@ internal class PhoneRecordingService :
             return
         }
         val callbackTiming = callbackGapTracker.observeCallback(elapsedMillis)
-        val requiredInterval = acceptedSampleThresholdMillis(requestedIntervalMillis)
+        val requiredInterval = recordingAcceptIntervalMillis(requestedIntervalMillis)
         if (!terminalRefresh && previousElapsed != null && elapsedMillis - previousElapsed < requiredInterval) {
             counters = counters.early(previousElapsed, elapsedMillis, location.reportedAccuracyMeters())
             return
@@ -1580,12 +1580,6 @@ internal class PhoneRecordingService :
         counters = counters.rejected(category)
     }
 
-    private fun acceptedSampleThresholdMillis(requestedIntervalMillis: Long): Long =
-        max(
-            MIN_ACCEPT_INTERVAL_MILLIS,
-            requestedIntervalMillis - SAMPLE_INTERVAL_TOLERANCE_MILLIS,
-        )
-
     private fun continuityGapThreshold(requestedIntervalMillis: Long): Long =
         max(
             MIN_CONTINUITY_GAP_MILLIS,
@@ -1676,8 +1670,6 @@ internal class PhoneRecordingService :
         private const val NOTIFICATION_ID = 4203
         private const val DRAFT_PERSIST_DELAY_MILLIS = 30_000L
         private const val DIAGNOSTIC_SUMMARY_INTERVAL_MILLIS = 30_000L
-        private const val MIN_ACCEPT_INTERVAL_MILLIS = 850L
-        private const val SAMPLE_INTERVAL_TOLERANCE_MILLIS = 500L
         private const val MIN_CONTINUITY_GAP_MILLIS = 15_000L
         private const val NANOS_PER_MILLISECOND = 1_000_000L
         private const val MIN_SAVE_POINTS = 2

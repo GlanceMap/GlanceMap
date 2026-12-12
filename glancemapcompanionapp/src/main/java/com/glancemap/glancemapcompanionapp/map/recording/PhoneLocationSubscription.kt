@@ -126,7 +126,7 @@ internal fun FusedLocationProviderClient.registerPhoneLocation(
     requestLocationUpdates(
         LocationRequest
             .Builder(Priority.PRIORITY_HIGH_ACCURACY, request.intervalMillis)
-            .setMinUpdateIntervalMillis(max(MIN_LOCATION_INTERVAL_MILLIS, request.intervalMillis / 2L))
+            .setMinUpdateIntervalMillis(locationMinUpdateMillis(request.intervalMillis))
             .setMaxUpdateDelayMillis(request.batchDelayMillis)
             .build(),
         callback,
@@ -135,4 +135,19 @@ internal fun FusedLocationProviderClient.registerPhoneLocation(
     return { removeLocationUpdates(callback) }
 }
 
-private const val MIN_LOCATION_INTERVAL_MILLIS = 1_000L
+/**
+ * Recording keeps a fix only when it comes at least this long after its last point: the requested interval less 500 ms
+ * of delivery jitter, and never under 850 ms.
+ */
+internal fun recordingAcceptIntervalMillis(interval: Long) = max(MIN_ACCEPT_MILLIS, interval - ACCEPT_TOLERANCE_MILLIS)
+
+/**
+ * The provider may deliver no sooner than recording would keep the fix, and never faster than 1 s. With half the
+ * interval allowed, an SM-G892A sent a fix about 2.9 s into each 5 s screen-off interval; recording dropped it and the
+ * next fix came about 10 s after the last kept point. A faster guidance request lowers [interval] and so this minimum.
+ */
+internal fun locationMinUpdateMillis(interval: Long) = max(MIN_UPDATE_MILLIS, recordingAcceptIntervalMillis(interval))
+
+private const val MIN_UPDATE_MILLIS = 1_000L
+private const val MIN_ACCEPT_MILLIS = 850L
+private const val ACCEPT_TOLERANCE_MILLIS = 500L
