@@ -8,6 +8,9 @@ import org.json.JSONArray
 import org.json.JSONObject
 import org.mapsforge.core.model.LatLong
 import java.io.File
+import java.io.FileOutputStream
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 
 data class TraceRecordingDraftPersistStats(
     val jsonBytesWritten: Int,
@@ -26,13 +29,24 @@ class TraceRecordingDraftStore(
 
     suspend fun load(): TraceRecordingDraft? =
         withContext(Dispatchers.IO) {
-            runCatching(::readDraft).getOrNull().also { draft ->
+            (runCatching { readDraft(metadataFile) }.getOrNull() ?: recoverDraftFromTemp()).also { draft ->
                 if (draft != null) deleteLegacyGpxArtifacts()
             }
         }
 
-    private fun readDraft(): TraceRecordingDraft? =
-        metadataFile
+    /**
+     * A save interrupted after the temp file was fully written but before it replaced
+     * [metadataFile] leaves the only copy in the temp file. It is used only when the main
+     * draft is missing or unreadable, so a stale temp never overrides a valid newer draft.
+     */
+    private fun recoverDraftFromTemp(): TraceRecordingDraft? {
+        val draft = runCatching { readDraft(metadataTempFile) }.getOrNull() ?: return null
+        runCatching { metadataTempFile.replaceAtomically(metadataFile) }
+        return draft
+    }
+
+    private fun readDraft(file: File): TraceRecordingDraft? =
+        file
             .takeIf(File::exists)
             ?.readText()
             ?.let(::JSONObject)
@@ -83,8 +97,8 @@ class TraceRecordingDraftStore(
                     },
                 )
         val jsonBytes = json.toString().toByteArray(Charsets.UTF_8)
-        metadataTempFile.writeBytes(jsonBytes)
-        metadataTempFile.renameAtomicallyTo(metadataFile)
+        metadataTempFile.writeBytesDurably(jsonBytes)
+        metadataTempFile.replaceAtomically(metadataFile)
         deleteLegacyGpxArtifacts()
         TraceRecordingDraftPersistStats(
             jsonBytesWritten = jsonBytes.size,
@@ -105,6 +119,22 @@ class TraceRecordingDraftStore(
     private fun deleteLegacyGpxArtifacts() {
         legacyGpxFile.delete()
         legacyGpxTempFile.delete()
+    }
+
+    /** Writes and fsyncs, so a power loss cannot leave a partly written file to be moved into place. */
+    private fun File.writeBytesDurably(bytes: ByteArray) {
+        FileOutputStream(this).use { stream ->
+            stream.write(bytes)
+            stream.fd.sync()
+        }
+    }
+
+    /**
+     * Replaces [target] in one step; the existing file is never deleted first. If the move
+     * fails, [target] is left untouched and the error propagates to the caller.
+     */
+    private fun File.replaceAtomically(target: File) {
+        Files.move(toPath(), target.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
     }
 }
 
@@ -276,13 +306,3 @@ private fun JSONObject.optionalString(key: String): String? =
     } else {
         optString(key).takeIf { it.isNotBlank() }
     }
-
-private fun File.renameAtomicallyTo(target: File) {
-    if (target.exists()) {
-        target.delete()
-    }
-    if (!renameTo(target)) {
-        copyTo(target, overwrite = true)
-        delete()
-    }
-}
