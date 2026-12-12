@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.glancemap.glancemapcompanionapp.hike.phoneHikeTripSuggestedDays
+import java.time.LocalDate
 
 /**
  * One GPX of a new trip and how many hiking days it covers; several follow each other in trip order. A single
@@ -61,6 +62,15 @@ internal class TripEditorGpx {
         next[index] = days.coerceAtLeast(1)
         shares = next
         return next.sum()
+    }
+
+    /** [picked] as the trip's end, moved later when it would leave one of several GPX without a day. */
+    fun endDate(
+        start: String,
+        picked: String,
+    ): String {
+        val earliest = LocalDate.parse(start).plusDays(routes.size - 1L)
+        return if (several && LocalDate.parse(picked) < earliest) earliest.toString() else picked
     }
 
     /** What the trip is created with: each GPX and its days, in order; empty without a GPX. */

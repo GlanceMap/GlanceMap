@@ -253,7 +253,8 @@ internal fun TripEditor(
                     start = date
                     end = LocalDate.parse(date).plusDays(span).toString()
                 } else {
-                    end = date
+                    // The day count stops at one day per GPX; an end date picked earlier does too.
+                    end = gpx.endDate(start, date)
                 }
                 dateField = null
             },

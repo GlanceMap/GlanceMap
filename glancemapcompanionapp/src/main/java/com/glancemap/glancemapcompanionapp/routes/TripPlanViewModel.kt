@@ -219,6 +219,7 @@ class TripPlanViewModel internal constructor(
                         val details = requireNotNull(routeLibraryRepository.routeDetails(routeId)) { MISSING_GPX }
                         TripPlannedRoute(routeId, route.days, details)
                     }
+                checkNewTripRoutes(planned, update)
                 val tripId = tripPlanRepository.saveTrip(null, update).selectedTripId
                 tripPlanRepository.planNewTripRoutes(planned).also { index ->
                     created = index.trips.firstOrNull { it.id == tripId }

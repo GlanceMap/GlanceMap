@@ -45,7 +45,13 @@ line-based format shared by both apps:
   changes, so only new files are parsed. The watch's other GPX files, the
   planned routes, follow as `route=` lines carrying only their SHA-256 (up to
   300, about 21 KB). An older phone ignores those lines and an older watch
-  sends none, so either app can be updated first.
+  sends none, so either app can be updated first. MessageClient refuses
+  payloads over 100 KiB, and file names and titles have no length limit, so
+  the counts alone did not keep the reply below it: 300 long-named recordings
+  and 300 routes came to 108,620 bytes. The reply keeps only the lines that fit
+  in 96 KiB (`MAX_REPLY_BYTES`), recordings before routes, so routes go first.
+  The watch lists its newest files first, so recordings that do not fit are
+  the oldest.
 - `PATH_SEND_WATCH_ACTIVITIES` (phone to watch) names the files to send. The
   watch sends them one after another through the existing watch GPX export
   channel, so the import above verifies, imports and deduplicates them as
