@@ -44,7 +44,6 @@ import com.glancemap.glancemapwearos.presentation.features.maps.MapViewModel
 import com.glancemap.glancemapwearos.presentation.features.maps.MapZoomChangeAttribution
 import com.glancemap.glancemapwearos.presentation.features.maps.terrain3d.WatchWorldWindRuntime
 import com.glancemap.glancemapwearos.presentation.features.navigate.activehike.WatchActiveHikePublisher
-import com.glancemap.glancemapwearos.presentation.features.navigate.activehike.toActiveHikeSnapshot
 import com.glancemap.glancemapwearos.presentation.features.navigate.effects.NavigateCalibrationEffects
 import com.glancemap.glancemapwearos.presentation.features.navigate.effects.NavigateCompassEffects
 import com.glancemap.glancemapwearos.presentation.features.navigate.effects.NavigateCompassWakeTelemetry
@@ -838,65 +837,20 @@ fun NavigateScreen(
                 gpxUphillVerticalMetersPerHour = gpxUphillVerticalMetersPerHour,
                 gpxDownhillVerticalMetersPerHour = gpxDownhillVerticalMetersPerHour,
             )
-        val adaptiveTurnByTurnScreenOffIntervalMs =
-            if (
-                turnByTurnScreenOffGpsIntervalSeconds ==
-                SettingsRepository.GPS_INTERVAL_ADAPTIVE_SCREEN_OFF_SECONDS &&
-                screenState.isNonInteractive &&
-                activeTurnByTurnGuidanceSession != null
-            ) {
-                resolveAdaptiveTurnByTurnScreenOffIntervalMs(
-                    state = guidanceRuntime.state,
-                    currentSpeedMps = rawCurrentLocation?.speed,
-                    activityProfile = activityProfile,
-                )
-            } else {
-                null
-            }
-        LaunchedEffect(adaptiveTurnByTurnScreenOffIntervalMs) {
-            locationViewModel.setTurnByTurnScreenOffIntervalOverride(
-                intervalMs = adaptiveTurnByTurnScreenOffIntervalMs,
-            )
-        }
-        DisposableEffect(locationViewModel) {
-            onDispose {
-                locationViewModel.setTurnByTurnScreenOffIntervalOverride(intervalMs = null)
-            }
-        }
-
-        LaunchedEffect(
-            guidanceRuntime.state,
-            turnByTurnGuidancePaused,
-            turnByTurnGuidanceSession?.trackId,
-            turnByTurnGuidanceSession?.trackTitle,
-            traceRecordingState.active,
-            traceRecordingState.paused,
-            traceRecordingState.distanceMeters,
-            traceRecordingState.startedAtMillis,
-            traceRecordingState.pausedAtMillis,
-            traceRecordingState.accumulatedPausedMillis,
-            traceRecordingState.externalSpeedMps,
-            traceRecordingState.latestLivePoint,
-        ) {
-            activeHikePublisher.publish(
-                if (guidanceRuntime.state.active || turnByTurnGuidancePaused) {
-                    guidanceRuntime.state.toActiveHikeSnapshot(
-                        routeId = turnByTurnGuidanceSession?.trackId,
-                        paused = turnByTurnGuidancePaused,
-                        pausedRouteTitle = turnByTurnGuidanceSession?.trackTitle,
-                    )
-                } else if (traceRecordingState.active) {
-                    traceRecordingViewModel.uiState.value.toActiveHikeSnapshot()
-                } else {
-                    guidanceRuntime.state.toActiveHikeSnapshot(
-                        routeId = null,
-                        paused = false,
-                        pausedRouteTitle = null,
-                    )
-                },
-                recording = traceRecordingViewModel.uiState.value,
-            )
-        }
+        NavigateGuidanceSideEffects(
+            locationViewModel = locationViewModel,
+            traceRecordingViewModel = traceRecordingViewModel,
+            activeHikePublisher = activeHikePublisher,
+            guidanceState = guidanceRuntime.state,
+            turnByTurnGuidanceSession = turnByTurnGuidanceSession,
+            activeTurnByTurnGuidanceSession = activeTurnByTurnGuidanceSession,
+            turnByTurnGuidancePaused = turnByTurnGuidancePaused,
+            turnByTurnScreenOffGpsIntervalSeconds = turnByTurnScreenOffGpsIntervalSeconds,
+            screenState = screenState,
+            rawCurrentLocation = rawCurrentLocation,
+            activityProfile = activityProfile,
+            traceRecordingState = traceRecordingState,
+        )
 
         LaunchedEffect(
             effectiveNavigationMarkerAnchorMode,
