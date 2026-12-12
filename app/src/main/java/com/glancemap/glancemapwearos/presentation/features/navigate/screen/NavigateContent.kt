@@ -361,32 +361,18 @@ internal fun NavigateContent(
         remember(mapView, crownZoomEnabled, crownZoomInverted, zoomMin, zoomMax) {
             CrownZoomCoalescer()
         }
-    var poiTapMarker by remember { mutableStateOf<PoiOverlayMarker?>(null) }
-    var poiTapPopup by remember { mutableStateOf<PoiTapPopupContent?>(null) }
-    var poiTapPopupExpanded by remember { mutableStateOf(false) }
-    var poiTapPopupScrollInProgress by remember { mutableStateOf(false) }
+    val poiTapPopupState = rememberNavigatePoiTapPopupState()
     var routeToolOverlayRevision by remember { mutableIntStateOf(0) }
     var pendingDoubleTapPanningCheck by remember { mutableStateOf(false) }
     val panTelemetry = remember(mapView) { NavigatePanTelemetry() }
-    val latestPoiTapPopupScrollInProgress = rememberUpdatedState(poiTapPopupScrollInProgress)
 
-    LaunchedEffect(poiFocusTarget) {
-        val target = poiFocusTarget ?: return@LaunchedEffect
-        val marker =
-            PoiOverlayMarker(
-                key = "focus:${target.lat},${target.lon}:${target.label.orEmpty()}",
-                lat = target.lat,
-                lon = target.lon,
-                label = target.label,
-                type = target.type,
-                details = target.details,
-            )
-        poiTapMarker = marker
-        poiTapPopup = buildPoiTapPopupContent(marker, isMetric = isMetric, resources = resources)
-        poiTapPopupExpanded = false
-        poiTapPopupScrollInProgress = false
-        onPoiFocusTargetConsumed()
-    }
+    NavigatePoiFocusTargetEffect(
+        state = poiTapPopupState,
+        poiFocusTarget = poiFocusTarget,
+        isMetric = isMetric,
+        resources = resources,
+        onPoiFocusTargetConsumed = onPoiFocusTargetConsumed,
+    )
 
     LaunchedEffect(reshapePreviewInspectMode, reshapePreviewPoints, mapView, zoomMin, zoomMax) {
         val currentMapView = mapView ?: return@LaunchedEffect
@@ -587,10 +573,10 @@ internal fun NavigateContent(
                             ) ?: return false
 
                         triggerHaptic()
-                        poiTapMarker = tappedPoi
-                        poiTapPopup = buildPoiTapPopupContent(tappedPoi, isMetric = isMetric, resources = resources)
-                        poiTapPopupExpanded = false
-                        poiTapPopupScrollInProgress = false
+                        poiTapPopupState.show(
+                            tappedPoi,
+                            buildPoiTapPopupContent(tappedPoi, isMetric = isMetric, resources = resources),
+                        )
                         return true
                     }
 
@@ -808,28 +794,13 @@ internal fun NavigateContent(
         }
     }
 
-    LaunchedEffect(poiTapPopup, poiTapPopupExpanded, poiPopupTimeoutSeconds, poiPopupManualCloseOnly) {
-        if (poiTapPopup == null || poiPopupManualCloseOnly) return@LaunchedEffect
-        var remainingMs = poiPopupTimeoutSeconds.coerceAtLeast(1) * 1_000L
-        while (remainingMs > 0L) {
-            val tickMs = minOf(100L, remainingMs)
-            delay(tickMs)
-            if (!latestPoiTapPopupScrollInProgress.value) {
-                remainingMs -= tickMs
-            }
-        }
-        poiTapMarker = null
-        poiTapPopup = null
-        poiTapPopupExpanded = false
-        poiTapPopupScrollInProgress = false
-    }
+    NavigatePoiTapPopupTimeoutEffect(
+        state = poiTapPopupState,
+        poiPopupTimeoutSeconds = poiPopupTimeoutSeconds,
+        poiPopupManualCloseOnly = poiPopupManualCloseOnly,
+    )
 
-    val poiTapMessage =
-        when {
-            poiTapPopup == null -> null
-            poiTapPopupExpanded -> poiTapPopup?.expandedText ?: poiTapPopup?.compactText
-            else -> poiTapPopup?.compactText
-        }
+    val poiTapMessage = poiTapPopupState.message
     val expandedMapSurfaceHeightPx =
         navigationMarkerMapSurfaceHeightPx(
             visibleHeightPx = visibleMapSizePx.height,
@@ -1282,30 +1253,18 @@ internal fun NavigateContent(
                         showScaleBar = showScaleBar,
                         zoomScaleBarWidth = zoomScaleBarWidth,
                         poiTapMessage = poiTapMessage,
-                        poiTapCanExpand = poiTapPopup?.canExpand == true,
-                        poiTapCanCreateGpx = poiTapMarker != null,
-                        poiTapExpanded = poiTapPopupExpanded,
-                        onPoiTapExpandToggle = {
-                            poiTapPopupExpanded = !poiTapPopupExpanded
-                        },
+                        poiTapCanExpand = poiTapPopupState.canExpand,
+                        poiTapCanCreateGpx = poiTapPopupState.canCreateGpx,
+                        poiTapExpanded = poiTapPopupState.expanded,
+                        onPoiTapExpandToggle = poiTapPopupState::toggleExpanded,
                         onPoiTapCreateGpx = {
-                            poiTapMarker?.let { marker ->
+                            poiTapPopupState.marker?.let { marker ->
                                 onPoiTapCreateGpx(marker)
-                                poiTapMarker = null
-                                poiTapPopup = null
-                                poiTapPopupExpanded = false
-                                poiTapPopupScrollInProgress = false
+                                poiTapPopupState.dismiss()
                             }
                         },
-                        onPoiTapDismiss = {
-                            poiTapMarker = null
-                            poiTapPopup = null
-                            poiTapPopupExpanded = false
-                            poiTapPopupScrollInProgress = false
-                        },
-                        onPoiTapScrollInProgressChanged = { isScrolling ->
-                            poiTapPopupScrollInProgress = isScrolling
-                        },
+                        onPoiTapDismiss = poiTapPopupState::dismiss,
+                        onPoiTapScrollInProgressChanged = poiTapPopupState::onScrollInProgressChanged,
                         onMenuClick = onMenuClick,
                         sideButtonEdgePadding = sideButtonEdgePadding,
                         sideButtonSize = sideButtonSize,
