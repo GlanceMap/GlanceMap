@@ -19,4 +19,5 @@
     <string name="map_layer_picker_search_compare">Cerca mappe da confrontare</string>
     <string name="map_layer_picker_group_offline">Offline</string>
     <string name="map_layer_picker_group_online">Online</string>
+    <string name="map_layer_picker_imagery_date_unknown">"Data delle immagini non disponibile · online"</string>
 </resources>

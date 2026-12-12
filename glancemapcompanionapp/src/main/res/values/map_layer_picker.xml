@@ -11,4 +11,5 @@
     <string name="map_layer_picker_group_online">Online</string>
     <string name="map_layer_picker_no_match">No maps match your search.</string>
     <string name="map_layer_picker_no_offline">No offline maps yet. Add them from the Library.</string>
+    <string name="map_layer_picker_imagery_date_unknown">Imagery date unavailable · Online</string>
 </resources>

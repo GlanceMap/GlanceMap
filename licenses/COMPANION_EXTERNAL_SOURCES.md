@@ -81,7 +81,17 @@ This file lists third-party websites and APIs used by the companion app for down
   to a route-rendering or tracking service. Map tile requests disclose the viewed area,
   like the app's other online maps.
 
-## 8) Transparency note
+## 8) Optional live map conditions
+
+- NOAA/NWS MRMS base reflectivity for the contiguous US:
+  https://opengeo.ncep.noaa.gov/geoserver/index.html and https://www.weather.gov/disclaimer
+- NASA GIBS VIIRS NOAA-20 thermal anomalies:
+  https://nasa-gibs.github.io/gibs-api-docs/ and
+  https://www.earthdata.nasa.gov/data/near-real-time-data/about-lance/disclaimer
+- Both layers are user-selected, online-only context. Coverage and data delivery
+  may be incomplete; neither layer establishes safety or a fire perimeter.
+
+## 9) Transparency note
 
 - These sources are external to GlanceMap.
 - File availability, file quality, service uptime, and legal terms are controlled by each provider.

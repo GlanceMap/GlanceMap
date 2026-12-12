@@ -1,0 +1,11 @@
+<resources>
+    <string name="map_conditions_title">"Bieżące warunki · online"</string>
+    <string name="map_conditions_off">"Wyłączone"</string>
+    <string name="map_conditions_radar">"Radar · USA"</string>
+    <string name="map_conditions_fire">"Termiczne punkty gorące"</string>
+    <string name="map_conditions_unsupported">"Warunki wymagają bazowej mapy 2D online. Mapy offline i 3D nie są obsługiwane."</string>
+    <string name="map_conditions_offline">"Offline: bieżące warunki są niedostępne."</string>
+    <string name="map_conditions_unavailable">"Warunki są niedostępne lub ładowane. Próba zostanie ponowiona automatycznie."</string>
+    <string name="map_conditions_radar_status">"Żądany obraz radarowy NWS %1$s (UTC) · kontynentalne USA. Zasięg i dostarczanie kafelków mogą być niepełne; pusty obszar nie oznacza braku opadów. Porównanie map może zasłonić tę warstwę."</string>
+    <string name="map_conditions_fire_status">"NASA VIIRS NOAA-20 · żądany dzień UTC %1$s. Zasięg zależy od przelotu satelity; obszary polarne są niedostępne. Punkty gorące są opóźnione i niepełne, nie są granicami pożaru; pusty obszar nie oznacza bezpieczeństwa. Porównanie map może zasłonić tę warstwę."</string>
+</resources>

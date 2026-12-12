@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_conditions_title">Live conditions · online</string>
+    <string name="map_conditions_off">Off</string>
+    <string name="map_conditions_radar">Radar · US</string>
+    <string name="map_conditions_fire">Thermal hotspots</string>
+    <string name="map_conditions_unsupported">Conditions require a 2D online base map. Offline and 3D maps are not supported.</string>
+    <string name="map_conditions_offline">Offline: live conditions are unavailable.</string>
+    <string name="map_conditions_unavailable">Conditions unavailable or loading. Retrying automatically.</string>
+    <string name="map_conditions_radar_status">NWS requested radar frame %1$s (UTC) · contiguous US. Coverage and tile delivery can be incomplete; blank does not mean dry. Map comparison can hide this layer.</string>
+    <string name="map_conditions_fire_status">NASA VIIRS NOAA-20 · requested UTC day %1$s. Coverage varies by satellite pass; polar areas are unavailable. Hotspots are delayed and incomplete, not fire perimeters; blank does not mean safe. Map comparison can hide this layer.</string>
+</resources>

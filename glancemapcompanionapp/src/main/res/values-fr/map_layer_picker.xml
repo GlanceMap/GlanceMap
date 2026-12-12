@@ -10,4 +10,5 @@
     <string name="map_layer_picker_search_compare">Rechercher des cartes à comparer</string>
     <string name="map_layer_picker_group_offline">Hors ligne</string>
     <string name="map_layer_picker_group_online">En ligne</string>
+    <string name="map_layer_picker_imagery_date_unknown">"Date des images indisponible · en ligne"</string>
 </resources>

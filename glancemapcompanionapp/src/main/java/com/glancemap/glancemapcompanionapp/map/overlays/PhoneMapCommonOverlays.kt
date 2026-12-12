@@ -8,6 +8,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.gpxopen.PhoneGpxOpenPreviewCard
+import com.glancemap.glancemapcompanionapp.map.conditions.PhoneConditionsStatus
+import com.glancemap.glancemapcompanionapp.map.conditions.phoneConditionsAttribution
 import com.glancemap.glancemapcompanionapp.map.controls.MapControls
 import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapAttribution
 import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapControlsActions
@@ -59,12 +61,19 @@ internal fun BoxScope.PhoneMapCommonOverlays(
     MapControls(state.controls, actions.controls)
     afterControls()
     PhoneMapAttribution(
-        state.attributions,
+        state.attributions + listOfNotNull(phoneConditionsAttribution()),
         modifier =
             Modifier
                 .align(Alignment.TopCenter)
                 .statusBarsPadding()
                 .padding(start = 8.dp, end = 8.dp, top = 2.dp),
+    )
+    PhoneConditionsStatus(
+        modifier =
+            Modifier
+                .align(Alignment.TopCenter)
+                .statusBarsPadding()
+                .padding(top = 72.dp, start = 48.dp, end = 48.dp),
     )
     val controls = state.controls
     // Full screen hides the search bar and its scale, unless kept or a search is open.

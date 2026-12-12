@@ -16,6 +16,10 @@ visibility, selection, and settings actions.
 
 From top to bottom (`PhoneLayerPanel.kt`):
 
+Between the shortcuts and map row, **Live conditions** selects Off, US radar or
+NASA thermal hotspots. These are online-only on the 2D online base map; see
+`live-conditions-investigation.md` for timestamps, coverage and limitations.
+
 1. **Shortcuts** (`PhoneLayerDisplayControls.kt`): a 4-column grid of map display toggles
    (live elevation, live distance, live routing and measure, then 3D terrain, slope, night and 3D buildings).
    Labels shrink to stay whole. Night and slope
@@ -59,6 +63,10 @@ While comparing, the Map row becomes a **Compare** card with an **A · Base map*
 **B · Compare with** row, swap and clear. Clearing keeps the last blend value.
 
 ## Map picker
+
+Satellite and aerial entries say that their imagery date is unavailable and that
+the source is online. The catalog does not obtain an acquisition date, and an
+incidental tile cache hit does not establish offline coverage.
 
 Tapping a map row opens a sheet with no title: a compact search pill on top, then two tabs,
 **Offline n** and **Online n**, so offline and online maps never share a list. The search hint

@@ -23,6 +23,17 @@ internal data class LayerMapChoice(
     val detail: String = "",
 )
 
+internal fun PhoneOnlineMapSource.isAerialImagery(): Boolean =
+    when (this) {
+        PhoneOnlineMapSource.SATELLITE,
+        PhoneOnlineMapSource.IGN_ORTHOPHOTO,
+        PhoneOnlineMapSource.SWISS_IMAGE,
+        PhoneOnlineMapSource.USGS_IMAGERY,
+        PhoneOnlineMapSource.ESRI_WORLD_IMAGERY,
+        -> true
+        else -> false
+    }
+
 /** Preserve offline ordering while presenting online maps in the user's settings order. */
 internal fun List<LayerMapChoice>.inOnlineSourceOrder(sources: List<PhoneOnlineMapSource>): List<LayerMapChoice> =
     sortedBy { choice ->
@@ -75,6 +86,7 @@ internal fun layerMapChoices(
     val selected = layerSelected(state, role)
     val sameMapLabel = stringResource(R.string.map_layer_same_map_theme)
     val themeSummary = layerThemeSummary(state, role)
+    val imageryDetail = stringResource(R.string.map_layer_picker_imagery_date_unknown)
     val layers =
         if (role == LayerMapRole.BASE) {
             phoneLayerQuickMaps(
@@ -102,7 +114,12 @@ internal fun layerMapChoices(
         LayerMapChoice(
             layer = layer,
             label = if (sameMap) sameMapLabel else comparisonLayerLabel(layer),
-            detail = if (layer == selected && layer is PhoneMapComparisonLayer.Offline) themeSummary else "",
+            detail =
+                when {
+                    layer == selected && layer is PhoneMapComparisonLayer.Offline -> themeSummary
+                    layer is PhoneMapComparisonLayer.Online && layer.source.isAerialImagery() -> imageryDetail
+                    else -> ""
+                },
         )
     }
 }

@@ -99,6 +99,15 @@ tracking or recording. Weather is requested only after you choose to load,
 select, or refresh it. Current location acquisition stops when you leave the
 weather page or the app goes into the background.
 
+When you select a live conditions layer on the companion map, the app requests
+radar frames from NOAA/NWS or thermal-anomaly imagery from NASA GIBS. Tile
+requests include the viewed map area and the selected frame or UTC day. Each
+layer also requests service metadata without a map position. The app stops refreshing
+when the map is hidden, the app is backgrounded, or the layer is turned off;
+requests already in flight may finish. These layers require an internet
+connection and are not offered as offline downloads; recently viewed tiles may
+remain in the map renderer's cache.
+
 As with normal internet requests, those providers may also receive standard
 request metadata such as your IP address, request time, and user-agent or
 similar connection information.
@@ -109,6 +118,8 @@ The experimental 3D terrain view renders local elevation data, visible tracks an
 
 Providers used by the current app configuration include:
 
+- `opengeo.ncep.noaa.gov` (optional radar layer)
+- `gibs.earthdata.nasa.gov` (optional thermal-anomaly layer)
 - `photon.komoot.io` (online place search)
 - `data.geopf.fr` (French postal-address search)
 - `refuges.info`

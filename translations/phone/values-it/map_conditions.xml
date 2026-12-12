@@ -1,0 +1,11 @@
+<resources>
+    <string name="map_conditions_title">"Condizioni attuali · online"</string>
+    <string name="map_conditions_off">"Disattivato"</string>
+    <string name="map_conditions_radar">"Radar · USA"</string>
+    <string name="map_conditions_fire">"Punti caldi termici"</string>
+    <string name="map_conditions_unsupported">"Le condizioni richiedono una mappa base 2D online. Le mappe offline e 3D non sono supportate."</string>
+    <string name="map_conditions_offline">"Offline: le condizioni attuali non sono disponibili."</string>
+    <string name="map_conditions_unavailable">"Condizioni non disponibili o in caricamento. Nuovo tentativo automatico."</string>
+    <string name="map_conditions_radar_status">"Immagine radar NWS richiesta %1$s (UTC) · Stati Uniti continentali. Copertura e ricezione delle tessere possono essere incomplete; un'area vuota non significa assenza di pioggia. Il confronto delle mappe può coprire questo livello."</string>
+    <string name="map_conditions_fire_status">"NASA VIIRS NOAA-20 · giorno UTC richiesto %1$s. La copertura varia in base al passaggio del satellite; le aree polari non sono disponibili. I punti caldi sono ritardati e incompleti, non perimetri d'incendio; un'area vuota non indica sicurezza. Il confronto delle mappe può coprire questo livello."</string>
+</resources>

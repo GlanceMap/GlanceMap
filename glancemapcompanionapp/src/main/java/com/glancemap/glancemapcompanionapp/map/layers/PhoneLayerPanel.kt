@@ -42,6 +42,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.conditions.PhoneConditionsPicker
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeCatalog
 import com.glancemap.glancemapcompanionapp.map.online.PhoneOnlineMapPreview
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsLayerActions
@@ -80,6 +81,7 @@ internal fun MapToolsLayerPanel(
             onSettings = actions.onMapSettingsChanged,
             onPreferencesChanged = actions.onLayerPreferencesChanged,
         )
+        PhoneConditionsPicker()
         if (state.comparison.layer == null) {
             LayerMapSlot(
                 state,

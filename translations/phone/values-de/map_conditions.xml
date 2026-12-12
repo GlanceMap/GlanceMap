@@ -1,0 +1,11 @@
+<resources>
+    <string name="map_conditions_title">"Aktuelle Bedingungen · online"</string>
+    <string name="map_conditions_off">"Aus"</string>
+    <string name="map_conditions_radar">"Radar · USA"</string>
+    <string name="map_conditions_fire">"Thermische Hotspots"</string>
+    <string name="map_conditions_unsupported">"Bedingungen erfordern eine 2D-Online-Basiskarte. Offline- und 3D-Karten werden nicht unterstützt."</string>
+    <string name="map_conditions_offline">"Offline: Aktuelle Bedingungen sind nicht verfügbar."</string>
+    <string name="map_conditions_unavailable">"Bedingungen nicht verfügbar oder werden geladen. Erneuter Versuch erfolgt automatisch."</string>
+    <string name="map_conditions_radar_status">"Angefordertes NWS-Radarbild %1$s (UTC) · zusammenhängende USA. Abdeckung und Kachellieferung können unvollständig sein; leere Bereiche bedeuten nicht, dass es trocken ist. Der Kartenvergleich kann diese Ebene verdecken."</string>
+    <string name="map_conditions_fire_status">"NASA VIIRS NOAA-20 · angeforderter UTC-Tag %1$s. Die Abdeckung variiert je nach Satellitenüberflug; Polargebiete sind nicht verfügbar. Hotspots sind verzögert und unvollständig, keine Feuergrenzen; leere Bereiche bedeuten keine Sicherheit. Der Kartenvergleich kann diese Ebene verdecken."</string>
+</resources>
