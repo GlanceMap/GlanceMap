@@ -13,6 +13,8 @@ python3 scripts/check-viewmodel-factories.py
   :glancemapcompanionapp:compileDebugAndroidTestKotlin \
   :app:testDebugUnitTest \
   :glancemapcompanionapp:testDebugUnitTest \
+  :trailcore:test \
+  :transfercontract:test \
   :app:lintDebug \
   :glancemapcompanionapp:lintDebug
 
