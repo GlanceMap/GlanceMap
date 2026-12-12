@@ -172,7 +172,8 @@ internal class PhoneCompassSensorSource(
         }
         PhoneDebugCapture.log(
             PHONE_COMPASS_DIAGNOSTICS_TAG,
-            "event=phone_compass_started provider=$providerMode requestedSource=$headingSourceMode",
+            "event=phone_compass_started requestedProvider=$providerMode requestedSource=$headingSourceMode " +
+                "pipeline=$activePipeline",
         )
         recordDiagnostics()
     }

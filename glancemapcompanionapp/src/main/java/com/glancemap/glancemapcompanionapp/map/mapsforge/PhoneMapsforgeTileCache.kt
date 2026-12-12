@@ -2,6 +2,7 @@ package com.glancemap.glancemapcompanionapp.map.mapsforge
 
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMapRendererRole
 import org.mapsforge.core.graphics.TileBitmap
+import org.mapsforge.map.layer.cache.InMemoryTileCache
 import org.mapsforge.map.layer.cache.TileCache
 import org.mapsforge.map.layer.cache.TwoLevelTileCache
 import org.mapsforge.map.layer.queue.Job
@@ -28,6 +29,18 @@ private const val PHONE_MAP_CONSTRAINED_MAX_HEAP_BYTES = 160L * 1024L * 1024L
 private const val PHONE_MAP_SCREENS_RETAINED = 2
 private const val PHONE_MAP_SCREEN_FLOOR_CAP_BYTES = 64L * 1024L * 1024L
 
+/**
+ * Tile bitmaps live in native memory on every supported Android version (API 26+), so the Java heap
+ * says little about what the device can hold. With its total RAM known, a regular phone keeps this
+ * many screens: about the levels of a zoom out and back in. Two screens on a Galaxy S8 Active (4 GB)
+ * meant every return to an earlier zoom decoded its tiles from disk on the draw thread. The pixels are
+ * limited to [PHONE_MAP_RAM_SHARE] of total RAM and [PHONE_MAP_RAM_FLOOR_CAP_BYTES], and never to less
+ * than the two-screen floor. Memory pressure drops the cache back to that floor.
+ */
+private const val PHONE_MAP_SCREENS_RETAINED_WITH_RAM = 6
+private const val PHONE_MAP_RAM_SHARE = 1.0 / 32.0
+private const val PHONE_MAP_RAM_FLOOR_CAP_BYTES = 96L * 1024L * 1024L
+
 internal data class PhoneMapsforgeTileCacheConfig(
     val firstLevelTiles: Int,
     val memoryBudgetBytes: Long,
@@ -35,6 +48,9 @@ internal data class PhoneMapsforgeTileCacheConfig(
     val tileSizePx: Int,
     val bytesPerPixel: Int,
     val tilesPerScreen: Int = 0,
+    /** First-level capacity after memory pressure: the two-screen floor without the RAM-based share. */
+    val pressureFirstLevelTiles: Int = firstLevelTiles,
+    val totalRamBytes: Long = 0L,
 ) {
     val estimatedFirstLevelBitmapBytes: Long
         get() = phoneMapsforgeEstimatedFirstLevelBitmapBytes(tileSizePx, bytesPerPixel, firstLevelTiles)
@@ -56,15 +72,36 @@ internal fun phoneMapsforgeEstimatedFirstLevelBitmapBytes(
     return Math.multiplyExact(tileBytes, firstLevelCapacity.toLong())
 }
 
+/** What the device reports about its memory; [totalRamBytes] is 0 when unknown. */
+internal data class PhoneMapsforgeDeviceMemory(
+    val memoryClassMb: Int,
+    val maxHeapBytes: Long,
+    val totalRamBytes: Long = 0L,
+)
+
 internal fun phoneMapsforgeTileCacheConfig(
     tileSize: Int,
     bytesPerPixel: Int,
     memoryClassMb: Int,
     maxHeapBytes: Long,
     tilesPerScreen: Int = 0,
+): PhoneMapsforgeTileCacheConfig =
+    phoneMapsforgeTileCacheConfig(
+        tileSize,
+        bytesPerPixel,
+        PhoneMapsforgeDeviceMemory(memoryClassMb, maxHeapBytes),
+        tilesPerScreen,
+    )
+
+internal fun phoneMapsforgeTileCacheConfig(
+    tileSize: Int,
+    bytesPerPixel: Int,
+    memory: PhoneMapsforgeDeviceMemory,
+    tilesPerScreen: Int = 0,
 ): PhoneMapsforgeTileCacheConfig {
     require(tileSize > 0 && bytesPerPixel > 0) { "Tile and pixel sizes must be positive." }
     require(tilesPerScreen >= 0) { "Tiles per screen must not be negative." }
+    val (memoryClassMb, maxHeapBytes, totalRamBytes) = memory
     val constrained =
         (memoryClassMb in 1..PHONE_MAP_CONSTRAINED_MEMORY_CLASS_MB) ||
             maxHeapBytes <= PHONE_MAP_CONSTRAINED_MAX_HEAP_BYTES
@@ -90,15 +127,25 @@ internal fun phoneMapsforgeTileCacheConfig(
     require(tileBytes in 1..budget) { "A map tile must fit within the cache memory budget." }
     val heapTiles = budget / tileBytes
     // Constrained devices keep the heap-fraction budget only; the floor would outgrow it there.
-    val screenFloorTiles =
+    val twoScreenTiles =
         if (constrained) {
             0L
         } else {
-            min(
-                tilesPerScreen.toLong() * PHONE_MAP_SCREENS_RETAINED,
-                PHONE_MAP_SCREEN_FLOOR_CAP_BYTES / tileBytes,
+            phoneMapScreenTiles(tilesPerScreen, PHONE_MAP_SCREENS_RETAINED, PHONE_MAP_SCREEN_FLOOR_CAP_BYTES, tileBytes)
+        }
+    val ramScreenTiles =
+        if (constrained || totalRamBytes <= 0L) {
+            0L
+        } else {
+            val ramCap = min((totalRamBytes * PHONE_MAP_RAM_SHARE).toLong(), PHONE_MAP_RAM_FLOOR_CAP_BYTES)
+            phoneMapScreenTiles(
+                tilesPerScreen,
+                PHONE_MAP_SCREENS_RETAINED_WITH_RAM,
+                maxOf(ramCap, PHONE_MAP_SCREEN_FLOOR_CAP_BYTES),
+                tileBytes,
             )
         }
+    val screenFloorTiles = maxOf(twoScreenTiles, ramScreenTiles)
     val calculated = maxOf(heapTiles, screenFloorTiles).coerceAtMost(maximum.toLong()).toInt()
     return PhoneMapsforgeTileCacheConfig(
         firstLevelTiles = calculated,
@@ -107,8 +154,17 @@ internal fun phoneMapsforgeTileCacheConfig(
         tileSizePx = tileSize,
         bytesPerPixel = bytesPerPixel,
         tilesPerScreen = tilesPerScreen,
+        pressureFirstLevelTiles = maxOf(heapTiles, twoScreenTiles).coerceAtMost(calculated.toLong()).toInt(),
+        totalRamBytes = totalRamBytes,
     )
 }
+
+private fun phoneMapScreenTiles(
+    tilesPerScreen: Int,
+    screens: Int,
+    pixelCapBytes: Long,
+    tileBytes: Long,
+): Long = min(tilesPerScreen.toLong() * screens, pixelCapBytes / tileBytes)
 
 /** Reads disk-backed visible tiles even when the memory budget cannot retain the full working set. */
 internal class PhoneMapsforgeTileCache(
@@ -192,6 +248,16 @@ internal class PhoneMapsforgeTileCache(
                 diskFallbackFailures.incrementAndGet()
             }
         }
+
+    /**
+     * Lowers the memory level to [tiles], evicting the least recently drawn tiles; they stay in the disk
+     * bucket. Returns the capacity before, or null when nothing changed.
+     */
+    fun shrinkFirstLevel(tiles: Int): Int? {
+        val memory = (firstLevelTileCache as? InMemoryTileCache)?.takeUnless { destroyed.get() }
+        val before = memory?.capacity ?: return null
+        return before.takeIf { tiles < it }?.also { memory.capacity = tiles }
+    }
 
     override fun destroy() {
         if (!destroyed.compareAndSet(false, true)) return

@@ -29,7 +29,7 @@ internal data class PhoneCompassDiagnosticsSnapshot(
         buildString {
             appendLine("Compass")
             appendLine("Active: $started")
-            appendLine("Provider: $providerMode")
+            appendLine("Requested provider: $providerMode")
             appendLine("Requested source: $headingSourceMode")
             appendLine("Pipeline: $activePipeline")
             appendLine("Rotation vector available: $rotationVectorAvailable")

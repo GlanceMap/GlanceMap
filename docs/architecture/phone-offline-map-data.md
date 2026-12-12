@@ -93,7 +93,10 @@ Debug captures record, per renderer:
   carries `first` (the first viewport after opening), `fillMs` (from first draw, or from
   the first sample with a missing tile), `visible`, `drawableAtStart`, and the cache
   counters `renderedTiles`, `diskReads` and `diskReadFailures`. Coverage is sampled on
-  every draw while a fill is timed.
+  every draw while a fill is timed. When the map stops rendering mid-fill (the app goes
+  to the background or the surface is hidden), that fill is dropped instead of being
+  timed across the pause. If tiles are still missing on return, a new fill is timed from
+  then and logged with `afterPause=true`; otherwise `afterPause=false`.
 - `tile_cache_retention` with bucket count and bytes before cleanup, deleted buckets,
   and bytes after.
 
@@ -112,12 +115,20 @@ so rotation keeps full coverage, and the same view needs 9–16 tiles. Less of t
 beyond the screen edge is rendered ahead of a pan. The `mapview_render_ready` event
 logs the `overdraw` in use.
 
-Re-adding a tile job that Mapsforge already holds does not make it reschedule its
-queue. After a zoom, tiles of the previous level could keep their priority over the
-tiles on screen. As on the watch, the phone tile layer requeues one waiting job when
-the drawn zoom changes, which forces a reschedule, and logs
-`tile_queue_reprioritized fromZoom toZoom pendingJobs`. `viewport_tiles_complete`
-also reports `renderedDuringFill` and `tilesPerSec` for device comparisons.
+Mapsforge never drops a waiting tile job: after a zoom it only lowers the priority of
+tiles of the previous levels, and its workers render them once the screen is done. A
+December 2026 capture on a Galaxy S8 Active zoomed from 15 out to 5 and back to 14; the
+queue grew to 82 jobs, and while zooming back in about 5 tiles finished in 6.5 s, as
+the workers spent seconds on each country-scale tile left behind. When the drawn zoom
+changes, the phone tile layer now takes every waiting job out of the queue and adds
+back only those of the new zoom level (`dropPhoneMapTileJobsOutsideZoom`); the next
+draw queues the visible tiles as before. Re-adding also makes Mapsforge reschedule the
+kept jobs for the new position, which the earlier one-job requeue was for. Tiles
+already being rendered cannot be stopped, so up to one tile per render thread still
+finishes after a zoom. The layer logs
+`tile_queue_reprioritized fromZoom toZoom pendingJobs droppedJobs keptJobs`.
+`viewport_tiles_complete` also reports `renderedDuringFill` and `tilesPerSec` for
+device comparisons. The watch renderer keeps the one-job requeue.
 
 ### Comparison rendering
 
@@ -149,6 +160,20 @@ axis (`phoneMapsforgeTilesPerScreen`): 25 tiles for 1080x2400 at 672 px. The dis
 used because the base layer can be prepared before the view is laid out. Constrained devices
 keep the heap budget only. `tile_cache_created` logs `tiles` and `tilesPerScreen`. "Configured
 cache memory budget bytes" in the runtime report includes the floor.
+
+Tile bitmaps live in native memory on every supported Android version (API 26+), so the Java
+heap does not limit them. When the device reports its total RAM, a regular phone keeps six
+screens instead (`PHONE_MAP_SCREENS_RETAINED_WITH_RAM`), about the levels of a zoom out and back
+in. Those pixels are limited to 1/32 of total RAM and 96 MiB, never below the 64 MiB two-screen
+cap, and the tile maximum of 256 still applies. A December 2026 capture on a Galaxy S8 Active
+(4 GB, 25 tiles of 512 px per screen) held 50 tiles, so returning to an earlier zoom decoded its
+tiles from disk on the draw thread; it now holds 150 (75 MiB). Constrained devices and an
+unknown RAM size keep the earlier capacity. `PhoneMapsforgeTileCacheMemoryPressure` drops the
+cache back to the two-screen capacity (`pressureFirstLevelTiles`) the first time Android reports
+memory running low in the foreground, the app reaches the background list, or `onLowMemory`;
+hiding the UI alone keeps it. The evicted tiles stay in the disk bucket. The cache stays at that
+size until the renderer creates a new one. `tile_cache_created` adds `pressureTiles` and
+`totalRamMb`, and a shrink logs `tile_cache_shrunk fromTiles toTiles reason`.
 
 `PhoneMapsforgeTileCacheRetention` registers live buckets and runs one low-priority
 cleanup per process, using the same limits as the watch renderer. It deletes buckets

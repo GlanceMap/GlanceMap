@@ -13,6 +13,7 @@ import com.glancemap.glancemapcompanionapp.refuges.readPoiSqliteViewport
 import com.glancemap.glancemapcompanionapp.refuges.readPoiSqliteViewportByIds
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -54,6 +55,8 @@ internal class PhoneMapPoiRepository(
             var failedSources = 0
             val perSourceLimit = max(MINIMUM_PER_SOURCE_LIMIT, limit / sources.size)
             for (source in sources) {
+                // A superseded query stops here instead of reading every remaining file before it is discarded.
+                ensureActive()
                 val remaining = limit - pois.size
                 if (remaining <= 0) break
                 queriedSources += 1
