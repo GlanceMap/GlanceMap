@@ -6,6 +6,7 @@ import android.graphics.Paint
 import android.graphics.Typeface
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -174,7 +175,7 @@ internal fun PhoneHikeGraph(
             val view = GraphView(zoom.window, axis, totalLabel)
             drawGraph(shown, shape.visibleIn(zoom.window), colors, view)
         }
-        PhoneHikeGraphFitButton(zoom, Modifier.align(Alignment.TopEnd).padding(top = PLOT_TOP))
+        PhoneHikeGraphFitButton(zoom, fitPlace())
         if (elevations.isEmpty()) {
             Text(
                 stringResource(R.string.hike_elevation_unavailable),
@@ -460,6 +461,13 @@ private val HOUR_BASELINE = 10.dp
 private val ICON_CENTER = 23.dp
 private val TEMPERATURE_BASELINE = 46.dp
 private val PLOT_TOP = 50.dp
+
+/** The fit button sits bottom left, above the distance axis (20 dp) and the lowest altitude label. */
+private val FIT_START = PHONE_HIKE_GRAPH_INSET_DP.dp
+private val FIT_BOTTOM = 34.dp
+
+private fun BoxScope.fitPlace() = Modifier.align(Alignment.BottomStart).padding(start = FIT_START, bottom = FIT_BOTTOM)
+
 private val GRAPH_HEIGHT = 206.dp
 
 private fun DrawScope.nativeText(

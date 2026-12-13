@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material3.Icon
@@ -145,7 +146,8 @@ internal fun TripOverviewProfile(
                 drawSelectedHighPoint(profile, window, selectedDayId, colors, text)
                 drawNightHandles(profile, window, drag, colors, dragLine)
             }
-            TripProfileFitButton(interaction, total, Modifier.align(Alignment.TopEnd))
+            // Above the lowest altitude label, which sits on the bottom guide at the left.
+            TripProfileFitButton(interaction, total, Modifier.align(Alignment.BottomStart).padding(bottom = 16.dp))
         }
         TripOverviewDayLabels(profile, interaction.window, selectedDayId, colors, text)
     }
