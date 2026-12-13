@@ -191,10 +191,10 @@ current follow mode. Active recording or guidance supplies fixes at its own cade
 the existing interval-based freshness window. GPS movements under 15 m reuse the current
 origin for that target. Leaving the map, turning GPS off, opening a competing map
 tool, starting a storage move, or changing the target cancels the old request. The preview
-tries installed routing packs for every target. Online fallback is a saved setting, off by default,
-in GPX creation settings (`PhoneGeneralSettingsPreferences.isLiveRouteOnlineFallbackEnabled`). When
-packs are missing, Online routing is enabled in Route Tools and the setting is off, the card explains
-what fallback sends and offers to enable it; the button turns the setting on and keeps it on. While it
+tries installed routing packs for every target. Going online uses the one Online routing switch in GPX
+creation settings, shared with GPX creation and off by default (`PhoneGeneralSettingsPreferences.isOnlineRoutingEnabled`;
+it replaced a separate live routing fallback switch). When packs are missing and the switch is off, the card
+explains what going online sends and offers to enable it; the button turns the switch on and keeps it on. While it
 is on, a missing pack extends the settle time to 2 seconds before the app sends the current GPS fix
 and pointer coordinates to BRouter, without asking again. Turning the setting off brings the offer
 back. Other local routing errors stay local.

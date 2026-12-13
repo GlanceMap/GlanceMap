@@ -52,12 +52,30 @@ internal class PhoneBRouterRoutePlanner(
             .build()
     }
 
+    /**
+     * Online routing off: the routing files on this phone. On: the same files first when they cover the route,
+     * with BRouter online as the fallback, otherwise BRouter online. Each request is logged for the capture.
+     */
     @Suppress("TooGenericExceptionCaught") // BRouter and the hosted endpoint expose varied failure types.
     suspend fun createRoute(request: BRouterRouteRequest): BRouterRouteOutput =
         withContext(Dispatchers.IO) {
             val online = settings.isOnlineRoutingEnabled()
+            val offlineFirst = online && phoneRoutingFilesCover(request, storage.routingDirectory())
+            val planned =
+                when {
+                    !online -> PhoneRoutingSource.OFFLINE
+                    offlineFirst -> PhoneRoutingSource.OFFLINE_THEN_ONLINE
+                    else -> PhoneRoutingSource.ONLINE
+                }
             try {
-                if (online) createOnlineRoute(request) else createOfflineRoute(request)
+                logPhoneRouting(request, planned) {
+                    when (planned) {
+                        PhoneRoutingSource.OFFLINE -> createOfflineRoute(request) to planned
+                        PhoneRoutingSource.ONLINE -> createOnlineRoute(request) to planned
+                        PhoneRoutingSource.OFFLINE_THEN_ONLINE ->
+                            routePhoneOfflineFirst({ createOfflineRoute(request) }, { createOnlineRoute(request) })
+                    }
+                }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {

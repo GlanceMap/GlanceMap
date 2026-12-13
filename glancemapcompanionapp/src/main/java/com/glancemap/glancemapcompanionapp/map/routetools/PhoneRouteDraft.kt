@@ -6,6 +6,7 @@ import com.glancemap.glancemapcompanionapp.map.poi.PHONE_ROUTE_TOOLS_MAX_CHAIN_P
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.profile.TrailPoint
 import com.glancemap.trailcore.routing.BRouterHikeProfileParams
+import com.glancemap.trailcore.routing.BRouterMissingRoutingDataException
 import com.glancemap.trailcore.routing.BRouterRoutePreset
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -41,6 +42,8 @@ internal data class PhoneRouteDraft(
     val summary: PhoneRouteSelectionPreview? = null,
     val isUpdating: Boolean = false,
     val error: String? = null,
+    /** The error came from routing files missing on this phone, so going online may route it. */
+    val missingRoutingData: Boolean = false,
 ) {
     val isReady: Boolean
         get() = legs.isNotEmpty() && legs.all { it != null } && summary != null && !isUpdating && error == null
@@ -139,7 +142,8 @@ internal class PhoneRouteDraftRouter(
                     ensureActive()
                     legInProgress = null
                     summary = null
-                    publish(isUpdating = false, error = errorMessage(error))
+                    val missingData = error.isMissingRoutingData()
+                    publish(isUpdating = false, error = errorMessage(error), missingData = missingData)
                 }
             }
     }
@@ -147,6 +151,7 @@ internal class PhoneRouteDraftRouter(
     private fun publish(
         isUpdating: Boolean,
         error: String? = null,
+        missingData: Boolean = false,
     ) {
         val current = request ?: return
         onChanged(
@@ -156,6 +161,7 @@ internal class PhoneRouteDraftRouter(
                 summary = summary,
                 isUpdating = isUpdating,
                 error = error,
+                missingRoutingData = missingData,
             ),
         )
     }
@@ -179,3 +185,9 @@ internal fun joinPhoneRouteSections(sections: List<List<TrailPoint>>): List<Trai
             }
         },
     )
+
+/** Offline routing found no routing file for part of the route; the planner wraps that error. */
+internal fun Throwable.isMissingRoutingData(): Boolean {
+    val causes = generateSequence(this) { it.cause }
+    return causes.any { it is BRouterMissingRoutingDataException }
+}
