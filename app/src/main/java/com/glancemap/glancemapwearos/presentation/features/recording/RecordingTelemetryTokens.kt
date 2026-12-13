@@ -4,14 +4,6 @@ import com.glancemap.glancemapwearos.presentation.features.recording.sensors.Rec
 
 // Diagnostics exports are parsed by these key names: keep every token and its formatting unchanged.
 
-/** Sensor callback counts since the session started, for the sensor token group. */
-internal data class RecordingSensorEventCounts(
-    val heartRate: Int,
-    val step: Int,
-    val cadence: Int,
-    val pressure: Int,
-)
-
 internal fun smartTrackTelemetryTokens(snapshot: RecordingSmartTrackTelemetrySnapshot): String {
     val policy = snapshot.accuracyPolicy
     return "smartTrackMotionEvaluatedFixCount=${snapshot.motionEvaluatedFixCount} " +

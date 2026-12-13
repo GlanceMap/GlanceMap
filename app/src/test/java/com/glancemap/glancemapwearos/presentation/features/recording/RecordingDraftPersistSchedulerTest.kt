@@ -3,13 +3,14 @@ package com.glancemap.glancemapwearos.presentation.features.recording
 import android.content.Context
 import android.content.ContextWrapper
 import com.glancemap.glancemapwearos.core.service.diagnostics.DebugTelemetry
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.withContext
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -26,6 +27,8 @@ class RecordingDraftPersistSchedulerTest {
     @get:Rule
     val tempFolder = TemporaryFolder()
 
+    // The scheduler's coroutines, so a wait can also require that none is mid-write.
+    private var schedulerJobs: Job? = null
     private var elapsedMillis = 1_000_000L
     private var state = recordingState(pointCount = 1)
 
@@ -111,18 +114,18 @@ class RecordingDraftPersistSchedulerTest {
             state = recordingState(pointCount = 2).copy(active = false)
             scheduler.persistNow(reason = "stop")
             awaitIo()
-            assertNull(withContext(Dispatchers.IO) { store.load() })
+            assertNull(runBlocking { store.load() })
 
             state = recordingState(pointCount = 2)
             scheduler.persistNow(reason = "start")
             awaitDraftPoints(store, 2)
             scheduler.clearAsync(reason = "user_discard")
-            awaitUntil("draft cleared") { withContext(Dispatchers.IO) { store.load() } == null }
+            awaitUntil("draft cleared") { runBlocking { store.load() } == null }
 
             scheduler.persistNow(reason = "resume")
             awaitDraftPoints(store, 2)
             scheduler.clearAfterSave()
-            assertNull(withContext(Dispatchers.IO) { store.load() })
+            assertNull(runBlocking { store.load() })
         }
 
     @Test
@@ -141,39 +144,44 @@ class RecordingDraftPersistSchedulerTest {
 
     private fun TestScope.scheduler(store: TraceRecordingDraftStore) =
         RecordingDraftPersistScheduler(
-            scope = backgroundScope,
+            scope =
+                CoroutineScope(
+                    backgroundScope.coroutineContext +
+                        Job(backgroundScope.coroutineContext[Job]).also { schedulerJobs = it },
+                ),
             draftStore = store,
             elapsedRealtimeMillis = { elapsedMillis },
             currentState = { state },
             lastUiAction = { "test" },
         )
 
-    private suspend fun loadedPoints(store: TraceRecordingDraftStore): Int? {
-        val draft = withContext(Dispatchers.IO) { store.load() }
-        return draft?.points?.size
-    }
+    private fun loadedPoints(store: TraceRecordingDraftStore): Int? = runBlocking { store.load() }?.points?.size
 
-    private suspend fun TestScope.awaitDraftPoints(
+    private fun TestScope.awaitDraftPoints(
         store: TraceRecordingDraftStore,
         count: Int,
     ) = awaitUntil("draft with $count points") { loadedPoints(store) == count }
 
-    private suspend fun TestScope.awaitIo() = awaitUntil("queued work") { true }
+    private fun TestScope.awaitIo() = awaitUntil("queued work", requireIdle = false) { true }
 
-    /** Hops to a real thread so IO the scheduler started can finish, then runs what it queued. No sleeps. */
-    private suspend fun TestScope.awaitUntil(
+    /**
+     * Lets IO the scheduler started finish, then runs what it queued. It blocks rather than suspends:
+     * a suspended test body lets runTest skip virtual time ahead and fire a throttled write early.
+     */
+    private fun TestScope.awaitUntil(
         what: String,
-        condition: suspend () -> Boolean,
+        requireIdle: Boolean = true,
+        condition: () -> Boolean,
     ) {
         val deadline = System.nanoTime() + AWAIT_TIMEOUT_NANOS
         runCurrent()
         repeat(SETTLE_HOPS) {
-            withContext(Dispatchers.IO) { Thread.yield() }
+            Thread.yield()
             runCurrent()
         }
-        while (!condition()) {
+        while (!condition() || (requireIdle && schedulerJobs?.children?.any { it.isActive } == true)) {
             assertTrue("Timed out waiting for $what", System.nanoTime() < deadline)
-            withContext(Dispatchers.IO) { Thread.yield() }
+            Thread.yield()
             runCurrent()
         }
     }
