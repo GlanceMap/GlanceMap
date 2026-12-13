@@ -1516,12 +1516,12 @@ class TraceRecordingViewModel(
                                 "continuityDistanceSuppressedM=" +
                                 continuityDistanceSuppressedMeters.formatTelemetry(1) +
                                 " " +
-                                smartTrackTelemetryTokens() + " " +
-                                recordingPointDensityTelemetryTokens() + " " +
+                                smartTrackTelemetryTokens(smartTrackTelemetry.snapshot()) + " " +
+                                recordingPointDensityTelemetryTokens(recordingPointDensityTelemetry.snapshot()) + " " +
                                 "confirmedReversals=$confirmedReversalCorrectionCount " +
                                 "segmentReason=${segmentStartReason ?: "na"} " +
                                 "hybridElevationPoints=$hybridElevationPointCount " +
-                                smartElevationTelemetryTokens()
+                                smartElevationTelemetryTokens(hybridElevationFilter.diagnostics())
                         },
                     )
                 }
@@ -3145,9 +3145,9 @@ class TraceRecordingViewModel(
             )
         val calories = displaySnapshot.calorieEstimate
         val sensorTokens = sensorTelemetryTokens(nowMillis)
-        val smartTrackTokens = smartTrackTelemetryTokens()
-        val smartElevationTokens = smartElevationTelemetryTokens()
-        val pointDensityTokens = recordingPointDensityTelemetryTokens()
+        val smartTrackTokens = smartTrackTelemetryTokens(smartTrackTelemetry.snapshot())
+        val smartElevationTokens = smartElevationTelemetryTokens(hybridElevationFilter.diagnostics())
+        val pointDensityTokens = recordingPointDensityTelemetryTokens(recordingPointDensityTelemetry.snapshot())
         val expectedPointCount = recordingPointCaptureExpectation.expectedPointCount(elapsedRealtimeNow())
         val averagePointIntervalMillis =
             if (state.points.size > 1) {
@@ -3242,71 +3242,6 @@ class TraceRecordingViewModel(
             "skippedUnusable=$skippedUnusableLocationCount"
     }
 
-    private fun smartTrackTelemetryTokens(): String {
-        val snapshot = smartTrackTelemetry.snapshot()
-        val policy = snapshot.accuracyPolicy
-        return "smartTrackMotionEvaluatedFixCount=${snapshot.motionEvaluatedFixCount} " +
-            "smartTrackAcceptedReportedSpeedCount=${snapshot.acceptedReportedSpeedCount} " +
-            "smartTrackAcceptedSensorCount=${snapshot.acceptedSensorCount} " +
-            "smartTrackAcceptedConfirmedSlowCount=${snapshot.acceptedConfirmedSlowCount} " +
-            "smartTrackAcceptedDelayedDeliveryRecoveryCount=${snapshot.acceptedDelayedDeliveryRecoveryCount} " +
-            "smartTrackSuppressedStationaryCount=${snapshot.suppressedStationaryCount} " +
-            "smartTrackSuppressedStepStillnessCount=${snapshot.suppressedStepStillnessCount} " +
-            "smartTrackHeldSlowCount=${snapshot.heldSlowCount} " +
-            "smartTrackSegmentStartBypassCount=${snapshot.segmentStartBypassCount} " +
-            "smartTrackStepMotionEvidenceCount=${snapshot.stepMotionEvidenceCount} " +
-            "smartTrackCadenceMotionEvidenceCount=${snapshot.cadenceMotionEvidenceCount} " +
-            "smartTrackSpeedAboveThresholdCount=${snapshot.speedAboveThresholdCount} " +
-            "smartTrackCredibleSpeedCount=${snapshot.credibleSpeedCount} " +
-            "smartTrackNoMotionSensorDataCount=${snapshot.noMotionSensorDataCount} " +
-            "smartTrackStationaryRadiusSampleCount=${snapshot.stationaryRadiusSampleCount} " +
-            "smartTrackStationaryRadiusAvgMeters=${
-                snapshot.stationaryRadiusAverageMeters?.formatTelemetry(2) ?: "na"
-            } " +
-            "smartTrackStationaryRadiusMaxMeters=${
-                snapshot.stationaryRadiusMaxMeters?.formatTelemetry(2) ?: "na"
-            } " +
-            "smartTrackNonAcceptedDisplacementSampleCount=${snapshot.nonAcceptedDisplacementSampleCount} " +
-            "smartTrackNonAcceptedDisplacementAvgMeters=${
-                snapshot.nonAcceptedDisplacementAverageMeters?.formatTelemetry(2) ?: "na"
-            } " +
-            "smartTrackNonAcceptedDisplacementMaxMeters=${
-                snapshot.nonAcceptedDisplacementMaxMeters?.formatTelemetry(2) ?: "na"
-            } " +
-            "smartTrackPoorAccuracyRejectedCount=${snapshot.poorAccuracyRejectedCount} " +
-            "smartTrackNonMonotonicRejectedCount=${snapshot.nonMonotonicRejectedCount} " +
-            "smartTrackImplausibleJumpHeldCount=${snapshot.implausibleJumpHeldCount} " +
-            "smartTrackConfirmedSustainedMovementCount=${snapshot.confirmedSustainedMovementCount} " +
-            "smartTrackAdaptiveAccuracyFixCount=${snapshot.adaptiveAccuracyFixCount} " +
-            "smartTrackAccuracyBaselineSampleCount=${policy?.sampleCount ?: -1} " +
-            "smartTrackAccuracyBaselineMedianMeters=${
-                policy?.baselineMedianMeters?.formatTelemetry(1) ?: "na"
-            } " +
-            "smartTrackAccuracyProfileLimitMeters=${policy?.profileLimitMeters?.formatTelemetry(1) ?: "na"} " +
-            "smartTrackAccuracyResolvedLimitMeters=${policy?.resolvedLimitMeters?.formatTelemetry(1) ?: "na"} " +
-            "smartTrackAdaptiveAccuracyLimitActive=${policy?.adaptiveLimitActive ?: "na"}"
-    }
-
-    private fun recordingPointDensityTelemetryTokens(): String {
-        val snapshot = recordingPointDensityTelemetry.snapshot()
-        return "locationCallbackReceivedCount=${snapshot.callbackReceivedCount} " +
-            "usableLocationCallbackCount=${snapshot.usableCallbackCount} " +
-            "smartTrackDecisionCount=${snapshot.smartTrackDecisionCount} " +
-            "storedPointCount=${snapshot.storedPointCount} " +
-            "movingExpectedStoredSampleCount=${snapshot.movingExpectedStoredSampleCount} " +
-            "movingStoredSampleCount=${snapshot.movingStoredSampleCount} " +
-            "movingStoredSampleCaptureRatePercent=${snapshot.movingStoredSampleCaptureRatePercent ?: "na"} " +
-            "movingGapCount=${snapshot.movingGapCount} " +
-            "movingGapMaxMs=${snapshot.movingGapMaxMs} " +
-            "movingGapEndpointDistanceMaxM=${snapshot.movingGapEndpointDistanceMaxM?.formatTelemetry(1) ?: "na"} " +
-            "stationaryGapCount=${snapshot.stationaryGapCount} " +
-            "stationaryGapMaxMs=${snapshot.stationaryGapMaxMs} " +
-            "slowMovementGapCount=${snapshot.slowMovementGapCount} " +
-            "slowMovementGapMaxMs=${snapshot.slowMovementGapMaxMs} " +
-            "unknownCallbackGapCount=${snapshot.unknownCallbackGapCount} " +
-            "unknownCallbackGapMaxMs=${snapshot.unknownCallbackGapMaxMs}"
-    }
-
     private fun recordingScreenState(): String =
         when (runtimeDependencies.applicationContext?.getSystemService(PowerManager::class.java)?.isInteractive) {
             true -> "INTERACTIVE"
@@ -3315,51 +3250,19 @@ class TraceRecordingViewModel(
         }
 
     private fun sensorTelemetryTokens(nowMillis: Long): String =
-        "liveHeartRateBpm=${latestSensorMetrics.heartRateBpm ?: -1} " +
-            "liveStepCount=${latestSensorMetrics.stepCount ?: -1} " +
-            "liveCadenceSpm=${latestSensorMetrics.cadenceSpm ?: -1} " +
-            "liveExternalSpeedMps=${latestSensorMetrics.externalSpeedMps ?: -1f} " +
-            "liveExternalRawDistanceUnits=${latestSensorMetrics.externalDistanceRawUnits ?: -1} " +
-            "liveExternalDistanceMeters=${latestSensorMetrics.externalDistanceMeters?.toInt() ?: -1} " +
-            "liveExternalSessionDistanceMeters=${externalSessionDistanceMeters?.toInt() ?: -1} " +
-            "liveExternalIntegratedDistanceMeters=${externalIntegratedDistanceMeters?.toInt() ?: -1} " +
-            "liveExternalPowerWatts=${latestSensorMetrics.externalPowerWatts ?: -1} " +
-            "liveExternalBatteryPercent=${latestSensorMetrics.externalBatteryLevelPercent ?: -1} " +
-            "livePressureHpa=${latestSensorMetrics.barometricPressureHpa?.toInt() ?: -1} " +
-            "heartRateAgeMs=${sensorAgeMillis(nowMillis, latestSensorMetrics.heartRateUpdatedAtMillis)} " +
-            "stepCountAgeMs=${sensorAgeMillis(nowMillis, latestSensorMetrics.stepCountUpdatedAtMillis)} " +
-            "cadenceAgeMs=${sensorAgeMillis(nowMillis, latestSensorMetrics.cadenceUpdatedAtMillis)} " +
-            "externalSpeedAgeMs=${sensorAgeMillis(nowMillis, latestSensorMetrics.externalSpeedUpdatedAtMillis)} " +
-            "externalDistanceAgeMs=${sensorAgeMillis(
-                nowMillis,
-                latestSensorMetrics.externalDistanceUpdatedAtMillis,
-            )} " +
-            "externalPowerAgeMs=${sensorAgeMillis(nowMillis, latestSensorMetrics.externalPowerUpdatedAtMillis)} " +
-            "externalBatteryAgeMs=${sensorAgeMillis(nowMillis, latestSensorMetrics.externalBatteryUpdatedAtMillis)} " +
-            "pressureAgeMs=${sensorAgeMillis(nowMillis, latestSensorMetrics.barometricPressureUpdatedAtMillis)} " +
-            "heartRateSensorEvents=$heartRateSensorEventCount " +
-            "stepSensorEvents=$stepSensorEventCount " +
-            "cadenceSensorEvents=$cadenceSensorEventCount " +
-            "pressureSensorEvents=$pressureSensorEventCount"
-
-    private fun smartElevationTelemetryTokens(): String {
-        val diagnostics = hybridElevationFilter.diagnostics()
-        return "smartElevationVersion=$RECORDING_ELEVATION_FILTER_VERSION " +
-            "pressureObservations=${diagnostics.pressure.observationCount} " +
-            "pressureOutliers=${diagnostics.pressure.outlierCount} " +
-            "pressureInvalid=${diagnostics.pressure.invalidCount} " +
-            "pressureRestarts=${diagnostics.pressure.restartCount} " +
-            "pressureDeltas=${diagnostics.pressureDeltaCount} " +
-            "pressurePlausibilityLimited=${diagnostics.plausibilityLimitedCount} " +
-            "pressureWarmupSuppressed=${diagnostics.pressureWarmupSuppressedCount} " +
-            "pressureWarmupDownWeighted=${diagnostics.pressureWarmupDownWeightedCount} " +
-            "pressureStalePoints=${diagnostics.stalePressurePointCount} " +
-            "pressureGapRebases=${diagnostics.gapRebaseCount} " +
-            "pressureRawDeltaM=${diagnostics.lastPressureDeltaMeters.formatTelemetry(2)} " +
-            "pressureAcceptedDeltaM=${diagnostics.lastAcceptedPressureDeltaMeters.formatTelemetry(2)} " +
-            "anchorResidualM=${diagnostics.lastAnchorResidualMeters?.formatTelemetry(1) ?: "na"} " +
-            "demAnchorPoints=${diagnostics.demAnchorCount} gpsAnchorPoints=${diagnostics.gpsAnchorCount}"
-    }
+        sensorTelemetryTokens(
+            nowMillis = nowMillis,
+            metrics = latestSensorMetrics,
+            externalSessionDistanceMeters = externalSessionDistanceMeters,
+            externalIntegratedDistanceMeters = externalIntegratedDistanceMeters,
+            events =
+                RecordingSensorEventCounts(
+                    heartRate = heartRateSensorEventCount,
+                    step = stepSensorEventCount,
+                    cadence = cadenceSensorEventCount,
+                    pressure = pressureSensorEventCount,
+                ),
+        )
 
     private fun updateExternalSpeedIntegration(metrics: RecordingSensorMetrics): Double? {
         val speedMps =
@@ -3486,11 +3389,6 @@ private fun RecordingDashboardSnapshot.toRecordedTraceSummary(
         smartElevationGpsFallbackPointCount = smartElevationDiagnostics.gpsAnchorCount,
     )
 
-private fun sensorAgeMillis(
-    nowMillis: Long,
-    updatedAtMillis: Long,
-): Long = updatedAtMillis.takeIf { it > 0L }?.let { (nowMillis - it).coerceAtLeast(0L) } ?: -1L
-
 private const val RECORDING_GAP_TELEMETRY_MIN_THRESHOLD_MS = 15_000L
 private const val RECORDING_GAP_LIVE_CALLBACK_MULTIPLIER = 5L / 2L
 private const val RECORDING_LIVE_CALLBACK_MIN_INTERVAL_MS = 500L
@@ -3582,9 +3480,9 @@ private fun String?.toRecordingActivityProfile(fallback: String): String =
         else -> fallback
     }
 
-private fun Double.formatTelemetry(decimalPlaces: Int): String = String.format(Locale.US, "%.${decimalPlaces}f", this)
+internal fun Double.formatTelemetry(decimalPlaces: Int): String = String.format(Locale.US, "%.${decimalPlaces}f", this)
 
-private fun Float.formatTelemetry(decimalPlaces: Int): String = toDouble().formatTelemetry(decimalPlaces)
+internal fun Float.formatTelemetry(decimalPlaces: Int): String = toDouble().formatTelemetry(decimalPlaces)
 
 private const val RECORDING_TELEMETRY_POINT_INTERVAL = 10
 private const val RECORDING_LIVE_TELEMETRY_SKIP_INTERVAL = 20
