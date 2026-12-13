@@ -1533,13 +1533,10 @@
     <string name="settings_backpack">"Mochila"</string>
     <string name="settings_luggage">Equipaje</string>
     <string name="settings_luggage_summary">equipaje %1$s</string>
-    <string name="settings_balanced">"Equilibrado"</string>
-    <string name="settings_balanced_recommended">"Equilibrado · recomendado"</string>
     <string name="settings_battery_benchmark">"Prueba de batería"</string>
     <string name="settings_battery_benchmark_invalid_deep_trace_used">"Prueba de batería no válida · se usó traza detallada"</string>
     <string name="settings_battery_benchmark_running">"Prueba de batería en curso"</string>
     <string name="settings_best_trace">"Mejor traza"</string>
-    <string name="settings_best_trace_more_battery">"Mejor traza · más batería"</string>
     <string name="settings_big">"Grande"</string>
     <string name="settings_bike">"bici %1$s"</string>
     <string name="settings_bike_dashboard">"Panel de bici"</string>

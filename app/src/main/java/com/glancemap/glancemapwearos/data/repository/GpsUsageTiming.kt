@@ -7,25 +7,22 @@ internal data class GpsUsageTiming(
     val turnByTurnScreenOffSeconds: Int,
 )
 
+/**
+ * Profile timings. Screen on is always 1 s. Best trace is the default and matches the
+ * `DEFAULT_*` interval constants. Long battery's screen-off values wait for battery run C
+ * (`docs/location/gps-profiles-design.md`). Balanced (or any unknown value) maps to Best trace.
+ */
 internal fun gpsUsageTiming(
     usageProfile: String,
     activityProfile: String,
 ): GpsUsageTiming {
     val bike = activityProfile == SettingsRepository.ACTIVITY_PROFILE_BIKE
     return when (usageProfile) {
-        SettingsRepository.GPS_USAGE_PROFILE_BEST_TRACE ->
-            GpsUsageTiming(
-                recordingScreenOnSeconds = 1,
-                recordingScreenOffSeconds = 3,
-                turnByTurnScreenOnSeconds = 1,
-                turnByTurnScreenOffSeconds = SettingsRepository.GPS_INTERVAL_ADAPTIVE_SCREEN_OFF_SECONDS,
-            )
-
         SettingsRepository.GPS_USAGE_PROFILE_LONG_BATTERY ->
             GpsUsageTiming(
-                recordingScreenOnSeconds = if (bike) 3 else 5,
+                recordingScreenOnSeconds = 1,
                 recordingScreenOffSeconds = if (bike) 10 else 20,
-                turnByTurnScreenOnSeconds = if (bike) 3 else 5,
+                turnByTurnScreenOnSeconds = 1,
                 turnByTurnScreenOffSeconds = SettingsRepository.GPS_INTERVAL_ADAPTIVE_SCREEN_OFF_SECONDS,
             )
 
@@ -60,7 +57,6 @@ internal fun inferGpsUsageProfile(
 ): String =
     listOf(
         SettingsRepository.GPS_USAGE_PROFILE_BEST_TRACE,
-        SettingsRepository.GPS_USAGE_PROFILE_BALANCED,
         SettingsRepository.GPS_USAGE_PROFILE_LONG_BATTERY,
     ).firstOrNull { profile -> gpsUsageTiming(profile, activityProfile) == timing }
         ?: SettingsRepository.GPS_USAGE_PROFILE_CUSTOM

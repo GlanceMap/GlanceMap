@@ -16,10 +16,16 @@ internal data class RecordingPointSmoothingResult(
     val adjustmentMeters: Double,
 )
 
+/**
+ * Sample interval assumed when a smoothing caller passes none. Pinned at the validated 3 s so the
+ * 1 s default GPS profile (2026-12) does not change smoothing for those callers.
+ */
+internal const val RECORDING_SMOOTHING_FALLBACK_SAMPLE_INTERVAL_SECONDS = 3
+
 internal data class RecordingPointSmoothingOptions(
     val mode: String,
     val activityProfile: String,
-    val sampleIntervalSeconds: Int = SettingsRepository.DEFAULT_RECORDING_SAMPLE_INTERVAL_SECONDS,
+    val sampleIntervalSeconds: Int = RECORDING_SMOOTHING_FALLBACK_SAMPLE_INTERVAL_SECONDS,
     val trajectoryContinuityIntervalSeconds: Int = sampleIntervalSeconds,
 )
 

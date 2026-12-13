@@ -841,7 +841,6 @@ private val TBT_SCREEN_OFF_GPS_TIMING_MODES =
 
 private val GPS_USAGE_PROFILE_OPTIONS =
     listOf(
-        SettingsRepository.GPS_USAGE_PROFILE_BALANCED,
         SettingsRepository.GPS_USAGE_PROFILE_BEST_TRACE,
         SettingsRepository.GPS_USAGE_PROFILE_LONG_BATTERY,
         SettingsRepository.GPS_USAGE_PROFILE_CUSTOM,
@@ -853,10 +852,6 @@ private fun gpsUsageProfileLabel(
     resources: Resources,
 ): String =
     when (profile) {
-        SettingsRepository.GPS_USAGE_PROFILE_BEST_TRACE ->
-            resources.getString(
-                R.string.settings_best_trace_more_battery,
-            )
         SettingsRepository.GPS_USAGE_PROFILE_LONG_BATTERY ->
             resources.getString(
                 R.string.settings_long_battery_less_detail,
@@ -866,7 +861,7 @@ private fun gpsUsageProfileLabel(
                 R.string.settings_custom_keep_timings,
                 gpsActivityLabel(activityProfile, resources = resources),
             )
-        else -> resources.getString(R.string.settings_balanced_recommended)
+        else -> resources.getString(R.string.settings_best_trace_recommended)
     }
 
 private fun gpsUsageProfileName(
@@ -875,14 +870,13 @@ private fun gpsUsageProfileName(
     resources: Resources,
 ): String =
     when (profile) {
-        SettingsRepository.GPS_USAGE_PROFILE_BEST_TRACE -> resources.getString(R.string.settings_best_trace)
         SettingsRepository.GPS_USAGE_PROFILE_LONG_BATTERY -> resources.getString(R.string.settings_long_battery)
         SettingsRepository.GPS_USAGE_PROFILE_CUSTOM ->
             resources.getString(
                 R.string.settings_custom,
                 gpsActivityLabel(activityProfile, resources = resources),
             )
-        else -> resources.getString(R.string.settings_balanced)
+        else -> resources.getString(R.string.settings_best_trace)
     }
 
 private fun gpsActivityLabel(

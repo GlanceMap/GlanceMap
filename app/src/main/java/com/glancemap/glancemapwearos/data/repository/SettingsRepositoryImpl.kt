@@ -25,7 +25,10 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlin.math.roundToInt
 
-private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
+private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
+    name = "settings",
+    produceMigrations = { listOf(GpsUsageProfileDataMigration) },
+)
 private const val RECORDING_DASHBOARD_SLOT_SEPARATOR = ","
 
 internal val TERRAIN_3D_ENABLED = booleanPreferencesKey("terrain_3d_enabled")
@@ -96,12 +99,11 @@ class SettingsRepositoryImpl private constructor(
         val DIAGNOSTICS_CAPTURE_MODE = stringPreferencesKey("diagnostics_capture_mode")
         val GPS_PASSIVE_LOCATION_EXPERIMENT = booleanPreferencesKey("gps_passive_location_experiment")
         val GPS_DEBUG_TELEMETRY_POPUP_ENABLED = booleanPreferencesKey("gps_debug_telemetry_popup_enabled")
-        val GPS_USAGE_PROFILE = stringPreferencesKey("gps_usage_profile")
-        val RECORDING_SAMPLE_INTERVAL_SECONDS = intPreferencesKey("recording_sample_interval_seconds")
+        val GPS_USAGE_PROFILE = GpsUsagePreferenceKeys.PROFILE
+        val RECORDING_SAMPLE_INTERVAL_SECONDS = GpsUsagePreferenceKeys.RECORDING_SCREEN_ON_SECONDS
         val RECORDING_SCREEN_ON_FIXED_GPS_INTERVAL_SECONDS =
             intPreferencesKey("recording_screen_on_fixed_gps_interval_seconds")
-        val RECORDING_SCREEN_OFF_SAMPLE_INTERVAL_SECONDS =
-            intPreferencesKey("recording_screen_off_sample_interval_seconds")
+        val RECORDING_SCREEN_OFF_SAMPLE_INTERVAL_SECONDS = GpsUsagePreferenceKeys.RECORDING_SCREEN_OFF_SECONDS
         val RECORDING_SCREEN_OFF_FIXED_GPS_INTERVAL_SECONDS =
             intPreferencesKey("recording_screen_off_fixed_gps_interval_seconds")
         val RECORDING_AUTO_PAUSE_MODE = stringPreferencesKey("recording_auto_pause_mode")
@@ -142,7 +144,7 @@ class SettingsRepositoryImpl private constructor(
         val RECORDING_EXTERNAL_HEART_RATE_NAME = stringPreferencesKey("recording_external_heart_rate_name")
         val RECORDING_EXTERNAL_RUN_POD_ADDRESS = stringPreferencesKey("recording_external_run_pod_address")
         val RECORDING_EXTERNAL_RUN_POD_NAME = stringPreferencesKey("recording_external_run_pod_name")
-        val ACTIVITY_PROFILE = stringPreferencesKey("activity_profile")
+        val ACTIVITY_PROFILE = GpsUsagePreferenceKeys.ACTIVITY_PROFILE
         val USER_WEIGHT_KG = floatPreferencesKey("user_weight_kg")
         val BACKPACK_WEIGHT_KG = floatPreferencesKey("backpack_weight_kg")
         val BIKE_WEIGHT_KG = floatPreferencesKey("bike_weight_kg")
@@ -163,18 +165,15 @@ class SettingsRepositoryImpl private constructor(
             intPreferencesKey("turn_by_turn_off_route_alert_threshold_meters")
         val TURN_BY_TURN_OFF_ROUTE_REPEAT_SECONDS =
             intPreferencesKey("turn_by_turn_off_route_repeat_seconds")
-        val TURN_BY_TURN_GPS_IN_AMBIENT_MODE =
-            booleanPreferencesKey("turn_by_turn_gps_in_ambient_mode")
+        val TURN_BY_TURN_GPS_IN_AMBIENT_MODE = GpsUsagePreferenceKeys.TURN_BY_TURN_GPS_IN_AMBIENT_MODE
         val TURN_BY_TURN_SCREEN_OFF_BATCHING_ENABLED =
             booleanPreferencesKey("turn_by_turn_screen_off_batching_enabled")
         val RECORDING_NO_FIX_BACKOFF_ENABLED =
             booleanPreferencesKey("recording_no_fix_backoff_enabled")
-        val TURN_BY_TURN_GPS_INTERVAL_SECONDS =
-            intPreferencesKey("turn_by_turn_gps_interval_seconds")
+        val TURN_BY_TURN_GPS_INTERVAL_SECONDS = GpsUsagePreferenceKeys.TURN_BY_TURN_SCREEN_ON_SECONDS
         val TURN_BY_TURN_SCREEN_ON_FIXED_GPS_INTERVAL_SECONDS =
             intPreferencesKey("turn_by_turn_screen_on_fixed_gps_interval_seconds")
-        val TURN_BY_TURN_SCREEN_OFF_GPS_INTERVAL_SECONDS =
-            intPreferencesKey("turn_by_turn_screen_off_gps_interval_seconds")
+        val TURN_BY_TURN_SCREEN_OFF_GPS_INTERVAL_SECONDS = GpsUsagePreferenceKeys.TURN_BY_TURN_SCREEN_OFF_SECONDS
         val TURN_BY_TURN_SCREEN_OFF_FIXED_GPS_INTERVAL_SECONDS =
             intPreferencesKey("turn_by_turn_screen_off_fixed_gps_interval_seconds")
         val TURN_BY_TURN_BROUTER_GUIDE_BACK_ENABLED =
@@ -2312,7 +2311,6 @@ class SettingsRepositoryImpl private constructor(
         private val allowedSelectableGpsUsageProfiles =
             setOf(
                 SettingsRepository.GPS_USAGE_PROFILE_BEST_TRACE,
-                SettingsRepository.GPS_USAGE_PROFILE_BALANCED,
                 SettingsRepository.GPS_USAGE_PROFILE_LONG_BATTERY,
                 SettingsRepository.GPS_USAGE_PROFILE_CUSTOM,
             )
@@ -2497,14 +2495,8 @@ class SettingsRepositoryImpl private constructor(
             usageProfile: String,
             activityProfile: String,
         ) {
-            val timing = gpsUsageTiming(usageProfile, activityProfile)
             this[PrefKeys.GPS_USAGE_PROFILE] = usageProfile
-            this[PrefKeys.RECORDING_SAMPLE_INTERVAL_SECONDS] = timing.recordingScreenOnSeconds
-            this[PrefKeys.RECORDING_SCREEN_OFF_SAMPLE_INTERVAL_SECONDS] = timing.recordingScreenOffSeconds
-            this[PrefKeys.TURN_BY_TURN_GPS_INTERVAL_SECONDS] = timing.turnByTurnScreenOnSeconds
-            this[PrefKeys.TURN_BY_TURN_SCREEN_OFF_GPS_INTERVAL_SECONDS] = timing.turnByTurnScreenOffSeconds
-            this[PrefKeys.TURN_BY_TURN_GPS_IN_AMBIENT_MODE] =
-                timing.turnByTurnScreenOffSeconds != SettingsRepository.RECORDING_SAMPLE_INTERVAL_DISABLED_SECONDS
+            writeGpsUsageTiming(gpsUsageTiming(usageProfile, activityProfile))
         }
 
         private fun sanitizeScreenOnGpsIntervalSeconds(

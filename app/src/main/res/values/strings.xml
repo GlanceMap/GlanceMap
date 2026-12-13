@@ -1503,13 +1503,11 @@
     <string name="settings_backpack">"Backpack"</string>
     <string name="settings_luggage">Luggage</string>
     <string name="settings_luggage_summary">luggage %1$s</string>
-    <string name="settings_balanced">"Balanced"</string>
-    <string name="settings_balanced_recommended">"Balanced · recommended"</string>
     <string name="settings_battery_benchmark">"Battery benchmark"</string>
     <string name="settings_battery_benchmark_invalid_deep_trace_used">"Battery benchmark invalid · deep trace used"</string>
     <string name="settings_battery_benchmark_running">"Battery benchmark running"</string>
     <string name="settings_best_trace">"Best trace"</string>
-    <string name="settings_best_trace_more_battery">"Best trace · more battery"</string>
+    <string name="settings_best_trace_recommended">"Best trace · recommended"</string>
     <string name="settings_big">"Big"</string>
     <string name="settings_bike">"bike %1$s"</string>
     <string name="settings_bike_dashboard">"Bike dashboard"</string>

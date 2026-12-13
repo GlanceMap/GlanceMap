@@ -51,8 +51,10 @@ put such raw fixes a median 2.6–2.8 m, and 90% within 6.8–9.8 m, from the ph
 distance only, bike rides, saved points only). On a 2026-12-01 walk at 1 s, the 6.3 m radius
 saved a point about every 4–5 s (median 7.1 m apart; 992 of 1445 fixes held back). Fixes with
 fewer or unknown satellites keep 18 m, and the quality filter, jump checks, step-stillness rule
-and smoothing still use 18 m. A walk with a phone reference must confirm the denser spacing
-and that distance does not grow from jitter. The raw position fields are written
+and smoothing still use 18 m. On a 2026-12-13 OnePlus walk with a phone reference, the 249
+points saved 1 s apart (screen-on glances) measured 400 m against 398 m for the phone over the
+same time (+0.4%), so the denser spacing adds no jitter distance; a long screen-off walk at
+1 s has not been compared yet. The raw position fields are written
 only while full diagnostics capture is on: the `trkpt` coordinates stay the smoothed canonical
 track, and the raw pair lets smoothing adjustments and cut corners be measured offline. Fixes
 that never became points (held, suppressed or rejected) are not included. Unknown/future monotonic timestamps have no exported age.

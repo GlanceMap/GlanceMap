@@ -1479,13 +1479,10 @@
     <string name="settings_backpack">"Rucksack"</string>
     <string name="settings_luggage">Gepäck</string>
     <string name="settings_luggage_summary">Gepäck %1$s</string>
-    <string name="settings_balanced">"Ausgewogen"</string>
-    <string name="settings_balanced_recommended">"Ausgewogen · empfohlen"</string>
     <string name="settings_battery_benchmark">"Akkutest"</string>
     <string name="settings_battery_benchmark_invalid_deep_trace_used">"Akkutest ungültig · Detailerfassung genutzt"</string>
     <string name="settings_battery_benchmark_running">"Akkutest läuft"</string>
     <string name="settings_best_trace">"Bester Track"</string>
-    <string name="settings_best_trace_more_battery">"Bester Track · mehr Akku"</string>
     <string name="settings_big">"Groß"</string>
     <string name="settings_bike">"Rad %1$s"</string>
     <string name="settings_bike_dashboard">"Rad-Dashboard"</string>

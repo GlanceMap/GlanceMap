@@ -1587,13 +1587,10 @@
     <string name="settings_backpack">"Plecak"</string>
     <string name="settings_luggage">Bagaż</string>
     <string name="settings_luggage_summary">bagaż %1$s</string>
-    <string name="settings_balanced">"Zrównoważony"</string>
-    <string name="settings_balanced_recommended">"Zrównoważony · zalecany"</string>
     <string name="settings_battery_benchmark">"Test baterii"</string>
     <string name="settings_battery_benchmark_invalid_deep_trace_used">"Test baterii nieważny · użyto szczegółowego śledzenia"</string>
     <string name="settings_battery_benchmark_running">"Test baterii trwa"</string>
     <string name="settings_best_trace">"Najlepszy ślad"</string>
-    <string name="settings_best_trace_more_battery">"Najlepszy ślad · więcej baterii"</string>
     <string name="settings_big">"Duży"</string>
     <string name="settings_bike">"rower %1$s"</string>
     <string name="settings_bike_dashboard">"Panel rowerowy"</string>
