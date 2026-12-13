@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -65,9 +64,9 @@ class PhoneRecordingQuickControlLayoutTest {
         assertTrue(pause.left >= chip.left && pause.right < chip.center.x + chip.width / 4)
         compose.onNodeWithContentDescription(label(R.string.phone_rec_pause)).assertIsDisplayed()
         compose.onNodeWithTag("recenter").performClick()
-        compose
-            .onNodeWithTag("phone-recording-quick-control")
-            .performTouchInput { click(centerRight - Offset(20f, 0f)) }
+        val stop = bounds("phone-recording-stop")
+        assertTrue(stop.right <= chip.right && stop.left > chip.center.x)
+        compose.onNodeWithTag("phone-recording-time").performClick()
         compose.runOnIdle {
             assertEquals(1, recenterTaps)
             assertEquals(1, panelTaps)
@@ -90,6 +89,24 @@ class PhoneRecordingQuickControlLayoutTest {
         compose.onNodeWithTag("phone-recording-pause-resume").performClick()
         compose.runOnIdle {
             assertEquals(listOf(false, true), requests)
+            assertEquals(0, panelTaps)
+        }
+    }
+
+    @Test
+    fun stopActsWithoutOpeningThePanel() {
+        publishRecording(RecordingSessionPhase.PAUSED)
+        var stops = 0
+        var panelTaps = 0
+        compose.setContent {
+            MaterialTheme {
+                PhoneRecordingQuickControl({ panelTaps++ }, onStop = { stops++ })
+            }
+        }
+        compose.onNodeWithContentDescription(label(R.string.phone_rec_stop)).assertIsDisplayed()
+        compose.onNodeWithTag("phone-recording-stop").performClick()
+        compose.runOnIdle {
+            assertEquals(1, stops)
             assertEquals(0, panelTaps)
         }
     }
