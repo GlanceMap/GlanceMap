@@ -1,5 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
+    <string name="library_vector_glyph_ranges">Les libellés nécessitent les polices de leurs langues dans le ZIP.</string>
     <string name="map_legend_action_open_day_pdf">Ouvrir la légende de jour (PDF)</string>
     <string name="map_legend_action_open_discussion">Ouvrir la discussion sur le thème</string>
     <string name="map_legend_action_open_night_pdf">Ouvrir la légende de nuit (PDF)</string>
@@ -1254,7 +1255,7 @@ Pourquoi cela serait utile :
     <string name="map_source_selector_title">Source de la carte</string>
     <string name="map_source_select_online">Carte en ligne</string>
     <string name="map_source_select_offline">Hors ligne : %1$s</string>
-    <string name="map_source_import_local_map">Choisir un fichier .map local</string>
+    <string name="map_source_import_local_map">Choisir un fichier de carte local</string>
     <string name="map_source_download_offline_bundle">Télécharger une zone OpenAndroMaps</string>
     <string name="map_source_select_map_folder">Sélectionner le dossier de cartes</string>
     <string name="map_source_map_folder_selected">Dossier de cartes sélectionné</string>
@@ -1264,9 +1265,9 @@ Pourquoi cela serait utile :
     <string name="map_source_no_offline_maps">Aucune carte hors ligne locale disponible.</string>
     <string name="map_offline_map_missing">La carte hors ligne sélectionnée n’est plus disponible.</string>
     <string name="map_offline_preferred_map_missing">Votre carte hors ligne préférée n’est plus disponible. La carte en ligne est affichée à la place. Réimportez la carte ou choisissez-en une autre.</string>
-    <string name="map_offline_map_invalid">Ce fichier n’est pas une carte Mapsforge valide.</string>
+    <string name="map_offline_map_invalid">Cette carte est invalide ou non prise en charge. Le ZIP vectoriel doit contenir un .mbtiles, style.json et les polices et sprites locaux.</string>
     <string name="map_offline_map_file_not_readable">Impossible d’ouvrir la carte sélectionnée.</string>
-    <string name="map_offline_map_file_not_map">Le fichier sélectionné n’est pas un fichier .map.</string>
+    <string name="map_offline_map_file_not_map">Choisissez un fichier .map, .mbtiles raster ou ZIP vectoriel avec style.</string>
     <string name="map_offline_map_folder_permission_lost">L’accès au dossier de cartes est indisponible. Sélectionnez-le à nouveau.</string>
     <string name="map_offline_map_folder_scan_failed">Impossible d’analyser le dossier de cartes.</string>
     <string name="map_offline_map_copy_failed">Impossible d’ajouter la carte locale.</string>

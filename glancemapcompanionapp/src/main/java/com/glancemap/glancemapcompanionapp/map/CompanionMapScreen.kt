@@ -1485,15 +1485,7 @@ internal fun CompanionMapScreen(
             (mapUiState.source as? PhoneMapSource.Offline)?.map?.takeIf { handover.baseVisible },
             offlineComparison?.map?.takeIf { terrainPreview == null && offlineComparisonActive },
         )
-    val offlineMapCreditKey = visibleOfflineMaps.map(PhoneOfflineMap::rendererIdentity)
-    val offlineMapAttributions by produceState(emptyList<String>(), offlineMapCreditKey) {
-        value =
-            withContext(Dispatchers.IO) {
-                visibleOfflineMaps.mapNotNull { map ->
-                    phoneOfflineMapAttribution(readPhoneOfflineMapHeaderComment(map))
-                }
-            }
-    }
+    val offlineMapAttributions by rememberPhoneOfflineMapCredits(visibleOfflineMaps)
     val mapProviderAttributions =
         offlineMapAttributions +
             listOfNotNull(
@@ -2159,6 +2151,7 @@ internal fun CompanionMapScreen(
                             offlineBase = { map ->
                                 PhoneMapOfflineRenderer(
                                     phoneMapOfflineBaseRendererPresentation(map, offlineRendererInputs),
+                                    compassSensorSource,
                                 )
                             },
                             onlineComparison = { comparison, onlineBase ->
@@ -2182,11 +2175,11 @@ internal fun CompanionMapScreen(
                                         comparison.map,
                                         offlineRendererInputs,
                                     ),
+                                    compassSensorSource,
                                 )
                             },
                         ),
                 )
-
                 if (mapSettings.nightModeEnabled) {
                     Box(
                         modifier =
@@ -2211,7 +2204,6 @@ internal fun CompanionMapScreen(
                             ),
                     )
                 }
-
                 PhoneMapSelectionOverlays(
                     state =
                         PhoneMapSelectionOverlayState(

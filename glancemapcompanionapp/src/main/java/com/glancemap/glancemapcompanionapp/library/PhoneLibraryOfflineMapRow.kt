@@ -64,7 +64,12 @@ internal fun LibraryOfflineMapRow(
                         style = MaterialTheme.typography.bodySmall,
                     )
                 }
-                LibraryMapDataBadges(item, row.enabled) { dataOpen = true }
+                if (!item.map.isMbtiles) LibraryMapDataBadges(item, row.enabled) { dataOpen = true }
+            }
+            if (item.map.file.name
+                    .endsWith(".zip", ignoreCase = true)
+            ) {
+                Text(stringResource(R.string.library_vector_glyph_ranges), style = MaterialTheme.typography.bodySmall)
             }
         }
         LibraryOfflineMapMenu(row, item, actions, onDetails) { dataOpen = true }
@@ -82,8 +87,9 @@ private fun LibraryOfflineMapMenu(
 ) {
     var expanded by remember { mutableStateOf(false) }
     val entries =
-        listOf(
-            PhoneLibraryMenuEntry(R.string.library_map_download_data, Icons.Filled.Download, "data", onDownloadData),
+        listOfNotNull(
+            PhoneLibraryMenuEntry(R.string.library_map_download_data, Icons.Filled.Download, "data", onDownloadData)
+                .takeUnless { item.map.isMbtiles },
             PhoneLibraryMenuEntry(R.string.map_content_action_rename, Icons.Filled.Edit, "rename") {
                 actions.maps.onRenameOfflineMap(item.map)
             },

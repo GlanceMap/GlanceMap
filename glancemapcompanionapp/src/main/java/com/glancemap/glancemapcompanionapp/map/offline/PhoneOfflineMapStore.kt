@@ -23,11 +23,14 @@ import java.security.DigestOutputStream
 import java.security.MessageDigest
 import java.util.UUID
 
-/** A locally copied Mapsforge source owned by the companion phone application. */
+/** A locally copied map source owned by the companion phone application. */
 internal data class PhoneOfflineMap(
     val file: File,
     val contentRevision: String = phoneOfflineMapContentRevision(file),
 ) {
+    val isMbtiles: Boolean
+        get() = file.name.endsWith(".mbtiles", true) || file.name.endsWith(".zip", true)
+
     val displayName: String
         get() = file.name
 
@@ -142,11 +145,16 @@ internal data class PhoneOfflineMapFolderSyncResult(
 internal class PhoneOfflineMapStore(
     private val directoryProvider: () -> File,
     private val mapInspector: (File) -> PhoneOfflineMapValidation = ::inspectMapsforgeMapFile,
+    private val cacheProvider: () -> File = { File(System.getProperty("java.io.tmpdir") ?: "/tmp") },
+    private val mbtilesValidator: (File, File) -> Boolean = ::validateMbtiles,
 ) {
     constructor(directory: File, mapInspector: (File) -> PhoneOfflineMapValidation = ::inspectMapsforgeMapFile) :
         this({ directory }, mapInspector)
 
-    constructor(context: Context) : this({ PhoneOfflineStorage(context).mapsDirectory() })
+    constructor(context: Context) : this(
+        { PhoneOfflineStorage(context).mapsDirectory() },
+        cacheProvider = { context.cacheDir },
+    )
 
     private val directory: File
         get() = directoryProvider()
@@ -161,10 +169,10 @@ internal class PhoneOfflineMapStore(
             ?.toList()
             .orEmpty()
 
-    /** Opens only the Mapsforge header; callers run it away from the Compose UI thread. */
+    /** Validates the map and its local style assets away from the Compose UI thread. */
     fun validate(map: PhoneOfflineMap): PhoneOfflineMapError? {
         if (!isPhoneOfflineMapCandidate(map.file)) return PhoneOfflineMapError.MISSING
-        return mapInspector(map.file).error
+        return inspectPhoneOfflineMap(map.file, map.file.name, mapInspector, cacheProvider, mbtilesValidator).error
     }
 
     @Suppress("ReturnCount", "TooGenericExceptionCaught") // Content providers may throw framework-specific exceptions.
@@ -241,7 +249,7 @@ internal class PhoneOfflineMapStore(
         replaceExisting: Boolean = false,
         onBytesCopied: (Long) -> Unit,
     ): PhoneOfflineMapBundleInstallResult {
-        if (!isPhoneOfflineMapFileName(fileName)) {
+        if (!fileName.endsWith(".map", ignoreCase = true)) {
             return PhoneOfflineMapBundleInstallResult.Failure(PhoneOfflineMapError.FILE_NOT_MAP)
         }
         if (!directory.exists() && !directory.mkdirs()) {
@@ -294,7 +302,8 @@ internal class PhoneOfflineMapStore(
         var temporary: File? = null
         return try {
             trace.stage = PhoneOfflineMapImportStage.COPY
-            val candidate = File.createTempFile("phone-map-import-", ".part", directory)
+            val suffix = if (mapExtension(fileName) == ".map") ".part" else ".part${mapExtension(fileName)}"
+            val candidate = File.createTempFile(PHONE_MAP_IMPORT_PREFIX, suffix, directory)
             temporary = candidate
             val digest = MessageDigest.getInstance("SHA-256")
             candidate.outputStream().use { output -> trace.copyFrom(input, DigestOutputStream(output, digest)) }
@@ -306,7 +315,7 @@ internal class PhoneOfflineMapStore(
             }
 
             trace.stage = PhoneOfflineMapImportStage.MAPFILE_OPEN
-            val validation = mapInspector(candidate)
+            val validation = inspectPhoneOfflineMap(candidate, fileName, mapInspector, cacheProvider, mbtilesValidator)
             trace.mapFileOpened = validation.mapFileOpened
             trace.metadata = validation.metadata
             trace.exception = validation.exception
@@ -417,7 +426,7 @@ internal class PhoneOfflineMapStore(
         val source = map.file
         require(isManagedMapFile(source)) { "The map is outside the app storage." }
         require(source.isFile) { "The map could not be found." }
-        val target = File(directory, phoneOfflineMapFileName(newName))
+        val target = File(directory, phoneOfflineMapFileName(newName, mapExtension(source.name)))
         if (source == target) return map
         require(!target.exists()) { "A map with that name already exists." }
         require(source.renameTo(target)) { "The map could not be renamed." }
@@ -487,7 +496,7 @@ internal class PhoneOfflineMapStore(
         var index = 0
         while (true) {
             val suffix = if (index == 0) "" else " ($index)"
-            val candidate = File(directory, "$baseName$suffix$MAP_EXTENSION")
+            val candidate = File(directory, "$baseName$suffix${mapExtension(safeFileName)}")
             if (!candidate.exists()) return candidate
             index += 1
         }
@@ -502,7 +511,6 @@ internal class PhoneOfflineMapStore(
         // Shared across store instances recreated while an earlier import is still copying.
         val importPromotionLock = Any()
         const val DIRECTORY_NAME = "maps"
-        const val MAP_EXTENSION = ".map"
     }
 }
 
@@ -620,9 +628,14 @@ private class PhoneOfflineMapImportTrace(
     }
 }
 
-internal fun isPhoneOfflineMapCandidate(file: File): Boolean = file.isReadableMapFile()
+private const val PHONE_MAP_IMPORT_PREFIX = ".phone-map-import-"
+private val mapExtensions = listOf(".map", ".mbtiles", ".zip")
 
-/** Shared storage reconciliation must validate Mapsforge content, not only a .map file name. */
+internal fun isPhoneOfflineMapCandidate(file: File): Boolean = file.isReadableMapFile() && !file.isImportTemporary()
+
+private fun File.isImportTemporary(): Boolean = name.startsWith(PHONE_MAP_IMPORT_PREFIX)
+
+/** Shared storage reconciliation validates map content, not only the file name. */
 internal fun isUsablePhoneOfflineMapFile(file: File): Boolean =
     isPhoneOfflineMapCandidate(file) &&
         (
@@ -642,7 +655,33 @@ private fun File.isReadableMapFile(): Boolean = isNonEmptyFile() && name.isMapFi
 
 private fun File.isNonEmptyFile(): Boolean = isFile && canRead() && length() > 0L
 
-private fun String?.isMapFileName(): Boolean = this?.endsWith(".map", ignoreCase = true) == true
+private fun String?.isMapFileName(): Boolean = this != null && mapExtensions.any { endsWith(it, ignoreCase = true) }
+
+private fun mapExtension(name: String): String = mapExtensions.firstOrNull { name.endsWith(it, true) } ?: ".map"
+
+private fun validateMbtiles(
+    file: File,
+    cache: File,
+): Boolean {
+    val prepared = prepareMbtiles(file, cache) ?: return false
+    prepared.close()
+    return true
+}
+
+private fun inspectPhoneOfflineMap(
+    file: File,
+    sourceName: String,
+    mapInspector: (File) -> PhoneOfflineMapValidation,
+    cacheProvider: () -> File,
+    mbtilesValidator: (File, File) -> Boolean,
+): PhoneOfflineMapValidation =
+    if (sourceName.endsWith(".map", ignoreCase = true)) {
+        mapInspector(file)
+    } else if (mbtilesValidator(file, cacheProvider())) {
+        PhoneOfflineMapValidation()
+    } else {
+        PhoneOfflineMapValidation(error = PhoneOfflineMapError.INVALID)
+    }
 
 @Suppress("ReturnCount", "TooGenericExceptionCaught") // MapFile distinguishes open from metadata failures.
 private fun inspectMapsforgeMapFile(file: File): PhoneOfflineMapValidation {
@@ -681,21 +720,24 @@ private fun inspectMapsforgeMapFile(file: File): PhoneOfflineMapValidation {
 
 private fun safeMapDisplayName(value: String): String = File(value).name.takeIf(String::isNotBlank).orEmpty()
 
-internal fun phoneOfflineMapFileName(value: String): String {
+internal fun phoneOfflineMapFileName(
+    value: String,
+    extension: String = ".map",
+): String {
     val trimmed = value.trim().replace(Regex("\\s+"), " ")
     require(trimmed.isNotBlank()) { "Enter a map name first." }
     val safeName = File(trimmed).name
     require(safeName == trimmed) { "Enter a map name without a folder path." }
-    val baseName = portablePhoneFileName(safeName.removePhoneFileExtension(".map").trim(), fallback = "")
+    val baseName = portablePhoneFileName(safeName.removePhoneFileExtension(extension).trim(), fallback = "")
     require(baseName.isNotBlank()) { "Enter a map name first." }
-    return "$baseName.map"
+    return "$baseName$extension"
 }
 
 /** The stored name for an imported map file: the folder copy keeps a name every volume accepts. */
 private fun portableMapFileName(fileName: String): String {
     val safeFileName = File(fileName).name
     val baseName = safeFileName.substringBeforeLast('.', missingDelimiterValue = safeFileName)
-    return "${portablePhoneFileName(baseName, fallback = "map")}.map"
+    return "${portablePhoneFileName(baseName, fallback = "map")}${mapExtension(safeFileName)}"
 }
 
 private fun InputStream.mapContentDigest(): ByteArray {
@@ -717,7 +759,7 @@ private fun File.hasMapContentDigest(expected: ByteArray?): Boolean =
 private fun String.isImportedNameFor(sourceFileName: String): Boolean {
     if (equals(sourceFileName, ignoreCase = true)) return true
     val sourceBaseName = sourceFileName.substringBeforeLast('.', sourceFileName)
-    return startsWith("$sourceBaseName (") && endsWith(".map", ignoreCase = true)
+    return startsWith("$sourceBaseName (") && endsWith(mapExtension(sourceFileName), ignoreCase = true)
 }
 
 private fun String.removePhoneFileExtension(extension: String): String =

@@ -86,9 +86,10 @@ internal class PhoneOfflineMapFolderSource(
                 val name = document.name ?: return@forEach
                 scan.candidateStarted()
                 val result =
-                    mapStore.synchronizeFolderMap(name) {
-                        context.contentResolver.openInputStream(document.uri)
-                    }
+                    mapStore
+                        .synchronizeFolderMap(name) {
+                            context.contentResolver.openInputStream(document.uri)
+                        }.ignoreUnrelatedMapArchive(name)
                 scan.candidateCompleted(result)
                 importedCount += result.importedCount
                 skippedCount += result.skippedCount
@@ -139,3 +140,11 @@ internal class PhoneOfflineMapFolderSource(
         const val KEY_FOLDER_URI = PHONE_SOURCE_FOLDER_URI_KEY
     }
 }
+
+/** ZIPs in a map folder may be unrelated archives; direct imports still report invalid bundles. */
+internal fun PhoneOfflineMapFolderSyncResult.ignoreUnrelatedMapArchive(name: String): PhoneOfflineMapFolderSyncResult =
+    if (name.endsWith(".zip", ignoreCase = true) && error == PhoneOfflineMapError.INVALID) {
+        PhoneOfflineMapFolderSyncResult(skippedCount = 1)
+    } else {
+        this
+    }

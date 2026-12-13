@@ -6,6 +6,7 @@ import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMapFolderSync
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMapImportDiagnostics
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMapStore
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMapValidation
+import com.glancemap.glancemapcompanionapp.map.offline.ignoreUnrelatedMapArchive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
@@ -18,6 +19,15 @@ import java.io.InputStream
 import java.nio.file.Files
 
 class PhoneOfflineMapFolderSyncTest {
+    @Test
+    fun unsupportedArchivesAreIgnoredDuringMapFolderSync() {
+        val invalid = PhoneOfflineMapFolderSyncResult(error = PhoneOfflineMapError.INVALID)
+        assertEquals(PhoneOfflineMapFolderSyncResult(skippedCount = 1), invalid.ignoreUnrelatedMapArchive("other.zip"))
+        assertEquals(invalid, invalid.ignoreUnrelatedMapArchive("broken.map"))
+        val unreadable = PhoneOfflineMapFolderSyncResult(error = PhoneOfflineMapError.FILE_NOT_READABLE)
+        assertEquals(unreadable, unreadable.ignoreUnrelatedMapArchive("other.zip"))
+    }
+
     @Test
     fun sameSizeAndTimestampChangeImportsANewCopyThenReusesThatCopy() {
         withMapStore { directory, store ->

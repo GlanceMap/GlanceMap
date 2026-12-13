@@ -1,5 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
+    <string name="library_vector_glyph_ranges">Le etichette richiedono nello ZIP i caratteri delle rispettive lingue.</string>
     <string name="app_name">GlanceMap</string>
 
     <string name="briefing_choose_a_gpx_route_to_prepare_a">Scegli un percorso GPX per preparare un riepilogo prima della partenza.</string>
@@ -1481,7 +1482,7 @@
 
     <string name="map_offline_map_copy_failed">Impossibile aggiungere la mappa locale.</string>
 
-    <string name="map_offline_map_file_not_map">Il file selezionato non è un file .map.</string>
+    <string name="map_offline_map_file_not_map">Scegli un file .map, .mbtiles raster o ZIP vettoriale con stile.</string>
 
     <string name="map_offline_map_file_not_readable">Impossibile aprire la mappa selezionata.</string>
 
@@ -1489,7 +1490,7 @@
 
     <string name="map_offline_map_folder_scan_failed">Impossibile analizzare la cartella delle mappe.</string>
 
-    <string name="map_offline_map_invalid">Questo file non è una mappa Mapsforge valida.</string>
+    <string name="map_offline_map_invalid">Questa mappa non è valida o non è supportata. Lo ZIP vettoriale richiede un .mbtiles, style.json e caratteri e sprite locali.</string>
 
     <string name="map_offline_map_missing">La mappa offline selezionata non è più disponibile.</string>
 
@@ -1744,7 +1745,7 @@
 
     <string name="map_source_download_offline_bundle">Scarica l’area OpenAndroMaps</string>
 
-    <string name="map_source_import_local_map">Scegli un file .map locale</string>
+    <string name="map_source_import_local_map">Scegli un file di mappa locale</string>
 
     <string name="map_source_loading_offline_maps">Caricamento delle mappe offline…</string>
 

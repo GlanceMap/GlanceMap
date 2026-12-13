@@ -104,6 +104,13 @@ class PhoneMapStartCenteringTest {
     }
 
     @Test
+    fun pointOnlyMapCenterDoesNotExcludeTracks() {
+        val center = PhoneMapRouteBounds(west = 7.0, south = 46.0, east = 7.0, north = 46.0)
+        assertEquals(GPX_CENTER, phoneMapGpxStartCenter(listOf(track("a")), center))
+        assertEquals(PhoneMapCoordinate(46.0, 7.0), phoneMapGpxStartCenter(emptyList(), center))
+    }
+
+    @Test
     fun selectedMapChangesTheViewportContext() {
         assertFalse(
             phoneMapStartCenterContextKey(

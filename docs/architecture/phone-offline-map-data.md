@@ -1,5 +1,39 @@
 # Phone offline map data downloads
 
+## MBTiles on the phone
+
+The phone Library imports raster `.mbtiles` as well as Mapsforge `.map` files. Raster
+databases must declare PNG, JPEG or WebP format and contain a readable 256- or 512-pixel
+sample tile. Vector PBF MBTiles need a ZIP: put exactly one `.mbtiles` file and `style.json`
+at the ZIP root, with the style's fonts and sprites at the relative paths named by the style.
+The style must have one vector source; the app replaces that source's URL with the local
+database. Text layers need fixed `text-font` stacks and local glyphs using `{fontstack}` and
+`{range}`. Each stack needs a nonempty `0-255.pbf`; other language ranges must be supplied
+for labels using those characters. A sprite needs its `.json`, `.png`, `@2x.json` and `@2x.png`
+files. External style imports, remote
+assets, extra sources and paths outside the bundle are rejected. A vector database without
+its style bundle is rejected rather than shown without its intended styling.
+
+The original database or vector ZIP is one managed map file, so rename, deletion, folder
+sync and storage moves keep its data together. On selection, a vector ZIP is extracted to
+private cache for MapLibre to read; the cache needs enough free space for the unpacked
+database and assets. Temporary files are cleaned after use and stale sessions on a later
+preparation. Extraction rejects traversal and duplicate paths, limits entry count and style
+size, and stops before exhausting the cache volume. The selected map is validated before
+promotion. Unsupported or corrupt files report the existing map import error.
+Folder sync skips invalid ZIPs because a selected folder may also contain unrelated
+archives; selecting the same ZIP directly reports the error.
+During a storage move, a ZIP conflict is preserved like any other archive: the extension
+alone does not prove that the existing target is a replaceable map bundle.
+
+Raster MBTiles and bundled vector maps use MapLibre offline in either map slot. They use
+the existing camera, GPX, POI, location, comparison and attribution surfaces, while
+Mapsforge-specific themes, slope rendering, WorldWind 3D and map-data downloads remain
+available for Mapsforge maps only. The MBTiles renderer does not request online hillshade.
+Attribution comes from the database and vector style. Initial centering uses MBTiles bounds
+or the vector style's `center`, when present; otherwise the current camera is retained.
+MapLibre's local source and font/sprite rendering still require real-device validation.
+
 The phone library shows small elevation and BRouter status badges on each installed
 Mapsforge map row. Either badge, or "Download elevation and routing" in the row's menu,
 opens the same download choices. The choice starts the existing offline-bundle foreground service with the local

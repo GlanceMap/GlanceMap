@@ -122,7 +122,9 @@ internal fun phoneMapToolsMapsActions(inputs: PhoneMapMapsPanelInputs): MapTools
             slots.bundleAreaId.value = areaId
             slots.showBundleDownload.value = true
         },
-        onImportMap = { pickers.map.launch(arrayOf("application/octet-stream")) },
+        onImportMap = {
+            pickers.map.launch(arrayOf("*/*"))
+        },
         onImportElevation = {
             pickers.elevationFiles.launch(arrayOf("application/octet-stream", "application/gzip", "application/zip"))
         },

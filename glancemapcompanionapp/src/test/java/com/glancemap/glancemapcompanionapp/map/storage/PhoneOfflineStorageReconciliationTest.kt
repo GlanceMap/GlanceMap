@@ -9,6 +9,13 @@ import kotlin.io.path.createTempDirectory
 
 class PhoneOfflineStorageReconciliationTest {
     @Test
+    fun vectorArchivesPreserveUnknownZipConflicts() {
+        assertEquals(PhoneOfflineStorageAssetKind.MAP, phoneOfflineStorageAssetKind("maps/area.mbtiles"))
+        assertEquals(PhoneOfflineStorageAssetKind.OTHER, phoneOfflineStorageAssetKind("maps/area.ZIP"))
+        assertEquals(PhoneOfflineStorageAssetKind.OTHER, phoneOfflineStorageAssetKind("other/area.zip"))
+    }
+
+    @Test
     fun validTargetWinsOverInvalidSource() {
         withFiles { source, target ->
             val result = reconciler { file -> file == target.file }.reconcile(source, target)
