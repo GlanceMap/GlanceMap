@@ -311,6 +311,7 @@ private fun MapToolMapSurface(
     modifier: Modifier,
     mapContent: @Composable () -> Unit,
 ) {
+    MapToolPerformanceScreen(presentation.panel)
     var guidanceQuickControlExpanded by remember { mutableStateOf(false) }
     val toolbarHeight = LocalMapToolbarHeight.current
     Column(modifier = modifier) {

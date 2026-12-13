@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
+import com.glancemap.glancemapcompanionapp.diagnostics.PhonePerformanceTelemetry
 import com.glancemap.glancemapcompanionapp.map.gpx.resetVisibility
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -136,6 +137,7 @@ internal class PhoneMapPoiViewModel(
     fun setPoiVisible(visible: Boolean) {
         if (poiVisible == visible) return
         poiVisible = visible
+        PhonePerformanceTelemetry.markToggle(if (visible) "poi_show" else "poi_hide")
         if (!visible) {
             queryJob?.cancel()
             _uiState.value = _uiState.value.copy(pois = emptyList())

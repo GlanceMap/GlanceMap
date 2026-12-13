@@ -1,6 +1,7 @@
 package com.glancemap.glancemapcompanionapp.map
 
 import androidx.compose.runtime.MutableState
+import com.glancemap.glancemapcompanionapp.diagnostics.timedPhoneAction
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneGpxFolderFile
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneGpxFolderScanResult
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxItem
@@ -83,6 +84,11 @@ internal class PhoneMapContentOperations(
     suspend fun rename(
         target: PhoneMapManagedContent,
         newName: String,
+    ) = timedPhoneAction("rename_${target.actionKind()}") { renameUntimed(target, newName) }
+
+    private suspend fun renameUntimed(
+        target: PhoneMapManagedContent,
+        newName: String,
     ) {
         when (target) {
             is PhoneMapManagedContent.OfflineMap -> renameMap(target.map, newName)
@@ -96,6 +102,10 @@ internal class PhoneMapContentOperations(
     }
 
     suspend fun delete(target: PhoneMapManagedContent) {
+        timedPhoneAction("delete_${target.actionKind()}") { deleteUntimed(target) }
+    }
+
+    private suspend fun deleteUntimed(target: PhoneMapManagedContent) {
         when (target) {
             is PhoneMapManagedContent.OfflineMap -> deleteMap(target.map)
             is PhoneMapManagedContent.Gpx -> deleteGpx(target.item)
@@ -163,3 +173,11 @@ internal class PhoneMapContentOperations(
         }
     }
 }
+
+/** Fixed token for action timing lines; never the content's name. */
+private fun PhoneMapManagedContent.actionKind(): String =
+    when (this) {
+        is PhoneMapManagedContent.OfflineMap -> "map"
+        is PhoneMapManagedContent.Gpx -> "gpx"
+        is PhoneMapManagedContent.Poi -> "poi"
+    }

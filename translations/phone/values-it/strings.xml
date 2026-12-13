@@ -3569,10 +3569,15 @@
 
     <string name="library_sort_offline_maps_by">Ordina mappe offline per</string>
     <string name="map_tools_settings_storage_checking_detail">I file già presenti nella destinazione vengono letti una volta per verificare che corrispondano, così non serve copiarli di nuovo. Con mappe grandi può richiedere un minuto.</string>
+    <string name="home_debug_capture_battery_only_label">Solo batteria</string>
+    <string name="home_debug_capture_battery_only_off">Disattivato. Attiva per misurare il consumo della batteria, ad esempio per confrontare le impostazioni di registrazione.</string>
+    <string name="home_debug_capture_battery_only_armed">Attivato. Inizia con la prossima acquisizione: un campione della batteria al minuto, tracce dettagliate disattivate.</string>
+    <string name="home_debug_capture_battery_only_active">Attivato. Un campione della batteria viene aggiunto ogni minuto e all’avvio o all’arresto di una registrazione. Lascia il telefono scollegato.</string>
     <string name="home_debug_capture_compass_trace_label">Traccia della bussola</string>
     <string name="home_debug_capture_compass_trace_off">Disattivato. Attivalo per aggiungere campioni dettagliati della bussola mentre la mappa è aperta.</string>
     <string name="home_debug_capture_compass_trace_armed">Attivato. Inizia con la prossima acquisizione.</string>
     <string name="home_debug_capture_compass_trace_active">Attivato. I campioni della bussola vengono aggiunti ogni 5 secondi mentre la mappa è aperta.</string>
+    <string name="home_debug_capture_compass_trace_battery_only">Disattivato finché Solo batteria è attivo.</string>
     <string name="phone_welcome_title">Benvenuto in GlanceMap</string>
     <string name="phone_welcome_intro">Pianifica, naviga e registra dal tuo telefono.</string>
     <string name="phone_welcome_library">Importa GPX o scarica mappe offline.</string>

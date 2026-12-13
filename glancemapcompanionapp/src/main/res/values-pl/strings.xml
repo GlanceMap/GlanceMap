@@ -3644,10 +3644,15 @@
     <string name="library_sort_offline_maps_by">Sortuj mapy offline według</string>
     <string name="map_tools_settings_storage_checking_detail">Pliki, które są już w miejscu docelowym, są odczytywane raz, aby potwierdzić, że się zgadzają, więc nie trzeba ich kopiować ponownie. W przypadku dużych map może to potrwać minutę.</string>
     <string name="map_tools_settings_storage_bytes_checked">Sprawdzono %1$s / %2$s</string>
+    <string name="home_debug_capture_battery_only_label">Tylko bateria</string>
+    <string name="home_debug_capture_battery_only_off">Wyłączone. Włącz, aby mierzyć zużycie baterii, na przykład do porównania ustawień nagrywania.</string>
+    <string name="home_debug_capture_battery_only_armed">Włączone. Zaczyna się od następnego przechwytywania: próbka baterii co minutę, szczegółowe ślady wyłączone.</string>
+    <string name="home_debug_capture_battery_only_active">Włączone. Próbka baterii jest dodawana co minutę oraz przy rozpoczęciu lub zakończeniu nagrywania. Nie podłączaj telefonu do ładowania.</string>
     <string name="home_debug_capture_compass_trace_label">Ślad kompasu</string>
     <string name="home_debug_capture_compass_trace_off">Wyłączone. Włącz, aby dodawać szczegółowe próbki kompasu, gdy mapa jest otwarta.</string>
     <string name="home_debug_capture_compass_trace_armed">Włączone. Zacznie się przy następnym zapisie.</string>
     <string name="home_debug_capture_compass_trace_active">Włączone. Próbki kompasu są dodawane co 5 sekund, gdy mapa jest otwarta.</string>
+    <string name="home_debug_capture_compass_trace_battery_only">Wyłączone, gdy włączona jest opcja Tylko bateria.</string>
     <string name="phone_welcome_title">Witamy w GlanceMap</string>
     <string name="phone_welcome_intro">Planuj, nawiguj i nagrywaj na telefonie.</string>
     <string name="phone_welcome_library">Importuj GPX lub pobieraj mapy offline.</string>

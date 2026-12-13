@@ -3645,10 +3645,15 @@
     <string name="library_sort_offline_maps_by">Ordenar mapas sin conexión por</string>
     <string name="map_tools_settings_storage_checking_detail">Los archivos que ya están en el destino se leen una vez para confirmar que coinciden, así no hay que volver a copiarlos. Con mapas grandes puede tardar un minuto.</string>
     <string name="map_tools_settings_storage_bytes_checked">%1$s / %2$s comprobados</string>
+    <string name="home_debug_capture_battery_only_label">Solo batería</string>
+    <string name="home_debug_capture_battery_only_off">Desactivado. Actívalo para medir el consumo de batería, por ejemplo para comparar ajustes de grabación.</string>
+    <string name="home_debug_capture_battery_only_armed">Activado. Empieza con la próxima captura: una muestra de batería por minuto, trazas detalladas desactivadas.</string>
+    <string name="home_debug_capture_battery_only_active">Activado. Se añade una muestra de batería cada minuto y al iniciar o detener una grabación. Deja el teléfono desenchufado.</string>
     <string name="home_debug_capture_compass_trace_label">Traza de la brújula</string>
     <string name="home_debug_capture_compass_trace_off">Desactivado. Actívalo para añadir muestras detalladas de la brújula mientras el mapa está abierto.</string>
     <string name="home_debug_capture_compass_trace_armed">Activado. Empieza con la próxima captura.</string>
     <string name="home_debug_capture_compass_trace_active">Activado. Se añaden muestras de la brújula cada 5 segundos mientras el mapa está abierto.</string>
+    <string name="home_debug_capture_compass_trace_battery_only">Desactivado mientras Solo batería está activado.</string>
     <string name="phone_welcome_title">Te damos la bienvenida a GlanceMap</string>
     <string name="phone_welcome_intro">Planifica, navega y graba desde tu teléfono.</string>
     <string name="phone_welcome_library">Importa GPX o descarga mapas sin conexión.</string>
