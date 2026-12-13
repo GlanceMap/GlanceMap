@@ -35,6 +35,13 @@ and GPX folder operations; the sources retain ownership of persisted folder perm
 `PhoneMapContentOperations.kt` coordinates map, GPX and POI rename and delete operations from
 the map panel, including refreshing selections and bundle metadata after storage changes.
 
+`PhoneGpxFolderSource` keeps the last GPX folder scan for the app process
+(`PhoneGpxFolderScanCache`). Opening the map or Library again reuses it while a single query of the
+folder's direct children (id, name, type, modified time, size, flags) gives the same fingerprint, and
+logs `scan_reused` instead of `scan_started`/`scan_completed`. Selecting a folder and the manual GPX
+folder refresh always rescan; selecting, clearing, renaming and deleting forget the kept scan. A failed
+scan, or a provider that cannot answer the children query, is never reused.
+
 Selections store only the managed map filename. On restore, the file must be a
 local `.map` name and a local-operation identity must have the expected format; the
 downloader validates the actual map before reading its bounds. Standard bundle
