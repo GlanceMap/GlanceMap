@@ -112,6 +112,12 @@ Share and Export GPX; then Delete alone at the bottom in the error colour. A row
 left out (no Send to watch before a watch is known, no Move to folder outside folders), and so is a
 divider whose group would be empty.
 
+The other Library ⋯ menus follow the same groups with the same dividers, ending with Delete in the error colour
+(`LibraryMenuDeleteItem`): an offline map has Details and Download data, then Rename, then Delete
+(`LibraryOfflineMapMenu`); a POI file has Rename (not for My places), then Move to folder, then Delete
+(`LibraryPoiFileMenu`); a single user POI has Rename, then Delete (`LibraryUserPoiMenu`); and a user folder of any
+tab has Rename, then Delete.
+
 Open in activity screen opens the route on the activity (hike) screen in its own plain tab, like a long press
 on the row (`PhoneHikeViewModel.openNewTab`): Today's activity is left as it is, and a route that is already open
 switches to its tab. It does not start turn-by-turn; the activity screen's own button starts guidance later.

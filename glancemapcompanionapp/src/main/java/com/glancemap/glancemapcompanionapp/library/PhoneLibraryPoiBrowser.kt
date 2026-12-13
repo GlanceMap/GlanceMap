@@ -8,7 +8,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.DriveFileMove
 import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.MoreVert
@@ -355,9 +354,8 @@ private fun LibraryUserPoiMenu(
                     renaming = true
                 },
             )
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.map_content_action_delete)) },
-                leadingIcon = { Icon(Icons.Filled.Delete, contentDescription = null) },
+            HorizontalDivider()
+            LibraryMenuDeleteItem(
                 onClick = {
                     expanded = false
                     deleting = true
@@ -376,7 +374,7 @@ private fun LibraryUserPoiMenu(
     if (deleting) LibraryUserPoiDeleteDialog(poi, actions, points) { deleting = false }
 }
 
-/** A POI file's ⋮: organise it like a route, or rename and delete the file. */
+/** A POI file's ⋮, grouped like the route menu: rename, then move to a folder, then Delete in the error colour. */
 @Composable
 internal fun LibraryPoiFileMenu(
     row: PhoneLibraryRowState,
@@ -393,6 +391,18 @@ internal fun LibraryPoiFileMenu(
             Icon(Icons.Filled.MoreVert, stringResource(R.string.library_more_options))
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            if (!source.isUserPlaces) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.map_content_action_rename)) },
+                    leadingIcon = { Icon(Icons.Filled.Edit, contentDescription = null) },
+                    onClick = {
+                        expanded = false
+                        mapActions.onRenamePoiSource(source)
+                    },
+                    modifier = Modifier.testTag("library-poi-rename"),
+                )
+                HorizontalDivider()
+            }
             row.onMoveToFolder?.let { move ->
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.library_move_to_folder)) },
@@ -403,24 +413,14 @@ internal fun LibraryPoiFileMenu(
                     },
                     modifier = Modifier.testTag("library-poi-move"),
                 )
+                HorizontalDivider()
             }
-            if (!source.isUserPlaces) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.map_content_action_rename)) },
-                    leadingIcon = { Icon(Icons.Filled.Edit, contentDescription = null) },
-                    onClick = {
-                        expanded = false
-                        mapActions.onRenamePoiSource(source)
-                    },
-                )
-            }
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.map_content_action_delete)) },
-                leadingIcon = { Icon(Icons.Filled.Delete, contentDescription = null) },
+            LibraryMenuDeleteItem(
                 onClick = {
                     expanded = false
                     mapActions.onDeletePoiSource(source)
                 },
+                modifier = Modifier.testTag("library-poi-delete"),
             )
         }
     }

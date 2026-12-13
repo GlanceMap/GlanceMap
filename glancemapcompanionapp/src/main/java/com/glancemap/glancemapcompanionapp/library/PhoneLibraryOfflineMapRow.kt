@@ -4,7 +4,6 @@ import android.text.format.Formatter
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Info
@@ -81,16 +80,23 @@ private fun LibraryOfflineMapMenu(
     onDownloadData: () -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
-    val entries =
+    // Grouped like the route menu: use, then change, then Delete last in the error colour.
+    val groups =
         listOf(
-            PhoneLibraryMenuEntry(R.string.library_map_download_data, Icons.Filled.Download, "data", onDownloadData),
-            PhoneLibraryMenuEntry(R.string.map_content_action_rename, Icons.Filled.Edit, "rename") {
-                actions.maps.onRenameOfflineMap(item.map)
-            },
-            PhoneLibraryMenuEntry(R.string.map_content_action_delete, Icons.Filled.Delete, "delete") {
-                actions.maps.onDeleteOfflineMap(item.map)
-            },
-            PhoneLibraryMenuEntry(R.string.library_map_details, Icons.Filled.Info, "details", onDetails),
+            listOf(
+                PhoneLibraryMenuEntry(R.string.library_map_details, Icons.Filled.Info, "details", onDetails),
+                PhoneLibraryMenuEntry(
+                    R.string.library_map_download_data,
+                    Icons.Filled.Download,
+                    "data",
+                    onDownloadData,
+                ),
+            ),
+            listOf(
+                PhoneLibraryMenuEntry(R.string.map_content_action_rename, Icons.Filled.Edit, "rename") {
+                    actions.maps.onRenameOfflineMap(item.map)
+                },
+            ),
         )
     Box {
         IconButton(
@@ -101,17 +107,27 @@ private fun LibraryOfflineMapMenu(
             Icon(Icons.Filled.MoreVert, stringResource(R.string.library_more_options))
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            entries.forEach { entry ->
-                DropdownMenuItem(
-                    text = { Text(stringResource(entry.label)) },
-                    leadingIcon = { Icon(entry.icon, contentDescription = null) },
-                    onClick = {
-                        expanded = false
-                        entry.onClick()
-                    },
-                    modifier = Modifier.testTag("library-map-${entry.tag}"),
-                )
+            groups.forEach { group ->
+                group.forEach { entry ->
+                    DropdownMenuItem(
+                        text = { Text(stringResource(entry.label)) },
+                        leadingIcon = { Icon(entry.icon, contentDescription = null) },
+                        onClick = {
+                            expanded = false
+                            entry.onClick()
+                        },
+                        modifier = Modifier.testTag("library-map-${entry.tag}"),
+                    )
+                }
+                HorizontalDivider()
             }
+            LibraryMenuDeleteItem(
+                onClick = {
+                    expanded = false
+                    actions.maps.onDeleteOfflineMap(item.map)
+                },
+                modifier = Modifier.testTag("library-map-delete"),
+            )
         }
     }
 }
