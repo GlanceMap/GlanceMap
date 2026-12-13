@@ -1939,6 +1939,7 @@
     <string name="phone_guidance_voice">Voice guidance</string>
     <string name="phone_guidance_haptics">Guidance haptics</string>
     <string name="phone_guidance_in_distance">In %1$s</string>
+    <string name="phone_guidance_then">Then</string>
     <string name="phone_guidance_remaining">Remaining %1$s</string>
     <string name="phone_guidance_time">Time %1$s</string>
     <string name="phone_guidance_ascent">↑ %1$s</string>

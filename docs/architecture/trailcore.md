@@ -155,6 +155,11 @@ the longer delivery interval. It is off by default and needs real-device validat
 Hiding the guidance popup applies only while following the route normally; paused, off-route, pending
 decisions, start, finish, missing-location and permission states always show it, and the notification
 keeps its pause and end actions. Elevation progress bars replace the watch's elevation ring.
+The popup keeps its narrow width beside the centre button. Collapsed, it shows a turn icon, the distance
+to the turn and the turn alone (path names and the route name are left out), or "Off route" in the error
+colour. Tapping it grows it upward at the same width: a "Then" line when the following turn comes within
+150 m of the next, the first guidance dashboard page of the activity profile, elevation progress when
+enabled, and pause and end.
 The GPX elevation filter applies to guidance sessions and hike plans. Library and GPX analysis totals
 still use the route profile, and recording totals keep their fixed filter.
 GPX tools settings are the route builder's defaults, stored per activity in `phone_route_tools`.

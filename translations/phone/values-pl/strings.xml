@@ -2639,6 +2639,7 @@
 
 
     <string name="phone_guidance_in_distance">Za %1$s</string>
+    <string name="phone_guidance_then">Potem</string>
 
     <string name="phone_guidance_kilometers">%1$.1f km</string>
 
