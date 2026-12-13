@@ -5,27 +5,49 @@ walking-time projection. A checkpoint's arrival is before its own stop; a stop b
 occupies time at the same route position. The profile is a planned timeline, including while live
 guidance is active. Existing live checkpoint estimates remain separate.
 
-The whole hike fits the graph width at first; tap or slide on the graph only inspects. A tap puts the cursor
+The graph's horizontal axis is distance along the route (`PhoneHikeGraphAxis`), so the terrain has the same shape
+for a hike and a ride; what happens in time (forecast hours, rain bars, sky tints, night, sunset, the freezing line,
+the cursor's planned time) is placed at the distance the plan reaches at that time, and a stop takes no width. The
+whole hike fits the graph width at first; tap or slide on the graph only inspects. A tap puts the cursor
 under the finger, and a slide keeps it under the finger (1:1 at the current zoom) while the map keeps it
-centred. Holding
+centred; on a stop's distance the cursor reads the arrival there (the screen reader's progress still steps through a
+stop in time). Holding
 the finger in the outer 12% of the plot keeps the cursor going that way (`ProfileEdgeAutoScroll`), so it
-reaches either end without lifting. Hikes over 30 minutes zoom with a pinch, or with the graph's zoom actions in a
-screen reader, down to a 10-minute window (`PhoneHikeGraphZoom`, the trip profile's `TripProfileWindow` on the time
-axis); the view follows the cursor, and only the marks inside it are drawn. Once a forecast is loaded, a single
-route (not a trip day) also zooms out past the walk over the forecast already loaded around it, up to the last
+reaches either end without lifting. A walk longer than the narrowest view zooms with a pinch, or with the graph's zoom
+actions in a screen reader (the same rule for both), down to 10 minutes of the walk at its average speed (`PhoneHikeGraphZoom`, the trip profile's
+`TripProfileWindow` on the distance axis); the view follows the cursor, and only the marks inside it are drawn. A second finger landing during a slide ends the slide, so a pinch never also moves the
+cursor. The default view is the whole walk filling the width; away from it (zoomed in, or out past the walk) a small
+round fit button in the graph's top-right corner animates back to it without moving the cursor, and the trip
+overview profile has the same button. Once
+a forecast is loaded, a single
+route or a trip day also zooms out past the walk over the forecast already loaded around it, up to the last
 loaded hour (`PhoneHikeForecastAround`): the start point's forecast before the start and the finish point's after
-the finish, with sky tints, rain bars, freezing level and night, but no profile. Nothing more is fetched, and the
-walk does not move: only the start slider moves it, and the cursor stays on the walk. Past the walk the icon row
-keeps to about seven round hours (every 1, 2, 3, 4, 6 or 12 hours, then one a day at noon, labelled with the day:
-`phoneHikeThinnedMarks`), and a view over about a day names the day in its corners. The time axis shows the visible
-start at the bottom left and its end at the bottom right (departure and arrival when not zoomed), with hours
-between; round distances and the
-total sit just inside the top of the plot at the time the plan reaches them (`PhoneHikeGraphTick.kt`), so
-stops spread them unevenly. Hours after sunset are shaded deep navy, and a sunset during the activity gets an
-orange full-height line with its time in orange on the axis. A route opened from the Library (recordings included) starts now when it has no
+the finish, with sky tints, rain bars, freezing level and night, but no profile. The nearest *loaded* forecast stands in for a start or
+finish point whose forecast failed, and every axis change is logged (`event=graph_axis`, with where its ends come
+from) so a graph that cannot zoom out can be told apart in the diagnostics. Before 0 km and after the finish
+there is no distance to show, so the axis goes on in time there at the walk's average speed: an hour before the
+start is as wide as an average hour of the walk. Nothing more is fetched, and the
+walk does not move: only the start slider moves it, and the cursor stays on the walk. The top row shows each
+forecast icon at the distance reached at its hour, with the hour above it ("23:00") and a faint dotted line down into
+the plot; when two icons would overlap (a fast descent on a bike) the later icon is left out but its line stays.
+Past the walk the icon row
+keeps to about seven round hours (every 1, 2, 3, 4, 6 or 12 hours, then one a day at noon, labelled with the day
+instead of the hour: `phoneHikeThinnedMarks`). The bottom axis shows round distances of the view, with 0 and the total
+(with its unit) when they show (`phoneHikeDistanceSteps`, about five intervals: 0 / 2.5 / 5 / 7.5 / 10.4 km); past the
+walk it shows none. Start and arrival are in the header, and the cursor line reads time · distance · altitude. The freezing level (the height where the air is at 0 °C) is a dashed blue line, shown only with
+Settings → General → Weather → **Freezing level on graphs** (off by default, `WeatherSourcePreferences`). Its label
+goes under the line when the line is near the top, so the highest-point label and the edge never hide it; where the
+level is above the route's heights a "0 °C ↑" marker sits at the top edge, and where it is below a "0 °C ↓" marker at
+the bottom edge, so the gaps do not read as missing data. Hours
+after sunset are shaded deep navy from the distance reached at sunset, and a sunset during the activity gets an
+orange full-height line with its time in orange on the bottom axis when it does not cover a distance. A route opened from the Library (recordings included) starts now when it has no
 start or one on a day already over; a start later today or on a future day is kept, and a trip day keeps
 its planned date and start (`phoneHikePlanStartingNow`). The start moves from one
-control, the handle under the graph (slide, or the arrows for 15-minute steps; saved on release). The pace
+control, the handle under the graph (slide, or the arrows for 15-minute steps; saved on release). One slide moves it
+by up to half the strip, ±4 hours; holding the finger at either end keeps it moving that way like a jog dial
+(`PhoneHikeStartJog`): 15 minutes every half second at first, then 30, then an hour, with a light haptic tick at each
+hour and the start and arrival label following. Sliding back off the end stops it and the slide goes on 1:1; the
+whole shift stays within a day either way. The pace
 follows a per-plan Hike/Bike choice, kept with the plan. "Arrive by" works the start back from the planned
 duration and saves it as the start. Tapping the departure or arrival time opens one untitled time dialog
 (`PhoneHikeScheduleDialog`): a Start at / Arrive by segmented control, Now, Today, Tomorrow and a calendar
@@ -114,13 +136,18 @@ in storage, or one received from the watch. The tab key tells them apart (`phone
 `received/` keys), so the Activity does not need the Library list.
 
 The Activity is laid out so the half-open panel reaches the profile, with the same two rows above the graph for a
-trip day and any other activity. The first is the plan: departure, walking time and arrival; the weather button; the
-phone-navigation icon; the Hike / Bike switch. A trip day only adds a back arrow to its trip in front, and leaves the date
-to its tab when the tab shows it. The buttons keep their size on a narrow phone: the walking time folds onto two
-lines instead. The second row is the cursor line (`PhoneHikeProfile.kt`): the position and its forecast, then
-**Add** (+). It keeps one height, so the graph does not move while the cursor slides. The forecast stays on one
+trip day and any other activity. The first is the plan: departure, walking time and arrival ("22:41 | 3 h 14 min |
+01:54⁺¹") taking the width left, then the phone-navigation icon, then the Hike / Bike switch with a small chevron.
+Departure never shows a day, and arrival never shows a weekday: an arrival after midnight gets a small grey
+superscript "+1" (or "+2"), read out as "next day" (`phoneHikeArrivalDayOffset`). A trip day only adds a back arrow to
+its trip in front. The buttons keep their size on a narrow phone: the walking time folds onto two lines instead. The
+second row is the cursor card (`PhoneHikeProfile.kt`): the weather icon, the position (time · distance · altitude) and
+its forecast, with the weather refresh ⟳ and the forecast's age ("22:42" or "Sat 22:42", never cropped:
+`PhoneHikeWeatherRefresh`) at the card's right, then **+ Add**, exactly as wide as the navigation icon and the switch
+together (only "+" when the word does not fit; it still reads "Add"). The card keeps one height, so the graph does not
+move while the cursor slides. The forecast stays on one
 line: when the full one does not fit, feels-like and the rain amount drop out, and anything still too long is cut
-at the end. Weather is for a planned day and time, so with no departure set the cloud opens the departure picker
+at the end. Weather is for a planned day and time, so with no departure set the refresh opens the departure picker
 instead of loading.
 **Add** adds a checkpoint or break at the cursor, or a
 checkpoint on the map, right above the profile used to place it (`PhoneHikeStopAdd.kt`). The route numbers

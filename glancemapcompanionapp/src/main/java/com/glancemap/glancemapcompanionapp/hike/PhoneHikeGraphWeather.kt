@@ -28,15 +28,21 @@ private val BoltColor = Color(0xFFFAC775)
 /** Hourly rain at or above this amount fills the whole rain-bar height. */
 private const val RAIN_FULL_SCALE_MM = 4.0
 
-/** Shared horizontal/vertical mapping of the planned-timeline chart. */
+/**
+ * Shared horizontal/vertical mapping of the planned-timeline chart: [xAt] places a distance along the route, [x] a
+ * planned time (at the distance reached then).
+ */
 internal class PhoneHikeChartFrame(
     horizontal: ClosedFloatingPointRange<Float>,
     val top: Float,
     val bottom: Float,
-    val x: (Double) -> Float,
+    val xAt: (Double) -> Float,
     val elevationY: (Double) -> Float,
     val elevationRange: ClosedFloatingPointRange<Double>?,
 ) {
+    /** Where a planned time falls; the graph sets it to the distance reached then. */
+    var x: (Double) -> Float = xAt
+
     val left: Float = horizontal.start
     val right: Float = horizontal.endInclusive
 }
@@ -89,20 +95,43 @@ internal fun DrawScope.drawPhoneHikeSky(
     }
 }
 
+/** Where the freezing line starts and its level there, for the label; and where it leaves the route's heights. */
+internal class PhoneHikeFreezingLines(
+    val start: Pair<Offset, Double>?,
+    /** The x where each stretch above (true) or below (false) the route's elevations starts. */
+    val outside: List<Pair<Float, Boolean>>,
+)
+
 /**
- * Freezing level as one dashed line across the profile, where it lies within the route's elevations.
- * Returns where the line starts and its level there, for the label.
+ * Freezing level as one dashed line across the profile, where it lies within the route's elevations. Where it is
+ * above or below them, the stretch's start is returned instead, so a marker can say so rather than leave a gap that
+ * looks like missing data.
  */
 internal fun DrawScope.drawPhoneHikeFreezingLevel(
     chart: PhoneHikeWeatherChart,
     frame: PhoneHikeChartFrame,
     color: Color,
-): Pair<Offset, Double>? {
+): PhoneHikeFreezingLines? {
     val range = frame.elevationRange ?: return null
     val dashed = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx()))
     var first: Pair<Offset, Double>? = null
+    val outside = mutableListOf<Pair<Float, Boolean>>()
+    var lastSide: Boolean? = null
     chart.points.zipWithNext().forEach { (point, next) ->
-        val level = point.freezingLevelMeters?.takeIf { it in range } ?: return@forEach
+        val raw = point.freezingLevelMeters
+        val side =
+            raw?.let {
+                if (it > range.endInclusive) {
+                    true
+                } else if (it < range.start) {
+                    false
+                } else {
+                    null
+                }
+            }
+        if (side != null && side != lastSide) outside += frame.x(point.seconds) to side
+        lastSide = side
+        val level = raw?.takeIf { it in range } ?: return@forEach
         val end = next.freezingLevelMeters?.takeIf { it in range } ?: level
         val start = Offset(frame.x(point.seconds), frame.elevationY(level))
         drawLine(
@@ -114,7 +143,7 @@ internal fun DrawScope.drawPhoneHikeFreezingLevel(
         )
         if (first == null) first = start to level
     }
-    return first
+    return PhoneHikeFreezingLines(first, outside)
 }
 
 /** Small weather icon centred on [center]; [size] is the icon's full width. */

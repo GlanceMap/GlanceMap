@@ -46,9 +46,8 @@ class PhoneHikePlanHeaderTest {
         }
 
         composeRule.onNodeWithTag("hike-trip-back").assertWidthIsEqualTo(32.dp)
-        composeRule.onNodeWithTag("hike-refresh-weather").assertWidthIsEqualTo(48.dp)
         composeRule.onNodeWithTag("hike-start-guidance").assertWidthIsEqualTo(40.dp)
-        composeRule.onNodeWithTag("hike-activity-switch").assertWidthIsEqualTo(32.dp)
+        composeRule.onNodeWithTag("hike-activity-switch").assertWidthIsEqualTo(44.dp)
         val row = composeRule.onNodeWithTag("row").getUnclippedBoundsInRoot()
         val menu = composeRule.onNodeWithTag("hike-activity-switch").getUnclippedBoundsInRoot()
         assertTrue(menu.right <= row.right)

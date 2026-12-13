@@ -3,6 +3,7 @@ package com.glancemap.glancemapcompanionapp.hike
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneClockFormat
 import com.glancemap.glancemapcompanionapp.weather.WeatherHourlyOutlook
 import java.time.Instant
@@ -168,21 +169,9 @@ internal fun phoneHikeThinnedMarks(
     }
 }
 
-/** Past the walk, the graph's corners name the day as well when the view spans more than this. */
-private const val DAY_CORNER_SECONDS = 20 * 3_600.0
 private val dayTick: DateTimeFormatter get() = DateTimeFormatter.ofPattern("EEE d")
 
-/** The clock at a corner of the time axis, with the weekday once the view spans about a day. */
-internal fun phoneHikeCornerText(
-    instant: Instant,
-    zone: ZoneId,
-    windowSeconds: Double,
-): String {
-    val format = if (windowSeconds > DAY_CORNER_SECONDS) PhoneClockFormat.withDate("EEE ") else PhoneClockFormat.time
-    return instant.atZone(zone).format(format)
-}
-
-/** A time-axis tick: the clock, or the day for the one-a-day marks. */
+/** The label above a forecast icon: the clock, or the day for the one-a-day marks. */
 internal fun phoneHikeTickText(
     mark: PhoneHikeHourMark,
     zone: ZoneId,
@@ -209,6 +198,21 @@ internal fun rememberPhoneHikeForecastAround(
             }
         }
     val axis = around?.axis ?: 0.0..inputs.timeline.totalSeconds
-    LaunchedEffect(zoom, axis) { zoom.setAxis(axis) }
+    LaunchedEffect(zoom, axis) {
+        zoom.setAxis(axis)
+        val reason =
+            when {
+                around != null -> "forecast"
+                inputs.lookup == null -> "no_lookup"
+                inputs.departure == null -> "no_departure"
+                inputs.weather == null -> "no_weather"
+                else -> "no_hours_around"
+            }
+        PhoneDebugCapture.log(
+            "PhoneHike",
+            "event=graph_axis start_s=${axis.start.toLong()} end_s=${axis.endInclusive.toLong()} " +
+                "walk_s=${inputs.timeline.totalSeconds.toLong()} source=$reason",
+        )
+    }
     return around
 }

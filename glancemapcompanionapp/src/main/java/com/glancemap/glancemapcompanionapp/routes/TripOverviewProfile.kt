@@ -124,25 +124,28 @@ internal fun TripOverviewProfile(
         val zoomable = total > MIN_ZOOMABLE_METERS
         val zoomLabels = profileZoomLabels()
         TripOverviewProfileHeader(interaction, handles.isNotEmpty(), nights.onUndo)
-        Canvas(
-            Modifier
-                .fillMaxWidth()
-                .height(PROFILE_HEIGHT)
-                .clipToBounds()
-                .testTag("trip-trip-profile")
-                .semantics {
-                    contentDescription = description
-                    if (zoomable) {
-                        profileZoomActions(zoomLabels, interaction.window.isZoomed(total), interaction::zoomBy)
-                    }
-                }.tripProfileGestures(interaction, HANDLE_REACH),
-        ) {
-            val window = interaction.window
-            val drag = interaction.drag
-            drawElevationGuides(profile, window, colors, text)
-            drawTripProfile(profile, window, selectedDayId, colors, drag?.handle?.dayId)
-            drawSelectedHighPoint(profile, window, selectedDayId, colors, text)
-            drawNightHandles(profile, window, drag, colors, dragLine)
+        Box {
+            Canvas(
+                Modifier
+                    .fillMaxWidth()
+                    .height(PROFILE_HEIGHT)
+                    .clipToBounds()
+                    .testTag("trip-trip-profile")
+                    .semantics {
+                        contentDescription = description
+                        if (zoomable) {
+                            profileZoomActions(zoomLabels, interaction.window.isZoomed(total), interaction::zoomBy)
+                        }
+                    }.tripProfileGestures(interaction, HANDLE_REACH),
+            ) {
+                val window = interaction.window
+                val drag = interaction.drag
+                drawElevationGuides(profile, window, colors, text)
+                drawTripProfile(profile, window, selectedDayId, colors, drag?.handle?.dayId)
+                drawSelectedHighPoint(profile, window, selectedDayId, colors, text)
+                drawNightHandles(profile, window, drag, colors, dragLine)
+            }
+            TripProfileFitButton(interaction, total, Modifier.align(Alignment.TopEnd))
         }
         TripOverviewDayLabels(profile, interaction.window, selectedDayId, colors, text)
     }

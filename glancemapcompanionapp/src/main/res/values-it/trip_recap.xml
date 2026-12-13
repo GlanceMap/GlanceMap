@@ -198,6 +198,7 @@
 
     <string name="trip_tab_zoom_in">Ingrandisci il profilo</string>
     <string name="trip_tab_zoom_out">Riduci il profilo</string>
+    <string name="profile_zoom_fit">Mostra tutto il percorso</string>
     <string name="trip_tab_undo">Annulla</string>
     <string name="trip_day_finish">Concludi la giornata</string>
     <string name="trip_day_finish_description">Concludi il giorno %1$d</string>

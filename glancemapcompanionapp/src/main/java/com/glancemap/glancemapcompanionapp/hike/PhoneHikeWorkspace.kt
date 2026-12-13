@@ -26,6 +26,7 @@ import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceSessionStor
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneClockFormat
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettingsPreferences
+import com.glancemap.glancemapcompanionapp.weather.WeatherSourcePreferences
 import kotlinx.coroutines.delay
 import java.time.Instant
 import java.time.LocalDate
@@ -145,14 +146,12 @@ internal fun PhoneHikeWorkspace(
             val sunset = summary?.sunset
             val issue =
                 phoneHikeScheduleIssue(savedDeparture, finish, Instant.ofEpochMilli(nowMillis), zone, ui.weather)
-            PhoneHikePlanHeader(
+            val headerInfo =
                 PhoneHikeHeaderInfo(
-                    departureLabel =
-                        departure?.let {
-                            val today = LocalDate.now(zone)
-                            hikeClockLabel(it, zone, phoneHikeDepartureReference(routeActions.tripDay?.day, today))
-                        },
-                    finishLabel = finish?.let { hikeClockLabel(it, zone, departure.atZone(zone).toLocalDate()) } ?: "—",
+                    // Times alone: the tab or the date picker names the day, and a later arrival day shows as "+1".
+                    departureLabel = departure?.atZone(zone)?.format(timeFormat),
+                    finishLabel = finish?.atZone(zone)?.format(timeFormat) ?: "—",
+                    finishDayOffset = phoneHikeArrivalDayOffset(departure, finish, zone),
                     durationLabel = hikeDuration(timeline.totalSeconds),
                     weatherLoaded = ui.weather.isNotEmpty(),
                     weatherLoading = ui.weatherLoading,
@@ -161,12 +160,15 @@ internal fun PhoneHikeWorkspace(
                     weatherStale = ui.weather.any { it.stale },
                     routeTitle = model.route.title,
                     start = phoneHikeStartState(start, model.route, guidanceMatches, guidance),
-                ),
+                )
+            val onDeparture = {
+                scheduleArriveFirst = false
+                scheduleOpen = true
+            }
+            PhoneHikePlanHeader(
+                headerInfo,
                 PhoneHikeHeaderActions(
-                    onDeparture = {
-                        scheduleArriveFirst = false
-                        scheduleOpen = true
-                    },
+                    onDeparture = onDeparture,
                     onArrival = {
                         scheduleArriveFirst = true
                         scheduleOpen = true
@@ -205,8 +207,10 @@ internal fun PhoneHikeWorkspace(
                     weatherChart,
                     hourMarks,
                     sunset,
-                    // A trip day keeps to its own hours; a single route zooms out over the forecast around it.
-                    lookup = lookup.takeIf { routeActions.tripDay == null },
+                    // A single route and a trip day alike zoom out over the forecast loaded around the walk.
+                    lookup = lookup,
+                    // Read on every recomposition (each second), so the Weather setting applies on return.
+                    freezingLevel = WeatherSourcePreferences(context).freezingLevelOnGraphs,
                 ),
                 PhoneHikeCursor(
                     positionLabel = positionLabel,
@@ -220,8 +224,9 @@ internal fun PhoneHikeWorkspace(
                         },
                 ),
                 controller::inspectPlannedTime,
+                weather = { PhoneHikeWeatherRefresh(headerInfo, controller::loadWeather, onDeparture) },
             ) {
-                PhoneHikeAddStopButton(addDistance) { add ->
+                PhoneHikeAddStopButton(addDistance, phoneHikeAddWidth(headerInfo.start)) { add ->
                     when (add) {
                         PhoneHikeStopAdd.CHECKPOINT -> controller.beginCheckpoint()
                         PhoneHikeStopAdd.BREAK -> controller.beginBreak()
@@ -396,6 +401,17 @@ internal fun PhoneHikeWorkspace(
             },
         )
     }
+}
+
+/** How many days after the departure's local day the arrival falls on; 0 without both. */
+internal fun phoneHikeArrivalDayOffset(
+    departure: Instant?,
+    finish: Instant?,
+    zone: ZoneId,
+): Int {
+    if (departure == null || finish == null) return 0
+    val days = ChronoUnit.DAYS.between(departure.atZone(zone).toLocalDate(), finish.atZone(zone).toLocalDate())
+    return days.toInt().coerceAtLeast(0)
 }
 
 /** Time alone on [referenceDate]; the weekday within a week of it, so a stale date stands out; else the date. */

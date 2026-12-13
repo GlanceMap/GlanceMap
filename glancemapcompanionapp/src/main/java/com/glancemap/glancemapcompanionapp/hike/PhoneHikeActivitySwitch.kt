@@ -1,12 +1,15 @@
 package com.glancemap.glancemapcompanionapp.hike
 
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.DirectionsBike
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Hiking
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
@@ -32,12 +35,17 @@ internal fun PhoneHikeActivitySwitch(
     val current = if (pace.isEmpty()) name else stringResource(R.string.hike_activity_with_pace, name, pace)
     IconButton(
         onClick = { onActivity(other) },
-        modifier = Modifier.size(width = 32.dp, height = 48.dp).testTag("hike-activity-switch"),
+        modifier = Modifier.size(width = PHONE_HIKE_SWITCH_WIDTH, height = 48.dp).testTag("hike-activity-switch"),
     ) {
-        Icon(
-            activityIcon(activity),
-            stringResource(R.string.hike_activity_switch, current, stringResource(activityLabel(other))),
-        )
+        // The small chevron says the icon is a choice, not a status.
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                activityIcon(activity),
+                stringResource(R.string.hike_activity_switch, current, stringResource(activityLabel(other))),
+                Modifier.size(22.dp),
+            )
+            Icon(Icons.Default.ArrowDropDown, null, Modifier.size(16.dp))
+        }
     }
 }
 
