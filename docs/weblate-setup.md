@@ -102,7 +102,7 @@ repository is automatically installed into Weblate.
 
 ## Phone app component discovery
 
-The phone's English UI resources are split across 30 XML files. Keep those files
+The phone's English UI resources are split across 32 translatable XML files. Keep those files
 in place and use a separate phone group of components; do not point a single
 component at only `values/strings.xml` or it will miss phone strings. The phone
 drafts live in `translations/phone/values-<locale>/<source-filename>.xml`, outside
@@ -116,7 +116,7 @@ match. Its explicit list excludes non-translatable color, theme, and capability
 files. Update the list and its coverage test if another source file is added:
 
 ```regex
-^glancemapcompanionapp/src/main/res/values/(?P<component>bundle_background|gpx_open|hike|library_folders|library_trips|live_route|live_watch|map_address_search|map_feature_numbers|map_fullscreen|map_layer_picker|map_layer_status|map_online_settings|map_perspective|map_search|map_toolbar|trips|trip_recap|trip_stages|phone_settings_parity|poi_creation|recording_activity|recording_stop|route_builder|route_discovery|route_preview|route_weather|settings_help|strings|strings_brouter_online|terrain_3d|terrain_preview|watch_activity_sync)\.xml$
+^glancemapcompanionapp/src/main/res/values/(?P<component>bundle_background|gpx_open|hike|library_folders|library_trips|live_route|live_watch|map_address_search|map_feature_numbers|map_fullscreen|map_layer_picker|map_layer_status|map_online_settings|map_perspective|map_search|trips|trip_recap|trip_stages|phone_settings_parity|poi_creation|recording_activity|recording_stop|route_builder|route_discovery|route_preview|route_weather|settings_help|strings|strings_brouter_online|terrain_3d|terrain_preview|watch_activity_sync)\.xml$
 ```
 
 | Discovery setting | Prepared value |
