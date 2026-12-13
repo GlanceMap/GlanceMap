@@ -4,10 +4,12 @@
 
     <string name="phone_route_offline_title">Enrutamiento sin conexión</string>
 
-    <string name="phone_route_online_description">Envía los puntos de ruta seleccionados a brouter.de. No se necesitan archivos de enrutamiento en este teléfono.</string>
+    <string name="phone_route_online_description">Usa primero los archivos de enrutamiento de este teléfono y envía los puntos de la ruta a brouter.de solo donde faltan.</string>
 
     <string name="phone_route_online_title">Enrutamiento en línea</string>
 
     <string name="phone_route_routing_mode">Modo de cálculo de la ruta</string>
 
+    <string name="route_builder_online_offer">Aquí faltan archivos de enrutamiento. El enrutamiento en línea envía los puntos de tu ruta a BRouter donde faltan archivos; puedes descargarlos en la Biblioteca o desactivarlo en los ajustes de creación de GPX.</string>
+    <string name="route_builder_go_online">Conectarse</string>
 </resources>

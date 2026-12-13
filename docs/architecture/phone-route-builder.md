@@ -28,6 +28,18 @@ ferries, the live routing fallback and the advanced hike tuning. They live in th
 (`PhoneGpxToolPreferences`) and, for online routing, in the general settings. The builder only reads them
 (`PhoneRouteToolsPreferences.loadOptions`), so it can never save a style over the one chosen there.
 
+Online routing is the one switch shared with live routing, off by default; a phone keeps it on if Online routing
+had been switched on by hand or live routing's former online fallback was on. Off, routing uses the routing
+files (`.rd5`, 5° each) on the phone, and when files are missing the card offers **Go online** in place of Retry,
+which turns the switch on and routes again. With it on, a request whose
+waypoints' box lies inside routing files on the phone is routed with them first, and BRouter online only answers if
+that fails (no route found, or the route leaves the files); otherwise it goes online as before
+(`PhoneRoutingSource.kt`). A December 2026 capture had the hosted server stop a multi-point route with
+HTTP 400 (`thread-priority-watchdog`) while the area's files were on the phone. The phone's bundled profiles stand
+in for the server's, so the same points can route a little differently offline. Each request logs
+`[PhoneRouting] event=route source=offline|online|offline_then_online points=… duration_ms=… result=ok|failed|cancelled`,
+without coordinates or server text.
+
 The card's gear opens GPX creation in the bottom panel, under the route that stays on the map
 (`openGpxCreationSettings`). The view model listens to both stores, so each change routes the draft again at
 once. Back from that page returns to the map and the unfinished route (`MapToolPanelState.openedOnSection`).

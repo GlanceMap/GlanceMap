@@ -25,6 +25,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -96,7 +97,7 @@ internal fun BoxScope.PhoneRouteBuilderCard(
             }
             RouteBuilderIcon(Icons.Filled.Close, R.string.common_action_close, actions.onClose, !state.isRouting)
         }
-        RouteBuilderStatus(state, isMetric, currentLocationAvailable, actions.onRetry)
+        RouteBuilderStatus(state, isMetric, currentLocationAvailable, actions)
     }
 }
 
@@ -117,17 +118,26 @@ private fun RouteBuilderStatus(
     state: PhoneRouteToolsUiState,
     isMetric: Boolean,
     currentLocationAvailable: Boolean,
-    onRetry: () -> Unit,
+    actions: PhoneRouteBuilderActions,
 ) {
     val draft = state.draft
     val problem = state.message ?: draft?.error
     val summary = draft?.summary
+    // Routing files are missing and Online routing is off: offer it once, like live routing.
+    val offerOnline = state.message == null && draft?.missingRoutingData == true && !state.onlineRouting
     when {
+        offerOnline ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                RouteBuilderText(stringResource(R.string.route_builder_online_offer), Modifier.weight(1f))
+                FilledTonalButton(onClick = actions.onGoOnline, modifier = Modifier.padding(end = 8.dp)) {
+                    Text(stringResource(R.string.route_builder_go_online))
+                }
+            }
         problem != null ->
             Row(verticalAlignment = Alignment.CenterVertically) {
                 RouteBuilderText(problem, Modifier.weight(1f), isProblem = true)
                 if (draft?.error != null) {
-                    TextButton(onClick = onRetry) { Text(stringResource(R.string.route_builder_retry)) }
+                    TextButton(onClick = actions.onRetry) { Text(stringResource(R.string.route_builder_retry)) }
                 }
             }
         summary != null ->
@@ -339,6 +349,8 @@ internal data class PhoneRouteBuilderActions(
     val onUndo: () -> Unit,
     val onSave: () -> Unit,
     val onRetry: () -> Unit,
+    /** Turns Online routing on from the offer shown when routing files are missing, and routes again. */
+    val onGoOnline: () -> Unit,
     val onDelete: () -> Unit,
     val onClose: () -> Unit,
     val onChooseMode: (PhoneRouteCreationMode) -> Unit,

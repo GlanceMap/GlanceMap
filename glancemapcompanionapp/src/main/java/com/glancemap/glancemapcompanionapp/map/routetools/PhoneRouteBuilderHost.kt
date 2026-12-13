@@ -61,6 +61,7 @@ internal class PhoneRouteBuilderController(
             onUndo = viewModel::undoLastMapPoint,
             onSave = screen.onCreate,
             onRetry = viewModel::retryDraft,
+            onGoOnline = { viewModel.setOnlineRouting(true) },
             onDelete = { confirmDiscard(viewModel::resetMapPoints) },
             onClose = { close(screen.onDismiss) },
             onChooseMode = { mode ->

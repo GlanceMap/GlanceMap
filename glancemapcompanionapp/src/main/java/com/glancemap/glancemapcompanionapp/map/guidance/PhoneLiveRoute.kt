@@ -154,26 +154,24 @@ internal fun rememberPhoneLiveRoute(inputs: PhoneLiveRouteInputs): PhoneLiveRout
 }
 
 /**
- * The saved live routing online fallback, read when the preview opens. It only goes online while Online routing
- * is on in Route Tools; the card offers to turn it on, which saves it for later previews.
+ * The saved Online routing switch, shared with GPX creation and read when the preview opens. While it is off the
+ * card offers to turn it on, which saves it for later previews and for GPX creation.
  */
 @Stable
 internal class PhoneLiveRouteOnlineFallback(
     private val preferences: PhoneGeneralSettingsPreferences,
 ) {
-    private val onlineRoutingAllowed = preferences.isOnlineRoutingEnabled()
-
-    var enabled by mutableStateOf(preferences.isLiveRouteOnlineFallbackEnabled())
+    var enabled by mutableStateOf(preferences.isOnlineRoutingEnabled())
         private set
 
     /** A calculation may ask BRouter online where packs are missing. */
-    val active: Boolean get() = onlineRoutingAllowed && enabled
+    val active: Boolean get() = enabled
 
     /** The card may offer to turn it on. */
-    val canOffer: Boolean get() = onlineRoutingAllowed && !enabled
+    val canOffer: Boolean get() = !enabled
 
     fun enable() {
-        preferences.setLiveRouteOnlineFallbackEnabled(true)
+        preferences.setOnlineRoutingEnabled(true)
         enabled = true
     }
 }

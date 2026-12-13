@@ -4,10 +4,12 @@
 
     <string name="phone_route_offline_title">Routing offline</string>
 
-    <string name="phone_route_online_description">Wysyła wybrane punkty trasy do brouter.de. Pliki routingu nie są potrzebne w tym telefonie.</string>
+    <string name="phone_route_online_description">Najpierw używa plików routingu z tego telefonu, a punkty trasy wysyła do brouter.de tylko tam, gdzie ich brakuje.</string>
 
     <string name="phone_route_online_title">Routing online</string>
 
     <string name="phone_route_routing_mode">Tryb obliczania trasy</string>
 
+    <string name="route_builder_online_offer">Brakuje tu plików routingu. Routing online wysyła punkty trasy do BRouter tam, gdzie brakuje plików; możesz pobrać pliki w Bibliotece lub wyłączyć go w ustawieniach tworzenia GPX.</string>
+    <string name="route_builder_go_online">Przejdź online</string>
 </resources>
