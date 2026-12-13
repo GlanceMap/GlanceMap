@@ -55,6 +55,7 @@ internal fun PhoneHikeTodayTab(
     val tripPlanUiState = inputs.tripPlanUiState
     val sources = rememberTodayHikeSources(hikeController, libraryState, tripPlanUiState)
     TripDayTabName(hikeController, hike.model?.route?.id, sources.watchTarget?.day)
+    PhoneHikeOpenTimingEffect(hike.model?.route?.id, hike.model)
     PhoneHikeWorkspace(
         hikeController,
         start,

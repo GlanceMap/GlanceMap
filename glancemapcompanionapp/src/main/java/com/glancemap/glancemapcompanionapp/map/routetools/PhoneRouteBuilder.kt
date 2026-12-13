@@ -25,7 +25,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledIconButton
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -126,13 +125,7 @@ private fun RouteBuilderStatus(
     // Routing files are missing and Online routing is off: offer it once, like live routing.
     val offerOnline = state.message == null && draft?.missingRoutingData == true && !state.onlineRouting
     when {
-        offerOnline ->
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                RouteBuilderText(stringResource(R.string.route_builder_online_offer), Modifier.weight(1f))
-                FilledTonalButton(onClick = actions.onGoOnline, modifier = Modifier.padding(end = 8.dp)) {
-                    Text(stringResource(R.string.route_builder_go_online))
-                }
-            }
+        offerOnline -> RouteBuilderMissingFilesOffer(actions)
         problem != null ->
             Row(verticalAlignment = Alignment.CenterVertically) {
                 RouteBuilderText(problem, Modifier.weight(1f), isProblem = true)
@@ -156,7 +149,7 @@ private fun RouteBuilderStatus(
 }
 
 @Composable
-private fun RouteBuilderText(
+internal fun RouteBuilderText(
     text: String,
     modifier: Modifier = Modifier,
     isProblem: Boolean = false,
@@ -351,6 +344,8 @@ internal data class PhoneRouteBuilderActions(
     val onRetry: () -> Unit,
     /** Turns Online routing on from the offer shown when routing files are missing, and routes again. */
     val onGoOnline: () -> Unit,
+    /** Opens the offline download dialog with routing ticked; null once opened, so Retry shows instead. */
+    val onDownloadFiles: (() -> Unit)?,
     val onDelete: () -> Unit,
     val onClose: () -> Unit,
     val onChooseMode: (PhoneRouteCreationMode) -> Unit,

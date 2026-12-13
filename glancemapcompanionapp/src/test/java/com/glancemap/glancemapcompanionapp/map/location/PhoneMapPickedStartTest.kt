@@ -67,6 +67,22 @@ class PhoneMapPickedStartTest {
     }
 
     @Test
+    fun inThe3dViewThePickedStartDrawsNoFlatScreenLine() {
+        val state = PhoneMapPickedStartState(picked).apply { screenPointOf = { PhoneMapScreenPoint(10f, 20f) } }
+        val terrainPosition =
+            PhoneMapLiveMetricsPosition(
+                target = PhoneMapCoordinate(45.91, 6.8),
+                userScreenPoint = null,
+                drawnOnTerrain = true,
+            )
+
+        val position = state.liveMetricsPosition(terrainPosition)
+
+        assertEquals(picked, position.origin)
+        assertEquals(null, position.userScreenPoint)
+    }
+
+    @Test
     fun startControlsShowWhileGpsIsMissingAndAlwaysForAPickedStart() {
         assertEquals(PhoneMapStartControl.NONE, phoneMapStartControl(false, false, gpsAvailable = true))
         assertEquals(PhoneMapStartControl.PICK, phoneMapStartControl(false, false, gpsAvailable = false))

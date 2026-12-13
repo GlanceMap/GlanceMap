@@ -20,6 +20,7 @@
 
 
 
-    <string name="route_builder_online_offer">Hier fehlen Routing-Dateien. Online-Routing sendet deine Routenpunkte an BRouter, wo Dateien fehlen; du kannst Dateien in der Bibliothek herunterladen oder es in den Einstellungen zur GPX-Erstellung ausschalten.</string>
+    <string name="route_builder_online_offer">Hier fehlen Routing-Dateien. Lade sie herunter oder gehe online: Online-Routing sendet deine Routenpunkte an BRouter, wo Dateien fehlen, und du kannst es in den Einstellungen zur GPX-Erstellung ausschalten.</string>
     <string name="route_builder_go_online">Online gehen</string>
+    <string name="route_builder_download_files">Dateien laden</string>
 </resources>

@@ -13,7 +13,13 @@ internal data class PhoneHikeProfilePoint(
     val distanceMeters: Double = 0.0,
 )
 
+/** The graph's profile; named in the capture when building it holds the main thread longer than a frame. */
 internal fun phoneHikeProfilePoints(
+    model: PhoneHikeRouteModel,
+    timeline: PhoneHikeTimeline,
+): List<PhoneHikeProfilePoint> = phoneHikeTimed("graph_profile") { buildPhoneHikeProfilePoints(model, timeline) }
+
+private fun buildPhoneHikeProfilePoints(
     model: PhoneHikeRouteModel,
     timeline: PhoneHikeTimeline,
 ): List<PhoneHikeProfilePoint> {

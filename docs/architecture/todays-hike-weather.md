@@ -26,7 +26,10 @@ the finish, with sky tints, rain bars, freezing level and night, but no profile.
 finish point whose forecast failed, and every axis change is logged (`event=graph_axis`, with where its ends come
 from and `build_ms`, how long building it took) so a graph that cannot zoom out can be told apart in the
 diagnostics. It is built off the main thread: a December 2026 capture showed a 2.2 s freeze as it was built on a
-Galaxy S8 Active, so the graph now shows the walk first and widens a moment later. While the start is dragged, the
+Galaxy S8 Active, so the graph now shows the walk first and widens a moment later. Opening an activity logs how long it took to
+reach its first drawn frame with its point count (`event=open_frame`), and any building step on the main thread
+slower than a frame is named with its duration (`event=slow_step step=…`, `PhoneHikeOpenTiming.kt`), so a freeze
+on opening a long trip points at its step. While the start is dragged, the
 hours around the walk catch up a moment after the walk's own. Before 0 km and after the finish
 there is no distance to show, so the axis goes on in time there at the walk's average speed: an hour before the
 start is as wide as an average hour of the walk. Nothing more is fetched, and the

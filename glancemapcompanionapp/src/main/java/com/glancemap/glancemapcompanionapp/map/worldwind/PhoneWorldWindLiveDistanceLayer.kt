@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import com.glancemap.glancemapcompanionapp.map.location.LocalPhoneMapPickedStart
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneFullscreenControl
 import com.glancemap.glancemapcompanionapp.map.tools.LocalMapFullscreenActive
@@ -76,7 +77,10 @@ internal fun PhoneWorldWindLiveDistanceEffect(
         live.mapSettings.liveDistanceEnabled &&
             live.mode.isDetachedFromLocation &&
             live.mapSettings.showsInFullscreen(PhoneFullscreenControl.METRICS, fullscreen)
-    val origin = live.location?.let { PhoneMapCoordinate(it.latitude, it.longitude) }
+    // A start picked on the map replaces GPS here too, as for the live-distance chips.
+    val origin =
+        LocalPhoneMapPickedStart.current?.point
+            ?: live.location?.let { PhoneMapCoordinate(it.latitude, it.longitude) }
     val ends = if (shown && origin != null && pointerGround != null) origin to pointerGround else null
     DisposableEffect(window) {
         window?.engine?.layers?.addLayer(window.liveDistanceLayer.layer)
