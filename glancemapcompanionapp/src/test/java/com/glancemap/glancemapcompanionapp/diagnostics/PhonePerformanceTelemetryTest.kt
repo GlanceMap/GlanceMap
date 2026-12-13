@@ -38,8 +38,17 @@ class PhonePerformanceTelemetryTest {
         assertNull(stats.describe())
         stats.add(durationMs = 100L, failed = false, bytes = 2048L)
         stats.add(durationMs = 300L, failed = true, bytes = 0L)
+        stats.add(durationMs = 5_000L, failed = false, bytes = 0L, cancelled = true)
 
-        assertEquals("count=2 failed=1 avg_ms=200 max_ms=300 kb=2", stats.describe())
+        assertEquals("count=2 failed=1 cancelled=1 avg_ms=200 max_ms=300 kb=2", stats.describe())
+    }
+
+    @Test
+    fun onlyCancelledRequestsStillShowInTheSummary() {
+        val stats = PhoneOnlineRequestStats()
+        stats.add(durationMs = 40L, failed = false, bytes = 0L, cancelled = true)
+
+        assertEquals("count=0 failed=0 cancelled=1", stats.describe())
     }
 
     @Test

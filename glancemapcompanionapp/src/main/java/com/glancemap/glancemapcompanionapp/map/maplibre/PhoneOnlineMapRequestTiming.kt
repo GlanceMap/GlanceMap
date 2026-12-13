@@ -20,7 +20,9 @@ internal object PhoneOnlineMapRequestTiming : Interceptor {
                 chain.proceed(chain.request())
             } catch (error: IOException) {
                 val durationMs = SystemClock.elapsedRealtime() - startedAt
-                PhonePerformanceTelemetry.recordOnlineRequest(durationMs, failed = true, bytes = 0L)
+                // MapLibre cancels tiles it no longer needs while the map moves; those are not failures.
+                val cancelled = chain.call().isCanceled()
+                PhonePerformanceTelemetry.recordOnlineRequest(durationMs, !cancelled, bytes = 0L, cancelled)
                 throw error
             }
         PhonePerformanceTelemetry.recordOnlineRequest(

@@ -7,16 +7,22 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 
 /** Zoom levels per second once a held zoom button reaches full speed. */
-internal const val PHONE_MAP_ZOOM_HOLD_LEVELS_PER_SECOND = 4.0
+internal const val PHONE_MAP_ZOOM_HOLD_LEVELS_PER_SECOND = 6.0
 
 /** A hold starts at this share of full speed, so the first frames stay controllable. */
 internal const val PHONE_MAP_ZOOM_HOLD_START_SPEED_FRACTION = 0.4
 
 /** Time to reach full speed after the hold starts. */
-internal const val PHONE_MAP_ZOOM_HOLD_RAMP_MS = 400.0
+internal const val PHONE_MAP_ZOOM_HOLD_RAMP_MS = 300.0
 
-/** A late frame advances at most this long, so a stall does not jump the map. */
-internal const val PHONE_MAP_ZOOM_HOLD_MAX_FRAME_MS = 50.0
+/**
+ * A late frame advances at most this long, so a stall does not jump the map. Offline maps draw at 15–20 frames per
+ * second on older phones; at 50 ms those frames slowed the hold down.
+ */
+internal const val PHONE_MAP_ZOOM_HOLD_MAX_FRAME_MS = 80.0
+
+/** A held zoom button starts zooming after this long, or the system's long-press time if shorter. */
+internal const val PHONE_MAP_ZOOM_HOLD_START_MS = 250L
 
 /**
  * Which way a held zoom button zooms: 1 in, -1 out, 0 when released. The map that owns camera

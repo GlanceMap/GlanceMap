@@ -24,7 +24,10 @@ route or a trip day also zooms out past the walk over the forecast already loade
 loaded hour (`PhoneHikeForecastAround`): the start point's forecast before the start and the finish point's after
 the finish, with sky tints, rain bars, freezing level and night, but no profile. The nearest *loaded* forecast stands in for a start or
 finish point whose forecast failed, and every axis change is logged (`event=graph_axis`, with where its ends come
-from) so a graph that cannot zoom out can be told apart in the diagnostics. Before 0 km and after the finish
+from and `build_ms`, how long building it took) so a graph that cannot zoom out can be told apart in the
+diagnostics. It is built off the main thread: a December 2026 capture showed a 2.2 s freeze as it was built on a
+Galaxy S8 Active, so the graph now shows the walk first and widens a moment later. While the start is dragged, the
+hours around the walk catch up a moment after the walk's own. Before 0 km and after the finish
 there is no distance to show, so the axis goes on in time there at the walk's average speed: an hour before the
 start is as wide as an average hour of the walk. Nothing more is fetched, and the
 walk does not move: only the start slider moves it, and the cursor stays on the walk. The top row shows each

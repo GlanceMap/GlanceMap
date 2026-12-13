@@ -137,6 +137,12 @@ finishes after a zoom. The layer logs
 `viewport_tiles_complete` also reports `renderedDuringFill` and `tilesPerSec` for
 device comparisons. The watch renderer keeps the one-job requeue.
 
+Mapsforge renders a layer's tiles on one thread by default (`Parameters.NUMBER_OF_THREADS`).
+The same capture filled the screen at 2–8 tiles per second on an 8-core phone, so phones with
+four cores or more now render with two threads per layer (`phoneMapsforgeRenderThreads`); a
+compared offline map has its own two. Each worker holds its own tile bitmap while drawing, so
+this costs a little memory; compare `tilesPerSec` before and after on the device.
+
 ### Comparison rendering
 
 Tiles of both maps stay in Mapsforge's 16-bit format while two maps are compared. Only the

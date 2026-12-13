@@ -73,6 +73,8 @@ internal class PhoneOfflineMapsforgeMapView(
 
     init {
         Parameters.FRACTIONAL_ZOOM = true
+        // Read when a tile layer starts its workers, so it is set before any layer is added.
+        Parameters.NUMBER_OF_THREADS = phoneMapsforgeRenderThreads(Runtime.getRuntime().availableProcessors())
         // Set before the first layout and before observers, so the first frame buffer uses it.
         model.frameBufferModel.overdrawFactor = PHONE_MAPSFORGE_OVERDRAW_FACTOR
         if (transparentBackground) {
@@ -183,3 +185,12 @@ internal class PhoneOfflineMapsforgeMapView(
         alphaFrameBuffer?.destroy()
     }
 }
+
+/**
+ * Tile render workers per offline layer. Mapsforge renders on one thread by default; a December 2026 capture on a
+ * Galaxy S8 Active (8 cores) filled a screen at 2–8 tiles per second after big zoom changes. Two workers on phones
+ * with at least four cores; a compared map has its own two.
+ */
+internal fun phoneMapsforgeRenderThreads(cores: Int): Int = if (cores >= PHONE_MAPSFORGE_TWO_THREAD_CORES) 2 else 1
+
+private const val PHONE_MAPSFORGE_TWO_THREAD_CORES = 4
