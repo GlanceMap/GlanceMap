@@ -12,6 +12,7 @@ import com.glancemap.glancemapcompanionapp.diagnostics.CompanionJourneyDiagnosti
 import com.glancemap.glancemapcompanionapp.diagnostics.TripDayUpdateDiagnosticFields
 import com.glancemap.glancemapcompanionapp.diagnostics.TripDayWeatherDiagnosticSummary
 import com.glancemap.glancemapcompanionapp.diagnostics.TripPlanMutationOperation
+import com.glancemap.glancemapcompanionapp.diagnostics.timedPhoneAction
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryOrganizationStore
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettingsPreferences
@@ -571,7 +572,7 @@ class TripPlanViewModel internal constructor(
             _uiState.value = _uiState.value.copy(message = null)
             val index =
                 runCatching {
-                    withContext(io) { operation() }
+                    timedPhoneAction("trip_${diagnosticOperation.name.lowercase()}") { withContext(io) { operation() } }
                 }.getOrElse { error ->
                     if (error is CancellationException) throw error
                     CompanionJourneyDiagnostics.tripPlanMutationFailed(diagnosticOperation)

@@ -7,6 +7,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.diagnostics.CompanionJourneyDiagnostics
+import com.glancemap.glancemapcompanionapp.diagnostics.timedPhoneAction
 import com.glancemap.glancemapcompanionapp.weather.WeatherForecast
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -117,11 +118,13 @@ class RouteLibraryViewModel internal constructor(
         routeId: String,
         newTitle: String,
     ) {
-        publishRouteState(withContext(io) { repository.renameRoute(routeId, newTitle) })
+        timedPhoneAction("rename_route") {
+            publishRouteState(withContext(io) { repository.renameRoute(routeId, newTitle) })
+        }
     }
 
     suspend fun deleteRoute(routeId: String) {
-        publishRouteState(withContext(io) { repository.deleteRoute(routeId) })
+        timedPhoneAction("delete_route") { publishRouteState(withContext(io) { repository.deleteRoute(routeId) }) }
     }
 
     fun selectedRouteContentUri(): android.net.Uri? {

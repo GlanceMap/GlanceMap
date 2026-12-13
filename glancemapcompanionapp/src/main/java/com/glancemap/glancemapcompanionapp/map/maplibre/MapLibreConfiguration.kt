@@ -34,7 +34,8 @@ internal fun ensureMapLibreConfigured(context: Context) {
                                 "GlanceMapCompanion/1 ($packageName)",
                             ).build(),
                     )
-                }.build(),
+                }.addInterceptor(PhoneOnlineMapRequestTiming)
+                .build(),
         )
         MapLibreConfiguration.initialized = true
     }

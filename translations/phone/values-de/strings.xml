@@ -6876,10 +6876,15 @@
 
     <string name="library_sort_offline_maps_by">Offline-Karten sortieren nach</string>
     <string name="map_tools_settings_storage_checking_detail">Dateien, die bereits am Ziel liegen, werden einmal gelesen, um zu bestätigen, dass sie übereinstimmen. So müssen sie nicht erneut kopiert werden. Bei großen Karten kann das eine Minute dauern.</string>
+    <string name="home_debug_capture_battery_only_label">Nur Akku</string>
+    <string name="home_debug_capture_battery_only_off">Aus. Einschalten, um den Akkuverbrauch zu messen, zum Beispiel um Aufzeichnungseinstellungen zu vergleichen.</string>
+    <string name="home_debug_capture_battery_only_armed">An. Startet mit der nächsten Aufzeichnung: jede Minute ein Akkuwert, detaillierte Traces aus.</string>
+    <string name="home_debug_capture_battery_only_active">An. Jede Minute und beim Starten oder Beenden einer Aufzeichnung wird ein Akkuwert hinzugefügt. Telefon nicht laden.</string>
     <string name="home_debug_capture_compass_trace_label">Kompass-Trace</string>
     <string name="home_debug_capture_compass_trace_off">Aus. Einschalten, um detaillierte Kompassmesswerte hinzuzufügen, während die Karte geöffnet ist.</string>
     <string name="home_debug_capture_compass_trace_armed">Ein. Beginnt mit der nächsten Aufzeichnung.</string>
     <string name="home_debug_capture_compass_trace_active">Ein. Kompassmesswerte werden alle 5 Sekunden hinzugefügt, während die Karte geöffnet ist.</string>
+    <string name="home_debug_capture_compass_trace_battery_only">Aus, solange Nur Akku an ist.</string>
     <string name="phone_welcome_title">Willkommen bei GlanceMap</string>
     <string name="phone_welcome_intro">Plane, navigiere und zeichne auf deinem Telefon auf.</string>
     <string name="phone_welcome_library">GPX importieren oder Offline-Karten herunterladen.</string>

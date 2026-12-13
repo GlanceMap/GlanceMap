@@ -93,3 +93,42 @@ its save time (`importedAtMillis`) or Library entry changes, a folder file when 
 does (a provider that reports no time means the file is read on every load). Unreadable sources are retried on
 the next load; a readable file without a track stays skipped until it changes. `reused_sources=N` on the
 completed line counts the sources taken over unread.
+
+## Smoothness and action timing
+
+Smoothness telemetry lets a tester run a capture, use the app as usual (pan online and offline maps, open
+panels, show and hide POIs, rename and delete), and send the capture so the slow places show on that phone.
+`diagnostics/PhonePerformanceTelemetry.kt` owns it, and only collects while a capture runs and battery-only
+mode is off:
+
+- `[PhoneFrames] event=device`: total RAM, low-RAM flag, app heap class, cores, screen size in dp, density and
+  refresh rate, logged once per capture so captures from different phones can be compared.
+- `[PhoneFrames] event=frames screen=… map=still|moving_online|moving_offline frames=… slow=… frozen=…
+  worst_ms=… p90_ms=… budget_ms=…`: one line per screen and map state every 10 s, from the activity window's
+  frame metrics (API 24+, on a background thread). A frame is slow past 1.5 refresh budgets, frozen at 700 ms
+  or more (Android vitals). `screen` names the open panel (`map`, `library_split`,
+  `maps_expanded:settings_map_online`); the map counts as moving for 0.5 s after a camera move. Dialogs draw
+  in their own windows and are not counted.
+- `[PhoneFrames] event=screen_open screen=… first_frame_ms=…` and `event=toggle name=poi_show|poi_hide|
+  gpx_show|gpx_hide first_frame_ms=…`: time from the change to the next frame drawn. A POI show also has the
+  existing `poi_query … duration_ms` line for when the markers arrive.
+- `[PhoneOnlineMap] event=requests count=… failed=… avg_ms=… max_ms=… kb=…`: MapLibre's network requests in
+  the same 10 s window, timed by an OkHttp interceptor. MapLibre answers from its cache before OkHttp, so cache
+  hits are not counted, and URLs are never logged (tile URLs can carry provider keys).
+- `[PhoneAction] event=action name=… duration_ms=… result=ok|failed|cancelled`: rename and delete of maps,
+  GPX, POI files and routes, folder create, rename, delete and move, bulk folder deletes, and trip changes,
+  from start to saved and refreshed. Names are fixed tokens, never the item's name.
+
+## Battery-only capture
+
+The capture dialog's Battery only switch, above Compass trace, matches the watch's battery benchmark. It is
+chosen before a capture starts and kept across restarts. While such a capture runs,
+`diagnostics/PhoneBatteryTelemetry.kt` logs `[PhoneBattery] event=battery_sample` every minute, and when
+recording starts, pauses, saves or stops: level, charging, temperature, voltage, current, charge counter,
+process CPU since the previous sample, screen, battery saver, thermal status, and the recording state, GPS
+profile and GPS interval, so recording settings can be compared. Frame timing, online request timing, action
+timing and the compass trace stay off; the other capture lines, which are written only on events, are kept.
+A `Battery` report section keeps the drain from the first to the latest sample (duration, level, %/h, mAh
+used and average mA from the charge counter) and is marked invalid if any sample was taken while charging.
+Samples need the CPU awake, so they space out while the phone sleeps; the summary stays correct because it
+uses the first and latest sample.

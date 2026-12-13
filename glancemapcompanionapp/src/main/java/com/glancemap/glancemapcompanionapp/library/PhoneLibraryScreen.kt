@@ -76,8 +76,8 @@ internal fun PhoneLibraryScreen(
                     PhoneLibraryOrganizationActions(
                         enabled = local.organizationReady,
                         onCreateFolder = model::createFolder,
-                        onRenameFolder = { id, name -> model.updateOrganization { it.renameFolder(id, name) } },
-                        onDeleteFolder = { id -> model.updateOrganization { it.deleteFolder(id) } },
+                        onRenameFolder = model::renameFolder,
+                        onDeleteFolder = model::deleteFolder,
                         onDeleteReceivedGpx = { deletePhoneLibraryReceivedGpx(it, model::refresh) },
                         onMoveItem = model::moveItem,
                         onActivity = model::setActivity,

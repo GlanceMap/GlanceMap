@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
+import com.glancemap.glancemapcompanionapp.diagnostics.PhonePerformanceTelemetry
 import com.glancemap.glancemapcompanionapp.routes.CompanionGpxRouteParser
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRepository
 import kotlinx.coroutines.CancellationException
@@ -328,6 +329,7 @@ internal class PhoneMapGpxViewModel(
         visible: Boolean,
     ) {
         if (ids.isEmpty()) return
+        PhonePerformanceTelemetry.markToggle(if (visible) "gpx_show" else "gpx_hide")
         enabledState = enabledState.withVisibility(ids, visible).also(enabledPreferences::save)
         _uiState.value =
             _uiState.value.copy(

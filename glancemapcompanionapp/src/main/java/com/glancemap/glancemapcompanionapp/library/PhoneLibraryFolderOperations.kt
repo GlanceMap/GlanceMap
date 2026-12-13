@@ -1,6 +1,7 @@
 package com.glancemap.glancemapcompanionapp.library
 
 import androidx.compose.ui.state.ToggleableState
+import com.glancemap.glancemapcompanionapp.diagnostics.timedPhoneAction
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -70,6 +71,11 @@ internal fun phoneLibraryRegionPoiNames(items: List<PhoneLibraryItem>): Set<Stri
 
 /** Removes items one at a time and returns those that failed, so the folder is only dropped once it is empty. */
 internal suspend fun deletePhoneLibraryItems(
+    items: List<PhoneLibraryItem>,
+    delete: suspend (PhoneLibraryItem) -> Unit,
+): List<PhoneLibraryItem> = timedPhoneAction("delete_folder_items_${items.size}") { deleteEach(items, delete) }
+
+private suspend fun deleteEach(
     items: List<PhoneLibraryItem>,
     delete: suspend (PhoneLibraryItem) -> Unit,
 ): List<PhoneLibraryItem> =
