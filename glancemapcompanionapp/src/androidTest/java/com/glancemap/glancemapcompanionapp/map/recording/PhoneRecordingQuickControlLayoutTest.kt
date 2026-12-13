@@ -65,7 +65,7 @@ class PhoneRecordingQuickControlLayoutTest {
         compose.onNodeWithContentDescription(label(R.string.phone_rec_pause)).assertIsDisplayed()
         compose.onNodeWithTag("recenter").performClick()
         val stop = bounds("phone-recording-stop")
-        assertTrue(stop.right <= chip.right && stop.left > chip.center.x)
+        assertTrue(stop.left >= pause.right && stop.right < bounds("phone-recording-time").left)
         compose.onNodeWithTag("phone-recording-time").performClick()
         compose.runOnIdle {
             assertEquals(1, recenterTaps)
