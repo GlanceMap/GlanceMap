@@ -203,4 +203,5 @@
     <string name="weather_settings_title">Wettereinstellungen</string>
     <string name="weather_settings_summary">Vorhersagemodell</string>
     <string name="weather_settings_intro">Vorhersagen kommen von Open-Meteo. Wähle das Modell, das zu deiner Gegend passt; Automatisch ergänzt fehlende Stunden oder Werte. Die Einheiten folgen deinem Benutzerprofil.</string>
+    <string name="weather_settings_freezing_level">Nullgradgrenze in Diagrammen</string>
 </resources>

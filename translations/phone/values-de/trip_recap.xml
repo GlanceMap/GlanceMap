@@ -416,4 +416,5 @@
         <item quantity="one">%1$d zu buchen</item>
         <item quantity="other">%1$d zu buchen</item>
     </plurals>
+    <string name="profile_zoom_fit">Ganze Route anzeigen</string>
 </resources>

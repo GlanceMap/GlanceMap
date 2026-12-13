@@ -386,4 +386,6 @@
         <item quantity="one">%1$d Tag</item>
         <item quantity="other">%1$d Tage</item>
     </plurals>
+    <string name="hike_arrive_next_day">Ankunft %1$s am nächsten Tag</string>
+    <string name="hike_arrive_days_later">Ankunft %1$s, %2$d Tage später</string>
 </resources>

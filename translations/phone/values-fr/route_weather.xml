@@ -104,4 +104,5 @@
     <string name="weather_settings_title">Paramètres météo</string>
     <string name="weather_settings_summary">Modèle de prévision</string>
     <string name="weather_settings_intro">Les prévisions viennent d’Open-Meteo. Choisissez le modèle adapté à votre région ; Automatique complète les heures ou valeurs manquantes. Les unités suivent votre profil.</string>
+    <string name="weather_settings_freezing_level">Isotherme zéro degré sur les graphiques</string>
 </resources>

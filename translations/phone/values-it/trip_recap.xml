@@ -230,4 +230,5 @@
         <item quantity="many">%1$d da prenotare</item>
         <item quantity="other">%1$d da prenotare</item>
     </plurals>
+    <string name="profile_zoom_fit">Mostra tutto il percorso</string>
 </resources>

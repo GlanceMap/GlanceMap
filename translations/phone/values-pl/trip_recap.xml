@@ -234,4 +234,5 @@
         <item quantity="many">%1$d do zarezerwowania</item>
         <item quantity="other">%1$d do zarezerwowania</item>
     </plurals>
+    <string name="profile_zoom_fit">Pokaż całą trasę</string>
 </resources>

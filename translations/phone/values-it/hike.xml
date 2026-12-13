@@ -214,4 +214,6 @@
         <item quantity="many">%1$d giorni</item>
         <item quantity="other">%1$d giorni</item>
     </plurals>
+    <string name="hike_arrive_next_day">Arrivo %1$s il giorno dopo</string>
+    <string name="hike_arrive_days_later">Arrivo %1$s, %2$d giorni dopo</string>
 </resources>
