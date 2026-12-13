@@ -22,8 +22,9 @@ import java.time.temporal.ChronoUnit
 import kotlin.math.abs
 
 /**
- * One outlook per hour from the day's planned start to its planned finish, each taken from the point the hiker is
- * planned to be nearest to then. Empty without planned times, such as on a day off or a day without a start.
+ * One outlook per hour from the day's planned start hour to one hour past its planned arrival, each taken from the
+ * point the hiker is planned to be nearest to then. Empty without planned times, such as on a day off or a day
+ * without a start.
  */
 internal fun tripDayWeatherHours(weather: TripDayWeatherUiState?): List<WeatherHourlyOutlook> {
     val samples =
@@ -34,7 +35,7 @@ internal fun tripDayWeatherHours(weather: TripDayWeatherUiState?): List<WeatherH
         }
     if (samples.isEmpty()) return emptyList()
     val first = samples.minOf { it.first }.truncatedTo(ChronoUnit.HOURS)
-    val last = samples.maxOf { it.first }
+    val last = samples.maxOf { it.first }.plusHours(1)
     return generateSequence(first) { it.plusHours(1) }
         .takeWhile { !it.isAfter(last) }
         .take(MAX_HOURS)

@@ -323,10 +323,13 @@ route files.
   saved nearby shows at once, even an old one, and only one over 30 minutes old is asked for again, and
   only while the phone has a validated internet connection (`tripDayForecast`); refresh always asks
   (`TripDayWeatherSummary.kt` folds the samples). Under the line, one row that scrolls sideways shows each
-  hour from the planned start to the planned finish as the weather screen's hourly row shows it (time, sky,
+  hour from the planned start hour to one hour past the planned arrival as the weather screen's hourly row shows it (time, sky,
   temperature, wind and a notable rain chance, with the same `WeatherHourTile`), each from the
   point the hiker is planned to be nearest to then (`TripDayWeatherHours`); a day without planned times
-  has no row, and while a day reloads its last hours stay.
+  has no row, and while a day reloads its last hours stay. Each sample's planned time spreads the day's breaks over the
+  day in proportion to its walking time, so the finish sample lands at the arrival the schedule shows
+  (start + walking time + breaks, `tripArrivalTime`); the breaks are part of the day's weather key, so
+  changing them reloads its samples.
 - Meals are three tiles: a tap moves a meal to the next choice (Pack, Provided, Not) and a
   long-press sets it back to "to plan"; the (i) next to the energy explains this. A meal or night edit (type, booking,
   place name) shows on the tap, before its save ends (`TripPendingDayEdits`): each tap computes its next

@@ -78,6 +78,29 @@ class TripDayWeatherTest {
     }
 
     @Test
+    fun `spreads the day's breaks so the finish sample lands at the shown arrival`() {
+        val details = routeDetails()
+        val day =
+            TripPlanDay(
+                id = "day",
+                dayNumber = 1,
+                routeId = "route",
+                plannedDate = "2026-08-12",
+                plannedStartTime = "09:00",
+                startDistanceMeters = 0.0,
+                endDistanceMeters = 2_000.0,
+                breakMinutes = 60,
+            )
+        val walking = details.tripPlanBriefing(day).estimatedDurationSeconds
+
+        val targets = details.tripDayWeatherTargets(day)
+        val finish = targets.last().plannedDateTime(day)
+
+        assertEquals("09:00".tripArrivalTime(walking, 60), finish?.toLocalTime()?.format(HH_MM))
+        assertEquals((walking + 3_600.0) / 2.0, targets[1].plannedOffsetSeconds.toDouble(), 1.0)
+    }
+
+    @Test
     fun `builds a bounded elevation and time profile for one trip day`() {
         val details = routeDetails()
         val day =
@@ -132,3 +155,7 @@ class TripDayWeatherTest {
         )
     }
 }
+
+private val HH_MM =
+    java.time.format.DateTimeFormatter
+        .ofPattern("HH:mm")

@@ -10,7 +10,7 @@ import org.junit.Test
 
 class TripDayWeatherHoursTest {
     @Test
-    fun `each hour from start to finish comes from the point the hiker is nearest to then`() {
+    fun `each hour from start to one past arrival comes from the point the hiker is nearest to then`() {
         val weather =
             TripDayWeatherUiState(
                 samples =
@@ -23,8 +23,8 @@ class TripDayWeatherHoursTest {
 
         val hours = tripDayWeatherHours(weather)
 
-        assertEquals((9..16).map { "2026-12-13T%02d:00".format(it) }, hours.map { it.timeIso8601 })
-        assertEquals(listOf(1.0, 1.0, 5.0, 5.0, 5.0, 5.0, -2.0, -2.0), hours.map { it.temperatureCelsius })
+        assertEquals((9..17).map { "2026-12-13T%02d:00".format(it) }, hours.map { it.timeIso8601 })
+        assertEquals(listOf(1.0, 1.0, 5.0, 5.0, 5.0, 5.0, -2.0, -2.0, -2.0), hours.map { it.temperatureCelsius })
     }
 
     @Test

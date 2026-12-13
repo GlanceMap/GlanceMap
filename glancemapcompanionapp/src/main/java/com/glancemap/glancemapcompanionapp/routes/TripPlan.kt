@@ -98,6 +98,8 @@ data class TripPlanDay(
             endDistanceMeters,
             isRestDay,
             weatherLocation,
+            // Breaks move the planned times of the samples.
+            breakMinutes,
         ).joinToString("|")
 }
 

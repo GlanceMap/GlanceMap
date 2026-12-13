@@ -96,6 +96,8 @@ fun TripPlanDayUi.liveHikeWeatherContext(weather: TripDayWeatherUiState?): LiveH
 fun RouteLibraryRouteDetails.tripDayWeatherTargets(day: TripPlanDay): List<TripDayWeatherSampleTarget> {
     val window = tripPlanBriefing(day)
     if (window.distanceMeters <= 0.0) return emptyList()
+    // The day's breaks spread over it, so the finish lands at the arrival the sheet shows.
+    val daySeconds = window.estimatedDurationSeconds + (day.breakMinutes ?: 0) * SECONDS_PER_MINUTE
 
     return listOf(
         TripDayWeatherSamplePosition.START to window.startDistanceMeters,
@@ -112,7 +114,7 @@ fun RouteLibraryRouteDetails.tripDayWeatherTargets(day: TripPlanDay): List<TripD
             TripDayWeatherSampleTarget(
                 position = position,
                 distanceFromDayStartMeters = distanceFromStartMeters - window.startDistanceMeters,
-                plannedOffsetSeconds = (window.estimatedDurationSeconds * progress).roundToLong(),
+                plannedOffsetSeconds = (daySeconds * progress).roundToLong(),
                 location = location,
             )
         }
@@ -138,6 +140,7 @@ private fun TripPlanDay.plannedStartDateTime(): LocalDateTime? {
 }
 
 private const val MAX_HOURLY_MATCH_DIFFERENCE_SECONDS = 90L * 60L
+private const val SECONDS_PER_MINUTE = 60.0
 
 internal fun TripDayWeatherSamplePosition.labelResource(): Int =
     when (this) {
