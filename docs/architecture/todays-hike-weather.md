@@ -151,6 +151,14 @@ or elevation gain). Create adds a one-hiker trip with those dated days and the a
 Trip Plan, then splits the GPX using the saved preference, just as when loading one GPX for a whole trip
 (`TripPlanViewModel.createTripFromRoute`), then opens its Trip tab. A failure is shown under the chip.
 
+When a finish-day forecast does not supply sunrise or sunset, the Activity estimates the missing times offline
+at the route finish using NOAA's fractional-year solar equations and a flat horizon. The estimate uses the plan's
+time zone, labels the sunset as estimated, and warns that terrain can bring darkness earlier. It is not a terrain,
+cloud or safety prediction. Polar days and nights with no solar crossing have no estimated time. Forecast times
+remain preferred. The profile's forecast-dependent night shading is unchanged. See
+[NOAA solar equations](https://www.gml.noaa.gov/grad/solcalc/solareqns.PDF) and
+[calculation limitations](https://gml.noaa.gov/grad/solcalc/calcdetails.html).
+
 The weather icon shows when the loaded forecasts were fetched (the oldest of them) under the cloud: the clock time
 today, only the weekday within the last week, else the day and month, so it always fits under the icon
 (`phoneHikeWeatherUpdatedLabel`); in the error colour when an older saved forecast is shown; the

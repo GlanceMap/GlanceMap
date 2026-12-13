@@ -53,6 +53,7 @@ internal data class PhoneHikeWeatherSummary(
     val sunrise: Instant?,
     /** Sunset on the finish day at the route end, when the forecast provides it. */
     val sunset: Instant?,
+    val estimatedSunTimes: Boolean = false,
 )
 
 /**
@@ -69,7 +70,7 @@ internal fun phoneHikeWeatherSummary(
     if (departure == null || steps.isEmpty()) return null
     val at = { step: PhoneHikeWeatherStep -> departure.plusSeconds(step.seconds.toLong()) }
     val finish = departure.plusSeconds(timeline.totalSeconds.toLong())
-    val (sunrise, sunset) = routeEndSunTimes(timeline, lookup, finish, zone)
+    val (sunrise, sunset, estimatedSunset) = phoneHikeFinishSunTimes(timeline, lookup, finish, zone)
     val alerts =
         listOfNotNull(
             wetAlert(steps, at),
@@ -89,7 +90,29 @@ internal fun phoneHikeWeatherSummary(
                 ?.takeIf { it in 0 until PHONE_HIKE_DAYLIGHT_MARGIN_MINUTES }
                 ?.let { PhoneHikeWeatherAlert.LowDaylight(sunset, it) },
         )
-    return PhoneHikeWeatherSummary(alerts, sunrise, sunset)
+    return PhoneHikeWeatherSummary(alerts, sunrise, sunset, estimatedSunset)
+}
+
+private fun phoneHikeFinishSunTimes(
+    timeline: PhoneHikeTimeline,
+    lookup: PhoneHikeForecastLookup,
+    finish: Instant,
+    zone: ZoneId,
+): Triple<Instant?, Instant?, Boolean> {
+    val (forecastSunrise, forecastSunset) = routeEndSunTimes(timeline, lookup, finish, zone)
+    val estimated =
+        if (forecastSunrise == null || forecastSunset == null) {
+            phoneHikeSolarTimes(
+                timeline.atSeconds(timeline.totalSeconds).coordinate,
+                finish.atZone(zone).toLocalDate(),
+                zone,
+            )
+        } else {
+            null
+        }
+    val sunrise = forecastSunrise ?: estimated?.first
+    val sunset = forecastSunset ?: estimated?.second
+    return Triple(sunrise, sunset, forecastSunset == null && sunset != null)
 }
 
 private fun wetAlert(

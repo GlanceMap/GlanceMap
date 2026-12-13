@@ -58,6 +58,7 @@
     <string name="hike_start_earlier">Start 15 minutes earlier</string>
     <string name="hike_start_later">Start 15 minutes later</string>
     <string name="hike_climb">+%1$s</string>
+    <string name="hike_sunset_estimate">Estimated sunset %1$s · flat horizon; terrain can bring darkness earlier</string>
     <string name="hike_daylight_left">%1$s daylight left</string>
     <string name="hike_descent">−%1$s</string>
     <string name="hike_stat_distance">Distance %1$s</string>

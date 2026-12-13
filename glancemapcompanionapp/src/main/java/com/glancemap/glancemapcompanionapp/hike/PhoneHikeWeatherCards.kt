@@ -94,8 +94,14 @@ internal fun PhoneHikeWeatherAlertsRow(
     zone: ZoneId,
     distance: @Composable (Double) -> String,
 ) {
-    if (summary == null || summary.alerts.isEmpty()) return
-    PhoneHikeWeatherAlertsCard(summary, zone, distance)
+    if (summary == null) return
+    if (summary.estimatedSunTimes && summary.sunset != null) {
+        Text(
+            stringResource(R.string.hike_sunset_estimate, summary.sunset.atZone(zone).format(hikeClock)),
+            style = MaterialTheme.typography.bodySmall,
+        )
+    }
+    if (summary.alerts.isNotEmpty()) PhoneHikeWeatherAlertsCard(summary, zone, distance)
 }
 
 @Composable

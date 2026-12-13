@@ -119,7 +119,7 @@ internal fun PhoneHikeWorkspace(
                 }
             val summary =
                 remember(timeline, lookup, departure, zone, ui.weather) {
-                    if (ui.weather.isEmpty()) null else phoneHikeWeatherSummary(timeline, lookup, departure, zone)
+                    phoneHikeWeatherSummary(timeline, lookup, departure, zone)
                 }
             val weatherChart =
                 remember(timeline, lookup, departure, zone, ui.weather) {
