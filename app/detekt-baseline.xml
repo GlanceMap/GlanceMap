@@ -897,7 +897,6 @@
     <ID>MaxLineLength:TraceRecordingViewModel.kt$TraceRecordingViewModel$"event=draft_clear_failure reason=$reason error=${sanitizeTelemetryValue(error.javaClass.simpleName)}"</ID>
     <ID>MaxLineLength:TraceRecordingViewModel.kt$TraceRecordingViewModel$"externalDistanceAgeMs=${sensorAgeMillis(nowMillis, latestSensorMetrics.externalDistanceUpdatedAtMillis)} "</ID>
     <ID>MaxLineLength:TraceRecordingViewModel.kt$TraceRecordingViewModel$"maximumTrustedMeters=${distanceEstimate.maximumTrustedMeters?.formatTelemetry(1) ?: "na"} "</ID>
-    <ID>MaxLineLength:TraceRecordingViewModel.kt$TraceRecordingViewModel$"summaryDistanceMeters=${parsed.activitySummary?.distanceMeters?.toInt() ?: -1}"</ID>
     <ID>MaxLineLength:TraceRecordingViewModel.kt$TraceRecordingViewModel$if</ID>
     <ID>MaxLineLength:TraceRecordingViewModel.kt$TraceRecordingViewModel$private fun effectiveSampleIntervalSeconds(): Int</ID>
     <ID>MaxLineLength:TraceRecordingViewModel.kt$TraceRecordingViewModel$private fun isAutoPauseEnabledForCurrentProfile(): Boolean</ID>
@@ -905,8 +904,6 @@
     <ID>MaxLineLength:TraceRecordingViewModel.kt$TraceRecordingViewModel$private fun lastLiveFixAgeMillis(): Long</ID>
     <ID>MaxLineLength:TraceRecordingViewModel.kt$TraceRecordingViewModel$val customTitle = titleOverride?.trim()?.takeIf { it.isNotBlank() }?.take(MAX_RECORDING_TITLE_LENGTH)</ID>
     <ID>MaxLineLength:TraceRecordingViewModel.kt$TraceRecordingViewModel$val expectedPointCount = recordingPointCaptureExpectation.expectedPointCount(SystemClock.elapsedRealtime())</ID>
-    <ID>MaxLineLength:TraceRecordingViewModel.kt$TraceRecordingViewModel$val sampleTimeMillis = metrics.externalSpeedUpdatedAtMillis.takeIf { it &gt; 0L } ?: return externalIntegratedDistanceMeters</ID>
-    <ID>MaxLineLength:TraceRecordingViewModel.kt$TraceRecordingViewModel$val speedMps = metrics.externalSpeedMps?.takeIf { it.isFinite() &amp;&amp; it &gt;= 0f } ?: return externalIntegratedDistanceMeters</ID>
     <ID>MaxLineLength:TraceRecordingViewModel.kt$private fun Long.isFreshSensorTime(nowMillis: Long): Boolean</ID>
     <ID>MaxLineLength:TransferRunner.kt$TransferRunner$"Summary id=${metadata.transferId} file=${metadata.fileName} size=${metadata.totalSize} durationMs=$durationMs speedMBps=${String.format("%.2f", speedMBps)}"</ID>
     <ID>MaxLineLength:TransferRunner.kt$internal fun buildVerificationDetail(progressPercent: Int): String</ID>
@@ -1079,10 +1076,12 @@
     <ID>ReturnCount:PoiViewModel.kt$PoiViewModel$fun searchOfflinePoi(query: String)</ID>
     <ID>ReturnCount:PoiViewModel.kt$PoiViewModel$private fun resolveActiveOverlaySources( files: List&lt;PoiFileUiState&gt;, selectedMapPath: String?, ): List&lt;PoiOverlaySource&gt;</ID>
     <ID>ReturnCount:PoiViewModel.kt$PoiViewModel$private suspend fun computePoiCounts( path: String, allCategoryIds: Set&lt;Int&gt;, enabledCategoryIds: Set&lt;Int&gt;, ): Pair&lt;Int, Int&gt;</ID>
+    <ID>ReturnCount:RecordingAutoPauseMotionDetector.kt$RecordingAutoPauseMotionDetector$fun hasReliableFix(livePoint: RecordedTracePoint): Boolean</ID>
     <ID>ReturnCount:RecordingMetricModels.kt$internal fun estimateRecordingCalories( points: List&lt;RecordedTracePoint&gt;, userWeightKg: Float, backpackWeightKg: Float, bikeWeightKg: Float = SettingsRepository.DEFAULT_BIKE_WEIGHT_KG, activityProfile: String = SettingsRepository.DEFAULT_ACTIVITY_PROFILE, terrainFactor: Double = DEFAULT_TERRAIN_FACTOR, ): RecordingCalorieEstimate</ID>
     <ID>ReturnCount:RecordingMetricModels.kt$internal fun formattedRecordingMetric( metricId: String, snapshot: RecordingDashboardSnapshot, isMetric: Boolean, ): RecordingMetricValue</ID>
     <ID>ReturnCount:RecordingProgressVibration.kt$internal fun vibrateRecordingProgress(context: Context?): Boolean</ID>
     <ID>ReturnCount:RecordingSensorBridge.kt$&lt;no name provided&gt;$override fun onSensorChanged(event: SensorEvent)</ID>
+    <ID>ReturnCount:RecordingSensorSession.kt$RecordingSensorSession$private fun updateExternalSpeedIntegration(metrics: RecordingSensorMetrics): Double?</ID>
     <ID>ReturnCount:RecordingTrackFilter.kt$internal fun recordingTransitionMaximumSpeedMps( candidate: RecordingFixSample, activityProfile: String, ): Double</ID>
     <ID>ReturnCount:ReliefOverlayDiskCache.kt$ReliefOverlayDiskCache$fun loadOverlayTileEntryFromDisk(key: OverlayTileKey): OverlayTileEntry?</ID>
     <ID>ReturnCount:ReliefOverlayDiskCache.kt$ReliefOverlayDiskCache$fun persistOverlayTileEntryToDisk( key: OverlayTileKey, entry: OverlayTileEntry, )</ID>
@@ -1139,10 +1138,8 @@
     <ID>ReturnCount:ThemeViewModel.DemSupport.kt$internal fun buildDemFailureMessage( throwable: Throwable, networkUnavailable: Boolean, ): String</ID>
     <ID>ReturnCount:ThemeViewModel.DemSupport.kt$internal fun classifyDemFailureAsNetworkUnavailable( throwable: Throwable, internetAvailableNow: Boolean, ): Boolean</ID>
     <ID>ReturnCount:ThemeViewModel.DemSupport.kt$internal fun isRetryableDemDownloadFailure(throwable: Throwable?): Boolean</ID>
-    <ID>ReturnCount:TraceRecordingViewModel.kt$TraceRecordingViewModel$private fun hasReliableAutoPauseFix(livePoint: RecordedTracePoint): Boolean</ID>
     <ID>ReturnCount:TraceRecordingViewModel.kt$TraceRecordingViewModel$private fun maybeAutoPauseRecording( state: TraceRecordingUiState, livePoint: RecordedTracePoint, nowElapsedMs: Long, ): Boolean</ID>
     <ID>ReturnCount:TraceRecordingViewModel.kt$TraceRecordingViewModel$private fun maybeAutoResumeRecording( livePoint: RecordedTracePoint, nowElapsedMs: Long, ): Boolean</ID>
-    <ID>ReturnCount:TraceRecordingViewModel.kt$TraceRecordingViewModel$private fun updateExternalSpeedIntegration(metrics: RecordingSensorMetrics): Double?</ID>
     <ID>ReturnCount:TransferProgress.kt$UiUpdateThrottler$fun shouldUpdate(bytesCopied: Long): Boolean</ID>
     <ID>ReturnCount:TurnByTurnAdaptiveGpsInterval.kt$internal fun resolveAdaptiveTurnByTurnScreenOffIntervalMs( state: TurnByTurnGuidanceState, currentSpeedMps: Float?, activityProfile: String, ): Long</ID>
     <ID>ReturnCount:TurnByTurnGuidanceOverlay.kt$internal fun guidanceFollowingText( state: TurnByTurnGuidanceState, isMetric: Boolean, ): String?</ID>

@@ -18,8 +18,6 @@ import com.glancemap.glancemapwearos.data.repository.GpxRepositoryImpl
 import com.glancemap.glancemapwearos.data.repository.RecordingProgressVibrationSettings
 import com.glancemap.glancemapwearos.data.repository.SettingsRepository
 import com.glancemap.glancemapwearos.presentation.SyncManager
-import com.glancemap.glancemapwearos.presentation.features.gpx.parseGpxData
-import com.glancemap.glancemapwearos.presentation.features.recording.dashboard.RecordingDashboardSnapshot
 import com.glancemap.glancemapwearos.presentation.features.recording.dashboard.buildRecordingDashboardSnapshot
 import com.glancemap.glancemapwearos.presentation.features.recording.external.ExternalSensorConnectionStatus
 import com.glancemap.glancemapwearos.presentation.features.recording.health.RecordingHealthMetric
@@ -42,7 +40,6 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
@@ -54,8 +51,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.mapsforge.core.model.LatLong
-import java.io.ByteArrayInputStream
-import java.io.File
 import java.util.Locale
 import java.util.concurrent.atomic.AtomicLong
 import kotlin.math.atan2
@@ -76,27 +71,6 @@ private data class BufferedRecordingLocation(
     val location: Location,
     val quality: RecordedLocationQuality,
     val accuracyFloorActive: Boolean,
-)
-
-private data class AutoPauseStopDiagnosticContext(
-    val profile: String,
-    val point: RecordedTracePoint,
-    val quality: RecordedLocationQuality,
-    val sensor: RecordingSensorMetrics,
-    val elapsedMs: Long,
-    val expectedIntervalMs: Long,
-    val priorFixGapMs: Long?,
-    val effectiveAccuracyMeters: Float?,
-    val decision: RecordingStopDecision,
-    val steps: RecordingPauseStepEvidence,
-    val stepSource: String,
-    val lastPointDistanceMeters: Double,
-    val stationaryDistanceMeters: Double,
-    val radiusMeters: Double,
-    val durationMs: Long?,
-    val timerReset: Boolean,
-    val gapRestart: Boolean,
-    val ignoredTimestamp: Boolean,
 )
 
 // Keep the existing UI API; resource-backed defaults and labels do not change its inputs.
@@ -157,9 +131,6 @@ class TraceRecordingViewModel(
     private val autoResumeRestartBurst = RecordingAutoResumeRestartBurstBudget()
     private val autoResumeRecoveryGeneration = AtomicLong()
     private val recordingInputMutex = Mutex()
-    private val stepResumeEvidence = RecordingStepResumeEvidence()
-    private val bikeResumeEvidence = RecordingBikeResumeEvidence()
-    private var externalDistanceRebaseAfterAutoPause = false
     private val watchGpsDistanceGeometry = RecordingWatchGpsDistanceGeometry()
 
     /** Live GPS distance is the saved (canonical) track's length; see RecordingCanonicalDistanceTracker. */
@@ -289,20 +260,13 @@ class TraceRecordingViewModel(
         }
     }
 
-    private var heartRateSensorEventCount = 0
-    private var stepSensorEventCount = 0
-    private var cadenceSensorEventCount = 0
-    private var pressureSensorEventCount = 0
-    private var externalDistanceBaseMeters: Double? = null
-    private var externalSessionDistanceMeters: Double? = null
-    private var externalIntegratedDistanceMeters: Double? = null
-    private var externalSpeedIntegrationLastTimeMillis: Long? = null
-    private var externalSpeedIntegrationLastMps: Float? = null
-    private val autoPauseStepTracker = RecordingPauseStepTracker()
-    private val autoPausePositionAnchor = RecordingPausePositionAnchor()
-    private val autoPauseStopTelemetry = RecordingAutoPauseStopTelemetry()
-    private val autoPauseStationaryWindow = RecordingGpsConfirmationWindow()
-    private val autoPauseMovingWindow = RecordingGpsConfirmationWindow()
+    private val sensorSession = RecordingSensorSession()
+    private val autoPauseMotion =
+        RecordingAutoPauseMotionDetector(
+            activityProfile = ::recordingActivityProfile,
+            knownWatchGpsAccuracyFloorActive = ::isKnownWatchGpsAccuracyFloorActive,
+            screenState = ::recordingScreenState,
+        )
     private var autoPauseTriggerCount = 0
     private var autoResumeTriggerCount = 0
     private val recordingMovementConfidenceGate = RecordingMovementConfidenceGate()
@@ -347,6 +311,7 @@ class TraceRecordingViewModel(
     private val recordingPointCaptureExpectation = RecordingPointCaptureExpectation()
     private val recordingProgressVibrationTracker = RecordingProgressVibrationTracker()
     private var recordingProgressVibrationTimeJob: Job? = null
+    private val gpxSaver = RecordingGpxSaver(gpxRepository)
     private val draftPersistScheduler =
         RecordingDraftPersistScheduler(
             scope = viewModelScope,
@@ -746,7 +711,13 @@ class TraceRecordingViewModel(
                 }
                 val nowElapsed = elapsedRealtimeNow()
                 val duration =
-                    stepResumeEvidence.observe(value, measuredElapsedMs, nowElapsed, true, autoPauseResumeDurationMs())
+                    autoPauseMotion.stepResumeEvidence.observe(
+                        value,
+                        measuredElapsedMs,
+                        nowElapsed,
+                        true,
+                        autoPauseMotion.resumeDurationMs(),
+                    )
                 if (duration != null) resumeFromSensor(state, measuredElapsedMs, nowElapsed, duration, "steps")
             }
         }
@@ -768,12 +739,12 @@ class TraceRecordingViewModel(
                 }
                 val nowElapsed = elapsedRealtimeNow()
                 val duration =
-                    bikeResumeEvidence.observe(
+                    autoPauseMotion.bikeResumeEvidence.observe(
                         speedMps,
                         receivedElapsedMs,
                         nowElapsed,
                         true,
-                        autoPauseResumeDurationMs(),
+                        autoPauseMotion.resumeDurationMs(),
                     )
                 if (duration != null) resumeFromSensor(state, receivedElapsedMs, nowElapsed, duration, "cycling_sensor")
             }
@@ -782,7 +753,7 @@ class TraceRecordingViewModel(
 
     fun onAutoPauseCyclingSensorUnavailable() {
         viewModelScope.launch {
-            recordingInputMutex.withLock { bikeResumeEvidence.reset() }
+            recordingInputMutex.withLock { autoPauseMotion.bikeResumeEvidence.reset() }
         }
     }
 
@@ -848,11 +819,7 @@ class TraceRecordingViewModel(
         }
         if (!isUsableLocation(location)) {
             skippedUnusableLocationCount += 1
-            if (callbackElapsedMs > autoPauseStationaryWindow.lastObservationElapsedMillis) {
-                autoPausePositionAnchor.reset()
-            }
-            autoPauseStationaryWindow.observe(callbackElapsedMs, false, latestEffectiveRecordingSamplingIntervalMs)
-            autoPauseMovingWindow.observe(callbackElapsedMs, false, latestEffectiveRecordingSamplingIntervalMs)
+            autoPauseMotion.observeUnusableFix(callbackElapsedMs, latestEffectiveRecordingSamplingIntervalMs)
             if (state.autoPaused) autoResumeRecovery.clear()
             return null
         }
@@ -885,7 +852,7 @@ class TraceRecordingViewModel(
             val effectiveAccuracy = resolveRecordingFilterAccuracyMeters(livePoint.accuracyMeters, floorActive)
             val evidenceInterval =
                 maxOf(callbackGapTiming.expectedIntervalMillis, latestEffectiveRecordingSamplingIntervalMs)
-            if (autoPauseMovingWindow.crossesGap(sampleElapsedMs, evidenceInterval)) autoResumeRecovery.clear()
+            if (autoPauseMotion.movingWindow.crossesGap(sampleElapsedMs, evidenceInterval)) autoResumeRecovery.clear()
             autoResumeRecovery.offer(
                 RecordingAutoResumeFix(
                     value = BufferedRecordingLocation(Location(location), locationQuality, floorActive),
@@ -899,8 +866,8 @@ class TraceRecordingViewModel(
                     state.canBufferAutoResumeFix() &&
                         previous != null &&
                         location.time > previous.timeMillis &&
-                        hasReliableAutoPauseFix(livePoint) &&
-                        isAutoPauseMoving(livePoint, previous),
+                        autoPauseMotion.hasReliableFix(livePoint) &&
+                        autoPauseMotion.isMoving(livePoint, previous),
             )
             val restart = autoResumeRecovery.recover(state.activityProfile)
             if (!maybeAutoResumeRecording(livePoint, sampleElapsedMs, evidenceInterval)) {
@@ -1652,40 +1619,14 @@ class TraceRecordingViewModel(
         if (hasRawHeartRate) draftPersistScheduler.schedulePointBatch()
     }
 
-    @Suppress("LongMethod", "CyclomaticComplexMethod")
     private fun applySensorMetrics(metrics: RecordingSensorMetrics) {
         val state = _uiState.value
         if (!state.active || state.saving) return
         val previousMetrics = latestSensorMetrics
-        updateSensorEventTelemetry(previous = previousMetrics, next = metrics)
+        val externalDistance = sensorSession.observe(previous = previousMetrics, metrics = metrics)
         latestSensorMetrics = metrics
-        val integratedDistanceMeters =
-            if (metrics.externalSpeedUpdatedAtMillis > previousMetrics.externalSpeedUpdatedAtMillis) {
-                updateExternalSpeedIntegration(metrics)
-            } else {
-                externalIntegratedDistanceMeters
-            }
-        if (externalDistanceRebaseAfterAutoPause &&
-            metrics.externalDistanceUpdatedAtMillis > previousMetrics.externalDistanceUpdatedAtMillis
-        ) {
-            metrics.externalDistanceMeters?.takeIf { it.isFinite() && it >= 0.0 }?.let {
-                externalDistanceBaseMeters = it - (externalSessionDistanceMeters ?: 0.0)
-                externalDistanceRebaseAfterAutoPause = false
-            }
-        }
-        val externalDistanceUpdate =
-            metrics.externalDistanceMeters?.let { distance ->
-                advanceExternalDistanceSession(
-                    totalDistanceMeters = distance,
-                    baseMeters = externalDistanceBaseMeters,
-                    previousSessionMeters = externalSessionDistanceMeters,
-                )
-            }
-        externalDistanceUpdate?.let { update ->
-            externalDistanceBaseMeters = update.baseMeters
-            externalSessionDistanceMeters = update.sessionMeters
-        }
-        val externalDistanceMeters = externalDistanceUpdate?.sessionMeters
+        val integratedDistanceMeters = externalDistance.integratedMeters
+        val externalDistanceMeters = externalDistance.sessionMeters
         val hasNewExternalDistance =
             externalDistanceMeters != null &&
                 metrics.externalDistanceUpdatedAtMillis > previousMetrics.externalDistanceUpdatedAtMillis
@@ -2139,92 +2080,29 @@ class TraceRecordingViewModel(
             val saveResult =
                 withContext(Dispatchers.IO) {
                     runCatching {
-                        val customTitle =
-                            titleOverride?.trim()?.takeIf { it.isNotBlank() }?.take(
-                                MAX_RECORDING_TITLE_LENGTH,
-                            )
-                        val startedAtMillis = state.startedAtMillis ?: now
-                        val title =
-                            customTitle
-                                ?: buildRecordingTitle(
-                                    startedAtMillis = startedAtMillis,
-                                    endedAtMillis = now,
-                                )
-                        val fileName =
-                            uniqueRecordingFileName(
-                                startedAtMillis = startedAtMillis,
+                        gpxSaver.save(
+                            RecordingGpxSaveRequest(
+                                exportState = exportState,
+                                accumulatedPausedMillis = state.accumulatedPausedMillis + finalPausedMillis,
+                                titleOverride = titleOverride,
+                                startedAtMillis = state.startedAtMillis ?: now,
                                 endedAtMillis = now,
-                                titleOverride = customTitle,
-                            )
-                        val summarySnapshot =
-                            buildRecordingDashboardSnapshot(
-                                state =
-                                    exportState.copy(
-                                        accumulatedPausedMillis = state.accumulatedPausedMillis + finalPausedMillis,
-                                        paused = false,
-                                        autoPaused = false,
-                                        pausedAtMillis = null,
-                                    ),
-                                nowMillis = now,
                                 userWeightKg = userWeightKg,
                                 backpackWeightKg = backpackWeightKg,
                                 bikeWeightKg = bikeWeightKg,
-                                activityProfile = state.activityProfile,
-                            )
-                        val bytes =
-                            encodeRecordedTraceAsGpx(
-                                title = title,
-                                points = exportState.points,
-                                summary =
-                                    summarySnapshot
-                                        .toRecordedTraceSummary(
-                                            activityProfile = state.activityProfile,
-                                            trackSmoothingMode = state.trackSmoothingMode,
-                                            distanceSource = state.distanceSource,
-                                            smartElevationDiagnostics = smartElevationDiagnostics,
-                                        ).copy(
-                                            recordingLocationCallbackCount = locationCallbackCount,
-                                            recordingQualityRejectedFixCount = rejectedFixCount,
-                                            recordingQualityHeldFixCount = heldFixCount,
-                                            recordingMotionSuppressedFixCount = motionSuppressedFixCount,
-                                            recordingCountersScope = countersScope,
-                                        ),
-                                recordingMetadata = state.recordingMetadata,
-                            )
-                        val gpxPersistStartedAtElapsedMs =
-                            RecordingScreenOffDiagnostics.start()
-                        gpxRepository.saveGpxFileAtomic(
-                            fileName = fileName,
-                            inputStream = ByteArrayInputStream(bytes),
-                            onProgress = {},
-                            expectedSize = bytes.size.toLong(),
+                                smartElevationDiagnostics = smartElevationDiagnostics,
+                                counters =
+                                    RecordingSaveCounters(
+                                        locationCallbackCount = locationCallbackCount,
+                                        rejectedFixCount = rejectedFixCount,
+                                        heldFixCount = heldFixCount,
+                                        motionSuppressedFixCount = motionSuppressedFixCount,
+                                        countersScope = countersScope,
+                                    ),
+                                writtenPointCount = state.points.size,
+                                showOnMap = showSavedGpxOnMap,
+                            ),
                         )
-                        RecordingScreenOffDiagnostics.stop(
-                            activity = RecordingScreenOffActivity.GPX_PERSIST,
-                            startedAtElapsedMs = gpxPersistStartedAtElapsedMs,
-                        )
-                        val savedPath = gpxRepository.absolutePathForFileName(fileName)
-                        runCatching { parseGpxData(File(savedPath)) }
-                            .onSuccess { parsed ->
-                                DebugTelemetry.log(
-                                    "TraceRecording",
-                                    "event=saved_gpx_verified fileName=$fileName " +
-                                        "writtenPoints=${state.points.size} parsedPoints=${parsed.points.size} " +
-                                        "summaryPoints=${parsed.activitySummary?.pointCount ?: -1} " +
-                                        "summaryDistanceMeters=${parsed.activitySummary?.distanceMeters?.toInt() ?: -1}",
-                                )
-                            }.onFailure { error ->
-                                DebugTelemetry.log(
-                                    "TraceRecording",
-                                    "event=saved_gpx_verify_failed fileName=$fileName " +
-                                        "error=${sanitizeTelemetryValue(error.javaClass.simpleName)}",
-                                )
-                            }
-                        if (showSavedGpxOnMap) {
-                            val activePaths = gpxRepository.getActiveGpxFiles().first()
-                            gpxRepository.setActiveGpxFiles(activePaths + savedPath)
-                        }
-                        RecordingSaveInfo(fileName = fileName, byteSize = bytes.size)
                     }
                 }
             if (saveResult.isSuccess) {
@@ -2326,12 +2204,10 @@ class TraceRecordingViewModel(
             recordingGapCount = draft.recordingGapCount
             recordingMaxGapMillis = draft.recordingMaxGapMillis
             recordingDistanceSource = draft.distanceSource ?: recordingDistanceSource
-            externalDistanceBaseMeters = null
-            externalDistanceRebaseAfterAutoPause = false
-            externalSessionDistanceMeters = draft.externalDistanceMeters
-            externalIntegratedDistanceMeters = draft.externalIntegratedDistanceMeters
-            externalSpeedIntegrationLastTimeMillis = null
-            externalSpeedIntegrationLastMps = null
+            sensorSession.restore(
+                externalSessionDistanceMeters = draft.externalDistanceMeters,
+                externalIntegratedDistanceMeters = draft.externalIntegratedDistanceMeters,
+            )
             rebuildTelemetryFromPoints(draft.points)
             pendingSegmentStartReason =
                 RecordingSegmentStartReason.SESSION_RECOVERY
@@ -2388,27 +2264,6 @@ class TraceRecordingViewModel(
         }
     }
 
-    private suspend fun uniqueRecordingFileName(
-        startedAtMillis: Long,
-        endedAtMillis: Long,
-        titleOverride: String?,
-    ): String {
-        val base =
-            titleOverride
-                ?.let { buildRecordingFileNameFromTitle(it).removeSuffix(".gpx") }
-                ?: buildRecordingFileName(
-                    startedAtMillis = startedAtMillis,
-                    endedAtMillis = endedAtMillis,
-                ).removeSuffix(".gpx")
-        var candidate = "$base.gpx"
-        var index = 2
-        while (gpxRepository.fileExists(candidate)) {
-            candidate = "$base-$index.gpx"
-            index += 1
-        }
-        return candidate
-    }
-
     private fun recoveredCanonicalDistanceMeters(points: List<RecordedTracePoint>): Double {
         canonicalDistanceTracker.reset()
         val firstProvisionalIndex =
@@ -2457,16 +2312,7 @@ class TraceRecordingViewModel(
         stepCountHandoff = RecordingStepCountHandoff()
         healthAssociation = null
         healthOwnedKinds = emptySet()
-        externalDistanceBaseMeters = null
-        externalDistanceRebaseAfterAutoPause = false
-        externalSessionDistanceMeters = null
-        externalIntegratedDistanceMeters = null
-        externalSpeedIntegrationLastTimeMillis = null
-        externalSpeedIntegrationLastMps = null
-        heartRateSensorEventCount = 0
-        stepSensorEventCount = 0
-        cadenceSensorEventCount = 0
-        pressureSensorEventCount = 0
+        sensorSession.reset()
         resetAutoPauseMotionState()
         autoPauseTriggerCount = 0
         autoResumeTriggerCount = 0
@@ -2510,9 +2356,17 @@ class TraceRecordingViewModel(
         val previousPoint = state.points.lastOrNull() ?: return false
         if (state.points.size < AUTO_PAUSE_MIN_POINTS) return false
         val stationaryDurationMs =
-            observeAutoPauseStop(state, livePoint, previousPoint, nowElapsedMs, expectedIntervalMs, locationQuality)
-                ?: return false
-        if (stationaryDurationMs < autoPauseStopDurationMs()) return false
+            autoPauseMotion.observeStop(
+                state,
+                livePoint,
+                previousPoint,
+                nowElapsedMs,
+                expectedIntervalMs,
+                locationQuality,
+                sensor = latestSensorMetrics,
+                healthOwnedKinds = healthOwnedKinds,
+            ) ?: return false
+        if (stationaryDurationMs < autoPauseMotion.stopDurationMs()) return false
 
         autoPauseTriggerCount += 1
         autoResumeRestartBurst.onPauseStarted()
@@ -2545,150 +2399,10 @@ class TraceRecordingViewModel(
             "event=auto_pause count=$autoPauseTriggerCount " +
                 "mode=$recordingAutoPauseMode activityProfile=${recordingActivityProfile()} " +
                 "stationaryDurationMs=$stationaryDurationMs " +
-                autoPauseMotionTelemetry(livePoint, previousPoint),
+                autoPauseMotion.motionTelemetry(livePoint, previousPoint),
         )
         draftPersistScheduler.persistNow(reason = "auto_pause")
         return true
-    }
-
-    @Suppress("LongParameterList", "LongMethod")
-    private fun observeAutoPauseStop(
-        state: TraceRecordingUiState,
-        livePoint: RecordedTracePoint,
-        previousPoint: RecordedTracePoint,
-        nowElapsedMs: Long,
-        expectedIntervalMs: Long,
-        locationQuality: RecordedLocationQuality,
-    ): Long? {
-        val bike = state.activityProfile == SettingsRepository.ACTIVITY_PROFILE_BIKE
-        val sensor = latestSensorMetrics
-        val priorFixElapsed = autoPauseStationaryWindow.lastObservationElapsedMillis
-        val ignoredTimestamp = nowElapsedMs <= priorFixElapsed
-        val stepSource =
-            when {
-                sensor.stepCountFromBluetooth -> "bluetooth"
-                RecordingHealthMetric.STEPS_TOTAL in healthOwnedKinds -> "health"
-                else -> "watch"
-            }
-        val steps =
-            if (bike || ignoredTimestamp) {
-                RecordingPauseStepEvidence.UNKNOWN
-            } else {
-                autoPauseStepTracker.observe(
-                    sensor.stepCount,
-                    sensor.stepCountUpdatedAtMillis,
-                    livePoint.timeMillis,
-                    stepSource,
-                )
-            }
-        val gapRestart = autoPauseStationaryWindow.crossesGap(nowElapsedMs, expectedIntervalMs)
-        val lastPointDistanceMeters = haversineMeters(previousPoint.latLong, livePoint.latLong)
-        val distanceMeters =
-            if (bike) {
-                lastPointDistanceMeters
-            } else {
-                autoPausePositionAnchor.distanceMeters(previousPoint.latLong, livePoint.latLong, gapRestart)
-            }
-        val radiusMeters = autoPauseStationaryRadiusMeters(livePoint)
-        val decision =
-            recordingAutoPauseStopDecision(
-                bike = bike,
-                reliable = hasReliableAutoPauseFix(livePoint),
-                distanceMeters = distanceMeters,
-                radiusMeters = radiusMeters,
-                speedMps = livePoint.speedMps,
-                speedAccuracyMps = locationQuality.speedAccuracyMps,
-                stopSpeedMps = autoPauseStopSpeedMps(),
-                resumeSpeedMps = autoPauseResumeSpeedMps(),
-                steps = steps,
-            )
-        val hadCandidate = autoPauseStationaryWindow.hasCandidate
-        val stationaryDurationMs =
-            autoPauseStationaryWindow.observe(nowElapsedMs, decision.stationary, expectedIntervalMs)
-        if (!bike) {
-            autoPausePositionAnchor.update(
-                livePoint.latLong,
-                decision.stationary,
-                stationaryDurationMs,
-                ignoredTimestamp,
-            )
-        }
-        if (DebugTelemetry.isEnabled()) {
-            logAutoPauseStopEvidence(
-                AutoPauseStopDiagnosticContext(
-                    profile = state.activityProfile,
-                    point = livePoint,
-                    quality = locationQuality,
-                    sensor = sensor,
-                    elapsedMs = nowElapsedMs,
-                    expectedIntervalMs = expectedIntervalMs,
-                    priorFixGapMs = priorFixElapsed.takeIf { it > 0L }?.let { nowElapsedMs - it },
-                    effectiveAccuracyMeters =
-                        resolveRecordingFilterAccuracyMeters(
-                            livePoint.accuracyMeters,
-                            isKnownWatchGpsAccuracyFloorActive(livePoint.accuracyMeters),
-                        ),
-                    decision = decision,
-                    steps = steps,
-                    stepSource = stepSource,
-                    lastPointDistanceMeters = lastPointDistanceMeters,
-                    stationaryDistanceMeters = distanceMeters,
-                    radiusMeters = radiusMeters,
-                    durationMs = stationaryDurationMs,
-                    timerReset = !ignoredTimestamp && hadCandidate && (!decision.stationary || gapRestart),
-                    gapRestart = gapRestart,
-                    ignoredTimestamp = ignoredTimestamp,
-                ),
-            )
-        }
-        return stationaryDurationMs
-    }
-
-    @Suppress("CyclomaticComplexMethod")
-    private fun logAutoPauseStopEvidence(context: AutoPauseStopDiagnosticContext) {
-        val confirming = context.durationMs != null && context.durationMs >= autoPauseStopDurationMs()
-        val shouldReport =
-            autoPauseStopTelemetry.observe(
-                context.elapsedMs,
-                context.decision.reason,
-                context.timerReset,
-                context.gapRestart,
-                confirming,
-                context.ignoredTimestamp,
-            )
-        if (!shouldReport) return
-        val summary = autoPauseStopTelemetry.takeSummary()
-        val reasons = summary.reasons.entries.joinToString(",") { "${it.key.name.lowercase(Locale.ROOT)}:${it.value}" }
-        val stepAge =
-            context.sensor.stepCountUpdatedAtMillis
-                .takeIf { it > 0L }
-                ?.let { context.point.timeMillis - it }
-        DebugTelemetry.log(
-            "TraceRecording",
-            "event=auto_pause_evidence phase=${if (confirming) "confirmed" else "monitoring"} " +
-                "profile=${context.profile} reason=${context.decision.reason.name.lowercase(Locale.ROOT)} " +
-                "qualifies=${context.decision.stationary} durationMs=${context.durationMs ?: -1L} " +
-                "requiredMs=${autoPauseStopDurationMs()} sampleElapsedMs=${context.elapsedMs} " +
-                "sampleAgeMs=${context.quality.ageMillis ?: -1L} expectedIntervalMs=${context.expectedIntervalMs} " +
-                "priorFixGapMs=${context.priorFixGapMs ?: -1L} " +
-                "maxEvidenceGapMs=${gpsEvidenceGapLimit(context.expectedIntervalMs)} " +
-                "speedMps=${context.point.speedMps?.formatTelemetry(2) ?: "na"} " +
-                "speedAccuracyMps=${context.quality.speedAccuracyMps?.formatTelemetry(2) ?: "na"} " +
-                "accuracyMeters=${context.point.accuracyMeters?.formatTelemetry(1) ?: "na"} " +
-                "effectiveAccuracyMeters=${context.effectiveAccuracyMeters?.formatTelemetry(1) ?: "na"} " +
-                "maxAccuracyMeters=${autoPauseMaxAccuracyMeters().formatTelemetry(1)} " +
-                "stopSpeedMps=${autoPauseStopSpeedMps().formatTelemetry(2)} " +
-                "resumeSpeedMps=${autoPauseResumeSpeedMps().formatTelemetry(2)} " +
-                "lastPointDistanceMeters=${context.lastPointDistanceMeters.formatTelemetry(1)} " +
-                "stationaryDistanceMeters=${context.stationaryDistanceMeters.formatTelemetry(1)} " +
-                "stationaryRadiusMeters=${context.radiusMeters.formatTelemetry(1)} " +
-                "stepEvidence=${context.steps.name.lowercase(Locale.ROOT)} stepSource=${context.stepSource} " +
-                "stepAgeAtFixMs=${stepAge ?: -1L} " +
-                "sourceMode=${sanitizeTelemetryValue(context.quality.sourceMode ?: "na")} " +
-                "provider=${sanitizeTelemetryValue(context.quality.provider ?: "na")} " +
-                "screenState=${recordingScreenState()} resets=${summary.resets} " +
-                "gapRestarts=${summary.gapRestarts} outOfOrder=${summary.outOfOrder} reasons=$reasons",
-        )
     }
 
     @Suppress("ReturnCount")
@@ -2714,25 +2428,26 @@ class TraceRecordingViewModel(
             )
             return true
         }
-        val reliableFix = hasReliableAutoPauseFix(livePoint)
+        val reliableFix = autoPauseMotion.hasReliableFix(livePoint)
         if (
             previousPoint != null &&
             autoResumeRestartBurst.requestIfNeeded(
                 reliableFix = reliableFix,
                 speedMps = livePoint.speedMps,
-                resumeSpeedMps = autoPauseResumeSpeedMps(),
+                resumeSpeedMps = autoPauseMotion.resumeSpeedMps(),
                 nowElapsedMillis = nowElapsedMs,
             )
         ) {
             runtimeDependencies.requestImmediateLocation(AUTO_RESUME_RESTART_BURST_SOURCE)
             DebugTelemetry.log(
                 "TraceRecording",
-                "event=auto_resume_restart_burst ${autoPauseMotionTelemetry(livePoint, previousPoint)}",
+                "event=auto_resume_restart_burst ${autoPauseMotion.motionTelemetry(livePoint, previousPoint)}",
             )
         }
-        val moving = previousPoint != null && reliableFix && isAutoPauseMoving(livePoint, previousPoint)
-        val movingDurationMs = autoPauseMovingWindow.observe(nowElapsedMs, moving, expectedIntervalMs) ?: return false
-        if (movingDurationMs < autoPauseResumeDurationMs()) return false
+        val moving = previousPoint != null && reliableFix && autoPauseMotion.isMoving(livePoint, previousPoint)
+        val movingDurationMs =
+            autoPauseMotion.movingWindow.observe(nowElapsedMs, moving, expectedIntervalMs) ?: return false
+        if (movingDurationMs < autoPauseMotion.resumeDurationMs()) return false
         autoResumeRecording(
             state = state,
             livePoint = livePoint,
@@ -2777,9 +2492,7 @@ class TraceRecordingViewModel(
             nowElapsedMs = nowElapsedMs,
             intervalMs = latestEffectiveRecordingSamplingIntervalMs,
         )
-        externalDistanceRebaseAfterAutoPause = true
-        externalSpeedIntegrationLastTimeMillis = null
-        externalSpeedIntegrationLastMps = null
+        sensorSession.onAutoResume()
         resetAutoPauseMotionState()
         autoResumeTriggerCount += 1
         lastUiAction = "auto_resume"
@@ -2801,7 +2514,7 @@ class TraceRecordingViewModel(
                 "movingDurationMs=$movingDurationMs pausedAddedMs=$addedPausedMillis " +
                 "nowElapsedMs=$nowElapsedMs " +
                 if (reason == "movement" || reason == "setting_off") {
-                    autoPauseMotionTelemetry(livePoint, state.points.lastOrNull())
+                    autoPauseMotion.motionTelemetry(livePoint, state.points.lastOrNull())
                 } else {
                     "sensorEvidence=true"
                 },
@@ -2810,106 +2523,12 @@ class TraceRecordingViewModel(
     }
 
     private fun resetAutoPauseMotionState() {
-        autoPauseStationaryWindow.reset()
-        autoPauseStepTracker.reset()
-        autoPausePositionAnchor.reset()
-        autoPauseStopTelemetry.reset()
-        autoPauseMovingWindow.reset()
-        stepResumeEvidence.reset()
-        bikeResumeEvidence.reset()
+        autoPauseMotion.reset()
         autoResumeRecovery.clear()
         autoResumeRecoveryGeneration.incrementAndGet()
     }
 
     private fun isAutoPauseEnabledForCurrentProfile(): Boolean = _uiState.value.recordingAutoPauseEnabled
-
-    private fun hasReliableAutoPauseFix(livePoint: RecordedTracePoint): Boolean {
-        val accuracy =
-            resolveRecordingFilterAccuracyMeters(
-                rawAccuracyMeters = livePoint.accuracyMeters,
-                knownWatchGpsAccuracyFloorActive =
-                    isKnownWatchGpsAccuracyFloorActive(livePoint.accuracyMeters),
-            ) ?: return false
-        if (!accuracy.isFinite() || accuracy < 0f) return false
-        return accuracy <= autoPauseMaxAccuracyMeters()
-    }
-
-    private fun isAutoPauseMoving(
-        livePoint: RecordedTracePoint,
-        previousPoint: RecordedTracePoint,
-    ): Boolean {
-        val speed = livePoint.speedMps?.takeIf { it.isFinite() && it >= 0f }
-        val distanceMeters = haversineMeters(previousPoint.latLong, livePoint.latLong)
-        return speed?.let { it >= autoPauseResumeSpeedMps() } == true ||
-            distanceMeters >= autoPauseResumeDistanceMeters(livePoint)
-    }
-
-    private fun autoPauseMotionTelemetry(
-        livePoint: RecordedTracePoint,
-        previousPoint: RecordedTracePoint?,
-    ): String {
-        val distanceMeters = previousPoint?.let { haversineMeters(it.latLong, livePoint.latLong) }
-        return "speedMps=${livePoint.speedMps?.formatTelemetry(2) ?: "na"} " +
-            "accuracyMeters=${livePoint.accuracyMeters?.formatTelemetry(1) ?: "na"} " +
-            "distanceFromLastPointMeters=${distanceMeters?.formatTelemetry(1) ?: "na"}"
-    }
-
-    private fun autoPauseStopDurationMs(): Long =
-        if (recordingActivityProfile() == SettingsRepository.ACTIVITY_PROFILE_BIKE) {
-            AUTO_PAUSE_BIKE_STOP_DURATION_MS
-        } else {
-            AUTO_PAUSE_HIKE_STOP_DURATION_MS
-        }
-
-    private fun autoPauseResumeDurationMs(): Long =
-        if (recordingActivityProfile() == SettingsRepository.ACTIVITY_PROFILE_BIKE) {
-            AUTO_PAUSE_BIKE_RESUME_DURATION_MS
-        } else {
-            AUTO_PAUSE_HIKE_RESUME_DURATION_MS
-        }
-
-    private fun autoPauseStopSpeedMps(): Float =
-        if (recordingActivityProfile() == SettingsRepository.ACTIVITY_PROFILE_BIKE) {
-            AUTO_PAUSE_BIKE_STOP_SPEED_MPS
-        } else {
-            AUTO_PAUSE_HIKE_STOP_SPEED_MPS
-        }
-
-    private fun autoPauseResumeSpeedMps(): Float =
-        if (recordingActivityProfile() == SettingsRepository.ACTIVITY_PROFILE_BIKE) {
-            AUTO_PAUSE_BIKE_RESUME_SPEED_MPS
-        } else {
-            AUTO_PAUSE_HIKE_RESUME_SPEED_MPS
-        }
-
-    private fun autoPauseMaxAccuracyMeters(): Float =
-        if (recordingActivityProfile() == SettingsRepository.ACTIVITY_PROFILE_BIKE) {
-            AUTO_PAUSE_BIKE_MAX_ACCURACY_M
-        } else {
-            AUTO_PAUSE_HIKE_MAX_ACCURACY_M
-        }
-
-    private fun autoPauseStationaryRadiusMeters(livePoint: RecordedTracePoint): Double {
-        val base =
-            if (recordingActivityProfile() == SettingsRepository.ACTIVITY_PROFILE_BIKE) {
-                AUTO_PAUSE_BIKE_STATIONARY_RADIUS_M
-            } else {
-                AUTO_PAUSE_HIKE_STATIONARY_RADIUS_M
-            }
-        val accuracy = livePoint.accuracyMeters?.takeIf { it.isFinite() && it >= 0f } ?: return base.toDouble()
-        return maxOf(base, accuracy * AUTO_PAUSE_ACCURACY_RADIUS_FACTOR).toDouble()
-    }
-
-    private fun autoPauseResumeDistanceMeters(livePoint: RecordedTracePoint): Double {
-        val base =
-            if (recordingActivityProfile() == SettingsRepository.ACTIVITY_PROFILE_BIKE) {
-                AUTO_PAUSE_BIKE_RESUME_DISTANCE_M
-            } else {
-                AUTO_PAUSE_HIKE_RESUME_DISTANCE_M
-            }
-        val accuracy = livePoint.accuracyMeters?.takeIf { it.isFinite() && it >= 0f } ?: return base.toDouble()
-        return maxOf(base, accuracy * AUTO_PAUSE_ACCURACY_RESUME_FACTOR).toDouble()
-    }
 
     private fun rebuildTelemetryFromPoints(points: List<RecordedTracePoint>) {
         points.forEach { point ->
@@ -3009,38 +2628,6 @@ class TraceRecordingViewModel(
             }
         }
         lastAcceptedPointTimeMillis = point.timeMillis
-    }
-
-    private fun updateSensorEventTelemetry(
-        previous: RecordingSensorMetrics,
-        next: RecordingSensorMetrics,
-    ) {
-        if (next.heartRateSensorEventCount > previous.heartRateSensorEventCount) {
-            val newEvents = next.heartRateSensorEventCount - previous.heartRateSensorEventCount
-            heartRateSensorEventCount =
-                (heartRateSensorEventCount.toLong() + newEvents)
-                    .coerceAtMost(Int.MAX_VALUE.toLong())
-                    .toInt()
-        } else if (
-            next.heartRateFromBluetooth &&
-            next.heartRateUpdatedAtMillis > previous.heartRateUpdatedAtMillis
-        ) {
-            heartRateSensorEventCount += 1
-        }
-        if (next.stepCountUpdatedAtMillis > previous.stepCountUpdatedAtMillis) {
-            stepSensorEventCount += 1
-        }
-        if (next.cadenceUpdatedAtMillis > previous.cadenceUpdatedAtMillis) {
-            cadenceSensorEventCount += 1
-        }
-        if (next.barometricPressureSensorEventCount > previous.barometricPressureSensorEventCount) {
-            val newEvents =
-                next.barometricPressureSensorEventCount - previous.barometricPressureSensorEventCount
-            pressureSensorEventCount =
-                (pressureSensorEventCount.toLong() + newEvents)
-                    .coerceAtMost(Int.MAX_VALUE.toLong())
-                    .toInt()
-        }
     }
 
     private fun expectedActivePointGapMillis(): Long =
@@ -3253,36 +2840,10 @@ class TraceRecordingViewModel(
         sensorTelemetryTokens(
             nowMillis = nowMillis,
             metrics = latestSensorMetrics,
-            externalSessionDistanceMeters = externalSessionDistanceMeters,
-            externalIntegratedDistanceMeters = externalIntegratedDistanceMeters,
-            events =
-                RecordingSensorEventCounts(
-                    heartRate = heartRateSensorEventCount,
-                    step = stepSensorEventCount,
-                    cadence = cadenceSensorEventCount,
-                    pressure = pressureSensorEventCount,
-                ),
+            externalSessionDistanceMeters = sensorSession.externalSessionDistanceMeters,
+            externalIntegratedDistanceMeters = sensorSession.externalIntegratedDistanceMeters,
+            events = sensorSession.eventCounts(),
         )
-
-    private fun updateExternalSpeedIntegration(metrics: RecordingSensorMetrics): Double? {
-        val speedMps =
-            metrics.externalSpeedMps?.takeIf { it.isFinite() && it >= 0f } ?: return externalIntegratedDistanceMeters
-        val sampleTimeMillis =
-            metrics.externalSpeedUpdatedAtMillis.takeIf { it > 0L } ?: return externalIntegratedDistanceMeters
-        val previousTimeMillis = externalSpeedIntegrationLastTimeMillis
-        val previousSpeedMps = externalSpeedIntegrationLastMps
-        if (previousTimeMillis != null && sampleTimeMillis > previousTimeMillis) {
-            val deltaMillis = sampleTimeMillis - previousTimeMillis
-            if (deltaMillis <= EXTERNAL_SPEED_INTEGRATION_MAX_GAP_MS) {
-                val averageSpeedMps = ((previousSpeedMps ?: speedMps) + speedMps) / 2.0
-                externalIntegratedDistanceMeters =
-                    (externalIntegratedDistanceMeters ?: 0.0) + averageSpeedMps * (deltaMillis / 1000.0)
-            }
-        }
-        externalSpeedIntegrationLastTimeMillis = sampleTimeMillis
-        externalSpeedIntegrationLastMps = speedMps
-        return externalIntegratedDistanceMeters
-    }
 
     private fun recordingSampleAcceptThresholdMillis(): Long =
         (effectiveSampleIntervalSeconds() * 1_000L - RECORDING_SAMPLE_ACCEPT_TOLERANCE_MS)
@@ -3329,66 +2890,6 @@ internal fun recordingTrajectoryContinuityIntervalSeconds(
     com.glancemap.trailcore.recording
         .recordingTrajectoryContinuityIntervalSeconds(effectiveIntervalMs, fallbackSeconds)
 
-private fun RecordingDashboardSnapshot.toRecordedTraceSummary(
-    activityProfile: String,
-    trackSmoothingMode: String,
-    distanceSource: String,
-    smartElevationDiagnostics: RecordingSmartElevationDiagnostics,
-): RecordedTraceSummary =
-    RecordedTraceSummary(
-        activityProfile = activityProfile,
-        durationSeconds = durationSeconds,
-        totalDurationSeconds = totalDurationSeconds,
-        distanceMeters = distanceMeters,
-        elevationGainMeters = elevationGainMeters,
-        elevationLossMeters = elevationLossMeters,
-        currentElevationMeters = currentElevationMeters,
-        currentSpeedMps = currentSpeedMps,
-        averageSpeedMps = averageSpeedMps,
-        fastestSpeedMps = fastestSpeedMps,
-        fastestSpeedMethod = FASTEST_SPEED_METHOD_CONTINUOUS_SEGMENT_GEOMETRY_V2,
-        gpsAccuracyMeters = gpsAccuracyMeters,
-        pointCount = pointCount,
-        gpsActiveDurationSeconds = gpsActiveDurationSeconds,
-        recordingGapCount = recordingGapCount,
-        recordingMaxGapSeconds = recordingMaxGapSeconds,
-        caloriesGrossKcal = calorieEstimate.grossKcal,
-        caloriesActiveKcal = calorieEstimate.activeKcal,
-        caloriesRestingKcal = calorieEstimate.restingKcal,
-        calorieModel = calorieEstimate.model,
-        cyclingMechanicalKj = calorieEstimate.cyclingMechanicalKj,
-        cyclingPowerSampleSegments = calorieEstimate.cyclingPowerSampleSegments,
-        cyclingPhysicsSegments = calorieEstimate.cyclingPhysicsSegments,
-        heartRateBpm = averageHeartRateBpm ?: heartRateBpm,
-        averageHeartRateBpm = averageHeartRateBpm,
-        heartRateCoveredSeconds = heartRateCoveredSeconds,
-        maxHeartRateBpm = maxHeartRateBpm,
-        stepCount = stepCount,
-        cadenceSpm = cadenceSpm,
-        averageCadenceSpm = averageCadenceSpm,
-        cadenceAverageMethod =
-            if (
-                activityProfile != SettingsRepository.ACTIVITY_PROFILE_BIKE &&
-                cadenceSource == SettingsRepository.RECORDING_SENSOR_SOURCE_WATCH_GPS
-            ) {
-                "active_time_steps_v1"
-            } else {
-                null
-            },
-        maxCadenceSpm = maxCadenceSpm,
-        powerWatts = powerWatts,
-        averagePowerWatts = averagePowerWatts,
-        maxPowerWatts = maxPowerWatts,
-        barometricPressureHpa = barometricPressureHpa,
-        recordingTrackSmoothingMode = trackSmoothingMode,
-        recordingDistanceSource = distanceSource,
-        recordingTrackFilterVersion = RECORDING_TRACK_FILTER_VERSION,
-        recordingElevationFilterVersion = RECORDING_ELEVATION_FILTER_VERSION,
-        smartElevationPressurePointCount = smartElevationDiagnostics.pressureDeltaCount,
-        smartElevationDemAnchorPointCount = smartElevationDiagnostics.demAnchorCount,
-        smartElevationGpsFallbackPointCount = smartElevationDiagnostics.gpsAnchorCount,
-    )
-
 private const val RECORDING_GAP_TELEMETRY_MIN_THRESHOLD_MS = 15_000L
 private const val RECORDING_GAP_LIVE_CALLBACK_MULTIPLIER = 5L / 2L
 private const val RECORDING_LIVE_CALLBACK_MIN_INTERVAL_MS = 500L
@@ -3400,31 +2901,8 @@ private const val RECORDING_SAMPLE_ACCEPT_TOLERANCE_MS = 500L
 private const val RECORDING_MIN_SAMPLE_ACCEPT_THRESHOLD_MS = 850L
 private const val RECORDING_QUALITY_TELEMETRY_INTERVAL = 5
 private const val RECORDING_SMOOTHING_TELEMETRY_INTERVAL = 25
-private const val EXTERNAL_SPEED_INTEGRATION_MAX_GAP_MS = 5_000L
-private const val MAX_RECORDING_TITLE_LENGTH = 64
 private const val AUTO_PAUSE_MIN_POINTS = Rec.AUTO_PAUSE_MIN_POINTS
 private const val AUTO_PAUSE_START_GRACE_MS = Rec.AUTO_PAUSE_START_GRACE_MS
-private const val AUTO_PAUSE_BIKE_STOP_DURATION_MS = Rec.AUTO_PAUSE_BIKE_STOP_DURATION_MS
-private const val AUTO_PAUSE_HIKE_STOP_DURATION_MS = Rec.AUTO_PAUSE_HIKE_STOP_DURATION_MS
-private const val AUTO_PAUSE_BIKE_RESUME_DURATION_MS = Rec.AUTO_PAUSE_BIKE_RESUME_DURATION_MS
-private const val AUTO_PAUSE_HIKE_RESUME_DURATION_MS = Rec.AUTO_PAUSE_HIKE_RESUME_DURATION_MS
-private const val AUTO_PAUSE_BIKE_STOP_SPEED_MPS = Rec.AUTO_PAUSE_BIKE_STOP_SPEED_MPS
-private const val AUTO_PAUSE_HIKE_STOP_SPEED_MPS = Rec.AUTO_PAUSE_HIKE_STOP_SPEED_MPS
-private const val AUTO_PAUSE_BIKE_RESUME_SPEED_MPS = Rec.AUTO_PAUSE_BIKE_RESUME_SPEED_MPS
-private const val AUTO_PAUSE_HIKE_RESUME_SPEED_MPS = Rec.AUTO_PAUSE_HIKE_RESUME_SPEED_MPS
-private const val AUTO_PAUSE_BIKE_MAX_ACCURACY_M = Rec.AUTO_PAUSE_BIKE_MAX_ACCURACY_M
-private const val AUTO_PAUSE_HIKE_MAX_ACCURACY_M = Rec.AUTO_PAUSE_HIKE_MAX_ACCURACY_M
-private const val AUTO_PAUSE_BIKE_STATIONARY_RADIUS_M = Rec.AUTO_PAUSE_BIKE_STATIONARY_RADIUS_M
-private const val AUTO_PAUSE_HIKE_STATIONARY_RADIUS_M = Rec.AUTO_PAUSE_HIKE_STATIONARY_RADIUS_M
-private const val AUTO_PAUSE_BIKE_RESUME_DISTANCE_M = Rec.AUTO_PAUSE_BIKE_RESUME_DISTANCE_M
-private const val AUTO_PAUSE_HIKE_RESUME_DISTANCE_M = Rec.AUTO_PAUSE_HIKE_RESUME_DISTANCE_M
-private const val AUTO_PAUSE_ACCURACY_RADIUS_FACTOR = Rec.AUTO_PAUSE_ACCURACY_RADIUS_FACTOR
-private const val AUTO_PAUSE_ACCURACY_RESUME_FACTOR = Rec.AUTO_PAUSE_ACCURACY_RESUME_FACTOR
-
-private data class RecordingSaveInfo(
-    val fileName: String,
-    val byteSize: Int,
-)
 
 private fun isUsableLocation(location: Location): Boolean =
     location.latitude.isFinite() &&

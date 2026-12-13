@@ -129,6 +129,12 @@ must still pass the existing quality gates and, for sensor-triggered resume, fal
 within the sensor confirmation window. Screen-off delivery and battery use must
 be measured on actual watches; no wake lock is added.
 
+In code, `RecordingAutoPauseMotionDetector` holds the stop and movement evidence and
+the per-profile thresholds, and `RecordingSensorSession` holds the external distance
+bases, speed integration and sensor event counts. `TraceRecordingViewModel` still
+decides when to pause, resume, replay recovered fixes and restore a draft. Saving the
+GPX file is `RecordingGpxSaver`; the ViewModel keeps the save's state transitions.
+
 Historical pressure matching remains a separate concern: replayed GPS fixes do not
 have a timestamp-matched pressure history, and the hybrid elevation filter may use
 its current pressure state. This change does not modify elevation behavior.
