@@ -35,6 +35,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.gestures.PHONE_MAP_ZOOM_HOLD_START_MS
 import com.glancemap.glancemapcompanionapp.map.gestures.PhoneMapZoomHold
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettings
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapZoomButtonsMode
@@ -163,7 +164,8 @@ private fun Modifier.repeatZoomOnLongPress(
 ): Modifier {
     val currentOnZoom by rememberUpdatedState(onZoom)
     val currentHold by rememberUpdatedState(hold)
-    val longPressTimeoutMillis = LocalViewConfiguration.current.longPressTimeoutMillis
+    val longPressTimeoutMillis =
+        LocalViewConfiguration.current.longPressTimeoutMillis.coerceAtMost(PHONE_MAP_ZOOM_HOLD_START_MS)
     return pointerInput(longPressTimeoutMillis) {
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)

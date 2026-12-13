@@ -20,7 +20,8 @@ import kotlin.math.roundToLong
 internal const val PHONE_FRAMES_TAG = "PhoneFrames"
 internal const val PHONE_ONLINE_MAP_TAG = "PhoneOnlineMap"
 
-private const val SUMMARY_WINDOW_NANOS = 10_000_000_000L
+/** The map's periodic capture checkpoint (every 5 s) also writes the summaries, so a window is 5 s at most. */
+private const val SUMMARY_WINDOW_NANOS = 5_000_000_000L
 
 /** Frames this soon after the last camera move count as drawn while the map moves. */
 private const val MAP_MOVING_HOLD_NANOS = 500_000_000L
@@ -115,9 +116,10 @@ internal object PhonePerformanceTelemetry {
         durationMs: Long,
         failed: Boolean,
         bytes: Long,
+        cancelled: Boolean = false,
     ) {
         if (!isCollecting()) return
-        synchronized(lock) { requests.add(durationMs, failed, bytes) }
+        synchronized(lock) { requests.add(durationMs, failed, bytes, cancelled) }
     }
 
     /** Writes the partial window, for the capture's stop and checkpoint. */
@@ -206,15 +208,22 @@ private fun logPhoneDevice(
 internal class PhoneOnlineRequestStats {
     private var count = 0
     private var failed = 0
+    private var cancelled = 0
     private var totalMs = 0L
     private var maxMs = 0L
     private var bytes = 0L
 
+    /** A cancelled request is counted apart and left out of the timings. */
     fun add(
         durationMs: Long,
         failed: Boolean,
         bytes: Long,
+        cancelled: Boolean = false,
     ) {
+        if (cancelled) {
+            this.cancelled += 1
+            return
+        }
         count += 1
         if (failed) this.failed += 1
         totalMs += durationMs.coerceAtLeast(0L)
@@ -222,11 +231,13 @@ internal class PhoneOnlineRequestStats {
         this.bytes += bytes.coerceAtLeast(0L)
     }
 
-    /** `count=… failed=… avg_ms=… max_ms=… kb=…`, or null without a request. */
+    /** `count=… failed=… cancelled=… avg_ms=… max_ms=… kb=…`, or null without a request. */
     fun describe(): String? =
-        if (count == 0) {
-            null
-        } else {
-            "count=$count failed=$failed avg_ms=${totalMs / count} max_ms=$maxMs kb=${bytes / BYTES_PER_KB}"
+        when {
+            count == 0 && cancelled == 0 -> null
+            count == 0 -> "count=0 failed=0 cancelled=$cancelled"
+            else ->
+                "count=$count failed=$failed cancelled=$cancelled avg_ms=${totalMs / count} max_ms=$maxMs " +
+                    "kb=${bytes / BYTES_PER_KB}"
         }
 }

@@ -65,6 +65,11 @@ object PhoneDebugCapture {
     private val lines = ArrayDeque<String>()
     private val sections = linkedMapOf<String, String>()
     private val beforeStopListeners = linkedSetOf<() -> Unit>()
+
+    /** True while [stop] runs its listeners, so one can tell the final checkpoint from a periodic one. */
+    @Volatile
+    var isStopping: Boolean = false
+        private set
     private val stateFlow = MutableStateFlow(PhoneDebugCaptureState())
     private val persistenceScheduled = AtomicBoolean(false)
     private val persistenceWriter =
@@ -117,7 +122,12 @@ object PhoneDebugCapture {
     }
 
     fun stop(): PhoneDebugCaptureState {
-        checkpoint()
+        isStopping = true
+        try {
+            checkpoint()
+        } finally {
+            isStopping = false
+        }
         flushPersistedWrites()
         return synchronized(lock) {
             enabled.set(false)

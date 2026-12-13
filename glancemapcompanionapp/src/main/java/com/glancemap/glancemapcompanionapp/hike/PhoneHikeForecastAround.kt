@@ -2,10 +2,13 @@ package com.glancemap.glancemapcompanionapp.hike
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneClockFormat
 import com.glancemap.glancemapcompanionapp.weather.WeatherHourlyOutlook
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -179,25 +182,42 @@ internal fun phoneHikeTickText(
 
 /**
  * The forecast around the walk for [inputs], kept while they last, and the [zoom]'s axis widened to it so a zoom out
- * can reach past the walk.
+ * can reach past the walk. It is built off the main thread: reading about ten days of hours (times, night) stalled
+ * frames on older phones, so the graph shows the walk first and widens once the hours around it are ready. A result
+ * built for older inputs (the start being dragged) is not drawn, so the walk's own sky and rain follow at once; its
+ * axis is kept meanwhile so a zoomed-out view does not jump.
  */
 @Composable
 internal fun rememberPhoneHikeForecastAround(
     inputs: PhoneHikeGraphInputs,
     zoom: PhoneHikeGraphZoom,
 ): PhoneHikeForecastAround? {
-    val around =
-        remember(inputs.timeline, inputs.lookup, inputs.departure, inputs.zone, inputs.bands, inputs.weather) {
+    val build by
+        produceState<PhoneHikeForecastAroundBuild?>(
+            null,
+            inputs.timeline,
+            inputs.lookup,
+            inputs.departure,
+            inputs.zone,
+            inputs.bands,
+            inputs.weather,
+        ) {
             val lookup = inputs.lookup
             val departure = inputs.departure
             val walkWeather = inputs.weather?.takeIf { inputs.timeline.totalSeconds > 0.0 }
-            if (lookup == null || departure == null || walkWeather == null) {
-                null
-            } else {
-                phoneHikeForecastAround(inputs, lookup, departure)
-            }
+            value =
+                if (lookup == null || departure == null || walkWeather == null) {
+                    PhoneHikeForecastAroundBuild(inputs, null, 0L)
+                } else {
+                    withContext(Dispatchers.Default) {
+                        val startedAt = System.nanoTime()
+                        val around = phoneHikeForecastAround(inputs, lookup, departure)
+                        PhoneHikeForecastAroundBuild(inputs, around, (System.nanoTime() - startedAt) / NANOS_PER_MS)
+                    }
+                }
         }
-    val axis = around?.axis ?: 0.0..inputs.timeline.totalSeconds
+    val around = build?.takeIf { it.isFor(inputs) }?.around
+    val axis = build?.around?.axis ?: 0.0..inputs.timeline.totalSeconds
     LaunchedEffect(zoom, axis) {
         zoom.setAxis(axis)
         val reason =
@@ -211,8 +231,26 @@ internal fun rememberPhoneHikeForecastAround(
         PhoneDebugCapture.log(
             "PhoneHike",
             "event=graph_axis start_s=${axis.start.toLong()} end_s=${axis.endInclusive.toLong()} " +
-                "walk_s=${inputs.timeline.totalSeconds.toLong()} source=$reason",
+                "walk_s=${inputs.timeline.totalSeconds.toLong()} source=$reason build_ms=${build?.durationMs ?: 0L}",
         )
     }
     return around
 }
+
+/** The forecast around the walk, the inputs it was built for, and how long building it took, for the capture. */
+private class PhoneHikeForecastAroundBuild(
+    private val inputs: PhoneHikeGraphInputs,
+    val around: PhoneHikeForecastAround?,
+    val durationMs: Long,
+) {
+    /** Same keys, compared the same way, as the build's restart keys. */
+    fun isFor(current: PhoneHikeGraphInputs): Boolean =
+        inputs.timeline == current.timeline &&
+            inputs.lookup == current.lookup &&
+            inputs.departure == current.departure &&
+            inputs.zone == current.zone &&
+            inputs.bands == current.bands &&
+            inputs.weather == current.weather
+}
+
+private const val NANOS_PER_MS = 1_000_000L

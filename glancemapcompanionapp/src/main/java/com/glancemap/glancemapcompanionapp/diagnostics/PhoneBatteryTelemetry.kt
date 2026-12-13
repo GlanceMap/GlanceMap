@@ -94,7 +94,11 @@ internal object PhoneBatteryTelemetry {
             PHONE_BATTERY_TAG,
             "event=battery_mode_start interval_s=${PHONE_BATTERY_SAMPLE_INTERVAL_MS / 1_000}",
         )
-        val removeListener = PhoneDebugCapture.addBeforeStopListener { sample(appContext, reason = "stop") }
+        // Periodic map checkpoints call the same listeners every 5 s; only the capture's stop adds a sample.
+        val removeListener =
+            PhoneDebugCapture.addBeforeStopListener {
+                if (PhoneDebugCapture.isStopping) sample(appContext, reason = "stop")
+            }
         try {
             sample(appContext, reason = "start")
             while (scope.isActive) {

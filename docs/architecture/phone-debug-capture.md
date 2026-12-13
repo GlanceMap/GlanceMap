@@ -104,7 +104,8 @@ mode is off:
 - `[PhoneFrames] event=device`: total RAM, low-RAM flag, app heap class, cores, screen size in dp, density and
   refresh rate, logged once per capture so captures from different phones can be compared.
 - `[PhoneFrames] event=frames screen=… map=still|moving_online|moving_offline frames=… slow=… frozen=…
-  worst_ms=… p90_ms=… budget_ms=…`: one line per screen and map state every 10 s, from the activity window's
+  worst_ms=… p90_ms=… budget_ms=…`: one line per screen and map state every 5 s (the map's capture checkpoint
+  also writes them), from the activity window's
   frame metrics (API 24+, on a background thread). A frame is slow past 1.5 refresh budgets, frozen at 700 ms
   or more (Android vitals). `screen` names the open panel (`map`, `library_split`,
   `maps_expanded:settings_map_online`); the map counts as moving for 0.5 s after a camera move. Dialogs draw
@@ -112,8 +113,9 @@ mode is off:
 - `[PhoneFrames] event=screen_open screen=… first_frame_ms=…` and `event=toggle name=poi_show|poi_hide|
   gpx_show|gpx_hide first_frame_ms=…`: time from the change to the next frame drawn. A POI show also has the
   existing `poi_query … duration_ms` line for when the markers arrive.
-- `[PhoneOnlineMap] event=requests count=… failed=… avg_ms=… max_ms=… kb=…`: MapLibre's network requests in
-  the same 10 s window, timed by an OkHttp interceptor. MapLibre answers from its cache before OkHttp, so cache
+- `[PhoneOnlineMap] event=requests count=… failed=… cancelled=… avg_ms=… max_ms=… kb=…`: MapLibre's network
+  requests in the same 5 s window, timed by an OkHttp interceptor. Tiles MapLibre cancels because the map moved on
+  are counted as `cancelled`, not failed, and left out of the timings. MapLibre answers from its cache before OkHttp, so cache
   hits are not counted, and URLs are never logged (tile URLs can carry provider keys).
 - `[PhoneAction] event=action name=… duration_ms=… result=ok|failed|cancelled`: rename and delete of maps,
   GPX, POI files and routes, folder create, rename, delete and move, bulk folder deletes, and trip changes,
