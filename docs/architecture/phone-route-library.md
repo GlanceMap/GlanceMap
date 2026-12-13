@@ -112,9 +112,11 @@ Share and Export GPX; then Delete alone at the bottom in the error colour. A row
 left out (no Send to watch before a watch is known, no Move to folder outside folders), and so is a
 divider whose group would be empty.
 
-Open in activity screen opens the route on the activity (hike) screen as Today's hike, the same as the
-details' Preview on map, and does not start turn-by-turn; the activity screen's own button starts
-guidance later.
+Open in activity screen opens the route on the activity (hike) screen in its own plain tab, like a long press
+on the row (`PhoneHikeViewModel.openNewTab`): Today's activity is left as it is, and a route that is already open
+switches to its tab. It does not start turn-by-turn; the activity screen's own button starts guidance later.
+The details' Preview on map still opens the route as Today's hike (`openFromLibrary`), and Navigate still starts
+guidance as Today's activity.
 
 Send to watch is offered once a watch is known (`rememberPhoneWatchKnown`), and the details dialog offers
 it first among its smaller actions. It is offered for every GPX that has a file to
