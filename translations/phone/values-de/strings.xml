@@ -3324,8 +3324,8 @@
     <string name="map_tool_grip_hint_tap_left_detail">voll oder zurück zu deiner Größe</string>
     <string name="map_tool_grip_hint_tap_right">Rechts tippen</string>
     <string name="map_tool_grip_hint_tap_right_detail">schließen</string>
-    <string name="map_tool_grip_hint_drag">Halten und ziehen</string>
-    <string name="map_tool_grip_hint_drag_detail">Größe ändern</string>
+    <string name="map_tool_grip_hint_drag">Griff halten und ziehen</string>
+    <string name="map_tool_grip_hint_drag_detail">nach oben oder unten, um die Größe zu ändern</string>
 
 
 
