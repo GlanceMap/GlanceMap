@@ -2341,7 +2341,7 @@
     <string name="trip_timeline_climb">Salita</string>
 
     <plurals name="trip_unavailable_days"><item quantity="one">%1$d giorno salvato non è disponibile perché il suo percorso GPX non può essere letto. Importa di nuovo il percorso corrispondente prima di inviare quel giorno all\'orologio.</item><item quantity="other">%1$d giorni salvati non sono disponibili perché il loro percorso GPX non può essere letto. Importa di nuovo il percorso corrispondente prima di inviare quei giorni all\'orologio.</item><item quantity="many">%1$d giorni salvati non sono disponibili perché il loro percorso GPX non può essere letto. Importa di nuovo il percorso corrispondente prima di inviare quei giorni all\'orologio.</item></plurals>
-    <string name="trip_weather_midpoint">Metà percorso</string>
+    <string name="trip_weather_along">Lungo il percorso</string>
 
     <string name="offline_bundle_a_map_is_required_for_a_phone">Per un pacchetto sul telefono serve una mappa.</string>
 

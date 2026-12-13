@@ -1802,7 +1802,7 @@
     <string name="refuges_osm_category_essentials">"Essentials"</string>
     <string name="refuges_osm_category_all">"All"</string>
     <string name="trip_timeline_start">"Start"</string>
-    <string name="trip_weather_midpoint">"Midpoint"</string>
+    <string name="trip_weather_along">"On the way"</string>
     <string name="trip_timeline_finish">"Finish"</string>
     <string name="weather_location_current_route_position">"Current route position"</string>
     <string name="weather_location_planned_day_start">"Planned day start"</string>

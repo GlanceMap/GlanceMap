@@ -14,15 +14,14 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 import kotlin.math.abs
-import kotlin.math.roundToLong
 
-/** Three explicit GPX samples make weather context useful for longer planned days. */
+/** Where a weather sample sits: the day's start and finish, points along the way between them, or a day off's stay. */
 enum class TripDayWeatherSamplePosition(
     val label: String,
 ) {
     STAY("Stay"),
     START("Start"),
-    MIDPOINT("Midpoint"),
+    ALONG("On the way"),
     FINISH("Finish"),
 }
 
@@ -88,37 +87,6 @@ fun TripPlanDayUi.liveHikeWeatherContext(weather: TripDayWeatherUiState?): LiveH
         message = weather?.message,
     )
 
-/**
- * Samples the exact bounds of one planned GPX day plus its distance midpoint. The daily forecast
- * is selected separately by the view model using the user's planned date. A planned start time,
- * when set, aligns each sample with its expected point in the hiking day.
- */
-fun RouteLibraryRouteDetails.tripDayWeatherTargets(day: TripPlanDay): List<TripDayWeatherSampleTarget> {
-    val window = tripPlanBriefing(day)
-    if (window.distanceMeters <= 0.0) return emptyList()
-
-    return listOf(
-        TripDayWeatherSamplePosition.START to window.startDistanceMeters,
-        TripDayWeatherSamplePosition.MIDPOINT to (window.startDistanceMeters + window.endDistanceMeters) / 2.0,
-        TripDayWeatherSamplePosition.FINISH to window.endDistanceMeters,
-    ).mapNotNull { (position, distanceFromStartMeters) ->
-        val progress =
-            ((distanceFromStartMeters - window.startDistanceMeters) / window.distanceMeters)
-                .coerceIn(0.0, 1.0)
-        weatherLocationAt(
-            distanceFromStartMeters = distanceFromStartMeters,
-            label = "Day ${day.dayNumber} ${position.label.lowercase()}",
-        )?.let { location ->
-            TripDayWeatherSampleTarget(
-                position = position,
-                distanceFromDayStartMeters = distanceFromStartMeters - window.startDistanceMeters,
-                plannedOffsetSeconds = (window.estimatedDurationSeconds * progress).roundToLong(),
-                location = location,
-            )
-        }
-    }
-}
-
 fun TripDayWeatherSampleTarget.plannedDateTime(day: TripPlanDay): LocalDateTime? = day.plannedStartDateTime()?.plusSeconds(plannedOffsetSeconds)
 
 fun WeatherForecast.hourlyOutlookNear(plannedDateTime: LocalDateTime): WeatherHourlyOutlook? =
@@ -143,7 +111,7 @@ internal fun TripDayWeatherSamplePosition.labelResource(): Int =
     when (this) {
         TripDayWeatherSamplePosition.STAY -> R.string.trip_weather_stay
         TripDayWeatherSamplePosition.START -> R.string.trip_weather_start
-        TripDayWeatherSamplePosition.MIDPOINT -> R.string.trip_weather_midpoint
+        TripDayWeatherSamplePosition.ALONG -> R.string.trip_weather_along
         TripDayWeatherSamplePosition.FINISH -> R.string.trip_weather_finish
     }
 

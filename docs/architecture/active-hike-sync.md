@@ -319,17 +319,40 @@ route files.
   saved) and refresh. A refresh keeps the values with a spinner; while the day reloads after an edit
   of its date, start or section, the last values stay, greyed. Without a forecast it says "tap to
   load", "Forecast from <date>" beyond the forecast's reach, or asks for a date. Tapping the line
-  opens the day in the Activity. Opening a day still loads its forecast when none is held: a forecast
+  (not its refresh button) opens or closes the hourly row under it, shown by a small chevron; the
+  Activity opens from the sheet's bottom row. Opening a day still loads its forecast when none is held: a forecast
   saved nearby shows at once, even an old one, and only one over 30 minutes old is asked for again, and
   only while the phone has a validated internet connection (`tripDayForecast`); refresh always asks
   (`TripDayWeatherSummary.kt` folds the samples). Under the line, one row that scrolls sideways shows each
-  hour from the planned start to the planned finish as the weather screen's hourly row shows it (time, sky,
+  hour from the planned start hour to one hour past the planned arrival as the weather screen's hourly row shows it (time, sky,
   temperature, wind and a notable rain chance, with the same `WeatherHourTile`), each from the
   point the hiker is planned to be nearest to then (`TripDayWeatherHours`); a day without planned times
-  has no row, and while a day reloads its last hours stay.
+  has no row, and while a day reloads its last hours stay. The row is closed by default, so forecasts
+  loading while days are swiped never move the sheet; once the hiker opens it, it stays open for every
+  day and across restarts until closed again (`TripDayWeatherHoursPreference`, kept in General settings'
+  file so a reset closes it). While open, a day whose hours are still loading keeps the row's last
+  height empty, so nothing under it moves. Each sample's planned time spreads the day's breaks over the
+  day in proportion to its walking time, so the finish sample lands at the arrival the schedule shows
+  (start + walking time + breaks, `tripArrivalTime`); the breaks are part of the day's weather key, so
+  changing them reloads its samples. A hiking day is sampled where the hiker is expected about every
+  1.5 hours of the day (walking and breaks), two to six points always including the exact start and
+  finish (`tripDayWeatherTargets`). Each point sits where the same climb-aware pacing that gives the day's
+  walking time puts the hiker after that share of the walking (`windowFromDistance`), not at a share of
+  the distance, and keeps its elevation for the forecast. Each hour of the row, and the line's summary,
+  use the point the hiker is expected nearest to at that hour. The same samples feed the Live Hike
+  weather (nearest by distance), the trip plan's sample list and the `samples=N/N` diagnostics.
 - Meals are three tiles: a tap moves a meal to the next choice (Pack, Provided, Not) and a
-  long-press sets it back to "to plan"; the (i) next to the energy explains this. The night, once
+  long-press sets it back to "to plan"; the (i) next to the energy explains this. A meal or night edit (type, booking,
+  place name) shows on the tap, before its save ends (`TripPendingDayEdits`): each tap computes its next
+  choice from the day it is applied to, edits still saving are applied again to every plan published
+  meanwhile, and one whose save fails is rolled back with the usual error. Because such an edit changes
+  nothing a day's GPX section, timing, energy or forecast reads, the plan update after it reuses the
+  route list and every built day (`TripPublishedPlan`); only another kind of edit, or a refresh, reads
+  the route library and rebuilds the days. The Library folder sync still follows every saved plan. The night, once
   chosen, is one row with its type, place and booking; its pencil reopens the five one-tap tiles
   (bivouac, refuge, campsite, other, none) with the place's name typed in place (saved shortly after
   typing stops) and, for bookable places, the booking. The bottom shows the note's first line, then
   Notes, Open in Activity and Today's activity, then Send day to Watch.
+- Planned meals (Pack, Provided) and the chosen night tile use `primaryContainer`, the trip header's green,
+  with its on-container content colour; unplanned meals and the other night tiles stay neutral
+  (`surfaceContainerHigh`). Both follow the dark theme.

@@ -2415,7 +2415,7 @@
     <string name="trip_timeline_climb">Podejście</string>
 
     <plurals name="trip_unavailable_days"><item quantity="one">%1$d zapisany dzień jest niedostępny, ponieważ nie można odczytać jego trasy GPX. Zaimportuj ponownie pasującą trasę, zanim wyślesz ten dzień na zegarek.</item><item quantity="few">%1$d zapisane dni są niedostępne, ponieważ nie można odczytać ich trasy GPX. Zaimportuj ponownie pasującą trasę, zanim wyślesz te dni na zegarek.</item><item quantity="many">%1$d zapisanych dni jest niedostępnych, ponieważ nie można odczytać ich trasy GPX. Zaimportuj ponownie pasującą trasę, zanim wyślesz te dni na zegarek.</item><item quantity="other">%1$d zapisanego dnia jest niedostępne, ponieważ nie można odczytać trasy GPX. Zaimportuj ponownie pasującą trasę, zanim wyślesz ten dzień na zegarek.</item></plurals>
-    <string name="trip_weather_midpoint">Środek trasy</string>
+    <string name="trip_weather_along">Po drodze</string>
 
     <string name="offline_bundle_a_map_is_required_for_a_phone">Pakiet w telefonie wymaga mapy.</string>
 

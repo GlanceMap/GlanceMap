@@ -99,6 +99,8 @@
     <string name="day_weather_add_date">Add a date for the forecast</string>
     <string name="day_weather_wet_from">%1$s from %2$s</string>
     <string name="day_sheet_meal_to_plan">To plan</string>
+    <string name="day_sheet_weather_hours_show">Show hourly forecast</string>
+    <string name="day_sheet_weather_hours_hide">Hide hourly forecast</string>
     <string name="day_sheet_night">Night</string>
     <string name="day_sheet_night_other">Other</string>
     <string name="day_sheet_night_none">None</string>

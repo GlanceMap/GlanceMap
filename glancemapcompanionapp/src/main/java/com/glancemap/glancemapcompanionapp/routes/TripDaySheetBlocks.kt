@@ -20,6 +20,7 @@ import androidx.compose.material.icons.filled.Park
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -49,6 +50,7 @@ import kotlinx.coroutines.delay
  * "Food · 1 hiker" with the day's energy per hiker and an (i) on the right, then breakfast, lunch and dinner as
  * three tiles. The (i) explains the tiles and how the energy splits into hiking and resting. A tap moves a meal to
  * the next choice (Pack, Provided, Not), so every choice stays one tap away; a long-press sets it back to "to plan".
+ * A planned meal, like the chosen night, uses the trip header's green container.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -77,13 +79,13 @@ internal fun TripMealTiles(
                         .weight(1f)
                         .clip(MaterialTheme.shapes.small)
                         .combinedClickable(
-                            onClick = { onUpdate { it.toUpdate().withMeal(mealIndex, meal.nextMealChoice()) } },
+                            onClick = { onUpdate(tripMealTap(mealIndex)) },
                             onLongClick = { onUpdate { it.toUpdate().withMeal(mealIndex, TripMeal.UNPLANNED) } },
                         ).testTag("day-sheet-meal-$mealIndex"),
                     shape = MaterialTheme.shapes.small,
                     color =
                         when (meal) {
-                            TripMeal.PACK, TripMeal.PROVIDED -> MaterialTheme.colorScheme.secondaryContainer
+                            TripMeal.PACK, TripMeal.PROVIDED -> MaterialTheme.colorScheme.primaryContainer
                             else -> MaterialTheme.colorScheme.surfaceContainerHigh
                         },
                 ) {
@@ -100,7 +102,7 @@ internal fun TripMealTiles(
                                 if (unplanned) {
                                     MaterialTheme.colorScheme.error
                                 } else {
-                                    MaterialTheme.colorScheme.onSurface
+                                    LocalContentColor.current
                                 },
                             textAlign = TextAlign.Center,
                             maxLines = 1,
@@ -167,6 +169,13 @@ private fun TripDayEnergyLink(
         )
     }
 }
+
+/** A tap on meal [mealIndex]: the next choice from the day it is applied to, so quick taps each move one step. */
+internal fun tripMealTap(mealIndex: Int): (TripPlanDay) -> TripPlanDayUpdate =
+    { day ->
+        val next = day.meals[mealIndex].nextMealChoice()
+        day.toUpdate().withMeal(mealIndex, next)
+    }
 
 /** Pack, then Provided, then Not, then back to Pack; a meal still to plan starts at Pack. */
 internal fun TripMeal.nextMealChoice(): TripMeal =
@@ -272,7 +281,7 @@ private fun TripNightChoice(
                     shape = MaterialTheme.shapes.small,
                     color =
                         if (selected) {
-                            MaterialTheme.colorScheme.secondaryContainer
+                            MaterialTheme.colorScheme.primaryContainer
                         } else {
                             MaterialTheme.colorScheme.surfaceContainerHigh
                         },

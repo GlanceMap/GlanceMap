@@ -160,6 +160,8 @@
     <string name="day_weather_add_date">Datum für die Vorhersage hinzufügen</string>
     <string name="day_weather_wet_from">%1$s ab %2$s</string>
     <string name="day_sheet_meal_to_plan">Zu planen</string>
+    <string name="day_sheet_weather_hours_show">Stündliche Vorhersage anzeigen</string>
+    <string name="day_sheet_weather_hours_hide">Stündliche Vorhersage ausblenden</string>
     <string name="day_sheet_night">Nacht</string>
     <string name="day_sheet_night_other">Andere</string>
     <string name="day_sheet_night_none">Keine</string>

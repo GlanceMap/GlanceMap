@@ -1,6 +1,8 @@
 package com.glancemap.glancemapcompanionapp.routes
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
@@ -10,6 +12,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.weather.WeatherForecast
@@ -22,8 +26,9 @@ import java.time.temporal.ChronoUnit
 import kotlin.math.abs
 
 /**
- * One outlook per hour from the day's planned start to its planned finish, each taken from the point the hiker is
- * planned to be nearest to then. Empty without planned times, such as on a day off or a day without a start.
+ * One outlook per hour from the day's planned start hour to one hour past its planned arrival, each taken from the
+ * point the hiker is planned to be nearest to then. Empty without planned times, such as on a day off or a day
+ * without a start.
  */
 internal fun tripDayWeatherHours(weather: TripDayWeatherUiState?): List<WeatherHourlyOutlook> {
     val samples =
@@ -34,7 +39,7 @@ internal fun tripDayWeatherHours(weather: TripDayWeatherUiState?): List<WeatherH
         }
     if (samples.isEmpty()) return emptyList()
     val first = samples.minOf { it.first }.truncatedTo(ChronoUnit.HOURS)
-    val last = samples.maxOf { it.first }
+    val last = samples.maxOf { it.first }.plusHours(1)
     return generateSequence(first) { it.plusHours(1) }
         .takeWhile { !it.isAfter(last) }
         .take(MAX_HOURS)
@@ -53,21 +58,32 @@ private fun WeatherForecast.outlookAt(hour: LocalDateTime): WeatherHourlyOutlook
 
 /**
  * The day's hours on one row that scrolls sideways, as on the weather screen: time, sky, temperature, wind
- * and a notable rain chance. While the day reloads, the last hours stay, so the sheet does not jump.
+ * and a notable rain chance. While the day loads or reloads, the last hours stay or, for a day with none yet, the
+ * row's last height ([TripDayWeatherHoursToggle.rowHeightPx]) is kept empty, so the sheet does not jump.
  */
 @Composable
 internal fun TripDayWeatherHours(
     dayId: String,
     weather: TripDayWeatherUiState?,
+    toggle: TripDayWeatherHoursToggle,
 ) {
     val hours = remember(weather) { tripDayWeatherHours(weather) }
     var last by remember(dayId) { mutableStateOf(emptyList<WeatherHourlyOutlook>()) }
     LaunchedEffect(hours) { if (hours.isNotEmpty()) last = hours }
-    val shown = hours.ifEmpty { last.takeIf { weather == null || weather.isLoading }.orEmpty() }
-    if (shown.isEmpty()) return
+    val waiting = weather == null || weather.isLoading
+    val shown = hours.ifEmpty { last.takeIf { waiting }.orEmpty() }
+    if (shown.isEmpty()) {
+        if (waiting && toggle.rowHeightPx > 0) {
+            Spacer(Modifier.height(with(LocalDensity.current) { toggle.rowHeightPx.toDp() }))
+        }
+        return
+    }
     LazyRow(
         horizontalArrangement = Arrangement.spacedBy(2.dp),
-        modifier = Modifier.testTag("day-sheet-weather-hours"),
+        modifier =
+            Modifier
+                .onSizeChanged { toggle.rowHeightPx = it.height }
+                .testTag("day-sheet-weather-hours"),
     ) {
         items(shown, key = { it.timeIso8601.orEmpty() }) { outlook ->
             WeatherHourTile(outlook.toHourTile(), isSelected = false, "day-sheet-weather-hour", onClick = null)

@@ -4380,7 +4380,7 @@
 
 
     <plurals name="trip_unavailable_days"><item quantity="one">%1$d gespeicherter Tag ist nicht verfügbar, weil seine GPX-Route nicht gelesen werden kann. Importiere die passende Route erneut, bevor du diesen Tag an die Uhr sendest.</item><item quantity="other">%1$d gespeicherte Tage sind nicht verfügbar, weil ihre GPX-Route nicht gelesen werden kann. Importiere die passende Route erneut, bevor du diese Tage an die Uhr sendest.</item></plurals>
-    <string name="trip_weather_midpoint">Mitte</string>
+    <string name="trip_weather_along">Unterwegs</string>
 
 
 
