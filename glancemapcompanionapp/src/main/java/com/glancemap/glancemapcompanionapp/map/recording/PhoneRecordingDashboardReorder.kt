@@ -1,6 +1,7 @@
 package com.glancemap.glancemapcompanionapp.map.recording
 
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,10 +14,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.PointerInputChange
+import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
@@ -28,15 +34,16 @@ import com.glancemap.glancemapcompanionapp.R
 import kotlin.math.roundToInt
 
 /**
- * A short list whose items move by dragging their grip; the others slide aside while one is held. Screen
- * readers get move up and move down actions on the grip instead.
+ * A short list whose items move by dragging their grip; the others slide aside while one is held. With
+ * [longPress] the grip must be held first, with a haptic tick, and the held item grows slightly, as the
+ * online map order does. Screen readers get move up and move down actions on the grip instead.
  */
 @Composable
 internal fun PhoneReorderableColumn(
     count: Int,
     onMove: (from: Int, to: Int) -> Unit,
-    modifier: Modifier = Modifier,
     spacing: Dp = 8.dp,
+    longPress: Boolean = false,
     item: @Composable (index: Int, grip: Modifier) -> Unit,
 ) {
     val state = remember { PhoneReorderState() }
@@ -44,20 +51,22 @@ internal fun PhoneReorderableColumn(
     val moveUp = stringResource(R.string.phone_rec_dashboard_move_up)
     val moveDown = stringResource(R.string.phone_rec_dashboard_move_down)
     val spacingPx = with(LocalDensity.current) { spacing.roundToPx() }
+    val haptics = LocalHapticFeedback.current
     val target = state.target(count)
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(spacing)) {
+    Column(verticalArrangement = Arrangement.spacedBy(spacing)) {
         repeat(count) { index ->
             val grip =
                 Modifier
-                    .pointerInput(index, count) {
-                        detectDragGestures(
-                            onDragStart = { state.start(index) },
-                            onDragEnd = { state.finish(count)?.let { (from, to) -> move(from, to) } },
-                            onDragCancel = { state.finish(count) },
-                            onDrag = { change, amount ->
-                                change.consume()
-                                state.offsetPx += amount.y
+                    .pointerInput(index, count, longPress) {
+                        detectReorderDrag(
+                            longPress = longPress,
+                            onStart = {
+                                if (longPress) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                state.start(index)
                             },
+                            onEnd = { state.finish(count)?.let { (from, to) -> move(from, to) } },
+                            onCancel = { state.finish(count) },
+                            onDrag = { state.offsetPx += it },
                         )
                     }.semantics {
                         customActions =
@@ -73,14 +82,39 @@ internal fun PhoneReorderableColumn(
             Box(
                 Modifier
                     .zIndex(if (held) 1f else 0f)
-                    .graphicsLayer { translationY = if (held) state.offsetPx else shift }
-                    .onSizeChanged { state.pitches[index] = it.height + spacingPx },
+                    .graphicsLayer {
+                        translationY = if (held) state.offsetPx else shift
+                        val scale = if (held && longPress) HELD_SCALE else 1f
+                        scaleX = scale
+                        scaleY = scale
+                    }.onSizeChanged { state.pitches[index] = it.height + spacingPx },
             ) {
                 item(index, grip)
             }
         }
     }
 }
+
+/** A drag on the grip, straight away or after a long press, reporting the vertical movement. */
+private suspend fun PointerInputScope.detectReorderDrag(
+    longPress: Boolean,
+    onStart: () -> Unit,
+    onEnd: () -> Unit,
+    onCancel: () -> Unit,
+    onDrag: (Float) -> Unit,
+) {
+    val drag = { change: PointerInputChange, amount: Offset ->
+        change.consume()
+        onDrag(amount.y)
+    }
+    if (longPress) {
+        detectDragGesturesAfterLongPress({ onStart() }, onEnd, onCancel, drag)
+    } else {
+        detectDragGestures({ onStart() }, onEnd, onCancel, drag)
+    }
+}
+
+private const val HELD_SCALE = 1.03f
 
 /** The held item, how far it has moved, and each item's height plus spacing. */
 private class PhoneReorderState {

@@ -169,10 +169,13 @@ route files.
   no notes field; editing the trip offers "Add notes". Create saves
   the trip and splits that GPX across its hiking days. Drawing a new GPX stays on the overview.
 - Its Load GPX picker can tick several GPX (and phone storage can pick several files); each is saved
-  to the Library like one. Several GPX are used one after the other in name order, numbers as numbers
-  ("Stage 2" before "Stage 10"), and the popup lists them with the days each covers (`TripGpxFiles`,
-  state in `TripEditorGpx`). Each starts with one day; − / + on a GPX changes its days and the trip's
-  length, and the days counter adds a day to the GPX with the most walking per day or takes one from
+  to the Library like one. Several GPX start in name order, numbers as numbers ("Stage 2" before
+  "Stage 10"), and the popup lists them in trip order (`TripGpxFiles`, state in `TripEditorGpx`). A long
+  press on a row drags it to another place (`PhoneReorderableColumn` in long-press mode, as the online
+  map order works); the GPX keeps its days and the days renumber. A "Day" column starts each row with
+  its day number ("2" or "2–3"), whose menu sets how many days that GPX covers, which changes the trip's
+  length. Each row's stats fit one line: distance, ↑ climb, ↓ descent and walking time ("6h52").
+  Each starts with one day, and the days counter adds a day to the GPX with the most walking per day or takes one from
   the one with the least (`tripFitDays`), never below one each. Create gives each GPX its next hiking
   days (`planNewTripRoutes`): one day uses the whole file, several are split there by the chosen
   split, shown only then, as linked stages of that file. Days never cross from one GPX to the next.
