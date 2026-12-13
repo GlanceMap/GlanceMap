@@ -328,7 +328,13 @@ route files.
   point the hiker is planned to be nearest to then (`TripDayWeatherHours`); a day without planned times
   has no row, and while a day reloads its last hours stay.
 - Meals are three tiles: a tap moves a meal to the next choice (Pack, Provided, Not) and a
-  long-press sets it back to "to plan"; the (i) next to the energy explains this. The night, once
+  long-press sets it back to "to plan"; the (i) next to the energy explains this. A meal or night edit (type, booking,
+  place name) shows on the tap, before its save ends (`TripPendingDayEdits`): each tap computes its next
+  choice from the day it is applied to, edits still saving are applied again to every plan published
+  meanwhile, and one whose save fails is rolled back with the usual error. Because such an edit changes
+  nothing a day's GPX section, timing, energy or forecast reads, the plan update after it reuses the
+  route list and every built day (`TripPublishedPlan`); only another kind of edit, or a refresh, reads
+  the route library and rebuilds the days. The Library folder sync still follows every saved plan. The night, once
   chosen, is one row with its type, place and booking; its pencil reopens the five one-tap tiles
   (bivouac, refuge, campsite, other, none) with the place's name typed in place (saved shortly after
   typing stops) and, for bookable places, the booking. The bottom shows the note's first line, then

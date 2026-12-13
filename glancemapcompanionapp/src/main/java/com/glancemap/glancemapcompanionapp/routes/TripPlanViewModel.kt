@@ -53,6 +53,8 @@ class TripPlanViewModel internal constructor(
     private val mutationMutex = Mutex()
     private val weatherRequests = Semaphore(MAX_PARALLEL_WEATHER_REQUESTS)
     private val routeDetailsCache = mutableMapOf<RouteLibraryRoute, RouteLibraryRouteDetails>()
+    private val dayEdits = TripPendingDayEdits()
+    private var lastPublished: TripPublishedPlan? = null
     private val _uiState = MutableStateFlow(TripPlanUiState())
     val uiState: StateFlow<TripPlanUiState> = _uiState.asStateFlow()
 
@@ -65,6 +67,7 @@ class TripPlanViewModel internal constructor(
             _uiState.value = _uiState.value.copy(isLoading = true, message = null)
             mutationMutex.withLock {
                 routeDetailsCache.clear()
+                lastPublished = null
                 updateFromRepository()
             }
         }
@@ -273,12 +276,22 @@ class TripPlanViewModel internal constructor(
         }
     }
 
+    /** A meal or night edit shows at once and is rolled back if its save fails; see [TripPendingDayEdits]. */
     fun changeDay(
         dayId: String,
         edit: (TripPlanDay) -> TripPlanDayUpdate,
     ) {
+        val shown = dayEdits.begin(dayId, edit, _uiState.value)
+        if (shown != null) _uiState.value = dayEdits.shown(_uiState.value)
         viewModelScope.launch {
-            mutate(TripPlanMutationOperation.UPDATE_DAY) { tripPlanRepository.editDay(dayId, edit) }
+            val saved =
+                mutate(TripPlanMutationOperation.UPDATE_DAY, onSaved = { shown?.let(dayEdits::end) }) {
+                    tripPlanRepository.editDay(dayId, edit)
+                }
+            if (!saved && shown != null) {
+                dayEdits.end(shown)
+                _uiState.value = dayEdits.shown(_uiState.value)
+            }
         }
     }
 
@@ -550,6 +563,8 @@ class TripPlanViewModel internal constructor(
 
     private suspend fun mutate(
         diagnosticOperation: TripPlanMutationOperation,
+        /** Runs once the change is saved, before the plan is published. */
+        onSaved: () -> Unit = {},
         operation: suspend () -> TripPlanRepository.TripPlanIndex,
     ): Boolean =
         mutationMutex.withLock {
@@ -571,6 +586,7 @@ class TripPlanViewModel internal constructor(
                         )
                     return@withLock false
                 }
+            onSaved()
             publish(index)
             CompanionJourneyDiagnostics.tripPlanMutationSucceeded(diagnosticOperation, index.days.size)
             true
@@ -597,9 +613,11 @@ class TripPlanViewModel internal constructor(
     }
 
     private suspend fun publish(index: TripPlanRepository.TripPlanIndex) {
-        val routeState =
-            runCatching {
-                withContext(io) { routeLibraryRepository.load() }
+        // A day-only edit (meals, night) keeps every route and day UI: nothing is read or built again.
+        val previous = lastPublished?.takeIf { index.keepsRouteWorkOf(it.index) }
+        val routes =
+            previous?.routes ?: runCatching {
+                withContext(io) { routeLibraryRepository.load().routes }
             }.getOrElse { error ->
                 if (error is CancellationException) throw error
                 _uiState.value =
@@ -613,9 +631,9 @@ class TripPlanViewModel internal constructor(
                     )
                 return
             }
-        routeDetailsCache.keys.retainAll(routeState.routes.toSet())
+        routeDetailsCache.keys.retainAll(routes.toSet())
         val general = withContext(io) { deps.loadGeneralSettings() }
-        val routesById = routeState.routes.associateBy(RouteLibraryRoute::id)
+        val routesById = routes.associateBy(RouteLibraryRoute::id)
         val planDays =
             index.days
                 .filter { it.tripId == index.selectedTripId }
@@ -638,8 +656,8 @@ class TripPlanViewModel internal constructor(
                     day.overnight ?: details.route.displayName,
                 )
             if (details != null) {
-                dayUi +=
-                    TripPlanDayUi(
+                dayUi += lastPublished?.reusableDayUi(day, route, general)
+                    ?: TripPlanDayUi(
                         day,
                         route,
                         details.tripPlanBriefing(day),
@@ -664,16 +682,19 @@ class TripPlanViewModel internal constructor(
                 unavailableDayCount = planDays.count { !it.isRestDay } - dayUi.size,
                 isLoading = false,
             )
+        lastPublished = TripPublishedPlan(index, routes, general, dayUi.associateBy { it.day.id })
         _uiState.value =
-            nextState.copy(
-                weatherByDayId =
-                    _uiState.value.weatherByDayId.filter { (id, weather) ->
-                        nextState.weatherPlanDay(id)?.let { day ->
-                            day.plannedDate == weather.plannedDate &&
-                                day.plannedStartTime == weather.plannedStartTime &&
-                                day.weatherKey() == weather.planKey
-                        } == true
-                    },
+            dayEdits.published(
+                nextState.copy(
+                    weatherByDayId =
+                        _uiState.value.weatherByDayId.filter { (id, weather) ->
+                            nextState.weatherPlanDay(id)?.let { day ->
+                                day.plannedDate == weather.plannedDate &&
+                                    day.plannedStartTime == weather.plannedStartTime &&
+                                    day.weatherKey() == weather.planKey
+                            } == true
+                        },
+                ),
             )
     }
 

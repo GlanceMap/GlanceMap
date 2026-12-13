@@ -77,7 +77,7 @@ internal fun TripMealTiles(
                         .weight(1f)
                         .clip(MaterialTheme.shapes.small)
                         .combinedClickable(
-                            onClick = { onUpdate { it.toUpdate().withMeal(mealIndex, meal.nextMealChoice()) } },
+                            onClick = { onUpdate(tripMealTap(mealIndex)) },
                             onLongClick = { onUpdate { it.toUpdate().withMeal(mealIndex, TripMeal.UNPLANNED) } },
                         ).testTag("day-sheet-meal-$mealIndex"),
                     shape = MaterialTheme.shapes.small,
@@ -167,6 +167,9 @@ private fun TripDayEnergyLink(
         )
     }
 }
+
+/** A tap on meal [mealIndex]: the next choice from the day it is applied to, so quick taps each move one step. */
+internal fun tripMealTap(mealIndex: Int): (TripPlanDay) -> TripPlanDayUpdate = { day -> day.toUpdate().withMeal(mealIndex, day.meals[mealIndex].nextMealChoice()) }
 
 /** Pack, then Provided, then Not, then back to Pack; a meal still to plan starts at Pack. */
 internal fun TripMeal.nextMealChoice(): TripMeal =
