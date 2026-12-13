@@ -3,6 +3,7 @@ package com.glancemap.glancemapcompanionapp.map.recording
 import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
@@ -14,7 +15,6 @@ import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -22,11 +22,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Constraints
@@ -44,9 +47,10 @@ import java.util.Locale
 
 /**
  * The map's recording chip at the trailing edge: a button that pauses or resumes at once, a stop button beside
- * it that opens the same save recap as the REC panel's stop, a dot (red while recording, yellow while paused) and
- * the active time. Only the buttons and the dot are coloured, so the chip stays quiet over the map. Tapping the time
- * opens the REC panel.
+ * it that opens the same save recap as the REC panel's stop, and the active time, dimmed while paused. Only the
+ * buttons are coloured, so the chip stays quiet over the map. Tapping the time opens the REC panel. It is sized to
+ * sit beside the centre button on a 360 dp wide phone up to 9:59:59 (about 140 dp); a status dot and 48 dp
+ * buttons made it 170 dp, so it rose above that row.
  */
 @Composable
 internal fun PhoneRecordingQuickControl(
@@ -79,7 +83,7 @@ internal fun PhoneRecordingQuickControl(
         border = BorderStroke(1.dp, colors.onSurface.copy(alpha = CHIP_BORDER_ALPHA)),
     ) {
         Row(
-            modifier = Modifier.heightIn(min = 48.dp).padding(end = 10.dp),
+            modifier = Modifier.heightIn(min = 48.dp).padding(start = 4.dp, end = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             PhoneRecordingPauseButton(paused) {
@@ -90,39 +94,28 @@ internal fun PhoneRecordingQuickControl(
                 }
             }
             PhoneRecordingStopButton(onStop ?: stop)
-            Box(
-                Modifier
-                    .padding(start = 2.dp, end = 5.dp)
-                    .size(8.dp)
-                    .background(if (paused) PausedDotColor else phoneRecordingActiveColor, CircleShape),
-            )
             Text(
                 elapsed,
                 // Equal-width digits, so the chip does not change size every second.
                 style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
                 maxLines = 1,
                 softWrap = false,
-                modifier = Modifier.testTag("phone-recording-time"),
+                modifier = Modifier.padding(start = 6.dp).testTag("phone-recording-time"),
             )
         }
     }
 }
 
-/** Red like the recording dot, so stop reads apart from the green pause beside the time. */
+/** Red like the REC panel's recording status, so stop reads apart from the green pause beside it. */
 @Composable
 private fun PhoneRecordingStopButton(onClick: () -> Unit) {
-    IconButton(onClick = onClick, modifier = Modifier.testTag("phone-recording-stop")) {
-        Box(
-            Modifier.size(40.dp).background(phoneRecordingActiveColor, CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                imageVector = Icons.Filled.Stop,
-                contentDescription = stringResource(R.string.phone_rec_stop),
-                tint = Color.White,
-            )
-        }
-    }
+    PhoneRecordingChipButton(
+        icon = Icons.Filled.Stop,
+        description = stringResource(R.string.phone_rec_stop),
+        colors = phoneRecordingActiveColor to Color.White,
+        onClick = onClick,
+        modifier = Modifier.testTag("phone-recording-stop"),
+    )
 }
 
 /** The same green in both themes: a white or plain button would not stand out from the chip. */
@@ -132,16 +125,44 @@ private fun PhoneRecordingPauseButton(
     onClick: () -> Unit,
 ) {
     val label = if (paused) R.string.phone_rec_resume else R.string.phone_rec_pause
-    IconButton(onClick = onClick, modifier = Modifier.testTag("phone-recording-pause-resume")) {
-        Box(Modifier.size(40.dp).background(TrailGreen80, CircleShape), contentAlignment = Alignment.Center) {
-            Icon(
-                imageVector = if (paused) Icons.Filled.PlayArrow else Icons.Filled.Pause,
-                contentDescription = stringResource(label),
-                tint = TrailGreenDark,
-            )
+    PhoneRecordingChipButton(
+        icon = if (paused) Icons.Filled.PlayArrow else Icons.Filled.Pause,
+        description = stringResource(label),
+        colors = TrailGreen80 to TrailGreenDark,
+        onClick = onClick,
+        modifier = Modifier.testTag("phone-recording-pause-resume"),
+    )
+}
+
+/** A 32 dp coloured circle in a 36 dp touch target: the chip's two buttons sit side by side within its 48 dp. */
+@Composable
+private fun PhoneRecordingChipButton(
+    icon: ImageVector,
+    description: String,
+    colors: Pair<Color, Color>,
+    onClick: () -> Unit,
+    modifier: Modifier,
+) {
+    Box(
+        modifier =
+            modifier
+                .size(CHIP_BUTTON_TOUCH)
+                .clip(CircleShape)
+                .clickable(onClick = onClick, role = Role.Button)
+                .semantics { contentDescription = description },
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            modifier = Modifier.size(CHIP_BUTTON_CIRCLE).background(colors.first, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp), tint = colors.second)
         }
     }
 }
+
+private val CHIP_BUTTON_TOUCH = 36.dp
+private val CHIP_BUTTON_CIRCLE = 32.dp
 
 /**
  * Keeps the chip beside the centre button where it fits; otherwise it moves above that row, and above the map
@@ -204,4 +225,3 @@ private const val CHIP_ALPHA = 0.86f
 private const val CHIP_BORDER_ALPHA = 0.12f
 
 /** Darker than the paused chips' yellow, which is too pale for a small dot. */
-private val PausedDotColor = Color(0xFFE0A100)
