@@ -614,9 +614,8 @@ class TripPlanViewModel internal constructor(
 
     private suspend fun publish(index: TripPlanRepository.TripPlanIndex) {
         // A day-only edit (meals, night) keeps every route and day UI: nothing is read or built again.
-        val previous = lastPublished?.takeIf { index.keepsRouteWorkOf(it.index) }
         val routes =
-            previous?.routes ?: runCatching {
+            lastPublished?.routesFor(index) ?: runCatching {
                 withContext(io) { routeLibraryRepository.load().routes }
             }.getOrElse { error ->
                 if (error is CancellationException) throw error
@@ -655,18 +654,7 @@ class TripPlanViewModel internal constructor(
                     day.endDistanceFor(details.profile.totalDistanceMeters),
                     day.overnight ?: details.route.displayName,
                 )
-            if (details != null) {
-                dayUi += lastPublished?.reusableDayUi(day, route, general)
-                    ?: TripPlanDayUi(
-                        day,
-                        route,
-                        details.tripPlanBriefing(day),
-                        details.tripDayTimeline(day),
-                        details.tripDayPlanProfile(day),
-                        withContext(Dispatchers.Default) { details.tripDayEnergy(day, general) },
-                        withContext(Dispatchers.Default) { details.tripDayMapPoints(day) },
-                    )
-            }
+            if (details != null) dayUi += lastPublished.dayUi(day, route, details, general)
         }
         val nextState =
             TripPlanUiState(
@@ -686,14 +674,7 @@ class TripPlanViewModel internal constructor(
         _uiState.value =
             dayEdits.published(
                 nextState.copy(
-                    weatherByDayId =
-                        _uiState.value.weatherByDayId.filter { (id, weather) ->
-                            nextState.weatherPlanDay(id)?.let { day ->
-                                day.plannedDate == weather.plannedDate &&
-                                    day.plannedStartTime == weather.plannedStartTime &&
-                                    day.weatherKey() == weather.planKey
-                            } == true
-                        },
+                    weatherByDayId = nextState.matchingWeather(_uiState.value.weatherByDayId),
                 ),
             )
     }

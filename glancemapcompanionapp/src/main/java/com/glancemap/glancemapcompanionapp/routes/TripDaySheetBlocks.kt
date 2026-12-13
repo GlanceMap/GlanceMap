@@ -171,7 +171,11 @@ private fun TripDayEnergyLink(
 }
 
 /** A tap on meal [mealIndex]: the next choice from the day it is applied to, so quick taps each move one step. */
-internal fun tripMealTap(mealIndex: Int): (TripPlanDay) -> TripPlanDayUpdate = { day -> day.toUpdate().withMeal(mealIndex, day.meals[mealIndex].nextMealChoice()) }
+internal fun tripMealTap(mealIndex: Int): (TripPlanDay) -> TripPlanDayUpdate =
+    { day ->
+        val next = day.meals[mealIndex].nextMealChoice()
+        day.toUpdate().withMeal(mealIndex, next)
+    }
 
 /** Pack, then Provided, then Not, then back to Pack; a meal still to plan starts at Pack. */
 internal fun TripMeal.nextMealChoice(): TripMeal =

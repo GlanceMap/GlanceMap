@@ -251,6 +251,18 @@ internal fun TripPlanUiState.weatherFor(day: TripPlanDay): TripDayWeatherUiState
             weather.planKey == planned.weatherKey()
     }
 
+/** The forecasts in [weather] whose day still has the same date, start and weather key. */
+internal fun TripPlanUiState.matchingWeather(
+    weather: Map<String, TripDayWeatherUiState>,
+): Map<String, TripDayWeatherUiState> =
+    weather.filter { (id, dayWeather) ->
+        weatherPlanDay(id)?.let { day ->
+            day.plannedDate == dayWeather.plannedDate &&
+                day.plannedStartTime == dayWeather.plannedStartTime &&
+                day.weatherKey() == dayWeather.planKey
+        } == true
+    }
+
 /** The GPX is shared; only the day boundaries are saved with the trip. */
 data class TripRouteStageSource(
     val route: RouteLibraryRouteDetails,

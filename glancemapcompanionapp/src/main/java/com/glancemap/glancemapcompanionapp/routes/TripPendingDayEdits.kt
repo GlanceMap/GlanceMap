@@ -1,6 +1,8 @@
 package com.glancemap.glancemapcompanionapp.routes
 
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * Day edits shown before their save ends, so a meal or night tile changes on the tap. The save itself runs as
@@ -55,9 +57,10 @@ internal fun TripPlanUiState.withDayEdit(
     dayId: String,
     change: (TripPlanDay) -> TripPlanDayUpdate,
 ): TripPlanUiState? {
-    val shown = planDays.firstOrNull { it.id == dayId } ?: return null
-    val edited = shown.withUpdate(change(shown))
-    if (edited == shown || !edited.sameRouteWork(shown)) return null
+    val shown = planDays.firstOrNull { it.id == dayId }
+    val edited =
+        shown?.let { day -> day.withUpdate(change(day)).takeIf { it != day && it.sameRouteWork(day) } }
+            ?: return null
     return copy(
         planDays = planDays.map { if (it.id == dayId) edited else it },
         // Saved days keep no default start time, so the edit runs on the saved day as the repository runs it.
@@ -82,10 +85,10 @@ internal fun TripPlanDay.sameRouteWork(other: TripPlanDay): Boolean =
 
 /** True when [this] index differs from [previous] at most in its days' meals and nights and the selected day. */
 internal fun TripPlanRepository.TripPlanIndex.keepsRouteWorkOf(previous: TripPlanRepository.TripPlanIndex): Boolean {
-    if (trips != previous.trips || selectedTripId != previous.selectedTripId) return false
-    if (days.size != previous.days.size) return false
+    val sameTrips = trips == previous.trips && selectedTripId == previous.selectedTripId
     val before = previous.days.associateBy(TripPlanDay::id)
-    return days.all { day -> before[day.id]?.sameRouteWork(day) == true }
+    val sameDays = days.size == previous.days.size && days.all { day -> before[day.id]?.sameRouteWork(day) == true }
+    return sameTrips && sameDays
 }
 
 /** What the last plan update read and built, kept so a day-only edit does not read or build it again. */
@@ -104,4 +107,28 @@ internal class TripPublishedPlan(
         dayUi[day.id]
             ?.takeIf { settings == general && it.route == route && it.day.sameRouteWork(day) }
             ?.copy(day = day)
+
+    /** The routes read last time, when [index] changes no day's route work since. */
+    fun routesFor(index: TripPlanRepository.TripPlanIndex): List<RouteLibraryRoute>? {
+        val unchanged = index.keepsRouteWorkOf(this.index)
+        return routes.takeIf { unchanged }
+    }
 }
+
+/** The day's UI: the last one built when the last plan update can reuse it, else built from [details]. */
+internal suspend fun TripPublishedPlan?.dayUi(
+    day: TripPlanDay,
+    route: RouteLibraryRoute,
+    details: RouteLibraryRouteDetails,
+    general: PhoneGeneralSettings,
+): TripPlanDayUi =
+    this?.reusableDayUi(day, route, general)
+        ?: TripPlanDayUi(
+            day,
+            route,
+            details.tripPlanBriefing(day),
+            details.tripDayTimeline(day),
+            details.tripDayPlanProfile(day),
+            withContext(Dispatchers.Default) { details.tripDayEnergy(day, general) },
+            withContext(Dispatchers.Default) { details.tripDayMapPoints(day) },
+        )

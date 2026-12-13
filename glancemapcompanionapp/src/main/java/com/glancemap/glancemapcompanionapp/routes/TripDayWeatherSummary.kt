@@ -44,7 +44,8 @@ internal sealed interface TripDayWeatherWarning {
 
 /**
  * The line's numbers from the day's hours, each from the point the hiker is expected nearest to then (the same
- * hours as [tripDayWeatherHours]), else from the samples' planned-time outlooks, or from the day's daily outlook when no start time
+ * hours as [tripDayWeatherHours]), else from the samples' planned-time outlooks, or from the day's daily outlook
+ * when no start time
  * places them (a day off, or no planned start). Warnings use the same thresholds as the Activity's warnings card,
  * and only planned-time outlooks, since a daily figure has no time. Null before any forecast is loaded.
  */
