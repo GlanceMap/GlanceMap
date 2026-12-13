@@ -70,7 +70,8 @@
     <string name="trip_split_time">Zeit</string>
     <string name="trip_split_climb">Aufstieg</string>
     <string name="trip_use_gpx_count">%1$d GPX verwenden</string>
-    <string name="trip_gpx_files">%1$d GPX nacheinander</string>
+    <string name="trip_gpx_files">%1$d GPX in Reihenfolge der Tour</string>
+    <string name="trip_gpx_hold_to_move">GPX gedrückt halten, um ihn zu verschieben</string>
     <string name="trip_remove_all_gpx">Diese GPX entfernen</string>
     <string name="trip_gpx_day">Tag %1$d</string>
     <string name="trip_gpx_days">Tage %1$d–%2$d</string>

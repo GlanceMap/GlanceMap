@@ -1,8 +1,10 @@
 package com.glancemap.glancemapcompanionapp.routes
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -10,11 +12,17 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.DragHandle
 import androidx.compose.material.icons.filled.Route
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -22,16 +30,21 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryItem
+import com.glancemap.glancemapcompanionapp.map.recording.PhoneReorderableColumn
 import kotlin.math.roundToInt
 
 /** The New trip popup's Load GPX picker: tick one GPX or several, from the Library or phone storage. */
@@ -76,7 +89,10 @@ internal fun TripGpxMultiPicker(
     )
 }
 
-/** Several GPX in trip order, each with the days it covers and − / + to change them. */
+/**
+ * Several GPX in trip order. Each row starts with its day, a chip whose menu sets how many days that GPX
+ * covers; a long press on a row drags it to another place, and the days renumber.
+ */
 @Composable
 internal fun TripGpxFiles(
     gpx: TripEditorGpx,
@@ -84,6 +100,7 @@ internal fun TripGpxFiles(
     onTotalDays: (Int) -> Unit,
 ) {
     val days = gpx.days(totalDays)
+    val firstDays = days.runningFold(1, Int::plus)
     Surface(
         Modifier.fillMaxWidth().testTag("trip-editor-gpx-files"),
         shape = MaterialTheme.shapes.small,
@@ -101,10 +118,25 @@ internal fun TripGpxFiles(
                     Icon(Icons.Default.Close, stringResource(R.string.trip_remove_all_gpx))
                 }
             }
-            var firstDay = 1
-            gpx.routes.forEachIndexed { index, route ->
-                TripGpxFileRow(route, firstDay, days[index], index) { onTotalDays(gpx.setDays(index, it, totalDays)) }
-                firstDay += days[index]
+            Text(
+                stringResource(R.string.trip_gpx_hold_to_move),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = HINT_ALPHA),
+                modifier = Modifier.padding(bottom = 4.dp),
+            )
+            Box(Modifier.padding(end = 10.dp)) {
+                PhoneReorderableColumn(
+                    count = gpx.routes.size,
+                    onMove = { from, to -> gpx.move(from, to, totalDays) },
+                    spacing = 4.dp,
+                    longPress = true,
+                ) { index, grip ->
+                    TripGpxFileRow(
+                        route = gpx.routes[index],
+                        span = TripGpxDaySpan(index, firstDays[index], days[index]),
+                        grip = grip,
+                    ) { onTotalDays(gpx.setDays(index, it, totalDays)) }
+                }
             }
         }
     }
@@ -113,49 +145,98 @@ internal fun TripGpxFiles(
 @Composable
 private fun TripGpxFileRow(
     route: RouteLibraryRoute,
-    firstDay: Int,
-    days: Int,
-    index: Int,
+    span: TripGpxDaySpan,
+    grip: Modifier,
     onDays: (Int) -> Unit,
 ) {
-    Row(Modifier.padding(end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Text(
-                route.displayName,
-                style = MaterialTheme.typography.bodyMedium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                stringResource(
-                    R.string.trip_gpx_stats,
-                    route.summary.distanceMeters.toTripPlanDistance(),
-                    route.summary.elevationGainMeters.roundToInt(),
-                    route.summary.estimatedDurationSeconds.toTripPlanDuration(),
-                ),
-                style = MaterialTheme.typography.labelSmall,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+    Surface(
+        shape = MaterialTheme.shapes.small,
+        color = MaterialTheme.colorScheme.primaryContainer,
+        modifier = grip.fillMaxWidth().testTag("trip-editor-gpx-row-${span.index}"),
+    ) {
+        Row(
+            Modifier.padding(vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            TripGpxDayChip(span, onDays)
+            Column(Modifier.weight(1f)) {
+                Text(
+                    route.displayName,
+                    style = MaterialTheme.typography.bodyMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    stringResource(
+                        R.string.trip_gpx_stats,
+                        route.summary.distanceMeters.toTripPlanDistance(),
+                        route.summary.elevationGainMeters.roundToInt(),
+                        route.summary.estimatedDurationSeconds.toTripPlanDuration(),
+                    ),
+                    style = MaterialTheme.typography.labelSmall,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Icon(
+                Icons.Filled.DragHandle,
+                contentDescription = stringResource(R.string.map_tools_maps_reorder_source, route.displayName),
+                modifier = Modifier.size(20.dp),
             )
         }
-        TripStepper(
-            label =
-                if (days == 1) {
-                    stringResource(R.string.trip_gpx_day, firstDay)
-                } else {
-                    stringResource(R.string.trip_gpx_days, firstDay, firstDay + days - 1)
-                },
-            value = days,
-            range = 1..TRIP_GPX_MAX_DAYS,
-            decreaseLabel = stringResource(R.string.trip_fewer_days),
-            increaseLabel = stringResource(R.string.trip_more_days),
-            onChange = onDays,
-            tag = "trip-editor-gpx-days-$index",
+    }
+}
+
+/** A GPX's place in the list and the hiking days it covers, from [firstDay] for [days] days. */
+private data class TripGpxDaySpan(
+    val index: Int,
+    val firstDay: Int,
+    val days: Int,
+)
+
+/** "Day 2" or "Days 2–3"; its menu sets how many days the GPX covers. */
+@Composable
+private fun TripGpxDayChip(
+    span: TripGpxDaySpan,
+    onDays: (Int) -> Unit,
+) {
+    val (index, firstDay, days) = span
+    var open by remember { mutableStateOf(false) }
+    Box {
+        AssistChip(
+            onClick = { open = true },
+            label = {
+                Text(
+                    if (days == 1) {
+                        stringResource(R.string.trip_gpx_day, firstDay)
+                    } else {
+                        stringResource(R.string.trip_gpx_days, firstDay, firstDay + days - 1)
+                    },
+                )
+            },
+            trailingIcon = { Icon(Icons.Filled.ArrowDropDown, null, Modifier.size(18.dp)) },
+            modifier = Modifier.testTag("trip-editor-gpx-days-$index"),
         )
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            for (count in 1..TRIP_GPX_MAX_DAYS) {
+                DropdownMenuItem(
+                    text = { Text(pluralStringResource(R.plurals.trip_day_count, count, count)) },
+                    leadingIcon = {
+                        if (count == days) Icon(Icons.Filled.Check, null) else Spacer(Modifier.size(24.dp))
+                    },
+                    onClick = {
+                        open = false
+                        onDays(count)
+                    },
+                )
+            }
+        }
     }
 }
 
 private const val TRIP_GPX_MAX_DAYS = 30
+private const val HINT_ALPHA = 0.75f
 
 /** Split by Time, Distance or Climb: always for one GPX, and for several once one of them covers several days. */
 @Composable

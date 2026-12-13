@@ -44,7 +44,8 @@
     <string name="trip_split_time">Tempo</string>
     <string name="trip_split_climb">Dislivello</string>
     <string name="trip_use_gpx_count">Usa %1$d GPX</string>
-    <string name="trip_gpx_files">%1$d GPX uno dopo l\'altro</string>
+    <string name="trip_gpx_files">%1$d GPX in ordine di viaggio</string>
+    <string name="trip_gpx_hold_to_move">Tieni premuto un GPX per spostarlo</string>
     <string name="trip_remove_all_gpx">Rimuovi questi GPX</string>
     <string name="trip_gpx_day">Giorno %1$d</string>
     <string name="trip_gpx_days">Giorni %1$d–%2$d</string>
