@@ -2384,11 +2384,9 @@ class SettingsRepositoryImpl private constructor(
                         preferences[PrefKeys.TURN_BY_TURN_GPS_INTERVAL_SECONDS],
                         defaultTurnByTurnGpsIntervalSecondsForProfile(activityProfile),
                     ),
-                turnByTurnScreenOffSeconds =
-                    sanitizeTurnByTurnScreenOffGpsIntervalSeconds(
-                        preferences[PrefKeys.TURN_BY_TURN_SCREEN_OFF_GPS_INTERVAL_SECONDS],
-                        SettingsRepository.DEFAULT_TURN_BY_TURN_SCREEN_OFF_GPS_INTERVAL_SECONDS,
-                    ),
+                // Same legacy-aware read as the effective screen-off setting, so a watch that only
+                // has the old "off" boolean infers its profile from the disabled cadence it uses.
+                turnByTurnScreenOffSeconds = sanitizeTurnByTurnScreenOffGpsIntervalSeconds(preferences),
             )
 
         private fun MutablePreferences.applyGpsUsageTiming(

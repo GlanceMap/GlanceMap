@@ -86,19 +86,25 @@ class SettingsRepositoryMigrationTest {
         )
     }
 
-    /**
-     * Current behaviour, possibly inconsistent: the timing used to infer the GPS usage profile reads
-     * only the modern key, so a watch with just the legacy "off" boolean infers from the adaptive
-     * default while the turn-by-turn screen-off read above says disabled.
-     */
     @Test
-    fun gpsUsageTimingIgnoresTheLegacyTurnByTurnBoolean() {
+    fun gpsUsageTimingHonoursTheLegacyTurnByTurnBoolean() {
         val legacyOff = mutablePreferencesOf(PrefKeys.TURN_BY_TURN_GPS_IN_AMBIENT_MODE to false)
+        val legacyOn = mutablePreferencesOf(PrefKeys.TURN_BY_TURN_GPS_IN_AMBIENT_MODE to true)
+        val modernWins =
+            mutablePreferencesOf(
+                PrefKeys.TURN_BY_TURN_GPS_IN_AMBIENT_MODE to false,
+                PrefKeys.TURN_BY_TURN_SCREEN_OFF_GPS_INTERVAL_SECONDS to ADAPTIVE,
+            )
 
-        val timing = gpsUsageTimingFromPreferences(legacyOff, HIKE)
-
-        assertEquals(TBT_SCREEN_OFF_DEFAULT, timing.turnByTurnScreenOffSeconds)
-        assertEquals(DISABLED, screenOff(legacyOff))
+        listOf(legacyOff, legacyOn, modernWins, emptyPreferences()).forEach { prefs ->
+            assertEquals(screenOff(prefs), gpsUsageTimingFromPreferences(prefs, HIKE).turnByTurnScreenOffSeconds)
+        }
+        assertEquals(DISABLED, gpsUsageTimingFromPreferences(legacyOff, HIKE).turnByTurnScreenOffSeconds)
+        // No preset disables screen-off turn-by-turn GPS, so the old "off" choice reads as Custom.
+        assertEquals(
+            SettingsRepository.GPS_USAGE_PROFILE_CUSTOM,
+            inferGpsUsageProfile(HIKE, gpsUsageTimingFromPreferences(legacyOff, HIKE)),
+        )
     }
 
     @Test
