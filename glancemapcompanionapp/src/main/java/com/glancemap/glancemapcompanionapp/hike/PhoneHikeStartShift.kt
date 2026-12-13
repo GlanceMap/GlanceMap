@@ -14,7 +14,7 @@ internal val HIKE_TIME_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("
 private const val SHIFT_STEP_SECONDS = 15L * 60L
 
 /** One press-and-slide moves the start by at most a day either way. */
-private const val MAX_SHIFT_SECONDS = 24.0 * 3_600.0
+internal const val MAX_SHIFT_SECONDS = 24.0 * 3_600.0
 
 /** Callbacks for moving the planned start by pressing and sliding on the timeline graph. */
 internal class PhoneHikeStartShift(

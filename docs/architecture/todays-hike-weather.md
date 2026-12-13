@@ -43,7 +43,11 @@ after sunset are shaded deep navy from the distance reached at sunset, and a sun
 orange full-height line with its time in orange on the bottom axis when it does not cover a distance. A route opened from the Library (recordings included) starts now when it has no
 start or one on a day already over; a start later today or on a future day is kept, and a trip day keeps
 its planned date and start (`phoneHikePlanStartingNow`). The start moves from one
-control, the handle under the graph (slide, or the arrows for 15-minute steps; saved on release). The pace
+control, the handle under the graph (slide, or the arrows for 15-minute steps; saved on release). One slide moves it
+by up to half the strip, ±4 hours; holding the finger at either end keeps it moving that way like a jog dial
+(`PhoneHikeStartJog`): 15 minutes every half second at first, then 30, then an hour, with a light haptic tick at each
+hour and the start and arrival label following. Sliding back off the end stops it and the slide goes on 1:1; the
+whole shift stays within a day either way. The pace
 follows a per-plan Hike/Bike choice, kept with the plan. "Arrive by" works the start back from the planned
 duration and saves it as the start. Tapping the departure or arrival time opens one untitled time dialog
 (`PhoneHikeScheduleDialog`): a Start at / Arrive by segmented control, Now, Today, Tomorrow and a calendar
