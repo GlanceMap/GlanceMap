@@ -77,6 +77,8 @@ internal fun TripDaySheet(
         if (page.weather == null && canLoadWeather) actions.onLoadWeather(false)
     }
     val latestActions by rememberUpdatedState(actions)
+    // Kept above the pages, so the hourly row stays open or closed while swiping between days.
+    val hours = rememberTripDayWeatherHoursToggle()
     ModalBottomSheet(
         onDismissRequest = actions.onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
@@ -107,7 +109,7 @@ internal fun TripDaySheet(
                 },
             label = "trip-day-sheet",
         ) { shown ->
-            TripDaySheetContent(shown, people, restDayKcal, dayCount, actions)
+            TripDaySheetContent(shown, people, restDayKcal, dayCount, hours, actions)
         }
     }
 }
@@ -118,6 +120,7 @@ private fun TripDaySheetContent(
     people: Int,
     restDayKcal: Double,
     dayCount: Int,
+    hours: TripDayWeatherHoursToggle,
     actions: TripDaySheetActions,
 ) {
     val day = page.day
@@ -145,13 +148,16 @@ private fun TripDaySheetContent(
                 }
             }
             if (page.hasWeatherLocation()) {
+                // Only a hiking day with a planned start has hours; the Activity opens from the bottom row.
+                val hasHours = routeDay != null && !day.isRestDay && day.plannedStartTime != null
                 TripDayWeatherLine(
                     day = day,
                     weather = page.weather,
                     onLoad = actions.onLoadWeather.takeIf { page.canLoadWeather() },
-                    onOpen = actions.onOpenHike.takeIf { routeDay != null && !day.isRestDay },
+                    hoursExpanded = hours.expanded.takeIf { hasHours },
+                    onToggleHours = hours::toggle,
                 )
-                TripDayWeatherHours(day.id, page.weather)
+                if (hasHours && hours.expanded) TripDayWeatherHours(day.id, page.weather, hours)
             }
         }
         TripMealTiles(

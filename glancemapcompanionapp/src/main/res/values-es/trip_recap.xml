@@ -88,6 +88,8 @@
     <string name="day_weather_add_date">Añade una fecha para la previsión</string>
     <string name="day_weather_wet_from">%1$s desde las %2$s</string>
     <string name="day_sheet_meal_to_plan">Por planificar</string>
+    <string name="day_sheet_weather_hours_show">Mostrar previsión por horas</string>
+    <string name="day_sheet_weather_hours_hide">Ocultar previsión por horas</string>
     <string name="day_sheet_night">Noche</string>
     <string name="day_sheet_night_other">Otra</string>
     <string name="day_sheet_night_none">Ninguna</string>

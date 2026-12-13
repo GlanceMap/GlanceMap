@@ -319,14 +319,19 @@ route files.
   saved) and refresh. A refresh keeps the values with a spinner; while the day reloads after an edit
   of its date, start or section, the last values stay, greyed. Without a forecast it says "tap to
   load", "Forecast from <date>" beyond the forecast's reach, or asks for a date. Tapping the line
-  opens the day in the Activity. Opening a day still loads its forecast when none is held: a forecast
+  (not its refresh button) opens or closes the hourly row under it, shown by a small chevron; the
+  Activity opens from the sheet's bottom row. Opening a day still loads its forecast when none is held: a forecast
   saved nearby shows at once, even an old one, and only one over 30 minutes old is asked for again, and
   only while the phone has a validated internet connection (`tripDayForecast`); refresh always asks
   (`TripDayWeatherSummary.kt` folds the samples). Under the line, one row that scrolls sideways shows each
   hour from the planned start hour to one hour past the planned arrival as the weather screen's hourly row shows it (time, sky,
   temperature, wind and a notable rain chance, with the same `WeatherHourTile`), each from the
   point the hiker is planned to be nearest to then (`TripDayWeatherHours`); a day without planned times
-  has no row, and while a day reloads its last hours stay. Each sample's planned time spreads the day's breaks over the
+  has no row, and while a day reloads its last hours stay. The row is closed by default, so forecasts
+  loading while days are swiped never move the sheet; once the hiker opens it, it stays open for every
+  day and across restarts until closed again (`TripDayWeatherHoursPreference`, kept in General settings'
+  file so a reset closes it). While open, a day whose hours are still loading keeps the row's last
+  height empty, so nothing under it moves. Each sample's planned time spreads the day's breaks over the
   day in proportion to its walking time, so the finish sample lands at the arrival the schedule shows
   (start + walking time + breaks, `tripArrivalTime`); the breaks are part of the day's weather key, so
   changing them reloads its samples.
