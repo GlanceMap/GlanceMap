@@ -79,18 +79,10 @@ internal class PhoneHikeHeaderActions(
     val onAllDays: (() -> Unit)? = null,
 )
 
-/** The navigation icon's and the Hike / Bike switch's widths, which the cursor card's Add button matches. */
+/** The navigation icon's and the Hike / Bike switch's widths. */
 internal val PHONE_HIKE_START_WIDTH = 40.dp
 internal val PHONE_HIKE_SWITCH_WIDTH = 44.dp
 private val HEADER_SPACING = 2.dp
-
-/** Add is as wide as the navigation icon and the Hike / Bike switch together, so the two rows line up. */
-internal fun phoneHikeAddWidth(start: PhoneHikeStartState) =
-    if (start == PhoneHikeStartState.READY || start == PhoneHikeStartState.STARTING) {
-        PHONE_HIKE_START_WIDTH + HEADER_SPACING + PHONE_HIKE_SWITCH_WIDTH
-    } else {
-        PHONE_HIKE_SWITCH_WIDTH
-    }
 
 /**
  * One row: departure, walking time and arrival (either time can be set; the other follows) taking the width left,
@@ -221,6 +213,7 @@ private fun WeatherUpdatedLabel(
         style = MaterialTheme.typography.labelSmall,
         color = if (stale) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
         maxLines = 1,
+        softWrap = false,
         modifier = Modifier.testTag("hike-weather-updated").semantics { contentDescription = description },
     )
 }

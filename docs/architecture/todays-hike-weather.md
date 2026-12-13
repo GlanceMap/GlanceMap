@@ -143,8 +143,8 @@ superscript "+1" (or "+2"), read out as "next day" (`phoneHikeArrivalDayOffset`)
 its trip in front. The buttons keep their size on a narrow phone: the walking time folds onto two lines instead. The
 second row is the cursor card (`PhoneHikeProfile.kt`): the weather icon, the position (time · distance · altitude) and
 its forecast, with the weather refresh ⟳ and the forecast's age ("22:42" or "Sat 22:42", never cropped:
-`PhoneHikeWeatherRefresh`) at the card's right, then **+ Add**, exactly as wide as the navigation icon and the switch
-together (only "+" when the word does not fit; it still reads "Add"). The card keeps one height, so the graph does not
+`PhoneHikeWeatherRefresh`) at the card's right, then **+**, a round 40 dp button that never changes size, so the
+weather keeps its room (it reads "Add"). The card keeps one height, so the graph does not
 move while the cursor slides. The forecast stays on one
 line: when the full one does not fit, feels-like and the rain amount drop out, and anything still too long is cut
 at the end. Weather is for a planned day and time, so with no departure set the refresh opens the departure picker
