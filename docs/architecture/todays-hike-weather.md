@@ -46,7 +46,8 @@ near those locations fill it without any request (`savedPhoneHikeWeatherSamples`
 was downloaded in its plan shows it as soon as it opens; older than 30 minutes, they show as stale. "Near" is
 `WeatherForecastRepository.savedNear`: within 250 m and, when both heights are known, 30 m of height
 (`SAVED_NEAR_MAX_METERS`, `SAVED_NEAR_MAX_ELEVATION_METERS`), because a trip day samples the nearest GPX point
-and the Activity a point between two. A trip day opened in its plan likewise uses a fresh forecast saved nearby,
+and the Activity a point between two. One preview reads the saved history once for all its locations
+(`savedNearReader`), not once per location. A trip day opened in its plan likewise uses a fresh forecast saved nearby,
 from the Activity say, before asking the network; its refresh button always asks. The visualization uses the nearest expected route sample and nearest
 hourly forecast, as an approximation, not spatial or temporal interpolation. A missing sample,
 missing condition, or uncovered forecast time produces an uncolored region. Colored regions and
