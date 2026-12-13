@@ -135,13 +135,18 @@ in storage, or one received from the watch. The tab key tells them apart (`phone
 `received/` keys), so the Activity does not need the Library list.
 
 The Activity is laid out so the half-open panel reaches the profile, with the same two rows above the graph for a
-trip day and any other activity. The first is the plan: departure, walking time and arrival; the weather button; the
-phone-navigation icon; the Hike / Bike switch. A trip day only adds a back arrow to its trip in front, and leaves the date
-to its tab when the tab shows it. The buttons keep their size on a narrow phone: the walking time folds onto two
-lines instead. The second row is the cursor line (`PhoneHikeProfile.kt`): the position and its forecast, then
-**Add** (+). It keeps one height, so the graph does not move while the cursor slides. The forecast stays on one
+trip day and any other activity. The first is the plan: departure, walking time and arrival ("22:41 | 3 h 14 min |
+01:54⁺¹") taking the width left, then the phone-navigation icon, then the Hike / Bike switch with a small chevron.
+Departure never shows a day, and arrival never shows a weekday: an arrival after midnight gets a small grey
+superscript "+1" (or "+2"), read out as "next day" (`phoneHikeArrivalDayOffset`). A trip day only adds a back arrow to
+its trip in front. The buttons keep their size on a narrow phone: the walking time folds onto two lines instead. The
+second row is the cursor card (`PhoneHikeProfile.kt`): the weather icon, the position (time · distance · altitude) and
+its forecast, with the weather refresh ⟳ and the forecast's age ("22:42" or "Sat 22:42", never cropped:
+`PhoneHikeWeatherRefresh`) at the card's right, then **+ Add**, exactly as wide as the navigation icon and the switch
+together (only "+" when the word does not fit; it still reads "Add"). The card keeps one height, so the graph does not
+move while the cursor slides. The forecast stays on one
 line: when the full one does not fit, feels-like and the rain amount drop out, and anything still too long is cut
-at the end. Weather is for a planned day and time, so with no departure set the cloud opens the departure picker
+at the end. Weather is for a planned day and time, so with no departure set the refresh opens the departure picker
 instead of loading.
 **Add** adds a checkpoint or break at the cursor, or a
 checkpoint on the map, right above the profile used to place it (`PhoneHikeStopAdd.kt`). The route numbers

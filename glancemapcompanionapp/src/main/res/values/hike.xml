@@ -14,6 +14,8 @@
     <string name="hike_set_departure_cta">Set departure to see weather</string>
     <string name="hike_depart_chip">Depart %1$s</string>
     <string name="hike_arrive_chip">Arrive %1$s</string>
+    <string name="hike_arrive_next_day">Arrive %1$s next day</string>
+    <string name="hike_arrive_days_later">Arrive %1$s, %2$d days later</string>
     <string name="hike_alert_wet">%1$s likely %2$s–%3$s · %4$s–%5$s</string>
     <string name="hike_alert_gusts">Gusts up to %1$s · %2$s · %3$s</string>
     <string name="hike_alert_cold">Feels like %1$s · %2$s · %3$s</string>

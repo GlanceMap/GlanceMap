@@ -1,17 +1,19 @@
 package com.glancemap.glancemapcompanionapp.hike
 
-import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.Navigation
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Schedule
@@ -26,8 +28,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -37,6 +41,8 @@ import com.glancemap.glancemapcompanionapp.R
 internal data class PhoneHikeHeaderInfo(
     val departureLabel: String?,
     val finishLabel: String,
+    /** Days after the departure's day that the arrival falls on, shown as a superscript "+1". */
+    val finishDayOffset: Int = 0,
     /** Walking time shown between departure and arrival. */
     val durationLabel: String,
     val weatherLoaded: Boolean,
@@ -73,10 +79,24 @@ internal class PhoneHikeHeaderActions(
     val onAllDays: (() -> Unit)? = null,
 )
 
+/** The navigation icon's and the Hike / Bike switch's widths, which the cursor card's Add button matches. */
+internal val PHONE_HIKE_START_WIDTH = 40.dp
+internal val PHONE_HIKE_SWITCH_WIDTH = 44.dp
+private val HEADER_SPACING = 2.dp
+
+/** Add is as wide as the navigation icon and the Hike / Bike switch together, so the two rows line up. */
+internal fun phoneHikeAddWidth(start: PhoneHikeStartState) =
+    if (start == PhoneHikeStartState.READY || start == PhoneHikeStartState.STARTING) {
+        PHONE_HIKE_START_WIDTH + HEADER_SPACING + PHONE_HIKE_SWITCH_WIDTH
+    } else {
+        PHONE_HIKE_SWITCH_WIDTH
+    }
+
 /**
- * One row: departure, walking time and arrival (either time can be set; the other follows), then the route-weather
- * button, the phone-navigation icon and the activity's three-dot [menu]. A trip day has the same row with a back
- * arrow to its trip in front. The tab above already names the route or the day; the route numbers sit under the
+ * One row: departure, walking time and arrival (either time can be set; the other follows) taking the width left,
+ * then the phone-navigation icon and the Hike / Bike switch [menu]. The weather refresh sits in the cursor card below.
+ * A trip day has the same row with a back arrow to its trip in front. The tab above already names the route or the
+ * day; the route numbers sit under the
  * profile and Send to Watch at the bottom, so the half-open panel reaches the graph.
  */
 @Composable
@@ -85,7 +105,7 @@ internal fun PhoneHikePlanHeader(
     actions: PhoneHikeHeaderActions,
     menu: @Composable () -> Unit,
 ) {
-    Row(horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(horizontalArrangement = Arrangement.spacedBy(HEADER_SPACING), verticalAlignment = Alignment.CenterVertically) {
         actions.onAllDays?.let { AllDaysButton(it) }
         if (info.departureLabel == null) {
             FilledTonalButton(
@@ -104,13 +124,17 @@ internal fun PhoneHikePlanHeader(
             // The span takes what the buttons leave, so a long date never pushes them off the row.
             Box(Modifier.weight(1f)) {
                 PhoneHikeTimeSpan(
-                    PhoneHikeTimeSpanLabels(info.departureLabel, info.durationLabel, info.finishLabel),
+                    PhoneHikeTimeSpanLabels(
+                        info.departureLabel,
+                        info.durationLabel,
+                        info.finishLabel,
+                        info.finishDayOffset,
+                    ),
                     onDeparture = actions.onDeparture,
                     onArrival = actions.onArrival,
                 )
             }
         }
-        WeatherButton(info, actions.onWeather, actions.onDeparture)
         StartButton(info, actions.onStart)
         menu()
     }
@@ -132,51 +156,55 @@ private fun AllDaysButton(onAllDays: () -> Unit) {
     }
 }
 
+/**
+ * The weather refresh at the cursor card's right: ⟳ with the forecast's age under it ("22:42" or "Sat 22:42"), as wide
+ * as that label needs so it is never cropped. Loading shows a spinner; with no forecast yet it loads one, or with no
+ * departure set opens the departure picker, since weather is for a planned day and time.
+ */
 @Composable
-private fun WeatherButton(
+internal fun PhoneHikeWeatherRefresh(
     info: PhoneHikeHeaderInfo,
     onWeather: (Boolean) -> Unit,
     onDeparture: () -> Unit,
 ) {
-    when {
-        // Every state keeps the same 48 dp plain slot, so the row looks the same before and after loading.
-        info.weatherLoading ->
-            Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-            }
-        info.weatherLoaded ->
-            IconButton(onClick = { onWeather(true) }, modifier = Modifier.size(48.dp).testTag("hike-refresh-weather")) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    // A cloud with a small refresh arrow, so it reads as "refresh weather", not a generic reload.
-                    Box(Modifier.size(22.dp)) {
-                        Icon(Icons.Default.Cloud, stringResource(R.string.hike_refresh_weather), Modifier.size(22.dp))
-                        Icon(
-                            Icons.Default.Refresh,
-                            null,
-                            Modifier
-                                .size(11.dp)
-                                .align(Alignment.BottomEnd)
-                                .background(MaterialTheme.colorScheme.surface, CircleShape),
-                        )
-                    }
-                    info.weatherUpdatedLabel?.let { WeatherUpdatedLabel(it, info.weatherStale) }
+    val loaded = info.weatherLoaded
+    val description =
+        stringResource(
+            when {
+                loaded -> R.string.hike_refresh_weather
+                info.hasDeparture -> R.string.hike_load_weather
+                else -> R.string.hike_set_departure_weather
+            },
+        )
+    val tag = if (loaded) "hike-refresh-weather" else "hike-load-weather"
+    Column(
+        Modifier
+            .heightIn(min = 48.dp)
+            .widthIn(min = 40.dp)
+            .clip(RoundedCornerShape(8.dp))
+            .clickable(enabled = !info.weatherLoading, role = Role.Button) {
+                when {
+                    loaded -> onWeather(true)
+                    info.hasDeparture -> onWeather(false)
+                    else -> onDeparture()
                 }
-            }
-        else ->
-            IconButton(
-                onClick = { if (info.hasDeparture) onWeather(false) else onDeparture() },
-                modifier = Modifier.size(48.dp).testTag("hike-load-weather"),
-            ) {
-                Icon(
-                    Icons.Default.Cloud,
-                    stringResource(
-                        if (info.hasDeparture) R.string.hike_load_weather else R.string.hike_set_departure_weather,
-                    ),
-                    Modifier.size(22.dp),
-                    tint =
-                        if (info.hasDeparture) LocalContentColor.current else MaterialTheme.colorScheme.outline,
-                )
-            }
+            }.padding(horizontal = 4.dp)
+            .testTag(tag),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        if (info.weatherLoading) {
+            CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+        } else {
+            Icon(
+                Icons.Default.Refresh,
+                description,
+                Modifier.size(20.dp),
+                tint =
+                    if (loaded || info.hasDeparture) LocalContentColor.current else MaterialTheme.colorScheme.outline,
+            )
+        }
+        if (loaded) info.weatherUpdatedLabel?.let { WeatherUpdatedLabel(it, info.weatherStale) }
     }
 }
 
@@ -216,7 +244,11 @@ private fun StartButton(
     FilledTonalIconButton(
         onClick = onStart,
         enabled = !starting,
-        modifier = Modifier.size(40.dp).testTag("hike-start-guidance").semantics { contentDescription = description },
+        modifier =
+            Modifier
+                .size(PHONE_HIKE_START_WIDTH)
+                .testTag("hike-start-guidance")
+                .semantics { contentDescription = description },
     ) {
         if (starting) {
             CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)

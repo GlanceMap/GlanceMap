@@ -2,6 +2,8 @@
 
 package com.glancemap.glancemapcompanionapp.hike
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,8 +11,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material.icons.Icons
@@ -19,6 +23,7 @@ import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.WaterDrop
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -54,17 +59,28 @@ internal class PhoneHikeCursor(
 )
 
 /**
- * The profile graph under its cursor line. [add] ends that line, so it needs no row of its own and the graph starts
- * higher in the half-open panel.
+ * The profile graph under its cursor card: the position and forecast at the cursor with the [weather] refresh at the
+ * card's right, then [add] beside the card, so neither needs a row of its own and the graph starts higher in the
+ * half-open panel.
  */
 @Composable
 internal fun PhoneHikeProfile(
     inputs: PhoneHikeGraphInputs,
     cursor: PhoneHikeCursor,
     onInspect: (Double) -> Unit,
+    weather: @Composable () -> Unit,
     add: @Composable () -> Unit,
 ) {
-    PhoneHikeCursorLine(cursor, add)
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+        Surface(
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            shape = RoundedCornerShape(12.dp),
+            modifier = Modifier.weight(1f),
+        ) {
+            Box(Modifier.padding(start = 8.dp)) { PhoneHikeCursorLine(cursor, weather) }
+        }
+        add()
+    }
     PhoneHikeGraph(inputs, onInspect)
 }
 

@@ -45,6 +45,8 @@
 
 
     <string name="hike_arrive_chip">Ankunft %1$s</string>
+    <string name="hike_arrive_next_day">Ankunft %1$s am nächsten Tag</string>
+    <string name="hike_arrive_days_later">Ankunft %1$s, %2$d Tage später</string>
 
 
 
