@@ -172,8 +172,9 @@ route files.
   to the Library like one. Several GPX start in name order, numbers as numbers ("Stage 2" before
   "Stage 10"), and the popup lists them in trip order (`TripGpxFiles`, state in `TripEditorGpx`). A long
   press on a row drags it to another place (`PhoneReorderableColumn` in long-press mode, as the online
-  map order works); the GPX keeps its days and the days renumber. Each row starts with a "Day 2" or
-  "Days 2–3" chip whose menu sets how many days that GPX covers, which changes the trip's length.
+  map order works); the GPX keeps its days and the days renumber. A "Day" column starts each row with
+  its day number ("2" or "2–3"), whose menu sets how many days that GPX covers, which changes the trip's
+  length. Each row's stats fit one line: distance, ↑ climb, ↓ descent and walking time ("6h52").
   Each starts with one day, and the days counter adds a day to the GPX with the most walking per day or takes one from
   the one with the least (`tripFitDays`), never below one each. Create gives each GPX its next hiking
   days (`planNewTripRoutes`): one day uses the whole file, several are split there by the chosen
