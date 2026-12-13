@@ -10,7 +10,7 @@ class PhoneHikeGraphZoomTest {
 
     @Test
     fun aSlideKeepsTheCursorUnderTheFinger() {
-        val zoom = PhoneHikeGraphZoom(total)
+        val zoom = PhoneHikeGraphZoom(axis(total))
         var cursor = -1.0
         zoom.onInspect = { cursor = it }
 
@@ -25,7 +25,7 @@ class PhoneHikeGraphZoomTest {
 
     @Test
     fun aSlideOnAZoomedGraphFollowsTheFingerAtThatZoom() {
-        val zoom = PhoneHikeGraphZoom(total)
+        val zoom = PhoneHikeGraphZoom(axis(total))
         var cursor = -1.0
         zoom.onInspect = { cursor = it }
         zoom.zoomBy(4.0, cursorSeconds = total / 2)
@@ -40,7 +40,7 @@ class PhoneHikeGraphZoomTest {
 
     @Test
     fun holdingTheFingerAtTheEdgeCarriesTheCursorToTheEnd() {
-        val zoom = PhoneHikeGraphZoom(total)
+        val zoom = PhoneHikeGraphZoom(axis(total))
         var cursor = -1.0
         zoom.onInspect = { cursor = it }
         zoom.scrubStart(0.5f)
@@ -57,7 +57,7 @@ class PhoneHikeGraphZoomTest {
 
     @Test
     fun zoomStopsAtTenMinutesAndFollowsTheCursor() {
-        val zoom = PhoneHikeGraphZoom(total)
+        val zoom = PhoneHikeGraphZoom(axis(total))
         repeat(20) { zoom.zoomBy(2.0, cursorSeconds = 3_600.0) }
         assertEquals(600.0, zoom.window.lengthMeters, 0.001)
         assertTrue(zoom.isVisible(3_600.0))
@@ -69,7 +69,10 @@ class PhoneHikeGraphZoomTest {
 
     @Test
     fun shortHikesDoNotZoom() {
-        assertFalse(PhoneHikeGraphZoom(1_200.0).zoomable)
-        assertTrue(PhoneHikeGraphZoom(total).zoomable)
+        assertFalse(PhoneHikeGraphZoom(axis(1_200.0)).zoomable)
+        assertTrue(PhoneHikeGraphZoom(axis(total)).zoomable)
     }
+
+    /** One metre a second, so distances on the axis read as the planned seconds. */
+    private fun axis(seconds: Double) = PhoneHikeGraphAxis.linear(seconds, seconds)
 }

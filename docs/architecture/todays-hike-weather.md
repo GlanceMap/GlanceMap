@@ -5,24 +5,33 @@ walking-time projection. A checkpoint's arrival is before its own stop; a stop b
 occupies time at the same route position. The profile is a planned timeline, including while live
 guidance is active. Existing live checkpoint estimates remain separate.
 
-The whole hike fits the graph width at first; tap or slide on the graph only inspects. A tap puts the cursor
+The graph's horizontal axis is distance along the route (`PhoneHikeGraphAxis`), so the terrain has the same shape
+for a hike and a ride; what happens in time (forecast hours, rain bars, sky tints, night, sunset, the freezing line,
+the cursor's planned time) is placed at the distance the plan reaches at that time, and a stop takes no width. The
+whole hike fits the graph width at first; tap or slide on the graph only inspects. A tap puts the cursor
 under the finger, and a slide keeps it under the finger (1:1 at the current zoom) while the map keeps it
-centred. Holding
+centred; on a stop's distance the cursor reads the arrival there (the screen reader's progress still steps through a
+stop in time). Holding
 the finger in the outer 12% of the plot keeps the cursor going that way (`ProfileEdgeAutoScroll`), so it
 reaches either end without lifting. Hikes over 30 minutes zoom with a pinch, or with the graph's zoom actions in a
-screen reader, down to a 10-minute window (`PhoneHikeGraphZoom`, the trip profile's `TripProfileWindow` on the time
-axis); the view follows the cursor, and only the marks inside it are drawn. Once a forecast is loaded, a single
+screen reader, down to 10 minutes of the walk at its average speed (`PhoneHikeGraphZoom`, the trip profile's
+`TripProfileWindow` on the distance axis); the view follows the cursor, and only the marks inside it are drawn. Once
+a forecast is loaded, a single
 route (not a trip day) also zooms out past the walk over the forecast already loaded around it, up to the last
 loaded hour (`PhoneHikeForecastAround`): the start point's forecast before the start and the finish point's after
-the finish, with sky tints, rain bars, freezing level and night, but no profile. Nothing more is fetched, and the
-walk does not move: only the start slider moves it, and the cursor stays on the walk. Past the walk the icon row
-keeps to about seven round hours (every 1, 2, 3, 4, 6 or 12 hours, then one a day at noon, labelled with the day:
-`phoneHikeThinnedMarks`), and a view over about a day names the day in its corners. The time axis shows the visible
-start at the bottom left and its end at the bottom right (departure and arrival when not zoomed), with hours
-between; round distances and the
-total sit just inside the top of the plot at the time the plan reaches them (`PhoneHikeGraphTick.kt`), so
-stops spread them unevenly. Hours after sunset are shaded deep navy, and a sunset during the activity gets an
-orange full-height line with its time in orange on the axis. A route opened from the Library (recordings included) starts now when it has no
+the finish, with sky tints, rain bars, freezing level and night, but no profile. Before 0 km and after the finish
+there is no distance to show, so the axis goes on in time there at the walk's average speed: an hour before the
+start is as wide as an average hour of the walk. Nothing more is fetched, and the
+walk does not move: only the start slider moves it, and the cursor stays on the walk. The top row shows each
+forecast icon at the distance reached at its hour, with the hour above it ("23:00") and a faint dotted line down into
+the plot; when two icons would overlap (a fast descent on a bike) the later icon is left out but its line stays.
+Past the walk the icon row
+keeps to about seven round hours (every 1, 2, 3, 4, 6 or 12 hours, then one a day at noon, labelled with the day
+instead of the hour: `phoneHikeThinnedMarks`). The bottom axis shows round distances of the view, with 0 and the total
+(with its unit) when they show (`phoneHikeDistanceSteps`, about five intervals: 0 / 2.5 / 5 / 7.5 / 10.4 km); past the
+walk it shows none. Start and arrival are in the header, and the cursor line reads time · distance · altitude. Hours
+after sunset are shaded deep navy from the distance reached at sunset, and a sunset during the activity gets an
+orange full-height line with its time in orange on the bottom axis when it does not cover a distance. A route opened from the Library (recordings included) starts now when it has no
 start or one on a day already over; a start later today or on a future day is kept, and a trip day keeps
 its planned date and start (`phoneHikePlanStartingNow`). The start moves from one
 control, the handle under the graph (slide, or the arrows for 15-minute steps; saved on release). The pace

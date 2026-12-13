@@ -28,15 +28,21 @@ private val BoltColor = Color(0xFFFAC775)
 /** Hourly rain at or above this amount fills the whole rain-bar height. */
 private const val RAIN_FULL_SCALE_MM = 4.0
 
-/** Shared horizontal/vertical mapping of the planned-timeline chart. */
+/**
+ * Shared horizontal/vertical mapping of the planned-timeline chart: [xAt] places a distance along the route, [x] a
+ * planned time (at the distance reached then).
+ */
 internal class PhoneHikeChartFrame(
     horizontal: ClosedFloatingPointRange<Float>,
     val top: Float,
     val bottom: Float,
-    val x: (Double) -> Float,
+    val xAt: (Double) -> Float,
     val elevationY: (Double) -> Float,
     val elevationRange: ClosedFloatingPointRange<Double>?,
 ) {
+    /** Where a planned time falls; the graph sets it to the distance reached then. */
+    var x: (Double) -> Float = xAt
+
     val left: Float = horizontal.start
     val right: Float = horizontal.endInclusive
 }

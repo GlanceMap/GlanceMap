@@ -17,50 +17,62 @@ import com.glancemap.glancemapcompanionapp.routes.TripProfileWindow
 import com.glancemap.glancemapcompanionapp.routes.detectProfilePinch
 
 /**
- * The Activity graph's zoom and cursor slide, on its time axis in seconds, like the trip profile's zoom. The axis
- * is the walk, widened by [setAxis] to the loaded forecast around it, so zooming out past the walk reads the weather
- * before and after it; the cursor stays on the walk. A slide
- * moves the cursor with the finger, 1:1 at the current zoom; holding the finger near an edge keeps the
+ * The Activity graph's zoom and cursor slide, on its distance axis in metres ([PhoneHikeGraphAxis]), like the trip
+ * profile's zoom. The axis is the walk, widened by [setAxis] to the loaded forecast around it (in time, at the walk's
+ * average speed), so zooming out past the walk reads the weather before and after it; the cursor stays on the walk.
+ * A slide moves the cursor with the finger, 1:1 at the current zoom; holding the finger near an edge keeps the
  * cursor going that way ([ProfileEdgeAutoScroll]), so it reaches the end without lifting. The view follows the
- * cursor when zoomed in.
+ * cursor when zoomed in. The cursor itself is a planned time: [onInspect] and [reveal] speak in seconds.
  */
 @Stable
 internal class PhoneHikeGraphZoom(
-    private val totalSeconds: Double,
+    axis: PhoneHikeGraphAxis,
 ) {
-    var window by mutableStateOf(TripProfileWindow.whole(totalSeconds, MIN_WINDOW_SECONDS))
+    /** The timeline the axis maps; a new pace or new stops change it while the window keeps its distances. */
+    var axis: PhoneHikeGraphAxis = axis
+        set(value) {
+            if (value === field) return
+            field = value
+            window = window.copy(minimumLength = minimumLength(value))
+        }
+
+    private val totalMeters get() = axis.totalMeters
+
+    var window by mutableStateOf(TripProfileWindow.whole(axis.totalMeters, minimumLength(axis)))
         private set
 
-    /** Where the axis starts, in seconds from departure (0 or before), and how long it is. */
+    /** Where the axis starts, in metres from the start (0 or before), and how long it is. */
     private var axisStart = 0.0
-    private var axisLength = totalSeconds
+    private var axisLength = axis.totalMeters
     val edge = ProfileEdgeAutoScroll().also { it.onScroll = ::autoScroll }
     var onInspect: (Double) -> Unit = {}
-    private var scrubSeconds: Double? = null
+    private var scrubMeters: Double? = null
 
     /** Only hikes long enough to zoom show the zoom buttons. */
-    val zoomable: Boolean get() = axisLength > MIN_ZOOMABLE_SECONDS
+    val zoomable: Boolean get() = axisLength > MIN_ZOOMABLE_SECONDS * axis.metersPerSecond
 
     val isZoomed: Boolean get() = window.isZoomed(axisLength)
 
-    /** Widens the axis to [axis], kept around the walk; the view stays where it is as far as the new axis allows. */
-    fun setAxis(axis: ClosedFloatingPointRange<Double>) {
-        val start = minOf(axis.start, 0.0)
-        val length = maxOf(axis.endInclusive, totalSeconds) - start
+    /**
+     * Widens the axis to [seconds] from departure, kept around the walk; the view stays where it is as far as the new
+     * axis allows.
+     */
+    fun setAxis(seconds: ClosedFloatingPointRange<Double>) {
+        val start = minOf(axis.metersAt(seconds.start), 0.0)
+        val length = maxOf(axis.metersAt(seconds.endInclusive), totalMeters) - start
         if (start == axisStart && length == axisLength) return
         axisStart = start
         axisLength = length
         window = window.onAxis(axisStart) { it.zoomedBy(1.0, it.startMeters, axisLength) }
     }
 
-    fun secondsAt(fraction: Float): Double = window.metersAt(fraction)
-
     /** The screen reader's zoom goes around the cursor when it is on screen, else around the middle of the view. */
     fun zoomBy(
         factor: Double,
         cursorSeconds: Double,
     ) {
-        val focus = cursorSeconds.takeIf(::isVisible) ?: (window.startMeters + window.lengthMeters / 2.0)
+        val cursor = axis.metersAt(cursorSeconds)
+        val focus = cursor.takeIf(::isVisibleMeters) ?: (window.startMeters + window.lengthMeters / 2.0)
         window = window.onAxis(axisStart) { it.zoomedBy(factor, focus - axisStart, axisLength) }
     }
 
@@ -74,12 +86,15 @@ internal class PhoneHikeGraphZoom(
 
     /** A cursor moved from elsewhere (the map, the stops) slides into view at the current zoom. */
     fun reveal(seconds: Double) {
-        if (scrubSeconds == null) window = window.showingOnAxis(seconds, axisStart, axisLength)
+        if (scrubMeters == null) {
+            val meters = axis.metersAt(seconds.coerceIn(0.0, axis.totalSeconds))
+            window = window.showingOnAxis(meters, axisStart, axisLength)
+        }
     }
 
     /** A slide starts with the cursor under the finger at [fraction] of the plot. */
     fun scrubStart(fraction: Float) {
-        scrubTo(secondsAt(fraction))
+        scrubTo(window.metersAt(fraction))
     }
 
     /** The finger moved by [fraction] of the plot and now rests at [fingerFraction]. */
@@ -87,29 +102,43 @@ internal class PhoneHikeGraphZoom(
         fraction: Float,
         fingerFraction: Float,
     ) {
-        val current = scrubSeconds ?: return
+        val current = scrubMeters ?: return
         scrubTo(current + fraction * window.lengthMeters)
         edge.track(fingerFraction)
     }
 
     fun scrubEnd() {
-        scrubSeconds = null
+        scrubMeters = null
         edge.stop()
     }
 
     private fun autoScroll(windows: Double) {
-        scrubSeconds?.let { scrubTo(it + windows * window.lengthMeters) }
+        scrubMeters?.let { scrubTo(it + windows * window.lengthMeters) }
     }
 
-    private fun scrubTo(seconds: Double) {
-        val target = seconds.coerceIn(0.0, totalSeconds)
-        scrubSeconds = target
+    private fun scrubTo(meters: Double) {
+        val target = meters.coerceIn(0.0, totalMeters)
+        scrubMeters = target
         window = window.showingOnAxis(target, axisStart, axisLength)
-        onInspect(target)
+        onInspect(axis.secondsAt(target))
     }
 }
 
-internal fun PhoneHikeGraphZoom.isVisible(seconds: Double): Boolean = seconds in window.startMeters..window.endMeters
+/** The planned time at [fraction] of the plot, kept on the walk. */
+internal fun PhoneHikeGraphZoom.secondsAt(fraction: Float): Double {
+    val meters = window.metersAt(fraction).coerceIn(0.0, axis.totalMeters)
+    return axis.secondsAt(meters)
+}
+
+internal fun PhoneHikeGraphZoom.isVisibleMeters(meters: Double): Boolean {
+    val view = window
+    return meters in view.startMeters..view.endMeters
+}
+
+/** Zoomed in, the graph still shows at least 10 minutes of the walk at its average speed. */
+private fun minimumLength(axis: PhoneHikeGraphAxis) = MIN_WINDOW_SECONDS * axis.metersPerSecond
+
+internal fun PhoneHikeGraphZoom.isVisible(seconds: Double): Boolean = isVisibleMeters(axis.metersAt(seconds))
 
 /** [change] works on the window counted from [axisStart], the way [TripProfileWindow] keeps it inside its axis. */
 private fun TripProfileWindow.onAxis(
@@ -120,12 +149,12 @@ private fun TripProfileWindow.onAxis(
     return moved.copy(startMeters = moved.startMeters + axisStart)
 }
 
-/** The same zoom, slid just enough to show [seconds] on the axis. */
+/** The same zoom, slid just enough to show [meters] on the axis. */
 private fun TripProfileWindow.showingOnAxis(
-    seconds: Double,
+    meters: Double,
     axisStart: Double,
     axisLength: Double,
-) = onAxis(axisStart) { it.showing(seconds - axisStart, seconds - axisStart, axisLength) }
+) = onAxis(axisStart) { it.showing(meters - axisStart, meters - axisStart, axisLength) }
 
 /**
  * Tap to put the cursor there, or slide sideways to move it with the finger; this never changes the plan.
@@ -163,10 +192,15 @@ internal fun Modifier.phoneHikeTimelineGestures(zoom: PhoneHikeGraphZoom): Modif
         }
     }
 
+/** Kept while the route's length stays, so a new pace or stop keeps the zoom; the axis follows the timeline. */
 @Composable
-internal fun rememberPhoneHikeGraphZoom(seconds: Double) = remember(seconds) { PhoneHikeGraphZoom(seconds) }
+internal fun rememberPhoneHikeGraphZoom(axis: PhoneHikeGraphAxis): PhoneHikeGraphZoom {
+    val zoom = remember(axis.totalMeters) { PhoneHikeGraphZoom(axis) }
+    zoom.axis = axis
+    return zoom
+}
 
-/** Zoomed in, the graph still shows at least 10 minutes; hikes under 30 minutes do not zoom. */
+/** Zoomed in, the graph still shows at least 10 minutes at the walk's pace; hikes under 30 minutes do not zoom. */
 private const val MIN_WINDOW_SECONDS = 600.0
 private const val MIN_ZOOMABLE_SECONDS = 1_800.0
 
@@ -177,17 +211,19 @@ private const val MIN_ZOOMABLE_SECONDS = 1_800.0
  */
 internal fun PhoneHikeGraphInputs.visibleIn(
     window: TripProfileWindow,
+    axis: PhoneHikeGraphAxis,
     around: PhoneHikeForecastAround? = null,
 ): PhoneHikeGraphInputs {
     val range = window.startMeters..window.endMeters
-    if (around == null) return copy(marks = marks.filter { it.seconds in range })
-    val pastWalk =
-        window.startMeters < -WALK_EDGE_SECONDS || window.endMeters > timeline.totalSeconds + WALK_EDGE_SECONDS
+    val inView = { mark: PhoneHikeHourMark -> axis.metersAt(mark.seconds) in range }
+    if (around == null) return copy(marks = marks.filter(inView))
+    val edge = WALK_EDGE_SECONDS * axis.metersPerSecond
+    val pastWalk = window.startMeters < -edge || window.endMeters > axis.totalMeters + edge
     val shown =
         if (pastWalk) {
-            phoneHikeThinnedMarks(around.marks.filter { it.seconds in range }, zone)
+            phoneHikeThinnedMarks(around.marks.filter(inView), zone)
         } else {
-            marks.filter { it.seconds in range }
+            marks.filter(inView)
         }
     return copy(bands = around.bands, weather = around.chart, marks = shown)
 }
@@ -195,18 +231,14 @@ internal fun PhoneHikeGraphInputs.visibleIn(
 /** How far past the walk the view must reach before the icon row switches to the hours around it. */
 private const val WALK_EDGE_SECONDS = 60.0
 
-/** Zoomed in, only the checkpoints and distance marks inside [window], for the same reason. */
-internal fun GraphShape.visibleIn(
-    window: TripProfileWindow,
-    timeline: PhoneHikeTimeline,
-): GraphShape {
+/** Zoomed in, only the checkpoints inside [window], for the same reason. */
+internal fun GraphShape.visibleIn(window: TripProfileWindow): GraphShape {
     val range = window.startMeters..window.endMeters
-    val shown = checkpoints.indices.filter { timeline.secondsAt(checkpoints[it].second) in range }
+    val shown = checkpoints.indices.filter { checkpoints[it].second.distanceMeters in range }
     return GraphShape(
         runs = runs,
         elevations = elevations,
         checkpoints = shown.map(checkpoints::get),
         checkpointLabels = shown.map(checkpointLabels::get),
-        distanceTicks = distanceTicks.filter { it.seconds in range },
     )
 }

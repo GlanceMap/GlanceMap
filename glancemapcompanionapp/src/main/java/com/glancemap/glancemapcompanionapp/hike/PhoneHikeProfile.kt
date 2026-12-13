@@ -64,9 +64,8 @@ internal fun PhoneHikeProfile(
     onInspect: (Double) -> Unit,
     add: @Composable () -> Unit,
 ) {
-    val zoom = rememberPhoneHikeGraphZoom(inputs.timeline.totalSeconds)
     PhoneHikeCursorLine(cursor, add)
-    PhoneHikeGraph(inputs, onInspect, zoom)
+    PhoneHikeGraph(inputs, onInspect)
 }
 
 /** Always as high as its tallest content, so the graph does not move under the finger that slides the cursor. */

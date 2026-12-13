@@ -14,7 +14,7 @@ class PhoneHikeForecastAroundTest {
 
     @Test
     fun zoomingOutReachesTheForecastAroundTheWalkAndKeepsTheCursorOnIt() {
-        val zoom = PhoneHikeGraphZoom(total)
+        val zoom = PhoneHikeGraphZoom(axis(total))
         var cursor = 0.0
         zoom.onInspect = { cursor = it }
         zoom.setAxis(-8 * 3_600.0..total + 24 * 3_600.0)
@@ -34,7 +34,7 @@ class PhoneHikeForecastAroundTest {
 
     @Test
     fun aShorterAxisKeepsTheViewInsideIt() {
-        val zoom = PhoneHikeGraphZoom(total)
+        val zoom = PhoneHikeGraphZoom(axis(total))
         zoom.setAxis(-8 * 3_600.0..total + 24 * 3_600.0)
         zoom.zoomBy(1.0 / 100.0, cursorSeconds = 0.0)
 
@@ -63,4 +63,7 @@ class PhoneHikeForecastAroundTest {
             PhoneHikeHourMark((instant.epochSecond - departure.epochSecond).toDouble(), instant, null, null, false)
         }
     }
+
+    /** One metre a second, so distances on the axis read as the planned seconds. */
+    private fun axis(seconds: Double) = PhoneHikeGraphAxis.linear(seconds, seconds)
 }

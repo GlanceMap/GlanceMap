@@ -1,104 +1,95 @@
 package com.glancemap.glancemapcompanionapp.hike
 
 import android.graphics.Paint
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.unit.dp
+import java.text.NumberFormat
 import java.time.Instant
+import kotlin.math.ceil
 
-/** A label placed on the graph at a point of the planned timeline. */
+/** A label on the graph's distance axis, at [meters] along the route. */
 internal data class PhoneHikeGraphTick(
-    val seconds: Double,
+    val meters: Double,
     val label: String,
 )
 
-private const val METERS_PER_KILOMETER = 1_000.0
-private const val METERS_PER_MILE = 1_609.344
-private const val MAX_DISTANCE_TICKS = 4
-private val NICE_DISTANCE_STEPS = listOf(0.5, 1.0, 2.0, 5.0, 10.0, 20.0, 50.0)
+internal const val METERS_PER_KILOMETER = 1_000.0
+internal const val METERS_PER_MILE = 1_609.344
+private const val MAX_DISTANCE_INTERVALS = 5
+private val NICE_DISTANCE_STEPS = listOf(0.1, 0.2, 0.25, 0.5, 1.0, 2.0, 2.5, 5.0, 10.0, 20.0, 25.0, 50.0, 100.0)
 
 /**
- * Round distances along the route plus the total at the end, placed at the time the plan reaches them.
- * The graph runs in time, so stops and slow climbs spread these marks unevenly.
+ * Round distances (in km or miles) inside [fromUnits]..[toUnits] of a route [totalUnits] long, at most about five
+ * intervals across the view, with 0 when it shows and the total at the end when it shows; a round mark too close to
+ * the total gives way to it.
  */
-@Composable
+internal fun phoneHikeDistanceSteps(
+    fromUnits: Double,
+    toUnits: Double,
+    totalUnits: Double,
+): List<Double> {
+    val from = fromUnits.coerceIn(0.0, totalUnits.coerceAtLeast(0.0))
+    val to = toUnits.coerceIn(0.0, totalUnits.coerceAtLeast(0.0))
+    if (totalUnits <= 0.0 || to <= from) return emptyList()
+    val step = NICE_DISTANCE_STEPS.firstOrNull { (to - from) / it <= MAX_DISTANCE_INTERVALS } ?: ((to - from) / 4)
+    val first = ceil(from / step - EPSILON).toLong()
+    val showsTotal = totalUnits <= to + EPSILON
+    val round =
+        generateSequence(first) { it + 1 }
+            .map { it * step }
+            .takeWhile { it <= to + EPSILON }
+            .filter { !showsTotal || it < totalUnits - step / 2 }
+            .toList()
+    return if (showsTotal) round + totalUnits else round
+}
+
+private const val EPSILON = 1e-9
+
+/** The distance ticks of [window] metres: numbers alone, the unit only on the total. */
 internal fun phoneHikeDistanceTicks(
-    model: PhoneHikeRouteModel,
-    timeline: PhoneHikeTimeline,
+    window: ClosedFloatingPointRange<Double>,
+    totalMeters: Double,
     metric: Boolean,
+    totalLabel: String,
 ): List<PhoneHikeGraphTick> {
     val unit = if (metric) METERS_PER_KILOMETER else METERS_PER_MILE
-    val placed =
-        remember(model, timeline, unit) {
-            phoneHikeDistanceSteps(model.totalDistanceMeters / unit).mapNotNull { units ->
-                model.atDistance(units * unit)?.let { units * unit to timeline.secondsAt(it) }
-            }
-        }
-    return placed.map { (meters, seconds) -> PhoneHikeGraphTick(seconds, hikeDistance(meters, metric)) }
-}
-
-/** Evenly spaced round distances (at most [maxTicks]) that stay clear of the end, then the total itself. */
-internal fun phoneHikeDistanceSteps(
-    totalUnits: Double,
-    maxTicks: Int = MAX_DISTANCE_TICKS,
-): List<Double> {
-    if (totalUnits <= 0.0) return emptyList()
-    val step = NICE_DISTANCE_STEPS.firstOrNull { totalUnits / it <= maxTicks + 1 } ?: (totalUnits / maxTicks)
-    val inner = (1..maxTicks).map { it * step }.filter { it < totalUnits - step / 2 }
-    return inner + totalUnits
+    val totalUnits = totalMeters / unit
+    val number = NumberFormat.getNumberInstance().apply { maximumFractionDigits = 2 }
+    return phoneHikeDistanceSteps(window.start / unit, window.endInclusive / unit, totalUnits).map { units ->
+        val label = if (units == totalUnits) totalLabel else number.format(units)
+        PhoneHikeGraphTick(units * unit, label)
+    }
 }
 
 /**
- * Distance marks just inside the top of the plot. Drawn from the end backwards so the total always shows
- * and a crowded round mark gives way to it.
+ * Distance marks along the bottom of the plot. Drawn from the end backwards so the total always shows and a crowded
+ * round mark gives way to it. Returns the spans they use, so the sunset label can keep clear of them.
  */
 internal fun DrawScope.drawPhoneHikeDistanceAxis(
     ticks: List<PhoneHikeGraphTick>,
     frame: PhoneHikeChartFrame,
+    baseline: Float,
     paint: Paint,
     tickColor: Color,
-) {
-    val baseline = frame.top + 13.dp.toPx()
+): List<ClosedFloatingPointRange<Float>> {
     val gap = 8.dp.toPx()
     var nextEnd = Float.POSITIVE_INFINITY
+    val taken = mutableListOf<ClosedFloatingPointRange<Float>>()
     ticks.asReversed().forEach { tick ->
-        val x = frame.x(tick.seconds)
+        val x = frame.xAt(tick.meters)
         val width = paint.measureText(tick.label)
         val start = (x - width / 2f).coerceIn(frame.left, frame.right - width)
         if (start + width + gap <= nextEnd) {
-            drawLine(tickColor.copy(alpha = .5f), Offset(x, frame.top), Offset(x, frame.top + 3.dp.toPx()))
+            drawLine(tickColor.copy(alpha = .5f), Offset(x, frame.bottom), Offset(x, frame.bottom + 3.dp.toPx()))
             drawContext.canvas.nativeCanvas.drawText(tick.label, start, baseline, paint)
             nextEnd = start
+            taken += (start - gap / 2f)..(start + width + gap / 2f)
         }
     }
-}
-
-/**
- * Departure at the bottom left and arrival at the bottom right of the time axis. Returns the spans they
- * use so hourly labels can keep clear of them.
- */
-internal fun DrawScope.drawPhoneHikeTimeAnchors(
-    departure: String,
-    finish: String,
-    frame: PhoneHikeChartFrame,
-    baseline: Float,
-    paint: Paint,
-): List<ClosedFloatingPointRange<Float>> {
-    val margin = 4.dp.toPx()
-    val departureWidth = paint.measureText(departure)
-    val finishStart = frame.right - paint.measureText(finish)
-    drawContext.canvas.nativeCanvas.drawText(departure, frame.left, baseline, paint)
-    if (finishStart > frame.left + departureWidth + margin) {
-        drawContext.canvas.nativeCanvas.drawText(finish, finishStart, baseline, paint)
-    }
-    return listOf(
-        (frame.left - margin)..(frame.left + departureWidth + margin),
-        (finishStart - margin)..(frame.right + margin),
-    )
+    return taken
 }
 
 /** A full-height line at sunset when it falls during the activity, so the switch to night stands out. */

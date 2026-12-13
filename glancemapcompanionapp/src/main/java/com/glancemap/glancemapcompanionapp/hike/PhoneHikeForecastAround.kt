@@ -168,21 +168,9 @@ internal fun phoneHikeThinnedMarks(
     }
 }
 
-/** Past the walk, the graph's corners name the day as well when the view spans more than this. */
-private const val DAY_CORNER_SECONDS = 20 * 3_600.0
 private val dayTick: DateTimeFormatter get() = DateTimeFormatter.ofPattern("EEE d")
 
-/** The clock at a corner of the time axis, with the weekday once the view spans about a day. */
-internal fun phoneHikeCornerText(
-    instant: Instant,
-    zone: ZoneId,
-    windowSeconds: Double,
-): String {
-    val format = if (windowSeconds > DAY_CORNER_SECONDS) PhoneClockFormat.withDate("EEE ") else PhoneClockFormat.time
-    return instant.atZone(zone).format(format)
-}
-
-/** A time-axis tick: the clock, or the day for the one-a-day marks. */
+/** The label above a forecast icon: the clock, or the day for the one-a-day marks. */
 internal fun phoneHikeTickText(
     mark: PhoneHikeHourMark,
     zone: ZoneId,
