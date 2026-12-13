@@ -9,6 +9,13 @@ ending. This note explains how to read a capture whose process ended while it ra
 - While the map is composed and a capture runs, `PhoneMapDiagnosticsEffects` checkpoints every five seconds,
   in the background too. That rewrites the capture file even when no new line is logged, so the file's last
   write time is within a few seconds of when the process ended.
+- `[PhoneMapOrientation] event=map_orientation` lines (`PhoneMapOrientationDiagnostics`) are written per mounted
+  renderer when the orientation state changes (`reason=state`: camera control, follow, orientation, manual
+  bearing, compass pipeline, accuracy, renderable, calibration, interference, north reference, display rotation,
+  marker observation, or a map or marker error crossing 10°), when the smoothed heading (`reason=heading`) or the
+  map bearing (`reason=map`) moved 15° or more since the last line, at most two a second, and otherwise as a
+  `reason=summary` every 10 seconds. Every line carries all angles, errors and sample ages. Before, any 1°
+  change logged a line every 0.5 s and these lines filled about 40% of a capture.
 - On the next launch within an hour, the capture resumes and logs
   `[PhoneDebugCapture] event=resumed_after_process_end gap_ms=…`. `gap_ms` is measured from the file's last
   write, not from the last line, so the process ended about `gap_ms` before the resume line. The export then
