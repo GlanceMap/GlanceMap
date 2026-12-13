@@ -12,18 +12,15 @@ import com.glancemap.glancemapwearos.data.repository.GpxRepositoryImpl
 import com.glancemap.glancemapwearos.data.repository.RecordingProgressVibrationSettings
 import com.glancemap.glancemapwearos.data.repository.SettingsRepository
 import com.glancemap.glancemapwearos.presentation.SyncManager
+import com.glancemap.glancemapwearos.testing.FakeSettingsRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.cancelAndJoin
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.job
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.lang.reflect.Proxy
-import kotlin.coroutines.Continuation
 
 /** Clock the ViewModel reads through [RecordingRuntimeDependencies]; tests move it explicitly. */
 internal class TestRecordingClock(
@@ -131,22 +128,6 @@ private class TestContext(
     override fun getSystemService(name: String): Any? = null
 }
 
-/** Answers the flows `TraceRecordingViewModel.init` reads; setters are accepted, anything else fails loudly. */
-private fun fakeSettingsRepository(values: Map<String, Flow<*>>): SettingsRepository =
-    Proxy.newProxyInstance(
-        SettingsRepository::class.java.classLoader,
-        arrayOf(SettingsRepository::class.java),
-    ) { proxy, method, args ->
-        when {
-            method.name == "toString" -> "FakeSettingsRepository"
-            method.name == "hashCode" -> System.identityHashCode(proxy)
-            method.name == "equals" -> proxy === args?.firstOrNull()
-            values.containsKey(method.name) -> values.getValue(method.name)
-            args?.lastOrNull() is Continuation<*> -> Unit
-            else -> throw UnsupportedOperationException("Fake settings do not provide ${method.name}")
-        }
-    } as SettingsRepository
-
 /** One watch "process": shares [root] with the next harness so a second ViewModel finds the draft. */
 internal class TraceRecordingHarness(
     val root: File,
@@ -170,31 +151,28 @@ internal class TraceRecordingHarness(
             }
         }
 
+    /** The settings `TraceRecordingViewModel.init` reads; GPS elevation and no saved-GPX-on-map keep IO local. */
     private val settings =
-        fakeSettingsRepository(
+        FakeSettingsRepository(
             mapOf(
-                "getRecordingSampleIntervalSeconds" to
-                    MutableStateFlow(SettingsRepository.DEFAULT_RECORDING_SAMPLE_INTERVAL_SECONDS),
-                "getRecordingAutoPauseMode" to MutableStateFlow(autoPauseMode),
-                "getRecordingTrackSmoothingMode" to
-                    MutableStateFlow(SettingsRepository.DEFAULT_RECORDING_TRACK_SMOOTHING_MODE),
-                "getRecordingProgressVibrationSettings" to MutableStateFlow(RecordingProgressVibrationSettings()),
-                "getRecordingElevationSource" to MutableStateFlow(SettingsRepository.RECORDING_ELEVATION_SOURCE_GPS),
-                "getDemSource" to MutableStateFlow(DemSource.DEFAULT),
-                "getRecordingHeartRateSource" to
-                    MutableStateFlow(SettingsRepository.DEFAULT_RECORDING_HEART_RATE_SOURCE),
-                "getRecordingCadenceSource" to MutableStateFlow(SettingsRepository.DEFAULT_RECORDING_CADENCE_SOURCE),
-                "getRecordingSpeedSource" to MutableStateFlow(SettingsRepository.DEFAULT_RECORDING_SPEED_SOURCE),
-                "getRecordingDistanceSource" to
-                    MutableStateFlow(SettingsRepository.DEFAULT_RECORDING_DISTANCE_SOURCE),
-                "getRecordingStepsSource" to MutableStateFlow(SettingsRepository.DEFAULT_RECORDING_STEPS_SOURCE),
-                "getRecordingExternalHeartRateAddress" to MutableStateFlow<String?>(null),
-                "getRecordingExternalRunPodAddress" to MutableStateFlow<String?>(null),
-                "getUserWeightKg" to MutableStateFlow(SettingsRepository.DEFAULT_USER_WEIGHT_KG),
-                "getBackpackWeightKg" to MutableStateFlow(SettingsRepository.DEFAULT_BACKPACK_WEIGHT_KG),
-                "getBikeWeightKg" to MutableStateFlow(SettingsRepository.DEFAULT_BIKE_WEIGHT_KG),
-                "getActivityProfile" to MutableStateFlow(SettingsRepository.ACTIVITY_PROFILE_HIKE),
-                "getRecordingShowSavedGpxOnMap" to MutableStateFlow(false),
+                "recordingSampleIntervalSeconds" to SettingsRepository.DEFAULT_RECORDING_SAMPLE_INTERVAL_SECONDS,
+                "recordingAutoPauseMode" to autoPauseMode,
+                "recordingTrackSmoothingMode" to SettingsRepository.DEFAULT_RECORDING_TRACK_SMOOTHING_MODE,
+                "recordingProgressVibrationSettings" to RecordingProgressVibrationSettings(),
+                "recordingElevationSource" to SettingsRepository.RECORDING_ELEVATION_SOURCE_GPS,
+                "demSource" to DemSource.DEFAULT,
+                "recordingHeartRateSource" to SettingsRepository.DEFAULT_RECORDING_HEART_RATE_SOURCE,
+                "recordingCadenceSource" to SettingsRepository.DEFAULT_RECORDING_CADENCE_SOURCE,
+                "recordingSpeedSource" to SettingsRepository.DEFAULT_RECORDING_SPEED_SOURCE,
+                "recordingDistanceSource" to SettingsRepository.DEFAULT_RECORDING_DISTANCE_SOURCE,
+                "recordingStepsSource" to SettingsRepository.DEFAULT_RECORDING_STEPS_SOURCE,
+                "recordingExternalHeartRateAddress" to null,
+                "recordingExternalRunPodAddress" to null,
+                "userWeightKg" to SettingsRepository.DEFAULT_USER_WEIGHT_KG,
+                "backpackWeightKg" to SettingsRepository.DEFAULT_BACKPACK_WEIGHT_KG,
+                "bikeWeightKg" to SettingsRepository.DEFAULT_BIKE_WEIGHT_KG,
+                "activityProfile" to SettingsRepository.ACTIVITY_PROFILE_HIKE,
+                "recordingShowSavedGpxOnMap" to false,
             ),
         )
 
@@ -204,7 +182,7 @@ internal class TraceRecordingHarness(
         TraceRecordingViewModel(
             resources = TestResources(),
             gpxRepository = GpxRepositoryImpl(context),
-            settingsRepository = settings,
+            settingsRepository = settings.repository,
             syncManager = SyncManager(syncScope),
             elevationProvider = RecordingElevationProvider(context),
             draftStore = draftStore,

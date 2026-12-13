@@ -1122,7 +1122,7 @@
     <ID>ReturnCount:SelfHealFailoverCoordinator.kt$SelfHealFailoverCoordinator$private fun maybeTriggerInteractiveSelfHeal( nowElapsedMs: Long, interactiveTracking: Boolean, expectedIntervalMs: Long, )</ID>
     <ID>ReturnCount:SelfHealFailoverCoordinator.kt$internal fun resolveAutoFusedAccuracyFailoverRequiredStreak( accuracyM: Float, fixGapMs: Long, expectedIntervalMs: Long, ): Int?</ID>
     <ID>ReturnCount:SensorManagerOrientationProvider.kt$SensorManagerOrientationProvider$override fun onSensorChanged(event: SensorEvent)</ID>
-    <ID>ReturnCount:SettingsRepositoryImpl.kt$SettingsRepositoryImpl.Companion$private fun sanitizeTurnByTurnScreenOffGpsIntervalSeconds(preferences: Preferences): Int</ID>
+    <ID>ReturnCount:SettingsRepositoryImpl.kt$SettingsRepositoryImpl.Companion$internal fun sanitizeTurnByTurnScreenOffGpsIntervalSeconds(preferences: Preferences): Int</ID>
     <ID>ReturnCount:ThemeRepositoryImpl.kt$ThemeRepositoryImpl$override suspend fun setMapStyle(styleId: String)</ID>
     <ID>ReturnCount:ThemeRepositoryImpl.kt$ThemeRepositoryImpl$override suspend fun setOverlaysForStyle( styleId: String, enabledOverlayLayerIds: Set&lt;String&gt;, )</ID>
     <ID>ReturnCount:ThemeRepositoryImpl.kt$ThemeRepositoryImpl$override suspend fun toggleOverlay( styleId: String, overlayId: String, )</ID>

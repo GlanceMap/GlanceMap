@@ -89,7 +89,7 @@ class SettingsRepositoryImpl private constructor(
         context.getSharedPreferences(DOWNLOAD_INFO_PREFS_NAME, Context.MODE_PRIVATE)
     }
 
-    private object PrefKeys {
+    internal object PrefKeys {
         val GPS_INTERVAL = longPreferencesKey("gps_interval")
         val AMBIENT_GPS_INTERVAL = longPreferencesKey("ambient_gps_interval")
         val WATCH_GPS_ONLY = booleanPreferencesKey("watch_gps_only")
@@ -2182,7 +2182,7 @@ class SettingsRepositoryImpl private constructor(
                 SettingsRepository.POI_ICON_SIZE_LARGE_PX,
             )
 
-        private fun sanitizePoiIconSizePx(sizePx: Int?): Int =
+        internal fun sanitizePoiIconSizePx(sizePx: Int?): Int =
             when (sizePx) {
                 18 -> SettingsRepository.POI_ICON_SIZE_SMALL_PX
                 22, 24 -> SettingsRepository.POI_ICON_SIZE_MEDIUM_PX
@@ -2290,7 +2290,7 @@ class SettingsRepositoryImpl private constructor(
                 ?.takeIf { it in allowedGpxToolRouteStyles }
                 ?: SettingsRepository.DEFAULT_GPX_TOOL_ROUTE_STYLE
 
-        private fun sanitizeGpxToolRouteStyleForProfile(
+        internal fun sanitizeGpxToolRouteStyleForProfile(
             profile: String,
             style: String?,
         ): String {
@@ -2320,7 +2320,7 @@ class SettingsRepositoryImpl private constructor(
                     SettingsRepository.MAX_GPX_TOOL_HIKE_PATH_PREFERENCE,
                 )
 
-        private fun sanitizeGpxToolHikeSacScale(
+        internal fun sanitizeGpxToolHikeSacScale(
             scale: Int?,
             default: Int,
         ): Int =
@@ -2364,7 +2364,7 @@ class SettingsRepositoryImpl private constructor(
             recordingGpsUsageTiming(Rec.GPS_USAGE_PROFILE_BALANCED, profile)
                 .turnByTurnScreenOnSeconds
 
-        private fun gpsUsageTimingFromPreferences(
+        internal fun gpsUsageTimingFromPreferences(
             preferences: Preferences,
             activityProfile: String,
         ): GpsUsageTiming =
@@ -2415,7 +2415,7 @@ class SettingsRepositoryImpl private constructor(
             defaultSeconds: Int,
         ): Int = Rec.normalizeRecordingScreenOffGpsInterval(seconds, defaultSeconds)
 
-        private fun sanitizeTurnByTurnScreenOffGpsIntervalSeconds(
+        internal fun sanitizeTurnByTurnScreenOffGpsIntervalSeconds(
             seconds: Int?,
             defaultSeconds: Int,
         ): Int =
@@ -2427,7 +2427,7 @@ class SettingsRepositoryImpl private constructor(
 
         private fun sanitizeRecordingAutoPauseMode(mode: String?): String = Rec.normalizeAutoPauseMode(mode)
 
-        private fun sanitizeRecordingAutoPauseMode(
+        internal fun sanitizeRecordingAutoPauseMode(
             mode: String?,
             legacyMode: String?,
             profile: String,
@@ -2462,7 +2462,7 @@ class SettingsRepositoryImpl private constructor(
 
         private fun sanitizeRecordingProgressVibrationMode(mode: String?): String = normalizeProgressMode(mode)
 
-        private fun recordingProgressVibrationSettingsFor(
+        internal fun recordingProgressVibrationSettingsFor(
             preferences: Preferences,
             profile: String,
         ): RecordingProgressVibrationSettings {
@@ -2558,7 +2558,7 @@ class SettingsRepositoryImpl private constructor(
                 PrefKeys.RECORDING_PROGRESS_VIBRATION_TIME_MINUTES_HIKE
             }
 
-        private fun sanitizeTurnByTurnScreenOffGpsIntervalSeconds(preferences: Preferences): Int {
+        internal fun sanitizeTurnByTurnScreenOffGpsIntervalSeconds(preferences: Preferences): Int {
             preferences[PrefKeys.TURN_BY_TURN_SCREEN_OFF_GPS_INTERVAL_SECONDS]
                 ?.takeIf {
                     sanitizeTurnByTurnScreenOffGpsIntervalSeconds(
@@ -2584,7 +2584,7 @@ class SettingsRepositoryImpl private constructor(
             defaultSource: String,
         ): String = Rec.normalizeSensorSource(source, defaultSource)
 
-        private fun sanitizeDiagnosticsCaptureMode(mode: String?): String =
+        internal fun sanitizeDiagnosticsCaptureMode(mode: String?): String =
             mode
                 ?.takeIf {
                     it == SettingsRepository.DIAGNOSTICS_CAPTURE_MODE_FULL ||
@@ -2593,7 +2593,7 @@ class SettingsRepositoryImpl private constructor(
 
         private fun sanitizeRecordingStepsSource(source: String?): String = Rec.normalizeStepsSource(source)
 
-        private fun sanitizeRecordingDashboardMetricSlots(
+        internal fun sanitizeRecordingDashboardMetricSlots(
             raw: String?,
             profile: String,
         ): List<String> {
@@ -2621,7 +2621,7 @@ class SettingsRepositoryImpl private constructor(
             )
         }
 
-        private fun sanitizeTurnByTurnDashboardMetricSlots(raw: String?): List<String> {
+        internal fun sanitizeTurnByTurnDashboardMetricSlots(raw: String?): List<String> {
             val parsed =
                 raw
                     ?.split(RECORDING_DASHBOARD_SLOT_SEPARATOR)
@@ -2637,7 +2637,7 @@ class SettingsRepositoryImpl private constructor(
 
         private fun sanitizeBikeWeightKg(weightKg: Float?): Float = Rec.normalizeBikeWeightKg(weightKg)
 
-        private fun sanitizeCyclingWheelCircumferenceMeters(meters: Float?): Float =
+        internal fun sanitizeCyclingWheelCircumferenceMeters(meters: Float?): Float =
             meters
                 ?.takeIf { it.isFinite() }
                 ?.coerceIn(
