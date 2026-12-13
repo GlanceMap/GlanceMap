@@ -21,9 +21,8 @@ of the bottom edge (plus the navigation bar) so they never cover the toolbar or 
 Prompts pick one of three places (`PhoneMapPromptPosition`): above the toolbar; small below the top controls
 (weather point); or full width below them like result cards (Add POI), with the close button in the
 header, the hint on its own line so it is never cut, and one wide primary button.
-Fullscreen mode hides the toolbar on a map tap. Controls left out of its visible list hide with the
-toolbar. While they are hidden, a map tap that opens a popup shows only that popup and the controls stay
-hidden; a tap on an empty spot restores them once no popup came from it (`PhoneMapFullscreenTapRestore`, see
+Fullscreen mode hides the toolbar and the controls left out of its visible list. Map taps never show or hide
+them: in full screen a tap opens its popup as usual, and only the map's full-screen button leaves full screen (see
 "Full screen" in `phone-layer-panel.md`).
 `CompanionMapScreen` is at the JVM method-size limit, so new map-screen behaviour must go in helpers
 or separate composables rather than its body.

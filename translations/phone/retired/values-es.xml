@@ -73,4 +73,8 @@
         <item quantity="many">%1$d noches por reservar</item>
         <item quantity="other">%1$d noches por reservar</item>
     </plurals>
+    <string name="map_tap_to_toggle_toolbar">Toca el mapa para ocultar la barra de herramientas</string>
+    <string name="map_tap_to_toggle_toolbar_summary">Toca el mapa para ocultar Biblioteca, Capas, Actividad y Herramientas. Toca de nuevo para mostrarlas.</string>
+    <string name="map_fullscreen_button_show">Mostrar el botón de pantalla completa en el mapa</string>
+    <string name="map_fullscreen_button_hide">Ocultar el botón de pantalla completa en el mapa</string>
 </resources>

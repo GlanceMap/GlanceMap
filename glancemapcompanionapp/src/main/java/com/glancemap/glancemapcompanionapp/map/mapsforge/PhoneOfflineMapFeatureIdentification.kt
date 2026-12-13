@@ -77,7 +77,6 @@ internal fun identifyPhoneOfflineMapFeature(query: PhoneOfflineMapFeatureQuery):
 internal data class PhoneMapIdleTap(
     val point: PhoneMapCoordinate,
     val atUptimeMillis: Long,
-    val toggledToolbar: Boolean,
 )
 
 internal fun PhoneMapIdleTap.matches(

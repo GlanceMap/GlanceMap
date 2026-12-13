@@ -22,7 +22,6 @@ class PhoneMapSettingsTest {
         assertEquals(PhoneMapNorthIndicatorMode.ALWAYS, settings.northIndicatorMode)
         assertEquals(PhoneMapMarkerStyle.DOT, settings.markerStyle)
         assertEquals(PhoneMapZoomButtonsMode.BOTH, settings.zoomButtonsMode)
-        assertFalse(settings.tapToToggleToolbarEnabled)
         assertFalse(settings.gpsAccuracyCircleEnabled)
         assertFalse(settings.liveElevationEnabled)
         assertFalse(settings.liveDistanceEnabled)

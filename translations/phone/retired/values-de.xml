@@ -69,4 +69,8 @@
         <item quantity="one">%1$d Nacht zu buchen</item>
         <item quantity="other">%1$d Nächte zu buchen</item>
     </plurals>
+    <string name="map_tap_to_toggle_toolbar">Karte antippen, um die Werkzeugleiste auszublenden</string>
+    <string name="map_tap_to_toggle_toolbar_summary">Tippe auf die Karte, um Bibliothek, Ebenen, Aktivität und Werkzeuge auszublenden. Tippe erneut, um sie anzuzeigen.</string>
+    <string name="map_fullscreen_button_show">Vollbildtaste auf der Karte anzeigen</string>
+    <string name="map_fullscreen_button_hide">Vollbildtaste auf der Karte ausblenden</string>
 </resources>

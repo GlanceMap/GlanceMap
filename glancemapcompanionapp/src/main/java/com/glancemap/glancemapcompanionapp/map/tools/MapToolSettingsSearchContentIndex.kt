@@ -69,7 +69,6 @@ private fun mapDisplaySettings(): List<MapToolSettingsSearchEntry> =
             R.string.phone_fullscreen_mode,
             listOf(
                 R.string.phone_fullscreen_auto_mode,
-                R.string.map_tap_to_toggle_toolbar,
                 R.string.phone_fullscreen_menu,
                 R.string.phone_fullscreen_zoom,
                 R.string.phone_fullscreen_north,

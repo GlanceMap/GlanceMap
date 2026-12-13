@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="map_fullscreen_button_show">Pokaż przycisk pełnego ekranu na mapie</string>
-    <string name="map_fullscreen_button_hide">Ukryj przycisk pełnego ekranu na mapie</string>
     <string name="map_fullscreen_enter">Włącz pełny ekran</string>
     <string name="map_fullscreen_auto_on">Automatyczny pełny ekran włączony</string>
     <string name="map_fullscreen_auto_off">Automatyczny pełny ekran wyłączony</string>

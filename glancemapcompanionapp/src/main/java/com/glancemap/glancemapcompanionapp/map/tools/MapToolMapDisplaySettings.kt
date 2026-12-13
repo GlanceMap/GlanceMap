@@ -47,12 +47,6 @@ private fun MapToolsFullscreenRows(
     )
     Text(stringResource(R.string.phone_fullscreen_auto_mode_summary))
     if (settings.fullscreenAutoEnabled) MapToolsFullscreenAutoDelaySetting(settings, onSettingsChanged)
-    MapToolsMapsToggle(
-        label = stringResource(R.string.map_tap_to_toggle_toolbar),
-        checked = settings.tapToToggleToolbarEnabled,
-        onCheckedChange = { enabled -> onSettingsChanged(settings.copy(tapToToggleToolbarEnabled = enabled)) },
-    )
-    Text(stringResource(R.string.map_tap_to_toggle_toolbar_summary))
     Text(stringResource(R.string.phone_fullscreen_controls_help))
     PhoneFullscreenControl.entries.forEach { control ->
         MapToolsMapsToggle(

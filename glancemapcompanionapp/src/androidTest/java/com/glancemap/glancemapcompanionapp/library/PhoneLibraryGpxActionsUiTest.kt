@@ -101,6 +101,33 @@ class PhoneLibraryGpxActionsUiTest {
     }
 
     @Test
+    fun openInActivityScreenOpensTheRouteInItsOwnTab() {
+        val item = PhoneLibraryItem.Gpx(libraryTestRoute())
+        val mapState = mutableStateOf(libraryTestMapState(composeRule.activity))
+        var tabItem: PhoneLibraryItem? = null
+        val row =
+            PhoneLibraryRowState(
+                item = item,
+                enabled = true,
+                onOpenGpxInNewHikeTab = { tabItem = it },
+            )
+
+        composeRule.setContent {
+            MaterialTheme {
+                Column {
+                    LibraryItemRow(row, mapState.value, libraryTestMapActions(mapState)) {}
+                }
+            }
+        }
+
+        composeRule.onNodeWithTag("library-gpx-overflow-${item.key}").performClick()
+        composeRule.onNodeWithTag("library-gpx-open-activity").performClick()
+        composeRule.runOnIdle {
+            assertEquals(item, tabItem)
+        }
+    }
+
+    @Test
     fun sendToWatchIsHiddenUntilAWatchIsKnown() {
         val item = PhoneLibraryItem.Gpx(libraryTestRoute())
         val mapState = mutableStateOf(libraryTestMapState(composeRule.activity))

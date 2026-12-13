@@ -55,7 +55,7 @@ internal class PhoneMapCheckpointPick(
             pending = null
             selectPoint(spot)
         } else {
-            val tap = PhoneMapIdleTap(point, nowMillis(), toggledToolbar = false)
+            val tap = PhoneMapIdleTap(point, nowMillis())
             pending = tap
             job =
                 scope.launch {
