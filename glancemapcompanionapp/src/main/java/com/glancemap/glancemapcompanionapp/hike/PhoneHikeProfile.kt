@@ -77,7 +77,7 @@ internal fun PhoneHikeProfile(
             shape = RoundedCornerShape(12.dp),
             modifier = Modifier.weight(1f),
         ) {
-            Box(Modifier.padding(start = 8.dp)) { PhoneHikeCursorLine(cursor, weather) }
+            Box(Modifier.padding(start = 8.dp, end = 4.dp)) { PhoneHikeCursorLine(cursor, weather) }
         }
         add()
     }

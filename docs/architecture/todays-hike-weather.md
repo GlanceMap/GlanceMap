@@ -17,8 +17,8 @@ reaches either end without lifting. A walk longer than the narrowest view zooms 
 actions in a screen reader (the same rule for both), down to 10 minutes of the walk at its average speed (`PhoneHikeGraphZoom`, the trip profile's
 `TripProfileWindow` on the distance axis); the view follows the cursor, and only the marks inside it are drawn. A second finger landing during a slide ends the slide, so a pinch never also moves the
 cursor. The default view is the whole walk filling the width; away from it (zoomed in, or out past the walk) a small
-round fit button in the graph's top-right corner animates back to it without moving the cursor, and the trip
-overview profile has the same button. Once
+fit pill at the graph's bottom left (above the lowest altitude label) animates back to it without moving the cursor, and the trip
+overview profile has the same pill. Once
 a forecast is loaded, a single
 route or a trip day also zooms out past the walk over the forecast already loaded around it, up to the last
 loaded hour (`PhoneHikeForecastAround`): the start point's forecast before the start and the finish point's after
@@ -143,8 +143,8 @@ superscript "+1" (or "+2"), read out as "next day" (`phoneHikeArrivalDayOffset`)
 its trip in front. The buttons keep their size on a narrow phone: the walking time folds onto two lines instead. The
 second row is the cursor card (`PhoneHikeProfile.kt`): the weather icon, the position (time · distance · altitude) and
 its forecast, with the weather refresh ⟳ and the forecast's age ("22:42" or "Sat 22:42", never cropped:
-`PhoneHikeWeatherRefresh`) at the card's right, then **+ Add**, exactly as wide as the navigation icon and the switch
-together (only "+" when the word does not fit; it still reads "Add"). The card keeps one height, so the graph does not
+`PhoneHikeWeatherRefresh`) at the card's right, then **+**, a round 40 dp button that never changes size, so the
+weather keeps its room (it reads "Add"). The card keeps one height, so the graph does not
 move while the cursor slides. The forecast stays on one
 line: when the full one does not fit, feels-like and the rain amount drop out, and anything still too long is cut
 at the end. Weather is for a planned day and time, so with no departure set the refresh opens the departure picker

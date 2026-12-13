@@ -226,7 +226,7 @@ internal fun PhoneHikeWorkspace(
                 controller::inspectPlannedTime,
                 weather = { PhoneHikeWeatherRefresh(headerInfo, controller::loadWeather, onDeparture) },
             ) {
-                PhoneHikeAddStopButton(addDistance, phoneHikeAddWidth(headerInfo.start)) { add ->
+                PhoneHikeAddStopButton(addDistance) { add ->
                     when (add) {
                         PhoneHikeStopAdd.CHECKPOINT -> controller.beginCheckpoint()
                         PhoneHikeStopAdd.BREAK -> controller.beginBreak()

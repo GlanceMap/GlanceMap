@@ -10,6 +10,7 @@ import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ZoomOutMap
 import androidx.compose.material3.FilledTonalIconButton
@@ -127,13 +128,20 @@ internal fun TripProfileFitButton(
 
 private const val PROFILE_FIT_MILLIS = 350
 
-/** The small round "show it all" button in a zoomed profile's top-right corner. */
+/**
+ * The small "show it all" pill at a zoomed profile's bottom left, above the lowest altitude's label, so it covers
+ * neither the part just zoomed into nor that number.
+ */
 @Composable
 internal fun ProfileFitButton(
     modifier: Modifier = Modifier,
     onFit: () -> Unit,
 ) {
-    FilledTonalIconButton(onClick = onFit, modifier = modifier.padding(4.dp).size(32.dp).testTag("profile-fit")) {
+    FilledTonalIconButton(
+        onClick = onFit,
+        shape = RoundedCornerShape(percent = 50),
+        modifier = modifier.padding(4.dp).size(width = 40.dp, height = 28.dp).testTag("profile-fit"),
+    ) {
         Icon(Icons.Default.ZoomOutMap, stringResource(R.string.profile_zoom_fit), Modifier.size(18.dp))
     }
 }
