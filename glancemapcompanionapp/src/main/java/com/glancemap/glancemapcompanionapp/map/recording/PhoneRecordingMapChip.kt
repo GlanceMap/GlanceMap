@@ -12,6 +12,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -43,17 +44,21 @@ import java.util.Locale
 
 /**
  * The map's recording chip at the trailing edge: a button that pauses or resumes at once, a dot (red while
- * recording, yellow while paused) and the active time. Only the button and the dot are coloured, so the chip
- * stays quiet over the map. Tapping the rest opens the REC panel, whose header has stop.
+ * recording, yellow while paused), the active time and a stop button that opens the same save recap as the REC
+ * panel's stop. Only the buttons and the dot are coloured, so the chip stays quiet over the map. Tapping the time
+ * opens the REC panel.
  */
 @Composable
 internal fun PhoneRecordingQuickControl(
     onOpenRecording: () -> Unit,
     modifier: Modifier = Modifier,
     onPauseOrResume: ((paused: Boolean) -> Unit)? = null,
+    onStop: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val recording by PhoneRecordingSessionStore.state.collectAsStateWithLifecycle()
+    // Called before the early return, so the recap dialog stays up when the stop prompt pauses the recording.
+    val stop = phoneRecordingStopAction(recording)
     val session = recording.session
     if (session.phase != RecordingSessionPhase.RECORDING && session.phase != RecordingSessionPhase.PAUSED) return
     val paused = session.phase == RecordingSessionPhase.PAUSED
@@ -74,7 +79,7 @@ internal fun PhoneRecordingQuickControl(
         border = BorderStroke(1.dp, colors.onSurface.copy(alpha = CHIP_BORDER_ALPHA)),
     ) {
         Row(
-            modifier = Modifier.heightIn(min = 48.dp).padding(end = 10.dp),
+            modifier = Modifier.heightIn(min = 48.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             PhoneRecordingPauseButton(paused) {
@@ -96,6 +101,25 @@ internal fun PhoneRecordingQuickControl(
                 style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
                 maxLines = 1,
                 softWrap = false,
+                modifier = Modifier.testTag("phone-recording-time"),
+            )
+            PhoneRecordingStopButton(onStop ?: stop)
+        }
+    }
+}
+
+/** Red like the recording dot, so stop reads apart from the green pause beside the time. */
+@Composable
+private fun PhoneRecordingStopButton(onClick: () -> Unit) {
+    IconButton(onClick = onClick, modifier = Modifier.testTag("phone-recording-stop")) {
+        Box(
+            Modifier.size(40.dp).background(phoneRecordingActiveColor, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = Icons.Filled.Stop,
+                contentDescription = stringResource(R.string.phone_rec_stop),
+                tint = Color.White,
             )
         }
     }
