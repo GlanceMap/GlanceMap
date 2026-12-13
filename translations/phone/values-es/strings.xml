@@ -1883,8 +1883,8 @@
     <string name="map_tool_grip_hint_tap_left_detail">completo o volver a tu tamaño</string>
     <string name="map_tool_grip_hint_tap_right">Toca a la derecha</string>
     <string name="map_tool_grip_hint_tap_right_detail">cerrar</string>
-    <string name="map_tool_grip_hint_drag">Mantenga y arrastre</string>
-    <string name="map_tool_grip_hint_drag_detail">cambiar tamaño</string>
+    <string name="map_tool_grip_hint_drag">Mantén un asa y arrastra</string>
+    <string name="map_tool_grip_hint_drag_detail">arriba o abajo para cambiar el tamaño</string>
 
     <string name="map_tool_grip_hint_dismiss">Entendido</string>
 

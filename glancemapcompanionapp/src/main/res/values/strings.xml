@@ -466,8 +466,8 @@
     <string name="map_tool_grip_hint_tap_left_detail">full or back to custom</string>
     <string name="map_tool_grip_hint_tap_right">Tap right</string>
     <string name="map_tool_grip_hint_tap_right_detail">close</string>
-    <string name="map_tool_grip_hint_drag">Hold and drag</string>
-    <string name="map_tool_grip_hint_drag_detail">resize</string>
+    <string name="map_tool_grip_hint_drag">Hold a grip and drag</string>
+    <string name="map_tool_grip_hint_drag_detail">up or down to resize</string>
     <string name="map_tool_grip_hint_dismiss">Got it</string>
     <string name="map_tool_resize_hint">Touch and hold, then drag to resize</string>
     <string name="map_tool_resize_increase">Increase panel size</string>

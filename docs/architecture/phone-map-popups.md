@@ -99,11 +99,13 @@ the file-import action. The remaining form slots are temporary and reset on recr
 ## Panel grip hint
 
 The first time a panel is docked to the toolbar, a card in the same shell (20 dp corners,
-surface colour, soft shadow) sits just above the bar (`mapToolGripHintCard`). It has no title
-row; "Panel grips" is only its spoken name. The first row holds both taps, each on its grip's side
-and drawn as on the bar: tap left switches between full and back to custom (your size), tap right
-closes. Hold and drag (resize) is centred under them, then **Got it**. **Got it** hides it for good
-(`tool_panel_grip_hint_seen`).
+surface colour, soft shadow) sits just above the bar (`MapToolGripHintCard`). It has no title
+row; "Panel grips" is only its spoken name. The first row says to hold a grip and drag it up or
+down to resize, drawn as a grip with an up and down arrow, with **Got it** at its end, top right
+like the other map popups. The second row holds both taps, each on its grip's side and drawn as
+on the bar: tap left switches between full and back to custom (your size), tap right closes. Two
+arrows under the card point down at the bar's grips, which are outlined while it shows. **Got it**
+hides it for good (`tool_panel_grip_hint_seen`).
 
 ## Anchored callouts
 

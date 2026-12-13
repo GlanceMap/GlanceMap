@@ -1882,8 +1882,8 @@
     <string name="map_tool_grip_hint_tap_left_detail">pełny lub powrót do twojego rozmiaru</string>
     <string name="map_tool_grip_hint_tap_right">Stuknij po prawej</string>
     <string name="map_tool_grip_hint_tap_right_detail">zamknij</string>
-    <string name="map_tool_grip_hint_drag">Przytrzymaj i przeciągnij</string>
-    <string name="map_tool_grip_hint_drag_detail">zmień rozmiar</string>
+    <string name="map_tool_grip_hint_drag">Przytrzymaj uchwyt i przeciągnij</string>
+    <string name="map_tool_grip_hint_drag_detail">w górę lub w dół, aby zmienić rozmiar</string>
 
     <string name="map_tool_grip_hint_dismiss">Rozumiem</string>
 

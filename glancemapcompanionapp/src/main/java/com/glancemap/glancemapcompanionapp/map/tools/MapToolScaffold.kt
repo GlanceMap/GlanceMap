@@ -220,24 +220,27 @@ internal fun MapToolScaffold(
                 if (presentation.toolbarVisible && !presentation.fullScreenPage) {
                     // Shown once, above a bar a split panel is docked to.
                     val showGripHint = gripHint.visible && !presentation.launcherExpanded
-                    if (showGripHint && docked && !dockedAtTop) MapToolGripHintCard(gripHint::dismiss)
-                    MapToolLauncher(
-                        presentation = presentation,
-                        actions = actions,
-                        dock =
-                            MapToolBarDock(
-                                resizeGrip = mapToolBarResizeGripSlot(state, chrome, actions),
-                                closeButton =
-                                    if (docked) {
-                                        { MapToolBarCloseGrip(chrome.resizeModifier, actions.onClose) }
-                                    } else {
-                                        null
-                                    },
-                                atTop = dockedAtTop,
-                                stripBelow = newStripBelow,
-                            ),
-                        modifier = Modifier.fillMaxWidth(),
-                    )
+                    val pointsAtGrips = showGripHint && docked && !dockedAtTop
+                    if (pointsAtGrips) MapToolGripHintCard(gripHint::dismiss)
+                    CompositionLocalProvider(LocalMapToolGripHighlight provides pointsAtGrips) {
+                        MapToolLauncher(
+                            presentation = presentation,
+                            actions = actions,
+                            dock =
+                                MapToolBarDock(
+                                    resizeGrip = mapToolBarResizeGripSlot(state, chrome, actions),
+                                    closeButton =
+                                        if (docked) {
+                                            { MapToolBarCloseGrip(chrome.resizeModifier, actions.onClose) }
+                                        } else {
+                                            null
+                                        },
+                                    atTop = dockedAtTop,
+                                    stripBelow = newStripBelow,
+                                ),
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
                 }
             }
             Box {

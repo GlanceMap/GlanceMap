@@ -1200,8 +1200,8 @@ Pourquoi cela serait utile :
     <string name="map_tool_grip_hint_tap_left_detail">plein écran ou retour à votre taille</string>
     <string name="map_tool_grip_hint_tap_right">Touchez à droite</string>
     <string name="map_tool_grip_hint_tap_right_detail">fermer</string>
-    <string name="map_tool_grip_hint_drag">Maintenez et glissez</string>
-    <string name="map_tool_grip_hint_drag_detail">redimensionner</string>
+    <string name="map_tool_grip_hint_drag">Maintenez une poignée et glissez</string>
+    <string name="map_tool_grip_hint_drag_detail">vers le haut ou le bas pour redimensionner</string>
     <string name="map_tool_grip_hint_dismiss">Compris</string>
     <string name="map_tool_resize_hint">Maintenez appuyé, puis faites glisser pour redimensionner</string>
     <string name="map_tool_resize_increase">Agrandir le panneau</string>
