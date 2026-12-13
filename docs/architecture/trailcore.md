@@ -126,8 +126,10 @@ The REC panel shows only the dashboard: its header holds the status chip, the hi
 (locked while recording), pause/resume, stop and a gear that opens General › REC settings at the
 panel's current height; Back from there returns to the REC panel. When the REC panel is closed during a recording or pause, a pale chip
 (`PhoneRecordingMapChip.kt`) sits at the bottom right of the map: a green button that pauses or
-resumes at once, a red stop button beside it that opens the same save recap as the panel's stop, a dot
-(red recording, yellow paused) and the elapsed time. Tapping the time opens the panel. While the full-screen button is on the map the chip moves above
+resumes at once, a red stop button beside it that opens the same save recap as the panel's stop, and the
+elapsed time, dimmed while paused. Tapping the time opens the panel. Its buttons are 32 dp circles in 36 dp touch
+targets and it has no status dot, so up to 9:59:59 it fits beside the centre button on a 360 dp wide phone (it
+was about 170 dp wide and rose above that row). While the full-screen button is on the map the chip moves above
 it, and above the comparison slider when it shows, since both do not fit beside the centre button.
 During a recording, only auto-pause and progress vibration can be changed in REC settings; the
 service takes them from `PhoneRecordingSettingsState` (`PhoneRecordingSettings.withLiveRecordingSettings`)

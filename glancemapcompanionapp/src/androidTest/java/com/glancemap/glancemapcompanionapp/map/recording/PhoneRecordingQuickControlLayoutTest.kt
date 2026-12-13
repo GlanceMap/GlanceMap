@@ -74,6 +74,28 @@ class PhoneRecordingQuickControlLayoutTest {
     }
 
     @Test
+    fun chipWithHoursStaysOnTheRecenterRowOfA360DpPhone() {
+        val now = System.currentTimeMillis()
+        val hours = 9L * 3_600_000L + 59L * 60_000L + 59_000L
+        PhoneGuidanceSessionStore.publish(PhoneGuidanceUiState())
+        PhoneRecordingSessionStore.publish(
+            PhoneRecordingUiState(
+                session =
+                    RecordingSessionLifecycleState(
+                        phase = RecordingSessionPhase.PAUSED,
+                        startedAtMillis = now - hours,
+                        pausedAtMillis = now,
+                    ),
+            ),
+        )
+        showMap(onRecenter = {}, mapWidth = 360.dp)
+        compose.onNodeWithText("9:59:59").assertExists()
+        assertClearOfRecenter()
+        val chip = bounds("phone-recording-quick-control")
+        assertEquals(bounds("recenter").center.y, chip.center.y, 2f)
+    }
+
+    @Test
     fun pauseAndResumeActAtOnceWithoutOpeningThePanel() {
         publishRecording(RecordingSessionPhase.RECORDING)
         val requests = mutableListOf<Boolean>()

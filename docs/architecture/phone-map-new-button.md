@@ -11,7 +11,9 @@ its accessibility name. The bar watches this one setting itself (`MapToolBarIcon
 - **Record** opens the Record card (`PhoneRecordingStartCard.kt`) at the top of the map, in the full-width
   place of result cards, with × to close it: a Hike | Bike switch, which changes the activity and its GPS preset
   as the REC header does (`rememberPhoneRecordingProfileSwitch`); Settings, which opens General settings > REC
-  settings; and Start. Start and Settings close the card, and it hides once a recording runs. Its open flag lives
+  settings; and Start. Start and × close the card, and it hides once a recording runs. Settings keeps it open
+  above REC settings, so a recording can still start from it, and Back from REC settings closes the panel onto
+  the card instead of showing General settings. Its open flag lives
   in `PhoneMapUiState.recordingStartOpen` and is not saved. During a recording, the tile shows its state (recording, paused,
   auto-paused, saving) in the recording colours and opens the recording panel instead. It never closes
   a recording panel that is already open.
