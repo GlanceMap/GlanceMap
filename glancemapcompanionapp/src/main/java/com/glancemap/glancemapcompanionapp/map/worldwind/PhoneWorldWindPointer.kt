@@ -6,7 +6,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapMeasureInput
 import earth.worldwind.WorldWind
@@ -54,16 +57,24 @@ internal fun PhoneWorldWindMeasureEffects(
     }
 }
 
+/** Reports the pointer's ground, and draws the live distance guide to it. */
 @Composable
 internal fun PhoneWorldWindPointerEffect(
     window: PhoneWorldWindWindow?,
     onPointerGround: (PhoneMapCoordinate) -> Unit,
+    live: PhoneWorldWindLiveState,
 ) {
     val latestOnPointerGround by rememberUpdatedState(onPointerGround)
+    var ground by remember(window) { mutableStateOf<PhoneMapCoordinate?>(null) }
     DisposableEffect(window) {
-        window?.pointer = PhoneWorldWindPointer(window) { latestOnPointerGround(it) }
+        window?.pointer =
+            PhoneWorldWindPointer(window) {
+                ground = it
+                latestOnPointerGround(it)
+            }
         onDispose { window?.pointer = null }
     }
+    PhoneWorldWindLiveDistanceEffect(window, live, ground)
 }
 
 /** Measuring takes over a touch the map may already have seen, or a map still gliding from the last one. */
