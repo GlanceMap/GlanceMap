@@ -268,7 +268,7 @@ class TraceRecordingViewModel(
         healthAssociation?.accept(samples, elapsedRealtimeNow())
         applyRecordingHealthBackfill()
         applySensorMetrics(healthAssociation?.overlay(latestRawSensorMetrics) ?: latestRawSensorMetrics)
-        if (state.active && !state.saving && heartRates.isNotEmpty()) schedulePointDraftPersist()
+        if (state.active && !state.saving && heartRates.isNotEmpty()) draftPersistScheduler.schedulePointBatch()
         DebugTelemetry.log(
             "TraceRecordingHealth",
             "event=batch samples=${samples.size} points=${_uiState.value.points.size}",
@@ -347,9 +347,14 @@ class TraceRecordingViewModel(
     private val recordingPointCaptureExpectation = RecordingPointCaptureExpectation()
     private val recordingProgressVibrationTracker = RecordingProgressVibrationTracker()
     private var recordingProgressVibrationTimeJob: Job? = null
-    private val draftPersistMutex = Mutex()
-    private var pendingDraftPersistJob: Job? = null
-    private var lastDraftPersistElapsedMs = Long.MIN_VALUE
+    private val draftPersistScheduler =
+        RecordingDraftPersistScheduler(
+            scope = viewModelScope,
+            draftStore = draftStore,
+            elapsedRealtimeMillis = ::elapsedRealtimeNow,
+            currentState = { _uiState.value },
+            lastUiAction = { lastUiAction },
+        )
 
     private fun wallClockNow(): Long = runtimeDependencies.wallClockMillis()
 
@@ -717,7 +722,7 @@ class TraceRecordingViewModel(
                 "activityProfile=$activityProfile " +
                 "draftPath=${sanitizeTelemetryValue(draftStore.draftPath())} lastUiAction=$lastUiAction",
         )
-        persistDraftAsync(reason = "start")
+        draftPersistScheduler.persistNow(reason = "start")
     }
 
     fun onLocation(location: Location?): Job? =
@@ -1520,7 +1525,7 @@ class TraceRecordingViewModel(
                         },
                     )
                 }
-                schedulePointDraftPersist()
+                draftPersistScheduler.schedulePointBatch()
                 RecordingScreenOffDiagnostics.stop(
                     activity = RecordingScreenOffActivity.RECORDING_POINT,
                     startedAtElapsedMs = recordingPointStartedAtElapsedMs,
@@ -1644,7 +1649,7 @@ class TraceRecordingViewModel(
         _uiState.value = state.copy(heartRateStatistics = heartRateStatistics?.snapshot(now))
         latestRawSensorMetrics = stepCountHandoff.apply(metrics)
         applySensorMetrics(healthAssociation?.overlay(latestRawSensorMetrics) ?: latestRawSensorMetrics)
-        if (hasRawHeartRate) schedulePointDraftPersist()
+        if (hasRawHeartRate) draftPersistScheduler.schedulePointBatch()
     }
 
     @Suppress("LongMethod", "CyclomaticComplexMethod")
@@ -1942,7 +1947,7 @@ class TraceRecordingViewModel(
             "TraceRecording",
             "event=pause ${recordingSummaryTokens(state, wallClockNow())}",
         )
-        persistDraftAsync(reason = "pause")
+        draftPersistScheduler.persistNow(reason = "pause")
     }
 
     fun resumeRecording() {
@@ -1987,7 +1992,7 @@ class TraceRecordingViewModel(
             "TraceRecording",
             "event=resume ${recordingSummaryTokens(_uiState.value, now)}",
         )
-        persistDraftAsync(reason = "resume")
+        draftPersistScheduler.persistNow(reason = "resume")
     }
 
     private fun finalizeSavedRecordingGeometry(state: TraceRecordingUiState): TraceRecordingUiState {
@@ -2074,8 +2079,7 @@ class TraceRecordingViewModel(
                 canonicalPoints = state.points,
             )
         _uiState.value = state
-        pendingDraftPersistJob?.cancel()
-        pendingDraftPersistJob = null
+        draftPersistScheduler.cancelPending()
         lastUiAction = "save"
         if (state.points.size < 2) {
             sharedSessionLifecycle.discard()
@@ -2085,7 +2089,7 @@ class TraceRecordingViewModel(
                 "TraceRecording",
                 "event=discard reason=not_enough_points ${recordingSummaryTokens(state, wallClockNow())}",
             )
-            clearDraftAsync(reason = "not_enough_points")
+            draftPersistScheduler.clearAsync(reason = "not_enough_points")
             return
         }
 
@@ -2231,7 +2235,7 @@ class TraceRecordingViewModel(
                 saveInfo?.let { runtimeDependencies.onRecordingSaved(it.fileName) }
                 _uiState.value = TraceRecordingUiState(message = resources.getString(R.string.recording_rec_saved))
                 syncRecordingProgressVibrationTimer()
-                draftPersistMutex.withLock { draftStore.clear() }
+                draftPersistScheduler.clearAfterSave()
                 DebugTelemetry.log(
                     "TraceRecording",
                     "event=distance_comparison " +
@@ -2263,7 +2267,7 @@ class TraceRecordingViewModel(
                     )
                 updateHeartRateStatisticsWindow(wallClockNow())
                 syncRecordingProgressVibrationTimer()
-                persistDraftAsync(reason = "save_failure")
+                draftPersistScheduler.persistNow(reason = "save_failure")
                 DebugTelemetry.log(
                     "TraceRecording",
                     "event=save_failure ${recordingSummaryTokens(exportState, now, finalPausedMillis)} " +
@@ -2284,7 +2288,7 @@ class TraceRecordingViewModel(
         lastUiAction = "discard"
         _uiState.value = TraceRecordingUiState(message = resources.getString(R.string.recording_discarded))
         syncRecordingProgressVibrationTimer()
-        clearDraftAsync(reason = "user_discard")
+        draftPersistScheduler.clearAsync(reason = "user_discard")
         DebugTelemetry.log(
             "TraceRecording",
             "event=discard reason=user ${recordingSummaryTokens(state, wallClockNow())}",
@@ -2384,86 +2388,6 @@ class TraceRecordingViewModel(
         }
     }
 
-    private fun persistDraftAsync(reason: String) {
-        pendingDraftPersistJob?.cancel()
-        pendingDraftPersistJob = null
-        val state = _uiState.value
-        lastDraftPersistElapsedMs = elapsedRealtimeNow()
-        viewModelScope.launch {
-            persistDraft(state = state, reason = reason)
-        }
-    }
-
-    private fun schedulePointDraftPersist() {
-        if (pendingDraftPersistJob?.isActive == true) return
-        val nowElapsedMs = elapsedRealtimeNow()
-        val elapsedSincePersist =
-            if (lastDraftPersistElapsedMs == Long.MIN_VALUE) {
-                RECORDING_DRAFT_PERSIST_INTERVAL_MS
-            } else {
-                (nowElapsedMs - lastDraftPersistElapsedMs).coerceAtLeast(0L)
-            }
-        val delayMillis = (RECORDING_DRAFT_PERSIST_INTERVAL_MS - elapsedSincePersist).coerceAtLeast(0L)
-        pendingDraftPersistJob =
-            viewModelScope.launch {
-                delay(delayMillis)
-                val latestState = _uiState.value
-                lastDraftPersistElapsedMs = elapsedRealtimeNow()
-                persistDraft(state = latestState, reason = "point_batch")
-                pendingDraftPersistJob = null
-            }
-    }
-
-    private suspend fun persistDraft(
-        state: TraceRecordingUiState,
-        reason: String,
-    ) {
-        if (!state.active || state.saving) return
-        draftPersistMutex.withLock {
-            val draftPersistStartedAtElapsedMs =
-                RecordingScreenOffDiagnostics.start()
-            runCatching {
-                draftStore.save(
-                    state = state,
-                    lastUiAction = lastUiAction,
-                )
-            }.onSuccess { stats ->
-                RecordingScreenOffDiagnostics.recordDraftPersist(
-                    jsonBytesWritten = stats.jsonBytesWritten.toLong(),
-                    gpxBytesWritten = stats.gpxBytesWritten.toLong(),
-                    pointCount = stats.pointCount,
-                )
-            }.onFailure { error ->
-                DebugTelemetry.log(
-                    "TraceRecording",
-                    "event=draft_failure reason=$reason error=${sanitizeTelemetryValue(error.javaClass.simpleName)}",
-                )
-            }
-            RecordingScreenOffDiagnostics.stop(
-                activity = RecordingScreenOffActivity.DRAFT_PERSIST,
-                startedAtElapsedMs = draftPersistStartedAtElapsedMs,
-            )
-        }
-    }
-
-    private fun clearDraftAsync(reason: String) {
-        pendingDraftPersistJob?.cancel()
-        pendingDraftPersistJob = null
-        viewModelScope.launch {
-            draftPersistMutex.withLock {
-                runCatching { draftStore.clear() }
-                    .onFailure { error ->
-                        DebugTelemetry.log(
-                            "TraceRecording",
-                            "event=draft_clear_failure reason=$reason error=${sanitizeTelemetryValue(
-                                error.javaClass.simpleName,
-                            )}",
-                        )
-                    }
-            }
-        }
-    }
-
     private suspend fun uniqueRecordingFileName(
         startedAtMillis: Long,
         endedAtMillis: Long,
@@ -2495,9 +2419,7 @@ class TraceRecordingViewModel(
     private fun resetSessionTelemetry() {
         autoResumeRestartBurst.reset()
         recordingRecoveredFromDraft = false
-        pendingDraftPersistJob?.cancel()
-        pendingDraftPersistJob = null
-        lastDraftPersistElapsedMs = Long.MIN_VALUE
+        draftPersistScheduler.reset()
         skippedIntervalCount = 0
         skippedPausedCount = 0
         skippedUnusableLocationCount = 0
@@ -2625,7 +2547,7 @@ class TraceRecordingViewModel(
                 "stationaryDurationMs=$stationaryDurationMs " +
                 autoPauseMotionTelemetry(livePoint, previousPoint),
         )
-        persistDraftAsync(reason = "auto_pause")
+        draftPersistScheduler.persistNow(reason = "auto_pause")
         return true
     }
 
@@ -2884,7 +2806,7 @@ class TraceRecordingViewModel(
                     "sensorEvidence=true"
                 },
         )
-        persistDraftAsync(reason = "auto_resume")
+        draftPersistScheduler.persistNow(reason = "auto_resume")
     }
 
     private fun resetAutoPauseMotionState() {
@@ -3580,7 +3502,6 @@ private const val RECORDING_SAMPLE_ACCEPT_TOLERANCE_MS = 500L
 private const val RECORDING_MIN_SAMPLE_ACCEPT_THRESHOLD_MS = 850L
 private const val RECORDING_QUALITY_TELEMETRY_INTERVAL = 5
 private const val RECORDING_SMOOTHING_TELEMETRY_INTERVAL = 25
-private const val RECORDING_DRAFT_PERSIST_INTERVAL_MS = 60_000L
 private const val EXTERNAL_SPEED_INTEGRATION_MAX_GAP_MS = 5_000L
 private const val MAX_RECORDING_TITLE_LENGTH = 64
 private const val AUTO_PAUSE_MIN_POINTS = Rec.AUTO_PAUSE_MIN_POINTS
@@ -3637,7 +3558,7 @@ internal fun haversineMeters(
     return 2.0 * EARTH_RADIUS_METERS * atan2(sqrt(h), sqrt(1.0 - h))
 }
 
-private fun sanitizeTelemetryValue(value: String): String =
+internal fun sanitizeTelemetryValue(value: String): String =
     value
         .replace(Regex("\\s+"), "_")
         .take(80)
