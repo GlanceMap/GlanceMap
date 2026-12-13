@@ -43,6 +43,12 @@ internal class PhoneHikeGraphAxis private constructor(
             points: List<PhoneHikeProfilePoint>,
             totalSeconds: Double,
             totalMeters: Double,
+        ): PhoneHikeGraphAxis = phoneHikeTimed("graph_axis") { build(points, totalSeconds, totalMeters) }
+
+        private fun build(
+            points: List<PhoneHikeProfilePoint>,
+            totalSeconds: Double,
+            totalMeters: Double,
         ): PhoneHikeGraphAxis {
             val ordered = points.sortedBy(PhoneHikeProfilePoint::seconds)
             val times = ArrayList<Double>(ordered.size + 2)

@@ -10,6 +10,7 @@
 
     <string name="phone_route_routing_mode">Tryb obliczania trasy</string>
 
-    <string name="route_builder_online_offer">Brakuje tu plików routingu. Routing online wysyła punkty trasy do BRouter tam, gdzie brakuje plików; możesz pobrać pliki w Bibliotece lub wyłączyć go w ustawieniach tworzenia GPX.</string>
+    <string name="route_builder_online_offer">Brakuje tu plików routingu. Pobierz je lub przejdź online: routing online wysyła punkty trasy do BRouter tam, gdzie brakuje plików, i możesz go wyłączyć w ustawieniach tworzenia GPX.</string>
     <string name="route_builder_go_online">Przejdź online</string>
+    <string name="route_builder_download_files">Pobierz pliki</string>
 </resources>

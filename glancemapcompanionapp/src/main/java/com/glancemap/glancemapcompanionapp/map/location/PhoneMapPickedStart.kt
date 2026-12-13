@@ -61,7 +61,8 @@ internal class PhoneMapPickedStartState(
     /** The live-distance position measured from the picked point, with the guide line starting there. */
     fun liveMetricsPosition(position: PhoneMapLiveMetricsPosition): PhoneMapLiveMetricsPosition {
         val start = point ?: return position
-        return position.copy(origin = start, userScreenPoint = screenPointOf(start))
+        val screenPoint = if (position.drawnOnTerrain) null else screenPointOf(start)
+        return position.copy(origin = start, userScreenPoint = screenPoint)
     }
 
     /** The start-point controls to show, given whether GPS currently provides the origin. */
@@ -121,5 +122,5 @@ internal fun phoneMapPickedStartMarker(
     return PhoneMapPointSelectionMarker(PhoneMapPointSelectionMarkerKind.TRACK_START, start)
 }
 
-/** The map screen's picked start, for the live-distance chips; null outside the 2D map. */
+/** The map screen's picked start, for the live-distance chips and the 3D guide line; null outside the map. */
 internal val LocalPhoneMapPickedStart = staticCompositionLocalOf<PhoneMapPickedStartState?> { null }

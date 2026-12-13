@@ -62,6 +62,8 @@ internal data class PhoneMapLiveMetricsPosition(
     val origin: PhoneMapCoordinate? = null,
     /** Ground distance of one screen pixel at the target, when the renderer knows it. */
     val metersPerScreenPixel: Double? = null,
+    /** The 3D view draws the guide line on the relief itself, so no flat screen line is drawn over it. */
+    val drawnOnTerrain: Boolean = false,
 )
 
 /** Keeps live-distance calculations anchored to the location marker, like the watch renderer. */

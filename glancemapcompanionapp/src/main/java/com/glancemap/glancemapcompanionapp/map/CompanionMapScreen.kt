@@ -1192,6 +1192,7 @@ internal fun CompanionMapScreen(
             onDismiss = routeToolsActions.onDismiss,
             onCreate = routeToolsActions.onCreate,
             onPlanAcrossDays = routeToolsActions.onPlanAcrossDays,
+            onDownloadFiles = { showOfflineBundleDownload = true },
         )
     val onAddPoi = {
         clearRouteAnalysis()
@@ -1867,10 +1868,7 @@ internal fun CompanionMapScreen(
             }
             val preview = terrainPreview?.takeIf { isVisible }
             if (preview != null) {
-                val worldWindLocation =
-                    locationState.location
-                        ?.takeIf { locationState.hasPermission }
-                        ?.let { GeoPoint(it.latitude, it.longitude) }
+                val worldWindLocation = locationState.terrainLocation()
                 val terrainInteraction =
                     PhoneMapTerrainInteraction(
                         terrain = terrainSlots,
@@ -1884,6 +1882,7 @@ internal fun CompanionMapScreen(
                                 onUserMapPan = discoveryViewModel.controller::onUserMapPan,
                                 poiCreationActive = { poiCreationActive },
                                 selectPoiPoint = onSelectPoiPoint,
+                                pickedStart = pickedStart,
                             ),
                     )
                 PhoneMapTerrainSurface(
@@ -1892,6 +1891,7 @@ internal fun CompanionMapScreen(
                             preview = preview,
                             onlineElevation = onlineElevationRepository,
                             tiltControl = terrainTiltControl,
+                            pickedStart = pickedStart,
                             live =
                                 PhoneWorldWindLiveState(
                                     tracks = gpxOverlayState.segments.takeIf { gpxOverlayState.isVisible }.orEmpty(),

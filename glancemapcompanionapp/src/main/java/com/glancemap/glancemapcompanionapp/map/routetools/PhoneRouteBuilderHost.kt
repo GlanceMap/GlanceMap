@@ -37,6 +37,8 @@ internal data class PhoneRouteBuilderScreenActions(
     val onDismiss: () -> Unit,
     val onCreate: () -> Unit,
     val onPlanAcrossDays: (() -> Unit)?,
+    /** Opens the map's offline download dialog (maps, routing and elevation for an area). */
+    val onDownloadFiles: () -> Unit,
 )
 
 /** The discard question, shared by the card, the buttons and Back. */
@@ -45,6 +47,9 @@ internal class PhoneRouteBuilderController(
     val viewModel: PhoneRouteToolsViewModel,
 ) {
     var pendingDiscard by mutableStateOf<(() -> Unit)?>(null)
+
+    /** The download dialog was opened from the missing-files offer; Retry then routes with the new files. */
+    private var downloadOpened by mutableStateOf(false)
 
     /** Runs [action] at once, or after the user confirms losing the points. */
     fun confirmDiscard(action: () -> Unit) {
@@ -60,8 +65,20 @@ internal class PhoneRouteBuilderController(
             onAddPoint = screen.onAddPoint,
             onUndo = viewModel::undoLastMapPoint,
             onSave = screen.onCreate,
-            onRetry = viewModel::retryDraft,
+            onRetry = {
+                downloadOpened = false
+                viewModel.retryDraft()
+            },
             onGoOnline = { viewModel.setOnlineRouting(true) },
+            onDownloadFiles =
+                if (downloadOpened) {
+                    null
+                } else {
+                    {
+                        downloadOpened = true
+                        screen.onDownloadFiles()
+                    }
+                },
             onDelete = { confirmDiscard(viewModel::resetMapPoints) },
             onClose = { close(screen.onDismiss) },
             onChooseMode = { mode ->

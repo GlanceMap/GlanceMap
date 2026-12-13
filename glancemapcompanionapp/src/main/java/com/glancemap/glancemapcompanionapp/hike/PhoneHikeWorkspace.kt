@@ -97,7 +97,8 @@ internal fun PhoneHikeWorkspace(
         }
         if (!ui.ready) TextButton(onClick = { controller.reload() }) { Text(stringResource(R.string.hike_retry)) }
         if (model != null && plan != null && selected != null) {
-            val timeline = remember(model, plan.checkpoints) { PhoneHikeTimeline(model, plan) }
+            val timeline =
+                remember(model, plan.checkpoints) { phoneHikeTimed("timeline") { PhoneHikeTimeline(model, plan) } }
             val savedDeparture = plan.departureInstant(zone)
             var shiftSeconds by remember(plan.routeId) { mutableStateOf<Double?>(null) }
             val departure =
@@ -112,29 +113,41 @@ internal fun PhoneHikeWorkspace(
             val arrival = departure?.plusSeconds(selectedSeconds.toLong())
             val lookup =
                 remember(model, plan.checkpoints, ui.weather) {
-                    PhoneHikeForecastLookup(model, plan, ui.weather)
+                    phoneHikeTimed("forecast_lookup") { PhoneHikeForecastLookup(model, plan, ui.weather) }
                 }
             val bands =
                 remember(timeline, lookup, departure, zone, ui.weather) {
-                    if (ui.weather.isEmpty()) emptyList() else phoneHikeWeatherBands(timeline, lookup, departure, zone)
+                    phoneHikeTimed("weather_bands") {
+                        if (ui.weather.isEmpty()) {
+                            emptyList()
+                        } else {
+                            phoneHikeWeatherBands(timeline, lookup, departure, zone)
+                        }
+                    }
                 }
             val summary =
                 remember(timeline, lookup, departure, zone, ui.weather) {
-                    if (ui.weather.isEmpty()) null else phoneHikeWeatherSummary(timeline, lookup, departure, zone)
+                    phoneHikeTimed("weather_summary") {
+                        if (ui.weather.isEmpty()) null else phoneHikeWeatherSummary(timeline, lookup, departure, zone)
+                    }
                 }
             val weatherChart =
                 remember(timeline, lookup, departure, zone, ui.weather) {
-                    departure?.takeIf { ui.weather.isNotEmpty() }?.let {
-                        phoneHikeWeatherChart(phoneHikeWeatherSteps(timeline, lookup, it, zone), it, zone)
+                    phoneHikeTimed("weather_chart") {
+                        departure?.takeIf { ui.weather.isNotEmpty() }?.let {
+                            phoneHikeWeatherChart(phoneHikeWeatherSteps(timeline, lookup, it, zone), it, zone)
+                        }
                     }
                 }
             val stops =
                 remember(model, plan.checkpoints, lookup, departure, zone, ui.weather) {
-                    phoneHikeRouteWeatherStops(model, plan, lookup, departure, zone)
+                    phoneHikeTimed("weather_stops") { phoneHikeRouteWeatherStops(model, plan, lookup, departure, zone) }
                 }
             val hourMarks =
                 remember(timeline, lookup, departure, zone) {
-                    departure?.let { phoneHikeHourMarks(timeline, lookup, it, zone) }.orEmpty()
+                    phoneHikeTimed("hour_marks") {
+                        departure?.let { phoneHikeHourMarks(timeline, lookup, it, zone) }.orEmpty()
+                    }
                 }
             val positionLabel =
                 listOfNotNull(

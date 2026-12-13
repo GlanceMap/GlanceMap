@@ -30,8 +30,8 @@ ferries, the live routing fallback and the advanced hike tuning. They live in th
 
 Online routing is the one switch shared with live routing, off by default; a phone keeps it on if Online routing
 had been switched on by hand or live routing's former online fallback was on. Off, routing uses the routing
-files (`.rd5`, 5° each) on the phone, and when files are missing the card offers **Go online** in place of Retry,
-which turns the switch on and routes again. With it on, a request whose
+files (`.rd5`, 5° each) on the phone, and when files are missing the card offers **Download files**, which opens the map's offline download dialog
+with routing ticked (then **Retry** takes its place), and **Go online**, which turns the switch on and routes again. With it on, a request whose
 waypoints' box lies inside routing files on the phone is routed with them first, and BRouter online only answers if
 that fails (no route found, or the route leaves the files); otherwise it goes online as before
 (`PhoneRoutingSource.kt`). A December 2026 capture had the hosted server stop a multi-point route with
