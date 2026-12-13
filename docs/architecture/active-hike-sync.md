@@ -347,3 +347,6 @@ route files.
   (bivouac, refuge, campsite, other, none) with the place's name typed in place (saved shortly after
   typing stops) and, for bookable places, the booking. The bottom shows the note's first line, then
   Notes, Open in Activity and Today's activity, then Send day to Watch.
+- Planned meals (Pack, Provided) and the chosen night tile use `primaryContainer`, the trip header's green,
+  with its on-container content colour; unplanned meals and the other night tiles stay neutral
+  (`surfaceContainerHigh`). Both follow the dark theme.

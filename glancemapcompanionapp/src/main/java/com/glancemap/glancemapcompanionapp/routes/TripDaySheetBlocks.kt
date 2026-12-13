@@ -20,6 +20,7 @@ import androidx.compose.material.icons.filled.Park
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -49,6 +50,7 @@ import kotlinx.coroutines.delay
  * "Food · 1 hiker" with the day's energy per hiker and an (i) on the right, then breakfast, lunch and dinner as
  * three tiles. The (i) explains the tiles and how the energy splits into hiking and resting. A tap moves a meal to
  * the next choice (Pack, Provided, Not), so every choice stays one tap away; a long-press sets it back to "to plan".
+ * A planned meal, like the chosen night, uses the trip header's green container.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -83,7 +85,7 @@ internal fun TripMealTiles(
                     shape = MaterialTheme.shapes.small,
                     color =
                         when (meal) {
-                            TripMeal.PACK, TripMeal.PROVIDED -> MaterialTheme.colorScheme.secondaryContainer
+                            TripMeal.PACK, TripMeal.PROVIDED -> MaterialTheme.colorScheme.primaryContainer
                             else -> MaterialTheme.colorScheme.surfaceContainerHigh
                         },
                 ) {
@@ -100,7 +102,7 @@ internal fun TripMealTiles(
                                 if (unplanned) {
                                     MaterialTheme.colorScheme.error
                                 } else {
-                                    MaterialTheme.colorScheme.onSurface
+                                    LocalContentColor.current
                                 },
                             textAlign = TextAlign.Center,
                             maxLines = 1,
@@ -275,7 +277,7 @@ private fun TripNightChoice(
                     shape = MaterialTheme.shapes.small,
                     color =
                         if (selected) {
-                            MaterialTheme.colorScheme.secondaryContainer
+                            MaterialTheme.colorScheme.primaryContainer
                         } else {
                             MaterialTheme.colorScheme.surfaceContainerHigh
                         },
