@@ -34,7 +34,11 @@ Past the walk the icon row
 keeps to about seven round hours (every 1, 2, 3, 4, 6 or 12 hours, then one a day at noon, labelled with the day
 instead of the hour: `phoneHikeThinnedMarks`). The bottom axis shows round distances of the view, with 0 and the total
 (with its unit) when they show (`phoneHikeDistanceSteps`, about five intervals: 0 / 2.5 / 5 / 7.5 / 10.4 km); past the
-walk it shows none. Start and arrival are in the header, and the cursor line reads time · distance · altitude. Hours
+walk it shows none. Start and arrival are in the header, and the cursor line reads time · distance · altitude. The freezing level (the height where the air is at 0 °C) is a dashed blue line, shown only with
+Settings → General → Weather → **Freezing level on graphs** (off by default, `WeatherSourcePreferences`). Its label
+goes under the line when the line is near the top, so the highest-point label and the edge never hide it; where the
+level is above the route's heights a "0 °C ↑" marker sits at the top edge, and where it is below a "0 °C ↓" marker at
+the bottom edge, so the gaps do not read as missing data. Hours
 after sunset are shaded deep navy from the distance reached at sunset, and a sunset during the activity gets an
 orange full-height line with its time in orange on the bottom axis when it does not cover a distance. A route opened from the Library (recordings included) starts now when it has no
 start or one on a day already over; a start later today or on a future day is kept, and a trip day keeps

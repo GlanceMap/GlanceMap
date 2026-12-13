@@ -24,6 +24,7 @@ import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.layout.clipSheetContentAboveNavigationBar
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettingsPreferences
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolsMapsToggle
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneWeatherModelSetting
 
 /** The weather settings, shown in General settings > Weather and in the Weather page's settings sheet. */
@@ -34,6 +35,13 @@ internal fun PhoneWeatherSettingsContent(
 ) {
     Text(stringResource(R.string.weather_settings_intro), style = MaterialTheme.typography.bodySmall)
     PhoneWeatherModelSetting(settings, onSettingsChanged)
+    val context = LocalContext.current
+    val preferences = remember(context) { WeatherSourcePreferences(context) }
+    var freezingLevel by remember(preferences) { mutableStateOf(preferences.freezingLevelOnGraphs) }
+    MapToolsMapsToggle(stringResource(R.string.weather_settings_freezing_level), freezingLevel) { on ->
+        preferences.freezingLevelOnGraphs = on
+        freezingLevel = on
+    }
 }
 
 /**

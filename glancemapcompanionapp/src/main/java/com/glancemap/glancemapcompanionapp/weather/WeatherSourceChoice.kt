@@ -84,9 +84,17 @@ internal class WeatherSourcePreferences(
             },
         )
 
+    /** The freezing-level line on the Activity graph; off by default. */
+    var freezingLevelOnGraphs: Boolean
+        get() = preferences.getBoolean(KEY_FREEZING_LEVEL, false)
+        set(value) = preferences.edit().putBoolean(KEY_FREEZING_LEVEL, value).apply()
+
     fun save(choice: WeatherSourceChoice) {
-        val editor = preferences.edit().clear()
+        val editor = preferences.edit()
+        listOf(KEY_SOURCE, KEY_LATITUDE, KEY_LONGITUDE, KEY_LABEL).forEach(editor::remove)
         choice.encode().forEach { (key, value) -> editor.putString(key, value) }
         editor.apply()
     }
 }
+
+private const val KEY_FREEZING_LEVEL = "freezing_level_on_graphs"

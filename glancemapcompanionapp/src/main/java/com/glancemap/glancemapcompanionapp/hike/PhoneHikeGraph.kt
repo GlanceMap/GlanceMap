@@ -77,6 +77,8 @@ internal data class PhoneHikeGraphInputs(
     val cursorLines: List<String> = emptyList(),
     /** The loaded forecasts, read around the walk when the graph zooms out past it. */
     val lookup: PhoneHikeForecastLookup? = null,
+    /** The freezing-level line, its label and markers; off unless the Weather setting turns it on. */
+    val freezingLevel: Boolean = false,
 )
 
 private class GraphPaints(
@@ -238,7 +240,9 @@ private fun DrawScope.drawGraph(
         drawProfile(shape.runs, frame, colors.profile)
     }
     drawLine(colors.label.copy(alpha = .5f), Offset(frame.left, plotBottom), Offset(frame.right, plotBottom))
-    inputs.weather?.let { chart -> drawFreezingLabel(chart, frame, inputs.metric, paints) }
+    inputs.weather?.takeIf { inputs.freezingLevel }?.let { chart ->
+        drawFreezingLabel(chart, frame, inputs.metric, paints)
+    }
     if (shape.elevations.isNotEmpty()) {
         val labelX = frame.left + 2.dp.toPx()
         val maxY = frame.elevationY(maximum) - 4.dp.toPx()
@@ -356,10 +360,22 @@ private fun DrawScope.drawFreezingLabel(
     metric: Boolean,
     paints: GraphPaints,
 ) {
-    val (start, level) = drawPhoneHikeFreezingLevel(chart, frame, Color(paints.freezing.color)) ?: return
-    val text = "${weatherTemperature(0.0, withUnit = true)} · ${phoneHikeElevationText(level, metric)}"
+    val lines = drawPhoneHikeFreezingLevel(chart, frame, Color(paints.freezing.color)) ?: return
+    val zero = weatherTemperature(0.0, withUnit = true)
+    val textHeight = paints.freezing.textSize
+    lines.outside.forEach { (x, above) ->
+        val text = "$zero ${if (above) "↑" else "↓"}"
+        val left = (x + 2.dp.toPx()).coerceIn(frame.left, frame.right - paints.freezing.measureText(text))
+        val y = if (above) frame.top + textHeight + 2.dp.toPx() else frame.bottom - 3.dp.toPx()
+        nativeText(text, left, y, paints.freezing)
+    }
+    val (start, level) = lines.start ?: return
+    val text = "$zero · ${phoneHikeElevationText(level, metric)}"
     val x = (start.x + 3.dp.toPx()).coerceAtMost(frame.right - paints.freezing.measureText(text))
-    nativeText(text, x, start.y - 3.dp.toPx(), paints.freezing)
+    // Near the top the label would meet the highest-point label or the edge, so it goes under the line there.
+    val topLabel = frame.elevationRange?.let { frame.elevationY(it.endInclusive) } ?: frame.top
+    val under = start.y - textHeight < topLabel + 2.dp.toPx()
+    nativeText(text, x, if (under) start.y + textHeight + 2.dp.toPx() else start.y - 3.dp.toPx(), paints.freezing)
 }
 
 /**

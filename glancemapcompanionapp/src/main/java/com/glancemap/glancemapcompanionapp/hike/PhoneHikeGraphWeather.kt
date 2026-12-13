@@ -95,20 +95,43 @@ internal fun DrawScope.drawPhoneHikeSky(
     }
 }
 
+/** Where the freezing line starts and its level there, for the label; and where it leaves the route's heights. */
+internal class PhoneHikeFreezingLines(
+    val start: Pair<Offset, Double>?,
+    /** The x where each stretch above (true) or below (false) the route's elevations starts. */
+    val outside: List<Pair<Float, Boolean>>,
+)
+
 /**
- * Freezing level as one dashed line across the profile, where it lies within the route's elevations.
- * Returns where the line starts and its level there, for the label.
+ * Freezing level as one dashed line across the profile, where it lies within the route's elevations. Where it is
+ * above or below them, the stretch's start is returned instead, so a marker can say so rather than leave a gap that
+ * looks like missing data.
  */
 internal fun DrawScope.drawPhoneHikeFreezingLevel(
     chart: PhoneHikeWeatherChart,
     frame: PhoneHikeChartFrame,
     color: Color,
-): Pair<Offset, Double>? {
+): PhoneHikeFreezingLines? {
     val range = frame.elevationRange ?: return null
     val dashed = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx()))
     var first: Pair<Offset, Double>? = null
+    val outside = mutableListOf<Pair<Float, Boolean>>()
+    var lastSide: Boolean? = null
     chart.points.zipWithNext().forEach { (point, next) ->
-        val level = point.freezingLevelMeters?.takeIf { it in range } ?: return@forEach
+        val raw = point.freezingLevelMeters
+        val side =
+            raw?.let {
+                if (it > range.endInclusive) {
+                    true
+                } else if (it < range.start) {
+                    false
+                } else {
+                    null
+                }
+            }
+        if (side != null && side != lastSide) outside += frame.x(point.seconds) to side
+        lastSide = side
+        val level = raw?.takeIf { it in range } ?: return@forEach
         val end = next.freezingLevelMeters?.takeIf { it in range } ?: level
         val start = Offset(frame.x(point.seconds), frame.elevationY(level))
         drawLine(
@@ -120,7 +143,7 @@ internal fun DrawScope.drawPhoneHikeFreezingLevel(
         )
         if (first == null) first = start to level
     }
-    return first
+    return PhoneHikeFreezingLines(first, outside)
 }
 
 /** Small weather icon centred on [center]; [size] is the icon's full width. */

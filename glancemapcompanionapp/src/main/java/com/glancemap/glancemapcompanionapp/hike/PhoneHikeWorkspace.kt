@@ -26,6 +26,7 @@ import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceSessionStor
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneClockFormat
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettingsPreferences
+import com.glancemap.glancemapcompanionapp.weather.WeatherSourcePreferences
 import kotlinx.coroutines.delay
 import java.time.Instant
 import java.time.LocalDate
@@ -207,6 +208,8 @@ internal fun PhoneHikeWorkspace(
                     sunset,
                     // A single route and a trip day alike zoom out over the forecast loaded around the walk.
                     lookup = lookup,
+                    // Read on every recomposition (each second), so the Weather setting applies on return.
+                    freezingLevel = WeatherSourcePreferences(context).freezingLevelOnGraphs,
                 ),
                 PhoneHikeCursor(
                     positionLabel = positionLabel,
