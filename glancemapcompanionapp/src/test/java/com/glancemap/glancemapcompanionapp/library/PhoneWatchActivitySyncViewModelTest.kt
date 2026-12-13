@@ -94,6 +94,40 @@ class PhoneWatchActivitySyncViewModelTest {
             assertEquals(4, autoImportFlags.size)
         }
 
+    @Test
+    fun aWatchThatDidNotAnswerIsNotAskedAgainOnEveryLibraryVisitButRefreshAndTheSheetStillAsk() =
+        runTest(dispatcher) {
+            listResult = WatchActivitySyncClient.ListResult.Failed
+            val model = model()
+
+            model.refreshOnOpen()
+            advanceUntilIdle()
+            assertEquals(WatchActivityListStatus.FAILED, model.uiState.value.status)
+            // Past the no-watch wait, still within the no-reply wait.
+            now += PhoneWatchActivitySyncViewModel.NO_WATCH_RETRY_MS
+            model.refreshOnOpen()
+            advanceUntilIdle()
+            assertEquals(1, autoImportFlags.size)
+
+            model.refresh()
+            advanceUntilIdle()
+            model.openSheet()
+            advanceUntilIdle()
+            assertEquals(3, autoImportFlags.size)
+
+            // The watch answers again: once the wait is over, opening the Library lists, then lists every visit.
+            listResult =
+                WatchActivitySyncClient.ListResult.Success(listOf(WatchActivityWatch("w1", "Watch", listOf(recent))))
+            now += PhoneWatchActivitySyncViewModel.NO_REPLY_RETRY_MS
+            model.refreshOnOpen()
+            advanceUntilIdle()
+            assertEquals(4, autoImportFlags.size)
+            assertEquals(WatchActivityListStatus.READY, model.uiState.value.status)
+            model.refreshOnOpen()
+            advanceUntilIdle()
+            assertEquals(5, autoImportFlags.size)
+        }
+
     private fun model(): PhoneWatchActivitySyncViewModel {
         val factory = viewModelFactory { initializer { newModel() } }
         return ViewModelProvider.create(viewModels, factory)[PhoneWatchActivitySyncViewModel::class]
