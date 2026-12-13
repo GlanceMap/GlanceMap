@@ -16,7 +16,7 @@ class TripDayWeatherHoursTest {
                 samples =
                     listOf(
                         sample(TripDayWeatherSamplePosition.START, "09:00", celsius = 1.0),
-                        sample(TripDayWeatherSamplePosition.MIDPOINT, "12:30", celsius = 5.0),
+                        sample(TripDayWeatherSamplePosition.ALONG, "12:30", celsius = 5.0),
                         sample(TripDayWeatherSamplePosition.FINISH, "16:52", celsius = -2.0),
                     ),
             )

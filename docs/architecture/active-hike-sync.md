@@ -334,7 +334,13 @@ route files.
   height empty, so nothing under it moves. Each sample's planned time spreads the day's breaks over the
   day in proportion to its walking time, so the finish sample lands at the arrival the schedule shows
   (start + walking time + breaks, `tripArrivalTime`); the breaks are part of the day's weather key, so
-  changing them reloads its samples.
+  changing them reloads its samples. A hiking day is sampled where the hiker is expected about every
+  1.5 hours of the day (walking and breaks), two to six points always including the exact start and
+  finish (`tripDayWeatherTargets`). Each point sits where the same climb-aware pacing that gives the day's
+  walking time puts the hiker after that share of the walking (`windowFromDistance`), not at a share of
+  the distance, and keeps its elevation for the forecast. Each hour of the row, and the line's summary,
+  use the point the hiker is expected nearest to at that hour. The same samples feed the Live Hike
+  weather (nearest by distance), the trip plan's sample list and the `samples=N/N` diagnostics.
 - Meals are three tiles: a tap moves a meal to the next choice (Pack, Provided, Not) and a
   long-press sets it back to "to plan"; the (i) next to the energy explains this. A meal or night edit (type, booking,
   place name) shows on the tap, before its save ends (`TripPendingDayEdits`): each tap computes its next

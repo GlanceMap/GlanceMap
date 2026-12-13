@@ -2415,7 +2415,7 @@
     <string name="trip_timeline_climb">Ascenso</string>
 
     <plurals name="trip_unavailable_days"><item quantity="one">%1$d día guardado no está disponible porque no se puede leer su ruta GPX. Vuelve a importar la ruta correspondiente antes de enviar ese día al reloj.</item><item quantity="other">%1$d días guardados no están disponibles porque no se puede leer su ruta GPX. Vuelve a importar la ruta correspondiente antes de enviar esos días al reloj.</item><item quantity="many">%1$d días guardados no están disponibles porque no se puede leer su ruta GPX. Vuelve a importar la ruta correspondiente antes de enviar esos días al reloj.</item></plurals>
-    <string name="trip_weather_midpoint">Punto medio</string>
+    <string name="trip_weather_along">En el camino</string>
 
     <string name="offline_bundle_a_map_is_required_for_a_phone">Se necesita un mapa para un paquete del teléfono.</string>
 

@@ -11,7 +11,7 @@ import java.time.LocalTime
 /**
  * One day's forecast folded into the day sheet's single weather line: the worst condition, the temperature range,
  * the highest rain chance and gust, and at most one warning. It reads the samples the Trip tab already loaded
- * (start, midpoint and finish at their planned times, or the stay of a day off), so it makes no request.
+ * (points along the day at their planned times, or the stay of a day off), so it makes no request.
  */
 internal data class TripDayWeatherSummary(
     val condition: PhoneHikeCondition?,
@@ -43,14 +43,18 @@ internal sealed interface TripDayWeatherWarning {
 }
 
 /**
- * The line's numbers from the samples' planned-time outlooks, or from the day's daily outlook when no start time
+ * The line's numbers from the day's hours, each from the point the hiker is expected nearest to then (the same
+ * hours as [tripDayWeatherHours]), else from the samples' planned-time outlooks, or from the day's daily outlook when no start time
  * places them (a day off, or no planned start). Warnings use the same thresholds as the Activity's warnings card,
  * and only planned-time outlooks, since a daily figure has no time. Null before any forecast is loaded.
  */
 internal fun tripDayWeatherSummary(weather: TripDayWeatherUiState?): TripDayWeatherSummary? {
     val samples = weather?.samples?.filter { it.forecast != null }.orEmpty()
     val fetchedAt = samples.mapNotNull { it.forecast?.fetchedAtEpochMillis }.minOrNull() ?: return null
-    val hourly = samples.mapNotNull { it.scheduledOutlook }.sortedBy { it.timeIso8601 }
+    val hourly =
+        tripDayWeatherHours(weather).ifEmpty {
+            samples.mapNotNull { it.scheduledOutlook }.sortedBy { it.timeIso8601 }
+        }
     val daily = samples.firstNotNullOfOrNull { it.dailyOutlook }
     val temperatures = hourly.mapNotNull { it.temperatureCelsius }
     val gust = hourly.mapNotNull { it.windGustKilometersPerHour }.maxOrNull() ?: daily?.windGustKilometersPerHour

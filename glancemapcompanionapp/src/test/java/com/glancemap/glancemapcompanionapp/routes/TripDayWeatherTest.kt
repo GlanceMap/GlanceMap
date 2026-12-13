@@ -2,14 +2,16 @@ package com.glancemap.glancemapcompanionapp.routes
 
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.profile.TrailPoint
+import com.glancemap.trailcore.profile.TrailRouteProfile
 import com.glancemap.trailcore.profile.buildTrailRouteProfile
+import com.glancemap.trailcore.profile.windowBetweenDistances
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TripDayWeatherTest {
     @Test
-    fun `samples the exact GPX day start midpoint and finish`() {
+    fun `a short day samples its exact GPX start and finish`() {
         val details = routeDetails()
         val day =
             TripPlanDay(
@@ -23,19 +25,61 @@ class TripDayWeatherTest {
         val targets = details.tripDayWeatherTargets(day)
 
         assertEquals(
-            listOf(
-                TripDayWeatherSamplePosition.START,
-                TripDayWeatherSamplePosition.MIDPOINT,
-                TripDayWeatherSamplePosition.FINISH,
-            ),
+            listOf(TripDayWeatherSamplePosition.START, TripDayWeatherSamplePosition.FINISH),
             targets.map { target -> target.position },
         )
         assertEquals(0.0, targets[0].distanceFromDayStartMeters, 0.1)
-        assertEquals(1_000.0, targets[1].distanceFromDayStartMeters, 0.1)
-        assertEquals(2_000.0, targets[2].distanceFromDayStartMeters, 0.1)
+        assertEquals(2_000.0, targets[1].distanceFromDayStartMeters, 0.1)
         assertEquals("Day 2 start", targets[0].location.label)
-        assertEquals("Day 2 midpoint", targets[1].location.label)
-        assertEquals("Day 2 finish", targets[2].location.label)
+        assertEquals("Day 2 finish", targets[1].location.label)
+    }
+
+    @Test
+    fun `samples about every hour and a half, two to six points`() {
+        assertEquals(2, tripDayWeatherSampleCount(0.0))
+        assertEquals(2, tripDayWeatherSampleCount(90.0 * 60.0))
+        assertEquals(3, tripDayWeatherSampleCount(2.5 * 3_600.0))
+        assertEquals(5, tripDayWeatherSampleCount(6.0 * 3_600.0))
+        assertEquals(6, tripDayWeatherSampleCount(7.87 * 3_600.0))
+        assertEquals(6, tripDayWeatherSampleCount(12.0 * 3_600.0))
+    }
+
+    @Test
+    fun `places each point by the climb-aware pacing, evenly in time with the breaks`() {
+        // A steep climb first, then flat: the hiker covers less ground in the first hours.
+        val profile =
+            buildTrailRouteProfile(
+                points =
+                    (0..40).map { index ->
+                        TrailPoint(
+                            location = GeoPoint(latitude = 46.0, longitude = 11.0 + index * 0.01),
+                            elevationMeters = 1_000.0 + minOf(index, 20) * 60.0,
+                        )
+                    },
+            )
+        val details = routeDetails(profile)
+        val day = TripPlanDay(id = "day", dayNumber = 1, routeId = "route", breakMinutes = 60)
+        val walking = details.tripPlanBriefing(day).estimatedDurationSeconds
+        val daySeconds = walking + 3_600.0
+
+        val targets = details.tripDayWeatherTargets(day)
+
+        assertEquals(tripDayWeatherSampleCount(daySeconds), targets.size)
+        assertTrue(targets.size in 3..6)
+        assertEquals(TripDayWeatherSamplePosition.START, targets.first().position)
+        assertEquals(TripDayWeatherSamplePosition.FINISH, targets.last().position)
+        assertTrue(targets.drop(1).dropLast(1).all { it.position == TripDayWeatherSamplePosition.ALONG })
+        val step = daySeconds / (targets.size - 1)
+        // At most 1.5 hours apart, unless six points cannot cover the day that closely.
+        assertTrue(targets.size == 6 || step <= 90.0 * 60.0)
+        targets.forEachIndexed { index, target ->
+            assertEquals(step * index, target.plannedOffsetSeconds.toDouble(), 1.0)
+            // Its walking time from the start is its share of the day's walking, not of its distance.
+            val walked = profile.windowBetweenDistances(0.0, target.distanceFromDayStartMeters).estimatedDurationSeconds
+            assertEquals(walking * index / (targets.size - 1), walked, 5.0)
+        }
+        val first = targets[1]
+        assertTrue(first.distanceFromDayStartMeters < profile.totalDistanceMeters / (targets.size - 1))
     }
 
     @Test
@@ -97,7 +141,7 @@ class TripDayWeatherTest {
         val finish = targets.last().plannedDateTime(day)
 
         assertEquals("09:00".tripArrivalTime(walking, 60), finish?.toLocalTime()?.format(HH_MM))
-        assertEquals((walking + 3_600.0) / 2.0, targets[1].plannedOffsetSeconds.toDouble(), 1.0)
+        assertEquals(walking + 3_600.0, targets.last().plannedOffsetSeconds.toDouble(), 1.0)
     }
 
     @Test
@@ -121,18 +165,8 @@ class TripDayWeatherTest {
         assertTrue(profile.points.all { point -> point.elevationMeters != null })
     }
 
-    private fun routeDetails(): RouteLibraryRouteDetails {
-        val profile =
-            buildTrailRouteProfile(
-                points =
-                    (0..4).map { index ->
-                        TrailPoint(
-                            location = GeoPoint(latitude = 46.0, longitude = 11.0 + index * 0.01),
-                            elevationMeters = 1_000.0 + index * 100.0,
-                        )
-                    },
-            )
-        return RouteLibraryRouteDetails(
+    private fun routeDetails(profile: TrailRouteProfile = defaultProfile()): RouteLibraryRouteDetails =
+        RouteLibraryRouteDetails(
             route =
                 RouteLibraryRoute(
                     id = "route",
@@ -153,7 +187,17 @@ class TripDayWeatherTest {
             profile = profile,
             waypoints = emptyList(),
         )
-    }
+
+    private fun defaultProfile(): TrailRouteProfile =
+        buildTrailRouteProfile(
+            points =
+                (0..4).map { index ->
+                    TrailPoint(
+                        location = GeoPoint(latitude = 46.0, longitude = 11.0 + index * 0.01),
+                        elevationMeters = 1_000.0 + index * 100.0,
+                    )
+                },
+        )
 }
 
 private val HH_MM =

@@ -884,7 +884,7 @@ Pourquoi cela serait utile :
     <string name="trip_plan_could_not_update_the_trip_plan">Impossible de mettre à jour le plan de séjour.</string>
     <string name="trip_plan_could_not_load_the_trip_plan">Impossible de charger le plan de séjour.</string>
     <string name="trip_plan_could_not_load_routes_for_this_trip">Impossible de charger les itinéraires de ce plan de séjour.</string>
-    <string name="trip_weather_midpoint">Point médian</string>
+    <string name="trip_weather_along">En chemin</string>
     <string name="trip_timeline_climb">Montée</string>
     <string name="trip_plan_route_range">Portion de l’itinéraire • %1$s – %2$s</string>
     <plurals name="trip_unavailable_days">
