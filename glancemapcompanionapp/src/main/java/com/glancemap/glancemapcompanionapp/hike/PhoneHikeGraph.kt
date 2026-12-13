@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -159,7 +160,7 @@ internal fun PhoneHikeGraph(
                     true
                 }
                 if (zoom.zoomable) {
-                    profileZoomActions(zoomLabels, zoom.isZoomed) { factor ->
+                    profileZoomActions(zoomLabels, zoom.canZoomOut) { factor ->
                         zoom.zoomBy(factor, inputs.selectedSeconds)
                     }
                 }
@@ -171,6 +172,7 @@ internal fun PhoneHikeGraph(
             val view = GraphView(zoom.window, axis, totalLabel)
             drawGraph(shown, shape.visibleIn(zoom.window), colors, view)
         }
+        PhoneHikeGraphFitButton(zoom, Modifier.align(Alignment.TopEnd).padding(top = PLOT_TOP))
         if (elevations.isEmpty()) {
             Text(
                 stringResource(R.string.hike_elevation_unavailable),

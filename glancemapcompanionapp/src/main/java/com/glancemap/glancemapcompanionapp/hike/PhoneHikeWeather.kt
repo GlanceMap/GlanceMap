@@ -100,10 +100,13 @@ internal class PhoneHikeForecastLookup(
         return sample.outlookAt(instant, zone)?.let { PhoneHikeForecastMatch(sample, it) }
     }
 
-    /** The loaded forecast nearest to [position], whatever the hour. */
+    /**
+     * The loaded forecast nearest to [position], whatever the hour; a location whose forecast failed is skipped, so a
+     * missing start or finish forecast does not leave the graph without the forecast around the walk.
+     */
     fun sampleNear(position: PhoneHikePosition): PhoneHikeWeatherSample? {
         val meters = position.distanceMeters
-        return locations.minByOrNull { abs(it.first - meters) }?.second
+        return locations.filter { it.second != null }.minByOrNull { abs(it.first - meters) }?.second
     }
 }
 

@@ -3,7 +3,6 @@ package com.glancemap.glancemapcompanionapp.hike
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.awaitHorizontalTouchSlopOrCancellation
-import androidx.compose.foundation.gestures.horizontalDrag
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -15,6 +14,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import com.glancemap.glancemapcompanionapp.routes.ProfileEdgeAutoScroll
 import com.glancemap.glancemapcompanionapp.routes.TripProfileWindow
 import com.glancemap.glancemapcompanionapp.routes.detectProfilePinch
+import kotlin.math.abs
 
 /**
  * The Activity graph's zoom and cursor slide, on its distance axis in metres ([PhoneHikeGraphAxis]), like the trip
@@ -39,7 +39,7 @@ internal class PhoneHikeGraphZoom(
     private val totalMeters get() = axis.totalMeters
 
     var window by mutableStateOf(TripProfileWindow.whole(axis.totalMeters, minimumLength(axis)))
-        private set
+        internal set
 
     /** Where the axis starts, in metres from the start (0 or before), and how long it is. */
     private var axisStart = 0.0
@@ -48,10 +48,19 @@ internal class PhoneHikeGraphZoom(
     var onInspect: (Double) -> Unit = {}
     private var scrubMeters: Double? = null
 
-    /** Only hikes long enough to zoom show the zoom buttons. */
-    val zoomable: Boolean get() = axisLength > MIN_ZOOMABLE_SECONDS * axis.metersPerSecond
+    /**
+     * Whether a zoom can change the view at all: the axis is longer than the narrowest window. A pinch and the screen
+     * reader's zoom actions follow the same rule, so a short walk has both or neither.
+     */
+    val zoomable: Boolean get() = axisLength > minimumLength(axis) + EPSILON_METERS
 
-    val isZoomed: Boolean get() = window.isZoomed(axisLength)
+    /** Anything but the default view, the whole walk filling the width: zoomed in, or out past the walk. */
+    val isZoomed: Boolean
+        get() =
+            abs(window.startMeters) > EPSILON_METERS || abs(window.lengthMeters - totalMeters) > EPSILON_METERS
+
+    /** The view can still widen, up to the whole axis with the forecast around the walk. */
+    val canZoomOut: Boolean get() = window.lengthMeters < axisLength - EPSILON_METERS
 
     /**
      * Widens the axis to [seconds] from departure, kept around the walk; the view stays where it is as far as the new
@@ -76,10 +85,12 @@ internal class PhoneHikeGraphZoom(
         window = window.onAxis(axisStart) { it.zoomedBy(factor, focus - axisStart, axisLength) }
     }
 
+    /** A pinch ends any slide, so the second finger zooms without also moving the cursor. */
     fun pinch(
         fraction: Float,
         zoom: Double,
     ) {
+        if (scrubMeters != null) scrubEnd()
         val focus = window.metersAt(fraction) - axisStart
         window = window.onAxis(axisStart) { it.zoomedBy(zoom, focus, axisLength) }
     }
@@ -170,7 +181,8 @@ internal fun Modifier.phoneHikeTimelineGestures(zoom: PhoneHikeGraphZoom): Modif
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false)
             val slop = awaitHorizontalTouchSlopOrCancellation(down.id) { change, _ -> change.consume() }
-            if (slop != null) {
+            // A second finger already down makes this a pinch, not a slide.
+            if (slop != null && currentEvent.changes.count { it.pressed } < 2) {
                 var lastX = down.position.x
                 val follow = { x: Float ->
                     zoom.scrubBy((x - lastX) / plotWidth(), fractionAt(x))
@@ -179,7 +191,7 @@ internal fun Modifier.phoneHikeTimelineGestures(zoom: PhoneHikeGraphZoom): Modif
                 try {
                     zoom.scrubStart(fractionAt(down.position.x))
                     follow(slop.position.x)
-                    horizontalDrag(slop.id) { change ->
+                    followUntilPinch(slop.id) { change ->
                         change.consume()
                         follow(change.position.x)
                     }
@@ -193,6 +205,7 @@ internal fun Modifier.phoneHikeTimelineGestures(zoom: PhoneHikeGraphZoom): Modif
     }
 
 /** Kept while the route's length stays, so a new pace or stop keeps the zoom; the axis follows the timeline. */
+
 @Composable
 internal fun rememberPhoneHikeGraphZoom(axis: PhoneHikeGraphAxis): PhoneHikeGraphZoom {
     val zoom = remember(axis.totalMeters) { PhoneHikeGraphZoom(axis) }
@@ -200,9 +213,9 @@ internal fun rememberPhoneHikeGraphZoom(axis: PhoneHikeGraphAxis): PhoneHikeGrap
     return zoom
 }
 
-/** Zoomed in, the graph still shows at least 10 minutes at the walk's pace; hikes under 30 minutes do not zoom. */
+/** Zoomed in, the graph still shows at least 10 minutes at the walk's pace. */
 private const val MIN_WINDOW_SECONDS = 600.0
-private const val MIN_ZOOMABLE_SECONDS = 1_800.0
+private const val EPSILON_METERS = 1.0
 
 /**
  * Zoomed in, only the hour marks inside [window]; the others would pile up against the plot's edges. With the

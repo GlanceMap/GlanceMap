@@ -197,6 +197,7 @@
 
     <string name="trip_tab_zoom_in">Powiększ profil</string>
     <string name="trip_tab_zoom_out">Pomniejsz profil</string>
+    <string name="profile_zoom_fit">Pokaż całą trasę</string>
     <string name="trip_tab_undo">Cofnij</string>
     <string name="trip_day_finish">Zakończ dzień</string>
     <string name="trip_day_finish_description">Zakończ dzień %1$d</string>

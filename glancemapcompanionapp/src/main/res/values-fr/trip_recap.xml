@@ -105,6 +105,7 @@
     <string name="day_sheet_remove_day">Supprimer le jour</string>
     <string name="trip_tab_zoom_in">Zoomer sur le profil</string>
     <string name="trip_tab_zoom_out">Dézoomer le profil</string>
+    <string name="profile_zoom_fit">Afficher tout le parcours</string>
     <string name="trip_tab_undo">Annuler</string>
     <string name="trip_day_finish">Terminer la journée</string>
     <string name="trip_day_finish_description">Terminer le jour %1$d</string>

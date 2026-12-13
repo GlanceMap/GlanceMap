@@ -21,11 +21,14 @@ class PhoneHikeForecastAroundTest {
 
         assertEquals(0.0, zoom.window.startMeters, 0.001)
         assertEquals(total, zoom.window.lengthMeters, 0.001)
-        assertTrue(zoom.isZoomed)
+        // The whole walk is the default view, even with the forecast around it loaded.
+        assertFalse(zoom.isZoomed)
+        assertTrue(zoom.canZoomOut)
         zoom.zoomBy(1.0 / 8.0, cursorSeconds = total / 2)
         assertTrue(zoom.window.startMeters < 0.0)
         assertTrue(zoom.window.endMeters > total)
-        assertFalse(zoom.isZoomed)
+        assertTrue(zoom.isZoomed)
+        assertFalse(zoom.canZoomOut)
 
         zoom.scrubStart(0.99f)
         assertEquals(total, cursor, 0.001)

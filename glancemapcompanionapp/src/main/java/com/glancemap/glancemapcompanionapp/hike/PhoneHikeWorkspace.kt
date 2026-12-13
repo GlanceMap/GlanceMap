@@ -205,8 +205,8 @@ internal fun PhoneHikeWorkspace(
                     weatherChart,
                     hourMarks,
                     sunset,
-                    // A trip day keeps to its own hours; a single route zooms out over the forecast around it.
-                    lookup = lookup.takeIf { routeActions.tripDay == null },
+                    // A single route and a trip day alike zoom out over the forecast loaded around the walk.
+                    lookup = lookup,
                 ),
                 PhoneHikeCursor(
                     positionLabel = positionLabel,

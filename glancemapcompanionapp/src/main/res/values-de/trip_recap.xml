@@ -385,6 +385,7 @@
 
     <string name="trip_tab_zoom_in">Profil vergrößern</string>
     <string name="trip_tab_zoom_out">Profil verkleinern</string>
+    <string name="profile_zoom_fit">Ganze Route anzeigen</string>
     <string name="trip_tab_undo">Rückgängig</string>
     <string name="trip_day_finish">Tag abschließen</string>
     <string name="trip_day_finish_description">Tag %1$d abschließen</string>

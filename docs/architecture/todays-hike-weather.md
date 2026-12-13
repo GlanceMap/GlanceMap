@@ -13,13 +13,18 @@ under the finger, and a slide keeps it under the finger (1:1 at the current zoom
 centred; on a stop's distance the cursor reads the arrival there (the screen reader's progress still steps through a
 stop in time). Holding
 the finger in the outer 12% of the plot keeps the cursor going that way (`ProfileEdgeAutoScroll`), so it
-reaches either end without lifting. Hikes over 30 minutes zoom with a pinch, or with the graph's zoom actions in a
-screen reader, down to 10 minutes of the walk at its average speed (`PhoneHikeGraphZoom`, the trip profile's
-`TripProfileWindow` on the distance axis); the view follows the cursor, and only the marks inside it are drawn. Once
+reaches either end without lifting. A walk longer than the narrowest view zooms with a pinch, or with the graph's zoom
+actions in a screen reader (the same rule for both), down to 10 minutes of the walk at its average speed (`PhoneHikeGraphZoom`, the trip profile's
+`TripProfileWindow` on the distance axis); the view follows the cursor, and only the marks inside it are drawn. A second finger landing during a slide ends the slide, so a pinch never also moves the
+cursor. The default view is the whole walk filling the width; away from it (zoomed in, or out past the walk) a small
+round fit button in the graph's top-right corner animates back to it without moving the cursor, and the trip
+overview profile has the same button. Once
 a forecast is loaded, a single
-route (not a trip day) also zooms out past the walk over the forecast already loaded around it, up to the last
+route or a trip day also zooms out past the walk over the forecast already loaded around it, up to the last
 loaded hour (`PhoneHikeForecastAround`): the start point's forecast before the start and the finish point's after
-the finish, with sky tints, rain bars, freezing level and night, but no profile. Before 0 km and after the finish
+the finish, with sky tints, rain bars, freezing level and night, but no profile. The nearest *loaded* forecast stands in for a start or
+finish point whose forecast failed, and every axis change is logged (`event=graph_axis`, with where its ends come
+from) so a graph that cannot zoom out can be told apart in the diagnostics. Before 0 km and after the finish
 there is no distance to show, so the axis goes on in time there at the walk's average speed: an hour before the
 start is as wide as an average hour of the walk. Nothing more is fetched, and the
 walk does not move: only the start slider moves it, and the cursor stays on the walk. The top row shows each

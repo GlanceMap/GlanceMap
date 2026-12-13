@@ -68,9 +68,36 @@ class PhoneHikeGraphZoomTest {
     }
 
     @Test
-    fun shortHikesDoNotZoom() {
-        assertFalse(PhoneHikeGraphZoom(axis(1_200.0)).zoomable)
+    fun onlyWalksLongerThanTheNarrowestWindowZoomAndThatIsTheScreenReadersRuleToo() {
+        assertFalse(PhoneHikeGraphZoom(axis(500.0)).zoomable)
+        val short = PhoneHikeGraphZoom(axis(1_200.0))
+        assertTrue(short.zoomable)
+        short.pinch(0.5f, 2.0)
+        assertTrue(short.isZoomed)
         assertTrue(PhoneHikeGraphZoom(axis(total)).zoomable)
+    }
+
+    @Test
+    fun aSecondFingerEndsTheSlideSoThePinchDoesNotMoveTheCursor() {
+        val zoom = PhoneHikeGraphZoom(axis(total))
+        var cursor = -1.0
+        zoom.onInspect = { cursor = it }
+        zoom.scrubStart(0.5f)
+        val before = cursor
+
+        zoom.pinch(0.5f, 0.5)
+        zoom.scrubBy(0.3f, fingerFraction = 0.8f)
+
+        assertEquals(before, cursor, 0.0)
+        assertEquals(0f, zoom.edge.speed, 0f)
+    }
+
+    @Test
+    fun zoomedInCountsAsZoomedAndTheWholeWalkDoesNot() {
+        val zoom = PhoneHikeGraphZoom(axis(total))
+        assertFalse(zoom.isZoomed)
+        zoom.zoomBy(2.0, cursorSeconds = total / 2)
+        assertTrue(zoom.isZoomed)
     }
 
     /** One metre a second, so distances on the axis read as the planned seconds. */

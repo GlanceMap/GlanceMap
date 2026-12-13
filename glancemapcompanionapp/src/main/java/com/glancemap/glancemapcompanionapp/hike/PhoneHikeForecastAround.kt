@@ -3,6 +3,7 @@ package com.glancemap.glancemapcompanionapp.hike
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneClockFormat
 import com.glancemap.glancemapcompanionapp.weather.WeatherHourlyOutlook
 import java.time.Instant
@@ -197,6 +198,21 @@ internal fun rememberPhoneHikeForecastAround(
             }
         }
     val axis = around?.axis ?: 0.0..inputs.timeline.totalSeconds
-    LaunchedEffect(zoom, axis) { zoom.setAxis(axis) }
+    LaunchedEffect(zoom, axis) {
+        zoom.setAxis(axis)
+        val reason =
+            when {
+                around != null -> "forecast"
+                inputs.lookup == null -> "no_lookup"
+                inputs.departure == null -> "no_departure"
+                inputs.weather == null -> "no_weather"
+                else -> "no_hours_around"
+            }
+        PhoneDebugCapture.log(
+            "PhoneHike",
+            "event=graph_axis start_s=${axis.start.toLong()} end_s=${axis.endInclusive.toLong()} " +
+                "walk_s=${inputs.timeline.totalSeconds.toLong()} source=$reason",
+        )
+    }
     return around
 }
