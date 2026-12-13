@@ -599,6 +599,7 @@ Pourquoi cela serait utile :
     <string name="phone_guidance_waiting_location">En attente d’une position GPS</string>
     <string name="phone_guidance_haptics">Alertes par vibration</string>
     <string name="phone_guidance_in_distance">Dans %1$s</string>
+    <string name="phone_guidance_then">Puis</string>
     <string name="phone_guidance_remaining">Restant : %1$s</string>
     <string name="phone_guidance_time">Durée : %1$s</string>
     <string name="phone_guidance_unavailable">—</string>

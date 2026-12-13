@@ -2641,6 +2641,7 @@
 
 
     <string name="phone_guidance_in_distance">En %1$s</string>
+    <string name="phone_guidance_then">Luego</string>
 
     <string name="phone_guidance_kilometers">%1$.1f km</string>
 

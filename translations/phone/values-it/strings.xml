@@ -2566,6 +2566,7 @@
 
 
     <string name="phone_guidance_in_distance">In %1$s</string>
+    <string name="phone_guidance_then">Poi</string>
 
     <string name="phone_guidance_kilometers">%1$.1f km</string>
 
