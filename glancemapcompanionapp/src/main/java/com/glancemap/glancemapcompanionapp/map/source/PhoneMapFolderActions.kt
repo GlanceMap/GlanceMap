@@ -36,7 +36,7 @@ internal fun phoneMapFolderActions(
     PhoneMapFolderActions(
         gpx =
             PhoneMapGpxFolderActions(
-                scan = { withContext(Dispatchers.IO) { services.gpxFolder.scanSelectedFolder() } },
+                scan = { withContext(Dispatchers.IO) { services.gpxFolder.scanSelectedFolder(forceRescan = true) } },
                 hasSelected = services.gpxFolder::hasSelectedFolder,
                 setScan = { state.gpxScan.value = it },
                 setHasSelected = { state.gpxSelected.value = it },

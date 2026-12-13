@@ -40,6 +40,7 @@ internal class PhoneGpxFolderSource(
     fun hasSelectedFolder(): Boolean = selectedFolderUri() != null
 
     fun selectFolder(uri: Uri): PhoneGpxFolderError? {
+        scanCache.invalidate()
         val previousUri = selectedFolderUri()
         val selection =
             runCatching {
@@ -65,6 +66,7 @@ internal class PhoneGpxFolderSource(
     }
 
     fun clearSelectedFolder() {
+        scanCache.invalidate()
         selectedFolderUri()?.let { uri ->
             runCatching {
                 releasePersistedFolderPermission(uri)
@@ -74,9 +76,32 @@ internal class PhoneGpxFolderSource(
         PhoneFolderSourceDiagnostics.log(DIAGNOSTIC_SOURCE, "folder_cleared")
     }
 
-    fun scanSelectedFolder(): PhoneGpxFolderScanResult {
+    /**
+     * The folder's GPX files. Without [forceRescan], the last scan is reused while the folder's children are
+     * unchanged (see [PhoneGpxFolderScanCache]); selecting the folder and manual refresh pass true.
+     */
+    fun scanSelectedFolder(forceRescan: Boolean = false): PhoneGpxFolderScanResult {
         val treeUri = selectedFolderUri() ?: return PhoneGpxFolderScanResult()
         val startedAtMs = System.currentTimeMillis()
+        val folderKey = treeUri.toString()
+        val fingerprint = phoneGpxFolderFingerprint(context, treeUri)
+        val cached = if (forceRescan) null else scanCache.cached(folderKey, fingerprint)
+        return if (cached != null) {
+            PhoneFolderSourceDiagnostics.log(
+                DIAGNOSTIC_SOURCE,
+                "scan_reused",
+                "gpxFiles=${cached.files.size} durationMs=${elapsedMillisSince(startedAtMs)}",
+            )
+            cached
+        } else {
+            scanFolderUri(treeUri, startedAtMs).also { scanCache.store(folderKey, fingerprint, it) }
+        }
+    }
+
+    private fun scanFolderUri(
+        treeUri: Uri,
+        startedAtMs: Long,
+    ): PhoneGpxFolderScanResult {
         PhoneFolderSourceDiagnostics.log(
             DIAGNOSTIC_SOURCE,
             "scan_started",
@@ -152,11 +177,13 @@ internal class PhoneGpxFolderSource(
         file: PhoneGpxFolderFile,
         newName: String,
     ) {
+        scanCache.invalidate()
         val document = mutableDocument(file)
         require(document.renameTo(phoneGpxFolderFileName(newName))) { "The GPX file could not be renamed." }
     }
 
     fun delete(file: PhoneGpxFolderFile) {
+        scanCache.invalidate()
         val document = mutableDocument(file)
         require(document.delete()) { "The GPX file could not be deleted." }
     }
@@ -192,6 +219,9 @@ internal class PhoneGpxFolderSource(
         const val PREFERENCES_NAME = PHONE_GPX_FOLDER_PREFERENCES
         const val DIAGNOSTIC_SOURCE = "gpx_folder"
         const val KEY_FOLDER_URI = PHONE_SOURCE_FOLDER_URI_KEY
+
+        /** Shared by every instance: the map, Library and content operations each create their own source. */
+        val scanCache = PhoneGpxFolderScanCache()
     }
 }
 
