@@ -123,7 +123,8 @@ mode is off:
 - `[PhoneMapPoi] event=source_delete lock_wait_ms=… delete_ms=…`, `event=source_delete_done delete_ms=…
   visibility_ms=… refresh_ms=…` and `event=sources_read files=… duration_ms=… validate_ms=… count_ms=…
   categories_ms=… filed_ms=… slowest_file_ms=…`: where a POI file delete spends its time, from waiting for the
-  POI file-name lock to re-reading every remaining POI file. Counts and durations only, never a file name.
+  POI file-name lock to taking the file out of the list (`refresh_ms`); `sources_read` times a full re-read of
+  every POI file, which a rename still does and a delete no longer does. Counts and durations only, never a file name.
 
 ## Battery-only capture
 
