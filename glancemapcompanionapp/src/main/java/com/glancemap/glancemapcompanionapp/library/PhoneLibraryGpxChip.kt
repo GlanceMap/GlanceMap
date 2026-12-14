@@ -5,6 +5,9 @@ internal sealed interface PhoneLibraryGpxChip {
     /** The shown/total counter: only routes on the map. */
     data object OnMap : PhoneLibraryGpxChip
 
+    /** The count of routes a paired watch holds: only those. */
+    data object OnWatch : PhoneLibraryGpxChip
+
     data class Kind(
         val kind: PhoneLibraryGpxKind,
     ) : PhoneLibraryGpxChip
@@ -13,9 +16,6 @@ internal sealed interface PhoneLibraryGpxChip {
         val activity: PhoneLibraryActivity,
     ) : PhoneLibraryGpxChip
 
-    /** The count of routes a paired watch holds: only those. */
-    data object OnWatch : PhoneLibraryGpxChip
-
     /** Lists the trips' route folders instead of files; drawn last, and only where trips exist. */
     data object Trips : PhoneLibraryGpxChip
 }
@@ -23,9 +23,9 @@ internal sealed interface PhoneLibraryGpxChip {
 internal fun phoneLibraryGpxChips(tripsAvailable: Boolean): List<PhoneLibraryGpxChip> =
     buildList {
         add(PhoneLibraryGpxChip.OnMap)
+        add(PhoneLibraryGpxChip.OnWatch)
         PhoneLibraryGpxKind.entries.mapTo(this, PhoneLibraryGpxChip::Kind)
         PhoneLibraryActivity.entries.mapTo(this, PhoneLibraryGpxChip::Activity)
-        add(PhoneLibraryGpxChip.OnWatch)
         if (tripsAvailable) add(PhoneLibraryGpxChip.Trips)
     }
 
