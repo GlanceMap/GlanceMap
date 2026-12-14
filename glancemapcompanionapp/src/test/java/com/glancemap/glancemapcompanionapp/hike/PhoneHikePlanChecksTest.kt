@@ -54,6 +54,20 @@ class PhoneHikePlanChecksTest {
     }
 
     @Test
+    fun lookupMatchesTheForecastHourOfItsNearestSampleWhicheverZoneItIsAskedIn() {
+        val lookup = PhoneHikeForecastLookup(model, plan, samples(dry = 0..11))
+        val start = Instant.parse("2026-11-13T22:00:00Z")
+        listOf(zone, ZoneId.of("Europe/Paris"), zone).forEach { askedZone ->
+            (0..60).forEach { step ->
+                val instant = start.plusSeconds(step * 47L * 60L)
+                val position = timeline.atSeconds(timeline.totalSeconds * step / 60.0)
+                val sample = requireNotNull(lookup.sampleNear(position))
+                assertEquals(sample.outlookAt(instant, askedZone), lookup.at(position, instant, askedZone)?.outlook)
+            }
+        }
+    }
+
+    @Test
     fun finishingBeforeSunriseCountsDaylightFromSunrise() {
         val finish = Instant.parse("2026-11-14T03:50:00Z")
         val start = Instant.parse("2026-11-14T00:10:00Z")
