@@ -70,6 +70,28 @@ internal fun phoneMapBearingNeedsSync(
     toleranceDegrees: Float = PHONE_MAP_BEARING_TOLERANCE_DEGREES,
 ): Boolean = abs(shortestPhoneHeadingDelta(targetDegrees, currentDegrees)) > toleranceDegrees
 
+/**
+ * The smoothed heading keeps creeping by fractions of a degree while the phone lies still, at the sensor rate.
+ * A turn under [toleranceDegrees] is invisible, so the offline map is not redrawn for it; the comparison is
+ * against the last applied presentation, so a slow drift still shows once it adds up.
+ */
+internal fun phoneMapCompassPresentationNeedsRedraw(
+    applied: PhoneMapCompassPresentation?,
+    next: PhoneMapCompassPresentation,
+    toleranceDegrees: Float = PHONE_MAP_BEARING_TOLERANCE_DEGREES,
+): Boolean {
+    if (applied == null) return true
+    val appliedMarker = applied.markerScreenRotationDegrees
+    val nextMarker = next.markerScreenRotationDegrees
+    val markerTurned =
+        if (appliedMarker == null || nextMarker == null) {
+            appliedMarker != nextMarker
+        } else {
+            phoneMapBearingNeedsSync(appliedMarker, nextMarker, toleranceDegrees)
+        }
+    return markerTurned || phoneMapBearingNeedsSync(applied.mapBearingDegrees, next.mapBearingDegrees, toleranceDegrees)
+}
+
 internal fun smoothPhoneHeading(
     currentDegrees: Float?,
     targetDegrees: Float,

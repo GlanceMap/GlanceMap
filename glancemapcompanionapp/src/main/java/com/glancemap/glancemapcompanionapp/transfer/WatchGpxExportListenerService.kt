@@ -171,7 +171,7 @@ class WatchGpxExportListenerService : WearableListenerService() {
                 showCompletion(kept.name, kept.shareUri(this), addedRoutes = 0)
                 return
             }
-        PhoneTransferDiagnostics.log(LOG, "export imported result=${imported.javaClass.simpleName}")
+        PhoneTransferDiagnostics.log(LOG, "export imported result=${imported.diagnosticLabel}")
         val routeUri = repository.contentUriFor(imported.route.id)
         if (imported is WatchRouteImport.Added && routeUri != null) {
             val added = notificationManager.watchRoutesAdded(ROUTES_NOTIFICATION_ID, EXTRA_ADDED_ROUTES) + 1

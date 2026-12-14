@@ -56,6 +56,11 @@ bounding box, BRouter or DEM tile names, or exception messages (they can contain
 - `captureErrorClass(error)`: only the exception's class. `PhoneTransferDiagnostics.error` and
   `PhoneDownloadDiagnostics.error` add it as `exception=…`.
 
+Release builds rename classes, so the shrinker keeps the names of exception classes
+(`-keepnames class * extends java.lang.Throwable`) for these lines to stay readable. Lines that report a
+result type log a plain label instead of a class name, such as `[WatchGpxExport] export imported
+result=added|already_in_library`.
+
 BRouter tile lines give the step (`step=3/12`) instead of the tile name. Overpass server status text is
 kept because it describes the server, not the user.
 
@@ -109,7 +114,8 @@ mode is off:
   frame metrics (API 24+, on a background thread). A frame is slow past 1.5 refresh budgets, frozen at 700 ms
   or more (Android vitals). `screen` names the open panel (`map`, `library_split`,
   `maps_expanded:settings_map_online`); the map counts as moving for 0.5 s after a camera move. Dialogs draw
-  in their own windows and are not counted.
+  in their own windows and are not counted. With the map still and nothing changing, the window should draw
+  almost no frames: the offline map is not redrawn for a compass turn under 0.5° (see `docs/compass/`).
 - `[PhoneFrames] event=screen_open screen=… first_frame_ms=…` and `event=toggle name=poi_show|poi_hide|
   gpx_show|gpx_hide first_frame_ms=…`: time from the change to the next frame drawn. A POI show also has the
   existing `poi_query … duration_ms` line for when the markers arrive.

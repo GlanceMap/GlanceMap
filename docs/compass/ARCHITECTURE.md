@@ -13,6 +13,16 @@ provider or sensor source, recalibrating, or recreating the source clears the pr
 The preference does not persist or change location acquisition, and no cached heading is rendered.
 Compare resume captures and verify heading, backgrounding, calibration, and fallback on real phones.
 
+## Phone offline map redraws
+
+The phone's smoothed heading creeps by fractions of a degree at the sensor rate (`SENSOR_DELAY_UI`) even
+when the phone lies still. The offline (Mapsforge) map redraws for a compass change only when the marker's
+screen rotation or the map bearing has moved more than `PHONE_MAP_BEARING_TOLERANCE_DEGREES` (0.5°) from the
+last applied presentation, or when the marker appears or goes away (`phoneMapCompassPresentationNeedsRedraw`).
+Because the comparison is against the last applied value, a slow drift still shows once it adds up. Heading,
+smoothing and sensor rates are unchanged. Before this, a still phone redrew the whole map about 15 times a
+second.
+
 ## Phone compass trace
 
 The phone diagnostics dialog has an opt-in **Compass trace** switch, the phone counterpart of the
