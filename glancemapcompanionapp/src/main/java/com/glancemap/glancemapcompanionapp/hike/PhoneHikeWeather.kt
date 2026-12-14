@@ -60,18 +60,24 @@ internal fun phoneHikeArrivalInstant(
 internal fun PhoneHikeWeatherSample.outlookAt(
     instant: Instant,
     fallbackZone: ZoneId,
-): WeatherHourlyOutlook? {
+): WeatherHourlyOutlook? = hourInstants(fallbackZone).nearestTo(instant)
+
+/** The forecast hours with their parsed instants, in forecast order; parsing them is the costly part of a lookup. */
+private fun PhoneHikeWeatherSample.hourInstants(fallbackZone: ZoneId): List<Pair<WeatherHourlyOutlook, Instant>> {
     val zone = forecast.timeZoneId?.let { runCatching { ZoneId.of(it) }.getOrNull() } ?: fallbackZone
-    return forecast.hourly
-        .mapNotNull { hour ->
-            val time =
-                hour.timeIso8601?.let { runCatching { LocalDateTime.parse(it).atZone(zone).toInstant() }.getOrNull() }
-                    ?: return@mapNotNull null
-            hour to abs(Duration.between(time, instant).seconds)
-        }.minByOrNull { it.second }
+    return forecast.hourly.mapNotNull { hour ->
+        hour.timeIso8601
+            ?.let { runCatching { LocalDateTime.parse(it).atZone(zone).toInstant() }.getOrNull() }
+            ?.let { hour to it }
+    }
+}
+
+/** The hour nearest to [instant], the first on a tie, when it lies within 90 minutes. */
+private fun List<Pair<WeatherHourlyOutlook, Instant>>.nearestTo(instant: Instant): WeatherHourlyOutlook? =
+    map { (hour, time) -> hour to abs(Duration.between(time, instant).seconds) }
+        .minByOrNull { it.second }
         ?.takeIf { it.second <= 90L * 60L }
         ?.first
-}
 
 internal data class PhoneHikeForecastMatch(
     val sample: PhoneHikeWeatherSample,
@@ -96,9 +102,22 @@ internal class PhoneHikeForecastLookup(
         instant: Instant,
         zone: ZoneId,
     ): PhoneHikeForecastMatch? {
-        val sample = locations.minByOrNull { abs(it.first - position.distanceMeters) }?.second ?: return null
-        return sample.outlookAt(instant, zone)?.let { PhoneHikeForecastMatch(sample, it) }
+        val index = locations.indices.minByOrNull { abs(locations[it].first - position.distanceMeters) }
+        val sample = index?.let { locations[it].second } ?: return null
+        return hoursAt(index, sample, zone).nearestTo(instant)?.let { PhoneHikeForecastMatch(sample, it) }
     }
+
+    // The weather bands, summary and chart each look up hundreds of moments, so each location's hours are parsed once
+    // per zone instead of on every lookup.
+    private val parsedHours = arrayOfNulls<Pair<ZoneId, List<Pair<WeatherHourlyOutlook, Instant>>>>(locations.size)
+
+    private fun hoursAt(
+        index: Int,
+        sample: PhoneHikeWeatherSample,
+        zone: ZoneId,
+    ): List<Pair<WeatherHourlyOutlook, Instant>> =
+        parsedHours[index]?.takeIf { it.first == zone }?.second
+            ?: sample.hourInstants(zone).also { parsedHours[index] = zone to it }
 
     /**
      * The loaded forecast nearest to [position], whatever the hour; a location whose forecast failed is skipped, so a
