@@ -309,9 +309,18 @@ internal class PhoneMapPoiViewModel(
     }
 
     suspend fun deleteSource(fileName: String) {
+        val startedAtNanos = System.nanoTime()
         repository.deleteSource(fileName)
+        val deletedAtNanos = System.nanoTime()
         sourceVisibility.remove(fileName)
+        val forgottenAtNanos = System.nanoTime()
         refreshSourcesNow()
+        PhoneDebugCapture.log(
+            "PhoneMapPoi",
+            "event=source_delete_done delete_ms=${phoneMapPoiElapsedMs(startedAtNanos, deletedAtNanos)} " +
+                "visibility_ms=${phoneMapPoiElapsedMs(deletedAtNanos, forgottenAtNanos)} " +
+                "refresh_ms=${phoneMapPoiElapsedMs(forgottenAtNanos)}",
+        )
     }
 
     private fun refreshSources() {
