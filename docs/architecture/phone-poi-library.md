@@ -47,6 +47,9 @@ re-read, the place comes back and a message says so.
 Creating a place on the map works the same way: `refresh(changedFileName)` re-reads
 only `my-places.poi` (adding it in name order when it is the first place) and
 leaves the other markers on screen, so the new place appears without a rescan.
+Deleting a POI file, alone or with its Library folder, takes only that file out of the source list
+and its markers off the map (`deleteSource`); the other files are not re-read, which took several
+seconds with many region files, mostly reading their categories.
 
 My creation is always listed at the top of the tab, with an empty row that
 opens Add POI, unless a search, a folder or a section chip narrows the list.

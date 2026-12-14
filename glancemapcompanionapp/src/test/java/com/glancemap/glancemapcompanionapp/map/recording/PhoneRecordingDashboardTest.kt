@@ -26,8 +26,12 @@ class PhoneRecordingDashboardTest {
         val single = listOf(listOf("DISTANCE"))
         assertEquals(single, removePhoneDashboardPage(single, 0))
         val maximum = List(5) { listOf("DISTANCE") }
-        assertEquals(maximum, addPhoneDashboardPage(maximum))
-        assertEquals(2, addPhoneDashboardPage(single).size)
+        val hike = phoneDashboardMetricOptions(PhoneActivityProfile.HIKE)
+        assertEquals(maximum, addPhoneDashboardPage(maximum, 2, hike))
+        val added = addPhoneDashboardPage(single, 3, hike)
+        assertEquals(2, added.size)
+        assertEquals(3, added.last().size)
+        assertTrue(added.last().none { it in single.flatten() })
     }
 
     @Test
@@ -52,13 +56,15 @@ class PhoneRecordingDashboardTest {
         assertEquals(listOf("DESCENT", "DISTANCE", "ASCENT"), movePhoneDashboardMetric(rows, 0, 2, 0)[0])
         val changed = changePhoneDashboardMetric(rows, 0, 1, "TOTAL_TIME")
         assertEquals(listOf("DISTANCE", "TOTAL_TIME", "DESCENT"), changed[0])
-        assertEquals(listOf("DISTANCE", "DESCENT"), removePhoneDashboardMetric(rows, 0, 1)[0])
-        assertEquals(rows, removePhoneDashboardMetric(rows, 1, 0))
         val options = phoneDashboardMetricOptions(PhoneActivityProfile.HIKE)
-        val added = addPhoneDashboardMetric(rows, 0, options)
-        assertEquals(4, added[0].size)
-        assertFalse(added[0].last() in rows.flatten())
-        assertEquals(added, addPhoneDashboardMetric(added, 0, options))
+        // The layout picker: fewer keeps the first metrics, more adds ones not yet on the dashboard.
+        assertEquals(listOf("DISTANCE"), resizePhoneDashboardRow(rows, 0, 1, options)[0])
+        val grown = resizePhoneDashboardRow(rows, 0, 4, options)
+        assertEquals(rows[0], grown[0].take(3))
+        assertEquals(4, grown[0].size)
+        assertFalse(grown[0].last() in rows.flatten())
+        assertEquals(rows[1], grown[1])
+        assertEquals(grown, resizePhoneDashboardRow(grown, 0, 4, options))
         assertFalse(PhoneDashboardMetric.STEPS in phoneDashboardMetricOptions(PhoneActivityProfile.BIKE))
     }
 

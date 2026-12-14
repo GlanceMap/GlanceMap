@@ -308,13 +308,19 @@ internal class PhoneMapPoiViewModel(
         return renamedFileName
     }
 
+    /**
+     * Deletes a POI file and takes only it out of the list and off the map. Re-reading every other POI file
+     * afterwards, mostly their categories, made a Library folder delete take several seconds.
+     */
     suspend fun deleteSource(fileName: String) {
         val startedAtNanos = System.nanoTime()
         repository.deleteSource(fileName)
         val deletedAtNanos = System.nanoTime()
         sourceVisibility.remove(fileName)
         val forgottenAtNanos = System.nanoTime()
-        refreshSourcesNow()
+        val state = _uiState.value
+        _uiState.value = state.copy(pois = state.pois.filterNot { it.sourceId == fileName })
+        refreshSourceNow(fileName)
         PhoneDebugCapture.log(
             "PhoneMapPoi",
             "event=source_delete_done delete_ms=${phoneMapPoiElapsedMs(startedAtNanos, deletedAtNanos)} " +

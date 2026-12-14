@@ -5,7 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Back from REC settings: the REC panel when its gear opened them, General settings from the Record card. */
+/** Back from REC settings: the REC panel when its gear or the Record card opened them, else General settings. */
 class MapToolRecordingSettingsBackTest {
     @Test
     fun recordingGearOpensRecSettingsAtThePanelHeightAndBackReturnsToRec() {
@@ -27,6 +27,7 @@ class MapToolRecordingSettingsBackTest {
                 MapToolFeatureSettingsSection.GENERAL_RECORDING_DASHBOARD,
             )
         assertEquals(MapToolFeatureSettingsSection.GENERAL_RECORDING, dashboard.back().featureSettingsSection)
+        assertTrue(settings.toolPanel.showsGeneralSettingsShortcut(fullScreenPage = false))
         val back = settings.toolPanel.back()
         assertTrue(back.showsRecordingPanel())
         assertEquals(MapToolContentMode.MAIN, back.contentMode)
@@ -44,30 +45,36 @@ class MapToolRecordingSettingsBackTest {
     }
 
     @Test
-    fun recordCardSettingsKeepTheCardAndBackReturnsToTheMap() {
+    fun recordCardSettingsKeepTheCardAndBackShowsTheRecPanel() {
         val card = PhoneMapUiState(recordingStartOpen = true)
         val settings = card.openRecordingSettingsAtCurrentSize()
         assertTrue(settings.recordingStartOpen)
-        assertTrue(settings.toolPanel.returnsToRecordCard)
-        assertFalse(settings.toolPanel.returnsToRecording)
+        assertTrue(settings.toolPanel.returnsToRecording)
         assertEquals(MapTool.SETTINGS, settings.toolPanel.activeTool)
         assertEquals(MapToolFeatureSettingsSection.GENERAL_RECORDING, settings.toolPanel.featureSettingsSection)
 
-        // A REC settings sub-page goes back to REC settings first, then Back closes the panel onto the card.
+        // A REC settings sub-page goes back to REC settings first, then Back shows the REC panel under the card.
         val dashboard =
             settings.toolPanel.showFeatureSettingsSection(MapToolFeatureSettingsSection.GENERAL_RECORDING_DASHBOARD)
         assertEquals(MapToolFeatureSettingsSection.GENERAL_RECORDING, dashboard.back().featureSettingsSection)
+        assertTrue(settings.toolPanel.showsGeneralSettingsShortcut(fullScreenPage = false))
+        val general = settings.openGeneralSettingsAtCurrentSize()
+        assertEquals(MapTool.SETTINGS, general.toolPanel.activeTool)
+        assertEquals(MapToolContentMode.MAIN, general.toolPanel.contentMode)
+        assertFalse(general.toolPanel.returnsToRecording)
+
         val back = settings.onMapBack()
-        assertEquals(MapToolPanelMode.CLOSED, back.toolPanel.mode)
+        assertTrue(back.toolPanel.showsRecordingPanel())
+        assertEquals(MapToolContentMode.MAIN, back.toolPanel.contentMode)
         assertTrue(back.recordingStartOpen)
-        assertFalse(back.toolPanel.returnsToRecordCard)
+        assertFalse(back.toolPanel.returnsToRecording)
     }
 
     @Test
     fun recSettingsWithoutTheCardOrPanelStillGoBackToGeneralSettings() {
         val settings = PhoneMapUiState().openRecordingSettingsAtCurrentSize()
         assertFalse(settings.toolPanel.returnsToRecording)
-        assertFalse(settings.toolPanel.returnsToRecordCard)
+        assertFalse(settings.toolPanel.showsGeneralSettingsShortcut(fullScreenPage = false))
         assertEquals(MapToolFeatureSettingsSection.GENERAL_RECORDING, settings.toolPanel.featureSettingsSection)
 
         val back = settings.toolPanel.back()

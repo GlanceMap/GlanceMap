@@ -123,6 +123,31 @@ class PhoneMapPoiViewModelTest {
         assertEquals(listOf(alps, jura), listOf(jura).withSource("alps.poi", alps))
     }
 
+    @Test
+    fun deletingAFileDropsOnlyItAndDoesNotReReadTheOthers() =
+        runTest(dispatcher) {
+            visibility.setEnabled("jura.poi", false)
+            val viewModel = viewModel()
+            advanceUntilIdle()
+            val readsBefore = files.sourcesReads
+
+            viewModel.deleteSource("alps.poi")
+            advanceUntilIdle()
+
+            assertEquals(readsBefore, files.sourcesReads)
+            assertEquals(
+                listOf("jura.poi"),
+                viewModel.uiState.value.sources
+                    .map { it.fileName },
+            )
+            assertEquals(
+                false,
+                viewModel.uiState.value.sources
+                    .single()
+                    .isEnabled,
+            )
+        }
+
     private fun viewModel() =
         PhoneMapPoiViewModel(
             PhoneMapPoiDependencies(
@@ -190,6 +215,8 @@ class PhoneMapPoiViewModelTest {
             newName: String,
         ): String = newName
 
-        override suspend fun deleteSource(fileName: String) = Unit
+        override suspend fun deleteSource(fileName: String) {
+            fileNames -= fileName
+        }
     }
 }

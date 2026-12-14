@@ -176,7 +176,7 @@ then offers **Plan a multi-day trip**, which opens Trip Plan on its trip list to
 (`PhoneHikeEmptyState.kt`, `PhoneHikeTodayTab(onPlanMultiDayHike)`).
 
 **Plan as a trip** is a small chip at the bottom of a tab showing a whole GPX, after Send to Watch. A folder or received GPX is
-saved to the Library first, as Save does there, because a trip's days point at Library routes; a received copy
+saved to the Library first, without becoming its selected route, because a trip's days point at Library routes; a received copy
 keeps its export id, so the Library lists it once. On a trip day the bottom shows **All days** and **Done** instead;
 All days opens that trip's Trip tab with all its days. The Plan as a trip
 dialog asks for the name (the route title), the hiking days (about seven planned hours each to start, 1 to 30),

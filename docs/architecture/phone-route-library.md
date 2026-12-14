@@ -75,8 +75,8 @@ folders and offline maps) uses `libraryRowContent`: at least 52 dp tall with
 
 ## Filter chips
 
-The chips read, left to right: the on-map counter, Planned, Recorded, Hike, Bike, the
-on-watch count and, where trips exist, Trips. Each one toggles. While any file chip is
+The chips read, left to right: the on-map counter, the on-watch count, Planned, Recorded, Hike,
+Bike and, where trips exist, Trips. Each one toggles. While any file chip is
 on (on map, planned/recorded, hike/bike or on watch), the list shows every matching route from every
 folder, whichever folder is open, and folder rows step aside. A search keeps its own
 rule: the open folder and its subfolders. The on-map chip stands alone: turning it on

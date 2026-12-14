@@ -142,12 +142,19 @@ class RouteLibraryRepository(
         sourceExportId: String?,
     ): RouteLibraryUiState = importRoute(uri, displayNameFor(uri), isRecording, sourceExportId)
 
-    /** Adds a GPX opened from another app; [select] false keeps the selection, so the track stays hidden. */
+    /**
+     * Adds a GPX opened from another app or picked for a trip; [select] false keeps the selection, so the track
+     * stays hidden and the Activity does not take it as Today's hike.
+     */
     internal suspend fun importOpenedRoute(
         uri: Uri,
-        displayName: String,
+        displayName: String = displayNameFor(uri),
         select: Boolean,
-    ): RouteLibraryRoute = importRoute(uri, displayName, select = select).routes.first()
+        sourceExportId: String? = null,
+    ): RouteLibraryRoute {
+        val imported = importRoute(uri, displayName, sourceExportId = sourceExportId, select = select)
+        return imported.routes.first()
+    }
 
     /** The stored route with exactly this file content, so opening the same GPX again is recognised. */
     internal suspend fun findRouteByContent(bytes: ByteArray): RouteLibraryRoute? =

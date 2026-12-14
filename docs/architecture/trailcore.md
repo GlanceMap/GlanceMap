@@ -120,11 +120,14 @@ phone UI calls them rows. Default rows lead with active time, distance and ascen
 heart rate and cadence, which the phone cannot measure. A row lays out by its metric count: one
 metric large, two or three across, four as two by two. "Show" chooses all rows stacked or one row
 at a time with a pager. Rows and their metrics are reordered by dragging in General › REC
-settings, which also resets them to the defaults. Unsupported readings display a dash; dashboard
+settings, which also resets them to the defaults. An open row shows layout tiles (1, 2, 3, 2 × 2)
+that set its metric count: fewer keeps its first metrics, more adds metrics not yet on the dashboard
+(`resizePhoneDashboardRow`). Add row asks for the new row's layout first, shows the metrics it
+starts with, and opens it; closed rows show only their small layout sketch. Unsupported readings display a dash; dashboard
 selection does not change recording, sensor-source or GPX calculations.
 The REC panel shows only the dashboard: its header holds the status chip, the hike/bike chip
 (locked while recording), pause/resume, stop and a gear that opens General › REC settings at the
-panel's current height; Back from there returns to the REC panel. When the REC panel is closed during a recording or pause, a pale chip
+panel's current height; Back from there returns to the REC panel, and the header's General settings shortcut opens General settings. When the REC panel is closed during a recording or pause, a pale chip
 (`PhoneRecordingMapChip.kt`) sits at the bottom right of the map: a green button that pauses or
 resumes at once, a red stop button beside it that opens the same save recap as the panel's stop, and the
 elapsed time, dimmed while paused. Tapping the time opens the panel. Its buttons are 32 dp circles in 36 dp touch

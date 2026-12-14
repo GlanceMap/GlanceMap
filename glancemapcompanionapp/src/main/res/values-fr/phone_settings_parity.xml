@@ -10,8 +10,16 @@
     <string name="phone_rec_dashboard_page">Ligne %1$d sur %2$d</string>
     <string name="phone_rec_dashboard_all">Toutes les lignes</string>
     <string name="phone_rec_dashboard_add">Ajouter une ligne</string>
-    <string name="phone_rec_dashboard_delete">Supprimer cette ligne</string>
     <string name="phone_rec_dashboard_add_metric">Ajouter une mesure</string>
+    <string name="phone_rec_dashboard_layout">Disposition</string>
+    <string name="phone_rec_dashboard_new_row">Nouvelle ligne</string>
+    <string name="phone_rec_dashboard_new_row_hint">Choisissez combien de mesures la ligne affiche.</string>
+    <string name="phone_rec_dashboard_starts_with">Commence par : %1$s</string>
+    <plurals name="phone_rec_dashboard_layout_metrics">
+        <item quantity="one">%d mesure</item>
+        <item quantity="other">%d mesures</item>
+    </plurals>
+    <string name="phone_rec_dashboard_delete">Supprimer cette ligne</string>
     <string name="phone_guidance_dashboard_summary">Pages et mesures</string>
     <string name="phone_guidance_dashboard_page">Page %1$d sur %2$d</string>
     <string name="phone_guidance_dashboard_add">Ajouter une page au tableau de bord</string>
@@ -19,7 +27,6 @@
     <string name="phone_guidance_dashboard_slot">Mesure %1$d</string>
     <string name="phone_rec_dashboard_move_down">Descendre</string>
     <string name="phone_rec_dashboard_move_up">Monter</string>
-    <string name="phone_rec_dashboard_remove_metric">Retirer la mesure</string>
     <string name="phone_rec_dashboard_limits">Jusqu’à 5 lignes de 1 à 4 mesures. Moins de mesures affichent des chiffres plus grands.</string>
     <string name="phone_rec_dashboard_reset">Rétablir par défaut</string>
     <string name="phone_rec_dashboard_show">Afficher</string>

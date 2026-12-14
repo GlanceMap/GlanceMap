@@ -16,11 +16,11 @@ class PhoneLibraryGpxChipsTest {
         assertEquals(
             listOf(
                 PhoneLibraryGpxChip.OnMap,
+                PhoneLibraryGpxChip.OnWatch,
                 PhoneLibraryGpxChip.Kind(PhoneLibraryGpxKind.ROUTE),
                 PhoneLibraryGpxChip.Kind(PhoneLibraryGpxKind.RECORDING),
                 PhoneLibraryGpxChip.Activity(PhoneLibraryActivity.HIKE),
                 PhoneLibraryGpxChip.Activity(PhoneLibraryActivity.BIKE),
-                PhoneLibraryGpxChip.OnWatch,
                 PhoneLibraryGpxChip.Trips,
             ),
             chips,

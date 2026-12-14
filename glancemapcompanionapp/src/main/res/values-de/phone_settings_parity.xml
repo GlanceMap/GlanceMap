@@ -10,8 +10,16 @@
     <string name="phone_rec_dashboard_page">Zeile %1$d von %2$d</string>
     <string name="phone_rec_dashboard_all">Alle Zeilen</string>
     <string name="phone_rec_dashboard_add">Zeile hinzufügen</string>
-    <string name="phone_rec_dashboard_delete">Diese Zeile löschen</string>
     <string name="phone_rec_dashboard_add_metric">Messwert hinzufügen</string>
+    <string name="phone_rec_dashboard_layout">Layout</string>
+    <string name="phone_rec_dashboard_new_row">Neue Zeile</string>
+    <string name="phone_rec_dashboard_new_row_hint">Wähle, wie viele Messwerte die Zeile zeigt.</string>
+    <string name="phone_rec_dashboard_starts_with">Beginnt mit: %1$s</string>
+    <plurals name="phone_rec_dashboard_layout_metrics">
+        <item quantity="one">%d Messwert</item>
+        <item quantity="other">%d Messwerte</item>
+    </plurals>
+    <string name="phone_rec_dashboard_delete">Diese Zeile löschen</string>
     <string name="phone_guidance_dashboard_summary">Seiten und Messwerte</string>
     <string name="phone_guidance_dashboard_page">Seite %1$d von %2$d</string>
     <string name="phone_guidance_dashboard_add">Dashboard-Seite hinzufügen</string>
@@ -19,7 +27,6 @@
     <string name="phone_guidance_dashboard_slot">Messwert %1$d</string>
     <string name="phone_rec_dashboard_move_down">Nach unten</string>
     <string name="phone_rec_dashboard_move_up">Nach oben</string>
-    <string name="phone_rec_dashboard_remove_metric">Messwert entfernen</string>
     <string name="phone_rec_dashboard_limits">Bis zu 5 Zeilen mit 1 bis 4 Messwerten. Weniger Messwerte zeigen größere Zahlen.</string>
     <string name="phone_rec_dashboard_reset">Auf Standard zurücksetzen</string>
     <string name="phone_rec_dashboard_show">Anzeigen</string>
