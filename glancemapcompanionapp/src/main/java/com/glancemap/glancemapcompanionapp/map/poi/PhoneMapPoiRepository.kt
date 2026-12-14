@@ -2,6 +2,7 @@ package com.glancemap.glancemapcompanionapp.map.poi
 
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
+import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
 import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorage
 import com.glancemap.glancemapcompanionapp.refuges.PoiSqlitePoint
 import com.glancemap.glancemapcompanionapp.refuges.PoiSqliteViewport
@@ -96,7 +97,12 @@ internal class PhoneMapPoiRepository(
         oneByOne: PhoneMapPoiOneByOne,
     ): List<PhoneMapPoiSource> =
         withContext(Dispatchers.IO) {
-            poiSourceFiles().map { file -> readSource(file, disabledSourceFileNames, disabledCategoryIds, oneByOne) }
+            val timing = PhoneMapPoiSourceReadTiming()
+            val files = poiSourceFiles()
+            files
+                .map { file ->
+                    timing.file { readSource(file, disabledSourceFileNames, disabledCategoryIds, oneByOne, timing) }
+                }.also { timing.log(files.size) }
         }
 
     override suspend fun source(
@@ -147,7 +153,16 @@ internal class PhoneMapPoiRepository(
         }
 
     override suspend fun deleteSource(fileName: String) {
-        phoneMapPoiFileNameLock.withLock { withContext(Dispatchers.IO) { deleteSourceFile(fileName) } }
+        val requestedAtNanos = System.nanoTime()
+        phoneMapPoiFileNameLock.withLock {
+            val lockedAtNanos = System.nanoTime()
+            withContext(Dispatchers.IO) { deleteSourceFile(fileName) }
+            PhoneDebugCapture.log(
+                "PhoneMapPoi",
+                "event=source_delete lock_wait_ms=${phoneMapPoiElapsedMs(requestedAtNanos, lockedAtNanos)} " +
+                    "delete_ms=${phoneMapPoiElapsedMs(lockedAtNanos)}",
+            )
+        }
     }
 
     /** Deletes [fileName] for a caller that already holds [phoneMapPoiFileNameLock]. */
@@ -254,22 +269,25 @@ private fun readSource(
     disabledSourceFileNames: Set<String>,
     disabledCategoryIds: Map<String, Set<Int>>,
     oneByOne: PhoneMapPoiOneByOne,
+    timing: PhoneMapPoiSourceReadTiming = PhoneMapPoiSourceReadTiming(),
 ): PhoneMapPoiSource {
-    val isReadable = isPhoneMapPoiFileValid(file)
+    val isReadable = timing.validate { isPhoneMapPoiFileValid(file) }
     return PhoneMapPoiSource(
         fileName = file.name,
         isReadable = isReadable,
         isEnabled = file.name !in disabledSourceFileNames,
-        poiCount = file.takeIf { isReadable }?.let(::readPoiPointCount),
+        poiCount = timing.count { file.takeIf { isReadable }?.let(::readPoiPointCount) },
         categories =
-            if (isReadable) {
-                runCatching { readPoiSqliteCategories(file) }.getOrDefault(emptyList())
-            } else {
-                emptyList()
+            timing.categories {
+                if (isReadable) {
+                    runCatching { readPoiSqliteCategories(file) }.getOrDefault(emptyList())
+                } else {
+                    emptyList()
+                }
             },
         disabledCategoryIds = disabledCategoryIds[file.name].orEmpty(),
-        hiddenPois = filedPois(file, isReadable, oneByOne.hidden[file.name].orEmpty()),
-        shownPois = filedPois(file, isReadable, oneByOne.shown[file.name].orEmpty()),
+        hiddenPois = timing.filed { filedPois(file, isReadable, oneByOne.hidden[file.name].orEmpty()) },
+        shownPois = timing.filed { filedPois(file, isReadable, oneByOne.shown[file.name].orEmpty()) },
     )
 }
 

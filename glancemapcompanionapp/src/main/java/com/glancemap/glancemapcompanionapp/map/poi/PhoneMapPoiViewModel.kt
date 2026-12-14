@@ -313,11 +313,20 @@ internal class PhoneMapPoiViewModel(
      * afterwards, mostly their categories, made a Library folder delete take several seconds.
      */
     suspend fun deleteSource(fileName: String) {
+        val startedAtNanos = System.nanoTime()
         repository.deleteSource(fileName)
+        val deletedAtNanos = System.nanoTime()
         sourceVisibility.remove(fileName)
+        val forgottenAtNanos = System.nanoTime()
         val state = _uiState.value
         _uiState.value = state.copy(pois = state.pois.filterNot { it.sourceId == fileName })
         refreshSourceNow(fileName)
+        PhoneDebugCapture.log(
+            "PhoneMapPoi",
+            "event=source_delete_done delete_ms=${phoneMapPoiElapsedMs(startedAtNanos, deletedAtNanos)} " +
+                "visibility_ms=${phoneMapPoiElapsedMs(deletedAtNanos, forgottenAtNanos)} " +
+                "refresh_ms=${phoneMapPoiElapsedMs(forgottenAtNanos)}",
+        )
     }
 
     private fun refreshSources() {

@@ -120,6 +120,10 @@ mode is off:
 - `[PhoneAction] event=action name=… duration_ms=… result=ok|failed|cancelled`: rename and delete of maps,
   GPX, POI files and routes, folder create, rename, delete and move, bulk folder deletes, and trip changes,
   from start to saved and refreshed. Names are fixed tokens, never the item's name.
+- `[PhoneMapPoi] event=source_delete lock_wait_ms=… delete_ms=…`, `event=source_delete_done delete_ms=…
+  visibility_ms=… refresh_ms=…` and `event=sources_read files=… duration_ms=… validate_ms=… count_ms=…
+  categories_ms=… filed_ms=… slowest_file_ms=…`: where a POI file delete spends its time, from waiting for the
+  POI file-name lock to re-reading every remaining POI file. Counts and durations only, never a file name.
 
 ## Battery-only capture
 
