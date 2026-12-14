@@ -14,13 +14,27 @@
 
     <string name="hike_alert_after_sunset">Termina después de la puesta de sol (%1$s)</string>
 
-    <string name="hike_alert_cold">Sensación de %1$s · %2$s · %3$s</string>
+    <string name="hike_alert_cold">Con el viento se sienten %1$s · %2$s · %3$s</string>
 
-    <string name="hike_alert_gusts">Ráfagas de hasta %1$s · %2$s · %3$s</string>
+    <string name="hike_alert_gusts">Ráfagas de hasta %1$s, cuesta mantener el equilibrio en zonas expuestas · %2$s · %3$s</string>
 
     <string name="hike_alert_low_daylight">Solo quedan %1$d min de luz en la llegada (puesta de sol %2$s)</string>
 
     <string name="hike_alert_wet">%1$s probable %2$s–%3$s · %4$s–%5$s</string>
+    <string name="hike_alert_wet_possible">%1$s posible %2$s–%3$s · %4$s–%5$s</string>
+    <string name="hike_alert_storms_possible">Tormentas posibles %1$s–%2$s, planea estar fuera de zonas expuestas</string>
+    <string name="hike_alert_storms_likely">Tormentas probables %1$s–%2$s, planea estar fuera de zonas expuestas</string>
+    <string name="hike_alert_ridge_wind">Viento de %1$s en crestas expuestas, avance penoso · %2$s · %3$s</string>
+    <plurals name="hike_forecast_lead_coarse">
+        <item quantity="one">Dentro de %1$d día: pasos de 3 horas, menos fiable</item>
+        <item quantity="many">Dentro de %1$d días: pasos de 3 horas, menos fiable</item>
+        <item quantity="other">Dentro de %1$d días: pasos de 3 horas, menos fiable</item>
+    </plurals>
+    <plurals name="hike_forecast_lead_trend">
+        <item quantity="one">Dentro de %1$d día: solo una tendencia, vuelve a mirar más cerca del día</item>
+        <item quantity="many">Dentro de %1$d días: solo una tendencia, vuelve a mirar más cerca del día</item>
+        <item quantity="other">Dentro de %1$d días: solo una tendencia, vuelve a mirar más cerca del día</item>
+    </plurals>
 
     <string name="hike_arrive_chip">Llegada %1$s</string>
     <string name="hike_arrive_next_day">Llegada %1$s al día siguiente</string>

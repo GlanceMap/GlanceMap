@@ -7,6 +7,7 @@ import com.glancemap.glancemapcompanionapp.weather.WeatherHourlyOutlook
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.LocalDate
 
 class TripDayWeatherHoursTest {
     @Test
@@ -69,4 +70,34 @@ class TripDayWeatherHoursTest {
     private companion object {
         val LOCATION = WeatherForecastLocation(47.4, 11.1, null, "Day 3")
     }
+
+    @Test
+    fun `further ahead the hour row keeps every third and then every sixth hour`() {
+        val today = LocalDate.parse("2026-12-14")
+        val hours = { date: String -> (0..23).map { hour(date, it) } }
+        assertEquals(24, hours("2026-12-15").coarserFurtherAhead(today).size)
+        assertEquals(listOf(0, 3, 6, 9, 12, 15, 18, 21), hours("2026-12-17").coarserFurtherAhead(today).map(::hourOf))
+        assertEquals(listOf(0, 6, 12, 18), hours("2026-12-20").coarserFurtherAhead(today).map(::hourOf))
+        assertEquals(listOf(7), listOf(hour("2026-12-20", 7)).coarserFurtherAhead(today).map(::hourOf))
+    }
+
+    private fun hour(
+        date: String,
+        hour: Int,
+    ) = WeatherHourlyOutlook(
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        "%sT%02d:00".format(date, hour),
+    )
+
+    private fun hourOf(outlook: WeatherHourlyOutlook): Int =
+        outlook.timeIso8601!!
+            .substringAfter('T')
+            .take(2)
+            .toInt()
 }

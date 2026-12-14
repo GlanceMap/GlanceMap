@@ -17,8 +17,22 @@
     <string name="hike_arrive_next_day">Arrivée %1$s le lendemain</string>
     <string name="hike_arrive_days_later">Arrivée %1$s, %2$d jours plus tard</string>
     <string name="hike_alert_wet">%1$s probable %2$s–%3$s · %4$s–%5$s</string>
-    <string name="hike_alert_gusts">Rafales jusqu’à %1$s · %2$s · %3$s</string>
-    <string name="hike_alert_cold">Ressenti %1$s · %2$s · %3$s</string>
+    <string name="hike_alert_wet_possible">%1$s possible %2$s–%3$s · %4$s–%5$s</string>
+    <string name="hike_alert_storms_possible">Orages possibles %1$s–%2$s, prévoir d’avoir quitté le terrain exposé</string>
+    <string name="hike_alert_storms_likely">Orages probables %1$s–%2$s, prévoir d’avoir quitté le terrain exposé</string>
+    <string name="hike_alert_ridge_wind">Vent de %1$s sur les crêtes exposées, marche pénible · %2$s · %3$s</string>
+    <plurals name="hike_forecast_lead_coarse">
+        <item quantity="one">Dans %1$d jour : pas de 3 heures, moins fiable</item>
+        <item quantity="many">Dans %1$d jours : pas de 3 heures, moins fiable</item>
+        <item quantity="other">Dans %1$d jours : pas de 3 heures, moins fiable</item>
+    </plurals>
+    <plurals name="hike_forecast_lead_trend">
+        <item quantity="one">Dans %1$d jour : simple tendance, revérifier plus près du jour</item>
+        <item quantity="many">Dans %1$d jours : simple tendance, revérifier plus près du jour</item>
+        <item quantity="other">Dans %1$d jours : simple tendance, revérifier plus près du jour</item>
+    </plurals>
+    <string name="hike_alert_gusts">Rafales jusqu’à %1$s, équilibre précaire en terrain exposé · %2$s · %3$s</string>
+    <string name="hike_alert_cold">Ressenti jusqu’à %1$s dans le vent · %2$s · %3$s</string>
     <string name="hike_alert_after_sunset">Fin après le coucher du soleil (%1$s)</string>
     <string name="hike_feels_like">ressenti %1$s</string>
     <string name="hike_weather_gust_only">Rafales %1$s</string>

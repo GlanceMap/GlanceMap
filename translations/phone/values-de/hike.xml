@@ -28,11 +28,11 @@
 
 
 
-    <string name="hike_alert_cold">Gefühlt %1$s · %2$s · %3$s</string>
+    <string name="hike_alert_cold">Fühlt sich im Wind an wie %1$s · %2$s · %3$s</string>
 
 
 
-    <string name="hike_alert_gusts">Böen bis zu %1$s · %2$s · %3$s</string>
+    <string name="hike_alert_gusts">Böen bis zu %1$s, unsicherer Stand im freien Gelände · %2$s · %3$s</string>
 
 
 
@@ -41,6 +41,18 @@
 
 
     <string name="hike_alert_wet">%1$s wahrscheinlich %2$s–%3$s · %4$s–%5$s</string>
+    <string name="hike_alert_wet_possible">%1$s möglich %2$s–%3$s · %4$s–%5$s</string>
+    <string name="hike_alert_storms_possible">Gewitter möglich %1$s–%2$s, dann nicht im freien Gelände sein</string>
+    <string name="hike_alert_storms_likely">Gewitter wahrscheinlich %1$s–%2$s, dann nicht im freien Gelände sein</string>
+    <string name="hike_alert_ridge_wind">Wind %1$s auf freien Graten, mühsames Gehen · %2$s · %3$s</string>
+    <plurals name="hike_forecast_lead_coarse">
+        <item quantity="one">%1$d Tag voraus: 3-Stunden-Schritte, weniger verlässlich</item>
+        <item quantity="other">%1$d Tage voraus: 3-Stunden-Schritte, weniger verlässlich</item>
+    </plurals>
+    <plurals name="hike_forecast_lead_trend">
+        <item quantity="one">%1$d Tag voraus: nur ein Trend, näher am Tag erneut prüfen</item>
+        <item quantity="other">%1$d Tage voraus: nur ein Trend, näher am Tag erneut prüfen</item>
+    </plurals>
 
 
 

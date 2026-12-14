@@ -17,8 +17,20 @@
     <string name="hike_arrive_next_day">Arrive %1$s next day</string>
     <string name="hike_arrive_days_later">Arrive %1$s, %2$d days later</string>
     <string name="hike_alert_wet">%1$s likely %2$s–%3$s · %4$s–%5$s</string>
-    <string name="hike_alert_gusts">Gusts up to %1$s · %2$s · %3$s</string>
-    <string name="hike_alert_cold">Feels like %1$s · %2$s · %3$s</string>
+    <string name="hike_alert_wet_possible">%1$s possible %2$s–%3$s · %4$s–%5$s</string>
+    <string name="hike_alert_storms_possible">Storms possible %1$s–%2$s, plan to be off exposed ground</string>
+    <string name="hike_alert_storms_likely">Storms likely %1$s–%2$s, plan to be off exposed ground</string>
+    <string name="hike_alert_ridge_wind">Wind %1$s on exposed ridges, hard going · %2$s · %3$s</string>
+    <plurals name="hike_forecast_lead_coarse">
+        <item quantity="one">%1$d day ahead: 3-hour steps, less reliable</item>
+        <item quantity="other">%1$d days ahead: 3-hour steps, less reliable</item>
+    </plurals>
+    <plurals name="hike_forecast_lead_trend">
+        <item quantity="one">%1$d day ahead: a trend only, check again nearer the day</item>
+        <item quantity="other">%1$d days ahead: a trend only, check again nearer the day</item>
+    </plurals>
+    <string name="hike_alert_gusts">Gusts up to %1$s, unsteady on exposed ground · %2$s · %3$s</string>
+    <string name="hike_alert_cold">Feels as cold as %1$s in the wind · %2$s · %3$s</string>
     <string name="hike_alert_after_sunset">Finishes after sunset (%1$s)</string>
     <string name="hike_feels_like">feels %1$s</string>
     <string name="hike_weather_gust_only">Gusts %1$s</string>

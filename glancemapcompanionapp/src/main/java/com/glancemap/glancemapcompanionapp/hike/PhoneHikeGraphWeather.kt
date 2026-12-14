@@ -103,8 +103,9 @@ internal class PhoneHikeFreezingLines(
 )
 
 /**
- * Freezing level as one dashed line across the profile, where it lies within the route's elevations. Where it is
- * above or below them, the stretch's start is returned instead, so a marker can say so rather than leave a gap that
+ * Freezing level as one dashed line across the profile, where it lies within the route's elevations, over a faint
+ * band [PHONE_HIKE_SNOW_BAND_METERS] deep below it where snow is possible. Where the line is above or below the
+ * route's elevations, the stretch's start is returned instead, so a marker can say so rather than leave a gap that
  * looks like missing data.
  */
 internal fun DrawScope.drawPhoneHikeFreezingLevel(
@@ -113,6 +114,7 @@ internal fun DrawScope.drawPhoneHikeFreezingLevel(
     color: Color,
 ): PhoneHikeFreezingLines? {
     val range = frame.elevationRange ?: return null
+    drawPhoneHikeSnowBand(chart, frame, range, color)
     val dashed = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx()))
     var first: Pair<Offset, Double>? = null
     val outside = mutableListOf<Pair<Float, Boolean>>()

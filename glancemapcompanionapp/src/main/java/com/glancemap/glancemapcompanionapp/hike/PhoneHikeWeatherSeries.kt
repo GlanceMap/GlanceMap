@@ -1,6 +1,8 @@
 package com.glancemap.glancemapcompanionapp.hike
 
 import com.glancemap.glancemapcompanionapp.weather.WeatherHourlyOutlook
+import com.glancemap.glancemapcompanionapp.weather.weatherDetailStepHours
+import java.time.Duration
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -18,6 +20,8 @@ internal data class PhoneHikeWeatherStep(
     val meters: Double,
     val sample: PhoneHikeWeatherSample?,
     val outlook: WeatherHourlyOutlook?,
+    /** The trail's height at this moment, when the GPX has heights. */
+    val elevationMeters: Double? = null,
 )
 
 /**
@@ -36,7 +40,7 @@ internal fun phoneHikeWeatherSteps(
         val seconds = timeline.totalSeconds * index / count
         val position = timeline.atSeconds(seconds)
         val match = lookup.at(position, departure.plusSeconds(seconds.toLong()), zone)
-        PhoneHikeWeatherStep(seconds, position.distanceMeters, match?.sample, match?.outlook)
+        PhoneHikeWeatherStep(seconds, position.distanceMeters, match?.sample, match?.outlook, position.elevationMeters)
     }
 }
 
@@ -174,8 +178,9 @@ internal data class PhoneHikeHourMark(
 )
 
 /**
- * Whole local hours inside the planned hike, thinned to at most [maxMarks] so icons never crowd.
- * A hike shorter than an hour gets one mark at its midpoint.
+ * Whole local hours inside the planned hike, thinned to at most [maxMarks] so icons never crowd. Further ahead
+ * than two days only every third hour shows, and beyond five days every sixth ([weatherDetailStepHours]).
+ * A hike shorter than an hour, or than that step, gets one mark at its midpoint.
  */
 internal fun phoneHikeHourMarks(
     timeline: PhoneHikeTimeline,
@@ -187,10 +192,12 @@ internal fun phoneHikeHourMarks(
     if (timeline.totalSeconds <= 0.0) return emptyList()
     val finish = departure.plusSeconds(timeline.totalSeconds.toLong())
     val startHour = departure.atZone(zone).truncatedTo(ChronoUnit.HOURS).toInstant()
+    val every = weatherDetailStepHours(Duration.between(Instant.now(), departure).toDays())
     val hours =
         generateSequence(if (startHour < departure) startHour.plus(1, ChronoUnit.HOURS) else startHour) {
             it.plus(1, ChronoUnit.HOURS)
         }.takeWhile { it <= finish }
+            .filter { it.atZone(zone).hour % every == 0 }
             .toList()
             .ifEmpty { listOf(departure.plusSeconds((timeline.totalSeconds / 2).toLong())) }
     val stride = ceil(hours.size / maxMarks.toDouble()).toInt().coerceAtLeast(1)

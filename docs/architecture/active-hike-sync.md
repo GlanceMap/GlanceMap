@@ -329,7 +329,10 @@ route files.
   (`TripDayWeatherSummary.kt` folds the samples). Under the line, one row that scrolls sideways shows each
   hour from the planned start hour to one hour past the planned arrival as the weather screen's hourly row shows it (time, sky,
   temperature, wind and a notable rain chance, with the same `WeatherHourTile`), each from the
-  point the hiker is planned to be nearest to then (`TripDayWeatherHours`); a day without planned times
+  point the hiker is planned to be nearest to then (`TripDayWeatherHours`). A day two or more days ahead shows only
+  every third hour, and from five days every sixth (`coarserFurtherAhead`), as the Activity graph does; the line's
+  numbers still use every hour. A sample's planned-time forecast reads rain, gusts and the weather code from the
+  hour it falls in (`hourlyOutlookNear`, see todays-hike-weather.md); a day without planned times
   has no row, and while a day reloads its last hours stay. The row is closed by default, so forecasts
   loading while days are swiped never move the sheet; once the hiker opens it, it stays open for every
   day and across restarts until closed again (`TripDayWeatherHoursPreference`, kept in General settings'

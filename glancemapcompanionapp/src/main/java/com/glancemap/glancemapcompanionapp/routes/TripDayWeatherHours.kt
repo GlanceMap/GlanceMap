@@ -20,7 +20,9 @@ import com.glancemap.glancemapcompanionapp.weather.WeatherForecast
 import com.glancemap.glancemapcompanionapp.weather.WeatherHourTile
 import com.glancemap.glancemapcompanionapp.weather.WeatherHourlyOutlook
 import com.glancemap.glancemapcompanionapp.weather.toHourTile
+import com.glancemap.glancemapcompanionapp.weather.weatherDetailStepHours
 import java.time.Duration
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.temporal.ChronoUnit
 import kotlin.math.abs
@@ -57,6 +59,23 @@ private fun WeatherForecast.outlookAt(hour: LocalDateTime): WeatherHourlyOutlook
     }
 
 /**
+ * Every hour for the next two days, then only every third, and beyond five days every sixth
+ * ([weatherDetailStepHours]), so a day far ahead does not look more certain than it is. A day with no such hour
+ * keeps its first.
+ */
+internal fun List<WeatherHourlyOutlook>.coarserFurtherAhead(
+    today: LocalDate = LocalDate.now(),
+): List<WeatherHourlyOutlook> {
+    val kept =
+        filter { outlook ->
+            val time =
+                outlook.timeIso8601?.let { runCatching { LocalDateTime.parse(it) }.getOrNull() } ?: return@filter true
+            time.hour % weatherDetailStepHours(ChronoUnit.DAYS.between(today, time.toLocalDate())) == 0
+        }
+    return kept.ifEmpty { take(1) }
+}
+
+/**
  * The day's hours on one row that scrolls sideways, as on the weather screen: time, sky, temperature, wind
  * and a notable rain chance. While the day loads or reloads, the last hours stay or, for a day with none yet, the
  * row's last height ([TripDayWeatherHoursToggle.rowHeightPx]) is kept empty, so the sheet does not jump.
@@ -67,7 +86,7 @@ internal fun TripDayWeatherHours(
     weather: TripDayWeatherUiState?,
     toggle: TripDayWeatherHoursToggle,
 ) {
-    val hours = remember(weather) { tripDayWeatherHours(weather) }
+    val hours = remember(weather) { tripDayWeatherHours(weather).coarserFurtherAhead() }
     var last by remember(dayId) { mutableStateOf(emptyList<WeatherHourlyOutlook>()) }
     LaunchedEffect(hours) { if (hours.isNotEmpty()) last = hours }
     val waiting = weather == null || weather.isLoading

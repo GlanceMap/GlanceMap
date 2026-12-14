@@ -44,7 +44,11 @@ walk it shows none. Start and arrival are in the header, and the cursor line rea
 Settings → General → Weather → **Freezing level on graphs** (off by default, `WeatherSourcePreferences`). Its label
 goes under the line when the line is near the top, so the highest-point label and the edge never hide it; where the
 level is above the route's heights a "0 °C ↑" marker sits at the top edge, and where it is below a "0 °C ↓" marker at
-the bottom edge, so the gaps do not read as missing data. Hours
+the bottom edge, so the gaps do not read as missing data. A faint band 400 m deep under the line
+(`PHONE_HIKE_SNOW_BAND_METERS`) shows where snow is possible: the snow line is commonly 200–400 m below the 0 °C
+level (MeteoSwiss), lower in dry air. On the walk the top row's icons are hourly for a start under two days away,
+every third hour up to five days, then every sixth (`weatherDetailStepHours`), and a line above the warnings says so
+("4 days ahead: 3-hour steps, less reliable"; from day five "a trend only"). Hours
 after sunset are shaded deep navy from the distance reached at sunset, and a sunset during the activity gets an
 orange full-height line with its time in orange on the bottom axis when it does not cover a distance. A route opened from the Library (recordings included) starts now when it has no
 start or one on a day already over; a start later today or on a future day is kept, and a trip day keeps
@@ -66,8 +70,10 @@ map marker and an in-memory planned time, so a pause can be inspected without mo
 Changing departure shifts the timeline against the already-loaded forecasts without a request.
 Date and zone handling reuse the saved schedule and forecast time zone fallback.
 
-Weather is explicitly requested at the start, midpoint, finish and checkpoint positions, up to
-eight locations with at most two requests at once (`PhoneHikeWeatherSample.kt`); a location that fails is
+Weather is explicitly requested at the start, the finish, the highest and the lowest point (each left out when it is
+within 250 m of the start or finish), then the midpoint and checkpoints spread evenly in the room left, up to
+eight locations (`phoneHikeWeatherPositions`), with at most two requests at once (`PhoneHikeWeatherSample.kt`).
+The high point is where cold, wind and snow matter most, so it is never thinned away. A location that fails is
 left out and the forecast is marked partial. Each location uses the existing 30-minute
 cache and stale fallback. When a tab's route shows and it has no forecasts yet, the forecasts already saved
 near those locations fill it without any request (`savedPhoneHikeWeatherSamples`), so a trip day whose weather
@@ -76,12 +82,24 @@ was downloaded in its plan shows it as soon as it opens; older than 30 minutes, 
 (`SAVED_NEAR_MAX_METERS`, `SAVED_NEAR_MAX_ELEVATION_METERS`), because a trip day samples the nearest GPX point
 and the Activity a point between two. One preview reads the saved history once for all its locations
 (`savedNearReader`), not once per location. A trip day opened in its plan likewise uses a fresh forecast saved nearby,
-from the Activity say, before asking the network; its refresh button always asks. The visualization uses the nearest expected route sample and nearest
-hourly forecast, as an approximation, not spatial or temporal interpolation. A missing sample,
+from the Activity say, before asking the network; its refresh button always asks. The visualization uses the nearest expected route sample, never a blend of two:
+showers are patchy and a model cell is 1–13 km wide, so averaging places or hours would smear a shower into
+drizzle. Each value comes from the hour it describes (`weatherOutlookAt`, shared with trip days): temperature,
+wind, cloud, visibility, freezing level and the 700 hPa values are the model's at their stamp, so the nearest stamp
+within 90 minutes is used; rain, snowfall, rain chance, gusts and the weather code describe the hour *before*
+their stamp, so a moment at 13:20 reads them from the 14:00 hour (13:00–14:00). Only the temperature and feels-like
+are then moved to the trail's height at that moment from the forecast's own height, at Open-Meteo's 0.65 °C per
+100 m (`atTrailHeight`), so a summit between two forecast places reads colder than either; rain, wind and the
+freezing level are not height-corrected, and valley inversions are not modelled. A missing sample,
 missing condition, or uncovered forecast time produces an uncolored region. Colored regions and
 condition-change markers are approximate and do not imply a precise boundary. The textual weather
-and freshness state remain available. The warnings card flags the first wet stretch, gusts of at least 50 km/h, feels-like
-temperatures at or below 0 °C, a finish after sunset, and a finish with under 60 minutes of daylight
+and freshness state remain available. The warnings card flags, as effects on the walker rather than verdicts:
+a storm window, whole hours from the first to the last moment with a medium or high storm risk (a storm code, or
+CAPE of at least 300 J/kg; "likely" from a storm code or 1000 J/kg), because storm timing is only known to within
+hours; the first wet stretch, "possible" below a 40 % rain chance and "likely" otherwise; wind of at least 50 km/h
+on exposed ridges, read from the 700 hPa level (about 3000 m) where the trail comes within 1000 m of it, since the
+10 m wind under-reads ridges; gusts of at least 50 km/h ("unsteady on exposed ground"); feels-like
+temperatures at or below 0 °C ("in the wind"); a finish after sunset; and a finish with under 60 minutes of daylight
 left (`PhoneHikeWeatherAlerts.kt`). The route numbers' daylight left is counted to sunset from the finish, or from
 sunrise when the hike finishes before it, and is hidden after sunset (`phoneHikeDaylightMinutes`). "Find best start" scores a start every 30 minutes inside the
 hiker's start window for up to three days from the already loaded forecasts and lists the best of each day
@@ -99,7 +117,7 @@ page, `GENERAL_TURN_BY_TURN`), whose Back returns there, and the dialog's Prefer
   (5). *Ignore daylight* drops those two.
 - **What matters most** sets the weights (`PhoneHikeStartPriority`). *Balanced* is the original ranking: 10 per mm
   of rain, 0.2 per km/h of gusts above 20, each wet warning 1 per 10 minutes (×4 for a storm), gusts warning 6,
-  cold warning 3. *Stay dry* counts rain 25 per mm and wet warnings twice; *Avoid wind* counts gusts 0.5 per km/h
+  cold warning 3, ridge-wind warning as the gusts warning, storm window 5 (possible) or 15 (likely). *Stay dry* counts rain 25 per mm and wet warnings twice; *Avoid wind* counts gusts 0.5 per km/h
   above 10 and the gusts warning 15; *Avoid cold* adds 1.5 per degree the coldest feels-like is below 5 °C and
   doubles the cold warning; *Avoid heat* adds 1.5 per degree the warmest feels-like is above 24 °C.
 - **Days to check**: 1 to 3.

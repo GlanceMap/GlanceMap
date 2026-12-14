@@ -14,13 +14,27 @@
 
     <string name="hike_alert_after_sunset">Termina dopo il tramonto (%1$s)</string>
 
-    <string name="hike_alert_cold">Temperatura percepita %1$s · %2$s · %3$s</string>
+    <string name="hike_alert_cold">Nel vento sembrano %1$s · %2$s · %3$s</string>
 
-    <string name="hike_alert_gusts">Raffiche fino a %1$s · %2$s · %3$s</string>
+    <string name="hike_alert_gusts">Raffiche fino a %1$s, equilibrio precario sui tratti esposti · %2$s · %3$s</string>
 
     <string name="hike_alert_low_daylight">Solo %1$d min di luce rimasti all’arrivo (tramonto %2$s)</string>
 
     <string name="hike_alert_wet">%1$s probabile %2$s–%3$s · %4$s–%5$s</string>
+    <string name="hike_alert_wet_possible">%1$s possibile %2$s–%3$s · %4$s–%5$s</string>
+    <string name="hike_alert_storms_possible">Temporali possibili %1$s–%2$s, essere via dai tratti esposti</string>
+    <string name="hike_alert_storms_likely">Temporali probabili %1$s–%2$s, essere via dai tratti esposti</string>
+    <string name="hike_alert_ridge_wind">Vento di %1$s sulle creste esposte, cammino faticoso · %2$s · %3$s</string>
+    <plurals name="hike_forecast_lead_coarse">
+        <item quantity="one">Tra %1$d giorno: passi di 3 ore, meno affidabile</item>
+        <item quantity="many">Tra %1$d giorni: passi di 3 ore, meno affidabile</item>
+        <item quantity="other">Tra %1$d giorni: passi di 3 ore, meno affidabile</item>
+    </plurals>
+    <plurals name="hike_forecast_lead_trend">
+        <item quantity="one">Tra %1$d giorno: solo una tendenza, ricontrolla più vicino al giorno</item>
+        <item quantity="many">Tra %1$d giorni: solo una tendenza, ricontrolla più vicino al giorno</item>
+        <item quantity="other">Tra %1$d giorni: solo una tendenza, ricontrolla più vicino al giorno</item>
+    </plurals>
 
     <string name="hike_arrive_chip">Arrivo %1$s</string>
 

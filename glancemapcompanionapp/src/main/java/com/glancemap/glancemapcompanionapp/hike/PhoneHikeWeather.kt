@@ -1,31 +1,57 @@
 package com.glancemap.glancemapcompanionapp.hike
 
+import com.glancemap.glancemapcompanionapp.weather.WEATHER_LAPSE_RATE_CELSIUS_PER_METER
 import com.glancemap.glancemapcompanionapp.weather.WeatherHourlyOutlook
-import java.time.Duration
+import com.glancemap.glancemapcompanionapp.weather.placeElevationMeters
+import com.glancemap.glancemapcompanionapp.weather.weatherOutlookAt
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
+/** At most this many places along a route get a forecast. */
+private const val MAX_WEATHER_POSITIONS = 8
+
+/** A high or low point this close to a place already sampled adds nothing: it shares its forecast. */
+private const val WEATHER_POSITION_MIN_GAP_METERS = 250.0
+
+/**
+ * The places along the route that get a forecast: the start, the finish, the highest and the lowest point always,
+ * then the middle and the checkpoints, spread evenly when there are too many. The high point is where cold, wind
+ * and snow matter most, and the low point is where the valley weather is, so neither is left to chance.
+ */
 internal fun phoneHikeWeatherPositions(
     model: PhoneHikeRouteModel,
     plan: PhoneHikePlan,
 ): List<PhoneHikePosition> {
-    val distances =
-        (
-            listOf(0.0, model.totalDistanceMeters / 2.0, model.totalDistanceMeters) +
-                model.orderedCheckpoints(plan).map { it.second.distanceMeters }
-        ).distinct().sorted()
-    val sampled =
-        if (distances.size <=
-            8
-        ) {
-            distances
+    val total = model.totalDistanceMeters
+    val fixed = mutableListOf(0.0, total)
+    model.graphPoints.elevationExtremes().forEach { meters ->
+        if (fixed.none { abs(it - meters) < WEATHER_POSITION_MIN_GAP_METERS }) fixed += meters
+    }
+    val others =
+        (listOf(total / 2.0) + model.orderedCheckpoints(plan).map { it.second.distanceMeters })
+            .filter { meters -> fixed.none { it == meters } }
+            .distinct()
+            .sorted()
+    val room = MAX_WEATHER_POSITIONS - fixed.size
+    val kept =
+        if (others.size <= room) {
+            others
         } else {
-            (0..7).map { distances[(it * distances.lastIndex / 7.0).roundToInt()] }
+            (0 until room).map { others[(it * others.lastIndex / (room - 1).toDouble()).roundToInt()] }
         }
-    return sampled.mapNotNull(model::atDistance)
+    return (fixed + kept).distinct().sorted().mapNotNull(model::atDistance)
+}
+
+/** Where the route is highest and where it is lowest, the first of each on a tie. */
+private fun List<PhoneHikeGraphPoint>.elevationExtremes(): List<Double> {
+    val known = filter { it.elevationMeters?.isFinite() == true }
+    return listOfNotNull(
+        known.maxByOrNull { it.elevationMeters ?: 0.0 }?.distanceMeters,
+        known.minByOrNull { it.elevationMeters ?: 0.0 }?.distanceMeters,
+    )
 }
 
 internal fun PhoneHikeUiState.routeZone(): ZoneId =
@@ -60,7 +86,7 @@ internal fun phoneHikeArrivalInstant(
 internal fun PhoneHikeWeatherSample.outlookAt(
     instant: Instant,
     fallbackZone: ZoneId,
-): WeatherHourlyOutlook? = hourInstants(fallbackZone).nearestTo(instant)
+): WeatherHourlyOutlook? = hourInstants(fallbackZone).outlookAt(instant)
 
 /** The forecast hours with their parsed instants, in forecast order; parsing them is the costly part of a lookup. */
 private fun PhoneHikeWeatherSample.hourInstants(fallbackZone: ZoneId): List<Pair<WeatherHourlyOutlook, Instant>> {
@@ -72,12 +98,33 @@ private fun PhoneHikeWeatherSample.hourInstants(fallbackZone: ZoneId): List<Pair
     }
 }
 
-/** The hour nearest to [instant], the first on a tie, when it lies within 90 minutes. */
-private fun List<Pair<WeatherHourlyOutlook, Instant>>.nearestTo(instant: Instant): WeatherHourlyOutlook? =
-    map { (hour, time) -> hour to abs(Duration.between(time, instant).seconds) }
-        .minByOrNull { it.second }
-        ?.takeIf { it.second <= 90L * 60L }
-        ?.first
+/** The forecast at [instant]: see [weatherOutlookAt] for which hour each value comes from. */
+private fun List<Pair<WeatherHourlyOutlook, Instant>>.outlookAt(instant: Instant): WeatherHourlyOutlook? {
+    val stamp = { hour: Pair<WeatherHourlyOutlook, Instant> -> hour.second.epochSecond }
+    return weatherOutlookAt(this, instant.epochSecond, stamp, { it.first })
+}
+
+/**
+ * The temperatures moved from the forecast's own height to the trail's at this moment, by the standard 0.65 °C per
+ * 100 m that Open-Meteo itself uses, so a summit between two forecast places reads colder than either of them.
+ * The rest is left as forecast: rain, wind and the freezing level do not follow that rule.
+ */
+internal fun WeatherHourlyOutlook.atTrailHeight(
+    forecastElevationMeters: Double?,
+    trailElevationMeters: Double?,
+): WeatherHourlyOutlook {
+    val from = forecastElevationMeters?.takeIf(Double::isFinite)
+    val to = trailElevationMeters?.takeIf(Double::isFinite)
+    val shift = if (from == null || to == null) 0.0 else (from - to) * WEATHER_LAPSE_RATE_CELSIUS_PER_METER
+    return if (shift == 0.0) {
+        this
+    } else {
+        copy(
+            temperatureCelsius = temperatureCelsius?.plus(shift),
+            apparentTemperatureCelsius = apparentTemperatureCelsius?.plus(shift),
+        )
+    }
+}
 
 internal data class PhoneHikeForecastMatch(
     val sample: PhoneHikeWeatherSample,
@@ -104,7 +151,10 @@ internal class PhoneHikeForecastLookup(
     ): PhoneHikeForecastMatch? {
         val index = locations.indices.minByOrNull { abs(locations[it].first - position.distanceMeters) }
         val sample = index?.let { locations[it].second } ?: return null
-        return hoursAt(index, sample, zone).nearestTo(instant)?.let { PhoneHikeForecastMatch(sample, it) }
+        val forecastHeight = sample.forecast.placeElevationMeters()
+        return hoursAt(index, sample, zone).outlookAt(instant)?.let { outlook ->
+            PhoneHikeForecastMatch(sample, outlook.atTrailHeight(forecastHeight, position.elevationMeters))
+        }
     }
 
     // The weather bands, summary and chart each look up hundreds of moments, so each location's hours are parsed once

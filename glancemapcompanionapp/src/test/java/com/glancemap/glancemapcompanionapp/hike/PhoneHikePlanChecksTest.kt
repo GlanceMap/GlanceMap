@@ -91,7 +91,8 @@ class PhoneHikePlanChecksTest {
 
     @Test
     fun bestStartPicksTheDryWindowOfEachDayAndRanksDryDaysFirst() {
-        // Day 1 is dry only from 11:00; day 2 is dry all day.
+        // Day 1's hours stamped 11:00 on are dry; each describes the hour before its stamp, so day 1 is dry from
+        // 10:00. Day 2 is dry all day.
         val lookup = PhoneHikeForecastLookup(model, plan, samples(dry = 11..23))
         val options =
             phoneHikeBestStarts(
@@ -103,7 +104,7 @@ class PhoneHikePlanChecksTest {
         // Both days have a dry window, so the earlier day comes first.
         val firstDay = options.first()
         assertEquals(LocalDate.parse("2026-11-14"), firstDay.start.atZone(zone).toLocalDate())
-        assertTrue(firstDay.start.atZone(zone).hour >= 11)
+        assertTrue(firstDay.start.atZone(zone).hour >= 10)
         assertEquals(0.0, firstDay.rainMillimeters, 0.001)
         val wetScore = phoneHikeStartScore(2.0, 10.0, emptyList())
         assertTrue(wetScore > firstDay.score)
