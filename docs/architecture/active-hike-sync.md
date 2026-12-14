@@ -163,7 +163,7 @@ route files.
   Elevation gain falls back to distance when there is no ascent. Editing the preference
   preserves the current stops until the hiker chooses to rebalance.
 - The New trip popup can load one GPX (from the Library or phone storage, saved to the Library
-  on pick). Its days counter sits beside Start and End and starts at about seven hours of walking a
+  on pick without becoming its selected route, so the Activity does not also open it as Today's hike). Its days counter sits beside Start and End and starts at about seven hours of walking a
   day; **Split equally by** (Time / Distance / Climb) shows only once a GPX is loaded, at the bottom of
   the popup under hikers, start and breaks, as the stage split does when editing a trip. A new trip has
   no notes field; editing the trip offers "Add notes". Create saves
