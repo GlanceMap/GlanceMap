@@ -236,4 +236,40 @@ class PhoneMapCompassPresentationTest {
             ),
         )
     }
+
+    @Test
+    fun aStillPhonesHeadingCreepDoesNotRedrawTheMapUntilItAddsUp() {
+        val applied = northUp(47f)
+
+        assertTrue(phoneMapCompassPresentationNeedsRedraw(null, applied))
+        assertFalse(phoneMapCompassPresentationNeedsRedraw(applied, northUp(47.3f)))
+        assertTrue(phoneMapCompassPresentationNeedsRedraw(applied, northUp(47.6f)))
+        // Across north the turn is measured the short way.
+        assertFalse(phoneMapCompassPresentationNeedsRedraw(northUp(359.9f), northUp(0.2f)))
+    }
+
+    private fun northUp(heading: Float?) = phoneMapCompassPresentation(PhoneMapOrientation.NORTH_UP, heading)
+
+    @Test
+    fun headingUpCreepAndALostOrRegainedMarkerFollowTheSameRule() {
+        val headingUp = phoneMapCompassPresentation(PhoneMapOrientation.HEADING_UP, 120f)
+
+        assertFalse(
+            phoneMapCompassPresentationNeedsRedraw(
+                headingUp,
+                phoneMapCompassPresentation(PhoneMapOrientation.HEADING_UP, 120.4f),
+            ),
+        )
+        assertTrue(
+            phoneMapCompassPresentationNeedsRedraw(
+                headingUp,
+                phoneMapCompassPresentation(PhoneMapOrientation.HEADING_UP, 121f),
+            ),
+        )
+        val noHeading = phoneMapCompassPresentation(PhoneMapOrientation.NORTH_UP, null)
+        val withHeading = phoneMapCompassPresentation(PhoneMapOrientation.NORTH_UP, 0f)
+        assertTrue(phoneMapCompassPresentationNeedsRedraw(noHeading, withHeading))
+        assertTrue(phoneMapCompassPresentationNeedsRedraw(withHeading, noHeading))
+        assertFalse(phoneMapCompassPresentationNeedsRedraw(noHeading, noHeading))
+    }
 }
