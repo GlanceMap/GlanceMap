@@ -353,7 +353,7 @@
     <string name="library_map_coverage_unknown">"copertura sconosciuta"</string>
     <string name="library_map_coverage_not_required">"non richiesto"</string>
     <string name="library_unavailable_on_map">"Attualmente non disponibile sulla mappa"</string>
-    <string name="library_filter_recorded">"Registrazioni"</string>
+    <string name="library_filter_recorded">Registrati</string>
     <string name="common_back_to_home_content_description">"Torna alla mappa"</string>
     <string name="common_quick_guide_content_description">"Guida rapida"</string>
     <string name="menu_open_content_description">"Apri menu"</string>

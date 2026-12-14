@@ -148,6 +148,25 @@ class PhoneMapPoiViewModelTest {
             )
         }
 
+    @Test
+    fun aTripPoiFileWriteReReadsOnlyThatFile() =
+        runTest(dispatcher) {
+            val viewModel = viewModel()
+            advanceUntilIdle()
+            val readsBefore = files.sourcesReads
+
+            files.fileNames += "trip.poi"
+            viewModel.refreshFiles(setOf("trip.poi", "jura.poi"))
+            advanceUntilIdle()
+
+            assertEquals(readsBefore, files.sourcesReads)
+            assertEquals(
+                listOf("alps.poi", "jura.poi", "trip.poi"),
+                viewModel.uiState.value.sources
+                    .map { it.fileName },
+            )
+        }
+
     private fun viewModel() =
         PhoneMapPoiViewModel(
             PhoneMapPoiDependencies(

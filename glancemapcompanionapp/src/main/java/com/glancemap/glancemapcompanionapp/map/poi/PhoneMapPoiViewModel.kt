@@ -158,6 +158,15 @@ internal class PhoneMapPoiViewModel(
         }
     }
 
+    /**
+     * Re-reads only [fileNames], one after the other, as a trip's Library sync writes or deletes its POI file;
+     * re-reading every POI file took seconds after each trip change.
+     */
+    fun refreshFiles(fileNames: Set<String>) {
+        if (fileNames.isEmpty()) return
+        viewModelScope.launch { fileNames.forEach { refreshSourceNow(it) } }
+    }
+
     fun setSourceVisible(
         fileName: String,
         visible: Boolean,
