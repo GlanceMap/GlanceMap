@@ -81,10 +81,8 @@ internal data class MapToolPanelState(
     val openedOnSection: MapToolFeatureSettingsSection = MapToolFeatureSettingsSection.ROOT,
     /** Opened from the settings search, so Back from [openedOnSection] returns to the results. */
     val openedFromSearch: Boolean = false,
-    /** Opened from the REC panel's gear, so Back from [openedOnSection] reopens the REC panel. */
+    /** Opened from the REC panel's gear or the Record card's Settings: Back from [openedOnSection] shows REC. */
     val returnsToRecording: Boolean = false,
-    /** Opened from the Record card's Settings, so Back from [openedOnSection] returns to the map and the card. */
-    val returnsToRecordCard: Boolean = false,
 ) {
     val hasFeatureSettingsBack: Boolean
         get() = contentMode == MapToolContentMode.FEATURE_SETTINGS
@@ -110,7 +108,6 @@ internal data class MapToolPanelState(
             openedOnSettings = false,
             openedFromSearch = false,
             returnsToRecording = false,
-            returnsToRecordCard = false,
         )
 
     fun showFeatureSettings(): MapToolPanelState =
@@ -254,14 +251,17 @@ internal data class MapToolPanelState(
 
 /**
  * A panel's own settings pages (Library, Layers, Activity and the other tool settings) show a shortcut to
- * General settings, as the watch does. General settings itself and the Layers legend do not, nor do the
- * full-screen pages opened from the left menu's settings, where Back already returns to General settings.
+ * General settings, as the watch does, and so do REC settings opened from REC, whose Back returns to REC.
+ * General settings itself and the Layers legend do not, nor do the full-screen pages opened from the left
+ * menu's settings, where Back already returns to General settings.
  */
-internal fun MapToolPanelState.showsGeneralSettingsShortcut(fullScreenPage: Boolean): Boolean =
-    !fullScreenPage &&
+internal fun MapToolPanelState.showsGeneralSettingsShortcut(fullScreenPage: Boolean): Boolean {
+    val outsideGeneralSettings = activeTool != MapTool.SETTINGS || returnsToRecording
+    return !fullScreenPage &&
         contentMode == MapToolContentMode.FEATURE_SETTINGS &&
-        activeTool != MapTool.SETTINGS &&
+        outsideGeneralSettings &&
         featureSettingsSection != MapToolFeatureSettingsSection.MAP_LEGEND
+}
 
 /**
  * The settings-page shortcut opens General settings at the panel's current height (split size or full),
@@ -274,19 +274,17 @@ internal fun PhoneMapUiState.openGeneralSettingsAtCurrentSize(): PhoneMapUiState
 
 /**
  * The REC header's gear, or the Record card's Settings: General settings > REC settings at the panel's current
- * height. Back from that page goes back where it was opened: the REC panel, or the map with the Record card, which
- * stays open meanwhile so a recording can still start from it.
+ * height. Back from that page shows the REC panel, also from the Record card, which stays open meanwhile so a
+ * recording can still start from it; the header's General settings shortcut reaches General settings.
  */
 internal fun PhoneMapUiState.openRecordingSettingsAtCurrentSize(): PhoneMapUiState {
-    val fromRecordingPanel = toolPanel.showsRecordingPanel()
-    val fromRecordCard = !fromRecordingPanel && recordingStartOpen
+    val fromRecording = toolPanel.showsRecordingPanel() || recordingStartOpen
     val general = openGeneralSettingsAtCurrentSize()
     val recording = general.toolPanel.showFeatureSettingsSection(MapToolFeatureSettingsSection.GENERAL_RECORDING)
-    if (!fromRecordingPanel && !fromRecordCard) return general.copy(toolPanel = recording)
+    if (!fromRecording) return general.copy(toolPanel = recording)
     val returning =
         recording.copy(
-            returnsToRecording = fromRecordingPanel,
-            returnsToRecordCard = fromRecordCard,
+            returnsToRecording = true,
             openedOnSection = MapToolFeatureSettingsSection.GENERAL_RECORDING,
         )
     return general.copy(toolPanel = returning)
@@ -311,7 +309,6 @@ private fun MapToolPanelState.featureSettingsBack(): MapToolPanelState =
         activeTool == MapTool.LAYER -> showMainContent()
         parentSettingsSection() != null -> copy(featureSettingsSection = checkNotNull(parentSettingsSection()))
         returnsToRecording && featureSettingsSection == openedOnSection -> reopenRecordingPanel()
-        returnsToRecordCard && featureSettingsSection == openedOnSection -> close()
         // The general settings root is the SETTINGS main page; returning there (not to a
         // feature-settings copy of it) restores that page's saved scroll position.
         activeTool == MapTool.SETTINGS -> showMainContent()

@@ -1,6 +1,5 @@
 package com.glancemap.glancemapcompanionapp.map.recording
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -8,17 +7,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DragHandle
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -59,6 +54,7 @@ internal fun PhoneRecordingDashboardSettings(general: MapToolsGeneralState) {
     val pages = remember(profile, revision) { preferences.load(profile) }
     val showMode = remember(revision) { preferences.loadShowMode() }
     var openRow by rememberSaveable(profile) { mutableIntStateOf(-1) }
+    var addingRow by rememberSaveable(profile) { mutableStateOf(false) }
     val save: (List<List<String>>) -> Unit = { preferences.save(profile, it) }
     MapToolPanelColumn(verticalSpacing = 8.dp) {
         PhoneDashboardActivityAndShowPickers(profile, showMode, { profile = it }, preferences::saveShowMode)
@@ -79,10 +75,9 @@ internal fun PhoneRecordingDashboardSettings(general: MapToolsGeneralState) {
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (pages.size < MAX_PHONE_DASHBOARD_ROWS) {
-                OutlinedButton(onClick = {
-                    save(addPhoneDashboardPage(pages))
-                    openRow = pages.size
-                }) { Text(stringResource(R.string.phone_rec_dashboard_add)) }
+                OutlinedButton(onClick = { addingRow = true }) {
+                    Text(stringResource(R.string.phone_rec_dashboard_add))
+                }
             }
             OutlinedButton(onClick = {
                 preferences.reset(profile)
@@ -93,6 +88,18 @@ internal fun PhoneRecordingDashboardSettings(general: MapToolsGeneralState) {
             stringResource(R.string.phone_rec_dashboard_limits),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    if (addingRow) {
+        PhoneDashboardNewRowDialog(
+            pages = pages,
+            options = phoneDashboardMetricOptions(profile),
+            onAdd = {
+                save(it)
+                openRow = pages.size
+                addingRow = false
+            },
+            onDismiss = { addingRow = false },
         )
     }
 }
@@ -172,36 +179,19 @@ private fun PhoneDashboardRowCard(
     }
 }
 
-/** A small sketch of the row's layout: one, two or three blocks across, or two by two. */
-@Composable
-private fun PhoneDashboardRowLayoutPreview(metricCount: Int) {
-    val columns = phoneDashboardRowColumns(metricCount)
-    val lines = (metricCount + columns - 1) / columns
-    Column(Modifier.width(40.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        repeat(lines) {
-            Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                repeat(columns) {
-                    Box(
-                        Modifier
-                            .weight(1f)
-                            .height(if (lines == 1) 24.dp else 11.dp)
-                            .background(MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(3.dp)),
-                    )
-                }
-            }
-        }
-    }
-}
-
-/** The open row: a preview at the size it records, then its metrics to change, reorder or remove. */
+/** The open row: its layout, a preview at the size it records, then its metrics to change or reorder. */
 @Composable
 private fun PhoneDashboardRowEditor(
     row: PhoneDashboardEditedRow,
     onPagesChanged: (List<List<String>>) -> Unit,
 ) {
     val metrics = row.metrics
+    val metricOptions = phoneDashboardMetricOptions(row.profile)
+    PhoneDashboardLayoutTiles(metrics.size) { count ->
+        onPagesChanged(resizePhoneDashboardRow(row.pages, row.index, count, metricOptions))
+    }
     PhoneRecordingDashboardRow(metrics.map { PhoneActivityMetric(it.label, "—") })
-    val options = phoneDashboardMetricOptions(row.profile).map { it.name to stringResource(it.label) }
+    val options = metricOptions.map { it.name to stringResource(it.label) }
     PhoneReorderableColumn(
         count = metrics.size,
         spacing = 4.dp,
@@ -216,27 +206,11 @@ private fun PhoneDashboardRowEditor(
                     onSelect = { onPagesChanged(changePhoneDashboardMetric(row.pages, row.index, slot, it)) },
                 )
             }
-            IconButton(
-                enabled = metrics.size > 1,
-                onClick = { onPagesChanged(removePhoneDashboardMetric(row.pages, row.index, slot)) },
-            ) {
-                Icon(
-                    Icons.Filled.Close,
-                    contentDescription = stringResource(R.string.phone_rec_dashboard_remove_metric),
-                )
-            }
         }
     }
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (metrics.size < MAX_PHONE_DASHBOARD_ROW_METRICS) {
-            OutlinedButton(onClick = {
-                onPagesChanged(addPhoneDashboardMetric(row.pages, row.index, phoneDashboardMetricOptions(row.profile)))
-            }) { Text(stringResource(R.string.phone_rec_dashboard_add_metric)) }
-        }
-        if (row.pages.size > 1) {
-            OutlinedButton(onClick = { onPagesChanged(removePhoneDashboardPage(row.pages, row.index)) }) {
-                Text(stringResource(R.string.phone_rec_dashboard_delete))
-            }
+    if (row.pages.size > 1) {
+        OutlinedButton(onClick = { onPagesChanged(removePhoneDashboardPage(row.pages, row.index)) }) {
+            Text(stringResource(R.string.phone_rec_dashboard_delete))
         }
     }
 }

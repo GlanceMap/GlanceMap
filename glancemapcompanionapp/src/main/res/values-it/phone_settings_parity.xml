@@ -10,8 +10,16 @@
     <string name="phone_rec_dashboard_page">Riga %1$d di %2$d</string>
     <string name="phone_rec_dashboard_all">Tutte le righe</string>
     <string name="phone_rec_dashboard_add">Aggiungi riga</string>
-    <string name="phone_rec_dashboard_delete">Elimina questa riga</string>
     <string name="phone_rec_dashboard_add_metric">Aggiungi metrica</string>
+    <string name="phone_rec_dashboard_layout">Layout</string>
+    <string name="phone_rec_dashboard_new_row">Nuova riga</string>
+    <string name="phone_rec_dashboard_new_row_hint">Scegli quante metriche mostra la riga.</string>
+    <string name="phone_rec_dashboard_starts_with">Inizia con: %1$s</string>
+    <plurals name="phone_rec_dashboard_layout_metrics">
+        <item quantity="one">%d metrica</item>
+        <item quantity="other">%d metriche</item>
+    </plurals>
+    <string name="phone_rec_dashboard_delete">Elimina questa riga</string>
     <string name="phone_guidance_dashboard_summary">Pagine e metriche</string>
     <string name="phone_guidance_dashboard_page">Pagina %1$d di %2$d</string>
     <string name="phone_guidance_dashboard_add">Aggiungi pagina al cruscotto</string>
@@ -19,7 +27,6 @@
     <string name="phone_guidance_dashboard_slot">Metrica %1$d</string>
     <string name="phone_rec_dashboard_move_down">Sposta giù</string>
     <string name="phone_rec_dashboard_move_up">Sposta su</string>
-    <string name="phone_rec_dashboard_remove_metric">Rimuovi metrica</string>
     <string name="phone_rec_dashboard_limits">Fino a 5 righe da 1 a 4 metriche. Meno metriche mostrano numeri più grandi.</string>
     <string name="phone_rec_dashboard_reset">Ripristina predefinito</string>
     <string name="phone_rec_dashboard_show">Mostra</string>

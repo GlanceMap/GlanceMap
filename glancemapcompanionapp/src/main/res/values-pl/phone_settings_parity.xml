@@ -10,8 +10,18 @@
     <string name="phone_rec_dashboard_page">Wiersz %1$d z %2$d</string>
     <string name="phone_rec_dashboard_all">Wszystkie wiersze</string>
     <string name="phone_rec_dashboard_add">Dodaj wiersz</string>
-    <string name="phone_rec_dashboard_delete">Usuń ten wiersz</string>
     <string name="phone_rec_dashboard_add_metric">Dodaj wskaźnik</string>
+    <string name="phone_rec_dashboard_layout">Układ</string>
+    <string name="phone_rec_dashboard_new_row">Nowy wiersz</string>
+    <string name="phone_rec_dashboard_new_row_hint">Wybierz, ile wskaźników pokazuje wiersz.</string>
+    <string name="phone_rec_dashboard_starts_with">Zaczyna od: %1$s</string>
+    <plurals name="phone_rec_dashboard_layout_metrics">
+        <item quantity="one">%d wskaźnik</item>
+        <item quantity="few">%d wskaźniki</item>
+        <item quantity="many">%d wskaźników</item>
+        <item quantity="other">%d wskaźnika</item>
+    </plurals>
+    <string name="phone_rec_dashboard_delete">Usuń ten wiersz</string>
     <string name="phone_guidance_dashboard_summary">Strony i wskaźniki</string>
     <string name="phone_guidance_dashboard_page">Strona %1$d z %2$d</string>
     <string name="phone_guidance_dashboard_add">Dodaj stronę pulpitu</string>
@@ -19,7 +29,6 @@
     <string name="phone_guidance_dashboard_slot">Wskaźnik %1$d</string>
     <string name="phone_rec_dashboard_move_down">Przesuń w dół</string>
     <string name="phone_rec_dashboard_move_up">Przesuń w górę</string>
-    <string name="phone_rec_dashboard_remove_metric">Usuń wskaźnik</string>
     <string name="phone_rec_dashboard_limits">Do 5 wierszy po 1–4 wskaźniki. Mniej wskaźników to większe liczby.</string>
     <string name="phone_rec_dashboard_reset">Przywróć domyślne</string>
     <string name="phone_rec_dashboard_show">Pokaż</string>

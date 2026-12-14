@@ -50,9 +50,14 @@ internal fun decodePhoneDashboardPages(value: String): List<List<String>>? {
     }
 }
 
-internal fun addPhoneDashboardPage(pages: List<List<String>>): List<List<String>> {
+/** A new last row of [count] metrics chosen in the New row popup, led by metrics not yet on the dashboard. */
+internal fun addPhoneDashboardPage(
+    pages: List<List<String>>,
+    count: Int,
+    options: List<PhoneDashboardMetric>,
+): List<List<String>> {
     if (pages.size >= MAX_PHONE_DASHBOARD_ROWS) return pages
-    return pages + listOf(listOf("DISTANCE", "ACTIVE_TIME", "ASCENT", "DESCENT"))
+    return pages + listOf(phoneDashboardRowOf(count, emptyList(), pages, options))
 }
 
 internal fun removePhoneDashboardPage(
