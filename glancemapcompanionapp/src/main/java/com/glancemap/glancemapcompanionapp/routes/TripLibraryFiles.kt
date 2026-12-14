@@ -17,19 +17,22 @@ internal data class TripLibraryRemoval(
     val folderIds: Set<String> = emptySet(),
 )
 
-/** Map changes a sync or a trip delete asks for: shown and hidden GPX ids, and whether files changed. */
+/**
+ * Map changes a sync or a trip delete asks for: shown and hidden GPX ids, whether routes changed, and the trip POI
+ * files written or deleted, which the map re-reads alone instead of every POI file.
+ */
 internal data class TripLibraryMapChanges(
     val show: Set<String> = emptySet(),
     val hide: Set<String> = emptySet(),
     val routesChanged: Boolean = false,
-    val poiChanged: Boolean = false,
+    val poiFileNames: Set<String> = emptySet(),
 ) {
     operator fun plus(other: TripLibraryMapChanges): TripLibraryMapChanges =
         TripLibraryMapChanges(
             show = show + other.show,
             hide = hide + other.hide,
             routesChanged = routesChanged || other.routesChanged,
-            poiChanged = poiChanged || other.poiChanged,
+            poiFileNames = poiFileNames + other.poiFileNames,
         )
 }
 
