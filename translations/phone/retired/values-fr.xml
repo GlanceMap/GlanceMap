@@ -81,4 +81,5 @@
     <string name="map_tap_to_toggle_toolbar_summary">"Touchez la carte pour masquer Bibliothèque, Calques, Activité et Outils. Touchez-la à nouveau pour les afficher."</string>
     <string name="map_fullscreen_button_show">Afficher le bouton plein écran sur la carte</string>
     <string name="map_fullscreen_button_hide">Masquer le bouton plein écran sur la carte</string>
+    <string name="phone_rec_dashboard_remove_metric">Retirer la mesure</string>
 </resources>

@@ -16,8 +16,9 @@
     <string name="phone_rec_dashboard_new_row_hint">Elige cuántas métricas muestra la fila.</string>
     <string name="phone_rec_dashboard_starts_with">Empieza con: %1$s</string>
     <plurals name="phone_rec_dashboard_layout_metrics">
-        <item quantity="one">%d métrica</item>
-        <item quantity="other">%d métricas</item>
+        <item quantity="one">%1$d métrica</item>
+        <item quantity="many">%1$d métricas</item>
+        <item quantity="other">%1$d métricas</item>
     </plurals>
     <string name="phone_rec_dashboard_delete">Eliminar esta fila</string>
     <string name="phone_guidance_dashboard_summary">Páginas y métricas</string>

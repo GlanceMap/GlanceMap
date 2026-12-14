@@ -16,8 +16,8 @@
     <string name="phone_rec_dashboard_new_row_hint">Pick how many metrics the row shows.</string>
     <string name="phone_rec_dashboard_starts_with">Starts with: %1$s</string>
     <plurals name="phone_rec_dashboard_layout_metrics">
-        <item quantity="one">%d metric</item>
-        <item quantity="other">%d metrics</item>
+        <item quantity="one">%1$d metric</item>
+        <item quantity="other">%1$d metrics</item>
     </plurals>
     <string name="phone_rec_dashboard_delete">Delete this row</string>
     <string name="phone_guidance_dashboard_summary">Pages and metrics</string>

@@ -152,7 +152,7 @@
     <string name="library_item_route">"Route"</string>
     <string name="library_title">"Library"</string>
     <string name="library_filter_all">"All"</string>
-    <string name="library_filter_recorded">Recordings</string>
+    <string name="library_filter_recorded">Recorded</string>
     <string name="library_search">"Search your library"</string>
     <string name="library_clear_search">"Clear search"</string>
     <string name="library_refresh">"Refresh library"</string>

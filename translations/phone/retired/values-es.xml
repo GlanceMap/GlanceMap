@@ -77,4 +77,5 @@
     <string name="map_tap_to_toggle_toolbar_summary">Toca el mapa para ocultar Biblioteca, Capas, Actividad y Herramientas. Toca de nuevo para mostrarlas.</string>
     <string name="map_fullscreen_button_show">Mostrar el botón de pantalla completa en el mapa</string>
     <string name="map_fullscreen_button_hide">Ocultar el botón de pantalla completa en el mapa</string>
+    <string name="phone_rec_dashboard_remove_metric">Quitar métrica</string>
 </resources>

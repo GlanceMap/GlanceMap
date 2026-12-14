@@ -598,7 +598,7 @@
 
     <string name="library_filter_pois">"POI"</string>
 
-    <string name="library_filter_recorded">Grabaciones</string>
+    <string name="library_filter_recorded">Grabadas</string>
 
     <string name="library_folder_count">%1$d/%2$d</string>
 

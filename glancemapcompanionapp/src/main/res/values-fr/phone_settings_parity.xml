@@ -16,8 +16,9 @@
     <string name="phone_rec_dashboard_new_row_hint">Choisissez combien de mesures la ligne affiche.</string>
     <string name="phone_rec_dashboard_starts_with">Commence par : %1$s</string>
     <plurals name="phone_rec_dashboard_layout_metrics">
-        <item quantity="one">%d mesure</item>
-        <item quantity="other">%d mesures</item>
+        <item quantity="one">%1$d mesure</item>
+        <item quantity="many">%1$d mesures</item>
+        <item quantity="other">%1$d mesures</item>
     </plurals>
     <string name="phone_rec_dashboard_delete">Supprimer cette ligne</string>
     <string name="phone_guidance_dashboard_summary">Pages et mesures</string>

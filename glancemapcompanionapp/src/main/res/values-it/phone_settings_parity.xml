@@ -16,8 +16,9 @@
     <string name="phone_rec_dashboard_new_row_hint">Scegli quante metriche mostra la riga.</string>
     <string name="phone_rec_dashboard_starts_with">Inizia con: %1$s</string>
     <plurals name="phone_rec_dashboard_layout_metrics">
-        <item quantity="one">%d metrica</item>
-        <item quantity="other">%d metriche</item>
+        <item quantity="one">%1$d metrica</item>
+        <item quantity="many">%1$d metriche</item>
+        <item quantity="other">%1$d metriche</item>
     </plurals>
     <string name="phone_rec_dashboard_delete">Elimina questa riga</string>
     <string name="phone_guidance_dashboard_summary">Pagine e metriche</string>

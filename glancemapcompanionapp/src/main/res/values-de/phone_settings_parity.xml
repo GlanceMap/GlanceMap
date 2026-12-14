@@ -16,8 +16,8 @@
     <string name="phone_rec_dashboard_new_row_hint">Wähle, wie viele Messwerte die Zeile zeigt.</string>
     <string name="phone_rec_dashboard_starts_with">Beginnt mit: %1$s</string>
     <plurals name="phone_rec_dashboard_layout_metrics">
-        <item quantity="one">%d Messwert</item>
-        <item quantity="other">%d Messwerte</item>
+        <item quantity="one">%1$d Messwert</item>
+        <item quantity="other">%1$d Messwerte</item>
     </plurals>
     <string name="phone_rec_dashboard_delete">Diese Zeile löschen</string>
     <string name="phone_guidance_dashboard_summary">Seiten und Messwerte</string>

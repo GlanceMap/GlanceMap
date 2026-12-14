@@ -16,10 +16,10 @@
     <string name="phone_rec_dashboard_new_row_hint">Wybierz, ile wskaźników pokazuje wiersz.</string>
     <string name="phone_rec_dashboard_starts_with">Zaczyna od: %1$s</string>
     <plurals name="phone_rec_dashboard_layout_metrics">
-        <item quantity="one">%d wskaźnik</item>
-        <item quantity="few">%d wskaźniki</item>
-        <item quantity="many">%d wskaźników</item>
-        <item quantity="other">%d wskaźnika</item>
+        <item quantity="one">%1$d wskaźnik</item>
+        <item quantity="few">%1$d wskaźniki</item>
+        <item quantity="many">%1$d wskaźników</item>
+        <item quantity="other">%1$d wskaźnika</item>
     </plurals>
     <string name="phone_rec_dashboard_delete">Usuń ten wiersz</string>
     <string name="phone_guidance_dashboard_summary">Strony i wskaźniki</string>
