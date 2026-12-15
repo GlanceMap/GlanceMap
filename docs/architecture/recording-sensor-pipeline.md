@@ -182,13 +182,17 @@ changed the recording generation before its result could be committed.
 
 Phones have no heart-rate sensor, so the companion's only heart-rate source is a Bluetooth
 chest strap linked in General settings > REC settings > Source > External sensors. That section
-scans for 10 seconds, lists heart-rate straps first and links one strap; devices that advertise no
+scans for 10 seconds, lists recognised sensors first and links one strap; devices that advertise no
 known service may still be linked, as on the watch. Run pods and cycling sensors are listed but not
 linkable on the phone: feeding their cadence, speed or distance into the phone recording would change
 its validated distance and cadence calculations. Android 12+ asks for Nearby devices
 (`BLUETOOTH_SCAN` with `neverForLocation`, `BLUETOOTH_CONNECT`); Android 8–11 scans with
 `ACCESS_FINE_LOCATION` and the install-time `BLUETOOTH`/`BLUETOOTH_ADMIN` permissions, and needs
 location turned on to see scan results.
+
+On both apps the scan list keeps the order devices were found in (`ExternalSensorScanList`) and never sorts
+by signal strength: advertisements arrive many times a second, so rows would swap under the finger and a tap
+would link the neighbouring device. Rows are keyed by address for the same reason.
 
 The GATT client, reconnect policy, connection status and heart-rate/battery decoding are compiled into
 both apps from `shared-ble-sensors/src/main/kotlin`, keeping the watch's package. Each app supplies an
