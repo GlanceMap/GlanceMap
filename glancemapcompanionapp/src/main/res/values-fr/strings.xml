@@ -1415,6 +1415,17 @@ Pourquoi cela serait utile :
     <string name="map_feature_type_road">Route</string>
     <string name="map_feature_type_other">Élément cartographique</string>
     <string name="map_content_delete_message">Supprimer %1$s ?</string>
+    <string name="map_gpx_folder_file_remove_title">Retirer le GPX</string>
+    <string name="map_gpx_folder_file_remove_hint">« Retirer de la bibliothèque » le masque dans l’application et garde le fichier dans votre dossier GPX. Vous pouvez l’afficher à nouveau dans les réglages « Sources GPX ».</string>
+    <string name="map_gpx_folder_file_delete_hint">« Supprimer le fichier » supprime l’original de votre téléphone. Cette action est irréversible.</string>
+    <string name="map_gpx_folder_file_remove">Retirer de la bibliothèque</string>
+    <string name="map_gpx_folder_file_delete">Supprimer le fichier</string>
+    <string name="map_gpx_folder_show_hidden">Afficher les fichiers masqués</string>
+    <plurals name="map_gpx_folder_hidden_count">
+        <item quantity="one">%1$d fichier masqué dans la bibliothèque</item>
+        <item quantity="many">%1$d fichiers masqués dans la bibliothèque</item>
+        <item quantity="other">%1$d fichiers masqués dans la bibliothèque</item>
+    </plurals>
     <string name="map_content_rename_failed">Impossible de renommer cet élément.</string>
     <string name="map_content_delete_failed">Impossible de supprimer cet élément.</string>
     <string name="map_custom_themes_title">Thèmes personnalisés</string>

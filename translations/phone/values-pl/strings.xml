@@ -1323,6 +1323,18 @@
 
 
     <string name="map_content_delete_message">Usunąć %1$s?</string>
+    <string name="map_gpx_folder_file_remove_title">Usuń GPX</string>
+    <string name="map_gpx_folder_file_remove_hint">„Usuń z biblioteki” ukrywa go w aplikacji i zachowuje plik w folderze GPX. Możesz go ponownie pokazać w ustawieniach „Źródła GPX”.</string>
+    <string name="map_gpx_folder_file_delete_hint">„Usuń plik” usuwa oryginał z telefonu. Tego nie można cofnąć.</string>
+    <string name="map_gpx_folder_file_remove">Usuń z biblioteki</string>
+    <string name="map_gpx_folder_file_delete">Usuń plik</string>
+    <string name="map_gpx_folder_show_hidden">Pokaż ukryte pliki</string>
+    <plurals name="map_gpx_folder_hidden_count">
+        <item quantity="one">%1$d plik ukryty w bibliotece</item>
+        <item quantity="few">%1$d pliki ukryte w bibliotece</item>
+        <item quantity="many">%1$d plików ukrytych w bibliotece</item>
+        <item quantity="other">%1$d pliku ukrytego w bibliotece</item>
+    </plurals>
 
     <string name="map_content_rename_failed">Nie można zmienić nazwy tego elementu.</string>
 

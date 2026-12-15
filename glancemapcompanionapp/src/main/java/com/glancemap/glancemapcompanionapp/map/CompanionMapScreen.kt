@@ -2371,7 +2371,7 @@ internal fun CompanionMapScreen(
                             onAddPoi = onAddPoi,
                             saveGpxCustomization = gpxCustomizationPreferences::save,
                             selectGpxFolder = { filePickers.gpxFolder.launch(null) },
-                            rescanGpxFolder = { coroutineScope.launch { folderActions.gpx.rescan() } },
+                            rescanGpxFolder = { hidden -> coroutineScope.launch { folderActions.gpx.rescan(hidden) } },
                             clearGpxFolder = folderActions.gpx::clear,
                             onPoiSourceVisibilityChanged = onPoiSourceVisibilityChanged,
                             changeBaseTheme = changeBaseTheme,

@@ -36,6 +36,7 @@ internal data class PhoneMapContentOperationDependencies(
     val refreshBundles: () -> Unit,
     val renameGpxFile: (PhoneGpxFolderFile, String) -> Unit,
     val deleteGpxFile: (PhoneGpxFolderFile) -> Unit,
+    val hideGpxFile: (PhoneGpxFolderFile) -> Unit,
     val scanGpxFolder: () -> PhoneGpxFolderScanResult,
     val renameRoute: suspend (String, String) -> Unit,
     val deleteRoute: suspend (String) -> Unit,
@@ -70,6 +71,7 @@ internal fun phoneMapContentOperationDependencies(
         refreshBundles = bundles::refreshInstalledBundles,
         renameGpxFile = services.gpxFolder::rename,
         deleteGpxFile = services.gpxFolder::delete,
+        hideGpxFile = services.gpxFolder.hiddenFiles::hide,
         scanGpxFolder = services.gpxFolder::scanSelectedFolder,
         renameRoute = callbacks.renameRoute,
         deleteRoute = callbacks.deleteRoute,
@@ -102,13 +104,14 @@ internal class PhoneMapContentOperations(
     }
 
     suspend fun delete(target: PhoneMapManagedContent) {
-        timedPhoneAction("delete_${target.actionKind()}") { deleteUntimed(target) }
+        val action = if (target is PhoneMapManagedContent.Gpx && target.keepsFile) "hide" else "delete"
+        timedPhoneAction("${action}_${target.actionKind()}") { deleteUntimed(target) }
     }
 
     private suspend fun deleteUntimed(target: PhoneMapManagedContent) {
         when (target) {
             is PhoneMapManagedContent.OfflineMap -> deleteMap(target.map)
-            is PhoneMapManagedContent.Gpx -> deleteGpx(target.item)
+            is PhoneMapManagedContent.Gpx -> deleteGpx(target.item, target.keepsFile)
             is PhoneMapManagedContent.Poi -> {
                 dependencies.deletePoi(target.source.fileName)
                 dependencies.refreshBundles()
@@ -161,14 +164,19 @@ internal class PhoneMapContentOperations(
         }
     }
 
-    private suspend fun deleteGpx(item: PhoneMapGpxItem) {
+    private suspend fun deleteGpx(
+        item: PhoneMapGpxItem,
+        keepsFile: Boolean,
+    ) {
         val file =
             slots.gpxScan.value.files
                 .firstOrNull { it.id == item.id }
         if (file != null) {
-            withContext(Dispatchers.IO) { dependencies.deleteGpxFile(file) }
+            withContext(Dispatchers.IO) {
+                if (keepsFile) dependencies.hideGpxFile(file) else dependencies.deleteGpxFile(file)
+            }
             slots.gpxScan.value = withContext(Dispatchers.IO) { dependencies.scanGpxFolder() }
-        } else {
+        } else if (!keepsFile) {
             dependencies.deleteRoute(item.id)
         }
     }

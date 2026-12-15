@@ -1366,6 +1366,16 @@
     <string name="map_content_rename_title">Rename</string>
     <string name="map_content_delete_title">Delete</string>
     <string name="map_content_delete_message">Delete %1$s?</string>
+    <string name="map_gpx_folder_file_remove_title">Remove GPX</string>
+    <string name="map_gpx_folder_file_remove_hint">Remove from Library hides it in the app and keeps the file in your GPX folder. You can show it again in GPX sources settings.</string>
+    <string name="map_gpx_folder_file_delete_hint">Delete file deletes the original from your phone. This can\'t be undone.</string>
+    <string name="map_gpx_folder_file_remove">Remove from Library</string>
+    <string name="map_gpx_folder_file_delete">Delete file</string>
+    <string name="map_gpx_folder_show_hidden">Show hidden files</string>
+    <plurals name="map_gpx_folder_hidden_count">
+        <item quantity="one">%1$d file hidden from the Library</item>
+        <item quantity="other">%1$d files hidden from the Library</item>
+    </plurals>
     <string name="map_content_rename_failed">Could not rename this item.</string>
     <string name="map_content_delete_failed">Could not delete this item.</string>
 

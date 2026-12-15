@@ -2183,6 +2183,16 @@
 
 
     <string name="map_content_delete_message">%1$s löschen?</string>
+    <string name="map_gpx_folder_file_remove_title">GPX entfernen</string>
+    <string name="map_gpx_folder_file_remove_hint">„Aus Bibliothek entfernen“ blendet sie in der App aus und behält die Datei in deinem GPX-Ordner. In den Einstellungen unter „GPX-Quellen“ kannst du sie wieder anzeigen.</string>
+    <string name="map_gpx_folder_file_delete_hint">„Datei löschen“ löscht das Original von deinem Telefon. Dies kann nicht rückgängig gemacht werden.</string>
+    <string name="map_gpx_folder_file_remove">Aus Bibliothek entfernen</string>
+    <string name="map_gpx_folder_file_delete">Datei löschen</string>
+    <string name="map_gpx_folder_show_hidden">Ausgeblendete Dateien anzeigen</string>
+    <plurals name="map_gpx_folder_hidden_count">
+        <item quantity="one">%1$d Datei in der Bibliothek ausgeblendet</item>
+        <item quantity="other">%1$d Dateien in der Bibliothek ausgeblendet</item>
+    </plurals>
 
 
 
